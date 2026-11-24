@@ -167,7 +167,10 @@ layer worked it out: its opacity, how its transform draws it
 (`MountedElement.drawingTransform` - `scale` over `scaleX` and `scaleY`),
 whether the hand reaches it, and how assistive technology meets it. A
 property a movement carries reads where the movement has got to, while the
-state holds where it is going. It is no proof of a platform's pixels: a
+state holds where it is going. The window's views take every movement
+the host layer can walk (`CoreView.animates`), so a property described anew
+under a motion, and one an aim sent a movement to, stand where they have got
+to as well, and the movement's waiter is answered on the frame that ends it. It is no proof of a platform's pixels: a
 host's own tests and the conformance cases prove those.
 
 A `TestPresentationID` is the view's place, the keys from the window's

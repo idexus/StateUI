@@ -244,6 +244,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   ```swift
   func written<Owner: WornContract, Value, Capability>(_ member: ContractProperty<Owner, Value, Capability>)
   ```
+- **A test window walks every movement.** In a `TestWindow` a property described anew under a `.motion` used to
+  be put at its new value at once; it travels now, on the window's clock, as a state's movement always did - and so
+  does a movement sent through an aim. A test that reads such a property straight after `send(_:)` reads where it
+  has got to: advance the clock, `perform(_:)` the act, or open the window with `motion: .none`.
 - **A host answers a movement sent to a property.** `HostTransition` carries a `completion`, the waiter of a
   movement an aim sent, and `HostRender` names the movements to stop in `stops`; `HostBoundary.complete` takes the
   value a stopped movement stood at. The common host layer does it all: a host that applies its patches through

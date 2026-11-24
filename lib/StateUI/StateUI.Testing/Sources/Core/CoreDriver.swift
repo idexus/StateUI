@@ -230,7 +230,8 @@ private final class CoreView: NativeElement {
     }
     let presentsView = true
     func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { false }
+    // The host layer walks every property it can, on the window's clock: a movement stands where it has got to.
+    func animates(_ property: Prop) -> Bool { true }
     func applied(changed: Set<Prop>, wasDescribed: Bool) {}
     func presentFrame(_ changed: Set<Prop>) {}
     func arrangeChildren() {}
