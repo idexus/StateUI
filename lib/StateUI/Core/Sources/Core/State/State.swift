@@ -49,12 +49,6 @@ public final class State<Value> {
         self.init(making: wrappedValue)
     }
 
-    /// State holding `value`, whatever it is - what Observable.swift's
-    /// initializers delegate to without resolving back to themselves.
-    convenience init(holding value: @autoclosure @escaping () -> Value) {
-        self.init(making: value)
-    }
-
     /// The value. Writing asks the views that read it for a render; reading records
     /// a dependency while a view is built and costs nearly nothing elsewhere.
     ///

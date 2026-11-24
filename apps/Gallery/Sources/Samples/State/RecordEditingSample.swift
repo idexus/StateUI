@@ -1,3 +1,6 @@
+// listing: RecordEditingSample
+import Observation
+// listing: end
 import StateUI
 
 // listing: RecordEditingSample
@@ -42,6 +45,32 @@ private struct LentDraft: View {
 
             // The whole record written at once: both controls follow.
             Button("Start over").onClicked { draft = Draft() }
+        }
+        .spacing(8)
+    }
+}
+
+/// A model of the kind another package ships: nothing of StateUI in it.
+@MainActor @Observable
+private final class Player {
+    var title = "Untitled"
+    var progress = 0.4
+}
+
+/// The properties of a model: the same form, lent the model's properties as a
+/// record's fields are lent. What the model writes itself arrives too.
+private struct LentPlayer: View {
+    @State private var player = Player()
+
+    var body: some View {
+        VStack {
+            SectionTitle("A model of another package")
+            DebugInfoLabel()
+
+            DraftFields(title: $player.title, progress: $player.progress)
+
+            // The model's own write, with nobody's binding in it: the slider is sent there.
+            Button("The model plays on").onClicked { player.progress = player.progress < 0.9 ? 1 : 0.1 }
         }
         .spacing(8)
     }
@@ -100,17 +129,20 @@ private struct LiveTodos: View {
 
 // listing: end
 
-/// One record edited two ways: a value whose fields are lent to the controls, and
-/// a class whose fields are states of their own.
+/// One record edited three ways: a value whose fields are lent to the controls,
+/// a model of another package whose properties are, and a class whose fields
+/// are states of their own.
 struct RecordEditingSample: SampleContent, ExampleContent {
     static let id = "recordEditing"
     static let title = "Editing a record"
-    static let summary = "A record's fields lent to controls: the fields of a value, and a class of states."
+    static let summary = "The fields of a value, of another package's model and of a class of states, lent to controls."
 
     // listing: RecordEditingSample
     var body: some View {
         VStack {
             LentDraft()
+
+            LentPlayer()
 
             LiveTodos()
         }
@@ -120,14 +152,15 @@ struct RecordEditingSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("Type a title or drag the slider, then start over: the first counter stands. Type in a todo: "
-                + "its counter stands too.")
+            Text("Type a title or drag a slider, start over, let the model play on: no counter moves. Type in a "
+                + "todo: its counter stands too.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
             Text("A record's field is lent as the record is - `$draft.title` - and a control writes it into the "
-                + "record, which is written once and keeps its other fields. A todo's fields are states of "
-                + "their own, handed over as `todo.$title`.")
+                + "record, which is written once and keeps its other fields. An `@Observable` model's property "
+                + "is lent the same way, `$player.title`, and heard when the model writes it. A todo's fields "
+                + "are states of their own, handed over as `todo.$title`.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

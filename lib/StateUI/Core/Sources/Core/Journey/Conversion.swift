@@ -127,8 +127,14 @@ final class Conversion {
         }
         guard gather(self, requested) else { return .readOnly }
 
-        // A part's destination is its owner's to take: the parts of one owner go into one record.
+        // A property of an object has no record to be laid in beforehand: asking would write the object.
         // Design: docs/design/core/journeys.md#the-way-back
+        guard !candidates.contains(where: { $0.part?.pastAnObject == true }) else {
+            return .refused("a way back into a property of an object would write the object to ask about it; "
+                + "nothing was written. Edit the property through its own binding.")
+        }
+
+        // A part's destination is its owner's to take: the parts of one owner go into one record.
         let twoValues = BackOutcome.refused("a way back asked one state for two values at once; nothing was written")
         var owners: [(owner: any AnyStateStorage, parts: [BackCandidate])] = []
         for candidate in candidates {
@@ -301,6 +307,7 @@ struct BackCandidate {
             tie.owner.map { owner in
                 PartCandidate(
                     owner: owner,
+                    pastAnObject: tie.road.hearing == .object,
                     lay: { tie.road.put(value, into: owner, as: .staged) },
                     holds: { tie.road.get(owner) == value })
             }
@@ -336,6 +343,9 @@ struct BackCandidate {
 struct PartCandidate {
     /// The state the part belongs to.
     let owner: any AnyStateStorage
+
+    /// Whether the part is a property of an object, which is written at once or not at all.
+    let pastAnObject: Bool
 
     /// Lays the destination silently into the owner's record as it stands, answering whether it could.
     let lay: () -> Bool

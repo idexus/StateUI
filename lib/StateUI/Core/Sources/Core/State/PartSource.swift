@@ -11,8 +11,11 @@ protocol FollowingPart: AnyObject {
     /// Whether the source still stands.
     var isLive: Bool { get }
 
-    /// Takes what `owner` now holds of the part.
-    func follow(_ owner: any AnyStateStorage, landing: Bool)
+    /// Takes what `owner` now holds of the part, its record written.
+    func follow(_ owner: any AnyStateStorage, landing: Bool, in parts: Parts)
+
+    /// Takes what the part's model holds now, the model having said the part changes, and hears it again.
+    func heard(_ owner: any AnyStateStorage, in parts: Parts)
 }
 
 /// One part's source: the storage its users hold, and the road its value comes by.
@@ -30,6 +33,10 @@ final class PartSource<Value>: FollowingPart {
     /// Up while the owner lays its value on the source: that value is the owner's already.
     private let laying = Laying()
 
+    /// The object the part was last read from, where its road passes one: another is another model.
+    /// Design: docs/design/core/state.md#an-observable-model
+    private weak var model: AnyObject?
+
     var isLive: Bool { storage != nil }
 
     init(of road: PartRoad<Value>, in owner: any AnyStateStorage) {
@@ -43,16 +50,19 @@ final class PartSource<Value>: FollowingPart {
         _ = made.value
         made.origin = "\(name)\(road.identity)"
         storage = made
+        model = road.model(in: owner)
         if !DerivationScope.hold(made) { held = made }
 
-        guard road.follows else { return }
+        guard road.hearing != .nothing else { return }
 
         // Every other road a value comes in by ends at the owner: its word on the whole record, and one write.
         made.refuses = { [weak owner] value in owner.flatMap { road.refusal(of: value, in: $0) } }
-        made.keep = { [weak owner, laying] value in
+        made.keep = { [weak owner, laying, weak self] value in
             guard !laying.now, let owner else { return }
 
             _ = road.put(value, into: owner, as: .taken)
+            // An object's setter may take another value than it was handed: the source is sent to what it took.
+            if road.hearing == .object { self?.catchUp(owner, landing: false) }
         }
         made.partOf = PartTie(owner: owner, road: road)
     }
@@ -65,24 +75,53 @@ final class PartSource<Value>: FollowingPart {
         return storage
     }
 
-    func follow(_ owner: any AnyStateStorage, landing: Bool) {
-        guard road.follows else { return }
-
-        show(owner, landing: landing)
+    func follow(_ owner: any AnyStateStorage, landing: Bool, in parts: Parts) {
+        switch road.hearing {
+        case .owner:
+            show(owner, landing: landing)
+        case .object:
+            // The record may hold another object now: its part is heard from here on.
+            if catchUp(owner, landing: landing) { parts.hear(road, in: owner) }
+        case .nothing:
+            break
+        }
     }
 
-    /// Lays what `owner` holds of the part on the source where it differs - all a part that follows nothing is
-    /// ever shown by, as a build hands it on again.
-    func show(_ owner: any AnyStateStorage, landing: Bool) {
+    func heard(_ owner: any AnyStateStorage, in parts: Parts) {
+        guard isLive else { return }
+
+        catchUp(owner, landing: false)
+        parts.hear(road, in: owner)
+    }
+
+    /// Takes what the part's model holds now, where it differs - and, where the model is another object than the
+    /// one read last, at once and still whatever it holds: a new model begins where it stands. Answers whether
+    /// the model is another.
+    /// Design: docs/design/core/state.md#an-observable-model
+    @discardableResult
+    func catchUp(_ owner: any AnyStateStorage, landing: Bool) -> Bool {
+        let standing = road.model(in: owner)
+        let another = standing !== model
+
+        model = standing
+        show(owner, landing: landing || another, always: another)
+        return another
+    }
+
+    /// Lays what `owner` holds of the part on the source where it differs - or whatever it holds, where `always`
+    /// says - all a part that follows nothing is ever shown by, as a build hands it on again.
+    func show(_ owner: any AnyStateStorage, landing: Bool, always: Bool = false) {
         guard let storage, let now = road.get(owner) else { return }
-        if let same, same(storage.value, now) { return }
+        if !always, let same, same(storage.value, now) { return }
 
         lay(now, on: storage, landing: landing)
     }
 
-    /// The part was written by name: where the owner's record did not change the write is the part's all the
+    /// The part was written by name: where the write changed nothing of it, the write is the part's all the
     /// same, and what follows it wakes.
-    func written(since stamp: Int?) {
+    func written(since stamp: Int?, in owner: any AnyStateStorage) {
+        // An object's record is no owner's to follow: the source takes what the setter left.
+        if road.hearing == .object { catchUp(owner, landing: false) }
         guard let storage, storage.stamp == stamp else { return }
 
         lay(storage.value, on: storage, landing: false)

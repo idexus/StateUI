@@ -109,7 +109,7 @@ ProgressBarSample.swift 37bc1e09a569cf35
 PropertyReadsSample.swift e16e08fd0fa40d8a
 ReaderSample.swift ceca8c7001a22ce6
 RebuildSample.swift 68155193fabdfebd
-RecordEditingSample.swift c2ada660cdcf40f4
+RecordEditingSample.swift 0cdb2da8d9d598ea
 RefreshSample.swift 1e8ed69a8ec777bc
 RemovingRowSample.swift 8c8c4a4f214dcae1
 RowEditingSample.swift 597c6b048fd44bbd

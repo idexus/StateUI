@@ -5,6 +5,21 @@
 // is sent back in. A road holds no state, so the state's own storage may keep it.
 // Design: docs/design/core/state.md#parts-of-a-state
 
+import Observation
+
+/// Who says that a part changed.
+enum PartHearing {
+    /// The owner: every value its record takes is compared with what the part held.
+    case owner
+
+    /// An observable object on the road, which says a property of its own is about to change - and the owner,
+    /// where it comes to hold another object.
+    case object
+
+    /// Nobody: past an object that says nothing, or under a conversion's result.
+    case nothing
+}
+
 /// What a value sent along a road reaches its owner as.
 enum PartPut {
     /// The program's write, admitted as any write is.
@@ -27,21 +42,21 @@ class PartRoad<Value> {
     /// Which part it reaches, however written - what its source is found by.
     let identity: PartIdentity
 
-    /// Whether the owner hears every change of the part: not past an object, whose property changes unsaid.
-    let follows: Bool
+    /// Who says that the part changed.
+    let hearing: PartHearing
 
     /// The state itself.
-    init(follows: Bool) {
+    init(hearing: PartHearing) {
         path = nil
         identity = PartIdentity()
-        self.follows = follows
+        self.hearing = hearing
     }
 
     /// The part `step` reaches from `whole`.
-    init<Whole>(_ step: any Hashable & Sendable, from whole: PartRoad<Whole>, follows: Bool) {
+    init<Whole>(_ step: any Hashable & Sendable, from whole: PartRoad<Whole>, hearing: PartHearing) {
         path = .step(step, from: whole.path)
         identity = whole.identity.stepping(AnyHashable(step))
-        self.follows = follows
+        self.hearing = hearing
     }
 
     /// The part as `owner` holds it, read without recording; nil where a collection no longer has the element.
@@ -64,12 +79,17 @@ class PartRoad<Value> {
     func gone() -> Value {
         preconditionFailure("a state always has itself")
     }
+
+    /// The last object the road passes in `owner` - the model a part past it belongs to; nil where it passes none.
+    func model(in owner: any AnyStateStorage) -> AnyObject? {
+        nil
+    }
 }
 
 /// Where every road starts: the state itself, as its storage holds it.
 final class WholeRoad<Value>: PartRoad<Value> {
-    override init(follows: Bool) {
-        super.init(follows: follows)
+    override init(hearing: PartHearing) {
+        super.init(hearing: hearing)
     }
 
     override func get(_ owner: any AnyStateStorage) -> Value? {
@@ -93,11 +113,15 @@ final class PropertyRoad<Whole, Value>: PartRoad<Value> {
     init(_ keyPath: WritableKeyPath<Whole, Value> & Sendable, of whole: PartRoad<Whole>) {
         self.whole = whole
         self.keyPath = keyPath
-        super.init(keyPath, from: whole, follows: whole.follows)
+        super.init(keyPath, from: whole, hearing: whole.hearing)
     }
 
     override func get(_ owner: any AnyStateStorage) -> Value? {
         whole.get(owner)?[keyPath: keyPath]
+    }
+
+    override func model(in owner: any AnyStateStorage) -> AnyObject? {
+        whole.model(in: owner)
     }
 
     override func put(_ value: Value, into owner: any AnyStateStorage, as way: PartPut) -> Bool {
@@ -119,8 +143,8 @@ final class PropertyRoad<Whole, Value>: PartRoad<Value> {
     }
 }
 
-/// A property of an object: written straight into the object both sides hold, nothing put back - and nothing said
-/// when it changes, so no road past it follows.
+/// A property of an object: written straight into the object both sides hold, nothing put back. An observable
+/// object says when the property changes; past any other nothing is said, and no road follows.
 final class ObjectRoad<Whole, Value>: PartRoad<Value> {
     private let whole: PartRoad<Whole>
     private let keyPath: ReferenceWritableKeyPath<Whole, Value>
@@ -132,11 +156,17 @@ final class ObjectRoad<Whole, Value>: PartRoad<Value> {
     ) {
         self.whole = whole
         self.keyPath = keyPath
-        super.init(step, from: whole, follows: false)
+        // The object is heard where what holds it is: under nothing that follows, nothing is.
+        let observed = Whole.self is any Observable.Type && whole.hearing != .nothing
+        super.init(step, from: whole, hearing: observed ? .object : .nothing)
     }
 
     override func get(_ owner: any AnyStateStorage) -> Value? {
         whole.get(owner)?[keyPath: keyPath]
+    }
+
+    override func model(in owner: any AnyStateStorage) -> AnyObject? {
+        whole.get(owner).map { $0 as AnyObject }
     }
 
     override func put(_ value: Value, into owner: any AnyStateStorage, as way: PartPut) -> Bool {
@@ -168,7 +198,11 @@ final class ElementRoad<Whole: MutableCollection>: PartRoad<Whole.Element> where
         self.whole = whole
         self.index = index
         last = LastElement(standing)
-        super.init(index, from: whole, follows: whole.follows)
+        super.init(index, from: whole, hearing: whole.hearing)
+    }
+
+    override func model(in owner: any AnyStateStorage) -> AnyObject? {
+        whole.model(in: owner)
     }
 
     override func get(_ owner: any AnyStateStorage) -> Whole.Element? {

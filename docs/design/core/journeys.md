@@ -460,7 +460,9 @@ owner (`PartCandidate`): the parts of one owner are laid into one record, each
 over the one before, and every part read again - a record that cannot hold
 them all together is the conflict above. That record is what is asked, staged
 and committed, once, whatever the owner's type; the parts' sources are staged
-beside it and follow its commit.
+beside it and follow its commit. A part that is a property of an object has
+no record to be laid in: asking would write the object, so a way back into
+one is refused before anything is asked or written.
 
 A refusal leaves nothing written and wakes nobody: staging restores each
 state's value, what the host carries of it and what waited to be published,

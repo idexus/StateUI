@@ -158,7 +158,7 @@ public struct Binding<Value> {
         return LentPart(
             whole: LentWhole(owner: { [self] in storage }, reach: anyReach, record: { [read] in _ = read() },
                              derived: derived),
-            road: WholeRoad(follows: !derived))
+            road: WholeRoad(hearing: derived ? .nothing : .owner))
     }
 
     /// One property of the state - `$profile.name` - as a binding of its own.

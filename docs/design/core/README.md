@@ -173,8 +173,8 @@ and stand in the folder of the topic they serve, usually the type's own.
 
 ```text
   Core/State        @State and its storage, Binding and its parts,        state
-                    posting, kept state, @Environment, the @Observable
-                    warning
+                    posting, kept state, @Environment, the hearing of
+                    an @Observable model
   Core/Carried      what a carried value is: StateValue and its image,    state, cycle
                     the attachments, HostStorage's three copies
   Core/Journey      Journey and its lanes, the law on the image, the      journeys

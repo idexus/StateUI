@@ -10840,6 +10840,8 @@ enum Listings {
         """#,
         "RecordEditingSample": #"""
         // Sources/Samples/State/RecordEditingSample.swift
+        import Observation
+
         /// A record kept as a value.
         private struct Draft {
             var title = "Untitled"
@@ -10878,6 +10880,31 @@ enum Listings {
 
                     // The whole record written at once: both controls follow.
                     Button("Start over").onClicked { draft = Draft() }
+                }
+            }
+        }
+
+        /// A model of the kind another package ships: nothing of StateUI in it.
+        @MainActor @Observable
+        private final class Player {
+            var title = "Untitled"
+            var progress = 0.4
+        }
+
+        /// The properties of a model: the same form, lent the model's properties as a
+        /// record's fields are lent. What the model writes itself arrives too.
+        private struct LentPlayer: View {
+            @State private var player = Player()
+
+            var body: some View {
+                VStack {
+                    SectionTitle("A model of another package")
+                    DebugInfoLabel()
+
+                    DraftFields(title: $player.title, progress: $player.progress)
+
+                    // The model's own write, with nobody's binding in it: the slider is sent there.
+                    Button("The model plays on").onClicked { player.progress = player.progress < 0.9 ? 1 : 0.1 }
                 }
             }
         }
@@ -10933,6 +10960,8 @@ enum Listings {
         var body: some View {
             VStack {
                 LentDraft()
+
+                LentPlayer()
 
                 LiveTodos()
             }

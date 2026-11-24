@@ -385,6 +385,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   scale and rotation where a movement has got them to, whether it takes input and how assistive technology meets it.
   Its `id` may be kept and asked again with `window.presentation(_:)`, and `generation` tells one mounting of a view
   from the next.
+- **An `@Observable` model's properties are bindings.** A model another package owns is held in a `@State` as it
+  is - the deprecation warning on that line is gone - and `$player.title` is a `Binding<String>` to that property:
+  `TextField($player.title)`, `Slider($player.progress)`, a child's `@Binding`. The model's own writes are heard
+  while something shows the property, a reader of one property is built again for that property alone, a control's
+  report runs the setter once and stands at what the model kept, and after `player = ExternalPlayer()` the same
+  bindings edit the new model. A conversion of a model's property is read-only. An adapter of `@State` properties
+  copying an `@Observable` model is no longer needed; one following a delegate or a stream is.
 
 ### Fixed
 

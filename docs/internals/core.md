@@ -277,8 +277,8 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   state, each key read through the host's reader as its first state is made
   (`PersistentStore`, internal). *Application.* ([Kept state](../design/core/state.md#kept-state);
   [persistent state](../concepts/state-and-reactivity.md#persistent-state))
-- An `@Observable` model held in a `@State` is deprecated, since nothing arms
-  its tracking. ([An observable model](../design/core/state.md#an-observable-model))
+- An `@Observable` model held in a `@State` lends its properties as bindings,
+  each heard while something shows it. ([An observable model](../design/core/state.md#an-observable-model))
 
 ### Carried values
 

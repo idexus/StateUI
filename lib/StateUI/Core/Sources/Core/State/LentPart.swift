@@ -58,14 +58,14 @@ struct LentPart<Value> {
     func read() -> Value {
         let owner = whole.owner()
 
-        if !road.follows {
+        if road.hearing == .nothing {
             whole.record()
         } else if ReadScope.isOpen {
             source(in: owner).noteRead()
         }
         #if DEBUG
         // A handler's write built on a value gone is told by what it read of the owner.
-        if road.follows { HandlerRun.noteRead(of: owner) }
+        if road.hearing == .owner { HandlerRun.noteRead(of: owner) }
         #endif
         return road.get(owner) ?? road.gone()
     }
@@ -85,7 +85,7 @@ struct LentPart<Value> {
 
         guard road.put(value, into: owner, as: .written) else { return }
 
-        named?.written(since: stamp)
+        named?.written(since: stamp, in: owner)
     }
 
     /// The part's source in the owner as it stands: the state a control, a conversion or an engine takes.
@@ -104,7 +104,7 @@ struct LentPart<Value> {
     }
 
     private func source(in owner: any AnyStateStorage) -> State<Value>.Storage {
-        if !road.follows { silent() }
+        if road.hearing == .nothing { silent() }
         return owner.parts.source(of: road, in: owner)
     }
 
@@ -118,7 +118,8 @@ struct LentPart<Value> {
                 + "shows the value as built and nothing is written back. Convert the state to the part instead."
             : "\(part) reaches a property of an object and was handed to a control, a conversion or an engine. "
                 + "Nothing says when the property changes: it shows the value as built and nothing is written "
-                + "back. Hand the property's own state - `model.$name`, declared `@State` - or its value.")
+                + "back. Hand the property's own state - `model.$name`, declared `@State` - or its value, or "
+                + "make the class `@Observable`.")
     }
 }
 

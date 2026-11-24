@@ -61,6 +61,7 @@ final class ContractRoadsTests: XCTestCase {
 
         @Observable final class ObservedProfile {
             var name = ""
+            let serial = ""
         }
 
         final class Profile {
@@ -143,9 +144,15 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"try await Aim(ItemsView<Int>.self).scroll(to: "500")"#,
             open: "try await Aim(ItemsView<Int>.self).scroll(to: 500)"),
         Road(
-            name: "an @Observable model held in a state, whose writes would redraw nothing",
-            closed: "let held = State(wrappedValue: ObservedProfile()); _ = held",
-            open: "let held = State(wrappedValue: Profile()); _ = held",
+            name: "a property of an observable model nothing may write handed to a control",
+            closed: """
+                @State var held = ObservedProfile()
+                _ = TextField($held.serial)
+                """,
+            open: """
+                @State var held = ObservedProfile()
+                _ = TextField($held.name)
+                """,
             warned: true),
         Road(
             name: "a fact of the host's written by the application",

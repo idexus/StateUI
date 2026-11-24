@@ -173,11 +173,12 @@ other steps than its whole's keeps its place in the order instead.
 A road past an object - `$basket.note`, a class's property, or a struct's
 that holds a class - writes straight into the object both sides hold (Swift
 prefers that overload wherever both fit, and a key path handed as a value's
-is asked whether it is an object's). Nothing says when an object's property
-changes, so such a road follows nothing (`follows`): a read records the
-owner's own read, and what a property of a `@State`-declaring class reads.
-No part of a conversion's result follows either: the result is worked out,
-not kept.
+is asked whether it is an object's). Who says that a part changed is the
+road's `hearing`: the owner, for a part of its record; the object, where it is
+observable ([an observable model](#an-observable-model)); nobody past any
+other object - a read then records the owner's own read, and what a property
+of a `@State`-declaring class reads - and nobody under a conversion's result,
+which is worked out, not kept.
 
 ## A part's source
 
@@ -513,20 +514,56 @@ class declares `@State var note`.
 
 ## An observable model
 
-`@Observable` and a class of `@State` properties read as two spellings of one
-thing and are not. Both report writes, to different listeners. A `@State` calls
-the renderer; `@Observable` notifies whoever armed an observation scope around
-the read, and nothing here arms one. A write to such a model would leave the
-interface showing the old value with nothing failing anywhere. Holding one in a
-`@State` is therefore deprecated with a message naming the line - a warning,
-because no refusal can be written: an overload marked unavailable is passed over
-for the general `init(wrappedValue:)`, which fits every value, and the line
-compiles silently. `ContractRoadsTests` holds the warning, compiling that line
-with warnings as errors. A model declared elsewhere is bridged
-in the application by an adapter whose properties are `@State`: it copies the
-model's values inside `withObservationTracking` and again from its change
-handler, which arms the tracking anew - one way to tell a change, a write to a
-state, so only the views that read the copied value are built again.
+A model another package owns - Swift's `@Observable` - is held in a `@State`
+as it is, and a road past it is heard (`PartHearing.object`): the object says
+when a property of its own is about to change. Observation is no second way to
+say which body is built - a scope armed around a build merges every read made
+under it into that build's, so an ancestor would be built for what its
+descendants read. It is one more source of changes for a part's source, armed
+around the read of that one part alone.
+
+```text
+  a consumer takes the part's source      Parts.source -> hear
+        |
+        v
+  ObjectHearing, armed once               withObservationTracking { road.get(owner) }
+        |   the model says a property changes (before it does, on the writer's thread)
+        v
+  a job of the UI thread's, after the setter       ObjectHearing.spoke
+        |
+        v
+  the source takes what the model holds, as a      PartSource.heard: catchUp, then hear again
+  program's write is taken, and hears again
+```
+
+A hearing is armed only when something takes the part's source, and one
+hearing serves a part and a model: Observation hands back nothing to cancel
+with, so a hearing armed stays armed in the model until the model speaks, and a
+source that comes back before that finds it (`Parts.hearings`). It knows the
+table, the owner and the model weakly; spoken to with no source standing, it
+is dropped and nothing is armed again. Several writes of one turn are one
+hearing and one read, of the last.
+
+The source also takes what the model holds whenever it is asked for
+(`Parts.source`), so a conversion read straight after `model.progress = 0.5`,
+in the same handler, is worked out from it; the job that follows finds nothing
+to publish and only hears again.
+
+A write through the binding, and a control's report, run the property's setter
+once (`ObjectRoad.put`); the source is then sent to what the model kept, which
+is what a setter that rounds is heard by. A way back into a model's property
+is refused before the setter runs: an object has no record to lay the value in
+beforehand ([the way back](journeys.md#the-way-back)).
+
+The state coming to hold another object is the owner's write: the source reads
+the model its road passes now (`PartRoad.model`), and where that is another
+object it stands at the new model's value at once and still, whatever the old
+one held, and hears the new model. The hearing armed on the old model has been
+taken the place of: what the old model says afterwards changes nothing.
+
+Past an object that is not observable nothing is said, and no part follows;
+a `@State`-declaring class's own property is `object.$field`, never a second
+channel guessed from a key path.
 
 ## Sendable
 

@@ -51,26 +51,10 @@ private final class Cart {
 }
 
 /// A model of the kind another package ships: Swift's own `@Observable`,
-/// which reports its writes to an observation scope rather than to this
-/// library. Held here so the tests can measure that difference.
+/// which says its writes to whoever armed a hearing of one of its properties.
 @MainActor @Observable
 private final class ForeignCart {
     var note = ""
-}
-
-/// The handbook's bridge to it: what the interface reads, copied into a state
-/// inside an observation scope and again on each change.
-@MainActor
-private final class ForeignCartAdapter {
-    @State var note = ""
-
-    func follow(_ cart: ForeignCart) {
-        withObservationTracking {
-            note = cart.note
-        } onChange: { [weak self] in
-            Task { @MainActor in self?.follow(cart) }
-        }
-    }
 }
 
 /// A view that keeps a model rather than a value.
@@ -526,60 +510,16 @@ final class ModelStateTests: XCTestCase {
         XCTAssertTrue(Renderer.shared.needsRender)
     }
 
-    func testAnObservableWriteAsksForNothing() {
-        let cart = ForeignCart()
+    /// A write to an `@Observable` model nothing shows a property of asks for nothing: a hearing is armed
+    /// for a property a control, a reader or a conversion took, and for no other (`ObservedPartTests`).
+    func testAnObservableWriteNothingShowsAsksForNothing() {
+        let cart = State(ForeignCart())
         settled()
 
-        cart.note = "for later"
+        cart.wrappedValue.note = "for later"
 
-        XCTAssertFalse(Renderer.shared.needsRender, """
-            The write reaches the object and nobody else. `@Observable` \
-            notifies whoever armed an observation scope around the read, and \
-            nothing here arms one - so the interface would go on showing the \
-            old value with nothing failing anywhere. That silence is what the \
-            deprecation in Observable.swift names at the declaration, \
-            and this is the measurement it stands on.
-            """)
-    }
-
-    /// A model another package owns reaches the interface through an adapter of states: each change of the model is
-    /// copied as a state's write, which its readers hear - the next one too, the scope armed anew by the copy.
-    func testAnAdapterTellsEachChangeOfAnObservableModelAsAState() async throws {
-        let cart = ForeignCart()
-        let adapter = ForeignCartAdapter()
-        adapter.follow(cart)
-        let reader = reading { _ = adapter.note }
-        defer { _ = reader }
-        settled()
-
-        for note in ["for later", "for now"] {
-            cart.note = note
-            for _ in 0..<200 {
-                guard adapter.note != note else { break }
-                try await Task.sleep(for: .milliseconds(1))
-            }
-
-            XCTAssertEqual(adapter.note, note, "copied by the change handler")
-            XCTAssertTrue(Renderer.shared.needsRender, "a state's write, heard by the view reading it")
-            settled()
-        }
-    }
-
-    func testHoldingAnObservableModelIsSaidAtTheDeclaration() throws {
-        let refusals = try SourceTree.allSources()
-            .first { $0.path.hasSuffix("/Observable.swift") }
-
-        let text = try XCTUnwrap(refusals?.text, "Observable.swift is where this is said")
-
-        let declared = text.components(separatedBy: "public convenience init").count - 1
-        let deprecated = text.components(separatedBy: "@available(*, deprecated").count - 1
-
-        XCTAssertEqual(declared, 2, "both ways of writing one - @State and file scope")
-        XCTAssertEqual(deprecated, declared, """
-            Every initializer there exists to carry the sentence. One left \
-            without it takes an @Observable model silently, which is the whole \
-            thing this file is for.
-            """)
+        XCTAssertFalse(Renderer.shared.needsRender)
+        XCTAssertEqual(cart.storage.parts.count, 0, "nobody took a part of the model: nothing hears it")
     }
 
     /// Renders once, so that `needsRender` says something about what the test

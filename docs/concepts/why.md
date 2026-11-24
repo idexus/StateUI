@@ -105,15 +105,13 @@ struct ProfileCard: View {
   built, so `profile.visits += 1` builds again the bodies that read `visits`
   and none that read only `name`.
 
-**Deliberately rejected:** tracking Swift's `@Observable` models. An
-`@Observable` property notifies whoever armed an observation scope around its
-read, and StateUI arms none: its own record of what each body read already
-says which body to build again, property by property, so observation would be
-a second way to do one thing. An `@Observable` property also has no `$`
-binding a host could carry, and so no host channel, no journey and no engine
-wake. Holding an `@Observable` model in a `@State` compiles with a deprecation
-warning on that line, because its writes would leave the interface showing
-old values. A model another package owns is bridged by the application
+**Deliberately rejected:** Swift's Observation as what says which body is
+built. A scope armed around a body's build merges every read made under it
+into that body's, so each ancestor would be built for what its descendants
+read; StateUI's own record of what each body read says it property by
+property. A model another package owns is `@Observable` all the same, and is
+used as it is: its properties are lent as a record's fields are, each heard by
+a scope armed around the read of that one property alone
 ([Swift Observation](state-and-reactivity.md#swift-observation)).
 
 ## One kind of state, and its journey is part of it

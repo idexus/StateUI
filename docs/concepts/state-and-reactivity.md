@@ -156,17 +156,9 @@ property wrapper.
 
 ### Swift Observation
 
-Swift's `@Observable` and StateUI's `@State` notify different readers. StateUI
-does not open an Observation tracking scope around a view description, so a
-write to an `@Observable` property alone does not request a render. Holding an
-`@Observable` model in `@State` is deprecated because it looks reactive while
-its member writes leave the interface unchanged.
-
-Declare properties on a model you own with `@State`. When another package owns
-an `@Observable` type, bridge it with an adapter whose properties are `@State`:
-copy what the interface reads inside `withObservationTracking`, and in
-`onChange` copy again, which arms the one-shot tracking anew. Each copy is a
-write to a state, so only the views that read that property are built again.
+A model another package owns - Swift's `@Observable` - is held in a `@State`
+as it is, and its properties are lent as a record's fields are: `$player.title`
+is a `Binding<String>` to that property of whichever model the state holds.
 
 ```swift
 import Observation
@@ -174,30 +166,65 @@ import StateUI
 
 /// Another package's model.
 @MainActor @Observable
-final class ExternalModel {
+final class ExternalPlayer {
     var title = ""
     var progress = 0.0
 }
 
-@MainActor
-final class PlayerAdapter {
-    @State var title = ""
-    @State var progress = 0.0
+struct PlayerFields: View {
+    @Binding var title: String
+    @Binding var progress: Double
 
-    func follow(_ model: ExternalModel) {
-        withObservationTracking {
-            title = model.title
-            progress = model.progress
-        } onChange: { [weak self] in
-            Task { @MainActor in self?.follow(model) } // Observation tracking is one-shot.
+    var body: some View {
+        VStack {
+            TextField($title)
+            Slider($progress)
+        }
+    }
+}
+
+struct PlayerEditor: View {
+    @State private var player = ExternalPlayer()
+
+    var body: some View {
+        VStack {
+            PlayerFields(title: $player.title, progress: $player.progress)
+            Text($player.title)
+            Button("Another player").onClicked { player = ExternalPlayer() }
         }
     }
 }
 ```
 
-The views read the adapter, never the model. Start following from the lifetime
-owner - an action or `.onAppearing` - and let the adapter go when its element
-leaves; the weak reference ends the following with it.
+`PlayerFields` is the form a record's fields take: it does not know whether it
+edits a value or a model.
+
+- **The model's own writes arrive.** While a control, a conversion, an engine
+  or a reading body holds a property's binding, StateUI hears that property:
+  `player.progress = 0.5`, written by anything, sends the slider there as a
+  program's write does. A reader of the title is built again when the title
+  changes and not when the progress does. Nothing is heard for a property
+  nothing shows.
+- **A control's report runs the setter once,** and the control then stands at
+  what the model kept: a setter that rounds 0.56 to 0.6 leaves the slider at
+  0.6. A property the setter changed besides tells its own receivers.
+- **Read it through the binding to be told.** `Text($player.title)` and a
+  child's `@Binding var title` follow the property. `Text(player.title)`,
+  read off the `@State`, is a read of which model the state holds, and is
+  built again only when that model is replaced.
+- **Another model is another model.** After `player = ExternalPlayer()` the
+  same bindings edit the new model, the controls stand where it stands at
+  once, and nothing the old model says afterwards reaches them.
+- **A conversion of a model's property is read-only.** `$player.progress
+  .convert { $0 * 100 }` follows the property; a way back into it is refused,
+  because asking about a write beforehand would have to write the object.
+  Edit the property through its own binding.
+
+The model's reads and writes are the UI thread's, as `@MainActor @Observable`
+says. A property marked `@ObservationIgnored`, or a getter that reads nothing
+observed, tells nobody when it changes: a control handed it shows the value as
+built. A model that speaks another way - a delegate, a stream, commands - is
+followed by a class of `@State` properties the application writes from it.
 
 ## Borrowing with `@Binding`
 
@@ -423,12 +450,11 @@ For a model held in state, the two spellings have different owners:
 - `profile.$name` is the model property's own state: a control takes it and
   the host carries it;
 - `$profile.name` reaches the property through the state that holds the
-  model, whichever model that is. It reads, writes and posts. Nothing says
-  when a property of an object changes, so a control handed it shows the
-  value as it was built and writes nothing back.
-
-A value StateUI does not own reaches a control through a class of `@State`
-fields that follows it, as [State in a class](#state-in-a-class) shows.
+  model, whichever model that is. It reads, writes and posts. Where the
+  model is `@Observable`, the property is heard and a control takes it
+  ([Swift Observation](#swift-observation)); nothing says when a property of
+  any other object changes, so a control handed that shows the value as it
+  was built and writes nothing back.
 
 ### A state an element reads itself
 
