@@ -43,6 +43,30 @@ final class MotionRunTests: XCTestCase {
         XCTAssertEqual(run.outcome, .superseded)
     }
 
+    /// EVERY WORD OF A HOST'S IS ONE RESULT, both ways: each outcome a host can say crosses as its own result.
+    func testEveryOutcomeOfAHostsCrossesAsItsOwnResult() {
+        for outcome in HostMotionOutcome.every {
+            let run = MotionRun()
+            XCTAssertTrue(HostBoundary.complete(Renderer.shared.book { run.land($0) }, as: outcome))
+            XCTAssertEqual(run.outcome, outcome.result, "\(outcome)")
+        }
+
+        XCTAssertEqual(
+            HostMotionOutcome.every.map(MotionRun.code(of:)), HostMotionOutcome.every.indices.map(Double.init),
+            "an outcome crosses as its place among them all")
+    }
+
+    /// A WORD NO RESULT ANSWERS TO IS NEVER A SUCCESS: an answer with a number nothing codes, or with none, ends the
+    /// movement as detached and is said - it is not read as reached.
+    func testAnAnswerNothingCodesIsNoSuccess() {
+        for answer in [[PropValue.number(99)], [.number(-1)], [.string("done")], []] {
+            let run = MotionRun()
+            run.land(.finished(answer))
+            XCTAssertEqual(run.outcome, .detached, "\(answer)")
+        }
+        XCTAssertTrue(hasComplained("A movement was answered by a word no result answers to"))
+    }
+
     /// A waiter whose task is cancelled stops waiting at once with `CancellationError`; another waiting for the same
     /// movement waits on, and hears its end. The movement itself is not ended by it.
     func testACancelledWaiterStopsAloneAndTheMovementGoesOn() async throws {

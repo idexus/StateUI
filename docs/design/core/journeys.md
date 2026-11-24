@@ -172,7 +172,9 @@ Every movement ends once, and `MotionRun.result()` answers how:
   .reached(.animated)                     it traveled there
   .reached(.immediate(reason))            put there at once: there already, a
                                           motion that does not animate, less
-                                          motion asked for
+                                          motion asked for, no value to begin
+                                          from, nothing leading from the one
+                                          value to the other
   .superseded                             a newer destination, a snap, the
                                           user's hand
   .stopped                                `stop()`
@@ -186,12 +188,16 @@ Every movement ends once, and `MotionRun.result()` answers how:
   .notStarted(.incompatibleAnimator)      an engine's state takes no motion
   .notStarted(.inactiveOwner)             the handler asking was superseded
   .notStarted(.readOnlyDerived)           a derived state with no way back
+  .notStarted(.unsupportedProperty)       the platform shows no such property
 ```
 
 The host says how a run ended as a `HostMotionOutcome` through
 `HostBoundary.complete(_:as:)`, after it applied the run's last frame; the
 core answers `.detached` itself as a channel closes, and every `.notStarted`
-before anything is booked. `.reached` is the boundary's word that the last
+before anything is booked. An outcome crosses as its place among every outcome
+a host can say (`HostMotionOutcome.every`, `MotionRun.code`), each one its own
+result; an answer no result answers to - a number nothing codes, or none - is
+never a success: the movement ends `.detached`, and it is said. `.reached` is the boundary's word that the last
 sample was applied, not a frame seen on the glass.
 
 Each waiter waits under a number of its own. A task cancelled while it waits

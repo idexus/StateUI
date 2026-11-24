@@ -399,6 +399,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **An answer no result answers to is never read as reached.** A movement answered by a host with a number nothing
+  codes, or with none, ended as `.reached(.animated)`; it ends `.detached`, and is said. `MotionImmediateReason`
+  gains `.noStartingValue` and `.notInterpolated`, `MotionRefusal` gains `.unsupportedProperty`, and a host says
+  the first two as `HostMotionOutcome.immediate`.
 - **Return takes the keyboard down on iOS and Android.** A field submitted by a return that says Done, Go or
   Search, or that says nothing of its own, gives up an on-screen keyboard, as `SubmitLabel` now says: on iOS no
   return did, and a page with no scroller left no way to close the keyboard. Next hands it on, as before; Send

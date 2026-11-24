@@ -186,7 +186,7 @@ Every movement ends exactly once:
 | Result | Meaning |
 | --- | --- |
 | `.reached(.animated)` | it traveled to its destination |
-| `.reached(.immediate(reason))` | it was put there at once: it stood there already, its motion does not animate, or the user asks for less motion |
+| `.reached(.immediate(reason))` | it was put there at once: it stood there already, its motion does not animate, the user asks for less motion, nothing said where it stood, or nothing leads from the one value to the other |
 | `.superseded` | a newer destination, a snap or the user's hand took the value |
 | `.stopped` | `stop()` ended it |
 | `.detached` | nothing shows the state any more |

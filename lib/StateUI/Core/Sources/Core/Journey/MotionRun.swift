@@ -50,18 +50,26 @@ public final class MotionRun {
         if awaited.end(result) { Self.open -= 1 }
     }
 
-    /// The host's answer to the waiter this run was booked under.
+    /// Ends it as a host's reply says: how the run ended, by its number. A reply no result answers to - a
+    /// number nothing codes, or none - is no success: the movement ends detached, and it is said.
+    /// Design: docs/design/core/journeys.md#a-movements-result
     func land(_ reply: Reply) {
         switch reply {
         case .finished(let values):
-            end(values.first?.number.flatMap(Self.result(coded:)) ?? .reached(.animated))
+            guard let result = values.first?.number.flatMap(Self.result(coded:)) else {
+                complain("A movement was answered by a word no result answers to (\(values)): it ends as "
+                    + "detached, never as reached. A host answers a movement with `HostBoundary.complete`.")
+                return end(.detached)
+            }
+            end(result)
         case .failed, .cancelled:
             // The host went, or the application's end took the waiter: nothing shows the state.
             end(.detached)
         }
     }
 
-    /// An outcome as the number a host's answer carries, and back.
+    /// The number an outcome crosses as: its place among every outcome a host can say - written out, so an outcome
+    /// added is one the compiler asks for here, and `MotionRunTests` holds it to its place.
     static func code(of outcome: HostMotionOutcome) -> Double {
         switch outcome {
         case .animated: 0
@@ -71,19 +79,15 @@ public final class MotionRun {
         case .superseded: 4
         case .stopped: 5
         case .detached: 6
+        case .immediate(.noStartingValue): 7
+        case .immediate(.notInterpolated): 8
         }
     }
 
+    /// The result a number stands for, or nil for one nothing codes.
     private static func result(coded code: Double) -> MotionResult? {
-        switch code {
-        case 0: .reached(.animated)
-        case 1: .reached(.immediate(.alreadyAtDestination))
-        case 2: .reached(.immediate(.motionDisabled))
-        case 3: .reached(.immediate(.reducedMotion))
-        case 4: .superseded
-        case 5: .stopped
-        case 6: .detached
-        default: nil
-        }
+        guard let place = Int(exactly: code), HostMotionOutcome.every.indices.contains(place) else { return nil }
+
+        return HostMotionOutcome.every[place].result
     }
 }

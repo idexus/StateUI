@@ -19,6 +19,12 @@
     /// The channel's last receiver left.
     case detached
 
+    /// Every outcome a host can say, in the order they cross.
+    static let every: [HostMotionOutcome] = [
+        .animated, .immediate(.alreadyAtDestination), .immediate(.motionDisabled), .immediate(.reducedMotion),
+        .superseded, .stopped, .detached, .immediate(.noStartingValue), .immediate(.notInterpolated),
+    ]
+
     /// What a waiter is answered.
     var result: MotionResult {
         switch self {
