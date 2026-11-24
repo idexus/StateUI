@@ -50,7 +50,8 @@ extension Renderer {
         guard binding.mode != .out,
               binding.kind == .text || binding.kind == .plain || binding.kind == .feed,
               let storage = storage(of: binding.state),
-              storage.door == binding.kind
+              storage.door == binding.kind,
+              !storage.renewed
         else { return false }
 
         let mask: UInt64
@@ -96,6 +97,7 @@ extension Renderer {
               let storage = storage(of: binding.state),
               storage.door == binding.kind,
               !storage.engineAnimates,
+              !storage.renewed,
               let bytes = board.whole(binding.state)
         else { return false }
 

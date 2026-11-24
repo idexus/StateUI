@@ -415,6 +415,45 @@ final class InteractionSessionsTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: panel)).value, [240], "where the new model stands")
     }
 
+    /// THE SAME WHERE NOTHING OF THE VALUE CHANGES: a hand that took the value and has not moved it, another model
+    /// holding that very value - the hold ends all the same, and the move that follows writes nothing.
+    func testAHandBegunOnOneModelLetsGoOfAnotherThatStandsAlike() throws {
+        let deck = State(wrappedValue: Deck(offset: 120))
+        bench.mounted {
+            Rectangle()
+                .width(100)
+                .height(80)
+                .translationX(deck.projectedValue.offset)
+                .interaction(
+                    .value(deck.projectedValue.offset, input: .translation(.horizontal))
+                        .range(0...240).snaps([120]).release(.nearest(self.linear)).programWrites(.deferLatest))
+                .node
+        }
+        let (panel, runtime) = (try XCTUnwrap(bench.element(.rectangle)), try XCTUnwrap(bench.runtime))
+
+        bench.hand(.began, on: panel)
+        XCTAssertTrue(runtime.interactions.holds(panel))
+
+        let new = Deck(offset: 120)
+        deck.wrappedValue = new
+        bench.cycle()
+        XCTAssertFalse(runtime.interactions.holds(panel), "the hold was the old model's, whatever it held")
+
+        bench.hand(.changed, moved: Point(x: 90, y: 0), on: panel)
+        bench.hand(.ended, on: panel)
+        bench.frames(30)
+        XCTAssertEqual(new.writes, 0, "the gesture begun on the old model wrote the new")
+        XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: panel)).value, [120])
+
+        // A hand that begins now is the new model's.
+        bench.hand(.began, on: panel)
+        bench.hand(.changed, moved: Point(x: 100, y: 0), on: panel)
+        XCTAssertTrue(runtime.interactions.holds(panel), "a hand begun on the new model holds it")
+        bench.hand(.ended, on: panel)
+        bench.frames(30)
+        XCTAssertEqual(new.offset, 240)
+    }
+
     /// A WRITE OF THE PROGRAM AND THE HAND SHARE THE VALUE: sent to the middle by a write and caught on its way, the
     /// panel is taken where it is shown, and let go it comes onto a snap from there.
     func testAProgramsJourneyIsCaughtByTheHandOnAnyView() throws {

@@ -394,8 +394,8 @@ final class ObservedPartTests: XCTestCase {
         XCTAssertEqual([second.progress, Double(second.writes.progress)], [0.9, 0], "the second kept its own")
         XCTAssertEqual(journey(ties.slider)?.value, 0.9, "and the slider stands where the second does")
 
-        Renderer.shared.board.cycle(now: 0, reducesMotion: false)
-        _ = Renderer.shared.board.dirty()
+        // The host's cycle: it reads this side's writes and hears that the value is another model's.
+        _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
         dragged(ties.slider, to: 0.3)
         XCTAssertEqual(second.progress, 0.3, "the user's report reached the model it was made on")
         XCTAssertEqual([third.progress, Double(third.writes.progress)], [0.5, 0], "the third kept its own")
@@ -415,6 +415,28 @@ final class ObservedPartTests: XCTestCase {
 
         XCTAssertTrue(hasComplained("was written off the UI thread"))
         XCTAssertEqual(source.value, 0.7, "read all the same, the write being done by then")
+    }
+
+    /// WHAT THE HOST SAYS BEFORE IT HEARD OF THE NEW MODEL IS THE OLD ONE'S: a report made between the swap and
+    /// the cycle that tells the host is refused - the two models holding the same, too - and once the host was
+    /// told, the control's report is the user's on the model it shows.
+    func testAReportMadeBeforeTheHostHeardOfTheNewModelIsRefused() throws {
+        let (player, renders) = (State(Player(title: "same")), Renders())
+        let ties = try form(over: player, Counts(), renders)
+        let image = try XCTUnwrap(Renderer.shared.storage(of: ties.field))
+        let field = HostStateBinding(
+            state: ties.field, mode: .inOut, kind: try XCTUnwrap(image.door), laneKind: image.laneKind)
+        let new = Player(title: "same")
+
+        player.wrappedValue = new
+        XCTAssertFalse(
+            HostBoundary.report(.string("late"), through: field, origin: .user),
+            "said of the old model: the host has not heard of the new one")
+        XCTAssertEqual([new.title, String(new.writes.title)], ["same", "0"])
+
+        _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
+        XCTAssertTrue(HostBoundary.report(.string("typed"), through: field, origin: .user))
+        XCTAssertEqual(new.title, "typed", "told of the new model, the control's report is the user's on it")
     }
 
     // MARK: - Who hears, and for how long

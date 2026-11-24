@@ -167,6 +167,18 @@ final class CycleBoard {
         UIThreadExecutor.shared.askForTurn()
     }
 
+    /// Marks `lanes` of a value as written though no byte of them moved: the host reads it at the next cycle.
+    func mark(_ storage: HostStorage, lanes: UInt64) {
+        if cycling {
+            storage.dirty |= lanes
+            return
+        }
+
+        storage.pending = storage.pending ?? storage.image
+        storage.pendingMask |= lanes
+        UIThreadExecutor.shared.askForTurn()
+    }
+
     /// Takes in what the host wrote: the named lanes only, their dirty bits cleared;
     /// with `keepsUnread`, none written since the host last read it. Answers the
     /// lanes laid. A report naming every lane may change the value's length.

@@ -158,14 +158,19 @@ final class HostStorage: NamedState {
         if let id = Int(exactly: completion), id != 0 { HostBoundary.complete(id, as: .detached) }
     }
 
-    /// Whether the value came to be another model's since the host last read it.
+    /// Whether the value came to be another model's since the host last read it: what the host says of it
+    /// until it is told speaks of the model before, and is refused.
     /// Design: docs/design/core/state.md#an-observable-model
     var renewed = false
 
-    /// The value is another model's from here on: its movement ends, and the host is told.
+    /// The value is another model's from here on: its movement ends, and a host that reads it is told with its
+    /// next crossing - which this makes one, where no lane moved.
     func renew() {
         detachRun()
+        guard number != nil else { return }
+
         renewed = true
+        Renderer.shared.board.mark(self, lanes: 1)
     }
 
     /// Whether an engine of the application's animates this journey, which the host

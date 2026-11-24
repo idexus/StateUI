@@ -565,7 +565,12 @@ movement of the part hears `.detached` - where the new model stands exactly
 where the old one was going as well - and the cycle's next change of the
 state says `renewed`, on which the host ends its animation unanswered and
 every hand holding the state lets go
-([a write of the program](../host/interaction.md#a-write-of-the-program)). A
+([a write of the program](../host/interaction.md#a-write-of-the-program)).
+That change crosses whether or not a lane moved - two models may hold the
+same - and until it has, whatever the host reports of the state speaks of the
+model before and is refused (`Renderer.hostReported`): a gesture's word made
+before the swap and committed with the next frame writes nothing. A report
+made once the host was told is the user's on the model the control shows. A
 setter that puts another model in its own place is the same case, met inside
 a write: what was written went to the model it was written to, and the new
 one keeps what it held.
