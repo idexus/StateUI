@@ -389,7 +389,7 @@ one way it can be:
 ```text
   value       by ==, opened on the first value's type
   borrowed    a @Binding by the storage it lends and the part of it
-              (StatePart), never by the value in it
+              (PartPath), never by the value in it
   box         a @State or declared @Aim by the storage/box held after adoption
   aim handed  by the box it aims through, never adopted
   slot        an @Environment by the object it resolved to

@@ -86,8 +86,11 @@ extension Differ {
         if !node.describedReads.isEmpty {
             let reads = node.describedReads
             node.describedReads = []
+            // What the read makes - the source of a field it was handed - the element holds, as a body's is held.
             ReadScope.collect(into: &pass.ownReads) {
-                for read in reads { read(&node) }
+                DerivationScope.collect(into: &pass.derived) {
+                    for read in reads { read(&node) }
+                }
             }
             pass.reads.formUnion(pass.ownReads)
 

@@ -833,7 +833,6 @@ swift.conformance StandardMenu: Swift.Equatable
 swift.conformance StandardMenu: Swift.Hashable
 swift.conformance StandardMenu: Swift.Sendable
 swift.conformance State: Swift.Sendable
-swift.conformance StatePart: Swift.Sendable
 swift.conformance StateUIError: Swift.CustomStringConvertible
 swift.conformance StateUIError: Swift.Equatable
 swift.conformance StateUIError: Swift.Error
@@ -10180,8 +10179,6 @@ swift.method SplitView.width(_:): @MainActor func width(_ state: Binding<Double>
 swift.method SplitView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Stack.spacing(_:): @MainActor func spacing(_ state: Binding<Double>) -> Self.Modified
 swift.method StackProperties.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
-swift.method StatePart.post(_:): nonisolated func post(_ transform: @escaping @Sendable (Value) -> Value)
-swift.method StatePart.post(_:): nonisolated func post(_ value: Value)
 swift.method Stepper.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Stepper.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Stepper.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -13087,7 +13084,6 @@ swift.property SplitView.body: @MainActor var body: Never { get }
 swift.property StandardMenu.description: var description: String { get }
 swift.property State.projectedValue: @MainActor var projectedValue: Binding<Value> { get }
 swift.property State.wrappedValue: @MainActor var wrappedValue: Value { get set }
-swift.property StatePart.wrappedValue: @MainActor var wrappedValue: Value { get nonmutating set }
 swift.property StateUIError.description: var description: String { get }
 swift.property Stepper.body: @MainActor var body: Never { get }
 swift.property StyleKey.name: var name: String { get }
@@ -13283,7 +13279,6 @@ swift.struct Slider: @MainActor struct Slider
 swift.struct Space: @MainActor struct Space
 swift.struct Spinner: @MainActor struct Spinner
 swift.struct SplitView: @MainActor struct SplitView
-swift.struct StatePart: @MainActor @dynamicMemberLookup struct StatePart<Value>
 swift.struct Statements: @MainActor struct Statements<each Part> where repeat each Part : Views
 swift.struct Stepper: @MainActor struct Stepper
 swift.struct StyleKey: struct StyleKey<Target> where Target : StyleTarget
@@ -13319,14 +13314,11 @@ swift.struct WindowGroup: @MainActor struct WindowGroup
 swift.struct WindowKind: struct WindowKind<Value>
 swift.struct Windows: @MainActor struct Windows
 swift.struct ZStack: @MainActor struct ZStack
-swift.subscript Binding.subscript(_:): @MainActor subscript(index: Value.Index) -> StatePart<Value.Element> { get }
-swift.subscript Binding.subscript(dynamicMember:): @MainActor subscript<Subject>(dynamicMember keyPath: any ReferenceWritableKeyPath<Value, Subject> & Sendable) -> StatePart<Subject> { get }
-swift.subscript Binding.subscript(dynamicMember:): @MainActor subscript<Subject>(dynamicMember keyPath: any WritableKeyPath<Value, Subject> & Sendable) -> StatePart<Subject> { get }
+swift.subscript Binding.subscript(_:): @MainActor subscript(index: Value.Index) -> Binding<Value.Element> { get }
+swift.subscript Binding.subscript(dynamicMember:): @MainActor subscript<Subject>(dynamicMember keyPath: any ReferenceWritableKeyPath<Value, Subject> & Sendable) -> Binding<Subject> { get }
+swift.subscript Binding.subscript(dynamicMember:): @MainActor subscript<Subject>(dynamicMember keyPath: any WritableKeyPath<Value, Subject> & Sendable) -> Binding<Subject> { get }
 swift.subscript LayoutSubviews.subscript(_:): subscript(index: Int) -> LayoutSubview<ID> { get }
 swift.subscript LayoutSubviews.subscript(id:): subscript(id id: ID) -> LayoutSubview<ID>? { get }
-swift.subscript StatePart.subscript(_:): @MainActor subscript(index: Value.Index) -> StatePart<Value.Element> { get }
-swift.subscript StatePart.subscript(dynamicMember:): @MainActor subscript<Subject>(dynamicMember keyPath: any ReferenceWritableKeyPath<Value, Subject> & Sendable) -> StatePart<Subject> { get }
-swift.subscript StatePart.subscript(dynamicMember:): @MainActor subscript<Subject>(dynamicMember keyPath: any WritableKeyPath<Value, Subject> & Sendable) -> StatePart<Subject> { get }
 swift.type.method Application.register(): @MainActor static func register()
 swift.type.method ApplicationBuilder.buildExpression(_:): @MainActor static func buildExpression<Declared>(_ scene: Declared) -> ApplicationBuilder.Declared where Declared : Scene
 swift.type.method ApplicationBuilder.buildFinalResult(_:): @MainActor static func buildFinalResult(_ declared: ApplicationBuilder.Declared) -> Scenes

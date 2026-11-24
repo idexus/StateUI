@@ -365,8 +365,8 @@ paths, and `Double` the parameters of one axis. An axis is a degree of freedom t
 hand or the program moves on its own - how far a ring is turned, how near it
 stands; how many dimensions the layout has is the arithmetic's, which may
 read one axis for several things. The element wears all its parameters, one
-lane an axis in the order `axes` names them: a part of a state is never
-carried, so one state is one channel however many axes it has.
+lane an axis in the order `axes` names them: one state is one channel
+however many axes it has.
 
 An axis the hand moves is moved alone: the arithmetic is handed the parameters
 as their channel shows them, each axis a hand holds where it holds it, a snap

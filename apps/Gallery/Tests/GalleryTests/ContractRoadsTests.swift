@@ -465,66 +465,80 @@ final class ContractRoadsTests: XCTestCase {
             closed: "struct Lamps: AppliedProperties {}",
             open: "struct Lamps {}"),
         Road(
-            name: "a part of a state followed by an engine",
+            name: "a field of a record followed by an engine",
             closed: """
                 struct Room { var width = 0.0 }
                 @State var room = Room()
-                _ = Text("x").engine(following: $room.width) { _ in }
+                _ = Text("x").engine(following: room.width) { _ in }
                 """,
             open: """
-                @State var width = 0.0
-                _ = Text("x").engine(following: $width) { _ in }
+                struct Room { var width = 0.0 }
+                @State var room = Room()
+                _ = Text("x").engine(following: $room.width) { _ in }
                 """),
         Road(
-            name: "a part of a state followed by a motion layout",
+            name: "a field of a record followed by a motion layout",
             closed: """
+                struct Room { var width = 0.0 }
+                @State var phase = 0.0
+                @State var room = Room()
+                _ = MotionLayout([1], parameters: $phase) { Text("\\($0)") } placements: { _, _ in [] }
+                    .following(room.width)
+                """,
+            open: """
                 struct Room { var width = 0.0 }
                 @State var phase = 0.0
                 @State var room = Room()
                 _ = MotionLayout([1], parameters: $phase) { Text("\\($0)") } placements: { _, _ in [] }
                     .following($room.width)
-                """,
-            open: """
-                @State var phase = 0.0
-                @State var width = 0.0
-                _ = MotionLayout([1], parameters: $phase) { Text("\\($0)") } placements: { _, _ in [] }
-                    .following($width)
                 """),
         Road(
-            name: "a part of a state on a journey",
+            name: "a position of a list on a journey",
             closed: """
+                @State var names = ["a", "b"]
+                _ = $names[1].journey
+                """,
+            open: """
                 @State var levels = [0.2, 0.5]
                 _ = $levels[1].journey
-                """,
-            open: """
-                @State var level = 0.5
-                _ = $level.journey
                 """),
         Road(
-            name: "a part of a state driving a property",
+            name: "a field of a record driving a property",
             closed: """
+                struct Room { var name = "" }
+                @State var room = Room()
+                _ = Text("x").minimumWidth($room.name)
+                """,
+            open: """
                 struct Room { var width = 0.0 }
                 @State var room = Room()
                 _ = Text("x").minimumWidth($room.width)
-                """,
-            open: """
-                @State var width = 0.0
-                _ = Text("x").minimumWidth($width)
                 """),
         Road(
-            name: "a part of a state converted",
+            name: "a field of a record converted",
             closed: """
+                struct Door { var open = false }
+                struct Room { var door = Door() }
+                @State var room = Room()
+                _ = $room.door.convert { $0 }
+                """,
+            open: """
                 struct Room { var width = 0.0 }
                 @State var room = Room()
                 _ = $room.width.convert { $0 * 2 }
-                """,
-            open: """
-                @State var width = 0.0
-                _ = $width.convert { $0 * 2 }
                 """),
         Road(
-            name: "a part of a state lent to a child borrowing a whole state",
+            name: "a field of a record lent to a child",
             closed: """
+                struct Room { var width = 0.0 }
+                struct NameRow: View {
+                    @Binding var name: String
+                    var body: some View { TextField($name) }
+                }
+                @State var room = Room()
+                _ = NameRow(name: $room.width)
+                """,
+            open: """
                 struct Room { var name = "" }
                 struct NameRow: View {
                     @Binding var name: String
@@ -532,68 +546,47 @@ final class ContractRoadsTests: XCTestCase {
                 }
                 @State var room = Room()
                 _ = NameRow(name: $room.name)
-                """,
-            open: """
-                struct NameRow: View {
-                    @Binding var name: String
-                    var body: some View { TextField($name) }
-                }
-                @State var name = ""
-                _ = NameRow(name: $name)
                 """),
         Road(
             name: "closures taken for a state",
-            closed: "_ = Slider(StatePart(get: { 0.5 }, set: { _ in }))",
+            closed: "_ = Slider(Binding(get: { 0.5 }, set: { _ in }))",
             open: """
                 @State var level = 0.5
                 _ = Slider($level)
                 """),
         Road(
-            name: "a part of a state handed to a control",
+            name: "a field nothing may write handed to a control",
             closed: """
-                struct Contact { var name = "" }
+                struct Contact { let name = "" }
                 @State var contact = Contact()
                 _ = TextField($contact.name)
                 """,
             open: """
-                @State var name = ""
-                _ = TextField($name)
+                struct Contact { var name = "" }
+                @State var contact = Contact()
+                _ = TextField($contact.name)
                 """),
         Road(
-            name: "a part of a state shown as a channel",
+            name: "a value worked out of a record shown as a channel",
             closed: """
+                struct Contact { var name = ""; var shout: String { name.uppercased() } }
+                @State var contact = Contact()
+                _ = Text($contact.shout)
+                """,
+            open: """
                 struct Contact { var name = "" }
                 @State var contact = Contact()
                 _ = Text($contact.name)
-                """,
-            open: """
-                struct Contact { var name = "" }
-                @State var contact = Contact()
-                _ = Text(contact.name)
                 """),
         Road(
-            name: "a part of a state worn by a property wrapper",
-            closed: """
-                struct NameRow: View {
-                    @StatePart var name: String
-                    var body: some View { Text(name) }
-                }
-                """,
-            open: """
-                struct NameRow: View {
-                    let name: StatePart<String>
-                    var body: some View { Text(name.wrappedValue) }
-                }
-                """),
-        Road(
-            name: "an element of an array of values edited through a part",
+            name: "a whole list handed to a control of one position",
             closed: """
                 @State var done = [false, true]
-                _ = CheckBox($done[0])
+                _ = CheckBox($done)
                 """,
             open: """
                 @State var done = [false, true]
-                _ = CheckBox(done[0]).onToggled { done[0] = $0 }
+                _ = CheckBox($done[0])
                 """),
     ]
 

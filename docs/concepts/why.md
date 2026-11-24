@@ -45,7 +45,7 @@ travels to each new one ([Motion and journeys](motion-and-journeys.md)); and
 what the platform reports lands on the same state. Every property that crosses
 to the host as it is offers both paths, because each has the same shape; one
 the library translates to the host's shape takes the state alone
-([Two words and a part](#two-words-and-a-part-state-binding-statepart)). The
+([Two words](#two-words-state-and-binding)). The
 value alone stays where no host can be handed it as it is - a brush's
 gradient, a picture - where a change makes the native control anew, and for a
 button's role, which hands the window's Return and Escape to the buttons it
@@ -130,24 +130,22 @@ declared journey type, and an engine woken by what it reads. Each would double
 every API that takes a state, and where a state is used already says what it
 is.
 
-## Two words and a part: `@State`, `@Binding`, `StatePart`
+## Two words: `@State` and `@Binding`
 
 One rule names how a view holds a value:
 
 - `@State` owns the value and manages its state;
-- `@Binding` borrows a whole state, with the host's reactive channel;
-- a `StatePart` - `$mix.volume`, `$levels[1]` - is one property or element of
-  a state, read and written through the whole, and nothing in the library
-  takes it.
+- `@Binding` borrows a state, with the host's reactive channel: the whole of
+  it, or one part - a property, `$mix.volume`, or a position, `$levels[1]`.
 
 Every member takes a value, which a body reads, or a `Binding`, which the
-host carries - `Text(name)` reads, `Text($name)` is the channel. A
-part is neither, so it reaches no control
-([Editing a record: two ways](state-and-reactivity.md#editing-a-record-two-ways)):
+host carries - `Text(name)` reads, `Text($name)` is the channel
+([Editing a record: three ways](state-and-reactivity.md#editing-a-record-three-ways)):
 
 ```swift
-final class Mix {
-    @State var volume = 0.5
+struct Mix {
+    var volume = 0.5
+    var balance = 0.0
 }
 
 struct Mixer: View {
@@ -156,8 +154,8 @@ struct Mixer: View {
 
     var body: some View {
         VStack {
-            Slider(mix.$volume)     // the field's own state, carried by the host
-            Slider($master)         // carried by the host, on a journey
+            Slider($mix.volume)     // one field of the record, carried by the host
+            Slider($master)         // a state of its own, carried by the host
         }
         .engine(following: $master) { _ in }
     }
@@ -167,16 +165,15 @@ struct Mixer: View {
 - **The road is the type's.** A `Binding` rides the host's channel, has a
   journey and wakes an engine; a value is read where the body is built.
   Nothing decides it at run time.
-- **A mistake the compiler refuses.** A part handed to a control, a journey,
-  a driven modifier, `engine(following:)` or `convert` does not compile: the
-  error names a `StatePart` where a `Binding` is asked, rather than a control
-  that quietly rebuilds its body on every keystroke.
-- **The write stands where it is seen.** A record kept as a value gives each
-  control the value and writes the user's change in the control's event - by
-  identity, in the handler.
-- **One language.** Two words say who holds the value, and the part's name
-  says what it is: a child borrowing a state says `@Binding`, a child given a
-  value takes the value.
+- **One type for whatever is lent.** A field of a record is lent as the
+  record is: the same `Binding`, the same controls, the same `@Binding` in a
+  child, which does not know whether it edits a state or one field of one.
+- **The owner stays the owner.** A field's binding writes through the record:
+  the record is asked, kept and written whole, once, and a body that read
+  another field is not built.
+- **One language.** Two words say who holds the value: a child borrowing a
+  state or a field of one says `@Binding`, a child given a value takes the
+  value.
 - **A translated value is a state, read by its element.** A value that
   crosses to the host as it is - text, on or off, a number, a day, a color -
   takes a value or a state. A value the library translates to the host's
@@ -184,12 +181,11 @@ struct Mixer: View {
   sheet - takes the state alone, and the element reads it as it is described:
   handing a state over never makes the body its reader.
 
-**Deliberately rejected:** one protocol a whole state and a part both keep,
-through which a control takes either - a part then compiles into a control and
-takes the slower road unseen; a part refused at run time with a complaint,
-which still compiles; a binding made from closures, which promises nothing its
-type can keep; and a property wrapper for a part - two wrappers that look
-alike and behave apart.
+**Deliberately rejected:** a type of its own for a part of a state, which
+every member taking a state would have to take beside `Binding`, or refuse; a
+binding made from closures, which promises nothing its type can keep; and a
+second property wrapper for a field - two wrappers that look alike and behave
+apart.
 
 ## Native controls, through what they expose
 

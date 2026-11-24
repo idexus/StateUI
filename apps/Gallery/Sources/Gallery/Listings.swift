@@ -10840,6 +10840,48 @@ enum Listings {
         """#,
         "RecordEditingSample": #"""
         // Sources/Samples/State/RecordEditingSample.swift
+        /// A record kept as a value.
+        private struct Draft {
+            var title = "Untitled"
+            var progress = 0.4
+        }
+
+        /// A form that borrows two fields, whoever's they are.
+        private struct DraftFields: View {
+            @Binding var title: String
+            @Binding var progress: Double
+
+            var body: some View {
+                VStack {
+                    TextField($title)
+                    Slider($progress)
+                    // A second view of the same field: it fades as the thumb moves.
+                    Rectangle()
+                        .fill(Palette.brand)
+                        .height(6)
+                        .opacity($progress)
+                }
+            }
+        }
+
+        /// The fields of a value: each control is lent one field of the record and
+        /// writes it there, and nothing here is built again.
+        private struct LentDraft: View {
+            @State private var draft = Draft()
+
+            var body: some View {
+                VStack {
+                    SectionTitle("A value and its fields")
+                    DebugInfoLabel()
+
+                    DraftFields(title: $draft.title, progress: $draft.progress)
+
+                    // The whole record written at once: both controls follow.
+                    Button("Start over").onClicked { draft = Draft() }
+                }
+            }
+        }
+
         /// A row edited live: each field a state of its own, which the host carries.
         @MainActor
         private final class Todo {
@@ -10894,8 +10936,9 @@ enum Listings {
             var done = false
         }
 
-        /// The rows of a value: every control shows its value, and its event writes
-        /// the user's change into the whole list - which builds this again.
+        /// The rows of a list that reorders: every control shows its value, and its
+        /// event writes the user's change into the row of that identity - which
+        /// builds this again.
         private struct KeptChores: View {
             @State private var chores = [Chore(id: 1, title: "Dishes"), Chore(id: 2, title: "Laundry", done: true)]
             @State private var chosen: Int? = 1
@@ -10904,7 +10947,7 @@ enum Listings {
             var body: some View {
                 Grid {
                     VStack {
-                        SectionTitle("A value and its event")
+                        SectionTitle("A list's row and its event")
                         DebugInfoLabel()
                     }
                     .gridRow(0)
@@ -10943,13 +10986,16 @@ enum Listings {
 
         var body: some View {
             Grid {
-                LiveTodos()
+                LentDraft()
                     .gridRow(0)
 
-                KeptChores()
+                LiveTodos()
                     .gridRow(1)
+
+                KeptChores()
+                    .gridRow(2)
             }
-            .rows(.automatic, .fill)
+            .rows(.automatic, .automatic, .fill)
         }
         """#,
         "RefreshingList": #"""

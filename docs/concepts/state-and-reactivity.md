@@ -5,24 +5,23 @@ where a value is used decides how it reaches the interface:
 
 - a value read while a body is built invalidates that description when it is
   written;
-- a whole state handed on as a `Binding` can be carried by the host or followed
-  by an engine without making the body a reader.
+- a state handed on as a `Binding` can be carried by the host or followed by
+  an engine without making the body a reader.
 
 These are two paths over the same storage, not two kinds of state. The complete
 ownership model and the host motion axis are introduced in
 [Architecture](architecture.md). This chapter is the author-facing reference
 for choosing and composing those paths.
 
-Two words say how a view holds a state, and one type names a part of it:
+Two words say how a view holds a state:
 
 - `@State` owns the value and manages its state;
-- `@Binding` borrows a whole state, with the host's reactive channel;
-- a `StatePart` - `$contact.name`, `$levels[1]` - is one property or element
-  of a state, read and written through the whole, which nothing in the
-  library takes.
+- `@Binding` borrows a state, with the host's reactive channel - the whole of
+  it, `$contact`, or one part of it: a property, `$contact.name`, or a
+  position, `$levels[1]`.
 
 Every member takes a value, which a body reads, or a `Binding`, which the host
-carries: `Text(contact.name)` reads, `Text(contact.$name)` is the channel.
+carries: `Text(contact.name)` reads, `Text($contact.name)` is the channel.
 
 ## Owning a value with `@State`
 
@@ -150,7 +149,7 @@ storages. Computed properties follow the state they read.
 
 Give a wrapped class property its initial value at the declaration, or make
 its state in `init` - `_name = State(wrappedValue: name)`, as
-[Editing a record](#editing-a-record-two-ways) shows: assigning the wrapped
+[Editing a record](#editing-a-record-three-ways) shows: assigning the wrapped
 property there does not compile. A weak or unowned back-reference is a plain
 property because Swift does not combine those ownership modifiers with a
 property wrapper.
@@ -230,10 +229,50 @@ The projection `$name` is a `Binding<String>`. A borrowed binding projects
 itself again, so it can be handed through several composed views without a new
 wrapper or adapter.
 
-### Editing a record: two ways
+### Editing a record: three ways
 
-A control takes a whole state, `$x`, which the host carries. A record edited
-field by field is written one of two ways.
+A control takes a state, `$x`, which the host carries. A record edited field
+by field is written one of three ways.
+
+**A value and its fields.** A record kept as a value lends each control one
+field of itself: `$draft.title` is a `Binding<String>` to that field. The
+control writes the field into the record as it stands - its other fields
+kept - and no body is built for it.
+
+```swift
+struct Draft {
+    var title = ""
+    var progress = 0.0
+}
+
+struct EditorFields: View {
+    @Binding var title: String
+    @Binding var progress: Double
+
+    var body: some View {
+        VStack {
+            TextField($title)
+            Slider($progress)
+            Rectangle().fill(.indigo).height(12).opacity($progress)
+        }
+    }
+}
+
+struct DraftEditor: View {
+    @State private var draft = Draft()
+
+    var body: some View {
+        VStack {
+            EditorFields(title: $draft.title, progress: $draft.progress)
+            Button("Start over").onClicked { draft = Draft() }
+        }
+    }
+}
+```
+
+`EditorFields` borrows two fields and does not know whose they are. The
+slider and the bar are handed one field, so they show one value. Writing the
+whole record - `draft = Draft()` - reaches every control lent a field of it.
 
 **A class whose fields are states.** Each field is a `@State` of its own, so a
 control is handed it whole - `contact.$name` - and the host carries it: typing
@@ -300,9 +339,10 @@ struct Checklist: View {
 }
 ```
 
-**A value and its event.** A record that stays a value - written to a file,
-compared, kept by a scene - hands each control its value, and the control's
-event writes the user's change:
+**A list's row and its event.** A row of a list that reorders or loses rows
+while it is edited is found by its identity, not by where it stands: each
+control is handed its value, and the control's event writes the user's
+change into the row of that identity:
 
 ```swift
 struct Chore {
@@ -337,13 +377,13 @@ Each change writes the whole array, so the body that read it is built again
 and describes the new values; the write stands where it can be seen, and finds
 its row by identity, not by place.
 
-| | A class of states | A value and its event |
-| --- | --- | --- |
-| The record | a class: shared, never copied | a value: `Codable` and `Equatable` come with it |
-| One keystroke | writes that field's state, builds nothing | writes the whole value, builds its readers |
-| The control's value | carried by the host | described by the body |
-| A journey, an animation, an engine on a field | yes | no |
-| Suits | live editing, values that move | lists and records saved or compared |
+| | A value and its fields | A class of states | A list's row and its event |
+| --- | --- | --- | --- |
+| The record | a value: `Codable` and `Equatable` come with it | a class: shared, never copied | a value, found by its identity |
+| One keystroke | writes the record once; a body is built only where it read the record or that field | writes that field's state, builds nothing | writes the whole list, builds its readers |
+| The control's value | carried by the host | carried by the host | described by the body |
+| A journey, an animation, an engine on a field | yes | yes | no |
+| Suits | a form over one record | a model shared and edited live | a list that reorders while a row is edited |
 
 A value that crosses to the host as it is - text, on or off, a number, a day,
 a time, a color - takes either form: `TextField($name)` or
@@ -352,22 +392,40 @@ host - a picker's place in its list, a list's chosen items, a tab - takes the
 state alone, `Picker(sizes, selection: $size)`: a choice kept in a value is a
 field made a state of its own.
 
-### A part of a state: `StatePart`
+### A field and a position
 
-`$contact.name` and `$levels[1]` are one property or one element of a state - a
-`StatePart`, which reads the whole value and writes the member back. Nothing
-in the library takes one: a control, a driven modifier, a conversion and an
-engine take a whole state, so a part handed to one does not compile, and the
-error names a `StatePart` where a `Binding` is asked. A part is read and
-written - `$levels[1].wrappedValue` - and posted to from another thread,
-`$levels[1].post(0.5)`; a write or a post to an element its collection no
-longer has is dropped and said once.
+`$draft.title` and `$levels[1]` are bindings to one property and one position
+of a state. Each is a `Binding` of that part's own type, and goes wherever a
+binding goes: a control, a driven modifier, a child's `@Binding`, a
+conversion, an engine.
+
+- **Who is built again.** A body that reads a field through its binding - a
+  child reading its `@Binding var title`, or `$draft.title.wrappedValue` - is
+  a reader of that field: it is built again when the title changes and not
+  when the progress does. `draft.title`, read off the `@State`, is a read of
+  the whole record. Handing `$draft.title` on reads nothing.
+- **Every write goes through the owner.** The record is read as it stands, the
+  field written, and the record put back once. Two controls editing two
+  fields keep each other's edits, and what the owner does with a value it
+  takes - refusing it, keeping it - it does with the whole record: a record
+  refused leaves every field, and every control, where it stood.
+- **A position is a place, not a row.** `$rows[1]` is whatever stands second:
+  after the list reorders it is another row. A write or a post to a position
+  its collection no longer has is dropped and said once, and a read answers
+  the element as it stood last. A list that reorders while a row is edited
+  writes by the row's identity, from the control's event.
+
+A field is posted to from another thread as a state is - `$levels[1].post(0.5)`
+- and a post to the record and a post to its field land in the order posted.
 
 For a model held in state, the two spellings have different owners:
 
-- `profile.$name` is the model property's whole state, a `Binding`;
-- `$profile.name` is the `name` part reached through the state that holds the
-  model, a `StatePart`.
+- `profile.$name` is the model property's own state: a control takes it and
+  the host carries it;
+- `$profile.name` reaches the property through the state that holds the
+  model, whichever model that is. It reads, writes and posts. Nothing says
+  when a property of an object changes, so a control handed it shows the
+  value as it was built and writes nothing back.
 
 A value StateUI does not own reaches a control through a class of `@State`
 fields that follows it, as [State in a class](#state-in-a-class) shows.
@@ -390,8 +448,8 @@ Use the consequence you need as the selection rule:
 | --- | --- | --- |
 | Change which views exist or how authored values are composed | read the state in a body | rebuild current readers, then diff |
 | Give a child access to the same value | pass `$value` to `@Binding` | determined by what the child does with it |
-| Give a child one field of a record | the field's own state, `record.$field`, to `@Binding`; or its value | as for a whole state; or rebuild the child, which reads it |
-| Keep a native property synchronized continuously | hand the whole state to a binding-taking control or modifier | host-cycle update, no body read |
+| Give a child one field of a record | pass `$record.field` to `@Binding` | as for a whole state; a child that reads it is built when that field changes |
+| Keep a native property synchronized continuously | hand the state, or one field of it, to a binding-taking control or modifier | host-cycle update, no body read |
 | Wake arithmetic on a display frame | name the state in `engine(following:)` or `engine(tracking:)`; its journey, to wake on every frame it moves | wake that engine |
 | Turn where one or more states are going into another value | `convert`, or `multi` for several | worked out once a write, no body read |
 | Let a continuous value make an occasional structural decision | `samples` into ordinary state, or an engine that writes only when a threshold changes | rebuild only for sampled or changed decisions |
@@ -569,8 +627,10 @@ nothing: a state written or an act sent inside it is refused. Each view
 writing a conversion keeps its own derived state, even where two views convert
 one source on one line, and lets it go when it leaves.
 
-Conversions take whole StateUI states as sources: `convert` and `multi` are
-offered on `Binding` alone, so a `StatePart` cannot be converted.
+Conversions take bindings as sources - a state, or one field of it:
+`$draft.progress.convert { $0 * 100 }` is worked out again when the progress
+changes and not when the title does. A way back into two fields of one record
+writes the record once.
 
 ## Journey and sampled readings
 

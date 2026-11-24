@@ -12,6 +12,9 @@
 enum ReadScope {
     private static var stack: [Set<ObjectIdentifier>] = []
 
+    /// Whether a build is recording what it reads.
+    static var isOpen: Bool { !stack.isEmpty }
+
     /// Records a read into the innermost open scope, answering whether one was open.
     @discardableResult
     static func note(_ id: ObjectIdentifier) -> Bool {

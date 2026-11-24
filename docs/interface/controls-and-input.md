@@ -83,8 +83,8 @@ writes update the attached controls through the host-carried path. Read
 
 A `Binding` always comes from a `@State` - there is no binding made from
 closures - so every binding a control is handed is a storage the host
-carries. A part of a state, `$record.field`, reaches no control
-([Two words and a part](../concepts/why.md#two-words-and-a-part-state-binding-statepart)).
+carries: a state's own, or that of one field of a record,
+`$record.field` ([Two words](../concepts/why.md#two-words-state-and-binding)).
 
 A state only the platform writes is handed with `into:`: the frame a layout
 settled on, `.frame(into: $room)`; whether a control has the focus,
@@ -100,7 +100,7 @@ accept either a value or a binding: `TextField`, `TextEditor`, `SearchField`,
 `Switch`, `CheckBox`, `Slider`, `Stepper`, `DatePicker`, `TimePicker` and
 `ColorPicker`. A choice the library translates for the host - a picker's
 place in its list, a list's chosen items, a tab - takes the state alone
-([Editing a record: two ways](../concepts/state-and-reactivity.md#editing-a-record-two-ways)).
+([Editing a record: three ways](../concepts/state-and-reactivity.md#editing-a-record-three-ways)).
 Every property is one modifier named for it, which takes the value itself
 or, where the host can carry the value, a state, `$x`
 ([A property is one modifier](../concepts/why.md#a-property-is-one-modifier-a-value-or-a-state)).

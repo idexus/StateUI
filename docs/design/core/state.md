@@ -110,16 +110,18 @@ post is refused as it is posted.
 ## Bindings
 
 Two words say how a view holds a state - `@State` owns it, `@Binding` borrows
-it whole, with the host's reactive channel - and a `StatePart` is one property
-or element of it, which nothing in the library takes. Every member takes a
-value, read where the body is built, or a `Binding`, carried by the host.
+it, with the host's reactive channel: the whole of it, or one part. Every
+member takes a value, read where the body is built, or a `Binding`, carried
+by the host.
 
-A `Binding` is a whole state: two closures - read and write - and the storage
-it borrows (`storage`). `$counter` builds a new binding every time it is
-written, so two spellings of one state are two values; the storage is how they
-recognize each other. A view's inputs compare by it (`lends`), the host's
-image, the journey and an engine's following all hang off it, and a post
-through it waits for the whole.
+A `Binding` holds two closures - read and write - and what it lends
+(`Lending`): a box's state as the box holds it now, a storage no box holds (a
+conversion's result), or one part of another state (`LentPart`). `$counter`
+builds a new binding every time it is written, so two spellings of one state
+are two values; the storage is how they recognize each other (`storage`). A
+view's inputs compare by it (`lends`), the host's image, the journey and an
+engine's following all hang off it, and a post through it waits with the
+state's.
 
 A projected binding retains its state storage and can outlive the view or
 model that declared it. An application session's state hooks keep the session
@@ -129,57 +131,118 @@ its state, while the hook performs no host effect.
 `$` lends a capability: a borrower may write the whole value or one property of
 it, and a model lent this way may be edited or replaced outright. Handing over
 less is done by handing over less - the value to read it, the object to edit
-what it holds, `$` to do everything the owner can. A class of `@State`
-properties is lent the same way; there is no second wrapper for it.
+what it holds, one field's binding to edit that field, `$` to do everything
+the owner can. A class of `@State` properties is lent the same way; there is
+no second wrapper for it.
 
 ## Parts of a state
 
-A `StatePart` is one property or element of a state, reached from a `Binding`
-by a member or an index. It holds read and write, the value as it stands, and
-who it borrows from: the storage behind the state (`lender`) and which part of
-it (`lent`), the whole road from the state (`PartPath`): `$rows[0].title` and
-`$rows[1].title` are two parts, so a post to one lands in its own entry, and a
-child handed the second is described again rather than carried with the first.
-A part of an element knows whether its collection still has it (`reaches`),
-and so does every part of a property of it: a write, or a post's job, to an
-element the list no longer has - it shrank under the part - is dropped and said
-once, rather than writing past the end.
+`$profile.name` and `$rows[2]` are bindings to one part of a state - a
+property, an element - reached from a `Binding` by a member or an index, and
+again from that. There is one type for whatever is lent: a second one would be
+taken, or refused, by every member that takes a state.
 
-A part of a value (`$profile.name`) reads the whole, writes the property and
-puts the whole back, the whole read without recording at every depth. For a
-class, a `ReferenceWritableKeyPath` writes straight into the object both sides
-hold; Swift prefers that overload wherever both fit.
+```text
+  Binding<Part>
+      |  lends
+  LentPart                 whose it is, and the road to it
+      |-- LentWhole        the owner's storage as its binding lends it WHEN
+      |                    ASKED - after an adoption, the adopted one
+      `-- PartRoad         every step from the state: how the part is read out
+           |               of the owner's storage and a value sent back in
+           `-- PartPath    the road's identity
+```
 
-The type is the road. A part has no storage of its own, so the host carries
-none, and none has a journey or wakes an engine. Every member that takes a
-state - a control, a driven modifier, `journey`, `engine(following:)` and
-`tracking:`, MotionLayout's parameters and `.following`, `convert` and `multi`
-- takes `Binding` alone, and a part there does not compile. A control's other
-form, for a value that crosses to the host as it is, is its value, with the
-user's change in its event: a record kept as a value is edited that way, and
-one edited live is a class whose fields are states (`object.$field`). A
-choice the library translates for the host - a picker's place, a list's
-chosen items, a tab, a stack's pages, a sheet - takes the state alone, read
-by its element (invalidation.md, an element reads what it was handed). There is no protocol a state and a part both keep,
-no wrapper for a part, and no part made of closures: a value the library does
-not own reaches a control through a class of `@State` fields that follows it.
+The owner's record is the one truth. A read, a write and a post through a
+part go through the owner (`PartRoad.get`, `put`): a write reads the record as
+it stands - without recording a read, at every depth - writes the part and
+puts the record back, once, so two parts written one after the other keep
+each other's values. A road holds no state, only key paths and indices, so the
+owner's own storage may keep one without a ring; the owner is asked for each
+time, never kept from the moment the binding was made, which is what lets a
+part's binding made in a view's initializer reach the state its box adopts.
+
+`PartPath` is the road's identity. Properties written one after another are
+one key path, so `$a.b.c` and `$a[dynamicMember: \.b.c]` are one part, while
+`$rows[0].title` and `$rows[1].title` are two: a post to one lands in its own
+entry, and a child handed the second is described again rather than carried
+with the first. The steps as written stay beside it for a post, which
+replaces what waits for a part only where the cover shows - a part reached by
+other steps than its whole's keeps its place in the order instead.
+
+A road past an object - `$basket.note`, a class's property, or a struct's
+that holds a class - writes straight into the object both sides hold (Swift
+prefers that overload wherever both fit, and a key path handed as a value's
+is asked whether it is an object's). Nothing says when an object's property
+changes, so such a road follows nothing (`follows`): a read records the
+owner's own read, and what a property of a `@State`-declaring class reads.
+No part of a conversion's result follows either: the result is worked out,
+not kept.
+
+## A part's source
+
+A control, a driven modifier, a conversion, an engine, a journey and a body
+that reads while a build records all need more of a part than its value: an
+image, a stamp, readers. That is the part's source - a `State<Part>.Storage`
+like any state's, so everything that takes `binding.storage` takes a part
+unchanged - made at the first use that needs one and found by the owner's
+storage and the road (`Parts`, on the owner). Two views, two lines and a
+rebuild meet one source, one image, one number.
+
+```text
+  owner's storage ---- Parts ----(weakly)---- PartSource ---- part's storage
+        ^                                                        |
+        |   refuses: the owner's word on the record with the part replaced
+        `-- keep:    the record written once ---------------------'
+```
+
+Who holds it: the element being built, as a conversion's derived state is
+(`DerivationScope.hold`). The owner knows the source weakly and the source
+knows its owner weakly, so neither outlives what uses it; a source asked for
+outside every build is held by the owner's table.
+
+Every value the owner takes for good ends in one place, whichever road it
+came by - a write, a snap, a host's report, a movement's destination, a
+conversion's publication, a kept value landing (`Storage.taken`). There each
+part with a source takes what the record now holds of it: nothing where it
+compares equal, so its lanes, speed and stamp stay; a destination under its
+own motion for a program's write; at once and still for a landing. A part
+whose type does not compare is written and its readers asked. A write that
+names the part - `$draft.progress.wrappedValue = x`, a `@Binding` - is the
+part's write even where equal, so an engine following it wakes;
+`draft.progress = x` hands the wrapper the whole record and wakes only the
+parts that changed.
+
+Every value the source takes by another road than the binding's write - a
+control's report, a journey's move, a conversion's way back - reaches the
+owner through the source's own `refuses` and `keep`: the owner's validator is
+asked about the whole record with the part replaced, the record is written
+once, and the source then stands at what the owner holds of it - a setter
+that rounds is heard. A record refused leaves the source, and its control,
+where they stood.
+
+A part that follows nothing has a source too, for a control to show: the
+value as it stood when the build handed it on, laid again at each build,
+written back nowhere - and said once.
 
 ## An element gone
 
-A part of a collection's element - `$rows[2]`, `$rows[2].title` - may outlive
-the element: a handler keeps it while the list shrinks under it. Every road
-through it answers alike, said once: a write and a post are dropped, and a
-read answers the element as it stood the last time the part reached it - at
-its making or at its last read - so the caller carries on, as with any value
-the library could not use. A part made for an index the collection never had
-has nothing to answer: its read stops the program, naming the part. Handing
-an element's identity rather than its index is what keeps a part from going
-stale.
+A binding to a collection's element - `$rows[2]`, `$rows[2].title` - may
+outlive the element: a handler keeps it while the list shrinks under it.
+Every road through it answers alike, said once: a write and a post are
+dropped, and a read answers the element as it stood the last time the road
+reached it - at its making or at any read since (`LastElement`) - so the
+caller carries on, as with any value the library could not use. A binding
+made for an index the collection never had has nothing to answer: its read
+stops the program, naming the part. Its source stands as it stood while the
+position is gone and takes what stands there once the collection has the
+position again. An index is a position, never a row: handing an element's
+identity rather than its index is what keeps a binding from going stale.
 
 ## Reading without recording
 
-`Binding.standing` and `StatePart.standing` read the value without
-recording a dependency. It is what
+`Binding.standing` reads the value without recording a dependency - a
+part's through its road. It is what
 the machinery of a write uses - `move`, `stop`, `snap(to:)` and the journey's
 setters read what they are about to change - because a write reading its target
 is not a view depending on it. Recording would be worse than useless: a
@@ -203,9 +266,10 @@ class body, not in an extension: the compiler looks it up on the wrapper's own
 declaration and silently passes over one in an extension, and the property then
 goes through `wrappedValue` unnamed.
 
-The model's own `$name` is the whole state - carried by the host when a control
-is handed it. `$profile.name`, through a key path, is a part of the state
-holding the model.
+The model's own `$name` is the property's state - carried by the host when a
+control is handed it. `$profile.name`, through a key path, reaches the
+property through the state holding the model: a road past an object
+([parts of a state](#parts-of-a-state)).
 
 ## Carried state
 

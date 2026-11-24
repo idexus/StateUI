@@ -455,6 +455,13 @@ again never run it. Who made a report is said, not worked out:
                motion; then the chain worked out for good
 ```
 
+A source that is one part of a state hands its destination to the part's
+owner (`PartCandidate`): the parts of one owner are laid into one record, each
+over the one before, and every part read again - a record that cannot hold
+them all together is the conflict above. That record is what is asked, staged
+and committed, once, whatever the owner's type; the parts' sources are staged
+beside it and follow its commit.
+
 A refusal leaves nothing written and wakes nobody: staging restores each
 state's value, what the host carries of it and what waited to be published,
 and every count (`Storage.stager`). A refusal that reads the other states

@@ -30,8 +30,9 @@ extension StateBox {
     func named(_ path: String) {}
 }
 
-/// Marks a wrapper whose state is owned elsewhere - `Binding`. The walk stops at
-/// one, so borrowed storage is never adopted as the borrower's own.
+/// Marks a wrapper whose state is owned elsewhere - `Binding`, to a state or to a
+/// part of one. The walk stops at one, so borrowed storage is never adopted as
+/// the borrower's own.
 @MainActor
 protocol BorrowedState {
     /// What the wrapper borrows from: the storage behind a whole `@State` and which

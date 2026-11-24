@@ -377,7 +377,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     ///
     /// A value read in the body instead is a change of the description, the layout built again.
     ///
-    /// - Parameter states: the whole states, `$x`.
+    /// - Parameter states: the states, `$x`.
     /// - Returns: the layout, following them.
     public func following<each Value>(_ states: repeat Binding<each Value>) -> Self {
         var copy = self

@@ -217,6 +217,25 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `gate:` forms; a button's menu a held press opens is `.menu(.longPress)` (`ButtonMenuKind.held` is gone). An
   extension reads `ViewContract.longPressed` and `ViewContract.longPressDuration` for `held` and `holdDuration`,
   and a test sends `UserAct.longPress`. "Hold" names only the hand's hold on a value or a view it moves.
+- **A part of a state is a binding.** `$draft.title` and `$rows[2]` are `Binding<String>` and `Binding<Row>`:
+  `StatePart` is gone. A field of a record goes wherever a binding goes - `TextField($draft.title)`,
+  `Slider($draft.progress)`, `.opacity($draft.progress)`, a child's `@Binding`, `convert`, `engine(following:)` -
+  and the control writes it into the record as it stands, the record written once and its other fields kept. A
+  body that reads a field through its binding is built again when that field changes, and not when another does;
+  `draft = Draft()` reaches every control lent a field of it. Where a type was written, write `Binding`:
+
+  ```swift
+  // before
+  let title: StatePart<String> = $draft.title
+  TextField(title.wrappedValue).onTextChanged { title.wrappedValue = $0 }
+
+  // now
+  TextField($draft.title)
+  ```
+
+  A read through a field's binding in a body no longer makes that body a reader of the whole record. `$model.name`,
+  through a class held in a state, reads, writes and posts as before; handed to a control it is said once, shows
+  the value as built and writes nothing back - the property's own state is `model.$name`.
 
 ### New
 

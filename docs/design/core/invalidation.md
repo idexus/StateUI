@@ -36,7 +36,7 @@ render, because a structural expansion in a test builds everything eagerly.
 
 ## An element reads what it was handed
 
-A member handed a whole state whose value the library translates to the
+A member handed a state whose value the library translates to the
 host's shape - a picker's place in its list, a tab's index, a list's chosen
 identities, a stack's pages, a sheet's page - does not read it while the body
 writing the member builds. It leaves a closure on the element's node
@@ -45,6 +45,17 @@ in the element's own scope, as it picks a themed value. The element is the
 state's reader: a write describes the element alone again, from its
 placeholder, and the body that handed the state over is not built. Handing a
 state over never makes a body its reader; reading it does.
+
+## A part read
+
+A read through a part's binding while a build records - a child reading its
+`@Binding var title`, `$draft.title.wrappedValue` in a body - records the
+part's source, not the owner (`LentPart.read`): the reader is built again
+when that part changes and not when another part of the record does. The
+owner's write reaches it through the source, which is written only where the
+part differs ([a part's source](state.md#a-parts-source)). `draft.title`,
+read off the `@State`, is a read of the whole record, as Swift hands it. With
+no scope open a part's read makes no source and records nothing.
 
 ## Reads outside a build
 

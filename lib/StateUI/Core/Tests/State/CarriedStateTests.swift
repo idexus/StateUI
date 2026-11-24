@@ -131,7 +131,7 @@ private struct EarlyBinding: View {
 /// A view that makes its own list in its initializer and keeps a part of it there too.
 private struct EarlyPart: View {
     @State var owner: [Int]
-    let part: StatePart<Int>
+    let part: Binding<Int>
     let revision: Int
 
     init(seed: [Int], revision: Int) {
@@ -1021,24 +1021,6 @@ final class CarriedStateTests: XCTestCase {
 
         XCTAssertEqual(rider.level, 5, "and the owner's write is what the child reads")
         XCTAssertEqual(rider.$level.number, level.number, "one image, one number")
-    }
-
-    /// A PART of a carried state is not itself driven: the image is the whole
-    /// value, and no message can say that a property rides one lane of it.
-    ///
-    /// The part still reads and writes - through the whole - so what this pins
-    /// is which ROAD it takes, not whether it works: the whole has an image, and
-    /// a part of it is a proxy, which no driven modifier accepts.
-    func testAPartOfACarriedStateIsNotDriven() {
-        let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
-
-        let whole: Binding<Rect> = room.projectedValue
-        let part: StatePart<Double> = whole.width
-
-        part.wrappedValue = 90
-
-        XCTAssertEqual(room.wrappedValue.width, 90, "the part writes through the whole")
-        XCTAssertEqual(part.wrappedValue, 90, "and reads it back")
     }
 
     /// One view value placed twice has one box for both places, so the places share its state: a write in one

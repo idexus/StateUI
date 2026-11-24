@@ -52,7 +52,7 @@ private struct Shown: View {
 
 /// The same, handed one property of a state.
 private struct ShownPart: View {
-    let text: StatePart<String>
+    let text: Binding<String>
     let builds: Builds
 
     var body: some View {

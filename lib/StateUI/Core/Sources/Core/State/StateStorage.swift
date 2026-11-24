@@ -74,6 +74,21 @@ extension State {
 
         private var madeMailroom: Mailroom?
 
+        /// The parts of this state something took a source of, made at the first.
+        /// Design: docs/design/core/state.md#a-parts-source
+        var parts: Parts {
+            if let made = madeParts { return made }
+
+            let made = Parts()
+            madeParts = made
+            return made
+        }
+
+        @usableFromInline private(set) var madeParts: Parts?
+
+        /// What makes this storage the source of one part of another state; nil for a state of its own.
+        var partOf: PartTie<Value>?
+
         /// The storage this one was given up for - a view's state adopted - while that one stands.
         private weak var adopted: Storage?
         private var givenUp = false
@@ -151,10 +166,10 @@ extension State {
             if let hostSnap {
                 themed = Self.wearsTheTheme(newValue) ? newValue : nil
                 hostSnap(newValue)
-                keep?(newValue)
             } else {
-                write(newValue)
+                value = newValue
             }
+            taken(newValue, landing: true)
         }
 
         /// Whether the host carries this state.
@@ -324,6 +339,19 @@ extension State {
             return false
         }
 
+        /// The record this state would hold with the parts of one way back laid into it: each laid over the one
+        /// before, then every part read again - a record that cannot hold them all together is none.
+        /// Design: docs/design/core/journeys.md#the-way-back
+        func record(laying parts: [BackCandidate]) -> BackCandidate? {
+            let restore = stager()
+            defer { restore() }
+
+            for candidate in parts where candidate.part?.lay() != true { return nil }
+            guard parts.allSatisfy({ $0.part?.holds() == true }) else { return nil }
+
+            return BackCandidate(record: self, value, from: parts)
+        }
+
         /// Why a state refuses a value it is handed - said once, nothing lands - or nil; set once, as `keep` is.
         /// Design: docs/design/core/state.md#kept-state
         @usableFromInline var refuses: ((Value) -> String?)?
@@ -340,17 +368,41 @@ extension State {
         /// Design: docs/design/core/state.md#the-ui-threads-state
         @inlinable
         func write(_ newValue: Value) {
-            if let hostWrite {
-                themed = Self.wearsTheTheme(newValue) ? newValue : nil
-                hostWrite(newValue)
-                keep?(newValue)
-                return
-            }
+            value = newValue
 
-            held = newValue
-            make = nil
-            written &+= 1
-            keep?(newValue)
+            if keep != nil || madeParts != nil { taken(newValue, landing: false) }
+        }
+
+        /// Where every value the state takes for good ends, by whichever road it came: whoever keeps the state
+        /// hears it, and each part with a source takes what the record now holds of it - at once and still for a
+        /// landing, as a destination otherwise.
+        /// Design: docs/design/core/state.md#a-parts-source
+        @usableFromInline
+        func taken(_ value: Value, landing: Bool) {
+            keep?(value)
+            madeParts?.follow(self, landing: landing)
+        }
+
+        /// Lands what a store kept for this state: silently, as the state's first value - its parts alone follow.
+        /// Design: docs/design/core/state.md#kept-state
+        func land(kept value: Value) {
+            self.value = value
+            madeParts?.follow(self, landing: true)
+        }
+
+        /// Takes a record one of its parts was put into, and answers whether it landed: the program's write
+        /// admitted as any is, a derived state's by its way back; a staged one laid silently.
+        func take(_ record: Value, as way: PartPut) -> Bool {
+            if way == .staged {
+                value = record
+                return true
+            }
+            if way == .written, !admitsWrite(record) { return false }
+            guard writtenBack(record, by: conversion) else { return false }
+
+            if conversion == nil { write(record) }
+            askForRender()
+            return true
         }
 
     }
@@ -462,7 +514,7 @@ extension State.Storage where Value: Walked {
                     self?.themed = nil
                     if self?.reportedToConversion(now.destination, by: origin) == true { return }
                     self?.askForRender()
-                    self?.keep?(now.destination)
+                    self?.taken(now.destination, landing: true)
                 }
             }
 
@@ -519,7 +571,7 @@ extension State.Storage where Value: Walked {
     func moved(to destination: Value) {
         noteDestination(destination)
         askForRender()
-        keep?(destination)
+        taken(destination, landing: false)
     }
 
     /// Lets go of the pair a stopped value no longer stands for.
@@ -660,7 +712,7 @@ extension State.Storage where Value: StateValue {
                 self?.themed = nil
                 if self?.reportedToConversion(value, by: origin) == true { return }
                 self?.askForRender()
-                self?.keep?(value)
+                self?.taken(value, landing: true)
             }
 
             return made

@@ -87,9 +87,9 @@ private struct CartPage: View {
 private struct CartOwner {
     @State var cart = Cart()
 
-    /// What `TextField($cart.note)` would be given - a proxy INTO the model,
-    /// through a key path.
-    var note: StatePart<String> { $cart.note }
+    /// What `TextField($cart.note)` is given - the note reached THROUGH the state
+    /// holding the model, by a key path.
+    var note: Binding<String> { $cart.note }
 }
 
 /// A view that was LENT the model. There is no second wrapper for a class: a
@@ -98,7 +98,7 @@ private struct CartOwner {
 private struct NoteRow {
     @Binding var basket: Cart
 
-    var note: StatePart<String> { $basket.note }
+    var note: Binding<String> { $basket.note }
 }
 
 /// How many times a closure was built, and what `debugInfo()` said there - a
@@ -271,12 +271,12 @@ final class ModelStateTests: XCTestCase {
     }
 
     /// `$cart.note` - the model's property reached THROUGH the holding state
-    /// by a key path - is a PART of that state, which nothing in the library
-    /// takes; the model's own `cart.$note` is the whole state the host carries.
+    /// by a key path - writes into whichever model that state holds; the
+    /// model's own `cart.$note` is the property's state, which the host carries.
     func testAKeyPathIntoAModelIsAPartAndItsOwnStateTheWhole() {
         let owner = CartOwner()
 
-        let part: StatePart<String> = owner.note
+        let part: Binding<String> = owner.note
         part.wrappedValue = "milk"
         XCTAssertEqual(owner.cart.note, "milk", "a part writes through the holding state")
         XCTAssertNotNil(owner.cart.$note.image, "the model's own `$note` is the whole state")

@@ -9,7 +9,7 @@ extension ModifiableElement {
     ///
     /// - Parameters:
     ///   - property: the member, written with its contract.
-    ///   - state: the whole state, `$x`, of a `@State` or a `@Binding`.
+    ///   - state: the state, `$x`, of a `@State` or a `@Binding`, or one field of it.
     ///   - passage: how the value crosses - `.oneWay`, `.twoWay` or `.feed`.
     /// - Returns: the element, with the registration on it.
     public func setValue<Owner: WornContract, Value: HostRepresentable & LaneValue>(
@@ -26,7 +26,7 @@ extension ModifiableElement {
     ///
     /// - Parameters:
     ///   - property: the member, written with its contract.
-    ///   - state: the whole state, `$x`.
+    ///   - state: the state, `$x`.
     ///   - passage: how the words cross - `.oneWay` or `.twoWay`.
     /// - Returns: the element, with the registration on it.
     public func setValue<Owner: WornContract>(
@@ -49,7 +49,7 @@ extension ModifiableElement {
     ///
     /// - Parameters:
     ///   - property: the member, written with its contract.
-    ///   - state: the whole state, `$x`.
+    ///   - state: the state, `$x`.
     ///   - passage: how the value crosses - `.journey`, `.oneWay`, `.twoWay` or `.feed`.
     /// - Returns: the element, with the registration on it.
     public func setValue<Owner: WornContract, Value: HostRepresentable & Walked>(

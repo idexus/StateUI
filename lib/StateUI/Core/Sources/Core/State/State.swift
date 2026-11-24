@@ -79,7 +79,8 @@ public final class State<Value> {
     /// Hand it to a child that writes it (`@Binding`), to a control that shows it
     /// and writes it back (`TextField($name)`), to a modifier the host carries it
     /// through (`.opacity($fade)`), or to an engine that follows it. Handing it over
-    /// reads nothing, so it makes nobody a reader.
+    /// reads nothing, so it makes nobody a reader. One field of a record is lent
+    /// the same way: `TextField($draft.title)`.
     public var projectedValue: Binding<Value> { Binding(self) }
 
     // Declared in the class body: the compiler passes over it in an extension.
@@ -94,8 +95,9 @@ public final class State<Value> {
     /// Each property behaves as a `@State` in a view does: a read at build records
     /// that property and a write names it, so `profile.visits += 1` rebuilds the
     /// closures that read `visits` and none that read `name`. The model's own
-    /// `$name` is the whole state; `$profile.name` is a part of the state holding
-    /// the model.
+    /// `$name` is that property's state, which a control takes; `$profile.name`
+    /// reaches the property through the state holding the model, whichever
+    /// model that state holds.
     ///
     /// - Parameters:
     ///   - model: the object the property belongs to.
@@ -211,7 +213,7 @@ extension State where Value: PersistentValue {
             orAdopt: own,
             landing: { held in
                 if let value = Value(persistentValue: held) {
-                    own.value = value
+                    own.land(kept: value)
                 }
             }) as? Storage {
             storage = shared
@@ -261,7 +263,7 @@ extension State where Value: Codable {
             orAdopt: own,
             landing: { held in
                 if let text = held.string, let value = ValueText.read(Value.self, from: text) {
-                    own.value = value
+                    own.land(kept: value)
                 }
             }) as? Storage {
             storage = kept

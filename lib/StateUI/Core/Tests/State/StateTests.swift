@@ -26,7 +26,7 @@ private struct Settings {
     @State var profile = Profile()
 
     /// One property of the state: `$profile.name`.
-    var name: StatePart<String> { $profile.name }
+    var name: Binding<String> { $profile.name }
 }
 
 @MainActor

@@ -33,8 +33,9 @@ and this table maps the two.
 | StateUI term | Common term | What it means here |
 | --- | --- | --- |
 | `@State` | state | the one declaration of mutable state: owns the value and manages its state |
-| `Binding` (`$x`, `@Binding`) | binding | a whole state borrowed, with the host's reactive channel - what every member taking a state takes |
-| `StatePart` (`$x.member`, `$x[i]`) | lens | one property or element of a state, read and written through the whole; nothing in the library takes it |
+| `Binding` (`$x`, `@Binding`) | binding | a state borrowed, with the host's reactive channel - what every member taking a state takes |
+| part (`$x.member`, `$x[i]`) | lens | one property or position of a state, lent as a `Binding` of its own: read and written through the owner's record |
+| a part's source | derived store | the state a control, a conversion, an engine or a reading body takes for one part: found by the owner and the road, following the owner's record |
 | body rebuild, reactive path 1 | re-render | a body that read a written state runs again and is diffed |
 | reader (of a state) | dependent, subscriber | the body or content that read a state and is rebuilt when it changes |
 | binding twin | binding overload | the `Binding` form of a value modifier |
@@ -44,7 +45,8 @@ and this table maps the two.
 | conversion (`convert`) | derived binding | a binding whose destination is worked out from other states' destinations, with a way back where one is given |
 | way back (`back:`) | inverse mapping | what a write into a conversion's result writes to its sources |
 | origin (`WriteOrigin`) | change source | who wrote a state: the user, the program, an animation's frame, a measurement, a conversion |
-| lender, lent | source storage | what a `StatePart` reads and writes through: the state's storage and which part of it |
+| lender, lent | source storage | what a binding borrows: the state's storage, and which part of it where it lends one |
+| road (`PartRoad`, `PartPath`) | lens path | every step from a state to one part of it - a property, an element - and how the part is read out and written back |
 | reading (`.samples`) | throttled copy | a journey's sample copied into ordinary state at a pace |
 | host-carried state, reactive path 2 | bound control value | a state a native control shows and changes with no rebuild |
 | attachment, wear (a state), wearer | binding, bound control | a control property tied to a state |

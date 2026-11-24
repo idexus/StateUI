@@ -18,7 +18,8 @@
 /// The state's own value is the destination. The handle owns nothing and
 /// starts nothing: a state handed to a driven modifier, a two-way control or a
 /// scroller is shown by the host, which alone knows where it stands - `sample`;
-/// a state nothing shows has no sample. A part of a state has no journey.
+/// a state nothing shows has no sample. One field of a record has its own:
+/// `$draft.progress.journey`.
 @MainActor
 public struct Journey<Value: Walked> {
     /// The state this is the journey of.

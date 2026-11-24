@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Which part of a state a `StatePart` reaches: every step of the road from the whole - a property, an element - so
-/// `$rows[0].title` and `$rows[1].title` are two parts, and `$a.b.c` is not `$a.d.c`.
+/// Which part of a state a binding reaches, as it was written: every step of the road from the whole - a property,
+/// an element - so `$rows[0].title` and `$rows[1].title` are two parts, and `$a.b.c` is not `$a.d.c`. It crosses
+/// threads with a post, which waits under it.
 /// Design: docs/design/core/state.md#parts-of-a-state
 struct PartPath: Hashable, Sendable {
     private let steps: [any Hashable & Sendable]
@@ -12,7 +13,8 @@ struct PartPath: Hashable, Sendable {
         PartPath(steps: (whole?.steps ?? []) + [step])
     }
 
-    /// Whether `other` is `part` or a part of it - the whole, nil, holds every part.
+    /// Whether `other` is shown to be `part` or a part of it - the whole, nil, holds every part. A part reached by
+    /// other steps than its whole's is not shown to be covered.
     static func covers(_ part: PartPath?, _ other: PartPath?) -> Bool {
         guard let part else { return true }
         guard let other, other.steps.count >= part.steps.count else { return false }
@@ -35,5 +37,37 @@ struct PartPath: Hashable, Sendable {
     /// One step as a value any other compares with.
     private static func boxed<Step: Hashable>(_ step: Step) -> AnyHashable {
         AnyHashable(step)
+    }
+}
+
+/// Which part of a state a road reaches, however it was written: properties one after another are one key path, so
+/// `$a.b.c` and `$a[dynamicMember: \.b.c]` are one part. The UI thread's: what a part's source is found by.
+/// Design: docs/design/core/state.md#parts-of-a-state
+struct PartIdentity: Hashable, CustomStringConvertible {
+    /// Each run of properties as one key path, each element as its index.
+    private var stretches: [AnyHashable] = []
+
+    /// The identity of the part `step` reaches from this one.
+    func stepping(_ step: AnyHashable) -> PartIdentity {
+        var next = self
+
+        if let property = step.base as? AnyKeyPath, let before = stretches.last?.base as? AnyKeyPath,
+           let joined = before.appending(path: property) {
+            next.stretches[next.stretches.count - 1] = AnyHashable(joined)
+        } else {
+            next.stretches.append(step)
+        }
+        return next
+    }
+
+    /// The road as an author writes it after the state's name.
+    var description: String {
+        stretches.map { stretch in
+            guard let property = stretch.base as? AnyKeyPath else { return "[\(stretch.base)]" }
+
+            // A key path says its root's type before the first property.
+            let written = String(describing: property)
+            return written.firstIndex(of: ".").map { String(written[$0...]) } ?? written
+        }.joined()
     }
 }

@@ -50,29 +50,7 @@ extension Binding where Value: Sendable {
     }
 }
 
-extension StatePart where Value: Sendable {
-    /// Writes `value` through the part from any thread, in a job of
-    /// `MainActor`'s soon after - a post to a part waits under that part.
-    ///
-    /// - Parameter value: what the part holds once the job runs.
-    public nonisolated func post(_ value: Value) {
-        guard HandlerRun.admits("a post") else { return }
-
-        mailroom.post(value, through: self)
-    }
-
-    /// Changes the value through the part from any thread, in a job of
-    /// `MainActor`'s soon after, each change over what the one before left.
-    ///
-    /// - Parameter transform: given the value as it stands, answers the next.
-    public nonisolated func post(_ transform: @escaping @Sendable (Value) -> Value) {
-        guard HandlerRun.admits("a post") else { return }
-
-        mailroom.post(transform, through: self)
-    }
-}
-
-/// What a post writes through - a whole state's binding, or a part of one.
+/// What a post writes through: a binding, to a whole state or to a part of one.
 @MainActor
 protocol PostTarget<Value>: Sendable {
     associatedtype Value

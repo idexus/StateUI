@@ -127,26 +127,44 @@ final class Conversion {
         }
         guard gather(self, requested) else { return .readOnly }
 
+        // A part's destination is its owner's to take: the parts of one owner go into one record.
+        // Design: docs/design/core/journeys.md#the-way-back
+        let twoValues = BackOutcome.refused("a way back asked one state for two values at once; nothing was written")
+        var owners: [(owner: any AnyStateStorage, parts: [BackCandidate])] = []
+        for candidate in candidates {
+            guard let owner = candidate.part?.owner else { continue }
+
+            if let place = owners.firstIndex(where: { $0.owner === owner }) {
+                owners[place].parts.append(candidate)
+            } else {
+                owners.append((owner, [candidate]))
+            }
+        }
+        var records: [BackCandidate] = []
+        for (owner, parts) in owners {
+            guard let record = owner.record(laying: parts) else { return twoValues }
+
+            records.append(record)
+        }
+
         // One storage met twice takes one value: equal proposals are one, others a conflict.
         var roots: [BackCandidate] = []
-        for candidate in candidates where candidate.storage.conversion == nil {
+        for candidate in candidates.filter({ $0.storage.conversion == nil && $0.part == nil }) + records {
             if let standing = roots.first(where: { $0.storage === candidate.storage }) {
-                guard standing.proposesTheSame(as: candidate) else {
-                    return .refused("a way back asked one state for two values at once; nothing was written")
-                }
+                guard standing.proposesTheSame(as: candidate) else { return twoValues }
             } else {
                 roots.append(candidate)
             }
         }
 
         // Each state's own word first, as things stand.
-        for candidate in candidates {
+        for candidate in candidates + records {
             if let why = candidate.refusal() { return .refused(why) }
         }
 
         // Then against the whole proposal: every root staged, each asked with all the others standing.
         let links = chain
-        let touched = roots.map(\.storage) + links.compactMap { $0.derived() }
+        let touched = roots.map(\.storage) + roots.flatMap(\.sources) + links.compactMap { $0.derived() }
         let restore = touched.map { $0.stager() }
         func takeBack() { restore.reversed().forEach { $0() } }
 
@@ -261,6 +279,12 @@ struct BackCandidate {
     /// Writes it for good: where the user put it, at once and still; where the program did, a destination.
     let commit: (WriteOrigin) -> Void
 
+    /// Where the state is the source of one part of another: how its destination goes into that owner's record.
+    let part: PartCandidate?
+
+    /// The parts' sources a record was laid from, staged with it.
+    let sources: [any AnyStateStorage]
+
     private let same: (Any) -> Bool
 
     init<Value: StateValue>(_ storage: State<Value>.Storage, _ value: Value) {
@@ -273,17 +297,64 @@ struct BackCandidate {
             if origin == .user { storage.snap(value) } else { storage.write(value) }
             storage.askForRender()
         }
+        part = storage.partOf.flatMap { tie in
+            tie.owner.map { owner in
+                PartCandidate(
+                    owner: owner,
+                    lay: { tie.road.put(value, into: owner, as: .staged) },
+                    holds: { tie.road.get(owner) == value })
+            }
+        }
+        sources = []
+    }
+
+    /// The record an owner holds with the parts of one way back laid into it: asked and written once, whatever
+    /// its type, its parts' sources staged beside it and following its commit.
+    init<Value>(record storage: State<Value>.Storage, _ value: Value, from parts: [BackCandidate]) {
+        self.storage = storage
+        self.value = value
+        same = { _ in false }
+        refusal = { storage.refuses?(value) }
+        stage = {
+            storage.value = value
+            parts.forEach { $0.stage() }
+        }
+        commit = { origin in
+            if origin == .user { storage.snap(value) } else { storage.write(value) }
+            storage.askForRender()
+        }
+        part = nil
+        sources = parts.map(\.storage)
     }
 
     /// Whether `other` proposes this very value.
     func proposesTheSame(as other: BackCandidate) -> Bool { same(other.value) }
 }
 
+/// One part's destination as its owner takes it, with the other parts of the same way back.
+@MainActor
+struct PartCandidate {
+    /// The state the part belongs to.
+    let owner: any AnyStateStorage
+
+    /// Lays the destination silently into the owner's record as it stands, answering whether it could.
+    let lay: () -> Bool
+
+    /// Whether the owner's record holds the part at the destination proposed.
+    let holds: () -> Bool
+}
+
 /// What a conversion needs of a storage without its type: whether a
 /// build read it, where a derived state is kept, and where its destination stands.
-protocol AnyStateStorage: FollowedState {
+protocol AnyStateStorage: FollowedState, NamedState {
     /// Whether any build has ever read this state.
     var readAtBuild: Bool { get set }
+
+    /// The parts of this state something took a source of, made at the first.
+    var parts: Parts { get }
+
+    /// The same, or nil where nothing has.
+    var madeParts: Parts? { get }
 
     /// The conversion this state is the derived side of, if it is one.
     var conversion: Conversion? { get }
@@ -297,6 +368,10 @@ protocol AnyStateStorage: FollowedState {
     /// Takes the state as it stands, answering what puts it back so - silently: no reader asked, nothing kept,
     /// no stamp moved.
     func stager() -> () -> Void
+
+    /// The record this state would hold with `parts` laid into it, as one candidate - nil where they cannot stand
+    /// together. The state is left as it stood.
+    func record(laying parts: [BackCandidate]) -> BackCandidate?
 }
 
 extension Binding where Value: StateValue {

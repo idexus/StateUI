@@ -64,9 +64,9 @@ off the image on its own frames: the state's value says where it is going,
 and `$x.journey.snap(to:)` puts it there at once. A value moving
 under a finger costs the arithmetic and nothing else.
 
-A part of a state (`$room.width`) has no image of its own for the host to write
-into. It is a `StatePart`, and a driven property takes `Binding` alone, so a
-part handed to one does not compile (core/state.md#parts-of-a-state).
+A part of a state (`$room.width`) is a binding too: what a registration takes
+of it is the image of the part's source, which follows the owner's record and
+writes a report back into it (core/state.md#a-parts-source).
 
 ## Element side only
 
@@ -142,7 +142,7 @@ its value one of two ways, each its own type:
 Every selection, presentation and toggle that only reads and writes - a tab or
 a stack's path, a sheet or popover's `isPresented`, a menu or toolbar toggle,
 a list's selection, `isFocused` - takes a `Binding`. A slider and a stepper
-carry a whole state as a journey, so `$volume.journey.move(to:)` moves the
+carry their state as a journey, so `$volume.journey.move(to:)` moves the
 thumb.
 
 A value the library works out itself takes the described road inside it, fed
