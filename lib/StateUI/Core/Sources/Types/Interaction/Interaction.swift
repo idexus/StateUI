@@ -58,17 +58,23 @@ public struct Interaction {
         self.drag = drag
     }
 
-    /// The hand moving a state that is one number: the state's value follows the hand while it holds it, and goes on
-    /// as `release(_:)` says once it lets go.
+    /// The hand moving one number: the value follows the hand while it holds it, and goes on as `release(_:)` says
+    /// once it lets go. The number is a state of its own, or a field of a state of several that is one of its
+    /// axes - then the hand holds that axis, and the others go on as they were.
     ///
     ///     .value($offset, input: .translation(.horizontal)).range(0...240)
+    ///     .value($table.zoom, input: .magnification).range(0.5...2)
     ///
     /// - Parameters:
-    ///   - state: the state moved.
+    ///   - state: the number moved.
     ///   - input: what of the hand moves it.
     /// - Returns: the interaction.
     public static func value(_ state: Binding<Double>, input: InteractionInput) -> Interaction {
-        value(state, axis: \.self, input: input)
+        let axis = state.axis
+        let leaf = Leaf(
+            state: axis.state, image: { axis.consumer.image() }, consumer: axis.consumer, axis: axis.keyPath,
+            lane: axis.lane, input: input)
+        return Interaction(leaves: [leaf], isSet: false, refused: input.complaint.map { [$0] } ?? [])
     }
 
     /// The hand moving one number of a state of several: that number follows the hand while it holds it, and goes

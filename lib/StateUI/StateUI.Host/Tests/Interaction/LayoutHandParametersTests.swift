@@ -118,11 +118,48 @@ final class LayoutHandParametersTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(bench.journey).destination, [1, 1.3])
     }
 
+    // MARK: - The axis named as a field
+
+    /// A HAND ON A FIELD OF THE PARAMETERS HOLDS THE LAYOUT'S OWN AXIS: `$orbit.turn` is the turn of the channel
+    /// the layout runs on - one channel, the arithmetic handed the hand's turn frame for frame beside the zoom as
+    /// it stands.
+    func testAHandOnAFieldOfTheParametersHoldsTheLayoutsOwnAxis() throws {
+        let handed = Handed()
+        let orbit = State(wrappedValue: Orbit(turn: 0, zoom: 2))
+        bench.laid(handTree(orbit, handed: handed, range: 0...2, byField: true))
+
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: -140, y: 0))
+
+        XCTAssertEqual(bench.runtime?.stateChannels.count, 1, "the field is a lane of its owner's channel")
+        XCTAssertEqual(handed.phases.last, Orbit(turn: 1.4, zoom: 2), "the layout follows the hand, not where it is bound")
+        XCTAssertEqual(orbit.wrappedValue, Orbit(turn: 1, zoom: 2), "the turn passed named, the zoom untouched")
+    }
+
+    /// A WRITE OF ANOTHER FIELD TAKES THAT AXIS ALONE: the zoom is sent on its way under the hand's turn, which
+    /// stays under the hand.
+    func testAWriteOfAnotherFieldTakesThatAxisAloneUnderTheHand() throws {
+        let orbit = State(wrappedValue: Orbit())
+        bench.laid(handTree(orbit, range: 0...2, byField: true))
+
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: -140, y: 0))
+        orbit.projectedValue.zoom.wrappedValue = 2
+        bench.frames(4)
+
+        let journey = try XCTUnwrap(bench.journey)
+        XCTAssertEqual(journey.value[0], 1.4, accuracy: 0.000_1, "the turn under the hand")
+        XCTAssertEqual(journey.destination[1], 2, "the zoom going where it was sent")
+        XCTAssertTrue(journey.value[1] > 1 && journey.value[1] < 2, "on its way: \(journey.value)")
+    }
+
     // MARK: - The bench
 
-    /// A layout of one view whose hand moves the turn, a hundred points a unit, over `range`, resting on `snaps`.
+    /// A layout of one view whose hand moves the turn, a hundred points a unit, over `range`, resting on `snaps` -
+    /// the turn named as the parameters' axis, or `byField` as a field of them.
     private func handTree(
-        _ orbit: State<Orbit>, handed: Handed? = nil, range: ClosedRange<Double>, snaps: AxisValues = .every(1)
+        _ orbit: State<Orbit>, handed: Handed? = nil, range: ClosedRange<Double>, snaps: AxisValues = .every(1),
+        byField: Bool = false
     ) -> () -> Node {
         {
             MotionLayout([1], parameters: orbit.traveling(.eased(.milliseconds(320), curve: .linear))) { Text("\($0)") } placements: { _, phase in
@@ -130,7 +167,10 @@ final class LayoutHandParametersTests: XCTestCase {
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(
-                .value(orbit.projectedValue, axis: \.turn, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(range).snaps(snaps)
+                (byField
+                    ? Interaction.value(orbit.projectedValue.turn, input: .translation(.horizontal, unit: .points(100)))
+                    : .value(orbit.projectedValue, axis: \.turn, input: .translation(.horizontal, unit: .points(100))))
+                    .reversed(true).range(range).snaps(snaps)
                     .release(.projected(.eased(.milliseconds(400)))))
             .node
         }

@@ -1,0 +1,52 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// One number of a state the host walks: the state's own where it is one number, and a field that is an axis of
+/// a state of several its owner's lane - one channel for the layout on the whole and what moves the field.
+/// Design: docs/design/core/state.md#a-field-that-is-an-axis
+@MainActor
+struct StateAxis {
+    /// The state the number is of: the owner's storage.
+    let state: ObjectIdentifier
+
+    /// The image the host carries that state on as a journey, made as its consumer mounts.
+    let consumer: JourneyConsumer
+
+    /// The number, from the state's value, and its place among the state's lanes; nil where the state's type
+    /// names no such axis.
+    let keyPath: AnyKeyPath
+    let lane: Int?
+}
+
+/// A storage whose value is several numbers the host walks a lane each.
+@MainActor
+protocol AxisOwner: AnyObject {
+    /// The place of the number `keyPath` reaches among the value's axes; nil where it is none of them.
+    func lane(of keyPath: AnyKeyPath) -> Int?
+
+    /// The consumer of the state's channel, whatever number of it is moved.
+    var axisConsumer: JourneyConsumer { get }
+}
+
+extension State.Storage: AxisOwner where Value: LayoutParameters {
+    func lane(of keyPath: AnyKeyPath) -> Int? {
+        Value.axes.firstIndex { $0 == keyPath }
+    }
+
+    var axisConsumer: JourneyConsumer {
+        JourneyConsumer(image: { [self] in carryAsJourney() }, laneKind: Value.laneKind)
+    }
+}
+
+extension Binding where Value == Double {
+    /// The number of a carried state this binding is: a field that is an axis of its owner the owner's lane, any
+    /// other the binding's own state.
+    var axis: StateAxis {
+        if let owned = ownedAxis() { return owned }
+
+        let storage = storage
+        return StateAxis(
+            state: ObjectIdentifier(storage), consumer: JourneyConsumer(of: journey), keyPath: \Double.self,
+            lane: Double.axes.firstIndex(of: \.self))
+    }
+}

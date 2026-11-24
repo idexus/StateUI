@@ -91,6 +91,12 @@ struct JourneyConsumer {
     /// What the host reads the value's lanes as.
     let laneKind: LaneKind
 
+    /// The consumer of the channel of the state carried on `image`, its lanes read as `laneKind`.
+    init(image: @escaping () -> HostStorage?, laneKind: LaneKind) {
+        self.image = image
+        self.laneKind = laneKind
+    }
+
     /// The consumer of `journey`'s channel.
     init<Value: Walked>(of journey: Journey<Value>) {
         let storage = journey.storage

@@ -226,6 +226,30 @@ A part that follows nothing has a source too, for a control to show: the
 value as it stood when the build handed it on, laid again at each build,
 written back nowhere - and said once.
 
+## A field that is an axis
+
+A state of several numbers the host walks - a `LayoutParameters` - is one
+channel of a lane an axis. A field of it that is one of those axes,
+`$table.zoom`, is that lane, not a state of its own: what moves the field
+moves the layout on the whole, frame for frame, and a write of another field
+takes its own lane and leaves this one where it is.
+
+```text
+  $table                 the owner's storage, carried as a journey of lanes
+  $table.zoom            LentPart: the road \.zoom from the owner
+      Binding<Double>.axis
+          the road is properties alone from the state itself  (PartIdentity.properties)
+          the owner's storage is an AxisOwner                 (its value a LayoutParameters)
+          the owner's axes name that key path                 -> StateAxis(owner, lane)
+          anything else                                       -> the binding's own state, its one lane
+```
+
+The road is compared as one key path, so an axis a field deep
+(`\.arm.length`) is found whether it is written step by step or in one. What
+is no axis keeps its own source and its own channel: a field the axes do not
+name, a field of a record the host walks no lanes of, a position, a field of
+a conversion's result.
+
 ## An element gone
 
 A binding to a collection's element - `$rows[2]`, `$rows[2].title` - may

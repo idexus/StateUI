@@ -134,6 +134,19 @@ private final class HeldSource<Value> {
     var source: State<Value>.Storage?
 }
 
+extension LentPart where Value == Double {
+    /// The owner's lane this part is: where the owner is a state of several numbers the host walks and the part
+    /// one of its axes. A part of a conversion's result, or one reached past an element, is none.
+    /// Design: docs/design/core/state.md#a-field-that-is-an-axis
+    var axis: StateAxis? {
+        guard !whole.derived, let keyPath = road.identity.properties, let owner = whole.owner() as? any AxisOwner,
+              let lane = owner.lane(of: keyPath)
+        else { return nil }
+
+        return StateAxis(state: ObjectIdentifier(owner), consumer: owner.axisConsumer, keyPath: keyPath, lane: lane)
+    }
+}
+
 extension LentPart {
     /// One property of the part.
     func property<Subject>(_ keyPath: WritableKeyPath<Value, Subject> & Sendable) -> LentPart<Subject> {

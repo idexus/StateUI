@@ -60,6 +60,12 @@ struct PartIdentity: Hashable, CustomStringConvertible {
         return next
     }
 
+    /// The one run of properties the part is reached by from the state itself; nil where an element stands on the
+    /// way, or the part is the whole.
+    var properties: AnyKeyPath? {
+        stretches.count == 1 ? stretches[0].base as? AnyKeyPath : nil
+    }
+
     /// The road as an author writes it after the state's name.
     var description: String {
         stretches.map { stretch in

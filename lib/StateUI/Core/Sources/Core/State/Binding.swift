@@ -149,6 +149,13 @@ public struct Binding<Value> {
         self = projectedValue
     }
 
+    /// The owner's lane this binding is, where it is a field that is one of its owner's axes.
+    func ownedAxis() -> StateAxis? where Value == Double {
+        if case .part(let part) = lending { return part.axis }
+
+        return nil
+    }
+
     /// This binding as what its parts are reached from: the part it is, or the whole state.
     private var whole: LentPart<Value> {
         if case .part(let part) = lending { return part }
