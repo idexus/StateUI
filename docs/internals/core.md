@@ -463,6 +463,11 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   kinds of `ContractMember` an application declares, each carrying its
   value's types. *Application*; each member's `token` is the host's.
   ([Members are written with their contract](../design/core/contracts.md#members-are-written-with-their-contract))
+- **`ContractProperty`** is a property with its capability in its type - a
+  **`PropertyCapability`**, one of **`PropertyCapabilities`** - and
+  `ElementProperty` its spelling for a property said by its description
+  alone; what takes a property takes one of any capability. *Application*.
+  ([A property's capability](../design/core/contracts.md#a-propertys-capability))
 - **`ElementProgram`** is the fourth kind, the library's own: code the host
   runs for an element, handed over typed and never a value.
   `MotionLayoutContract.layout` is one, its definition a

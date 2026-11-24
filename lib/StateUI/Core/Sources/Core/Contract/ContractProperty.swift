@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A property of an element: its name, and the type of the value it holds.
+/// A property of an element, said by its description: its name, and the type
+/// of the value it holds.
 ///
 ///     static let signal = ElementProperty<Self, TrafficSignal>("signal")
 ///
@@ -11,7 +12,15 @@
 ///     func signal(_ value: TrafficSignal) -> Self {
 ///         setValue(TrafficLightContract.signal, value)
 ///     }
-public struct ElementProperty<Owner: Contract, Value: HostRepresentable>: ContractMember {
+public typealias ElementProperty<Owner: Contract, Value: HostRepresentable> =
+    ContractProperty<Owner, Value, PropertyCapabilities.Described>
+
+/// A property of an element as its contract declares it: a declaration is
+/// written `ElementProperty`, and what takes a property takes this, whatever
+/// its capability.
+public struct ContractProperty<
+    Owner: Contract, Value: HostRepresentable, Capability: PropertyCapability
+>: ContractMember {
     /// The property's name: what crosses the boundary.
     public let name: String
 

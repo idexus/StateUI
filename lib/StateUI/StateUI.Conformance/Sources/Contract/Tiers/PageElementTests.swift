@@ -76,8 +76,8 @@
     /// `member` of `element`, presented as a tabbed view's first tab, holds what the tree gives it and what the tree
     /// changes it to.
     @MainActor
-    static func inTab<Owner: WornContract, Value: HostRepresentable & Sendable & Equatable>(
-        _ member: ElementProperty<Owner, Value>, of element: String, _ first: Value, then second: Value
+    static func inTab<Owner: WornContract, Value: HostRepresentable & Sendable & Equatable, Capability>(
+        _ member: ContractProperty<Owner, Value, Capability>, of element: String, _ first: Value, then second: Value
     ) -> ConformanceCase {
         ConformanceCase("\(element).\(member.name).standsOnItsTab", proves: [
             Covered(member, on: element),
@@ -264,16 +264,16 @@ enum Presented {
     }
 
     /// A page of `element`'s kind whose `member` is `value`, `beside` its words.
-    static func page<Owner: WornContract, Value: HostRepresentable & Sendable & Equatable>(
-        _ element: String, _ member: ElementProperty<Owner, Value>, _ value: Value, beside: [any View]
+    static func page<Owner: WornContract, Value: HostRepresentable & Sendable & Equatable, Capability>(
+        _ element: String, _ member: ContractProperty<Owner, Value, Capability>, _ value: Value, beside: [any View]
     ) -> AnyView {
         // Chosen by name, so held as `any View` and handed on as its node.
         AnyView(chosen(element, member, value, beside: beside))
     }
 
     /// The page `page(_:_:_:beside:)` shows, chosen by name.
-    private static func chosen<Owner: WornContract, Value: HostRepresentable & Sendable & Equatable>(
-        _ element: String, _ member: ElementProperty<Owner, Value>, _ value: Value, beside: [any View]
+    private static func chosen<Owner: WornContract, Value: HostRepresentable & Sendable & Equatable, Capability>(
+        _ element: String, _ member: ContractProperty<Owner, Value, Capability>, _ value: Value, beside: [any View]
     ) -> any View {
         let others: [any View] = beside
         let written = Write(member, value)

@@ -73,8 +73,9 @@
     /// `member`, declared by `element` `over` what else it declares, holds what the tree gives it and what the tree
     /// changes it to.
     @MainActor
-    static func holds<Value: HostRepresentable & Sendable & Equatable>(
-        _ member: ElementProperty<BarElementContract, Value>, on element: String, _ first: Value, then second: Value,
+    static func holds<Value: HostRepresentable & Sendable & Equatable, Capability>(
+        _ member: ContractProperty<BarElementContract, Value, Capability>, on element: String,
+        _ first: Value, then second: Value,
         over others: [any Worn] = [], aspect: String = "holdsWhatTheTreeGivesAndChanges"
     ) -> ConformanceCase {
         Aspects.holds(

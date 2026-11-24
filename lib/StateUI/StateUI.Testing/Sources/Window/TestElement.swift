@@ -75,8 +75,8 @@ public struct TestElement {
     /// the view wears no contract of the member's.
     ///
     ///     XCTAssertEqual(try button.value(TextElementContract.text), "Clicked 1 time")
-    public func value<Owner: WornContract, Value: HostRepresentable>(
-        _ member: ElementProperty<Owner, Value>
+    public func value<Owner: WornContract, Value: HostRepresentable, Capability>(
+        _ member: ContractProperty<Owner, Value, Capability>
     ) throws -> Value? {
         let element = try mounted()
         if Wearing.element(element.type, wears: Owner.self) == false {

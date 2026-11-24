@@ -4,8 +4,8 @@
 extension [Prop: PropValue] {
     /// Writes one member's value into this map - a node's properties, or what
     /// a session keeps for the node it describes.
-    mutating func write<Owner: WornContract, Held: HostRepresentable>(
-        _ property: ElementProperty<Owner, Held>,
+    mutating func write<Owner: WornContract, Held: HostRepresentable, Capability>(
+        _ property: ContractProperty<Owner, Held, Capability>,
         _ value: Held
     ) {
         self[property.token] = value.propValue
@@ -14,8 +14,8 @@ extension [Prop: PropValue] {
     /// Writes one member's value into this map, or leaves the member
     /// undescribed where there is none - a setting taken as optional, whose
     /// absence the host reads as its own default.
-    mutating func describe<Owner: WornContract, Held: HostRepresentable>(
-        _ property: ElementProperty<Owner, Held>,
+    mutating func describe<Owner: WornContract, Held: HostRepresentable, Capability>(
+        _ property: ContractProperty<Owner, Held, Capability>,
         _ value: Held?
     ) {
         self[property.token] = value?.propValue
@@ -32,8 +32,8 @@ extension Node {
     /// - Parameters:
     ///   - property: the member, written with its contract.
     ///   - value: what it holds.
-    public mutating func write<Owner: WornContract, Value: HostRepresentable>(
-        _ property: ElementProperty<Owner, Value>,
+    public mutating func write<Owner: WornContract, Value: HostRepresentable, Capability>(
+        _ property: ContractProperty<Owner, Value, Capability>,
         _ value: Value
     ) {
         Wearing.takes(declaration, property)
@@ -43,8 +43,8 @@ extension Node {
     /// Writes one member's value into this node, or leaves the member
     /// undescribed where there is none - a setting a modifier takes as
     /// optional, whose absence the host reads as its own default.
-    mutating func describe<Owner: WornContract, Value: HostRepresentable>(
-        _ property: ElementProperty<Owner, Value>,
+    mutating func describe<Owner: WornContract, Value: HostRepresentable, Capability>(
+        _ property: ContractProperty<Owner, Value, Capability>,
         _ value: Value?
     ) {
         props.describe(property, value)

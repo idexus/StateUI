@@ -131,7 +131,7 @@ protocol VocabularyMember {
     @MainActor var everyCase: [VocabularyCase] { get }
 }
 
-extension ElementProperty: VocabularyMember where Owner: WornContract {
+extension ContractProperty: VocabularyMember where Owner: WornContract {
     @MainActor var everyCase: [VocabularyCase] {
         guard Value.self != PropValue.self, Value.self != PropValue?.self else { return [] }
         func crossing(_ number: Int32) -> Value? {
@@ -151,8 +151,8 @@ extension ElementProperty: VocabularyMember where Owner: WornContract {
 }
 
 /// One case of a property's vocabulary, written through the element's own `setValue`.
-struct WrittenCase<Owner: WornContract, Value: HostRepresentable>: Worn {
-    let member: ElementProperty<Owner, Value>
+struct WrittenCase<Owner: WornContract, Value: HostRepresentable, Capability: PropertyCapability>: Worn {
+    let member: ContractProperty<Owner, Value, Capability>
 
     /// The case, as it crosses.
     let value: PropValue

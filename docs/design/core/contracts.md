@@ -48,6 +48,20 @@ map's pins - carries no modifiers but its own. It writes a member on its node,
 view's `setValue` and `onEvent` are written over, so the compiler still pairs
 each member with its value.
 
+## A property's capability
+
+A property's declaration says by its type what may be done to it beyond
+describing it: `ContractProperty<Owner, Value, Capability>`, its third
+parameter a `PropertyCapability`. A contract writes a declaration with the
+spelling of its capability - `ElementProperty<Self, Value>` is a property said
+by its description alone, `PropertyCapabilities.Described` - and whatever takes
+a property - `setValue`, a style, a host's read, a registration - takes a
+`ContractProperty` of any capability. Nothing asks a property what it can do
+while a program runs.
+
+The capability is not a [member fact](#member-facts): a fact says how a
+described change is carried.
+
 ## A member the element does not wear
 
 A member's type pairs it with its value, not with who may wear it: a view is

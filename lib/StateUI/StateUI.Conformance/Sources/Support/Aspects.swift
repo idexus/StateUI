@@ -12,8 +12,8 @@
     /// `member` of `element` holds the value the tree gives it, and then the one the tree changes it to; the
     /// specimen wears `with` too, on `page` - waited for where the value comes `late`, as a bar's after its layout.
     /// A second aspect of the same member is a case of its own `aspect`.
-    public static func holds<Owner: WornContract, Value: HostRepresentable & Sendable & Equatable>(
-        _ member: ElementProperty<Owner, Value>, on element: String, _ first: Value, then second: Value,
+    public static func holds<Owner: WornContract, Value: HostRepresentable & Sendable & Equatable, Capability>(
+        _ member: ContractProperty<Owner, Value, Capability>, on element: String, _ first: Value, then second: Value,
         with worn: [any Worn] = [],
         page: @escaping @MainActor (String, [any Worn], [any View]) -> AnyView = Specimens.page(_:_:beside:),
         late: Bool = false, aspect: String = "holdsWhatTheTreeGivesAndChanges"
@@ -39,8 +39,8 @@
 
     /// `member` of `element` holds the number the tree gives it, and then the one the tree changes it to, each to a
     /// millionth; the specimen wears `with` too.
-    public static func holds<Owner: WornContract>(
-        _ member: ElementProperty<Owner, Double>, on element: String, _ first: Double, then second: Double,
+    public static func holds<Owner: WornContract, Capability>(
+        _ member: ContractProperty<Owner, Double, Capability>, on element: String, _ first: Double, then second: Double,
         with worn: [any Worn] = []
     ) -> ConformanceCase {
         ConformanceCase("\(element).\(member.name).holdsWhatTheTreeGivesAndChanges", proves: [
@@ -81,16 +81,18 @@
 
     /// `member` holds, on every element wearing its tier, the value the tree gives it and then the one the tree
     /// changes it to.
-    public static func holdsOnEveryWearer<Owner: WornContract, Value: HostRepresentable & Sendable & Equatable>(
-        _ member: ElementProperty<Owner, Value>, _ first: Value, then second: Value
+    public static func holdsOnEveryWearer<
+        Owner: WornContract, Value: HostRepresentable & Sendable & Equatable, Capability
+    >(
+        _ member: ContractProperty<Owner, Value, Capability>, _ first: Value, then second: Value
     ) -> [ConformanceCase] {
         Specimens.wearing(Owner.self).map { holds(member, on: $0, first, then: second) }
     }
 
     /// `member` holds, on every element wearing its tier, the number the tree gives it and then the one the tree
     /// changes it to.
-    public static func holdsOnEveryWearer<Owner: WornContract>(
-        _ member: ElementProperty<Owner, Double>, _ first: Double, then second: Double
+    public static func holdsOnEveryWearer<Owner: WornContract, Capability>(
+        _ member: ContractProperty<Owner, Double, Capability>, _ first: Double, then second: Double
     ) -> [ConformanceCase] {
         Specimens.wearing(Owner.self).map { holds(member, on: $0, first, then: second) }
     }

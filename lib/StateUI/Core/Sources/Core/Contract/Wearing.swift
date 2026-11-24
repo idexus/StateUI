@@ -67,7 +67,7 @@ protocol KeyedMember: ContractMember {
     var memberKey: KeyName { get }
 }
 
-extension ElementProperty: KeyedMember {
+extension ContractProperty: KeyedMember {
     /// The key it crosses under.
     var memberKey: KeyName { token.key }
 }

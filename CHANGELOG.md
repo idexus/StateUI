@@ -236,6 +236,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   A read through a field's binding in a body no longer makes that body a reader of the whole record. `$model.name`,
   through a class held in a state, reads, writes and posts as before; handed to a control it is said once, shows
   the value as built and writes nothing back - the property's own state is `model.$name`.
+- **A property's capability is part of its type.** `ElementProperty<Owner, Value>` is a spelling of
+  `ContractProperty<Owner, Value, Capability>`: a property said by its description alone. A contract declares its
+  properties as before, and whatever takes a property - `setValue`, a style, a registration, a host's read - takes
+  one of any capability. An extension's own function over every property names the third parameter:
+
+  ```swift
+  func written<Owner: WornContract, Value, Capability>(_ member: ContractProperty<Owner, Value, Capability>)
+  ```
 
 ### New
 

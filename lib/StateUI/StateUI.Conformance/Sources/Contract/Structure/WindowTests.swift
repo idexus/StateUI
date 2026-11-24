@@ -242,8 +242,8 @@
 
     /// `member` of the window holds what its session writes, and what the tree changes it to.
     @MainActor
-    static func holds<Owner: WornContract, Value: HostRepresentable & Sendable & Equatable>(
-        _ member: ElementProperty<Owner, Value>, _ first: Value, then second: Value,
+    static func holds<Owner: WornContract, Value: HostRepresentable & Sendable & Equatable, Capability>(
+        _ member: ContractProperty<Owner, Value, Capability>, _ first: Value, then second: Value,
         _ write: @escaping @MainActor (WindowSession, Value) -> Void
     ) -> ConformanceCase {
         ConformanceCase("Window.\(member.name).holdsWhatItsSessionWritesAndChanges", proves: [

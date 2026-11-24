@@ -102,7 +102,7 @@ final class KeyGuardTests: XCTestCase {
         "SceneKey.swift": keyType, "WindowKind.swift": keyType, "StyleKey.swift": keyType,
         "Persistence.swift": keyType,
         "ElementAct.swift": member, "ElementEvent.swift": member, "ElementProgram.swift": member,
-        "ElementProperty.swift": member,
+        "ContractProperty.swift": member,
         "HostRealization.swift": startUp, "HostRealizations.swift": startUp, "HostDeclaration.swift": startUp,
         "StateWalk.swift": "a view type's key, made once a type, as the walk first meets it",
         "LibraryContracts.swift": "the members' facts: a table made once",

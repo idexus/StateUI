@@ -196,8 +196,8 @@ public final class UIKitRegistration<Realized: ElementContract, Made: UIView> {
     /// - Parameters:
     ///   - member: the property, written with its contract.
     ///   - apply: puts the value on the view.
-    public func property<Owner: WornContract, Value: HostRepresentable>(
-        _ member: ElementProperty<Owner, Value>,
+    public func property<Owner: WornContract, Value: HostRepresentable, Capability>(
+        _ member: ContractProperty<Owner, Value, Capability>,
         _ apply: @escaping @MainActor (Made, Value?) -> Void
     ) {
         registration.property(member, apply)
@@ -215,8 +215,8 @@ public final class UIKitRegistration<Realized: ElementContract, Made: UIView> {
     /// - Parameters:
     ///   - properties: the properties, written with their contracts.
     ///   - apply: puts the values on the view.
-    public func applies<each Owner: WornContract, each Value: HostRepresentable>(
-        _ properties: repeat ElementProperty<each Owner, each Value>,
+    public func applies<each Owner: WornContract, each Value: HostRepresentable, each Capability: PropertyCapability>(
+        _ properties: repeat ContractProperty<each Owner, each Value, each Capability>,
         apply: @escaping @MainActor (Made, ControlValues<Realized>) -> Void
     ) {
         registration.applies(repeat each properties) { made, values in apply(made, ControlValues(values)) }
@@ -247,10 +247,10 @@ public final class UIKitRegistration<Realized: ElementContract, Made: UIView> {
     ///   - apply: hands the view every child of the contract.
     public func children<
         Child: ElementContract, each PropertyOwner: WornContract, each Value: HostRepresentable,
-        each EventOwner: WornContract, each Payload
+        each EventOwner: WornContract, each Payload, each Capability: PropertyCapability
     >(
         _ contract: Child.Type,
-        properties: repeat ElementProperty<each PropertyOwner, each Value>,
+        properties: repeat ContractProperty<each PropertyOwner, each Value, each Capability>,
         events: repeat ElementEvent<each EventOwner, each Payload>,
         apply: @escaping @MainActor (Made, [ControlChild<Child>]) -> Void
     ) {

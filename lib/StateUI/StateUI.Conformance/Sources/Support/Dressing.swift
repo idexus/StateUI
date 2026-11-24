@@ -23,15 +23,17 @@ extension Worn {
 
 /// One member and its value, written through the element's own `setValue`.
 @MainActor
-public struct Write<Owner: WornContract, Value: HostRepresentable & Sendable>: Worn {
+public struct Write<
+    Owner: WornContract, Value: HostRepresentable & Sendable, Capability: PropertyCapability
+>: Worn {
     /// The member.
-    public let member: ElementProperty<Owner, Value>
+    public let member: ContractProperty<Owner, Value, Capability>
 
     /// Its value.
     public let value: Value
 
     /// `member` holding `value`.
-    public init(_ member: ElementProperty<Owner, Value>, _ value: Value) {
+    public init(_ member: ContractProperty<Owner, Value, Capability>, _ value: Value) {
         self.member = member
         self.value = value
     }

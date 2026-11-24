@@ -3888,9 +3888,9 @@ swift.method DecorableTextElement.textDecorations(_:): @MainActor func textDecor
 swift.method DecorableTextElement.textDecorations(_:): @MainActor func textDecorations(_ value: TextDecorations) -> Self.Modified
 swift.method Device.honors(_:): @MainActor func honors<Owner, Arguments, Answer>(_ act: ElementAct<Owner, Arguments, Answer>) -> Bool where Owner : Contract
 swift.method Device.honors(_:): @MainActor func honors<Owner, Payload>(_ event: ElementEvent<Owner, Payload>) -> Bool where Owner : Contract
-swift.method Device.honors(_:): @MainActor func honors<Owner, Value>(_ member: ElementProperty<Owner, Value>) -> Bool where Owner : Contract, Value : HostRepresentable
+swift.method Device.honors(_:): @MainActor func honors<Owner, Value, Capability>(_ member: ContractProperty<Owner, Value, Capability>) -> Bool where Owner : Contract, Value : HostRepresentable, Capability : PropertyCapability
 swift.method Device.honors(_:on:): @MainActor func honors<Owner, Payload, Element>(_ event: ElementEvent<Owner, Payload>, on element: Element.Type) -> Bool where Owner : Tier, Element : ElementContract
-swift.method Device.honors(_:on:): @MainActor func honors<Owner, Value, Element>(_ member: ElementProperty<Owner, Value>, on element: Element.Type) -> Bool where Owner : Tier, Value : HostRepresentable, Element : ElementContract
+swift.method Device.honors(_:on:): @MainActor func honors<Owner, Value, Element, Capability>(_ member: ContractProperty<Owner, Value, Capability>, on element: Element.Type) -> Bool where Owner : Tier, Value : HostRepresentable, Element : ElementContract, Capability : PropertyCapability
 swift.method Either.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Either.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Either.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified

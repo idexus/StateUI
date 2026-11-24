@@ -14,8 +14,8 @@
     /// The properties given, in their order.
     ///
     /// - Parameter properties: each written with its contract.
-    public init<each Owner: WornContract, each Value: HostRepresentable>(
-        _ properties: repeat ElementProperty<each Owner, each Value>
+    public init<each Owner: WornContract, each Value: HostRepresentable, each Capability: PropertyCapability>(
+        _ properties: repeat ContractProperty<each Owner, each Value, each Capability>
     ) {
         var listed: [any RegisteredProperty] = []
         for property in repeat each properties {
