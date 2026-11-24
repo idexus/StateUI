@@ -81,7 +81,7 @@ public enum MotionRefusal: Equatable, Sendable {
     /// The state is derived with no way back; nothing is written.
     case readOnlyDerived
 
-    /// The platform the view stands on shows no such property; nothing is
-    /// written.
+    /// The view has no such property - its contract does not wear it, or the
+    /// platform it stands on does not show it there; nothing is written.
     case unsupportedProperty
 }

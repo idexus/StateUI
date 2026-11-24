@@ -293,9 +293,11 @@
     ///   - outcome: How the run ended.
     /// - Returns: Whether a continuation still waited under that id.
     @discardableResult
-    public static func complete(_ completion: Int, as outcome: HostMotionOutcome) -> Bool {
+    public static func complete(
+        _ completion: Int, as outcome: HostMotionOutcome, standing: HostValue? = nil
+    ) -> Bool {
         guard completion < 0 else { return false }
-        ReplyBuffer.current = .finished([.number(MotionRun.code(of: outcome))])
+        ReplyBuffer.current = .finished([.number(MotionRun.code(of: outcome))] + (standing.map { [$0] } ?? []))
         return Renderer.shared.dispatch(completion)
     }
 

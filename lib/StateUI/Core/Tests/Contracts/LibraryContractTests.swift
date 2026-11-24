@@ -248,7 +248,7 @@ final class LibraryContractTests: XCTestCase {
     /// Each member a file declares, with the name written in its initializer:
     /// `static let NAME = Element…<…>(` and then the first string literal.
     private static func declarations(in text: String) -> [(member: String, spelling: String)] {
-        let pattern = #"static let (\w+) = Element(?:Property|Event|Act|Program)<[^>]*>\(\s*"(\w+(?:\.\w+)*)""#
+        let pattern = #"static let (\w+) = (?:Element(?:Property|Event|Act|Program)|MovingProperty)<[^>]*>\(\s*"(\w+(?:\.\w+)*)""#
         let regex = try! NSRegularExpression(pattern: pattern)
         let range = NSRange(text.startIndex..., in: text)
 

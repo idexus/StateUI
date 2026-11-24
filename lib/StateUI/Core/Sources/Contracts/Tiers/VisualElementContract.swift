@@ -59,7 +59,7 @@ public enum VisualElementContract: Tier {
     public static let presentationFrame = ElementProperty<Self, Rect>("presentationFrame", layer: .structure)
 
     /// The height the element asks for.
-    public static let height = ElementProperty<Self, Double>(
+    public static let height = MovingProperty<Self, Double>(
         "height", layer: .native, moves: .height)
 
     /// Whether input passes through the element to what is under it.
@@ -73,67 +73,67 @@ public enum VisualElementContract: Tier {
         "layoutDirection", layer: .native)
 
     /// The most height the element takes.
-    public static let maximumHeight = ElementProperty<Self, Double>(
+    public static let maximumHeight = MovingProperty<Self, Double>(
         "maximumHeight", layer: .native, moves: .height)
 
     /// The most width the element takes.
-    public static let maximumWidth = ElementProperty<Self, Double>(
+    public static let maximumWidth = MovingProperty<Self, Double>(
         "maximumWidth", layer: .native, moves: .width)
 
     /// The least height the element takes.
-    public static let minimumHeight = ElementProperty<Self, Double>(
+    public static let minimumHeight = MovingProperty<Self, Double>(
         "minimumHeight", layer: .native, moves: .height)
 
     /// The least width the element takes.
-    public static let minimumWidth = ElementProperty<Self, Double>(
+    public static let minimumWidth = MovingProperty<Self, Double>(
         "minimumWidth", layer: .native, moves: .width)
 
     /// How opaque the element is, from 0 to 1.
-    public static let opacity = ElementProperty<Self, Double>(
+    public static let opacity = MovingProperty<Self, Double>(
         "opacity", layer: .native, moves: .opacity)
 
     /// Where across the element it turns and scales about, as a fraction.
-    public static let pivotX = ElementProperty<Self, Double>(
+    public static let pivotX = MovingProperty<Self, Double>(
         "pivotX", layer: .native, moves: .transform)
 
     /// Where down the element it turns and scales about, as a fraction.
-    public static let pivotY = ElementProperty<Self, Double>(
+    public static let pivotY = MovingProperty<Self, Double>(
         "pivotY", layer: .native, moves: .transform)
 
     /// How far the element is turned in the screen's plane, in degrees.
-    public static let rotation = ElementProperty<Self, Double>(
+    public static let rotation = MovingProperty<Self, Double>(
         "rotation", layer: .native, moves: .transform)
 
     /// How far the element is tipped about its horizontal axis, in degrees.
-    public static let rotationX = ElementProperty<Self, Double>(
+    public static let rotationX = MovingProperty<Self, Double>(
         "rotationX", layer: .native, moves: .transform)
 
     /// How far the element is turned about its vertical axis, in degrees.
-    public static let rotationY = ElementProperty<Self, Double>(
+    public static let rotationY = MovingProperty<Self, Double>(
         "rotationY", layer: .native, moves: .transform)
 
     /// How much the element is scaled, both ways.
-    public static let scale = ElementProperty<Self, Double>(
+    public static let scale = MovingProperty<Self, Double>(
         "scale", layer: .native, moves: .transform)
 
     /// How much the element is scaled across.
-    public static let scaleX = ElementProperty<Self, Double>(
+    public static let scaleX = MovingProperty<Self, Double>(
         "scaleX", layer: .native, moves: .transform)
 
     /// How much the element is scaled down.
-    public static let scaleY = ElementProperty<Self, Double>(
+    public static let scaleY = MovingProperty<Self, Double>(
         "scaleY", layer: .native, moves: .transform)
 
     /// How far the element is moved across from where its layout put it.
-    public static let translationX = ElementProperty<Self, Double>(
+    public static let translationX = MovingProperty<Self, Double>(
         "translationX", layer: .native, moves: .place)
 
     /// How far the element is moved down from where its layout put it.
-    public static let translationY = ElementProperty<Self, Double>(
+    public static let translationY = MovingProperty<Self, Double>(
         "translationY", layer: .native, moves: .place)
 
     /// The width the element asks for.
-    public static let width = ElementProperty<Self, Double>(
+    public static let width = MovingProperty<Self, Double>(
         "width", layer: .native, moves: .width)
 
     /// The words the platform shows beside the element while the pointer rests on it.

@@ -105,6 +105,8 @@ and this table maps the two.
 | sample (`journey.sample`, `JourneySample`) | presentation value | where the host shows a state on its last frame: the value, the destination it is taken to and its speed |
 | movement, run (`MotionRun`) | animation handle | one `move(to:)`, awaited for its result |
 | result (`MotionResult`) | completion status | the one way a movement ended: reached, superseded, stopped, detached, not started |
+| target (of a movement sent to a view) | override | where `aim.move` sent one property of one view: the view's own, standing over the property's description until the description says otherwise |
+| key (`PresentationKeys`, `MovingKey`) | property reference | the name a view's property is moved by, with the type of its value: `\.width` |
 | consumer (of a state channel) | subscriber | what keeps a state's channel alive: a property showing the state, an engine following its journey, a reading |
 | animation (`Animation`) | animation | one running animation of one value |
 | animator (`Animator`), advance | animator, advance a frame | the one place a runtime advances every animation |

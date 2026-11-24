@@ -98,6 +98,15 @@
 @_spi(Host) public struct HostTransition: Equatable, Sendable {
     /// How the property moves to its target.
     public let motion: Motion
+
+    /// The waiter of the movement sent to the property, which the host answers once however it ends; nil for
+    /// a change the description made.
+    public let completion: Int?
+
+    init(motion: Motion, completion: Int? = nil) {
+        self.motion = motion
+        self.completion = completion
+    }
 }
 
 /// A changed movement law for children placed by a layout.

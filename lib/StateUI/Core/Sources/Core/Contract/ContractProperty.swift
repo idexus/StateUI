@@ -15,9 +15,20 @@
 public typealias ElementProperty<Owner: Contract, Value: HostRepresentable> =
     ContractProperty<Owner, Value, PropertyCapabilities.Described>
 
-/// A property of an element as its contract declares it: a declaration is
-/// written `ElementProperty`, and what takes a property takes this, whatever
-/// its capability.
+/// A property of an element a movement may be sent to, declared as
+/// `ElementProperty` is:
+///
+///     static let level = MovingProperty<Self, Double>("level")
+///
+/// It is a request of how the view looks or stands, with a value that has a
+/// way from one to another - a size, a color, a spacing. A key of
+/// `PresentationKeys` names it for an aim's `move`.
+public typealias MovingProperty<Owner: Contract, Value: HostRepresentable> =
+    ContractProperty<Owner, Value, PropertyCapabilities.Moving>
+
+/// A property of an element as its contract declares it. A declaration is
+/// written with the spelling of its capability, `ElementProperty` or
+/// `MovingProperty`; what takes a property of either takes this.
 public struct ContractProperty<
     Owner: Contract, Value: HostRepresentable, Capability: PropertyCapability
 >: ContractMember {

@@ -21,4 +21,8 @@
     /// start under each aimed view is what each waits for.
     /// Design: docs/design/core/journeys.md#a-change-and-what-it-started
     public let changes: [HostPresentationChange]
+
+    /// The movements sent to a view's property that are stopped, in the order asked: applied before `root`.
+    /// Design: docs/design/core/acts.md#a-movement-sent-to-a-property
+    public let stops: [HostPropertyStop]
 }

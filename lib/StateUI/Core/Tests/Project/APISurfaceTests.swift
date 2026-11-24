@@ -36,7 +36,8 @@ final class APISurfaceTests: XCTestCase {
         "ApplicationTier", "Contract", "ContractMember", "ContractProperty", "ControlValues", "ElementAct",
         "ControlChild", "ControlReports", "ElementContract", "ElementEvent", "ElementLayer", "ElementProgram",
         "ElementProperty", "HostEventSubscription",
-        "HostEvents", "HostRepresentable", "ItemsEntries", "LaneKind", "LaneValue", "Name", "Node", "NodeType",
+        "HostEvents", "HostRepresentable", "ItemsEntries", "LaneKind", "LaneValue", "MovingProperty", "Name", "Node",
+        "NodeType",
         "PropertyCapabilities", "PropertyCapability", "PropValue", "StateCarried", "StateChoice", "StatePassage",
         "StateValue", "Walked",
         // Values only a contract's member, a host or a kept value's store takes.

@@ -464,10 +464,19 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   value's types. *Application*; each member's `token` is the host's.
   ([Members are written with their contract](../design/core/contracts.md#members-are-written-with-their-contract))
 - **`ContractProperty`** is a property with its capability in its type - a
-  **`PropertyCapability`**, one of **`PropertyCapabilities`** - and
-  `ElementProperty` its spelling for a property said by its description
-  alone; what takes a property takes one of any capability. *Application*.
+  **`PropertyCapability`**, one of **`PropertyCapabilities`** - with two
+  spellings: `ElementProperty`, said by its description alone, and
+  **`MovingProperty`**, which a movement may be sent to. What takes a
+  property takes one of any capability. *Application*.
   ([A property's capability](../design/core/contracts.md#a-propertys-capability))
+- **`PresentationKeys`** names the properties of a view of one type a
+  movement may be sent to; each key answers a **`MovingKey`**, made of a
+  `MovingProperty` and of no other. `Aim.move` and `Aim.stop` take a key,
+  the core holds the movement's target for the element (`LocalTargets`), and
+  the next message carries it as the property's patch with the waiter's id.
+  *Application*; `HostTransition.completion` and `HostRender.stops` are the
+  host's.
+  ([A movement sent to a property](../design/core/acts.md#a-movement-sent-to-a-property))
 - **`ElementProgram`** is the fourth kind, the library's own: code the host
   runs for an element, handed over typed and never a value.
   `MotionLayoutContract.layout` is one, its definition a

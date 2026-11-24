@@ -40,13 +40,18 @@ final class ContractRoadsTests: XCTestCase {
             static let title = ElementProperty<Self, String>("title")
             static let level = ElementProperty<Self, Double>("level")
             static let isLit = ElementProperty<Self, Bool>("isLit")
+            static let glow = MovingProperty<Self, Double>("glow")
             static let tapped = ElementEvent<Self, Int>("tapped")
 
-            static let members: [any ContractMember] = [title, level, isLit, tapped]
+            static let members: [any ContractMember] = [title, level, isLit, glow, tapped]
         }
 
         struct Beacon: ElementView {
             var node = Node(contract: BeaconContract.self)
+        }
+
+        extension PresentationKeys where Target == Beacon {
+            var glow: MovingKey<Double> { MovingKey(BeaconContract.glow) }
         }
 
         enum NotesContract: ApplicationTier {
@@ -594,6 +599,68 @@ final class ContractRoadsTests: XCTestCase {
             open: """
                 @State var done = [false, true]
                 _ = CheckBox($done[0])
+                """),
+        Road(
+            name: "a movement sent to a property its contract declares by its description alone",
+            closed: "_ = MovingKey(BeaconContract.level)",
+            open: "_ = MovingKey(BeaconContract.glow)"),
+        Road(
+            name: "a movement sent to a measurement",
+            closed: "_ = MovingKey(VisualElementContract.layoutFrame)",
+            open: "_ = MovingKey(VisualElementContract.width)"),
+        Road(
+            name: "a movement sent to an end of a range",
+            closed: "_ = MovingKey(RangeElementContract.minimum)",
+            open: "_ = MovingKey(TintElementContract.tint)"),
+        Road(
+            name: "a movement sent to an application's own property that has no key",
+            closed: """
+                @Aim(Beacon.self) var beacon
+                try beacon.move(\\.level, to: 0.5)
+                """,
+            open: """
+                @Aim(Beacon.self) var beacon
+                try beacon.move(\\.glow, to: 0.5)
+                """),
+        Road(
+            name: "a movement sent by a key another kind of view has",
+            closed: """
+                @Aim(VStack.self) var panel
+                try panel.move(\\.fontSize, to: 28)
+                """,
+            open: """
+                @Aim(Text.self) var caption
+                try caption.move(\\.fontSize, to: 28)
+                """),
+        Road(
+            name: "a movement sent to a value of another type",
+            closed: """
+                @Aim(VStack.self) var panel
+                try panel.move(\\.width, to: "wide")
+                """,
+            open: """
+                @Aim(VStack.self) var panel
+                try panel.move(\\.width, to: 200)
+                """),
+        Road(
+            name: "a slider's end moved through its aim",
+            closed: """
+                @Aim(Slider.self) var slider
+                try slider.move(\\.minimum, to: 0)
+                """,
+            open: """
+                @Aim(Slider.self) var slider
+                try slider.move(\\.tint, to: .red)
+                """),
+        Road(
+            name: "a view's measured frame moved through its aim",
+            closed: """
+                @Aim(VStack.self) var panel
+                try panel.move(\\.layoutFrame, to: Rect(x: 0, y: 0, width: 10, height: 10))
+                """,
+            open: """
+                @Aim(VStack.self) var panel
+                try panel.move(\\.background, to: .color(.red), .eased(.milliseconds(300)))
                 """),
     ]
 

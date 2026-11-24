@@ -191,6 +191,12 @@ final class RenderedNode {
     var visualInput: VisualInput?
     var visualState: KeyName?
 
+    /// How its own values animate, as its last description said: what a movement sent with no motion moves under.
+    var plan: MotionPlan?
+
+    /// The targets the movements sent to it hold, one object while it stands; nil until one is sent.
+    var targets: LocalTargets?
+
     /// One element as the host has it. Made by the differ.
     init(
         id: ElementID,
@@ -284,7 +290,7 @@ extension HostPatch {
         // cleared.
         for (prop, value) in later.properties {
             merged.properties[prop] = value
-            merged.transitions[prop] = fresh ? nil : later.transitions[prop]
+            merged.transitions[prop] = fresh && later.transitions[prop]?.completion == nil ? nil : later.transitions[prop]
             merged.clearedProperties.removeAll { $0 == prop }
         }
 

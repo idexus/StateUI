@@ -13,7 +13,7 @@ public enum HStackContract: ElementContract {
     public static let tiers: [any Tier.Type] = [StackContract.self]
 
     /// The gap between one line and the next of a row that wraps, in device units.
-    public static let rowSpacing = ElementProperty<Self, Double>("rowSpacing", layer: .stateUI, moves: .spacing)
+    public static let rowSpacing = MovingProperty<Self, Double>("rowSpacing", layer: .stateUI, moves: .spacing)
 
     /// Whether the row goes on onto a further line where its room ends, rather than standing on one line.
     public static let wraps = ElementProperty<Self, Bool>("wraps", layer: .stateUI)

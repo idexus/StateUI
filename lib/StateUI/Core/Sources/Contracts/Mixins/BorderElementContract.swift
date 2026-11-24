@@ -11,10 +11,10 @@ public enum BorderElementContract: Tier {
     public static let shape = ElementProperty<Self, ContainerShape>("shape", layer: .stateUI)
 
     /// What the outline is painted with.
-    public static let stroke = ElementProperty<Self, Brush>("stroke", layer: .stateUI)
+    public static let stroke = MovingProperty<Self, Brush>("stroke", layer: .stateUI)
 
     /// How wide the outline is drawn, in device units.
-    public static let lineWidth = ElementProperty<Self, Double>("lineWidth", layer: .stateUI, moves: .shape)
+    public static let lineWidth = MovingProperty<Self, Double>("lineWidth", layer: .stateUI, moves: .shape)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [shape, stroke, lineWidth]

@@ -183,6 +183,62 @@ wears too stands on the property side, `FontElement` or `PaddingElement`, and
 one only an element wears on the element side, `FocusElement` or
 `KeyboardElement`. The control dictionary's tier pages name each one.
 
+### A property that moves
+
+A property a movement may be sent to is declared `MovingProperty` instead of
+`ElementProperty`, and named by a key of `PresentationKeys` for the control's
+type. That is all an aim's `move` asks for:
+
+```swift
+enum GaugeContract: ElementContract {
+    static let nodeType: NodeType = "Dashboard.Gauge"
+    static let tiers: [any Tier.Type] = [ViewContract.self]
+
+    /// How far the needle stands: a movement may be sent to it.
+    static let level = MovingProperty<Self, Double>("level")
+
+    /// Where the scale ends: said, never moved.
+    static let maximum = ElementProperty<Self, Double>("maximum")
+
+    static let members: [any ContractMember] = [level, maximum]
+}
+
+struct Gauge: ElementView {
+    var node = Node(contract: GaugeContract.self)
+
+    func level(_ value: Double) -> Self { setValue(GaugeContract.level, value) }
+}
+
+extension PresentationKeys where Target == Gauge {
+    /// How far the needle stands.
+    var level: MovingKey<Double> { MovingKey(GaugeContract.level) }
+}
+
+struct Dashboard: View {
+    @Aim(Gauge.self) private var gauge
+
+    var body: some View {
+        VStack {
+            Gauge().level(0.2).aim(gauge)
+
+            Button("Fill").onClicked {
+                try gauge.move(\.level, to: 1, .eased(.milliseconds(600)))
+            }
+        }
+    }
+}
+```
+
+`MovingKey(GaugeContract.maximum)` does not compile: a key is made of a
+moving property and of no other, so what a contract declares by its
+description alone - an end of a range, a count, a measurement - cannot be
+sent a movement by any spelling. Declare a property moving where it is a
+request of how the control looks or stands and its value has a way from one
+to another. The type says a movement may be sent; the host half decides
+whether it walks the property or puts it there at once, and the movement's
+result says which
+([a property moved through its view](../concepts/motion-and-journeys.md#a-property-moved-through-its-view)).
+
 ### A state the host walks
 
 A property bound to a state is handed to the host with the state.

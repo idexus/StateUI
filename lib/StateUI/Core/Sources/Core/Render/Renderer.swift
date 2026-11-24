@@ -86,7 +86,7 @@ public final class Renderer {
     let differ = Differ()
 
     /// The tree as the host is showing it, as far as this side knows.
-    private var rendered: RenderedNode?
+    private(set) var rendered: RenderedNode?
 
     /// Which render produced `rendered`. A host quoting any other generation gets
     /// the whole tree.
@@ -113,6 +113,9 @@ public final class Renderer {
 
     /// The presentation changes booked since the last render.
     var changes: [HostPresentationChange] = []
+
+    /// The elements a movement was sent to since the last render, each with where it stands.
+    var moving: [(targets: LocalTargets, place: [ElementID])] = []
     var nextCompletionId = -1
 
     /// How many handlers were told their act is over and have not run a line since;
@@ -454,13 +457,17 @@ public final class Renderer {
 
         let described = began.map { Inspection.micros(since: $0) } ?? 0
 
+        // The movements sent to the views that stand, each a patch of its element, and those stopped.
+        let moves = takeMoves()
+        if let moved = moves.patch { patch = patch.merging(moved) }
+
         if patch.isEmpty {
             emptyRenders += 1
         }
 
         let message = HostRender(
             generation: generation, complete: describeAll, root: patch, returnsAs: differ.departures.returned,
-            changes: takeChanges())
+            changes: takeChanges(), stops: moves.stops)
 
         // A render the inspector's own state alone caused is not kept, whichever road
         // it took.

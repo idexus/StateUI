@@ -784,6 +784,8 @@ swift.conformance PropValue: Swift.Equatable
 swift.conformance PropValue: Swift.Sendable
 swift.conformance PropertyCapabilities.Described: StateUI.PropertyCapability
 swift.conformance PropertyCapabilities.Described: Swift.Sendable
+swift.conformance PropertyCapabilities.Moving: StateUI.PropertyCapability
+swift.conformance PropertyCapabilities.Moving: Swift.Sendable
 swift.conformance PropertyCapability: Swift.Sendable
 swift.conformance RangeElement: StateUI.PropertyContainer
 swift.conformance RangeElementContract: StateUI.Contract
@@ -1440,6 +1442,7 @@ swift.enum LaneKind: enum LaneKind
 swift.enum PersistentKind: enum PersistentKind
 swift.enum PropValue: enum PropValue
 swift.enum PropertyCapabilities.Described: enum Described
+swift.enum PropertyCapabilities.Moving: enum Moving
 swift.enum PropertyCapabilities: enum PropertyCapabilities
 swift.enum SelectionMode: enum SelectionMode
 swift.enum StateCarried: enum StateCarried
@@ -3522,3 +3525,4 @@ swift.type.property ZStackContract.nodeType: static let nodeType: NodeType
 swift.type.property ZStackContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ZStackContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.typealias ElementProperty: typealias ElementProperty<Owner, Value> = ContractProperty<Owner, Value, PropertyCapabilities.Described> where Owner : Contract, Value : HostRepresentable
+swift.typealias MovingProperty: typealias MovingProperty<Owner, Value> = ContractProperty<Owner, Value, PropertyCapabilities.Moving> where Owner : Contract, Value : HostRepresentable

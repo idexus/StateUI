@@ -32,6 +32,8 @@ extension Differ {
         result.layout = pass.layout
         result.interaction = pass.interaction
         result.pressEffect = pass.pressEffect
+        result.targets = pass.targets
+        result.plan = node.motion
         result.conversions = pass.conversions
         result.contentAim = node.aim
         result.identity = pass.identity

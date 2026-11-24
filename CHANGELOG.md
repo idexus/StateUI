@@ -244,9 +244,27 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   ```swift
   func written<Owner: WornContract, Value, Capability>(_ member: ContractProperty<Owner, Value, Capability>)
   ```
+- **A host answers a movement sent to a property.** `HostTransition` carries a `completion`, the waiter of a
+  movement an aim sent, and `HostRender` names the movements to stop in `stops`; `HostBoundary.complete` takes the
+  value a stopped movement stood at. The common host layer does it all: a host that applies its patches through
+  `MountedTree` and presents the frames of `DisplayCycle` changes nothing. `DescribedMotion.receive` takes
+  `interpolates:` and `completion:`, both with defaults.
 
 ### New
 
+- **A view's property moves through its aim.** `try panel.move(\.width, to: 200, .eased(.milliseconds(260)))` sends
+  one property of the aimed view to a value and answers its `MotionRun`; `try panel.stop(\.width)` stops it where
+  the view shows it. The target is the view's own: it stands over what the description says of the property until
+  the description says otherwise, a complete message says it again, and it goes with the view - a view that leaves
+  ends its movements `.detached`. A movement with no motion named moves as the view's `.motion` says its property
+  does, and `.none` puts it there at once. The keys - `\.width`, `\.background`, `\.fontSize` and the rest - are
+  members of `PresentationKeys`, there for the view types whose contract declares the property moving, so a key of
+  another kind of view, a value of another type, a measurement and an end of a range do not compile. A property a
+  state drives is refused: the state moves it, for every view that shows it. A control of an application's own
+  declares `MovingProperty` and its key with `MovingKey`. Where nothing travels the result says why:
+  `.reached(.immediate(...))` with `.alreadyAtDestination`, `.motionDisabled`, `.reducedMotion`,
+  `.noStartingValue` or `.notInterpolated`; a property the host does not realize on that view answers
+  `.notStarted(.unsupportedProperty)` before anything is written.
 - **A view the hand has taken taps nothing as it is let go.** A drag of the view's own - `.interaction(.drag(_:begins:))`
   - takes the press it began from, as a pan does: a view lifted by a long press and put down where it stood is no
   longer tapped open by its release, whatever its platform tells.

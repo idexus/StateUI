@@ -325,6 +325,23 @@ extension Differ {
 
         patch.properties = describeAll ? node.props : changed
 
+        // A movement's target stands over the description until the description says otherwise: a property
+        // described anew, or driven, lets its target go, and a complete message says the targets that stand.
+        // Design: docs/design/core/acts.md#a-movement-sent-to-a-property
+        if let targets = previous?.targets {
+            for property in targets.held.keys.sorted()
+            where changed[property] != nil || lost.contains(property) || node.driven[property] != nil {
+                targets.release(property)
+            }
+            if describeAll {
+                for carried in targets.whole() {
+                    patch.properties[carried.property] = carried.value
+                    patch.transitions[carried.property] = carried.transition
+                }
+            }
+            pass.targets = targets
+        }
+
         #if DEBUG
         // A member the host's register says it does not realize on this element is said once - not one the library
         // wrote itself, its author having said nothing, nor a mark only the library writes.

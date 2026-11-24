@@ -114,6 +114,83 @@ range, region, or layout rule are discrete even when encoded as numbers. They
 do not acquire an in-between meaning merely because an interpolator could
 process their bytes.
 
+## A property moved through its view
+
+A movement that belongs to one view, and to nothing the application keeps,
+needs no state: an aim sends it to the view's own property.
+
+```swift
+struct PanelExample: View {
+    @Aim(VStack.self) private var panel
+    @Aim(Text.self) private var caption
+
+    var body: some View {
+        VStack {
+            VStack {
+                Text("A property, carried")
+                    .fontSize(17)
+                    .aim(caption)
+            }
+            .width(120)
+            .background(.cornflowerBlue)
+            .motion(.spring(response: .milliseconds(240)))
+            .motion(.none, .size)
+            .aim(panel)
+
+            Button("Expand").onClicked(policy: .cancelPrevious) {
+                let width = try panel.move(\.width, to: 200, .eased(.milliseconds(260), curve: .backOut))
+                let color = try panel.move(\.background, to: .color(.orange), .eased(.milliseconds(500)))
+
+                guard case .reached = try await width.result() else { return }
+                guard case .reached = try await color.result() else { return }
+                try caption.move(\.fontSize, to: 28, .eased(.milliseconds(400)))
+            }
+
+            Button("Restore").onClicked {
+                try panel.move(\.width, to: 120)
+                try panel.move(\.background, to: .color(.cornflowerBlue))
+                try caption.move(\.fontSize, to: 17, .none)
+            }
+        }
+    }
+}
+```
+
+`move` starts the movement and answers its `MotionRun` at once, so two of
+them sent one after the other travel together and each is awaited apart; a
+result nobody needs is simply left
+([a movement and its result](#a-movement-and-its-result)). The width and the
+color start together, and the caption grows once both arrived. *Restore*
+names no motion, so each property moves as the panel's own `.motion` says its
+kind does - the width at once, the color on the spring - and `.none` puts the
+caption's size back with no travel.
+
+`\.width` is a key of `PresentationKeys`, the properties of that view a
+movement may be sent to, each answering a `MovingKey` with the type of its
+value. A stack has `\.width` and `\.spacing`, a text `\.fontSize` and
+`\.textColor`; a key the view has not got, a value of another type, and a
+property that is a measurement or a range's end do not compile. A control of
+an application's own declares the properties that move and their keys
+([Extending StateUI](../interface/extending.md#a-property-that-moves)).
+
+The target is the view's own:
+
+| The view says | A movement sent to the property |
+| --- | --- |
+| `.width(120)`, or a value worked out in `body` | holds its target over the description. The body built again saying 120 keeps the movement and where it arrived; a description that says something else - 160, or no width - takes the property back |
+| `.width($width)` | is refused - `move` throws: the state is what moves the property, for every view that shows it |
+| nothing of the property | starts from what a view saying nothing stands at - no turn, no padding, a scale of one. A size nothing asked for has no such value: it is put there at once, `.reached(.immediate(.noStartingValue))`, and a view that is to travel from 120 says `.width(120)` |
+
+The target goes with the view. A view that leaves ends its movements
+`.detached`, a view that comes in its place starts from its own description,
+and what is to be remembered after the view is gone belongs in a state.
+
+`try panel.stop(\.width)` stops the movement where the view shows it: it ends
+`.stopped`, and the property stands there. A later movement of the same
+property ends the one before it `.superseded`; where the host does not
+realize the property on that view, `move` answers a movement that ended
+`.notStarted(.unsupportedProperty)` and nothing was written.
+
 ## A state and its journey
 
 Every `@State` whose value conforms to `Walked` has a journey, `$value.journey`.

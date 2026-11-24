@@ -303,6 +303,29 @@ final class GateTests: XCTestCase {
         XCTAssertEqual(drainedActs().filter { $0.name == "Application.alert" }.count, 1, "only the live run's act left")
     }
 
+    /// A superseded run sends no movement either: it fails as the run's cancellation before the aim is asked
+    /// anything - the live run's reaches the aim, which here stands on no view.
+    func testASupersededRunSendsNoMovement() async throws {
+        let latch = Latch()
+        var cancelled: [Bool] = []
+        let panel = Aim(VStack.self)
+        let (renders, id) = button(.cancelPrevious) {
+            await latch.wait()
+            do {
+                try panel.move(\.width, to: 200)
+            } catch {
+                cancelled.append(error is CancellationError)
+            }
+        }
+
+        renders.fire(id)
+        renders.fire(id)
+        latch.open()
+        try await waitUntil { cancelled.count >= 2 }
+
+        XCTAssertEqual(cancelled.filter { $0 }.count, 1, "the superseded run's movement alone failed as cancelled")
+    }
+
     /// A superseded run's post is refused too.
     func testASupersededRunPostsNothing() async throws {
         let (first, second) = (Latch(), Latch())

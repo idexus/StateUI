@@ -14,7 +14,7 @@ public enum ShapeContract: Tier {
     public static let geometryTransform = ElementProperty<Self, ViewTransform>("geometryTransform", layer: .native)
 
     /// What the outline is painted with.
-    public static let stroke = ElementProperty<Self, Brush>("stroke", layer: .stateUI)
+    public static let stroke = MovingProperty<Self, Brush>("stroke", layer: .stateUI)
 
     /// How far into the dash pattern the outline starts.
     public static let dashPhase = ElementProperty<Self, Double>("dashPhase", layer: .stateUI)
@@ -27,7 +27,7 @@ public enum ShapeContract: Tier {
     public static let lineCap = ElementProperty<Self, LineCap>("lineCap", layer: .stateUI)
 
     /// How thick the outline is.
-    public static let lineWidth = ElementProperty<Self, Double>(
+    public static let lineWidth = MovingProperty<Self, Double>(
         "lineWidth", layer: .stateUI, moves: .shape)
 
     /// The tier's own members.

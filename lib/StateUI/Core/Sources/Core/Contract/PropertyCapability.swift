@@ -9,4 +9,7 @@ public protocol PropertyCapability: Sendable {}
 public enum PropertyCapabilities {
     /// Said by its description alone.
     public enum Described: PropertyCapability {}
+
+    /// A movement may be sent to it.
+    public enum Moving: PropertyCapability {}
 }

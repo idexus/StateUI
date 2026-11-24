@@ -167,6 +167,75 @@ the live item source weakly; the element's producer owns that source while
 the list stands. Keeping an aim after the list leaves therefore keeps no
 item content, including content that captures the aim itself.
 
+## A movement sent to a property
+
+`aim.move(\.width, to: 200)` sends one property of the aimed view to a value
+and answers a `MotionRun` at once. The property is named by a key of
+`PresentationKeys<Target>`, and a key answers a `MovingKey` made of a member
+its contract declares `MovingProperty`: the compiler refuses a key the view's
+contract has not got, a value of another type, and a member declared by its
+description alone.
+
+```text
+  aim.move(key, to:, motion)             on the UI thread, in a run not superseded
+      |  thrown: the aim stands on no view or on two, its view left, a state drives the property
+      |  refused before anything is written, the run ended .notStarted(.unsupportedProperty):
+      |  the element does not wear the member, or the host does not realize it there
+      v
+  LocalTargets                            one object an element, while it stands
+      a target a property: its value, the movement waiting for its message,
+      the movement the host walks, those passed before it
+      |
+      |  the next message: the element's patch names the property with its target,
+      |  a transition under the movement's law, the waiter's id (HostTransition.completion)
+      v
+  the host layer                          the property's described motion, from where it stands
+      rested .animated      another change of the property .superseded      stopped .stopped
+      nothing to walk .immediate(why)     the element released .detached
+```
+
+The target is the element's own and the core holds it: it stands over what the
+description says of the property.
+
+- **The same description again keeps it.** A body built again that says the
+  same value changes nothing of the property: `RenderedNode.props` stays the
+  description, so the differ finds nothing to send, and the movement goes on.
+- **A description that says otherwise takes the property back.** Another
+  value, none any more, or a state driving it lets the target go: the host is
+  told the description, a movement still waiting for its message ends
+  `.superseded` in the core, and one the host walks is answered as the
+  description reaches the property. A write and a movement of one turn meet in
+  the render that carries both, and the description wins there whichever came
+  first: the render compares what it describes with what the last one told.
+- **A complete message says the targets that stand**, laid over the
+  description, and sends the movement the host walks with its target again. A
+  host that walks it goes on; one made anew, or one that never heard of it,
+  starts it - so the waiter is answered either way.
+- **An element that leaves ends its movements `.detached`**, each once, in the
+  render that lets it go, and nothing of it is carried. A view replaced under
+  the same `.id` is another element: a movement accepted for the one before it
+  belongs to that element's `LocalTargets`, never to the place.
+- **Who answers.** A movement a message carried is the host's to answer; one
+  no message carried yet, and every movement of an element that left, the
+  core's. Nothing is answered twice: the core lets a waiter go as it answers
+  it, and the host's word for it afterwards finds nobody.
+- **The law.** A movement sent with no motion travels under what a described
+  change of that property would: the element's own plan, kept on its rendered
+  node, over the application's. `.none` at the call puts the property there at
+  once.
+- **A color of the theme** is the one in force as the movement is accepted.
+
+`aim.stop(key)` stops the property where the host shows it. A movement still
+waiting for its message ends `.stopped` in the core and its target goes back
+to the one before it. One the host walks is stopped by the next message -
+`HostRender.stops`, applied before the patch, so a movement sent after the
+stop starts from where the property stood - answered `.stopped` with the value
+it stood at, and that value is the target from then on. A property that rests
+is left alone.
+
+A property a state drives is the state's: every view showing the state moves
+with it, so a movement sent to one of them through its aim is refused.
+
 ## An aim a view is handed
 
 `@Aim` declares an aim; a plain stored property holding one - a child given its

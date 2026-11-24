@@ -20,6 +20,11 @@ extension Renderer {
         return issued
     }
 
+    /// Nobody waits under `id` any more: its waiter was answered here.
+    func unbook(_ id: Int) {
+        completions[id] = nil
+    }
+
     /// Books a presentation change aimed at the view standing at `place`: its two waiters, and the record the
     /// next render carries. It asks for that render - a write no view reads, or one a host carries, asks for none.
     /// Design: docs/design/core/journeys.md#a-change-and-what-it-started

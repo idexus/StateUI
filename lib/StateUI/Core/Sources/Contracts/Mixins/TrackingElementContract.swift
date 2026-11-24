@@ -7,7 +7,7 @@ public enum TrackingElementContract: Tier {
     public static let name = "TrackingElement"
 
     /// The space between the letters.
-    public static let tracking = ElementProperty<Self, Double>(
+    public static let tracking = MovingProperty<Self, Double>(
         "tracking", layer: .native, moves: .text)
 
     /// The tier's own members.

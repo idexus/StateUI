@@ -14,7 +14,7 @@ public enum RectangleContract: ElementContract {
     public static let tiers: [any Tier.Type] = [FilledShapeContract.self, CorneredShapeContract.self]
 
     /// How rounded the corners are: one radius for all four, or one each.
-    public static let cornerRadius = ElementProperty<Self, CornerRadius>(
+    public static let cornerRadius = MovingProperty<Self, CornerRadius>(
         "cornerRadius", layer: .native, moves: .shape)
 
     /// The element's own members.

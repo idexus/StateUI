@@ -273,8 +273,8 @@ extension FramePresenter {
         states.removeAll(keepingCapacity: true)
         properties.removeAll(keepingCapacity: true)
 
-        for completion in stateChannels.takeCompletions() {
-            _ = core.complete(completion.id, as: completion.outcome)
+        for completion in stateChannels.takeCompletions() + describedMotion.takeCompletions() {
+            _ = core.complete(completion.id, as: completion.outcome, standing: completion.standing)
         }
     }
 }

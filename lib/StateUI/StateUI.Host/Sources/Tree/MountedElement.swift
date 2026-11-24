@@ -663,14 +663,23 @@
         let changed = applying.changed
         for property in applying.received.sorted() {
             let hasDrivenPresentation = driven[property].map { $0.mode != .in } ?? false
+            let moves = !hasDrivenPresentation && native.animates(property)
+            // A movement sent to the property keeps its motion where nothing walks it: its answer says why.
+            let sent = patch.transitions[property]?.completion
             tree.receiveProperty(
                 mount: mount,
                 property: property,
                 standing: applying.standing[property],
                 target: resolvedValue(property) ?? identity(of: property),
-                motion: hasDrivenPresentation || !native.animates(property)
-                    ? nil
-                    : patch.transitions[property]?.motion)
+                motion: moves || sent != nil ? patch.transitions[property]?.motion : nil,
+                interpolates: moves,
+                completion: sent)
+        }
+        // A movement to the value the element holds already changed nothing: it is there, or on its way.
+        for property in patch.transitions.keys.sorted() where !applying.received.contains(property) {
+            if let sent = patch.transitions[property]?.completion {
+                tree.arrivedProperty(sent, mount: mount, property: property)
+            }
         }
 
         if restack(), described { reorderedByRender() }
@@ -935,6 +944,13 @@
             element = next
         }
         return element
+    }
+
+    /// Stops the movement sent to `property` where it is shown: the element holds that value from then on.
+    /// Design: docs/design/host/motion.md#a-movement-that-is-answered
+    func stopMovement(of property: Prop) {
+        guard lifecycle == .active, let stood = tree?.stopProperty(mount: mount, property: property) else { return }
+        properties[property] = stood
     }
 
     /// The element numbered `sought` in this subtree, this one first; nil where none is.

@@ -54,13 +54,25 @@ A property's declaration says by its type what may be done to it beyond
 describing it: `ContractProperty<Owner, Value, Capability>`, its third
 parameter a `PropertyCapability`. A contract writes a declaration with the
 spelling of its capability - `ElementProperty<Self, Value>` is a property said
-by its description alone, `PropertyCapabilities.Described` - and whatever takes
-a property - `setValue`, a style, a host's read, a registration - takes a
-`ContractProperty` of any capability. Nothing asks a property what it can do
-while a program runs.
+by its description alone, `PropertyCapabilities.Described`, and
+`MovingProperty<Self, Value>` one a movement may be sent to,
+`PropertyCapabilities.Moving`. Whatever takes a property - `setValue`, a
+style, a host's read, a registration - takes a `ContractProperty` of any
+capability. A road only some properties have is declared over one capability:
+`MovingKey` is made of a `MovingProperty` and of nothing else, so the compiler
+refuses a movement of a measurement or of a range's end, and nothing asks a
+property what it can do while a program runs.
+
+A member is declared moving where it is a request of how a view looks or
+stands whose value has a way from one to another - a size, an opacity, a
+transform, a spacing, a color, a brush. A measurement the host reports, an end
+of a range, a count, a control's own value are declared by their description.
+What the type promises is that the movement may be sent: whether a host walks
+the property or puts it there at once is the host's answer
+([a movement sent to a property](acts.md#a-movement-sent-to-a-property)).
 
 The capability is not a [member fact](#member-facts): a fact says how a
-described change is carried.
+described change is carried, a capability says which roads exist.
 
 ## A member the element does not wear
 

@@ -590,6 +590,7 @@ swift.conformance MotionValues: Swift.OptionSet
 swift.conformance MotionValues: Swift.RawRepresentable
 swift.conformance MotionValues: Swift.Sendable
 swift.conformance MotionValues: Swift.SetAlgebra
+swift.conformance MovingKey: Swift.Sendable
 swift.conformance MultiBinding: Swift.Sendable
 swift.conformance NavigationStack: StateUI.View
 swift.conformance NavigationStack: StateUI.Views
@@ -1746,6 +1747,7 @@ swift.init MotionLayout.init(_:id:parameters:content:placements:): @MainActor in
 swift.init MotionLayout.init(_:id:parameters:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters, Parameters) -> [Placement]) where Content : View
 swift.init MotionLayout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters) -> [Placement]) where ID == Items.Element, Content : View
 swift.init MotionLayout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters, Parameters) -> [Placement]) where ID == Items.Element, Content : View
+swift.init MovingKey.init(_:): init<Owner>(_ member: MovingProperty<Owner, Value>) where Owner : WornContract
 swift.init NavigationStack.init(_:root:destination:): @MainActor init<Route, Root, Destination>(_ path: Binding<[Route]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Route) -> Destination) where Route : Hashable, Root : View, Destination : View
 swift.init Path.init(_:): @MainActor init(_ data: String)
 swift.init PersistentKey.init(_:): init(_ name: String)
@@ -2025,11 +2027,13 @@ swift.method Aim.evaluateJavaScript(_:): @MainActor func evaluateJavaScript(_ sc
 swift.method Aim.focus(): @discardableResult @MainActor func focus() async throws -> Bool
 swift.method Aim.goBack(): @MainActor func goBack() async throws
 swift.method Aim.goForward(): @MainActor func goForward() async throws
+swift.method Aim.move(_:to:_:): @discardableResult @MainActor func move<Value>(_ key: KeyPath<PresentationKeys<Target>, MovingKey<Value>>, to value: Value, _ motion: Motion = .inherited) throws -> MotionRun where Value : HostRepresentable
 swift.method Aim.presentationChange(_:): @MainActor func presentationChange(_ update: () -> Void) throws -> PresentationChange
 swift.method Aim.presentationSample(): @MainActor func presentationSample() async throws -> PresentationSample
 swift.method Aim.reload(): @MainActor func reload() async throws
 swift.method Aim.scroll(to:anchor:): @MainActor func scroll<ID>(to item: ID, anchor: ScrollAnchor = .nearest) async throws where Target == ItemsView<ID>, ID : Hashable
 swift.method Aim.show(_:): @MainActor func show(_ region: MapRegion) async throws
+swift.method Aim.stop(_:): @MainActor func stop<Value>(_ key: KeyPath<PresentationKeys<Target>, MovingKey<Value>>) throws where Value : HostRepresentable
 swift.method Aim.unfocus(): @MainActor func unfocus() async throws
 swift.method AnyView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method AnyView.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
@@ -13043,6 +13047,39 @@ swift.property Point.y: var y: Double
 swift.property Polygon.body: @MainActor var body: Never { get }
 swift.property Polyline.body: @MainActor var body: Never { get }
 swift.property PositionDots.body: @MainActor var body: some View { get }
+swift.property PresentationKeys.background: var background: MovingKey<Material> { get }
+swift.property PresentationKeys.columnSpacing: var columnSpacing: MovingKey<Double> { get }
+swift.property PresentationKeys.cornerRadius: var cornerRadius: MovingKey<CornerRadius> { get }
+swift.property PresentationKeys.fill: var fill: MovingKey<Material> { get }
+swift.property PresentationKeys.fontSize: var fontSize: MovingKey<Double> { get }
+swift.property PresentationKeys.height: var height: MovingKey<Double> { get }
+swift.property PresentationKeys.lineHeight: var lineHeight: MovingKey<Double> { get }
+swift.property PresentationKeys.lineWidth: var lineWidth: MovingKey<Double> { get }
+swift.property PresentationKeys.margin: var margin: MovingKey<Insets> { get }
+swift.property PresentationKeys.maximumHeight: var maximumHeight: MovingKey<Double> { get }
+swift.property PresentationKeys.maximumWidth: var maximumWidth: MovingKey<Double> { get }
+swift.property PresentationKeys.minimumHeight: var minimumHeight: MovingKey<Double> { get }
+swift.property PresentationKeys.minimumWidth: var minimumWidth: MovingKey<Double> { get }
+swift.property PresentationKeys.opacity: var opacity: MovingKey<Double> { get }
+swift.property PresentationKeys.padding: var padding: MovingKey<Insets> { get }
+swift.property PresentationKeys.pivotX: var pivotX: MovingKey<Double> { get }
+swift.property PresentationKeys.pivotY: var pivotY: MovingKey<Double> { get }
+swift.property PresentationKeys.placeholderColor: var placeholderColor: MovingKey<Color> { get }
+swift.property PresentationKeys.rotation: var rotation: MovingKey<Double> { get }
+swift.property PresentationKeys.rotationX: var rotationX: MovingKey<Double> { get }
+swift.property PresentationKeys.rotationY: var rotationY: MovingKey<Double> { get }
+swift.property PresentationKeys.rowSpacing: var rowSpacing: MovingKey<Double> { get }
+swift.property PresentationKeys.scale: var scale: MovingKey<Double> { get }
+swift.property PresentationKeys.scaleX: var scaleX: MovingKey<Double> { get }
+swift.property PresentationKeys.scaleY: var scaleY: MovingKey<Double> { get }
+swift.property PresentationKeys.spacing: var spacing: MovingKey<Double> { get }
+swift.property PresentationKeys.stroke: var stroke: MovingKey<Brush> { get }
+swift.property PresentationKeys.textColor: var textColor: MovingKey<Color> { get }
+swift.property PresentationKeys.tint: var tint: MovingKey<Color> { get }
+swift.property PresentationKeys.tracking: var tracking: MovingKey<Double> { get }
+swift.property PresentationKeys.translationX: var translationX: MovingKey<Double> { get }
+swift.property PresentationKeys.translationY: var translationY: MovingKey<Double> { get }
+swift.property PresentationKeys.width: var width: MovingKey<Double> { get }
 swift.property PresentationOffset.rotation: var rotation: Double
 swift.property PresentationOffset.scaleX: var scaleX: Double
 swift.property PresentationOffset.scaleY: var scaleY: Double
@@ -13247,6 +13284,7 @@ swift.struct ModifiedContent: @MainActor struct ModifiedContent<Content> where C
 swift.struct Motion: struct Motion
 swift.struct MotionLayout: @MainActor struct MotionLayout<Items, ID, Parameters> where Items : RandomAccessCollection, ID : Hashable, Parameters : LayoutParameters
 swift.struct MotionValues: struct MotionValues
+swift.struct MovingKey: struct MovingKey<Value> where Value : HostRepresentable
 swift.struct MultiBinding: @MainActor struct MultiBinding<Out, Sources> where Out : StateValue
 swift.struct NavigationStack: @MainActor struct NavigationStack
 swift.struct PanUpdate: struct PanUpdate
@@ -13259,6 +13297,7 @@ swift.struct Point: struct Point
 swift.struct Polygon: @MainActor struct Polygon
 swift.struct Polyline: @MainActor struct Polyline
 swift.struct PositionDots: @MainActor struct PositionDots
+swift.struct PresentationKeys: struct PresentationKeys<Target>
 swift.struct PresentationOffset: struct PresentationOffset
 swift.struct PresentationSample: struct PresentationSample
 swift.struct PresentationValues: struct PresentationValues
@@ -13480,7 +13519,7 @@ swift.type.property ApplicationContract.name: static var name: String { get }
 swift.type.property AutomationElementContract.accessibilityIdentifier: static let accessibilityIdentifier: ElementProperty<AutomationElementContract, String>
 swift.type.property AutomationElementContract.name: static let name: String
 swift.type.property AxisValues.endpoints: static var endpoints: AxisValues { get }
-swift.type.property BackgroundElementContract.background: static let background: ElementProperty<BackgroundElementContract, Material>
+swift.type.property BackgroundElementContract.background: static let background: MovingProperty<BackgroundElementContract, Material>
 swift.type.property BackgroundElementContract.name: static let name: String
 swift.type.property BarElementContract.barBackground: static let barBackground: ElementProperty<BarElementContract, Material>
 swift.type.property BarElementContract.barForegroundColor: static let barForegroundColor: ElementProperty<BarElementContract, Color>
@@ -13493,10 +13532,10 @@ swift.type.property Blur.thick: static let thick: Blur
 swift.type.property Blur.thin: static let thin: Blur
 swift.type.property Blur.ultraThick: static let ultraThick: Blur
 swift.type.property Blur.ultraThin: static let ultraThin: Blur
-swift.type.property BorderElementContract.lineWidth: static let lineWidth: ElementProperty<BorderElementContract, Double>
+swift.type.property BorderElementContract.lineWidth: static let lineWidth: MovingProperty<BorderElementContract, Double>
 swift.type.property BorderElementContract.name: static let name: String
 swift.type.property BorderElementContract.shape: static let shape: ElementProperty<BorderElementContract, ContainerShape>
-swift.type.property BorderElementContract.stroke: static let stroke: ElementProperty<BorderElementContract, Brush>
+swift.type.property BorderElementContract.stroke: static let stroke: MovingProperty<BorderElementContract, Brush>
 swift.type.property BottomBarContract.name: static var name: String { get }
 swift.type.property BottomBarContract.scrollEdge: static let scrollEdge: ElementProperty<BottomBarContract, ScrollEdge>
 swift.type.property ButtonContract.iconPosition: static let iconPosition: ElementProperty<ButtonContract, IconPosition>
@@ -13571,7 +13610,7 @@ swift.type.property EnabledElementContract.isEnabled: static let isEnabled: Elem
 swift.type.property EnabledElementContract.name: static let name: String
 swift.type.property EngineCycle.mostElapsedSeconds: static let mostElapsedSeconds: Double
 swift.type.property FillContract.name: static var name: String { get }
-swift.type.property FilledShapeContract.fill: static let fill: ElementProperty<FilledShapeContract, Material>
+swift.type.property FilledShapeContract.fill: static let fill: MovingProperty<FilledShapeContract, Material>
 swift.type.property FilledShapeContract.name: static let name: String
 swift.type.property FocusElementContract.focus: static let focus: ElementAct<FocusElementContract, Void, Bool>
 swift.type.property FocusElementContract.isFocusedChanged: static let isFocusedChanged: ElementEvent<FocusElementContract, Bool>
@@ -13581,7 +13620,7 @@ swift.type.property FontAttributes.italic: static let italic: FontAttributes
 swift.type.property FontAttributes.monospacedDigits: static let monospacedDigits: FontAttributes
 swift.type.property FontElementContract.fontAttributes: static let fontAttributes: ElementProperty<FontElementContract, FontAttributes>
 swift.type.property FontElementContract.fontFamily: static let fontFamily: ElementProperty<FontElementContract, Name>
-swift.type.property FontElementContract.fontSize: static let fontSize: ElementProperty<FontElementContract, Double>
+swift.type.property FontElementContract.fontSize: static let fontSize: MovingProperty<FontElementContract, Double>
 swift.type.property FontElementContract.fontWeight: static let fontWeight: ElementProperty<FontElementContract, FontWeight>
 swift.type.property FontElementContract.isFontAutoScalingEnabled: static let isFontAutoScalingEnabled: ElementProperty<FontElementContract, Bool>
 swift.type.property FontElementContract.name: static let name: String
@@ -13592,17 +13631,17 @@ swift.type.property GatePolicy.runConcurrently: static var runConcurrently: Gate
 swift.type.property GatePolicy.waitForPrevious: static var waitForPrevious: GatePolicy { get }
 swift.type.property Glass.clear: static let clear: Glass
 swift.type.property Glass.regular: static let regular: Glass
-swift.type.property GridContract.columnSpacing: static let columnSpacing: ElementProperty<GridContract, Double>
+swift.type.property GridContract.columnSpacing: static let columnSpacing: MovingProperty<GridContract, Double>
 swift.type.property GridContract.columns: static let columns: ElementProperty<GridContract, [GridLength]>
 swift.type.property GridContract.name: static var name: String { get }
-swift.type.property GridContract.rowSpacing: static let rowSpacing: ElementProperty<GridContract, Double>
+swift.type.property GridContract.rowSpacing: static let rowSpacing: MovingProperty<GridContract, Double>
 swift.type.property GridContract.rows: static let rows: ElementProperty<GridContract, [GridLength]>
 swift.type.property GridLength.fill: static var fill: GridLength { get }
 swift.type.property GridTracks.automatic: static var automatic: GridTracks { get }
 swift.type.property GridTracks.fill: static var fill: GridTracks { get }
 swift.type.property HStackContract.lineAlignment: static let lineAlignment: ElementProperty<HStackContract, TextAlignment>
 swift.type.property HStackContract.name: static var name: String { get }
-swift.type.property HStackContract.rowSpacing: static let rowSpacing: ElementProperty<HStackContract, Double>
+swift.type.property HStackContract.rowSpacing: static let rowSpacing: MovingProperty<HStackContract, Double>
 swift.type.property HStackContract.wraps: static let wraps: ElementProperty<HStackContract, Bool>
 swift.type.property HTTPMethod.delete: static let delete: HTTPMethod
 swift.type.property HTTPMethod.get: static let get: HTTPMethod
@@ -13682,7 +13721,7 @@ swift.type.property LineBreakElementContract.name: static let name: String
 swift.type.property LineContract.from: static let from: ElementProperty<LineContract, Point>
 swift.type.property LineContract.name: static var name: String { get }
 swift.type.property LineContract.to: static let to: ElementProperty<LineContract, Point>
-swift.type.property LineHeightElementContract.lineHeight: static let lineHeight: ElementProperty<LineHeightElementContract, Double>
+swift.type.property LineHeightElementContract.lineHeight: static let lineHeight: MovingProperty<LineHeightElementContract, Double>
 swift.type.property LineHeightElementContract.name: static let name: String
 swift.type.property LinkContract.address: static let address: ElementProperty<LinkContract, String>
 swift.type.property LinkContract.name: static var name: String { get }
@@ -13736,7 +13775,7 @@ swift.type.property OpenedLinkElementContract.linkOpened: static let linkOpened:
 swift.type.property OpenedLinkElementContract.name: static let name: String
 swift.type.property OverlayContract.name: static var name: String { get }
 swift.type.property PaddingElementContract.name: static let name: String
-swift.type.property PaddingElementContract.padding: static let padding: ElementProperty<PaddingElementContract, Insets>
+swift.type.property PaddingElementContract.padding: static let padding: MovingProperty<PaddingElementContract, Insets>
 swift.type.property PageContract.appearing: static let appearing: ElementEvent<PageContract, Void>
 swift.type.property PageContract.backButtonTitle: static let backButtonTitle: ElementProperty<PageContract, String>
 swift.type.property PageContract.disappearing: static let disappearing: ElementEvent<PageContract, Void>
@@ -13793,7 +13832,7 @@ swift.type.property RangeElementContract.name: static let name: String
 swift.type.property RangeElementContract.value: static let value: ElementProperty<RangeElementContract, Double>
 swift.type.property RangeElementContract.valueChanged: static let valueChanged: ElementEvent<RangeElementContract, Double>
 swift.type.property Rect.zero: static let zero: Rect
-swift.type.property RectangleContract.cornerRadius: static let cornerRadius: ElementProperty<RectangleContract, CornerRadius>
+swift.type.property RectangleContract.cornerRadius: static let cornerRadius: MovingProperty<RectangleContract, CornerRadius>
 swift.type.property RectangleContract.name: static var name: String { get }
 swift.type.property RefreshElementContract.isRefreshEnabled: static let isRefreshEnabled: ElementProperty<RefreshElementContract, Bool>
 swift.type.property RefreshElementContract.isRefreshing: static let isRefreshing: ElementProperty<RefreshElementContract, Bool>
@@ -13827,9 +13866,9 @@ swift.type.property ShapeContract.dash: static let dash: ElementProperty<ShapeCo
 swift.type.property ShapeContract.dashPhase: static let dashPhase: ElementProperty<ShapeContract, Double>
 swift.type.property ShapeContract.geometryTransform: static let geometryTransform: ElementProperty<ShapeContract, ViewTransform>
 swift.type.property ShapeContract.lineCap: static let lineCap: ElementProperty<ShapeContract, LineCap>
-swift.type.property ShapeContract.lineWidth: static let lineWidth: ElementProperty<ShapeContract, Double>
+swift.type.property ShapeContract.lineWidth: static let lineWidth: MovingProperty<ShapeContract, Double>
 swift.type.property ShapeContract.name: static let name: String
-swift.type.property ShapeContract.stroke: static let stroke: ElementProperty<ShapeContract, Brush>
+swift.type.property ShapeContract.stroke: static let stroke: MovingProperty<ShapeContract, Brush>
 swift.type.property SheetContract.name: static var name: String { get }
 swift.type.property ShortcutElementContract.keyboardShortcut: static let keyboardShortcut: ElementProperty<ShortcutElementContract, KeyboardShortcut>
 swift.type.property ShortcutElementContract.name: static let name: String
@@ -13845,7 +13884,7 @@ swift.type.property SplitViewContract.sidebarBackground: static let sidebarBackg
 swift.type.property SplitViewContract.sidebarOverlayBackground: static let sidebarOverlayBackground: ElementProperty<SplitViewContract, Material>
 swift.type.property SplitViewContract.sidebarOverlays: static let sidebarOverlays: ElementProperty<SplitViewContract, Bool>
 swift.type.property StackContract.name: static let name: String
-swift.type.property StackContract.spacing: static let spacing: ElementProperty<StackContract, Double>
+swift.type.property StackContract.spacing: static let spacing: MovingProperty<StackContract, Double>
 swift.type.property StepperContract.name: static var name: String { get }
 swift.type.property StepperContract.step: static let step: ElementProperty<StepperContract, Double>
 swift.type.property StyleKey.platform: static var platform: StyleKey<Target> { get }
@@ -13868,7 +13907,7 @@ swift.type.property TextAlignmentElementContract.name: static let name: String
 swift.type.property TextAndIconElementContract.name: static let name: String
 swift.type.property TextAndIconElementContract.showsText: static let showsText: ElementProperty<TextAndIconElementContract, Bool>
 swift.type.property TextColorElementContract.name: static let name: String
-swift.type.property TextColorElementContract.textColor: static let textColor: ElementProperty<TextColorElementContract, Color>
+swift.type.property TextColorElementContract.textColor: static let textColor: MovingProperty<TextColorElementContract, Color>
 swift.type.property TextContract.isSelectable: static let isSelectable: ElementProperty<TextContract, Bool>
 swift.type.property TextContract.maximumLines: static let maximumLines: ElementProperty<TextContract, Int>
 swift.type.property TextContract.name: static var name: String { get }
@@ -13889,7 +13928,7 @@ swift.type.property TextInputContract.isSpellCheckEnabled: static let isSpellChe
 swift.type.property TextInputContract.isTextPredictionEnabled: static let isTextPredictionEnabled: ElementProperty<TextInputContract, Bool>
 swift.type.property TextInputContract.maximumLength: static let maximumLength: ElementProperty<TextInputContract, Int>
 swift.type.property TextInputContract.name: static let name: String
-swift.type.property TextInputContract.placeholderColor: static let placeholderColor: ElementProperty<TextInputContract, Color>
+swift.type.property TextInputContract.placeholderColor: static let placeholderColor: MovingProperty<TextInputContract, Color>
 swift.type.property TextInputContract.selectionLength: static let selectionLength: ElementProperty<TextInputContract, Int>
 swift.type.property TextInputContract.textChanged: static let textChanged: ElementEvent<TextInputContract, String>
 swift.type.property TextSpanContract.name: static var name: String { get }
@@ -13901,7 +13940,7 @@ swift.type.property TimePickerContract.name: static var name: String { get }
 swift.type.property TimePickerContract.time: static let time: ElementProperty<TimePickerContract, ClockTime>
 swift.type.property TimePickerContract.timeChanged: static let timeChanged: ElementEvent<TimePickerContract, ClockTime>
 swift.type.property TintElementContract.name: static let name: String
-swift.type.property TintElementContract.tint: static let tint: ElementProperty<TintElementContract, Color>
+swift.type.property TintElementContract.tint: static let tint: MovingProperty<TintElementContract, Color>
 swift.type.property TitleViewContract.name: static var name: String { get }
 swift.type.property ToggleElementContract.isOn: static let isOn: ElementProperty<ToggleElementContract, Bool>
 swift.type.property ToggleElementContract.name: static let name: String
@@ -13919,7 +13958,7 @@ swift.type.property ToolbarLabelContract.name: static var name: String { get }
 swift.type.property ToolbarToggleContract.name: static var name: String { get }
 swift.type.property ToolbarToggleContract.onIcon: static let onIcon: ElementProperty<ToolbarToggleContract, ImageSource>
 swift.type.property TrackingElementContract.name: static let name: String
-swift.type.property TrackingElementContract.tracking: static let tracking: ElementProperty<TrackingElementContract, Double>
+swift.type.property TrackingElementContract.tracking: static let tracking: MovingProperty<TrackingElementContract, Double>
 swift.type.property TransitionEffect.identity: static let identity: TransitionEffect
 swift.type.property TransitionEffect.opacity: static let opacity: TransitionEffect
 swift.type.property VStackContract.name: static var name: String { get }
@@ -13945,7 +13984,7 @@ swift.type.property ViewContract.layoutBody: static let layoutBody: ElementPrope
 swift.type.property ViewContract.layoutFrameChanged: static let layoutFrameChanged: ElementEvent<ViewContract, [Double]>
 swift.type.property ViewContract.longPressDuration: static let longPressDuration: ElementProperty<ViewContract, Double>
 swift.type.property ViewContract.longPressed: static let longPressed: ElementEvent<ViewContract, Void>
-swift.type.property ViewContract.margin: static let margin: ElementProperty<ViewContract, Insets>
+swift.type.property ViewContract.margin: static let margin: MovingProperty<ViewContract, Insets>
 swift.type.property ViewContract.name: static let name: String
 swift.type.property ViewContract.panTouchCount: static let panTouchCount: ElementProperty<ViewContract, Int>
 swift.type.property ViewContract.panUpdated: static let panUpdated: ElementEvent<ViewContract, (GesturePhase, Point, Point, Point)>
@@ -13975,30 +14014,30 @@ swift.type.property VisualElementContract.accessibilityLabel: static let accessi
 swift.type.property VisualElementContract.accessibilityPresence: static let accessibilityPresence: ElementProperty<VisualElementContract, AccessibilityPresence>
 swift.type.property VisualElementContract.accessibilityRole: static let accessibilityRole: ElementProperty<VisualElementContract, AccessibilityRole>
 swift.type.property VisualElementContract.accessibilityValue: static let accessibilityValue: ElementProperty<VisualElementContract, String>
-swift.type.property VisualElementContract.height: static let height: ElementProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.height: static let height: MovingProperty<VisualElementContract, Double>
 swift.type.property VisualElementContract.ignoresInput: static let ignoresInput: ElementProperty<VisualElementContract, Bool>
 swift.type.property VisualElementContract.isVisible: static let isVisible: ElementProperty<VisualElementContract, Bool>
 swift.type.property VisualElementContract.layoutDirection: static let layoutDirection: ElementProperty<VisualElementContract, LayoutDirection>
 swift.type.property VisualElementContract.layoutFrame: static let layoutFrame: ElementProperty<VisualElementContract, Rect>
-swift.type.property VisualElementContract.maximumHeight: static let maximumHeight: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.maximumWidth: static let maximumWidth: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.minimumHeight: static let minimumHeight: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.minimumWidth: static let minimumWidth: ElementProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.maximumHeight: static let maximumHeight: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.maximumWidth: static let maximumWidth: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.minimumHeight: static let minimumHeight: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.minimumWidth: static let minimumWidth: MovingProperty<VisualElementContract, Double>
 swift.type.property VisualElementContract.name: static let name: String
-swift.type.property VisualElementContract.opacity: static let opacity: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.pivotX: static let pivotX: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.pivotY: static let pivotY: ElementProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.opacity: static let opacity: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.pivotX: static let pivotX: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.pivotY: static let pivotY: MovingProperty<VisualElementContract, Double>
 swift.type.property VisualElementContract.presentationFrame: static let presentationFrame: ElementProperty<VisualElementContract, Rect>
-swift.type.property VisualElementContract.rotation: static let rotation: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.rotationX: static let rotationX: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.rotationY: static let rotationY: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.scale: static let scale: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.scaleX: static let scaleX: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.scaleY: static let scaleY: ElementProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.rotation: static let rotation: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.rotationX: static let rotationX: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.rotationY: static let rotationY: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.scale: static let scale: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.scaleX: static let scaleX: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.scaleY: static let scaleY: MovingProperty<VisualElementContract, Double>
 swift.type.property VisualElementContract.tooltip: static let tooltip: ElementProperty<VisualElementContract, String>
-swift.type.property VisualElementContract.translationX: static let translationX: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.translationY: static let translationY: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.width: static let width: ElementProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.translationX: static let translationX: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.translationY: static let translationY: MovingProperty<VisualElementContract, Double>
+swift.type.property VisualElementContract.width: static let width: MovingProperty<VisualElementContract, Double>
 swift.type.property VisualElementContract.zIndex: static let zIndex: ElementProperty<VisualElementContract, Int>
 swift.type.property VisualState.disabled: static var disabled: VisualState<Target> { get }
 swift.type.property VisualState.focused: static var focused: VisualState<Target> { get }

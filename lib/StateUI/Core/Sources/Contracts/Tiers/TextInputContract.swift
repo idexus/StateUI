@@ -32,7 +32,7 @@ public enum TextInputContract: Tier {
         "maximumLength", layer: .native, travels: false)
 
     /// The placeholder's color.
-    public static let placeholderColor = ElementProperty<Self, Color>("placeholderColor", layer: .native)
+    public static let placeholderColor = MovingProperty<Self, Color>("placeholderColor", layer: .native)
 
     /// How many characters are selected from the caret.
     public static let selectionLength = ElementProperty<Self, Int>(

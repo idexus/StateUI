@@ -310,6 +310,7 @@ final class Differ {
             handlers.removeValue(forKey: id)?.orphan()
         }
         node.runs.orphan()
+        node.targets?.detach()
 
         // Its engines: nothing is left to ask for their frames.
         for id in node.engines {

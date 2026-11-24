@@ -139,6 +139,7 @@
 
         tree.returnsAs = rendered.returnsAs
         tree.changes.begin(rendered.changes, in: tree)
+        tree.stop(rendered.stops)
         if !intake.take(rendered.root, generation: rendered.generation, apply: { patch in
             HostProbe.timed(.apply) { tree.apply(patch, complete: rendered.complete) }
         }) {
