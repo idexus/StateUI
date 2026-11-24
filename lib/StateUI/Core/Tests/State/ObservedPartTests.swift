@@ -403,18 +403,32 @@ final class ObservedPartTests: XCTestCase {
     }
 
     /// A MODEL WRITTEN OFF THE UI THREAD IS SAID: its word comes before the write is done, on the writer's thread,
-    /// so the read that follows may come too early. The write is still read - once the UI thread's job runs.
+    /// so the read that follows may come too early. It is read all the same, by the UI thread's job - here held
+    /// back until the write is done, which is the one order a test can stand on.
     func testAModelWrittenOffTheUIThreadIsSaid() async throws {
         let loose = State(Loose())
         let held = Holding()
         let source = DerivationScope.collect(into: &held.sources) { loose.projectedValue.level.storage }
         let model = loose.wrappedValue
+        // The executor takes the first thread that asks for the UI thread: this one, as at an application's start.
+        XCTAssertEqual(UIThreadExecutor.shared.isIsolatingCurrentContext(), true)
 
-        await Task.detached { model.level = 0.7 }.value
+        Self.whileTheUIThreadIsHeld { model.level = 0.7 }
         await settle()
 
         XCTAssertTrue(hasComplained("was written off the UI thread"))
         XCTAssertEqual(source.value, 0.7, "read all the same, the write being done by then")
+    }
+
+    /// Runs `write` on another thread and holds this one until it is done: the UI thread's jobs the write booked
+    /// run after it. An `await` here would let the job read before the setter finished.
+    private static func whileTheUIThreadIsHeld(_ write: @escaping @Sendable () -> Void) {
+        let done = DispatchSemaphore(value: 0)
+        Thread.detachNewThread {
+            write()
+            done.signal()
+        }
+        done.wait()
     }
 
     /// WHAT THE HOST SAYS BEFORE IT HEARD OF THE NEW MODEL IS THE OLD ONE'S: a report made between the swap and
