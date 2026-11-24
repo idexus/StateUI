@@ -179,23 +179,10 @@ final class Differ {
     private func settleChannels() {
         let changed = touched
         touched = []
-        let board = Renderer.shared.board
         var settled = Set<ObjectIdentifier>()
 
         for state in changed where settled.insert(ObjectIdentifier(state)).inserted {
-            guard state.settleChannel(), state.door == .property,
-                  case .lanes(var lanes) = board.read(state, lanes: StateValueLanes.own),
-                  let law = StateLaw.within(.property, lanes: lanes.count)
-            else { continue }
-
-            let (width, completion) = (law / 3, lanes[law + StateLaw.lanes])
-            for lane in 0..<width {
-                lanes[lane] = lanes[width + lane]
-                lanes[width * 2 + lane] = 0
-            }
-            lanes[law + StateLaw.lanes] = 0
-            board.write(StateImage.bytes(of: .lanes(lanes)), to: state, stamping: false)
-            if let id = Int(exactly: completion), id != 0 { HostBoundary.complete(id, as: .detached) }
+            if state.settleChannel() { state.detachRun() }
         }
     }
 

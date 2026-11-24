@@ -39,10 +39,15 @@
     /// The complete value after the cycle.
     public let value: HostStateValue
 
+    /// Whether the value is another model's now: every animation of the state ends unanswered and every hand
+    /// holding it lets go, whatever the hand's own policy says of a program's write.
+    public let renewed: Bool
+
     /// One sparse state change published at the end of a host cycle.
-    public init(state: Int32, changed: UInt64, value: HostStateValue) {
+    public init(state: Int32, changed: UInt64, value: HostStateValue, renewed: Bool = false) {
         self.state = state
         self.changed = changed
         self.value = value
+        self.renewed = renewed
     }
 }

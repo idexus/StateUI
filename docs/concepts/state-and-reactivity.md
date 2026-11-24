@@ -214,7 +214,9 @@ edits a value or a model.
   built again only when that model is replaced.
 - **Another model is another model.** After `player = ExternalPlayer()` the
   same bindings edit the new model, the controls stand where it stands at
-  once, and nothing the old model says afterwards reaches them.
+  once, and nothing the old model says afterwards reaches them. A movement
+  under way ends `.detached`, and a hand that held the old model's value
+  lets go.
 - **A conversion of a model's property is read-only.** `$player.progress
   .convert { $0 * 100 }` follows the property; a way back into it is refused,
   because asking about a write beforehand would have to write the object.

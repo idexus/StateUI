@@ -5,6 +5,7 @@
 // one hears that one alone, a change made behind the library's back arrives, and another model is another model.
 
 import Observation
+import Synchronization
 import XCTest
 @_spi(Host) @testable import StateUI
 
@@ -20,6 +21,9 @@ private final class Player: Observable {
     /// Whether the progress is kept in tenths, and whether a title's write also turns the volume down.
     var rounds = false
     var mutes = false
+
+    /// What the progress's setter does once it has written - a model that puts another in its own place.
+    var afterProgress: (() -> Void)?
 
     init(title: String = "", progress: Double = 0) {
         held.title = title
@@ -50,6 +54,7 @@ private final class Player: Observable {
                 held.progress = rounds ? (newValue * 10).rounded() / 10 : newValue
                 writes.progress += 1
             }
+            afterProgress?()
         }
     }
 
@@ -60,6 +65,22 @@ private final class Player: Observable {
         }
         set {
             registrar.withMutation(of: self, keyPath: \.volume) { held.volume = newValue }
+        }
+    }
+}
+
+/// A model nothing isolates, written from any thread - which a binding's hearing cannot follow safely.
+private final class Loose: Observable, Sendable {
+    private let registrar = ObservationRegistrar()
+    private let held = Mutex(0.0)
+
+    var level: Double {
+        get {
+            registrar.access(self, keyPath: \.level)
+            return held.withLock { $0 }
+        }
+        set {
+            registrar.withMutation(of: self, keyPath: \.level) { held.withLock { $0 = newValue } }
         }
     }
 }
@@ -340,6 +361,60 @@ final class ObservedPartTests: XCTestCase {
         new.title = "heard"
         await settle()
         XCTAssertEqual(held(ties.field, as: String.self), "heard", "and the new model is heard")
+    }
+
+    /// ANOTHER MODEL ENDS THE OLD ONE'S MOVEMENT AS DETACHED - where the new model stands exactly where the old
+    /// one was going, too: nothing of the value differs, only whose it is.
+    func testAnotherModelEndsTheOldOnesMovementDetached() throws {
+        let (player, renders) = (State(Player(progress: 0.2)), Renders())
+        let ties = try form(over: player, Counts(), renders)
+
+        let run = player.projectedValue.progress.journey.move(to: 0.6, .eased(.milliseconds(300)))
+        XCTAssertNil(run.outcome, "the old model's progress travels")
+        XCTAssertEqual(journey(ties.slider)?.value, 0.2)
+
+        player.wrappedValue = Player(progress: 0.6)
+        XCTAssertEqual(run.outcome, .detached, "the movement was the old model's")
+        XCTAssertEqual(journey(ties.slider)?.value, 0.6, "the new model's progress, at once")
+        XCTAssertEqual(journey(ties.slider)?.velocity, 0)
+    }
+
+    /// A SETTER THAT PUTS ANOTHER MODEL IN ITS OWN PLACE: what was written to the old model ends detached and the
+    /// new one keeps what it held, its setter never run - by a movement, and by the user's report.
+    func testASetterThatSwapsItsModelLeavesTheNewOneUnwritten() throws {
+        let (player, renders) = (State(Player(progress: 0.2)), Renders())
+        let ties = try form(over: player, Counts(), renders)
+        let (first, second, third) = (player.wrappedValue, Player(progress: 0.9), Player(progress: 0.5))
+        first.afterProgress = { player.wrappedValue = second }
+        second.afterProgress = { player.wrappedValue = third }
+
+        let run = player.projectedValue.progress.journey.move(to: 0.6, .eased(.milliseconds(300)))
+        XCTAssertEqual(run.outcome, .detached, "taken for the first model, which is gone")
+        XCTAssertEqual(first.progress, 0.6, "the first model took its write")
+        XCTAssertEqual([second.progress, Double(second.writes.progress)], [0.9, 0], "the second kept its own")
+        XCTAssertEqual(journey(ties.slider)?.value, 0.9, "and the slider stands where the second does")
+
+        Renderer.shared.board.cycle(now: 0, reducesMotion: false)
+        _ = Renderer.shared.board.dirty()
+        dragged(ties.slider, to: 0.3)
+        XCTAssertEqual(second.progress, 0.3, "the user's report reached the model it was made on")
+        XCTAssertEqual([third.progress, Double(third.writes.progress)], [0.5, 0], "the third kept its own")
+        XCTAssertEqual(journey(ties.slider)?.destination, 0.5, "and the slider stands where the third does")
+    }
+
+    /// A MODEL WRITTEN OFF THE UI THREAD IS SAID: its word comes before the write is done, on the writer's thread,
+    /// so the read that follows may come too early. The write is still read - once the UI thread's job runs.
+    func testAModelWrittenOffTheUIThreadIsSaid() async throws {
+        let loose = State(Loose())
+        let held = Holding()
+        let source = DerivationScope.collect(into: &held.sources) { loose.projectedValue.level.storage }
+        let model = loose.wrappedValue
+
+        await Task.detached { model.level = 0.7 }.value
+        await settle()
+
+        XCTAssertTrue(hasComplained("was written off the UI thread"))
+        XCTAssertEqual(source.value, 0.7, "read all the same, the write being done by then")
     }
 
     // MARK: - Who hears, and for how long

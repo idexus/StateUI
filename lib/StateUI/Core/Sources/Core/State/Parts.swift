@@ -87,7 +87,13 @@ final class Parts {
         withObservationTracking {
             _ = road.get(owner)
         } onChange: {
-            // Said before the property changes, on the thread that changes it: read once its setter is done.
+            // Said before the property changes, on the thread that changes it: the UI thread's job reads once
+            // the setter is done only where the UI thread is the writer.
+            if UIThreadExecutor.shared.isIsolatingCurrentContext() != true {
+                complain("A property of an observable model a binding shows was written off the UI thread: it "
+                    + "may be read before the write is done, and the change missed. Write the model on "
+                    + "`MainActor`.")
+            }
             libraryTask { hearing.spoke() }
         }
     }

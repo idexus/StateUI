@@ -147,12 +147,15 @@ extension Renderer {
                 return nil
             }
 
+            let renewed = storage.renewed
+            storage.renewed = false
             return HostStateChange(
                 state: entry.number,
                 changed: entry.mask,
                 value: StateImage.carried(
                     of: entry.bytes,
-                    lanes: kind == .text ? 0 : StateValueLanes.own))
+                    lanes: kind == .text ? 0 : StateValueLanes.own),
+                renewed: renewed)
         }
 
         let (finished, stirred) = (board.finished, board.stirred)

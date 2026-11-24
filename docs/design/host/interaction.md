@@ -224,6 +224,12 @@ held nothing move their own number from their first report - and what a
 write took is forgotten as the gesture that held it begins or is over, so
 the sessions keep nothing of a view no hand is on.
 
+A state whose value is another model's now is no write the hand may wait for
+(`HostStateChange.renewed`): every lane a hand holds of it is taken, under
+either policy - the gesture began on a model the state no longer holds, and
+what it says until it ends moves nothing of the new one
+(core/state.md#an-observable-model).
+
 ## A hand taken away
 
 A gesture ends two ways: the hand lets go, or it is taken away - and a

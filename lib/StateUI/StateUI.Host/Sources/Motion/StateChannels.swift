@@ -125,8 +125,9 @@
               let incoming = HostBoundary.journey(from: change.value)
         else { return }
 
-        // A program's write of a lane a hand holds takes it from the hand first, unless the hand waits for it.
-        let taken = channel.interrupted(by: change.changed)
+        // A program's write of a lane a hand holds takes it from the hand first, unless the hand waits for it;
+        // a value that is another model's now takes every lane, from a hand that waits too.
+        let taken = change.renewed ? channel.heldLanes : channel.interrupted(by: change.changed)
         if !taken.isEmpty {
             channel.sample(now: now, emit: emit)
             interrupts?(change.state, taken)

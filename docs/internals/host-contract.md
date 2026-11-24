@@ -192,6 +192,11 @@ On a native display frame the host:
    needs one;
 5. requests another display frame only while motion or an engine continues.
 
+A change may say the state is `renewed`: its value is another model's now.
+The common host layer ends that state's animation with no answer - the core
+answered its waiter - and takes every lane a hand holds of it
+(`StateChannels.receive`); an adapter does nothing of its own.
+
 All journey values emitted by one clock tick are applied in one post-order tree
 walk, so a shared ancestor is rearranged once for that frame. A native host
 updates ordinary content views in place; it reconciles scene and window chrome

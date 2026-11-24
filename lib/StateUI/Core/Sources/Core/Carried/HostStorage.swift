@@ -139,6 +139,35 @@ final class HostStorage: NamedState {
         return true
     }
 
+    /// Ends the movement of a journey nobody walks on: the value at its destination, still, its waiter answered
+    /// `.detached`. Nothing for an image that is no journey's.
+    /// Design: docs/design/core/journeys.md#a-channels-life
+    func detachRun() {
+        let board = Renderer.shared.board
+        guard door == .property, case .lanes(var lanes) = board.read(self, lanes: StateValueLanes.own),
+              let law = StateLaw.within(.property, lanes: lanes.count)
+        else { return }
+
+        let (width, completion) = (law / 3, lanes[law + StateLaw.lanes])
+        for lane in 0..<width {
+            lanes[lane] = lanes[width + lane]
+            lanes[width * 2 + lane] = 0
+        }
+        lanes[law + StateLaw.lanes] = 0
+        board.write(StateImage.bytes(of: .lanes(lanes)), to: self, stamping: false)
+        if let id = Int(exactly: completion), id != 0 { HostBoundary.complete(id, as: .detached) }
+    }
+
+    /// Whether the value came to be another model's since the host last read it.
+    /// Design: docs/design/core/state.md#an-observable-model
+    var renewed = false
+
+    /// The value is another model's from here on: its movement ends, and the host is told.
+    func renew() {
+        detachRun()
+        renewed = true
+    }
+
     /// Whether an engine of the application's animates this journey, which the host
     /// only wears.
     var engineAnimates: Bool {

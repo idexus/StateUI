@@ -1,10 +1,36 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import Observation
 import XCTest
 
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
+
+/// A model of the kind another package ships, its writes counted.
+@MainActor
+private final class Deck: Observable {
+    private let registrar = ObservationRegistrar()
+    private var held: Double
+    var writes = 0
+
+    init(offset: Double) {
+        held = offset
+    }
+
+    var offset: Double {
+        get {
+            registrar.access(self, keyPath: \.offset)
+            return held
+        }
+        set {
+            registrar.withMutation(of: self, keyPath: \.offset) {
+                held = newValue
+                writes += 1
+            }
+        }
+    }
+}
 
 /// A ring turned across and tilted down.
 private struct Orbit: LayoutParameters {
@@ -351,6 +377,42 @@ final class InteractionSessionsTests: XCTestCase {
         bench.frames(30)
         XCTAssertEqual(offset.wrappedValue, 240, "back onto the end")
         XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: panel)).value, [240])
+    }
+
+    /// A HAND THAT BEGAN ON ONE MODEL MOVES NOTHING OF ANOTHER: the state comes to hold another model under a hand
+    /// that waits for the program's writes - the hold ends there, what the gesture says afterwards writes nothing
+    /// into the new model, and let go it leaves the new model where it stands.
+    func testAHandBegunOnOneModelMovesNothingOfAnother() throws {
+        let deck = State(wrappedValue: Deck(offset: 0))
+        bench.mounted {
+            Rectangle()
+                .width(100)
+                .height(80)
+                .translationX(deck.projectedValue.offset)
+                .interaction(
+                    .value(deck.projectedValue.offset, input: .translation(.horizontal))
+                        .range(0...240).snaps([120]).release(.nearest(self.linear)).programWrites(.deferLatest))
+                .node
+        }
+        let (panel, runtime) = (try XCTUnwrap(bench.element(.rectangle)), try XCTUnwrap(bench.runtime))
+        let old = deck.wrappedValue
+
+        bench.hand(.began, on: panel)
+        bench.hand(.changed, moved: Point(x: 70, y: 0), on: panel)
+        XCTAssertEqual(old.offset, 120, "the old model takes what its hand is bound for")
+        XCTAssertTrue(runtime.interactions.holds(panel))
+
+        let new = Deck(offset: 240)
+        deck.wrappedValue = new
+        bench.cycle()
+        XCTAssertFalse(runtime.interactions.holds(panel), "the hold was the old model's")
+
+        bench.hand(.changed, moved: Point(x: 10, y: 0), on: panel)
+        bench.hand(.ended, on: panel)
+        bench.frames(30)
+        XCTAssertEqual(new.writes, 0, "the gesture begun on the old model wrote the new")
+        XCTAssertEqual(new.offset, 240)
+        XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: panel)).value, [240], "where the new model stands")
     }
 
     /// A WRITE OF THE PROGRAM AND THE HAND SHARE THE VALUE: sent to the middle by a write and caught on its way, the

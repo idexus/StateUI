@@ -113,6 +113,9 @@ extension StateChannel {
         if deferred.isEmpty { deferredCompletion = nil }
     }
 
+    /// Every lane a hand holds, in order.
+    var heldLanes: [Int] { held.keys.sorted() }
+
     /// The lanes a hand holds that a program's write naming `changed` takes from it: those whose hand does not
     /// wait for it.
     func interrupted(by changed: UInt64) -> [Int] {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
@@ -61,6 +62,56 @@ final class PartCycleTests: XCTestCase {
     }
 }
 
+extension PartCycleTests {
+    /// A movement of a model's property, walked by the real channel, when the state comes to hold another model
+    /// half way: the waiter hears `.detached` at once, the slider stands where the new model does, and what the
+    /// channel says of the old run afterwards answers nobody a second time.
+    func testAnotherModelEndsARunTheChannelWalksAsDetachedOnce() throws {
+        let model = Model()
+        shared = model
+        defer { shared = nil }
+        Renderer.shared.setApplication(PlayerApplication())
+        let clock = WoundClock()
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let slider = try XCTUnwrap(runtime.tree.root?.first(type: .slider))
+
+        let run = model.$player.progress.journey.move(to: 0.8, .eased(.milliseconds(400), curve: .linear))
+        runtime.pump.turn()
+        for _ in 0..<6 {
+            clock.time += 16
+            runtime.displayCycle.frame(now: clock.time)
+            runtime.pump.turn()
+        }
+        let half = try XCTUnwrap(slider.number(.value))
+        XCTAssertTrue(half > 0.2 && half < 0.8, "the channel walks the old model's run: \(half)")
+        XCTAssertNil(run.outcome)
+
+        model.player = Player(progress: 0.5)
+        XCTAssertEqual(run.outcome, .detached, "the run was the old model's")
+        runtime.pump.turn()
+
+        for _ in 0..<40 {
+            clock.time += 16
+            runtime.displayCycle.frame(now: clock.time)
+            runtime.pump.turn()
+        }
+        XCTAssertEqual(slider.number(.value), 0.5, "the new model's progress, and nothing of the old run after it")
+        XCTAssertEqual(run.outcome, .detached, "answered once")
+    }
+}
+
+/// A model of the kind another package ships.
+@MainActor @Observable
+private final class Player {
+    var progress: Double
+
+    init(progress: Double = 0.2) {
+        self.progress = progress
+    }
+}
+
 /// The record.
 private struct Draft {
     var title = ""
@@ -71,6 +122,7 @@ private struct Draft {
 @MainActor
 private final class Model {
     @State var draft = Draft()
+    @State var player = Player()
 }
 
 /// The model the page under test shows.
@@ -92,5 +144,15 @@ private struct FormPage: View {
             Slider(held.$draft.progress)
             Rectangle().opacity(held.$draft.progress)
         }
+    }
+}
+
+private struct PlayerApplication: Application {
+    var body: some Scene { WindowGroup { PlayerPage() } }
+}
+
+private struct PlayerPage: View {
+    var body: some View {
+        Slider(held.$player.progress)
     }
 }

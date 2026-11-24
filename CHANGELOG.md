@@ -390,8 +390,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `TextField($player.title)`, `Slider($player.progress)`, a child's `@Binding`. The model's own writes are heard
   while something shows the property, a reader of one property is built again for that property alone, a control's
   report runs the setter once and stands at what the model kept, and after `player = ExternalPlayer()` the same
-  bindings edit the new model. A conversion of a model's property is read-only. An adapter of `@State` properties
-  copying an `@Observable` model is no longer needed; one following a delegate or a stream is.
+  bindings edit the new model - a movement under way ends `.detached`, and a hand holding the old model's value
+  lets go. A conversion of a model's property is read-only. An adapter of `@State` properties copying an
+  `@Observable` model is no longer needed; one following a delegate or a stream is.
+- **For a host: a state may come to be another model's.** `HostStateChange` gains `renewed`: the common host layer
+  ends the state's animation unanswered and takes every lane a hand holds of it. A host that goes through
+  `StateChannels.receive` has nothing to write.
 
 ### Fixed
 

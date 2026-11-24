@@ -80,6 +80,11 @@ struct LentPart<Value> {
                 + "the list shrank under it - was dropped. Hand the element's identity rather than its index.")
         }
 
+        // Past an object no state's own write stands guard: a superseded run's write is refused here.
+        if road.hearing != .owner, !HandlerRun.admitsWrite(of: "\(owner.origin ?? "a state")\(road.identity)") {
+            return
+        }
+
         let named = owner.madeParts?.known(Value.self, at: road.identity)
         let stamp = named?.storage?.stamp
 

@@ -353,6 +353,31 @@ final class GateTests: XCTestCase {
         XCTAssertEqual(model.wrappedValue.title, "run 2", "the first run's late write of the model's state landed")
     }
 
+    /// A superseded run writes no property of an object it reaches through a binding either - one that declares no
+    /// state of its own, which nothing else would refuse for it.
+    func testASupersededRunWritesNoPropertyOfAnObjectThroughABinding() async throws {
+        let (first, second) = (Latch(), Latch())
+        var runs = 0
+        let model = State(wrappedValue: Sheet())
+        let title = model.projectedValue.title
+        let (renders, id) = button(.cancelPrevious) {
+            runs += 1
+            let run = runs
+            await (run == 1 ? first : second).wait()
+            title.wrappedValue = "run \(run)"
+        }
+
+        renders.fire(id)
+        renders.fire(id)
+        second.open()
+        try await waitUntil { model.wrappedValue.title == "run 2" }
+        first.open()
+        try await waitUntil { first.waiting == 0 }
+        await settle()
+
+        XCTAssertEqual(model.wrappedValue.title, "run 2", "the first run's late write of the object landed")
+    }
+
     /// A post's job belongs to no run: what a live run posted lands, though the
     /// run that booked the job was superseded before the job ran.
     func testAPostLandsWhicheverRunBookedItsJob() async throws {
@@ -1029,4 +1054,10 @@ private final class Latch {
 @MainActor
 private final class Counts {
     var values: [Int] = []
+}
+
+/// An object with a plain property: no state of its own to refuse a write.
+@MainActor
+private final class Sheet {
+    var title = ""
 }

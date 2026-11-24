@@ -559,7 +559,22 @@ The state coming to hold another object is the owner's write: the source reads
 the model its road passes now (`PartRoad.model`), and where that is another
 object it stands at the new model's value at once and still, whatever the old
 one held, and hears the new model. The hearing armed on the old model has been
-taken the place of: what the old model says afterwards changes nothing.
+taken the place of: what the old model says afterwards changes nothing. What
+moved was the old model's too (`HostStorage.renew`): whoever waits on a
+movement of the part hears `.detached` - where the new model stands exactly
+where the old one was going as well - and the cycle's next change of the
+state says `renewed`, on which the host ends its animation unanswered and
+every hand holding the state lets go
+([a write of the program](../host/interaction.md#a-write-of-the-program)). A
+setter that puts another model in its own place is the same case, met inside
+a write: what was written went to the model it was written to, and the new
+one keeps what it held.
+
+A model's reads and writes are the UI thread's. Its word comes before the
+write is done, on the writer's thread, so a write from another thread may be
+read too early: it is said once, and read all the same. A superseded run's
+write past an object is refused before the setter, as a state's own write is
+(`LentPart.write`).
 
 Past an object that is not observable nothing is said, and no part follows;
 a `@State`-declaring class's own property is `object.$field`, never a second
