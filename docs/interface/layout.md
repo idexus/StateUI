@@ -1262,7 +1262,7 @@ struct Planets: View {
                 }
             }
             .interaction(
-                .value($orbit, axis: \.turn, input: .translation(.horizontal, unit: .frontItem))
+                .value($orbit.turn, input: .translation(.horizontal, unit: .frontItem))
                     .reversed(true).range(0...Double(names.count - 1)).snaps(.every(1)))
             .height(160)
 
@@ -1272,9 +1272,9 @@ struct Planets: View {
 }
 ```
 
-`Interaction.value(_:axis:input:)` names one axis of the parameters, and the
-hand moves that one alone, resting it on its own snaps whatever the others
-do. Several moved at once are `Interaction.simultaneous(_:)`: one input may
+`Interaction.value(_:input:)` takes one axis of the parameters as its
+field, `$orbit.turn`, and the hand moves that one alone, resting it on its
+own snaps whatever the others do. Several moved at once are `Interaction.simultaneous(_:)`: one input may
 move several axes, each by its own unit and range, resting its own way - a
 hand that turns the cards and, slower, the sky behind them - but no two move
 the same axis. One `.interaction(_:)` says the whole of it: said again, it
@@ -1322,9 +1322,9 @@ struct Compass: View {
             }
         }
         .interaction(.simultaneous([
-            .value($dial, axis: \.turn, input: .rotation(degreesPerUnit: 90))
+            .value($dial.turn, input: .rotation(degreesPerUnit: 90))
                 .range(0...4).periodic(true).snaps(.every(1)),
-            .value($dial, axis: \.size, input: .magnification)
+            .value($dial.size, input: .magnification)
                 .range(0.5...2).snaps([1]),
         ]))
         .height(240)
@@ -1377,11 +1377,11 @@ struct Contacts: View {
             }
         }
         .interaction(.simultaneous([
-            .value($sheet, axis: \.x, input: .translation(.horizontal, unit: .frontItem))
+            .value($sheet.x, input: .translation(.horizontal, unit: .frontItem))
                 .reversed(true).range(0...1).snaps(.every(1)),
-            .value($sheet, axis: \.y, input: .translation(.vertical, unit: .frontItem))
+            .value($sheet.y, input: .translation(.vertical, unit: .frontItem))
                 .reversed(true).range(0...1).snaps(.every(1)),
-            .value($sheet, axis: \.zoom, input: .magnification)
+            .value($sheet.zoom, input: .magnification)
                 .range(0.5...1),
         ]))
         .height(300)

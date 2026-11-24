@@ -36,11 +36,11 @@ final class LayoutPanTests: XCTestCase {
     /// as large as twice.
     private func tree(_ board: State<Board>, _ handed: Handed, downFirst: Bool = false) -> Node {
         let moved = board.traveling(.eased(.milliseconds(160), curve: .linear))
-        let across = Interaction.value(moved, axis: \.x, input: .translation(.horizontal, unit: .points(100)))
+        let across = Interaction.value(moved.x, input: .translation(.horizontal, unit: .points(100)))
             .reversed(true).range(0...2).snaps(.every(1))
-        let down = Interaction.value(moved, axis: \.y, input: .translation(.vertical, unit: .points(100)))
+        let down = Interaction.value(moved.y, input: .translation(.vertical, unit: .points(100)))
             .reversed(true).range(0...2).snaps(.every(1))
-        let zoom = Interaction.value(moved, axis: \.zoom, input: .magnification).range(1...2).snaps(.endpoints)
+        let zoom = Interaction.value(moved.zoom, input: .magnification).range(1...2).snaps(.endpoints)
         return MotionLayout([0, 1], parameters: moved) { Text("\($0)") } placements: { _, board in
             handed.boards.append(board)
             return [Placement(Rect(x: -board.x * 100, y: -board.y * 100, width: 40, height: 40)), Placement(.zero)]
@@ -180,9 +180,9 @@ final class LayoutPanTests: XCTestCase {
                 return [Placement(Rect(x: 0, y: 0, width: 40, height: 40))]
             }
             .interaction(.simultaneous([
-                .value(board.projectedValue, axis: \.x, input: .translation(.horizontal, unit: .frontItem))
+                .value(board.projectedValue.x, input: .translation(.horizontal, unit: .frontItem))
                     .range(0...1).snaps(.endpoints),
-                .value(board.projectedValue, axis: \.y, input: .translation(down, unit: .frontItem))
+                .value(board.projectedValue.y, input: .translation(down, unit: .frontItem))
                     .range(0...1).snaps(.endpoints),
             ]))
         }

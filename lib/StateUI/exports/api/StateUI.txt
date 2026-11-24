@@ -13419,7 +13419,6 @@ swift.type.method Interaction.drag(_:begins:): @MainActor static func drag(_ axe
 swift.type.method Interaction.elasticPress(maximumOffset:scale:maximumScale:): @MainActor static func elasticPress(maximumOffset: Double = 6, scale: Double = 1.02, maximumScale: Double = 1.04) -> Interaction
 swift.type.method Interaction.press(values:_:): @MainActor static func press(values: PresentationValues, _ effect: @escaping @MainActor @Sendable (PressInput) -> PresentationOffset) -> Interaction
 swift.type.method Interaction.simultaneous(_:): @MainActor static func simultaneous(_ interactions: [Interaction]) -> Interaction
-swift.type.method Interaction.value(_:axis:input:): @MainActor static func value<Parameters>(_ state: Binding<Parameters>, axis: WritableKeyPath<Parameters, Double>, input: InteractionInput) -> Interaction where Parameters : LayoutParameters
 swift.type.method Interaction.value(_:input:): @MainActor static func value(_ state: Binding<Double>, input: InteractionInput) -> Interaction
 swift.type.method InteractionInput.rotation(degreesPerUnit:): static func rotation(degreesPerUnit: Double = 360) -> InteractionInput
 swift.type.method InteractionInput.swipe(_:unit:): static func swipe(_ orientation: Orientation, unit: InteractionUnit = .points(1)) -> InteractionInput

@@ -12,8 +12,8 @@ struct StateAxis {
     /// The image the host carries that state on as a journey, made as its consumer mounts.
     let consumer: JourneyConsumer
 
-    /// The number, from the state's value, and its place among the state's lanes; nil where the state's type
-    /// names no such axis.
+    /// The number, from the state's value, and its place among the state's lanes; no place where it is a field
+    /// of a state of several numbers whose axes do not name it - nothing the host walks.
     let keyPath: AnyKeyPath
     let lane: Int?
 }
@@ -39,8 +39,8 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
 }
 
 extension Binding where Value == Double {
-    /// The number of a carried state this binding is: a field that is an axis of its owner the owner's lane, any
-    /// other the binding's own state.
+    /// The number of a carried state this binding is: a field of a state of several numbers that state's, on the
+    /// lane its axes give it, and anything else the binding's own state.
     var axis: StateAxis {
         if let owned = ownedAxis() { return owned }
 

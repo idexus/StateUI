@@ -244,6 +244,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   ```swift
   func written<Owner: WornContract, Value, Capability>(_ member: ContractProperty<Owner, Value, Capability>)
   ```
+- **The hand's number is named by its binding.** `Interaction.value(_:axis:input:)` is gone: an axis of a state of
+  several numbers is its field, and `value(_:input:)` takes it. The hand holds that axis of the state's own channel,
+  as before - the layout on the whole state follows it frame for frame, and a write of another field takes its own
+  axis alone.
+
+  ```swift
+  .value($table, axis: \.zoom, input: .magnification)   // before
+  .value($table.zoom, input: .magnification)            // now
+  ```
 - **A test window walks every movement.** In a `TestWindow` a property described anew under a `.motion` used to
   be put at its new value at once; it travels now, on the window's clock, as a state's movement always did - and so
   does a movement sent through an aim. A test that reads such a property straight after `send(_:)` reads where it

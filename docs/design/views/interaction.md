@@ -115,9 +115,13 @@ already wears the state as a property, which is its consumer - so a hand
 moves a state nothing draws, and an engine following its journey reads the
 hand's place frame by frame.
 
-A state has numbers the hand can name where it is a `Double`, the one number
-`value(_:input:)` moves, or a `LayoutParameters`, whose `axes` list them for
-`value(_:axis:input:)`. `.containerLength` is the view's
+The hand moves one number, `value(_:input:)`: a `Double` state, or a field of
+a `LayoutParameters` state that its `axes` list - `$table.zoom` is then the
+zoom's lane of the table's own channel, the layout on the table following
+the hand frame for frame
+([a field that is an axis](../core/state.md#a-field-that-is-an-axis)). A
+field of such a state its axes do not list moves nothing, and that is said.
+`.containerLength` is the view's
 own length along the hand's way, read off where it stands, so the view says
 its frame to the host as a layout does. `.frontItem` is a layout's alone.
 

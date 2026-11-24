@@ -83,7 +83,7 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
         // THE HAND MOVES THE TURN ALONE, ninety points a card, resting on a
         // card; the spread has no hand, so the interaction says nothing of it.
         .interaction(
-            .value($deal, axis: \.turn, input: .translation(.horizontal, unit: .points(90)))
+            .value($deal.turn, input: .translation(.horizontal, unit: .points(90)))
                 .reversed(true)
                 .range(0...Double(Self.cards.count - 1))
                 .snaps(.every(1))
@@ -156,7 +156,7 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("`.interaction(.value($deal, axis: \\.turn, input:))` gives the hand the turn alone and rests it "
+            Text("`.interaction(.value($deal.turn, input:))` gives the hand the turn alone and rests it "
                 + "on a card whatever the spread does. The switch writes one axis, `deal.spread`; the "
                 + "arithmetic is handed both as they stand each frame.")
                 .fontSize(12)

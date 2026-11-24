@@ -6911,15 +6911,15 @@ enum Listings {
                 .interaction(.simultaneous([
                     // ...MOVES FIVE STRIPS, each resting its own way: anywhere
                     // between its ends, coming back only from past one...
-                    .value($strips, axis: \.free, input: hand).reversed(true).range(0...3),
+                    .value($strips.free, input: hand).reversed(true).range(0...3),
                     // ...on a card - 1 or 2 - or on an end...
-                    .value($strips, axis: \.snapping, input: hand).reversed(true).range(0...3).snaps([1, 2]),
+                    .value($strips.snapping, input: hand).reversed(true).range(0...3).snaps([1, 2]),
                     // ...on an end alone: the first card or the last...
-                    .value($strips, axis: \.endpoints, input: hand).reversed(true).range(0...3).snaps(.endpoints),
+                    .value($strips.endpoints, input: hand).reversed(true).range(0...3).snaps(.endpoints),
                     // ...round and round, anywhere - 4 is 0 a turn on...
-                    .value($strips, axis: \.round, input: hand).reversed(true).range(0...4).periodic(true),
+                    .value($strips.round, input: hand).reversed(true).range(0...4).periodic(true),
                     // ...and round and round, a card at a time.
-                    .value($strips, axis: \.stepping, input: hand).reversed(true).range(0...4).periodic(true)
+                    .value($strips.stepping, input: hand).reversed(true).range(0...4).periodic(true)
                         .snaps(.every(1)),
                 ])
                 // LET GO, the five go on together by one law.
@@ -7235,7 +7235,7 @@ enum Listings {
             // THE HAND MOVES THE TURN ALONE, ninety points a card, resting on a
             // card; the spread has no hand, so the interaction says nothing of it.
             .interaction(
-                .value($deal, axis: \.turn, input: .translation(.horizontal, unit: .points(90)))
+                .value($deal.turn, input: .translation(.horizontal, unit: .points(90)))
                     .reversed(true)
                     .range(0...Double(Self.cards.count - 1))
                     .snaps(.every(1))
@@ -7459,17 +7459,17 @@ enum Listings {
                 // ONE FINGER OR TWO MOVE THE TABLE every way - one number moved
                 // across, one down - resting on a photo, or, not snapping,
                 // anywhere...
-                .value($table, axis: \.x, input: .translation(.horizontal, unit: .frontItem))
+                .value($table.x, input: .translation(.horizontal, unit: .frontItem))
                     .reversed(true).range(0...2).snaps(snaps ? .every(1) : nil),
-                .value($table, axis: \.y, input: .translation(.vertical, unit: .frontItem))
+                .value($table.y, input: .translation(.vertical, unit: .frontItem))
                     .reversed(true).range(0...2).snaps(snaps ? .every(1) : nil),
                 // ...while TWO SPREAD it anywhere from the whole table to one
                 // photo, coming back only from past either end...
-                .value($table, axis: \.zoom, input: .magnification)
+                .value($table.zoom, input: .magnification)
                     .range(0.45...1),
                 // ...and TURN the photos a quarter at a time, or freely, round
                 // and round.
-                .value($table, axis: \.turn, input: .rotation(degreesPerUnit: 360))
+                .value($table.turn, input: .rotation(degreesPerUnit: 360))
                     .range(0...1).periodic(true).snaps(snaps ? .every(0.25) : nil),
             ])
             // LET GO, every number goes on by one law.
@@ -14344,9 +14344,9 @@ enum Listings {
                 // turn, round and round; SPREADING, they grow it from small to
                 // large, resting at either or at its own size - both at once.
                 .interaction(.simultaneous([
-                    .value($ring, axis: \.turn, input: .rotation(degreesPerUnit: 360 / count))
+                    .value($ring.turn, input: .rotation(degreesPerUnit: 360 / count))
                         .range(0...count).periodic(true).snaps(.every(1)),
-                    .value($ring, axis: \.size, input: .magnification)
+                    .value($ring.size, input: .magnification)
                         .range(0.6...1.5).snaps([1]),
                 ])
                 .release(.projected(.eased(.milliseconds(400)))))

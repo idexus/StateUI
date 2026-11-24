@@ -383,10 +383,10 @@ final class ControlTests: XCTestCase {
                 }
                 .interaction(
                     .simultaneous([
-                        Interaction.value(dial.projectedValue, axis: \.turn, input: .rotation(degreesPerUnit: 90)).range(0...1).snaps(.endpoints),
-                        Interaction.value(dial.projectedValue, axis: \.size, input: .magnification).range(1...2).snaps(.endpoints),
-                        Interaction.value(dial.projectedValue, axis: \.x, input: .translation(.horizontal, unit: .points(90))).reversed(true).range(0...1).snaps(.endpoints),
-                        Interaction.value(dial.projectedValue, axis: \.y, input: .translation(.vertical, unit: .points(90))).reversed(true).range(0...1).snaps(.endpoints),
+                        Interaction.value(dial.projectedValue.turn, input: .rotation(degreesPerUnit: 90)).range(0...1).snaps(.endpoints),
+                        Interaction.value(dial.projectedValue.size, input: .magnification).range(1...2).snaps(.endpoints),
+                        Interaction.value(dial.projectedValue.x, input: .translation(.horizontal, unit: .points(90))).reversed(true).range(0...1).snaps(.endpoints),
+                        Interaction.value(dial.projectedValue.y, input: .translation(.vertical, unit: .points(90))).reversed(true).range(0...1).snaps(.endpoints),
                     ])
                         .release(.projected(.eased(.milliseconds(400)))))
                 .node.built),

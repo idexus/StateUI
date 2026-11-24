@@ -151,8 +151,8 @@ private struct FingersPage: View {
         }
         .interaction(
             .simultaneous([
-                Interaction.value($dial, axis: \.turn, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1)),
-                Interaction.value($dial, axis: \.zoom, input: .magnification).range(1...2).snaps(.endpoints),
+                Interaction.value($dial.turn, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1)),
+                Interaction.value($dial.zoom, input: .magnification).range(1...2).snaps(.endpoints),
             ])
                 .release(.projected(.eased(.milliseconds(400)))))
     }
@@ -174,7 +174,7 @@ private struct TurnedPage: View {
             return (0..<5).map { _ in Placement(Rect(x: 0, y: 0, width: 10, height: 10)) }
         }
         .interaction(
-            .value($dial, axis: \.zoom, input: .rotation(degreesPerUnit: 90)).range(-2...2)
+            .value($dial.zoom, input: .rotation(degreesPerUnit: 90)).range(-2...2)
                 .release(.projected(.eased(.milliseconds(400)))))
         .mirrorsRightToLeft(mirrors)
         .layoutDirection(.rightToLeft)

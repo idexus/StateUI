@@ -248,8 +248,8 @@ final class LayoutKeyframeTests: XCTestCase {
             .axis(\.y, range: 0...1, keyframes: .endpoints)
             .interaction(
                 .simultaneous([
-                    Interaction.value(square.projectedValue, axis: \.x, input: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...1),
-                    Interaction.value(square.projectedValue, axis: \.y, input: .translation(.vertical, unit: .frontItem)).reversed(true).range(0...1),
+                    Interaction.value(square.projectedValue.x, input: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...1),
+                    Interaction.value(square.projectedValue.y, input: .translation(.vertical, unit: .frontItem)).reversed(true).range(0...1),
                 ])
                     .release(.projected(.eased(.milliseconds(400)))))
             .node
@@ -273,8 +273,8 @@ final class LayoutKeyframeTests: XCTestCase {
             .axis(\.x, range: 0...1, keyframes: .endpoints)
             .interaction(
                 .simultaneous([
-                    Interaction.value(square.projectedValue, axis: \.x, input: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...1),
-                    Interaction.value(square.projectedValue, axis: \.y, input: .translation(.vertical, unit: .frontItem)).reversed(true).range(0...1),
+                    Interaction.value(square.projectedValue.x, input: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...1),
+                    Interaction.value(square.projectedValue.y, input: .translation(.vertical, unit: .frontItem)).reversed(true).range(0...1),
                 ])
                     .release(.projected(.eased(.milliseconds(400)))))
             .node

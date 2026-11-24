@@ -75,7 +75,7 @@ final class LayoutAxisTests: XCTestCase {
     func testAnAxisTheParametersDoNotListMovesNothing() throws {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         let patch = Renders().render(tree(table, handed) {
-            $0.interaction(.value(table.projectedValue, axis: \.note, input: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...1).release(.projected(.eased(.milliseconds(400)))))
+            $0.interaction(.value(table.projectedValue.note, input: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...1).release(.projected(.eased(.milliseconds(400)))))
         }())
 
         XCTAssertTrue(try XCTUnwrap(patch.first(.motionLayout)).moved.isEmpty)
@@ -99,23 +99,23 @@ final class LayoutAxisTests: XCTestCase {
             return try !XCTUnwrap(patch.first(.motionLayout)).moved.isEmpty
         }
 
-        XCTAssertFalse(try heard(.value(table.projectedValue, axis: \.x, input: hand).periodic(true)))
+        XCTAssertFalse(try heard(.value(table.projectedValue.x, input: hand).periodic(true)))
         XCTAssertTrue(hasComplained("told to come round with no range"))
 
-        XCTAssertFalse(try heard(.value(table.projectedValue, axis: \.x, input: hand).snaps(.endpoints)))
+        XCTAssertFalse(try heard(.value(table.projectedValue.x, input: hand).snaps(.endpoints)))
         XCTAssertTrue(hasComplained("the ends of a range, and no range"))
 
-        _ = try heard(.value(table.projectedValue, axis: \.x, input: .translation(.horizontal, unit: .points(0))))
+        _ = try heard(.value(table.projectedValue.x, input: .translation(.horizontal, unit: .points(0))))
         XCTAssertTrue(hasComplained("points a unit that are not above nought"))
 
-        XCTAssertTrue(try heard(.simultaneous([.value(table.projectedValue, axis: \.x, input: hand)]).range(0...1)))
+        XCTAssertTrue(try heard(.simultaneous([.value(table.projectedValue.x, input: hand)]).range(0...1)))
         XCTAssertTrue(hasComplained("several values at once was given `range`"))
     }
 
     /// A MAGNIFICATION'S RANGE STANDS ABOVE NOUGHT: one reaching it moves nothing, and says why.
     func testAMagnificationReachingNoughtMovesNothing() throws {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
-        let patch = Renders().render(tree(table, handed) { $0.interaction(.value(table.projectedValue, axis: \.zoom, input: .magnification).range(0...2).release(.projected(.eased(.milliseconds(400))))) }())
+        let patch = Renders().render(tree(table, handed) { $0.interaction(.value(table.projectedValue.zoom, input: .magnification).range(0...2).release(.projected(.eased(.milliseconds(400))))) }())
 
         XCTAssertTrue(try XCTUnwrap(patch.first(.motionLayout)).moved.isEmpty)
         XCTAssertTrue(hasComplained("a range reaching nought"))
@@ -126,7 +126,7 @@ final class LayoutAxisTests: XCTestCase {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         let patch = Renders().render(tree(table, handed) {
             $0.interaction(
-                .value(table.projectedValue, axis: \.x, input: .swipe(.horizontal, unit: .points(100))).range(0...3))
+                .value(table.projectedValue.x, input: .swipe(.horizontal, unit: .points(100))).range(0...3))
         }())
 
         XCTAssertTrue(try XCTUnwrap(patch.first(.motionLayout)).moved.isEmpty)
@@ -145,12 +145,12 @@ final class LayoutAxisTests: XCTestCase {
             return try XCTUnwrap(XCTUnwrap(patch.first(.motionLayout)).moved.first).snaps
         }
 
-        XCTAssertEqual(try snaps(.value(table.projectedValue, axis: \.x, input: hand).snaps(.every(0.5))), .every(0.5))
-        XCTAssertEqual(try snaps(.value(table.projectedValue, axis: \.x, input: hand).snaps([2, 1, 2])), .at([1, 2]))
+        XCTAssertEqual(try snaps(.value(table.projectedValue.x, input: hand).snaps(.every(0.5))), .every(0.5))
+        XCTAssertEqual(try snaps(.value(table.projectedValue.x, input: hand).snaps([2, 1, 2])), .at([1, 2]))
         XCTAssertEqual(
-            try snaps(.value(table.projectedValue, axis: \.x, input: hand).range(0...3).snaps([1, 2])),
+            try snaps(.value(table.projectedValue.x, input: hand).range(0...3).snaps([1, 2])),
             .at([0, 1, 2, 3]))
-        XCTAssertNil(try snaps(.value(table.projectedValue, axis: \.x, input: hand).range(0...3)), "anywhere")
+        XCTAssertNil(try snaps(.value(table.projectedValue.x, input: hand).range(0...3)), "anywhere")
     }
 
     /// EACH VALUE IS HANDED AS ITS STATE'S LANE: the state's number, the axis's place among its numbers, what moves
@@ -160,9 +160,9 @@ final class LayoutAxisTests: XCTestCase {
         let release = InteractionRelease.nearest(.eased(.milliseconds(200)))
         let patch = Renders().render(tree(table, handed) {
             $0.interaction(.simultaneous([
-                .value(table.projectedValue, axis: \.x, input: .swipe(.vertical, unit: .containerLength))
+                .value(table.projectedValue.x, input: .swipe(.vertical, unit: .containerLength))
                     .reversed(true).range(0...3).snaps(.every(1)),
-                .value(table.projectedValue, axis: \.turn, input: .rotation(degreesPerUnit: 90))
+                .value(table.projectedValue.turn, input: .rotation(degreesPerUnit: 90))
                     .range(0...4).periodic(true),
             ]).release(release).programWrites(.deferLatest))
         }())
@@ -186,7 +186,7 @@ final class LayoutAxisTests: XCTestCase {
         var range = 0.0...3.0
         var moves = true
         let built = tree(table, handed) {
-            $0.interaction(moves ? .value(table.projectedValue, axis: \.x, input: hand).range(range) : nil)
+            $0.interaction(moves ? .value(table.projectedValue.x, input: hand).range(range) : nil)
         }
 
         XCTAssertFalse(try XCTUnwrap(renders.render(built()).first(.motionLayout)).moved.isEmpty)
@@ -211,8 +211,8 @@ final class LayoutAxisTests: XCTestCase {
     func testAnInteractionSaidAgainTakesTheOthersPlace() throws {
         let dial = State(wrappedValue: Table())
         let layout = moved(
-            dial, .value(dial.projectedValue, axis: \.zoom, input: .translation(.horizontal, unit: .frontItem)).range(1...2))
-            .interaction(.value(dial.projectedValue, axis: \.zoom, input: .magnification).range(1...2))
+            dial, .value(dial.projectedValue.zoom, input: .translation(.horizontal, unit: .frontItem)).range(1...2))
+            .interaction(.value(dial.projectedValue.zoom, input: .magnification).range(1...2))
 
         let element = try XCTUnwrap(Renders().settled(layout.node).first(.motionLayout))
         XCTAssertEqual(element.moved.map(\.input), [.magnification], "the hand's place taken")
@@ -222,9 +222,9 @@ final class LayoutAxisTests: XCTestCase {
     func testTwoMovingOneNumberAreRefusedTogether() throws {
         let dial = State(wrappedValue: Table())
         let layout = moved(dial, .simultaneous([
-            .value(dial.projectedValue, axis: \.zoom, input: .translation(.horizontal, unit: .frontItem)).range(1...2),
-            .value(dial.projectedValue, axis: \.zoom, input: .magnification).range(1...2),
-            .value(dial.projectedValue, axis: \.turn, input: .rotation()).range(0...1),
+            .value(dial.projectedValue.zoom, input: .translation(.horizontal, unit: .frontItem)).range(1...2),
+            .value(dial.projectedValue.zoom, input: .magnification).range(1...2),
+            .value(dial.projectedValue.turn, input: .rotation()).range(0...1),
         ]))
 
         let element = try XCTUnwrap(Renders().settled(layout.node).first(.motionLayout))
@@ -238,7 +238,7 @@ final class LayoutAxisTests: XCTestCase {
         let (table, handed, other) = (State(wrappedValue: Table()), Handed(), State(wrappedValue: 0.0))
         let patch = Renders().render(tree(table, handed) {
             $0.interaction(.simultaneous([
-                .value(table.projectedValue, axis: \.x, input: .translation(.horizontal, unit: .frontItem)).range(0...3),
+                .value(table.projectedValue.x, input: .translation(.horizontal, unit: .frontItem)).range(0...3),
                 .value(other.projectedValue, input: .translation(.vertical)),
             ]))
         }())

@@ -25,7 +25,7 @@ public struct AxisValues: Equatable, Sendable, ExpressibleByArrayLiteral {
 
     /// Every `step` from the lower end of the range, and the upper end.
     ///
-    ///     .value($dial, axis: \.turn, input: .rotation()).range(0...1).snaps(.every(0.25)).periodic(true)
+    ///     .value($dial.turn, input: .rotation()).range(0...1).snaps(.every(0.25)).periodic(true)
     ///
     /// - Parameter step: how far apart the places are; above nought.
     /// - Returns: the places.

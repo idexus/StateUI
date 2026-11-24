@@ -77,33 +77,12 @@ public struct Interaction {
         return Interaction(leaves: [leaf], isSet: false, refused: input.complaint.map { [$0] } ?? [])
     }
 
-    /// The hand moving one number of a state of several: that number follows the hand while it holds it, and goes
-    /// on as `release(_:)` says once it lets go.
-    ///
-    ///     .value($table, axis: \.zoom, input: .magnification).range(0.5...2)
-    ///
-    /// - Parameters:
-    ///   - state: the state moved, a `LayoutParameters` of several numbers.
-    ///   - axis: the number of it the input moves, one of its `axes`.
-    ///   - input: what of the hand moves it.
-    /// - Returns: the interaction.
-    public static func value<Parameters: LayoutParameters>(
-        _ state: Binding<Parameters>, axis: WritableKeyPath<Parameters, Double>, input: InteractionInput
-    ) -> Interaction {
-        let storage = state.storage
-        let leaf = Leaf(
-            state: ObjectIdentifier(storage), image: { storage.carryAsJourney() },
-            consumer: JourneyConsumer(of: state.journey), axis: axis, lane: Parameters.axes.firstIndex(of: axis),
-            input: input)
-        return Interaction(leaves: [leaf], isSet: false, refused: input.complaint.map { [$0] } ?? [])
-    }
-
     /// Several values moved at once: one hand moving two numbers a pan, two fingers spreading and turning, each
     /// number by its own input. No two of them move the same number.
     ///
     ///     .simultaneous([
-    ///         .value($table, axis: \.x, input: .translation(.horizontal, unit: .frontItem)).range(0...2),
-    ///         .value($table, axis: \.zoom, input: .magnification).range(0.45...1),
+    ///         .value($table.x, input: .translation(.horizontal, unit: .frontItem)).range(0...2),
+    ///         .value($table.zoom, input: .magnification).range(0.45...1),
     ///     ])
     ///
     /// - Parameter interactions: the interactions, each as it would stand alone.

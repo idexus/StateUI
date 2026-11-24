@@ -219,8 +219,8 @@ struct Panel: View {
 }
 ```
 
-An `Interaction` names the state and the input - and, for a state of several
-numbers, which of them (`.value($table, axis: \.zoom, input: .magnification)`);
+An `Interaction` names the number and the input - for a state of several
+numbers the number is its field (`.value($table.zoom, input: .magnification)`);
 `.range(_:)` says how far the hand may take it - less and less
 past an end - `.snaps(_:)` where it may rest, the ends of its range among
 them, and `.release(_:)` how it goes on let go: thrown on to the snap nearest

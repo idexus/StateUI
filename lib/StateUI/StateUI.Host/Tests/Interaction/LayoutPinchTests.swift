@@ -42,8 +42,8 @@ final class LayoutPinchTests: XCTestCase {
         }
         .interaction(
             .simultaneous([
-                Interaction.value(dial.traveling(.eased(.milliseconds(160), curve: .linear)), axis: \.zoom, input: .magnification).range(0.5...2).snaps([1]),
-                Interaction.value(dial.traveling(.eased(.milliseconds(160), curve: .linear)), axis: \.turn, input: .rotation(degreesPerUnit: 90)).range(0...4).snaps(.every(1)).periodic(true),
+                Interaction.value(dial.traveling(.eased(.milliseconds(160), curve: .linear)).zoom, input: .magnification).range(0.5...2).snaps([1]),
+                Interaction.value(dial.traveling(.eased(.milliseconds(160), curve: .linear)).turn, input: .rotation(degreesPerUnit: 90)).range(0...4).snaps(.every(1)).periodic(true),
             ])
                 .release(.projected(.eased(.milliseconds(400)))))
         return layout.node

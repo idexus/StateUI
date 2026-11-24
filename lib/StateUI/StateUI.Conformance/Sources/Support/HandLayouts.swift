@@ -60,8 +60,8 @@ enum HandLayouts {
                 }
                 .interaction(
                     .simultaneous([
-                        Interaction.value(square.projectedValue, axis: \.x, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1)),
-                        Interaction.value(square.projectedValue, axis: \.y, input: .translation(.vertical, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1)),
+                        Interaction.value(square.projectedValue.x, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1)),
+                        Interaction.value(square.projectedValue.y, input: .translation(.vertical, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1)),
                     ])
                         .release(.projected(.eased(.milliseconds(400)))))
                 .width(200).height(160)

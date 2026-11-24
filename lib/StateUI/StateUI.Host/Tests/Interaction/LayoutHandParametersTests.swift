@@ -118,7 +118,7 @@ final class LayoutHandParametersTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(bench.journey).destination, [1, 1.3])
     }
 
-    // MARK: - The axis named as a field
+    // MARK: - The field is the layout's axis
 
     /// A HAND ON A FIELD OF THE PARAMETERS HOLDS THE LAYOUT'S OWN AXIS: `$orbit.turn` is the turn of the channel
     /// the layout runs on - one channel, the arithmetic handed the hand's turn frame for frame beside the zoom as
@@ -126,7 +126,7 @@ final class LayoutHandParametersTests: XCTestCase {
     func testAHandOnAFieldOfTheParametersHoldsTheLayoutsOwnAxis() throws {
         let handed = Handed()
         let orbit = State(wrappedValue: Orbit(turn: 0, zoom: 2))
-        bench.laid(handTree(orbit, handed: handed, range: 0...2, byField: true))
+        bench.laid(handTree(orbit, handed: handed, range: 0...2))
 
         bench.hand(.began)
         bench.hand(.changed, moved: Point(x: -140, y: 0))
@@ -140,7 +140,7 @@ final class LayoutHandParametersTests: XCTestCase {
     /// stays under the hand.
     func testAWriteOfAnotherFieldTakesThatAxisAloneUnderTheHand() throws {
         let orbit = State(wrappedValue: Orbit())
-        bench.laid(handTree(orbit, range: 0...2, byField: true))
+        bench.laid(handTree(orbit, range: 0...2))
 
         bench.hand(.began)
         bench.hand(.changed, moved: Point(x: -140, y: 0))
@@ -155,11 +155,9 @@ final class LayoutHandParametersTests: XCTestCase {
 
     // MARK: - The bench
 
-    /// A layout of one view whose hand moves the turn, a hundred points a unit, over `range`, resting on `snaps` -
-    /// the turn named as the parameters' axis, or `byField` as a field of them.
+    /// A layout of one view whose hand moves the turn, a hundred points a unit, over `range`, resting on `snaps`.
     private func handTree(
-        _ orbit: State<Orbit>, handed: Handed? = nil, range: ClosedRange<Double>, snaps: AxisValues = .every(1),
-        byField: Bool = false
+        _ orbit: State<Orbit>, handed: Handed? = nil, range: ClosedRange<Double>, snaps: AxisValues = .every(1)
     ) -> () -> Node {
         {
             MotionLayout([1], parameters: orbit.traveling(.eased(.milliseconds(320), curve: .linear))) { Text("\($0)") } placements: { _, phase in
@@ -167,9 +165,7 @@ final class LayoutHandParametersTests: XCTestCase {
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(
-                (byField
-                    ? Interaction.value(orbit.projectedValue.turn, input: .translation(.horizontal, unit: .points(100)))
-                    : .value(orbit.projectedValue, axis: \.turn, input: .translation(.horizontal, unit: .points(100))))
+                .value(orbit.projectedValue.turn, input: .translation(.horizontal, unit: .points(100)))
                     .reversed(true).range(range).snaps(snaps)
                     .release(.projected(.eased(.milliseconds(400)))))
             .node

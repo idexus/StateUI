@@ -55,12 +55,12 @@ final class InteractionSessionsTests: XCTestCase {
     ) -> MotionLayout<[Int], Int, Orbit> {
         let moved = orbit.traveling(linear)
         var values = [
-            Interaction.value(moved, axis: \.turn, input: .translation(.horizontal, unit: .points(100)))
+            Interaction.value(moved.turn, input: .translation(.horizontal, unit: .points(100)))
                 .range(0...4).snaps(.every(1)),
         ]
         if tilts {
             values.append(
-                Interaction.value(moved, axis: \.tilt, input: .translation(.vertical, unit: .points(100)))
+                Interaction.value(moved.tilt, input: .translation(.vertical, unit: .points(100)))
                     .range(0...4).snaps(.every(1)))
         }
         return MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
@@ -133,8 +133,8 @@ final class InteractionSessionsTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(.simultaneous([
-                .value(moved, axis: \.turn, input: .magnification).range(0.5...4),
-                .value(moved, axis: \.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
+                .value(moved.turn, input: .magnification).range(0.5...4),
+                .value(moved.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
             ]).release(.nearest(self.linear)))
             .node
         }
@@ -167,8 +167,8 @@ final class InteractionSessionsTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(.simultaneous([
-                .value(moved, axis: \.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4),
-                .value(moved, axis: \.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
+                .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4),
+                .value(moved.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
             ]).release(.nearest(self.linear)))
             .node
         }
@@ -218,8 +218,8 @@ final class InteractionSessionsTests: XCTestCase {
             [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
         .interaction(.simultaneous([
-            .value(moved, axis: \.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4),
-            .value(moved, axis: \.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
+            .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4),
+            .value(moved.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
         ]).release(.nearest(linear)))
     }
 

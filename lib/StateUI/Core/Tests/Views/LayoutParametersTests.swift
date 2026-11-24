@@ -97,7 +97,7 @@ final class LayoutParametersTests: XCTestCase {
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(
-                .value(orbit.projectedValue, axis: \.turn, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(range).snaps(snaps)
+                .value(orbit.projectedValue.turn, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(range).snaps(snaps)
                     .release(.projected(.eased(.milliseconds(400)))))
             .node
         }

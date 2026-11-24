@@ -50,17 +50,15 @@ final class StateAxisTests: XCTestCase {
         XCTAssertEqual(axis.lane, 0)
     }
 
-    /// WHAT IS NO AXIS OF ITS OWNER KEEPS ITS OWN STATE: a field the owner's axes do not name, a field of a record
-    /// the host walks no lanes of, a position, and a field of a conversion's result.
-    func testWhatIsNoAxisOfItsOwnerKeepsItsOwnState() {
-        let orbit = State(wrappedValue: Orbit())
+    /// WHAT IS NO FIELD OF A STATE OF SEVERAL NUMBERS KEEPS ITS OWN STATE: a field of a record the host walks no
+    /// lanes of, a position, and a field of a conversion's result.
+    func testWhatIsNoFieldOfAStateOfSeveralNumbersKeepsItsOwnState() {
         let draft = State(wrappedValue: Draft())
         let hops = State(wrappedValue: [0.1, 0.2])
         let level = State(wrappedValue: 0.5)
         let made = level.projectedValue.convert { Orbit(turn: $0, zoom: 1) }
 
         for (name, field) in [
-            ("a field no axis names", orbit.projectedValue.weight),
             ("a field of a plain record", draft.projectedValue.progress),
             ("a position", hops.projectedValue[1]),
             ("a field of a conversion's result", made.zoom),
@@ -69,9 +67,17 @@ final class StateAxisTests: XCTestCase {
             XCTAssertEqual(axis.state, ObjectIdentifier(field.storage), name)
             XCTAssertEqual(axis.lane, 0, name)
         }
-        XCTAssertNotEqual(
-            orbit.projectedValue.weight.axis.state, ObjectIdentifier(orbit.projectedValue.storage),
-            "a field no axis names is not its owner's")
+    }
+
+    /// A FIELD THE OWNER'S AXES DO NOT NAME IS THE OWNER'S STILL, ON NO LANE: nothing the host walks, which what
+    /// moves a number refuses.
+    func testAFieldTheAxesDoNotNameIsOnNoLane() {
+        let orbit = State(wrappedValue: Orbit())
+
+        let axis = orbit.projectedValue.weight.axis
+
+        XCTAssertEqual(axis.state, ObjectIdentifier(orbit.projectedValue.storage))
+        XCTAssertNil(axis.lane)
     }
 }
 
