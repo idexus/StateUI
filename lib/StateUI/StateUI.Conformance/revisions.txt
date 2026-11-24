@@ -57,7 +57,7 @@ Application 16
 TextSpan 5
 Separator 4
 Canvas 4
-Rectangle 3
+Rectangle 4
 Stepper 8
 KeyboardElement 7
 LineBreakElement 2
