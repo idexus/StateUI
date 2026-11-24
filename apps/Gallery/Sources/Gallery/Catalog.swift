@@ -137,6 +137,7 @@ final class Catalog {
                 Sample(AimSample()),
                 Sample(StateClassSample()),
                 Sample(RecordEditingSample()),
+                Sample(RowEditingSample()),
                 Sample(PropertyReadsSample()),
                 Sample(PersistentStateSample()),
                 Sample(PacedStateSample()),
