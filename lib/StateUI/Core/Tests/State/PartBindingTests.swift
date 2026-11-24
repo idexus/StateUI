@@ -141,6 +141,31 @@ private struct Choosing: View {
     }
 }
 
+/// A row of a list, with a field a control edits.
+private struct Chore: Sendable {
+    let id: Int
+    var done = false
+}
+
+/// A list whose every row is a control on that row's position - built all at once, or as its list asks.
+private struct ChoreList: View {
+    @Binding var chores: [Chore]
+    let asked: Bool
+
+    var body: some View {
+        // Each row stands where its number says.
+        let places = Dictionary(uniqueKeysWithValues: chores.enumerated().map { ($1.id, $0) })
+
+        return VStack {
+            if asked {
+                ItemsView(chores, id: \.id) { chore in CheckBox($chores[places[chore.id] ?? 0].done) }
+            } else {
+                ForEach(chores, id: \.id) { chore in CheckBox($chores[places[chore.id] ?? 0].done) }
+            }
+        }
+    }
+}
+
 /// A span whose two ends one control moves together.
 private struct Span: Sendable {
     var low = 0.0
@@ -197,12 +222,35 @@ final class PartBindingTests: XCTestCase {
         return Value(carried: Renderer.shared.board.read(image, lanes: Value.lanes))
     }
 
-    /// Where the journey of the state carried under `number` is headed.
-    private func destination(_ number: Int32) -> Double? {
+    /// The journey of the state carried under `number`, as its lanes lie.
+    private func journey(_ number: Int32) -> JourneyLanes<Double>? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
-        return JourneyLanes<Double>(
-            carried: Renderer.shared.board.read(image, lanes: JourneyLanes<Double>.lanes))?.destination
+        return JourneyLanes<Double>(carried: Renderer.shared.board.read(image, lanes: JourneyLanes<Double>.lanes))
+    }
+
+    /// Where the journey of the state carried under `number` is headed.
+    private func destination(_ number: Int32) -> Double? {
+        journey(number)?.destination
+    }
+
+    /// A rectangle the platform measures and a scroller the user slides, each with a slider on one field of its
+    /// state: the numbers the four are tied by.
+    private func carriedOwners(
+        _ room: State<Rect>, _ offset: State<Point>, _ renders: Renders
+    ) throws -> (measured: Int32, width: Int32, scroller: Int32, y: Int32) {
+        let patch = renders.render(VStack {
+            Rectangle().frame(into: room.projectedValue).id("measured")
+            Slider(room.projectedValue.width).maximum(400).id("width")
+            ScrollView { Text("long") }.scrollOffset(offset.projectedValue).id("scroller")
+            Slider(offset.projectedValue.y).maximum(400).id("y")
+        }.node)
+
+        return (
+            try XCTUnwrap(find("measured", in: patch)?.driven?.bindings[.layoutFrame]?.state),
+            try XCTUnwrap(find("width", in: patch)?.driven?.bindings[.value]?.state),
+            try XCTUnwrap(find("scroller", in: patch)?.driven?.bindings[.scrollOffset]?.state),
+            try XCTUnwrap(find("y", in: patch)?.driven?.bindings[.value]?.state))
     }
 
     // MARK: - A form over one record
@@ -403,6 +451,10 @@ final class PartBindingTests: XCTestCase {
         width.wrappedValue = -1
         XCTAssertEqual([span.wrappedValue.low, span.wrappedValue.high], [0.25, 0.75], "refused whole: neither field")
         XCTAssertEqual(kept.count, 1)
+        XCTAssertEqual(
+            [span.projectedValue.low.storage.value, span.projectedValue.high.storage.value], [0.25, 0.75],
+            "and each field's source stands where the record does")
+        XCTAssertEqual(width.wrappedValue, 0.5, "as the result does")
     }
 
     // MARK: - A position
@@ -485,6 +537,40 @@ final class PartBindingTests: XCTestCase {
         XCTAssertEqual(destination(tie), 40, "and the rectangle's write sends the slider there")
     }
 
+    /// A HOST'S REPORT ON THE OWNER REACHES ITS FIELDS, at once and still as the report is: a frame the platform
+    /// measures into a rectangle is where the slider on its width stands, and an offset the user slid is where the
+    /// slider on its `y` stands.
+    func testAHostsReportOnTheOwnerReachesItsFields() throws {
+        let (room, offset, renders) = (State(Rect(x: 0, y: 0, width: 10, height: 20)), State(Point(x: 0, y: 0)), Renders())
+        let ties = try carriedOwners(room, offset, renders)
+
+        moved(ties.measured, to: [0, 0, 300, 20])
+        XCTAssertEqual(room.wrappedValue.width, 300)
+        XCTAssertEqual(journey(ties.width)?.destination, 300, "the frame measured reached the slider on its width")
+        XCTAssertEqual(journey(ties.width)?.value, 300, "landed, as a report is")
+
+        slid(ties.scroller, to: Point(x: 0, y: 120))
+        XCTAssertEqual(offset.wrappedValue.y, 120)
+        XCTAssertEqual(journey(ties.y)?.destination, 120, "the offset the user slid reached the slider on its y")
+        XCTAssertEqual(journey(ties.y)?.value, 120, "landed, as a report is")
+    }
+
+    /// A MOVEMENT OF THE OWNER AND A LANDING ON IT REACH ITS FIELDS: sent somewhere while a scroller shows it, the
+    /// offset's `y` is sent there too, under its own motion; snapped, it stands there at once.
+    func testAMoveAndASnapOfAShownOwnerReachItsFields() throws {
+        let (room, offset, renders) = (State(Rect(x: 0, y: 0, width: 10, height: 20)), State(Point(x: 0, y: 0)), Renders())
+        let ties = try carriedOwners(room, offset, renders)
+
+        offset.projectedValue.journey.move(to: Point(x: 0, y: 200), .eased(.milliseconds(300)))
+        XCTAssertEqual(offset.wrappedValue.y, 200)
+        XCTAssertEqual(journey(ties.y)?.destination, 200, "the owner's movement sent its field there")
+        XCTAssertEqual(journey(ties.y)?.value, 0, "a destination: the field travels there")
+
+        offset.projectedValue.journey.snap(to: Point(x: 0, y: 50))
+        XCTAssertEqual(journey(ties.y)?.destination, 50)
+        XCTAssertEqual(journey(ties.y)?.value, 50, "a landing: the field stands there at once")
+    }
+
     // MARK: - Who holds a source
 
     /// A SOURCE LIVES WHILE WHAT USES IT STANDS, and holds nothing alive: the view gone, its fields' sources are
@@ -531,6 +617,51 @@ final class PartBindingTests: XCTestCase {
         Renderer.shared.clearInvalidation()
         renders.render(tree(false))
         XCTAssertEqual(draft.storage.parts.count, 0, "the picker gone, its field's source is gone")
+    }
+
+    /// A LIST'S ROWS GONE LEAVE NO SOURCE BEHIND: forty rows built at once, each a control on its position, then
+    /// one - what stood for the thirty-nine gone is gone with them.
+    func testRowsGoneLeaveNoSourceBehind() {
+        let chores = State((0..<40).map { Chore(id: $0) })
+        let renders = Renders()
+
+        func tree() -> Node { ChoreList(chores: chores.projectedValue, asked: false).node }
+
+        renders.render(tree())
+        XCTAssertEqual(chores.storage.parts.count, 40, "a source for each row's field")
+
+        chores.wrappedValue = [Chore(id: 0)]
+        // What was written is held until the render after the one that took it.
+        renders.render(tree(), changed: Renderer.shared.pendingChanges)
+        Renderer.shared.clearInvalidation()
+        renders.render(tree())
+        XCTAssertEqual(chores.storage.parts.count, 1)
+    }
+
+    /// A LIST THAT BUILDS ITS ROWS AS ITS CELLS ASK holds a source for each row a cell holds, and lets it go with
+    /// the cell: ten cells, ten sources; two cells, two - of forty rows.
+    func testACellLetGoLetsItsRowsSourceGo() throws {
+        let chores = State((0..<40).map { Chore(id: $0) })
+        let renders = Renders()
+        let patch = renders.render(ChoreList(chores: chores.projectedValue, asked: true).node)
+        let list = try XCTUnwrap(patch.subtree.first { $0.type == .itemsView }, "no list in the patch")
+        let rows = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:))).sections.flatMap(\.items)
+        let realized = try XCTUnwrap(list.events?[.realizedChanged], "the list hears no realizedChanged")
+        XCTAssertEqual(chores.storage.parts.count, 0, "no row is built before a cell holds it")
+
+        /// What a host says its cells hold.
+        func hold(_ count: Int) {
+            renders.fire(realized, with: [.strings(Array(rows.prefix(count)))])
+            renders.revisit(changed: Renderer.shared.pendingChanges)
+            Renderer.shared.clearInvalidation()
+            renders.revisit(changed: [])
+        }
+
+        hold(10)
+        XCTAssertEqual(chores.storage.parts.count, 10, "a source for each row a cell holds")
+
+        hold(2)
+        XCTAssertEqual(chores.storage.parts.count, 2, "the cells let go took their rows' sources with them")
     }
 
     // MARK: - Through an object
