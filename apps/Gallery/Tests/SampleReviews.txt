@@ -6,7 +6,7 @@ AdaptiveFieldsSample.swift c6d355369a931251
 AimSample.swift 0573ea43c1770f6a
 AnalogClockSample.swift 36fae89e23890a5c
 AnimatedInputSample.swift 3debeeed0b95faf1
-AnimatedPropertySample.swift 5d64a0fa9ca4b419
+AnimatedPropertySample.swift 3a4d77f0e5bd9a5d
 AnimationSample.swift 37db0e9277b19034
 AppSwitcherSample.swift d6c197d132065a3b
 AppThemeSample.swift e3467cfdec02937b

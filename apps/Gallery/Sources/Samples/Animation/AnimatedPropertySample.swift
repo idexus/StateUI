@@ -1,66 +1,66 @@
 import StateUI
 
-/// A color, a size, a padding and a font size, each read off a state the host
-/// moves on its own frames.
+/// A color, a size, a padding and a font size of two views, each moved through
+/// the view's own aim.
 struct AnimatedPropertySample: SampleContent, ExampleContent {
     // listing: AnimatedPropertySample
-    @State private var wide = false
-
-    @State private var panelColor = AppColors.lineDark
-    @State private var panelHeight = 90.0
-    @State private var panelPadding = Insets(16)
-    @State private var captionColor = AppColors.ink
-    @State private var captionSize = 17.0
+    @Aim(ZStack.self) private var panel
+    @Aim(Text.self) private var caption
     // listing: end
 
     static let id = "animatedProperty"
     static let title = "Animated properties"
-    static let summary = "A color, a size and a padding carried to a new value by the host."
+    static let summary = "A color, a size and a padding of a view moved through its aim."
 
     // listing: AnimatedPropertySample
     var body: some View {
         VStack {
-            // Every property below is driven, and `wide` is read by the
-            // handler alone - so this stands at one build while five of them
-            // travel at once.
+            // No state stands behind the panel or the caption: a button
+            // moves a property of the view itself through its aim, so this
+            // stands at one build while five of them travel.
             DebugInfoLabel()
 
             ZStack {
                 Grid {
+                    // What a movement starts from is what the view says.
                     Text("A property, carried")
-                        .fontSize($captionSize)
-                        .textColor($captionColor)
+                        .fontSize(17) // listing: keep
+                        .textColor(AppColors.ink) // listing: keep
                         .horizontalAlignment(.center)
                         .verticalAlignment(.center)
+                        .aim(caption)
                 }
                 .background(AppColors.violetLight)
             }
             .style(.card)
-            .background($panelColor)
-            .padding($panelPadding)
-            .height($panelHeight)
+            .background(AppColors.lineDark) // listing: keep
+            .padding(Insets(16)) // listing: keep
+            .height(90)
             .stroke(.transparent)
             .shape(.roundedRectangle(12))
+            .aim(panel)
 
             HStack {
                 button("Color") {
-                    try await $panelColor.journey.move(to: AppColors.swiftOrangeDeep, .eased(.milliseconds(500))).result()
+                    let color = try panel.move(
+                        \.background, to: .color(AppColors.swiftOrangeDeep), .eased(.milliseconds(500)))
+                    guard case .reached = try await color.result() else { return }
 
                     // The caption sits on the violet field inside the panel
                     // rather than on the panel itself, so what it goes to is
                     // white, the color that reads on that field.
-                    try await $captionColor.journey.move(to: AppColors.white, .eased(.milliseconds(500))).result()
+                    try caption.move(\.textColor, to: AppColors.white, .eased(.milliseconds(500)))
                 }
 
                 button("Size") {
-                    wide.toggle()
-                    try await $panelHeight.journey.move(to: wide ? 160 : 90,
-                                                     .eased(.milliseconds(400), curve: .cubicInOut)).result()
+                    try panel.move(\.height, to: 160, .eased(.milliseconds(900), curve: .cubicInOut))
                 }
 
                 button("Padding") {
-                    try await $panelPadding.journey.move(to: 48, .eased(.milliseconds(400))).result()
-                    try await $panelPadding.journey.move(to: 16, .eased(.milliseconds(400))).result()
+                    let out = try panel.move(\.padding, to: Insets(48), .eased(.milliseconds(400)))
+                    guard case .reached = try await out.result() else { return }
+
+                    try panel.move(\.padding, to: Insets(16), .eased(.milliseconds(400)))
                 }
             }
             .spacing(8)
@@ -68,21 +68,23 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
 
             HStack {
                 button("Text size") {
-                    try await $captionSize.journey.move(to: 28, .eased(.milliseconds(400))).result()
-                    try await $captionSize.journey.move(to: 17, .eased(.milliseconds(400), curve: .cubicIn)).result()
+                    let grown = try caption.move(\.fontSize, to: 28, .eased(.milliseconds(400)))
+                    guard case .reached = try await grown.result() else { return }
+
+                    try caption.move(\.fontSize, to: 17, .eased(.milliseconds(400), curve: .cubicIn))
                 }
+
+                // Where the panel stands as this is pressed is where it stays.
+                Button("Stop")
+                    .onClicked { try panel.stop(\.height) }
 
                 button("Back") {
                     // EVERYTHING THE OTHER BUTTONS LEAVE CHANGED - the height
                     // and the two colors. The padding and the text size send
-                    // themselves back, so there is nothing here for them; and
-                    // `wide` is put right with the height, or the next press
-                    // of Size would ask for the value it already has.
-                    wide = false
-
-                    try await $panelHeight.journey.move(to: 90, .eased(.milliseconds(400), curve: .cubicInOut)).result()
-                    try await $panelColor.journey.move(to: AppColors.lineDark, .eased(.milliseconds(400))).result()
-                    try await $captionColor.journey.move(to: AppColors.ink, .eased(.milliseconds(400))).result()
+                    // themselves back, so there is nothing here for them.
+                    try panel.move(\.height, to: 90, .eased(.milliseconds(400), curve: .cubicInOut))
+                    try panel.move(\.background, to: .color(AppColors.lineDark), .eased(.milliseconds(400)))
+                    try caption.move(\.textColor, to: AppColors.ink, .eased(.milliseconds(400)))
                 }
             }
             .spacing(8)
@@ -94,13 +96,13 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("Each button moves a bound property on host frames. The build "
-                + "counter stays still while color, size, padding and text move.")
+            Text("Each button moves a property of the panel or of the caption through "
+                + "the view's aim. The build counter stays still while they move.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("Size moves the panel's height between 90 and 160. Back restores "
-                + "the values that remain after their journeys.")
+            Text("Size takes the panel's height to 160 slowly enough to press Stop "
+                + "half way. Back restores what the other buttons leave changed.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }
@@ -108,7 +110,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
     }
 
     // listing: AnimatedPropertySample
-    /// One of the buttons, all of which look the same.
+    /// One of the buttons that move something, all of which look the same.
     private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
         Button(caption)
             .onClicked(policy: .cancelPrevious, act)
