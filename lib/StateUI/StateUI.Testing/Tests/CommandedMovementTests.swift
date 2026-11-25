@@ -92,6 +92,69 @@ extension CommandedMovementTests {
     }
 }
 
+extension CommandedMovementTests {
+    /// A CAPTION PULSED THROUGH ITS CHANNEL WHILE A BUTTON'S SCALE CROSSES BY ITS STYLE: sent in one handler, each
+    /// travels its own way - the caption out and back as its movements are awaited, the button into its
+    /// disabled look and out of it - and neither takes the other's.
+    func testACaptionIsPulsedWhileAButtonsStyleCrosses() async throws {
+        let clock = TestClock()
+        let window = try await TestWindow(clock: clock) { PulsingPage() }
+        let (caption, save) = (try window.element("caption"), try window.element("save"))
+
+        try window.element("pulse").send(.activate)
+        try await clock.advance(by: .milliseconds(100))
+        XCTAssertEqual(try caption.presentation().opacity, 0.6, accuracy: 0.01, "half-way out")
+        XCTAssertEqual(try save.presentation().scaleX, 0.9, accuracy: 0.01, "half-way into its disabled look")
+
+        try await clock.advance(by: .milliseconds(100))
+        XCTAssertEqual(try caption.presentation().opacity, 0.2, accuracy: 0.01, "out, as its movement is answered")
+        XCTAssertEqual(try save.presentation().scaleX, 0.8, accuracy: 0.01, "the style's scale arrived with it")
+
+        try await clock.advance(by: .milliseconds(100))
+        XCTAssertEqual(try caption.presentation().opacity, 0.6, accuracy: 0.02, "half-way back")
+        XCTAssertEqual(try save.presentation().scaleX, 0.9, accuracy: 0.02, "the scale taken away travels back")
+
+        try await clock.advance(by: .milliseconds(150))
+        XCTAssertEqual(try caption.presentation().opacity, 1, accuracy: 0.001)
+        XCTAssertEqual(try save.presentation().scaleX, 1, accuracy: 0.001)
+        XCTAssertEqual(try window.element("said").value(TextElementContract.text), "reached, reached")
+        try await window.close()
+    }
+}
+
+/// A caption whose opacity is a state, pulsed out and back through its channel by a button that, for as long,
+/// disables another - whose style says a smaller scale while it is disabled.
+private struct PulsingPage: View {
+    @State private var flash = 1.0
+    @State private var busy = false
+    @State private var said = ""
+
+    var body: some View {
+        let glide = Motion.eased(.milliseconds(200), curve: .linear)
+
+        VStack {
+            Text("Saved").opacity($flash).accessibilityIdentifier("caption")
+            Button("Save")
+                .isEnabled(!busy)
+                .visualState(.disabled) { $0.scale(0.8) }
+                .motion(glide)
+                .accessibilityIdentifier("save")
+            Text(said).accessibilityIdentifier("said")
+            Button("Pulse")
+                .accessibilityIdentifier("pulse")
+                .onClicked(policy: .ignoreWhileRunning) {
+                    guard let channel = $flash.motionChannel else { return }
+                    busy = true
+                    let out = try await channel.move(to: 0.2, glide).result()
+                    busy = false
+                    let back = try await channel.move(to: 1, glide).result()
+                    said = [out, back].map { if case .reached = $0 { "reached" } else { "\($0)" } }
+                        .joined(separator: ", ")
+                }
+        }
+    }
+}
+
 /// A card whose opacity its page describes, changed by a button under the card's own motion.
 private struct DescribedPage: View {
     @State private var faded = false
