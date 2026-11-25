@@ -57,7 +57,7 @@ Application 16
 TextSpan 5
 Separator 4
 Canvas 4
-Rectangle 4
+Rectangle 5
 Stepper 8
 KeyboardElement 7
 LineBreakElement 2
@@ -79,7 +79,7 @@ Layout 10
 PaddingElement 3
 MotionLayout 28
 FocusElement 5
-ScrollView 6
+ScrollView 7
 Slider 5
 Switch 4
 Spinner 2
@@ -113,7 +113,7 @@ ActionElement 2
 Menu 3
 ToolbarLabel 3
 ContentModeElement 2
-RangeElement 4
+RangeElement 5
 HoverElement 2
 PresentedElement 2
 Anchor 2

@@ -87,31 +87,25 @@
                 try s.settle { try s.held(ScrollViewContract.scrollOffset, on: scroller) == Point(x: 0, y: 1500) }
                 s.expect(try s.held(ScrollViewContract.scrollOffset, on: scroller), Point(x: 0, y: 1500), "no further than its end")
             },
-            ConformanceCase("anOffsetSentThroughItsAimScrollsItsState", proves: [
+            ConformanceCase("anOffsetSentThroughItsStatesChannelScrollsIt", proves: [
                 Covered(ScrollViewContract.scrollOffset),
             ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let clock = TestClock()
-                let (bound, loose) = (Aim(ScrollView.self), Aim(ScrollView.self))
                 let offset = State(wrappedValue: Point(x: 0, y: 0))
                 let (sent, ended) = (Received<Bool>(), Received<MotionResult>())
                 s.start(clock: clock) {
                     VStack {
                         Button("Down").onClicked(policy: .ignoreWhileRunning) {
-                            // A scroller no offset is bound to has nothing a movement could move.
-                            ended.values.append(try await loose.move(\.scrollOffset, to: Point(x: 0, y: 300)).result())
-                            let run = try bound.move(
-                                \.scrollOffset, to: Point(x: 0, y: 300), .eased(.milliseconds(300), curve: .linear))
-                            sent.values.append(true)
-                            ended.values.append(try await run.result())
+                            // The channel is there while the scroller shows the state.
+                            let run = try offset.projectedValue.motionChannel?.move(
+                                to: Point(x: 0, y: 300), .eased(.milliseconds(300), curve: .linear))
+                            sent.values.append(run != nil)
+                            if let run { ended.values.append(try await run.result()) }
                         }
                         .id("down")
                         ScrollView { Rectangle().fill(.red).height(2000) }
                             .scrollOffset(offset.projectedValue)
-                            .aim(bound)
                             .width(200).height(300).id("scroller")
-                        ScrollView { Rectangle().fill(.blue).height(2000) }
-                            .aim(loose)
-                            .width(200).height(100).id("loose")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -120,16 +114,14 @@
 
                 try s.perform(.activate, on: s.element("down"))
                 s.settle { !sent.values.isEmpty }
+                s.expect(sent.values, [true], "a scroller showing the state opens its channel")
                 s.expect(offset.wrappedValue, Point(x: 0, y: 300), "the state holds the destination as the movement is sent")
                 s.frames(of: clock, until: 1_000)
-                s.settle { ended.values.count == 2 }
+                s.settle { !ended.values.isEmpty }
 
-                s.expect(ended.values, [.notStarted(.noReceiver), .reached(.animated)],
-                         "nothing behind the loose scroller; the bound one's movement is its state's, and arrived")
+                s.expect(ended.values, [.reached(.animated)], "the movement arrived")
                 try s.settle { try s.held(ScrollViewContract.scrollOffset, on: scroller) == Point(x: 0, y: 300) }
                 s.expect(try s.held(ScrollViewContract.scrollOffset, on: scroller), Point(x: 0, y: 300))
-                s.expect(try s.held(ScrollViewContract.scrollOffset, on: s.element("loose")), Point(x: 0, y: 0),
-                         "the loose scroller stands where it stood")
             },
             ConformanceCase("theUsersScrollLandsOnTheFrameAndRestsOnce", proves: [
                 Covered(ScrollViewContract.scrollOffset), Covered(ScrollViewContract.scrollStopped),
