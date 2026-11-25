@@ -409,10 +409,11 @@
     private(set) var unmet: DriverCannot?
 
     /// A wait ran out: on what the driver could not do while it waited, which the case ends as, else on what never
-    /// came.
+    /// came - and where a waiter was resumed and its handler never ran again, that is said: stranded, not unanswered.
     private func ranOut(file: StaticString, line: UInt) {
         guard cannot == nil else { return }
-        fail("what the case waited for never came", file: file, line: line)
+        let stranded = HostBoundary.resumesWaiting ? ": a resumed handler never ran again" : ""
+        fail("what the case waited for never came" + stranded, file: file, line: line)
     }
 
     /// What `read` answers of the driver; what the driver cannot do is kept, then thrown.
