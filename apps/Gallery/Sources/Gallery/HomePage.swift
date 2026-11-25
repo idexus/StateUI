@@ -379,7 +379,7 @@ struct HomePage: View {
         // worked out from the very measurement that decides them, and a row
         // traveling there would lag the room it was measured in. Reading a
         // frame says nothing of the kind by itself, so the grid says it.
-        .motion(.none)
+        .motionLaw(.none)
         .opacity($shown)
         // No home button: this is it. The inspector stays, as it does on
         // every page - what each render cost is a question about any of them.

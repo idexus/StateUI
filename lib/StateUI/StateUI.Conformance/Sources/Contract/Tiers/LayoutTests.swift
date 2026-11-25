@@ -294,9 +294,9 @@ private struct Shifting: View {
             .id("specimen")
 
         let layout: any View = switch element {
-        case "Grid": dressing.dress(Grid { held }.motion(law))
-        case "HStack": dressing.dress(HStack { held }.motion(law))
-        case "ZStack": dressing.dress(ZStack { held }.motion(law))
+        case "Grid": dressing.dress(Grid { held }.motionLaw(law))
+        case "HStack": dressing.dress(HStack { held }.motionLaw(law))
+        case "ZStack": dressing.dress(ZStack { held }.motionLaw(law))
         case "MotionLayout":
             dressing.dress(AnyView(
                 MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
@@ -306,8 +306,8 @@ private struct Shifting: View {
                 } placements: { _, _ in
                     [Placement(Rect(x: far ? 160 : 0, y: far ? 160 : 0, width: 40, height: 40))]
                 }
-                .motion(law)))
-        default: dressing.dress(VStack { held }.motion(law))
+                .motionLaw(law)))
+        default: dressing.dress(VStack { held }.motionLaw(law))
         }
         return AnyView(layout)
     }

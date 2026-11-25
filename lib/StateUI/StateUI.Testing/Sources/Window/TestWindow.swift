@@ -9,7 +9,7 @@
 ///
 ///     @MainActor
 ///     func testClicksAreCounted() async throws {
-///         let window = try await TestWindow(motion: .none) { MainPage() }
+///         let window = try await TestWindow(motionLaw: .none) { MainPage() }
 ///         let button = try window.element("main.click")
 ///
 ///         try await button.perform(.activate)
@@ -48,10 +48,12 @@ public final class TestWindow {
 
     /// Shows `page` in a window, every change in it animating under `motion` - `.none` for a change shown at once,
     /// where a test reads what it changed with no waiting.
-    public convenience init(motion: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor () -> some View)
+    public convenience init(
+        motionLaw motion: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor () -> some View
+    )
         async throws {
         try await Self.standing?.close()
-        self.init(driver: CoreDriver(), motion: motion, page)
+        self.init(driver: CoreDriver(), motionLaw: motion, page)
         try await settle(since: nil)
     }
 
@@ -66,7 +68,8 @@ public final class TestWindow {
     ///
     /// - Throws: `TestFailure` where `clock` already winds an open window.
     public convenience init(
-        motion: MotionLaw = .standard, clock: TestClock, @ViewBuilder _ page: @escaping @MainActor () -> some View
+        motionLaw motion: MotionLaw = .standard, clock: TestClock,
+        @ViewBuilder _ page: @escaping @MainActor () -> some View
     ) async throws {
         if let wound = clock.window, wound.isOpen {
             throw TestFailure(description: "the clock already winds an open window: one clock winds one at a time")
@@ -80,7 +83,8 @@ public final class TestWindow {
     /// Shows `page` through `driver` - a host's own, on its toolkit - every change animating under `motion`, a second
     /// of its frames run: what a host's suite walks a window through (`TestWindowWalk`).
     @_spi(Host) public convenience init(
-        driver: any HostDriver, motion: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor () -> some View
+        driver: any HostDriver, motionLaw motion: MotionLaw = .standard,
+        @ViewBuilder _ page: @escaping @MainActor () -> some View
     ) {
         self.init(driver: driver, motion: motion, clock: nil, page)
         // The page's own work - a service begun as it appears - is the page's, not an act's: a second of frames.
@@ -95,7 +99,7 @@ public final class TestWindow {
         self.driver = driver
         self.clock = clock
         Self.standing?.beginClose()
-        HostBoundary.application.motion = motion
+        HostBoundary.application.motionLaw = motion
         tree = driver.start(clock: clock?.source, reducesMotion: false) { page() }
         registration = Renderer.shared.applicationRegistration
         Self.standing = self
@@ -170,7 +174,7 @@ public final class TestWindow {
     /// The view `aim` is put on; it fails where the aim stands on none.
     ///
     ///     let page = SignInPage()  // holding `@Aim(TextField.self) var name`
-    ///     let window = try await TestWindow(motion: .none) { page }
+    ///     let window = try await TestWindow(motionLaw: .none) { page }
     ///     let field = try window.element(page.name)
     public func element<Target>(_ aim: Aim<Target>) throws -> TestElement {
         let element = TestElement(window: self, finding: .aim { aim.place })

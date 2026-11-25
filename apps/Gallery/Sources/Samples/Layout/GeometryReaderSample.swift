@@ -114,7 +114,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
         .spacing(12)
         // HOW THE WIDTH TRAVELS IS SAID ONCE, FOR THE BINDING - not by the
         // panel and not by the slider, which only show it.
-        .motion(.eased(.milliseconds(500)), for: $width)
+        .motionLaw(.eased(.milliseconds(500)), for: $width)
     }
     // listing: end
 
@@ -138,7 +138,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 + "`.width($width)` and `Slider($width)` - so dragging the thumb "
                 + "resizes the panel without the page being described for it, and the "
                 + "button writes that same state: both go together, under the motion "
-                + "`.motion(_:for: $width)` declares for it.")
+                + "`.motionLaw(_:for: $width)` declares for it.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
@@ -194,7 +194,7 @@ struct FrameStages: ExampleContent {
                     .accessibilityIdentifier("stages.card")
             }
             // Slow enough to read the numbers on the way.
-            .motion(.eased(.milliseconds(1200)))
+            .motionLaw(.eased(.milliseconds(1200)))
             .padding(24)
             .background(Palette.selected)
 

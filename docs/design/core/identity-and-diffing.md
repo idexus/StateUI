@@ -565,14 +565,14 @@ reads the element's frame, or a frame beside it, changes none
 
 Where children go is the host's own arithmetic - a placement comes from a
 measurement - so it has no property for a transition to ride beside. A layout
-that places children, and an element that answered `.motion(_:)` for itself,
+that places children, and an element that answered `.motionLaw(_:)` for itself,
 say how their children animate in `HostPatch.motion`.
 
 `.inherited` is what a layout is until told otherwise, on both sides, so a
 layout that animates the way the application does says nothing on any message.
 What crosses is an override and its going away; the application always says
 its own motion once. The lanes say which parts of a child's place animate: a
-layout told `.motion(.none, .size)` moves children to new places but gives them
+layout told `.motionLaw(.none, .size)` moves children to new places but gives them
 new sizes at once.
 
 ## Themes

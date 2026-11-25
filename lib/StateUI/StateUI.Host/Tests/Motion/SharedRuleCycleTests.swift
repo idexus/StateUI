@@ -117,9 +117,9 @@ private struct BarPage: View {
                 Rectangle().width(model.$width).height(12)
             }
             if model.differs {
-                Text("Another place").motion(.eased(.milliseconds(40)), for: model.$width)
+                Text("Another place").motionLaw(.eased(.milliseconds(40)), for: model.$width)
             }
         }
-        .motion(.eased(.milliseconds(320), curve: .linear), for: model.$width)
+        .motionLaw(.eased(.milliseconds(320), curve: .linear), for: model.$width)
     }
 }

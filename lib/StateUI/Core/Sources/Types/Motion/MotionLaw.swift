@@ -10,7 +10,7 @@
 /// A change animates by default - assign a state and the control animates to
 /// the new value - and a motion says how:
 ///
-///     VStack { … }.motion(.spring(response: .milliseconds(260)))
+///     VStack { … }.motionLaw(.spring(response: .milliseconds(260)))
 ///
 ///     $fade.journey.move(to: 0.1, .eased(.milliseconds(400)))
 ///
@@ -81,7 +81,7 @@ public struct MotionLaw: Equatable, Sendable {
 
     /// An animation of a stated duration on a stated curve.
     ///
-    ///     .motion(.eased(.milliseconds(400)))
+    ///     .motionLaw(.eased(.milliseconds(400)))
     ///
     /// It takes the stated time whatever the distance: right for something
     /// whose distance is known, such as a fade, a page sliding in, or a card
@@ -120,7 +120,7 @@ public struct MotionLaw: Equatable, Sendable {
 
     /// A mass on a spring, which answers a change rather than timing it.
     ///
-    ///     .motion(.spring(response: .milliseconds(260)))
+    ///     .motionLaw(.spring(response: .milliseconds(260)))
     ///
     /// It has no duration: a spring settles when it is done, and one whose
     /// destination changes mid-animation carries on from the speed it had.

@@ -11,7 +11,7 @@ import XCTest
 @MainActor
 final class SemanticsSampleTests: XCTestCase {
     func testAReaderStepsTheRatingAndClearsIt() async throws {
-        let window = try await TestWindow(motion: .none) { SemanticsSample() }
+        let window = try await TestWindow(motionLaw: .none) { SemanticsSample() }
         let rating = try window.element("semantics.rating")
         XCTAssertEqual(try rating.value(VisualElementContract.accessibilityValue), "3 of 5")
 

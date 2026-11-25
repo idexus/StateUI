@@ -16,13 +16,13 @@
             if held != wanted { failures.append("\(what): \(wanted) expected, \(held.map { "\($0)" } ?? "none") held") }
         }
         do {
-            let counter = TestWindow(driver: driver, motion: .none) { CounterPage() }
+            let counter = TestWindow(driver: driver, motionLaw: .none) { CounterPage() }
             let button = try counter.element("counter.add")
             try button.performNow(.activate)
             try button.performNow(.activate)
             expect(try button.value(TextElementContract.text), "Clicked 2 times", "a click counted")
 
-            let form = TestWindow(driver: driver, motion: .none) { FormPage() }
+            let form = TestWindow(driver: driver, motionLaw: .none) { FormPage() }
             try form.element("form.name").performNow(.type("Ada"))
             try form.element("form.lamp").performNow(.toggle)
             expect(try form.element("form.greeting").value(TextElementContract.text), "Hello, Ada - lit",
@@ -31,7 +31,7 @@
             let page = AimedPage()
             var disappeared = false
             var destroyed = 0
-            let aimed = TestWindow(driver: driver, motion: .none) {
+            let aimed = TestWindow(driver: driver, motionLaw: .none) {
                 page.onDisappearing { disappeared = true }.onDestroying { destroyed += 1 }
             }
             let field = try aimed.element(page.name)

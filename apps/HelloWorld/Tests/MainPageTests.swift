@@ -7,7 +7,7 @@ import XCTest
 @MainActor
 final class MainPageTests: XCTestCase {
     func testTheButtonCountsItsClicks() async throws {
-        let window = try await TestWindow(motion: .none) { MainPage() }
+        let window = try await TestWindow(motionLaw: .none) { MainPage() }
         let button = try window.element("main.click")
         XCTAssertEqual(try button.value(TextElementContract.text), "Click me")
 

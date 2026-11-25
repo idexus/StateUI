@@ -555,7 +555,7 @@ others travel to their new places - and back onto its place as a body let
 go, setting out at the hand's speed
 ([a layout's view in the hand](../host/interaction.md#a-layouts-view-in-the-hand)).
 Everything else of it is its place's and the view's own: the application
-lifts it by the view's own properties - `.scale` under the view's `.motion`,
+lifts it by the view's own properties - `.scale` under the view's `.motionLaw`,
 a spring of its own - as the hand takes it and lets it go; a hand that
 cannot see its view lifted does not know it has it.
 
@@ -573,7 +573,7 @@ the order back. An application reorders by the item it is over and never
 works its own arithmetic backwards to a slot.
 
 A view thrown away is the view's own to say too - its drag's
-`.dismissal(directions:threshold:motion:)` - and its host's to fly out of
+`.dismissal(directions:threshold:motionLaw:)` - and its host's to fly out of
 the layout's room ([a view thrown away](../host/interaction.md#a-view-thrown-away)).
 The run holds nothing of it: it answers the view's place as it does every
 view's, and the place stands while the view is out. With `.onItemDismissed`

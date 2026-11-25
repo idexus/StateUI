@@ -93,14 +93,14 @@ public final class ApplicationSession {
 
     /// How every value in the application animates when it changes.
     ///
-    ///     application.motion = .spring(response: .milliseconds(260))
+    ///     application.motionLaw = .spring(response: .milliseconds(260))
     ///
     /// A color animates to its new color, a view that grew to its new size.
     /// `.none` turns animation off everywhere, for an application that draws
-    /// its own. A view overrides it with `.motion(_:)`, a state with
+    /// its own. A view overrides it with `.motionLaw(_:)`, a state with
     /// `@State(motion:)`, and one write with `$state.journey.snap(to:)` or
     /// `$state.journey.move(to:_:)`.
-    @State public var motion: MotionLaw = .standard
+    @State public var motionLaw: MotionLaw = .standard
 
     /// A fresh instance, for providing a fake to one branch with
     /// `.environment(...)`. It opens scenes as the application's own does.
@@ -182,7 +182,7 @@ public final class ApplicationSession {
     /// a second one inherits none of the first one's styles or keys.
     func forget() {
         styles = nil
-        motion = .standard
+        motionLaw = .standard
     }
 
     /// Takes back what an application asked of the platform - its theme and its accent - so the next one starts

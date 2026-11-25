@@ -16,7 +16,7 @@ member it is for:
   journey   a number, a color, a thickness,     the host animates the property there under the
             an inset, a point, for a member      element's motion; $x.journey is the animation,
             that travels
-                                                 and .motion(.none) lands it at once. Reading the
+                                                 and .motionLaw(.none) lands it at once. Reading the
                                                  state answers where the value is going.
 
   plain     a Bool, an Int, a member of a        the host sets the property as the value stands,
@@ -224,7 +224,7 @@ into several states at several rates; each reading has its own window.
 
 A slider or a stepper carries its `Double` as a journey. An assignment
 (`volume = 1`) sends the thumb there under the element's motion, and
-`.motion(.none)` on the slider lands it at once. A drag is written onto the
+`.motionLaw(.none)` on the slider lands it at once. A drag is written onto the
 journey's value and destination together, so nothing aims the thumb out from
 under the hand holding it; a report raised inside the host's own write is the
 host hearing itself, and is dropped. A finger that takes a thumb already moving

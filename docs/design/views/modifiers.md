@@ -101,13 +101,13 @@ after a slot replace only the runs.
 
 ## Motion is per view
 
-`.motion(_:)` says how this view's values animate, and it applies to this view
+`.motionLaw(_:)` says how this view's values animate, and it applies to this view
 and not to what is inside it. Nothing in the library reaches down a tree: a
 value animating because something four levels up said so is a surprise slow to
-find. A whole application is set once, with `application.motion` in its
+find. A whole application is set once, with `application.motionLaw` in its
 session.
 
-`.motion(_:_:)` answers for some values only, and the last rule naming a value
+`.motionLaw(_:_:)` answers for some values only, and the last rule naming a value
 answers for it, which is what a modifier written later means everywhere. Its
 usual use is a view whose shape changes: it takes its new size at once while
 its place still animates, since a panel growing out of nothing reads as a
@@ -145,7 +145,7 @@ time and is hidden once the fade lands. A view on its way out answers no
 input on every host, so a tap during the change reaches what is arriving;
 shown again as it fades, it answers again. A view described for the
 first time is simply shown or not, since nothing anybody saw is changing, and
-`.motion(.none)` makes the property a plain flag again.
+`.motionLaw(.none)` makes the property a plain flag again.
 
 ## One transform about the center
 

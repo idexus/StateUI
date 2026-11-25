@@ -392,7 +392,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
                 AnyView(node: make(item))
                     // Which card is pressed, never which is in front.
                     .scale(dips.wrappedValue == item[keyPath: path] ? Self.dip : 1)
-                    .motion(Self.pressing)
+                    .motionLaw(Self.pressing)
             }
             .width(width)
             .height(height)

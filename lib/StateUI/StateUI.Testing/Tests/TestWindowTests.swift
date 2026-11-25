@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class TestWindowTests: XCTestCase {
     func testReadingAMemberTheViewDoesNotWearFails() async throws {
-        let window = try await TestWindow(motion: .none) { Text("words").accessibilityIdentifier("words") }
+        let window = try await TestWindow(motionLaw: .none) { Text("words").accessibilityIdentifier("words") }
 
         XCTAssertEqual(try window.element("words").value(TextElementContract.text), "words")
         XCTAssertThrowsError(try window.element("words").value(RangeElementContract.value), "a text holds no slider's value")
@@ -18,7 +18,7 @@ final class TestWindowTests: XCTestCase {
     }
 
     func testAClickIsCounted() async throws {
-        let window = try await TestWindow(motion: .none) { CounterPage() }
+        let window = try await TestWindow(motionLaw: .none) { CounterPage() }
         let button = try window.element("counter.add")
         XCTAssertEqual(try button.value(TextElementContract.text), "Clicked 0 times")
 
@@ -30,7 +30,7 @@ final class TestWindowTests: XCTestCase {
 
     /// Words typed reach the state the field is bound to, and a switch turned reaches its own.
     func testWordsTypedAndASwitchTurnedReachTheirStates() async throws {
-        let window = try await TestWindow(motion: .none) { FormPage() }
+        let window = try await TestWindow(motionLaw: .none) { FormPage() }
         let field = try window.element("form.name")
         let lamp = try window.element("form.lamp")
 
@@ -44,7 +44,7 @@ final class TestWindowTests: XCTestCase {
     /// A view is found by the aim put on it, as the application aims at it.
     func testAViewIsFoundByItsAim() async throws {
         let page = AimedPage()
-        let window = try await TestWindow(motion: .none) { page }
+        let window = try await TestWindow(motionLaw: .none) { page }
         let field = try window.element(page.name)
 
         try await field.perform(.type("Grace"))
@@ -59,7 +59,7 @@ final class TestWindowTests: XCTestCase {
 
     /// A view no view is, or one two views are, is a failure naming it - not a guess.
     func testAViewNotThereOrTwiceThereFails() async throws {
-        let window = try await TestWindow(motion: .none) { FormPage() }
+        let window = try await TestWindow(motionLaw: .none) { FormPage() }
 
         XCTAssertThrowsError(try window.element("form.nothing")) { error in
             XCTAssertEqual("\(error)", "no view is the view \"form.nothing\"")
@@ -72,7 +72,7 @@ final class TestWindowTests: XCTestCase {
     /// The window acts as the user can: nothing on a disabled view, no words into a read-only field - each a failure
     /// saying why - and words typed held as the field holds them, in its case and to its bound.
     func testTheWindowActsAsTheUserCan() async throws {
-        let window = try await TestWindow(motion: .none) { GuardedPage() }
+        let window = try await TestWindow(motionLaw: .none) { GuardedPage() }
 
         do {
             try await window.element("guarded.locked").perform(.activate)
@@ -93,11 +93,11 @@ final class TestWindowTests: XCTestCase {
 
     /// A new window takes the place of the last: a view found in the last is found no more.
     func testANewWindowTakesThePlaceOfTheLast() async throws {
-        let last = try await TestWindow(motion: .none) { CounterPage() }
+        let last = try await TestWindow(motionLaw: .none) { CounterPage() }
         let button = try last.element("counter.add")
         XCTAssertEqual(try button.value(TextElementContract.text), "Clicked 0 times")
 
-        let next = try await TestWindow(motion: .none) { FormPage() }
+        let next = try await TestWindow(motionLaw: .none) { FormPage() }
 
         XCTAssertNotNil(try next.element("form.name"))
         XCTAssertThrowsError(try button.value(TextElementContract.text), "the last window closed")
@@ -107,7 +107,7 @@ final class TestWindowTests: XCTestCase {
     /// The page hears it is shown as the window opens, as a host's window tells it, so what it does on appearing is
     /// done before the test reads it.
     func testThePageHearsItIsShownAsTheWindowOpens() async throws {
-        let window = try await TestWindow(motion: .none) { AppearingPage() }
+        let window = try await TestWindow(motionLaw: .none) { AppearingPage() }
 
         XCTAssertEqual(try window.element("appearing.state").value(TextElementContract.text), "appeared")
     }
@@ -116,7 +116,7 @@ final class TestWindowTests: XCTestCase {
     /// handler's last write shows - and holds on nothing the page began before the act, which runs on.
     func testAnActWaitsOnTheWorkItBeganAlone() async throws {
         let held = Held()
-        let window = try await TestWindow(motion: .none) { WaitingPage(held: held) }
+        let window = try await TestWindow(motionLaw: .none) { WaitingPage(held: held) }
         defer { held.service?.resume() }
         XCTAssertTrue(held.serviceBegan, "the page's service runs on through the window's start")
         let button = try window.element("waiting.go")
@@ -141,7 +141,7 @@ final class TestWindowTests: XCTestCase {
     /// the act's: the handler the act raised begins runs of its own.
     func testAnActFromATaskThroughAGateWaitsOnItsHandler() async throws {
         let held = Held()
-        let window = try await TestWindow(motion: .none) { WaitingPage(held: held) }
+        let window = try await TestWindow(motionLaw: .none) { WaitingPage(held: held) }
         defer { held.service?.resume() }
         let button = try window.element("waiting.go")
 
@@ -165,7 +165,7 @@ final class TestWindowTests: XCTestCase {
     /// appeared goes on through the act and starts work of its own, which is the service's, not the act's.
     func testAnActHoldsOnNothingAnEarlierServiceBegins() async throws {
         let held = Onward()
-        let window = try await TestWindow(motion: .none) { OnwardPage(held: held) }
+        let window = try await TestWindow(motionLaw: .none) { OnwardPage(held: held) }
         defer { held.ownWork?.resume() }
         let button = try window.element("onward.go")
 

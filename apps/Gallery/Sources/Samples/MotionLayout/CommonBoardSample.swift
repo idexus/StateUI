@@ -205,7 +205,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                     // THE CARD'S TRANSITION ID: the detail and its card are drawn as one.
                     .transitionID(card.name)
                     // Slow enough to see the way.
-                    .motion(.eased(.milliseconds(600), curve: .sineInOut))
+                    .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
                     .onPanUpdated { pan in pulled(pan) }
                     .accessibilityIdentifier("board.detail")
 
@@ -216,7 +216,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                     .fontWeight(.semibold)
                     .horizontalAlignment(.center)
                     .transition(Transition(enter: .opacity, exit: .identity).initialAppearance(true))
-                    .motion(.eased(.milliseconds(600), curve: .sineInOut))
+                    .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
             }
             .spacing(10)
             // THE DETAIL AS THE HAND DRAWS IT: gone back, it goes on from
@@ -331,7 +331,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
             // ONE TRANSITION ID WITH ITS DETAIL, its name: opened, the detail
             // grows from it; back, the detail shrinks into it as its deck comes.
             .transitionID(card.name)
-            .motion(.eased(.milliseconds(600), curve: .sineInOut))
+            .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
             .scale(held ? 1.1 : 1)
             // THE HAND TAKES THE CARD ITSELF once a press has stood still on it.
             .interaction(.drag(.both, begins: .longPress))

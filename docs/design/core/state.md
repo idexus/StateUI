@@ -263,7 +263,7 @@ Everything that would carry the field carries the owner's lane instead:
   the owner's movement with that number alone sent on
   (`AxisOwner.move(lane:to:under:entry:)`), under the rule declared for the
   field, and a stop stops that number alone.
-- **A rule**, `.motion(_:for: $table.zoom)`, is that lane's
+- **A rule**, `.motionLaw(_:for: $table.zoom)`, is that lane's
   ([a rule for a binding](journeys.md#a-rule-for-a-binding)).
 
 The field has no journey of its own, and asking for one - `$table.zoom.journey`

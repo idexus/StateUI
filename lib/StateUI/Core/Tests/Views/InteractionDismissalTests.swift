@@ -36,7 +36,7 @@ final class InteractionDismissalTests: XCTestCase {
         let eased = Renders().render(
             Rectangle()
                 .interaction(.drag(.both).dismissal(
-                    directions: [.left, .right], threshold: 80, motion: .eased(.milliseconds(200))))
+                    directions: [.left, .right], threshold: 80, motionLaw: .eased(.milliseconds(200))))
                 .id("card").node)
         XCTAssertEqual(drag(eased)?.dismissal, HostDismissal(
             directions: [.left, .right], threshold: 80, motion: .eased(.milliseconds(200))))

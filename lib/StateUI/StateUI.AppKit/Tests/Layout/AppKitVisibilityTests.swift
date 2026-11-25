@@ -74,7 +74,7 @@ final class AppKitVisibilityTests: XCTestCase {
         XCTAssertEqual(view.alphaValue, 1, accuracy: 0.001)
     }
 
-    /// A view that faded away and is shown again under `.motion(.none)` is
+    /// A view that faded away and is shown again under `.motionLaw(.none)` is
     /// back at once and answers input: the fade's deafness never outlives it.
     @MainActor
     func testAViewShownAgainWithoutTravelingAnswersInput() throws {

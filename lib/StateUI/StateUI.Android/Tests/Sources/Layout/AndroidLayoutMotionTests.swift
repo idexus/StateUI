@@ -19,7 +19,7 @@ private struct SaidPage: View {
             .horizontalAlignment(.start)
             .id("stack")
         }
-        .motion(.eased(.milliseconds(400), curve: .linear))
+        .motionLaw(.eased(.milliseconds(400), curve: .linear))
         .verticalAlignment(.start)
     }
 }

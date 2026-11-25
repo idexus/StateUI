@@ -13,7 +13,7 @@ final class TwoLayersSampleTests: XCTestCase {
     /// pressing, the figure is the describe's, not the wait's.
     func testAPressTimesTheDescribeItCaused() async throws {
         let cost = try XCTUnwrap(TwoLayersSample().examples.last?.view)
-        let window = try await TestWindow(motion: .none) { AnyView(cost) }
+        let window = try await TestWindow(motionLaw: .none) { AnyView(cost) }
         let add = try window.element("cost.add")
         let described = try window.element("cost.described")
         func spent() throws -> Double {

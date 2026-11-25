@@ -315,7 +315,7 @@ struct ResizingPanel: View {
                 .fill(.cornflowerBlue)
                 .width(expanded ? 280 : 120)
                 .cornerRadius(expanded ? 28 : 8)
-                .motion(.spring(response: .milliseconds(320)))
+                .motionLaw(.spring(response: .milliseconds(320)))
 
             Button("Resize").onClicked { expanded.toggle() }
         }
@@ -339,7 +339,7 @@ There are three movement laws:
 through the element, then the application, then `MotionLaw.standard`. A motion on
 `@State(motion:)`, or given by `journey.setMotion(_:)`, belongs to that value:
 it is what the state's channel travels under whatever shows it, and no
-element showing the state decides it. `.motion(_:_:)` can override semantic groups such as opacity, size,
+element showing the state decides it. `.motionLaw(_:_:)` can override semantic groups such as opacity, size,
 place, transform, spacing, and text. Layout placement uses `HostLayoutMotion`
 and `MotionLanes` because a child's native rectangle is a layout result rather
 than a described property.

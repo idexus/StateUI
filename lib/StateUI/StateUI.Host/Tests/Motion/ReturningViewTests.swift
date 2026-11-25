@@ -16,7 +16,7 @@ private struct Line: View {
             if shown.wrappedValue {
                 Text("comes")
                     .transition(Transition(enter: .translation(y: 40), exit: .opacity))
-                    .motion(.eased(.milliseconds(200), curve: .linear))
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear))
                     .id(7)
             }
         }

@@ -80,7 +80,7 @@ value and read in the body (`testNoRemakingMemberHasABindingTwin`).
 
 ## Moves
 
-`moves` names the group of values a property is in, for `.motion(_:_:)`,
+`moves` names the group of values a property is in, for `.motionLaw(_:_:)`,
 where its value alone cannot say: opacity, a size, a place, a transform,
 spacing or text. A color says its own group through its value, so no color member
 names one. A width or a height that a measured layout works out arrives at

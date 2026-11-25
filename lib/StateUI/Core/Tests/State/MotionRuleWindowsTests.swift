@@ -21,7 +21,7 @@ private struct Bar: View {
         let _ = borrow($width)
 
         VStack { Rectangle().width($width).height(12) }
-            .motion(Bars.rule, for: $width)
+            .motionLaw(Bars.rule, for: $width)
     }
 }
 

@@ -86,7 +86,7 @@
     public var events: HostEventUpdate?
 
     /// How this element's children animate when it puts them somewhere new, sent when
-    /// it changed - by the application, a layout placing children, or a `.motion(_:)`.
+    /// it changed - by the application, a layout placing children, or a `.motionLaw(_:)`.
     /// Nil means unchanged - the inherited motion, in a complete message.
     public var motion: HostLayoutMotion?
 

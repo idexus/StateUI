@@ -4,14 +4,14 @@
 extension State.Storage where Value: Walked {
     /// The law the lanes `changed` travel to their destination under - every lane where none is named - and the
     /// lanes among them whose rules disagree, which land where they are sent. A lane goes by the rule views
-    /// declare for it, `.motion(_:for:)`, and where none does by the state's own law. An engine's state takes
+    /// declare for it, `.motionLaw(_:for:)`, and where none does by the state's own law. An engine's state takes
     /// no rule.
     /// Design: docs/design/core/journeys.md#a-rule-for-a-binding
     func travelling(_ changed: [Int] = []) -> (law: MotionLaw, landing: [Int]) {
         guard law.kind != .custom else {
             if rule(of: 0) != .none {
                 complain("`\(origin ?? "a state")` is animated by an engine and takes no rule: its "
-                    + "`.motion(_:for:)` changes nothing.")
+                    + "`.motionLaw(_:for:)` changes nothing.")
             }
             return (law, [])
         }
@@ -28,7 +28,7 @@ extension State.Storage where Value: Walked {
         }
         // The image holds one law a write: the host hears a state once a cycle.
         if laws.count > 1 {
-            complain("One write of `\(origin ?? "a state")` moved numbers whose `.motion(_:for:)` rules differ: they "
+            complain("One write of `\(origin ?? "a state")` moved numbers whose `.motionLaw(_:for:)` rules differ: they "
                 + "travel together under the first. Write them apart, a frame between, for each to go its own way.")
         }
         return (laws.first ?? law, landing)

@@ -53,9 +53,9 @@ struct VisualStateSample: SampleContent, ExampleContent {
 
                 // THE SAME STATES, ARRIVING, so the two can be held down side by
                 // side: a visual state travels under the control's own motion, and
-                // `.motion(.none)` is what none of it looks like.
+                // `.motionLaw(.none)` is what none of it looks like.
                 Button(enabled ? "Hold me too" : "Disabled")
-                    .motion(.none)
+                    .motionLaw(.none)
                     .visualState(.pressed) { $0.background(Palette.brand) }
                     .visualState(.disabled) { $0
                         .background(Palette.outline)

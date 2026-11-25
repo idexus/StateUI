@@ -110,7 +110,7 @@ layer:
            items, where the host puts an item (a toolbar item's order, a
            swipe's side), a choice clearing would move, and a window's kind,
            value and behavior, which the host keeps its windows by
-  moves    which group of a view's values it is for `.motion(_:_:)` - a size,
+  moves    which group of a view's values it is for `.motionLaw(_:_:)` - a size,
            a place, a transform, spacing, text - where the value cannot say;
            a color says its own group through its value
   unsaid   the value the library writes itself where an author says nothing,

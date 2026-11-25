@@ -38,8 +38,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   compares with `.reached(.animated)` or switches over the result.
 - **A state's motion is the state's, whichever control shows it.** A write that names no motion animates under the
   state's own - `@State(motion:)`, changed later with `try $x.journey.setMotion(_:)` - else the application's, else
-  the library's standard one. The `.motion(_:)` of a control showing the state no longer decides it: two controls
-  showing one state travel alike whichever was built first. An element's `.motion(_:)` animates its own described
+  the library's standard one. The `.motionLaw(_:)` of a control showing the state no longer decides it: two controls
+  showing one state travel alike whichever was built first. An element's `.motionLaw(_:)` animates its own described
   properties as before. `journey.motion = ...` becomes `try journey.setMotion(...)`, and `journey.motion` is
   optional: nil for a state an engine animates.
 - **A conversion works out a destination from destinations.** `$x.convert { ... }` and
@@ -122,8 +122,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the same value. `ViewContract.panXChannel` and `panYChannel` are gone, with `HostRuntime.takeGestureValue`.
 - **Reading a frame changes no motion.** A layout whose frame, or a frame under it, was read stood every child at
   its place at once, and a stated size in it changed with no travel. A reader changes nothing now: children travel
-  under their layout's `.motion(_:)` and a size under its view's, read or not. A size or a place worked out from a
-  measurement says `.motion(.none)` itself - on the view for its size, on the layout for where it puts its
+  under their layout's `.motionLaw(_:)` and a size under its view's, read or not. A size or a place worked out from a
+  measurement says `.motionLaw(.none)` itself - on the view for its size, on the layout for where it puts its
   children. A host built on `StateUIHost` no longer sets `TravelingPlaces.framesRead`.
 - **A frame is read where the layout puts the view.** `.onFrameChanged` and `.frame(into:)` report the layout's
   rectangle: a view traveling to a new place reports where it is going, once, where it reported every step of the
@@ -244,6 +244,17 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   let quick: Motion = .eased(.milliseconds(200))      // before
   let quick: MotionLaw = .eased(.milliseconds(200))   // now
   ```
+- **A view says its law with `.motionLaw`.** `.motion(_:)` and `.motion(_:_:)` are `.motionLaw(_:)` and
+  `.motionLaw(_:_:)`, the application's `application.motion` is `application.motionLaw`, and the two parameters that
+  name a law take it under that label: `dismissal(directions:threshold:motionLaw:)`, `TestWindow(motionLaw:)`.
+  `@State(motion:)`, `journey.setMotion(_:)` and `convert(_:motion:)` are spelled as they were.
+
+  ```swift
+  VStack { … }.motion(.spring())        // before
+  VStack { … }.motionLaw(.spring())     // now
+  application.motion = .none            // before
+  application.motionLaw = .none         // now
+  ```
 - **The hand's number is named by its binding.** `Interaction.value(_:axis:input:)` is gone: an axis of a state of
   several numbers is its field, and `value(_:input:)` takes it. The hand holds that axis of the state's own channel,
   as before - the layout on the whole state follows it frame for frame, and a write of another field takes its own
@@ -253,10 +264,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   .value($table, axis: \.zoom, input: .magnification)   // before
   .value($table.zoom, input: .magnification)            // now
   ```
-- **A test window walks every movement.** In a `TestWindow` a property described anew under a `.motion` used to
+- **A test window walks every movement.** In a `TestWindow` a property described anew under a `.motionLaw` used to
   be put at its new value at once; it travels now, on the window's clock, as a state's movement always did. A test
   that reads such a property straight after `send(_:)` reads where it has got to: advance the clock, `perform(_:)`
-  the act, or open the window with `motion: .none`.
+  the act, or open the window with `motionLaw: .none`.
 
 ### New
 
@@ -273,8 +284,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `Slider(0.5).maximum($limit)`, mounted in either order: the bar travels to a new limit, and the slider's maximum
   is the new limit at once. A state handed to both was refused with a complaint; a state the host feeds - a
   frame it measures - still is.
-- **A rule for a binding: `.motion(_:for:)`.** How a state's destinations travel is declared once, on any view, for
-  the binding: `.motion(.eased(.milliseconds(300)), for: $width)`. Every view the binding is handed to moves under
+- **A rule for a binding: `.motionLaw(_:for:)`.** How a state's destinations travel is declared once, on any view, for
+  the binding: `.motionLaw(.eased(.milliseconds(300)), for: $width)`. Every view the binding is handed to moves under
   it together; a plain write, and a `move` that names no motion, travel under it; `@State(motion:)` and
   `journey.setMotion(_:)` are what the state falls back to once no view declares a rule. A field takes its own,
   `for: $table.zoom`, and so does a conversion's result. Places that declare different motions for one binding are
@@ -313,7 +324,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **Two views of one transition id are one to the eye.** `.transitionID(_:)` shares a view's presentation on its
   page: as a view of that id leaves and one of the same id comes elsewhere on the page in the same change - in
   another holder, or another kind of view in its place - the one coming takes over from the one leaving where it
-  was drawn, how fast it was moving and its corner, and grows onto its own place under its own `.motion(_:)`;
+  was drawn, how fast it was moving and its corner, and grows onto its own place under its own `.motionLaw(_:)`;
   going back during the movement turns it from where it has got to, as fast as it was going. The two stay two
   views, of any kinds: what is shared is where each is drawn, its size and its corner. `.transitionScope(_:)` on
   the same view narrows where the views meet to those naming the same scope, so a component's title written once
@@ -355,7 +366,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.interrupted` with why (`.superseded` by a later write, `.stopped`, `.detached` as a view left,
   `.unsupported` for an exit not drawn where the view stood, `.limited` for one cut short), or
   `.notPresented` where nothing shows the view. It watches the properties the writes move under a view's own
-  `.motion(_:)`, the places a layout carries its views to, the entry of a view the writes bring, the exit of
+  `.motionLaw(_:)`, the places a layout carries its views to, the entry of a view the writes bring, the exit of
   one they drop, and the states the writes send somewhere that the view shows - a motion layout such a state
   runs, until it rests; a movement started later is no part of it, and it stops nothing. For a host: nothing to write - a render carries the
   change beside its patch (`HostRender.changes`) and the host layer answers it.
@@ -371,7 +382,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the tree gains it and the one it goes to as the tree drops it: a `TransitionEffect` - `.opacity`,
   `.translation(x:y:)`, `.scale(_:)`, `.outside(_:)` out of sight, combined in the order written - in a
   `Transition`, `init(enter:exit:)` or
-  `symmetric(_:)`. The view travels from the effect to how it stands, under its own `.motion(_:)`, else the
+  `symmetric(_:)`. The view travels from the effect to how it stands, under its own `.motionLaw(_:)`, else the
   application's, in place of the fade a view joining a standing layout otherwise comes with. It enters as it joins
   what already stands, and with `initialAppearance(true)` as it appears with its page too; given to a view already
   standing, a transition moves nothing. A view the tree drops is the application's no more at once - the views
@@ -390,7 +401,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.cancelInteraction` takes a press away; every host's conformance driver takes one away by its toolkit's own
   cancel.
 
-- **A view thrown away.** A drag's `.dismissal(directions:threshold:motion:)` lets the hand throw the view out of
+- **A view thrown away.** A drag's `.dismissal(directions:threshold:motionLaw:)` lets the hand throw the view out of
   the room that holds it; `.onDismissed` hears a `Dismissal` - the way it went, the hand's speed - once it is out,
   on any view. A press catches a view on its way out, and a view nobody removes comes back.
 - **A view answers the hand itself.** `.interaction(.press(values:_:))` draws a view by the `PresentationOffset`
@@ -414,7 +425,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   says how each child comes onto a new place - `.onChange(...)` on a spring when the tree changes the
   layout, `.followsLayout(...)` also when the place moves on a frame, `.none` at once - and
   `.layoutBody(_:)` says it for one child, which wins. A layout that says neither moves its children under its
-  `.motion(_:)`, as before.
+  `.motionLaw(_:)`, as before.
 - **An interaction of its own.** `Interaction`, `InteractionInput`, `InteractionUnit` and `InteractionRelease`
   are values: nothing is recognized or timed until a view wearing one stands. A value given no `.range(_:)` has
   no end. `.release(.nearest(_:))` comes onto the nearest rest with no throw, and `.release(.stay)` leaves the

@@ -192,14 +192,14 @@ private struct ReadPage: View {
 
         VStack {
             Slider(model.$level)
-                .motion(.eased(.milliseconds(160), curve: .linear), for: model.$level)
+                .motionLaw(.eased(.milliseconds(160), curve: .linear), for: model.$level)
                 .samples(\.value) { model.read.append($0) }
             VStack { Text("Panel") }
                 .width(model.wide ? 160 : 120)
-                .motion(model.law, .size)
+                .motionLaw(model.law, .size)
                 .samples(\.width, into: model.turned ? model.$other : model.$width)
             (model.sized ? Rectangle().width(model.span) : Rectangle())
-                .motion(.none, .size)
+                .motionLaw(.none, .size)
                 .samples(\.width, .every(.milliseconds(100))) { model.paced.append($0) }
             ScrollView { Text("Lines") }
                 .scrollOffset(model.$offset)

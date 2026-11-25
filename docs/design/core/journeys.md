@@ -153,14 +153,14 @@ A channel with the host's animator travels under, in order:
 
 ```text
   the motion given to `move(to:_:)`     that move's alone
-  the rule a view declares for it       `.motion(_:for:)`, the binding's
+  the rule a view declares for it       `.motionLaw(_:for:)`, the binding's
   the state's own                       `@State(motion:)`, `journey.setMotion(_:)`
-  the application's                     `ApplicationSession.motion`
+  the application's                     `ApplicationSession.motionLaw`
   `MotionLaw.standard`
 ```
 
 No receiver decides it: a channel is every receiver's, so an element's
-`.motion(_:)` says how that element's described properties travel and nothing
+`.motionLaw(_:)` says how that element's described properties travel and nothing
 about a state it shows. What a view says of a state's travel it says for the
 binding ([a rule for a binding](#a-rule-for-a-binding)). `.inherited` on the image is a request the crossing
 answers with the application's motion on every read (`HostStorage.crossing()`,
@@ -172,13 +172,13 @@ nothing on the image: a movement begun keeps the motion it set out under.
 
 ## A rule for a binding
 
-`.motion(_:for:)` declares how the destinations of the state a binding lends
+`.motionLaw(_:for:)` declares how the destinations of the state a binding lends
 travel, wherever the state is shown. The rule is the binding's: the view
 declaring it need not show the state, and declaring it makes no source of a
 field, arms no hearing of a model and opens no channel.
 
 ```text
-  .motion(m, for: binding)     Node.rules: MotionRules.Declaration
+  .motionLaw(m, for: binding)     Node.rules: MotionRules.Declaration
       key    what the binding lends: (the owner's storage, the part's PartIdentity or none)
       |
   the differ, describing the element     MotionRules.declare(_:by:at:)   - gone with the element (retract)

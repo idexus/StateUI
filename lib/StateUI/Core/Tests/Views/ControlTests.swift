@@ -837,7 +837,7 @@ final class ControlTests: XCTestCase {
             "style", "fontFamily", "source", "userAgent", "data", "content",
             // A value the host cannot be handed whole - a gradient among them.
             "icon", "pageIcon", "dash", "points", "options", "columns", "rows",
-            "shape", "geometryTransform", "transform", "motion", "release", "interaction", "layoutBody",
+            "shape", "geometryTransform", "transform", "motionLaw", "release", "interaction", "layoutBody",
             "layoutBodies", "transition",
             "id", "assign", "area",
             // Tiers no view wears: a bar's item, a run of text, a map's marker - and an entry's automation name,

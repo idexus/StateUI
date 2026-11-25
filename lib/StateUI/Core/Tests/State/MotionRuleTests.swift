@@ -5,7 +5,7 @@ import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// The rule a view declares for a binding, `.motion(_:for:)`: the law its state's destinations travel under while
+/// The rule a view declares for a binding, `.motionLaw(_:for:)`: the law its state's destinations travel under while
 /// the view stands, what several declarations come to, and what a disagreement does.
 @MainActor
 final class MotionRuleTests: XCTestCase {
@@ -22,7 +22,7 @@ final class MotionRuleTests: XCTestCase {
     /// A page showing `fade` on a rectangle, with the views of `rules` beside it, each declaring its motion for it.
     private func page(_ fade: State<Double>, rules: [(id: String, motion: MotionLaw)]) -> Node {
         let shown = Rectangle().opacity(fade.projectedValue).node
-        let declaring = rules.map { VStack {}.motion($0.motion, for: fade.projectedValue).id($0.id).node }
+        let declaring = rules.map { VStack {}.motionLaw($0.motion, for: fade.projectedValue).id($0.id).node }
         return stack([shown] + declaring, id: "page")
     }
 
@@ -142,7 +142,7 @@ final class MotionRuleTests: XCTestCase {
     func testARuleForAFieldIsThatNumbersAlone() throws {
         let orbit = State(wrappedValue: Orbit())
         try orbit.projectedValue.journey.setMotion(own)
-        renders.render(table(orbit) { $0.motion(quick, for: orbit.projectedValue.zoom) })
+        renders.render(table(orbit) { $0.motionLaw(quick, for: orbit.projectedValue.zoom) })
 
         orbit.wrappedValue.zoom = 2
         XCTAssertEqual(orbit.projectedValue.storage.journeyLanes?.motion, quick)
@@ -157,7 +157,7 @@ final class MotionRuleTests: XCTestCase {
     func testARuleOnTheWholeAndAnotherOnAFieldDisagreeOnTheFieldAlone() throws {
         let orbit = State(wrappedValue: Orbit())
         renders.render(table(orbit) {
-            $0.motion(slow, for: orbit.projectedValue).motion(quick, for: orbit.projectedValue.zoom)
+            $0.motionLaw(slow, for: orbit.projectedValue).motionLaw(quick, for: orbit.projectedValue.zoom)
         })
 
         orbit.wrappedValue.zoom = 2
@@ -191,7 +191,7 @@ final class MotionRuleTests: XCTestCase {
         let level = State(wrappedValue: 0.0, motion: own)
         let width = level.projectedValue.convert { 80 + 200 * $0 }
         renders.render(stack([
-            VStack { Rectangle().width(width) }.motion(quick, for: width).node,
+            VStack { Rectangle().width(width) }.motionLaw(quick, for: width).node,
         ], id: "page"))
 
         level.wrappedValue = 0.5
@@ -206,7 +206,7 @@ final class MotionRuleTests: XCTestCase {
     func testAnEnginesStateTakesNoRule() throws {
         let turn = State(wrappedValue: 0.0, animatedBy: .engine)
         renders.render(stack([
-            VStack { Rectangle().rotation(turn.projectedValue) }.motion(quick, for: turn.projectedValue).node,
+            VStack { Rectangle().rotation(turn.projectedValue) }.motionLaw(quick, for: turn.projectedValue).node,
         ], id: "page"))
 
         XCTAssertEqual(turn.projectedValue.storage.travelling().law.kind, .custom)
@@ -224,8 +224,8 @@ final class MotionRuleTests: XCTestCase {
 
         renders.render(stack([
             VStack {}
-                .motion(slow, for: fade.projectedValue)
-                .motion(slow, for: player.projectedValue.progress)
+                .motionLaw(slow, for: fade.projectedValue)
+                .motionLaw(slow, for: player.projectedValue.progress)
                 .node,
         ], id: "page"))
 

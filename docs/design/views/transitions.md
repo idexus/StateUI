@@ -66,7 +66,7 @@ crosses in the patch as eleven numbers - the entry's fold, the exit's, and
 whether it enters as it first appears - and the host layer reads it back
 from the element (`MountedElement.transition`).
 
-The transition moves under the view's own motion - `.motion(_:)` - else the
+The transition moves under the view's own motion - `.motionLaw(_:)` - else the
 application's; it says no law of its own, so a view has one motion, whatever
 moves it.
 

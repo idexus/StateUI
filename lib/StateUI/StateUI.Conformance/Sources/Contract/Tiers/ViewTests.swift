@@ -313,7 +313,7 @@
                             Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
                             Write(ViewContract.transition, Transition(enter: .identity, exit: .opacity)),
                         ])
-                        .motion(.eased(.milliseconds(600), curve: .linear))
+                        .motionLaw(.eased(.milliseconds(600), curve: .linear))
                     }
                     reporting("Rectangle", under, [
                         Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
@@ -373,7 +373,7 @@
                             Write(ViewContract.transition, Transition(enter: .translation(x: 80), exit: .translation(x: 40))),
                             Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
                         ])
-                        .motion(.eased(.milliseconds(600), curve: .linear))
+                        .motionLaw(.eased(.milliseconds(600), curve: .linear))
                         .id(7)
                     }
                 }
@@ -441,7 +441,7 @@
                                 Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
                             ], id: "picture")
                             .transitionID("picture")
-                            .motion(.eased(.milliseconds(600), curve: .linear))
+                            .motionLaw(.eased(.milliseconds(600), curve: .linear))
                         }
                         .id("detail")
                     } else {
@@ -492,7 +492,7 @@
                             ], id: "picture")
                             .transitionID("picture")
                             .transitionScope(apart.wrappedValue ? "detail" : "both")
-                            .motion(.eased(.milliseconds(600), curve: .linear))
+                            .motionLaw(.eased(.milliseconds(600), curve: .linear))
                         }
                         .id("detail")
                     } else {
@@ -577,7 +577,7 @@
                             Write(ViewContract.transition, Transition.symmetric(.translation(x: 80))),
                             Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
                         ])
-                        .motion(.eased(.milliseconds(600), curve: .linear))
+                        .motionLaw(.eased(.milliseconds(600), curve: .linear))
                     }
                 }
                 .horizontalAlignment(.start)
@@ -1560,7 +1560,7 @@ private struct Carried: View {
         .width(200)
         .height(40)
         .horizontalAlignment(.start)
-        .motion(.eased(.milliseconds(600), curve: .linear))
+        .motionLaw(.eased(.milliseconds(600), curve: .linear))
         .aim(aim)
     }
 }

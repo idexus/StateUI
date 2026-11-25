@@ -249,7 +249,7 @@ A declaration that does not stand moves nothing and is said (`complain`,
 ## A view thrown away
 
 A drag may let its view go as a dismissal:
-`.drag(_:begins:).dismissal(directions:threshold:motion:)` says which ways a
+`.drag(_:begins:).dismissal(directions:threshold:motionLaw:)` says which ways a
 throw dismisses the view, how far it must go one of them - or be thrown, by
 `motion`'s law - and the pace of its way out. It is a configuration of the
 drag and of nothing else: said of a value, a press or several at once it is

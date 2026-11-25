@@ -501,7 +501,7 @@ public final class Renderer {
         // The application is the root and its open scenes its children.
         let session = StandardEnvironment.application
 
-        return (OpenScenes.shared.tree(of: application), session.styles, session.motion)
+        return (OpenScenes.shared.tree(of: application), session.styles, session.motionLaw)
     }
 
     /// Shown until an application registers, in the shape a real one has.

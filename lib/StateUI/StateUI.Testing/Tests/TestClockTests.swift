@@ -144,7 +144,7 @@ final class TestClockTests: XCTestCase {
 
     /// An ordinary window sends too: the act lands at the next flush, with no second of frames run.
     func testAnOrdinaryWindowSendsAndFlushes() async throws {
-        let window = try await TestWindow(motion: .none) { FadingPage() }
+        let window = try await TestWindow(motionLaw: .none) { FadingPage() }
 
         try window.element("fade.stop").send(.activate)
         try await window.flush()

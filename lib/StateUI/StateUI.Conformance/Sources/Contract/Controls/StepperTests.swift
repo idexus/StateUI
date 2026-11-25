@@ -68,7 +68,7 @@
                     VStack {
                         // A motion of its own, so the write travels on every host, whatever the application's.
                         Stepper(count.projectedValue).minimum(0).maximum(10).step(2)
-                            .motion(.eased(.milliseconds(400), curve: .linear)).id("stepper")
+                            .motionLaw(.eased(.milliseconds(400), curve: .linear)).id("stepper")
                         Button("Far").onClicked { count.wrappedValue = 9.2 }.id("far")
                     }
                 }

@@ -130,7 +130,7 @@
             s.start {
                 VStack {
                     Rectangle().fill(.red).width(80).height(40).isVisible(shown.wrappedValue)
-                        .motion(.eased(.seconds(5), curve: .linear)).id("fading")
+                        .motionLaw(.eased(.seconds(5), curve: .linear)).id("fading")
                     Button("Hide").onClicked { shown.wrappedValue = false }.id("hide")
                     Button("Show").onClicked { shown.wrappedValue = true }.id("show")
                 }

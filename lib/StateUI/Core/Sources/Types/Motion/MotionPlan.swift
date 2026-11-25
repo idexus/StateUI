@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// How each of a view's values animates: one answer, and the exceptions to it.
-/// Built by `.motion(_:)` and `.motion(_:_:)`; read by the differ.
+/// Built by `.motionLaw(_:)` and `.motionLaw(_:_:)`; read by the differ.
 /// Design: docs/design/types/motion.md#a-plan-per-view
 struct MotionPlan: Equatable, Sendable {
     /// What every value animates with, where no rule names it.

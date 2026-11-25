@@ -304,7 +304,7 @@ private struct Swapped: View {
                         .onEvent(ViewContract.layoutFrameChanged) { placed.values.append($0) }
                         .id("picture")
                         .transitionID("picture")
-                        .motion(.eased(.milliseconds(600), curve: .linear))
+                        .motionLaw(.eased(.milliseconds(600), curve: .linear))
                 }
                 .id("large")
             } else {
@@ -391,10 +391,10 @@ enum SettingOut {
             VStack {
                 Rectangle().fill(.red).width(160).height(80).transitionID("a")
                     .onEvent(ViewContract.presentationFrameChanged) { first.values.append($0) }
-                    .motion(.eased(.milliseconds(600), curve: .linear))
+                    .motionLaw(.eased(.milliseconds(600), curve: .linear))
                 Rectangle().fill(.blue).width(100).height(50).transitionID("b")
                     .onEvent(ViewContract.presentationFrameChanged) { second.values.append($0) }
-                    .motion(.eased(.milliseconds(600), curve: .linear))
+                    .motionLaw(.eased(.milliseconds(600), curve: .linear))
             }
             .horizontalAlignment(.start)
         } else {
@@ -419,7 +419,7 @@ enum SettingOut {
                     .height(80)
                     .id("picture")
                     .transitionID("picture")
-                    .motion(.eased(.milliseconds(600), curve: .linear))
+                    .motionLaw(.eased(.milliseconds(600), curve: .linear))
             }
             .id("large")
         } else {
@@ -429,7 +429,7 @@ enum SettingOut {
                 .height(40)
                 .id("picture")
                 .transitionID("picture")
-                .motion(.eased(.milliseconds(600), curve: .linear))
+                .motionLaw(.eased(.milliseconds(600), curve: .linear))
         }
     }
 }

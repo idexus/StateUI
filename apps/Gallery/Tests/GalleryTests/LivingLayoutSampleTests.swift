@@ -16,7 +16,7 @@ final class LivingLayoutSampleTests: XCTestCase {
         let said = Mutex<[String]>([])
         Complaints.route { words in said.withLock { $0.append(words) } }
         defer { Complaints.route(to: nil) }
-        let window = try await TestWindow(motion: .none) { LivingLayoutSample() }
+        let window = try await TestWindow(motionLaw: .none) { LivingLayoutSample() }
 
         for _ in 0..<9 { try await window.element("living.add").perform(.activate) }
         try await window.element("living.shuffle").perform(.activate)

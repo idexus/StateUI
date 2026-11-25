@@ -256,7 +256,7 @@ extension Differ {
         // What values with no kind of their own animate at.
         let travels = travel(.all)
 
-        // An element that places children or answered `.motion(_:)` for itself says how
+        // An element that places children or answered `.motionLaw(_:)` for itself says how
         // its children animate; `.inherited`, the default on both sides, is never said.
         // Design: docs/design/core/identity-and-diffing.md#layout-motion
         if NodeType.saysMotion.contains(node.type)
@@ -400,7 +400,7 @@ extension Differ {
             let state = registration.state
 
             // `.inherited` on a state is the application's motion, whoever shows it: a channel is every receiver's,
-            // and no receiver's own `.motion(_:)` decides it.
+            // and no receiver's own `.motionLaw(_:)` decides it.
             // Design: docs/design/core/journeys.md#which-motion
             state.inherited = standing
             state.door = registration.kind

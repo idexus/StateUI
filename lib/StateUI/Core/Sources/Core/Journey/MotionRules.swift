@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The rules views declare for how a state's destinations travel - `.motion(_:for:)` - by the binding each names.
+/// The rules views declare for how a state's destinations travel - `.motionLaw(_:for:)` - by the binding each names.
 /// A declaration stands while its view does, opens no channel, and is weighed with the others once a render.
 /// Design: docs/design/core/journeys.md#a-rule-for-a-binding
 @MainActor
@@ -155,7 +155,7 @@ final class MotionRules {
             .map(\.place).sorted()
         let name = owners[key]?.storage?.origin ?? "a state"
 
-        return "Views declare different motions for `\(name)\(key.part.map { "\($0)" } ?? "")` with `.motion(_:for:)`: "
+        return "Views declare different motions for `\(name)\(key.part.map { "\($0)" } ?? "")` with `.motionLaw(_:for:)`: "
             + places.joined(separator: ", ") + ". Until they agree its writes land at once, and a movement of it "
             + "is refused."
     }

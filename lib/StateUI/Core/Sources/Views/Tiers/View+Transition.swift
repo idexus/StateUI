@@ -3,7 +3,7 @@
 
 extension ViewProperties {
     /// How the view comes as the tree gains it, and goes as the tree drops it: from the transition's entry effect
-    /// to how it stands, and from there to its exit effect, under its own motion - `.motion(_:)` - else the
+    /// to how it stands, and from there to its exit effect, under its own motion - `.motionLaw(_:)` - else the
     /// application's. The entry takes the place of the fade a view joining a standing layout comes with.
     ///
     ///     if showsNote {

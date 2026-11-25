@@ -7,8 +7,8 @@ same vocabulary answers everywhere it is said.
 ## One vocabulary in four places
 
 ```text
-  application.motion = ...                  what every value uses by default
-  .motion(.none)                            what this element does instead
+  application.motionLaw = ...                  what every value uses by default
+  .motionLaw(.none)                            what this element does instead
   @State(motion: .none) var x               what this state does instead, wherever it is shown
   $fade.journey.move(to: 0.1, .spring())    what this one write does instead
 ```
@@ -139,7 +139,7 @@ both, which is why `.cubicOut` suits something arriving on screen and
 how a user thinks about what they are watching: where a view sits, how big
 it is, its shape, its colors. A motion written on a view applies to all of
 them unless it names some. A panel whose content changes shape says
-`.motion(.none, .size)`: its children move to their new places and take
+`.motionLaw(.none, .size)`: its children move to their new places and take
 their new size at once, since a view growing out of nothing is the one
 movement a user reads as a fault. How big a view is and how it is drawn stay
 apart: `.size` is its width and height, `.shape` its corner radius and the
@@ -153,12 +153,12 @@ Every other property says its group through its member's `moves`; see
 A selective rule steers the properties the tree describes. What a host
 decides with no property of its own - where a layout puts its children,
 showing and hiding - follows the plain
-`.motion(_:)`. A child's placement is also split into `.place`, `.width` and
+`.motionLaw(_:)`. A child's placement is also split into `.place`, `.width` and
 `.height`, so a rule can snap those parts alone.
 
 ## A plan per view
 
-`.motion(_:)` and `.motion(_:_:)` build a `MotionPlan`: one base answer and
+`.motionLaw(_:)` and `.motionLaw(_:_:)` build a `MotionPlan`: one base answer and
 the exceptions to it, in writing order. The last rule that names a value
 answers for it, as a modifier written later does everywhere else. A plan
 written on a view goes over the plan the view is made of: its base replaces

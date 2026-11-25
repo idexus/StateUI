@@ -335,8 +335,8 @@ bound state says, a value written beside the binding standing only where no
 state is bound.
 
 Leaving a state gives the control its own values back. A state's values are
-ordinary property changes: they move under the control's `.motion(_:)` like
-any other value, and `.motion(.none)` makes them change at once.
+ordinary property changes: they move under the control's `.motionLaw(_:)` like
+any other value, and `.motionLaw(.none)` makes them change at once.
 
 A control can override or add states locally. Its values merge with its
 style's by state and property, so a local change does not erase the

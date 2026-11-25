@@ -282,8 +282,8 @@ private struct ChannelsPage: View {
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .id("board")
-            VStack {}.motion(Model.rule, for: model.$fade).id("rule")
-            if model.disagreeing { VStack {}.motion(Model.other, for: model.$fade).id("other") }
+            VStack {}.motionLaw(Model.rule, for: model.$fade).id("rule")
+            if model.disagreeing { VStack {}.motionLaw(Model.other, for: model.$fade).id("other") }
         }
     }
 }

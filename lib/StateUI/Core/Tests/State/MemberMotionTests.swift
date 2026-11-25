@@ -17,7 +17,7 @@ final class MemberMotionTests: XCTestCase {
         let renders = Renders()
 
         func slider(_ level: Double, of limit: Double) -> Node {
-            Slider(level).maximum(limit).motion(law).id("slider").node
+            Slider(level).maximum(limit).motionLaw(law).id("slider").node
         }
 
         renders.render(slider(0.2, of: 1))
@@ -36,7 +36,7 @@ final class MemberMotionTests: XCTestCase {
         let renders = Renders()
 
         func panel(_ size: Double, _ opacity: Double) -> Node {
-            ZStack { Text("x") }.scale(size).opacity(opacity).motion(law, .transform).id("panel").node
+            ZStack { Text("x") }.scale(size).opacity(opacity).motionLaw(law, .transform).id("panel").node
         }
 
         renders.render(panel(1, 1))

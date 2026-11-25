@@ -6,13 +6,13 @@
 /// A motion written on a view applies to all of them unless it names some:
 ///
 ///     VStack { … }
-///         .motion(.spring(response: .milliseconds(240)))
-///         .motion(.none, .size)
+///         .motionLaw(.spring(response: .milliseconds(240)))
+///         .motionLaw(.none, .size)
 ///
 /// The stack's children move to their new places on a spring and take their
 /// new size at once. A property in none of the groups follows the plain
-/// `.motion(_:)` and `.all`. Visual states, showing and hiding, and a
-/// child's placement follow the plain `.motion(_:)` too, and a rule naming
+/// `.motionLaw(_:)` and `.all`. Visual states, showing and hiding, and a
+/// child's placement follow the plain `.motionLaw(_:)` too, and a rule naming
 /// `.place`, `.width` or `.height` can snap those parts of a placement alone.
 ///
 /// Design: docs/design/types/motion.md#groups-of-values

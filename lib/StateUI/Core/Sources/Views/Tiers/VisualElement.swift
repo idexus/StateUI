@@ -11,17 +11,17 @@ public protocol VisualElementProperties: PropertyContainer {}
 extension VisualElement {
     /// How this view's values animate when they change.
     ///
-    ///     VStack { … }.motion(.spring(response: .milliseconds(260)))
-    ///     Text(count).motion(.none)
+    ///     VStack { … }.motionLaw(.spring(response: .milliseconds(260)))
+    ///     Text(count).motionLaw(.none)
     ///
     /// A changed value animates to its new setting by default; `.none` snaps,
     /// which is what a value rewritten every frame wants. It applies to this
-    /// view only, not to the views inside it; `application.motion` sets the
+    /// view only, not to the views inside it; `application.motionLaw` sets the
     /// whole application.
     ///
     /// - Parameter motion: how its values animate.
-    /// - Returns: the view, with the motion on it.
-    public func motion(_ motion: MotionLaw) -> Modified {
+    /// - Returns: the view, with the law on it.
+    public func motionLaw(_ motion: MotionLaw) -> Modified {
         modified { node in
             var plan = node.motion ?? MotionPlan(base: nil)
             plan.base = motion
@@ -32,8 +32,8 @@ extension VisualElement {
     /// How some of this view's values animate, leaving the rest as they were.
     ///
     ///     VStack { … }
-    ///         .motion(.spring(response: .milliseconds(240)))
-    ///         .motion(.none, .size)
+    ///         .motionLaw(.spring(response: .milliseconds(240)))
+    ///         .motionLaw(.none, .size)
     ///
     /// The last rule that names a value answers for it. The usual use is a view
     /// whose shape changes: it takes its new size at once while still
@@ -43,7 +43,7 @@ extension VisualElement {
     ///   - motion: how those values animate.
     ///   - values: which of them. See `MotionValues` for what each name covers.
     /// - Returns: the view, with the rule on it.
-    public func motion(_ motion: MotionLaw, _ values: MotionValues) -> Modified {
+    public func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Modified {
         modified { node in
             var plan = node.motion ?? MotionPlan(base: nil)
             plan.rules.append((values: values, motion: motion))
@@ -58,7 +58,7 @@ extension VisualElement {
     ///         Slider($width)
     ///         Rectangle().width($width)
     ///     }
-    ///     .motion(.eased(.milliseconds(300)), for: $width)
+    ///     .motionLaw(.eased(.milliseconds(300)), for: $width)
     ///
     /// The rule is the binding's, not this view's: it stands while this view does, whichever views show the
     /// state, and declaring it opens nothing. Where several views declare one for the same binding, the motions
@@ -69,7 +69,7 @@ extension VisualElement {
     ///   - motion: how its destinations travel.
     ///   - binding: the state, or the part of one, the rule is for.
     /// - Returns: the view, with the rule declared on it.
-    public func motion<Value: Walked>(_ motion: MotionLaw, for binding: Binding<Value>) -> Modified {
+    public func motionLaw<Value: Walked>(_ motion: MotionLaw, for binding: Binding<Value>) -> Modified {
         modified { node in node.rules.append(binding.rule(motion)) }
     }
 

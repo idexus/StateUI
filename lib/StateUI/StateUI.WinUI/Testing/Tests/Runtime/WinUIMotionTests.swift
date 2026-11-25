@@ -44,7 +44,7 @@ final class WinUIMotionTests: XCTestCase {
                         .width(wide.wrappedValue ? 300 : 100)
                         .height(60)
                         .horizontalAlignment(.start)
-                        .motion(.eased(.milliseconds(1000), curve: .linear))
+                        .motionLaw(.eased(.milliseconds(1000), curve: .linear))
                         .id("box")
                 }
             }

@@ -18,7 +18,7 @@ private struct LengtheningPage: View {
             Text(long ? "Text & typing" : "Text").horizontalAlignment(.start)
             Button("Longer").onClicked { long = true }
         }
-        .motion(.eased(.milliseconds(200), curve: .linear))
+        .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .width(300)
         .horizontalAlignment(.start)
         .verticalAlignment(.start)
@@ -33,7 +33,7 @@ private struct SwitchedPage: View {
         VStack {
             Button(on.wrappedValue ? "On" : "Switched off").horizontalAlignment(.center)
         }
-        .motion(.eased(.milliseconds(200), curve: .linear))
+        .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .width(300)
         .verticalAlignment(.start)
     }
@@ -51,7 +51,7 @@ private struct SaidPage: View {
             .horizontalAlignment(.start)
             .id("stack")
         }
-        .motion(.eased(.milliseconds(400), curve: .linear))
+        .motionLaw(.eased(.milliseconds(400), curve: .linear))
         .verticalAlignment(.start)
     }
 }

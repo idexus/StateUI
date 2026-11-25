@@ -107,7 +107,7 @@ final class LayoutBench {
             return reported = (standing.value, standing.velocity)
         }
 
-        let law = from.motion.resolved(against: StandardEnvironment.application.motion)
+        let law = from.motion.resolved(against: StandardEnvironment.application.motionLaw)
         let sample = HostMotionLaw.sample(
             law, elapsed: turned - began, from: from.value, destination: from.destination, velocity: from.velocity)
         let journey = HostJourney(

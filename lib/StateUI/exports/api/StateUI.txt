@@ -1891,9 +1891,9 @@ swift.method @SwiftNever.maximumWidth(_:): @MainActor func maximumWidth(_ state:
 swift.method @SwiftNever.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method @SwiftNever.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method @SwiftNever.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method @SwiftNever.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method @SwiftNever.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method @SwiftNever.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method @SwiftNever.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method @SwiftNever.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method @SwiftNever.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method @SwiftNever.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method @SwiftNever.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method @SwiftNever.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -2090,9 +2090,9 @@ swift.method AnyView.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bin
 swift.method AnyView.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method AnyView.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method AnyView.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method AnyView.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method AnyView.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method AnyView.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method AnyView.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method AnyView.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method AnyView.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method AnyView.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method AnyView.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method AnyView.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -2327,9 +2327,9 @@ swift.method Button.menu(_:_:): @MainActor func menu(_ kind: ButtonMenuKind = .a
 swift.method Button.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Button.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Button.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Button.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Button.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Button.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Button.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Button.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Button.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Button.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Button.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -2550,9 +2550,9 @@ swift.method Canvas.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bind
 swift.method Canvas.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Canvas.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Canvas.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Canvas.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Canvas.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Canvas.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Canvas.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Canvas.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Canvas.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Canvas.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Canvas.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Canvas.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -2755,9 +2755,9 @@ swift.method Capsule.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bin
 swift.method Capsule.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Capsule.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Capsule.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Capsule.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Capsule.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Capsule.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Capsule.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Capsule.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Capsule.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Capsule.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Capsule.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -2951,9 +2951,9 @@ swift.method CheckBox.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bi
 swift.method CheckBox.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method CheckBox.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method CheckBox.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method CheckBox.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method CheckBox.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method CheckBox.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method CheckBox.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method CheckBox.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method CheckBox.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method CheckBox.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method CheckBox.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method CheckBox.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -3165,9 +3165,9 @@ swift.method ColorPicker.maximumWidth(_:): @MainActor func maximumWidth(_ state:
 swift.method ColorPicker.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method ColorPicker.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method ColorPicker.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method ColorPicker.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method ColorPicker.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method ColorPicker.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method ColorPicker.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method ColorPicker.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method ColorPicker.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method ColorPicker.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method ColorPicker.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method ColorPicker.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -3383,9 +3383,9 @@ swift.method DatePicker.menuBar(order:_:): @MainActor func menuBar(order: Int = 
 swift.method DatePicker.minimum(_:): @MainActor func minimum(_ state: Binding<CalendarDate>) -> DatePicker.Modified
 swift.method DatePicker.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method DatePicker.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method DatePicker.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method DatePicker.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method DatePicker.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method DatePicker.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method DatePicker.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method DatePicker.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method DatePicker.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method DatePicker.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method DatePicker.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -3594,9 +3594,9 @@ swift.method DebugInspector.maximumWidth(_:): @MainActor func maximumWidth(_ sta
 swift.method DebugInspector.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method DebugInspector.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspector.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method DebugInspector.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method DebugInspector.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method DebugInspector.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method DebugInspector.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method DebugInspector.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method DebugInspector.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method DebugInspector.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method DebugInspector.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method DebugInspector.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -3782,9 +3782,9 @@ swift.method DebugInspectorButton.maximumWidth(_:): @MainActor func maximumWidth
 swift.method DebugInspectorButton.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method DebugInspectorButton.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspectorButton.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method DebugInspectorButton.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method DebugInspectorButton.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method DebugInspectorButton.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method DebugInspectorButton.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method DebugInspectorButton.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method DebugInspectorButton.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method DebugInspectorButton.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method DebugInspectorButton.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method DebugInspectorButton.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -3999,9 +3999,9 @@ swift.method Either.minimumHeight(_:): @MainActor func minimumHeight(_ state: Bi
 swift.method Either.minimumHeight(_:): @MainActor func minimumHeight(_ value: Double) -> Self.Modified
 swift.method Either.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
 swift.method Either.minimumWidth(_:): @MainActor func minimumWidth(_ value: Double) -> Self.Modified
-swift.method Either.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Either.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Either.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Either.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Either.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Either.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Either.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Either.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Either.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -4214,9 +4214,9 @@ swift.method Ellipse.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bin
 swift.method Ellipse.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Ellipse.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Ellipse.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Ellipse.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Ellipse.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Ellipse.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Ellipse.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Ellipse.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Ellipse.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Ellipse.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Ellipse.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -4412,9 +4412,9 @@ swift.method Fill.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bindin
 swift.method Fill.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Fill.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Fill.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Fill.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Fill.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Fill.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Fill.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Fill.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Fill.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Fill.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Fill.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Fill.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -4631,9 +4631,9 @@ swift.method GalleryView.maximumWidth(_:): @MainActor func maximumWidth(_ state:
 swift.method GalleryView.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method GalleryView.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method GalleryView.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method GalleryView.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method GalleryView.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method GalleryView.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method GalleryView.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method GalleryView.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method GalleryView.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method GalleryView.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method GalleryView.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -4828,9 +4828,9 @@ swift.method GeometryReader.maximumWidth(_:): @MainActor func maximumWidth(_ sta
 swift.method GeometryReader.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method GeometryReader.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method GeometryReader.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method GeometryReader.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method GeometryReader.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method GeometryReader.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method GeometryReader.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method GeometryReader.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method GeometryReader.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method GeometryReader.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method GeometryReader.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method GeometryReader.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -5025,9 +5025,9 @@ swift.method Grid.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bindin
 swift.method Grid.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Grid.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Grid.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Grid.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Grid.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Grid.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Grid.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Grid.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Grid.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Grid.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Grid.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Grid.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -5233,9 +5233,9 @@ swift.method Group.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bindi
 swift.method Group.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Group.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Group.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Group.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Group.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Group.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Group.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Group.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Group.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Group.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Group.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Group.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -5427,9 +5427,9 @@ swift.method HStack.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bind
 swift.method HStack.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method HStack.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method HStack.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method HStack.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method HStack.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method HStack.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method HStack.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method HStack.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method HStack.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method HStack.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method HStack.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method HStack.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -5638,9 +5638,9 @@ swift.method Image.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bindi
 swift.method Image.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Image.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Image.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Image.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Image.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Image.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Image.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Image.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Image.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Image.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Image.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Image.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -5779,7 +5779,7 @@ swift.method Image.visualState(_:_:): @MainActor func visualState(_ state: Visua
 swift.method Image.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Image.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ImageProperties.isAnimating(_:): @MainActor func isAnimating(_ value: Bool) -> Self.Modified
-swift.method Interaction.dismissal(directions:threshold:motion:): @MainActor func dismissal(directions: SwipeDirections, threshold: Double, motion: MotionLaw = .spring()) -> Interaction
+swift.method Interaction.dismissal(directions:threshold:motionLaw:): @MainActor func dismissal(directions: SwipeDirections, threshold: Double, motionLaw motion: MotionLaw = .spring()) -> Interaction
 swift.method Interaction.periodic(_:): @MainActor func periodic(_ enabled: Bool) -> Interaction
 swift.method Interaction.programWrites(_:): @MainActor func programWrites(_ policy: InteractionProgramWrites) -> Interaction
 swift.method Interaction.range(_:): @MainActor func range(_ range: ClosedRange<Double>) -> Interaction
@@ -5848,9 +5848,9 @@ swift.method ItemsView.maximumWidth(_:): @MainActor func maximumWidth(_ state: B
 swift.method ItemsView.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method ItemsView.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method ItemsView.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method ItemsView.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method ItemsView.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method ItemsView.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method ItemsView.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method ItemsView.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method ItemsView.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method ItemsView.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method ItemsView.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method ItemsView.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -6089,9 +6089,9 @@ swift.method Line.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bindin
 swift.method Line.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Line.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Line.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Line.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Line.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Line.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Line.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Line.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Line.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Line.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Line.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -6289,9 +6289,9 @@ swift.method Link.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bindin
 swift.method Link.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Link.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Link.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Link.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Link.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Link.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Link.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Link.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Link.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Link.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Link.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -6505,9 +6505,9 @@ swift.method Map.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding
 swift.method Map.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Map.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Map.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Map.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Map.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Map.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Map.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Map.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Map.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Map.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Map.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Map.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -6768,9 +6768,9 @@ swift.method ModifiedContent.maximumWidth(_:): @MainActor func maximumWidth(_ st
 swift.method ModifiedContent.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method ModifiedContent.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method ModifiedContent.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method ModifiedContent.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method ModifiedContent.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method ModifiedContent.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method ModifiedContent.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method ModifiedContent.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method ModifiedContent.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method ModifiedContent.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method ModifiedContent.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method ModifiedContent.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -6967,9 +6967,9 @@ swift.method MotionLayout.menuBar(order:_:): @MainActor func menuBar(order: Int 
 swift.method MotionLayout.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method MotionLayout.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
 swift.method MotionLayout.mirrorsRightToLeft(_:): @MainActor func mirrorsRightToLeft(_ mirrors: Bool) -> MotionLayout<Items, ID, Parameters>
-swift.method MotionLayout.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method MotionLayout.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method MotionLayout.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method MotionLayout.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method MotionLayout.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method MotionLayout.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method MotionLayout.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method MotionLayout.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method MotionLayout.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -7194,9 +7194,9 @@ swift.method NavigationStack.maximumWidth(_:): @MainActor func maximumWidth(_ st
 swift.method NavigationStack.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method NavigationStack.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method NavigationStack.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method NavigationStack.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method NavigationStack.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method NavigationStack.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method NavigationStack.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method NavigationStack.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method NavigationStack.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method NavigationStack.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method NavigationStack.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method NavigationStack.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -7403,9 +7403,9 @@ swift.method Path.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @Me
 swift.method Path.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.miterLimit(_:): @MainActor func miterLimit(_ state: Binding<Double>) -> Self.Modified
-swift.method Path.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Path.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Path.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Path.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Path.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Path.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Path.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Path.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Path.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -7607,9 +7607,9 @@ swift.method Picker.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bind
 swift.method Picker.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Picker.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Picker.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Picker.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Picker.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Picker.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Picker.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Picker.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Picker.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Picker.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Picker.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Picker.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -7836,9 +7836,9 @@ swift.method Polygon.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, 
 swift.method Polygon.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.miterLimit(_:): @MainActor func miterLimit(_ state: Binding<Double>) -> Self.Modified
-swift.method Polygon.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Polygon.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Polygon.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Polygon.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Polygon.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Polygon.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Polygon.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Polygon.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Polygon.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -8045,9 +8045,9 @@ swift.method Polyline.menuBar(order:_:): @MainActor func menuBar(order: Int = 0,
 swift.method Polyline.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.miterLimit(_:): @MainActor func miterLimit(_ state: Binding<Double>) -> Self.Modified
-swift.method Polyline.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Polyline.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Polyline.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Polyline.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Polyline.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Polyline.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Polyline.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Polyline.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Polyline.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -8262,9 +8262,9 @@ swift.method PositionDots.maximumWidth(_:): @MainActor func maximumWidth(_ state
 swift.method PositionDots.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method PositionDots.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method PositionDots.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method PositionDots.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method PositionDots.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method PositionDots.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method PositionDots.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method PositionDots.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method PositionDots.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method PositionDots.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method PositionDots.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -8460,9 +8460,9 @@ swift.method ProgressBar.maximumWidth(_:): @MainActor func maximumWidth(_ state:
 swift.method ProgressBar.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method ProgressBar.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method ProgressBar.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method ProgressBar.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method ProgressBar.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method ProgressBar.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method ProgressBar.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method ProgressBar.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method ProgressBar.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method ProgressBar.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method ProgressBar.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method ProgressBar.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -8677,9 +8677,9 @@ swift.method Rectangle.menuBar(order:_:): @MainActor func menuBar(order: Int = 0
 swift.method Rectangle.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.miterLimit(_:): @MainActor func miterLimit(_ state: Binding<Double>) -> Self.Modified
-swift.method Rectangle.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Rectangle.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Rectangle.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Rectangle.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Rectangle.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Rectangle.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Rectangle.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Rectangle.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Rectangle.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -8890,9 +8890,9 @@ swift.method ScrollView.maximumWidth(_:): @MainActor func maximumWidth(_ state: 
 swift.method ScrollView.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method ScrollView.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method ScrollView.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method ScrollView.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method ScrollView.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method ScrollView.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method ScrollView.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method ScrollView.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method ScrollView.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method ScrollView.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method ScrollView.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -9118,9 +9118,9 @@ swift.method SearchField.maximumWidth(_:): @MainActor func maximumWidth(_ state:
 swift.method SearchField.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method SearchField.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method SearchField.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method SearchField.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method SearchField.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method SearchField.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method SearchField.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method SearchField.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method SearchField.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method SearchField.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method SearchField.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -9334,9 +9334,9 @@ swift.method Separator.maximumWidth(_:): @MainActor func maximumWidth(_ state: B
 swift.method Separator.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Separator.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Separator.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Separator.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Separator.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Separator.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Separator.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Separator.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Separator.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Separator.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Separator.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Separator.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -9543,9 +9543,9 @@ swift.method Slider.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @
 swift.method Slider.minimum(_:): @MainActor func minimum(_ state: Binding<Double>) -> Self.Modified
 swift.method Slider.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Slider.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Slider.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Slider.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Slider.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Slider.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Slider.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Slider.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Slider.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Slider.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Slider.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -9751,9 +9751,9 @@ swift.method Space.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bindi
 swift.method Space.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Space.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Space.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Space.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Space.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Space.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Space.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Space.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Space.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Space.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Space.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Space.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -9947,9 +9947,9 @@ swift.method Spinner.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bin
 swift.method Spinner.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Spinner.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Spinner.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Spinner.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Spinner.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Spinner.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Spinner.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Spinner.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Spinner.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Spinner.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Spinner.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -10151,9 +10151,9 @@ swift.method SplitView.maximumWidth(_:): @MainActor func maximumWidth(_ state: B
 swift.method SplitView.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method SplitView.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method SplitView.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method SplitView.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method SplitView.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method SplitView.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method SplitView.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method SplitView.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method SplitView.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method SplitView.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method SplitView.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -10362,9 +10362,9 @@ swift.method Stepper.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, 
 swift.method Stepper.minimum(_:): @MainActor func minimum(_ state: Binding<Double>) -> Self.Modified
 swift.method Stepper.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Stepper.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Stepper.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Stepper.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Stepper.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Stepper.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Stepper.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Stepper.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Stepper.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Stepper.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Stepper.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -10709,9 +10709,9 @@ swift.method Switch.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bind
 swift.method Switch.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Switch.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Switch.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Switch.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Switch.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Switch.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Switch.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Switch.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Switch.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Switch.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Switch.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Switch.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -10921,9 +10921,9 @@ swift.method TabView.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bin
 swift.method TabView.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method TabView.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method TabView.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method TabView.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method TabView.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method TabView.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method TabView.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method TabView.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method TabView.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method TabView.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method TabView.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method TabView.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -11124,9 +11124,9 @@ swift.method Text.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bindin
 swift.method Text.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Text.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Text.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method Text.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method Text.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method Text.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method Text.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Text.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method Text.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method Text.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method Text.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -11350,9 +11350,9 @@ swift.method TextEditor.maximumWidth(_:): @MainActor func maximumWidth(_ state: 
 swift.method TextEditor.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method TextEditor.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method TextEditor.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method TextEditor.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method TextEditor.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method TextEditor.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method TextEditor.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method TextEditor.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method TextEditor.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method TextEditor.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method TextEditor.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -11576,9 +11576,9 @@ swift.method TextField.maximumWidth(_:): @MainActor func maximumWidth(_ state: B
 swift.method TextField.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method TextField.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method TextField.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method TextField.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method TextField.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method TextField.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method TextField.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method TextField.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method TextField.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method TextField.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method TextField.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -11854,9 +11854,9 @@ swift.method TimePicker.maximumWidth(_:): @MainActor func maximumWidth(_ state: 
 swift.method TimePicker.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method TimePicker.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method TimePicker.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method TimePicker.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method TimePicker.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method TimePicker.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method TimePicker.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method TimePicker.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method TimePicker.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method TimePicker.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method TimePicker.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method TimePicker.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -12178,9 +12178,9 @@ swift.method VStack.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bind
 swift.method VStack.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method VStack.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method VStack.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method VStack.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method VStack.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method VStack.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method VStack.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method VStack.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method VStack.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method VStack.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method VStack.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method VStack.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -12489,9 +12489,9 @@ swift.method VisualElement.maximumHeight(_:): @MainActor func maximumHeight(_ st
 swift.method VisualElement.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
 swift.method VisualElement.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method VisualElement.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method VisualElement.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method VisualElement.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method VisualElement.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method VisualElement.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method VisualElement.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method VisualElement.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method VisualElement.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method VisualElement.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method VisualElement.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -12605,9 +12605,9 @@ swift.method WebView.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bin
 swift.method WebView.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method WebView.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method WebView.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method WebView.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method WebView.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method WebView.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method WebView.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method WebView.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method WebView.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method WebView.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method WebView.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method WebView.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -12839,9 +12839,9 @@ swift.method ZStack.maximumWidth(_:): @MainActor func maximumWidth(_ state: Bind
 swift.method ZStack.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method ZStack.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method ZStack.motion(_:): @MainActor func motion(_ motion: MotionLaw) -> Self.Modified
-swift.method ZStack.motion(_:_:): @MainActor func motion(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method ZStack.motion(_:for:): @MainActor func motion<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
+swift.method ZStack.motionLaw(_:): @MainActor func motionLaw(_ motion: MotionLaw) -> Self.Modified
+swift.method ZStack.motionLaw(_:_:): @MainActor func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method ZStack.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ motion: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : Walked
 swift.method ZStack.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
 swift.method ZStack.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
 swift.method ZStack.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
@@ -13005,14 +13005,14 @@ swift.property ApplicationInfo.packageName: @MainActor var packageName: String {
 swift.property ApplicationInfo.version: @MainActor var version: String { get }
 swift.property ApplicationSession.$accentColor: @MainActor var $accentColor: Binding<Color?> { get }
 swift.property ApplicationSession.$colorScheme: @MainActor var $colorScheme: Binding<ColorScheme?> { get }
-swift.property ApplicationSession.$motion: @MainActor var $motion: Binding<MotionLaw> { get }
+swift.property ApplicationSession.$motionLaw: @MainActor var $motionLaw: Binding<MotionLaw> { get }
 swift.property ApplicationSession.$styles: @MainActor var $styles: Binding<StyleSheet?> { get }
 swift.property ApplicationSession.accentColor: @State @MainActor var accentColor: Color? { get set }
 swift.property ApplicationSession.clipboard: @MainActor var clipboard: Clipboard { get }
 swift.property ApplicationSession.clock: @MainActor var clock: WallClock { get }
 swift.property ApplicationSession.colorScheme: @State @MainActor var colorScheme: ColorScheme? { get set }
 swift.property ApplicationSession.info: @MainActor let info: ApplicationInfo
-swift.property ApplicationSession.motion: @State @MainActor var motion: MotionLaw { get set }
+swift.property ApplicationSession.motionLaw: @State @MainActor var motionLaw: MotionLaw { get set }
 swift.property ApplicationSession.phase: @MainActor var phase: SessionPhase { get }
 swift.property ApplicationSession.scenes: @MainActor var scenes: [SceneSession] { get }
 swift.property ApplicationSession.styles: @State @MainActor var styles: StyleSheet? { get set }

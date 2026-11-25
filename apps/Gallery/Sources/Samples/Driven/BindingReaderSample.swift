@@ -49,7 +49,7 @@ struct BindingReaderSample: SampleContent, ExampleContent {
                 + "is the value and `$level` is the binding again, so `Slider($level)`, "
                 + "`following: $level` and `level = 1` are written as the owner writes "
                 + "them. Full and Empty are assignments, and the thumb travels under the "
-                + "slider's own `.motion`.")
+                + "slider's own `.motionLaw`.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
@@ -74,7 +74,7 @@ private struct Knob: View {
             Slider($level)
                 .accessibilityIdentifier("bindingReader.level")
                 .accessibilityLabel("Level")
-                .motion(.eased(.milliseconds(600)))
+                .motionLaw(.eased(.milliseconds(600)))
 
             HStack {
                 Button("Full")

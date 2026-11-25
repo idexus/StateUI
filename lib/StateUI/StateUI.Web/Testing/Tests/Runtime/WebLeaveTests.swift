@@ -106,7 +106,7 @@ final class WebLeaveTests: XCTestCase {
             VStack {
                 Text("above").height(40).id("above")
                 if shown.wrappedValue {
-                    Text("leaving").height(60).motion(quick)
+                    Text("leaving").height(60).motionLaw(quick)
                         .transition(Transition(enter: .identity, exit: .opacity)).id("leaving")
                 }
                 Text("below").height(40).id("below")

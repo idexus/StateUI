@@ -15,7 +15,7 @@ private struct Fading: View {
         VStack {
             VStack { Text("panel") }
                 .opacity(panelShown.wrappedValue ? 1 : 0)
-                .motion(.eased(.milliseconds(200), curve: .linear))
+                .motionLaw(.eased(.milliseconds(200), curve: .linear))
                 .aim(aimedPanel)
             Text("beside")
         }

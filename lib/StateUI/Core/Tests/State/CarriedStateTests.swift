@@ -907,7 +907,7 @@ final class CarriedStateTests: XCTestCase {
     // MARK: - The law a driven value travels under
 
     /// A STATE'S CHANNEL TRAVELS UNDER THE STATE'S MOTION, OR THE APPLICATION'S - NEVER A RECEIVER'S. The channel is
-    /// every receiver's, so no element showing the state decides it with its own `.motion(_:)`, which goes on
+    /// every receiver's, so no element showing the state decides it with its own `.motionLaw(_:)`, which goes on
     /// saying how that element's described properties travel.
     func testAReceiversMotionNeverDecidesASharedChannel() {
         let fade = State(wrappedValue: 1.0)
@@ -915,7 +915,7 @@ final class CarriedStateTests: XCTestCase {
         let application = MotionLaw.eased(.milliseconds(310), curve: .linear)
 
         renders.render(
-            Text("x").motion(.spring(response: .milliseconds(450), damping: 0.7))
+            Text("x").motionLaw(.spring(response: .milliseconds(450), damping: 0.7))
                 .opacity(fade.projectedValue).id("one").node,
             motion: application)
 
@@ -929,7 +929,7 @@ final class CarriedStateTests: XCTestCase {
     func testTheValueItselfStillSaysInherited() {
         let fade = State(wrappedValue: 1.0)
         let renders = Renders()
-        let shown = { Text("x").motion(.spring()).opacity(fade.projectedValue).id("one").node }
+        let shown = { Text("x").motionLaw(.spring()).opacity(fade.projectedValue).id("one").node }
 
         renders.render(shown(), motion: .eased(.milliseconds(90), curve: .linear))
         XCTAssertEqual(fade.projectedValue.journey.motion, .inherited)
@@ -947,7 +947,7 @@ final class CarriedStateTests: XCTestCase {
         let tint = State(wrappedValue: Color(hex: 0x102030), motion: own)
         let renders = Renders()
 
-        renders.render(Text("x").motion(.none).motion(.spring(), .color)
+        renders.render(Text("x").motionLaw(.none).motionLaw(.spring(), .color)
             .background(tint.projectedValue).id("one").node)
 
         XCTAssertEqual(standing(tint.number, as: JourneyLanes<Color>.self)?.motion, own)
@@ -959,8 +959,8 @@ final class CarriedStateTests: XCTestCase {
         let renders = Renders()
 
         renders.render(stack([
-            Rectangle().opacity(fade.projectedValue).motion(.spring()).id("a").node,
-            Rectangle().opacity(fade.projectedValue).motion(.eased(.milliseconds(900), curve: .cubicIn)).id("b").node,
+            Rectangle().opacity(fade.projectedValue).motionLaw(.spring()).id("a").node,
+            Rectangle().opacity(fade.projectedValue).motionLaw(.eased(.milliseconds(900), curve: .cubicIn)).id("b").node,
         ], id: "root"))
 
         XCTAssertEqual(

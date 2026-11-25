@@ -28,7 +28,7 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
 
     var body: some View {
         VStack {
-            // `application.motion` and `wide` are read here, so a choice or a
+            // `application.motionLaw` and `wide` are read here, so a choice or a
             // press builds this closure.
             DebugInfoLabel()
 
@@ -39,10 +39,10 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
 
             // One write for the whole application: every value without a
             // motion of its own takes it.
-            Picker(Self.laws, selection: application.$motion, caption: Self.name)
+            Picker(Self.laws, selection: application.$motionLaw, caption: Self.name)
                 .horizontalAlignment(.center)
 
-            // No `.motion` here: the panel takes the application's.
+            // No `.motionLaw` here: the panel takes the application's.
             Rectangle()
                 .fill(wide ? Palette.accent : Palette.brand)
                 .width(wide ? 300 : 120)
@@ -66,7 +66,7 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("A view nearer the value still answers first: `.motion(_:)` on a view, "
+            Text("A view nearer the value still answers first: `.motionLaw(_:)` on a view, "
                 + "`@State(motion:)` on a state, `$state.journey.snap(to:)` on one write.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

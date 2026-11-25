@@ -137,7 +137,7 @@
                             .cornerRadius(square.wrappedValue ? 0 : 20)
                             .width(100)
                             .height(60)
-                            .motion(.eased(.milliseconds(320), curve: .linear))
+                            .motionLaw(.eased(.milliseconds(320), curve: .linear))
                             .id("shape")
                         Button("Square").onClicked { square.wrappedValue = true }.id("change")
                     }

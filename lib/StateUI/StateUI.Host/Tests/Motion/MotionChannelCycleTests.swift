@@ -357,7 +357,7 @@ private struct SeveralPage: View {
                 Rectangle().opacity(model.$draft.progress).height(12)
             }
         }
-        .motion(.eased(.milliseconds(320), curve: .linear), for: model.$width)
+        .motionLaw(.eased(.milliseconds(320), curve: .linear), for: model.$width)
     }
 }
 
@@ -380,6 +380,6 @@ private struct ChannelPage: View {
             Rectangle().width(model.$width).height(12)
             if model.captioned { Text("Preview").scale(model.$hint) }
         }
-        .motion(.eased(.milliseconds(320), curve: .linear), for: model.$width)
+        .motionLaw(.eased(.milliseconds(320), curve: .linear), for: model.$width)
     }
 }

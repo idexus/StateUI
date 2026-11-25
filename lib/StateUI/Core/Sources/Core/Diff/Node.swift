@@ -336,11 +336,11 @@ public struct Node {
     /// records instead of a value (StateAttachment.swift).
     var driven: [Prop: StateRegistration] = [:]
 
-    /// How this element's values animate - what `.motion(_:)` wrote - or nil for the
+    /// How this element's values animate - what `.motionLaw(_:)` wrote - or nil for the
     /// application's. Per node, never inherited (MotionPlan.swift).
     var motion: MotionPlan?
 
-    /// The rules it declares for how states travel - what `.motion(_:for:)` wrote (MotionRules.swift).
+    /// The rules it declares for how states travel - what `.motionLaw(_:for:)` wrote (MotionRules.swift).
     var rules: [MotionRules.Declaration] = []
 
     /// The values `.onChanged` watches, in written order (Changes.swift).

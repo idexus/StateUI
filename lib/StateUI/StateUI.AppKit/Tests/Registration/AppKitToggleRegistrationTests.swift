@@ -95,7 +95,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
             VStack {
                 Switch(words.wrappedValue, isOn: true).horizontalAlignment(.start)
             }
-            .motion(.none)
+            .motionLaw(.none)
         }
         defer { renderer.finish() }
         let toggle = try XCTUnwrap(renderer.nativeViews(AppKitSwitchView.self).first)
@@ -121,7 +121,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
             VStack {
                 Switch(words.wrappedValue, isOn: true).horizontalAlignment(.start)
             }
-            .motion(.eased(.milliseconds(1000), curve: .linear))
+            .motionLaw(.eased(.milliseconds(1000), curve: .linear))
         })
         let renderer = testRenderer(clock: { now })
         renderer.startForTesting()

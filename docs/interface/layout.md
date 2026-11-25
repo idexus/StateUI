@@ -240,7 +240,7 @@ line dashed or joined, its corners rounded one by one - is a shape: a
 ### How children come onto their places
 
 A stack, a grid and a `ZStack` bring a child onto a new place under their
-`.motion(_:)` when the tree changes them - a row added, a size said anew -
+`.motionLaw(_:)` when the tree changes them - a row added, a size said anew -
 and stand it there at once when the room itself moves. `.layoutBodies(_:)`
 says otherwise for every child of a layout, and `.layoutBody(_:)` for one
 child, which wins:
@@ -625,7 +625,7 @@ Use a reader when layout-derived content belongs locally. Use
 `onFrameChanged` when another owner genuinely needs the measurement. Avoid
 feedback where a measurement directly changes the dimension being measured
 without a stable stopping condition. A size derived from measurement says
-`.motion(.none)` - nothing says it for the author: a measured size left to
+`.motionLaw(.none)` - nothing says it for the author: a measured size left to
 travel crawls after every change of the measurement, and can feed
 intermediate measurements back into the same calculation.
 
@@ -1158,7 +1158,7 @@ it has stood still, how fast the hand goes (`drag.velocity`), and the
 identity of the item whose view it is over (`drag.over`) - each
 time the hand moves it, and again each long press it stands. Lift the
 view as the hand takes it - `.scale(lifted == item ? 1.18 : 1)` with a
-`.motion(_:_:)` of its own on `.transform` - so the hand knows it has it. Changing the order there makes room: the others travel to
+`.motionLaw(_:_:)` of its own on `.transform` - so the hand knows it has it. Changing the order there makes room: the others travel to
 their new places while the held view stays under the hand. Let go, it
 settles into its place as a body of the layout's world:
 
@@ -1287,7 +1287,7 @@ layout shows the zoom on every frame of its way - under *Nearer*, under a
 hand on it - and a drag of the thumb moves the zoom alone, the turn going on
 as it was. A movement sent through the field's channel,
 `try $orbit.zoom.motionChannel?.move(to: 2)`, is the zoom's, under the rule
-declared with `.motion(_:for: $orbit.zoom)`, and
+declared with `.motionLaw(_:for: $orbit.zoom)`, and
 `try $orbit.zoom.motionChannel?.stop()` stops the zoom and nothing else.
 
 Two fingers are inputs of their own: `.magnification` multiplies an axis

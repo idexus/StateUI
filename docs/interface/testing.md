@@ -20,7 +20,7 @@ struct CounterPage: View {
     }
 }
 
-let window = try await TestWindow(motion: .none) { CounterPage() }
+let window = try await TestWindow(motionLaw: .none) { CounterPage() }
 let button = try window.element("counter.add")
 
 try await button.perform(.activate)
@@ -71,7 +71,7 @@ once the work it began is done: its handlers, what they started, and the
 frames they asked for, whatever task the test calls it from. Work the page
 began before the act, a service begun as it appeared, is not waited on, nor
 is what that work begins. Work the act began that is still under way after
-ten seconds fails the act, saying how many runs stand. `motion: .none`
+ten seconds fails the act, saying how many runs stand. `motionLaw: .none`
 shows every change at once. The window
 acts as the user can: an act on a disabled view, words typed into a
 read-only field, a step past a stepper's range, a slide to no number, a day
@@ -153,7 +153,7 @@ Closing moves no time. `perform(_:)` waits by running frames, so in a
 window wound by hand it fails and names `send(_:)`.
 
 Every movement of the page travels on that clock: a state's, a property
-described anew under a `.motion`, and one the page sends through a binding's
+described anew under a `.motionLaw`, and one the page sends through a binding's
 channel. `try $fade.motionChannel?.move(to: 0.2, .eased(.milliseconds(200),
 curve: .linear))`, from 1, shows 0.6 once the clock stands at 100
 milliseconds, and its result - reached, superseded by a later movement,

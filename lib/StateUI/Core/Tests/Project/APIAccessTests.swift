@@ -21,7 +21,7 @@ final class APIAccessTests: XCTestCase {
     ]
 
     private static let settings: [(make: String, names: [String])] = [
-        ("ApplicationSession()", ["colorScheme", "accentColor", "styles", "motion"]),
+        ("ApplicationSession()", ["colorScheme", "accentColor", "styles", "motionLaw"]),
         ("Ticker(every: .seconds(1))", ["limit"]),
         ("WindowSession()", ["title", "x", "y", "width", "height", "minimumWidth", "minimumHeight", "maximumWidth",
                              "maximumHeight", "isMaximizable", "isMinimizable", "background"]),

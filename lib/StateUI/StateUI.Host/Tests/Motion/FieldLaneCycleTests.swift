@@ -38,9 +38,9 @@ final class FieldLaneCycleTests: XCTestCase {
                 if sliderFirst, stands { slider }
                 layout
                 if !sliderFirst, stands { slider }
-                if let wholeRule { Text("whole").motion(wholeRule, for: orbit.projectedValue) }
+                if let wholeRule { Text("whole").motionLaw(wholeRule, for: orbit.projectedValue) }
             }
-            .motion(rule, for: orbit.projectedValue.zoom)
+            .motionLaw(rule, for: orbit.projectedValue.zoom)
             .node
         }
     }

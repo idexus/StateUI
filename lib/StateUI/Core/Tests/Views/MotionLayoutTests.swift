@@ -37,13 +37,13 @@ final class MotionLayoutTests: XCTestCase {
         XCTAssertEqual(layout.walkedParts.map(\.label), Mirror(reflecting: layout).children.map { $0.label ?? "" })
     }
 
-    /// `.motion` ON THE LAYOUT IS EVERY VIEW'S OWN, before a common modifier or after it: the parameters' law is
+    /// `.motionLaw` ON THE LAYOUT IS EVERY VIEW'S OWN, before a common modifier or after it: the parameters' law is
     /// their state's alone.
     func testMotionOnTheLayoutIsEveryViewsOwnInAnyOrder() {
         let layout = MotionLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
 
-        let first = layout.motion(.none).height(200)
-        let last = layout.height(200).motion(.none)
+        let first = layout.motionLaw(.none).height(200)
+        let last = layout.height(200).motionLaw(.none)
 
         XCTAssertEqual(first.node.motion?.base, .some(MotionLaw.none), "the view's own motion, written first")
         XCTAssertEqual(last.node.motion?.base, .some(MotionLaw.none), "the view's own motion, written last")

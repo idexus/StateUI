@@ -83,7 +83,7 @@ its rectangles into two states.
 
 ## Sizes worked out from a measurement
 
-A size worked out from a measurement says `.motion(.none)`. It is a value
+A size worked out from a measurement says `.motionLaw(.none)`. It is a value
 like any other, and travels as its view's motion says: carried through a
 motion it crawls after every change of the measurement, and every step of an
 animated size is a layout pass of the whole page, which starves the frame
@@ -93,7 +93,7 @@ Nothing says it for the author. What reads a frame changes no motion - a
 layout whose frame is read moves its children as any other does, and a size
 in it travels - so a reader added to a view changes nothing about how the
 views around it move. A layout whose rows are worked out from its own room
-says `.motion(.none)` for where it puts them, and each row for its size.
+says `.motionLaw(.none)` for where it puts them, and each row for its size.
 
 A place worked out from a measurement is written with no motion too: the
 room arrives over several passes, and a place left to animate to its answer

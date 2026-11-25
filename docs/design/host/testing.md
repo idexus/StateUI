@@ -95,7 +95,7 @@ from - a task through a gate too - as every handler the host begins (runs.md,
 act began still under way after the window's patience, ten
 seconds, fails the act, naming how many stand: a wait is bounded, and a run
 meant to outlive its act belongs to the page's appearing. The window's own
-start waits a second of frames alone. `motion: .none` makes a change show at
+start waits a second of frames alone. `motionLaw: .none` makes a change show at
 once, where a test reads what it changed with no frames of motion between;
 the default motion animates as the application's does.
 

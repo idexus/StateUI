@@ -314,7 +314,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                     .spacing(12)
                     .verticalAlignment(.center)
                     .transition(HomeScreenSample.landing)
-                    .motion(HomeScreenSample.late)
+                    .motionLaw(HomeScreenSample.late)
 
                     // THE BAR AT ITS FOOT, coming in with the words: held, it
                     // takes the app up with the hand; pressed, it closes the app.
@@ -331,7 +331,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                     .height(40)
                     .verticalAlignment(.end)
                     .transition(HomeScreenSample.landing)
-                    .motion(HomeScreenSample.late)
+                    .motionLaw(HomeScreenSample.late)
                     .onPanUpdated { pan in try pulled(pan) }
                     .onTapped { opened = nil }
                     .accessibilityIdentifier("home.app.bar")
@@ -339,7 +339,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                 .background(icon.color)
                 .shape(.roundedRectangle(24))
                 .transitionID(icon.name)
-                .motion(HomeScreenSample.opening)
+                .motionLaw(HomeScreenSample.opening)
             }
             // THE APP AS THE HAND DRAWS IT: moved, and scaled about its foot,
             // where the hand holds it. Closed, it goes on from there onto its
@@ -417,7 +417,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                     // grows out of the square and closes onto it, the two
                     // crossing over near the square.
                     .transitionID(icon.name)
-                    .motion(HomeScreenSample.closing)
+                    .motionLaw(HomeScreenSample.closing)
                 }
 
                 Text(icon.name)
@@ -429,7 +429,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
             // Lifted while the hand holds it, on a spring of its own that goes
             // a little past and back.
             .scale(lifted ? 1.18 : 1)
-            .motion(.spring(response: .milliseconds(260), damping: 0.55), .transform)
+            .motionLaw(.spring(response: .milliseconds(260), damping: 0.55), .transform)
             // THE HAND TAKES THE ICON ITSELF once a press has stood still on
             // it: said here, in the icon's own body, so a new order still
             // builds no icon again.

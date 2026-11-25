@@ -317,7 +317,7 @@ struct Shelf: View {
 }
 ```
 
-`.dismissal(directions:threshold:motion:)` on a drag lets the view go for
+`.dismissal(directions:threshold:motionLaw:)` on a drag lets the view go for
 good. Let go past `threshold` points one of its `directions` - or thrown
 that far, as `motion` carries a throw, a spring unless said - it flies on out
 of the room that holds it, and `.onDismissed` runs once it has left, given a

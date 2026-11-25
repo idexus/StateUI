@@ -55,7 +55,7 @@ struct TransitionSample: SampleContent, ExampleContent {
                     .transition(.symmetric(Self.effect(way)))
                     // UNDER ITS OWN MOTION, whatever carries the notes
                     // below it to their new places.
-                    .motion(.spring(response: .milliseconds(450), damping: 0.7))
+                    .motionLaw(.spring(response: .milliseconds(450), damping: 0.7))
                 }
             }
             .spacing(6)
@@ -111,7 +111,7 @@ struct TransitionSample: SampleContent, ExampleContent {
                     .transition(Transition(
                         enter: .opacity.combined(with: .translation(y: -12)),
                         exit: .opacity.combined(with: .translation(y: 12))))
-                    .motion(.eased(.milliseconds(900), curve: .sineInOut))
+                    .motionLaw(.eased(.milliseconds(900), curve: .sineInOut))
             }
         }
         .spacing(12)
@@ -169,7 +169,7 @@ struct SharedPictures: ExampleContent {
                     .transitionID(chosen)
                     .transitionScope("pictures")
                     // Slow enough to see the way.
-                    .motion(.eased(.milliseconds(700), curve: .sineInOut))
+                    .motionLaw(.eased(.milliseconds(700), curve: .sineInOut))
                     .onTapped { self.chosen = nil }
                     .accessibilityIdentifier("shared.picture")
             } else {
@@ -185,7 +185,7 @@ struct SharedPictures: ExampleContent {
                             // is drawn at that moment.
                             .transitionID(item)
                             .transitionScope("pictures")
-                            .motion(.eased(.milliseconds(700), curve: .sineInOut))
+                            .motionLaw(.eased(.milliseconds(700), curve: .sineInOut))
                             .onTapped { chosen = item }
                             .accessibilityIdentifier("shared.thumbnail.\(item)")
                     }
@@ -265,7 +265,7 @@ struct SharedTiles: ExampleContent {
             .cornerRadius(corner)
             .transitionID(index)
             .transitionScope("tiles")
-            .motion(.spring(response: .milliseconds(480), damping: 0.78))
+            .motionLaw(.spring(response: .milliseconds(480), damping: 0.78))
     }
     // listing: end
 

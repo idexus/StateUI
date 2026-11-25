@@ -117,7 +117,7 @@ private struct HomeTile: View {
         }
         .spacing(6)
         .scale(lifted ? 1.18 : 1)
-        .motion(.spring(response: .milliseconds(260), damping: 0.55), .transform)
+        .motionLaw(.spring(response: .milliseconds(260), damping: 0.55), .transform)
         // Said in the tile's own body, so the board's holders are carried whole across its descriptions.
         .interaction(.drag(.both, begins: .longPress))
     }

@@ -44,7 +44,7 @@ struct OnChangedSample: SampleContent, ExampleContent {
                         .id(line)
                 }
             }
-            .motion(.none)
+            .motionLaw(.none)
             .spacing(4)
             .onChanged(Int(celsius)) { old, new in
                 fired += 1

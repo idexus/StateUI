@@ -12,7 +12,7 @@ final class EngineOrderSampleTests: XCTestCase {
     /// The words see the count this tap wrote while their engine runs second, and the count before it once a render
     /// turned their priority first.
     func testTheWordsSeeTheCountOnlyRunningAfterIt() async throws {
-        let window = try await TestWindow(motion: .none) { EngineOrder() }
+        let window = try await TestWindow(motionLaw: .none) { EngineOrder() }
         let (counted, seen) = (try window.element("engine.counted"), try window.element("engine.seen"))
 
         try await window.element("engine.tap").perform(.activate)

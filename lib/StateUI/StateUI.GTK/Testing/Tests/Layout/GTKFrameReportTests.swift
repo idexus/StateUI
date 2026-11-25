@@ -77,7 +77,7 @@ final class GTKFrameReportTests: XCTestCase {
                         .fill(.steelBlue)
                         .width(wide.wrappedValue ? 200 : 120)
                         .height(60)
-                        .motion(.none)
+                        .motionLaw(.none)
                         .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0[2]) }
                 }
                 .horizontalAlignment(.start)

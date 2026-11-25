@@ -45,7 +45,7 @@ struct RemovingRowSample: SampleContent, ExampleContent {
                     .isVisible(!gone.contains(row) && !atOnce.contains(row))
                     // The other half of the sample: a row told to travel at no
                     // motion goes at once, and the stack still closes over it.
-                    .motion(atOnce.contains(row) ? .none : .inherited)
+                    .motionLaw(atOnce.contains(row) ? .none : .inherited)
                 }
             }
             .spacing(6)
@@ -80,7 +80,7 @@ struct RemovingRowSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("`The row fades first` chooses how the row itself leaves. "
-                + "Turned off, the row is told `.motion(.none)` and goes at "
+                + "Turned off, the row is told `.motionLaw(.none)` and goes at "
                 + "once - the stack still closes over it, because where a "
                 + "child sits is always somewhere it travels to.")
                 .fontSize(12)

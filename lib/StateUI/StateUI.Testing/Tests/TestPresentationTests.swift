@@ -36,7 +36,7 @@ final class TestPresentationTests: XCTestCase {
     /// A view takes input while nothing over it is disabled and it ignores none, and says how assistive technology
     /// meets it only where the page said.
     func testAPresentationSaysItsPartInInputAndAccessibility() async throws {
-        let window = try await TestWindow(motion: .none) { PartsPage() }
+        let window = try await TestWindow(motionLaw: .none) { PartsPage() }
 
         XCTAssertTrue(try window.element("parts.plain").presentation().takesInput)
         XCTAssertNil(try window.element("parts.plain").presentation().accessibilityPresence)
@@ -49,7 +49,7 @@ final class TestPresentationTests: XCTestCase {
     /// An id kept from before names the view while it stands; taken off the page it presents nothing, and a view
     /// the page names with `.id(_:)` shown again is another mounting of the same view.
     func testAnIdKeptNamesTheViewWhileItStands() async throws {
-        let window = try await TestWindow(motion: .none) { ComingPage() }
+        let window = try await TestWindow(motionLaw: .none) { ComingPage() }
         let first = try window.element("coming.card").presentation()
         XCTAssertEqual(window.presentation(first.id), first)
 

@@ -132,7 +132,7 @@ is on shows Disabled's values and On's where Disabled sets none. Normal's
 values show only where no other state holds. Leaving a state is its values
 stopping: the control's own come back, and a value only the state set is
 cleared to the platform's. The values are ordinary
-properties, so they cross under the control's motion: `.motion(.none)`
+properties, so they cross under the control's motion: `.motionLaw(.none)`
 changes them at once.
 
 A bound value is read as the element is described, which makes the element

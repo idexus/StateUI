@@ -226,6 +226,6 @@ private struct BoundedPage: View {
             if model.reporting { Slider(0.5).setValue(RangeElementContract.maximum, on: model.$limit, as: .twoWay) }
             if model.barred { Rectangle().width(model.$limit).height(12) }
         }
-        .motion(.eased(.milliseconds(320), curve: .linear), for: model.$limit)
+        .motionLaw(.eased(.milliseconds(320), curve: .linear), for: model.$limit)
     }
 }

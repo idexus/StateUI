@@ -55,7 +55,7 @@ struct MovingPanel: View {
                 .fill(.cornflowerBlue)
                 .width(expanded ? 280 : 120)
                 .cornerRadius(expanded ? 28 : 8)
-                .motion(.spring(response: .milliseconds(280)))
+                .motionLaw(.spring(response: .milliseconds(280)))
 
             Button("Resize").onClicked { expanded.toggle() }
         }
@@ -73,9 +73,9 @@ motion surfaces have native tests.
 
 For an ordinary described property, StateUI chooses its law in this order:
 
-1. the last `.motion(motion, values)` rule on that element whose group matches;
-2. the element's `.motion(motion)` base rule;
-3. `ApplicationSession.motion`;
+1. the last `.motionLaw(motion, values)` rule on that element whose group matches;
+2. the element's `.motionLaw(motion)` base rule;
+3. `ApplicationSession.motionLaw`;
 4. `MotionLaw.standard`.
 
 A later selective rule wins over an earlier matching rule. An element's rule
@@ -105,8 +105,8 @@ This lets size snap while placement travels:
 let content = Text("Content")
 
 VStack { content }
-    .motion(.spring(response: .milliseconds(240)))
-    .motion(.none, .size)
+    .motionLaw(.spring(response: .milliseconds(240)))
+    .motionLaw(.none, .size)
 ```
 
 Properties that represent an identity, index, count, selection boundary,
@@ -295,7 +295,7 @@ struct Drawer: View {
 For a state a host shows, the motion is chosen in this order:
 
 1. an explicit motion supplied to `move(to:_:)`;
-2. the rule a view declares for the binding, `.motion(_:for:)`
+2. the rule a view declares for the binding, `.motionLaw(_:for:)`
    ([one binding, one movement](#one-binding-one-movement));
 3. the state's own, from `@State(motion:)` or `journey.setMotion(_:)`;
 4. the application's motion, then `MotionLaw.standard`.
@@ -303,7 +303,7 @@ For a state a host shows, the motion is chosen in this order:
 One state is one host motion channel, and the channel is every receiver's:
 each control and driven property attached to it shows the same standing value,
 destination and velocity, and none of them decides the motion - an element's
-`.motion(_:)` says how its own described properties travel. Use separate
+`.motionLaw(_:)` says how its own described properties travel. Use separate
 states for independent animations.
 
 ## One binding, one movement
@@ -326,7 +326,7 @@ struct SharedWidth: View {
             Button("Wider").onClicked { width = 260 }
             Switch("Slowly", isOn: $slow)
         }
-        .motion(.eased(.milliseconds(slow ? 1200 : 300)), for: $width)
+        .motionLaw(.eased(.milliseconds(slow ? 1200 : 300)), for: $width)
     }
 }
 ```
@@ -338,7 +338,7 @@ slider taken away leaves the bar travelling: the channel is the state's, not
 a view's.
 
 The rule belongs to the binding, not to the view that declares it and not to
-a view that shows the state - `.motion(.none, .size)` on the rectangle is
+a view that shows the state - `.motionLaw(.none, .size)` on the rectangle is
 about the rectangle's own described size and does not hold the shared width
 back. `.width(width)` describes the rectangle's own property, rebuilt with
 the body; `.width($width)` joins the shared movement, and no body is built
@@ -379,7 +379,7 @@ struct CommandedTogether: View {
             Button("Stop").onClicked { try $width.motionChannel?.stop() }
             Button("Wide").onClicked { width = 260 }
         }
-        .motion(.eased(.milliseconds(300)), for: $width)
+        .motionLaw(.eased(.milliseconds(300)), for: $width)
     }
 }
 ```
@@ -391,7 +391,7 @@ is 260 from here on, shown or not, and the first view to show it starts there.
 
 A command is the state's own movement. `move` writes `width` - 260 as the
 next line runs, the program's write - and with no motion named it travels
-under the binding's rule, never under the `.motion` of a view that shows the
+under the binding's rule, never under the `.motionLaw` of a view that shows the
 state; a motion named at the call is that movement's alone.
 
 A control's own value is commanded through the state the control was handed:
@@ -509,7 +509,7 @@ motion alone would carry it on from where it stands, at the speed it has.
 motion contract. On a continuing element, hiding retains the element while it
 leaves, removes it from hit testing during that animation, and hides it after
 the motion lands. Showing starts from the hidden presentation and enters. The
-first description has no before-state to cross, and `.motion(.none)` makes
+first description has no before-state to cross, and `.motionLaw(.none)` makes
 visibility an immediate flag.
 
 Child placement is not an ordinary authored property. A layout emits one
@@ -559,7 +559,7 @@ struct Details: View {
                     .transition(Transition(
                         enter: .opacity.combined(with: .scale(0.97)),
                         exit: .opacity.combined(with: .translation(y: 12))))
-                    .motion(.spring(response: .milliseconds(260), damping: 0.85))
+                    .motionLaw(.spring(response: .milliseconds(260), damping: 0.85))
             }
         }
         .spacing(12)
@@ -585,7 +585,7 @@ to; `symmetric(_:)` is one effect for both.
 | the tree drops it | it is the application's no more at once, and drawn until it has gone to its exit's effect |
 | it comes back, under the same `.id(_:)`, while it is still leaving | a new view goes on from where the leaving one is drawn, at its speed |
 
-Both move under the view's own `.motion(_:)`, else the application's: a
+Both move under the view's own `.motionLaw(_:)`, else the application's: a
 transition says no law of its own. Where neither animates, or the user
 asked for less motion, the view is simply there, or gone. A number a state
 drives - an opacity carried from a state - stays that state's on the way
@@ -644,7 +644,7 @@ struct Catalog: View {
                 .spacing(8)
             }
         }
-        .motion(.spring(response: .milliseconds(420), damping: 0.8))
+        .motionLaw(.spring(response: .milliseconds(420), damping: 0.8))
     }
 }
 ```
@@ -680,7 +680,7 @@ or another one staying - none takes over from another. Each comes by its own
 transition, and StateUI says once, on the standard output or where
 `Complaints.route` sends it, which id it was.
 
-The entry moves under the entering view's own `.motion(_:)`, else the
+The entry moves under the entering view's own `.motionLaw(_:)`, else the
 application's. Where the layout that held the leaving view keeps a view that
 leaves - a stack, a grid, a ZStack - the two are drawn as one on the way: the
 leaving one goes along onto where the entering one lands, at the speed it
@@ -740,7 +740,7 @@ struct Tiles: View {
                     }
                 }
             }
-            .motion(.spring(response: .milliseconds(480), damping: 0.78))
+            .motionLaw(.spring(response: .milliseconds(480), damping: 0.78))
         }
     }
 }
@@ -772,7 +772,7 @@ struct Notice: View {
                 Text("Saved")
             }
             .opacity(shown ? 1 : 0)
-            .motion(.eased(.milliseconds(300)))
+            .motionLaw(.eased(.milliseconds(300)))
             .aim(panel)
 
             Button("Hide").onClicked(policy: .ignoreWhileRunning) {
@@ -804,7 +804,7 @@ until every movement they started has ended and answers a
 | either is `.notPresented` | nothing shows the aimed view; the writes stand |
 
 A change watches the properties its writes move under a view's own
-`.motion(_:)`, the places a layout carries its views to, the entry of a
+`.motionLaw(_:)`, the places a layout carries its views to, the entry of a
 view the writes bring and the exit of one they drop - on the aimed view and
 every view in it - and the states its writes send somewhere, where the
 aimed view or a view in it shows them. A motion layout such a state runs is

@@ -92,14 +92,14 @@ struct MotionLawSample: SampleContent, ExampleContent {
 
     /// One panel, either traveling at the chosen law or arriving at once.
     private func panel(travels: Bool) -> some View {
-        // `.motion` is per view: the chosen law, or `.none` to arrive at once.
+        // `.motionLaw` is per view: the chosen law, or `.none` to arrive at once.
         Rectangle()
             .fill(warm ? Palette.accent : Palette.brand)
             .width(wide ? 300 : 120)
             .height(wide ? 110 : 56)
             .cornerRadius(wide ? 28 : 8)
             .horizontalAlignment(.start)
-            .motion(travels ? Self.law(law) : .none)
+            .motionLaw(travels ? Self.law(law) : .none)
     }
 
     /// The same panel with a RULE: everything travels except its size, which
@@ -112,8 +112,8 @@ struct MotionLawSample: SampleContent, ExampleContent {
             .height(wide ? 110 : 56)
             .cornerRadius(wide ? 28 : 8)
             .horizontalAlignment(.start)
-            .motion(Self.law(law))
-            .motion(.none, .size)
+            .motionLaw(Self.law(law))
+            .motionLaw(.none, .size)
     }
     // listing: end
 
@@ -166,7 +166,7 @@ struct ChangeAwaited: ExampleContent {
                     // A LINE OF ITS OWN PACE, inside the panel: the change
                     // waits for it as it does for the panel.
                     .opacity(shown ? 1 : 0)
-                    .motion(.eased(.milliseconds(1400)))
+                    .motionLaw(.eased(.milliseconds(1400)))
                     // AND A PLACE THE PANEL CARRIES IT TO, which sets out
                     // only as the panel is laid out: waited for all the same.
                     .horizontalAlignment(far ? .end : .start)
@@ -175,7 +175,7 @@ struct ChangeAwaited: ExampleContent {
             .padding(16)
             .background(Palette.selected)
             .opacity(shown ? 1 : 0.15)
-            .motion(.eased(.milliseconds(700)))
+            .motionLaw(.eased(.milliseconds(700)))
             .aim(panel)
 
             HStack {

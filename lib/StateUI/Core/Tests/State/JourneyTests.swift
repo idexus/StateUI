@@ -187,7 +187,7 @@ final class JourneyTests: XCTestCase {
         XCTAssertEqual(crossing(), .spring(), "and so does a move that names none")
     }
 
-    /// THE LAW RIDES THE VALUE, not the view showing it. `.motion(_:)` on an
+    /// THE LAW RIDES THE VALUE, not the view showing it. `.motionLaw(_:)` on an
     /// element says how everything that element does travels; `@State(motion:)`
     /// says how THIS value travels wherever it is shown, and it survives on the
     /// image like every other lane.

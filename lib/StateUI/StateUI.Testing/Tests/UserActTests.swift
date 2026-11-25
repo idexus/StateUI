@@ -36,7 +36,7 @@ final class UserActTests: XCTestCase {
     }
 
     func testEveryActTheWindowOffersItDoes() async throws {
-        let window = try await TestWindow(motion: .none) { EveryActPage() }
+        let window = try await TestWindow(motionLaw: .none) { EveryActPage() }
         let shown = try window.element("acts.shown")
 
         for act in Self.acts {
@@ -48,7 +48,7 @@ final class UserActTests: XCTestCase {
 
     /// A field bounded past any count of letters takes every word typed into it.
     func testAFieldBoundedPastEveryLengthTakesTheWords() async throws {
-        let window = try await TestWindow(motion: .none) { BoundlessPage() }
+        let window = try await TestWindow(motionLaw: .none) { BoundlessPage() }
         let field = try window.element("boundless.field")
 
         try await field.perform(.type("Ada"))
@@ -58,7 +58,7 @@ final class UserActTests: XCTestCase {
     /// A stepper takes a step of its own within its range - to a hundred until told otherwise - and none past an
     /// end, a failure saying why.
     func testAStepperStepsWithinItsRange() async throws {
-        let window = try await TestWindow(motion: .none) { StepperPage() }
+        let window = try await TestWindow(motionLaw: .none) { StepperPage() }
         let short = try window.element("steps.short")
         let far = try window.element("steps.far")
 
@@ -79,7 +79,7 @@ final class UserActTests: XCTestCase {
     /// A picker's choice is found by the words its user sees, not by the value behind them; words it does not offer
     /// are a failure naming them.
     func testAPickerIsChosenByTheWordsItsUserSees() async throws {
-        let window = try await TestWindow(motion: .none) { SpanPage() }
+        let window = try await TestWindow(motionLaw: .none) { SpanPage() }
         let picker = try window.element("span.picker")
 
         try await picker.perform(.choose("Week"))
@@ -93,7 +93,7 @@ final class UserActTests: XCTestCase {
     /// A day, a time and a color are picked as their controls offer them: no day the calendar's range leaves out,
     /// no time a clock does not show, and the opacity kept only where the picker chooses it.
     func testADayATimeAndAColorArePickedAsTheirControlsOfferThem() async throws {
-        let window = try await TestWindow(motion: .none) { PickingPage() }
+        let window = try await TestWindow(motionLaw: .none) { PickingPage() }
         let day = try window.element("pick.day")
         let time = try window.element("pick.time")
 
@@ -117,7 +117,7 @@ final class UserActTests: XCTestCase {
     /// A slider takes what its thumb reaches: past an end it stands at that end, value and event alike, and a value
     /// that is no number is no slide; a switch's act and a field's are no label's.
     func testAnActIsWhatTheViewsUserCanDo() async throws {
-        let window = try await TestWindow(motion: .none) { ReachPage() }
+        let window = try await TestWindow(motionLaw: .none) { ReachPage() }
         let slider = try window.element("reach.slider")
         let label = try window.element("reach.shown")
 
@@ -138,7 +138,7 @@ final class UserActTests: XCTestCase {
 
     /// The keyboard moved to a view leaves the last: each hears where it now is.
     func testTheFocusMovesFromViewToView() async throws {
-        let window = try await TestWindow(motion: .none) { FocusPage() }
+        let window = try await TestWindow(motionLaw: .none) { FocusPage() }
         let shown = try window.element("focus.shown")
 
         try await window.element("focus.first").perform(.focus)

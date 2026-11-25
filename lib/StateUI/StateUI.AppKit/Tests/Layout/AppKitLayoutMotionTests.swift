@@ -475,10 +475,10 @@ final class AppKitLayoutMotionTests: XCTestCase {
         let renderer = AppKitRenderer.running {
             VStack {
                 if opened.wrappedValue {
-                    Rectangle().id(5).transitionID(5).height(200).motion(way)
+                    Rectangle().id(5).transitionID(5).height(200).motionLaw(way)
                 } else {
                     MotionLayout([5, 6], parameters: State(wrappedValue: 0.0).projectedValue) { card in
-                        Rectangle().id(card).transitionID(card).motion(way)
+                        Rectangle().id(card).transitionID(card).motionLaw(way)
                     } placements: { _, _ in
                         [Placement(Rect(x: 40, y: 40, width: 60, height: 80)),
                          Placement(Rect(x: 110, y: 40, width: 60, height: 80), transform: .scale(0.8))]

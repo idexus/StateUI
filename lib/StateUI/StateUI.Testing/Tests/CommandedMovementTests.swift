@@ -137,7 +137,7 @@ private struct PulsingPage: View {
             Button("Save")
                 .isEnabled(!busy)
                 .visualState(.disabled) { $0.scale(0.8) }
-                .motion(glide)
+                .motionLaw(glide)
                 .accessibilityIdentifier("save")
             Text(said).accessibilityIdentifier("said")
             Button("Pulse")
@@ -163,7 +163,7 @@ private struct DescribedPage: View {
         VStack {
             Rectangle()
                 .opacity(faded ? 0.2 : 1)
-                .motion(.eased(.milliseconds(200), curve: .linear))
+                .motionLaw(.eased(.milliseconds(200), curve: .linear))
                 .accessibilityIdentifier("card")
             Button("Fade")
                 .accessibilityIdentifier("card.fade")

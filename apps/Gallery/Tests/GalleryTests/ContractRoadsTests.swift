@@ -166,11 +166,11 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a provided object replaced from below",
             closed: "Environment<ApplicationSession>().wrappedValue = ApplicationSession()",
-            open: "_ = Environment<ApplicationSession>().wrappedValue.$motion"),
+            open: "_ = Environment<ApplicationSession>().wrappedValue.$motionLaw"),
         Road(
             name: "a provided object's property lent through the environment",
             closed: "_ = Environment<ApplicationSession>().projectedValue",
-            open: "let motion: Binding<MotionLaw> = Environment<ApplicationSession>().wrappedValue.$motion; _ = motion"),
+            open: "let motion: Binding<MotionLaw> = Environment<ApplicationSession>().wrappedValue.$motionLaw; _ = motion"),
         Road(
             name: "a style asked for by a name as words",
             closed: #"_ = Text("x").style("Headline")"#,

@@ -64,13 +64,13 @@
                         Button("Back").onClicked { opened.wrappedValue = false }.id("back")
                         VStack {
                             if opened.wrappedValue {
-                                Rectangle().fill(.red).transitionID(1).width(100).height(60).motion(way)
+                                Rectangle().fill(.red).transitionID(1).width(100).height(60).motionLaw(way)
                             } else {
                                 MotionLayout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { card in
                                     Rectangle()
                                         .fill(.blue)
                                         .transitionID(card)
-                                        .motion(way)
+                                        .motionLaw(way)
                                         .onEvent(ViewContract.presentationFrameChanged) {
                                             if card == 1 { drawn.values.append($0) }
                                         }

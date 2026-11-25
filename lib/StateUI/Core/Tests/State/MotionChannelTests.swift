@@ -318,7 +318,7 @@ private struct ChannelPage: View {
                 .id("board")
             }
         }
-        .motion(Model.rule, for: model.$width)
+        .motionLaw(Model.rule, for: model.$width)
     }
 }
 

@@ -1208,7 +1208,7 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // `application.motion` and `wide` are read here, so a choice or a
+                // `application.motionLaw` and `wide` are read here, so a choice or a
                 // press builds this closure.
                 DebugInfoLabel()
 
@@ -1216,10 +1216,10 @@ enum Listings {
 
                 // One write for the whole application: every value without a
                 // motion of its own takes it.
-                Picker(Self.laws, selection: application.$motion, caption: Self.name)
+                Picker(Self.laws, selection: application.$motionLaw, caption: Self.name)
                     .horizontalAlignment(.center)
 
-                // No `.motion` here: the panel takes the application's.
+                // No `.motionLaw` here: the panel takes the application's.
                 Rectangle()
                     .fill(wide ? Palette.accent : Palette.brand)
                     .width(wide ? 300 : 120)
@@ -1406,7 +1406,7 @@ enum Listings {
             var body: some View {
                 VStack {
                     Slider($level)
-                        .motion(.eased(.milliseconds(600)))
+                        .motionLaw(.eased(.milliseconds(600)))
 
                     HStack {
                         Button("Full")
@@ -1996,13 +1996,13 @@ enum Listings {
                         // A LINE OF ITS OWN PACE, inside the panel: the change
                         // waits for it as it does for the panel.
                         .opacity(shown ? 1 : 0)
-                        .motion(.eased(.milliseconds(1400)))
+                        .motionLaw(.eased(.milliseconds(1400)))
                         // AND A PLACE THE PANEL CARRIES IT TO, which sets out
                         // only as the panel is laid out: waited for all the same.
                         .horizontalAlignment(far ? .end : .start)
                 }
                 .opacity(shown ? 1 : 0.15)
-                .motion(.eased(.milliseconds(700)))
+                .motionLaw(.eased(.milliseconds(700)))
                 .aim(panel)
 
                 HStack {
@@ -2552,7 +2552,7 @@ enum Listings {
                         // THE CARD'S TRANSITION ID: the detail and its card are drawn as one.
                         .transitionID(card.name)
                         // Slow enough to see the way.
-                        .motion(.eased(.milliseconds(600), curve: .sineInOut))
+                        .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
                         .onPanUpdated { pan in pulled(pan) }
 
                     // ITS NAME comes in as the card grows; going back, it stays
@@ -2561,7 +2561,7 @@ enum Listings {
                         .fontWeight(.semibold)
                         .horizontalAlignment(.center)
                         .transition(Transition(enter: .opacity, exit: .identity).initialAppearance(true))
-                        .motion(.eased(.milliseconds(600), curve: .sineInOut))
+                        .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
                 }
                 // THE DETAIL AS THE HAND DRAWS IT: gone back, it goes on from
                 // there into its card at the speed it had.
@@ -2672,7 +2672,7 @@ enum Listings {
                 // ONE TRANSITION ID WITH ITS DETAIL, its name: opened, the detail
                 // grows from it; back, the detail shrinks into it as its deck comes.
                 .transitionID(card.name)
-                .motion(.eased(.milliseconds(600), curve: .sineInOut))
+                .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
                 .scale(held ? 1.1 : 1)
                 // THE HAND TAKES THE CARD ITSELF once a press has stood still on it.
                 .interaction(.drag(.both, begins: .longPress))
@@ -4370,7 +4370,7 @@ enum Listings {
                         .aim(card)
                 }
                 // Slow enough to read the numbers on the way.
-                .motion(.eased(.milliseconds(1200)))
+                .motionLaw(.eased(.milliseconds(1200)))
 
                 SwitchRow("Larger", $larger)
                 SwitchRow("At the far end", $far)
@@ -5373,7 +5373,7 @@ enum Listings {
             }
             // HOW THE WIDTH TRAVELS IS SAID ONCE, FOR THE BINDING - not by the
             // panel and not by the slider, which only show it.
-            .motion(.eased(.milliseconds(500)), for: $width)
+            .motionLaw(.eased(.milliseconds(500)), for: $width)
         }
         """#,
         "GridList": #"""
@@ -5954,7 +5954,7 @@ enum Listings {
                         }
                         .verticalAlignment(.center)
                         .transition(HomeScreenSample.landing)
-                        .motion(HomeScreenSample.late)
+                        .motionLaw(HomeScreenSample.late)
 
                         // THE BAR AT ITS FOOT, coming in with the words: held, it
                         // takes the app up with the hand; pressed, it closes the app.
@@ -5970,12 +5970,12 @@ enum Listings {
                         .height(40)
                         .verticalAlignment(.end)
                         .transition(HomeScreenSample.landing)
-                        .motion(HomeScreenSample.late)
+                        .motionLaw(HomeScreenSample.late)
                         .onPanUpdated { pan in try pulled(pan) }
                         .onTapped { opened = nil }
                     }
                     .transitionID(icon.name)
-                    .motion(HomeScreenSample.opening)
+                    .motionLaw(HomeScreenSample.opening)
                 }
                 // THE APP AS THE HAND DRAWS IT: moved, and scaled about its foot,
                 // where the hand holds it. Closed, it goes on from there onto its
@@ -6049,7 +6049,7 @@ enum Listings {
                         // grows out of the square and closes onto it, the two
                         // crossing over near the square.
                         .transitionID(icon.name)
-                        .motion(HomeScreenSample.closing)
+                        .motionLaw(HomeScreenSample.closing)
                     }
 
                     Text(icon.name)
@@ -6059,7 +6059,7 @@ enum Listings {
                 // Lifted while the hand holds it, on a spring of its own that goes
                 // a little past and back.
                 .scale(lifted ? 1.18 : 1)
-                .motion(.spring(response: .milliseconds(260), damping: 0.55), .transform)
+                .motionLaw(.spring(response: .milliseconds(260), damping: 0.55), .transform)
                 // THE HAND TAKES THE ICON ITSELF once a press has stood still on
                 // it: said here, in the icon's own body, so a new order still
                 // builds no icon again.
@@ -8797,13 +8797,13 @@ enum Listings {
 
         /// One panel, either traveling at the chosen law or arriving at once.
         private func panel(travels: Bool) -> some View {
-            // `.motion` is per view: the chosen law, or `.none` to arrive at once.
+            // `.motionLaw` is per view: the chosen law, or `.none` to arrive at once.
             Rectangle()
                 .fill(warm ? Palette.accent : Palette.brand)
                 .width(wide ? 300 : 120)
                 .height(wide ? 110 : 56)
                 .horizontalAlignment(.start)
-                .motion(travels ? Self.law(law) : .none)
+                .motionLaw(travels ? Self.law(law) : .none)
         }
 
         /// The same panel with a RULE: everything travels except its size, which
@@ -8815,8 +8815,8 @@ enum Listings {
                 .width(wide ? 300 : 120)
                 .height(wide ? 110 : 56)
                 .horizontalAlignment(.start)
-                .motion(Self.law(law))
-                .motion(.none, .size)
+                .motionLaw(Self.law(law))
+                .motionLaw(.none, .size)
         }
         """#,
         "MotionLayoutSample": #"""
@@ -9694,7 +9694,7 @@ enum Listings {
                             .id(line)
                     }
                 }
-                .motion(.none)
+                .motionLaw(.none)
                 .onChanged(Int(celsius)) { old, new in
                     fired += 1
                     let arrow = new > old ? "warmer" : "colder"
@@ -11087,7 +11087,7 @@ enum Listings {
                         .isVisible(!gone.contains(row) && !atOnce.contains(row))
                         // The other half of the sample: a row told to travel at no
                         // motion goes at once, and the stack still closes over it.
-                        .motion(atOnce.contains(row) ? .none : .inherited)
+                        .motionLaw(atOnce.contains(row) ? .none : .inherited)
                     }
                 }
 
@@ -12066,7 +12066,7 @@ enum Listings {
                         .transitionID(chosen)
                         .transitionScope("pictures")
                         // Slow enough to see the way.
-                        .motion(.eased(.milliseconds(700), curve: .sineInOut))
+                        .motionLaw(.eased(.milliseconds(700), curve: .sineInOut))
                         .onTapped { self.chosen = nil }
                 } else {
                     HStack {
@@ -12080,7 +12080,7 @@ enum Listings {
                                 // is drawn at that moment.
                                 .transitionID(item)
                                 .transitionScope("pictures")
-                                .motion(.eased(.milliseconds(700), curve: .sineInOut))
+                                .motionLaw(.eased(.milliseconds(700), curve: .sineInOut))
                                 .onTapped { chosen = item }
                         }
                     }
@@ -12140,7 +12140,7 @@ enum Listings {
                 .fill(tints[index])
                 .transitionID(index)
                 .transitionScope("tiles")
-                .motion(.spring(response: .milliseconds(480), damping: 0.78))
+                .motionLaw(.spring(response: .milliseconds(480), damping: 0.78))
         }
         """#,
         "ShortList": #"""
@@ -14246,7 +14246,7 @@ enum Listings {
                         .transition(.symmetric(Self.effect(way)))
                         // UNDER ITS OWN MOTION, whatever carries the notes
                         // below it to their new places.
-                        .motion(.spring(response: .milliseconds(450), damping: 0.7))
+                        .motionLaw(.spring(response: .milliseconds(450), damping: 0.7))
                     }
                 }
 
@@ -14292,7 +14292,7 @@ enum Listings {
                         .transition(Transition(
                             enter: .opacity.combined(with: .translation(y: -12)),
                             exit: .opacity.combined(with: .translation(y: 12))))
-                        .motion(.eased(.milliseconds(900), curve: .sineInOut))
+                        .motionLaw(.eased(.milliseconds(900), curve: .sineInOut))
                 }
             }
         }
@@ -14474,9 +14474,9 @@ enum Listings {
 
                     // THE SAME STATES, ARRIVING, so the two can be held down side by
                     // side: a visual state travels under the control's own motion, and
-                    // `.motion(.none)` is what none of it looks like.
+                    // `.motionLaw(.none)` is what none of it looks like.
                     Button(enabled ? "Hold me too" : "Disabled")
-                        .motion(.none)
+                        .motionLaw(.none)
                         .visualState(.pressed) { $0.background(Palette.brand) }
                         .visualState(.disabled) { $0
                             .background(Palette.outline)

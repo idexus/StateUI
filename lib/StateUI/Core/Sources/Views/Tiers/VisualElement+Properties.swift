@@ -7,7 +7,7 @@ extension VisualElementProperties {
     /// Showing and hiding animate: a view being hidden fades out before it
     /// goes, one being shown fades in, so two views swapped in one place
     /// cross-fade. A view on its way out answers no touch. A view described for
-    /// the first time is simply shown or not; `.motion(.none)` makes the change
+    /// the first time is simply shown or not; `.motionLaw(.none)` makes the change
     /// immediate.
     public func isVisible(_ value: Bool) -> Modified { setValue(VisualElementContract.isVisible, value) }
 

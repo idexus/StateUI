@@ -32,7 +32,7 @@ private struct BoardPage: View {
             }
             .layoutBodies(.onChange(response: .milliseconds(160)))
         }
-        .motion(.eased(.milliseconds(200), curve: .linear))
+        .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .aim(BoardBench.scope)
     }
 }

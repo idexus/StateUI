@@ -121,8 +121,8 @@ final class MotionTests: XCTestCase {
     func testAViewToldToStayStillDoesNot() {
         let renders = Renders()
 
-        renders.render(ZStack { Text("x") }.opacity(1).motion(.none).id("p").node)
-        let patch = renders.render(ZStack { Text("x") }.opacity(0.25).motion(.none).id("p").node)
+        renders.render(ZStack { Text("x") }.opacity(1).motionLaw(.none).id("p").node)
+        let patch = renders.render(ZStack { Text("x") }.opacity(0.25).motionLaw(.none).id("p").node)
 
         XCTAssertEqual(patch.props[.opacity], .number(0.25))
         XCTAssertTrue(patch.transitions.isEmpty)
@@ -137,7 +137,7 @@ final class MotionTests: XCTestCase {
             VStack {
                 ZStack { Text("x") }.opacity(opacity).id("inner")
             }
-            .motion(.none)
+            .motionLaw(.none)
             .id("outer")
             .node
         }
@@ -164,8 +164,8 @@ final class MotionTests: XCTestCase {
 
         let renders = Renders()
 
-        renders.render(Panel(fade: 1).motion(.none).id("p").node)
-        let patch = renders.render(Panel(fade: 0.25).motion(.none).id("p").node)
+        renders.render(Panel(fade: 1).motionLaw(.none).id("p").node)
+        let patch = renders.render(Panel(fade: 0.25).motionLaw(.none).id("p").node)
 
         XCTAssertEqual(patch.props[.opacity], .number(0.25))
         XCTAssertTrue(patch.transitions.isEmpty, "the view was told to stay still")
@@ -255,7 +255,7 @@ final class MotionTests: XCTestCase {
         XCTAssertNil(plain.motion, "a layout that agrees says nothing")
 
         let told = renders.render(
-            VStack { Text("x") }.motion(.none).id("s").node)
+            VStack { Text("x") }.motionLaw(.none).id("s").node)
 
         XCTAssertEqual(told.motion?.motion, MotionLaw.none)
 
@@ -281,19 +281,19 @@ final class MotionTests: XCTestCase {
         let renders = Renders()
 
         XCTAssertEqual(
-            renders.render(Text("x").motion(.none).id("l").node).motion?.motion,
+            renders.render(Text("x").motionLaw(.none).id("l").node).motion?.motion,
             MotionLaw.none)
     }
 
     /// A VISUAL STATE's values cross as the control's own: under the
-    /// application's motion, and at once under `.motion(.none)`.
+    /// application's motion, and at once under `.motionLaw(.none)`.
     func testAVisualStatesValuesTravelAsTheControlsOwn() {
         func button(_ enabled: Bool, still: Bool) -> Node {
             let base = Button("Save")
                 .isEnabled(enabled)
                 .visualState(.disabled) { $0.background(Color(hex: 0xCCCCCC)) }
 
-            return (still ? base.motion(.none) : base).id("b").node
+            return (still ? base.motionLaw(.none) : base).id("b").node
         }
 
         let traveling = Renders()
@@ -310,14 +310,14 @@ final class MotionTests: XCTestCase {
     /// A VISUAL STATE LEFT TAKES ITS VALUES AWAY UNDER THE SAME MOTION: a value
     /// only the state stated - a scale while held down - is taken away with a
     /// motion beside it, for the host to travel it back to its rest; under
-    /// `.motion(.none)` it goes at once.
+    /// `.motionLaw(.none)` it goes at once.
     func testAValueAStateTakesAwayTravelsBack() {
         func button(_ enabled: Bool, still: Bool) -> Node {
             let base = Button("Save")
                 .isEnabled(enabled)
                 .visualState(.disabled) { $0.scale(0.9) }
 
-            return (still ? base.motion(.none) : base).id("b").node
+            return (still ? base.motionLaw(.none) : base).id("b").node
         }
 
         let traveling = Renders()
@@ -343,7 +343,7 @@ final class MotionTests: XCTestCase {
             ZStack { Text("x") }
                 .width(width)
                 .background(color)
-                .motion(.none, .size)
+                .motionLaw(.none, .size)
                 .id("p")
                 .node
         }
@@ -364,7 +364,7 @@ final class MotionTests: XCTestCase {
                 .width(wide ? 300 : 120)
                 .cornerRadius(wide ? 28 : 8)
                 .lineWidth(wide ? 4 : 1)
-                .motion(.none, still)
+                .motionLaw(.none, still)
                 .id("p")
                 .node
         }
@@ -393,7 +393,7 @@ final class MotionTests: XCTestCase {
             ZStack { Text("x") }
                 .opacity(fade)
                 .width(width)
-                .motion(own, .opacity)
+                .motionLaw(own, .opacity)
                 .id("p")
                 .node
         }
@@ -414,8 +414,8 @@ final class MotionTests: XCTestCase {
         func panel(_ width: Double) -> Node {
             ZStack { Text("x") }
                 .width(width)
-                .motion(.none, .size)
-                .motion(.eased(.milliseconds(500)), .width)
+                .motionLaw(.none, .size)
+                .motionLaw(.eased(.milliseconds(500)), .width)
                 .id("p")
                 .node
         }
@@ -432,7 +432,7 @@ final class MotionTests: XCTestCase {
         let renders = Renders()
 
         let patch = renders.render(
-            VStack { Text("x") }.motion(.none, .size).id("s").node)
+            VStack { Text("x") }.motionLaw(.none, .size).id("s").node)
 
         XCTAssertEqual(patch.lanes, .place, "the corner travels; the sides arrive")
     }
