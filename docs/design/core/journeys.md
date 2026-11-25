@@ -215,6 +215,12 @@ lanes on as one run, and a lane the move leaves alone travels on as it was
 (host/motion.md, a channel lane by lane). A given motion is that move's alone:
 the next write that names none lays the value's own back with its destination.
 
+A movement reaches its state's storage once. A field of a model is caught up
+with its model each time it is reached; reached again between the destination
+laid and the model told, it would be put back where the model still stands,
+and the write that put it there would lay the state's own motion over the
+movement's (`ObservedPartTests.testAMovementOfAModelsFieldKeepsItsOwnMotion`).
+
 ## A movement's result
 
 Every movement ends once, and `MotionRun.result()` answers how:
@@ -314,10 +320,29 @@ started belongs to no earlier change.
 
 ## Stopping
 
-`stop()` raises the stop counter, leaving the value where the animation stood;
-the host ends the run, makes that its destination and answers the waiter
-`.stopped`. The color pair the state kept is let go: the value stands at a
-color between two, which no pair names. A state with no channel is unaffected.
+A stop ends a movement where the state's views last stood, and the state
+takes that value before anything is told to stop:
+
+```text
+  the numbers that move          value differs from destination, or a speed is left
+      none                    -> nothing is written: a state at rest is left alone
+  the state as it would stand    those numbers bound for where they stand, still
+      it refuses that value   -> thrown, and the movement goes on
+      derived, no way back    -> thrown, and the movement goes on
+      derived, a way back     -> its sources take what the value makes of them
+  laid                           value, destination and speed of those numbers, and the
+                                 stop counter - the lanes named are the ones that stop
+```
+
+The host puts the named lanes where the state took them and answers their
+waiter `.stopped` ([a stop](../host/motion.md#a-stop)); a number that was not
+moving is not named, so its lane, a hand on it and a run beside it are left
+as they are. A model may take another value than it was handed - a setter
+that keeps tenths: the movement ends on what the model holds, its setter run
+once. A stop sent through an aim throws what the state refuses
+(`.notPerformed`); `journey.stop()` says it instead. The color pair the state
+kept is let go: the value stands at a color between two, which no pair names.
+A state with no channel is unaffected.
 
 ## Writing the parts
 

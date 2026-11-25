@@ -35,7 +35,10 @@ public struct Journey<Value: Walked> {
     init(of state: Binding<Value>) { self.state = state }
 
     /// The image the host shows the state on, where it has a channel there.
-    private var shownImage: HostStorage? {
+    private var shownImage: HostStorage? { Self.shown(storage) }
+
+    /// The image of `storage` the host shows a journey on; nil where nothing shows it.
+    private static func shown(_ storage: State<Value>.Storage) -> HostStorage? {
         guard storage.journeyed, let image = storage.image, image.hasChannel else { return nil }
 
         return image
@@ -149,6 +152,11 @@ public struct Journey<Value: Walked> {
     private func send(to target: Value, under motion: Motion?) -> MotionRun {
         guard HandlerRun.admits("a movement") else { return MotionRun(ended: .notStarted(.inactiveOwner)) }
 
+        // Reached once: a model's field is caught up with its model each time it is reached, and between the
+        // destination laid and the model told that would put the field back where the model still stands.
+        // Design: docs/design/core/journeys.md#moving-and-waiting
+        let storage = storage
+
         // An engine's state takes no motion: refused before anything is written.
         let engineAnimates = storage.law.kind == .custom
         if engineAnimates, motion != nil { return MotionRun(ended: .notStarted(.incompatibleAnimator)) }
@@ -179,7 +187,7 @@ public struct Journey<Value: Walked> {
         }
 
         // Nothing shows it: the destination is written, and nothing moves.
-        guard let image = shownImage, let lanes = storage.journeyLanes else {
+        guard let image = Self.shown(storage), let lanes = storage.journeyLanes else {
             if !derived { state.wrappedValue = target }
             let carriedWhole = storage.carried && !storage.journeyed
             return MotionRun(ended: .notStarted(carriedWhole ? .unsupportedValue : .noReceiver))
@@ -244,18 +252,72 @@ public struct Journey<Value: Walked> {
     }
 
     /// Stops a movement where it stands; whoever waits on it hears `.stopped`.
-    /// A value that was not moving, or that nothing shows, is unaffected.
+    /// A value that was not moving, or that nothing shows, is unaffected - and so
+    /// is one the state refuses to stand at, which is said.
     public func stop() {
-        guard HandlerRun.admits("a stop"), shownImage != nil, let standing = storage.journeyLanes else { return }
+        do { try halt() } catch { complain("\(error)") }
+    }
+
+    /// Stops the movement of `lanes` - of every number where none is named - where the host last showed them:
+    /// the state takes that value first, as the program's, so one it refuses, or a derived state with no way
+    /// back, throws and the movement goes on. Numbers at rest are left alone, and nothing is written for them.
+    /// Design: docs/design/core/journeys.md#stopping
+    func halt(_ lanes: [Int]? = nil) throws {
+        // Reached once, as a movement's is.
+        let storage = storage
+        guard HandlerRun.admits("a stop"), Self.shown(storage) != nil, let standing = storage.journeyLanes
+        else { return }
         // An engine's movement is the engine's to stop: the host walks nothing of it.
         guard storage.law.kind != .custom else { return storage.stopTheEngine() }
+        guard case .lanes(var numbers) = standing.carried(in: .current) else { return }
 
-        var stopping = standing
+        let width = Value.lanes
+        let moving = (lanes ?? Array(0..<width)).filter {
+            numbers[$0] != numbers[width + $0] || numbers[width * 2 + $0] != 0
+        }
+        guard !moving.isEmpty else { return }
 
-        // The waiter's id stays on the image: the host needs it to answer.
-        stopping.stopped += 1
+        for lane in moving {
+            numbers[width + lane] = numbers[lane]
+            numbers[width * 2 + lane] = 0
+        }
+        numbers[JourneyLanes<Value>.range(of: .stopped).lowerBound] += 1
+        guard let stopping = JourneyLanes<Value>(carried: .lanes(numbers)) else { return }
 
-        storage.lay([.stopped], of: stopping, forcing: JourneyLanes<Value>.mask(of: .stopped))
+        let name = storage.origin ?? "a state"
+        guard storage.admits(stopping.destination) else {
+            throw StateUIError.notPerformed(act: "stop", reason: "`\(name)` refuses the value it stands at")
+        }
+        if let conversion = storage.conversion {
+            switch conversion.writeBack(stopping.destination, origin: .program) {
+            case .landed: break
+            case .readOnly:
+                throw StateUIError.notPerformed(act: "stop", reason: "`\(name)` is derived with no way back")
+            case .refused(let why):
+                throw StateUIError.notPerformed(act: "stop", reason: why)
+            }
+        }
+
+        // The lanes named are the ones that stop: the host puts them where the state took them.
+        let named = moving.reduce(into: JourneyLanes<Value>.mask(of: .stopped)) { mask, lane in
+            mask |= HostStorage.bit(of: lane) | HostStorage.bit(of: width + lane)
+                | HostStorage.bit(of: width * 2 + lane)
+        }
+        storage.lay([.value, .destination, .velocity, .stopped], of: stopping, forcing: named)
+        storage.moved(to: stopping.destination)
         storage.stoppedWhereItStands()
+
+        // A model may take another value than it was handed: the movement ends on what it holds.
+        guard case .lanes(var held)? = storage.journeyLanes?.carried(in: .current),
+              moving.contains(where: { held[width + $0] != numbers[width + $0] })
+        else { return }
+
+        for lane in moving {
+            held[lane] = held[width + lane]
+            held[width * 2 + lane] = 0
+        }
+        if let landing = JourneyLanes<Value>(carried: .lanes(held)) {
+            storage.lay([.value, .velocity], of: landing, forcing: named)
+        }
     }
 }

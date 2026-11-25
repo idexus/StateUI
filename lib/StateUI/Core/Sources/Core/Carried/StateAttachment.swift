@@ -72,8 +72,8 @@ struct StateMover {
     /// `motion`, `.inherited` for the state's rule.
     let move: (_ value: Any, _ crossing: PropValue?, _ motion: Motion) -> MotionRun
 
-    /// Stops the state's movement where it stands.
-    let stop: () -> Void
+    /// Stops the state's movement where it stands, the state taking that value first: thrown where it will not.
+    let stop: () throws -> Void
 
     /// What moves the state `state` lends, the host walking it.
     init<Value: Walked>(walking state: Binding<Value>) {
@@ -83,7 +83,7 @@ struct StateMover {
             }
             return motion.kind == .inherited ? state.journey.move(to: target) : state.journey.move(to: target, motion)
         }
-        stop = { state.journey.stop() }
+        stop = { try state.journey.halt() }
     }
 
     /// What moves the state `state` lends where the host carries it as it stands: put there at once, with no

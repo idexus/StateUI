@@ -33,12 +33,14 @@ extension Aim {
     }
 
     /// Stops the movement of one property of the aimed view where the view shows it; the movement ends
-    /// `.stopped`, and the property stands there - the state too, where a state drives the property. Nothing
-    /// happens where no movement of it is under way.
+    /// `.stopped`, and the property stands there. Where a state drives the property the state takes that
+    /// value first, and every view showing it stops with it. Nothing happens, and nothing is written, where
+    /// no movement of it is under way.
     ///
     /// - Parameter key: the property, a key of `PresentationKeys`.
-    /// - Throws: where the aim is on no view or on two, where its view left, and `CancellationError` in a
-    ///   run that was superseded.
+    /// - Throws: where the aim is on no view or on two, where its view left, where the state driving the
+    ///   property refuses the value it stands at or is a conversion's result with no way back - the movement
+    ///   goes on - and `CancellationError` in a run that was superseded.
     public func stop<Value>(_ key: KeyPath<PresentationKeys<Target>, MovingKey<Value>>) throws {
         try Renderer.shared.stop(aimedThrough: box, PresentationKeys<Target>()[keyPath: key])
     }

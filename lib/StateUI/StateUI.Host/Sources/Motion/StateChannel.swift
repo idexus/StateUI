@@ -102,12 +102,27 @@ final class StateChannel {
         let changedCompletion = names((width * 3) + 3)
         let changedStop = names((width * 3) + 4)
 
-        // A lane a hand holds stays under the hand: where the program sent it waits for the hand to let go.
+        // A stop that names lanes stops those alone, where the program says they stand; one that names none
+        // stops every lane where it stands.
+        // Design: docs/design/host/motion.md#a-stop
+        let stopsNamed = changedStop && !values.isEmpty
+        var usesCompletion = changedCompletion
+
+        // A lane a hand holds stays under the hand: where the program sent it waits for the hand to let go, and
+        // a stop of it lets what waited go.
         if !held.isEmpty {
             for lane in Set(values + destinations).sorted() where held[lane] != nil {
-                deferred[lane] = incoming.destination[lane]
-                destination[lane] = incoming.destination[lane]
-                if changedCompletion { deferredCompletion = incoming.completion }
+                if stopsNamed {
+                    deferred[lane] = nil
+                } else {
+                    deferred[lane] = incoming.destination[lane]
+                    destination[lane] = incoming.destination[lane]
+                    if changedCompletion { deferredCompletion = incoming.completion }
+                }
+            }
+            if stopsNamed, deferred.isEmpty, let waiting = deferredCompletion {
+                deferredCompletion = nil
+                emit(self, nil, [JourneyCompletion(id: waiting, outcome: .stopped)], .program)
             }
             values.removeAll { held[$0] != nil }
             destinations.removeAll { held[$0] != nil }
@@ -115,12 +130,19 @@ final class StateChannel {
         }
 
         if changedStop {
-            let free = all.filter { held[$0] == nil }
+            let stopping = stopsNamed ? values : all.filter { held[$0] == nil }
             sample(now: now, emit: emit)
-            halt(free, as: .stopped, emit: emit)
-            for lane in free {
+            halt(stopping, as: .stopped, emit: emit)
+            // Put before anything is said: what the core hears of a stopped lane is where it stopped.
+            for lane in stopping {
+                if stopsNamed { value[lane] = incoming.value[lane] }
                 destination[lane] = value[lane]
                 velocity[lane] = 0
+            }
+            // A movement sent and stopped before the host heard of it never began: its waiter hears the stop.
+            if stopsNamed, changedCompletion, let unheard = incoming.completion {
+                usesCompletion = false
+                emit(self, nil, [JourneyCompletion(id: unheard, outcome: .stopped)], .program)
             }
             motion = incoming.motion
             stopped = incoming.stopped
@@ -144,7 +166,7 @@ final class StateChannel {
                 destinations,
                 at: incoming,
                 stated: velocities,
-                usesCompletion: changedCompletion,
+                usesCompletion: usesCompletion,
                 now: now,
                 reducesMotion: reducesMotion,
                 emit: emit)

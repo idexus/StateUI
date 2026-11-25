@@ -282,7 +282,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   another kind of view, a value of another type, a measurement and an end of a range do not compile. A property a
   state drives - `.width($width)` - is moved through that state: the destination is written, as the program's, and
   every view showing the state travels there together under the binding's rule, so the movement's result is the
-  shared one; `stop` stops them all. A control's value has its key too - `\.value` of a slider or a stepper,
+  shared one. `stop` stops them all where they last stood, the state holding that value as the call returns; it
+  throws, and the movement goes on, where the state refuses that value or is a conversion's result with no way
+  back, and a state at rest is left alone. `journey.stop()` stops the same way and says what it would throw. A control's value has its key too - `\.value` of a slider or a stepper,
   `\.scrollOffset` of a scroll view, `\.parameters` of a motion layout in the layout's own type (`ParameterLayout`).
   A state the host shows as it stands is put there at once, `.reached(.immediate(.notInterpolated))`; a conversion
   with no way back answers `.notStarted(.readOnlyDerived)`, a value the state cannot hold

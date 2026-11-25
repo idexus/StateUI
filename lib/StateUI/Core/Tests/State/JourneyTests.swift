@@ -101,10 +101,11 @@ final class JourneyTests: XCTestCase {
     }
 
     /// A WRITE LAYS ONLY ITS PART. A color read back through its type is eight
-    /// bits a channel, and the host reports lanes between them: a stop or a move
-    /// that laid the whole journey again would say the value and the speed moved,
-    /// and the host would start over from them - Stop in the Gallery's At the same
-    /// time let the wash travel on to where it had been going.
+    /// bits a channel, and the host reports lanes between them: a move that laid
+    /// the whole journey again would say the value and the speed moved, and the
+    /// host would start over from them. A stop names the lanes it stops - where
+    /// they stand, where they are bound, which is there, and a still speed - so
+    /// the host has nowhere left to travel on to.
     func testAJourneyWriteLaysOnlyItsPart() throws {
         let wash = State(wrappedValue: Color(hex: 0x7C3AED))
         Renders().render(Rectangle().background(wash.projectedValue).node)
@@ -113,22 +114,35 @@ final class JourneyTests: XCTestCase {
         typealias Lanes = JourneyLanes<Color>
 
         // The host reports a frame on its way: lanes no eight bits say.
-        guard case .lanes(var lanes) = board.read(image, lanes: Lanes.lanes) else { return XCTFail("no journey") }
-        for lane in Lanes.range(of: .value).lowerBound..<Lanes.range(of: .velocity).upperBound
-        where !Lanes.range(of: .destination).contains(lane) {
-            lanes[lane] += 0.0137
+        func frame() {
+            guard case .lanes(var lanes) = board.read(image, lanes: Lanes.lanes) else { return XCTFail("no journey") }
+            for lane in Lanes.range(of: .value).lowerBound..<Lanes.range(of: .velocity).upperBound
+            where !Lanes.range(of: .destination).contains(lane) {
+                lanes[lane] += 0.0137
+            }
+            board.told(
+                StateImage.bytes(of: .lanes(lanes)), mask: Lanes.mask(of: .value) | Lanes.mask(of: .velocity), to: image)
         }
-        board.told(StateImage.bytes(of: .lanes(lanes)), mask: Lanes.mask(of: .value) | Lanes.mask(of: .velocity), to: image)
 
-        let beforeStop = image.pendingMask
-        wash.projectedValue.journey.stop()
-        XCTAssertEqual(image.pendingMask & ~beforeStop, Lanes.mask(of: .stopped), "a stop lays its counter alone")
-
+        frame()
         let beforeMove = image.pendingMask
         wash.projectedValue.journey.move(to: Color(hex: 0xEA580C), .eased(.milliseconds(400)))
         let moved = image.pendingMask & ~beforeMove
         XCTAssertEqual(moved & (Lanes.mask(of: .value) | Lanes.mask(of: .velocity)), 0, "a move leaves the value and the speed")
         XCTAssertNotEqual(moved & Lanes.mask(of: .destination), 0, "and lays where it goes")
+
+        _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
+        frame()
+        _ = Renderer.shared.hostCycle(now: 16, reducesMotion: false)
+        wash.projectedValue.journey.stop()
+        let stopped = Lanes.mask(of: .value) | Lanes.mask(of: .destination) | Lanes.mask(of: .velocity)
+            | Lanes.mask(of: .stopped)
+        XCTAssertEqual(image.pendingMask, stopped, "a stop names the lanes it stops and its counter")
+        guard case .lanes(let lanes) = board.read(image, lanes: Lanes.lanes) else { return XCTFail("no journey") }
+        XCTAssertEqual(
+            Array(lanes[Lanes.range(of: .destination)]), Array(lanes[Lanes.range(of: .value)]),
+            "bound for where it stands: the host travels on to nowhere")
+        XCTAssertEqual(Array(lanes[Lanes.range(of: .velocity)]), [0, 0, 0, 0])
     }
 
     /// A MOVE LAYS ONLY THE LANES IT CHANGES, so the host leaves another lane's travel as it was; a move to where

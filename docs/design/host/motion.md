@@ -83,6 +83,30 @@ holds where the program sent it (`deferred`) with that write's waiter, shows
 it as the destination, and sends the lane there under the state's own law
 once the hand lets go. A stop ends the runs of the lanes no hand holds.
 
+## A stop
+
+The program stops a state's movement by a change that raises the state's stop
+counter. What else the change names says which lanes stop:
+
+```text
+  the counter alone                 every lane no hand holds stops where it stands now,
+                                    and is bound for there
+  the counter and lanes' values     those lanes alone stop, put where the change says they
+                                    stand; every other lane travels on, and a hand keeps
+                                    the lanes it holds
+```
+
+The core sends the second form: it stops a state where its views last stood,
+after the state took that value, so the lanes land on what the state holds
+and no other ([stopping](../core/journeys.md#stopping)). A run a stop cuts
+short answers its waiter `.stopped` once and goes on with the lanes it keeps.
+
+Two movements have no run to cut. A movement the same change brought - sent
+and stopped before the host heard of it - never begins: its waiter hears
+`.stopped`. A movement waiting under a hand that defers the program's writes
+is let go the same way, `.stopped`, and the lane stays under the hand, which
+sends it where it will as it lets go.
+
 ## Described motion
 
 A patch can describe how a property of an element moves to its new value.

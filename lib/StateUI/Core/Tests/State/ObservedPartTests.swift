@@ -363,6 +363,21 @@ final class ObservedPartTests: XCTestCase {
         XCTAssertEqual(held(ties.field, as: String.self), "heard", "and the new model is heard")
     }
 
+    /// A MOVEMENT OF A MODEL'S FIELD TRAVELS UNDER THE MOTION IT WAS SENT WITH, and its setter runs once: the field
+    /// is not put back where the model still stood between the destination laid and the model told.
+    func testAMovementOfAModelsFieldKeepsItsOwnMotion() throws {
+        let (player, renders) = (State(Player(progress: 0.2)), Renders())
+        let ties = try form(over: player, Counts(), renders)
+        let sent = Motion.eased(.milliseconds(300), curve: .linear)
+
+        let run = player.projectedValue.progress.journey.move(to: 0.6, sent)
+
+        XCTAssertNil(run.outcome)
+        XCTAssertEqual(journey(ties.slider)?.motion, sent, "the movement's own motion was laid over")
+        XCTAssertEqual(journey(ties.slider)?.destination, 0.6)
+        XCTAssertEqual(player.wrappedValue.writes.progress, 1)
+    }
+
     /// ANOTHER MODEL ENDS THE OLD ONE'S MOVEMENT AS DETACHED - where the new model stands exactly where the old
     /// one was going, too: nothing of the value differs, only whose it is.
     func testAnotherModelEndsTheOldOnesMovementDetached() throws {

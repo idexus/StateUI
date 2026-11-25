@@ -34,10 +34,11 @@ extension Renderer {
     }
 
     /// Stops the movement of the property `key` names where the host shows it - the state's, where a state
-    /// drives the property; nothing where none is under way.
+    /// drives the property, which takes the value it stops at or refuses the stop; nothing where none is under
+    /// way.
     func stop<Value>(aimedThrough box: AimBox, _ key: MovingKey<Value>) throws {
         let (node, place) = try aimed(box, for: "stop")
-        if let mover = node.movers[key.property] { return mover.stop() }
+        if let mover = node.movers[key.property] { return try mover.stop() }
         guard let targets = node.targets else { return }
 
         targets.stop(key.property)

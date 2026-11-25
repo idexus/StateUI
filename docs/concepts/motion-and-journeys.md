@@ -414,11 +414,23 @@ stand as they did.
 
 ## Stop and snap
 
-`stop()` keeps the standing value and ends the movement `.stopped`.
-`snap(to:)` synchronously makes the standing value and destination equal and
-zeros velocity. It is the right operation for a measurement or report that was
-observed rather than chosen as a destination. On a state nothing shows, a snap
-is a plain write and a stop changes nothing.
+`stop()` ends the movement `.stopped` where its views last stood, and the
+state holds that value as the call returns. `snap(to:)` synchronously makes
+the standing value and destination equal and zeros velocity. It is the right
+operation for a measurement or report that was observed rather than chosen as
+a destination. On a state nothing shows, a snap is a plain write and a stop
+changes nothing; a state at rest is left alone by a stop.
+
+A stop through an aim, `try bar.stop(\.width)` on a property a state drives,
+is the same stop, and it throws where the state will not stand there:
+
+| Where | `stop` |
+| --- | --- |
+| the state moves | every view of it stands where it stood, the state holds that value, and the movement ends `.stopped` |
+| the state is at rest | nothing is written |
+| the state refuses the value it stands at | throws, and the movement goes on |
+| the state is a conversion's result | its sources take what the stopped value makes of them by `back:`; with none it throws, and the movement goes on |
+| a movement was sent in the same turn | it never begins, and ends `.stopped` |
 
 ## A throw
 

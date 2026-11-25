@@ -117,13 +117,13 @@ extension StateChannel {
     var heldLanes: [Int] { held.keys.sorted() }
 
     /// The lanes a hand holds that a program's write naming `changed` takes from it: those whose hand does not
-    /// wait for it.
+    /// wait for it. A stop that names no lane takes every one; one that names lanes takes those alone.
     func interrupted(by changed: UInt64) -> [Int] {
         guard held.values.contains(false) else { return [] }
 
         let width = value.count
         func names(_ lane: Int) -> Bool { changed & (UInt64(1) << UInt64(min(lane, 63))) != 0 }
-        let stops = names((width * 3) + 4)
-        return held.keys.sorted().filter { held[$0] == false && (stops || names($0) || names(width + $0)) }
+        let stopsAll = names((width * 3) + 4) && !(0..<width).contains(where: names)
+        return held.keys.sorted().filter { held[$0] == false && (stopsAll || names($0) || names(width + $0)) }
     }
 }

@@ -48,6 +48,15 @@ final class BoundMovementTests: XCTestCase {
         return try XCTUnwrap(Renderer.shared.rendered.flatMap(find), "nothing stands under \(id)")
     }
 
+    /// The host shows `state` at `value` on its way: a frame's report, as its channel says it.
+    private func shown<Value: Walked>(_ state: Binding<Value>, at value: Value) throws {
+        let image = try XCTUnwrap(state.storage.walkedImage())
+        var lanes = try XCTUnwrap(state.storage.journeyLanes)
+        lanes.value = value
+        Renderer.shared.board.told(
+            StateImage.bytes(of: lanes.carried(in: .current)), mask: JourneyLanes<Value>.mask(of: .value), to: image)
+    }
+
     private let eased = Motion.eased(.milliseconds(260), curve: .linear)
     private let opacity = VisualElementContract.opacity.token
     private let value = RangeElementContract.value.token
@@ -91,15 +100,66 @@ final class BoundMovementTests: XCTestCase {
         XCTAssertEqual(model.fade, 0.6)
     }
 
-    /// `STOP` STOPS THE STATE'S MOVEMENT: the host is told to stop the journey every view of the state shows.
-    func testStopStopsTheStatesMovement() throws {
+    // MARK: - A stop
+
+    /// `STOP` STOPS THE STATE'S MOVEMENT WHERE THE HOST LAST SHOWED IT: the state takes that value at once, and
+    /// the host is told the number stands there, bound nowhere else.
+    func testStopStopsTheStatesMovementWhereItStands() throws {
         try model.panel.move(\.opacity, to: 0.2, eased)
+        try shown(model.$fade, at: 0.6)
         let before = try XCTUnwrap(model.$fade.storage.journeyLanes).stopped
 
         try model.panel.stop(\.opacity)
 
-        XCTAssertEqual(model.$fade.storage.journeyLanes?.stopped, before + 1)
+        XCTAssertEqual(model.fade, 0.6, "the state takes where its views stood")
+        let lanes = try XCTUnwrap(model.$fade.storage.journeyLanes)
+        XCTAssertEqual(lanes.value, 0.6)
+        XCTAssertEqual(lanes.destination, 0.6, "bound for where it stands")
+        XCTAssertEqual(lanes.stopped, before + 1)
         XCTAssertNil(try standing("panel").targets)
+    }
+
+    /// A STOP OF A PROPERTY AT REST WRITES NOTHING: no counter raised, no message asked for.
+    func testAStopOfAPropertyAtRestWritesNothing() throws {
+        let before = try XCTUnwrap(model.$fade.storage.journeyLanes)
+
+        try model.panel.stop(\.opacity)
+
+        XCTAssertEqual(model.$fade.storage.journeyLanes, before)
+        XCTAssertFalse(Renderer.shared.needsRender)
+    }
+
+    /// A STOP THE STATE WILL NOT TAKE THROWS, AND THE MOVEMENT GOES ON: the value its views stand at is refused,
+    /// so the state keeps where it is going and nothing is told to stop.
+    func testAStopTheStateRefusesThrowsAndTheMovementGoesOn() throws {
+        let run = try model.panel.move(\.opacity, to: 0.2, eased)
+        try shown(model.$fade, at: 0.6)
+        let before = try XCTUnwrap(model.$fade.storage.journeyLanes)
+        model.$fade.storage.refuses = { $0 == 0.6 ? "bound.fade will not stand at 0.6" : nil }
+
+        XCTAssertThrowsError(try model.panel.stop(\.opacity))
+
+        XCTAssertEqual(model.fade, 0.2)
+        XCTAssertNil(run.outcome, "the movement goes on")
+        XCTAssertEqual(model.$fade.storage.journeyLanes, before)
+    }
+
+    /// A STOP OF A CONVERSION'S RESULT GOES BACK TO ITS SOURCE: with no way back it throws and the source stands,
+    /// with one the source takes what the stopped value makes of it.
+    func testAStopOfAConversionsResultGoesBackToItsSource() throws {
+        model.level = 0.9
+        message()
+        let width = try XCTUnwrap(model.barWidth), span = try XCTUnwrap(model.rodWidth)
+        XCTAssertEqual(width.storage.journeyLanes?.destination, 260, "the result is on its way")
+
+        try shown(width, at: 200)
+        XCTAssertThrowsError(try model.bar.stop(\.width), "no way back")
+        XCTAssertEqual(model.level, 0.9, "the source stands")
+
+        try shown(span, at: 200)
+        try model.rod.stop(\.width)
+        XCTAssertEqual(model.level, 0.6, accuracy: 0.000_1, "written back: (200 - 80) / 200")
+        XCTAssertEqual(span.storage.journeyLanes?.destination, 200)
     }
 
     /// A CONTROL'S VALUE MOVES WITH THE STATE IT SHOWS, and by itself where it shows none: a slider on a state
@@ -290,6 +350,14 @@ private final class Model {
     let skin = Aim(VStack.self)
     let coat = Aim(VStack.self)
     let board = Aim(MotionLayout<[Int], Int, Orbit>.self)
+
+    /// The conversions' results the page shows, as its body last made them.
+    var barWidth: Binding<Double>?
+    var rodWidth: Binding<Double>?
+
+    func made(_ bar: Binding<Double>, _ rod: Binding<Double>) {
+        (barWidth, rodWidth) = (bar, rod)
+    }
 }
 
 @MainActor private var held = Model()
@@ -304,6 +372,7 @@ private struct BoundPage: View {
         let width = model.$level.convert { 80 + 200 * $0 }
         let span = model.$level.convert({ 80 + 200 * $0 }, back: { ($0 - 80) / 200 })
         let skin = model.$night.convert { Material.color($0 ? .black : .white) }
+        let _ = model.made(width, span)
         let coat = model.$night.convert({ Material.color($0 ? .black : .white) }, back: { $0 == .color(.black) })
 
         VStack {

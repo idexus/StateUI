@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
@@ -75,14 +76,89 @@ final class BoundMovementCycleTests: XCTestCase {
         XCTAssertEqual(bar.number(width), stood, "and neither goes on")
         XCTAssertEqual(model.width, stood, "the state takes where they stopped")
     }
+
+    /// A MOVEMENT SENT AND STOPPED IN ONE BREATH NEVER BEGINS: it ends `.stopped`, and nothing travels. The host
+    /// hears the turn once, so the movement it was walking ends with the stop too.
+    func testAMovementSentAndStoppedAtOnceNeverBegins() throws {
+        let (runtime, model, slider, bar) = try mounted()
+        let first = try model.bar.move(\.width, to: 260)
+        runtime.pump.turn()
+        for _ in 0..<8 { frame(runtime) }
+        let stood = try XCTUnwrap(bar.number(width))
+
+        let second = try model.bar.move(\.width, to: 100)
+        try model.bar.stop(\.width)
+        runtime.pump.turn()
+        for _ in 0..<12 { frame(runtime) }
+
+        XCTAssertEqual(first.outcome, .stopped, "the movement the views showed was stopped")
+        XCTAssertEqual(second.outcome, .stopped)
+        XCTAssertEqual(bar.number(width), stood, "nothing traveled toward 100")
+        XCTAssertEqual(slider.number(.value), stood)
+        XCTAssertEqual(model.width, stood)
+    }
+}
+
+extension BoundMovementCycleTests {
+    /// A STOP ON A MODEL THAT TAKES ANOTHER VALUE THAN IT WAS HANDED ENDS ON THE VALUE THE MODEL TOOK: its setter
+    /// runs once for the stop, the thumb stands at what the model holds, and nothing travels on.
+    func testAStopEndsOnTheValueTheModelTook() throws {
+        let model = Model()
+        held = model
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        Renderer.shared.setApplication(DialApplication())
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let thumb = try XCTUnwrap(runtime.tree.root?.first(type: .slider))
+
+        let run = try model.thumb.move(\.value, to: 1, .eased(.milliseconds(400), curve: .linear))
+        XCTAssertEqual(model.dial.sets, 1, "the movement's destination, once")
+        runtime.pump.turn()
+        for _ in 0..<9 { frame(runtime) }
+        let stood = try XCTUnwrap(thumb.number(.value))
+        XCTAssertNotEqual(stood, (stood * 10).rounded() / 10, "between two tenths: \(stood)")
+        XCTAssertTrue(stood > 0.3 && stood < 0.7, "on its way: \(stood)")
+
+        try model.thumb.stop(\.value)
+        let took = model.dial.level
+        XCTAssertEqual(took, (stood * 10).rounded() / 10, "the model holds the tenth nearest where it stood")
+        XCTAssertEqual(model.dial.sets, 2, "its setter ran once for the stop")
+
+        runtime.pump.turn()
+        frame(runtime)
+        XCTAssertEqual(run.outcome, .stopped)
+        XCTAssertEqual(thumb.number(.value), took, "the thumb stands at what the model took")
+        for _ in 0..<10 { frame(runtime) }
+        XCTAssertEqual(thumb.number(.value), took, "and nothing travels on")
+        XCTAssertEqual(model.dial.sets, 2)
+    }
+}
+
+/// A model of the kind another package ships, which keeps its level to tenths.
+@MainActor @Observable
+private final class Dial {
+    private var kept = 0.2
+    @ObservationIgnored var sets = 0
+
+    var level: Double {
+        get { kept }
+        set {
+            sets += 1
+            kept = (newValue * 10).rounded() / 10
+        }
+    }
 }
 
 /// The state the page shows and the aim on its bar.
 @MainActor
 private final class Model {
     @State var width = 140.0
+    @State var dial = Dial()
 
     let bar = Aim(Rectangle.self)
+    let thumb = Aim(Slider.self)
 }
 
 @MainActor private var held = Model()
@@ -100,5 +176,15 @@ private struct AimedBarPage: View {
             Rectangle().width(model.$width).height(12).motion(.eased(.milliseconds(40))).aim(model.bar)
         }
         .motion(.eased(.milliseconds(320), curve: .linear), for: model.$width)
+    }
+}
+
+private struct DialApplication: Application {
+    var body: some Scene { WindowGroup { DialPage() } }
+}
+
+private struct DialPage: View {
+    var body: some View {
+        Slider(held.$dial.level).aim(held.thumb)
     }
 }
