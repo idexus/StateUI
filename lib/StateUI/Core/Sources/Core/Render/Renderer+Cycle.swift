@@ -201,8 +201,12 @@ extension Renderer {
     }
 
     /// Puts the numbering back to a fresh process's, for the tests, whose
-    /// assertions name state numbers. Never while an interface runs.
+    /// assertions name state numbers. The tree that stood is released first,
+    /// as it names its states by number, and what its leaving booked is dropped.
     func clearStates() {
+        releaseTree()
+        _ = differ.takeFired()
+
         let issued = Array(states.values)
         states.removeAll()
 

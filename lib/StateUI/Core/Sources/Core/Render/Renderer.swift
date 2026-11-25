@@ -166,12 +166,7 @@ public final class Renderer {
         applicationEnd = ending
         ending.collect {
             StandardEnvironment.application.forget()
-            if let rendered {
-                differ.forget(rendered)
-                self.rendered = nil
-            }
-            unreading(rootReads)
-            rootReads = []
+            releaseTree()
             application = nil
             making = nil
             OpenScenes.shared.reset()
@@ -179,6 +174,16 @@ public final class Renderer {
             for handler in differ.takeFired() { run(handler, teardown: ending) }
         }
         return ending
+    }
+
+    /// Releases the tree that stands: what it attached, and what its root read.
+    func releaseTree() {
+        if let rendered {
+            differ.forget(rendered)
+            self.rendered = nil
+        }
+        unreading(rootReads)
+        rootReads = []
     }
 
     /// The registered application, made the first time it is needed.
