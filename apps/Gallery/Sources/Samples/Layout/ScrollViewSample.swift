@@ -81,12 +81,16 @@ private struct DescribedOffset: View {
     /// below reads it.
     @Binding var offset: Point
 
+    /// The aim on this column's strip, which the buttons scroll it through.
+    let strip: Aim<ScrollView>
+
     var body: some View {
         Grid {
             columnTitle("DESCRIBED")
 
             numberedLines()
                 .scrollOffset($offset)
+                .aim(strip)
                 .gridRow(1)
 
             // THE GET. Reading where the scroller stands here is what makes
@@ -120,6 +124,9 @@ private struct PacedOffset: View {
     /// Handed to the scroller, as the column before.
     @Binding var offset: Point
 
+    /// The aim on this column's strip.
+    let strip: Aim<ScrollView>
+
     /// Where the value had got to when the reading was taken. An ordinary
     /// state, so the get below is a get like any other.
     let shown: Point
@@ -130,6 +137,7 @@ private struct PacedOffset: View {
 
             numberedLines()
                 .scrollOffset($offset)
+                .aim(strip)
                 .gridRow(1)
 
             // The same get as the column before, over the SAMPLE rather than
@@ -163,6 +171,9 @@ private struct DrivenOffset: View {
     /// Handed to the scroller and, as its journey, to the engine; read by nobody.
     @Binding var offset: Point
 
+    /// The aim on this column's strip.
+    let strip: Aim<ScrollView>
+
     /// The words the engine writes and the host shows.
     @State private var down = "0 down"
 
@@ -172,6 +183,7 @@ private struct DrivenOffset: View {
 
             numberedLines()
                 .scrollOffset($offset)
+                .aim(strip)
                 .gridRow(1)
 
             // NO GET. The engine writes a state the host shows, so the reading
@@ -219,22 +231,27 @@ private struct OffsetStrips: ExampleContent {
 
     @State private var driven = Point.zero
 
+    /// An aim per strip: what the buttons scroll each one through.
+    @Aim(ScrollView.self) private var describedStrip
+    @Aim(ScrollView.self) private var pacedStrip
+    @Aim(ScrollView.self) private var drivenStrip
+
     var body: some View {
         Grid {
             // THREE IDENTICAL STRIPS over three states. What differs is where
             // each column's reading comes from, and the count under it is
             // what that costs - drag them and watch.
             Grid {
-                DescribedOffset(offset: $described)
+                DescribedOffset(offset: $described, strip: describedStrip)
 
                 // THE READING IS ASKED FOR WHERE IT IS SHOWN, and it is a
                 // reading of where the value HAS GOT TO - which the state
                 // itself never says, standing at its destination.
-                PacedOffset(offset: $paced, shown: pacedShown)
+                PacedOffset(offset: $paced, strip: pacedStrip, shown: pacedShown)
                     .samples($paced.journey, into: $pacedShown, .every(.milliseconds(100)))
                     .gridColumn(1)
 
-                DrivenOffset(offset: $driven)
+                DrivenOffset(offset: $driven, strip: drivenStrip)
                     .gridColumn(2)
             }
             .columns(.fill, .fill, .fill)
@@ -256,16 +273,17 @@ private struct OffsetStrips: ExampleContent {
         .rowSpacing(10)
     }
 
-    /// Puts all three strips at the same offset, one after another.
+    /// Scrolls all three strips to the same offset, one after another.
     ///
-    /// A journey is awaited and answers when the glide has FINISHED, so the
-    /// three strips move in turn rather than together - which is what `await`
-    /// on a journey's `move(to:)` means, said on the screen.
+    /// Each strip is sent through its aim, and the movement's result is
+    /// awaited: it answers when the glide has FINISHED, so the three strips
+    /// move in turn rather than together - which is what `await` on a
+    /// movement's `result()` means, said on the screen.
     ///
     /// - Parameter y: how far down each strip is sent.
     private func move(to y: Double) async throws {
-        for strip in [$described, $paced, $driven] {
-            try await strip.journey.move(to: Point(x: 0, y: y), .eased(.milliseconds(300))).result()
+        for strip in [describedStrip, pacedStrip, drivenStrip] {
+            try await strip.move(\.scrollOffset, to: Point(x: 0, y: y), .eased(.milliseconds(300))).result()
         }
     }
     // listing: end
@@ -295,9 +313,10 @@ private struct OffsetStrips: ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("`.scrollOffset($offset)` goes both ways: scrolling writes the state, and a "
-                + "write moves the scroller. `try await $offset.journey.move(to:).result()` returns "
-                + "when the glide finishes, which is why Top moves the strips one after "
-                + "another; `$offset.journey.snap(to:)` puts one there at once.")
+                + "write moves the scroller. A strip is also sent through its aim - "
+                + "`try await strip.move(\\.scrollOffset, to:).result()` - which moves the state "
+                + "bound to it and returns when the glide finishes: that is why Top moves the "
+                + "strips one after another. Sent with `.none`, the strip is put there at once.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

@@ -105,13 +105,16 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
             Button("Animate the width")
                 .horizontalAlignment(.center)
                 .onClicked {
-                    // The width describes nothing: the host carries the width and
-                    // the slider's thumb off the same state, and the frame reports
-                    // say where the panel actually got to.
-                    $width.journey.move(to: width < 240 ? 340 : 140)
+                    // A plain write: the host carries the panel's width and the
+                    // slider's thumb off the same state, together, and the frame
+                    // reports say where the panel actually got to.
+                    width = width < 240 ? 340 : 140
                 }
         }
         .spacing(12)
+        // HOW THE WIDTH TRAVELS IS SAID ONCE, FOR THE BINDING - not by the
+        // panel and not by the slider, which only show it.
+        .motion(.eased(.milliseconds(500)), for: $width)
     }
     // listing: end
 
@@ -134,7 +137,8 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
             Text("The panel's width and the slider's thumb are one driven state - "
                 + "`.width($width)` and `Slider($width)` - so dragging the thumb "
                 + "resizes the panel without the page being described for it, and the "
-                + "button moves that same state.")
+                + "button writes that same state: both go together, under the motion "
+                + "`.motion(_:for: $width)` declares for it.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

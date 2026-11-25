@@ -5351,12 +5351,15 @@ enum Listings {
                 Button("Animate the width")
                     .horizontalAlignment(.center)
                     .onClicked {
-                        // The width describes nothing: the host carries the width and
-                        // the slider's thumb off the same state, and the frame reports
-                        // say where the panel actually got to.
-                        $width.journey.move(to: width < 240 ? 340 : 140)
+                        // A plain write: the host carries the panel's width and the
+                        // slider's thumb off the same state, together, and the frame
+                        // reports say where the panel actually got to.
+                        width = width < 240 ? 340 : 140
                     }
             }
+            // HOW THE WIDTH TRAVELS IS SAID ONCE, FOR THE BINDING - not by the
+            // panel and not by the slider, which only show it.
+            .motion(.eased(.milliseconds(500)), for: $width)
         }
         """#,
         "GridList": #"""
@@ -7443,8 +7446,16 @@ enum Listings {
                 Button("Closer").onClicked { table.zoom = 1 }
                     .horizontalAlignment(.center)
                     .gridRow(2)
+
+                // A CONTROL ON A FIELD IS THAT AXIS: the thumb follows the fingers
+                // and the button frame for frame, and dragging it brings the table
+                // nearer without moving it across.
+                Slider($table.zoom)
+                    .minimum(0.45)
+                    .maximum(1)
+                    .gridRow(3)
             }
-            .rows(.fill, .automatic, .automatic)
+            .rows(.fill, .automatic, .automatic, .automatic)
         }
 
         /// The photos, placed from every axis of the table.
@@ -9467,12 +9478,16 @@ enum Listings {
             /// below reads it.
             @Binding var offset: Point
 
+            /// The aim on this column's strip, which the buttons scroll it through.
+            let strip: Aim<ScrollView>
+
             var body: some View {
                 Grid {
                     columnTitle("DESCRIBED")
 
                     numberedLines()
                         .scrollOffset($offset)
+                        .aim(strip)
                         .gridRow(1)
 
                     // THE GET. Reading where the scroller stands here is what makes
@@ -9500,6 +9515,9 @@ enum Listings {
             /// Handed to the scroller, as the column before.
             @Binding var offset: Point
 
+            /// The aim on this column's strip.
+            let strip: Aim<ScrollView>
+
             /// Where the value had got to when the reading was taken. An ordinary
             /// state, so the get below is a get like any other.
             let shown: Point
@@ -9510,6 +9528,7 @@ enum Listings {
 
                     numberedLines()
                         .scrollOffset($offset)
+                        .aim(strip)
                         .gridRow(1)
 
                     // The same get as the column before, over the SAMPLE rather than
@@ -9537,6 +9556,9 @@ enum Listings {
             /// Handed to the scroller and, as its journey, to the engine; read by nobody.
             @Binding var offset: Point
 
+            /// The aim on this column's strip.
+            let strip: Aim<ScrollView>
+
             /// The words the engine writes and the host shows.
             @State private var down = "0 down"
 
@@ -9546,6 +9568,7 @@ enum Listings {
 
                     numberedLines()
                         .scrollOffset($offset)
+                        .aim(strip)
                         .gridRow(1)
 
                     // NO GET. The engine writes a state the host shows, so the reading
@@ -9584,22 +9607,27 @@ enum Listings {
 
         @State private var driven = Point.zero
 
+        /// An aim per strip: what the buttons scroll each one through.
+        @Aim(ScrollView.self) private var describedStrip
+        @Aim(ScrollView.self) private var pacedStrip
+        @Aim(ScrollView.self) private var drivenStrip
+
         var body: some View {
             Grid {
                 // THREE IDENTICAL STRIPS over three states. What differs is where
                 // each column's reading comes from, and the count under it is
                 // what that costs - drag them and watch.
                 Grid {
-                    DescribedOffset(offset: $described)
+                    DescribedOffset(offset: $described, strip: describedStrip)
 
                     // THE READING IS ASKED FOR WHERE IT IS SHOWN, and it is a
                     // reading of where the value HAS GOT TO - which the state
                     // itself never says, standing at its destination.
-                    PacedOffset(offset: $paced, shown: pacedShown)
+                    PacedOffset(offset: $paced, strip: pacedStrip, shown: pacedShown)
                         .samples($paced.journey, into: $pacedShown, .every(.milliseconds(100)))
                         .gridColumn(1)
 
-                    DrivenOffset(offset: $driven)
+                    DrivenOffset(offset: $driven, strip: drivenStrip)
                         .gridColumn(2)
                 }
                 .columns(.fill, .fill, .fill)
@@ -9618,16 +9646,17 @@ enum Listings {
             .rows(.fill, .automatic)
         }
 
-        /// Puts all three strips at the same offset, one after another.
+        /// Scrolls all three strips to the same offset, one after another.
         ///
-        /// A journey is awaited and answers when the glide has FINISHED, so the
-        /// three strips move in turn rather than together - which is what `await`
-        /// on a journey's `move(to:)` means, said on the screen.
+        /// Each strip is sent through its aim, and the movement's result is
+        /// awaited: it answers when the glide has FINISHED, so the three strips
+        /// move in turn rather than together - which is what `await` on a
+        /// movement's `result()` means, said on the screen.
         ///
         /// - Parameter y: how far down each strip is sent.
         private func move(to y: Double) async throws {
-            for strip in [$described, $paced, $driven] {
-                try await strip.journey.move(to: Point(x: 0, y: y), .eased(.milliseconds(300))).result()
+            for strip in [describedStrip, pacedStrip, drivenStrip] {
+                try await strip.move(\.scrollOffset, to: Point(x: 0, y: y), .eased(.milliseconds(300))).result()
             }
         }
         """#,

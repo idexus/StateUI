@@ -63,8 +63,18 @@ struct LightTableSample: SampleContent, ExampleContent {
             Button("Closer").onClicked { table.zoom = 1 }
                 .horizontalAlignment(.center)
                 .gridRow(2)
+
+            // A CONTROL ON A FIELD IS THAT AXIS: the thumb follows the fingers
+            // and the button frame for frame, and dragging it brings the table
+            // nearer without moving it across.
+            Slider($table.zoom)
+                .accessibilityIdentifier("lightTable.zoom")
+                .accessibilityLabel("Zoom")
+                .minimum(0.45)
+                .maximum(1)
+                .gridRow(3)
         }
-        .rows(.fill, .automatic, .automatic)
+        .rows(.fill, .automatic, .automatic, .automatic)
         .rowSpacing(10)
     }
 
@@ -121,7 +131,8 @@ struct LightTableSample: SampleContent, ExampleContent {
             + "quarter at a time, while you move the table: all at once. With a mouse, Control and the wheel zoom, and a "
             + "drag with Alt (⌥) held turns and zooms round the middle. "
             + "Switch Snap off, and the table and the photos rest wherever you leave them; on again, the next move "
-            + "comes to rest on a photo.")
+            + "comes to rest on a photo. The slider is the table's zoom itself: it follows a pinch as you make it, "
+            + "and dragging it zooms the table where it stands.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }
