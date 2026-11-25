@@ -108,18 +108,6 @@ final class CycleBoard {
         frameTime = max(frameTime, time)
     }
 
-    /// Gives a storage a new shape - a plain value a slider now animates as a
-    /// journey - before the host has its number.
-    func reshape(_ storage: HostStorage, to bytes: [UInt8]) {
-        storage.image = bytes
-        storage.published = bytes
-        storage.pending = nil
-        storage.pendingMask = 0
-        storage.dirty = 0
-        storage.stamp &+= 1
-        storage.targetRevision &+= 1
-    }
-
     /// A storage's image, what of it waits to be published and its counts, as they stand.
     struct Held {
         let image: [UInt8]

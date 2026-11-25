@@ -446,6 +446,11 @@ struct CommandedTogether: View {
 otherwise does nothing: the state is not written. `width = 260` says the width
 is 260 from here on, shown or not, and the first view to show it starts there.
 
+A view that sets the state as it stands opens no channel: beside the bar,
+`Slider(0.5).maximum($width)` shows where the width is going at once while
+the bar travels there, and with the bar gone `$width.motionChannel` is nil
+again, the slider still mounted.
+
 A field has a channel of its own, `$draft.progress.motionChannel`. A field
 that is an axis of its state has the channel of that axis alone:
 `try $table.zoom.motionChannel?.stop()` stops the zoom and leaves the other

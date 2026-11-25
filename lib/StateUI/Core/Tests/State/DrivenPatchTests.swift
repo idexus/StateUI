@@ -437,9 +437,9 @@ final class DrivenPatchTests: XCTestCase {
         XCTAssertEqual(bypassing, [], "a twin decides journey or plain itself; go through twin(_:by:)")
     }
 
-    /// ONE SPELLING PER ROAD, and `move(to:_:)` is the JOURNEY's.
+    /// ONE SPELLING PER ROAD, and `move(to:_:)` is the CHANNEL's - and the journey's, while that stands.
     ///
-    /// A value the HOST walks is SENT - `$fade.journey.move(to: …)`, awaited,
+    /// A value the HOST walks is SENT - `try $fade.motionChannel?.move(to: …)`, awaited,
     /// because there is something walking it to answer when it arrives. A
     /// value the TREE holds is moved by ASSIGNMENT: the differ writes a
     /// transition beside it and the host carries the control there, with
@@ -458,13 +458,15 @@ final class DrivenPatchTests: XCTestCase {
             }
         }
 
-        XCTAssertEqual(declared.count, 2, "the journey's two - with a law and without - and no other: \(declared)")
         XCTAssertEqual(
-            Set(declared.map { SourceTree.name(of: $0.file) }), ["Journey.swift"],
-            "both live beside the journey")
+            declared.count, 4,
+            "two of the channel and two of the journey - with a law and without - and no other: \(declared)")
+        XCTAssertEqual(
+            Set(declared.map { SourceTree.name(of: $0.file) }), ["Journey.swift", "MotionChannel.swift"],
+            "they live with the channel and the journey")
         XCTAssertTrue(
             declared.allSatisfy { $0.line.contains("target: Value") },
-            "and take the value's own type: they are the journey's, not any binding's")
+            "and take the value's own type: they are the state's, and no view's")
     }
 
     /// A CONTROL'S PURPOSE VALUE FROM A STATE IS CARRIED: `Slider($v)` hands the state to the host, which shows

@@ -328,15 +328,36 @@ A carried state and one only read in bodies cost differently: handing `$x` on
 reads nothing at build, so it makes no body a reader, and a value the host
 moves sixty times a second costs a render only where a body prints it.
 
-## A state has one shape
+## Two images side by side
 
-An image is either the value's own lanes (a feed, a text, a plain value) or a
-journey's (`JourneyLanes`: a driven property, a slider, a scroller). One state
-has one shape. A state handed to both is refused with a complaint: declare a
-second state for the other role. The one exception is an image the host has not
-been told the number of yet - made by a hand-over the differ has not
-registered, in the same body that now hands the state to a slider. It is
-reshaped rather than refused, because the host has no picture of it yet.
+An image has one shape: the value's own lanes (a feed, a text, a plain value)
+or a journey's (`JourneyLanes`: a driven property, a slider, a scroller). A
+state the host walks and also sets as it stands - a width a bar travels to
+and a slider's maximum - has both, each with its number: the journey's image,
+which a presentation receiver is tied to, and the value's own beside it
+(`standingImage`), which a discrete receiver is tied to.
+
+The value's image holds the destination. It is handed every destination as
+this side comes to know it - a write, a movement, a stop, a snap, the host's
+report, a conversion's publication - at the one place that knows it
+(`Known.destination`), so the discrete receiver shows where the state is
+going at once, while the bar is on its way. What a control reports through it
+lands the state: where it is, where it is going, standing still.
+
+Either order of mounting gives the same pair. A value image that stood first
+stays the value's, numbered or not, and the journey has an image of its own;
+a value image asked for after the journey is made then. Nothing is reshaped.
+Each image counts its own consumers, so a channel stands while a presentation
+receiver does - the slider's maximum alone opens none - and a write with
+nothing to walk it lands. A model exchanged renews both.
+
+A feed is the exception. The host writes it - a frame, an offset it measures -
+so it stands beside no journey, and a state handed to both is refused with a
+complaint: declare a second state for what is walked.
+
+The trap is one image read as two shapes: a discrete receiver handed a
+journey's lanes shows where the value has got to, not where it is going
+(`StandingImageTests`, `DiscreteReceiverCycleTests`).
 
 ## What a host reads lanes as
 

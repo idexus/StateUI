@@ -116,7 +116,7 @@ final class PartSource<Value>: FollowingPart {
         model = standing
         // What was moving or held was the model before's: whoever waits on it hears `.detached`, and the host
         // lets go of it.
-        if another { storage?.image?.renew() }
+        if another { storage?.renewImages() }
         show(owner, landing: landing || another, always: another)
         return another
     }

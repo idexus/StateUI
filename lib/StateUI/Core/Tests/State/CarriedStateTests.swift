@@ -470,26 +470,6 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertFalse(Renderer.shared.needsRender, "where it is going did not change")
     }
 
-    /// One state has ONE shape. A state a feed carries as the value itself -
-    /// its number issued, so the host may be writing one lane into it - cannot
-    /// also be walked as a journey, and the second hand-over is refused and
-    /// said rather than silently wearing the wrong lanes.
-    func testAStateHasOneShapeAndTheSecondHandOverIsRefused() {
-        let offset = State(wrappedValue: 0.0)
-
-        _ = offset.number
-
-        XCTAssertNil(offset.projectedValue.journeyImage, "carried as the value, so no journey")
-        XCTAssertNil(offset.projectedValue.journey.sample, "and its journey has no sample: nothing walks it")
-
-        let volume = State(wrappedValue: 0.0)
-
-        _ = volume.projectedValue.journeyImage
-
-        XCTAssertNil(volume.projectedValue.image, "carried as a journey, so not as the value")
-        XCTAssertNotNil(volume.projectedValue.followed, "and an engine follows it all the same")
-    }
-
     /// A HOST WRITE IS A SIGNAL. `.engine(following: $v)` on a container is
     /// declared BEFORE the container's content hands `$v` to the slider inside
     /// it, and follows the state's storage rather than any image - so when the

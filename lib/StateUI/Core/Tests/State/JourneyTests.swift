@@ -318,12 +318,12 @@ final class JourneyTests: XCTestCase {
         XCTAssertEqual(law(publishedBy: image), .custom, "the engine still animates it")
     }
 
-    /// The journey of a state the host carries AS THE VALUE - a feed, a plain number - has no sample: there are
-    /// no lanes to walk. A move writes the value and says why nothing moved.
+    /// The journey of a state the host FEEDS - a frame it measures - has no sample: the host writes it, and
+    /// nothing walks it. A move writes the value and says why nothing moved.
     func testTheJourneyOfAFedStateHasNoSample() {
         let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
 
-        _ = room.number
+        _ = Renders().render(VStack { Rectangle().frame(into: room.projectedValue) }.node)
         room.wrappedValue = Rect(x: 1, y: 2, width: 3, height: 4)
 
         let journey = room.projectedValue.journey
@@ -331,7 +331,7 @@ final class JourneyTests: XCTestCase {
         XCTAssertNil(journey.sample)
         XCTAssertEqual(journey.move(to: Rect(x: 5, y: 6, width: 7, height: 8)).outcome, .notStarted(.unsupportedValue))
         XCTAssertEqual(room.wrappedValue, Rect(x: 5, y: 6, width: 7, height: 8), "the value is written all the same")
-        XCTAssertNil(room.projectedValue.journeyImage, "and it stays carried as the value")
+        XCTAssertNil(room.projectedValue.journeyImage, "and it stays the host's to write")
     }
 
     /// The law the image itself holds, before its crossing resolves it.

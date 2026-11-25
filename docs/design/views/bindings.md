@@ -152,7 +152,7 @@ it builds its page as it changes - as is a popover shown for an item. Nothing
 an application hands over takes that road but a value.
 
 A color picker carries its color as a journey too, as a fill, a background
-or a text color does: a state has one shape (core/state.md#a-state-has-one-shape),
+or a text color does: one channel is every receiver's (core/state.md#two-images-side-by-side),
 so one state both takes what the user chooses and paints whatever wears it -
 `ColorPicker($tint)` beside `Rectangle().fill($tint)`. A color given as a
 value is described, its user's choice coming as `onColorChanged`.

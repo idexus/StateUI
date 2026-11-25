@@ -288,7 +288,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   vocabulary rides as its member's number.
   *Application* conforms its own values.
   ([Carried state](../design/core/state.md#carried-state),
-  [a state has one shape](../design/core/state.md#a-state-has-one-shape))
+  [two images side by side](../design/core/state.md#two-images-side-by-side))
 - **`HostStorage`** is a carried state's value as the bytes both sides
   rewrite, in three copies: the image, the published copy and a pending
   write. *Internal.*

@@ -88,12 +88,13 @@ extension PropertyContainer {
         kind: StateKind,
         laneKind: LaneKind?
     ) -> Modified {
-        // The image, never the value: nothing is read at build.
-        guard let image = state.image else {
-            complain("`\(property.name)` was driven from a state the host carries as a journey. "
-                + "Drive it from a state of its own.")
+        // The image, never the value: nothing is read at build. A feed is the host's to write, and stands
+        // beside no journey.
+        guard !(kind == .feed && state.storage.journeyed), let image = state.image else {
+            complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
             return modified { _ in }
         }
+        if image.door == nil { image.door = kind }
 
         state.storage.wearThemedPair()
 
@@ -121,11 +122,11 @@ extension PropertyContainer {
         if kind == .property, let worn = onItsOwnersLane(property, state, mode: mode) { return worn }
 
         guard kind == .property else {
-            guard let image = state.image else {
-                complain("`\(property.name)` was driven from a state the host carries as a journey. "
-                    + "Drive it from a state of its own.")
+            guard !(kind == .feed && state.storage.journeyed), let image = state.image else {
+                complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
                 return modified { _ in }
             }
+            if image.door == nil { image.door = kind }
 
             state.storage.wearThemedPair()
 
@@ -135,8 +136,8 @@ extension PropertyContainer {
         }
 
         guard let image = state.journeyImage else {
-            complain("`\(property.name)` was handed a state the host already carries in another shape, "
-                + "which it cannot walk. Hand it a state of its own.")
+            complain("`\(property.name)` was handed a state the host feeds, which it cannot walk. Hand it a "
+                + "state of its own.")
             return modified { _ in }
         }
 
@@ -202,8 +203,8 @@ extension PropertyContainer {
         if let worn = onItsOwnersLane(property, state, mode: .inOut) { return worn }
 
         guard let image = state.journeyImage else {
-            complain("`\(property.name)` was handed a state the host already carries in another shape, "
-                + "which it cannot walk. Hand it a state declared for it.")
+            complain("`\(property.name)` was handed a state the host feeds, which it cannot walk. Hand it a "
+                + "state declared for it.")
             return modified { _ in }
         }
 

@@ -129,6 +129,19 @@ extension State {
         /// Design: docs/design/core/state.md#carried-state
         private(set) var image: HostStorage?
 
+        /// The value's own image beside a journey's, for what sets the state as it stands; nil with one image.
+        /// Design: docs/design/core/state.md#two-images-side-by-side
+        private(set) var standingImage: HostStorage?
+
+        /// What answers the value's own image of a walked state, standing one beside the journey where none does.
+        var standBeside: (() -> HostStorage)?
+
+        /// The value is another model's from here on, on every image the host carries it on.
+        func renewImages() {
+            image?.renew()
+            standingImage?.renew()
+        }
+
         /// How the value is read and written once carried, installed by `carry()` - only
         /// a `StateValue` has lanes.
         @usableFromInline var hostRead: (() -> Value)?
@@ -157,7 +170,7 @@ extension State {
         }
 
         /// Whether the image is a journey's rather than the value's own lanes.
-        /// Design: docs/design/core/state.md#a-state-has-one-shape
+        /// Design: docs/design/core/state.md#two-images-side-by-side
         private(set) var journeyed = false
 
         /// Puts the value there - where it is, where it is going, standing still - and keeps it, as every road a
@@ -427,32 +440,26 @@ extension State.Storage where Value: Walked {
     /// The image the host carries this state on as a journey - a slider's thumb, a
     /// driven property, a scroller's offset, and what `$x.journey` reads. A read
     /// answers the destination; a write moves the destination and the host animates
-    /// the value there; a snap lands both. Nothing, said out loud, where the value's
-    /// own image already has a number.
-    /// Design: docs/design/core/state.md#a-state-has-one-shape
+    /// the value there; a snap lands both. A value image that stands stays the value's,
+    /// beside it. Nothing, said out loud, where the state is a feed.
+    /// Design: docs/design/core/state.md#two-images-side-by-side
     func carryAsJourney() -> HostStorage? {
         let made: HostStorage? = {
             if let image, journeyed { return image }
 
-            // Refused where the host already has the value's own image by number; an image
-            // it has no number for yet is reshaped below.
-            if let image, image.number != nil { return nil }
+            // A feed is the host's to write: it stays the state's one image.
+            if let image, image.door == .feed { return nil }
 
-            let initial = image.map { Self.lifted(from: $0) } ?? settled()
+            // The value's own image, where one stands, stays the value's: the journey has an image of its own.
+            let beside = image
+            let initial = beside.map { Self.lifted(from: $0) } ?? settled()
             let start = JourneyLanes(initial, motion: travelling().law)
 
             themed = Self.wearsTheTheme(initial) ? initial : nil
-            let made: HostStorage
+            let made = HostStorage(StateImage.bytes(of: start.carried(in: .current)))
 
-            if let image {
-                Renderer.shared.board.reshape(image, to: StateImage.bytes(of: start.carried(in: .current)))
-                made = image
-            } else {
-                made = HostStorage(StateImage.bytes(of: start.carried(in: .current)))
-                made.origin = origin
-                Renderer.shared.board.hold(made)
-            }
-
+            made.origin = origin
+            Renderer.shared.board.hold(made)
             made.journeyWidth = Value.lanes
             made.presented = { [weak self] in self?.presentationMoved() }
             made.closed = { [weak self] in self?.animatorSeat?.end(.detached, afterPresentation: false) }
@@ -551,25 +558,54 @@ extension State.Storage where Value: Walked {
                     self?.taken(now.destination, landing: true)
                 }
             }
+            // The value's own image stands beside the journey: handed every destination, and what a control
+            // reports through it lands the state, ending what moved.
+            // Design: docs/design/core/state.md#two-images-side-by-side
+            let stand: (HostStorage) -> Void = { [weak self] beside in
+                self?.standingImage = beside
+                known.followed = { [unowned beside] destination in
+                    Renderer.shared.board.write(StateImage.bytes(of: destination.carried(in: .current)), to: beside)
+                }
+                beside.told = { [weak self, unowned beside] _, origin in
+                    let value = Self.lifted(from: beside)
+                    guard !known.stands(at: value) else { return }
+                    guard self?.admits(value) ?? true else { return known.followed?(known.destination) ?? () }
+
+                    self?.hostSnap?(value)
+                    self?.themed = nil
+                    if self?.reportedToConversion(value, by: origin) == true { return }
+                    self?.askForRender()
+                    self?.taken(value, landing: true)
+                }
+            }
+            standBeside = { [weak self] in
+                if let standing = self?.standingImage { return standing }
+
+                let beside = HostStorage(StateImage.bytes(of: known.destination.carried(in: .current)))
+                beside.origin = self?.origin
+                Renderer.shared.board.hold(beside)
+                stand(beside)
+                return beside
+            }
+            if let beside { stand(beside) }
 
             return made
         }()
 
         if made == nil {
-            complain("`\(origin ?? "a state")` is carried as the value itself - a feed "
-                + "or a driven property has it, and the host has its number - and "
-                + "was handed to something that walks it, or its journey was read. "
-                + "One state has one shape: declare a second state for the other.")
+            complain("`\(origin ?? "a state")` is a feed - the host writes it, a frame or an offset it measures - "
+                + "and was handed to something that walks it, or its journey was read. Declare a second state for "
+                + "what is walked.")
         }
 
         return made
     }
 
-    /// The journey image, made now if nothing has yet - or nothing, quietly, where
-    /// the value's own image has a number. What `Journey` reads through.
+    /// The journey image, made now if nothing has yet - or nothing, quietly, where the state is a feed. What
+    /// `Journey` reads through.
     func walkedImage() -> HostStorage? {
         if journeyed { return image }
-        if let image, image.number != nil { return nil }
+        if let image, image.door == .feed { return nil }
 
         return carryAsJourney()
     }
@@ -625,9 +661,15 @@ extension State.Storage where Value: Walked {
     /// The destination this side last knew, shared by three closures.
     @MainActor
     private final class Known {
-        var destination: Value
+        var destination: Value {
+            didSet { followed?(destination) }
+        }
 
         init(_ destination: Value) { self.destination = destination }
+
+        /// What is handed every destination as this side comes to know it: the value's own image beside the
+        /// journey.
+        var followed: ((Value) -> Void)?
 
         /// Whether a destination is the one already known, lane for lane.
         func stands(at other: Value) -> Bool {
@@ -706,7 +748,8 @@ extension State.Storage where Value: StateValue {
     /// Design: docs/design/core/state.md#carried-state
     func carry() -> HostStorage? {
         let made: HostStorage? = {
-            if let image { return journeyed ? nil : image }
+            // A walked state's own image stands beside its journey's.
+            if let image { return journeyed ? standBeside?() : image }
 
             let initial = settled()
             let bytes = StateImage.bytes(of: initial.carried(in: .current))
@@ -759,13 +802,6 @@ extension State.Storage where Value: StateValue {
 
             return made
         }()
-
-        if made == nil {
-            complain("`\(origin ?? "a state")` is carried as a journey - an animated "
-                + "driven property's, a slider's, a stepper's or a scroller's - and was "
-                + "handed to something that carries the value itself. One state has one "
-                + "shape: declare a second state for the other.")
-        }
 
         return made
     }
