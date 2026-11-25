@@ -153,45 +153,20 @@ same - a gradient moves its geometry, stops and colors, never its kind or
 stop count. A brush property moves only between two colors or two well-formed
 brushes of one shape; anything else snaps. A themed value never moves.
 
-## A movement that is answered
+## Where a described change starts
 
-A transition that carries a waiter - `HostTransition.completion`, a movement
-an aim sent to the property - is answered once, however it ends, through the
-same queue a state channel's runs are answered by: after the frame that
-brought the property there is presented.
+A described change starts no animation, and the property is put at its target
+at once, where no motion is said or the one said does not animate, where less
+motion is asked for, where the property has no value to start from or stands
+at the target already, where its toolkit does not animate it
+(`NativeElement.animates`), and where nothing walks from the one value to the
+other (`DescribedMotion.receive`).
 
-```text
-  the property rests at its target                     .animated
-  another change of the property arrives               .superseded
-  the element is released                              .detached
-  nothing starts: the property is put at its target    .immediate(why)
-```
-
-Why nothing starts is one decision, the first that holds -
-`DescribedMotion.immediate` before a walk is worked out, the last two with it:
-
-```text
-  it stands at the target already                      .alreadyAtDestination
-  no motion, or one that does not animate              .motionDisabled
-  less motion is asked for                             .reducedMotion
-  it has no value to start from                        .noStartingValue
-  the toolkit does not animate the property            .notInterpolated
-  nothing walks from the one value to the other        .notInterpolated
-  the walk would arrive at once                        .alreadyAtDestination
-```
-
-Where a property starts is `standingValue`, for a described change and for a
-movement alike: the value an animation of it draws, else the toolkit's, else
-the tree's, else the value a property nothing says stands at - no margin, no
-turn, a scale of one. A size nothing asked for has none: its first concrete
-value is put there at once, and no zero is made up for it to grow from.
-
-The element holds a movement's target as the property's value from the moment
-the patch is applied, as it holds a described one. A complete message naming
-that same value is therefore no change and cuts nothing short; it names the
-movement's waiter again, and a movement still on its way under that waiter is
-left to answer as it ends. A stop puts the value the property stood at in the
-element's hands the same way, and draws it as a frame of the movement is drawn.
+Where a property starts is `standingValue`: the value an animation of it
+draws, else the toolkit's, else the tree's, else the value a property nothing
+says stands at - no margin, no turn, a scale of one. A size nothing asked for
+has none: its first concrete value is put there at once, and no zero is made
+up for it to grow from.
 
 ## A change and what it started
 

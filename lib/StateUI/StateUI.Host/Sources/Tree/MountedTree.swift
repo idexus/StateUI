@@ -575,8 +575,6 @@
         standing: HostValue?,
         target: HostValue?,
         motion: Motion?,
-        interpolates: Bool = true,
-        completion: Int? = nil,
         landed: (() -> Void)? = nil,
         velocity: [Double] = []
     ) -> Bool {
@@ -585,21 +583,12 @@
             standing: standing,
             target: target,
             motion: motion,
-            interpolates: interpolates,
-            completion: completion,
             landed: landed,
             velocity: velocity,
             now: patchTime ?? now(),
             reducesMotion: patchReducesMotion ?? reducesMotion())
         onAnimation()
         return started
-    }
-
-    /// A movement sent to `property` of the element `mount`, which holds its target already: there, unless
-    /// that very movement is on its way.
-    func arrivedProperty(_ completion: Int, mount: UInt64, property: Prop) {
-        describedMotion.arrived(completion, at: DescribedKey(mount: mount, property: property))
-        onAnimation()
     }
 
     /// Where a running animation of `property` on the element `mount` stands now, and how fast; nil where none runs.

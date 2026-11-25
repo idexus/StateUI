@@ -41,9 +41,6 @@
     private var transitions: [DescribedKey: DescribedTransition] = [:]
     private var outputs: [DescribedOutput] = []
 
-    /// The answers owed to the movements that ended since the last take.
-    private var completions: [JourneyCompletion] = []
-
     /// Told as a motion is born, and as each ends: what watches the movements a change started.
     var born: ((DescribedKey) -> Void)?
     var ended: ((DescribedKey, PresentationChanges.End) -> Void)?
@@ -65,17 +62,13 @@
     }
 
     /// Starts, retargets or cuts short a property's animation; a nil `motion` snaps.
-    /// `landed` runs when it ends or is cut short; returns whether one started. A movement sent with a
-    /// `completion` is answered once, however it ends - at once where nothing starts, with the reason.
-    /// Design: docs/design/host/motion.md#a-movement-that-is-answered
+    /// `landed` runs when it ends or is cut short; returns whether one started.
     @discardableResult
     public func receive(
         key: DescribedKey,
         standing: HostValue?,
         target: HostValue?,
         motion: Motion?,
-        interpolates: Bool = true,
-        completion: Int? = nil,
         landed: (() -> Void)? = nil,
         velocity: [Double] = [],
         now: Double,
@@ -85,93 +78,44 @@
         var carriedLanes: [Double] = []
         var carriedVelocity = velocity
 
-        if let running = cut(key, now: now, as: .superseded) {
+        if let running = transitions.removeValue(forKey: key) {
+            if let animation = animator.animation(for: .described(key)) {
+                _ = running.follow(animation.position(at: now))
+            }
+            animator.halt(.described(key))
             source = running.presented
             carriedLanes = running.lanes
             carriedVelocity = running.velocity
+            running.landed?()
+            ended?(key, .superseded)
         }
 
-        var immediate = Self.immediate(
-            standing: source, target: target, motion: motion, reducesMotion: reducesMotion,
-            interpolates: interpolates)
-        var planned: (plan: MotionValuePlan, animation: Animation)?
-        if immediate == nil, let source, let target, let motion {
-            if let plan = MotionValuePlan(
-                from: source, destination: target, exactSource: carriedLanes, property: key.property) {
-                let animation = Animation(
-                    from: plan.from,
-                    destination: plan.destination,
-                    velocity: carriedVelocity.count == plan.from.count
-                        ? carriedVelocity
-                        : Array(repeating: 0, count: plan.from.count),
-                    motion: motion,
-                    began: now)
-                if animation.arrives { immediate = .alreadyAtDestination } else { planned = (plan, animation) }
-            } else {
-                immediate = .notInterpolated
-            }
-        }
+        guard let source,
+              let target,
+              let motion,
+              motion.animates,
+              !reducesMotion,
+              let plan = MotionValuePlan(
+                from: source,
+                destination: target,
+                exactSource: carriedLanes,
+                property: key.property)
+        else { return false }
 
-        guard let planned else {
-            if let completion {
-                completions.append(JourneyCompletion(id: completion, outcome: .immediate(immediate ?? .notInterpolated)))
-            }
-            return false
-        }
+        let animation = Animation(
+            from: plan.from,
+            destination: plan.destination,
+            velocity: carriedVelocity.count == plan.from.count
+                ? carriedVelocity
+                : Array(repeating: 0, count: plan.from.count),
+            motion: motion,
+            began: now)
 
-        transitions[key] = DescribedTransition(
-            plan: planned.plan, velocity: planned.animation.velocity, completion: completion, landed: landed)
-        animator.start(planned.animation, for: .described(key))
+        guard !animation.arrives else { return false }
+        transitions[key] = DescribedTransition(plan: plan, velocity: animation.velocity, landed: landed)
+        animator.start(animation, for: .described(key))
         born?(key)
         return true
-    }
-
-    /// Why a movement puts its property at `target` at once, before any walk is worked out - or nil where one
-    /// is to be: there already, under a motion that does not animate, with less motion asked for, from no value
-    /// to start at, on a property the toolkit does not animate - in that order, the first that holds.
-    /// Design: docs/design/host/motion.md#a-movement-that-is-answered
-    static func immediate(
-        standing: HostValue?, target: HostValue?, motion: Motion?, reducesMotion: Bool, interpolates: Bool
-    ) -> MotionImmediateReason? {
-        if let standing, standing == target { return .alreadyAtDestination }
-        guard let motion, motion.animates else { return .motionDisabled }
-        if reducesMotion { return .reducedMotion }
-        if standing == nil || target == nil { return .noStartingValue }
-
-        return interpolates ? nil : .notInterpolated
-    }
-
-    /// Takes the animation of `key` out where it stands at `now`, ended as `end` says; nil where none runs.
-    private func cut(_ key: DescribedKey, now: Double, as outcome: HostMotionOutcome) -> DescribedTransition? {
-        guard let running = transitions.removeValue(forKey: key) else { return nil }
-
-        if let animation = animator.animation(for: .described(key)) {
-            _ = running.follow(animation.position(at: now))
-        }
-        animator.halt(.described(key))
-        running.landed?()
-        answer(running, as: outcome, standing: outcome == .stopped ? running.presented : nil)
-        ended?(key, outcome == .stopped ? .stopped : .superseded)
-        return running
-    }
-
-    /// Queues the answer of the movement `transition` was sent as, where it was sent as one.
-    private func answer(_ transition: DescribedTransition, as outcome: HostMotionOutcome, standing: HostValue? = nil) {
-        guard let id = transition.completion else { return }
-        completions.append(JourneyCompletion(id: id, outcome: outcome, standing: standing))
-    }
-
-    /// A movement sent to the property `key` names, which holds its target already: answered as there, with
-    /// nothing started - unless that very movement is on its way there, which answers as it ends.
-    func arrived(_ completion: Int, at key: DescribedKey) {
-        guard transitions[key]?.completion != completion else { return }
-        completions.append(JourneyCompletion(id: completion, outcome: .immediate(.alreadyAtDestination)))
-    }
-
-    /// Takes the answers owed since the previous take.
-    public func takeCompletions() -> [JourneyCompletion] {
-        defer { completions.removeAll(keepingCapacity: true) }
-        return completions
     }
 
     /// Where the animation of `key` stands at `now` and how fast its lanes go; nil where none runs.
@@ -195,7 +139,6 @@
                 transitions[key] = nil
                 animator.halt(.described(key))
                 transition.landed?()
-                answer(transition, as: .animated)
                 ended?(key, .rested)
             }
         }
@@ -204,7 +147,6 @@
     /// Drops every animation of an element that leaves.
     public func remove(mount: UInt64) {
         let leaving = transitions.keys.filter { $0.mount == mount }.sorted()
-        for key in leaving { transitions[key].map { answer($0, as: .detached) } }
         transitions = transitions.filter { $0.key.mount != mount }
         outputs.removeAll { $0.key.mount == mount }
         animator.retain { target in
@@ -228,17 +170,13 @@ private final class DescribedTransition {
     fileprivate var lanes: [Double]
     fileprivate var velocity: [Double]
 
-    /// The waiter of the movement it was sent as; nil for a described change.
-    let completion: Int?
-
     /// What follows the transition's end.
     let landed: (() -> Void)?
 
-    init(plan: MotionValuePlan, velocity: [Double], completion: Int?, landed: (() -> Void)?) {
+    init(plan: MotionValuePlan, velocity: [Double], landed: (() -> Void)?) {
         self.plan = plan
         lanes = plan.from
         self.velocity = velocity
-        self.completion = completion
         self.landed = landed
     }
 

@@ -171,100 +171,31 @@ final class DescribedMotionTests: XCTestCase {
     }
 }
 
-/// A movement sent to a property with a waiter: answered once, however it ends, and with why where nothing starts.
+/// What starts no animation: the property is put at its target at once.
 extension DescribedMotionTests {
     private static let linear = Motion.eased(.milliseconds(200), curve: .linear)
 
-    /// WHY NOTHING STARTS IS ONE DECISION, THE FIRST THAT HOLDS: there already before anything else, then a motion
-    /// that does not animate, less motion asked for, no value to start from, a property the toolkit does not walk.
+    /// A CHANGE THAT CANNOT TRAVEL IS PUT THERE AT ONCE - no motion or one that does not animate, less motion
+    /// asked for, no value to start from, a target it stands at already - and one that can starts.
     @MainActor
-    func testWhyNothingStartsIsTheFirstReasonThatHolds() {
-        func why(
-            _ standing: HostValue?, _ target: HostValue?, _ motion: Motion?, reduces: Bool = false, walks: Bool = true
-        ) -> MotionImmediateReason? {
-            DescribedMotion.immediate(
-                standing: standing, target: target, motion: motion, reducesMotion: reduces, interpolates: walks)
-        }
-
-        XCTAssertNil(why(.number(0), .number(1), Self.linear), "a walk is worked out")
-        XCTAssertEqual(why(.number(1), .number(1), nil, reduces: true, walks: false), .alreadyAtDestination)
-        XCTAssertEqual(why(.number(0), .number(1), Motion.none, reduces: true, walks: false), .motionDisabled)
-        XCTAssertEqual(why(nil, .number(1), nil, reduces: true), .motionDisabled)
-        XCTAssertEqual(why(nil, .number(1), Self.linear, reduces: true, walks: false), .reducedMotion)
-        XCTAssertEqual(why(nil, .number(1), Self.linear, walks: false), .noStartingValue)
-        XCTAssertEqual(why(.number(0), .number(1), Self.linear, walks: false), .notInterpolated)
-    }
-
-    /// A MOVEMENT THAT DOES NOT START IS ANSWERED AT ONCE WITH WHY, its two last reasons worked out with the walk:
-    /// nothing leads from a color to a brush of another shape, and a walk that would arrive at once is there.
-    @MainActor
-    func testAMovementThatDoesNotStartIsAnsweredWithWhy() {
+    func testAChangeThatCannotTravelStartsNothing() {
         let described = DescribedMotion(animator: Animator())
-        let key = DescribedKey(mount: 1, property: .background)
-        let gradient = HostValue.values([
-            .enumeration(2), .numbers([0, 0, 1, 1]), .number(0), .color(red: 0, green: 0, blue: 0, alpha: 255),
-            .number(1), .color(red: 255, green: 255, blue: 255, alpha: 255),
-        ])
-
-        XCTAssertFalse(described.receive(
-            key: key, standing: .color(red: 9, green: 9, blue: 9, alpha: 255), target: gradient, motion: Self.linear,
-            completion: -7, now: 0, reducesMotion: false))
-        XCTAssertFalse(described.receive(
-            key: DescribedKey(mount: 1, property: .opacity), standing: .number(1), target: .number(1 + 1e-12),
-            motion: Self.linear, completion: -8, now: 0, reducesMotion: false))
-
-        XCTAssertEqual(described.takeCompletions(), [
-            JourneyCompletion(id: -7, outcome: .immediate(.notInterpolated)),
-            JourneyCompletion(id: -8, outcome: .immediate(.alreadyAtDestination)),
-        ])
-        XCTAssertFalse(described.isActive)
-        XCTAssertEqual(described.takeCompletions(), [], "each once")
-    }
-
-    /// A MOVEMENT THAT STARTS IS ANSWERED AS IT ENDS, ONCE: `.animated` at rest, `.superseded` as another change of
-    /// the property arrives, `.detached` as its element is released - and a described change, sent with no waiter,
-    /// answers nobody.
-    @MainActor
-    func testAMovementThatStartsIsAnsweredAsItEnds() {
-        let animator = Animator()
-        let described = DescribedMotion(animator: animator)
-        let (resting, bent, leaving) = (
-            DescribedKey(mount: 1, property: .opacity), DescribedKey(mount: 1, property: .rotation),
-            DescribedKey(mount: 2, property: .opacity))
-        for (key, id) in [(resting, -1), (bent, -2), (leaving, -3)] {
-            described.receive(
-                key: key, standing: .number(0), target: .number(1), motion: Self.linear, completion: id, now: 0,
-                reducesMotion: false)
-        }
-        described.follow(animator.advance(to: 100))
-        XCTAssertEqual(described.takeCompletions(), [], "under way")
-
-        described.receive(key: bent, standing: nil, target: .number(0), motion: Self.linear, now: 100, reducesMotion: false)
-        described.remove(mount: 2)
-        XCTAssertEqual(described.takeCompletions(), [
-            JourneyCompletion(id: -2, outcome: .superseded), JourneyCompletion(id: -3, outcome: .detached),
-        ])
-
-        described.follow(animator.advance(to: 400))
-        XCTAssertEqual(described.takeCompletions(), [JourneyCompletion(id: -1, outcome: .animated)])
-        XCTAssertFalse(described.isActive)
-    }
-
-    /// A MOVEMENT NAMED AGAIN WHILE IT IS ON ITS WAY - a complete message says it - IS NOT THERE YET: it answers as
-    /// it ends. One whose property holds its target with nothing running is there.
-    @MainActor
-    func testAMovementNamedAgainOnItsWayIsNotAnsweredAsThere() {
-        let animator = Animator()
-        let described = DescribedMotion(animator: animator)
         let key = DescribedKey(mount: 1, property: .opacity)
-        described.receive(
-            key: key, standing: .number(0), target: .number(1), motion: Self.linear, completion: -5, now: 0,
-            reducesMotion: false)
 
-        described.arrived(-5, at: key)
-        XCTAssertEqual(described.takeCompletions(), [], "its own movement is on its way")
+        func starts(_ standing: HostValue?, _ target: HostValue?, _ motion: Motion?, reduces: Bool = false) -> Bool {
+            described.receive(
+                key: key, standing: standing, target: target, motion: motion, now: 0, reducesMotion: reduces)
+        }
 
-        described.arrived(-6, at: DescribedKey(mount: 1, property: .rotation))
-        XCTAssertEqual(described.takeCompletions(), [JourneyCompletion(id: -6, outcome: .immediate(.alreadyAtDestination))])
+        XCTAssertFalse(starts(.number(0), .number(1), nil), "no motion")
+        XCTAssertFalse(starts(.number(0), .number(1), Motion.none), "a motion that does not animate")
+        XCTAssertFalse(starts(.number(0), .number(1), Self.linear, reduces: true), "less motion asked for")
+        XCTAssertFalse(starts(nil, .number(1), Self.linear), "no value to start from")
+        XCTAssertFalse(starts(.number(1), nil, Self.linear), "no target")
+        XCTAssertFalse(starts(.number(1), .number(1 + 1e-12), Self.linear), "it stands there already")
+        XCTAssertFalse(described.isActive)
+
+        XCTAssertTrue(starts(.number(0), .number(1), Self.linear), "a walk is worked out")
+        XCTAssertTrue(described.isActive)
     }
 }

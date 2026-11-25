@@ -663,23 +663,14 @@
         let changed = applying.changed
         for property in applying.received.sorted() {
             let hasDrivenPresentation = driven[property].map { $0.mode != .in } ?? false
-            let moves = !hasDrivenPresentation && native.animates(property)
-            // A movement sent to the property keeps its motion where nothing walks it: its answer says why.
-            let sent = patch.transitions[property]?.completion
             tree.receiveProperty(
                 mount: mount,
                 property: property,
                 standing: applying.standing[property],
                 target: resolvedValue(property) ?? identity(of: property),
-                motion: moves || sent != nil ? patch.transitions[property]?.motion : nil,
-                interpolates: moves,
-                completion: sent)
-        }
-        // A movement to the value the element holds already changed nothing: it is there, or on its way.
-        for property in patch.transitions.keys.sorted() where !applying.received.contains(property) {
-            if let sent = patch.transitions[property]?.completion {
-                tree.arrivedProperty(sent, mount: mount, property: property)
-            }
+                motion: hasDrivenPresentation || !native.animates(property)
+                    ? nil
+                    : patch.transitions[property]?.motion)
         }
 
         if restack(), described { reorderedByRender() }

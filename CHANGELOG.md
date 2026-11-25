@@ -257,10 +257,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   be put at its new value at once; it travels now, on the window's clock, as a state's movement always did. A test
   that reads such a property straight after `send(_:)` reads where it has got to: advance the clock, `perform(_:)`
   the act, or open the window with `motion: .none`.
-- **A host answers a movement sent to a property.** `HostTransition` carries a `completion`, the waiter of a
-  movement, and `HostBoundary.complete` takes the value a stopped movement stood at. The common host layer does it
-  all: a host that applies its patches through `MountedTree` and presents the frames of `DisplayCycle` changes
-  nothing. `DescribedMotion.receive` takes `interpolates:` and `completion:`, both with defaults.
 
 ### New
 
@@ -309,7 +305,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `$table.zoom.motionChannel` is that axis's. Such a field has no journey of its own, which `$table.zoom.journey`
   says.
 - **A movement that does not travel says why.** `.reached(.immediate(...))` with `.alreadyAtDestination`,
-  `.motionDisabled`, `.reducedMotion`, `.noStartingValue` or `.notInterpolated`.
+  `.motionDisabled` or `.reducedMotion`.
 - **A view the hand has taken taps nothing as it is let go.** A drag of the view's own - `.interaction(.drag(_:begins:))`
   - takes the press it began from, as a pan does: a view lifted by a long press and put down where it stood is no
   longer tapped open by its release, whatever its platform tells.
@@ -471,8 +467,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 ### Fixed
 
 - **An answer no result answers to is never read as reached.** A movement answered by a host with a number nothing
-  codes, or with none, ended as `.reached(.animated)`; it ends `.detached`, and is said. `MotionImmediateReason`
-  gains `.noStartingValue` and `.notInterpolated`, and a host says them as `HostMotionOutcome.immediate`.
+  codes, or with none, ended as `.reached(.animated)`; it ends `.detached`, and is said.
 - **Return takes the keyboard down on iOS and Android.** A field submitted by a return that says Done, Go or
   Search, or that says nothing of its own, gives up an on-screen keyboard, as `SubmitLabel` now says: on iOS no
   return did, and a page with no scroller left no way to close the keyboard. Next hands it on, as before; Send

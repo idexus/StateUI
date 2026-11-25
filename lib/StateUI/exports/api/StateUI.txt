@@ -1517,8 +1517,6 @@ swift.enum.case MotionArrival.animated: case animated
 swift.enum.case MotionArrival.immediate(_:): case immediate(MotionImmediateReason)
 swift.enum.case MotionImmediateReason.alreadyAtDestination: case alreadyAtDestination
 swift.enum.case MotionImmediateReason.motionDisabled: case motionDisabled
-swift.enum.case MotionImmediateReason.noStartingValue: case noStartingValue
-swift.enum.case MotionImmediateReason.notInterpolated: case notInterpolated
 swift.enum.case MotionImmediateReason.reducedMotion: case reducedMotion
 swift.enum.case MotionRefusal.conflictingMotion: case conflictingMotion
 swift.enum.case MotionRefusal.inactiveOwner: case inactiveOwner

@@ -79,8 +79,6 @@ public final class MotionRun {
         case .superseded: 4
         case .stopped: 5
         case .detached: 6
-        case .immediate(.noStartingValue): 7
-        case .immediate(.notInterpolated): 8
         }
     }
 

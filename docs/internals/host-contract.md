@@ -75,7 +75,6 @@ struct HostStateBinding {
 
 struct HostTransition {
     let motion: Motion
-    let completion: Int?
 }
 
 struct HostLayoutMotion {
@@ -83,12 +82,6 @@ struct HostLayoutMotion {
     let lanes: MotionLanes
 }
 ```
-
-A transition with a `completion` is answered once, however it ends, with
-`HostBoundary.complete(_:as:standing:)` - and with why, where the host puts
-the property at its target at once. The common host layer does it for every
-host
-([a movement that is answered](../design/host/motion.md#a-movement-that-is-answered)).
 
 Absence is meaningful:
 

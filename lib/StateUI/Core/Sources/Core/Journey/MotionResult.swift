@@ -46,14 +46,6 @@ public enum MotionImmediateReason: Equatable, Sendable {
 
     /// The user asks for less motion.
     case reducedMotion
-
-    /// Nothing said where the value stood, so there was no beginning to
-    /// travel from - a width left to the layout, sent to its first number.
-    case noStartingValue
-
-    /// Nothing leads from the value it stood at to the one it was sent to -
-    /// a color sent to glass.
-    case notInterpolated
 }
 
 /// Why no movement was made.

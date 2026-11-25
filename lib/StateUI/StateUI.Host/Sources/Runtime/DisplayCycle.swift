@@ -296,8 +296,8 @@ extension FramePresenter {
         // answered, so whoever awaited the movement finds its last reading taken.
         tellReadings()
 
-        for completion in stateChannels.takeCompletions() + describedMotion.takeCompletions() {
-            _ = core.complete(completion.id, as: completion.outcome, standing: completion.standing)
+        for completion in stateChannels.takeCompletions() {
+            _ = core.complete(completion.id, as: completion.outcome)
         }
     }
 }

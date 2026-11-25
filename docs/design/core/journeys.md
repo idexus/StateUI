@@ -282,9 +282,7 @@ Every movement ends once, and `MotionRun.result()` answers how:
   .reached(.animated)                     it traveled there
   .reached(.immediate(reason))            put there at once: there already, a
                                           motion that does not animate, less
-                                          motion asked for, no value to begin
-                                          from, nothing leading from the one
-                                          value to the other
+                                          motion asked for
   .superseded                             a newer destination, a snap, the
                                           user's hand
   .stopped                                `stop()`

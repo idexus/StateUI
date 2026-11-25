@@ -100,8 +100,8 @@
 
     /// Answers the caller awaiting a journey's end with how its run ended.
     @discardableResult
-    public func complete(_ completion: Int, as outcome: HostMotionOutcome, standing: HostValue? = nil) -> Bool {
-        HostBoundary.complete(completion, as: outcome, standing: standing)
+    public func complete(_ completion: Int, as outcome: HostMotionOutcome) -> Bool {
+        HostBoundary.complete(completion, as: outcome)
     }
 
     /// Answers the caller awaiting a presentation change's application.

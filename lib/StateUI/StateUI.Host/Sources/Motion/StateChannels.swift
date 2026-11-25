@@ -29,14 +29,10 @@
     /// How its run ended.
     public let outcome: HostMotionOutcome
 
-    /// Where a movement sent to a property stood as it was stopped; nil for every other answer.
-    public let standing: HostValue?
-
     /// The answer `outcome` for the waiter `id`.
-    public init(id: Int, outcome: HostMotionOutcome, standing: HostValue? = nil) {
+    public init(id: Int, outcome: HostMotionOutcome) {
         self.id = id
         self.outcome = outcome
-        self.standing = standing
     }
 }
 

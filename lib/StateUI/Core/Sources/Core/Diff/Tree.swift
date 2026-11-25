@@ -287,7 +287,7 @@ extension HostPatch {
         // cleared.
         for (prop, value) in later.properties {
             merged.properties[prop] = value
-            merged.transitions[prop] = fresh && later.transitions[prop]?.completion == nil ? nil : later.transitions[prop]
+            merged.transitions[prop] = fresh ? nil : later.transitions[prop]
             merged.clearedProperties.removeAll { $0 == prop }
         }
 
