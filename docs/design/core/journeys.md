@@ -48,6 +48,8 @@ same ones ([motion in the runtime](../host/motion.md#state-channels)).
   one of several goes  the rest go on
   the last one goes    a movement under way ends `.detached`; the sample goes
   attached again       a new generation; nothing of the last one comes back
+  another model, or    a new generation on the channel that stands: a movement under
+  a position lost      way ends `.detached`, and what comes to stand there starts still
 ```
 
 The count changes element by element as a tree is walked, and is settled once
@@ -83,7 +85,12 @@ A handle stands for one channel. It knows the storage weakly and the
 channel's generation (`HostStorage.generation`), so a command through a handle
 whose storage is gone, whose state nothing shows, or whose channel is of
 another generation is refused before anything is written: `move` answers
-`.notStarted(.noReceiver)`, `stop` throws. A command a live handle takes is
+`.notStarted(.noReceiver)`, `stop` throws. The generation counts, it does not
+compare: a model exchanged for another and back again is two generations on,
+though the object is the one the handle was taken on. A field read past an
+object is heard only once the object's setter has returned, so a command first
+brings the field's source up with its model (`catchUpWithItsModel`) - else a
+handle of the model before would write the model that stands. A command a live handle takes is
 the state's own movement: the state's refusal, a conversion's way back and the
 rule declared for the binding hold as for any movement.
 

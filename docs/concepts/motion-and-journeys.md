@@ -454,7 +454,11 @@ axes travelling.
 A `MotionChannel` stands for the channel it was taken on and keeps nothing
 alive. Kept past the last view showing the state, it refuses - `move` answers
 `.notStarted(.noReceiver)` with nothing written, `stop` throws - and the
-channel the state has when it is shown again is asked for again. Taking one
+channel the state has when it is shown again is asked for again. So it is
+with a field of a model once the model was exchanged for another, though the
+first came back, and with a position of a list once the list lost it: what
+moved there ended `.detached`, and what stands there now has a channel of its
+own. Taking one
 in a body reads nothing, so the body is not rebuilt as the channel comes and
 goes.
 

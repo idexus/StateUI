@@ -53,7 +53,7 @@ final class HostStorage: NamedState {
     /// Design: docs/design/core/journeys.md#a-channels-life
     private(set) var hasChannel = false
 
-    /// How many channels were opened for it: a first consumer after none is a channel of a new generation.
+    /// How many times what the channel shows began anew: a first consumer after none, another model, a place lost.
     private(set) var generation = 0
 
     /// How wide the value of a journey's image is, in lanes; nil for an image that is the value itself.
@@ -159,6 +159,12 @@ final class HostStorage: NamedState {
         if let id = Int(exactly: completion), id != 0 { HostBoundary.complete(id, as: .detached) }
     }
 
+    /// What the channel showed is over: its movement ends, and a handle taken on it commands nothing more.
+    func endGeneration() {
+        detachRun()
+        generation &+= 1
+    }
+
     /// Whether the value came to be another model's since the host last read it: what the host says of it
     /// until it is told speaks of the model before, and is refused.
     /// Design: docs/design/core/state.md#an-observable-model
@@ -167,7 +173,7 @@ final class HostStorage: NamedState {
     /// The value is another model's from here on: its movement ends, and a host that reads it is told with its
     /// next crossing - which this makes one, where no lane moved.
     func renew() {
-        detachRun()
+        endGeneration()
         guard number != nil else { return }
 
         renewed = true

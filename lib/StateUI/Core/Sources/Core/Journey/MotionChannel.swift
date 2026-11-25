@@ -101,6 +101,7 @@ public struct MotionChannel<Value: Walked> {
             guard let owner, owner.shownChannel?.generation == opened else { throw gone }
             return try owner.halt(lane: lane)
         }
+        source?.catchUpWithItsModel()
         guard let source, source.shownChannel?.generation == opened else { throw gone }
         try Journey(of: Binding(over: source)).halt()
     }
@@ -115,6 +116,7 @@ public struct MotionChannel<Value: Walked> {
             }
             return owner.move(lane: lane, to: number, under: motion)
         }
+        source?.catchUpWithItsModel()
         guard let source, source.shownChannel?.generation == opened else {
             return MotionRun(ended: .notStarted(.noReceiver))
         }
@@ -137,6 +139,8 @@ extension Binding where Value: Walked {
         if let field = self as? Binding<Double>, let axis = field.ownedAxis(), let lane = axis.lane {
             return MotionChannel<Double>(axis: axis.owner, lane: lane) as? MotionChannel<Value>
         }
+        guard reaches() else { return nil }
+
         return standingSource.flatMap { MotionChannel(of: $0) }
     }
 }

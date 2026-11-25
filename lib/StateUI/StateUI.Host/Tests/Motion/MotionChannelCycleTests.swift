@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
@@ -13,12 +14,14 @@ final class MotionChannelCycleTests: XCTestCase {
     private let width = VisualElementContract.width.token
     private let scale = VisualElementContract.scale.token
 
-    private func mounted() -> (runtime: HostRuntime, model: Model) {
+    private func mounted(
+        _ application: some Application = ChannelApplication()
+    ) -> (runtime: HostRuntime, model: Model) {
         let model = Model()
         held = model
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
-        Renderer.shared.setApplication(ChannelApplication())
+        Renderer.shared.setApplication(application)
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.connectWindow()
         runtime.pump.turn()
@@ -126,12 +129,71 @@ final class MotionChannelCycleTests: XCTestCase {
     }
 }
 
+extension MotionChannelCycleTests {
+    /// THE MODEL EXCHANGED AND BACK - A, B, A - LEAVES THE FIRST HANDLE STANDING FOR NOTHING: at each step it
+    /// refuses a movement and a stop with neither model's setter run, the exchange made in the same turn as the
+    /// command too, and a handle asked for again moves the model that stands.
+    func testAHandleTakenBeforeItsModelWasExchangedRefuses() throws {
+        let (runtime, model) = mounted(DialApplication())
+        let thumb = try XCTUnwrap(runtime.tree.root?.first(type: .slider))
+        let (first, second) = (model.dial, Dial())
+        let kept = try XCTUnwrap(model.$dial.level.motionChannel, "a slider shows the level")
+
+        func refused(_ when: String) throws {
+            XCTAssertEqual(try kept.move(to: 0.9).outcome, .notStarted(.noReceiver), when)
+            XCTAssertThrowsError(try kept.stop(), when) { error in
+                guard case StateUIError.notPerformed = error else { return XCTFail("\(error) \(when)") }
+            }
+            XCTAssertEqual([first.sets, second.sets], [0, 0], when)
+        }
+
+        model.dial = second
+        try refused("in the turn the model was exchanged")
+        runtime.pump.turn()
+        frame(runtime)
+        try refused("with another model behind the field")
+
+        model.dial = first
+        runtime.pump.turn()
+        frame(runtime)
+        try refused("with the first model back")
+
+        let fresh = try XCTUnwrap(model.$dial.level.motionChannel)
+        let run = try fresh.move(to: 0.9, .eased(.milliseconds(96), curve: .linear))
+        XCTAssertEqual([first.sets, second.sets], [1, 0], "the model that stands, once")
+        runtime.pump.turn()
+        for _ in 0..<10 { frame(runtime) }
+        XCTAssertEqual(run.outcome, .reached(.animated))
+        XCTAssertEqual(thumb.number(.value), 0.9)
+    }
+}
+
+/// A model of the kind another package ships, which counts what its level is set to.
+@MainActor @Observable
+private final class Dial {
+    private var kept = 0.2
+    @ObservationIgnored var sets = 0
+
+    var level: Double {
+        get { kept }
+        set {
+            sets += 1
+            kept = newValue
+        }
+    }
+}
+
 /// The state the page shows.
 @MainActor
 private final class Model {
     @State var width = 140.0
     @State var hint = 1.0
     @State var captioned = true
+    @State var dial = Dial()
+}
+
+private struct DialApplication: Application {
+    var body: some Scene { WindowGroup { Slider(held.$dial.level) } }
 }
 
 @MainActor private var held = Model()

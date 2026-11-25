@@ -44,6 +44,9 @@ final class PartSource<Value>: FollowingPart {
     /// Design: docs/design/core/state.md#an-observable-model
     private weak var model: AnyObject?
 
+    /// Whether the owner had nothing where the road leads as it was last asked: a position its collection lost.
+    private var lost = false
+
     var isLive: Bool { storage != nil }
 
     init(of road: PartRoad<Value>, in owner: any AnyStateStorage) {
@@ -121,10 +124,18 @@ final class PartSource<Value>: FollowingPart {
     /// Lays what `owner` holds of the part on the source where it differs - or whatever it holds, where `always`
     /// says - all a part that follows nothing is ever shown by, as a build hands it on again.
     func show(_ owner: any AnyStateStorage, landing: Bool, always: Bool = false) {
-        guard let storage, let now = road.get(owner) else { return }
-        if !always, let same, same(storage.value, now) { return }
+        guard let storage else { return }
+        guard let now = road.get(owner) else {
+            // What moved there went with the position, and what comes to stand there is another's.
+            if !lost { storage.image?.endGeneration() }
+            lost = true
+            return
+        }
+        let back = lost
+        lost = false
+        if !always, !back, let same, same(storage.value, now) { return }
 
-        lay(now, on: storage, landing: landing)
+        lay(now, on: storage, landing: landing || back)
     }
 
     /// The part was written by name: where the write changed nothing of it, the write is the part's all the
@@ -153,6 +164,17 @@ final class PartSource<Value>: FollowingPart {
             { ($0 as? Compared) == ($1 as? Compared) }
         }
         return opened(comparable)
+    }
+}
+
+extension State.Storage {
+    /// Brings a part's source up with the model its road passes, where it passes one: a model exchanged since
+    /// the source last asked is another's, and what stood for the one before stands for nothing.
+    /// Design: docs/design/core/journeys.md#a-bindings-channel
+    func catchUpWithItsModel() {
+        guard let tie = partOf, tie.road.hearing == .object, let owner = tie.owner else { return }
+
+        owner.madeParts?.known(Value.self, at: tie.road.identity)?.catchUp(owner, landing: false)
     }
 }
 

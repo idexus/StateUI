@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 
@@ -155,6 +156,56 @@ final class MotionChannelTests: XCTestCase {
         XCTAssertEqual(model.orbit.zoom, 2)
     }
 
+    /// A POSITION ITS COLLECTION LOST ENDS WHAT MOVED THERE AND THE HANDLE TAKEN ON IT: the movement `.detached`,
+    /// no channel to ask for while nothing stands there, and the element that comes to stand there another's.
+    func testAPositionLostEndsItsMovementAndItsHandle() throws {
+        let second = model.$rows[1]
+        let kept = try XCTUnwrap(second.motionChannel, "a slider shows the second row")
+        let run = try kept.move(to: 0.9, eased)
+        XCTAssertEqual(model.rows, [0.1, 0.9, 0.3])
+
+        model.rows = [0.1]
+        XCTAssertEqual(run.outcome, .detached, "what moved there went with the position")
+        XCTAssertNil(second.motionChannel, "nothing stands there")
+        XCTAssertEqual(try kept.move(to: 0.5).outcome, .notStarted(.noReceiver))
+        XCTAssertEqual(model.rows, [0.1])
+
+        model.rows = [0.1, 0.4]
+        message()
+        let standing = try XCTUnwrap(second.storage.journeyLanes)
+        XCTAssertEqual([standing.value, standing.destination], [0.4, 0.4], "what stands there now, still")
+        XCTAssertEqual(try kept.move(to: 0.5).outcome, .notStarted(.noReceiver), "the position back is another's")
+        XCTAssertEqual(model.rows, [0.1, 0.4])
+
+        try XCTUnwrap(second.motionChannel).move(to: 0.5)
+        XCTAssertEqual(model.rows, [0.1, 0.5])
+    }
+
+    /// A MODEL EXCHANGED BEHIND AN OBJECT - HEARD ONLY ONCE ITS SETTER HAS RETURNED - IS CAUGHT UP BEFORE A
+    /// COMMAND: the handle taken on the model before refuses in that same turn, and the new model's setter has
+    /// not run.
+    func testAModelExchangedBehindAnObjectIsCaughtUpBeforeACommand() throws {
+        let kept = try XCTUnwrap(model.$rig.dial.level.motionChannel, "a slider shows the level")
+        let (first, second) = (model.rig.dial, Dial())
+
+        model.rig.dial = second
+
+        XCTAssertEqual(try kept.move(to: 0.9).outcome, .notStarted(.noReceiver))
+        XCTAssertEqual([first.sets, second.sets], [0, 0], "a setter ran for a handle of the model before")
+    }
+
+    /// A STOP IS CAUGHT UP WITH THE MODEL AS A MOVEMENT IS: asked first in the turn the model was exchanged, it
+    /// throws.
+    func testAStopIsCaughtUpWithAnExchangedModelToo() throws {
+        let kept = try XCTUnwrap(model.$rig.dial.level.motionChannel)
+
+        model.rig.dial = Dial()
+
+        XCTAssertThrowsError(try kept.stop()) { error in
+            guard case StateUIError.notPerformed = error else { return XCTFail("\(error)") }
+        }
+    }
+
     /// ASKING IN A BODY READS NOTHING: the body is built again neither as the channel comes and goes nor as the
     /// state is written.
     func testAskingInABodyReadsNothing() {
@@ -190,6 +241,27 @@ private struct Draft {
     var progress = 0.2
 }
 
+/// A model of the kind another package ships, which counts what its level is set to.
+@MainActor @Observable
+private final class Dial {
+    private var kept = 0.2
+    @ObservationIgnored var sets = 0
+
+    var level: Double {
+        get { kept }
+        set {
+            sets += 1
+            kept = newValue
+        }
+    }
+}
+
+/// A model holding another, which it may exchange.
+@MainActor @Observable
+private final class Rig {
+    var dial = Dial()
+}
+
 /// The parameters of the layout under test.
 private struct Orbit: LayoutParameters {
     var turn = 0.0
@@ -207,6 +279,8 @@ private final class Model {
     @State var draft = Draft()
     @State var orbit = Orbit()
     @State var level = 0.4
+    @State var rows = [0.1, 0.2, 0.3]
+    @State var rig = Rig()
     @State var shown = true
 
     /// The conversion's result the page shows, as the page made it.
@@ -236,6 +310,8 @@ private struct ChannelPage: View {
                 Rectangle().width(model.$width).id("bar")
                 Rectangle().opacity(model.$draft.progress).id("field")
                 Rectangle().width(span).id("span")
+                Slider(model.$rows[1]).id("row")
+                Slider(model.$rig.dial.level).id("nested")
                 MotionLayout([1], parameters: model.$orbit) { Text("\($0)") } placements: { _, _ in
                     [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
                 }
