@@ -47,16 +47,16 @@ final class UIKitScrollViewTests: XCTestCase {
     @MainActor
     func testAScrollerKeepingItsSidesClearLaysItsContentBetweenThem() throws {
         let host = UIKitRenderer.running {
-            VStack { ScrollView { Rectangle().fill(.steelBlue).height(2000) }.width(400).height(300) }
+            VStack { ScrollView { Rectangle().fill(.steelBlue).height(2000) }.width(300).height(300) }
         }
         defer { host.finish() }
         let view = try XCTUnwrap(host.views(UIKitScrollView.self).first)
         host.settle { view.scroller.contentSize.width > 0 }
-        XCTAssertEqual(view.scroller.contentSize.width, 400, "as wide as the scroller, keeping nothing clear")
+        XCTAssertEqual(view.scroller.contentSize.width, 300, "as wide as the scroller, keeping nothing clear")
 
         view.keepClear(Clearance(top: 20, left: 40, bottom: 30, right: 30))
         view.layoutIfNeeded()
-        XCTAssertEqual(view.scroller.contentSize.width, 330, "as wide as the room between its sides")
+        XCTAssertEqual(view.scroller.contentSize.width, 230, "as wide as the room between its sides")
         XCTAssertEqual(view.scroller.contentSize.height, 2000, "as tall as it is, scrolling under the top and foot")
     }
 
