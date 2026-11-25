@@ -104,6 +104,12 @@ once, the movements handed to the engine end `.superseded`, the engine is not
 asked until the state is written again (`AnimatorSeat.putAt`), and the run is
 answered `.reached(.immediate(.motionDisabled))` once the host has shown it.
 
+A command is admitted before the channel is looked at (`MotionChannel.admit`).
+In a superseded run it throws `CancellationError`. While the application's
+host is closing, and from a conversion's arithmetic - which is worked out, and
+may be worked out again - it throws `StateUIError.notPerformed`, `move` and
+`stop` alike, and nothing is written (`ChannelMovementTests`).
+
 The trap is a handle that keeps something alive, or that steers a channel
 opened after it was taken: an application may keep one in a property for as
 long as it likes (`MotionChannelTests`).

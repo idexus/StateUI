@@ -61,7 +61,9 @@ public struct MotionChannel<Value: Walked> {
     ///
     /// - Parameter target: where to send it.
     /// - Returns: the movement, to await its result or leave going.
-    /// - Throws: `CancellationError` in a run that was superseded.
+    /// - Throws: `CancellationError` in a run that was superseded, and
+    ///   `StateUIError.notPerformed` while the application's host is closing
+    ///   or from a conversion's arithmetic - nothing is written.
     @discardableResult
     public func move(to target: Value) throws -> MotionRun {
         try send(to: target, under: nil)
@@ -77,7 +79,7 @@ public struct MotionChannel<Value: Walked> {
     ///   - motion: the motion to travel under - `.none` to arrive at once,
     ///     `.inherited` for the rule declared for the state.
     /// - Returns: the movement, to await its result or leave going.
-    /// - Throws: `CancellationError` in a run that was superseded.
+    /// - Throws: as `move(to:)` does.
     @discardableResult
     public func move(to target: Value, _ motion: Motion) throws -> MotionRun {
         try send(to: target, under: motion.kind == .inherited ? nil : motion)
@@ -90,10 +92,11 @@ public struct MotionChannel<Value: Walked> {
     ///     try $width.motionChannel?.stop()
     ///
     /// - Throws: `StateUIError.notPerformed` where the state refuses the
-    ///   value it stands at or the handle's channel is gone - the movement
+    ///   value it stands at, the handle's channel is gone, the application's
+    ///   host is closing or a conversion's arithmetic sent it - the movement
     ///   goes on - and `CancellationError` in a run that was superseded.
     public func stop() throws {
-        guard HandlerRun.admits("a stop") else { throw CancellationError() }
+        try Self.admit("stop")
         let gone = StateUIError.notPerformed(
             act: "stop", reason: "the channel this handle was taken on is gone; ask the binding for its channel again")
 
@@ -108,7 +111,7 @@ public struct MotionChannel<Value: Walked> {
 
     /// The state's own movement, where the channel the handle was taken on still stands.
     private func send(to target: Value, under motion: Motion?) throws -> MotionRun {
-        guard HandlerRun.admits("a movement") else { throw CancellationError() }
+        try Self.admit("move")
 
         if let lane {
             guard let owner, owner.shownChannel?.generation == opened, let number = target as? Double else {
@@ -121,6 +124,18 @@ public struct MotionChannel<Value: Walked> {
             return MotionRun(ended: .notStarted(.noReceiver))
         }
         return Journey(of: Binding(over: source)).send(to: target, under: motion, entry: .channel)
+    }
+
+    /// Whether a command is taken at all, before the channel is looked at: thrown in a superseded run, while
+    /// the application's host is closing, and from a conversion's arithmetic, which may be worked out again.
+    private static func admit(_ act: String) throws {
+        guard HandlerRun.admits(act == "stop" ? "a stop" : "a movement") else { throw CancellationError() }
+        guard HostTeardown.current == nil else {
+            throw StateUIError.notPerformed(act: act, reason: "the application's host is closing")
+        }
+        guard !ConversionEvaluation.running else {
+            throw StateUIError.notPerformed(act: act, reason: "a conversion's arithmetic commands no channel")
+        }
     }
 }
 

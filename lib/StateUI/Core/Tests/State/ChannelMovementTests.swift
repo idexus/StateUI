@@ -171,6 +171,59 @@ final class ChannelMovementTests: XCTestCase {
         try channel.move(to: 0.2, .none)
         XCTAssertEqual(model.fade, 0.2)
     }
+
+    // MARK: - Where no command is taken
+
+    /// A command thrown back as not performed, for the reason that says `why`.
+    private func refused<T>(_ why: String, line: UInt = #line, _ command: () throws -> T) {
+        XCTAssertThrowsError(try command(), line: line) { error in
+            guard case StateUIError.notPerformed(_, let reason) = error else { return XCTFail("\(error)", line: line) }
+            XCTAssertTrue(reason.contains(why), reason, line: line)
+        }
+    }
+
+    /// A CONVERSION'S ARITHMETIC COMMANDS NOTHING: it is worked out, and may be worked out again - a movement or
+    /// a stop sent from it is thrown back, of a state and of one of its numbers alike, and nothing is written.
+    func testAConversionsArithmeticCommandsNothing() throws {
+        let channel = try XCTUnwrap(model.$fade.motionChannel)
+        let turn = try XCTUnwrap(model.$orbit.turn.motionChannel)
+        try channel.move(to: 0.4, eased)
+        let before = try XCTUnwrap(model.$fade.storage.journeyLanes)
+        var worked = 0
+        let doubled = model.$level.convert { level -> Double in
+            worked += 1
+            self.refused("arithmetic") { try channel.move(to: 0.2) }
+            self.refused("arithmetic") { try channel.stop() }
+            self.refused("arithmetic") { try turn.move(to: 3) }
+            return level * 2
+        }
+
+        XCTAssertEqual(doubled.wrappedValue, 0.8)
+
+        XCTAssertTrue(worked > 0, "the arithmetic never ran")
+        XCTAssertEqual(model.fade, 0.4)
+        XCTAssertEqual(model.$fade.storage.journeyLanes, before, "the movement under way goes on as it was")
+        XCTAssertEqual(model.orbit.turn, 0)
+    }
+
+    /// A CLOSING HOST TAKES NO COMMAND: what runs as the application's host closes sends no movement and stops
+    /// none, and the state stands as it stood.
+    func testAClosingHostTakesNoCommand() throws {
+        let channel = try XCTUnwrap(model.$fade.motionChannel)
+        let turn = try XCTUnwrap(model.$orbit.turn.motionChannel)
+        try channel.move(to: 0.4, eased)
+        let before = try XCTUnwrap(model.$fade.storage.journeyLanes)
+
+        HostTeardown().collect {
+            self.refused("closing") { try channel.move(to: 0.2) }
+            self.refused("closing") { try channel.stop() }
+            self.refused("closing") { try turn.move(to: 3) }
+        }
+
+        XCTAssertEqual(model.fade, 0.4)
+        XCTAssertEqual(model.$fade.storage.journeyLanes, before, "the movement under way goes on as it was")
+        XCTAssertEqual(model.orbit.turn, 0)
+    }
 }
 
 /// The parameters of the layout under test.
