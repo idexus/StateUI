@@ -30,12 +30,18 @@ final class StateChannel {
         var completion: Int?
     }
 
-    /// The lanes a hand holds - whether a program's write of one waits for the hand to let go - and where the
-    /// program sent a lane it holds, with the waiter of that write.
+    /// The lanes a hand holds - whether a program's write of one waits for the hand to let go - and what the
+    /// program sent a lane it holds: where, under which motion, and the waiter of that write.
     /// Design: docs/design/host/motion.md#a-lane-a-hand-holds
     var held: [Int: Bool] = [:]
-    var deferred: [Int: Double] = [:]
-    var deferredCompletion: Int?
+    var deferred: [Int: Deferred] = [:]
+
+    /// One lane's write that waits for the hand.
+    struct Deferred {
+        var destination: Double
+        var motion: Motion
+        var completion: Int?
+    }
 
     /// Whether any run of this channel is under way.
     var isActive: Bool { !runs.isEmpty }
@@ -106,24 +112,28 @@ final class StateChannel {
         // stops every lane where it stands.
         // Design: docs/design/host/motion.md#a-stop
         let stopsNamed = changedStop && !values.isEmpty
-        var usesCompletion = changedCompletion
 
         // A lane a hand holds stays under the hand: where the program sent it waits for the hand to let go, and
         // a stop of it lets what waited go.
         if !held.isEmpty {
+            var ended: [JourneyCompletion] = []
             for lane in Set(values + destinations).sorted() where held[lane] != nil {
+                let before = deferred[lane]?.completion
                 if stopsNamed {
                     deferred[lane] = nil
                 } else {
-                    deferred[lane] = incoming.destination[lane]
+                    deferred[lane] = Deferred(
+                        destination: incoming.destination[lane], motion: incoming.motion,
+                        completion: changedCompletion ? incoming.completion : nil)
                     destination[lane] = incoming.destination[lane]
-                    if changedCompletion { deferredCompletion = incoming.completion }
+                }
+                // A waiter whose last lane was stopped, or sent elsewhere by a later write, is answered once.
+                if let before, before != deferred[lane]?.completion,
+                   !deferred.values.contains(where: { $0.completion == before }) {
+                    ended.append(JourneyCompletion(id: before, outcome: stopsNamed ? .stopped : .superseded))
                 }
             }
-            if stopsNamed, deferred.isEmpty, let waiting = deferredCompletion {
-                deferredCompletion = nil
-                emit(self, nil, [JourneyCompletion(id: waiting, outcome: .stopped)], .program)
-            }
+            if !ended.isEmpty { emit(self, nil, ended, .program) }
             values.removeAll { held[$0] != nil }
             destinations.removeAll { held[$0] != nil }
             velocities.removeAll { held[$0] != nil }
@@ -138,14 +148,6 @@ final class StateChannel {
                 if stopsNamed { value[lane] = incoming.value[lane] }
                 destination[lane] = value[lane]
                 velocity[lane] = 0
-            }
-            // A movement sent and stopped before the host heard of it never began: its waiter hears the stop.
-            // One sent after the stop, or of a lane the stop does not name, has somewhere to go, and its waiter
-            // goes with it.
-            let goesOn = destinations.contains { !stopping.contains($0) || incoming.destination[$0] != value[$0] }
-            if stopsNamed, changedCompletion, !goesOn, let unheard = incoming.completion {
-                usesCompletion = false
-                emit(self, nil, [JourneyCompletion(id: unheard, outcome: .stopped)], .program)
             }
             motion = incoming.motion
             stopped = incoming.stopped
@@ -169,7 +171,7 @@ final class StateChannel {
                 destinations,
                 at: incoming,
                 stated: velocities,
-                usesCompletion: usesCompletion,
+                usesCompletion: changedCompletion,
                 now: now,
                 reducesMotion: reducesMotion,
                 emit: emit)

@@ -20,12 +20,6 @@
 /// scroller is shown by the host, which alone knows where it stands - `sample`;
 /// a state nothing shows has no sample. One field of a record has its own:
 /// `$draft.progress.journey`.
-/// Who sends a movement: the journey's handle, or a binding's channel.
-enum MovementEntry {
-    case journey
-    case channel
-}
-
 @MainActor
 public struct Journey<Value: Walked> {
     /// The state this is the journey of.
@@ -201,11 +195,20 @@ public struct Journey<Value: Walked> {
         if put { return storage.put(target) }
         if engineAnimates { return storage.hand(target, toTheEngineOn: image) }
 
+        // The movement is a crossing of its own: what was written before it, and what is written after, reach
+        // the host apart from its lanes, its motion and its waiter.
+        // Design: docs/design/core/cycle.md#a-commands-own-crossing
+        let board = Renderer.shared.board
+        board.seal(image)
+        defer { board.seal(image) }
+
         let run = MotionRun()
         var traveling = lanes
+        let waiter = Renderer.shared.book { run.land($0) }
 
+        image.waiters = image.waiters.filter { Renderer.shared.completions[$0] != nil } + [waiter]
         traveling.destination = target
-        traveling.completion = Double(Renderer.shared.book { run.land($0) })
+        traveling.completion = Double(waiter)
 
         // A motion given is this move's alone; without one the value travels under the rule declared for it,
         // else its own.
@@ -271,7 +274,7 @@ public struct Journey<Value: Walked> {
     func halt(_ lanes: [Int]? = nil) throws {
         // Reached once, as a movement's is.
         let storage = storage
-        guard HandlerRun.admits("a stop"), storage.shownChannel != nil, let standing = storage.journeyLanes
+        guard HandlerRun.admits("a stop"), let image = storage.shownChannel, let standing = storage.journeyLanes
         else { return }
         // An engine's movement is the engine's to stop: the host walks nothing of it.
         guard storage.law.kind != .custom else { return storage.stopTheEngine() }
@@ -304,6 +307,9 @@ public struct Journey<Value: Walked> {
             }
         }
 
+        // What was written before a stop crosses before it: a write is heard, and then the stop.
+        Renderer.shared.board.seal(image)
+
         // The lanes named are the ones that stop: the host puts them where the state took them.
         let named = moving.reduce(into: JourneyLanes<Value>.mask(of: .stopped)) { mask, lane in
             mask |= HostStorage.bit(of: lane) | HostStorage.bit(of: width + lane)
@@ -326,4 +332,10 @@ public struct Journey<Value: Walked> {
             storage.lay([.value, .velocity], of: landing, forcing: named)
         }
     }
+}
+
+/// Who sends a movement: the journey's handle, or a binding's channel.
+enum MovementEntry {
+    case journey
+    case channel
 }

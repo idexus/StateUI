@@ -446,6 +446,14 @@ struct CommandedTogether: View {
 otherwise does nothing: the state is not written. `width = 260` says the width
 is 260 from here on, shown or not, and the first view to show it starts there.
 
+Commands sent one after another before a frame has passed are heard in
+their order, each with its own motion and its own result: two movements of
+two numbers of one state - `$table.x.motionChannel` and
+`$table.y.motionChannel` - travel side by side, the quicker answered while
+the slower is on its way, and a later movement of a number ends the earlier
+one of that number `.superseded`. So it is under a hand that waits for the
+program: let go, each movement sets out under the motion it was sent with.
+
 A view that sets the state as it stands opens no channel: beside the bar,
 `Slider(0.5).maximum($width)` shows where the width is going at once while
 the bar travels there, and with the bar gone `$width.motionChannel` is nil

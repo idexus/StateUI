@@ -160,14 +160,15 @@ final class StateChannelStopTests: XCTestCase {
         XCTAssertEqual(channels.standing(5)?.value, [3, 0.5])
     }
 
-    /// A MOVEMENT SENT AND STOPPED BEFORE THE HOST HEARD OF IT NEVER BEGAN: its waiter hears `.stopped`, and no
-    /// run starts.
-    func testAMovementStoppedBeforeTheHostHeardOfItEndsStopped() throws {
-        let (channels, _) = channels(destination: [0, 0])
+    /// A MOVEMENT SENT AND STOPPED BEFORE A FRAME PASSED NEVER TRAVELS: the two cross apart and in their order,
+    /// so the run the first began ends `.stopped` with the second, where it set out.
+    func testAMovementStoppedBeforeAFramePassedEndsStopped() throws {
+        let (channels, _) = channels(destination: [1, 0], completion: -7)
 
-        stop(channels, [0], at: [0, 0], completion: -7, now: 0)
+        stop(channels, [0], at: [0, 0], now: 0)
 
         XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -7, outcome: .stopped)])
-        XCTAssertFalse(channels.isActive)
+        XCTAssertEqual(channels.standing(5)?.value, [0, 0], "where it set out")
+        XCTAssertEqual(channels.standing(5)?.destination, [0, 0], "bound nowhere")
     }
 }

@@ -22,6 +22,16 @@ final class HostStorage: NamedState {
     /// Which lanes were written since they were last read; bit 63 is every lane from 63 on.
     var dirty: UInt64 = 0
 
+    /// The crossings commands closed since the host last read the state: each its bytes and the lanes it named.
+    /// Design: docs/design/core/cycle.md#a-commands-own-crossing
+    var sealed: [(bytes: [UInt8], mask: UInt64)] = []
+
+    /// The lanes written that the host has yet to read, in whatever crossing they wait.
+    var unread: UInt64 { sealed.reduce(dirty | pendingMask) { $0 | $1.mask } }
+
+    /// The waiters of the movements sent on this image that may still wait.
+    var waiters: [Int] = []
+
     /// The readings asked for of this value, in the order asked, each known weakly with its target.
     /// Design: docs/design/core/journeys.md#readings
     var samplings: [(target: ObjectIdentifier, held: WeakSampling)] = []
@@ -157,6 +167,8 @@ final class HostStorage: NamedState {
         lanes[law + StateLaw.lanes] = 0
         board.write(StateImage.bytes(of: .lanes(lanes)), to: self, stamping: false)
         if let id = Int(exactly: completion), id != 0 { HostBoundary.complete(id, as: .detached) }
+        for id in waiters { HostBoundary.complete(id, as: .detached) }
+        waiters = []
     }
 
     /// What the channel showed is over: its movement ends, and a handle taken on it commands nothing more.
@@ -191,7 +203,8 @@ final class HostStorage: NamedState {
     /// The published bytes as the host must read them: an inherited law resolved, and
     /// a `.custom` value handed over as its own destination.
     /// Design: docs/design/core/journeys.md#the-law-on-the-image
-    func crossing() -> [UInt8] {
+    func crossing(of sealed: [UInt8]? = nil) -> [UInt8] {
+        let published = sealed ?? self.published
         guard let door = door,
               let at = StateLaw.within(door, lanes: published.count / 8)
         else { return published }

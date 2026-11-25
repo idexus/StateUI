@@ -143,6 +143,35 @@ clears nothing: a registration needs the value and where it is going both.
 Every read goes through `HostStorage.crossing()`, which resolves an inherited
 law (journeys.md).
 
+## A command's own crossing
+
+Writes made between two cycles merge: one pending copy, one mask, and so one
+change a state for the host - the last motion written and the last waiter. A
+plain write wants exactly that. A command does not. Two movements sent in one
+turn to two numbers of one state each name their lanes, their motion and
+their waiter, and a stop followed by a movement are two acts in an order.
+
+So a command closes its crossing (`CycleBoard.seal`): what was written to the
+image since it was last closed becomes a snapshot of its bytes with the lanes
+it named, kept in order on the image (`HostStorage.sealed`). The executor
+seals before a command's first lay, so an earlier plain write crosses by
+itself, and after a movement's last, so a later one does. A stop needs none
+after it: what follows it travels on from where it stopped either way. The
+per-frame read answers a state's sealed
+crossings first, in the order they were closed, then what is left - each with
+its motion resolved on its own bytes (`crossing(of:)`) - and the host takes
+them one after another, each as it takes any change.
+
+A report from the host leaves standing every lane written and not yet read,
+in whatever crossing it waits (`HostStorage.unread`).
+
+With several movements alive on one image its one completion lane names the
+last alone. The image keeps the waiters booked on it (`waiters`), so a
+channel that closes answers each of them `.detached`.
+
+The trap is a sort that reorders a state's crossings: the read sorts by the
+state's number and then by the order closed (`CommandsInOneTurnCycleTests`).
+
 ## A start is a gap
 
 The first cycle, and any cycle after a silence longer than

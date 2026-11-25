@@ -180,6 +180,23 @@ final class CycleBoard {
         UIThreadExecutor.shared.askForTurn()
     }
 
+    /// Closes what was written to `storage` since it was last closed as a crossing of its own: a command's
+    /// lanes, its motion and its waiter reach the host together, apart from what was written before and after.
+    /// Design: docs/design/core/cycle.md#a-commands-own-crossing
+    func seal(_ storage: HostStorage) {
+        if cycling {
+            guard storage.dirty != 0 else { return }
+
+            storage.sealed.append((storage.image, storage.dirty))
+            storage.dirty = 0
+            return
+        }
+        guard storage.pendingMask != 0, let pending = storage.pending else { return }
+
+        storage.sealed.append((pending, storage.pendingMask))
+        storage.pendingMask = 0
+    }
+
     /// Marks `lanes` of a value as written though no byte of them moved: the host reads it at the next cycle.
     func mark(_ storage: HostStorage, lanes: UInt64) {
         if cycling {
@@ -198,7 +215,7 @@ final class CycleBoard {
     /// Design: docs/design/core/cycle.md#what-the-host-reports
     @discardableResult
     func told(_ bytes: [UInt8], mask: UInt64, to storage: HostStorage, keepsUnread: Bool = false) -> UInt64 {
-        let laid = keepsUnread ? mask & ~(storage.dirty | storage.pendingMask) : mask
+        let laid = keepsUnread ? mask & ~storage.unread : mask
         var moved: UInt64 = 0
 
         func lay(into slot: inout [UInt8]) {
@@ -235,17 +252,25 @@ final class CycleBoard {
         var answered: [(number: Int32, mask: UInt64, bytes: [UInt8])] = []
 
         for held in storages {
-            guard let storage = held.storage, storage.dirty != 0 else { continue }
+            guard let storage = held.storage, storage.dirty != 0 || !storage.sealed.isEmpty else { continue }
 
-            // A state with no number has no reader; a registration later reads it whole.
+            // A state with no number has no reader; a registration later reads it whole. The crossings commands
+            // closed come first, in the order they were closed, then what is left.
             if let number = storage.number {
-                answered.append((number, storage.dirty, storage.crossing()))
+                for crossing in storage.sealed {
+                    answered.append((number, crossing.mask, storage.crossing(of: crossing.bytes)))
+                }
+                if storage.dirty != 0 { answered.append((number, storage.dirty, storage.crossing())) }
             }
 
+            storage.sealed = []
             storage.dirty = 0
         }
 
-        return answered.sorted { $0.number < $1.number }
+        // By number, a state's crossings in the order they were closed.
+        return answered.enumerated()
+            .sorted { ($0.element.number, $0.offset) < ($1.element.number, $1.offset) }
+            .map(\.element)
     }
 
     /// One state whole, nothing cleared - what a registration reads; nil where no
@@ -315,7 +340,9 @@ final class CycleBoard {
 
     /// Whether a write waits: one to latch, or one latched the host has not read.
     private var written: Bool {
-        storages.contains { $0.storage?.pending != nil || ($0.storage?.dirty ?? 0) != 0 }
+        storages.contains {
+            $0.storage?.pending != nil || ($0.storage?.dirty ?? 0) != 0 || $0.storage?.sealed.isEmpty == false
+        }
     }
 
     /// One cycle: what was written latched, the engines with a reason run, and what

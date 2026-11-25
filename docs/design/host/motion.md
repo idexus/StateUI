@@ -79,9 +79,14 @@ before it - a wheel's notch - leaves its run there.
 A write of the program naming a held lane asks whoever holds it to let go
 first (`StateChannels.interrupts`), and then lands as on any lane, traveling
 from under the hand. A lane whose hand waits is kept instead: the channel
-holds where the program sent it (`deferred`) with that write's waiter, shows
-it as the destination, and sends the lane there under the state's own law
-once the hand lets go. A stop ends the runs of the lanes no hand holds.
+holds what the program sent it (`deferred`) - where, under which motion, and
+that write's waiter, a record a lane - and shows it as the destination. A
+later write of the lane replaces the record, and a waiter left with no lane
+is answered `.superseded`, or `.stopped` where a stop let it go. Once the
+hand lets go, each write sets out under its own motion, the lanes of one
+write together as one run that answers its waiter: two writes of two lanes
+made in one turn part as they would on free lanes. A stop ends the runs of
+the lanes no hand holds.
 
 ## A control on one lane
 

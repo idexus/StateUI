@@ -1,0 +1,172 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+
+/// Commands sent through a channel in one turn, before the host has heard any of them, through the real display
+/// cycle: each keeps the numbers it named, its own motion and its own waiter - free, and under a hand that waits.
+@MainActor
+final class CommandsInOneTurnCycleTests: XCTestCase {
+    private let bench = LayoutBench()
+
+    private func linear(_ milliseconds: Int64) -> Motion { .eased(.milliseconds(milliseconds), curve: .linear) }
+
+    /// A layout on `table` whose hand moves both of its numbers, a hundred points a unit, and waits for a
+    /// program's write of a number it holds.
+    private func layout(_ table: State<Table>) -> MotionLayout<[Int], Int, Table> {
+        let moved = table.traveling(linear(320))
+        return MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+            [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+        }
+        .interaction(
+            .simultaneous([
+                Interaction.value(moved.x, input: .translation(.horizontal, unit: .points(100))).range(0...4),
+                Interaction.value(moved.y, input: .translation(.vertical, unit: .points(100))).range(0...4),
+            ])
+            .programWrites(.deferLatest))
+    }
+
+    private func mounted() throws -> (table: State<Table>, x: MotionChannel<Double>, y: MotionChannel<Double>) {
+        let table = State(wrappedValue: Table())
+        bench.laid { self.layout(table).node }
+        return (
+            table, try XCTUnwrap(table.projectedValue.x.motionChannel),
+            try XCTUnwrap(table.projectedValue.y.motionChannel))
+    }
+
+    /// TWO COMMANDS OF ONE TURN, OF TWO NUMBERS, KEEP THEIR OWN MOTIONS AND THEIR OWN WAITERS: the quicker arrives
+    /// and is answered while the slower is still on its way.
+    func testTwoCommandsOfOneTurnKeepTheirOwnMotionsAndWaiters() throws {
+        let (_, x, y) = try mounted()
+
+        let quick = try x.move(to: 2, linear(96))
+        let slow = try y.move(to: 2, linear(640))
+        bench.frames(10)
+
+        XCTAssertEqual(quick.outcome, .reached(.animated), "the quicker one, under its own motion")
+        XCTAssertNil(slow.outcome, "the slower one goes on")
+        let lanes = try XCTUnwrap(bench.journey).value
+        XCTAssertEqual(lanes[0], 2)
+        XCTAssertTrue(lanes[1] > 0.2 && lanes[1] < 1, "a quarter of its 640 milliseconds on: \(lanes[1])")
+
+        bench.frames(40)
+        XCTAssertEqual(slow.outcome, .reached(.animated))
+        XCTAssertEqual(try XCTUnwrap(bench.journey).value, [2, 2])
+    }
+
+    /// A PLAIN WRITE AND A COMMAND OF ONE TURN CROSS APART, whichever came first: the number written travels under
+    /// the state's own motion, and the number commanded under the command's.
+    func testAPlainWriteAndACommandOfOneTurnCrossApart() throws {
+        for writesFirst in [true, false] {
+            let (table, x, _) = try mounted()
+
+            if writesFirst { table.wrappedValue.y = 2 }
+            let quick = try x.move(to: 2, linear(96))
+            if !writesFirst { table.wrappedValue.y = 2 }
+            bench.frames(10)
+
+            XCTAssertEqual(quick.outcome, .reached(.animated), "under its own motion, write first: \(writesFirst)")
+            let lanes = try XCTUnwrap(bench.journey).value
+            XCTAssertEqual(lanes[0], 2, "write first: \(writesFirst)")
+            XCTAssertTrue(lanes[1] > 0.5 && lanes[1] < 1.5, "half the state's 320 milliseconds on: \(lanes[1])")
+        }
+    }
+
+    /// EVERY MOVEMENT ALIVE ENDS DETACHED AS THE CHANNEL CLOSES: two of two numbers, and the view showing the
+    /// state gone.
+    func testEveryMovementAliveEndsDetachedAsTheChannelCloses() throws {
+        let table = State(wrappedValue: Table())
+        let shown = State(wrappedValue: true)
+        bench.laid { shown.wrappedValue ? self.layout(table).node : VStack {}.node }
+        let x = try XCTUnwrap(table.projectedValue.x.motionChannel)
+        let y = try XCTUnwrap(table.projectedValue.y.motionChannel)
+        let (first, second) = (try x.move(to: 2, linear(640)), try y.move(to: 2, linear(640)))
+        bench.frames(4)
+
+        shown.wrappedValue = false
+        bench.render()
+        bench.cycle()
+
+        XCTAssertEqual(first.outcome, .detached, "the earlier movement was left waiting")
+        XCTAssertEqual(second.outcome, .detached)
+    }
+
+    /// A PLAIN WRITE AND THEN A STOP, IN ONE TURN, ARE HEARD IN THEIR ORDER: the write takes the movement under
+    /// way - `.superseded` - before the stop comes, and nothing travels on.
+    func testAPlainWriteThenAStopOfOneTurnAreHeardInTheirOrder() throws {
+        let (table, x, _) = try mounted()
+        let run = try x.move(to: 2, linear(320))
+        bench.frames(5)
+
+        table.wrappedValue.x = 3
+        try x.stop()
+        bench.cycle()
+
+        XCTAssertEqual(run.outcome, .superseded, "the write took it before the stop came")
+        let stood = try XCTUnwrap(bench.journey).value[0]
+        XCTAssertEqual(table.wrappedValue.x, stood, "the state stands where it was stopped")
+        bench.frames(10)
+        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], stood, "and nothing travels on")
+    }
+
+    /// A STOP, AND IN THE SAME TURN A MOVEMENT TO WHERE IT STOPPED: the movement stopped hears `.stopped`, and the
+    /// new one is there already.
+    func testAStopThenAMovementToWhereItStopped() throws {
+        let (table, x, _) = try mounted()
+        let run = try x.move(to: 2, linear(320))
+        bench.frames(10)
+
+        try x.stop()
+        let stood = table.wrappedValue.x
+        XCTAssertTrue(stood > 0.5 && stood < 1.5, "stopped mid-way: \(stood)")
+        let again = try x.move(to: stood)
+        bench.cycle()
+
+        XCTAssertEqual(run.outcome, .stopped)
+        XCTAssertEqual(again.outcome, .reached(.immediate(.alreadyAtDestination)))
+        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], stood)
+    }
+
+    /// UNDER A HAND THAT WAITS, THREE COMMANDS OF ONE TURN: the first of a number ends `.superseded` as a later
+    /// one of that number comes, once; let go, the later one is put there at once under its `.none`, and the
+    /// other number sets out under its own long motion and is answered as it arrives.
+    func testCommandsOfOneTurnUnderAHandThatWaits() throws {
+        let (table, x, y) = try mounted()
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: 30, y: 30))
+
+        let first = try x.move(to: 3, linear(320))
+        let slow = try y.move(to: 3, linear(640))
+        let last = try x.move(to: 2, .none)
+        bench.cycle()
+
+        XCTAssertEqual(first.outcome, .superseded, "a later command of its number took it")
+        XCTAssertNil(slow.outcome, "waits for the hand")
+        XCTAssertNil(last.outcome, "waits for the hand")
+        XCTAssertEqual([table.wrappedValue.x, table.wrappedValue.y], [2, 3], "the state is going where it was sent")
+        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 0.3, accuracy: 0.000_1, "under the hand still")
+
+        bench.hand(.ended)
+        XCTAssertEqual(last.outcome, .reached(.immediate(.motionDisabled)), "put there as the hand let go")
+        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 2)
+
+        bench.frames(19)
+        let half = try XCTUnwrap(bench.journey).value[1]
+        XCTAssertTrue(half > 0.6 && half < 2.7, "half its 640 milliseconds on, between where it was held and 3: \(half)")
+        XCTAssertNil(slow.outcome, "on its way")
+
+        bench.frames(30)
+        XCTAssertEqual(slow.outcome, .reached(.animated))
+        XCTAssertEqual(try XCTUnwrap(bench.journey).value, [2, 3])
+    }
+}
+
+/// The parameters of the layout under test: two numbers the host walks.
+private struct Table: LayoutParameters {
+    var x = 0.0
+    var y = 0.0
+
+    static var axes: [WritableKeyPath<Table, Double>] { [\.x, \.y] }
+}

@@ -69,7 +69,8 @@ extension StateChannel {
 
     /// The hand lets `lanes` go: each sets out from where it was left for its destination at its speed, together as
     /// one run under `law` - the state's own where none is given. A lane the program wrote while held goes where
-    /// the program sent it instead, under the state's own law, and its write's waiter is answered by that run.
+    /// the program sent it instead, under that write's own motion, the lanes of one write together as one run
+    /// that answers its waiter.
     func release(
         _ lanes: [ReleasedLane], under law: Motion?, now: Double, reducesMotion: Bool, emit: StateChannelEmit
     ) {
@@ -77,13 +78,17 @@ extension StateChannel {
         halt(lanes.map(\.lane), as: .superseded, emit: emit)
 
         var thrown: [ReleasedLane] = []
-        var waiting: [Int] = []
+        var waiting: [(motion: Motion, completion: Int?, lanes: [Int])] = []
         for each in lanes where value.indices.contains(each.lane) {
             held[each.lane] = nil
             value[each.lane] = each.from
             if let sent = deferred.removeValue(forKey: each.lane) {
-                destination[each.lane] = sent
-                waiting.append(each.lane)
+                destination[each.lane] = sent.destination
+                if let group = waiting.firstIndex(where: { $0.completion == sent.completion && $0.motion == sent.motion }) {
+                    waiting[group].lanes.append(each.lane)
+                } else {
+                    waiting.append((sent.motion, sent.completion, [each.lane]))
+                }
             } else {
                 destination[each.lane] = each.destination
                 thrown.append(each)
@@ -95,12 +100,10 @@ extension StateChannel {
                 thrown.map(\.lane), at: thrown.map(\.velocity), under: law ?? motion, completion: nil, by: .user,
                 now: now, reducesMotion: reducesMotion, emit: emit)
         }
-        if !waiting.isEmpty {
-            let completion = deferredCompletion
-            deferredCompletion = nil
+        for write in waiting {
             send(
-                waiting, at: waiting.map { _ in 0 }, under: motion, completion: completion, by: .animation,
-                now: now, reducesMotion: reducesMotion, emit: emit)
+                write.lanes, at: write.lanes.map { _ in 0 }, under: write.motion, completion: write.completion,
+                by: .animation, now: now, reducesMotion: reducesMotion, emit: emit)
         }
     }
 
@@ -110,7 +113,6 @@ extension StateChannel {
             held[lane] = nil
             deferred[lane] = nil
         }
-        if deferred.isEmpty { deferredCompletion = nil }
     }
 
     /// Every lane a hand holds, in order.

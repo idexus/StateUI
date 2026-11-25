@@ -125,9 +125,8 @@ final class JourneyTests: XCTestCase {
         }
 
         frame()
-        let beforeMove = image.pendingMask
         wash.projectedValue.journey.move(to: Color(hex: 0xEA580C), .eased(.milliseconds(400)))
-        let moved = image.pendingMask & ~beforeMove
+        let moved = image.sealed.last?.mask ?? 0
         XCTAssertEqual(moved & (Lanes.mask(of: .value) | Lanes.mask(of: .velocity)), 0, "a move leaves the value and the speed")
         XCTAssertNotEqual(moved & Lanes.mask(of: .destination), 0, "and lays where it goes")
 
@@ -154,12 +153,12 @@ final class JourneyTests: XCTestCase {
         typealias Lanes = JourneyLanes<Point>
         let y = HostStorage.bit(of: Lanes.range(of: .destination).lowerBound + 1)
 
-        let beforeMove = image.pendingMask
         offset.projectedValue.journey.move(to: Point(x: 10, y: 0))
-        XCTAssertEqual(image.pendingMask & ~beforeMove & y, 0, "the lane it does not change, left alone")
+        XCTAssertEqual((image.sealed.last?.mask ?? 0) & y, 0, "the lane it does not change, left alone")
 
         offset.projectedValue.journey.move(to: Point(x: 10, y: 0))
-        XCTAssertNotEqual(image.pendingMask & y, 0, "every lane laid again where none changes")
+        XCTAssertNotEqual((image.sealed.last?.mask ?? 0) & y, 0, "every lane laid again where none changes")
+        XCTAssertEqual(image.sealed.count, 2, "each movement a crossing of its own")
     }
 
     /// A LAW GIVEN TO A MOVE IS THAT MOVE'S ALONE: the value travels under it, its own law standing, and the next
