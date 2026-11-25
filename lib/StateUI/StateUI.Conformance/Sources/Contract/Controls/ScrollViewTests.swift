@@ -121,6 +121,7 @@
                 s.frames(of: clock, until: 1_000)
                 s.settle { !ended.values.isEmpty || !cut.values.isEmpty }
 
+                s.turn()
                 s.expect(cut.values, [], "the wait for its result was cut short")
                 s.expect(ended.values, [.reached(.animated)], "the movement arrived")
                 try s.settle { try s.held(ScrollViewContract.scrollOffset, on: scroller) == Point(x: 0, y: 300) }

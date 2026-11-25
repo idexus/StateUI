@@ -117,6 +117,7 @@
                 s.expect(radius.wrappedValue, 0, "the state holds the destination as the movement is sent")
                 s.frames(of: clock, until: 1_000)
                 s.settle { caption.wrappedValue == "square" }
+                s.turn()
                 s.expect(cut.values, [], "the wait for its result was cut short")
                 s.expect(ended.values, [.reached(.animated)], "the movement arrived")
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 1, y: 1)) }

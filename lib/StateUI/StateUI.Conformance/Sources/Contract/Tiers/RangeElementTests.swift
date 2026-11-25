@@ -152,6 +152,7 @@
                 s.frames(of: clock, until: 1_000)
                 s.settle { !ended.values.isEmpty || !cut.values.isEmpty }
 
+                s.turn()
                 s.expect(cut.values, [], "the wait for its result was cut short")
                 s.expect(ended.values, [.reached(.animated)], "the movement arrived")
                 s.expect(try s.held(RangeElementContract.value, on: slider), 1, within: 1e-9, "the thumb traveled to it")
