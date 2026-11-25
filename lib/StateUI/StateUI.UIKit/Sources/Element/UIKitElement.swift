@@ -124,7 +124,7 @@ final class UIKitElement: NativeElement {
         arrangeChildren()
         arrangePages(changed: changed)
         configurePopover()
-        host?.runtime.frames.follow(self, of: element, reads: readsFrame)
+        frameReadersChanged()
     }
 
     func presentFrame(_ changed: Set<Prop>) {

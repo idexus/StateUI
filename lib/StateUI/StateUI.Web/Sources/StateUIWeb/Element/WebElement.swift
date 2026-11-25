@@ -95,7 +95,7 @@ final class WebElement: NativeElement {
         offerContextMenu()
         offerButtonMenu()
         configurePopover()
-        followFrame()
+        frameReadersChanged()
         if let picture = view as? WebImageView, picture.onSized == nil {
             picture.onSized = { [weak self] in
                 guard let self, let host else { return }

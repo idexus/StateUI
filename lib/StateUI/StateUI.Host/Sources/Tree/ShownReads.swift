@@ -29,6 +29,31 @@ final class ShownReads {
             let kept = before.first { $0.property == read.property && $0.element != nil && $0.element === element }
             return Read(place: read.place, element: element, property: read.property, told: kept?.told)
         }
+        followFrames(readBefore: before)
+    }
+
+    /// A view whose frame came to be read by key, or is read so no more, is followed by its host or let go: no
+    /// patch says it, so the element's native half is told.
+    /// Design: docs/design/host/runtime.md#a-frame-read-by-key
+    private func followFrames(readBefore before: [Read]) {
+        var read: [ObjectIdentifier: (element: MountedElement, frames: ReadFrames)] = [:]
+        for one in before + reads {
+            guard let element = one.element, one.property == .layoutFrame || one.property == .presentationFrame
+            else { continue }
+            read[ObjectIdentifier(element)] = (element, ReadFrames())
+        }
+        for one in reads {
+            guard let element = one.element else { continue }
+            if one.property == .layoutFrame { read[ObjectIdentifier(element)]?.frames.layout = true }
+            if one.property == .presentationFrame { read[ObjectIdentifier(element)]?.frames.presentation = true }
+        }
+        for (element, frames) in read.values.sorted(by: { $0.element.mount < $1.element.mount })
+        where element.readFrames != frames {
+            let readers = element.frameReaders
+            element.readFrames = frames
+            element.settleFrameReaders(from: readers)
+            element.native.frameReadersChanged()
+        }
     }
 
     /// Tells the core what each view shows of a property read, where that is not what it was last told - and
@@ -52,7 +77,9 @@ extension MountedElement {
     /// got to, else the state's value or the description.
     /// Design: docs/design/host/runtime.md#what-a-view-shows-read
     func shownValue(_ property: Prop) -> HostValue? {
-        native.standingValue(property)
+        if property == .layoutFrame || property == .presentationFrame { return shownFrame(property) }
+
+        return native.standingValue(property)
             ?? tree?.presentedPropertyValue(mount: mount, property: property)
             ?? resolvedValue(property)
     }

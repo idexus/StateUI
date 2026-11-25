@@ -28,7 +28,7 @@ extension VisualElement {
     ) -> Modified {
         let key = PresentationKeys<Self>()[keyPath: key]
         return modified {
-            $0.reads.append(ReadDeclaration(property: key.property, cadence: cadence) { shown in
+            $0.reads.append(ReadDeclaration(property: key.property, cadence: cadence, part: key.part) { shown in
                 if let value = key.reading(shown) { take(value) }
             })
         }
@@ -60,7 +60,9 @@ extension VisualElement {
         let into = ReadInto(
             storage: target.storage, derived: target.storage.conversion != nil, field: { target.field })
         return modified {
-            $0.reads.append(ReadDeclaration(property: key.property, cadence: cadence, into: into) { shown in
+            $0.reads.append(ReadDeclaration(
+                property: key.property, cadence: cadence, into: into, part: key.part
+            ) { shown in
                 guard let value = key.reading(shown), target.wrappedValue != value else { return }
 
                 // A reading is a measurement: it lands, as a report does.

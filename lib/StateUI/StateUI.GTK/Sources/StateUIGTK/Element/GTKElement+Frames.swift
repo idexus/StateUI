@@ -12,6 +12,12 @@ extension GTKElement: FrameReporter {
         view != nil && element.readsOwnFrame
     }
 
+    /// Follows where the view stands while the tree reads it, and lets go once it reads it no more: as a patch
+    /// is in, and as a reading of its frame by key begins or ends.
+    func frameReadersChanged() {
+        host?.runtime.frames.follow(self, of: element, reads: readsFrame)
+    }
+
     /// Where the view stands now, as a frame report says it; nil while it stands nowhere yet.
     func frameNumbers() -> [Double]? {
         view?.frameReport(corner: windowCorner)

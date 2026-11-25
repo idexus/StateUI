@@ -56,6 +56,14 @@ extension PresentationKeys where Target: VisualElement {
 
     /// What is drawn behind its content.
     public var background: SampleKey<Material> { SampleKey(BackgroundElementContract.background) }
+
+    /// Where its layout puts it, in its parent's coordinates: its destination, whether or not it has come
+    /// there. `\.layoutFrame.width` is one number of it.
+    public var layoutFrame: SampleKey<Rect> { SampleKey(VisualElementContract.layoutFrame) }
+
+    /// The rectangle around what is drawn of it, in its parent's coordinates: on its way to its place, and
+    /// under its own transform.
+    public var presentationFrame: SampleKey<Rect> { SampleKey(VisualElementContract.presentationFrame) }
 }
 
 /// The key of a view placed by a layout.

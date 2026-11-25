@@ -71,7 +71,7 @@ final class WinUIElement: NativeElement {
         if changed.contains(.isEnabled), hadContextMenu { contextMenuChanged = true }
         refreshContextMenu()
         configurePopover()
-        host?.runtime.frames.follow(self, of: element, reads: view != nil && readsFrame)
+        frameReadersChanged()
     }
 
     func presentFrame(_ changed: Set<Prop>) {

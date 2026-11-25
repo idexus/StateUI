@@ -103,7 +103,13 @@
     @discardableResult
     public func reportLaidOut() -> Bool {
         guard moved else { return false }
-        runtime.displayCycle.inLayoutPass { runtime.performUserTransaction { reportEveryFrame() } }
+        runtime.displayCycle.inLayoutPass {
+            runtime.performUserTransaction {
+                reportEveryFrame()
+                // What the pass laid out is what is drawn: a frame read by key is read now, in the same transaction.
+                runtime.displayCycle.tellReadings()
+            }
+        }
         return true
     }
 

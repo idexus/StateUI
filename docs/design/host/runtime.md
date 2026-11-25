@@ -179,6 +179,47 @@ nothing (`.nothing`), once, as a value is: what the core kept waiting for its
 window is then let go. A view that is the application's no more is asked
 nothing. With nothing read the frame asks no view anything.
 
+## A frame read by key
+
+A view's two rectangles are properties it shows like any other:
+`.samples(\.layoutFrame…)` and `.samples(\.presentationFrame…)` name them in
+the render's reads, and one answer serves them on every host
+(`MountedElement.shownFrame`): the rectangle worked out of what the view's
+host last said of where it stands, by the arithmetic a frame report goes
+through ([two rectangles](#two-rectangles)) - where its layout puts it, or the
+rectangle around what is presented of it now. A transform a frame presents is
+in the reading that frame hands over; a place the toolkit lays out is in it
+once the host has said so.
+
+```text
+  a render names the read          ShownReads.set: the element's ReadFrames, a `reading` among
+      |                            its FrameReaders; NativeElement.frameReadersChanged() - its
+      v                            host follows the view
+  the host says where it stands    MountedElement.reportFrame keeps the numbers (standingNumbers);
+      |                            a reading is said nothing
+      v
+  the frame is shown               DisplayCycle.present -> tellReadings
+  or the layout pass ends          FrameFollowers.reportLaidOut -> tellReadings, in its transaction
+      |
+      v
+  ShownReads.tell                  shownValue(.layoutFrame | .presentationFrame), told to the
+                                   core where it is not what it was told last
+```
+
+No patch says a reading began or ended, so the tree tells the element's native
+half (`frameReadersChanged`), which follows its view as it does once a patch
+is in. With no reader left the numbers are kept no more: a reading that begins
+later is handed where the view stands then, never where it stood. The
+toolkit's layout pass ends with the readings told, in the transaction its
+reports are said in and with no frame of the display: what the pass laid out
+is what is drawn, and the turn that ends the transaction renders what a
+reading changed. A reading that waits for its window's end is given its one
+wake by the frame the pass asked for.
+
+A key of one number of a frame, `\.layoutFrame.width`, is the same read: the
+core delivers it as that number changes
+([a reading of what a view shows](../core/journeys.md#a-reading-of-what-a-view-shows)).
+
 ## One turn
 
 The UI thread takes a turn whenever the core has work: a job on `MainActor`, a

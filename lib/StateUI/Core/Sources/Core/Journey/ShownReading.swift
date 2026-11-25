@@ -25,6 +25,9 @@ struct ReadDeclaration {
     /// The state it is read into, where it is read into one.
     var into: ReadInto? = nil
 
+    /// The number of the rectangle the property holds that is read, where the key reads one.
+    var part: RectPart? = nil
+
     /// What one delivery does with the value as the host shows it.
     let deliver: @MainActor (PropValue) -> Void
 }
@@ -72,8 +75,17 @@ final class ShownReading: SampledSource {
     /// What the host last said the view shows; nil until it has said, and where the view shows nothing.
     private var told: PropValue?
 
-    /// What was last delivered: the same value again is no delivery.
+    /// What was last delivered - the part read, where the key reads one: the same again is no delivery.
     private var delivered: PropValue?
+
+    /// The number of the rectangle the property holds that is read: another is another observation.
+    private let part: RectPart?
+
+    /// What the view shows of what is read: all the host told, or the part of it.
+    private var shown: PropValue? {
+        guard let told, let part else { return told }
+        return part.of(told)
+    }
 
     /// What a delivery does. Replaced on every render: the closure holds that render's bindings.
     var deliver: @MainActor (PropValue) -> Void
@@ -100,6 +112,7 @@ final class ShownReading: SampledSource {
     /// before it was told - taken with the next frame shown, at rest too.
     private init(_ declared: ReadDeclaration, slot: Int, target: FieldIdentity?, shows: PropValue?) {
         property = declared.property
+        part = declared.part
         window = declared.cadence.window
         deliver = declared.deliver
         self.slot = slot
@@ -130,7 +143,7 @@ final class ShownReading: SampledSource {
             let target = asked.into?.field()
             let standing = kept.first {
                 $0.slot == slot && $0.property == asked.property && $0.window == asked.cadence.window
-                    && $0.target == target
+                    && $0.target == target && $0.part == asked.part
             }
             let reading = standing ?? ShownReading(
                 asked, slot: slot, target: target, shows: kept.first { $0.property == asked.property }?.told)
@@ -158,7 +171,7 @@ final class ShownReading: SampledSource {
     }
 
     func sampleTaken(at now: Double) {
-        guard !ended, told != delivered else { return }
+        guard !ended, shown != delivered else { return }
 
         switch sampling.due(at: now) {
         case .now: take()
@@ -170,9 +183,9 @@ final class ShownReading: SampledSource {
     /// Delivers what the host last told, where it is not what was delivered last - and nothing where the state
     /// it is read into has come to be the one moving the property: what waited is let go, unwritten.
     private func take() {
-        guard !ended, let told, told != delivered else { return }
+        guard !ended, let told, let shown, shown != delivered else { return }
 
-        delivered = told
+        delivered = shown
         if feedsItself?() == true {
             complain("`.samples(_:into:)` reads a property into the state that has come to move it - the two now "
                 + "hold one model. The reading is not written.")

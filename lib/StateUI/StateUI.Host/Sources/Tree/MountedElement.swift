@@ -81,6 +81,11 @@
     var saidACornerWorkedOut = false
     var frameReportDue = false
 
+    /// Which of its two rectangles the application reads by key, and what its host last said of where it stands,
+    /// kept while anything reads it (MountedElement+Frames.swift).
+    var readFrames = ReadFrames()
+    var standingNumbers: [Double]?
+
     /// The room the toolkit last laid the element out in, and where it put it in what holds it; nil before it
     /// said.
     var laidOutRoom: (width: Double, height: Double)?
@@ -564,7 +569,7 @@
             }
         }
         // A reader of where the element stands come since hears the standing report (MountedElement+Frames.swift).
-        if frameReaders != readFrameBefore { frameReportDue = frameReaders != nil }
+        settleFrameReaders(from: readFrameBefore)
 
         for (property, binding) in driven where binding.mode != .in {
             drivenValues[property] = tree.core.value(for: binding)

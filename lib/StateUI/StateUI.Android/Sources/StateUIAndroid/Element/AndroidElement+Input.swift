@@ -42,6 +42,11 @@ extension AndroidElement {
         view != nil && element.readsOwnFrame
     }
 
+    /// Follows where the view stands while the tree reads it, and lets go once it reads it no more: as a patch
+    /// is in, and as a reading of its frame by key begins or ends.
+    func frameReadersChanged() {
+        host?.runtime.frames.follow(self, of: element, reads: readsFrame)
+    }
 }
 
 extension AndroidElement {

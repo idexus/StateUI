@@ -8,7 +8,7 @@
 /// Design: docs/design/platforms/web/layout.md#where-a-view-stands
 extension WebElement: FrameReporter {
     /// Follows the view while the tree reads where it stands: its size changing moves it, and so does the page.
-    func followFrame() {
+    func frameReadersChanged() {
         guard let view, let host else { return }
         let reads = element.readsOwnFrame
         host.runtime.frames.follow(self, of: element, reads: reads)

@@ -138,7 +138,7 @@ final class AppKitElement: NSObject, NativeElement {
         configureLayoutMotion()
         arrangeChildren()
         configurePopover()
-        configureFrameObservation()
+        frameReadersChanged()
     }
 
     func deactivate() {

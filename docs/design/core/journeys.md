@@ -500,8 +500,10 @@ described change as it travels, what a native control holds within its own
 limits. The key is a key of `PresentationKeys`, the catalog of one view type's
 keys, and it reads back what the property holds into the value's own type
 (`SampleKey.reading`). A key is made of any member; the catalog names the
-requests of how a view looks or stands, and the values a state bound to a
-control moves.
+requests of how a view looks or stands, the values a state bound to a
+control moves, and a view's two rectangles - `\.layoutFrame` and
+`\.presentationFrame`
+([a frame read by key](../host/runtime.md#a-frame-read-by-key)).
 
 ```text
   .samples(key, cadence) { … }           a ReadDeclaration on the node: the property, the
@@ -542,7 +544,7 @@ read into.
   the same property, rate and        the standing observation: its window and what it last
   receiver, in the same place        delivered are kept
   another state named by `into:`,    a new observation, which begins with what the one before it
-  another rate                       was told - the view shows what it showed, so the host says
+  another rate, another part         was told - the view shows what it showed, so the host says
                                      nothing again - taken with the next frame shown, at rest too
   the reading written no more,       the observation has ended (`end()`): what waited for its
   its view gone                      frame or its window is delivered to nobody
@@ -554,6 +556,13 @@ read into.
 A closure is the receiver its place in the view says; a state read into is
 the receiver its field says (`FieldIdentity`), so a state that comes to hold
 another model is another receiver.
+
+A key may read one number of a rectangle a property holds -
+`\.layoutFrame.width` (`RectPart`). The host is named the property and tells
+the whole rectangle; the reading keeps the whole it was told, so the
+observation after it is handed all of it, and compares and remembers the
+number. A delivery comes as the number changes: a view moved aside, as wide
+as it was, delivers no width and books no wake.
 
 ## Conversions
 

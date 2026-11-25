@@ -95,6 +95,11 @@
     /// Design: docs/design/host/runtime.md#where-a-view-stands
     func frameNumbers() -> [Double]?
 
+    /// What reads where the element stands changed outside a patch - a reading of its frame by key began or
+    /// ended: its host follows where its view stands, or lets go, as it does once a patch is in.
+    /// Design: docs/design/host/runtime.md#a-frame-read-by-key
+    func frameReadersChanged()
+
     /// Whether the element's view keeps a child that left - drawn where it stood, out of its layout - until that
     /// child's presentation is released.
     /// Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
@@ -125,6 +130,9 @@
 
     /// A native half with no view on a page stands nowhere.
     public func frameNumbers() -> [Double]? { nil }
+
+    /// And follows no frame.
+    public func frameReadersChanged() {}
 }
 
 /// The runtime's mounted tree: its root, its elements' numbers, and the animations its patches start.

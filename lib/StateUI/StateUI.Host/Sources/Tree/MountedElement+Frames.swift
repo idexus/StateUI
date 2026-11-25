@@ -3,17 +3,26 @@
 
 @_spi(Host) import StateUI
 
-/// What reads one of an element's two rectangles: the state the frame drives, and the handler of its changes.
+/// What reads one of an element's two rectangles: the state the frame drives, the handler of its changes, and a
+/// reading of it by key - which is said nothing, and asks what the element shows once the frame is shown.
 struct FrameReader: Equatable {
     let state: HostStateBinding?
     let handler: Int32?
+    let reading: Bool
 
-    /// The reader of `state` and `handler`; nil where there is neither.
-    init?(state: HostStateBinding?, handler: Int32?) {
-        guard state != nil || handler != nil else { return nil }
+    /// The reader of `state`, `handler` and `reading`; nil where there is none.
+    init?(state: HostStateBinding?, handler: Int32?, reading: Bool) {
+        guard state != nil || handler != nil || reading else { return nil }
         self.state = state
         self.handler = handler
+        self.reading = reading
     }
+}
+
+/// Which of an element's two rectangles the application reads by key.
+struct ReadFrames: Equatable {
+    var layout = false
+    var presentation = false
 }
 
 /// What reads where an element stands, a stage each.
@@ -44,9 +53,11 @@ extension MountedElement {
     /// What reads this element's frame itself, a stage each - a state it drives, a handler of its changes - or nil
     /// for nothing.
     var frameReaders: FrameReaders? {
-        let layout = FrameReader(state: driven[.layoutFrame], handler: events[.layoutFrameChanged])
+        let layout = FrameReader(
+            state: driven[.layoutFrame], handler: events[.layoutFrameChanged], reading: readFrames.layout)
         let presentation = FrameReader(
-            state: driven[.presentationFrame], handler: events[.presentationFrameChanged])
+            state: driven[.presentationFrame], handler: events[.presentationFrameChanged],
+            reading: readFrames.presentation)
         return layout == nil && presentation == nil ? nil : FrameReaders(layout: layout, presentation: presentation)
     }
 
@@ -66,6 +77,7 @@ extension MountedElement {
         }
         guard let readers = frameReaders else { return }
 
+        standingNumbers = numbers
         let due = frameReportDue
         frameReportDue = false
         if let reader = readers.layout {
@@ -94,6 +106,24 @@ extension MountedElement {
         if frame.prefix(4) != said.prefix(4) { return true }
         guard cornerWorkedOut else { return frame != said }
         return zip(frame.dropFirst(4), said.dropFirst(4)).contains { abs($0 - $1) > 1e-6 }
+    }
+
+    /// What reads the element's frame was `before`: a reader come since hears the standing report, and with none
+    /// left what the host last said is kept no more - a reader that comes later is said where the view stands then.
+    func settleFrameReaders(from before: FrameReaders?) {
+        guard frameReaders != before else { return }
+        frameReportDue = frameReaders != nil
+        if frameReaders == nil { standingNumbers = nil }
+    }
+
+    /// The rectangle a key reads of the element - `.layoutFrame` or `.presentationFrame` - from what its host
+    /// last said and what is presented of it now; nil until its host said where it stands.
+    /// Design: docs/design/host/runtime.md#a-frame-read-by-key
+    func shownFrame(_ property: Prop) -> HostValue? {
+        guard let numbers = standingNumbers, numbers.count >= 4 else { return nil }
+
+        let frame = property == .layoutFrame ? layoutFrame(from: numbers).frame : presentationFrame(from: numbers)
+        return Rect(x: frame[0], y: frame[1], width: frame[2], height: frame[3]).propValue
     }
 
     private func say(_ numbers: [Double], to reader: FrameReader, in runtime: HostRuntime) {

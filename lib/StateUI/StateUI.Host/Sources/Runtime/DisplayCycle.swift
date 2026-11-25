@@ -276,9 +276,10 @@ extension FramePresenter {
         }
     }
 
-    /// What is shown is shown: the core is told what the views read show now, and takes its readings.
+    /// What is shown is shown: the core is told what the views read show now, and takes its readings - as a frame
+    /// is presented, and as the toolkit's layout pass ends (`FrameFollowers.reportLaidOut`).
     /// Design: docs/design/host/runtime.md#a-wake-at-a-time
-    private func tellReadings() {
+    func tellReadings() {
         if let reads = runtime?.tree.shownReads, !reads.isEmpty { reads.tell(core) }
         if core.readingsWait || wakes != nil { wakes = core.frameApplied(at: max(time, clock.now())) }
     }

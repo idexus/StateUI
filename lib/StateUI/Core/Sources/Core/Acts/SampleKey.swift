@@ -10,6 +10,9 @@ public struct SampleKey<Value> {
     /// The property it names.
     let property: Prop
 
+    /// The number of the rectangle the property holds that the key reads - a frame's width; nil for the whole.
+    let part: RectPart?
+
     /// The value read back from what the property holds, as a host shows it; nil where it is no such value.
     let reading: (PropValue) -> Value?
 
@@ -18,6 +21,7 @@ public struct SampleKey<Value> {
     /// - Parameter member: a property, written with its contract.
     public init<Owner: WornContract>(_ member: ElementProperty<Owner, Value>) where Value: HostRepresentable {
         property = member.token
+        part = nil
         reading = { Value(propValue: $0) }
     }
 
@@ -27,6 +31,37 @@ public struct SampleKey<Value> {
         _ member: ElementProperty<Owner, Held>, shown: @escaping (Held) -> Value?
     ) {
         property = member.token
+        part = nil
         reading = { Held(propValue: $0).flatMap(shown) }
+    }
+
+    /// The key of one number of the rectangle `property` holds.
+    fileprivate init(_ property: Prop, part: RectPart, reading: @escaping (PropValue) -> Value?) {
+        self.property = property
+        self.part = part
+        self.reading = reading
+    }
+}
+
+/// The parts of a frame, each a key of its own.
+///
+///     Grid { tiles }
+///         .samples(\.layoutFrame.width) { width in columns = max(1, Int(width / 240)) }
+extension SampleKey where Value == Rect {
+    /// How far its left edge stands from its parent's.
+    public var x: SampleKey<Double> { number(.x) }
+
+    /// How far its top edge stands from its parent's.
+    public var y: SampleKey<Double> { number(.y) }
+
+    /// How wide it is.
+    public var width: SampleKey<Double> { number(.width) }
+
+    /// How tall it is.
+    public var height: SampleKey<Double> { number(.height) }
+
+    private func number(_ part: RectPart) -> SampleKey<Double> {
+        let whole = reading
+        return SampleKey<Double>(property, part: part) { whole($0).map(part.number(of:)) }
     }
 }

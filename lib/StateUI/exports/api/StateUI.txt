@@ -13208,6 +13208,7 @@ swift.property PresentationKeys.cornerRadius: var cornerRadius: SampleKey<Corner
 swift.property PresentationKeys.fill: var fill: SampleKey<Material> { get }
 swift.property PresentationKeys.fontSize: var fontSize: SampleKey<Double> { get }
 swift.property PresentationKeys.height: var height: SampleKey<Double> { get }
+swift.property PresentationKeys.layoutFrame: var layoutFrame: SampleKey<Rect> { get }
 swift.property PresentationKeys.lineHeight: var lineHeight: SampleKey<Double> { get }
 swift.property PresentationKeys.lineWidth: var lineWidth: SampleKey<Double> { get }
 swift.property PresentationKeys.margin: var margin: SampleKey<Insets> { get }
@@ -13221,6 +13222,7 @@ swift.property PresentationKeys.parameters: var parameters: SampleKey<Target.Par
 swift.property PresentationKeys.pivotX: var pivotX: SampleKey<Double> { get }
 swift.property PresentationKeys.pivotY: var pivotY: SampleKey<Double> { get }
 swift.property PresentationKeys.placeholderColor: var placeholderColor: SampleKey<Color> { get }
+swift.property PresentationKeys.presentationFrame: var presentationFrame: SampleKey<Rect> { get }
 swift.property PresentationKeys.rotation: var rotation: SampleKey<Double> { get }
 swift.property PresentationKeys.rotationX: var rotationX: SampleKey<Double> { get }
 swift.property PresentationKeys.rotationY: var rotationY: SampleKey<Double> { get }
@@ -13264,6 +13266,10 @@ swift.property Rectangle.body: @MainActor var body: Never { get }
 swift.property RotationUpdate.angle: var angle: Double
 swift.property RotationUpdate.phase: var phase: GesturePhase
 swift.property RotationUpdate.velocity: var velocity: Double
+swift.property SampleKey.height: var height: SampleKey<Double> { get }
+swift.property SampleKey.width: var width: SampleKey<Double> { get }
+swift.property SampleKey.x: var x: SampleKey<Double> { get }
+swift.property SampleKey.y: var y: SampleKey<Double> { get }
 swift.property Scene.body: @SceneBuilder @MainActor var body: Self.Body { get }
 swift.property SceneKey.description: var description: String { get }
 swift.property SceneKey.name: var name: String { get }

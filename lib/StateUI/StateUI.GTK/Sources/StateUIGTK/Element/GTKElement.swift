@@ -65,7 +65,7 @@ final class GTKElement: NativeElement {
         offerContextMenu()
         offerButtonMenu()
         configurePopover()
-        host?.runtime.frames.follow(self, of: element, reads: view != nil && readsFrame)
+        frameReadersChanged()
     }
 
     func presentFrame(_ changed: Set<Prop>) {

@@ -49,7 +49,7 @@ extension AppKitElement {
     /// Follows where the view stands while the tree reads it (`MountedElement.readsOwnFrame`): the host layer asks
     /// the view on the display's frames after anything moved, and the view's ancestors are watched for moving.
     /// Design: docs/design/platforms/appkit/input.md#where-a-view-stands
-    func configureFrameObservation() {
+    func frameReadersChanged() {
         guard view != nil, let host else { return }
         let reads = element.readsOwnFrame
         host.runtime.frames.follow(self, of: element, reads: reads)

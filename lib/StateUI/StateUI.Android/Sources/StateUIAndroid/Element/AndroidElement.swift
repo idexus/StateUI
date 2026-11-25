@@ -70,7 +70,7 @@ final class AndroidElement: NativeElement {
         configureContextMenu()
         configureButtonMenu()
         configurePopover()
-        host?.runtime.frames.follow(self, of: element, reads: readsFrame)
+        frameReadersChanged()
     }
 
     func presentFrame(_ changed: Set<Prop>) {
