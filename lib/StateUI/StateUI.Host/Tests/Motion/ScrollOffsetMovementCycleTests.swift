@@ -59,7 +59,8 @@ final class ScrollOffsetMovementCycleTests: XCTestCase {
                 seen.append(self.down(runtime))
             }
         }
-        for _ in 0..<80 where ended.count < 3 {
+        for _ in 0..<80 {
+            guard ended.count < 3 else { break }
             await Task.yield()
             runtime.pump.turn()
             frame(runtime)
