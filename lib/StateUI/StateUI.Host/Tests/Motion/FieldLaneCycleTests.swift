@@ -18,7 +18,8 @@ final class FieldLaneCycleTests: XCTestCase {
     private func page(
         _ orbit: State<Orbit>, sliderFirst: Bool = true, aim: Aim<Slider>? = nil,
         showing field: WritableKeyPath<Orbit, Double> & Sendable = \.zoom, shown: State<Bool>? = nil,
-        rule: Motion = .eased(.milliseconds(320), curve: .linear), showsTurn: State<Bool>? = nil
+        rule: Motion = .eased(.milliseconds(320), curve: .linear), showsTurn: State<Bool>? = nil,
+        wholeRule: Motion? = nil
     ) -> () -> Node {
         {
             let layout = MotionLayout([1], parameters: orbit.traveling(.eased(.milliseconds(320), curve: .linear))) {
@@ -38,6 +39,7 @@ final class FieldLaneCycleTests: XCTestCase {
                 if sliderFirst, stands { slider }
                 layout
                 if !sliderFirst, stands { slider }
+                if let wholeRule { Text("whole").motion(wholeRule, for: orbit.projectedValue) }
             }
             .motion(rule, for: orbit.projectedValue.zoom)
             .node
@@ -260,6 +262,31 @@ final class FieldLaneCycleTests: XCTestCase {
         bench.frames(40)
         XCTAssertEqual(thumb.number(value), 4)
         XCTAssertEqual(run.outcome, .reached(.animated))
+    }
+
+    /// RULES THAT DIFFER ON THE STATE AND ON ITS FIELD REFUSE A MOVEMENT OF THE FIELD THAT ANIMATES, before
+    /// anything is written; `.none` puts the field there all the same - under a hand holding another axis, which
+    /// stays under the hand.
+    func testDifferingRulesRefuseTheFieldsMovementAndNonePutsIt() throws {
+        let orbit = State(wrappedValue: Orbit(turn: 1, zoom: 2))
+        let aim = Aim(Slider.self)
+        bench.laid(page(
+            orbit, aim: aim, rule: .eased(.milliseconds(640), curve: .linear),
+            wholeRule: .eased(.milliseconds(200), curve: .linear)))
+        let thumb = try slider()
+
+        XCTAssertEqual(try aim.move(\.value, to: 4).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(orbit.wrappedValue.zoom, 2, "refused before anything is written")
+
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: -140, y: 0))
+        let put = try aim.move(\.value, to: 4, .none)
+        bench.runtime?.pump.turn()
+        bench.cycle()
+
+        XCTAssertEqual(thumb.number(value), 4, "put there at once")
+        XCTAssertEqual(put.outcome, .reached(.immediate(.motionDisabled)))
+        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 2.4, accuracy: 0.000_1, "the turn stays under the hand")
     }
 
     /// A THUMB BOUND AGAIN TO ANOTHER AXIS OF THE SAME STATE SHOWS THAT ONE: the channel is the same, and the

@@ -276,6 +276,20 @@ final class BoundMovementTests: XCTestCase {
         XCTAssertNil(run.outcome)
     }
 
+    /// A RESULT OF SEVERAL SOURCES GOES BACK TO THEM WHOLE OR NOT AT ALL: one source refusing what the destination
+    /// makes of it leaves the other unwritten too, and a destination both take is written into both at once.
+    func testAMovementOfAResultOfSeveralSourcesIsWrittenWholeOrNotAtAll() throws {
+        model.$minutes.storage.refuses = { $0 > 45 ? "bound.minutes take no more than 45" : nil }
+
+        let refused = try model.clock.move(\.width, to: 170, eased)
+        XCTAssertEqual(refused.outcome, .notStarted(.invalidDestination), "2 hours and 50 minutes")
+        XCTAssertEqual([model.hours, model.minutes], [1, 30], "the hours were written though the minutes refused")
+
+        let run = try model.clock.move(\.width, to: 130, eased)
+        XCTAssertEqual([model.hours, model.minutes], [2, 10])
+        XCTAssertNil(run.outcome)
+    }
+
     /// THE SAME WHERE THE RESULT IS CARRIED AS IT STANDS: no way back refuses, a way back writes the source, and
     /// the result is put there at once.
     func testAConversionsResultCarriedAsItStandsGoesBackToItsSource() throws {
@@ -338,7 +352,10 @@ private final class Model {
     @State var night = false
     @State var radius = 4.0
     @State var disagreeing = false
+    @State var hours = 1.0
+    @State var minutes = 30.0
 
+    let clock = Aim(Rectangle.self)
     let panel = Aim(VStack.self)
     let sheet = Aim(VStack.self)
     let slider = Aim(Slider.self)
@@ -374,6 +391,8 @@ private struct BoundPage: View {
         let skin = model.$night.convert { Material.color($0 ? .black : .white) }
         let _ = model.made(width, span)
         let coat = model.$night.convert({ Material.color($0 ? .black : .white) }, back: { $0 == .color(.black) })
+        let total = Binding<Double>.multi(model.$hours, model.$minutes).convert(
+            { $0 * 60 + $1 }, back: { (($0 / 60).rounded(.down), $0.truncatingRemainder(dividingBy: 60)) })
 
         VStack {
             VStack { Text("panel") }
@@ -389,6 +408,7 @@ private struct BoundPage: View {
             ScrollView { Text("loose") }.aim(model.loose).id("loose")
             Rectangle().width(width).cornerRadius(model.$radius).aim(model.bar).id("bar")
             Rectangle().width(span).aim(model.rod).id("rod")
+            Rectangle().width(total).aim(model.clock).id("clock")
             VStack { Text("skin") }.background(skin).aim(model.skin).id("skin")
             VStack { Text("coat") }.background(coat).aim(model.coat).id("coat")
             MotionLayout([1], parameters: model.$orbit) { Text("\($0)") } placements: { _, _ in
