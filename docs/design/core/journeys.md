@@ -94,6 +94,16 @@ handle of the model before would write the model that stands. A command a live h
 the state's own movement: the state's refusal, a conversion's way back and the
 rule declared for the binding hold as for any movement.
 
+A channel's command and a journey's run the same movement, entered by two
+doors (`MovementEntry`). They part on a state an engine of the application
+animates. With no `engine(animating:)` registered the channel refuses before
+anything is written - `.notStarted(.noAnimator)` - where the journey writes
+the destination and shows it at once. And `.none` through the channel is no
+motion of the command's own but a place to be put at: the state lands there
+once, the movements handed to the engine end `.superseded`, the engine is not
+asked until the state is written again (`AnimatorSeat.putAt`), and the run is
+answered `.reached(.immediate(.motionDisabled))` once the host has shown it.
+
 The trap is a handle that keeps something alive, or that steers a channel
 opened after it was taken: an application may keep one in a property for as
 long as it likes (`MotionChannelTests`).

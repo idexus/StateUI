@@ -114,14 +114,13 @@ public struct MotionChannel<Value: Walked> {
             guard let owner, owner.shownChannel?.generation == opened, let number = target as? Double else {
                 return MotionRun(ended: .notStarted(.noReceiver))
             }
-            return owner.move(lane: lane, to: number, under: motion)
+            return owner.move(lane: lane, to: number, under: motion, entry: .channel)
         }
         source?.catchUpWithItsModel()
         guard let source, source.shownChannel?.generation == opened else {
             return MotionRun(ended: .notStarted(.noReceiver))
         }
-        let journey = Journey(of: Binding(over: source))
-        return motion.map { journey.move(to: target, $0) } ?? journey.move(to: target)
+        return Journey(of: Binding(over: source)).send(to: target, under: motion, entry: .channel)
     }
 }
 

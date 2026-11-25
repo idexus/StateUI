@@ -271,7 +271,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `try $width.motionChannel?.move(to: 200)` moves the width if it is shown and writes nothing otherwise; `width =
   200` is the write that holds shown or not. A field has a channel of its own, and a field that is an axis of its
   state the channel of that axis alone. A `MotionChannel` kept past the last view showing the state refuses, with
-  nothing written.
+  nothing written. On a state an engine animates, `.none` puts it at its destination at once, and a command is
+  refused with nothing written while no `engine(animating:)` is registered.
 - **One state for a view that travels and a view that sets it as it stands.** `Rectangle().width($limit)` beside
   `Slider(0.5).maximum($limit)`, mounted in either order: the bar travels to a new limit, and the slider's maximum
   is the new limit at once. A state handed to both was refused with a complaint; a state the host feeds - a

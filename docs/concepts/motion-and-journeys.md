@@ -887,6 +887,14 @@ destination and is no arrival - `finish()` is what ends a movement awaited
 with `move(to:)`. Where the user asks for less motion the value is put at its
 destination for the engine, whose arithmetic is not run.
 
+Through the state's channel, `try $y.motionChannel?.move(to: 120)` hands the
+destination to the engine, and a motion of the command's own is refused with
+nothing written, `.notStarted(.incompatibleAnimator)`. `.none` is not a
+motion but a place: `move(to: 120, .none)` puts the state there at once, the
+engine not asked, and answers `.reached(.immediate(.motionDisabled))`. While
+no `engine(animating:)` is registered for the state, a command that would
+move it is refused, `.notStarted(.noAnimator)`, and nothing is written.
+
 See [State and reactivity](state-and-reactivity.md) for conversions, sampling,
 and engine composition, and [Host contract](../internals/host-contract.md) for the native
 display-cycle obligations.

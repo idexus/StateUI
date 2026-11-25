@@ -92,6 +92,10 @@ final class AnimatorSeat {
     /// Whether an animator is registered.
     var isTaken: Bool { engine != nil }
 
+    /// The state's count of writes as it was put somewhere at once: until it is written again, nothing is the
+    /// animator's to do.
+    var putAt: Int?
+
     /// Registers the engine `id`, declared at `place`; answers why not where another holds the seat.
     func claim(_ id: Int, at place: String) -> String? {
         if let engine, engine.id != id {
@@ -183,7 +187,7 @@ extension State.Storage where Value: Walked {
     func animate(
         _ cycle: EngineCycle, _ run: @MainActor (EngineCycle, EngineMotion<Value>) -> EngineAnswer
     ) -> EngineAnswer {
-        guard journeyed else { return .wait }
+        guard journeyed, seat.putAt != stamp else { return .wait }
 
         let motion = EngineMotion(storage: self, token: seat.open())
         defer { seat.close() }
@@ -223,6 +227,20 @@ extension State.Storage where Value: Walked {
         askForRender()
         let run = MotionRun()
         seat.book(run)
+        return run
+    }
+
+    /// Puts an engine's state at `target` with no movement: where it is and where it is going, still, the
+    /// movements handed to the engine before it over - answered once the host has shown it there.
+    func put(_ target: Value) -> MotionRun {
+        snap(target)
+        seat.putAt = stamp
+        askForRender()
+
+        let run = MotionRun()
+        let id = Renderer.shared.book { run.land($0) }
+        Renderer.shared.board.finished.append(
+            HostFinishedMotion(completion: id, outcome: .immediate(.motionDisabled)))
         return run
     }
 

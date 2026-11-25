@@ -107,7 +107,8 @@ struct StateMover {
             guard let axis = field.ownedAxis(), let lane = axis.lane else {
                 return MotionRun(ended: .notStarted(.noReceiver))
             }
-            return axis.owner.move(lane: lane, to: target, under: motion.kind == .inherited ? nil : motion)
+            return axis.owner.move(
+                lane: lane, to: target, under: motion.kind == .inherited ? nil : motion, entry: .journey)
         }
         stop = {
             guard let axis = field.ownedAxis(), let lane = axis.lane else { return }

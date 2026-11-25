@@ -20,6 +20,12 @@
 /// scroller is shown by the host, which alone knows where it stands - `sample`;
 /// a state nothing shows has no sample. One field of a record has its own:
 /// `$draft.progress.journey`.
+/// Who sends a movement: the journey's handle, or a binding's channel.
+enum MovementEntry {
+    case journey
+    case channel
+}
+
 @MainActor
 public struct Journey<Value: Walked> {
     /// The state this is the journey of.
@@ -137,9 +143,10 @@ public struct Journey<Value: Walked> {
     }
 
     /// Sends the value there under `motion`, or its own where none is given: the two `move`s, each spelling
-    /// one, so `.none` is always the motion that does not move.
+    /// one, so `.none` is always the motion that does not move. `entry` says who sends it: a binding's channel
+    /// refuses an engine's state nothing animates before it writes, and puts one there at once under `.none`.
     /// Design: docs/design/core/journeys.md#moving-and-waiting
-    private func send(to target: Value, under motion: Motion?) -> MotionRun {
+    func send(to target: Value, under motion: Motion?, entry: MovementEntry = .journey) -> MotionRun {
         guard HandlerRun.admits("a movement") else { return MotionRun(ended: .notStarted(.inactiveOwner)) }
 
         // Reached once: a model's field is caught up with its model each time it is reached, and between the
@@ -147,9 +154,17 @@ public struct Journey<Value: Walked> {
         // Design: docs/design/core/journeys.md#moving-and-waiting
         let storage = storage
 
-        // An engine's state takes no motion: refused before anything is written.
+        // An engine's state takes no motion: refused before anything is written. Through a channel `.none` is
+        // no motion but a place to be put at, and a state nothing animates takes no movement at all.
+        // Design: docs/design/core/journeys.md#a-bindings-channel
         let engineAnimates = storage.law.kind == .custom
-        if engineAnimates, motion != nil { return MotionRun(ended: .notStarted(.incompatibleAnimator)) }
+        let put = entry == .channel && engineAnimates && motion?.kind == Motion.Kind.none
+        if engineAnimates, motion != nil, !put { return MotionRun(ended: .notStarted(.incompatibleAnimator)) }
+        if entry == .channel, engineAnimates, !put, storage.animatorSeat?.isTaken != true {
+            complain("`\(storage.origin ?? "a state")` is animated by an engine - `@State(animatedBy: .engine)` - and "
+                + "no `engine(animating:)` is registered for it: the movement was refused, and nothing was written.")
+            return MotionRun(ended: .notStarted(.noAnimator))
+        }
 
         // The rules views declare for it disagree: only a movement that does not animate goes through.
         let standing = storage.journeyLanes?.destination ?? state.wrappedValue
@@ -183,6 +198,7 @@ public struct Journey<Value: Walked> {
             return MotionRun(ended: .notStarted(carriedWhole ? .unsupportedValue : .noReceiver))
         }
 
+        if put { return storage.put(target) }
         if engineAnimates { return storage.hand(target, toTheEngineOn: image) }
 
         let run = MotionRun()

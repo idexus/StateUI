@@ -84,6 +84,9 @@ final class EngineMotionTests: XCTestCase {
         let offset = try XCTUnwrap(handle.offset)
 
         XCTAssertEqual(offset.journey.move(to: 40, .spring()).outcome, .notStarted(.incompatibleAnimator))
+        XCTAssertEqual(
+            offset.journey.move(to: 40, .none).outcome, .notStarted(.incompatibleAnimator),
+            "the journey's `.none` is a motion as any: a channel alone puts the state there")
         XCTAssertEqual(offset.wrappedValue, 0, "nothing was written")
         XCTAssertNil(offset.journey.motion)
         XCTAssertThrowsError(try offset.journey.setMotion(.spring()))
