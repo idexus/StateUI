@@ -84,8 +84,9 @@
 
         let channel: StateChannel
 
+        // The channel is known by its state whole, whatever lane the property asking wears.
         if let existing = channels[binding.state] {
-            existing.binding = binding
+            if binding.lane == nil { existing.binding = binding }
             channel = existing
         } else if wearers[binding.state] == nil {
             // No consumer, no channel: a value read for an element that wears nothing is the state's own.
@@ -93,7 +94,7 @@
         } else {
             let state = binding.state
             channel = StateChannel(
-                binding: binding,
+                binding: binding.whole,
                 journey: incoming,
                 animator: animator,
                 now: now,
@@ -106,17 +107,22 @@
         return HostBoundary.value(of: channel.presented)
     }
 
-    /// Where the one lane of the state `state` stands at `now`, and how fast it goes; nil where it has no channel,
-    /// or more lanes than one.
-    func standing(of state: Int32, now: Double) -> (value: Double, velocity: Double)? {
-        guard let channel = channels[state], channel.value.count == 1 else { return nil }
+    /// Where one lane of the state `state` stands at `now`, and how fast it goes - `lane`, or the only one where
+    /// none is named; nil where the state has no channel, no such lane, or several with none named.
+    func standing(of state: Int32, lane: Int? = nil, now: Double) -> (value: Double, velocity: Double)? {
+        guard let channel = channels[state], let lane = lane ?? (channel.value.count == 1 ? 0 : nil),
+              channel.value.indices.contains(lane)
+        else { return nil }
 
         for number in channel.runs.keys.sorted() {
-            guard let animation = animator.animation(for: .state(state, run: number)) else { continue }
+            guard let place = channel.runs[number]?.lanes.firstIndex(of: lane),
+                  let animation = animator.animation(for: .state(state, run: number))
+            else { continue }
             let position = animation.position(at: now)
-            return (position.value.first ?? channel.value[0], position.velocity.first ?? 0)
+            guard position.value.indices.contains(place), position.velocity.indices.contains(place) else { continue }
+            return (position.value[place], position.velocity[place])
         }
-        return (channel.value[0], channel.velocity[0])
+        return (channel.value[lane], channel.velocity[lane])
     }
 
     /// Applies a sparse StateUI cycle change to the channel it names.
@@ -192,16 +198,15 @@
         letGo.removeAll(keepingCapacity: true)
     }
 
-    /// The user takes the state at `value` on a two-way control; its animation stops there.
+    /// The user takes the state at `value` on a two-way control; its animation stops there. A control that
+    /// wears one lane takes that lane alone, and the others travel on.
     @discardableResult
     public func take(_ value: [Double], through binding: HostStateBinding) -> Bool {
-        guard binding.kind == .property,
-              binding.mode != .out,
-              let channel = channels[binding.state],
-              channel.take(value, emit: emit)
-        else { return false }
-
-        return true
+        guard binding.kind == .property, binding.mode != .out, let channel = channels[binding.state] else {
+            return false
+        }
+        if let lane = binding.lane { return channel.take(lane: lane, at: value, emit: emit) }
+        return channel.take(value, emit: emit)
     }
 
     /// What a program's write of lanes a hand holds asks before it lands: whoever holds them lets them go.

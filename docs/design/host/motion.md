@@ -83,6 +83,29 @@ holds where the program sent it (`deferred`) with that write's waiter, shows
 it as the destination, and sends the lane there under the state's own law
 once the hand lets go. A stop ends the runs of the lanes no hand holds.
 
+## A control on one lane
+
+A property bound to a field that is an axis of a state of several numbers
+wears one lane of that state's channel (`HostStateBinding.lane`): a slider on
+`$table.zoom` beside a layout on `$table` is a consumer of the layout's
+channel, not of one of its own.
+
+```text
+  the channel                 known by the state whole: a property wearing a lane never
+                              replaces the channel's own binding, and a channel a lane
+                              opened first is opened whole
+  what the property shows     that lane of the channel's value and of where it is going
+                              (HostStateBinding.worn(of:))
+  the user's change           takes that lane alone where the user put it, as the user's:
+                              the run it traveled in goes on with the lanes it keeps
+  how fast it goes            that lane of the run it travels in
+```
+
+So a write of the field, a hand on it and the thumb showing it are one
+movement, frame for frame, and a write of another field leaves the thumb
+where it stands. No host reads a lane itself: each asks the element for the
+property's value, and the element picks the lane.
+
 ## A stop
 
 The program stops a state's movement by a change that raises the state's stop

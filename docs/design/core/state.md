@@ -250,6 +250,24 @@ is no axis keeps its own source and its own channel: a field the axes do not
 name, a field of a record the host walks no lanes of, a position, a field of
 a conversion's result.
 
+Everything that would carry the field carries the owner's lane instead:
+
+- **A hand** - `.value($table.zoom, input:)` - holds that lane.
+- **A control or a driven property** - `Slider($table.zoom)`,
+  `.width($table.zoom)` - is registered on the owner's image with the lane
+  (`StateRegistration.lane`, told the host as `HostStateBinding.lane`). The
+  axis is asked before the field's storage is reached: reaching it would make
+  the field a source and a channel of its own. The property reads its one
+  lane as a number, which is what every lane of such a state is.
+- **A movement sent through an aim** to that control is the owner's movement
+  with that number alone sent on (`AxisOwner.move(lane:to:under:)`), under the
+  rule declared for the field, and a stop stops that number alone.
+- **A rule**, `.motion(_:for: $table.zoom)`, is that lane's
+  ([a rule for a binding](journeys.md#a-rule-for-a-binding)).
+
+The field has no journey of its own, and asking for one - `$table.zoom.journey`
+- is said: nothing shows the field apart from its owner.
+
 ## An element gone
 
 A binding to a collection's element - `$rows[2]`, `$rows[2].title` - may

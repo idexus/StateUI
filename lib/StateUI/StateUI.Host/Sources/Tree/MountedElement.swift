@@ -1198,7 +1198,7 @@
               let carried = carriedValue(property),
               let journey = HostBoundary.journey(from: tree?.presentedValue(for: binding, from: carried) ?? carried)
         else { return nil }
-        return Self.value(of: journey.destination, as: binding.laneKind)
+        return Self.value(of: binding.worn(of: journey.destination), as: binding.laneKind)
     }
 
     /// The value `property` settles at: the bound state's, else the described one.
@@ -1223,7 +1223,7 @@
             guard let journey = HostBoundary.journey(from: presented) else {
                 return properties[property]
             }
-            return Self.value(of: journey.value, as: binding.laneKind)
+            return Self.value(of: binding.worn(of: journey.value), as: binding.laneKind)
 
         default:
             return properties[property]

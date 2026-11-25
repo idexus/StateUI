@@ -61,6 +61,11 @@ struct StateRegistration {
 
     /// What sends the state somewhere for a movement an aim sent to the property.
     let mover: StateMover
+
+    /// The one number of the state the property shows, by its place among the state's lanes: a field that is
+    /// an axis of a state of several numbers. Nil where the property shows the state whole.
+    /// Design: docs/design/core/state.md#a-field-that-is-an-axis
+    var lane: Int? = nil
 }
 
 /// The state behind a property, as a movement sent to that property reaches it: the binding's own road, so a
@@ -84,6 +89,22 @@ struct StateMover {
             return motion.kind == .inherited ? state.journey.move(to: target) : state.journey.move(to: target, motion)
         }
         stop = { try state.journey.halt() }
+    }
+
+    /// What moves `field`, a number that is an axis of its owner: the owner's movement with that number alone
+    /// sent on, and a stop of that number alone.
+    init(axis field: Binding<Double>) {
+        move = { value, _, motion in
+            guard let target = value as? Double else { return MotionRun(ended: .notStarted(.unsupportedValue)) }
+            guard let axis = field.ownedAxis(), let lane = axis.lane else {
+                return MotionRun(ended: .notStarted(.noReceiver))
+            }
+            return axis.owner.move(lane: lane, to: target, under: motion.kind == .inherited ? nil : motion)
+        }
+        stop = {
+            guard let axis = field.ownedAxis(), let lane = axis.lane else { return }
+            try axis.owner.halt(lane: lane)
+        }
     }
 
     /// What moves the state `state` lends where the host carries it as it stands: put there at once, with no
@@ -137,4 +158,7 @@ struct StateEntry: Equatable {
 
     /// What the host reads the lanes as; nil for text.
     let laneKind: LaneKind?
+
+    /// The one lane of the state the property shows; nil where it shows the state whole.
+    var lane: Int? = nil
 }

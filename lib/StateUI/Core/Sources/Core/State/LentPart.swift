@@ -144,7 +144,8 @@ extension LentPart where Value == Double {
         else { return nil }
 
         return StateAxis(
-            state: ObjectIdentifier(owner), consumer: owner.axisConsumer, keyPath: keyPath, lane: owner.lane(of: keyPath))
+            state: ObjectIdentifier(owner), consumer: owner.axisConsumer, keyPath: keyPath,
+            lane: owner.lane(of: keyPath), owner: owner)
     }
 }
 

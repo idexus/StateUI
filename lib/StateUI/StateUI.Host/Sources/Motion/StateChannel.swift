@@ -241,6 +241,20 @@ final class StateChannel {
         return true
     }
 
+    /// Stops one lane where the user holds it: the run it traveled in answers its waiter once and goes on with
+    /// the lanes it keeps.
+    @discardableResult
+    func take(lane: Int, at taken: [Double], emit: StateChannelEmit) -> Bool {
+        guard taken.count == 1, value.indices.contains(lane) else { return false }
+
+        halt([lane], as: .superseded, emit: emit)
+        value[lane] = taken[0]
+        destination[lane] = taken[0]
+        velocity[lane] = 0
+        emit(self, .position, [], .user)
+        return true
+    }
+
     /// Sends `lanes` on to where `incoming` says, under its law, as one run: from where they stand, at the speed
     /// stated for a lane `stated` names and at their own otherwise; a run they leave travels on without them.
     func aim(

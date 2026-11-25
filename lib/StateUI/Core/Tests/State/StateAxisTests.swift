@@ -81,6 +81,81 @@ final class StateAxisTests: XCTestCase {
     }
 }
 
+extension StateAxisTests {
+    /// The binding the host is told ties `id`'s value in `patch`.
+    private func tie(of id: String, in patch: HostPatch) -> HostStateBinding? {
+        if patch.id == .manual(id) { return patch.driven?.bindings[.value] }
+
+        return patch.children.lazy.compactMap { self.tie(of: id, in: $0) }.first
+    }
+
+    /// A CONTROL ON A FIELD THAT IS AN AXIS WEARS ITS OWNER'S LANE: the host is told the owner's state and the
+    /// field's place on it, read as one number, and the field gets no source of its own - which would be a
+    /// channel of its own.
+    func testAControlOnAnAxisWearsItsOwnersLane() throws {
+        let orbit = State(wrappedValue: Orbit(turn: 0, zoom: 2))
+        let layout = MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+        let patch = Renders().render(stack([
+            layout.id("layout").node, Slider(orbit.projectedValue.zoom).id("thumb").node,
+        ], id: "page"))
+
+        let whole = try XCTUnwrap(find("layout", in: patch)?.driven?.bindings[.parameters])
+        let thumb = try XCTUnwrap(tie(of: "thumb", in: patch))
+        XCTAssertEqual(thumb.state, whole.state, "the thumb was tied to a state of its own")
+        XCTAssertEqual(thumb.lane, 1)
+        XCTAssertNil(whole.lane, "the layout wears the state whole")
+        XCTAssertEqual(thumb.laneKind, Double.laneKind)
+        XCTAssertEqual(orbit.projectedValue.storage.madeParts?.count ?? 0, 0, "the field took a source of its own")
+    }
+
+    /// A CONTROL ALONE ON AN AXIS CARRIES ITS OWNER: nothing else shows the state, and the thumb's lane is still
+    /// the owner's - one state of every axis, the field's number at its place.
+    func testAControlAloneOnAnAxisCarriesItsOwner() throws {
+        let orbit = State(wrappedValue: Orbit(turn: 0, zoom: 2))
+        let patch = Renders().render(stack([Slider(orbit.projectedValue.zoom).id("thumb").node], id: "page"))
+
+        let thumb = try XCTUnwrap(tie(of: "thumb", in: patch))
+        XCTAssertEqual(thumb.lane, 1)
+        XCTAssertEqual(orbit.projectedValue.storage.journeyLanes?.destination, Orbit(turn: 0, zoom: 2))
+        XCTAssertEqual(thumb.state, Renderer.shared.number(for: try XCTUnwrap(orbit.projectedValue.storage.image)))
+    }
+
+    /// A FIELD THE AXES DO NOT NAME KEEPS A STATE OF ITS OWN: the control wears the field's own source whole.
+    func testAControlOnAFieldNoAxisNamesWearsTheFieldsOwnState() throws {
+        let orbit = State(wrappedValue: Orbit())
+        let layout = MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+        let patch = Renders().render(stack([
+            layout.id("layout").node, Slider(orbit.projectedValue.weight).id("thumb").node,
+        ], id: "page"))
+
+        let whole = try XCTUnwrap(find("layout", in: patch)?.driven?.bindings[.parameters])
+        let thumb = try XCTUnwrap(tie(of: "thumb", in: patch))
+        XCTAssertNotEqual(thumb.state, whole.state)
+        XCTAssertNil(thumb.lane)
+        XCTAssertEqual(orbit.projectedValue.storage.madeParts?.count, 1, "the field's own source")
+    }
+
+    /// AN AXIS HAS NO JOURNEY OF ITS OWN, WHICH IS SAID: asking for one names the state's channel; a field no axis
+    /// names, and the whole state, are asked in silence.
+    func testAnAxisHasNoJourneyOfItsOwn() {
+        let orbit = State(wrappedValue: Orbit())
+
+        _ = orbit.projectedValue.journey
+        _ = orbit.projectedValue.weight.journey
+        XCTAssertFalse(hasComplained("has no journey of its own"))
+
+        _ = orbit.projectedValue.zoom.journey
+        XCTAssertTrue(hasComplained("has no journey of its own"))
+    }
+
+    /// The element `id` anywhere in a patch.
+    private func find(_ id: String, in patch: HostPatch) -> HostPatch? {
+        if patch.id == .manual(id) { return patch }
+
+        return patch.children.lazy.compactMap { self.find(id, in: $0) }.first
+    }
+}
+
 /// A phase of two axes, and a number beside them the host walks no lane of.
 private struct Orbit: LayoutParameters {
     var turn = 0.0

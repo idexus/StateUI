@@ -9,13 +9,24 @@ import XCTest
 @MainActor private let appOpen = State(wrappedValue: true)
 @MainActor private let appLift = State(wrappedValue: 0.0)
 
+/// Where the app stands as two numbers, the lift one of them - and whether the app's lift is that field.
+private struct Place: LayoutParameters {
+    var across = 0.0
+    var lift = 0.0
+
+    static var axes: [WritableKeyPath<Place, Double>] { [\.across, \.lift] }
+}
+
+@MainActor private let appPlace = State(wrappedValue: Place())
+@MainActor private var liftIsAField = false
+
 /// An app whose holder the hand lifts, its view of one id with the icon it closes onto.
 private struct LiftedApp: View {
     var body: some View {
         VStack {
             if appOpen.wrappedValue {
                 ZStack { Rectangle().id("app").transitionID("app") }
-                    .translationY(appLift.projectedValue)
+                    .translationY(liftIsAField ? appPlace.projectedValue.lift : appLift.projectedValue)
             } else {
                 HStack { Rectangle().id("app").transitionID("app") }
             }
@@ -77,8 +88,15 @@ final class KeptViewDrawingTests: XCTestCase {
     private var views: [ObjectIdentifier: DrawingView] = [:]
 
     override func setUp() async throws {
+        liftIsAField = false
+        mount()
+    }
+
+    /// Mounts the app, open and where it rests.
+    private func mount() {
         appOpen.wrappedValue = true
         appLift.projectedValue.journey.snap(to: 0)
+        appPlace.projectedValue.journey.snap(to: Place())
         LiftedAppApplication.register()
         runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { [unowned self] element in
             let view = DrawingView(element)
@@ -118,6 +136,29 @@ final class KeptViewDrawingTests: XCTestCase {
         XCTAssertEqual(holder.lifecycle, .exiting, "kept for the icon")
         let held = try XCTUnwrap(holder.value(.translationY)?.number)
         let drawn = try XCTUnwrap(views[ObjectIdentifier(holder)]?.drawn[.translationY])
+        XCTAssertEqual(drawn, held, accuracy: 0.001, "what its toolkit draws is what the tree holds")
+    }
+
+    /// THE SAME WHERE THE LIFT IS A FIELD OF A STATE OF TWO NUMBERS: the holder is held where its own lane stood as
+    /// its last frame drew it - not where the state's other number did, and not where the lane has gone since.
+    func testAViewKeptForItsPartnerIsHeldAtItsOwnLane() throws {
+        liftIsAField = true
+        mount()
+        let holder = try XCTUnwrap(runtime?.tree.root?.first(type: .zStack))
+        _ = appPlace.projectedValue.journey.move(
+            to: Place(across: 40, lift: -200), .spring(response: .milliseconds(80), damping: 1))
+        step(16)
+        step(16)
+        let lifted = try XCTUnwrap(views[ObjectIdentifier(holder)]?.drawn[.translationY])
+        XCTAssertLessThan(lifted, -20, "the lift is drawn as it moves")
+
+        appOpen.wrappedValue = false
+        step(9)
+
+        XCTAssertEqual(holder.lifecycle, .exiting, "kept for the icon")
+        let held = try XCTUnwrap(holder.value(.translationY)?.number)
+        let drawn = try XCTUnwrap(views[ObjectIdentifier(holder)]?.drawn[.translationY])
+        XCTAssertEqual(held, lifted, accuracy: 0.001, "held where its lane stood as its last frame drew it")
         XCTAssertEqual(drawn, held, accuracy: 0.001, "what its toolkit draws is what the tree holds")
     }
 }

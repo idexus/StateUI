@@ -253,8 +253,16 @@ extension Binding where Value: Walked {
 
     /// The borrowed state's journey: a handle to how the host shows it - its
     /// `sample`, its motion, and `move(to:)` to send it and wait. Taking it
-    /// starts nothing.
-    public var journey: Journey<Value> { Journey(of: self) }
+    /// starts nothing. A field that is an axis of its state travels on that
+    /// state's channel and has no journey of its own, which is said.
+    public var journey: Journey<Value> {
+        // Design: docs/design/core/state.md#a-field-that-is-an-axis
+        if (self as? Binding<Double>)?.ownedAxis()?.lane != nil {
+            complain("A field that is an axis of its state has no journey of its own: it travels on that state's "
+                + "channel. Move the view that shows it through its aim, or the whole state.")
+        }
+        return Journey(of: self)
+    }
 }
 
 // MARK: - A write that lands

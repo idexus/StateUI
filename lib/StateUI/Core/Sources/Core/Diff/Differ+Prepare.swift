@@ -427,7 +427,8 @@ extension Differ {
                 number: Renderer.shared.number(for: state),
                 mode: registration.mode,
                 kind: registration.kind,
-                laneKind: registration.laneKind)
+                laneKind: registration.laneKind,
+                lane: registration.lane)
 
             if previous?.driven[key]?.number != driven[key]!.number { tie(state) }
         }

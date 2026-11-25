@@ -118,6 +118,8 @@ extension PropertyContainer {
         mode: StateMode,
         kind: StateKind
     ) -> Modified {
+        if kind == .property, let worn = onItsOwnersLane(property, state, mode: mode) { return worn }
+
         guard kind == .property else {
             guard let image = state.image else {
                 complain("`\(property.name)` was driven from a state the host carries as a journey. "
@@ -169,11 +171,36 @@ extension PropertyContainer {
         }
     }
 
+    /// The registration of a field that is an axis of a state of several numbers: its owner's image and the
+    /// field's lane on it - asked before the field's own storage is reached, which would make it a source and
+    /// a channel of its own. Nil for any other state.
+    /// Design: docs/design/core/state.md#a-field-that-is-an-axis
+    private func onItsOwnersLane<Value: Walked>(
+        _ property: Prop, _ state: Binding<Value>, mode: StateMode
+    ) -> Modified? {
+        guard let field = state as? Binding<Double>, let axis = field.ownedAxis(), let lane = axis.lane,
+              let image = axis.consumer.image()
+        else { return nil }
+
+        return modified {
+            $0.driven[property] = StateRegistration(
+                state: image,
+                mode: mode,
+                kind: .property,
+                laneKind: Double.laneKind,
+                values: property.facts.moves.union(JourneyLanes<Double>.moving),
+                mover: StateMover(axis: field),
+                lane: lane)
+        }
+    }
+
     /// A property the host animates from a state - what every binding twin of
     /// an animatable value, a slider's thumb and a scroller's offset are
     /// written over.
     /// Design: docs/design/views/bindings.md#binding-twins
     func journey<Value: Walked>(_ property: Prop, by state: Binding<Value>) -> Modified {
+        if let worn = onItsOwnersLane(property, state, mode: .inOut) { return worn }
+
         guard let image = state.journeyImage else {
             complain("`\(property.name)` was handed a state the host already carries in another shape, "
                 + "which it cannot walk. Hand it a state declared for it.")
