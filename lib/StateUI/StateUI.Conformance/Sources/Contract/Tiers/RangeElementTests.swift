@@ -119,6 +119,41 @@
                 s.turn()
                 s.expect(heard.values, [], "and no frame of its journey was heard as the user's")
             },
+            ConformanceCase("Slider.aMovementSentThroughItsAimMovesItsState", proves: [
+                Covered(RangeElementContract.value, on: SliderContract.self), Covered(RangeElementContract.valueChanged, on: SliderContract.self),
+            ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let clock = TestClock()
+                let aim = Aim(Slider.self)
+                let level = State(wrappedValue: 0.25)
+                let (heard, sent, ended) = (Received<Double>(), Received<Bool>(), Received<MotionResult>())
+                s.start(clock: clock) {
+                    VStack {
+                        Slider(level.projectedValue).onValueChanged { heard.values.append($0) }.aim(aim).id("slider")
+                        Slider(level.projectedValue).id("beside")
+                        Button("Full").onClicked(policy: .ignoreWhileRunning) {
+                            let run = try aim.move(\.value, to: 1, .eased(.milliseconds(300), curve: .linear))
+                            sent.values.append(true)
+                            ended.values.append(try await run.result())
+                        }
+                        .id("full")
+                    }
+                }
+                let (slider, beside) = (try s.element("slider"), try s.element("beside"))
+
+                // The handler runs as the host runs a run's first steps; the clock waits for it.
+                try s.perform(.activate, on: s.element("full"))
+                s.settle { !sent.values.isEmpty }
+                s.expect(level.wrappedValue, 1, "the state holds the destination as the movement is sent")
+                s.frames(of: clock, until: 1_000)
+                s.settle { !ended.values.isEmpty }
+
+                s.expect(ended.values, [.reached(.animated)], "the movement is its state's, and arrived")
+                s.expect(try s.held(RangeElementContract.value, on: slider), 1, within: 1e-9, "the thumb traveled to it")
+                s.expect(try s.held(RangeElementContract.value, on: beside), 1, within: 1e-9,
+                         "and the thumb beside it, which shows the same state")
+                s.turn()
+                s.expect(heard.values, [], "no frame of the movement was heard as the user's")
+            },
             ConformanceCase("Slider.aUsersMoveTakesTheJourneyAndIsHeard", proves: [
                 Covered(RangeElementContract.value, on: SliderContract.self),
                 Covered(RangeElementContract.valueChanged, on: SliderContract.self),
