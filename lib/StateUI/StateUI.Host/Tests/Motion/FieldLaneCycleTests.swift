@@ -306,6 +306,81 @@ final class FieldLaneCycleTests: XCTestCase {
     }
 }
 
+extension FieldLaneCycleTests {
+    /// A STOP THROUGH THE FIELD'S CHANNEL STOPS ITS LANE ALONE: the zoom stands where it was, the state holds
+    /// that, and the turn travels on to where it was going.
+    func testAStopThroughTheFieldsChannelStopsItsLaneAlone() throws {
+        let orbit = State(wrappedValue: Orbit(turn: 1, zoom: 2))
+        bench.laid(page(orbit))
+        let thumb = try slider()
+        let zoom = try XCTUnwrap(orbit.projectedValue.zoom.motionChannel)
+
+        let run = try zoom.move(to: 4)
+        orbit.wrappedValue.turn = 3
+        bench.runtime?.pump.turn()
+        bench.frames(8)
+
+        try zoom.stop()
+        let stood = orbit.wrappedValue.zoom
+        XCTAssertTrue(stood > 2 && stood < 4, "the state holds where the zoom stood: \(stood)")
+        XCTAssertEqual(orbit.wrappedValue.turn, 3, "the turn's destination stands")
+        bench.runtime?.pump.turn()
+        bench.cycle()
+        XCTAssertEqual(run.outcome, .stopped)
+        XCTAssertEqual(thumb.number(value), stood)
+
+        bench.frames(40)
+        XCTAssertEqual(bench.journey?.value, [3, stood], "the turn arrived, the zoom stayed stopped")
+    }
+
+    /// A MOVEMENT SENT THROUGH THE FIELD'S CHANNEL IS THE LANE'S: the zoom travels under the rule declared for the
+    /// field - 640 milliseconds, not the whole state's 320 - the turn stands, and the movement ends as the lane
+    /// arrives.
+    func testAMovementSentThroughTheFieldsChannelIsTheLanes() throws {
+        let orbit = State(wrappedValue: Orbit(turn: 1, zoom: 2))
+        bench.laid(page(orbit, rule: .eased(.milliseconds(640), curve: .linear)))
+        let thumb = try slider()
+
+        let run = try XCTUnwrap(orbit.projectedValue.zoom.motionChannel).move(to: 4)
+        XCTAssertEqual(orbit.wrappedValue, Orbit(turn: 1, zoom: 4), "the owner holds the destination at once")
+        bench.runtime?.pump.turn()
+        bench.frames(10)
+        let quarter = try XCTUnwrap(thumb.number(value))
+        XCTAssertEqual(quarter, 2.5, accuracy: 0.15, "a quarter of the field's rule on, not half the state's own")
+        XCTAssertNil(run.outcome, "under way")
+        XCTAssertEqual(bench.journey?.value[0], 1, "the turn stands")
+
+        bench.frames(40)
+        XCTAssertEqual(thumb.number(value), 4)
+        XCTAssertEqual(run.outcome, .reached(.animated))
+    }
+
+    /// RULES THAT DIFFER ON THE STATE AND ON ITS FIELD REFUSE A COMMAND OF THE FIELD THAT ANIMATES, before
+    /// anything is written; `.none` puts the field there all the same - under a hand holding another axis, which
+    /// stays under the hand.
+    func testDifferingRulesRefuseTheFieldsCommandAndNonePutsIt() throws {
+        let orbit = State(wrappedValue: Orbit(turn: 1, zoom: 2))
+        bench.laid(page(
+            orbit, rule: .eased(.milliseconds(640), curve: .linear),
+            wholeRule: .eased(.milliseconds(200), curve: .linear)))
+        let thumb = try slider()
+        let zoom = try XCTUnwrap(orbit.projectedValue.zoom.motionChannel)
+
+        XCTAssertEqual(try zoom.move(to: 4).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(orbit.wrappedValue.zoom, 2, "refused before anything is written")
+
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: -140, y: 0))
+        let put = try zoom.move(to: 4, .none)
+        bench.runtime?.pump.turn()
+        bench.cycle()
+
+        XCTAssertEqual(thumb.number(value), 4, "put there at once")
+        XCTAssertEqual(put.outcome, .reached(.immediate(.motionDisabled)))
+        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 2.4, accuracy: 0.000_1, "the turn stays under the hand")
+    }
+}
+
 /// A phase of two axes: how far a ring is turned, and how near it stands.
 private struct Orbit: LayoutParameters {
     var turn = 0.0

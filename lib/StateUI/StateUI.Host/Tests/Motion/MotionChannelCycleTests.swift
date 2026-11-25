@@ -152,6 +152,79 @@ extension MotionChannelCycleTests {
         XCTAssertEqual(bar.number(width), stood)
     }
 
+    /// A STOP AND THEN A MOVEMENT IN ONE BREATH: the movement the views showed ends `.stopped`, and the one sent
+    /// after the stop travels from where they stood and ends as it arrives.
+    func testAMovementSentAfterAStopInOneBreathTravelsAndIsAnswered() throws {
+        let (runtime, model) = mounted()
+        let root = try XCTUnwrap(runtime.tree.root)
+        let (slider, bar) = (try XCTUnwrap(root.first(type: .slider)), try XCTUnwrap(root.first(type: .rectangle)))
+        let channel = try XCTUnwrap(model.$width.motionChannel)
+        let first = try channel.move(to: 260)
+        runtime.pump.turn()
+        for _ in 0..<8 { frame(runtime) }
+
+        try channel.stop()
+        let second = try channel.move(to: 100)
+        runtime.pump.turn()
+        frame(runtime)
+        XCTAssertEqual(first.outcome, .stopped)
+        XCTAssertNil(second.outcome, "the movement sent after the stop is under way")
+
+        for _ in 0..<30 { frame(runtime) }
+        XCTAssertEqual(second.outcome, .reached(.animated))
+        XCTAssertEqual(bar.number(width), 100)
+        XCTAssertEqual(slider.number(.value), 100)
+    }
+
+    /// A MOVEMENT SENT AND STOPPED IN ONE BREATH NEVER TRAVELS: it ends `.stopped` where the views stood, having
+    /// taken the movement they were showing.
+    func testAMovementSentAndStoppedAtOnceNeverTravels() throws {
+        let (runtime, model) = mounted()
+        let bar = try XCTUnwrap(runtime.tree.root?.first(type: .rectangle))
+        let channel = try XCTUnwrap(model.$width.motionChannel)
+        let first = try channel.move(to: 260)
+        runtime.pump.turn()
+        for _ in 0..<8 { frame(runtime) }
+        let stood = try XCTUnwrap(bar.number(width))
+
+        let second = try channel.move(to: 100)
+        try channel.stop()
+        runtime.pump.turn()
+        for _ in 0..<12 { frame(runtime) }
+
+        XCTAssertEqual(first.outcome, .superseded, "the movement the views showed was taken by the one sent")
+        XCTAssertEqual(second.outcome, .stopped)
+        XCTAssertEqual(bar.number(width), stood, "nothing traveled toward 100")
+    }
+
+    /// A STOP ON A MODEL THAT TAKES ANOTHER VALUE THAN IT WAS HANDED ENDS ON THE VALUE THE MODEL TOOK: its setter
+    /// runs once for the stop, the thumb stands at what the model holds, and nothing travels on.
+    func testAStopEndsOnTheValueTheModelTook() throws {
+        let (runtime, model) = mounted(TenthsApplication())
+        let thumb = try XCTUnwrap(runtime.tree.root?.first(type: .slider))
+        let channel = try XCTUnwrap(model.$tenths.level.motionChannel)
+
+        let run = try channel.move(to: 1, .eased(.milliseconds(400), curve: .linear))
+        XCTAssertEqual(model.tenths.sets, 1, "the movement's destination, once")
+        runtime.pump.turn()
+        for _ in 0..<9 { frame(runtime) }
+        let stood = try XCTUnwrap(thumb.number(.value))
+        XCTAssertNotEqual(stood, (stood * 10).rounded() / 10, "between two tenths: \(stood)")
+
+        try channel.stop()
+        let took = model.tenths.level
+        XCTAssertEqual(took, (stood * 10).rounded() / 10, "the model holds the tenth nearest where it stood")
+        XCTAssertEqual(model.tenths.sets, 2, "its setter ran once for the stop")
+
+        runtime.pump.turn()
+        frame(runtime)
+        XCTAssertEqual(run.outcome, .stopped)
+        XCTAssertEqual(thumb.number(.value), took, "the thumb stands at what the model took")
+        for _ in 0..<10 { frame(runtime) }
+        XCTAssertEqual(thumb.number(.value), took, "and nothing travels on")
+        XCTAssertEqual(model.tenths.sets, 2)
+    }
+
     /// ONE OF SEVERAL VIEWS LEAVING LEAVES THE MOVEMENT TO THE REST: of a state and of a field, the movement
     /// arrives, and the handle taken before goes on commanding.
     func testOneOfSeveralViewsLeavingLeavesTheMovementToTheRest() throws {
@@ -231,6 +304,25 @@ private final class Dial {
     }
 }
 
+/// A model of the kind another package ships, which keeps its level to tenths.
+@MainActor @Observable
+private final class Tenths {
+    private var kept = 0.2
+    @ObservationIgnored var sets = 0
+
+    var level: Double {
+        get { kept }
+        set {
+            sets += 1
+            kept = (newValue * 10).rounded() / 10
+        }
+    }
+}
+
+private struct TenthsApplication: Application {
+    var body: some Scene { WindowGroup { Slider(held.$tenths.level) } }
+}
+
 /// A record one field of which two views show.
 private struct Draft {
     var title = "Draft"
@@ -246,6 +338,7 @@ private final class Model {
     @State var dial = Dial()
     @State var draft = Draft()
     @State var barred = true
+    @State var tenths = Tenths()
 }
 
 private struct SeveralApplication: Application {
