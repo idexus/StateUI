@@ -17,7 +17,8 @@ final class FieldLaneCycleTests: XCTestCase {
     /// - the zoom, unless said - above the layout or below it, while `shown` says so.
     private func page(
         _ orbit: State<Orbit>, sliderFirst: Bool = true, aim: Aim<Slider>? = nil,
-        showing field: WritableKeyPath<Orbit, Double> & Sendable = \.zoom, shown: State<Bool>? = nil
+        showing field: WritableKeyPath<Orbit, Double> & Sendable = \.zoom, shown: State<Bool>? = nil,
+        rule: Motion = .eased(.milliseconds(320), curve: .linear), showsTurn: State<Bool>? = nil
     ) -> () -> Node {
         {
             let layout = MotionLayout([1], parameters: orbit.traveling(.eased(.milliseconds(320), curve: .linear))) {
@@ -28,6 +29,7 @@ final class FieldLaneCycleTests: XCTestCase {
             .interaction(
                 .value(orbit.projectedValue.turn, input: .translation(.horizontal, unit: .points(100)))
                     .reversed(true).range(0...4))
+            let field = showsTurn?.wrappedValue == true ? \Orbit.turn : field
             let thumb = Slider(orbit.projectedValue[dynamicMember: field]).minimum(0).maximum(4)
             let slider = aim.map { thumb.aim($0) } ?? thumb
             let stands = shown?.wrappedValue ?? true
@@ -37,7 +39,7 @@ final class FieldLaneCycleTests: XCTestCase {
                 layout
                 if !sliderFirst, stands { slider }
             }
-            .motion(.eased(.milliseconds(320), curve: .linear), for: orbit.projectedValue.zoom)
+            .motion(rule, for: orbit.projectedValue.zoom)
             .node
         }
     }
@@ -238,25 +240,42 @@ final class FieldLaneCycleTests: XCTestCase {
     }
 
     /// A MOVEMENT SENT THROUGH THE THUMB'S AIM IS THE LANE'S: the zoom travels under the rule declared for the
-    /// field, the turn stands, and the movement ends as the lane arrives.
+    /// field - 640 milliseconds, not the whole state's 320 - the turn stands, and the movement ends as the lane
+    /// arrives.
     func testAMovementSentThroughTheThumbsAimIsTheLanes() throws {
         let orbit = State(wrappedValue: Orbit(turn: 1, zoom: 2))
         let aim = Aim(Slider.self)
-        bench.laid(page(orbit, aim: aim))
+        bench.laid(page(orbit, aim: aim, rule: .eased(.milliseconds(640), curve: .linear)))
         let thumb = try slider()
 
         let run = try aim.move(\.value, to: 4)
         XCTAssertEqual(orbit.wrappedValue, Orbit(turn: 1, zoom: 4), "the owner holds the destination at once")
         bench.runtime?.pump.turn()
         bench.frames(10)
-        let half = try XCTUnwrap(thumb.number(value))
-        XCTAssertTrue(half > 2.5 && half < 3.6, "half the rule's 320 milliseconds on: \(half)")
+        let quarter = try XCTUnwrap(thumb.number(value))
+        XCTAssertEqual(quarter, 2.5, accuracy: 0.15, "a quarter of the field's rule on, not half the state's own")
         XCTAssertNil(run.outcome, "under way")
         XCTAssertEqual(bench.journey?.value[0], 1, "the turn stands")
 
-        bench.frames(20)
+        bench.frames(40)
         XCTAssertEqual(thumb.number(value), 4)
         XCTAssertEqual(run.outcome, .reached(.animated))
+    }
+
+    /// A THUMB BOUND AGAIN TO ANOTHER AXIS OF THE SAME STATE SHOWS THAT ONE: the channel is the same, and the
+    /// thumb stands at the turn.
+    func testAThumbBoundAgainToAnotherAxisShowsThatOne() throws {
+        let orbit = State(wrappedValue: Orbit(turn: 1, zoom: 2))
+        let showsTurn = State(wrappedValue: false)
+        bench.laid(page(orbit, showsTurn: showsTurn))
+        XCTAssertEqual(try slider().number(value), 2)
+
+        showsTurn.wrappedValue = true
+        bench.runtime?.pump.turn()
+        bench.cycle()
+
+        XCTAssertEqual(try slider().number(value), 1, "the thumb kept the lane it wore before")
+        XCTAssertEqual(bench.runtime?.stateChannels.count, 1)
     }
 }
 

@@ -117,6 +117,49 @@ final class StateChannelStopTests: XCTestCase {
         XCTAssertEqual(channels.standing(5)?.destination[0], 1, "let go, it goes where the hand sends it")
     }
 
+    /// A STOP AND THEN A MOVEMENT OF THE SAME LANE, HEARD AS ONE CHANGE: the run that traveled ends `.stopped`, and
+    /// the movement sent after the stop sets out from where the lane stopped, its waiter answered as it arrives.
+    func testAMovementSentAfterAStopSetsOutAndIsAnswered() throws {
+        let (channels, animator) = channels(completion: -4)
+        channels.follow(animator.advance(to: 100))
+
+        // Lane 1 stopped at 0.45, then sent to 2: its value named with the stop, bound for 2, a new waiter.
+        let sent = HostJourney(
+            value: [0, 0.45], destination: [1, 2], velocity: [0, 0], motion: linear, completion: -8, stopped: 1)
+        channels.receive(
+            HostStateChange(
+                state: 5, changed: 1 << 1 | 1 << 3 | 1 << 5 | 1 << 9 | 1 << 10, value: HostBoundary.value(of: sent)),
+            now: 100, reducesMotion: false)
+
+        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -4, outcome: .stopped)])
+        channels.follow(animator.advance(to: 200))
+        XCTAssertEqual(try XCTUnwrap(channels.standing(5)).value[1], 0.45 + 1.55 * 0.5, accuracy: 0.000_001)
+        channels.follow(animator.advance(to: 300))
+        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -8, outcome: .animated)])
+        XCTAssertEqual(channels.standing(5)?.value[1], 2)
+    }
+
+    /// A MOVEMENT OF ONE LANE AND A STOP OF ANOTHER, HEARD AS ONE CHANGE: the waiter is the movement's, answered
+    /// as its lane arrives - the stop of the other lane does not take it.
+    func testAMovementOfOneLaneIsNotAnsweredByAStopOfAnother() throws {
+        let (channels, animator) = channels(destination: [0, 1])
+        channels.follow(animator.advance(to: 100))
+
+        // Lane 1 stopped where it stands, lane 0 sent to 3 with a waiter.
+        let sent = HostJourney(
+            value: [0, 0.5], destination: [3, 0.5], velocity: [0, 0], motion: linear, completion: -8, stopped: 1)
+        channels.receive(
+            HostStateChange(
+                state: 5, changed: 1 << 1 | 1 << 3 | 1 << 5 | 1 << 2 | 1 << 9 | 1 << 10,
+                value: HostBoundary.value(of: sent)),
+            now: 100, reducesMotion: false)
+
+        XCTAssertEqual(channels.takeCompletions(), [], "the movement's waiter heard the other lane's stop")
+        channels.follow(animator.advance(to: 300))
+        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -8, outcome: .animated)])
+        XCTAssertEqual(channels.standing(5)?.value, [3, 0.5])
+    }
+
     /// A MOVEMENT SENT AND STOPPED BEFORE THE HOST HEARD OF IT NEVER BEGAN: its waiter hears `.stopped`, and no
     /// run starts.
     func testAMovementStoppedBeforeTheHostHeardOfItEndsStopped() throws {

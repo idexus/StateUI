@@ -126,7 +126,11 @@ short answers its waiter `.stopped` once and goes on with the lanes it keeps.
 
 Two movements have no run to cut. A movement the same change brought - sent
 and stopped before the host heard of it - never begins: its waiter hears
-`.stopped`. A movement waiting under a hand that defers the program's writes
+`.stopped`. The host tells it from a movement sent after the stop, or of a
+lane the stop does not name, by whether anything the change names still has
+somewhere to go: a stopped lane bound for where it stands goes nowhere, and
+a waiter that came with nothing else is the stopped movement's; otherwise the
+waiter goes with what sets out. A movement waiting under a hand that defers the program's writes
 is let go the same way, `.stopped`, and the lane stays under the hand, which
 sends it where it will as it lets go.
 

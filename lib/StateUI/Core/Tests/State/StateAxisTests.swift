@@ -135,6 +135,21 @@ extension StateAxisTests {
         XCTAssertEqual(orbit.projectedValue.storage.madeParts?.count, 1, "the field's own source")
     }
 
+    /// A CONTROL BOUND AGAIN TO ANOTHER AXIS OF THE SAME STATE IS TOLD AGAIN: the state's number is the same, the
+    /// lane is not, and the host hears the tie.
+    func testAControlBoundAgainToAnotherAxisIsToldAgain() throws {
+        let orbit = State(wrappedValue: Orbit(turn: 0, zoom: 2))
+        let renders = Renders()
+        func page(_ field: Binding<Double>) -> Node { stack([Slider(field).id("thumb").node], id: "page") }
+
+        let first = try XCTUnwrap(tie(of: "thumb", in: renders.render(page(orbit.projectedValue.zoom))))
+        let second = try XCTUnwrap(
+            tie(of: "thumb", in: renders.render(page(orbit.projectedValue.turn))), "the tie was not said again")
+
+        XCTAssertEqual(second.state, first.state)
+        XCTAssertEqual([first.lane, second.lane], [1, 0])
+    }
+
     /// AN AXIS HAS NO JOURNEY OF ITS OWN, WHICH IS SAID: asking for one names the state's channel; a field no axis
     /// names, and the whole state, are asked in silence.
     func testAnAxisHasNoJourneyOfItsOwn() {

@@ -77,6 +77,27 @@ final class BoundMovementCycleTests: XCTestCase {
         XCTAssertEqual(model.width, stood, "the state takes where they stopped")
     }
 
+    /// A STOP AND THEN A MOVEMENT IN ONE BREATH: the movement the views showed ends `.stopped`, and the one sent
+    /// after the stop travels from where they stood and ends as it arrives.
+    func testAMovementSentAfterAStopInOneBreathTravelsAndIsAnswered() throws {
+        let (runtime, model, slider, bar) = try mounted()
+        let first = try model.bar.move(\.width, to: 260)
+        runtime.pump.turn()
+        for _ in 0..<8 { frame(runtime) }
+
+        try model.bar.stop(\.width)
+        let second = try model.bar.move(\.width, to: 100)
+        runtime.pump.turn()
+        frame(runtime)
+        XCTAssertEqual(first.outcome, .stopped)
+        XCTAssertNil(second.outcome, "the movement sent after the stop is under way")
+
+        for _ in 0..<30 { frame(runtime) }
+        XCTAssertEqual(second.outcome, .reached(.animated))
+        XCTAssertEqual(bar.number(width), 100)
+        XCTAssertEqual(slider.number(.value), 100)
+    }
+
     /// A MOVEMENT SENT AND STOPPED IN ONE BREATH NEVER BEGINS: it ends `.stopped`, and nothing travels. The host
     /// hears the turn once, so the movement it was walking ends with the stop too.
     func testAMovementSentAndStoppedAtOnceNeverBegins() throws {

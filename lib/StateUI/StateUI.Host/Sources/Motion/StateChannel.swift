@@ -140,7 +140,10 @@ final class StateChannel {
                 velocity[lane] = 0
             }
             // A movement sent and stopped before the host heard of it never began: its waiter hears the stop.
-            if stopsNamed, changedCompletion, let unheard = incoming.completion {
+            // One sent after the stop, or of a lane the stop does not name, has somewhere to go, and its waiter
+            // goes with it.
+            let goesOn = destinations.contains { !stopping.contains($0) || incoming.destination[$0] != value[$0] }
+            if stopsNamed, changedCompletion, !goesOn, let unheard = incoming.completion {
                 usesCompletion = false
                 emit(self, nil, [JourneyCompletion(id: unheard, outcome: .stopped)], .program)
             }
