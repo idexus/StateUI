@@ -495,8 +495,11 @@ enum Listings {
                         .maximum(1)
 
                     button("Send the bottom one") {
-                        try await $level.journey.move(to: level < 0.5 ? 1 : 0,
-                                                   .eased(.milliseconds(900), curve: .cubicInOut)).result()
+                        // A COMMAND GOES TO THE STATE'S CHANNEL, which is there while
+                        // a view shows the state - here the slider.
+                        try await $level.motionChannel?
+                            .move(to: level < 0.5 ? 1 : 0, .eased(.milliseconds(900), curve: .cubicInOut))
+                            .result()
                     }
                 }
 
@@ -516,7 +519,7 @@ enum Listings {
                         .horizontalAlignment(.start)
 
                     button("Send the stepper to 12") {
-                        try await $count.journey.move(to: 12, .eased(.milliseconds(800))).result()
+                        try await $count.motionChannel?.move(to: 12, .eased(.milliseconds(800))).result()
                     }
                 }
             }

@@ -689,6 +689,36 @@ final class ContractRoadsTests: XCTestCase {
                 _ = Slider(0.5).samples(\\.value) { (_: Double) in }
                 """),
         Road(
+            name: "a channel of a state no host walks",
+            closed: """
+                @State var title = "Harbour"
+                _ = $title.motionChannel
+                """,
+            open: """
+                @State var width = 140.0
+                _ = $width.motionChannel
+                """),
+        Road(
+            name: "a channel sent a value of another type than its state's",
+            closed: """
+                @State var width = 140.0
+                try $width.motionChannel?.move(to: "wide")
+                """,
+            open: """
+                @State var width = 140.0
+                try $width.motionChannel?.move(to: 200, .eased(.milliseconds(260)))
+                """),
+        Road(
+            name: "a channel made by an application",
+            closed: """
+                _ = MotionChannel<Double>()
+                """,
+            open: """
+                struct Draft { var progress = 0.2 }
+                @State var draft = Draft()
+                try $draft.progress.motionChannel?.stop()
+                """),
+        Road(
             name: "a control's value sent to a view over no range",
             closed: """
                 @Aim(Text.self) var caption

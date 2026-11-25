@@ -99,8 +99,11 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                     .tint(Palette.accent)
 
                 button("Send the bottom one") {
-                    try await $level.journey.move(to: level < 0.5 ? 1 : 0,
-                                               .eased(.milliseconds(900), curve: .cubicInOut)).result()
+                    // A COMMAND GOES TO THE STATE'S CHANNEL, which is there while
+                    // a view shows the state - here the slider.
+                    try await $level.motionChannel?
+                        .move(to: level < 0.5 ? 1 : 0, .eased(.milliseconds(900), curve: .cubicInOut))
+                        .result()
                 }
             }
             .spacing(10)
@@ -125,7 +128,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                     .horizontalAlignment(.start)
 
                 button("Send the stepper to 12") {
-                    try await $count.journey.move(to: 12, .eased(.milliseconds(800))).result()
+                    try await $count.motionChannel?.move(to: 12, .eased(.milliseconds(800))).result()
                 }
             }
             .spacing(10)
@@ -161,8 +164,9 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                 + "millisecond; `$level.journey.sample` where it HAS GOT TO this frame - "
                 + "so a caption written from the sample counts its way along it "
                 + "where one converted from the state itself would jump to the "
-                + "destination at once. The journey is also what steers the value: "
-                + "`move(to:)`, `stop()`, `snap(to:)`.")
+                + "destination at once. What steers the value is its channel, there "
+                + "while a view shows it: `try $level.motionChannel?.move(to:)` and "
+                + "`.stop()`.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
