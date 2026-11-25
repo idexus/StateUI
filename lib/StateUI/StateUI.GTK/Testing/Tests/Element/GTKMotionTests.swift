@@ -89,7 +89,7 @@ final class GTKMotionTests: XCTestCase {
                 VStack {
                     Text("moving").background(fill.projectedValue).padding(room.projectedValue).fontSize(size.projectedValue)
                     Button("Go").onClicked {
-                        let motion = Motion.eased(.milliseconds(200), curve: .linear)
+                        let motion = MotionLaw.eased(.milliseconds(200), curve: .linear)
                         _ = fill.projectedValue.journey.move(to: Color(red: 0, green: 0, blue: 255), motion)
                         _ = room.projectedValue.journey.move(to: Insets(24), motion)
                         _ = size.projectedValue.journey.move(to: 24, motion)

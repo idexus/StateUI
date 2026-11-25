@@ -21,7 +21,7 @@ final class StructuralTransitionsTests: XCTestCase {
         var ended: [(id: ElementID, result: PresentationOperation.Result)] = []
 
         init(
-            keeps: Bool = true, reducesMotion: Bool = false, motion: Motion = .eased(.milliseconds(200), curve: .linear)
+            keeps: Bool = true, reducesMotion: Bool = false, motion: MotionLaw = .eased(.milliseconds(200), curve: .linear)
         ) {
             runtime = HostRuntime(
                 clock: clock, reducesMotion: { reducesMotion },

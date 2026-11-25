@@ -68,7 +68,7 @@
         key: DescribedKey,
         standing: HostValue?,
         target: HostValue?,
-        motion: Motion?,
+        motion: MotionLaw?,
         landed: (() -> Void)? = nil,
         velocity: [Double] = [],
         now: Double,

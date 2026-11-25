@@ -1195,10 +1195,10 @@ enum Listings {
 
         @State private var wide = false
 
-        static let laws: [Motion] = [.standard, .spring(response: .milliseconds(320), damping: 0.6), .none]
+        static let laws: [MotionLaw] = [.standard, .spring(response: .milliseconds(320), damping: 0.6), .none]
 
         /// What the picker calls a law.
-        static func name(_ law: Motion) -> String {
+        static func name(_ law: MotionLaw) -> String {
             switch law {
             case .standard: "Standard"
             case .none: "None"
@@ -2573,7 +2573,7 @@ enum Listings {
             /// The hand on the detail: a short spring a step behind it, still
             /// moving at the hand's speed as the hand lets go.
             private func pulled(_ pan: PanUpdate) {
-                let following = Motion.spring(response: .milliseconds(80), damping: 1)
+                let following = MotionLaw.spring(response: .milliseconds(80), damping: 1)
                 switch pan.phase {
                 case .began:
                     break
@@ -3749,7 +3749,7 @@ enum Listings {
 
         /// One place to be sent to, under whichever law the switch asks for.
         private func go(to place: Double) throws {
-            let law: Motion = slowly ? .eased(.milliseconds(1600), curve: .cubicInOut) : .eased(.milliseconds(350), curve: .cubicOut)
+            let law: MotionLaw = slowly ? .eased(.milliseconds(1600), curve: .cubicInOut) : .eased(.milliseconds(350), curve: .cubicOut)
 
             // The motion is the value's own: the next destination travels under it.
             try $offset.journey.setMotion(law)
@@ -5726,18 +5726,18 @@ enum Listings {
         }
 
         /// How the boards turn - and the dots with them: one state, one motion.
-        static let turning = Motion.spring(response: .milliseconds(380), damping: 0.86)
+        static let turning = MotionLaw.spring(response: .milliseconds(380), damping: 0.86)
 
         /// How an icon grows into its app, and how the app closes onto the icon.
-        static let opening = Motion.spring(response: .milliseconds(320), damping: 0.88)
-        static let closing = Motion.spring(response: .milliseconds(280), damping: 0.9)
+        static let opening = MotionLaw.spring(response: .milliseconds(320), damping: 0.88)
+        static let closing = MotionLaw.spring(response: .milliseconds(280), damping: 0.9)
 
         /// How the words on an app come in: slowly, then all at once; and how the
         /// app follows the hand pulling it - a short spring a step behind, still
         /// moving at the hand's speed as the hand lets go, so the close goes on
         /// from there.
-        static let late = Motion.eased(.milliseconds(300), curve: .cubicIn)
-        static let following = Motion.spring(response: .milliseconds(80), damping: 1)
+        static let late = MotionLaw.eased(.milliseconds(300), curve: .cubicIn)
+        static let following = MotionLaw.spring(response: .milliseconds(80), damping: 1)
 
         /// The icons, in order.
         @State private var icons = Self.all
@@ -8731,7 +8731,7 @@ enum Listings {
         // Sources/Samples/Animation/MotionLawSample.swift
         static let laws = ["Eased 200ms", "Spring", "Long and slow", "None"]
 
-        static func law(_ index: Int) -> Motion {
+        static func law(_ index: Int) -> MotionLaw {
             switch index {
             case 1: .spring(response: .milliseconds(320))
             case 2: .eased(.milliseconds(900), curve: .sineInOut)
@@ -8879,7 +8879,7 @@ enum Listings {
         enum Throwing: CaseIterable, Hashable {
             case easeOut, glide, spring, bounce, short
 
-            var motion: Motion {
+            var motion: MotionLaw {
                 switch self {
                 case .easeOut: .eased(.milliseconds(400))
                 case .glide: .eased(.milliseconds(300), curve: .sineOut)

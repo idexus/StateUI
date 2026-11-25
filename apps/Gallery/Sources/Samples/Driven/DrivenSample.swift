@@ -147,7 +147,7 @@ struct DrivenSample: SampleContent, ExampleContent {
     // listing: DrivenSample
     /// One place to be sent to, under whichever law the switch asks for.
     private func go(to place: Double) throws {
-        let law: Motion = slowly ? .eased(.milliseconds(1600), curve: .cubicInOut) : .eased(.milliseconds(350), curve: .cubicOut)
+        let law: MotionLaw = slowly ? .eased(.milliseconds(1600), curve: .cubicInOut) : .eased(.milliseconds(350), curve: .cubicOut)
 
         // The motion is the value's own: the next destination travels under it.
         try $offset.journey.setMotion(law)

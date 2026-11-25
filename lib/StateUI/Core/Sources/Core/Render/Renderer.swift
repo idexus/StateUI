@@ -493,7 +493,7 @@ public final class Renderer {
 
     /// The whole tree, its styles and its motion, read in one scope, so whatever
     /// they read lands in `rootReads`.
-    private var root: (tree: Node, styles: StyleSheet?, motion: Motion) {
+    private var root: (tree: Node, styles: StyleSheet?, motion: MotionLaw) {
         guard let application = madeApplication() else {
             return (Renderer.unregistered, nil, .standard)
         }

@@ -118,7 +118,7 @@ final class PresentationChangesTests: XCTestCase {
 
             let view = views[name, default: Placed()]
             views[name] = view
-            let law = Motion.eased(.milliseconds(200), curve: .linear)
+            let law = MotionLaw.eased(.milliseconds(200), curve: .linear)
             runtime.layoutMotion.place(
                 view, mount: line.mount, at: Rect(x: 0, y: y, width: 100, height: 20), stated: [], words: .none,
                 natural: { LayoutSize(width: 100, height: 20) },

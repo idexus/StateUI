@@ -147,7 +147,7 @@ final class Renders {
     func render(
         _ tree: Node,
         styles: StyleSheet? = nil,
-        motion: Motion = .standard,
+        motion: MotionLaw = .standard,
         changed: Set<ObjectIdentifier> = []
     ) -> HostPatch {
         differ.motion = motion

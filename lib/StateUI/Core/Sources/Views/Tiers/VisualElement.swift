@@ -21,7 +21,7 @@ extension VisualElement {
     ///
     /// - Parameter motion: how its values animate.
     /// - Returns: the view, with the motion on it.
-    public func motion(_ motion: Motion) -> Modified {
+    public func motion(_ motion: MotionLaw) -> Modified {
         modified { node in
             var plan = node.motion ?? MotionPlan(base: nil)
             plan.base = motion
@@ -43,7 +43,7 @@ extension VisualElement {
     ///   - motion: how those values animate.
     ///   - values: which of them. See `MotionValues` for what each name covers.
     /// - Returns: the view, with the rule on it.
-    public func motion(_ motion: Motion, _ values: MotionValues) -> Modified {
+    public func motion(_ motion: MotionLaw, _ values: MotionValues) -> Modified {
         modified { node in
             var plan = node.motion ?? MotionPlan(base: nil)
             plan.rules.append((values: values, motion: motion))
@@ -69,7 +69,7 @@ extension VisualElement {
     ///   - motion: how its destinations travel.
     ///   - binding: the state, or the part of one, the rule is for.
     /// - Returns: the view, with the rule declared on it.
-    public func motion<Value: Walked>(_ motion: Motion, for binding: Binding<Value>) -> Modified {
+    public func motion<Value: Walked>(_ motion: MotionLaw, for binding: Binding<Value>) -> Modified {
         modified { node in node.rules.append(binding.rule(motion)) }
     }
 

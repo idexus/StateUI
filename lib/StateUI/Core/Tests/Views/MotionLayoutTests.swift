@@ -45,8 +45,8 @@ final class MotionLayoutTests: XCTestCase {
         let first = layout.motion(.none).height(200)
         let last = layout.height(200).motion(.none)
 
-        XCTAssertEqual(first.node.motion?.base, .some(Motion.none), "the view's own motion, written first")
-        XCTAssertEqual(last.node.motion?.base, .some(Motion.none), "the view's own motion, written last")
+        XCTAssertEqual(first.node.motion?.base, .some(MotionLaw.none), "the view's own motion, written first")
+        XCTAssertEqual(last.node.motion?.base, .some(MotionLaw.none), "the view's own motion, written last")
     }
 
     /// A SLOT IS ITS ITEM'S OWN IDENTITY, compared as the value it is and numbered by the layout: two identities

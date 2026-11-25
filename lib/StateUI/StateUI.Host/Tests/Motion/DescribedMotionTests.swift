@@ -173,7 +173,7 @@ final class DescribedMotionTests: XCTestCase {
 
 /// What starts no animation: the property is put at its target at once.
 extension DescribedMotionTests {
-    private static let linear = Motion.eased(.milliseconds(200), curve: .linear)
+    private static let linear = MotionLaw.eased(.milliseconds(200), curve: .linear)
 
     /// A CHANGE THAT CANNOT TRAVEL IS PUT THERE AT ONCE - no motion or one that does not animate, less motion
     /// asked for, no value to start from, a target it stands at already - and one that can starts.
@@ -182,13 +182,13 @@ extension DescribedMotionTests {
         let described = DescribedMotion(animator: Animator())
         let key = DescribedKey(mount: 1, property: .opacity)
 
-        func starts(_ standing: HostValue?, _ target: HostValue?, _ motion: Motion?, reduces: Bool = false) -> Bool {
+        func starts(_ standing: HostValue?, _ target: HostValue?, _ motion: MotionLaw?, reduces: Bool = false) -> Bool {
             described.receive(
                 key: key, standing: standing, target: target, motion: motion, now: 0, reducesMotion: reduces)
         }
 
         XCTAssertFalse(starts(.number(0), .number(1), nil), "no motion")
-        XCTAssertFalse(starts(.number(0), .number(1), Motion.none), "a motion that does not animate")
+        XCTAssertFalse(starts(.number(0), .number(1), MotionLaw.none), "a motion that does not animate")
         XCTAssertFalse(starts(.number(0), .number(1), Self.linear, reduces: true), "less motion asked for")
         XCTAssertFalse(starts(nil, .number(1), Self.linear), "no value to start from")
         XCTAssertFalse(starts(.number(1), nil, Self.linear), "no target")

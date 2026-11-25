@@ -11,7 +11,7 @@ import XCTest
 final class CommandsInOneTurnCycleTests: XCTestCase {
     private let bench = LayoutBench()
 
-    private func linear(_ milliseconds: Int64) -> Motion { .eased(.milliseconds(milliseconds), curve: .linear) }
+    private func linear(_ milliseconds: Int64) -> MotionLaw { .eased(.milliseconds(milliseconds), curve: .linear) }
 
     /// A layout on `table` whose hand moves both of its numbers, a hundred points a unit, and waits for a
     /// program's write of a number it holds.

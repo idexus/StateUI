@@ -68,7 +68,7 @@ final class SharedPresentation {
     /// `keyed`, kept for it as it left, the newest leaving view. False where nothing moves.
     func send(
         coming new: Wearer, to target: Rect, from source: Rect, speed: RectSpeed, cornerFrom: Double?,
-        leaving keyed: Wearer?, under law: Motion
+        leaving keyed: Wearer?, under law: MotionLaw
     ) -> Bool {
         guard let tree, !finished, let element = new.element else { return false }
 

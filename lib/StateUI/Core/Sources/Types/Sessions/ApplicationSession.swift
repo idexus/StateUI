@@ -100,7 +100,7 @@ public final class ApplicationSession {
     /// its own. A view overrides it with `.motion(_:)`, a state with
     /// `@State(motion:)`, and one write with `$state.journey.snap(to:)` or
     /// `$state.journey.move(to:_:)`.
-    @State public var motion: Motion = .standard
+    @State public var motion: MotionLaw = .standard
 
     /// A fresh instance, for providing a fake to one branch with
     /// `.environment(...)`. It opens scenes as the application's own does.

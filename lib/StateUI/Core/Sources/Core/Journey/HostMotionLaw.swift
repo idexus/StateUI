@@ -23,7 +23,7 @@ import StateUIFoundation
 
 /// The motion laws, evaluated from the time since an animation began.
 ///
-/// Time is in milliseconds, the unit of `Motion`'s numbers; a speed is per
+/// Time is in milliseconds, the unit of `MotionLaw`'s numbers; a speed is per
 /// second, as a journey's is, told in and answered.
 @_spi(Host) public enum HostMotionLaw {
     /// How near its destination a lane is when it counts as arrived, in the value's
@@ -59,7 +59,7 @@ import StateUIFoundation
     /// - Returns: The value and velocity at that instant, and whether the
     ///   animation has arrived. Lanes that do not pair up land at once.
     public static func sample(
-        _ motion: Motion,
+        _ motion: MotionLaw,
         elapsed: Double,
         from: [Double],
         destination: [Double],
@@ -285,7 +285,7 @@ import StateUIFoundation
     /// How steeply `motion` sets out, per unit of its length: eased, its curve's first slope; a glide, `cubicOut`'s;
     /// a spring, as a `cubicOut` of its response does - never under a tenth, so a curve setting out flat reaches a
     /// finite way.
-    public static func setsOut(_ motion: Motion) -> Double {
+    public static func setsOut(_ motion: MotionLaw) -> Double {
         if case .eased(_, let curve) = motion.kind { return max(slope(curve, at: 0), 0.1) }
         return slope(.cubicOut, at: 0)
     }
@@ -293,7 +293,7 @@ import StateUIFoundation
     /// How far a value going at `speed` a second carries on under `motion` alone: its speed for the motion's length
     /// over how steeply the motion sets out; none under a motion that does not animate.
     /// Design: docs/design/types/motion.md#where-a-throw-reaches
-    public static func carried(_ speed: Double, under motion: Motion) -> Double {
+    public static func carried(_ speed: Double, under motion: MotionLaw) -> Double {
         guard motion.animates else { return 0 }
 
         return speed * Double(motion.milliseconds) / 1_000 / setsOut(motion)

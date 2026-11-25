@@ -8,7 +8,7 @@ import XCTest
 /// arrives under any law, and a law that names a group of values reaches the members of that group alone.
 @MainActor
 final class MemberMotionTests: XCTestCase {
-    private let law = Motion.eased(.milliseconds(300), curve: .linear)
+    private let law = MotionLaw.eased(.milliseconds(300), curve: .linear)
 
     /// UNDER ONE LAW A SLIDER'S DESCRIBED VALUE TRAVELS AND ITS MAXIMUM ARRIVES: both are numbers with a half-way,
     /// and the thumb alone is walked there.

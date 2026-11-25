@@ -483,7 +483,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     private static var held: Int { 60 }
 
     /// How the press animates, down and back: short, as an answer to a finger.
-    private static var pressing: Motion { .eased(.milliseconds(50)) }
+    private static var pressing: MotionLaw { .eased(.milliseconds(50)) }
 
     /// How far a far card fades unless said: all of it, or a quarter where a
     /// shade does the rest.

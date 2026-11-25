@@ -16,7 +16,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     /// otherwise, in `order`.
     private func stack(
         _ order: [String],
-        motion: Motion? = .eased(.milliseconds(200), curve: .linear),
+        motion: MotionLaw? = .eased(.milliseconds(200), curve: .linear),
         heights: [String: Double] = [:],
         watched: String? = nil
     ) -> HostPatch {
@@ -471,7 +471,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testACardComingBackIntoItsDeckSetsOutFromItsDetail() throws {
         let opened = State(wrappedValue: true)
-        let way = Motion.eased(.milliseconds(600), curve: .linear)
+        let way = MotionLaw.eased(.milliseconds(600), curve: .linear)
         let renderer = AppKitRenderer.running {
             VStack {
                 if opened.wrappedValue {

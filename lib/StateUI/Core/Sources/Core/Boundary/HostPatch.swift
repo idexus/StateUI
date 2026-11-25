@@ -97,9 +97,9 @@
 /// A property transition accompanying its target value.
 @_spi(Host) public struct HostTransition: Equatable, Sendable {
     /// How the property moves to its target.
-    public let motion: Motion
+    public let motion: MotionLaw
 
-    init(motion: Motion) {
+    init(motion: MotionLaw) {
         self.motion = motion
     }
 }
@@ -107,7 +107,7 @@
 /// A changed movement law for children placed by a layout.
 @_spi(Host) public struct HostLayoutMotion: Equatable, Sendable {
     /// How the child placement moves.
-    public let motion: Motion
+    public let motion: MotionLaw
 
     /// Which placement coordinates move under that law.
     public let lanes: MotionLanes

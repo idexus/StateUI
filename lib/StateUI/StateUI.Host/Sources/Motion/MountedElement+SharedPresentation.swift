@@ -96,7 +96,7 @@ extension MountedElement {
     /// The element kept for its partner lends its keyed view `keyed` to a shared presentation: it stands where it is
     /// drawn, its runs cut short, what else it holds fades out there under `law`, and it is released as the last
     /// presentation it lends a view to lands.
-    func lends(_ keyed: MountedElement, to presentation: SharedPresentation, under law: Motion) {
+    func lends(_ keyed: MountedElement, to presentation: SharedPresentation, under law: MotionLaw) {
         guard let tree, lifecycle == .exiting else { return }
         exitsRunning += 1
         presentation.keeps(self)
@@ -118,7 +118,7 @@ extension MountedElement {
 
     /// What the element holds besides the keyed views drawn from a presentation fades out where it stands, under
     /// `law`; a view that came to hold one, or to be one, stands whole again.
-    private func fadeTheRest(under law: Motion, in tree: MountedTree) {
+    private func fadeTheRest(under law: MotionLaw, in tree: MountedTree) {
         var holding: [MountedElement] = [self]
         while let each = holding.popLast() {
             for child in each.held where child.presentation == nil {

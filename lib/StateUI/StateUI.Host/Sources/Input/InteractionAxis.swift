@@ -59,7 +59,7 @@ import StateUIFoundation
     public func fromHand(_ point: Double) -> Double { multiplies ? exp(point) : point }
 
     /// The motion a throw of it goes by.
-    public var throwing: Motion {
+    public var throwing: MotionLaw {
         if case .projected(let motion) = value.release { return motion }
         return .eased(.milliseconds(400))
     }
@@ -74,7 +74,7 @@ import StateUIFoundation
     public var stays: Bool { value.release == .stay }
 
     /// The motion it comes onto the nearest under, where its release names one.
-    public var approaching: Motion? {
+    public var approaching: MotionLaw? {
         if case .nearest(let motion) = value.release { return motion }
         return nil
     }

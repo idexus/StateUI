@@ -167,9 +167,9 @@ final class JourneyTests: XCTestCase {
         let offset = State(wrappedValue: Point(x: 0, y: 0), motion: .spring())
         Renders().render(ScrollView { Text("a") }.scrollOffset(offset.projectedValue).node)
         let image = try XCTUnwrap(offset.storage.walkedImage())
-        let slow = Motion.eased(.milliseconds(2000))
+        let slow = MotionLaw.eased(.milliseconds(2000))
         var now = 0.0
-        let crossing = { () -> Motion? in
+        let crossing = { () -> MotionLaw? in
             now += 16
             Renderer.shared.board.cycle(now: now, reducesMotion: false)
             return self.law(crossing: image)
@@ -226,7 +226,7 @@ final class JourneyTests: XCTestCase {
         offset.projectedValue.journey.move(to: Point(x: 0, y: 5), .none)
         Renderer.shared.board.cycle(now: 16, reducesMotion: false)
 
-        XCTAssertEqual(law(crossing: image), Motion.none, "the law it was given, `.none`")
+        XCTAssertEqual(law(crossing: image), MotionLaw.none, "the law it was given, `.none`")
         XCTAssertEqual(offset.projectedValue.journey.motion, .spring(), "the value's own standing")
     }
 
@@ -334,14 +334,14 @@ final class JourneyTests: XCTestCase {
     }
 
     /// The law the image itself holds, before its crossing resolves it.
-    private func law(publishedBy image: HostStorage) -> Motion? {
+    private func law(publishedBy image: HostStorage) -> MotionLaw? {
         guard let door = image.door, let at = StateLaw.within(door, lanes: image.published.count / 8) else { return nil }
 
         return StateLaw.motion(of: (0..<StateLaw.lanes).map { StateImage.lane(at + $0, of: image.published) })
     }
 
     /// The law lying in a crossing's bytes, read the way the host reads it.
-    private func law(crossing image: HostStorage) -> Motion? {
+    private func law(crossing image: HostStorage) -> MotionLaw? {
         let bytes = image.crossing()
 
         guard let door = image.door,

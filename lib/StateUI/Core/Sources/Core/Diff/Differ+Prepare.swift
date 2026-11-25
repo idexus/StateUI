@@ -266,7 +266,7 @@ extension Differ {
                 : (plan?.motion(for: .place) ?? .inherited)
 
             // Inherited until told otherwise; the application says its own once.
-            let was: Motion? = node.type == .application
+            let was: MotionLaw? = node.type == .application
                 ? (describeAll ? nil : previous?.motion)
                 : (describeAll ? .inherited : (previous?.motion ?? .inherited))
 

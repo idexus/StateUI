@@ -43,7 +43,7 @@
     /// where it stands still - telling `follow` at once and each frame how far it has come and whether it rests.
     /// Where the toolkit slides the sidebar itself, the slide `following` its motion keeps the toolkit's time.
     public func slide(
-        _ mount: UInt64, from: Double, shown: Bool, following toolkit: Motion? = nil,
+        _ mount: UInt64, from: Double, shown: Bool, following toolkit: MotionLaw? = nil,
         follow: @escaping (Double, Bool) -> Void
     ) {
         let key = AnimationTarget.slide(mount)

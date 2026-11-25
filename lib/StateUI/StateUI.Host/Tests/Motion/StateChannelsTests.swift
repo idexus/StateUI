@@ -382,7 +382,7 @@ final class StateChannelsTests: XCTestCase {
             completion: nil, stopped: 0)
         _ = channels.presentedValue(for: binding, from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
 
-        func send(to destination: Double, _ motion: Motion, waiter: Int, reducesMotion: Bool = false) -> [JourneyCompletion] {
+        func send(to destination: Double, _ motion: MotionLaw, waiter: Int, reducesMotion: Bool = false) -> [JourneyCompletion] {
             let journey = HostJourney(
                 value: [0], destination: [destination], velocity: [0], motion: motion, completion: waiter, stopped: 0)
             channels.receive(
@@ -390,7 +390,7 @@ final class StateChannelsTests: XCTestCase {
                 now: 10, reducesMotion: reducesMotion)
             return channels.takeCompletions()
         }
-        let eased = Motion.eased(.milliseconds(200), curve: .linear)
+        let eased = MotionLaw.eased(.milliseconds(200), curve: .linear)
 
         XCTAssertEqual(send(to: 0, eased, waiter: -1), [JourneyCompletion(id: -1, outcome: .immediate(.alreadyAtDestination))])
         XCTAssertEqual(send(to: 1, .none, waiter: -2), [JourneyCompletion(id: -2, outcome: .immediate(.motionDisabled))])

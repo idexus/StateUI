@@ -38,7 +38,7 @@ protocol AxisOwner: AnyObject {
 
     /// Sends the number on `lane` to `value` under `motion` - the state's rule where nil - and leaves the
     /// others where they are going: the state's own movement, with that number alone changed.
-    func move(lane: Int, to value: Double, under motion: Motion?, entry: MovementEntry) -> MotionRun
+    func move(lane: Int, to value: Double, under motion: MotionLaw?, entry: MovementEntry) -> MotionRun
 
     /// Stops the number on `lane` where it stands, the state taking that value first.
     func halt(lane: Int) throws
@@ -66,7 +66,7 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
         return PartIdentity().stepping(AnyHashable(Value.axes[lane] as AnyKeyPath))
     }
 
-    func move(lane: Int, to value: Double, under motion: Motion?, entry: MovementEntry) -> MotionRun {
+    func move(lane: Int, to value: Double, under motion: MotionLaw?, entry: MovementEntry) -> MotionRun {
         guard Value.axes.indices.contains(lane) else { return MotionRun(ended: .notStarted(.noReceiver)) }
 
         // Where the state is going, with that number sent elsewhere: the lanes it changes are the journey.

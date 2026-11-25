@@ -430,7 +430,7 @@ final class CycleTests: XCTestCase {
         XCTAssertEqual(read?.value, 0.75, "the lanes it named are laid")
         XCTAssertEqual(read?.destination, 0.75)
         XCTAssertEqual(
-            read?.motion, Motion.eased(.milliseconds(400), curve: .cubicIn),
+            read?.motion, MotionLaw.eased(.milliseconds(400), curve: .cubicIn),
             "and the law it says nothing about stands")
     }
 

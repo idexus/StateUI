@@ -33,7 +33,7 @@ extension PlacedView {
 /// How one arrangement of a layout places its children.
 @_spi(Host) public struct Arrangement {
     /// The timing children animate and fade in under; none where they arrive.
-    public var law: Motion
+    public var law: MotionLaw
 
     /// Which sides of a changed place animate; none where every child arrives.
     public var lanes: MotionLanes
@@ -43,7 +43,7 @@ extension PlacedView {
 
     /// An arrangement that animates `lanes` under `law`; a child given its first place joins a standing layout
     /// when `joins`.
-    public init(law: Motion = .none, lanes: MotionLanes = [], joins: Bool = false) {
+    public init(law: MotionLaw = .none, lanes: MotionLanes = [], joins: Bool = false) {
         self.law = law
         self.lanes = lanes
         self.joins = joins
@@ -95,7 +95,7 @@ extension PlacedView {
     }
 
     /// The application's motion, which a layout that says nothing of its own animates under.
-    public var applicationMotion: Motion = .none
+    public var applicationMotion: MotionLaw = .none
 
     /// Called when an animation starts, so the frame clock is held while it runs.
     public var onStart: () -> Void = {}
@@ -129,7 +129,7 @@ extension PlacedView {
         guard let spring = body.host, !reducesMotion(), spring.follows || (said && !resized)
         else { return Arrangement(joins: arrangement.joins) }
 
-        let law = Motion.spring(response: .milliseconds(Int64(spring.milliseconds.rounded())), damping: spring.damping)
+        let law = MotionLaw.spring(response: .milliseconds(Int64(spring.milliseconds.rounded())), damping: spring.damping)
         return Arrangement(law: law, lanes: .all, joins: arrangement.joins)
     }
 
@@ -140,7 +140,7 @@ extension PlacedView {
     var ended: ((UInt64, PresentationChanges.End) -> Void)?
 
     /// The timing `motion` resolves to, or nil where nothing animates.
-    public func law(of motion: HostLayoutMotion?) -> Motion? {
+    public func law(of motion: HostLayoutMotion?) -> MotionLaw? {
         let law = motion.map { $0.motion.kind == .inherited ? applicationMotion : $0.motion } ?? applicationMotion
         return law.animates && !reducesMotion() ? law : nil
     }

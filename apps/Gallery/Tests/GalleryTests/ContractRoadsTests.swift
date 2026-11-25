@@ -170,7 +170,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a provided object's property lent through the environment",
             closed: "_ = Environment<ApplicationSession>().projectedValue",
-            open: "let motion: Binding<Motion> = Environment<ApplicationSession>().wrappedValue.$motion; _ = motion"),
+            open: "let motion: Binding<MotionLaw> = Environment<ApplicationSession>().wrappedValue.$motion; _ = motion"),
         Road(
             name: "a style asked for by a name as words",
             closed: #"_ = Text("x").style("Headline")"#,

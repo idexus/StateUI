@@ -229,7 +229,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
         /// The hand on the detail: a short spring a step behind it, still
         /// moving at the hand's speed as the hand lets go.
         private func pulled(_ pan: PanUpdate) {
-            let following = Motion.spring(response: .milliseconds(80), damping: 1)
+            let following = MotionLaw.spring(response: .milliseconds(80), damping: 1)
             switch pan.phase {
             case .began:
                 break

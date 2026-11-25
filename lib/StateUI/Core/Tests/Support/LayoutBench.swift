@@ -209,7 +209,7 @@ extension State where Value: Walked {
     /// The state's binding, the state moving under `motion` from now on: how a test gives a layout's parameters
     /// their law, which is their state's own.
     @MainActor
-    func traveling(_ motion: Motion) -> Binding<Value> {
+    func traveling(_ motion: MotionLaw) -> Binding<Value> {
         try? projectedValue.journey.setMotion(motion)
         return projectedValue
     }

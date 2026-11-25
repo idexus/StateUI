@@ -37,7 +37,7 @@ final class Differ {
     private(set) var styles: StyleSheet?
 
     /// How a changed value animates where its element says nothing else.
-    var motion: Motion = .standard
+    var motion: MotionLaw = .standard
 
     /// Whether the sheet moved at the top of this walk, which carries no view.
     /// Design: docs/design/core/identity-and-diffing.md#what-a-carry-cannot-see

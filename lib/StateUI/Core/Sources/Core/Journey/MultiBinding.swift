@@ -22,7 +22,7 @@ public struct MultiBinding<Out: StateValue, Sources> {
 
     /// The derived state: one object per line that wrote a conversion, kept on the
     /// first source, its destination worked out by the conversions' graph.
-    func made(at key: PathNumber, motion: Motion, _ read: @escaping () -> Out) -> Binding<Out> {
+    func made(at key: PathNumber, motion: MotionLaw, _ read: @escaping () -> Out) -> Binding<Out> {
         // Every source stands while the bindings `values` reads hold it.
         let parts = reaches.compactMap { $0() }
         let derived = parts[0].derived(Out.self, at: key) { ConversionEvaluation.run(read) }
@@ -239,7 +239,7 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B>(
         _ transform: @escaping (A, B) -> Out,
-        motion: Motion = .inherited,
+        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
@@ -272,7 +272,7 @@ extension MultiBinding {
     public func convert<A: StateValue, B: StateValue>(
         _ transform: @escaping (A, B) -> Out,
         back: @escaping (Out) -> (A, B),
-        motion: Motion = .inherited,
+        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
@@ -305,7 +305,7 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C>(
         _ transform: @escaping (A, B, C) -> Out,
-        motion: Motion = .inherited,
+        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
@@ -332,7 +332,7 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D>(
         _ transform: @escaping (A, B, C, D) -> Out,
-        motion: Motion = .inherited,
+        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
@@ -359,7 +359,7 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E>(
         _ transform: @escaping (A, B, C, D, E) -> Out,
-        motion: Motion = .inherited,
+        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
@@ -386,7 +386,7 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E, F>(
         _ transform: @escaping (A, B, C, D, E, F) -> Out,
-        motion: Motion = .inherited,
+        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
@@ -413,7 +413,7 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E, F, G>(
         _ transform: @escaping (A, B, C, D, E, F, G) -> Out,
-        motion: Motion = .inherited,
+        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
@@ -440,7 +440,7 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E, F, G, H>(
         _ transform: @escaping (A, B, C, D, E, F, G, H) -> Out,
-        motion: Motion = .inherited,
+        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
@@ -467,7 +467,7 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E, F, G, H, I>(
         _ transform: @escaping (A, B, C, D, E, F, G, H, I) -> Out,
-        motion: Motion = .inherited,
+        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
@@ -494,7 +494,7 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E, F, G, H, I, J>(
         _ transform: @escaping (A, B, C, D, E, F, G, H, I, J) -> Out,
-        motion: Motion = .inherited,
+        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column

@@ -51,13 +51,13 @@
     public let velocity: [Double]
 
     /// The timing it runs under.
-    public let motion: Motion
+    public let motion: MotionLaw
 
     /// When it began, in the frame clock's milliseconds.
     public let began: Double
 
     /// A animation from `from` to `destination`, begun at `began`.
-    public init(from: [Double], destination: [Double], velocity: [Double], motion: Motion, began: Double) {
+    public init(from: [Double], destination: [Double], velocity: [Double], motion: MotionLaw, began: Double) {
         self.from = from
         self.destination = destination
         self.velocity = velocity

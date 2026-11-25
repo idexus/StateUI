@@ -236,6 +236,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   A read through a field's binding in a body no longer makes that body a reader of the whole record. `$model.name`,
   through a class held in a state, reads, writes and posts as before; handed to a control it is said once, shows
   the value as built and writes nothing back - the property's own state is `model.$name`.
+- **How a change travels is a `MotionLaw`.** The value that says it - `.eased`, `.spring`, `.glide`, `.none`,
+  `.standard`, `.inherited` - is `MotionLaw`; the type `Motion` is gone. Code that names the type takes the new
+  name, and a law written where one is expected stands as it did.
+
+  ```swift
+  let quick: Motion = .eased(.milliseconds(200))      // before
+  let quick: MotionLaw = .eased(.milliseconds(200))   // now
+  ```
 - **The hand's number is named by its binding.** `Interaction.value(_:axis:input:)` is gone: an axis of a state of
   several numbers is its field, and `value(_:input:)` takes it. The hand holds that axis of the state's own channel,
   as before - the layout on the whole state follows it frame for frame, and a write of another field takes its own

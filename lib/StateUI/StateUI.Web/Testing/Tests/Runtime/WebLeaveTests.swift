@@ -101,7 +101,7 @@ final class WebLeaveTests: XCTestCase {
     func testAViewKeptAsItLeavesStandsWhereItWasDrawn() throws {
         WebRenderer.shared?.finish()
         let (shown, clock) = (State(wrappedValue: true), TestClock())
-        let quick = Motion.eased(.milliseconds(200), curve: .linear)
+        let quick = MotionLaw.eased(.milliseconds(200), curve: .linear)
         let host = WebRenderer.running(clock: clock) {
             VStack {
                 Text("above").height(40).id("above")

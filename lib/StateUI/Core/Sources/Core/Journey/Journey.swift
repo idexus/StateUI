@@ -60,7 +60,7 @@ public struct Journey<Value: Walked> {
     /// `@State(motion:)`'s, or the one `setMotion(_:)` gave; `.inherited` is the
     /// application's. Nil for a state an engine of the application animates,
     /// which takes none.
-    public var motion: Motion? {
+    public var motion: MotionLaw? {
         storage.law.kind == .custom ? nil : storage.law
     }
 
@@ -75,7 +75,7 @@ public struct Journey<Value: Walked> {
     /// - Throws: `StateUIError.notPerformed` for a state an engine of the
     ///   application animates - `@State(animatedBy: .engine)` - which is
     ///   settled where it is declared; nothing changes.
-    public func setMotion(_ motion: Motion) throws {
+    public func setMotion(_ motion: MotionLaw) throws {
         guard HandlerRun.admits("a journey's motion") else { return }
         guard storage.law.kind != .custom else {
             throw StateUIError.notPerformed(
@@ -123,7 +123,7 @@ public struct Journey<Value: Walked> {
     ///   - motion: the motion to travel under - `.none` to arrive at once.
     /// - Returns: the movement, to await its result or leave going.
     @discardableResult
-    public func move(to target: Value, _ motion: Motion) -> MotionRun {
+    public func move(to target: Value, _ motion: MotionLaw) -> MotionRun {
         send(to: target, under: motion)
     }
 
@@ -140,7 +140,7 @@ public struct Journey<Value: Walked> {
     /// one, so `.none` is always the motion that does not move. `entry` says who sends it: a binding's channel
     /// refuses an engine's state nothing animates before it writes, and puts one there at once under `.none`.
     /// Design: docs/design/core/journeys.md#moving-and-waiting
-    func send(to target: Value, under motion: Motion?, entry: MovementEntry = .journey) -> MotionRun {
+    func send(to target: Value, under motion: MotionLaw?, entry: MovementEntry = .journey) -> MotionRun {
         guard HandlerRun.admits("a movement") else { return MotionRun(ended: .notStarted(.inactiveOwner)) }
 
         // Reached once: a model's field is caught up with its model each time it is reached, and between the
@@ -152,7 +152,7 @@ public struct Journey<Value: Walked> {
         // no motion but a place to be put at, and a state nothing animates takes no movement at all.
         // Design: docs/design/core/journeys.md#a-bindings-channel
         let engineAnimates = storage.law.kind == .custom
-        let put = entry == .channel && engineAnimates && motion?.kind == Motion.Kind.none
+        let put = entry == .channel && engineAnimates && motion?.kind == MotionLaw.Kind.none
         if engineAnimates, motion != nil, !put { return MotionRun(ended: .notStarted(.incompatibleAnimator)) }
         if entry == .channel, engineAnimates, !put, storage.animatorSeat?.isTaken != true {
             complain("`\(storage.origin ?? "a state")` is animated by an engine - `@State(animatedBy: .engine)` - and "
@@ -163,7 +163,7 @@ public struct Journey<Value: Walked> {
         // The rules views declare for it disagree: only a movement that does not animate goes through.
         let standing = storage.journeyLanes?.destination ?? state.wrappedValue
         let ruled = storage.travelling(State<Value>.Storage.lanes(changedFrom: standing, to: target))
-        if !ruled.landing.isEmpty, motion?.kind != Motion.Kind.none {
+        if !ruled.landing.isEmpty, motion?.kind != MotionLaw.Kind.none {
             return MotionRun(ended: .notStarted(.conflictingMotion))
         }
 
@@ -230,7 +230,7 @@ public struct Journey<Value: Walked> {
     /// stands, at the speed it has, alone - what a throw reaches, to send it to
     /// the nearest place it may rest at. Nil where nothing shows the state.
     ///
-    ///     let glide = Motion.glide(longest: .milliseconds(800))
+    ///     let glide = MotionLaw.glide(longest: .milliseconds(800))
     ///     if let reached = $offset.journey.reach(glide) {
     ///         $offset.journey.move(to: rows.nearest(to: reached), glide)
     ///     }
@@ -243,14 +243,14 @@ public struct Journey<Value: Walked> {
     /// - Parameter motion: the motion that would carry it.
     /// - Returns: where it would come to rest.
     /// Design: docs/design/types/motion.md#where-a-throw-reaches
-    public func reach(_ motion: Motion) -> Value? {
+    public func reach(_ motion: MotionLaw) -> Value? {
         guard let sample else { return nil }
 
         return reach(motion, from: sample.value, at: sample.velocity)
     }
 
     /// Where `motion` alone carries a value standing at `at`, going at `velocity`.
-    func reach(_ motion: Motion, from at: Value, at velocity: Value) -> Value {
+    func reach(_ motion: MotionLaw, from at: Value, at velocity: Value) -> Value {
         let law = motion.kind == .inherited ? storage.travelling().law : motion
         guard case .lanes(let from) = at.carried(in: .current), case .lanes(let speed) = velocity.carried(in: .current),
               from.count == speed.count

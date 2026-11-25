@@ -41,7 +41,7 @@ final class ChannelMovementTests: XCTestCase {
             StateImage.bytes(of: lanes.carried(in: .current)), mask: JourneyLanes<Value>.mask(of: .value), to: image)
     }
 
-    private let eased = Motion.eased(.milliseconds(260), curve: .linear)
+    private let eased = MotionLaw.eased(.milliseconds(260), curve: .linear)
 
     // MARK: - A stop
 
@@ -237,8 +237,8 @@ private struct Orbit: LayoutParameters {
 /// What the page under test shows.
 @MainActor
 private final class Model {
-    static let rule = Motion.eased(.milliseconds(900), curve: .linear)
-    static let other = Motion.eased(.milliseconds(120), curve: .linear)
+    static let rule = MotionLaw.eased(.milliseconds(900), curve: .linear)
+    static let other = MotionLaw.eased(.milliseconds(120), curve: .linear)
 
     @State var fade = 1.0
     @State var level = 0.4

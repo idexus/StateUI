@@ -132,7 +132,7 @@ extension State where Value: Walked {
     /// - Parameters:
     ///   - wrappedValue: what the state holds, and where the journey starts.
     ///   - motion: the law the value animates under.
-    public convenience init(wrappedValue: @autoclosure @escaping () -> Value, motion: Motion) {
+    public convenience init(wrappedValue: @autoclosure @escaping () -> Value, motion: MotionLaw) {
         self.init(making: wrappedValue)
 
         storage.law = motion

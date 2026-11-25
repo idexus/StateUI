@@ -15,18 +15,18 @@ public enum InteractionRelease: Equatable, Sendable {
 
     /// Onto the value it may rest at nearest where the hand left it, under the motion; the hand's speed chooses
     /// nothing.
-    case nearest(Motion)
+    case nearest(MotionLaw)
 
     /// Thrown on: let go with speed it goes on to where the throw would end - the snap nearest there - as the
     /// motion says: eased, its length says how far a throw carries and its curve how it slows; a spring carries the
     /// hand's speed for a third of its response. Let go still, it comes onto the nearest under its state's motion.
-    case projected(Motion)
+    case projected(MotionLaw)
 
     /// How a value goes on let go unless said: thrown on, slowing as a light friction would.
     static let standard = InteractionRelease.projected(.glide(longest: .milliseconds(800)))
 
     /// The motion a throw goes on by, where the release throws.
-    var throwing: Motion? {
+    var throwing: MotionLaw? {
         if case .projected(let motion) = self { return motion }
         return nil
     }

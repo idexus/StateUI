@@ -14,7 +14,7 @@ import XCTest
 @MainActor
 final class AppKitVisibilityTests: XCTestCase {
     /// A label, visible or not, crossing under `motion`.
-    private func label(visible: Bool, motion: Motion = .eased(.milliseconds(100), curve: .linear)) -> HostPatch {
+    private func label(visible: Bool, motion: MotionLaw = .eased(.milliseconds(100), curve: .linear)) -> HostPatch {
         var label = HostPatch(id: .manual("label"), type: .text)
         label.properties[.text] = .string("here")
         label.properties[.isVisible] = .bool(visible)
@@ -87,7 +87,7 @@ final class AppKitVisibilityTests: XCTestCase {
         renderer.applyForTesting(label(visible: false))
         now = 100
         renderer.advanceAnimationsForTesting()
-        renderer.applyForTesting(label(visible: true, motion: Motion.none))
+        renderer.applyForTesting(label(visible: true, motion: MotionLaw.none))
 
         XCTAssertFalse(view.isHidden)
         XCTAssertEqual(view.alphaValue, 1, accuracy: 0.001)

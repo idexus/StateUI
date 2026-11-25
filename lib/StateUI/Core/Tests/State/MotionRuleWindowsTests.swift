@@ -27,7 +27,7 @@ private struct Bar: View {
 
 /// A scene whose windows share one width: the first, and as many more as are opened.
 private struct Bars: Scene {
-    static let rule = Motion.eased(.milliseconds(900), curve: .linear)
+    static let rule = MotionLaw.eased(.milliseconds(900), curve: .linear)
 
     @State private var width = 140.0
 

@@ -912,7 +912,7 @@ final class CarriedStateTests: XCTestCase {
     func testAReceiversMotionNeverDecidesASharedChannel() {
         let fade = State(wrappedValue: 1.0)
         let renders = Renders()
-        let application = Motion.eased(.milliseconds(310), curve: .linear)
+        let application = MotionLaw.eased(.milliseconds(310), curve: .linear)
 
         renders.render(
             Text("x").motion(.spring(response: .milliseconds(450), damping: 0.7))
@@ -943,7 +943,7 @@ final class CarriedStateTests: XCTestCase {
     /// The state's own motion comes first, whatever shows it - a color too, under an element whose rule names
     /// colors.
     func testAStatesOwnMotionComesBeforeEverythingShowingIt() {
-        let own = Motion.eased(.milliseconds(640), curve: .cubicIn)
+        let own = MotionLaw.eased(.milliseconds(640), curve: .cubicIn)
         let tint = State(wrappedValue: Color(hex: 0x102030), motion: own)
         let renders = Renders()
 

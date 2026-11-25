@@ -14,7 +14,7 @@ struct MotionLawSample: SampleContent, ExampleContent {
     // listing: MotionLawSample
     static let laws = ["Eased 200ms", "Spring", "Long and slow", "None"]
 
-    static func law(_ index: Int) -> Motion {
+    static func law(_ index: Int) -> MotionLaw {
         switch index {
         case 1: .spring(response: .milliseconds(320))
         case 2: .eased(.milliseconds(900), curve: .sineInOut)

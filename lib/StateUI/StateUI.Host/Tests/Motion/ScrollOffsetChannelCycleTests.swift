@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class ScrollOffsetChannelCycleTests: XCTestCase {
     private let clock = WoundClock()
-    private let glide = Motion.eased(.milliseconds(160), curve: .linear)
+    private let glide = MotionLaw.eased(.milliseconds(160), curve: .linear)
 
     private func mounted() -> (runtime: HostRuntime, model: Model) {
         let model = Model()

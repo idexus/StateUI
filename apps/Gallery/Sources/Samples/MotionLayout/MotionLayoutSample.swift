@@ -68,7 +68,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
     enum Throwing: CaseIterable, Hashable {
         case easeOut, glide, spring, bounce, short
 
-        var motion: Motion {
+        var motion: MotionLaw {
             switch self {
             case .easeOut: .eased(.milliseconds(400))
             case .glide: .eased(.milliseconds(300), curve: .sineOut)

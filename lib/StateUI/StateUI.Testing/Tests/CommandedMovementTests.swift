@@ -130,7 +130,7 @@ private struct PulsingPage: View {
     @State private var said = ""
 
     var body: some View {
-        let glide = Motion.eased(.milliseconds(200), curve: .linear)
+        let glide = MotionLaw.eased(.milliseconds(200), curve: .linear)
 
         VStack {
             Text("Saved").opacity($flash).accessibilityIdentifier("caption")

@@ -232,7 +232,7 @@
     /// given. Whether the state has a channel.
     @discardableResult
     public func release(
-        _ state: Int32, _ lanes: [ReleasedLane], under law: Motion? = nil, now: Double, reducesMotion: Bool
+        _ state: Int32, _ lanes: [ReleasedLane], under law: MotionLaw? = nil, now: Double, reducesMotion: Bool
     ) -> Bool {
         guard let channel = channels[state] else { return false }
 

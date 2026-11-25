@@ -99,7 +99,7 @@ and this table maps the two.
 
 | StateUI term | Common term | What it means here |
 | --- | --- | --- |
-| motion (`Motion`) | animation timing | how a change animates: an eased curve over a duration, a spring, a glide, or none |
+| motion (`MotionLaw`) | animation timing | how a change animates: an eased curve over a duration, a spring, a glide, or none |
 | law, motion law | timing function | the curve, spring or glide that gives a value at a time (`HostMotionLaw`) |
 | journey (`$x.journey`) | animated value's handle | a state's handle to how it is shown: its sample, its motion, move, stop and snap |
 | sample (`journey.sample`, `JourneySample`) | presentation value | where the host shows a state on its last frame: the value, the destination it is taken to and its speed |

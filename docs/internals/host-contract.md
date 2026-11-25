@@ -74,11 +74,11 @@ struct HostStateBinding {
 }
 
 struct HostTransition {
-    let motion: Motion
+    let motion: MotionLaw
 }
 
 struct HostLayoutMotion {
-    let motion: Motion
+    let motion: MotionLaw
     let lanes: MotionLanes
 }
 ```

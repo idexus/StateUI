@@ -1,7 +1,7 @@
 # Motion
 
 A change animates by default: assign a state and the control animates to its
-new value. `Motion` is the whole of what an author says about how, and the
+new value. `MotionLaw` is the whole of what an author says about how, and the
 same vocabulary answers everywhere it is said.
 
 ## One vocabulary in four places
@@ -49,7 +49,7 @@ to set out at its speed as an eased lane already moving is. A lane setting
 out still, or away from its destination, takes half its longest. Each lane
 glides by its own way, and the glide rests when the last lane does. It is
 the law a motion layout's throw goes on by, the input's eased motion going on
-from the hand's speed, and an application's (`Motion.glide(longest:)`); on
+from the hand's speed, and an application's (`MotionLaw.glide(longest:)`); on
 the image it is `[5, longest, 0]`. It glides on `cubicOut` alone: a glide's
 length is the one that sets the curve out at the value's speed, which a curve
 setting out flat - every `In` and `InOut` - cannot give.
@@ -75,7 +75,7 @@ with `.engine(animating:)` - says where the value is and how
 fast it is going, frame by frame, toward a destination the state still
 holds. It is said where the value is declared, `@State(animatedBy: .engine)`,
 because which side animates a state is fixed when the state is first
-registered with the host - so no `Motion` spells it, and no place taking a
+registered with the host - so no `MotionLaw` spells it, and no place taking a
 law can be handed one that means nothing there. The state's image carries
 it as a law of its own, `custom`, which only the host's side names; the host
 never sees it: what crosses is `.none` over the value the engine wrote, so
@@ -103,14 +103,14 @@ against the element's motion on its way out.
 
 ## The standard motion
 
-`Motion.standard` is one 200-millisecond eased motion on `.cubicOut`, used
+`MotionLaw.standard` is one 200-millisecond eased motion on `.cubicOut`, used
 for ordinary changes and for a scroller's landing unless the application
 says otherwise.
 
 ## Spring numbers
 
 A spring's two numbers are held in one place, whatever runs it - a motion
-(`Motion.spring(response:damping:)`), a layout body
+(`MotionLaw.spring(response:damping:)`), a layout body
 (`LayoutBody.onChange(response:damping:)`, `.followsLayout(response:damping:)`):
 a response to the millisecond and at least 1, a damping of at least 0.05, a
 damping that is no number 1. Each of the three hands the pair to the
@@ -163,7 +163,7 @@ the exceptions to it, in writing order. The last rule that names a value
 answers for it, as a modifier written later does everywhere else. A plan
 written on a view goes over the plan the view is made of: its base replaces
 the view's own, and its rules come after, being the later word. The plan
-stays in the core, and only its resolved `Motion` answers reach a host.
+stays in the core, and only its resolved `MotionLaw` answers reach a host.
 
 ## Layout lanes
 

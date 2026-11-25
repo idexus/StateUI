@@ -8,7 +8,7 @@ import XCTest
 /// One number a hand moves, as its arithmetic answers with no runtime: where it may rest - a list, every multiple
 /// of a step, anywhere in its range - which of two snaps as near it takes, and how a throw flies.
 final class InteractionAxisTests: XCTestCase {
-    private let cubicOut = Motion.eased(.milliseconds(400))
+    private let cubicOut = MotionLaw.eased(.milliseconds(400))
 
     /// A number moved a point a unit by a hand across.
     private func axis(
@@ -87,14 +87,14 @@ final class InteractionAxisTests: XCTestCase {
     /// its longest the longest; under a spring, as the spring.
     func testAThrowFliesByItsReleasesKind() throws {
         let hand = InteractionAxis.Letting(point: 0.1, per: 100, velocity: 12, end: 1.7)
-        func law(_ release: InteractionRelease) throws -> Motion {
+        func law(_ release: InteractionRelease) throws -> MotionLaw {
             let thrown = axis(low: 0, high: 6, snaps: .at([0, 1, 2, 3, 4, 5, 6]), release: release)
             return try XCTUnwrap(thrown.going(hand, to: 2, under: .eased(.milliseconds(160)))).law
         }
 
         XCTAssertEqual(try law(.projected(cubicOut)), .glide(longest: .milliseconds(800)))
         XCTAssertEqual(try law(.projected(.glide(longest: .milliseconds(800)))), .glide(longest: .milliseconds(800)))
-        let spring = Motion.spring(response: .milliseconds(500), damping: 0.8)
+        let spring = MotionLaw.spring(response: .milliseconds(500), damping: 0.8)
         XCTAssertEqual(try law(.projected(spring)), spring)
     }
 
@@ -118,7 +118,7 @@ final class InteractionAxisTests: XCTestCase {
     /// the whole of it, and a value a point a unit comes onto a snap sixty points off in the motion's length - not
     /// sixty of them.
     func testAnApproachNeverTakesLongerThanTheMotion() throws {
-        let motion = Motion.eased(.milliseconds(300), curve: .linear)
+        let motion = MotionLaw.eased(.milliseconds(300), curve: .linear)
         XCTAssertEqual(InteractionArithmetic.approach(motion, over: 0.4), .eased(.milliseconds(120), curve: .linear))
         XCTAssertEqual(InteractionArithmetic.approach(motion, over: -1), motion)
         XCTAssertEqual(InteractionArithmetic.approach(motion, over: 60), motion)

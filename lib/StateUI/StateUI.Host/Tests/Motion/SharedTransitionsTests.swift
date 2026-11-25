@@ -528,7 +528,7 @@ final class SharedTransitionsTests: XCTestCase {
     /// id, comes as any view does - it fades in joining where its view draws an opacity, and by no fade where it
     /// draws none.
     func testAnIdWithNoPartnerMovesNothing() throws {
-        let law = Motion.eased(.milliseconds(200), curve: .linear)
+        let law = MotionLaw.eased(.milliseconds(200), curve: .linear)
         for draws in [false, true] {
             let bench = Bench()
             bench.show([Bench.holder("page", [])], complete: true)

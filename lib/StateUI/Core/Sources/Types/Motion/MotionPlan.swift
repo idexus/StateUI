@@ -6,13 +6,13 @@
 /// Design: docs/design/types/motion.md#a-plan-per-view
 struct MotionPlan: Equatable, Sendable {
     /// What every value animates with, where no rule names it.
-    var base: Motion?
+    var base: MotionLaw?
 
     /// The exceptions, in writing order; the last one naming a value wins.
-    var rules: [(values: MotionValues, motion: Motion)] = []
+    var rules: [(values: MotionValues, motion: MotionLaw)] = []
 
     /// How one kind of value animates, or nothing where this plan says.
-    func motion(for values: MotionValues) -> Motion? {
+    func motion(for values: MotionValues) -> MotionLaw? {
         for rule in rules.reversed() where !rule.values.isDisjoint(with: values) {
             return rule.motion
         }

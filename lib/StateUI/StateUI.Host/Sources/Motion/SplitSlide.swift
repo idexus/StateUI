@@ -13,7 +13,7 @@
     private let mount: UInt64
 
     /// The toolkit's own motion where it slides the sidebar itself and the split follows it; nil for the runtime's.
-    private let toolkit: Motion?
+    private let toolkit: MotionLaw?
 
     /// The column's whole width: as it last stood beside the detail.
     public private(set) var width: Double
@@ -34,7 +34,7 @@
 
     /// A split's slide on the runtime's `slide`, the split mounted as `mount`, its column `width` wide - `following`
     /// the toolkit's motion where the toolkit slides the sidebar itself.
-    public init(slide: SidebarSlide, mount: UInt64, width: Double, following toolkit: Motion? = nil) {
+    public init(slide: SidebarSlide, mount: UInt64, width: Double, following toolkit: MotionLaw? = nil) {
         self.slide = slide
         self.mount = mount
         self.width = width

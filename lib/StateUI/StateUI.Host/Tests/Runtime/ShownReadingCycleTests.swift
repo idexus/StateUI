@@ -171,7 +171,7 @@ private final class Model {
     @State var down = Point.zero
     @State var width = 0.0
     @State var wide = false
-    @State var law = Motion.none
+    @State var law = MotionLaw.none
     @State var turned = false
     @State var other = 0.0
     @State var span = 120.0

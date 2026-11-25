@@ -14,7 +14,7 @@ final class SealedCrossingTests: XCTestCase {
         Renderer.shared.clearStates()
     }
 
-    private func linear(_ milliseconds: Int64) -> Motion { .eased(.milliseconds(milliseconds), curve: .linear) }
+    private func linear(_ milliseconds: Int64) -> MotionLaw { .eased(.milliseconds(milliseconds), curve: .linear) }
 
     /// A scroller showing `offset`, and the number the host knows the state by.
     private func shown(_ offset: State<Point>) throws -> Int32 {

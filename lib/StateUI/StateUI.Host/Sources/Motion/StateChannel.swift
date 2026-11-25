@@ -17,7 +17,7 @@ final class StateChannel {
     var value: [Double]
     var destination: [Double]
     var velocity: [Double]
-    var motion: Motion
+    var motion: MotionLaw
     var stopped: UInt64
 
     /// The runs under way by number, and the last number given.
@@ -39,7 +39,7 @@ final class StateChannel {
     /// One lane's write that waits for the hand.
     struct Deferred {
         var destination: Double
-        var motion: Motion
+        var motion: MotionLaw
         var completion: Int?
     }
 
@@ -294,7 +294,7 @@ final class StateChannel {
     func send(
         _ lanes: [Int],
         at speeds: [Double],
-        under law: Motion,
+        under law: MotionLaw,
         completion: Int?,
         by origin: WriteOrigin,
         now: Double,

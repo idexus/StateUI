@@ -18,8 +18,8 @@ final class FieldLaneCycleTests: XCTestCase {
     private func page(
         _ orbit: State<Orbit>, sliderFirst: Bool = true,
         showing field: WritableKeyPath<Orbit, Double> & Sendable = \.zoom, shown: State<Bool>? = nil,
-        rule: Motion = .eased(.milliseconds(320), curve: .linear), showsTurn: State<Bool>? = nil,
-        wholeRule: Motion? = nil
+        rule: MotionLaw = .eased(.milliseconds(320), curve: .linear), showsTurn: State<Bool>? = nil,
+        wholeRule: MotionLaw? = nil
     ) -> () -> Node {
         {
             let layout = MotionLayout([1], parameters: orbit.traveling(.eased(.milliseconds(320), curve: .linear))) {

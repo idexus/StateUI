@@ -71,18 +71,18 @@ struct HomeScreenSample: SampleContent, ExampleContent {
     }
 
     /// How the boards turn - and the dots with them: one state, one motion.
-    static let turning = Motion.spring(response: .milliseconds(380), damping: 0.86)
+    static let turning = MotionLaw.spring(response: .milliseconds(380), damping: 0.86)
 
     /// How an icon grows into its app, and how the app closes onto the icon.
-    static let opening = Motion.spring(response: .milliseconds(320), damping: 0.88)
-    static let closing = Motion.spring(response: .milliseconds(280), damping: 0.9)
+    static let opening = MotionLaw.spring(response: .milliseconds(320), damping: 0.88)
+    static let closing = MotionLaw.spring(response: .milliseconds(280), damping: 0.9)
 
     /// How the words on an app come in: slowly, then all at once; and how the
     /// app follows the hand pulling it - a short spring a step behind, still
     /// moving at the hand's speed as the hand lets go, so the close goes on
     /// from there.
-    static let late = Motion.eased(.milliseconds(300), curve: .cubicIn)
-    static let following = Motion.spring(response: .milliseconds(80), damping: 1)
+    static let late = MotionLaw.eased(.milliseconds(300), curve: .cubicIn)
+    static let following = MotionLaw.spring(response: .milliseconds(80), damping: 1)
 
     /// The icons, in order.
     @State private var icons = Self.all

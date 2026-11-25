@@ -25,7 +25,7 @@ enum StateLaw {
     }
 
     /// A law as its lanes.
-    static func lanes(of motion: Motion) -> [Double] {
+    static func lanes(of motion: MotionLaw) -> [Double] {
         switch motion.kind {
         case .none: [0, 0, 0]
         case .inherited: [StateLaw.inherited, 0, 0]
@@ -38,7 +38,7 @@ enum StateLaw {
 
     /// And back.
     /// Lanes that say no law - too few, or numbers no whole one is near - read as the plainest, never a trap.
-    static func motion(of lanes: [Double]) -> Motion {
+    static func motion(of lanes: [Double]) -> MotionLaw {
         let length = lanes.count > 1 ? Int(nearest: lanes[1]).map { max($0, 0) } ?? 0 : 0
         let third = lanes.count > 2 ? lanes[2] : 0
 
@@ -50,7 +50,7 @@ enum StateLaw {
         case 3 where lanes.count > 2: return .spring(response: .milliseconds(length), damping: third)
         case 4: return .custom
         case 5: return .glide(longest: .milliseconds(length))
-        default: return Motion.none
+        default: return MotionLaw.none
         }
     }
 }

@@ -13,7 +13,7 @@ still apply the final destination, normally by snapping. Only checked rows in
 
 ## Motion laws
 
-`Motion` has three destination-seeking laws:
+`MotionLaw` has three destination-seeking laws:
 
 - `.eased(length, curve: curve)` takes the stated `Duration` - `.milliseconds(300)` -
   and lands on the destination exactly;
@@ -29,14 +29,14 @@ still apply the final destination, normally by snapping. Only checked rows in
 Two values name no timing:
 
 - `.inherited` resolves through the value or element, the application default,
-  and finally `Motion.standard`;
+  and finally `MotionLaw.standard`;
 - `.none` snaps to the destination.
 
 A state an engine of the application's animates says so where it is
 declared, `@State(animatedBy: .engine)`, not by a motion
 ([An engine that animates](#an-engine-that-animates)).
 
-`Motion.standard` is a 200-millisecond cubic-out movement. Reduced-motion input
+`MotionLaw.standard` is a 200-millisecond cubic-out movement. Reduced-motion input
 may shorten or remove an animation, but never changes its destination.
 
 ## Described property motion
@@ -76,7 +76,7 @@ For an ordinary described property, StateUI chooses its law in this order:
 1. the last `.motion(motion, values)` rule on that element whose group matches;
 2. the element's `.motion(motion)` base rule;
 3. `ApplicationSession.motion`;
-4. `Motion.standard`.
+4. `MotionLaw.standard`.
 
 A later selective rule wins over an earlier matching rule. An element's rule
 applies to that element, not recursively to its descendants. A composed view
@@ -298,7 +298,7 @@ For a state a host shows, the motion is chosen in this order:
 2. the rule a view declares for the binding, `.motion(_:for:)`
    ([one binding, one movement](#one-binding-one-movement));
 3. the state's own, from `@State(motion:)` or `journey.setMotion(_:)`;
-4. the application's motion, then `Motion.standard`.
+4. the application's motion, then `MotionLaw.standard`.
 
 One state is one host motion channel, and the channel is every receiver's:
 each control and driven property attached to it shows the same standing value,

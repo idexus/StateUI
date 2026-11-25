@@ -278,7 +278,7 @@
     /// `element`'s place under `law`, the view kept for it lending its keyed view, should its holder keep one.
     /// Design: docs/design/host/motion.md#a-shared-presentation-drawn-by-both
     func present(
-        _ pair: Pair, coming element: MountedElement, on view: some FadingView, under law: Motion?, in tree: MountedTree
+        _ pair: Pair, coming element: MountedElement, on view: some FadingView, under law: MotionLaw?, in tree: MountedTree
     ) {
         guard let law else { return }
         let coming = SharedPresentation.Wearer(

@@ -13,7 +13,7 @@ struct Spring: Equatable, Sendable {
 
     /// A spring answering in `response`, to the millisecond, damped by `damping`; a damping that is no number is 1.
     init(response: Duration = .milliseconds(300), damping: Double = 1) {
-        milliseconds = max(Motion.milliseconds(of: response), 1)
+        milliseconds = max(MotionLaw.milliseconds(of: response), 1)
         self.damping = damping.isFinite ? max(damping, 0.05) : 1
     }
 

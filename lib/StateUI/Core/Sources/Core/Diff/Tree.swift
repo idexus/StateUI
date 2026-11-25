@@ -181,7 +181,7 @@ final class RenderedNode {
     var children: [RenderedNode]
 
     /// How its children were last told to animate; nil until said.
-    var motion: Motion?
+    var motion: MotionLaw?
 
     /// And which parts of a child's place animated.
     var lanes: MotionLanes = .all
@@ -200,7 +200,7 @@ final class RenderedNode {
         type: NodeType,
         props: [Prop: PropValue],
         events: [Event: Int],
-        motion: Motion? = nil,
+        motion: MotionLaw? = nil,
         lanes: MotionLanes = .all,
         key: PathNumber? = nil,
         views: [BuiltView] = [],

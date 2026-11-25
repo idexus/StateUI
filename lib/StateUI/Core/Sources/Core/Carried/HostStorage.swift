@@ -90,7 +90,7 @@ final class HostStorage: NamedState {
 
     /// What `.inherited` means on this state: the application's motion, as the differ last read it.
     /// Design: docs/design/core/journeys.md#which-motion
-    var inherited: Motion = .inherited
+    var inherited: MotionLaw = .inherited
 
     /// What runs after the host wrote this value, handed the lanes it wrote.
     var told: ((UInt64, WriteOrigin) -> Void)?
@@ -223,7 +223,7 @@ final class HostStorage: NamedState {
             var bytes = published
 
             StateImage.lay((0..<width).map { StateImage.lane($0, of: published) }, at: width, into: &bytes)
-            StateImage.lay(StateLaw.lanes(of: Motion.none), at: at, into: &bytes)
+            StateImage.lay(StateLaw.lanes(of: MotionLaw.none), at: at, into: &bytes)
 
             return bytes
 

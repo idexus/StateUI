@@ -33,7 +33,7 @@ final class MotionChannelTests: XCTestCase {
         generation = Renderer.shared.renderHost(baseline: generation).generation
     }
 
-    private let eased = Motion.eased(.milliseconds(260), curve: .linear)
+    private let eased = MotionLaw.eased(.milliseconds(260), curve: .linear)
 
     /// A STATE NOTHING SHOWS HAS NO CHANNEL, AND ASKING MAKES NOTHING: no image, no source of a field, no number.
     func testAStateNothingShowsHasNoChannelAndAskingMakesNothing() {
@@ -273,7 +273,7 @@ private struct Orbit: LayoutParameters {
 /// What the page under test shows.
 @MainActor
 private final class Model {
-    static let rule = Motion.eased(.milliseconds(900), curve: .linear)
+    static let rule = MotionLaw.eased(.milliseconds(900), curve: .linear)
 
     @State var width = 140.0
     @State var draft = Draft()

@@ -426,7 +426,7 @@ extension Binding where Value: StateValue {
     public func convert<Out: StateValue>(
         _ transform: @escaping (Value) -> Out,
         back: ((Out) -> Value)? = nil,
-        motion: Motion = .inherited,
+        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
@@ -465,7 +465,7 @@ extension Conversion {
         _ derived: State<Out>.Storage,
         from sources: [() -> (any AnyStateStorage)?],
         upstream: [Conversion],
-        motion: Motion,
+        motion: MotionLaw,
         _ read: @escaping () -> Out?
     ) {
         guard !upstream.contains(where: { feeds($0) }) else {

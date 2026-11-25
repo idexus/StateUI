@@ -19,7 +19,7 @@
 /// says so at its declaration, `@State(animatedBy: .engine)`.
 ///
 /// Design: docs/design/types/motion.md#three-laws
-public struct Motion: Equatable, Sendable {
+public struct MotionLaw: Equatable, Sendable {
     /// What a motion is, each kind with only its own numbers.
     /// Design: docs/design/types/motion.md#three-laws
     @_spi(Host) public enum Kind: Equatable, Sendable {
@@ -69,15 +69,15 @@ public struct Motion: Equatable, Sendable {
     /// What a write means when it names no motion, so a plain assignment and
     /// `move(to:)` agree about the motion and differ only in `move(to:)`
     /// answering a `MotionRun` whose `result()` waits.
-    public static let inherited = Motion(kind: .inherited)
+    public static let inherited = MotionLaw(kind: .inherited)
 
     /// No animation: the change is applied at once.
-    public static let none = Motion(kind: .none)
+    public static let none = MotionLaw(kind: .none)
 
     /// The law of a state an engine of the application's animates, as its image
     /// carries it: the host animates nothing.
     /// Design: docs/design/types/motion.md#an-engine-animates-a-state-of-its-own
-    @_spi(Host) public static let custom = Motion(kind: .custom)
+    @_spi(Host) public static let custom = MotionLaw(kind: .custom)
 
     /// An animation of a stated duration on a stated curve.
     ///
@@ -92,10 +92,10 @@ public struct Motion: Equatable, Sendable {
     ///   - curve: how it spends that time. `.cubicOut` arrives gently, which is
     ///     what almost everything on screen wants.
     /// - Returns: the motion.
-    public static func eased(_ length: Duration, curve: Easing = .cubicOut) -> Motion {
-        let milliseconds = Motion.milliseconds(of: length)
+    public static func eased(_ length: Duration, curve: Easing = .cubicOut) -> MotionLaw {
+        let milliseconds = MotionLaw.milliseconds(of: length)
 
-        return milliseconds == 0 ? .none : Motion(kind: .eased(milliseconds: milliseconds, curve: curve))
+        return milliseconds == 0 ? .none : MotionLaw(kind: .eased(milliseconds: milliseconds, curve: curve))
     }
 
     /// A glide: the value sets out at the speed it has and slows onto its
@@ -112,10 +112,10 @@ public struct Motion: Equatable, Sendable {
     /// - Parameter longest: the longest it may take, to the millisecond.
     /// - Returns: the motion.
     /// Design: docs/design/types/motion.md#a-glide
-    public static func glide(longest: Duration) -> Motion {
-        let milliseconds = Motion.milliseconds(of: longest)
+    public static func glide(longest: Duration) -> MotionLaw {
+        let milliseconds = MotionLaw.milliseconds(of: longest)
 
-        return milliseconds == 0 ? .none : Motion(kind: .glide(milliseconds: milliseconds))
+        return milliseconds == 0 ? .none : MotionLaw(kind: .glide(milliseconds: milliseconds))
     }
 
     /// A mass on a spring, which answers a change rather than timing it.
@@ -132,19 +132,19 @@ public struct Motion: Equatable, Sendable {
     ///   - damping: 1 comes to rest without overshooting; below 1 overshoots and oscillates, which is rarely what
     ///     a user expects. At least 0.05; a damping that is no number is 1.
     /// - Returns: the motion.
-    public static func spring(response: Duration = .milliseconds(300), damping: Double = 1) -> Motion {
+    public static func spring(response: Duration = .milliseconds(300), damping: Double = 1) -> MotionLaw {
         let spring = Spring(response: response, damping: damping)
-        return Motion(kind: .spring(milliseconds: spring.milliseconds, damping: spring.damping))
+        return MotionLaw(kind: .spring(milliseconds: spring.milliseconds, damping: spring.damping))
     }
 
     /// This motion, or `fallback` where this is the inherited one.
-    func resolved(against fallback: Motion) -> Motion {
+    func resolved(against fallback: MotionLaw) -> MotionLaw {
         kind == .inherited ? fallback : self
     }
 
     /// The default motion: 200 milliseconds on `.cubicOut`, for ordinary
     /// changes and a scroller's landing.
-    public static let standard = Motion.eased(.milliseconds(200))
+    public static let standard = MotionLaw.eased(.milliseconds(200))
 
     /// A length in whole milliseconds, nought for one before none, rounded to the nearest.
     static func milliseconds(of length: Duration) -> UInt32 {

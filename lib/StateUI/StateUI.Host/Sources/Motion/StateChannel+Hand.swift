@@ -72,13 +72,13 @@ extension StateChannel {
     /// the program sent it instead, under that write's own motion, the lanes of one write together as one run
     /// that answers its waiter.
     func release(
-        _ lanes: [ReleasedLane], under law: Motion?, now: Double, reducesMotion: Bool, emit: StateChannelEmit
+        _ lanes: [ReleasedLane], under law: MotionLaw?, now: Double, reducesMotion: Bool, emit: StateChannelEmit
     ) {
         // A lane let go with no hold before it - a wheel's notch - leaves the run it travels in here.
         halt(lanes.map(\.lane), as: .superseded, emit: emit)
 
         var thrown: [ReleasedLane] = []
-        var waiting: [(motion: Motion, completion: Int?, lanes: [Int])] = []
+        var waiting: [(motion: MotionLaw, completion: Int?, lanes: [Int])] = []
         for each in lanes where value.indices.contains(each.lane) {
             held[each.lane] = nil
             value[each.lane] = each.from

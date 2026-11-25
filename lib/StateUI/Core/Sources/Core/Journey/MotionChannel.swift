@@ -81,7 +81,7 @@ public struct MotionChannel<Value: Walked> {
     /// - Returns: the movement, to await its result or leave going.
     /// - Throws: as `move(to:)` does.
     @discardableResult
-    public func move(to target: Value, _ motion: Motion) throws -> MotionRun {
+    public func move(to target: Value, _ motion: MotionLaw) throws -> MotionRun {
         try send(to: target, under: motion.kind == .inherited ? nil : motion)
     }
 
@@ -110,7 +110,7 @@ public struct MotionChannel<Value: Walked> {
     }
 
     /// The state's own movement, where the channel the handle was taken on still stands.
-    private func send(to target: Value, under motion: Motion?) throws -> MotionRun {
+    private func send(to target: Value, under motion: MotionLaw?) throws -> MotionRun {
         try Self.admit("move")
 
         if let lane {

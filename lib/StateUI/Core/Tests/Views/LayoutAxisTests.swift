@@ -36,7 +36,7 @@ final class LayoutAxisTests: XCTestCase {
 
     /// A layout of one view over `table`, traveling under `motion`, its axes as `declared` says.
     private func tree(
-        _ table: State<Table>, _ handed: Handed, motion: Motion = .eased(.milliseconds(160), curve: .linear),
+        _ table: State<Table>, _ handed: Handed, motion: MotionLaw = .eased(.milliseconds(160), curve: .linear),
         _ declared: @escaping (MotionLayout<[Int], Int, Table>) -> MotionLayout<[Int], Int, Table>
     ) -> () -> Node {
         {

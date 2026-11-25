@@ -37,7 +37,7 @@ final class LayoutHandAxisTests: XCTestCase {
 
     /// A layout of one view over `table`, traveling under `motion`, its axes as `declared` says.
     private func tree(
-        _ table: State<Table>, _ handed: Handed, motion: Motion = .eased(.milliseconds(160), curve: .linear),
+        _ table: State<Table>, _ handed: Handed, motion: MotionLaw = .eased(.milliseconds(160), curve: .linear),
         _ declared: @escaping (MotionLayout<[Int], Int, Table>) -> MotionLayout<[Int], Int, Table>
     ) -> () -> Node {
         {
@@ -79,7 +79,7 @@ final class LayoutHandAxisTests: XCTestCase {
     /// LET GO MOVING, AN AXIS WITH NO SNAPS GOES ON AS THE HAND WENT: no frame after the lift carries it farther
     /// than a frame of the hand did - a springy layout motion or none - and it slows to where its throw ends.
     func testLetGoMovingAnAxisWithNoSnapsGoesOnAsTheHandWent() {
-        for motion in [Motion.spring(response: .milliseconds(420), damping: 0.82), .eased(.milliseconds(300))] {
+        for motion in [MotionLaw.spring(response: .milliseconds(420), damping: 0.82), .eased(.milliseconds(300))] {
             Renderer.shared.clearStates()
             let (table, handed) = (State(wrappedValue: Table()), Handed())
             let built = tree(table, handed, motion: motion) {

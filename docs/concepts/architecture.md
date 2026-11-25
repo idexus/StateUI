@@ -329,14 +329,14 @@ the boundary.
 
 There are three movement laws:
 
-- `Motion.eased` has a duration and easing curve;
-- `Motion.spring` has a response and damping, retaining velocity when
+- `MotionLaw.eased` has a duration and easing curve;
+- `MotionLaw.spring` has a response and damping, retaining velocity when
   retargeted;
-- `Motion.glide` goes on from the speed it was handed and slows onto where it
+- `MotionLaw.glide` goes on from the speed it was handed and slows onto where it
   is sent, within its longest - a throw.
 
-`Motion.none` snaps. `Motion.inherited` on a described property resolves
-through the element, then the application, then `Motion.standard`. A motion on
+`MotionLaw.none` snaps. `MotionLaw.inherited` on a described property resolves
+through the element, then the application, then `MotionLaw.standard`. A motion on
 `@State(motion:)`, or given by `journey.setMotion(_:)`, belongs to that value:
 it is what the state's channel travels under whatever shows it, and no
 element showing the state decides it. `.motion(_:_:)` can override semantic groups such as opacity, size,

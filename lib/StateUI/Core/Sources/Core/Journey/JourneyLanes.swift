@@ -15,7 +15,7 @@ struct JourneyLanes<Value: Walked>: StateValue {
     var velocity: Value
 
     /// The law an animation runs under (`StateLaw`).
-    var motion: Motion
+    var motion: MotionLaw
 
     /// The negative id a waiter is registered under, or nought for nobody.
     var completion: Double = 0
@@ -25,7 +25,7 @@ struct JourneyLanes<Value: Walked>: StateValue {
     var stopped: Double = 0
 
     /// A value standing still where it says, under the element's law unless said.
-    init(_ value: Value, motion: Motion = .inherited) {
+    init(_ value: Value, motion: MotionLaw = .inherited) {
         self.value = value
         self.destination = value
         self.velocity = JourneyLanes.still

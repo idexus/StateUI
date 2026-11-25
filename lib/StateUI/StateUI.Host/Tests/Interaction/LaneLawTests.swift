@@ -18,8 +18,8 @@ private struct Orbit: LayoutParameters {
 @MainActor
 final class LaneLawTests: XCTestCase {
     private let bench = LayoutBench()
-    private let slow = Motion.eased(.milliseconds(320), curve: .linear)
-    private let fast = Motion.eased(.milliseconds(80), curve: .linear)
+    private let slow = MotionLaw.eased(.milliseconds(320), curve: .linear)
+    private let fast = MotionLaw.eased(.milliseconds(80), curve: .linear)
 
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()

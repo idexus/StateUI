@@ -124,7 +124,7 @@ enum PatchDump {
     }
 
     /// How one property travels to the value the line above it states.
-    private static func traveling(_ motion: Motion) -> String {
+    private static func traveling(_ motion: MotionLaw) -> String {
         switch motion.kind {
         case .spring(let milliseconds, let damping): "springs over \(milliseconds)ms, damping \(damping)"
         case .eased(let milliseconds, let curve): "travels over \(milliseconds)ms \(curve)(\(curve.rawValue))"

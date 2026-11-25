@@ -10,5 +10,5 @@
     case appearing
 
     /// Into a layout already standing, whose children animate under `law` - none where they arrive.
-    case joining(under: Motion)
+    case joining(under: MotionLaw)
 }

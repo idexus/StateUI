@@ -7,7 +7,7 @@ extension State.Storage where Value: Walked {
     /// declare for it, `.motion(_:for:)`, and where none does by the state's own law. An engine's state takes
     /// no rule.
     /// Design: docs/design/core/journeys.md#a-rule-for-a-binding
-    func travelling(_ changed: [Int] = []) -> (law: Motion, landing: [Int]) {
+    func travelling(_ changed: [Int] = []) -> (law: MotionLaw, landing: [Int]) {
         guard law.kind != .custom else {
             if rule(of: 0) != .none {
                 complain("`\(origin ?? "a state")` is animated by an engine and takes no rule: its "
@@ -17,7 +17,7 @@ extension State.Storage where Value: Walked {
         }
 
         let lanes = changed.isEmpty ? Array(0..<max(Value.lanes, 1)) : changed
-        var laws: [Motion] = []
+        var laws: [MotionLaw] = []
         var landing: [Int] = []
         for lane in lanes {
             switch rule(of: lane) {

@@ -46,7 +46,7 @@ private struct Orbit: LayoutParameters {
 @MainActor
 final class InteractionSessionsTests: XCTestCase {
     private let bench = LayoutBench()
-    private let linear = Motion.eased(.milliseconds(320), curve: .linear)
+    private let linear = MotionLaw.eased(.milliseconds(320), curve: .linear)
 
     /// One view over `orbit`, its hand moving the turn across - and the tilt down, where `tilts` - a hundred
     /// points a unit, resting on each whole one.

@@ -18,11 +18,11 @@ final class SpringTests: XCTestCase {
     /// floors, and the same spring where neither number is said.
     func testEveryEntryPointHoldsASpringsNumbersAlike() {
         let floors = Spring(response: .zero, damping: 0)
-        XCTAssertEqual(Motion.spring(response: .zero, damping: 0).kind, .spring(milliseconds: floors.milliseconds, damping: floors.damping))
+        XCTAssertEqual(MotionLaw.spring(response: .zero, damping: 0).kind, .spring(milliseconds: floors.milliseconds, damping: floors.damping))
         XCTAssertEqual(LayoutBody.onChange(response: .zero, damping: 0).spring, floors)
         XCTAssertEqual(LayoutBody.followsLayout(response: .zero, damping: 0).spring, floors)
 
-        XCTAssertEqual(Motion.spring().kind, .spring(milliseconds: 300, damping: 1))
+        XCTAssertEqual(MotionLaw.spring().kind, .spring(milliseconds: 300, damping: 1))
         XCTAssertEqual(LayoutBody.onChange().spring, Spring())
         XCTAssertEqual(LayoutBody.followsLayout().spring, Spring())
     }
@@ -49,11 +49,11 @@ final class SpringTests: XCTestCase {
 
     /// A MOTION'S SPRING IS THE NUMBERS IT WAS GIVEN, held, and 300 milliseconds damped to rest where none is said.
     func testAMotionTakesASpring() {
-        XCTAssertEqual(Motion.spring().kind, .spring(milliseconds: 300, damping: 1))
+        XCTAssertEqual(MotionLaw.spring().kind, .spring(milliseconds: 300, damping: 1))
         XCTAssertEqual(
-            Motion.spring(response: .milliseconds(260), damping: 0.7).kind,
+            MotionLaw.spring(response: .milliseconds(260), damping: 0.7).kind,
             .spring(milliseconds: 260, damping: 0.7))
-        XCTAssertEqual(Motion.spring(damping: 0).kind, .spring(milliseconds: 300, damping: 0.05))
+        XCTAssertEqual(MotionLaw.spring(damping: 0).kind, .spring(milliseconds: 300, damping: 0.05))
     }
 
     /// A LAYOUT BODY FOLLOWS ITS PLACE ON THE SPRING IT WAS GIVEN, and crosses to the host and back as it is.

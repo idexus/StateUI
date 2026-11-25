@@ -74,7 +74,7 @@ extension MountedElement {
     }
 
     /// Fades the element in on `view` under `motion`; an opacity already on its way keeps its motion.
-    private func fadeIn(_ view: some FadingView, under motion: Motion) {
+    private func fadeIn(_ view: some FadingView, under motion: MotionLaw) {
         guard let tree, tree.presentedPropertyValue(mount: mount, property: .opacity) == nil else { return }
 
         tree.receiveProperty(

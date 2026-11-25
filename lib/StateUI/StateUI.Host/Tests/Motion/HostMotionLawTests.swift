@@ -22,7 +22,7 @@ final class HostMotionLawTests: XCTestCase {
     }
 
     func testAnAnimationThatBeganMovingStartsAtItsSpeedAndLandsStill() {
-        let motion = Motion.eased(.milliseconds(300))
+        let motion = MotionLaw.eased(.milliseconds(300))
         let start = HostMotionLaw.sample(
             motion, elapsed: 0, from: [20], destination: [80], velocity: [300])
         let late = HostMotionLaw.sample(
@@ -39,7 +39,7 @@ final class HostMotionLawTests: XCTestCase {
     /// AN EASED ANIMATION ALREADY MOVING KEEPS ITS CURVE: begun at the curve's own starting speed it follows the curve
     /// exactly - overshoot and all - and begun at any other it sets out at that speed and lands where the curve does.
     func testAnEasedAnimationAlreadyMovingKeepsItsCurve() {
-        let motion = Motion.eased(.milliseconds(400), curve: .backOut)
+        let motion = MotionLaw.eased(.milliseconds(400), curve: .backOut)
         let sample = { (elapsed: Double, speed: Double) in
             HostMotionLaw.sample(motion, elapsed: elapsed, from: [0], destination: [100], velocity: [speed])
         }
@@ -74,7 +74,7 @@ final class HostMotionLawTests: XCTestCase {
     /// slow its longest - setting out at its speed either way; set out still or away it takes half its longest; each
     /// lane by its own way, the glide at rest when the last is.
     func testAGlideIsHeldToItsShortestAndItsLongest() {
-        let glide = Motion.glide(longest: .milliseconds(600))
+        let glide = MotionLaw.glide(longest: .milliseconds(600))
         let sample = { (elapsed: Double, speed: [Double]) in
             HostMotionLaw.sample(glide, elapsed: elapsed, from: [0, 0], destination: [10, 10], velocity: speed)
         }
@@ -198,7 +198,7 @@ final class HostMotionLawTests: XCTestCase {
 
     /// One animation: a law, where each lane began, and the instants it is read at.
     private struct Animation {
-        let motion: Motion
+        let motion: MotionLaw
         let from: [Double]
         let destination: [Double]
         let velocity: [Double]

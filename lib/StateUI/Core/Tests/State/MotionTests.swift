@@ -28,13 +28,13 @@ final class MotionTests: XCTestCase {
     func testALawReadFromLanesThatAreNoneStopsNothing() {
         XCTAssertEqual(StateLaw.motion(of: [2, .nan, .nan]), .eased(.milliseconds(0)))
         XCTAssertEqual(StateLaw.motion(of: [3, .infinity, 0.5]), .spring(response: .milliseconds(0), damping: 0.5))
-        XCTAssertEqual(StateLaw.motion(of: [2]), Motion.none)
+        XCTAssertEqual(StateLaw.motion(of: [2]), MotionLaw.none)
         XCTAssertEqual(StateLaw.motion(of: [2, 300, 4]), .eased(.milliseconds(300), curve: Easing(rawValue: 4) ?? .cubicOut))
     }
 
     /// A glide lies on the image as its kind and its longest, and reads back as itself.
     func testAGlideTravelsAsItsLongest() {
-        let glide = Motion.glide(longest: .milliseconds(640))
+        let glide = MotionLaw.glide(longest: .milliseconds(640))
 
         XCTAssertEqual(StateLaw.lanes(of: glide), [5, 640, 0])
         XCTAssertEqual(StateLaw.motion(of: StateLaw.lanes(of: glide)), glide)
@@ -53,7 +53,7 @@ final class MotionTests: XCTestCase {
 
     func testTheApplicationSaysHowEverythingTravels() {
         let renders = Renders()
-        let own = Motion.spring(response: .milliseconds(260), damping: 0.8)
+        let own = MotionLaw.spring(response: .milliseconds(260), damping: 0.8)
 
         renders.render(panel(1), motion: own)
         let patch = renders.render(panel(0.25), motion: own)
@@ -257,12 +257,12 @@ final class MotionTests: XCTestCase {
         let told = renders.render(
             VStack { Text("x") }.motion(.none).id("s").node)
 
-        XCTAssertEqual(told.motion?.motion, Motion.none)
+        XCTAssertEqual(told.motion?.motion, MotionLaw.none)
 
         let back = renders.render(VStack { Text("x") }.id("s").node)
 
         XCTAssertEqual(
-            back.motion?.motion, Motion.inherited,
+            back.motion?.motion, MotionLaw.inherited,
             "and a layout that STOPS saying so has to be heard saying it")
     }
 
@@ -282,7 +282,7 @@ final class MotionTests: XCTestCase {
 
         XCTAssertEqual(
             renders.render(Text("x").motion(.none).id("l").node).motion?.motion,
-            Motion.none)
+            MotionLaw.none)
     }
 
     /// A VISUAL STATE's values cross as the control's own: under the
@@ -387,7 +387,7 @@ final class MotionTests: XCTestCase {
     /// And a rule may say a motion rather than none.
     func testARuleMaySayADifferentMotionRatherThanNone() {
         let renders = Renders()
-        let own = Motion.spring(response: .milliseconds(240))
+        let own = MotionLaw.spring(response: .milliseconds(240))
 
         func panel(_ fade: Double, _ width: Double) -> Node {
             ZStack { Text("x") }
@@ -733,34 +733,34 @@ final class MotionTests: XCTestCase {
     /// damping, and the three that time nothing - none, the inherited one, an engine's own - none at all, each
     /// itself.
     func testEachKindCarriesOnlyItsOwnNumbers() {
-        XCTAssertEqual(Motion.eased(.milliseconds(400), curve: .cubicIn).kind, .eased(milliseconds: 400, curve: .cubicIn))
+        XCTAssertEqual(MotionLaw.eased(.milliseconds(400), curve: .cubicIn).kind, .eased(milliseconds: 400, curve: .cubicIn))
         XCTAssertEqual(
-            Motion.spring(response: .milliseconds(260), damping: 0.7).kind, .spring(milliseconds: 260, damping: 0.7))
-        XCTAssertEqual([Motion.none, .inherited, .custom].map(\.kind), [.none, .inherited, .custom])
-        XCTAssertEqual([Motion.none, .inherited, .custom].map(\.milliseconds), [0, 0, 0])
-        XCTAssertEqual([Motion.none, .inherited, .custom, .standard, .spring()].map(\.animates),
+            MotionLaw.spring(response: .milliseconds(260), damping: 0.7).kind, .spring(milliseconds: 260, damping: 0.7))
+        XCTAssertEqual([MotionLaw.none, .inherited, .custom].map(\.kind), [.none, .inherited, .custom])
+        XCTAssertEqual([MotionLaw.none, .inherited, .custom].map(\.milliseconds), [0, 0, 0])
+        XCTAssertEqual([MotionLaw.none, .inherited, .custom, .standard, .spring()].map(\.animates),
                        [false, false, false, true, true])
     }
 
     func testALengthIsKeptToTheMillisecond() {
-        XCTAssertEqual(Motion.eased(.seconds(1.25)).milliseconds, 1250)
-        XCTAssertEqual(Motion.spring(response: .milliseconds(260)).milliseconds, 260)
-        XCTAssertEqual(Motion.eased(.microseconds(1500)).milliseconds, 2, "to the nearest")
+        XCTAssertEqual(MotionLaw.eased(.seconds(1.25)).milliseconds, 1250)
+        XCTAssertEqual(MotionLaw.spring(response: .milliseconds(260)).milliseconds, 260)
+        XCTAssertEqual(MotionLaw.eased(.microseconds(1500)).milliseconds, 2, "to the nearest")
         XCTAssertEqual(Cadence.every(.seconds(2)).window, 2000)
     }
 
     /// An eased motion of no time - nought, or less - is no motion: one spelling for it.
     func testAnEasedMotionOfNoTimeIsNone() {
-        XCTAssertEqual(Motion.eased(.zero, curve: .cubicIn), .none)
-        XCTAssertEqual(Motion.eased(.milliseconds(-30)), .none, "nothing before none")
-        XCTAssertNotEqual(Motion.none, .inherited)
-        XCTAssertNotEqual(Motion.none, .custom)
+        XCTAssertEqual(MotionLaw.eased(.zero, curve: .cubicIn), .none)
+        XCTAssertEqual(MotionLaw.eased(.milliseconds(-30)), .none, "nothing before none")
+        XCTAssertNotEqual(MotionLaw.none, .inherited)
+        XCTAssertNotEqual(MotionLaw.none, .custom)
     }
 
     func testInheritedResolves() {
-        XCTAssertEqual(Motion.inherited.resolved(against: .standard), .standard)
-        XCTAssertEqual(Motion.eased(.milliseconds(50)).resolved(against: .standard), .eased(.milliseconds(50)))
-        XCTAssertEqual(Motion.none.resolved(against: .standard), .none)
+        XCTAssertEqual(MotionLaw.inherited.resolved(against: .standard), .standard)
+        XCTAssertEqual(MotionLaw.eased(.milliseconds(50)).resolved(against: .standard), .eased(.milliseconds(50)))
+        XCTAssertEqual(MotionLaw.none.resolved(against: .standard), .none)
     }
 
     /// Every spring a motion admits answers numbers: at every moment each lane's value and speed are finite, and by
@@ -775,7 +775,7 @@ final class MotionTests: XCTestCase {
         var wrong: [String] = []
         for damping in dampings {
             for response in responses {
-                let motion = Motion.spring(response: response, damping: damping)
+                let motion = MotionLaw.spring(response: response, damping: damping)
                 for span in spans {
                     for speed in speeds {
                         for elapsed in [0, 16, 250, 1_000, 9_999, HostMotionLaw.longest] {
@@ -810,13 +810,13 @@ final class MotionTests: XCTestCase {
     /// A spring's damping is bought deliberately and never given away: half a
     /// card's worth of wobble is what a user reads as a mistake.
     func testASpringDoesNotOvershootUnlessItIsAskedTo() {
-        XCTAssertEqual(Motion.spring().kind, .spring(milliseconds: 300, damping: 1))
+        XCTAssertEqual(MotionLaw.spring().kind, .spring(milliseconds: 300, damping: 1))
 
         // ASKED TO: damping under one is what overshoot IS, and the floor is
         // 0.05 rather than nought - a spring with no damping at all never
         // arrives; a damping that is no number is 1.
-        XCTAssertEqual(Motion.spring(damping: 0.4).kind, .spring(milliseconds: 300, damping: 0.4))
-        XCTAssertEqual(Motion.spring(damping: 0).kind, .spring(milliseconds: 300, damping: 0.05))
-        XCTAssertEqual(Motion.spring(damping: .nan).kind, .spring(milliseconds: 300, damping: 1))
+        XCTAssertEqual(MotionLaw.spring(damping: 0.4).kind, .spring(milliseconds: 300, damping: 0.4))
+        XCTAssertEqual(MotionLaw.spring(damping: 0).kind, .spring(milliseconds: 300, damping: 0.05))
+        XCTAssertEqual(MotionLaw.spring(damping: .nan).kind, .spring(milliseconds: 300, damping: 1))
     }
 }

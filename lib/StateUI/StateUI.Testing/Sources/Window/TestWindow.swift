@@ -48,7 +48,7 @@ public final class TestWindow {
 
     /// Shows `page` in a window, every change in it animating under `motion` - `.none` for a change shown at once,
     /// where a test reads what it changed with no waiting.
-    public convenience init(motion: Motion = .standard, @ViewBuilder _ page: @escaping @MainActor () -> some View)
+    public convenience init(motion: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor () -> some View)
         async throws {
         try await Self.standing?.close()
         self.init(driver: CoreDriver(), motion: motion, page)
@@ -66,7 +66,7 @@ public final class TestWindow {
     ///
     /// - Throws: `TestFailure` where `clock` already winds an open window.
     public convenience init(
-        motion: Motion = .standard, clock: TestClock, @ViewBuilder _ page: @escaping @MainActor () -> some View
+        motion: MotionLaw = .standard, clock: TestClock, @ViewBuilder _ page: @escaping @MainActor () -> some View
     ) async throws {
         if let wound = clock.window, wound.isOpen {
             throw TestFailure(description: "the clock already winds an open window: one clock winds one at a time")
@@ -80,7 +80,7 @@ public final class TestWindow {
     /// Shows `page` through `driver` - a host's own, on its toolkit - every change animating under `motion`, a second
     /// of its frames run: what a host's suite walks a window through (`TestWindowWalk`).
     @_spi(Host) public convenience init(
-        driver: any HostDriver, motion: Motion = .standard, @ViewBuilder _ page: @escaping @MainActor () -> some View
+        driver: any HostDriver, motion: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor () -> some View
     ) {
         self.init(driver: driver, motion: motion, clock: nil, page)
         // The page's own work - a service begun as it appears - is the page's, not an act's: a second of frames.
@@ -89,7 +89,7 @@ public final class TestWindow {
 
     /// Mounts `page` through `driver`, its frames at `clock`'s time where one is given, and runs none.
     private init(
-        driver: any HostDriver, motion: Motion, clock: TestClock?,
+        driver: any HostDriver, motion: MotionLaw, clock: TestClock?,
         @ViewBuilder _ page: @escaping @MainActor () -> some View
     ) {
         self.driver = driver

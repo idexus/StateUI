@@ -17,7 +17,7 @@
     public let velocity: [Double]
 
     /// The law carrying it to the destination.
-    public let motion: Motion
+    public let motion: MotionLaw
 
     /// The continuation waiting for arrival, or nil when nobody waits.
     public let completion: Int?
@@ -30,7 +30,7 @@
         value: [Double],
         destination: [Double],
         velocity: [Double],
-        motion: Motion,
+        motion: MotionLaw,
         completion: Int?,
         stopped: UInt64
     ) {

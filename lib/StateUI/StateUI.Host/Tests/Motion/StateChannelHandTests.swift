@@ -10,7 +10,7 @@ import XCTest
 /// waiting for the hand to let go.
 @MainActor
 final class StateChannelHandTests: XCTestCase {
-    private let linear = Motion.eased(.milliseconds(200), curve: .linear)
+    private let linear = MotionLaw.eased(.milliseconds(200), curve: .linear)
 
     /// Channels with one state of two lanes, standing at `value` and going to `destination`.
     private func channels(

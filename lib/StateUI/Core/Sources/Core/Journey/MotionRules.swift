@@ -15,7 +15,7 @@ final class MotionRules {
     /// One rule as a view wrote it.
     struct Declaration {
         let key: Key
-        let motion: Motion
+        let motion: MotionLaw
 
         /// The state the binding lends from, known weakly: what is told when its rules come to disagree.
         weak var owner: (any AnyStateStorage)?
@@ -24,7 +24,7 @@ final class MotionRules {
     /// What the declarations for one key come to.
     enum Rule: Equatable {
         case none
-        case one(Motion)
+        case one(MotionLaw)
         case conflict
 
         /// This rule and `other` weighed as one: the motion they share, or a conflict.
@@ -42,7 +42,7 @@ final class MotionRules {
 
     /// The motions declared for each key, by the element declaring, and the keys changed since they were weighed,
     /// in the order they changed.
-    private var declared: [Key: [ObjectIdentifier: Motion]] = [:]
+    private var declared: [Key: [ObjectIdentifier: MotionLaw]] = [:]
     private var touched: [Key] = []
 
     /// What each key's declarations came to as the last render ended - a part's weighed with its whole state's.
@@ -141,7 +141,7 @@ final class MotionRules {
         return own.with(Self.one(of: declared[Key(state: key.state, part: nil)]))
     }
 
-    private static func one(of motions: [ObjectIdentifier: Motion]?) -> Rule {
+    private static func one(of motions: [ObjectIdentifier: MotionLaw]?) -> Rule {
         guard let motions, let first = motions.values.first else { return .none }
 
         return motions.values.allSatisfy { $0 == first } ? .one(first) : .conflict

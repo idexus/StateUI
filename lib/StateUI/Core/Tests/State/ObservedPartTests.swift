@@ -368,7 +368,7 @@ final class ObservedPartTests: XCTestCase {
     func testAMovementOfAModelsFieldKeepsItsOwnMotion() throws {
         let (player, renders) = (State(Player(progress: 0.2)), Renders())
         let ties = try form(over: player, Counts(), renders)
-        let sent = Motion.eased(.milliseconds(300), curve: .linear)
+        let sent = MotionLaw.eased(.milliseconds(300), curve: .linear)
 
         let run = player.projectedValue.progress.journey.move(to: 0.6, sent)
 

@@ -58,7 +58,7 @@
                 let clock = TestClock()
                 let opened = State(wrappedValue: true)
                 let drawn = Received<[Double]>()
-                let way = Motion.eased(.milliseconds(400), curve: .linear)
+                let way = MotionLaw.eased(.milliseconds(400), curve: .linear)
                 s.start(clock: clock) {
                     VStack {
                         Button("Back").onClicked { opened.wrappedValue = false }.id("back")

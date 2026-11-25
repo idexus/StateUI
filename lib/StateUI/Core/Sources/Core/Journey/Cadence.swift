@@ -20,7 +20,7 @@ public enum Cadence: Equatable, Sendable {
     var window: Int {
         switch self {
         case .always: return 0
-        case .every(let length): return Int(clamping: Motion.milliseconds(of: length))
+        case .every(let length): return Int(clamping: MotionLaw.milliseconds(of: length))
         }
     }
 }

@@ -274,7 +274,7 @@ extension LayoutTests {
 private struct Shifting: View {
     let element: String
     let bodies: LayoutBody
-    let law: Motion
+    let law: MotionLaw
     let far: Binding<Bool>
 
     var body: some View {

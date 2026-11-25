@@ -10,9 +10,9 @@ import XCTest
 @MainActor
 final class MotionRuleTests: XCTestCase {
     private let renders = Renders()
-    private let slow = Motion.eased(.milliseconds(900), curve: .linear)
-    private let quick = Motion.eased(.milliseconds(120), curve: .linear)
-    private let own = Motion.spring(response: .milliseconds(300))
+    private let slow = MotionLaw.eased(.milliseconds(900), curve: .linear)
+    private let quick = MotionLaw.eased(.milliseconds(120), curve: .linear)
+    private let own = MotionLaw.spring(response: .milliseconds(300))
 
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
@@ -20,14 +20,14 @@ final class MotionRuleTests: XCTestCase {
     }
 
     /// A page showing `fade` on a rectangle, with the views of `rules` beside it, each declaring its motion for it.
-    private func page(_ fade: State<Double>, rules: [(id: String, motion: Motion)]) -> Node {
+    private func page(_ fade: State<Double>, rules: [(id: String, motion: MotionLaw)]) -> Node {
         let shown = Rectangle().opacity(fade.projectedValue).node
         let declaring = rules.map { VStack {}.motion($0.motion, for: fade.projectedValue).id($0.id).node }
         return stack([shown] + declaring, id: "page")
     }
 
     /// The law the state's journey was last laid with, and whether it stands where it is going.
-    private func laid(_ fade: State<Double>) throws -> (motion: Motion, landed: Bool) {
+    private func laid(_ fade: State<Double>) throws -> (motion: MotionLaw, landed: Bool) {
         let lanes = try XCTUnwrap(fade.projectedValue.storage.journeyLanes)
         return (lanes.motion, lanes.value == lanes.destination)
     }

@@ -156,7 +156,7 @@ A channel with the host's animator travels under, in order:
   the rule a view declares for it       `.motion(_:for:)`, the binding's
   the state's own                       `@State(motion:)`, `journey.setMotion(_:)`
   the application's                     `ApplicationSession.motion`
-  `Motion.standard`
+  `MotionLaw.standard`
 ```
 
 No receiver decides it: a channel is every receiver's, so an element's
@@ -741,7 +741,7 @@ every animation of its table to where it starts and where it lands.
                                     holds a display clock awake for ever
 ```
 
-Time is in milliseconds, the unit a `Motion` keeps its length in, and a speed
+Time is in milliseconds, the unit a `MotionLaw` keeps its length in, and a speed
 is per second everywhere - told to the law, answered by it, carried by an
 animation and reported by a sample - the law alone working in milliseconds
 inside, so no animator converts. The slope of an eased curve is a central

@@ -47,18 +47,18 @@
     }
 
     /// The law a throw is timed by: its own, the inherited one 400 milliseconds on `cubicOut`.
-    public static func timing(of throwing: Motion) -> Motion {
+    public static func timing(of throwing: MotionLaw) -> MotionLaw {
         throwing.kind == .inherited ? .eased(.milliseconds(400)) : throwing
     }
 
     /// How much farther a throw at `velocity` units a second carries under `throwing`.
-    public static func carried(_ velocity: Double, by throwing: Motion) -> Double {
+    public static func carried(_ velocity: Double, by throwing: MotionLaw) -> Double {
         HostMotionLaw.carried(velocity, under: timing(of: throwing))
     }
 
     /// The longest a throw under `throwing` flies, in milliseconds: a glide's own longest; an eased motion's
     /// length twice, the throw going on as a glide; never under `shortest`.
-    public static func longest(of throwing: Motion) -> Double {
+    public static func longest(of throwing: MotionLaw) -> Double {
         let timing = timing(of: throwing)
         let length = Double(timing.milliseconds)
         if case .glide = timing.kind { return max(length, shortest) }
@@ -67,7 +67,7 @@
 
     /// How long a throw at `velocity` units a second takes to go `left` on under `throwing`, in milliseconds: the
     /// length that sets it out at the hand's speed, never shorter than `shortest` nor longer than its longest.
-    public static func flight(_ left: Double, at velocity: Double, by throwing: Motion) -> Double {
+    public static func flight(_ left: Double, at velocity: Double, by throwing: MotionLaw) -> Double {
         let setting = velocity == 0
             ? .infinity : abs(left / velocity) * HostMotionLaw.setsOut(timing(of: throwing)) * 1_000
 
@@ -83,7 +83,7 @@
 
     /// `motion` for an approach `left` units long: eased, as long as its share of the motion's length; a spring,
     /// its response cut alike; none for a motion that does not animate.
-    public static func approach(_ motion: Motion, over left: Double) -> Motion {
+    public static func approach(_ motion: MotionLaw, over left: Double) -> MotionLaw {
         let length = Duration.milliseconds(Int64((share(of: left) * Double(motion.milliseconds)).rounded()))
 
         switch motion.kind {

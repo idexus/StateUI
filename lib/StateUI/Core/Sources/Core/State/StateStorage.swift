@@ -190,7 +190,7 @@ extension State {
 
         /// The value's own motion - `@State(motion:)`, else `.inherited`, or what `journey.setMotion(_:)`
         /// gave it - which a write that names none travels under where no view declares a rule for the state.
-        var law: Motion = .inherited
+        var law: MotionLaw = .inherited
 
         /// Puts the lanes named - every lane where nil - where they are bound, standing still: installed with the
         /// journey's image.

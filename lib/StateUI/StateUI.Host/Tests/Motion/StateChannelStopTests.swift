@@ -9,7 +9,7 @@ import XCTest
 /// and one that names none stops every lane where it stands.
 @MainActor
 final class StateChannelStopTests: XCTestCase {
-    private let linear = Motion.eased(.milliseconds(200), curve: .linear)
+    private let linear = MotionLaw.eased(.milliseconds(200), curve: .linear)
 
     /// Channels with one state of two lanes at nought, going to `destination` as one run `completion` waits on.
     private func channels(destination: [Double] = [1, 1], completion: Int? = nil) -> (StateChannels, Animator) {

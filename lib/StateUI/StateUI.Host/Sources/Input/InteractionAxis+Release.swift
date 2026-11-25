@@ -29,7 +29,7 @@ extension InteractionAxis {
     /// throw, and how far it has left where the hand works on it.
     public struct Going: Equatable, Sendable {
         /// The law it goes on under.
-        public let law: Motion
+        public let law: MotionLaw
 
         /// How fast it sets out, in its own units a second.
         public let velocity: Double
@@ -80,7 +80,7 @@ extension InteractionAxis {
     /// over as much of its length as the way left is of a unit, the whole of it at most. Nil where it stands there
     /// already, or has no law to go by.
     /// Design: docs/design/host/interaction.md#coming-onto-where-it-rests
-    public func going(_ letting: Letting, to value: Double, under own: Motion) -> Going? {
+    public func going(_ letting: Letting, to value: Double, under own: MotionLaw) -> Going? {
         let left = toHand(value) - letting.point
         let motion = approaching ?? own
         let flight = InteractionArithmetic.flight(left, at: letting.velocity, by: throwing)

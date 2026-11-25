@@ -649,7 +649,7 @@ extension Node {
     /// Waits `minimum` for a long press, one saying none keeping the one said; a view asked for two is said.
     fileprivate mutating func hearsLongPresses(_ minimum: Duration?) {
         guard let minimum else { return }
-        let milliseconds = Double(Motion.milliseconds(of: minimum))
+        let milliseconds = Double(MotionLaw.milliseconds(of: minimum))
         if let said = props[ViewContract.longPressDuration.token].flatMap(Double.init(propValue:)), said != milliseconds {
             complain("A view waits one time for a long press: \(said) and \(milliseconds) milliseconds were asked on it, "
                 + "and the last stands.")

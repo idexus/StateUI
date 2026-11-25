@@ -11,7 +11,7 @@ The sources stand in a folder per topic: `Geometry` points, rectangles,
 insets and transforms; `Layout` alignment, grid lengths, safe areas and
 placements; `Color` colors, gradients, brushes and backgrounds; `Drawing`
 pictures, shapes, strokes and the canvas; `Text` names and the text and
-keyboard vocabularies; `Time` days, times of day and zones; `Motion` the
+keyboard vocabularies; `Time` days, times of day and zones; `MotionLaw` the
 timing laws and their groups; `Gestures` what a gesture reports;
 `Environment` the standard providers and their vocabularies; `Sessions` the
 application, scene and window sessions; `Controls` the vocabularies one
