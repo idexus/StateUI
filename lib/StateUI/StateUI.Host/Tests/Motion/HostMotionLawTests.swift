@@ -9,7 +9,7 @@ import XCTest
 /// The two motion laws every runtime animates with, as numbers - and the
 /// promises every animation of the table below keeps.
 @MainActor
-final class MotionLawTests: XCTestCase {
+final class HostMotionLawTests: XCTestCase {
     func testAnEasedAnimationIsAFunctionOfElapsedTime() {
         let halfway = HostMotionLaw.sample(
             .eased(.milliseconds(200)), elapsed: 100, from: [0], destination: [1], velocity: [0])

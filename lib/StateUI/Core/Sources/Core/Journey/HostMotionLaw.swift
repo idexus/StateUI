@@ -5,7 +5,7 @@
 import StateUIFoundation
 
 // The motion laws as numbers, in closed form in the time since an animation
-// began. Every runtime animates with these; `MotionLawTests` holds them to
+// began. Every runtime animates with these; `HostMotionLawTests` holds them to
 // their promises.
 // Design: docs/design/core/journeys.md#motion-laws
 

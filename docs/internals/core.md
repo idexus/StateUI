@@ -684,7 +684,7 @@ never against a stored copy
   Swift release, one version, the applications and the editor.
 - **The host layer's suite**, `swift test --package-path lib/StateUI/StateUI.Host`,
   proves its rules with no toolkit, the core's `HostMotionLaw` among them
-  (`MotionLawTests`). ([Testing](host-layer.md#testing))
+  (`HostMotionLawTests`). ([Testing](host-layer.md#testing))
 - **The conformance suite**, `lib/StateUI/StateUI.Conformance`, proves the contract's
   effects through every host's driver; its own tests prove the runner and that
   every member has its case (`ContractCompletenessTests`).
