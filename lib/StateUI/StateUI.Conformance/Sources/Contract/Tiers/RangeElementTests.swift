@@ -125,6 +125,7 @@
                 let clock = TestClock()
                 let level = State(wrappedValue: 0.25)
                 let (heard, sent, ended) = (Received<Double>(), Received<Bool>(), Received<MotionResult>())
+                let cut = Received<String>()
                 s.start(clock: clock) {
                     VStack {
                         Slider(level.projectedValue).onValueChanged { heard.values.append($0) }.id("slider")
@@ -134,7 +135,9 @@
                             let run = try level.projectedValue.motionChannel?.move(
                                 to: 1, .eased(.milliseconds(300), curve: .linear))
                             sent.values.append(run != nil)
-                            if let run { ended.values.append(try await run.result()) }
+                            // A wait cut short is said: a cancelled run would else look like one never answered.
+                            guard let run else { return }
+                            do { ended.values.append(try await run.result()) } catch { cut.values.append("\(error)") }
                         }
                         .id("full")
                     }
@@ -147,8 +150,9 @@
                 s.expect(sent.values, [true], "a thumb showing the state opens its channel")
                 s.expect(level.wrappedValue, 1, "the state holds the destination as the movement is sent")
                 s.frames(of: clock, until: 1_000)
-                s.settle { !ended.values.isEmpty }
+                s.settle { !ended.values.isEmpty || !cut.values.isEmpty }
 
+                s.expect(cut.values, [], "the wait for its result was cut short")
                 s.expect(ended.values, [.reached(.animated)], "the movement arrived")
                 s.expect(try s.held(RangeElementContract.value, on: slider), 1, within: 1e-9, "the thumb traveled to it")
                 s.expect(try s.held(RangeElementContract.value, on: beside), 1, within: 1e-9,

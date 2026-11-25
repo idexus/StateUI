@@ -92,7 +92,7 @@
             ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let clock = TestClock()
                 let offset = State(wrappedValue: Point(x: 0, y: 0))
-                let (sent, ended) = (Received<Bool>(), Received<MotionResult>())
+                let (sent, ended, cut) = (Received<Bool>(), Received<MotionResult>(), Received<String>())
                 s.start(clock: clock) {
                     VStack {
                         Button("Down").onClicked(policy: .ignoreWhileRunning) {
@@ -100,7 +100,9 @@
                             let run = try offset.projectedValue.motionChannel?.move(
                                 to: Point(x: 0, y: 300), .eased(.milliseconds(300), curve: .linear))
                             sent.values.append(run != nil)
-                            if let run { ended.values.append(try await run.result()) }
+                            // A wait cut short is said: a cancelled run would else look like one never answered.
+                            guard let run else { return }
+                            do { ended.values.append(try await run.result()) } catch { cut.values.append("\(error)") }
                         }
                         .id("down")
                         ScrollView { Rectangle().fill(.red).height(2000) }
@@ -117,8 +119,9 @@
                 s.expect(sent.values, [true], "a scroller showing the state opens its channel")
                 s.expect(offset.wrappedValue, Point(x: 0, y: 300), "the state holds the destination as the movement is sent")
                 s.frames(of: clock, until: 1_000)
-                s.settle { !ended.values.isEmpty }
+                s.settle { !ended.values.isEmpty || !cut.values.isEmpty }
 
+                s.expect(cut.values, [], "the wait for its result was cut short")
                 s.expect(ended.values, [.reached(.animated)], "the movement arrived")
                 try s.settle { try s.held(ScrollViewContract.scrollOffset, on: scroller) == Point(x: 0, y: 300) }
                 s.expect(try s.held(ScrollViewContract.scrollOffset, on: scroller), Point(x: 0, y: 300))

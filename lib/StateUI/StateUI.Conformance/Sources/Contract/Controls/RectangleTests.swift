@@ -80,7 +80,7 @@
             ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let clock = TestClock()
                 let radius = State(wrappedValue: 20.0)
-                let (sent, ended) = (Received<Bool>(), Received<MotionResult>())
+                let (sent, ended, cut) = (Received<Bool>(), Received<MotionResult>(), Received<String>())
                 let caption = State(wrappedValue: "rounded")
                 s.start(clock: clock) {
                     VStack {
@@ -96,7 +96,9 @@
                             let run = try radius.projectedValue.motionChannel?.move(
                                 to: 0, .eased(.milliseconds(300), curve: .linear))
                             sent.values.append(run != nil)
-                            if let run { ended.values.append(try await run.result()) }
+                            // A wait cut short is said: a cancelled run would else look like one never answered.
+                            guard let run else { return }
+                            do { ended.values.append(try await run.result()) } catch { cut.values.append("\(error)") }
                             // The body is built again, handing on the state it handed.
                             caption.wrappedValue = "square"
                         }
@@ -115,6 +117,7 @@
                 s.expect(radius.wrappedValue, 0, "the state holds the destination as the movement is sent")
                 s.frames(of: clock, until: 1_000)
                 s.settle { caption.wrappedValue == "square" }
+                s.expect(cut.values, [], "the wait for its result was cut short")
                 s.expect(ended.values, [.reached(.animated)], "the movement arrived")
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 1, y: 1)) }
                 s.expect(
