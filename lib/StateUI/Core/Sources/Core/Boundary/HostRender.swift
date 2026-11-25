@@ -25,4 +25,9 @@
     /// The movements sent to a view's property that are stopped, in the order asked: applied before `root`.
     /// Design: docs/design/core/acts.md#a-movement-sent-to-a-property
     public let stops: [HostPropertyStop]
+
+    /// Every property of a view that is read as the host shows it, in the tree's order - the whole set, said
+    /// where it changed since the render before and by every complete message; nil where it stands as said.
+    /// Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
+    public let reads: [HostPropertyRead]?
 }

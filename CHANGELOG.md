@@ -272,6 +272,16 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `for: $table.zoom`, and so does a conversion's result. Places that declare different motions for one binding are
   said once: until they agree its writes land at once and a movement of it answers the new
   `.notStarted(.conflictingMotion)`, `.none` alone going through.
+- **A view's property is read by its key: `samples(_:_:_:)` and `samples(_:into:_:)`.** `Slider($level).samples(\.value)
+  { shown in … }` hands the closure what the thumb shows, on its way too, and `.samples(\.width, into: $shown,
+  .every(.milliseconds(100)))` reads it into a state at a cadence. The key is a key of `PresentationKeys`, so a
+  key of another kind of view or a value of another type does not compile. A reading begins with what the view
+  shows at rest, delivers only a value that changed, and reads what the control shows - a scroller sent past its
+  end reads its end. A state read into lands at the value read; naming another state begins the reading again,
+  and that state is handed what the view shows. A view that comes to show nothing of the property delivers
+  nothing. A reading into the state that moves the property, into one that state is worked out of, or into a
+  conversion's result is said and reads nothing, and so is one of a property the platform does not show on that
+  view.
 - **A reading is taken once its frame is shown.** `.samples(…)` delivers a reading after the frame it reads is
   presented - never a frame ahead of the view - and before a movement's `result()` is answered, so whoever awaited
   the movement finds the last reading taken. A reading held back by its cadence keeps no frames running: the display

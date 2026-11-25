@@ -76,6 +76,7 @@ extension Node {
         swap(&written.pageValues, &pageValues)
         swap(&written.aim, &aim)
         swap(&written.samples, &samples)
+        swap(&written.reads, &reads)
         swap(&written.visualStates, &visualStates)
         swap(&written.visualStateListeners, &visualStateListeners)
         written.children = children.dropFirst().filter { !NodeType.presented.contains($0.type) }
@@ -83,6 +84,7 @@ extension Node {
         children[0].land(written)
         children[0].aim = written.aim ?? children[0].aim
         children[0].samples += written.samples
+        children[0].reads += written.reads
         children[0].visualStates += written.visualStates
         children[0].visualStateListeners += written.visualStateListeners
     }
@@ -104,6 +106,7 @@ extension Node {
         destroying += written.destroying
         hostEvents += written.hostEvents
         engines += written.engines
+        reads += written.reads
         describedReads += written.describedReads
         children += written.children
         if let wrote = written.pageValues {

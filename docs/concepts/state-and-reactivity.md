@@ -709,30 +709,84 @@ every sample it reads in one run is of one frame. For a number that must
 match the sample, write `output.journey.snap(to:)`, which moves no second
 animation.
 
-When a continuous value must occasionally feed description logic, sample its
-journey into another state:
+When what a view shows on its way must feed description logic, read it off
+the view that shows it, by the property's key:
 
 ```swift
-struct SampledProgress: View {
-    @State private var progress = 0.0
-    @State private var shown = 0.0
+struct LevelExample: View {
+    @State private var level = 0.2
+    @State private var words = "20%"
+    @Aim(Slider.self) private var slider
 
     var body: some View {
         VStack {
-            ProgressBar($progress)
-            Text("Shown: \(Int(shown * 100))%")
-            Button("Run").onClicked {
-                $progress.journey.move(to: 1, .eased(.seconds(1)))
+            Slider($level)
+                .samples(\.value) { shown in
+                    let next = "\(Int((shown * 100).rounded()))%"
+                    if words != next { words = next }
+                }
+                .aim(slider)
+
+            Text($words)
+            Text($level.convert { "Going to \(Int(($0 * 100).rounded()))%" })
+
+            Button("To the end").onClicked {
+                try slider.move(\.value, to: 1, .eased(.milliseconds(900)))
             }
         }
-        .samples($progress.journey, into: $shown, .every(.milliseconds(100)))
     }
 }
 ```
 
-The target is ordinary state, so each changed sample rebuilds its readers. The
-sample keeps its cadence across those rebuilds, writes only when the value
-differs, and delivers the final value. `.always` takes every changed frame.
+The second caption says 100% as the button is pressed - `level` is where the
+thumb is going. The first walks through what the thumb shows. `samples` takes
+the key of the property it reads, always: `\.value` is the thumb's place, and
+on the same slider `\.width` would be the width asked of it. The closure gets
+the value in the key's own type, runs on the UI thread and builds nothing; it
+writes `words` only where the words change, so three values that round to one
+percent are one write.
+
+The other form reads into a state, for a number something else uses too:
+
+```swift
+struct WidthExample: View {
+    @State private var shownWidth = 120.0
+    @Aim(VStack.self) private var panel
+
+    var body: some View {
+        VStack {
+            VStack { Text("Panel") }
+                .width(120)
+                .aim(panel)
+                .samples(\.width, into: $shownWidth, .every(.milliseconds(100)))
+
+            Text($shownWidth.convert { "Asked width, as shown: \(Int($0))" })
+            Button("Wider").onClicked { try panel.move(\.width, to: 200, .eased(.milliseconds(600))) }
+        }
+    }
+}
+```
+
+| A reading | What it does |
+| --- | --- |
+| begins | is handed what the view shows then, at rest too |
+| with no cadence, `.always` | at most one delivery a frame, and only of a value that changed |
+| `.every(.milliseconds(100))` | the first at once; later ones inside the window are replaced by the latest, which arrives as the window ends - the view itself moves on every frame |
+| `into:` a state | the state holds the last value read, and lands there: a view showing that state does not travel to it |
+| `into:` another state, or at another cadence | begins again: the state named now is handed what the view shows, and what waited for the one named before is let go |
+| of a view that comes to show nothing of the property - a width left to the layout | delivers nothing, lets go of what waited, and a state read into keeps its last value |
+| of a control the platform limits | reads what the control shows - a scroller sent past its end reads its end, while the state keeps where it was sent |
+| into the state that moves the property, one that state is worked out of, or a conversion's result | is said and reads nothing: it would feed itself, or need the conversion's way back |
+| of a property the platform does not show on that view | is said and reads nothing |
+| as its view leaves | ends |
+
+The target is ordinary state, so each changed reading rebuilds its readers. The
+reading keeps its cadence across those rebuilds, writes only when the value
+differs, and delivers the final value.
+
+`.samples($progress.journey, into: $shown, .every(.milliseconds(100)))` reads
+a state's journey instead of a view; it is the same reading, taken of the
+state's channel.
 
 A reading is of what the view shows: it is delivered once the frame it reads
 is shown, never ahead of it, and before whoever awaited the movement goes on -

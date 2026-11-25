@@ -276,6 +276,13 @@ extension FramePresenter {
         }
     }
 
+    /// What is shown is shown: the core is told what the views read show now, and takes its readings.
+    /// Design: docs/design/host/runtime.md#a-wake-at-a-time
+    private func tellReadings() {
+        if let reads = runtime?.tree.shownReads, !reads.isEmpty { reads.tell(core) }
+        if core.readingsWait || wakes != nil { wakes = core.frameApplied(at: max(time, clock.now())) }
+    }
+
     /// Presents the batch in one walk, then answers every finished animation's waiter.
     private func present() {
         if !states.isEmpty || !properties.isEmpty {
@@ -287,7 +294,7 @@ extension FramePresenter {
 
         // The readings of what this frame shows, now that it is shown - and before a movement's waiter is
         // answered, so whoever awaited the movement finds its last reading taken.
-        if core.readingsWait || wakes != nil { wakes = core.frameApplied(at: time) }
+        tellReadings()
 
         for completion in stateChannels.takeCompletions() + describedMotion.takeCompletions() {
             _ = core.complete(completion.id, as: completion.outcome, standing: completion.standing)

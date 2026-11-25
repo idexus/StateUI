@@ -483,6 +483,7 @@ extension Differ {
             node.children.isEmpty, kept.children.isEmpty,
             node.engines.isEmpty, kept.engines.isEmpty,
             node.samples.isEmpty, kept.samples.isEmpty,
+            node.reads.isEmpty, kept.reads.isEmpty,
             Set(node.events.keys) == Set(kept.events.keys),
             node.watches.count == kept.watches.count,
             node.created.count == kept.created.count,

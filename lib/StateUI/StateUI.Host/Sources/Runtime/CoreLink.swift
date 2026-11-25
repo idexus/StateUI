@@ -56,6 +56,11 @@
     /// What this process's renders came to - the tally a runtime prints to count leaks.
     public var tally: HostTally { HostBoundary.tally }
 
+    /// A view shows `value` for a property the application reads of it.
+    public func shown(_ value: HostValue, of property: Prop, at place: [ElementID]) {
+        HostBoundary.shown(value, of: property, at: place)
+    }
+
     /// Whether a sample changed whose readings wait for this frame to be shown.
     public var readingsWait: Bool { HostBoundary.readingsWait }
 

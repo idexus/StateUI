@@ -35,6 +35,9 @@ extension Differ {
         result.targets = pass.targets
         result.plan = node.motion
         result.movers = node.driven.mapValues(\.mover)
+        result.shown = ShownReading.settled(
+            node.reads, kept: pass.previous?.shown ?? [], movers: result.movers, on: node.type)
+        if result.shown.map(\.property) != (pass.previous?.shown ?? []).map(\.property) { readsChanged = true }
         result.conversions = pass.conversions
         result.contentAim = node.aim
         result.identity = pass.identity

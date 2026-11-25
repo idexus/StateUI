@@ -335,6 +335,19 @@
     /// Whether any state or engine is waiting for a host cycle.
     public static var cyclesPending: Bool { Renderer.shared.cycleAwake() }
 
+    /// The host shows `value` for a property the application reads on the view at `place`
+    /// (`HostRender.reads`): said as the value it shows changes, and once as the reading begins.
+    ///
+    /// - Parameters:
+    ///   - value: what the view shows of the property now.
+    ///   - property: the property read.
+    ///   - place: where the view stands, the keys from the root down.
+    /// - Returns: whether anything reads that property there.
+    @discardableResult
+    public static func shown(_ value: HostValue, of property: Prop, at place: [ElementID]) -> Bool {
+        Renderer.shared.shown(value, of: property, at: place)
+    }
+
     /// Whether a sample changed since a frame was last shown, with a reading that waits for the frame showing
     /// it: the host says `frameApplied(at:)` once it has shown this one.
     public static var readingsWait: Bool { Renderer.shared.board.readingsWait }

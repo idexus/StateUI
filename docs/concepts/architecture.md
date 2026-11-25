@@ -285,8 +285,8 @@ struct Fader: View {
 
 Reading `fade` in a body subscribes to destination writes. Reading
 `$fade.journey.sample` in a body subscribes to the host's frames and therefore
-rebuilds while the value moves. When a body does not need every frame, use
-`.samples($fade.journey, into: $shown, .every(.milliseconds(100)))`. When only a native property or
+rebuilds while the value moves. When a body does not need every frame, read
+the view that shows the value, `.samples(\.opacity, into: $shown, .every(.milliseconds(100)))`. When only a native property or
 caption needs the live value, follow the journey with an engine -
 `.engine(following: $fade.journey)` - and keep the work on the host-cycle path.
 

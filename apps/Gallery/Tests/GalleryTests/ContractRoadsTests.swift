@@ -663,6 +663,32 @@ final class ContractRoadsTests: XCTestCase {
                 try panel.move(\\.background, to: .color(.red), .eased(.milliseconds(300)))
                 """),
         Road(
+            name: "a property read by a key another kind of view has",
+            closed: """
+                _ = VStack {}.samples(\\.fontSize) { (_: Double) in }
+                """,
+            open: """
+                _ = Text("words").samples(\\.fontSize) { (_: Double) in }
+                """),
+        Road(
+            name: "a property read into a state of another type",
+            closed: """
+                @State var words = ""
+                _ = Slider(0.5).samples(\\.value, into: $words)
+                """,
+            open: """
+                @State var shown = 0.0
+                _ = Slider(0.5).samples(\\.value, into: $shown, .every(.milliseconds(100)))
+                """),
+        Road(
+            name: "a measurement read by a key of a movement",
+            closed: """
+                _ = Slider(0.5).samples(\\.minimum) { (_: Double) in }
+                """,
+            open: """
+                _ = Slider(0.5).samples(\\.value) { (_: Double) in }
+                """),
+        Road(
             name: "a control's value sent to a view over no range",
             closed: """
                 @Aim(Text.self) var caption

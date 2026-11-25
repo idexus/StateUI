@@ -200,6 +200,9 @@ final class RenderedNode {
     /// What moves the state behind each property a state drives.
     var movers: [Prop: StateMover] = [:]
 
+    /// Its readings of what it shows, held while it stands.
+    var shown: [ShownReading] = []
+
     /// One element as the host has it. Made by the differ.
     init(
         id: ElementID,

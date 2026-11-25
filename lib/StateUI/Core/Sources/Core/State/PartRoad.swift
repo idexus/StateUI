@@ -84,6 +84,23 @@ class PartRoad<Value> {
     func model(in owner: any AnyStateStorage) -> AnyObject? {
         nil
     }
+
+    /// Which field the road reaches in `owner`, whoever lends it: the state itself here.
+    func field(in owner: any AnyStateStorage) -> FieldIdentity {
+        FieldIdentity(holder: ObjectIdentifier(owner), way: [])
+    }
+}
+
+/// One field, whoever lends it: what holds it - the last object its road passes, else its state - and the way
+/// to it from there. Two bindings of one model's property are one field, though two states lend them.
+struct FieldIdentity: Equatable {
+    let holder: ObjectIdentifier
+    var way: [AnyHashable]
+
+    /// The field `step` reaches from this one.
+    func stepping(_ step: AnyHashable) -> FieldIdentity {
+        FieldIdentity(holder: holder, way: way + [step])
+    }
 }
 
 /// Where every road starts: the state itself, as its storage holds it.
@@ -122,6 +139,10 @@ final class PropertyRoad<Whole, Value>: PartRoad<Value> {
 
     override func model(in owner: any AnyStateStorage) -> AnyObject? {
         whole.model(in: owner)
+    }
+
+    override func field(in owner: any AnyStateStorage) -> FieldIdentity {
+        whole.field(in: owner).stepping(AnyHashable(keyPath))
     }
 
     override func put(_ value: Value, into owner: any AnyStateStorage, as way: PartPut) -> Bool {
@@ -169,6 +190,12 @@ final class ObjectRoad<Whole, Value>: PartRoad<Value> {
         whole.get(owner).map { $0 as AnyObject }
     }
 
+    override func field(in owner: any AnyStateStorage) -> FieldIdentity {
+        guard let object = whole.get(owner) else { return whole.field(in: owner).stepping(AnyHashable(keyPath)) }
+
+        return FieldIdentity(holder: ObjectIdentifier(object as AnyObject), way: [AnyHashable(keyPath)])
+    }
+
     override func put(_ value: Value, into owner: any AnyStateStorage, as way: PartPut) -> Bool {
         // An object is nobody's draft: a way back asks nothing of it.
         guard way != .staged, let record = whole.get(owner) else { return false }
@@ -203,6 +230,10 @@ final class ElementRoad<Whole: MutableCollection>: PartRoad<Whole.Element> where
 
     override func model(in owner: any AnyStateStorage) -> AnyObject? {
         whole.model(in: owner)
+    }
+
+    override func field(in owner: any AnyStateStorage) -> FieldIdentity {
+        whole.field(in: owner).stepping(AnyHashable(index))
     }
 
     override func get(_ owner: any AnyStateStorage) -> Whole.Element? {

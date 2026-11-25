@@ -155,6 +155,10 @@
     /// The animations the patches describe.
     public let describedMotion: DescribedMotion
 
+    /// The properties the application reads as views show them.
+    /// Design: docs/design/host/runtime.md#what-a-view-shows-read
+    let shownReads = ShownReads()
+
     /// The animations of the layouts' places.
     public let layoutMotion: LayoutMotion
 

@@ -19,6 +19,10 @@ final class Differ {
     /// What left its holder and may come back.
     var departures = Departures()
 
+    /// Whether the properties some element reads of what it shows changed in this walk: the host is told the
+    /// whole set again.
+    var readsChanged = false
+
     /// The next handler id, under the same rule.
     private var nextHandlerId = 1
 
@@ -296,6 +300,8 @@ final class Differ {
     /// everything under it, and books its `.onDestroying` - a page standing
     /// shown its `.onDisappearing` first.
     func forget(_ node: RenderedNode) {
+        if !node.shown.isEmpty { readsChanged = true }
+        for reading in node.shown { reading.end() }
         if shownPages.remove(node.id) != nil, let id = node.events[.disappearing], let registration = handlers[id] {
             // Heard as a host tells a phase: carrying nothing, whatever the event that left it carried.
             leaving.append(contentsOf: registration.handlers.map { handler in

@@ -140,18 +140,22 @@
         tree.returnsAs = rendered.returnsAs
         tree.changes.begin(rendered.changes, in: tree)
         tree.stop(rendered.stops)
+        var reads = rendered.reads
         if !intake.take(rendered.root, generation: rendered.generation, apply: { patch in
             HostProbe.timed(.apply) { tree.apply(patch, complete: rendered.complete) }
         }) {
             log("the interface drifted and is asked for whole: \(intake.lastDrift ?? "")")
             let complete = core.render(baseline: 0)
             tree.returnsAs = complete.returnsAs
+            reads = complete.reads
             intake.take(complete.root, generation: complete.generation, apply: {
                 tree.apply($0, complete: complete.complete)
             })
         }
         tree.changes.close()
+        if let reads { tree.shownReads.set(reads, in: tree.root) }
 
+        // The channels presented, the readings are told: one that begins is handed what its view shows at rest.
         displayCycle.presentStateChannels()
         let touchedChrome = tree.takeChromeTouched()
         HostProbe.timed(.chrome) { presenter?.presentRendered(touchedChrome: touchedChrome) }

@@ -80,6 +80,12 @@ struct StateMover {
     /// Stops the state's movement where it stands, the state taking that value first: thrown where it will not.
     let stop: () throws -> Void
 
+    /// Which field the state is, as it stands now: what a reading of the property is weighed against.
+    let field: () -> FieldIdentity
+
+    /// The states the state is worked out of, where it is a conversion's result.
+    let sources: () -> [AnyObject]
+
     /// What moves the state `state` lends, the host walking it.
     init<Value: Walked>(walking state: Binding<Value>) {
         move = { value, crossing, motion in
@@ -89,6 +95,8 @@ struct StateMover {
             return motion.kind == .inherited ? state.journey.move(to: target) : state.journey.move(to: target, motion)
         }
         stop = { try state.journey.halt() }
+        field = { state.field }
+        sources = { state.storage.conversion?.chain.flatMap(\.sources) ?? [] }
     }
 
     /// What moves `field`, a number that is an axis of its owner: the owner's movement with that number alone
@@ -105,6 +113,8 @@ struct StateMover {
             guard let axis = field.ownedAxis(), let lane = axis.lane else { return }
             try axis.owner.halt(lane: lane)
         }
+        self.field = { field.field }
+        sources = { [] }
     }
 
     /// What moves the state `state` lends where the host carries it as it stands: put there at once, with no
@@ -132,6 +142,8 @@ struct StateMover {
             return MotionRun(ended: .reached(.immediate(why)))
         }
         stop = {}
+        field = { state.field }
+        sources = { state.storage.conversion?.chain.flatMap(\.sources) ?? [] }
     }
 
     /// `value` as the state's own type: itself, or - a key of another type than the state's, a material sent to

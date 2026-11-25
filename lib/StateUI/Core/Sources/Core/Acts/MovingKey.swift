@@ -19,6 +19,9 @@ public struct MovingKey<Value> {
     /// The value as the property holds it.
     let crossing: (Value) -> PropValue
 
+    /// The value read back from what the property holds, as a host shows it; nil where it is no such value.
+    let reading: (PropValue) -> Value?
+
     /// The key of `member`.
     ///
     /// - Parameter member: a property declared `MovingProperty`, written with
@@ -28,6 +31,7 @@ public struct MovingKey<Value> {
         moves = member.moves
         isWorn = Self.wearing(member)
         crossing = { $0.propValue }
+        reading = { Value(propValue: $0) }
     }
 
     /// Whether an element's contract takes `member`, asked of the member with its value's type put aside.
@@ -37,14 +41,15 @@ public struct MovingKey<Value> {
         { Wearing.takes($0, member) }
     }
 
-    /// The key of `member` for a value written in a type of its own, which the member holds as `held` says:
-    /// a layout's parameters, held a number an axis.
+    /// The key of `member` for a value written in a type of its own, which the member holds as `held` says and
+    /// which `shown` reads back: a layout's parameters, held a number an axis.
     init<Owner: WornContract, Held: HostRepresentable>(
-        _ member: MovingProperty<Owner, Held>, held: @escaping (Value) -> Held
+        _ member: MovingProperty<Owner, Held>, held: @escaping (Value) -> Held, shown: @escaping (Held) -> Value?
     ) {
         property = member.token
         moves = member.moves
         isWorn = Self.wearing(member)
         crossing = { held($0).propValue }
+        reading = { Held(propValue: $0).flatMap(shown) }
     }
 }

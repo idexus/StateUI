@@ -283,6 +283,14 @@ extension Binding {
 extension Binding: PostTarget {}
 
 extension Binding {
+    /// Which field this binding lends, whoever lends it: asked as it stands now, so a state that came to hold
+    /// another model answers that model's.
+    var field: FieldIdentity {
+        if case .part(let part) = lending { return part.road.field(in: part.whole.owner()) }
+
+        return FieldIdentity(holder: ObjectIdentifier(storage), way: [])
+    }
+
     /// The rule `motion` for what this binding lends, as a view declares it: keyed by the owner and the part,
     /// so declaring it makes no source and opens no channel.
     func rule(_ motion: Motion) -> MotionRules.Declaration {

@@ -154,6 +154,31 @@ nothing new and takes the reading; the clock is let go again in its step 5.
       t0 + 10 s     the deadline holds the clock: one frame, the last value read, let go
 ```
 
+## What a view shows, read
+
+The core's render names every property of a view the application reads as
+the host shows it (`HostRender.reads`); the tree keeps them, with what it last
+told of each (`ShownReads`). Once a frame is presented, and once a render is
+applied, each is asked what its view shows, and the core is told what is not
+what it was told last (`CoreLink.shown`) - before it is told the frame is
+shown, so the readings are taken with that frame.
+
+What a view shows of a property is one answer on every host
+(`MountedElement.shownValue`), the first that says:
+
+```text
+  the native half's own word      NativeElement.standingValue: a scroller's offset within its
+                                  reach, a slider's value, a view's opacity
+  a movement of the property      where the described motion has got it to
+  the state's value, the          MountedElement.resolvedValue: the lane a state shows it on,
+  description                     else what the description says
+```
+
+A view that shows nothing of the property - none says - is told as showing
+nothing (`.nothing`), once, as a value is: what the core kept waiting for its
+window is then let go. A view that is the application's no more is asked
+nothing. With nothing read the frame asks no view anything.
+
 ## One turn
 
 The UI thread takes a turn whenever the core has work: a job on `MainActor`, a

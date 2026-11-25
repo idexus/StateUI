@@ -62,12 +62,13 @@ final class CycleBoard {
         readings.append(WeakSampling(sampling))
     }
 
-    /// The images whose sample changed since a frame was last shown: their readings are taken once this one is.
-    private var sampled: [HostStorage] = []
+    /// What changed since a frame was last shown - a state's sample, what a view shows of a property: the readings
+    /// of each are taken once this one is.
+    private var sampled: [any SampledSource] = []
 
-    /// `image`'s sample changed: its readings wait for the frame that shows it.
-    func sampled(_ image: HostStorage) {
-        if !sampled.contains(where: { $0 === image }) { sampled.append(image) }
+    /// `source`'s sample changed: its readings wait for the frame that shows it.
+    func sampled(_ source: any SampledSource) {
+        if !sampled.contains(where: { $0 === source }) { sampled.append(source) }
     }
 
     /// Whether a sample changed whose readings wait for the frame to be shown - whoever told of it, a host's
@@ -81,7 +82,7 @@ final class CycleBoard {
         frame(at: now)
         let changed = sampled
         sampled = []
-        for image in changed { image.sampleTaken(at: now) }
+        for source in changed { source.sampleTaken(at: now) }
         readings.removeAll { $0.sampling?.takeBooked(at: now) ?? true }
         return readings.compactMap { $0.sampling?.booked }.min()
     }

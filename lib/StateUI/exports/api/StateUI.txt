@@ -1999,6 +1999,8 @@ swift.method @SwiftNever.popover(item:content:): @MainActor func popover<Item, C
 swift.method @SwiftNever.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method @SwiftNever.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method @SwiftNever.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method @SwiftNever.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method @SwiftNever.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method @SwiftNever.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method @SwiftNever.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method @SwiftNever.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -2198,6 +2200,8 @@ swift.method AnyView.popover(item:content:): @MainActor func popover<Item, Conte
 swift.method AnyView.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method AnyView.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method AnyView.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method AnyView.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method AnyView.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method AnyView.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method AnyView.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method AnyView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -2452,6 +2456,8 @@ swift.method Button.role(_:): @MainActor func role(_ role: ButtonRole) -> Button
 swift.method Button.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Button.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Button.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Button.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Button.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -2657,6 +2663,8 @@ swift.method Canvas.popover(item:content:): @MainActor func popover<Item, Conten
 swift.method Canvas.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Canvas.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Canvas.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Canvas.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Canvas.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Canvas.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Canvas.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Canvas.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -2860,6 +2868,8 @@ swift.method Capsule.popover(item:content:): @MainActor func popover<Item, Conte
 swift.method Capsule.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Capsule.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Capsule.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Capsule.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Capsule.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -3060,6 +3070,8 @@ swift.method CheckBox.popover(item:content:): @MainActor func popover<Item, Cont
 swift.method CheckBox.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method CheckBox.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method CheckBox.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method CheckBox.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method CheckBox.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method CheckBox.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method CheckBox.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method CheckBox.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -3272,6 +3284,8 @@ swift.method ColorPicker.popover(item:content:): @MainActor func popover<Item, C
 swift.method ColorPicker.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method ColorPicker.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ColorPicker.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method ColorPicker.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method ColorPicker.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method ColorPicker.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method ColorPicker.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method ColorPicker.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -3494,6 +3508,8 @@ swift.method DatePicker.popover(item:content:): @MainActor func popover<Item, Co
 swift.method DatePicker.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method DatePicker.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method DatePicker.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method DatePicker.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method DatePicker.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method DatePicker.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method DatePicker.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method DatePicker.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -3688,6 +3704,8 @@ swift.method DebugInspector.popover(item:content:): @MainActor func popover<Item
 swift.method DebugInspector.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspector.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspector.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method DebugInspector.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method DebugInspector.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method DebugInspector.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method DebugInspector.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspector.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -3874,6 +3892,8 @@ swift.method DebugInspectorButton.popover(item:content:): @MainActor func popove
 swift.method DebugInspectorButton.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspectorButton.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspectorButton.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method DebugInspectorButton.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method DebugInspectorButton.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method DebugInspectorButton.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method DebugInspectorButton.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspectorButton.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -4095,6 +4115,8 @@ swift.method Either.rotationX(_:): @MainActor func rotationX(_ state: Binding<Do
 swift.method Either.rotationX(_:): @MainActor func rotationX(_ value: Double) -> Self.Modified
 swift.method Either.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
 swift.method Either.rotationY(_:): @MainActor func rotationY(_ value: Double) -> Self.Modified
+swift.method Either.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Either.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Either.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Either.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Either.scale(_:): @MainActor func scale(_ value: Double) -> Self.Modified
@@ -4305,6 +4327,8 @@ swift.method Ellipse.popover(item:content:): @MainActor func popover<Item, Conte
 swift.method Ellipse.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Ellipse.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Ellipse.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Ellipse.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Ellipse.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -4501,6 +4525,8 @@ swift.method Fill.popover(item:content:): @MainActor func popover<Item, Content>
 swift.method Fill.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Fill.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Fill.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Fill.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Fill.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Fill.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Fill.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Fill.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -4723,6 +4749,8 @@ swift.method GalleryView.release(_:): @MainActor func release(_ release: Interac
 swift.method GalleryView.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method GalleryView.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method GalleryView.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method GalleryView.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method GalleryView.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method GalleryView.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method GalleryView.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method GalleryView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -4910,6 +4938,8 @@ swift.method GeometryReader.popover(item:content:): @MainActor func popover<Item
 swift.method GeometryReader.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method GeometryReader.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method GeometryReader.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method GeometryReader.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method GeometryReader.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method GeometryReader.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method GeometryReader.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method GeometryReader.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -5116,6 +5146,8 @@ swift.method Grid.rotationX(_:): @MainActor func rotationX(_ state: Binding<Doub
 swift.method Grid.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
 swift.method Grid.rowSpacing(_:): @MainActor func rowSpacing(_ state: Binding<Double>) -> Grid.Modified
 swift.method Grid.rows(_:): @MainActor func rows(_ runs: GridTracks...) -> Self.Modified
+swift.method Grid.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Grid.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Grid.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Grid.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Grid.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -5311,6 +5343,8 @@ swift.method Group.popover(item:content:): @MainActor func popover<Item, Content
 swift.method Group.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Group.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Group.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Group.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Group.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Group.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Group.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Group.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -5513,6 +5547,8 @@ swift.method HStack.rotation(_:): @MainActor func rotation(_ state: Binding<Doub
 swift.method HStack.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method HStack.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
 swift.method HStack.rowSpacing(_:): @MainActor func rowSpacing(_ state: Binding<Double>) -> HStack.Modified
+swift.method HStack.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method HStack.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method HStack.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method HStack.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method HStack.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -5715,6 +5751,8 @@ swift.method Image.popover(item:content:): @MainActor func popover<Item, Content
 swift.method Image.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Image.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Image.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Image.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Image.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Image.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Image.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Image.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -5938,6 +5976,8 @@ swift.method ItemsView.popover(item:content:): @MainActor func popover<Item, Con
 swift.method ItemsView.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method ItemsView.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ItemsView.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method ItemsView.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method ItemsView.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method ItemsView.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method ItemsView.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method ItemsView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -6162,6 +6202,8 @@ swift.method Line.popover(item:content:): @MainActor func popover<Item, Content>
 swift.method Line.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Line.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Line.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Line.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Line.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -6366,6 +6408,8 @@ swift.method Link.popover(item:content:): @MainActor func popover<Item, Content>
 swift.method Link.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Link.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Link.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Link.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Link.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -6577,6 +6621,8 @@ swift.method Map.popover(item:content:): @MainActor func popover<Item, Content>(
 swift.method Map.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Map.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Map.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Map.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Map.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Map.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Map.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Map.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -6832,6 +6878,8 @@ swift.method ModifiedContent.popover(item:content:): @MainActor func popover<Ite
 swift.method ModifiedContent.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method ModifiedContent.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ModifiedContent.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method ModifiedContent.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method ModifiedContent.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method ModifiedContent.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method ModifiedContent.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method ModifiedContent.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -7041,6 +7089,8 @@ swift.method MotionLayout.popover(item:content:): @MainActor func popover<Item, 
 swift.method MotionLayout.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method MotionLayout.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method MotionLayout.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method MotionLayout.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method MotionLayout.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method MotionLayout.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method MotionLayout.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method MotionLayout.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -7251,6 +7301,8 @@ swift.method NavigationStack.popover(item:content:): @MainActor func popover<Ite
 swift.method NavigationStack.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method NavigationStack.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method NavigationStack.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method NavigationStack.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method NavigationStack.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method NavigationStack.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method NavigationStack.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method NavigationStack.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -7461,6 +7513,8 @@ swift.method Path.popover(item:content:): @MainActor func popover<Item, Content>
 swift.method Path.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Path.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Path.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Path.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Path.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -7677,6 +7731,8 @@ swift.method Picker.presentation(_:): @MainActor func presentation(_ value: Pick
 swift.method Picker.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Picker.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Picker.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Picker.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Picker.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Picker.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Picker.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Picker.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -7890,6 +7946,8 @@ swift.method Polygon.popover(item:content:): @MainActor func popover<Item, Conte
 swift.method Polygon.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Polygon.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Polygon.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Polygon.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Polygon.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -8097,6 +8155,8 @@ swift.method Polyline.popover(item:content:): @MainActor func popover<Item, Cont
 swift.method Polyline.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Polyline.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Polyline.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Polyline.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Polyline.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -8311,6 +8371,8 @@ swift.method PositionDots.position(_:): @MainActor func position(_ value: Int) -
 swift.method PositionDots.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method PositionDots.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method PositionDots.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method PositionDots.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method PositionDots.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -8508,6 +8570,8 @@ swift.method ProgressBar.popover(item:content:): @MainActor func popover<Item, C
 swift.method ProgressBar.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method ProgressBar.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ProgressBar.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method ProgressBar.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method ProgressBar.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method ProgressBar.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method ProgressBar.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method ProgressBar.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -8723,6 +8787,8 @@ swift.method Rectangle.popover(item:content:): @MainActor func popover<Item, Con
 swift.method Rectangle.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Rectangle.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Rectangle.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Rectangle.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Rectangle.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -8946,6 +9012,8 @@ swift.method ScrollView.popover(item:content:): @MainActor func popover<Item, Co
 swift.method ScrollView.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method ScrollView.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method ScrollView.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method ScrollView.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method ScrollView.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -9171,6 +9239,8 @@ swift.method SearchField.popover(item:content:): @MainActor func popover<Item, C
 swift.method SearchField.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method SearchField.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method SearchField.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method SearchField.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method SearchField.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -9374,6 +9444,8 @@ swift.method Separator.popover(item:content:): @MainActor func popover<Item, Con
 swift.method Separator.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Separator.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Separator.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Separator.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Separator.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Separator.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Separator.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Separator.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -9593,6 +9665,8 @@ swift.method Slider.popover(item:content:): @MainActor func popover<Item, Conten
 swift.method Slider.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Slider.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Slider.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Slider.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Slider.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Slider.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Slider.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Slider.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -9787,6 +9861,8 @@ swift.method Space.popover(item:content:): @MainActor func popover<Item, Content
 swift.method Space.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Space.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Space.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Space.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Space.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Space.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Space.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Space.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -9981,6 +10057,8 @@ swift.method Spinner.popover(item:content:): @MainActor func popover<Item, Conte
 swift.method Spinner.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Spinner.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Spinner.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Spinner.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Spinner.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -10180,6 +10258,8 @@ swift.method SplitView.popover(item:content:): @MainActor func popover<Item, Con
 swift.method SplitView.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method SplitView.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method SplitView.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method SplitView.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -10398,6 +10478,8 @@ swift.method Stepper.popover(item:content:): @MainActor func popover<Item, Conte
 swift.method Stepper.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Stepper.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Stepper.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Stepper.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Stepper.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Stepper.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Stepper.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Stepper.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -10743,6 +10825,8 @@ swift.method Switch.popover(item:content:): @MainActor func popover<Item, Conten
 swift.method Switch.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Switch.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Switch.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Switch.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Switch.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Switch.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Switch.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Switch.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -10944,6 +11028,8 @@ swift.method TabView.popover(item:content:): @MainActor func popover<Item, Conte
 swift.method TabView.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method TabView.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method TabView.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method TabView.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method TabView.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method TabView.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method TabView.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method TabView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -11151,6 +11237,8 @@ swift.method Text.popover(item:content:): @MainActor func popover<Item, Content>
 swift.method Text.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Text.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Text.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method Text.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method Text.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -11380,6 +11468,8 @@ swift.method TextEditor.popover(item:content:): @MainActor func popover<Item, Co
 swift.method TextEditor.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method TextEditor.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method TextEditor.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method TextEditor.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method TextEditor.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -11607,6 +11697,8 @@ swift.method TextField.popover(item:content:): @MainActor func popover<Item, Con
 swift.method TextField.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method TextField.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method TextField.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method TextField.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method TextField.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -11884,6 +11976,8 @@ swift.method TimePicker.popover(item:content:): @MainActor func popover<Item, Co
 swift.method TimePicker.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method TimePicker.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method TimePicker.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method TimePicker.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method TimePicker.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method TimePicker.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method TimePicker.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method TimePicker.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -12200,6 +12294,8 @@ swift.method VStack.popover(item:content:): @MainActor func popover<Item, Conten
 swift.method VStack.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method VStack.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method VStack.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method VStack.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method VStack.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method VStack.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method VStack.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method VStack.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -12406,6 +12502,8 @@ swift.method VisualElement.pivotY(_:): @MainActor func pivotY(_ state: Binding<D
 swift.method VisualElement.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method VisualElement.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method VisualElement.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method VisualElement.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method VisualElement.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method VisualElement.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method VisualElement.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method VisualElement.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -12629,6 +12727,8 @@ swift.method WebView.popover(item:content:): @MainActor func popover<Item, Conte
 swift.method WebView.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method WebView.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method WebView.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method WebView.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method WebView.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method WebView.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method WebView.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method WebView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
@@ -12855,6 +12955,8 @@ swift.method ZStack.popover(item:content:): @MainActor func popover<Item, Conten
 swift.method ZStack.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method ZStack.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method ZStack.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : StateValue
 swift.method ZStack.samples(_:into:_:): @MainActor func samples<Value>(_ source: Journey<Value>, into target: Binding<Value>, _ cadence: Cadence) -> Self.Modified where Value : Walked
 swift.method ZStack.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified

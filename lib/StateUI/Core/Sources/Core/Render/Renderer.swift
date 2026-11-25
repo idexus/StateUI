@@ -475,7 +475,7 @@ public final class Renderer {
 
         let message = HostRender(
             generation: generation, complete: describeAll, root: patch, returnsAs: differ.departures.returned,
-            changes: takeChanges(), stops: moves.stops)
+            changes: takeChanges(), stops: moves.stops, reads: takeReads(whole: describeAll))
 
         // A render the inspector's own state alone caused is not kept, whichever road
         // it took.

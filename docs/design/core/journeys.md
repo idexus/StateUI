@@ -439,6 +439,67 @@ know it weakly and the element (`RenderedNode.readings`) holds it: one whose
 element left is never taken. A reading into its own source, or into a state
 its source goes back to, is refused: it would feed itself.
 
+## A reading of what a view shows
+
+`.samples(\.value) { … }` and `.samples(\.width, into: $shown)` read one
+property of one view as the host shows it - a state's value on its way, a
+movement sent through the view's aim, what a native control holds within its
+own limits. The key is a key of `PresentationKeys`, and it reads back what the
+property holds into the value's own type (`MovingKey.reading`).
+
+```text
+  .samples(key, cadence) { … }           a ReadDeclaration on the node: the property, the
+                                         cadence, what one delivery does
+      |  the differ: one ShownReading a declaration, held by the element (RenderedNode.shown);
+      |  the standing one is kept where the same property is read at the same rate in the
+      |  same place into the same receiver - its window, and what it last delivered
+      v
+  HostRender.reads                       every (place, property) read, the whole set, said
+                                         where it changed and by every complete message
+      |
+      |  the host, once a frame is shown or a render applied: HostBoundary.shown(value,
+      |  of: property, at: place) for each value that is not what it last told
+      v
+  ShownReading.tell                      noted with the board (CycleBoard.sampled), taken at
+                                         applied(at:) by its window - now, or booked
+```
+
+The reading is no part of the element's patch and no member of a contract: it
+crosses as a list on the render, as a movement's stop does, so a view that is
+read costs its patch nothing and a view that is not costs a frame nothing. It
+is not a state driving the property either - nothing of it stands in `driven`,
+so a movement sent to the property still finds its own road.
+
+Why the host tells at all: the core hears a state's lanes every frame, but
+not a described property a movement moves - it hears only how that ends - and
+not what a native control makes of a value: a scroller sent past its reach
+stands at its end, and the reading says the end while the state keeps where
+it was sent.
+
+A value told is delivered where it is not the value delivered last, by the
+reading's own window ([readings](#readings)); the closure a render hands in
+replaces the one before it, and the window stands.
+
+One `ShownReading` is one observation: a property, a rate, and where it is
+read into.
+
+```text
+  the same property, rate and        the standing observation: its window and what it last
+  receiver, in the same place        delivered are kept
+  another state named by `into:`,    a new observation, which begins with what the one before it
+  another rate                       was told - the view shows what it showed, so the host says
+                                     nothing again - taken with the next frame shown, at rest too
+  the reading written no more,       the observation has ended (`end()`): what waited for its
+  its view gone                      frame or its window is delivered to nobody
+  the view shows nothing of the      told as `.nothing`: what waited is let go, nothing is
+  property (a width left to the      delivered and no window begins; a state read into keeps its
+  layout)                            last reading
+```
+
+A closure is the receiver its place in the view says; a state read into is
+the receiver its field says (`FieldIdentity`), so a state that comes to hold
+another model is another receiver.
+
 ## Conversions
 
 `$volume.convert { $0 * 100 }` is a second state whose destination is worked

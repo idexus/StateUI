@@ -22,6 +22,13 @@ extension PresentationKeys where Target: ParameterLayout & VisualElement {
     public var parameters: MovingKey<Target.Parameters> {
         MovingKey(MotionLayoutContract.parameters) { parameters in
             Target.Parameters.axes.map { parameters[keyPath: $0] }
+        } shown: { numbers in
+            let axes = Target.Parameters.axes
+            guard numbers.count == axes.count else { return nil }
+
+            var parameters = Target.Parameters()
+            for (axis, number) in zip(axes, numbers) { parameters[keyPath: axis] = number }
+            return parameters
         }
     }
 }

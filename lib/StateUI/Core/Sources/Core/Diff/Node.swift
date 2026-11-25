@@ -264,6 +264,10 @@ public struct Node {
     /// element's key. It takes no part in matching and never crosses.
     var aim: AimBox?
 
+    /// The readings of what the view shows asked for with `.samples(key…)`, in the order written: the host is told
+    /// which properties are read, never the readings themselves (ShownReading.swift).
+    var reads: [ReadDeclaration] = []
+
     /// The readings asked for with `.samples(_:into:_:)`, for the differ to put on
     /// the values they read. Never crosses (Sampling.swift).
     var samples: [(source: JourneyConsumer, into: ObjectIdentifier, cadence: Cadence, take: @MainActor () -> Void)] = []
