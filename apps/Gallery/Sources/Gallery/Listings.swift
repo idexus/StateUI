@@ -538,78 +538,87 @@ enum Listings {
         """#,
         "AnimatedPropertySample": #"""
         // Sources/Samples/Animation/AnimatedPropertySample.swift
-        @Aim(ZStack.self) private var panel
-        @Aim(Text.self) private var caption
+        /// How the panel and its caption look: five values a button may move,
+        /// each on its own.
+        struct Look {
+            var background = AppColors.lineDark
+            var height = 90.0
+            var padding = Insets(16)
+            var textColor = AppColors.ink
+            var fontSize = 17.0
+        }
+
+        @State private var look = Look()   // handed on field by field: no reader
 
         var body: some View {
             VStack {
-                // No state stands behind the panel or the caption: a button
-                // moves a property of the view itself through its aim, so this
-                // stands at one build while five of them travel.
+                // Each view is handed a FIELD of the state, `$look.height`, and a
+                // binding makes no reader: this stands at one build while five
+                // of them travel. A button moves a field through its channel.
                 DebugInfoLabel()
 
                 ZStack {
                     Grid {
-                        // What a movement starts from is what the view says.
                         Text("A property, carried")
-                            .fontSize(17)
-                            .textColor(AppColors.ink)
+                            .fontSize($look.fontSize)
+                            .textColor($look.textColor)
                             .horizontalAlignment(.center)
                             .verticalAlignment(.center)
-                            .aim(caption)
                     }
                 }
                 .style(.card)
-                .background(AppColors.lineDark)
-                .padding(Insets(16))
-                .height(90)
+                .background($look.background)
+                .padding($look.padding)
+                .height($look.height)
                 .stroke(.transparent)
-                .aim(panel)
 
                 HStack {
                     button("Color") {
-                        let color = try panel.move(
-                            \.background, to: .color(AppColors.swiftOrangeDeep), .eased(.milliseconds(500)))
+                        guard let background = $look.background.motionChannel else { return }
+                        let color = try background.move(to: AppColors.swiftOrangeDeep, .eased(.milliseconds(500)))
                         guard case .reached = try await color.result() else { return }
 
                         // The caption sits on the violet field inside the panel
                         // rather than on the panel itself, so what it goes to is
                         // white, the color that reads on that field.
-                        try caption.move(\.textColor, to: AppColors.white, .eased(.milliseconds(500)))
+                        try $look.textColor.motionChannel?.move(to: AppColors.white, .eased(.milliseconds(500)))
                     }
 
                     button("Size") {
-                        try panel.move(\.height, to: 160, .eased(.milliseconds(900), curve: .cubicInOut))
+                        try $look.height.motionChannel?.move(to: 160, .eased(.milliseconds(900), curve: .cubicInOut))
                     }
 
                     button("Padding") {
-                        let out = try panel.move(\.padding, to: Insets(48), .eased(.milliseconds(400)))
+                        guard let padding = $look.padding.motionChannel else { return }
+                        let out = try padding.move(to: Insets(48), .eased(.milliseconds(400)))
                         guard case .reached = try await out.result() else { return }
 
-                        try panel.move(\.padding, to: Insets(16), .eased(.milliseconds(400)))
+                        try padding.move(to: Insets(16), .eased(.milliseconds(400)))
                     }
                 }
                 .horizontalAlignment(.center)
 
                 HStack {
                     button("Text size") {
-                        let grown = try caption.move(\.fontSize, to: 28, .eased(.milliseconds(400)))
+                        guard let size = $look.fontSize.motionChannel else { return }
+                        let grown = try size.move(to: 28, .eased(.milliseconds(400)))
                         guard case .reached = try await grown.result() else { return }
 
-                        try caption.move(\.fontSize, to: 17, .eased(.milliseconds(400), curve: .cubicIn))
+                        try size.move(to: 17, .eased(.milliseconds(400), curve: .cubicIn))
                     }
 
-                    // Where the panel stands as this is pressed is where it stays.
+                    // Where the panel stands as this is pressed is where it
+                    // stays, and the height the state holds from then on.
                     Button("Stop")
-                        .onClicked { try panel.stop(\.height) }
+                        .onClicked { try $look.height.motionChannel?.stop() }
 
                     button("Back") {
                         // EVERYTHING THE OTHER BUTTONS LEAVE CHANGED - the height
                         // and the two colors. The padding and the text size send
                         // themselves back, so there is nothing here for them.
-                        try panel.move(\.height, to: 90, .eased(.milliseconds(400), curve: .cubicInOut))
-                        try panel.move(\.background, to: .color(AppColors.lineDark), .eased(.milliseconds(400)))
-                        try caption.move(\.textColor, to: AppColors.ink, .eased(.milliseconds(400)))
+                        try $look.height.motionChannel?.move(to: 90, .eased(.milliseconds(400), curve: .cubicInOut))
+                        try $look.background.motionChannel?.move(to: AppColors.lineDark, .eased(.milliseconds(400)))
+                        try $look.textColor.motionChannel?.move(to: AppColors.ink, .eased(.milliseconds(400)))
                     }
                 }
                 .horizontalAlignment(.center)
@@ -3639,20 +3648,22 @@ enum Listings {
                 .horizontalAlignment(.start)
 
                 HStack {
+                    // A command goes to the width's channel, which is there
+                    // while the bar shows the width.
                     Button("Grow")
                         .onClicked {
-                            $width.journey.move(to: 300, .eased(.milliseconds(1600)))
+                            try $width.motionChannel?.move(to: 300, .eased(.milliseconds(1600)))
                         }
 
                     Button("Shrink")
                         .onClicked {
-                            $width.journey.move(to: 60, .eased(.milliseconds(1600), curve: .cubicIn))
+                            try $width.motionChannel?.move(to: 60, .eased(.milliseconds(1600), curve: .cubicIn))
                         }
 
-                    // Stopping leaves the value where it stands, and the
-                    // destination is mirrored onto it - so both readings agree again.
+                    // Stopping leaves the value where it stands, and the state
+                    // takes that as where it is going - so both readings agree again.
                     Button("Stop")
-                        .onClicked { $width.journey.stop() }
+                        .onClicked { try $width.motionChannel?.stop() }
                 }
             }
         }
@@ -5737,10 +5748,8 @@ enum Listings {
         /// The icon the hand holds, lifted: larger, so the hand knows it has it.
         @State private var lifted: String?
 
-        /// The room the boards stand in, as the host feeds it - no body reads it -
-        /// and the grid it fits, which the body reads: a new grid is a new
-        /// description, and every icon travels to its new place.
-        @State private var room = Rect.zero
+        /// The grid the boards' room fits, which the body reads: a new grid is a
+        /// new description, and every icon travels to its new place.
         @State private var fit = Fit()
 
         /// The icon whose app is open, by its name.
@@ -5790,7 +5799,7 @@ enum Listings {
                             if let over = drag.over, let place = icons.firstIndex(where: { $0.name == over }) { move(drag.id, to: place) }
                             // At an edge, standing there or pushed against it fast, the board turns.
                             if drag.still >= .milliseconds(500) || Self.pushes(drag) {
-                                turn(at: drag.at, in: drag.room, of: boards)
+                                try turn(at: drag.at, in: drag.room, of: boards)
                             }
                         }
                     }
@@ -5798,9 +5807,9 @@ enum Listings {
                 .gridRow(0)
                 .clipsContent(true)
                 // THE GRID THE ROOM FITS: a turned phone or a window grown or
-                // shrunk moves icons to other boards, or makes them larger.
-                .frame(into: $room)
-                .engine(following: $room) { _ in fitted() }
+                // shrunk moves icons to other boards, or makes them larger. The
+                // room is heard as it is laid out, and no body reads it.
+                .onFrameChanged { try fitted(to: $0) }
 
                 // THE DOTS wear the same parameters - one state, so one motion: they go
                 // with the hand and with every throw, no body read of it.
@@ -5824,15 +5833,23 @@ enum Listings {
             .rows(.fill, .automatic)
         }
 
-        /// The grid the room fits now, written where it changed - the board in
-        /// front the one that shows most of what it showed, at once, as the
-        /// icons travel to their new places.
-        private func fitted() {
+        /// The grid `room` fits, written where it changed - the board in front
+        /// the one that shows most of what it showed, at once, as the icons
+        /// travel to their new places.
+        private func fitted(to room: Rect) throws {
             let now = Fit.of(room)
             guard now != fit else { return }
             let showing = now.board(showing: Int(board.rounded()), of: fit, count: icons.count)
             fit = now
-            if Double(showing) != board { $board.journey.snap(to: Double(showing)) }
+            guard Double(showing) != board else { return }
+
+            // Put there at once where the boards are shown - no travel between
+            // two grids - and a plain write where nothing shows them yet.
+            if let channel = $board.motionChannel {
+                try channel.move(to: Double(showing), .none)
+            } else {
+                board = Double(showing)
+            }
         }
 
         /// The icon `name` taken out of its place and put at `slot`: a new order, which
@@ -5850,10 +5867,10 @@ enum Listings {
 
         /// The board on the side of the room `point` stands at the edge of, if
         /// there is one that way.
-        private func turn(at point: Point, in room: Rect, of boards: Int) {
+        private func turn(at point: Point, in room: Rect, of boards: Int) throws {
             let page = Int(board.rounded())
-            if point.x > room.width - 24, page < boards - 1 { $board.journey.move(to: Double(page + 1)) }
-            if point.x < 24, page > 0 { $board.journey.move(to: Double(page - 1)) }
+            if point.x > room.width - 24, page < boards - 1 { try $board.motionChannel?.move(to: Double(page + 1)) }
+            if point.x < 24, page > 0 { try $board.motionChannel?.move(to: Double(page - 1)) }
         }
 
         /// Where the icon at `slot` stands: on its board, in its row and column
@@ -5954,7 +5971,7 @@ enum Listings {
                         .verticalAlignment(.end)
                         .transition(HomeScreenSample.landing)
                         .motion(HomeScreenSample.late)
-                        .onPanUpdated { pan in pulled(pan) }
+                        .onPanUpdated { pan in try pulled(pan) }
                         .onTapped { opened = nil }
                     }
                     .transitionID(icon.name)
@@ -5973,15 +5990,15 @@ enum Listings {
             /// The hand on the app's bar: the app follows it, smaller the farther
             /// up; let go high enough, or thrown up, it closes; let go lower, it
             /// goes back.
-            private func pulled(_ pan: PanUpdate) {
+            private func pulled(_ pan: PanUpdate) throws {
                 switch pan.phase {
                 case .began:
                     break
                 case .changed:
                     let lift = min(pan.total.y, 0)
-                    $x.journey.move(to: pan.total.x, HomeScreenSample.following)
-                    $y.journey.move(to: lift, HomeScreenSample.following)
-                    $size.journey.move(to: max(0.4, 1 + lift / 450), HomeScreenSample.following)
+                    try $x.motionChannel?.move(to: pan.total.x, HomeScreenSample.following)
+                    try $y.motionChannel?.move(to: lift, HomeScreenSample.following)
+                    try $size.motionChannel?.move(to: max(0.4, 1 + lift / 450), HomeScreenSample.following)
                 case .ended where pan.total.y < -120 || pan.velocity.y < -800:
                     opened = nil
                 default:
@@ -9481,16 +9498,12 @@ enum Listings {
             /// below reads it.
             @Binding var offset: Point
 
-            /// The aim on this column's strip, which the buttons scroll it through.
-            let strip: Aim<ScrollView>
-
             var body: some View {
                 Grid {
                     columnTitle("DESCRIBED")
 
                     numberedLines()
                         .scrollOffset($offset)
-                        .aim(strip)
                         .gridRow(1)
 
                     // THE GET. Reading where the scroller stands here is what makes
@@ -9518,9 +9531,6 @@ enum Listings {
             /// Handed to the scroller, as the column before.
             @Binding var offset: Point
 
-            /// The aim on this column's strip.
-            let strip: Aim<ScrollView>
-
             /// Where the value had got to when the reading was taken. An ordinary
             /// state, so the get below is a get like any other.
             let shown: Point
@@ -9531,7 +9541,6 @@ enum Listings {
 
                     numberedLines()
                         .scrollOffset($offset)
-                        .aim(strip)
                         .gridRow(1)
 
                     // The same get as the column before, over the SAMPLE rather than
@@ -9559,9 +9568,6 @@ enum Listings {
             /// Handed to the scroller and, as its journey, to the engine; read by nobody.
             @Binding var offset: Point
 
-            /// The aim on this column's strip.
-            let strip: Aim<ScrollView>
-
             /// The words the engine writes and the host shows.
             @State private var down = "0 down"
 
@@ -9571,7 +9577,6 @@ enum Listings {
 
                     numberedLines()
                         .scrollOffset($offset)
-                        .aim(strip)
                         .gridRow(1)
 
                     // NO GET. The engine writes a state the host shows, so the reading
@@ -9610,27 +9615,22 @@ enum Listings {
 
         @State private var driven = Point.zero
 
-        /// An aim per strip: what the buttons scroll each one through.
-        @Aim(ScrollView.self) private var describedStrip
-        @Aim(ScrollView.self) private var pacedStrip
-        @Aim(ScrollView.self) private var drivenStrip
-
         var body: some View {
             Grid {
                 // THREE IDENTICAL STRIPS over three states. What differs is where
                 // each column's reading comes from, and the count under it is
                 // what that costs - drag them and watch.
                 Grid {
-                    DescribedOffset(offset: $described, strip: describedStrip)
+                    DescribedOffset(offset: $described)
 
                     // THE READING IS ASKED FOR WHERE IT IS SHOWN, and it is a
                     // reading of where the value HAS GOT TO - which the state
                     // itself never says, standing at its destination.
-                    PacedOffset(offset: $paced, strip: pacedStrip, shown: pacedShown)
+                    PacedOffset(offset: $paced, shown: pacedShown)
                         .samples($paced.journey, into: $pacedShown, .every(.milliseconds(100)))
                         .gridColumn(1)
 
-                    DrivenOffset(offset: $driven, strip: drivenStrip)
+                    DrivenOffset(offset: $driven)
                         .gridColumn(2)
                 }
                 .columns(.fill, .fill, .fill)
@@ -9651,15 +9651,17 @@ enum Listings {
 
         /// Scrolls all three strips to the same offset, one after another.
         ///
-        /// Each strip is sent through its aim, and the movement's result is
-        /// awaited: it answers when the glide has FINISHED, so the three strips
-        /// move in turn rather than together - which is what `await` on a
-        /// movement's `result()` means, said on the screen.
+        /// Each offset is sent through its channel - asked for as its turn
+        /// comes - and the movement's result is awaited: it answers when the
+        /// glide has FINISHED, so the three strips move in turn rather than
+        /// together, and a strip taken on its way ends the round.
         ///
         /// - Parameter y: how far down each strip is sent.
         private func move(to y: Double) async throws {
-            for strip in [describedStrip, pacedStrip, drivenStrip] {
-                try await strip.move(\.scrollOffset, to: Point(x: 0, y: y), .eased(.milliseconds(300))).result()
+            for offset in [$described, $paced, $driven] {
+                guard let channel = offset.motionChannel else { return }
+                let glide = try channel.move(to: Point(x: 0, y: y), .eased(.milliseconds(300)))
+                guard case .reached = try await glide.result() else { return }
             }
         }
         """#,

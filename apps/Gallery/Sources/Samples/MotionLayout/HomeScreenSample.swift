@@ -93,10 +93,8 @@ struct HomeScreenSample: SampleContent, ExampleContent {
     /// The icon the hand holds, lifted: larger, so the hand knows it has it.
     @State private var lifted: String?
 
-    /// The room the boards stand in, as the host feeds it - no body reads it -
-    /// and the grid it fits, which the body reads: a new grid is a new
-    /// description, and every icon travels to its new place.
-    @State private var room = Rect.zero
+    /// The grid the boards' room fits, which the body reads: a new grid is a
+    /// new description, and every icon travels to its new place.
     @State private var fit = Fit()
 
     /// The icon whose app is open, by its name.
@@ -155,7 +153,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                         if let over = drag.over, let place = icons.firstIndex(where: { $0.name == over }) { move(drag.id, to: place) }
                         // At an edge, standing there or pushed against it fast, the board turns.
                         if drag.still >= .milliseconds(500) || Self.pushes(drag) {
-                            turn(at: drag.at, in: drag.room, of: boards)
+                            try turn(at: drag.at, in: drag.room, of: boards)
                         }
                     }
                 }
@@ -163,9 +161,9 @@ struct HomeScreenSample: SampleContent, ExampleContent {
             .gridRow(0)
             .clipsContent(true)
             // THE GRID THE ROOM FITS: a turned phone or a window grown or
-            // shrunk moves icons to other boards, or makes them larger.
-            .frame(into: $room)
-            .engine(following: $room) { _ in fitted() }
+            // shrunk moves icons to other boards, or makes them larger. The
+            // room is heard as it is laid out, and no body reads it.
+            .onFrameChanged { try fitted(to: $0) }
 
             // THE DOTS wear the same parameters - one state, so one motion: they go
             // with the hand and with every throw, no body read of it.
@@ -191,15 +189,23 @@ struct HomeScreenSample: SampleContent, ExampleContent {
         .rowSpacing(8)
     }
 
-    /// The grid the room fits now, written where it changed - the board in
-    /// front the one that shows most of what it showed, at once, as the
-    /// icons travel to their new places.
-    private func fitted() {
+    /// The grid `room` fits, written where it changed - the board in front
+    /// the one that shows most of what it showed, at once, as the icons
+    /// travel to their new places.
+    private func fitted(to room: Rect) throws {
         let now = Fit.of(room)
         guard now != fit else { return }
         let showing = now.board(showing: Int(board.rounded()), of: fit, count: icons.count)
         fit = now
-        if Double(showing) != board { $board.journey.snap(to: Double(showing)) }
+        guard Double(showing) != board else { return }
+
+        // Put there at once where the boards are shown - no travel between
+        // two grids - and a plain write where nothing shows them yet.
+        if let channel = $board.motionChannel {
+            try channel.move(to: Double(showing), .none)
+        } else {
+            board = Double(showing)
+        }
     }
 
     /// The icon `name` taken out of its place and put at `slot`: a new order, which
@@ -217,10 +223,10 @@ struct HomeScreenSample: SampleContent, ExampleContent {
 
     /// The board on the side of the room `point` stands at the edge of, if
     /// there is one that way.
-    private func turn(at point: Point, in room: Rect, of boards: Int) {
+    private func turn(at point: Point, in room: Rect, of boards: Int) throws {
         let page = Int(board.rounded())
-        if point.x > room.width - 24, page < boards - 1 { $board.journey.move(to: Double(page + 1)) }
-        if point.x < 24, page > 0 { $board.journey.move(to: Double(page - 1)) }
+        if point.x > room.width - 24, page < boards - 1 { try $board.motionChannel?.move(to: Double(page + 1)) }
+        if point.x < 24, page > 0 { try $board.motionChannel?.move(to: Double(page - 1)) }
     }
 
     /// Where the icon at `slot` stands: on its board, in its row and column
@@ -326,7 +332,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                     .verticalAlignment(.end)
                     .transition(HomeScreenSample.landing)
                     .motion(HomeScreenSample.late)
-                    .onPanUpdated { pan in pulled(pan) }
+                    .onPanUpdated { pan in try pulled(pan) }
                     .onTapped { opened = nil }
                     .accessibilityIdentifier("home.app.bar")
                 }
@@ -349,15 +355,15 @@ struct HomeScreenSample: SampleContent, ExampleContent {
         /// The hand on the app's bar: the app follows it, smaller the farther
         /// up; let go high enough, or thrown up, it closes; let go lower, it
         /// goes back.
-        private func pulled(_ pan: PanUpdate) {
+        private func pulled(_ pan: PanUpdate) throws {
             switch pan.phase {
             case .began:
                 break
             case .changed:
                 let lift = min(pan.total.y, 0)
-                $x.journey.move(to: pan.total.x, HomeScreenSample.following)
-                $y.journey.move(to: lift, HomeScreenSample.following)
-                $size.journey.move(to: max(0.4, 1 + lift / 450), HomeScreenSample.following)
+                try $x.motionChannel?.move(to: pan.total.x, HomeScreenSample.following)
+                try $y.motionChannel?.move(to: lift, HomeScreenSample.following)
+                try $size.motionChannel?.move(to: max(0.4, 1 + lift / 450), HomeScreenSample.following)
             case .ended where pan.total.y < -120 || pan.velocity.y < -800:
                 opened = nil
             default:

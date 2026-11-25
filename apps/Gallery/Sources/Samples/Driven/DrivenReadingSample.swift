@@ -71,20 +71,22 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
             .horizontalAlignment(.start)
 
             HStack {
+                // A command goes to the width's channel, which is there
+                // while the bar shows the width.
                 Button("Grow")
                     .onClicked {
-                        $width.journey.move(to: 300, .eased(.milliseconds(1600)))
+                        try $width.motionChannel?.move(to: 300, .eased(.milliseconds(1600)))
                     }
 
                 Button("Shrink")
                     .onClicked {
-                        $width.journey.move(to: 60, .eased(.milliseconds(1600), curve: .cubicIn))
+                        try $width.motionChannel?.move(to: 60, .eased(.milliseconds(1600), curve: .cubicIn))
                     }
 
-                // Stopping leaves the value where it stands, and the
-                // destination is mirrored onto it - so both readings agree again.
+                // Stopping leaves the value where it stands, and the state
+                // takes that as where it is going - so both readings agree again.
                 Button("Stop")
-                    .onClicked { $width.journey.stop() }
+                    .onClicked { try $width.motionChannel?.stop() }
             }
             .spacing(10)
         }
