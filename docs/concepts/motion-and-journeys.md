@@ -430,7 +430,8 @@ is the same stop, and it throws where the state will not stand there:
 | the state is at rest | nothing is written |
 | the state refuses the value it stands at | throws, and the movement goes on |
 | the state is a conversion's result | its sources take what the stopped value makes of them by `back:`; with none it throws, and the movement goes on |
-| a movement was sent in the same turn | it never begins, and ends `.stopped` |
+| a movement was sent just before it, in the same turn | that movement never begins, and ends `.stopped` |
+| a movement is sent just after it, in the same turn | it sets out from where the views stood, and ends as it arrives |
 
 ## A throw
 

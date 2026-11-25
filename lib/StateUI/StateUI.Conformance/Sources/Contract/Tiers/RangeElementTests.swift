@@ -154,6 +154,41 @@
                 s.turn()
                 s.expect(heard.values, [], "no frame of the movement was heard as the user's")
             },
+            ConformanceCase("Slider.aThumbOnAnAxisOfParametersIsThatAxis", proves: [
+                Covered(RangeElementContract.value, on: SliderContract.self), Covered(RangeElementContract.valueChanged, on: SliderContract.self),
+            ], needs: [
+                Covered(MotionLayoutContract.parameters), Covered(ClickElementContract.clicked, on: ButtonContract.self),
+            ]) { s in
+                let clock = TestClock()
+                let lens = State(wrappedValue: Lens(turn: 1, zoom: 2))
+                let moves = Received<Double>()
+                s.start(clock: clock) {
+                    VStack {
+                        MotionLayout([1], parameters: lens.projectedValue) { Text("\($0)") } placements: { _, _ in
+                            [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+                        }
+                        .width(100).height(60)
+                        Slider(lens.projectedValue.zoom).minimum(0).maximum(4)
+                            .onValueChanged { moves.values.append($0) }.id("thumb")
+                        Button("Near").onClicked { lens.wrappedValue.zoom = 4 }.id("near")
+                    }
+                }
+                let thumb = try s.element("thumb")
+                s.expect(try s.held(RangeElementContract.value, on: thumb), 2, within: 1e-9, "the thumb stands at the field")
+
+                try s.perform(.slide(to: 3), on: thumb)
+                s.settle { lens.wrappedValue.zoom == 3 }
+                s.expect(lens.wrappedValue, Lens(turn: 1, zoom: 3), "the user's move landed in that field alone")
+                s.expect(moves.values, [3], "and the handler heard it once")
+
+                try s.perform(.activate, on: s.element("near"))
+                s.frames(of: clock, until: 2_000)
+                s.expect(try s.held(RangeElementContract.value, on: thumb), 4, within: 1e-9,
+                         "a write of the field traveled to the thumb")
+                s.expect(lens.wrappedValue.turn, 1, "the other number stands")
+                s.turn()
+                s.expect(moves.values, [3], "and the program's write was heard by nobody")
+            },
             ConformanceCase("Slider.aUsersMoveTakesTheJourneyAndIsHeard", proves: [
                 Covered(RangeElementContract.value, on: SliderContract.self),
                 Covered(RangeElementContract.valueChanged, on: SliderContract.self),
@@ -299,4 +334,12 @@
             Aspects.holds(RangeElementContract.maximum, on: "Stepper", 10, then: 20, with: [Write(RangeElementContract.value, 2)]),
         ] + StepperTests.written.proving(RangeElementContract.self)
     }
+}
+
+/// Two numbers a layout is placed by, the second of them shown by a slider of its own.
+private struct Lens: LayoutParameters {
+    var turn = 0.0
+    var zoom = 1.0
+
+    static var axes: [WritableKeyPath<Lens, Double>] { [\.turn, \.zoom] }
 }
