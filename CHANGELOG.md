@@ -284,10 +284,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `Slider(0.5).maximum($limit)`, mounted in either order: the bar travels to a new limit, and the slider's maximum
   is the new limit at once. A state handed to both was refused with a complaint; a state the host feeds - a
   frame it measures - still is.
-- **A rule for a binding: `.motionLaw(_:for:)`.** How a state's destinations travel is declared once, on any view, for
+- **A law for a binding: `.motionLaw(_:for:)`.** How a state's destinations travel is declared once, on any view, for
   the binding: `.motionLaw(.eased(.milliseconds(300)), for: $width)`. Every view the binding is handed to moves under
   it together; a plain write, and a `move` that names no motion, travel under it; `@State(motion:)` and
-  `journey.setMotion(_:)` are what the state falls back to once no view declares a rule. A field takes its own,
+  `journey.setMotion(_:)` are what the state falls back to once no view declares a law. A field takes its own,
   `for: $table.zoom`, and so does a conversion's result. Places that declare different motions for one binding are
   said once: until they agree its writes land at once and a movement of it answers the new
   `.notStarted(.conflictingMotion)`, `.none` alone going through.

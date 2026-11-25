@@ -92,7 +92,7 @@ object is heard only once the object's setter has returned, so a command first
 brings the field's source up with its model (`catchUpWithItsModel`) - else a
 handle of the model before would write the model that stands. A command a live handle takes is
 the state's own movement: the state's refusal, a conversion's way back and the
-rule declared for the binding hold as for any movement.
+law declared for the binding hold as for any movement.
 
 A channel's command and a journey's run the same movement, entered by two
 doors (`MovementEntry`). They part on a state an engine of the application
@@ -153,7 +153,7 @@ A channel with the host's animator travels under, in order:
 
 ```text
   the motion given to `move(to:_:)`     that move's alone
-  the rule a view declares for it       `.motionLaw(_:for:)`, the binding's
+  the law a view declares for it        `.motionLaw(_:for:)`, the binding's
   the state's own                       `@State(motion:)`, `journey.setMotion(_:)`
   the application's                     `ApplicationSession.motionLaw`
   `MotionLaw.standard`
@@ -162,7 +162,7 @@ A channel with the host's animator travels under, in order:
 No receiver decides it: a channel is every receiver's, so an element's
 `.motionLaw(_:)` says how that element's described properties travel and nothing
 about a state it shows. What a view says of a state's travel it says for the
-binding ([a rule for a binding](#a-rule-for-a-binding)). `.inherited` on the image is a request the crossing
+binding ([a law for a binding](#a-law-for-a-binding)). `.inherited` on the image is a request the crossing
 answers with the application's motion on every read (`HostStorage.crossing()`,
 `inherited`), so a change of the application's reaches a value already
 standing.
@@ -170,36 +170,36 @@ standing.
 `setMotion(_:)` changes what the next destination travels under. It lays
 nothing on the image: a movement begun keeps the motion it set out under.
 
-## A rule for a binding
+## A law for a binding
 
 `.motionLaw(_:for:)` declares how the destinations of the state a binding lends
-travel, wherever the state is shown. The rule is the binding's: the view
+travel, wherever the state is shown. The law is the binding's: the view
 declaring it need not show the state, and declaring it makes no source of a
 field, arms no hearing of a model and opens no channel.
 
 ```text
-  .motionLaw(m, for: binding)     Node.rules: MotionRules.Declaration
+  .motionLaw(m, for: binding)     Node.laws: MotionLaws.Declaration
       key    what the binding lends: (the owner's storage, the part's PartIdentity or none)
       |
-  the differ, describing the element     MotionRules.declare(_:by:at:)   - gone with the element (retract)
-  the walk done                          MotionRules.settle()            - beside the channels' settling
+  the differ, describing the element     MotionLaws.declare(_:by:at:)   - gone with the element (retract)
+  the walk done                          MotionLaws.settle()            - beside the channels' settling
       |
   a write, a move, the first image       State.Storage.travelling(_:) -> (law, the lanes that land)
-      a field's source     its own part's rule, weighed with its whole state's
-      a state of several   the rule of each lane changed: the whole state's with that axis's
+      a field's source     its own part's law, weighed with its whole state's
+      a state of several   the law of each lane changed: the whole state's with that axis's
 ```
 
 A lane goes by the one motion among the declarations on its whole state and on
-its own field. Rule B on `$table.zoom` alone is the zoom's and leaves the turn
+its own field. Law B on `$table.zoom` alone is the zoom's and leaves the turn
 to the state's own motion; A on `$table` with B on `$table.zoom` disagree on
 the zoom and nowhere else.
 
-The rules are weighed once a render, after the whole walk, never as an
+The laws are weighed once a render, after the whole walk, never as an
 element declares or lets go: two places that switch together - a setting both
 read - pass through no disagreement. The state's own motion stays where it
-was, the fallback: `setMotion(_:)` under a standing rule changes what the next
-destination travels under only once the rule's view is gone, and no rule is
-ever written into it. An engine's state takes no rule, and one declared for
+was, the fallback: `setMotion(_:)` under a standing law changes what the next
+destination travels under only once the law's view is gone, and no law is
+ever written into it. An engine's state takes no law, and one declared for
 it is said.
 
 Declarations of one motion agree, however many places make them. Different
@@ -207,17 +207,17 @@ motions for one key are a disagreement:
 
 ```text
   as it arises    said once, naming every place; what travels of the state is put where it is
-                  bound (State.Storage.rulesDisagree -> hostLand), so its movement ends .superseded
+                  bound (State.Storage.lawsDisagree -> hostLand), so its movement ends .superseded
   a write         lands at once on the lanes that disagree
   a move          refused before anything is written, .notStarted(.conflictingMotion) -
                   with no motion and with a curve; `.none` alone goes through
-  once it ends    the next destination travels under the rule that remains
+  once it ends    the next destination travels under the law that remains
 ```
 
 The image holds one law a write, and plain writes of one turn reach the host
 as one change, so lanes written in one turn travel under one law, the last
 laid; a frame apart, each travels under its own (`LaneLawTests`). One write
-that moves lanes of different rules travels under the first, and that is said.
+that moves lanes of different laws travels under the first, and that is said.
 A command is a crossing of its own
 ([a command's own crossing](cycle.md#a-commands-own-crossing)): two movements
 sent in one turn each travel under their own.

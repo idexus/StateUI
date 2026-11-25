@@ -18,8 +18,8 @@ final class FieldLaneCycleTests: XCTestCase {
     private func page(
         _ orbit: State<Orbit>, sliderFirst: Bool = true,
         showing field: WritableKeyPath<Orbit, Double> & Sendable = \.zoom, shown: State<Bool>? = nil,
-        rule: MotionLaw = .eased(.milliseconds(320), curve: .linear), showsTurn: State<Bool>? = nil,
-        wholeRule: MotionLaw? = nil
+        law: MotionLaw = .eased(.milliseconds(320), curve: .linear), showsTurn: State<Bool>? = nil,
+        wholeLaw: MotionLaw? = nil
     ) -> () -> Node {
         {
             let layout = MotionLayout([1], parameters: orbit.traveling(.eased(.milliseconds(320), curve: .linear))) {
@@ -38,9 +38,9 @@ final class FieldLaneCycleTests: XCTestCase {
                 if sliderFirst, stands { slider }
                 layout
                 if !sliderFirst, stands { slider }
-                if let wholeRule { Text("whole").motionLaw(wholeRule, for: orbit.projectedValue) }
+                if let wholeLaw { Text("whole").motionLaw(wholeLaw, for: orbit.projectedValue) }
             }
-            .motionLaw(rule, for: orbit.projectedValue.zoom)
+            .motionLaw(law, for: orbit.projectedValue.zoom)
             .node
         }
     }
@@ -258,12 +258,12 @@ extension FieldLaneCycleTests {
         XCTAssertEqual(bench.journey?.value, [3, stood], "the turn arrived, the zoom stayed stopped")
     }
 
-    /// A MOVEMENT SENT THROUGH THE FIELD'S CHANNEL IS THE LANE'S: the zoom travels under the rule declared for the
+    /// A MOVEMENT SENT THROUGH THE FIELD'S CHANNEL IS THE LANE'S: the zoom travels under the law declared for the
     /// field - 640 milliseconds, not the whole state's 320 - the turn stands, and the movement ends as the lane
     /// arrives.
     func testAMovementSentThroughTheFieldsChannelIsTheLanes() throws {
         let orbit = State(wrappedValue: Orbit(turn: 1, zoom: 2))
-        bench.laid(page(orbit, rule: .eased(.milliseconds(640), curve: .linear)))
+        bench.laid(page(orbit, law: .eased(.milliseconds(640), curve: .linear)))
         let thumb = try slider()
 
         let run = try XCTUnwrap(orbit.projectedValue.zoom.motionChannel).move(to: 4)
@@ -271,7 +271,7 @@ extension FieldLaneCycleTests {
         bench.runtime?.pump.turn()
         bench.frames(10)
         let quarter = try XCTUnwrap(thumb.number(value))
-        XCTAssertEqual(quarter, 2.5, accuracy: 0.15, "a quarter of the field's rule on, not half the state's own")
+        XCTAssertEqual(quarter, 2.5, accuracy: 0.15, "a quarter of the field's law on, not half the state's own")
         XCTAssertNil(run.outcome, "under way")
         XCTAssertEqual(bench.journey?.value[0], 1, "the turn stands")
 
@@ -280,14 +280,14 @@ extension FieldLaneCycleTests {
         XCTAssertEqual(run.outcome, .reached(.animated))
     }
 
-    /// RULES THAT DIFFER ON THE STATE AND ON ITS FIELD REFUSE A COMMAND OF THE FIELD THAT ANIMATES, before
+    /// LAWS THAT DIFFER ON THE STATE AND ON ITS FIELD REFUSE A COMMAND OF THE FIELD THAT ANIMATES, before
     /// anything is written; `.none` puts the field there all the same - under a hand holding another axis, which
     /// stays under the hand.
-    func testDifferingRulesRefuseTheFieldsCommandAndNonePutsIt() throws {
+    func testDifferingLawsRefuseTheFieldsCommandAndNonePutsIt() throws {
         let orbit = State(wrappedValue: Orbit(turn: 1, zoom: 2))
         bench.laid(page(
-            orbit, rule: .eased(.milliseconds(640), curve: .linear),
-            wholeRule: .eased(.milliseconds(200), curve: .linear)))
+            orbit, law: .eased(.milliseconds(640), curve: .linear),
+            wholeLaw: .eased(.milliseconds(200), curve: .linear)))
         let thumb = try slider()
         let zoom = try XCTUnwrap(orbit.projectedValue.zoom.motionChannel)
 

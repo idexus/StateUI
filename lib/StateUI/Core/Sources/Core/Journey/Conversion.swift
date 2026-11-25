@@ -379,10 +379,10 @@ protocol AnyStateStorage: FollowedState, NamedState {
     /// no stamp moved.
     func stager() -> () -> Void
 
-    /// The rules views declare for the part `part` of this state - the whole where nil - came to disagree: what
+    /// The laws views declare for the part `part` of this state - the whole where nil - came to disagree: what
     /// travels of it lands where it is bound.
-    /// Design: docs/design/core/journeys.md#a-rule-for-a-binding
-    func rulesDisagree(on part: PartIdentity?)
+    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    func lawsDisagree(on part: PartIdentity?)
 
     /// The record this state would hold with `parts` laid into it, as one candidate - nil where they cannot stand
     /// together. The state is left as it stood.

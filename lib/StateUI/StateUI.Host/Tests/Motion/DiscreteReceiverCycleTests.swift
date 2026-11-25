@@ -160,7 +160,7 @@ final class DiscreteReceiverCycleTests: XCTestCase {
         XCTAssertEqual(try bar(runtime).number(width), 280, "and nothing travels")
     }
 
-    /// A WRITE WHILE BOTH STAND REACHES BOTH: the maximum at once, the bar on its way under the binding's rule.
+    /// A WRITE WHILE BOTH STAND REACHES BOTH: the maximum at once, the bar on its way under the binding's law.
     func testAWriteWhileBothStandReachesBoth() throws {
         let (runtime, model) = mounted(bounded: true, barred: true)
 

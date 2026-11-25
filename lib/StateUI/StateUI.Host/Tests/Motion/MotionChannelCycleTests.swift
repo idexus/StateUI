@@ -34,7 +34,7 @@ final class MotionChannelCycleTests: XCTestCase {
         runtime.pump.turn()
     }
 
-    /// THE THUMB GOES WITH THE BAR, AND THE RESULT IS THE SHARED MOVEMENT'S: one channel, the binding's rule of 320
+    /// THE THUMB GOES WITH THE BAR, AND THE RESULT IS THE SHARED MOVEMENT'S: one channel, the binding's law of 320
     /// milliseconds - the command named no motion - and `.reached(.animated)` as both arrive.
     func testTheChannelMovesTheBarAndTheThumbTogether() throws {
         let (runtime, model) = mounted()
@@ -50,7 +50,7 @@ final class MotionChannelCycleTests: XCTestCase {
             XCTAssertEqual(bar.number(width), slider.number(.value), "the thumb and the bar parted")
         }
         let half = try XCTUnwrap(slider.number(.value))
-        XCTAssertEqual(half, 140 + 120 * 0.5, accuracy: 8, "half the rule's 320 milliseconds on: \(half)")
+        XCTAssertEqual(half, 140 + 120 * 0.5, accuracy: 8, "half the law's 320 milliseconds on: \(half)")
         XCTAssertNil(run.outcome, "under way")
         XCTAssertEqual(runtime.stateChannels.count, 2, "the width's channel and the caption's, no second for the bar")
 

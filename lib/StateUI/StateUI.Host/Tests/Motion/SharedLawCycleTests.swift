@@ -6,9 +6,9 @@ import XCTest
 @_spi(Host) @testable import StateUIHost
 
 /// One binding, one movement, through the real display cycle: every view the binding is handed to shows the same
-/// value on the same frame, under the rule a view declares for the binding.
+/// value on the same frame, under the law a view declares for the binding.
 @MainActor
-final class SharedRuleCycleTests: XCTestCase {
+final class SharedLawCycleTests: XCTestCase {
     private let clock = WoundClock()
     private let width = VisualElementContract.width.token
 
@@ -30,7 +30,7 @@ final class SharedRuleCycleTests: XCTestCase {
         runtime.pump.turn()
     }
 
-    /// THE THUMB AND THE BAR GO TOGETHER UNDER THE RULE, AND A BAR THAT JOINS HALF WAY STANDS WHERE THEY DO: one
+    /// THE THUMB AND THE BAR GO TOGETHER UNDER THE LAW, AND A BAR THAT JOINS HALF WAY STANDS WHERE THEY DO: one
     /// channel, the declared 320 milliseconds - not the state's own motion - and the late bar never at the start
     /// nor at the destination.
     func testTheThumbAndTheBarGoTogetherAndALateBarJoinsWhereTheyStand() throws {
@@ -47,7 +47,7 @@ final class SharedRuleCycleTests: XCTestCase {
             XCTAssertEqual(bar.number(width), slider.number(.value), "the thumb and the bar parted")
         }
         let half = try XCTUnwrap(slider.number(.value))
-        XCTAssertEqual(half, 140 + 120 * 0.5, accuracy: 8, "half the rule's 320 milliseconds on: \(half)")
+        XCTAssertEqual(half, 140 + 120 * 0.5, accuracy: 8, "half the law's 320 milliseconds on: \(half)")
 
         model.second = true
         runtime.pump.turn()

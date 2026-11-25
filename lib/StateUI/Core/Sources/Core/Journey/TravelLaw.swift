@@ -3,14 +3,14 @@
 
 extension State.Storage where Value: Walked {
     /// The law the lanes `changed` travel to their destination under - every lane where none is named - and the
-    /// lanes among them whose rules disagree, which land where they are sent. A lane goes by the rule views
+    /// lanes among them whose laws disagree, which land where they are sent. A lane goes by the law views
     /// declare for it, `.motionLaw(_:for:)`, and where none does by the state's own law. An engine's state takes
-    /// no rule.
-    /// Design: docs/design/core/journeys.md#a-rule-for-a-binding
+    /// no law.
+    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
     func travelling(_ changed: [Int] = []) -> (law: MotionLaw, landing: [Int]) {
         guard law.kind != .custom else {
-            if rule(of: 0) != .none {
-                complain("`\(origin ?? "a state")` is animated by an engine and takes no rule: its "
+            if declared(for: 0) != .none {
+                complain("`\(origin ?? "a state")` is animated by an engine and takes no law: its "
                     + "`.motionLaw(_:for:)` changes nothing.")
             }
             return (law, [])
@@ -20,7 +20,7 @@ extension State.Storage where Value: Walked {
         var laws: [MotionLaw] = []
         var landing: [Int] = []
         for lane in lanes {
-            switch rule(of: lane) {
+            switch declared(for: lane) {
             case .conflict: landing.append(lane)
             case .one(let motion): if !laws.contains(motion) { laws.append(motion) }
             case .none: if !laws.contains(law) { laws.append(law) }
@@ -28,20 +28,20 @@ extension State.Storage where Value: Walked {
         }
         // The image holds one law a write: the host hears a state once a cycle.
         if laws.count > 1 {
-            complain("One write of `\(origin ?? "a state")` moved numbers whose `.motionLaw(_:for:)` rules differ: they "
+            complain("One write of `\(origin ?? "a state")` moved numbers whose `.motionLaw(_:for:)` laws differ: they "
                 + "travel together under the first. Write them apart, a frame between, for each to go its own way.")
         }
         return (laws.first ?? law, landing)
     }
 
-    /// What the rules views declare for the number on `lane` come to: a field's source asks for its own part and
+    /// What the laws views declare for the number on `lane` come to: a field's source asks for its own part and
     /// its whole state, a state of several numbers for that axis.
-    private func rule(of lane: Int) -> MotionRules.Rule {
-        let rules = Renderer.shared.motionRules
+    private func declared(for lane: Int) -> MotionLaws.Declared {
+        let laws = Renderer.shared.motionLaws
         if let tie = partOf, let owner = tie.owner {
-            return rules.rule(of: ObjectIdentifier(owner), part: tie.road.identity)
+            return laws.declared(for: ObjectIdentifier(owner), part: tie.road.identity)
         }
-        return rules.rule(of: ObjectIdentifier(self), part: (self as? any AxisOwner)?.axisIdentity(lane))
+        return laws.declared(for: ObjectIdentifier(self), part: (self as? any AxisOwner)?.axisIdentity(lane))
     }
 
     /// The lanes on which `target` differs from `standing`; none where either has no lanes.

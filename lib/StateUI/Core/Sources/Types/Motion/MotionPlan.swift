@@ -5,26 +5,26 @@
 /// Built by `.motionLaw(_:)` and `.motionLaw(_:_:)`; read by the differ.
 /// Design: docs/design/types/motion.md#a-plan-per-view
 struct MotionPlan: Equatable, Sendable {
-    /// What every value animates with, where no rule names it.
+    /// What every value animates with, where no law names it.
     var base: MotionLaw?
 
     /// The exceptions, in writing order; the last one naming a value wins.
-    var rules: [(values: MotionValues, motion: MotionLaw)] = []
+    var laws: [(values: MotionValues, motion: MotionLaw)] = []
 
     /// How one kind of value animates, or nothing where this plan says.
     func motion(for values: MotionValues) -> MotionLaw? {
-        for rule in rules.reversed() where !rule.values.isDisjoint(with: values) {
-            return rule.motion
+        for law in laws.reversed() where !law.values.isDisjoint(with: values) {
+            return law.motion
         }
 
         return base
     }
 
-    /// Compares the rules by hand: a tuple is not Equatable.
+    /// Compares the laws by hand: a tuple is not Equatable.
     static func == (one: MotionPlan, other: MotionPlan) -> Bool {
         one.base == other.base
-            && one.rules.count == other.rules.count
-            && zip(one.rules, other.rules).allSatisfy {
+            && one.laws.count == other.laws.count
+            && zip(one.laws, other.laws).allSatisfy {
                 $0.values == $1.values && $0.motion == $1.motion
             }
     }
@@ -32,13 +32,13 @@ struct MotionPlan: Equatable, Sendable {
 
 extension MotionPlan {
     /// A view's own plan with the plan written on it over the top: the written
-    /// base wins, and the written rules come later, so they win too.
+    /// base wins, and the written laws come later, so they win too.
     static func merged(_ made: MotionPlan?, under written: MotionPlan?) -> MotionPlan? {
         guard let written = written else { return made }
         guard let made = made else { return written }
 
         return MotionPlan(
             base: written.base ?? made.base,
-            rules: made.rules + written.rules)
+            laws: made.laws + written.laws)
     }
 }

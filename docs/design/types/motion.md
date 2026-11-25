@@ -150,19 +150,19 @@ names, so a color property added later is in the group the day it arrives.
 Every other property says its group through its member's `moves`; see
 [moves](../contracts/member-facts.md#moves).
 
-A selective rule steers the properties the tree describes. What a host
+A selective law steers the properties the tree describes. What a host
 decides with no property of its own - where a layout puts its children,
 showing and hiding - follows the plain
 `.motionLaw(_:)`. A child's placement is also split into `.place`, `.width` and
-`.height`, so a rule can snap those parts alone.
+`.height`, so a law can snap those parts alone.
 
 ## A plan per view
 
 `.motionLaw(_:)` and `.motionLaw(_:_:)` build a `MotionPlan`: one base answer and
-the exceptions to it, in writing order. The last rule that names a value
+the exceptions to it, in writing order. The last law that names a value
 answers for it, as a modifier written later does everywhere else. A plan
 written on a view goes over the plan the view is made of: its base replaces
-the view's own, and its rules come after, being the later word. The plan
+the view's own, and its laws come after, being the later word. The plan
 stays in the core, and only its resolved `MotionLaw` answers reach a host.
 
 ## Layout lanes

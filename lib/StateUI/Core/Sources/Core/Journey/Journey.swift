@@ -160,7 +160,7 @@ public struct Journey<Value: Walked> {
             return MotionRun(ended: .notStarted(.noAnimator))
         }
 
-        // The rules views declare for it disagree: only a movement that does not animate goes through.
+        // The laws views declare for it disagree: only a movement that does not animate goes through.
         let standing = storage.journeyLanes?.destination ?? state.wrappedValue
         let ruled = storage.travelling(State<Value>.Storage.lanes(changedFrom: standing, to: target))
         if !ruled.landing.isEmpty, motion?.kind != MotionLaw.Kind.none {
@@ -210,7 +210,7 @@ public struct Journey<Value: Walked> {
         traveling.destination = target
         traveling.completion = Double(waiter)
 
-        // A motion given is this move's alone; without one the value travels under the rule declared for it,
+        // A motion given is this move's alone; without one the value travels under the law declared for it,
         // else its own.
         traveling.motion = motion ?? ruled.law
 

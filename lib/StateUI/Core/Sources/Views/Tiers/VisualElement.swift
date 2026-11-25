@@ -35,23 +35,23 @@ extension VisualElement {
     ///         .motionLaw(.spring(response: .milliseconds(240)))
     ///         .motionLaw(.none, .size)
     ///
-    /// The last rule that names a value answers for it. The usual use is a view
+    /// The last law that names a value answers for it. The usual use is a view
     /// whose shape changes: it takes its new size at once while still
     /// animating to its new place.
     ///
     /// - Parameters:
     ///   - motion: how those values animate.
     ///   - values: which of them. See `MotionValues` for what each name covers.
-    /// - Returns: the view, with the rule on it.
+    /// - Returns: the view, with the law on it.
     public func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Modified {
         modified { node in
             var plan = node.motion ?? MotionPlan(base: nil)
-            plan.rules.append((values: values, motion: motion))
+            plan.laws.append((values: values, motion: motion))
             node.motion = plan
         }
     }
 
-    /// How the destinations of the state `binding` lends travel, wherever the state is shown: one rule for
+    /// How the destinations of the state `binding` lends travel, wherever the state is shown: one law for
     /// every view the binding is handed to, so a slider's thumb and the bar beside it go together.
     ///
     ///     VStack {
@@ -60,17 +60,17 @@ extension VisualElement {
     ///     }
     ///     .motionLaw(.eased(.milliseconds(300)), for: $width)
     ///
-    /// The rule is the binding's, not this view's: it stands while this view does, whichever views show the
+    /// The law is the binding's, not this view's: it stands while this view does, whichever views show the
     /// state, and declaring it opens nothing. Where several views declare one for the same binding, the motions
     /// agree - or the state's writes land at once and a movement of it is refused until they do. A field of a
-    /// state of several numbers takes a rule of its own, `for: $table.zoom`, beside its whole state's.
+    /// state of several numbers takes a law of its own, `for: $table.zoom`, beside its whole state's.
     ///
     /// - Parameters:
     ///   - motion: how its destinations travel.
-    ///   - binding: the state, or the part of one, the rule is for.
-    /// - Returns: the view, with the rule declared on it.
+    ///   - binding: the state, or the part of one, the law is for.
+    /// - Returns: the view, with the law declared on it.
     public func motionLaw<Value: Walked>(_ motion: MotionLaw, for binding: Binding<Value>) -> Modified {
-        modified { node in node.rules.append(binding.rule(motion)) }
+        modified { node in node.laws.append(binding.law(motion)) }
     }
 
     /// Who this view is among its siblings: its key across renders.

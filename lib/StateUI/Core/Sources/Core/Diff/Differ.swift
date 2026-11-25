@@ -135,7 +135,7 @@ final class Differ {
 
         let walked = element(id: id, rendered: previous, node: tree)
         settleChannels()
-        Renderer.shared.motionRules.settle()
+        Renderer.shared.motionLaws.settle()
         Renderer.shared.sharedIdentities.prune()
         return walked
     }
@@ -157,7 +157,7 @@ final class Differ {
 
         let walked = revisit(rendered)
         settleChannels()
-        Renderer.shared.motionRules.settle()
+        Renderer.shared.motionLaws.settle()
         Renderer.shared.sharedIdentities.prune()
         return walked
     }
@@ -318,7 +318,7 @@ final class Differ {
             handlers.removeValue(forKey: id)?.orphan()
         }
         node.runs.orphan()
-        Renderer.shared.motionRules.retract(ObjectIdentifier(node.runs))
+        Renderer.shared.motionLaws.retract(ObjectIdentifier(node.runs))
 
         // Its engines: nothing is left to ask for their frames.
         for id in node.engines {

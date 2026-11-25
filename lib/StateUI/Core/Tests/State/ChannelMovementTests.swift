@@ -158,8 +158,8 @@ final class ChannelMovementTests: XCTestCase {
         XCTAssertNil(run.outcome)
     }
 
-    /// RULES THAT DISAGREE REFUSE A MOVEMENT THAT ANIMATES before anything is written; `.none` goes through.
-    func testAMovementUnderDisagreeingRulesIsRefused() throws {
+    /// LAWS THAT DISAGREE REFUSE A MOVEMENT THAT ANIMATES before anything is written; `.none` goes through.
+    func testAMovementUnderDisagreeingLawsIsRefused() throws {
         model.disagreeing = true
         message()
         let channel = try XCTUnwrap(model.$fade.motionChannel)
@@ -237,7 +237,7 @@ private struct Orbit: LayoutParameters {
 /// What the page under test shows.
 @MainActor
 private final class Model {
-    static let rule = MotionLaw.eased(.milliseconds(900), curve: .linear)
+    static let law = MotionLaw.eased(.milliseconds(900), curve: .linear)
     static let other = MotionLaw.eased(.milliseconds(120), curve: .linear)
 
     @State var fade = 1.0
@@ -282,7 +282,7 @@ private struct ChannelsPage: View {
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .id("board")
-            VStack {}.motionLaw(Model.rule, for: model.$fade).id("rule")
+            VStack {}.motionLaw(Model.law, for: model.$fade).id("law")
             if model.disagreeing { VStack {}.motionLaw(Model.other, for: model.$fade).id("other") }
         }
     }

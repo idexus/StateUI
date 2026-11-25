@@ -261,10 +261,10 @@ Everything that would carry the field carries the owner's lane instead:
   lane as a number, which is what every lane of such a state is.
 - **A command through the field's channel**, `$table.zoom.motionChannel`, is
   the owner's movement with that number alone sent on
-  (`AxisOwner.move(lane:to:under:entry:)`), under the rule declared for the
+  (`AxisOwner.move(lane:to:under:entry:)`), under the law declared for the
   field, and a stop stops that number alone.
-- **A rule**, `.motionLaw(_:for: $table.zoom)`, is that lane's
-  ([a rule for a binding](journeys.md#a-rule-for-a-binding)).
+- **A law**, `.motionLaw(_:for: $table.zoom)`, is that lane's
+  ([a law for a binding](journeys.md#a-law-for-a-binding)).
 
 The field has no journey of its own, and asking for one - `$table.zoom.journey`
 - is said: nothing shows the field apart from its owner.

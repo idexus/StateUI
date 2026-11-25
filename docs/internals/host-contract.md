@@ -123,7 +123,7 @@ A host applies one generation as one transaction:
    program is told the room the element stands in and asked after each
    cycle that stirred it and at each frame its parameters moved
    ([a layout program](../design/host/layout.md#a-layout-program));
-6. apply the changed layout-motion rule;
+6. apply the changed layout motion;
 7. reconcile children according to `changed` or `arranged`;
 8. tell the native half the element's changes with its children in place:
    each property - its animation beginning there, along its `transitions` -

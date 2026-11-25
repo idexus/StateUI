@@ -73,12 +73,12 @@ motion surfaces have native tests.
 
 For an ordinary described property, StateUI chooses its law in this order:
 
-1. the last `.motionLaw(motion, values)` rule on that element whose group matches;
-2. the element's `.motionLaw(motion)` base rule;
+1. the last `.motionLaw(motion, values)` on that element whose group matches;
+2. the element's base law, `.motionLaw(motion)`;
 3. `ApplicationSession.motionLaw`;
 4. `MotionLaw.standard`.
 
-A later selective rule wins over an earlier matching rule. An element's rule
+A later selective law wins over an earlier matching one. An element's law
 applies to that element, not recursively to its descendants. A composed view
 may supply a default motion plan, and modifiers written where it is used are
 merged over that plan.
@@ -166,7 +166,7 @@ result nobody needs is simply left
 ([a movement and its result](#a-movement-and-its-result)). The width and the
 color start together, and the caption grows once both arrived. *Restore* puts
 the width and the caption's size back with `.none`, and the color - no motion
-named - travels under the rule declared for its binding, else the state's own
+named - travels under the law declared for its binding, else the state's own
 motion, then the application's.
 
 A field handed on with `$` makes no reader: the body is not built again as
@@ -266,7 +266,7 @@ through the journey the destination is written, and nothing moved; through a
 channel kept past its last view nothing is written. The other reasons say a
 refusal:
 the state refuses the destination, an engine's state was given a motion, a
-derived state has no way back, the views that declare a rule for the state
+derived state has no way back, the views that declare a law for the state
 disagree.
 
 The destination is written as `move` is called, so moves sent one after
@@ -295,7 +295,7 @@ struct Drawer: View {
 For a state a host shows, the motion is chosen in this order:
 
 1. an explicit motion supplied to `move(to:_:)`;
-2. the rule a view declares for the binding, `.motionLaw(_:for:)`
+2. the law a view declares for the binding, `.motionLaw(_:for:)`
    ([one binding, one movement](#one-binding-one-movement));
 3. the state's own, from `@State(motion:)` or `journey.setMotion(_:)`;
 4. the application's motion, then `MotionLaw.standard`.
@@ -331,25 +331,25 @@ struct SharedWidth: View {
 }
 ```
 
-`width = 260` is a plain write, and it travels under the rule. The switch
-changes the rule of the next movement; one under way keeps the motion it set
+`width = 260` is a plain write, and it travels under the law. The switch
+changes the law of the next movement; one under way keeps the motion it set
 out under. A bar that joins half way stands where the others do, and the
 slider taken away leaves the bar travelling: the channel is the state's, not
 a view's.
 
-The rule belongs to the binding, not to the view that declares it and not to
+The law belongs to the binding, not to the view that declares it and not to
 a view that shows the state - `.motionLaw(.none, .size)` on the rectangle is
 about the rectangle's own described size and does not hold the shared width
 back. `.width(width)` describes the rectangle's own property, rebuilt with
 the body; `.width($width)` joins the shared movement, and no body is built
 for it.
 
-| The rule | What happens |
+| The law | What happens |
 | --- | --- |
 | declared in several places with the same motion - two windows of one scene | they agree, and nothing is cut short as a place comes or goes |
 | declared with different motions | said once, naming the places; the state's writes land at once, a movement of it answers `.notStarted(.conflictingMotion)`, and `move(to:_:)` with `.none` still puts it there. As the disagreement arises a movement under way ends `.superseded`, its target put |
 | its last place gone | the next destination travels under the state's own motion, then the application's |
-| for a field, `for: $table.zoom` | that number's alone, beside the rule of the whole `$table`; where the two differ the field's writes land at once and the others travel under the whole state's |
+| for a field, `for: $table.zoom` | that number's alone, beside the law of the whole `$table`; where the two differ the field's writes land at once and the others travel under the whole state's |
 | for a conversion's result, `for: barWidth` | the result's: it travels under it as its sources are written |
 
 Numbers of one state written in one turn travel under one motion, the last
@@ -391,7 +391,7 @@ is 260 from here on, shown or not, and the first view to show it starts there.
 
 A command is the state's own movement. `move` writes `width` - 260 as the
 next line runs, the program's write - and with no motion named it travels
-under the binding's rule, never under the `.motionLaw` of a view that shows the
+under the binding's law, never under the `.motionLaw` of a view that shows the
 state; a motion named at the call is that movement's alone.
 
 A control's own value is commanded through the state the control was handed:
@@ -404,7 +404,7 @@ parameters of a `MotionLayout`, sent whole in the layout's own type -
 | the state travels - a number, a point, a color | the state's movement: `.reached` as it arrives, `.superseded` by its next destination, `.stopped` |
 | the state is a conversion's result | the destination goes back to the sources by the conversion's `back:`; with none, `.notStarted(.readOnlyDerived)` |
 | the state refuses the destination | `.notStarted(.invalidDestination)` |
-| the rules for the binding disagree | `.notStarted(.conflictingMotion)`; `.none` puts it there all the same |
+| the laws for the binding disagree | `.notStarted(.conflictingMotion)`; `.none` puts it there all the same |
 | the handle was kept past its channel | `.notStarted(.noReceiver)` |
 
 A movement that did not start wrote nothing: the state and every view of it
@@ -515,8 +515,8 @@ visibility an immediate flag.
 Child placement is not an ordinary authored property. A layout emits one
 `HostLayoutMotion` containing a law and `MotionLanes`; the host moves the
 existing native child rectangle from its standing placement to the newly
-arranged rectangle. `.place`, `.width`, and `.height` rules decide which lanes
-travel. The Swift tree still sends only the final arrangement.
+arranged rectangle. Laws naming `.place`, `.width`, and `.height` decide which
+lanes travel. The Swift tree still sends only the final arrangement.
 
 Why a layout arranges decides whether its children travel. An arrangement a
 patch caused means the layout holds something different - a row inserted, a

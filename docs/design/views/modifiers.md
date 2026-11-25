@@ -107,7 +107,7 @@ value animating because something four levels up said so is a surprise slow to
 find. A whole application is set once, with `application.motionLaw` in its
 session.
 
-`.motionLaw(_:_:)` answers for some values only, and the last rule naming a value
+`.motionLaw(_:_:)` answers for some values only, and the last law naming a value
 answers for it, which is what a modifier written later means everywhere. Its
 usual use is a view whose shape changes: it takes its new size at once while
 its place still animates, since a panel growing out of nothing reads as a

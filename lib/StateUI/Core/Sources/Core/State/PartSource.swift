@@ -17,7 +17,7 @@ protocol FollowingPart: AnyObject {
     /// Takes what the part's model holds now, the model having said the part changes, and hears it again.
     func heard(_ owner: any AnyStateStorage, in parts: Parts)
 
-    /// Puts what travels of the part where it is bound, standing still - its rules came to disagree.
+    /// Puts what travels of the part where it is bound, standing still - its laws came to disagree.
     func landWhereBound()
 }
 

@@ -128,8 +128,8 @@ public final class Renderer {
     /// The numbers the identities of shared transitions cross as.
     let sharedIdentities = SharedIdentities()
 
-    /// The rules views declare for how a state's destinations travel (MotionRules.swift).
-    let motionRules = MotionRules()
+    /// The laws views declare for how a state's destinations travel (MotionLaws.swift).
+    let motionLaws = MotionLaws()
 
     /// Every state issued a number, held weakly: a storage belongs to its view.
     var states: [Int32: () -> HostStorage?] = [:]

@@ -5,10 +5,10 @@ import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// The rule a view declares for a binding, `.motionLaw(_:for:)`: the law its state's destinations travel under while
+/// The law a view declares for a binding, `.motionLaw(_:for:)`: the law its state's destinations travel under while
 /// the view stands, what several declarations come to, and what a disagreement does.
 @MainActor
-final class MotionRuleTests: XCTestCase {
+final class MotionLawsTests: XCTestCase {
     private let renders = Renders()
     private let slow = MotionLaw.eased(.milliseconds(900), curve: .linear)
     private let quick = MotionLaw.eased(.milliseconds(120), curve: .linear)
@@ -19,10 +19,10 @@ final class MotionRuleTests: XCTestCase {
         Renderer.shared.clearStates()
     }
 
-    /// A page showing `fade` on a rectangle, with the views of `rules` beside it, each declaring its motion for it.
-    private func page(_ fade: State<Double>, rules: [(id: String, motion: MotionLaw)]) -> Node {
+    /// A page showing `fade` on a rectangle, with the views of `laws` beside it, each declaring its motion for it.
+    private func page(_ fade: State<Double>, laws: [(id: String, motion: MotionLaw)]) -> Node {
         let shown = Rectangle().opacity(fade.projectedValue).node
-        let declaring = rules.map { VStack {}.motionLaw($0.motion, for: fade.projectedValue).id($0.id).node }
+        let declaring = laws.map { VStack {}.motionLaw($0.motion, for: fade.projectedValue).id($0.id).node }
         return stack([shown] + declaring, id: "page")
     }
 
@@ -34,11 +34,11 @@ final class MotionRuleTests: XCTestCase {
 
     // MARK: - The law of a write
 
-    /// A DECLARED RULE IS THE LAW A WRITE TRAVELS UNDER, and a movement with no motion named; one named at the
+    /// A DECLARED LAW IS THE LAW A WRITE TRAVELS UNDER, and a movement with no motion named; one named at the
     /// call is that movement's alone.
-    func testADeclaredRuleIsTheLawAWriteTravelsUnder() throws {
+    func testADeclaredLawIsTheLawAWriteTravelsUnder() throws {
         let fade = State(wrappedValue: 1.0)
-        renders.render(page(fade, rules: [("rule", slow)]))
+        renders.render(page(fade, laws: [("law", slow)]))
 
         fade.wrappedValue = 0
         XCTAssertEqual(try laid(fade).motion, slow)
@@ -47,51 +47,51 @@ final class MotionRuleTests: XCTestCase {
         fade.projectedValue.journey.move(to: 0.5, quick)
         XCTAssertEqual(try laid(fade).motion, quick, "the call's own")
         fade.projectedValue.journey.move(to: 0.8)
-        XCTAssertEqual(try laid(fade).motion, slow, "the rule again")
+        XCTAssertEqual(try laid(fade).motion, slow, "the law again")
     }
 
-    /// THE STATE'S OWN MOTION IS THE FALLBACK: set while a rule stands it changes nothing, and it is what the next
-    /// write travels under once the rule's view is gone.
-    func testTheStatesOwnMotionShowsOnlyOnceTheRuleIsGone() throws {
+    /// THE STATE'S OWN MOTION IS THE FALLBACK: set while a law stands it changes nothing, and it is what the next
+    /// write travels under once the law's view is gone.
+    func testTheStatesOwnMotionShowsOnlyOnceTheLawIsGone() throws {
         let fade = State(wrappedValue: 1.0)
-        renders.render(page(fade, rules: [("rule", slow)]))
+        renders.render(page(fade, laws: [("law", slow)]))
 
         try fade.projectedValue.journey.setMotion(own)
         fade.wrappedValue = 0
-        XCTAssertEqual(try laid(fade).motion, slow, "the rule stands over it")
+        XCTAssertEqual(try laid(fade).motion, slow, "the law stands over it")
 
-        renders.render(page(fade, rules: []))
+        renders.render(page(fade, laws: []))
         fade.wrappedValue = 1
-        XCTAssertEqual(try laid(fade).motion, own, "the rule gone, the state's own")
+        XCTAssertEqual(try laid(fade).motion, own, "the law gone, the state's own")
     }
 
     // MARK: - Several places
 
-    /// THE SAME MOTION FROM A SECOND PLACE CUTS NOTHING: a movement under way goes on, and the rule is the one.
+    /// THE SAME MOTION FROM A SECOND PLACE CUTS NOTHING: a movement under way goes on, and the law is the one.
     func testTheSameMotionFromASecondPlaceCutsNothing() throws {
         let fade = State(wrappedValue: 1.0)
-        renders.render(page(fade, rules: [("first", slow)]))
+        renders.render(page(fade, laws: [("first", slow)]))
         let run = fade.projectedValue.journey.move(to: 0)
 
-        renders.render(page(fade, rules: [("first", slow), ("second", slow)]))
+        renders.render(page(fade, laws: [("first", slow), ("second", slow)]))
 
         XCTAssertNil(run.outcome)
         XCTAssertFalse(try laid(fade).landed, "the movement was cut short")
         let key = ObjectIdentifier(fade.projectedValue.storage)
-        XCTAssertEqual(Renderer.shared.motionRules.rule(of: key, part: nil), .one(slow))
+        XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(slow))
     }
 
-    /// TWO PLACES SWITCHING TOGETHER PASS THROUGH NO DISAGREEMENT: the rules are weighed once the walk is done.
+    /// TWO PLACES SWITCHING TOGETHER PASS THROUGH NO DISAGREEMENT: the laws are weighed once the walk is done.
     func testTwoPlacesSwitchingTogetherNeverDisagree() throws {
         let fade = State(wrappedValue: 1.0)
-        renders.render(page(fade, rules: [("first", slow), ("second", slow)]))
+        renders.render(page(fade, laws: [("first", slow), ("second", slow)]))
         fade.projectedValue.journey.move(to: 0)
 
-        renders.render(page(fade, rules: [("first", quick), ("second", quick)]))
+        renders.render(page(fade, laws: [("first", quick), ("second", quick)]))
 
         XCTAssertFalse(try laid(fade).landed, "a disagreement on the way landed it")
         let key = ObjectIdentifier(fade.projectedValue.storage)
-        XCTAssertEqual(Renderer.shared.motionRules.rule(of: key, part: nil), .one(quick))
+        XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(quick))
     }
 
     /// DIFFERENT MOTIONS ARE A DISAGREEMENT: said with both places, the movement under way put where it was bound,
@@ -99,11 +99,11 @@ final class MotionRuleTests: XCTestCase {
     /// `.none` alone going through.
     func testDifferentMotionsAreADisagreement() throws {
         let fade = State(wrappedValue: 1.0)
-        renders.render(page(fade, rules: [("agreeing.place", slow)]))
+        renders.render(page(fade, laws: [("agreeing.place", slow)]))
         fade.projectedValue.journey.move(to: 0)
         XCTAssertFalse(try laid(fade).landed)
 
-        renders.render(page(fade, rules: [("agreeing.place", slow), ("differing.place", quick)]))
+        renders.render(page(fade, laws: [("agreeing.place", slow), ("differing.place", quick)]))
 
         XCTAssertTrue(hasComplained("agreeing.place"), "the first place is named")
         XCTAssertTrue(hasComplained("differing.place"), "and the second")
@@ -121,14 +121,14 @@ final class MotionRuleTests: XCTestCase {
         XCTAssertEqual(fade.wrappedValue, 0.9)
     }
 
-    /// ONE PLACE GONE, THE NEXT TARGET TRAVELS UNDER THE RULE THAT REMAINS.
-    func testOnePlaceGoneTheNextTargetTravelsUnderTheRemainingRule() throws {
+    /// ONE PLACE GONE, THE NEXT TARGET TRAVELS UNDER THE LAW THAT REMAINS.
+    func testOnePlaceGoneTheNextTargetTravelsUnderTheRemainingLaw() throws {
         let fade = State(wrappedValue: 1.0)
-        renders.render(page(fade, rules: [("staying", slow), ("leaving", quick)]))
+        renders.render(page(fade, laws: [("staying", slow), ("leaving", quick)]))
         fade.wrappedValue = 0
         XCTAssertTrue(try laid(fade).landed, "they disagree")
 
-        renders.render(page(fade, rules: [("staying", slow)]))
+        renders.render(page(fade, laws: [("staying", slow)]))
         fade.wrappedValue = 1
 
         XCTAssertEqual(try laid(fade).motion, slow)
@@ -138,8 +138,8 @@ final class MotionRuleTests: XCTestCase {
 
     // MARK: - A field beside its whole state
 
-    /// A RULE FOR A FIELD IS THAT NUMBER'S ALONE: the zoom travels under its own rule, the turn under the state's.
-    func testARuleForAFieldIsThatNumbersAlone() throws {
+    /// A LAW FOR A FIELD IS THAT NUMBER'S ALONE: the zoom travels under its own law, the turn under the state's.
+    func testALawForAFieldIsThatNumbersAlone() throws {
         let orbit = State(wrappedValue: Orbit())
         try orbit.projectedValue.journey.setMotion(own)
         renders.render(table(orbit) { $0.motionLaw(quick, for: orbit.projectedValue.zoom) })
@@ -149,12 +149,12 @@ final class MotionRuleTests: XCTestCase {
 
         _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
         orbit.wrappedValue.turn = 1
-        XCTAssertEqual(orbit.projectedValue.storage.journeyLanes?.motion, own, "no rule names the turn")
+        XCTAssertEqual(orbit.projectedValue.storage.journeyLanes?.motion, own, "no law names the turn")
     }
 
-    /// A RULE ON THE WHOLE AND ANOTHER ON A FIELD DISAGREE ON THAT FIELD ALONE: the zoom lands at once and its
-    /// movement is refused; the turn travels under the whole state's rule.
-    func testARuleOnTheWholeAndAnotherOnAFieldDisagreeOnTheFieldAlone() throws {
+    /// A LAW ON THE WHOLE AND ANOTHER ON A FIELD DISAGREE ON THAT FIELD ALONE: the zoom lands at once and its
+    /// movement is refused; the turn travels under the whole state's law.
+    func testALawOnTheWholeAndAnotherOnAFieldDisagreeOnTheFieldAlone() throws {
         let orbit = State(wrappedValue: Orbit())
         renders.render(table(orbit) {
             $0.motionLaw(slow, for: orbit.projectedValue).motionLaw(quick, for: orbit.projectedValue.zoom)
@@ -167,7 +167,7 @@ final class MotionRuleTests: XCTestCase {
         _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
         orbit.wrappedValue.turn = 1
         lanes = try XCTUnwrap(orbit.projectedValue.storage.journeyLanes)
-        XCTAssertEqual(lanes.motion, slow, "the turn under the whole state's rule")
+        XCTAssertEqual(lanes.motion, slow, "the turn under the whole state's law")
         XCTAssertEqual(lanes.value.turn, 0, "on its way")
 
         var sent = orbit.wrappedValue
@@ -185,9 +185,9 @@ final class MotionRuleTests: XCTestCase {
 
     // MARK: - A conversion's result, an engine's state
 
-    /// A RULE FOR A CONVERSION'S RESULT IS THE RESULT'S: the width worked out of the level travels under it as the
+    /// A LAW FOR A CONVERSION'S RESULT IS THE RESULT'S: the width worked out of the level travels under it as the
     /// level is written, whatever the level's own motion.
-    func testARuleForAConversionsResultIsTheResults() throws {
+    func testALawForAConversionsResultIsTheResults() throws {
         let level = State(wrappedValue: 0.0, motion: own)
         let width = level.projectedValue.convert { 80 + 200 * $0 }
         renders.render(stack([
@@ -202,22 +202,22 @@ final class MotionRuleTests: XCTestCase {
         XCTAssertEqual(lanes.motion, quick)
     }
 
-    /// AN ENGINE'S STATE TAKES NO RULE: one declared for it is said, and its law stays the engine's.
-    func testAnEnginesStateTakesNoRule() throws {
+    /// AN ENGINE'S STATE TAKES NO LAW: one declared for it is said, and its law stays the engine's.
+    func testAnEnginesStateTakesNoLaw() throws {
         let turn = State(wrappedValue: 0.0, animatedBy: .engine)
         renders.render(stack([
             VStack { Rectangle().rotation(turn.projectedValue) }.motionLaw(quick, for: turn.projectedValue).node,
         ], id: "page"))
 
         XCTAssertEqual(turn.projectedValue.storage.travelling().law.kind, .custom)
-        XCTAssertTrue(hasComplained("is animated by an engine and takes no rule"))
+        XCTAssertTrue(hasComplained("is animated by an engine and takes no law"))
     }
 
     // MARK: - What a declaration costs
 
-    /// A RULE DECLARED WHERE NOTHING SHOWS THE STATE OPENS NOTHING: no state is carried for it, no field's source
+    /// A LAW DECLARED WHERE NOTHING SHOWS THE STATE OPENS NOTHING: no state is carried for it, no field's source
     /// made, no model heard.
-    func testARuleDeclaredWithNoReceiverOpensNothing() {
+    func testALawDeclaredWithNoReceiverOpensNothing() {
         let fade = State(wrappedValue: 1.0)
         let player = State(Player())
         let armed = ObjectHearing.armed
@@ -230,7 +230,7 @@ final class MotionRuleTests: XCTestCase {
         ], id: "page"))
 
         XCTAssertNil(fade.projectedValue.storage.image, "no image, no channel")
-        XCTAssertEqual(ObjectHearing.armed, armed, "no model is heard for a rule")
+        XCTAssertEqual(ObjectHearing.armed, armed, "no model is heard for a law")
         XCTAssertEqual(player.projectedValue.storage.madeParts?.count ?? 0, 0, "no source of the field was made")
     }
 }

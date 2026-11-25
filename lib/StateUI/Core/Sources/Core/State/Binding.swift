@@ -301,12 +301,12 @@ extension Binding {
         return FieldIdentity(holder: ObjectIdentifier(storage), way: [])
     }
 
-    /// The rule `motion` for what this binding lends, as a view declares it: keyed by the owner and the part,
+    /// The law `motion` for what this binding lends, as a view declares it: keyed by the owner and the part,
     /// so declaring it makes no source and opens no channel.
-    func rule(_ motion: MotionLaw) -> MotionRules.Declaration {
+    func law(_ motion: MotionLaw) -> MotionLaws.Declaration {
         let (lender, lent) = lends
-        return MotionRules.Declaration(
-            key: MotionRules.Key(state: ObjectIdentifier(lender), part: lent?.base as? PartIdentity), motion: motion,
+        return MotionLaws.Declaration(
+            key: MotionLaws.Key(state: ObjectIdentifier(lender), part: lent?.base as? PartIdentity), motion: motion,
             owner: lender as? any AnyStateStorage)
     }
 }

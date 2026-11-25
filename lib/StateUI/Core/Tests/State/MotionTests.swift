@@ -357,7 +357,7 @@ final class MotionTests: XCTestCase {
     }
 
     /// A shape's corners and outline are its shape, not its size: a size held
-    /// still leaves them traveling, and a rule naming the shape holds them.
+    /// still leaves them traveling, and a law naming the shape holds them.
     func testAShapesCornersAndOutlineAreItsShapeNotItsSize() {
         func panel(_ wide: Bool, still: MotionValues) -> Node {
             Rectangle()
@@ -384,8 +384,8 @@ final class MotionTests: XCTestCase {
         XCTAssertNil(reshaped.transitions["Shape.lineWidth"], "the outline arrives")
     }
 
-    /// And a rule may say a motion rather than none.
-    func testARuleMaySayADifferentMotionRatherThanNone() {
+    /// And a law naming values may say a motion rather than none.
+    func testALawNamingValuesMaySayAMotionRatherThanNone() {
         let renders = Renders()
         let own = MotionLaw.spring(response: .milliseconds(240))
 
@@ -403,12 +403,12 @@ final class MotionTests: XCTestCase {
 
         XCTAssertEqual(patch.transitions[.opacity]?.motion, own)
         XCTAssertEqual(patch.transitions["VisualElement.width"]?.motion, .standard,
-                       "what no rule names travels the way everything else does")
+                       "what no law names travels the way everything else does")
     }
 
-    /// The LAST rule that names a value is the one that answers for it, which
+    /// The LAST law that names a value is the one that answers for it, which
     /// is what a modifier written later means everywhere else here.
-    func testTheLastRuleThatNamesAValueAnswersForIt() {
+    func testTheLastLawThatNamesAValueAnswersForIt() {
         let renders = Renders()
 
         func panel(_ width: Double) -> Node {

@@ -940,7 +940,7 @@ final class CarriedStateTests: XCTestCase {
             .eased(.milliseconds(700), curve: .cubicIn))
     }
 
-    /// The state's own motion comes first, whatever shows it - a color too, under an element whose rule names
+    /// The state's own motion comes first, whatever shows it - a color too, under an element whose law names
     /// colors.
     func testAStatesOwnMotionComesBeforeEverythingShowingIt() {
         let own = MotionLaw.eased(.milliseconds(640), curve: .cubicIn)

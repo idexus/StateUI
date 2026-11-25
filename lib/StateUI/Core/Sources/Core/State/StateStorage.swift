@@ -189,14 +189,14 @@ extension State {
         var carried: Bool { image != nil }
 
         /// The value's own motion - `@State(motion:)`, else `.inherited`, or what `journey.setMotion(_:)`
-        /// gave it - which a write that names none travels under where no view declares a rule for the state.
+        /// gave it - which a write that names none travels under where no view declares a law for the state.
         var law: MotionLaw = .inherited
 
         /// Puts the lanes named - every lane where nil - where they are bound, standing still: installed with the
         /// journey's image.
         var hostLand: ((_ lanes: [Int]?) -> Void)?
 
-        func rulesDisagree(on part: PartIdentity?) {
+        func lawsDisagree(on part: PartIdentity?) {
             guard let part else {
                 hostLand?(nil)
                 madeParts?.land(nil)
@@ -478,9 +478,9 @@ extension State.Storage where Value: Walked {
                 let changed = Self.lanes(changedFrom: journey.destination, to: target)
                 journey.destination = target
 
-                // A move's own law ended with it: a write travels under the rule declared for the state, else the
-                // value's own - and lands at once on the lanes whose rules disagree.
-                // Design: docs/design/core/journeys.md#a-rule-for-a-binding
+                // A move's own law ended with it: a write travels under the law declared for the state, else the
+                // value's own - and lands at once on the lanes whose laws disagree.
+                // Design: docs/design/core/journeys.md#a-law-for-a-binding
                 let ruled = self?.travelling(changed)
                 let own = ruled?.law ?? journey.motion
                 let lawful: [JourneyPart] = journey.motion == own ? [] : [.motion]

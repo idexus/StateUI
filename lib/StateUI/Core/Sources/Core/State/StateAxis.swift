@@ -36,7 +36,7 @@ protocol AxisOwner: AnyObject {
     /// The part the number on `lane` is, as a binding of that field lends it; nil past the value's axes.
     func axisIdentity(_ lane: Int) -> PartIdentity?
 
-    /// Sends the number on `lane` to `value` under `motion` - the state's rule where nil - and leaves the
+    /// Sends the number on `lane` to `value` under `motion` - the state's law where nil - and leaves the
     /// others where they are going: the state's own movement, with that number alone changed.
     func move(lane: Int, to value: Double, under motion: MotionLaw?, entry: MovementEntry) -> MotionRun
 

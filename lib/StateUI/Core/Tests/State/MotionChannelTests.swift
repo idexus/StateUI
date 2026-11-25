@@ -66,15 +66,15 @@ final class MotionChannelTests: XCTestCase {
         XCTAssertEqual(run.outcome, .reached(.animated))
     }
 
-    /// A COMMAND NAMING NO MOTION, OR `.inherited`, TRAVELS UNDER THE RULE DECLARED FOR THE BINDING.
-    func testACommandNamingNoMotionTravelsUnderTheBindingsRule() throws {
+    /// A COMMAND NAMING NO MOTION, OR `.inherited`, TRAVELS UNDER THE LAW DECLARED FOR THE BINDING.
+    func testACommandNamingNoMotionTravelsUnderTheBindingsLaw() throws {
         let channel = try XCTUnwrap(model.$width.motionChannel)
 
         try channel.move(to: 200)
-        XCTAssertEqual(model.$width.storage.journeyLanes?.motion, Model.rule)
+        XCTAssertEqual(model.$width.storage.journeyLanes?.motion, Model.law)
 
         try channel.move(to: 220, .inherited)
-        XCTAssertEqual(model.$width.storage.journeyLanes?.motion, Model.rule, "`.inherited` is the usual choice")
+        XCTAssertEqual(model.$width.storage.journeyLanes?.motion, Model.law, "`.inherited` is the usual choice")
     }
 
     /// A FIELD'S CHANNEL WRITES ITS RECORD, THE REST OF IT STANDING.
@@ -273,7 +273,7 @@ private struct Orbit: LayoutParameters {
 /// What the page under test shows.
 @MainActor
 private final class Model {
-    static let rule = MotionLaw.eased(.milliseconds(900), curve: .linear)
+    static let law = MotionLaw.eased(.milliseconds(900), curve: .linear)
 
     @State var width = 140.0
     @State var draft = Draft()
@@ -318,7 +318,7 @@ private struct ChannelPage: View {
                 .id("board")
             }
         }
-        .motionLaw(Model.rule, for: model.$width)
+        .motionLaw(Model.law, for: model.$width)
     }
 }
 

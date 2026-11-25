@@ -48,7 +48,7 @@ public struct MotionChannel<Value: Walked> {
         opened = image.generation
     }
 
-    /// Sends the state there under the rule declared for it - now, before the
+    /// Sends the state there under the law declared for it - now, before the
     /// next line runs - and answers the movement, whose `result()` waits for
     /// how it ends.
     ///
@@ -77,7 +77,7 @@ public struct MotionChannel<Value: Walked> {
     /// - Parameters:
     ///   - target: where to send it.
     ///   - motion: the motion to travel under - `.none` to arrive at once,
-    ///     `.inherited` for the rule declared for the state.
+    ///     `.inherited` for the law declared for the state.
     /// - Returns: the movement, to await its result or leave going.
     /// - Throws: as `move(to:)` does.
     @discardableResult
