@@ -127,9 +127,9 @@ final class StateChannel {
                         completion: changedCompletion ? incoming.completion : nil)
                     destination[lane] = incoming.destination[lane]
                 }
-                // A waiter whose last lane was stopped, or sent elsewhere by a later write, is answered once.
-                if let before, before != deferred[lane]?.completion,
-                   !deferred.values.contains(where: { $0.completion == before }) {
+                // A write a later one takes a lane from is answered at once, as a run cut short is; a waiter
+                // answered hears nothing more, so the lanes that write keeps wait on as they are.
+                if let before, before != deferred[lane]?.completion {
                     ended.append(JourneyCompletion(id: before, outcome: stopsNamed ? .stopped : .superseded))
                 }
             }

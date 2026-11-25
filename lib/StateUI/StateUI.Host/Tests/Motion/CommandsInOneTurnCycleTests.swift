@@ -163,6 +163,35 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
     }
 }
 
+extension CommandsInOneTurnCycleTests {
+    /// UNDER A HAND THAT WAITS, A MOVEMENT OF TWO NUMBERS IS ANSWERED AS A LATER COMMAND TAKES ONE OF THEM: at
+    /// once, as on free numbers - `.superseded` by a movement, `.stopped` by a stop - and the number it keeps
+    /// travels on where it was sent, with nobody left to answer.
+    func testAMovementOfTwoNumbersIsAnsweredAsOneIsTakenUnderAHand() throws {
+        for stops in [false, true] {
+            let table = State(wrappedValue: Table())
+            bench.laid { self.layout(table).node }
+            let whole = try XCTUnwrap(table.projectedValue.motionChannel)
+            let x = try XCTUnwrap(table.projectedValue.x.motionChannel)
+            bench.hand(.began)
+            bench.hand(.changed, moved: Point(x: 30, y: 30))
+
+            let both = try whole.move(to: Table(x: 3, y: 3), linear(320))
+            bench.cycle()
+            XCTAssertNil(both.outcome, "waits for the hand, stops: \(stops)")
+
+            if stops { try x.stop() } else { try x.move(to: 1, linear(320)) }
+            bench.cycle()
+            XCTAssertEqual(both.outcome, stops ? .stopped : .superseded, "answered as one of its numbers was taken")
+
+            bench.hand(.ended)
+            bench.frames(40)
+            XCTAssertEqual(both.outcome, stops ? .stopped : .superseded, "answered once, stops: \(stops)")
+            XCTAssertEqual(try XCTUnwrap(bench.journey).value[1], 3, "the number it kept went where it was sent")
+        }
+    }
+}
+
 /// The parameters of the layout under test: two numbers the host walks.
 private struct Table: LayoutParameters {
     var x = 0.0

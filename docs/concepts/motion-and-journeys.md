@@ -270,8 +270,10 @@ Every movement ends exactly once:
 | `.detached` | nothing shows the state any more |
 | `.notStarted(reason)` | no movement was made |
 
-`.notStarted(.noReceiver)` is the answer where nothing shows the state: the
-destination is written, and nothing moved. The other reasons say a refusal:
+`.notStarted(.noReceiver)` is the answer where nothing shows the state:
+through the journey the destination is written, and nothing moved; through a
+channel kept past its last view nothing is written. The other reasons say a
+refusal:
 the state refuses the destination, an engine's state was given a motion, a
 derived state has no way back, the views that declare a rule for the state
 disagree.

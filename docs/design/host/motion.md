@@ -81,8 +81,10 @@ first (`StateChannels.interrupts`), and then lands as on any lane, traveling
 from under the hand. A lane whose hand waits is kept instead: the channel
 holds what the program sent it (`deferred`) - where, under which motion, and
 that write's waiter, a record a lane - and shows it as the destination. A
-later write of the lane replaces the record, and a waiter left with no lane
-is answered `.superseded`, or `.stopped` where a stop let it go. Once the
+later write of a lane replaces its record, and the write it took the lane
+from is answered at once, as a run cut short is: `.superseded`, or `.stopped`
+where a stop let the lane go; the lanes that write keeps wait on, with nobody
+left to answer. Once the
 hand lets go, each write sets out under its own motion, the lanes of one
 write together as one run that answers its waiter: two writes of two lanes
 made in one turn part as they would on free lanes. A stop ends the runs of
@@ -129,15 +131,13 @@ after the state took that value, so the lanes land on what the state holds
 and no other ([stopping](../core/journeys.md#stopping)). A run a stop cuts
 short answers its waiter `.stopped` once and goes on with the lanes it keeps.
 
-Two movements have no run to cut. A movement the same change brought - sent
-and stopped before the host heard of it - never begins: its waiter hears
-`.stopped`. The host tells it from a movement sent after the stop, or of a
-lane the stop does not name, by whether anything the change names still has
-somewhere to go: a stopped lane bound for where it stands goes nowhere, and
-a waiter that came with nothing else is the stopped movement's; otherwise the
-waiter goes with what sets out. A movement waiting under a hand that defers the program's writes
-is let go the same way, `.stopped`, and the lane stays under the hand, which
-sends it where it will as it lets go.
+A movement and a stop sent in one turn reach the host as two changes, in the
+order sent ([a command's own crossing](../core/cycle.md#a-commands-own-crossing)):
+a movement sent and then stopped begins and is stopped in the same frame,
+where it set out, and a stop followed by a movement stops the first and sets
+the second out. A movement waiting under a hand that defers the program's
+writes has no run to cut: a stop of its lane answers it `.stopped`, and the
+lane stays under the hand, which sends it where it will as it lets go.
 
 ## Described motion
 

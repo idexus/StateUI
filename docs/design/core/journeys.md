@@ -208,10 +208,13 @@ motions for one key are a disagreement:
   once it ends    the next destination travels under the rule that remains
 ```
 
-The image holds one law a write and the host hears a state once a cycle, so
-lanes written in one turn travel under one law, the last laid; a frame apart,
-each travels under its own (`LaneLawTests`). One write that moves lanes of
-different rules travels under the first, and that is said.
+The image holds one law a write, and plain writes of one turn reach the host
+as one change, so lanes written in one turn travel under one law, the last
+laid; a frame apart, each travels under its own (`LaneLawTests`). One write
+that moves lanes of different rules travels under the first, and that is said.
+A command is a crossing of its own
+([a command's own crossing](cycle.md#a-commands-own-crossing)): two movements
+sent in one turn each travel under their own.
 
 ## The law on the image
 
@@ -280,12 +283,15 @@ Every movement ends once, and `MotionRun.result()` answers how:
                                           user's hand
   .stopped                                `stop()`
   .detached                               the last consumer left
-  .notStarted(.noReceiver)                written; nothing shows the state
+  .notStarted(.noReceiver)                nothing shows the state: written by a
+                                          journey, nothing written by a channel
   .notStarted(.invalidDestination)        the state refuses it; nothing written
   .notStarted(.unsupportedValue)          written; the host carries the state as
                                           the value itself
-  .notStarted(.noAnimator)                written and shown at once; an engine's
-                                          state with no engine registered
+  .notStarted(.noAnimator)                an engine's state with no engine
+                                          registered: written and shown at once
+                                          by a journey, nothing written by a
+                                          channel
   .notStarted(.incompatibleAnimator)      an engine's state takes no motion
   .notStarted(.inactiveOwner)             the handler asking was superseded
   .notStarted(.readOnlyDerived)           a derived state with no way back

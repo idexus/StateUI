@@ -130,6 +130,54 @@ final class MotionChannelCycleTests: XCTestCase {
 }
 
 extension MotionChannelCycleTests {
+    /// A STOP, AND IN THE SAME TURN A MOVEMENT TO WHERE IT STOPPED, ON A STATE OF ONE NUMBER: the movement stopped
+    /// hears `.stopped`, and the one sent is there already.
+    func testAStopThenAMovementToWhereItStoppedOnOneNumber() throws {
+        let (runtime, model) = mounted()
+        let bar = try XCTUnwrap(runtime.tree.root?.first(type: .rectangle))
+        let channel = try XCTUnwrap(model.$width.motionChannel)
+        let run = try channel.move(to: 260)
+        runtime.pump.turn()
+        for _ in 0..<8 { frame(runtime) }
+
+        try channel.stop()
+        let stood = model.width
+        XCTAssertTrue(stood > 140 && stood < 260, "stopped on the way: \(stood)")
+        let again = try channel.move(to: stood)
+        runtime.pump.turn()
+        frame(runtime)
+
+        XCTAssertEqual(run.outcome, .stopped)
+        XCTAssertEqual(again.outcome, .reached(.immediate(.alreadyAtDestination)))
+        XCTAssertEqual(bar.number(width), stood)
+    }
+
+    /// ONE OF SEVERAL VIEWS LEAVING LEAVES THE MOVEMENT TO THE REST: of a state and of a field, the movement
+    /// arrives, and the handle taken before goes on commanding.
+    func testOneOfSeveralViewsLeavingLeavesTheMovementToTheRest() throws {
+        let (runtime, model) = mounted(SeveralApplication())
+        let whole = try XCTUnwrap(model.$width.motionChannel, "a slider and a bar show the width")
+        let field = try XCTUnwrap(model.$draft.progress.motionChannel, "a slider and a bar show the field")
+        let (wide, far) = (try whole.move(to: 260), try field.move(to: 0.9, .eased(.milliseconds(320), curve: .linear)))
+        runtime.pump.turn()
+        for _ in 0..<8 { frame(runtime) }
+
+        model.barred = false
+        runtime.pump.turn()
+        frame(runtime)
+        XCTAssertNil(wide.outcome, "the slider still shows the width")
+        XCTAssertNil(far.outcome, "the slider still shows the field")
+
+        for _ in 0..<20 { frame(runtime) }
+        XCTAssertEqual(wide.outcome, .reached(.animated))
+        XCTAssertEqual(far.outcome, .reached(.animated))
+
+        try whole.move(to: 200)
+        try field.move(to: 0.5)
+        XCTAssertEqual(model.width, 200, "the handle taken before the bar left")
+        XCTAssertEqual(model.draft.progress, 0.5)
+    }
+
     /// THE MODEL EXCHANGED AND BACK - A, B, A - LEAVES THE FIRST HANDLE STANDING FOR NOTHING: at each step it
     /// refuses a movement and a stop with neither model's setter run, the exchange made in the same turn as the
     /// command too, and a handle asked for again moves the model that stands.
@@ -183,6 +231,12 @@ private final class Dial {
     }
 }
 
+/// A record one field of which two views show.
+private struct Draft {
+    var title = "Draft"
+    var progress = 0.2
+}
+
 /// The state the page shows.
 @MainActor
 private final class Model {
@@ -190,6 +244,28 @@ private final class Model {
     @State var hint = 1.0
     @State var captioned = true
     @State var dial = Dial()
+    @State var draft = Draft()
+    @State var barred = true
+}
+
+private struct SeveralApplication: Application {
+    var body: some Scene { WindowGroup { SeveralPage() } }
+}
+
+private struct SeveralPage: View {
+    var body: some View {
+        let model = held
+
+        VStack {
+            Slider(model.$width).minimum(100).maximum(300)
+            Slider(model.$draft.progress)
+            if model.barred {
+                Rectangle().width(model.$width).height(12)
+                Rectangle().opacity(model.$draft.progress).height(12)
+            }
+        }
+        .motion(.eased(.milliseconds(320), curve: .linear), for: model.$width)
+    }
 }
 
 private struct DialApplication: Application {
