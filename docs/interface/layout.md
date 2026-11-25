@@ -1285,10 +1285,10 @@ sends it. `Double` parameters are one axis, which `.axis(range:)` and
 A control on a field is that axis too. `Slider($orbit.zoom)` beside the
 layout shows the zoom on every frame of its way - under *Nearer*, under a
 hand on it - and a drag of the thumb moves the zoom alone, the turn going on
-as it was. A movement sent through the slider's aim,
-`try thumb.move(\.value, to: 2)`, is the zoom's, under the rule declared with
-`.motion(_:for: $orbit.zoom)`, and `try thumb.stop(\.value)` stops the zoom
-and nothing else.
+as it was. A movement sent through the field's channel,
+`try $orbit.zoom.motionChannel?.move(to: 2)`, is the zoom's, under the rule
+declared with `.motion(_:for: $orbit.zoom)`, and
+`try $orbit.zoom.motionChannel?.stop()` stops the zoom and nothing else.
 
 Two fingers are inputs of their own: `.magnification` multiplies an axis
 by how far they spread - on a touch screen, or a trackpad's pinch - and

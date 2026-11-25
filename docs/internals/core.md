@@ -466,20 +466,17 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 - **`ContractProperty`** is a property with its capability in its type - a
   **`PropertyCapability`**, one of **`PropertyCapabilities`** - with two
   spellings: `ElementProperty`, said by its description alone, and
-  **`MovingProperty`**, which a movement may be sent to. What takes a
+  **`MovingProperty`**, which is read as the host shows it. What takes a
   property takes one of any capability. *Application*.
   ([A property's capability](../design/core/contracts.md#a-propertys-capability))
-- **`PresentationKeys`** names the properties of a view of one type a
-  movement may be sent to; each key answers a **`MovingKey`**, made of a
-  `MovingProperty` and of no other. `Aim.move` and `Aim.stop` take a key,
-  the core holds the movement's target for the element (`LocalTargets`), and
-  the next message carries it as the property's patch with the waiter's id.
-  A property a state drives is moved through that state instead, by the
-  `StateMover` its registration carries; **`ParameterLayout`** names a
-  layout's parameters for the key `\.parameters`.
-  *Application*; `HostTransition.completion` and `HostRender.stops` are the
-  host's.
-  ([A movement sent to a property](../design/core/acts.md#a-movement-sent-to-a-property))
+- **`PresentationKeys`** names the properties of a view of one type that are
+  read as the host shows them; each key answers a **`MovingKey`**, made of a
+  `MovingProperty` and of no other, and `samples(_:)` takes one.
+  **`ParameterLayout`** names a layout's parameters for the key
+  `\.parameters`. A movement is commanded through a binding's
+  **`MotionChannel`**, never through a key. *Application*.
+  ([A reading of what a view shows](../design/core/journeys.md#a-reading-of-what-a-view-shows),
+  [a binding's channel](../design/core/journeys.md#a-bindings-channel))
 - **`ElementProgram`** is the fourth kind, the library's own: code the host
   runs for an element, handed over typed and never a value.
   `MotionLayoutContract.layout` is one, its definition a

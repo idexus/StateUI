@@ -318,7 +318,6 @@ final class Differ {
             handlers.removeValue(forKey: id)?.orphan()
         }
         node.runs.orphan()
-        node.targets?.detach()
         Renderer.shared.motionRules.retract(ObjectIdentifier(node.runs))
 
         // Its engines: nothing is left to ask for their frames.

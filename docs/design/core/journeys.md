@@ -301,7 +301,6 @@ Every movement ends once, and `MotionRun.result()` answers how:
   .notStarted(.incompatibleAnimator)      an engine's state takes no motion
   .notStarted(.inactiveOwner)             the handler asking was superseded
   .notStarted(.readOnlyDerived)           a derived state with no way back
-  .notStarted(.unsupportedProperty)       the platform shows no such property
 ```
 
 The host says how a run ended as a `HostMotionOutcome` through
@@ -395,7 +394,7 @@ waiter `.stopped` ([a stop](../host/motion.md#a-stop)); a number that was not
 moving is not named, so its lane, a hand on it and a run beside it are left
 as they are. A model may take another value than it was handed - a setter
 that keeps tenths: the movement ends on what the model holds, its setter run
-once. A stop sent through an aim throws what the state refuses
+once. A stop through a channel throws what the state refuses
 (`.notPerformed`); `journey.stop()` says it instead. The color pair the state
 kept is let go: the value stands at a color between two, which no pair names.
 A state with no channel is unaffected.
@@ -521,14 +520,13 @@ property holds into the value's own type (`MovingKey.reading`).
 ```
 
 The reading is no part of the element's patch and no member of a contract: it
-crosses as a list on the render, as a movement's stop does, so a view that is
-read costs its patch nothing and a view that is not costs a frame nothing. It
-is not a state driving the property either - nothing of it stands in `driven`,
-so a movement sent to the property still finds its own road.
+crosses as a list on the render, so a view that is read costs its patch
+nothing and a view that is not costs a frame nothing. It is not a state
+driving the property either - nothing of it stands in `driven`.
 
 Why the host tells at all: the core hears a state's lanes every frame, but
-not a described property a movement moves - it hears only how that ends - and
-not what a native control makes of a value: a scroller sent past its reach
+not a described property on its way under a motion, and not what a native
+control makes of a value: a scroller sent past its reach
 stands at its end, and the reading says the end while the state keeps where
 it was sent.
 

@@ -259,9 +259,10 @@ Everything that would carry the field carries the owner's lane instead:
   axis is asked before the field's storage is reached: reaching it would make
   the field a source and a channel of its own. The property reads its one
   lane as a number, which is what every lane of such a state is.
-- **A movement sent through an aim** to that control is the owner's movement
-  with that number alone sent on (`AxisOwner.move(lane:to:under:)`), under the
-  rule declared for the field, and a stop stops that number alone.
+- **A command through the field's channel**, `$table.zoom.motionChannel`, is
+  the owner's movement with that number alone sent on
+  (`AxisOwner.move(lane:to:under:entry:)`), under the rule declared for the
+  field, and a stop stops that number alone.
 - **A rule**, `.motion(_:for: $table.zoom)`, is that lane's
   ([a rule for a binding](journeys.md#a-rule-for-a-binding)).
 

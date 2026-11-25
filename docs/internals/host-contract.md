@@ -84,12 +84,10 @@ struct HostLayoutMotion {
 }
 ```
 
-A transition with a `completion` is a movement an aim sent to the property:
-the host answers that waiter once, however the movement ends, with
-`HostBoundary.complete(_:as:standing:)` - and with why, where it puts the
-property at its target at once. `HostRender.stops` names the movements to stop
-before the patch is applied; each is answered `.stopped` with the value the
-property stood at. The common host layer does both for every host
+A transition with a `completion` is answered once, however it ends, with
+`HostBoundary.complete(_:as:standing:)` - and with why, where the host puts
+the property at its target at once. The common host layer does it for every
+host
 ([a movement that is answered](../design/host/motion.md#a-movement-that-is-answered)).
 
 Absence is meaningful:

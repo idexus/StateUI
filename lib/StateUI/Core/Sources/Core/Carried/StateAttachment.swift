@@ -59,101 +59,32 @@ struct StateRegistration {
     /// The value as this side reads it now, the read noted as a build's; nil where nothing can.
     var current: (() -> StateCarried)? = nil
 
-    /// What sends the state somewhere for a movement an aim sent to the property.
-    let mover: StateMover
+    /// Which state drives the property, as a reading of the property knows it.
+    let driving: DrivingState
 
-    /// The one number of the state the property shows, by its place among the state's lanes: a field that is
-    /// an axis of a state of several numbers. Nil where the property shows the state whole.
+    /// The one lane of the state the property shows - a field that is an axis; nil where it shows it whole.
     /// Design: docs/design/core/state.md#a-field-that-is-an-axis
     var lane: Int? = nil
 }
 
-/// The state behind a property, as a movement sent to that property reaches it: the binding's own road, so a
-/// conversion's way back, the state's refusal and the rule declared for it all hold.
-/// Design: docs/design/core/acts.md#a-movement-sent-to-a-property
+/// The state driving a property, as a reading of it knows it: one into its field or its sources feeds itself.
+/// Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
 @MainActor
-struct StateMover {
-    /// Sends the state to `value` - the key's own value, and as it crosses for a state of another type - under
-    /// `motion`, `.inherited` for the state's rule.
-    let move: (_ value: Any, _ crossing: PropValue?, _ motion: Motion) -> MotionRun
-
-    /// Stops the state's movement where it stands, the state taking that value first: thrown where it will not.
-    let stop: () throws -> Void
-
-    /// Which field the state is, as it stands now: what a reading of the property is weighed against.
+struct DrivingState {
+    /// Which field the state is, as it stands now.
     let field: () -> FieldIdentity
 
     /// The states the state is worked out of, where it is a conversion's result.
     let sources: () -> [AnyObject]
 
-    /// What moves the state `state` lends, the host walking it.
-    init<Value: Walked>(walking state: Binding<Value>) {
-        move = { value, crossing, motion in
-            guard let target = Self.value(Value.self, of: value, crossing) else {
-                return MotionRun(ended: .notStarted(.unsupportedValue))
-            }
-            return motion.kind == .inherited ? state.journey.move(to: target) : state.journey.move(to: target, motion)
-        }
-        stop = { try state.journey.halt() }
+    init<Value>(_ state: Binding<Value>) {
         field = { state.field }
         sources = { state.storage.conversion?.chain.flatMap(\.sources) ?? [] }
     }
 
-    /// What moves `field`, a number that is an axis of its owner: the owner's movement with that number alone
-    /// sent on, and a stop of that number alone.
     init(axis field: Binding<Double>) {
-        move = { value, _, motion in
-            guard let target = value as? Double else { return MotionRun(ended: .notStarted(.unsupportedValue)) }
-            guard let axis = field.ownedAxis(), let lane = axis.lane else {
-                return MotionRun(ended: .notStarted(.noReceiver))
-            }
-            return axis.owner.move(
-                lane: lane, to: target, under: motion.kind == .inherited ? nil : motion, entry: .journey)
-        }
-        stop = {
-            guard let axis = field.ownedAxis(), let lane = axis.lane else { return }
-            try axis.owner.halt(lane: lane)
-        }
         self.field = { field.field }
         sources = { [] }
-    }
-
-    /// What moves the state `state` lends where the host carries it as it stands: put there at once, with no
-    /// way between the two values - and the first reason that holds is the one answered.
-    init<Value: StateValue>(putting state: Binding<Value>) {
-        move = { value, crossing, motion in
-            guard let target = Self.value(Value.self, of: value, crossing) else {
-                return MotionRun(ended: .notStarted(.unsupportedValue))
-            }
-            guard state.storage.admits(target) else { return MotionRun(ended: .notStarted(.invalidDestination)) }
-
-            let why: MotionImmediateReason = state.wrappedValue == target
-                ? .alreadyAtDestination : motion.kind == .none ? .motionDisabled : .notInterpolated
-            if let conversion = state.storage.conversion {
-                switch conversion.writeBack(target, origin: .program) {
-                case .landed: break
-                case .readOnly: return MotionRun(ended: .notStarted(.readOnlyDerived))
-                case .refused(let why):
-                    complain(why)
-                    return MotionRun(ended: .notStarted(.invalidDestination))
-                }
-            } else {
-                state.wrappedValue = target
-            }
-            return MotionRun(ended: .reached(.immediate(why)))
-        }
-        stop = {}
-        field = { state.field }
-        sources = { state.storage.conversion?.chain.flatMap(\.sources) ?? [] }
-    }
-
-    /// `value` as the state's own type: itself, or - a key of another type than the state's, a material sent to
-    /// a state of a color - what crossed read back as that type.
-    private static func value<Value>(_: Value.Type, of value: Any, _ crossing: PropValue?) -> Value? {
-        if let own = value as? Value { return own }
-        guard let crossing, let read = Value.self as? any HostRepresentable.Type else { return nil }
-
-        return read.init(propValue: crossing) as? Value
     }
 }
 

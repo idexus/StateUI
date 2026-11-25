@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One property a movement may be sent to, with the type of its value: what a
-/// key of `PresentationKeys` answers. It is made of a member its contract
-/// declares as moving, and of no other:
+/// One property that is read as the host shows it, with the type of its
+/// value: what a key of `PresentationKeys` answers. It is made of a member
+/// its contract declares as moving, and of no other:
 ///
 ///     MovingKey(RatingBarContract.rating)
 public struct MovingKey<Value> {

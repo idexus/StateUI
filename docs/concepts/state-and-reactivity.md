@@ -716,7 +716,6 @@ the view that shows it, by the property's key:
 struct LevelExample: View {
     @State private var level = 0.2
     @State private var words = "20%"
-    @Aim(Slider.self) private var slider
 
     var body: some View {
         VStack {
@@ -725,13 +724,12 @@ struct LevelExample: View {
                     let next = "\(Int((shown * 100).rounded()))%"
                     if words != next { words = next }
                 }
-                .aim(slider)
 
             Text($words)
             Text($level.convert { "Going to \(Int(($0 * 100).rounded()))%" })
 
             Button("To the end").onClicked {
-                try slider.move(\.value, to: 1, .eased(.milliseconds(900)))
+                try $level.motionChannel?.move(to: 1, .eased(.milliseconds(900)))
             }
         }
     }
@@ -750,18 +748,19 @@ The other form reads into a state, for a number something else uses too:
 
 ```swift
 struct WidthExample: View {
+    @State private var width = 120.0
     @State private var shownWidth = 120.0
-    @Aim(VStack.self) private var panel
 
     var body: some View {
         VStack {
             VStack { Text("Panel") }
-                .width(120)
-                .aim(panel)
+                .width($width)
                 .samples(\.width, into: $shownWidth, .every(.milliseconds(100)))
 
             Text($shownWidth.convert { "Asked width, as shown: \(Int($0))" })
-            Button("Wider").onClicked { try panel.move(\.width, to: 200, .eased(.milliseconds(600))) }
+            Button("Wider").onClicked {
+                try $width.motionChannel?.move(to: 200, .eased(.milliseconds(600)))
+            }
         }
     }
 }

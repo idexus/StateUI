@@ -15,14 +15,14 @@
 public typealias ElementProperty<Owner: Contract, Value: HostRepresentable> =
     ContractProperty<Owner, Value, PropertyCapabilities.Described>
 
-/// A property of an element a movement may be sent to, declared as
+/// A property of an element that is read as the host shows it, declared as
 /// `ElementProperty` is:
 ///
 ///     static let level = MovingProperty<Self, Double>("level")
 ///
 /// It is a request of how the view looks or stands, with a value that has a
 /// way from one to another - a size, a color, a spacing. A key of
-/// `PresentationKeys` names it for an aim's `move`.
+/// `PresentationKeys` names it for `samples(_:)`.
 public typealias MovingProperty<Owner: Contract, Value: HostRepresentable> =
     ContractProperty<Owner, Value, PropertyCapabilities.Moving>
 

@@ -32,11 +32,8 @@ extension Differ {
         result.layout = pass.layout
         result.interaction = pass.interaction
         result.pressEffect = pass.pressEffect
-        result.targets = pass.targets
-        result.plan = node.motion
-        result.movers = node.driven.mapValues(\.mover)
         result.shown = ShownReading.settled(
-            node.reads, kept: pass.previous?.shown ?? [], movers: result.movers, on: node.type)
+            node.reads, kept: pass.previous?.shown ?? [], driving: node.driven.mapValues(\.driving), on: node.type)
         if result.shown.map(\.property) != (pass.previous?.shown ?? []).map(\.property) { readsChanged = true }
         result.conversions = pass.conversions
         result.contentAim = node.aim

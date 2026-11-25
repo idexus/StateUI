@@ -43,7 +43,7 @@ struct ReadInto {
     let field: () -> FieldIdentity
 
     /// Why a reading of a property `driving` moves may not be read into this state; nil where it may.
-    func refusal(drivenBy driving: StateMover?) -> String? {
+    func refusal(drivenBy driving: DrivingState?) -> String? {
         if derived {
             return "`.samples(_:into:)` was handed a conversion's result, which a reading cannot write without "
                 + "the conversion's way back. Read it into a state of its own."
@@ -108,12 +108,12 @@ final class ShownReading: SampledSource {
         if shows != nil { Renderer.shared.board.sampled(self) }
     }
 
-    /// The readings an element of `type` holds for what `declared` asks, `movers` being what moves each property
-    /// a state drives there. The standing reading is kept where the same property is read at the same rate in
+    /// The readings an element of `type` holds for what `declared` asks, `driving` being the state behind each
+    /// property a state drives there. The standing reading is kept where the same property is read at the same rate in
     /// the same place into the same receiver - its window and what it last delivered; one the host does not
     /// realize there, or that would feed itself, is said and not kept. What stood and is not kept has ended.
     static func settled(
-        _ declared: [ReadDeclaration], kept: [ShownReading], movers: [Prop: StateMover], on type: NodeType
+        _ declared: [ReadDeclaration], kept: [ShownReading], driving: [Prop: DrivingState], on type: NodeType
     ) -> [ShownReading] {
         let settled: [ShownReading] = declared.enumerated().compactMap { slot, asked in
             if let unhonored = HostRealizations.unhonored(asked.property.key, on: type) {
@@ -121,8 +121,8 @@ final class ShownReading: SampledSource {
                     + "\(type): \(unhonored). Nothing is read.")
                 return nil
             }
-            let driving = movers[asked.property]
-            if let refused = asked.into?.refusal(drivenBy: driving) {
+            let state = driving[asked.property]
+            if let refused = asked.into?.refusal(drivenBy: state) {
                 complain(refused)
                 return nil
             }
@@ -136,7 +136,7 @@ final class ShownReading: SampledSource {
                 asked, slot: slot, target: target, shows: kept.first { $0.property == asked.property }?.told)
             reading.deliver = asked.deliver
             reading.feedsItself = asked.into.flatMap { into in
-                driving.map { driving in { driving.field() == into.field() } }
+                state.map { state in { state.field() == into.field() } }
             }
             return reading
         }

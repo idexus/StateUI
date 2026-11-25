@@ -114,42 +114,46 @@ range, region, or layout rule are discrete even when encoded as numbers. They
 do not acquire an in-between meaning merely because an interpolator could
 process their bytes.
 
-## A property moved through its view
+## A property a command moves
 
-A movement that belongs to one view, and to nothing the application keeps,
-needs no state: an aim sends it to the view's own property.
+A property that is sent somewhere - moved to a value, awaited, stopped - is a
+state's: the view is handed the binding, and the command goes to the
+binding's channel. Properties commanded apart are fields of one state, each
+handed to its own modifier:
 
 ```swift
 struct PanelExample: View {
-    @Aim(VStack.self) private var panel
-    @Aim(Text.self) private var caption
+    struct Look {
+        var width = 120.0
+        var background = Color.cornflowerBlue
+        var fontSize = 17.0
+    }
+
+    @State private var look = Look()
 
     var body: some View {
         VStack {
             VStack {
                 Text("A property, carried")
-                    .fontSize(17)
-                    .aim(caption)
+                    .fontSize($look.fontSize)
             }
-            .width(120)
-            .background(.cornflowerBlue)
-            .motion(.spring(response: .milliseconds(240)))
-            .motion(.none, .size)
-            .aim(panel)
+            .width($look.width)
+            .background($look.background)
 
             Button("Expand").onClicked(policy: .cancelPrevious) {
-                let width = try panel.move(\.width, to: 200, .eased(.milliseconds(260), curve: .backOut))
-                let color = try panel.move(\.background, to: .color(.orange), .eased(.milliseconds(500)))
+                guard let width = $look.width.motionChannel, let color = $look.background.motionChannel else { return }
+                let wider = try width.move(to: 200, .eased(.milliseconds(260), curve: .backOut))
+                let warmer = try color.move(to: .orange, .eased(.milliseconds(500)))
 
-                guard case .reached = try await width.result() else { return }
-                guard case .reached = try await color.result() else { return }
-                try caption.move(\.fontSize, to: 28, .eased(.milliseconds(400)))
+                guard case .reached = try await wider.result() else { return }
+                guard case .reached = try await warmer.result() else { return }
+                try $look.fontSize.motionChannel?.move(to: 28, .eased(.milliseconds(400)))
             }
 
             Button("Restore").onClicked {
-                try panel.move(\.width, to: 120)
-                try panel.move(\.background, to: .color(.cornflowerBlue))
-                try caption.move(\.fontSize, to: 17, .none)
+                try $look.width.motionChannel?.move(to: 120, .none)
+                try $look.background.motionChannel?.move(to: .cornflowerBlue)
+                try $look.fontSize.motionChannel?.move(to: 17, .none)
             }
         }
     }
@@ -160,37 +164,24 @@ struct PanelExample: View {
 them sent one after the other travel together and each is awaited apart; a
 result nobody needs is simply left
 ([a movement and its result](#a-movement-and-its-result)). The width and the
-color start together, and the caption grows once both arrived. *Restore*
-names no motion, so each property moves as the panel's own `.motion` says its
-kind does - the width at once, the color on the spring - and `.none` puts the
-caption's size back with no travel.
+color start together, and the caption grows once both arrived. *Restore* puts
+the width and the caption's size back with `.none`, and the color - no motion
+named - travels under the rule declared for its binding, else the state's own
+motion, then the application's.
 
-`\.width` is a key of `PresentationKeys`, the properties of that view a
-movement may be sent to, each answering a `MovingKey` with the type of its
-value. A stack has `\.width` and `\.spacing`, a text `\.fontSize` and
-`\.textColor`; a key the view has not got, a value of another type, and a
-property that is a measurement or a range's end do not compile. A control of
-an application's own declares the properties that move and their keys
+A field handed on with `$` makes no reader: the body is not built again as
+the three travel, and a command of one leaves the others as they were. The
+destination is the state's value as `move` returns, and the state outlives
+the view - one that comes later shows where it was sent. `motionChannel` is
+there while a view shows the state, and a command through it moves every view
+that does ([commanded through its channel](#commanded-through-its-channel)).
+
+Properties that follow ONE value need one state, not a field each: describe
+them from it, and they travel as a described change does
+([described property motion](#described-property-motion)). A control of an
+application's own takes a binding for a property that is commanded, as the
+library's controls do
 ([Extending StateUI](../interface/extending.md#a-property-that-moves)).
-
-The target is the view's own:
-
-| The view says | A movement sent to the property |
-| --- | --- |
-| `.width(120)`, or a value worked out in `body` | holds its target over the description. The body built again saying 120 keeps the movement and where it arrived; a description that says something else - 160, or no width - takes the property back |
-| `.width($width)` | is the state's: the destination is written into the state, and every view showing it travels there together ([moved through an aim](#moved-through-an-aim)). The view keeps no target of its own |
-| nothing of the property | starts from what a view saying nothing stands at - no turn, no padding, a scale of one. A size nothing asked for has no such value: it is put there at once, `.reached(.immediate(.noStartingValue))`, and a view that is to travel from 120 says `.width(120)` |
-
-The target goes with the view. A view that leaves ends its movements
-`.detached`, a view that comes in its place starts from its own description,
-and what is to be remembered after the view is gone belongs in a state.
-
-`try panel.stop(\.width)` stops the movement where the view shows it: it ends
-`.stopped`, and the property stands there - the state too, with every view
-showing it, where a state drives the property. A later movement of the same
-property ends the one before it `.superseded`; where the host does not
-realize the property on that view, `move` answers a movement that ended
-`.notStarted(.unsupportedProperty)` and nothing was written.
 
 ## A state and its journey
 
@@ -364,56 +355,6 @@ for it.
 Numbers of one state written in one turn travel under one motion, the last
 laid; written a frame apart, each goes under its own.
 
-### Moved through an aim
-
-A movement sent through an aim to a property a state drives is the state's
-movement, started from one of the views that show it:
-
-```swift
-struct MovedTogether: View {
-    @State private var width = 140.0
-    @Aim(Rectangle.self) private var bar
-
-    var body: some View {
-        VStack {
-            Slider($width).minimum(100).maximum(300)
-            Rectangle().fill(.indigo).width($width).height(12).aim(bar)
-
-            Button("Out and back").onClicked(policy: .cancelPrevious) {
-                let out = try bar.move(\.width, to: 260)
-                guard case .reached = try await out.result() else { return }
-                try bar.move(\.width, to: 140, .eased(.milliseconds(900)))
-            }
-        }
-        .motion(.eased(.milliseconds(300)), for: $width)
-    }
-}
-```
-
-The bar is aimed at and the thumb goes along. `move` writes `width` - 260 as
-the next line runs, the program's write - and answers the movement of the
-state itself, so its result is the shared movement's. With no motion named it
-travels under the binding's rule, never under the `.motion` of the view the
-aim stands on; a motion named at the call is that movement's alone.
-
-A control's own value has its key too: `\.value` of a slider or a stepper,
-`\.scrollOffset` of a scroll view, and `\.parameters` of a `MotionLayout` -
-a `ParameterLayout`, whose key takes the parameters in the layout's own type,
-`try board.move(\.parameters, to: Table(x: 2, zoom: 1))`.
-
-| Where | `move` answers |
-| --- | --- |
-| the state travels - a number, a point, a color | the state's movement: `.reached` as it arrives, `.superseded` by its next destination, `.stopped` |
-| the host shows the state as it stands - a material, a choice | it is put there at once: `.reached(.immediate(.notInterpolated))`, or `.alreadyAtDestination` or `.motionDisabled` where one of those holds first |
-| the state is a conversion's result | the destination goes back to the sources by the conversion's `back:`; with none, `.notStarted(.readOnlyDerived)` |
-| the state refuses the destination | `.notStarted(.invalidDestination)` |
-| the state cannot hold the value - glass sent to a background a `Color` state drives | `.notStarted(.unsupportedValue)` |
-| the rules for the binding disagree | `.notStarted(.conflictingMotion)`; `.none` puts it there all the same |
-| nothing is bound to a property that moves only through a state - `\.scrollOffset` | `.notStarted(.noReceiver)` |
-
-A movement that did not start wrote nothing: the state and every view of it
-stand as they did.
-
 ### Commanded through its channel
 
 `$width.motionChannel` is the channel the state is shown on, there while a
@@ -447,6 +388,28 @@ struct CommandedTogether: View {
 `try $width.motionChannel?.move(to: 200)` moves the width if it is shown and
 otherwise does nothing: the state is not written. `width = 260` says the width
 is 260 from here on, shown or not, and the first view to show it starts there.
+
+A command is the state's own movement. `move` writes `width` - 260 as the
+next line runs, the program's write - and with no motion named it travels
+under the binding's rule, never under the `.motion` of a view that shows the
+state; a motion named at the call is that movement's alone.
+
+A control's own value is commanded through the state the control was handed:
+`Slider($level)`, `.scrollOffset($offset)` of a scroll view, and the
+parameters of a `MotionLayout`, sent whole in the layout's own type -
+`try $table.motionChannel?.move(to: Table(x: 2, zoom: 1))`.
+
+| Where | `move` answers |
+| --- | --- |
+| the state travels - a number, a point, a color | the state's movement: `.reached` as it arrives, `.superseded` by its next destination, `.stopped` |
+| the state is a conversion's result | the destination goes back to the sources by the conversion's `back:`; with none, `.notStarted(.readOnlyDerived)` |
+| the state refuses the destination | `.notStarted(.invalidDestination)` |
+| the rules for the binding disagree | `.notStarted(.conflictingMotion)`; `.none` puts it there all the same |
+| the handle was kept past its channel | `.notStarted(.noReceiver)` |
+
+A movement that did not start wrote nothing: the state and every view of it
+stand as they did. A state the host shows as it stands - a material, a
+choice, a text - has no `motionChannel`: it is assigned.
 
 Commands sent one after another before a frame has passed are heard in
 their order, each with its own motion and its own result: two movements of
@@ -486,8 +449,8 @@ operation for a measurement or report that was observed rather than chosen as
 a destination. On a state nothing shows, a snap is a plain write and a stop
 changes nothing; a state at rest is left alone by a stop.
 
-A stop through an aim, `try bar.stop(\.width)` on a property a state drives,
-is the same stop, and it throws where the state will not stand there:
+A stop through the channel, `try $width.motionChannel?.stop()`, is the same
+stop, and it throws where the state will not stand there:
 
 | Where | `stop` |
 | --- | --- |

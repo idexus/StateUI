@@ -107,7 +107,7 @@ extension PropertyContainer {
                 laneKind: laneKind,
                 values: property.facts.moves.union(Value.moving),
                 current: { state.wrappedValue.carried(in: .current) },
-                mover: StateMover(putting: state))
+                driving: DrivingState(state))
         }
     }
 
@@ -132,7 +132,7 @@ extension PropertyContainer {
 
             return setValue(property, onImage: image, mode: mode, kind: kind,
                             moving: Value.moving, laneKind: Value.laneKind, conversion: state.conversion,
-                            mover: StateMover(putting: state))
+                            driving: DrivingState(state))
         }
 
         guard let image = state.journeyImage else {
@@ -145,7 +145,7 @@ extension PropertyContainer {
 
         return setValue(property, onImage: image, mode: mode, kind: kind,
                         moving: JourneyLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion,
-                        mover: StateMover(walking: state))
+                        driving: DrivingState(state))
     }
 
     /// The same registration over an image already made; `moving` says which
@@ -158,7 +158,7 @@ extension PropertyContainer {
         moving: MotionValues,
         laneKind: LaneKind,
         conversion: Conversion? = nil,
-        mover: StateMover
+        driving: DrivingState
     ) -> Modified {
         modified {
             $0.driven[property] = StateRegistration(
@@ -168,7 +168,7 @@ extension PropertyContainer {
                 kind: kind,
                 laneKind: laneKind,
                 values: property.facts.moves.union(moving),
-                mover: mover)
+                driving: driving)
         }
     }
 
@@ -190,7 +190,7 @@ extension PropertyContainer {
                 kind: .property,
                 laneKind: Double.laneKind,
                 values: property.facts.moves.union(JourneyLanes<Double>.moving),
-                mover: StateMover(axis: field),
+                driving: DrivingState(axis: field),
                 lane: lane)
         }
     }
@@ -212,7 +212,7 @@ extension PropertyContainer {
 
         return setValue(property, onImage: image, mode: .inOut, kind: .property,
                         moving: JourneyLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion,
-                        mover: StateMover(walking: state))
+                        driving: DrivingState(state))
     }
 
     /// A property the host sets as the state's value stands, with no animation;

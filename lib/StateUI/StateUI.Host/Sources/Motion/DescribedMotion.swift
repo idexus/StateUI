@@ -141,16 +141,6 @@
         return interpolates ? nil : .notInterpolated
     }
 
-    /// Stops the animation of `key` where it stands at `now`, answering its movement `.stopped` with that
-    /// value; nil where none runs.
-    public func stop(_ key: DescribedKey, now: Double) -> HostValue? {
-        guard let stood = cut(key, now: now, as: .stopped)?.presented else { return nil }
-
-        // Where it stood is drawn as a frame of it is.
-        outputs.append(DescribedOutput(key: key, value: stood))
-        return stood
-    }
-
     /// Takes the animation of `key` out where it stands at `now`, ended as `end` says; nil where none runs.
     private func cut(_ key: DescribedKey, now: Double, as outcome: HostMotionOutcome) -> DescribedTransition? {
         guard let running = transitions.removeValue(forKey: key) else { return nil }

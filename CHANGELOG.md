@@ -254,14 +254,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   .value($table.zoom, input: .magnification)            // now
   ```
 - **A test window walks every movement.** In a `TestWindow` a property described anew under a `.motion` used to
-  be put at its new value at once; it travels now, on the window's clock, as a state's movement always did - and so
-  does a movement sent through an aim. A test that reads such a property straight after `send(_:)` reads where it
-  has got to: advance the clock, `perform(_:)` the act, or open the window with `motion: .none`.
+  be put at its new value at once; it travels now, on the window's clock, as a state's movement always did. A test
+  that reads such a property straight after `send(_:)` reads where it has got to: advance the clock, `perform(_:)`
+  the act, or open the window with `motion: .none`.
 - **A host answers a movement sent to a property.** `HostTransition` carries a `completion`, the waiter of a
-  movement an aim sent, and `HostRender` names the movements to stop in `stops`; `HostBoundary.complete` takes the
-  value a stopped movement stood at. The common host layer does it all: a host that applies its patches through
-  `MountedTree` and presents the frames of `DisplayCycle` changes nothing. `DescribedMotion.receive` takes
-  `interpolates:` and `completion:`, both with defaults.
+  movement, and `HostBoundary.complete` takes the value a stopped movement stood at. The common host layer does it
+  all: a host that applies its patches through `MountedTree` and presents the frames of `DisplayCycle` changes
+  nothing. `DescribedMotion.receive` takes `interpolates:` and `completion:`, both with defaults.
 
 ### New
 
@@ -294,36 +293,23 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   and that state is handed what the view shows. A view that comes to show nothing of the property delivers
   nothing. A reading into the state that moves the property, into one that state is worked out of, or into a
   conversion's result is said and reads nothing, and so is one of a property the platform does not show on that
-  view.
+  view. A control of an application's own declares the property `MovingProperty` and its key with `MovingKey`.
 - **A reading is taken once its frame is shown.** `.samples(…)` delivers a reading after the frame it reads is
   presented - never a frame ahead of the view - and before a movement's `result()` is answered, so whoever awaited
   the movement finds the last reading taken. A reading held back by its cadence keeps no frames running: the display
   rests until the window's end, where one frame delivers what stands.
-- **A view's property moves through its aim.** `try panel.move(\.width, to: 200, .eased(.milliseconds(260)))` sends
-  one property of the aimed view to a value and answers its `MotionRun`; `try panel.stop(\.width)` stops it where
-  the view shows it. The target is the view's own: it stands over what the description says of the property until
-  the description says otherwise, a complete message says it again, and it goes with the view - a view that leaves
-  ends its movements `.detached`. A movement with no motion named moves as the view's `.motion` says its property
-  does, and `.none` puts it there at once. The keys - `\.width`, `\.background`, `\.fontSize` and the rest - are
-  members of `PresentationKeys`, there for the view types whose contract declares the property moving, so a key of
-  another kind of view, a value of another type, a measurement and an end of a range do not compile. A property a
-  state drives - `.width($width)` - is moved through that state: the destination is written, as the program's, and
-  every view showing the state travels there together under the binding's rule, so the movement's result is the
-  shared one. `stop` stops them all where they last stood, the state holding that value as the call returns; it
-  throws, and the movement goes on, where the state refuses that value or is a conversion's result with no way
-  back, and a state at rest is left alone. `journey.stop()` stops the same way and says what it would throw. A
-  control on a field that is an axis of a layout's parameters - `Slider($table.zoom)` beside a layout on `$table` -
-  is that axis: it shows the field on every frame of its way, a drag of it moves that axis alone, and a movement
-  or a stop sent through its aim is that axis's. Such a field has no journey of its own, which
-  `$table.zoom.journey` says. A control's value has its key too - `\.value` of a slider or a stepper,
-  `\.scrollOffset` of a scroll view, `\.parameters` of a motion layout in the layout's own type (`ParameterLayout`).
-  A state the host shows as it stands is put there at once, `.reached(.immediate(.notInterpolated))`; a conversion
-  with no way back answers `.notStarted(.readOnlyDerived)`, a value the state cannot hold
-  `.notStarted(.unsupportedValue)`, and a scroll view with no offset bound `.notStarted(.noReceiver)`, each before
-  anything is written. A control of an application's own declares `MovingProperty` and its key with `MovingKey`. Where nothing travels the result says why:
-  `.reached(.immediate(...))` with `.alreadyAtDestination`, `.motionDisabled`, `.reducedMotion`,
-  `.noStartingValue` or `.notInterpolated`; a property the host does not realize on that view answers
-  `.notStarted(.unsupportedProperty)` before anything is written.
+- **A stop takes where the views stand.** `try $width.motionChannel?.stop()` stops every view showing the state
+  where it last stood, the state holding that value as the call returns; it throws, and the movement goes on, where
+  the state refuses that value or is a conversion's result with no way back, and a state at rest is left alone.
+  `journey.stop()` stops the same way and says what it would throw. A movement of a conversion's result goes back to
+  its sources by `back:`, whole or not at all; with none it answers `.notStarted(.readOnlyDerived)` before anything
+  is written.
+- **A control on a field that is an axis is that axis.** `Slider($table.zoom)` beside a layout on `$table` shows the
+  field on every frame of its way, a drag of it moves that axis alone, and a movement or a stop through
+  `$table.zoom.motionChannel` is that axis's. Such a field has no journey of its own, which `$table.zoom.journey`
+  says.
+- **A movement that does not travel says why.** `.reached(.immediate(...))` with `.alreadyAtDestination`,
+  `.motionDisabled`, `.reducedMotion`, `.noStartingValue` or `.notInterpolated`.
 - **A view the hand has taken taps nothing as it is let go.** A drag of the view's own - `.interaction(.drag(_:begins:))`
   - takes the press it began from, as a pan does: a view lifted by a long press and put down where it stood is no
   longer tapped open by its release, whatever its platform tells.
@@ -486,8 +472,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 - **An answer no result answers to is never read as reached.** A movement answered by a host with a number nothing
   codes, or with none, ended as `.reached(.animated)`; it ends `.detached`, and is said. `MotionImmediateReason`
-  gains `.noStartingValue` and `.notInterpolated`, `MotionRefusal` gains `.unsupportedProperty`, and a host says
-  the first two as `HostMotionOutcome.immediate`.
+  gains `.noStartingValue` and `.notInterpolated`, and a host says them as `HostMotionOutcome.immediate`.
 - **Return takes the keyboard down on iOS and Android.** A field submitted by a return that says Done, Go or
   Search, or that says nothing of its own, gives up an on-screen keyboard, as `SubmitLabel` now says: on iOS no
   return did, and a page with no scroller left no way to close the keyboard. Next hands it on, as before; Send

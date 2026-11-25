@@ -153,11 +153,12 @@ Closing moves no time. `perform(_:)` waits by running frames, so in a
 window wound by hand it fails and names `send(_:)`.
 
 Every movement of the page travels on that clock: a state's, a property
-described anew under a `.motion`, and one the page sends to a view through
-its aim. `try card.move(\.opacity, to: 0.2, .eased(.milliseconds(200),
-curve: .linear))` shows 0.6 once the clock stands at 100 milliseconds, and
-its result - reached, superseded by a later movement, stopped, detached with
-its view - is the page's to hear as the clock comes to it.
+described anew under a `.motion`, and one the page sends through a binding's
+channel. `try $fade.motionChannel?.move(to: 0.2, .eased(.milliseconds(200),
+curve: .linear))`, from 1, shows 0.6 once the clock stands at 100
+milliseconds, and its result - reached, superseded by a later movement,
+stopped, detached with the last view showing the state - is the page's to
+hear as the clock comes to it.
 
 A press is told in phases: `.pressDown(at:)`, `.drag(to:)`, then `.lift`
 or `.cancelInteraction`, the press taken away as a call arriving takes it.

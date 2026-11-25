@@ -55,13 +55,13 @@ describing it: `ContractProperty<Owner, Value, Capability>`, its third
 parameter a `PropertyCapability`. A contract writes a declaration with the
 spelling of its capability - `ElementProperty<Self, Value>` is a property said
 by its description alone, `PropertyCapabilities.Described`, and
-`MovingProperty<Self, Value>` one a movement may be sent to,
+`MovingProperty<Self, Value>` one that is read as the host shows it,
 `PropertyCapabilities.Moving`. Whatever takes a property - `setValue`, a
 style, a host's read, a registration - takes a `ContractProperty` of any
 capability. A road only some properties have is declared over one capability:
 `MovingKey` is made of a `MovingProperty` and of nothing else, so the compiler
-refuses a movement of a measurement or of a range's end, and nothing asks a
-property what it can do while a program runs.
+refuses a reading of a measurement or of a range's end by a key, and nothing
+asks a property what it can do while a program runs.
 
 A member is declared moving where it is a request of how a view looks or
 stands whose value has a way from one to another - a size, an opacity, a
@@ -69,10 +69,10 @@ transform, a spacing, a color, a brush - and where it is a value a state
 bound to it moves: where a control over a range stands, how far a scroller
 is scrolled, a layout's parameters. A measurement the host reports, an end of
 a range, a count are declared by their description. What the type promises is
-that the movement may be sent: whether a host walks the property or puts it
-there at once is the host's answer, and a moving member whose described
-change does not animate (`travels: false`) moves through a state alone
-([a property a state drives](acts.md#a-property-a-state-drives)).
+that the property has a key: whether a host walks a described change of it or
+puts it there at once is the host's answer, and a moving member whose
+described change does not animate (`travels: false`) moves through a state
+alone ([a binding's channel](journeys.md#a-bindings-channel)).
 
 The capability is not a [member fact](#member-facts): a fact says how a
 described change is carried, a capability says which roads exist.

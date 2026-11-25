@@ -83,10 +83,6 @@ public enum MotionRefusal: Equatable, Sendable {
     /// The state is derived with no way back; nothing is written.
     case readOnlyDerived
 
-    /// The view has no such property - its contract does not wear it, or the
-    /// platform it stands on does not show it there; nothing is written.
-    case unsupportedProperty
-
     /// Views declare different motions for the state with `.motion(_:for:)`;
     /// nothing is written. A movement that does not animate, `.none`, goes
     /// through all the same.

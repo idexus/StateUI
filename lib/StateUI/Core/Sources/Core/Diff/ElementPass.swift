@@ -71,8 +71,6 @@ final class ElementPass {
     var interaction: HostInteractionProgram?
     var pressEffect: HostPressEffect?
 
-    /// The targets of the movements sent to the element, carried while it is the same element.
-    var targets: LocalTargets?
     var conversions: [Conversion] = []
     var patch: HostPatch
     var menuKey: MenuKeys.Key?

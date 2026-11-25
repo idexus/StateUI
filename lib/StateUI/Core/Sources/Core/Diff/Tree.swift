@@ -191,15 +191,6 @@ final class RenderedNode {
     var visualInput: VisualInput?
     var visualState: KeyName?
 
-    /// How its own values animate, as its last description said: what a movement sent with no motion moves under.
-    var plan: MotionPlan?
-
-    /// The targets the movements sent to it hold, one object while it stands; nil until one is sent.
-    var targets: LocalTargets?
-
-    /// What moves the state behind each property a state drives.
-    var movers: [Prop: StateMover] = [:]
-
     /// Its readings of what it shows, held while it stands.
     var shown: [ShownReading] = []
 

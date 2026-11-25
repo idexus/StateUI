@@ -114,8 +114,6 @@ public final class Renderer {
     /// The presentation changes booked since the last render.
     var changes: [HostPresentationChange] = []
 
-    /// The elements a movement was sent to since the last render, each with where it stands.
-    var moving: [(targets: LocalTargets, place: [ElementID])] = []
     var nextCompletionId = -1
 
     /// How many handlers were told their act is over and have not run a line since;
@@ -465,17 +463,13 @@ public final class Renderer {
 
         let described = began.map { Inspection.micros(since: $0) } ?? 0
 
-        // The movements sent to the views that stand, each a patch of its element, and those stopped.
-        let moves = takeMoves()
-        if let moved = moves.patch { patch = patch.merging(moved) }
-
         if patch.isEmpty {
             emptyRenders += 1
         }
 
         let message = HostRender(
             generation: generation, complete: describeAll, root: patch, returnsAs: differ.departures.returned,
-            changes: takeChanges(), stops: moves.stops, reads: takeReads(whole: describeAll))
+            changes: takeChanges(), reads: takeReads(whole: describeAll))
 
         // A render the inspector's own state alone caused is not kept, whichever road
         // it took.

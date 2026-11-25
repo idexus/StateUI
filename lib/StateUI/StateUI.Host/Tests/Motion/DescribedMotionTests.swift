@@ -250,29 +250,6 @@ extension DescribedMotionTests {
         XCTAssertFalse(described.isActive)
     }
 
-    /// A MOVEMENT STOPPED STANDS WHERE IT WAS AT THAT MOMENT: answered `.stopped` with the value, which is drawn as
-    /// a frame of it is; nothing runs after it, and a stop of a property at rest answers nothing.
-    @MainActor
-    func testAMovementStoppedIsAnsweredWithWhereItStood() {
-        let animator = Animator()
-        let described = DescribedMotion(animator: animator)
-        let key = DescribedKey(mount: 1, property: .opacity)
-        described.receive(
-            key: key, standing: .number(0), target: .number(1), motion: Self.linear, completion: -4, now: 0,
-            reducesMotion: false)
-        described.follow(animator.advance(to: 50))
-        _ = described.takeOutputs()
-
-        XCTAssertEqual(described.stop(key, now: 100), .number(0.5))
-
-        XCTAssertEqual(described.takeCompletions(), [JourneyCompletion(id: -4, outcome: .stopped, standing: .number(0.5))])
-        XCTAssertEqual(described.takeOutputs(), [DescribedOutput(key: key, value: .number(0.5))])
-        XCTAssertFalse(described.isActive)
-        XCTAssertNil(animator.animation(for: .described(key)))
-        XCTAssertNil(described.stop(key, now: 120), "nothing runs: nothing to stop")
-        XCTAssertEqual(described.takeCompletions(), [])
-    }
-
     /// A MOVEMENT NAMED AGAIN WHILE IT IS ON ITS WAY - a complete message says it - IS NOT THERE YET: it answers as
     /// it ends. One whose property holds its target with nothing running is there.
     @MainActor

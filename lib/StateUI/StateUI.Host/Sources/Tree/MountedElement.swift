@@ -946,13 +946,6 @@
         return element
     }
 
-    /// Stops the movement sent to `property` where it is shown: the element holds that value from then on.
-    /// Design: docs/design/host/motion.md#a-movement-that-is-answered
-    func stopMovement(of property: Prop) {
-        guard lifecycle == .active, let stood = tree?.stopProperty(mount: mount, property: property) else { return }
-        properties[property] = stood
-    }
-
     /// The element numbered `sought` in this subtree, this one first; nil where none is.
     public func first(mount sought: UInt64) -> MountedElement? {
         if mount == sought { return self }

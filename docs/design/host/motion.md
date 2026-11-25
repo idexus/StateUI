@@ -163,7 +163,6 @@ brought the property there is presented.
 ```text
   the property rests at its target                     .animated
   another change of the property arrives               .superseded
-  the render names it among its `stops`                .stopped, with the value it stood at
   the element is released                              .detached
   nothing starts: the property is put at its target    .immediate(why)
 ```

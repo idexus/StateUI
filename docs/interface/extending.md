@@ -185,19 +185,20 @@ one only an element wears on the element side, `FocusElement` or
 
 ### A property that moves
 
-A property a movement may be sent to is declared `MovingProperty` instead of
-`ElementProperty`, and named by a key of `PresentationKeys` for the control's
-type. That is all an aim's `move` asks for:
+A property that is read as the host shows it - on its way, where its
+description travels or a state walks it - is declared `MovingProperty`
+instead of `ElementProperty`, and named by a key of `PresentationKeys` for
+the control's type. That is all `samples` asks for:
 
 ```swift
 enum GaugeContract: ElementContract {
     static let nodeType: NodeType = "Dashboard.Gauge"
     static let tiers: [any Tier.Type] = [ViewContract.self]
 
-    /// How far the needle stands: a movement may be sent to it.
+    /// How far the needle stands: read as it is shown.
     static let level = MovingProperty<Self, Double>("level")
 
-    /// Where the scale ends: said, never moved.
+    /// Where the scale ends: said, never on its way.
     static let maximum = ElementProperty<Self, Double>("maximum")
 
     static let members: [any ContractMember] = [level, maximum]
@@ -206,7 +207,7 @@ enum GaugeContract: ElementContract {
 struct Gauge: ElementView {
     var node = Node(contract: GaugeContract.self)
 
-    func level(_ value: Double) -> Self { setValue(GaugeContract.level, value) }
+    func level(_ state: Binding<Double>) -> Self { setValue(GaugeContract.level, on: state, as: .journey) }
 }
 
 extension PresentationKeys where Target == Gauge {
@@ -215,14 +216,17 @@ extension PresentationKeys where Target == Gauge {
 }
 
 struct Dashboard: View {
-    @Aim(Gauge.self) private var gauge
+    @State private var level = 0.2
+    @State private var shown = 0.2
 
     var body: some View {
         VStack {
-            Gauge().level(0.2).aim(gauge)
+            Gauge().level($level)
+                .samples(\.level, into: $shown, .every(.milliseconds(100)))
+            Text($shown.convert { "\(Int(($0 * 100).rounded()))%" })
 
             Button("Fill").onClicked {
-                try gauge.move(\.level, to: 1, .eased(.milliseconds(600)))
+                try $level.motionChannel?.move(to: 1, .eased(.milliseconds(600)))
             }
         }
     }
@@ -231,13 +235,14 @@ struct Dashboard: View {
 
 `MovingKey(GaugeContract.maximum)` does not compile: a key is made of a
 moving property and of no other, so what a contract declares by its
-description alone - an end of a range, a count, a measurement - cannot be
-sent a movement by any spelling. Declare a property moving where it is a
-request of how the control looks or stands and its value has a way from one
-to another. The type says a movement may be sent; the host half decides
-whether it walks the property or puts it there at once, and the movement's
-result says which
-([a property moved through its view](../concepts/motion-and-journeys.md#a-property-moved-through-its-view)).
+description alone - an end of a range, a count, a measurement - is read by
+no spelling. Declare a property moving where it is a request of how the
+control looks or stands and its value has a way from one to another.
+
+A movement is sent to the state the property is handed, through the
+binding's channel - `Fill` above - and never to the control
+([a property a command moves](../concepts/motion-and-journeys.md#a-property-a-command-moves)).
+The next section says how a control takes that state.
 
 ### A state the host walks
 

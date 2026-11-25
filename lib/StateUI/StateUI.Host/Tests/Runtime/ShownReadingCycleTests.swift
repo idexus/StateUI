@@ -6,8 +6,8 @@ import XCTest
 @_spi(Host) @testable import StateUIHost
 
 /// A reading of what a view shows of one property, `.samples(key…)`, through the real display cycle: the value the
-/// view shows - a state's on its way, a movement's sent through an aim, what the native control holds - delivered
-/// once its frame is shown.
+/// view shows - a state's on its way, a described change's as it travels, what the native control holds -
+/// delivered once its frame is shown.
 @MainActor
 final class ShownReadingCycleTests: XCTestCase {
     private final class Presenting: HostPresenter {
@@ -101,21 +101,22 @@ final class ShownReadingCycleTests: XCTestCase {
         XCTAssertEqual(model.paced, [120], "a width the bar shows no more was read as its window ended")
     }
 
-    /// A MOVEMENT SENT THROUGH AN AIM TO A DESCRIBED PROPERTY IS READ ON ITS WAY: nothing of the panel's width is
-    /// a state, and the reading still follows where the movement has got it to.
-    func testAMovementSentThroughAnAimIsReadOnItsWay() throws {
+    /// A DESCRIBED CHANGE THAT TRAVELS IS READ ON ITS WAY: nothing of the panel's width is a state, and the
+    /// reading still follows where the change has got it to.
+    func testADescribedChangeThatTravelsIsReadOnItsWay() throws {
         let (runtime, model) = mounted()
         XCTAssertEqual(model.width, 120, "the first reading: the described width")
 
-        try model.panel.move(\.width, to: 200, .eased(.milliseconds(160), curve: .linear))
+        model.law = .eased(.milliseconds(160), curve: .linear)
+        model.wide = true
         var seen: [Double] = []
         for _ in 0..<14 {
             frame(runtime)
             seen.append(model.width)
         }
 
-        XCTAssertEqual(model.width, 200)
-        XCTAssertTrue(seen.contains { $0 > 125 && $0 < 195 }, "a width on the way was read: \(seen)")
+        XCTAssertEqual(model.width, 160)
+        XCTAssertTrue(seen.contains { $0 > 123 && $0 < 157 }, "a width on the way was read: \(seen)")
     }
 
     /// WHAT THE NATIVE CONTROL HOLDS IS WHAT IS READ: a scroller sent past its reach stands at its end, and the
@@ -162,7 +163,7 @@ private final class ReachingView: NativeElement {
     func configureLayoutMotion() {}
 }
 
-/// What the page shows, what was read of it, and the aim on its panel.
+/// What the page shows, what was read of it, and how its panel's size travels.
 @MainActor
 private final class Model {
     @State var level = 0.2
@@ -170,14 +171,13 @@ private final class Model {
     @State var down = Point.zero
     @State var width = 0.0
     @State var wide = false
+    @State var law = Motion.none
     @State var turned = false
     @State var other = 0.0
     @State var span = 120.0
     @State var sized = true
     var read: [Double] = []
     var paced: [Double] = []
-
-    let panel = Aim(VStack.self)
 }
 
 @MainActor private var held = Model()
@@ -196,8 +196,7 @@ private struct ReadPage: View {
                 .samples(\.value) { model.read.append($0) }
             VStack { Text("Panel") }
                 .width(model.wide ? 160 : 120)
-                .motion(.none, .size)
-                .aim(model.panel)
+                .motion(model.law, .size)
                 .samples(\.width, into: model.turned ? model.$other : model.$width)
             (model.sized ? Rectangle().width(model.span) : Rectangle())
                 .motion(.none, .size)
