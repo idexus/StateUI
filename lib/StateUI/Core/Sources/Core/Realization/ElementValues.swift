@@ -47,8 +47,8 @@
     ///
     /// - Parameter member: the property, written with its contract.
     @MainActor
-    public func destination<Owner: WornContract, Value: HostRepresentable, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>
+    public func destination<Owner: WornContract, Value: HostRepresentable>(
+        _ member: ElementProperty<Owner, Value>
     ) -> Value? {
         guard let value = heading(member.token) ?? read(member.token), Self.holdsNumbers(value, member) else { return nil }
         return Value(propValue: value)
@@ -64,8 +64,8 @@
     ///
     /// - Parameter member: the property, written with its contract.
     @MainActor
-    public func carriedIn<Owner: WornContract, Value: HostRepresentable, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>
+    public func carriedIn<Owner: WornContract, Value: HostRepresentable>(
+        _ member: ElementProperty<Owner, Value>
     ) -> Bool {
         carried(member.token)
     }
@@ -75,8 +75,8 @@
     ///
     /// - Parameter member: the property, written with its contract.
     @MainActor
-    public subscript<Owner: WornContract, Value: HostRepresentable, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>
+    public subscript<Owner: WornContract, Value: HostRepresentable>(
+        _ member: ElementProperty<Owner, Value>
     ) -> Value? {
         guard let value = read(member.token), Self.holdsNumbers(value, member) else { return nil }
 
@@ -92,8 +92,8 @@
     /// Whether every number `value` holds is one - NaN or an infinity is none, which is said once.
     /// Design: docs/design/core/contracts.md#a-number-that-is-none
     @MainActor
-    private static func holdsNumbers<Owner: WornContract, Value, Capability>(
-        _ value: HostValue, _ member: ContractProperty<Owner, Value, Capability>
+    private static func holdsNumbers<Owner: WornContract, Value>(
+        _ value: HostValue, _ member: ElementProperty<Owner, Value>
     ) -> Bool {
         guard value.holdsNonFiniteNumber else { return true }
         complain("`\(member.name)` reached \(Realized.name) as \(MemberValues.describe([value])), which is no number: "
@@ -106,8 +106,8 @@
     ///
     /// - Parameter member: the property, written with its contract.
     /// - Returns: whether the patch changed it.
-    public func changed<Owner: WornContract, Value: HostRepresentable, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>
+    public func changed<Owner: WornContract, Value: HostRepresentable>(
+        _ member: ElementProperty<Owner, Value>
     ) -> Bool {
         changes.contains(member.token)
     }

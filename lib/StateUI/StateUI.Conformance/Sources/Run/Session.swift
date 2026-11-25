@@ -151,8 +151,8 @@
     }
 
     /// What the native control of `element` holds of `property`.
-    public func held<Owner, Value, Capability>(
-        _ property: ContractProperty<Owner, Value, Capability>, on element: MountedElement
+    public func held<Owner, Value>(
+        _ property: ElementProperty<Owner, Value>, on element: MountedElement
     ) throws -> Value? {
         note("read \(property.name) of \(element.type.name)", element: element.type.name, member: property.name)
         return try driven { try driver.held(property.token, on: element).flatMap { Value(propValue: $0) } }

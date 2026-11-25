@@ -181,7 +181,7 @@ them from it, and they travel as a described change does
 ([described property motion](#described-property-motion)). A control of an
 application's own takes a binding for a property that is commanded, as the
 library's controls do
-([Extending StateUI](../interface/extending.md#a-property-that-moves)).
+([Extending StateUI](../interface/extending.md#a-state-the-host-walks)).
 
 ## A state and its journey
 

@@ -11,7 +11,7 @@
 /// own control adds its own:
 ///
 ///     extension PresentationKeys where Target == RatingBar {
-///         var rating: MovingKey<Double> { MovingKey(RatingBarContract.rating) }
+///         var rating: SampleKey<Double> { SampleKey(RatingBarContract.rating) }
 ///     }
 public struct PresentationKeys<Target> {
     init() {}

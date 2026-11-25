@@ -214,8 +214,8 @@ public final class WebRegistration<Realized: ElementContract, Made: WebControl> 
     /// A property the control takes, handed over as the type its contract declares - nil where the value is no
     /// longer described. A member of the element's contract or of a tier it wears; any other is refused, and said
     /// once.
-    public func property<Owner: WornContract, Value: HostRepresentable, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>,
+    public func property<Owner: WornContract, Value: HostRepresentable>(
+        _ member: ElementProperty<Owner, Value>,
         _ apply: @escaping @MainActor (Made, Value?) -> Void
     ) {
         registration.property(member) { hosted, value in apply(hosted.control, value) }
@@ -233,8 +233,8 @@ public final class WebRegistration<Realized: ElementContract, Made: WebControl> 
     /// - Parameters:
     ///   - properties: the properties, written with their contracts.
     ///   - apply: puts the values on the control.
-    public func applies<each Owner: WornContract, each Value: HostRepresentable, each Capability: PropertyCapability>(
-        _ properties: repeat ContractProperty<each Owner, each Value, each Capability>,
+    public func applies<each Owner: WornContract, each Value: HostRepresentable>(
+        _ properties: repeat ElementProperty<each Owner, each Value>,
         apply: @escaping @MainActor (Made, ControlValues<Realized>) -> Void
     ) {
         registration.applies(repeat each properties) { hosted, values in apply(hosted.control, ControlValues(values)) }
@@ -256,10 +256,10 @@ public final class WebRegistration<Realized: ElementContract, Made: WebControl> 
     ///     }
     public func children<
         Child: ElementContract, each PropertyOwner: WornContract, each Value: HostRepresentable,
-        each EventOwner: WornContract, each Payload, each Capability: PropertyCapability
+        each EventOwner: WornContract, each Payload
     >(
         _ contract: Child.Type,
-        properties: repeat ContractProperty<each PropertyOwner, each Value, each Capability>,
+        properties: repeat ElementProperty<each PropertyOwner, each Value>,
         events: repeat ElementEvent<each EventOwner, each Payload>,
         apply: @escaping @MainActor (Made, [ControlChild<Child>]) -> Void
     ) {

@@ -10,7 +10,7 @@ public enum StackContract: Tier {
     public static let tiers: [any Tier.Type] = [LayoutContract.self]
 
     /// The space between one child and the next.
-    public static let spacing = MovingProperty<Self, Double>("spacing", layer: .native, moves: .spacing)
+    public static let spacing = ElementProperty<Self, Double>("spacing", layer: .native, moves: .spacing)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [spacing]

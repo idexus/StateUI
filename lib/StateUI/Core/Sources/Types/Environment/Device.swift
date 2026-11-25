@@ -47,8 +47,8 @@ extension Device {
     ///     if device.honors(MapContract.showsTraffic) {
     ///         Switch("Traffic", isOn: $traffic)
     ///     }
-    public func honors<Owner: Contract, Value, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>
+    public func honors<Owner: Contract, Value>(
+        _ member: ElementProperty<Owner, Value>
     ) -> Bool {
         HostRealizations.honors(member.token.key, of: member.owner)
     }
@@ -64,8 +64,8 @@ extension Device {
     ///     if device.honors(PopupElementContract.isOpen, on: PickerContract.self) {
     ///         Button("Open the list").onClicked { showing = true }
     ///     }
-    public func honors<Owner: Tier, Value, Element: ElementContract, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>, on element: Element.Type
+    public func honors<Owner: Tier, Value, Element: ElementContract>(
+        _ member: ElementProperty<Owner, Value>, on element: Element.Type
     ) -> Bool {
         HostRealizations.honors(member.name, of: Owner.name, on: Element.name)
     }

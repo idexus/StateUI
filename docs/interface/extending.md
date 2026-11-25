@@ -183,22 +183,21 @@ wears too stands on the property side, `FontElement` or `PaddingElement`, and
 one only an element wears on the element side, `FocusElement` or
 `KeyboardElement`. The control dictionary's tier pages name each one.
 
-### A property that moves
+### A property read by its key
 
 A property that is read as the host shows it - on its way, where its
-description travels or a state walks it - is declared `MovingProperty`
-instead of `ElementProperty`, and named by a key of `PresentationKeys` for
-the control's type. That is all `samples` asks for:
+description travels or a state walks it - is named by a key of
+`PresentationKeys` for the control's type. That is all `samples` asks for:
 
 ```swift
 enum GaugeContract: ElementContract {
     static let nodeType: NodeType = "Dashboard.Gauge"
     static let tiers: [any Tier.Type] = [ViewContract.self]
 
-    /// How far the needle stands: read as it is shown.
-    static let level = MovingProperty<Self, Double>("level")
+    /// How far the needle stands.
+    static let level = ElementProperty<Self, Double>("level")
 
-    /// Where the scale ends: said, never on its way.
+    /// Where the scale ends.
     static let maximum = ElementProperty<Self, Double>("maximum")
 
     static let members: [any ContractMember] = [level, maximum]
@@ -212,7 +211,7 @@ struct Gauge: ElementView {
 
 extension PresentationKeys where Target == Gauge {
     /// How far the needle stands.
-    var level: MovingKey<Double> { MovingKey(GaugeContract.level) }
+    var level: SampleKey<Double> { SampleKey(GaugeContract.level) }
 }
 
 struct Dashboard: View {
@@ -233,11 +232,11 @@ struct Dashboard: View {
 }
 ```
 
-`MovingKey(GaugeContract.maximum)` does not compile: a key is made of a
-moving property and of no other, so what a contract declares by its
-description alone - an end of a range, a count, a measurement - is read by
-no spelling. Declare a property moving where it is a request of how the
-control looks or stands and its value has a way from one to another.
+A view has the keys its type's `PresentationKeys` declare and no others:
+`Gauge().samples(\.maximum)` does not compile until the catalog names the
+scale's end, and a key answers its value's type, so `into:` takes a state of
+that type alone. Name a key where the property is a request of how the
+control looks or stands, or a value a state bound to it moves.
 
 A movement is sent to the state the property is handed, through the
 binding's channel - `Fill` above - and never to the control

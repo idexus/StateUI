@@ -449,8 +449,8 @@
     ///
     /// - Parameter member: the property, written with its contract.
     /// - Returns: whether the host said it realizes the property.
-    public static func realizes<Owner: Contract, Value, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>
+    public static func realizes<Owner: Contract, Value>(
+        _ member: ElementProperty<Owner, Value>
     ) -> Bool {
         HostRealizations.realizes(member.token.key, of: member.owner)
     }

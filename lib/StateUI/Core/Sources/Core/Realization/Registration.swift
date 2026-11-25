@@ -36,8 +36,8 @@
     /// - Parameters:
     ///   - member: the property, written with its contract.
     ///   - apply: puts the value on the view.
-    public func property<Owner: WornContract, Value: HostRepresentable, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>,
+    public func property<Owner: WornContract, Value: HostRepresentable>(
+        _ member: ElementProperty<Owner, Value>,
         _ apply: @escaping @MainActor (Made, Value?) -> Void
     ) {
         guard Self.wears(Owner.self, for: member.name) else { return }
@@ -107,10 +107,10 @@
     ///   - apply: hands the view every child of the contract.
     public func children<
         Child: ElementContract, each PropertyOwner: WornContract, each Value: HostRepresentable,
-        each EventOwner: WornContract, each Payload, each Capability: PropertyCapability
+        each EventOwner: WornContract, each Payload
     >(
         _ contract: Child.Type,
-        properties: repeat ContractProperty<each PropertyOwner, each Value, each Capability>,
+        properties: repeat ElementProperty<each PropertyOwner, each Value>,
         events: repeat ElementEvent<each EventOwner, each Payload>,
         apply: @escaping @MainActor (Made, [ControlChild<Child>]) -> Void
     ) {
@@ -181,7 +181,7 @@ protocol RegisteredProperty: OwnedMember {
     var key: Prop { get }
 }
 
-extension ContractProperty: RegisteredProperty {
+extension ElementProperty: RegisteredProperty {
     /// The contract declaring it.
     var ownerType: any Contract.Type { Owner.self }
 

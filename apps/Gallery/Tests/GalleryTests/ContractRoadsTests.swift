@@ -40,7 +40,7 @@ final class ContractRoadsTests: XCTestCase {
             static let title = ElementProperty<Self, String>("title")
             static let level = ElementProperty<Self, Double>("level")
             static let isLit = ElementProperty<Self, Bool>("isLit")
-            static let glow = MovingProperty<Self, Double>("glow")
+            static let glow = ElementProperty<Self, Double>("glow")
             static let tapped = ElementEvent<Self, Int>("tapped")
 
             static let members: [any ContractMember] = [title, level, isLit, glow, tapped]
@@ -51,7 +51,7 @@ final class ContractRoadsTests: XCTestCase {
         }
 
         extension PresentationKeys where Target == Beacon {
-            var glow: MovingKey<Double> { MovingKey(BeaconContract.glow) }
+            var glow: SampleKey<Double> { SampleKey(BeaconContract.glow) }
         }
 
         enum NotesContract: ApplicationTier {
@@ -601,18 +601,6 @@ final class ContractRoadsTests: XCTestCase {
                 _ = CheckBox($done[0])
                 """),
         Road(
-            name: "a key made of a property its contract declares by its description alone",
-            closed: "_ = MovingKey(BeaconContract.level)",
-            open: "_ = MovingKey(BeaconContract.glow)"),
-        Road(
-            name: "a key made of a measurement",
-            closed: "_ = MovingKey(VisualElementContract.layoutFrame)",
-            open: "_ = MovingKey(VisualElementContract.width)"),
-        Road(
-            name: "a key made of an end of a range",
-            closed: "_ = MovingKey(RangeElementContract.minimum)",
-            open: "_ = MovingKey(TintElementContract.tint)"),
-        Road(
             name: "a property read by a key another kind of view has",
             closed: """
                 _ = VStack {}.samples(\\.fontSize) { (_: Double) in }
@@ -631,7 +619,7 @@ final class ContractRoadsTests: XCTestCase {
                 _ = Slider(0.5).samples(\\.value, into: $shown, .every(.milliseconds(100)))
                 """),
         Road(
-            name: "an end of a range read by a key",
+            name: "a property read by a key its view's catalog has not got",
             closed: """
                 _ = Slider(0.5).samples(\\.minimum) { (_: Double) in }
                 """,

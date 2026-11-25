@@ -12,8 +12,8 @@ struct StyleVariant: Equatable {
     /// What a control saying none of the member holds - a picker is a menu, a button an ordinary one.
     let unsaid: PropValue?
 
-    init<Owner: ElementContract, Value, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>, _ value: Value, unsaid: Value? = nil
+    init<Owner: ElementContract, Value>(
+        _ member: ElementProperty<Owner, Value>, _ value: Value, unsaid: Value? = nil
     ) {
         target = Owner.nodeType
         self.member = member.token

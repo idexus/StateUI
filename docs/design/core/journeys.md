@@ -496,9 +496,12 @@ its source goes back to, is refused: it would feed itself.
 
 `.samples(\.value) { … }` and `.samples(\.width, into: $shown)` read one
 property of one view as the host shows it - a state's value on its way, a
-movement sent through the view's aim, what a native control holds within its
-own limits. The key is a key of `PresentationKeys`, and it reads back what the
-property holds into the value's own type (`MovingKey.reading`).
+described change as it travels, what a native control holds within its own
+limits. The key is a key of `PresentationKeys`, the catalog of one view type's
+keys, and it reads back what the property holds into the value's own type
+(`SampleKey.reading`). A key is made of any member; the catalog names the
+requests of how a view looks or stands, and the values a state bound to a
+control moves.
 
 ```text
   .samples(key, cadence) { … }           a ReadDeclaration on the node: the property, the

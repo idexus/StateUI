@@ -23,7 +23,7 @@ extension VisualElement {
     ///   - take: what is done with each value read.
     /// - Returns: the element, read that way.
     public func samples<Value>(
-        _ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, _ cadence: Cadence = .always,
+        _ key: KeyPath<PresentationKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always,
         _ take: @escaping @MainActor (Value) -> Void
     ) -> Modified {
         let key = PresentationKeys<Self>()[keyPath: key]
@@ -53,7 +53,7 @@ extension VisualElement {
     ///   - cadence: how often, at most; every changed frame where left out.
     /// - Returns: the element, read that way.
     public func samples<Value: StateValue>(
-        _ key: KeyPath<PresentationKeys<Self>, MovingKey<Value>>, into target: Binding<Value>,
+        _ key: KeyPath<PresentationKeys<Self>, SampleKey<Value>>, into target: Binding<Value>,
         _ cadence: Cadence = .always
     ) -> Modified {
         let key = PresentationKeys<Self>()[keyPath: key]

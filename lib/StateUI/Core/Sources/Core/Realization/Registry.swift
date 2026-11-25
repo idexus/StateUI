@@ -186,8 +186,8 @@
     /// visibility - rather than one registration.
     ///
     /// - Parameter member: the property, written with its contract.
-    public func everyElementRealizes<Owner: WornContract, Value, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>
+    public func everyElementRealizes<Owner: WornContract, Value>(
+        _ member: ElementProperty<Owner, Value>
     ) {
         everyElement.append((owner: Owner.self, member: member.name))
         realized = nil

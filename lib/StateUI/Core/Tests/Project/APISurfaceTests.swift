@@ -33,13 +33,12 @@ final class APISurfaceTests: XCTestCase {
     /// node, the values a host is handed, a value of a state's own, and an application's acts and events.
     /// Design: docs/design/architecture.md#two-surfaces
     static let extendingTypes: Set<String> = [
-        "ApplicationTier", "Contract", "ContractMember", "ContractProperty", "ControlValues", "ElementAct",
-        "ControlChild", "ControlReports", "ElementContract", "ElementEvent", "ElementLayer", "ElementProgram",
-        "ElementProperty", "HostEventSubscription",
-        "HostEvents", "HostRepresentable", "ItemsEntries", "LaneKind", "LaneValue", "MovingProperty", "Name", "Node",
+        "ApplicationTier", "Contract", "ContractMember", "ControlValues", "ElementAct", "ControlChild",
+        "ControlReports", "ElementContract", "ElementEvent", "ElementLayer", "ElementProgram", "ElementProperty",
+        "HostEventSubscription",
+        "HostEvents", "HostRepresentable", "ItemsEntries", "LaneKind", "LaneValue", "Name", "Node",
         "NodeType",
-        "PropertyCapabilities", "PropertyCapability", "PropValue", "StateCarried", "StateChoice", "StatePassage",
-        "StateValue", "Walked",
+        "PropValue", "StateCarried", "StateChoice", "StatePassage", "StateValue", "Walked",
         // Values only a contract's member, a host or a kept value's store takes.
         "CornerRadius", "KeyboardShortcut", "LayoutProgramDefinition", "PersistentKind", "SelectionMode",
         "WebViewSource",

@@ -83,7 +83,7 @@ public enum ViewContract: Tier {
         "horizontalAlignment", layer: .native)
 
     /// The space kept outside the view, between it and its neighbors.
-    public static let margin = MovingProperty<Self, Insets>("margin", layer: .native, moves: .spacing)
+    public static let margin = ElementProperty<Self, Insets>("margin", layer: .native, moves: .spacing)
 
     /// How the view comes onto the place its layout gives it; where it says none, as the layout says for every
     /// child (`LayoutContract.layoutBodies`).

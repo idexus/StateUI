@@ -4,62 +4,62 @@
 /// The keys every view has: its size, its opacity, its transform and its background.
 extension PresentationKeys where Target: VisualElement {
     /// The width it asks for.
-    public var width: MovingKey<Double> { MovingKey(VisualElementContract.width) }
+    public var width: SampleKey<Double> { SampleKey(VisualElementContract.width) }
 
     /// The height it asks for.
-    public var height: MovingKey<Double> { MovingKey(VisualElementContract.height) }
+    public var height: SampleKey<Double> { SampleKey(VisualElementContract.height) }
 
     /// The least width it takes.
-    public var minimumWidth: MovingKey<Double> { MovingKey(VisualElementContract.minimumWidth) }
+    public var minimumWidth: SampleKey<Double> { SampleKey(VisualElementContract.minimumWidth) }
 
     /// The least height it takes.
-    public var minimumHeight: MovingKey<Double> { MovingKey(VisualElementContract.minimumHeight) }
+    public var minimumHeight: SampleKey<Double> { SampleKey(VisualElementContract.minimumHeight) }
 
     /// The most width it takes.
-    public var maximumWidth: MovingKey<Double> { MovingKey(VisualElementContract.maximumWidth) }
+    public var maximumWidth: SampleKey<Double> { SampleKey(VisualElementContract.maximumWidth) }
 
     /// The most height it takes.
-    public var maximumHeight: MovingKey<Double> { MovingKey(VisualElementContract.maximumHeight) }
+    public var maximumHeight: SampleKey<Double> { SampleKey(VisualElementContract.maximumHeight) }
 
     /// How opaque it is drawn.
-    public var opacity: MovingKey<Double> { MovingKey(VisualElementContract.opacity) }
+    public var opacity: SampleKey<Double> { SampleKey(VisualElementContract.opacity) }
 
     /// Its turn in its own plane, in degrees.
-    public var rotation: MovingKey<Double> { MovingKey(VisualElementContract.rotation) }
+    public var rotation: SampleKey<Double> { SampleKey(VisualElementContract.rotation) }
 
     /// Its turn about its horizontal axis, in degrees.
-    public var rotationX: MovingKey<Double> { MovingKey(VisualElementContract.rotationX) }
+    public var rotationX: SampleKey<Double> { SampleKey(VisualElementContract.rotationX) }
 
     /// Its turn about its vertical axis, in degrees.
-    public var rotationY: MovingKey<Double> { MovingKey(VisualElementContract.rotationY) }
+    public var rotationY: SampleKey<Double> { SampleKey(VisualElementContract.rotationY) }
 
     /// Its scale along both axes.
-    public var scale: MovingKey<Double> { MovingKey(VisualElementContract.scale) }
+    public var scale: SampleKey<Double> { SampleKey(VisualElementContract.scale) }
 
     /// Its scale along the horizontal axis.
-    public var scaleX: MovingKey<Double> { MovingKey(VisualElementContract.scaleX) }
+    public var scaleX: SampleKey<Double> { SampleKey(VisualElementContract.scaleX) }
 
     /// Its scale along the vertical axis.
-    public var scaleY: MovingKey<Double> { MovingKey(VisualElementContract.scaleY) }
+    public var scaleY: SampleKey<Double> { SampleKey(VisualElementContract.scaleY) }
 
     /// How far it is drawn from its place, horizontally.
-    public var translationX: MovingKey<Double> { MovingKey(VisualElementContract.translationX) }
+    public var translationX: SampleKey<Double> { SampleKey(VisualElementContract.translationX) }
 
     /// How far it is drawn from its place, vertically.
-    public var translationY: MovingKey<Double> { MovingKey(VisualElementContract.translationY) }
+    public var translationY: SampleKey<Double> { SampleKey(VisualElementContract.translationY) }
 
     /// Where its transform is anchored across its width.
-    public var pivotX: MovingKey<Double> { MovingKey(VisualElementContract.pivotX) }
+    public var pivotX: SampleKey<Double> { SampleKey(VisualElementContract.pivotX) }
 
     /// Where its transform is anchored across its height.
-    public var pivotY: MovingKey<Double> { MovingKey(VisualElementContract.pivotY) }
+    public var pivotY: SampleKey<Double> { SampleKey(VisualElementContract.pivotY) }
 
     /// What is drawn behind its content.
-    public var background: MovingKey<Material> { MovingKey(BackgroundElementContract.background) }
+    public var background: SampleKey<Material> { SampleKey(BackgroundElementContract.background) }
 }
 
 /// The key of a view placed by a layout.
 extension PresentationKeys where Target: View {
     /// The room it keeps around itself.
-    public var margin: MovingKey<Insets> { MovingKey(ViewContract.margin) }
+    public var margin: SampleKey<Insets> { SampleKey(ViewContract.margin) }
 }

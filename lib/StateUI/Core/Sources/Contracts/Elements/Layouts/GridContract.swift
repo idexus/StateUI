@@ -14,14 +14,14 @@ public enum GridContract: ElementContract {
     public static let tiers: [any Tier.Type] = [LayoutContract.self]
 
     /// The gap between one column and the next, in device units.
-    public static let columnSpacing = MovingProperty<Self, Double>(
+    public static let columnSpacing = ElementProperty<Self, Double>(
         "columnSpacing", layer: .stateUI, moves: .spacing)
 
     /// How wide each column is, one length per column.
     public static let columns = ElementProperty<Self, [GridLength]>("columns", layer: .stateUI)
 
     /// The gap between one row and the next, in device units.
-    public static let rowSpacing = MovingProperty<Self, Double>(
+    public static let rowSpacing = ElementProperty<Self, Double>(
         "rowSpacing", layer: .stateUI, moves: .spacing)
 
     /// How tall each row is, one length per row.

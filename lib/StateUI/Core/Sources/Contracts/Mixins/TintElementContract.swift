@@ -8,7 +8,7 @@ public enum TintElementContract: Tier {
 
     /// The color the control's own marks are drawn in - a switch's track, a
     /// slider's filled part, a spinner.
-    public static let tint = MovingProperty<Self, Color>("tint", layer: .adaptive)
+    public static let tint = ElementProperty<Self, Color>("tint", layer: .adaptive)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [tint]

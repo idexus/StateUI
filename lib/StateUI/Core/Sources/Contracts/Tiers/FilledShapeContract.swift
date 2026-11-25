@@ -11,7 +11,7 @@ public enum FilledShapeContract: Tier {
 
     /// What the inside of the shape is made of: a color, a gradient, a blur of what lies behind it, or the platform's
     /// glass.
-    public static let fill = MovingProperty<Self, Material>("fill", layer: .stateUI)
+    public static let fill = ElementProperty<Self, Material>("fill", layer: .stateUI)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [fill]

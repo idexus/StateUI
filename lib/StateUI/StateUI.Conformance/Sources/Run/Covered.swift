@@ -22,21 +22,21 @@ public struct Covered: Hashable, Sendable, CustomStringConvertible {
     }
 
     /// An element's own property.
-    public init<Owner: ElementContract, Value, Capability>(_ property: ContractProperty<Owner, Value, Capability>) {
+    public init<Owner: ElementContract, Value>(_ property: ElementProperty<Owner, Value>) {
         self.init(member: property.name, element: Owner.nodeType.name, tier: nil)
     }
 
     /// A tier's property, on an element wearing the tier.
-    public init<Tier: Contract, Value, Element: ElementContract, Capability>(
-        _ property: ContractProperty<Tier, Value, Capability>, on element: Element.Type
+    public init<Tier: Contract, Value, Element: ElementContract>(
+        _ property: ElementProperty<Tier, Value>, on element: Element.Type
     ) {
         self.init(member: property.name, element: Element.nodeType.name, tier: Tier.name)
     }
 
     /// A property on the element named `element` - a tier's, as a tier's case made for each element names it, or
     /// the element's own where its contract declares it.
-    public init<Owner: Contract, Value, Capability>(
-        _ property: ContractProperty<Owner, Value, Capability>, on element: String
+    public init<Owner: Contract, Value>(
+        _ property: ElementProperty<Owner, Value>, on element: String
     ) {
         self.init(member: property.name, element: element, tier: Owner.name == element ? nil : Owner.name)
     }

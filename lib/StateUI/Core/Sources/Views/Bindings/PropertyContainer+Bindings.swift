@@ -12,8 +12,8 @@ extension ModifiableElement {
     ///   - state: the state, `$x`, of a `@State` or a `@Binding`, or one field of it.
     ///   - passage: how the value crosses - `.oneWay`, `.twoWay` or `.feed`.
     /// - Returns: the element, with the registration on it.
-    public func setValue<Owner: WornContract, Value: HostRepresentable & LaneValue, Capability>(
-        _ property: ContractProperty<Owner, Value, Capability>,
+    public func setValue<Owner: WornContract, Value: HostRepresentable & LaneValue>(
+        _ property: ElementProperty<Owner, Value>,
         on state: Binding<Value>,
         as passage: StatePassage<Value>
     ) -> Modified {
@@ -29,8 +29,8 @@ extension ModifiableElement {
     ///   - state: the state, `$x`.
     ///   - passage: how the words cross - `.oneWay` or `.twoWay`.
     /// - Returns: the element, with the registration on it.
-    public func setValue<Owner: WornContract, Capability>(
-        _ property: ContractProperty<Owner, String, Capability>,
+    public func setValue<Owner: WornContract>(
+        _ property: ElementProperty<Owner, String>,
         on state: Binding<String>,
         as passage: StatePassage<String>
     ) -> Modified {
@@ -52,8 +52,8 @@ extension ModifiableElement {
     ///   - state: the state, `$x`.
     ///   - passage: how the value crosses - `.journey`, `.oneWay`, `.twoWay` or `.feed`.
     /// - Returns: the element, with the registration on it.
-    public func setValue<Owner: WornContract, Value: HostRepresentable & Walked, Capability>(
-        _ property: ContractProperty<Owner, Value, Capability>,
+    public func setValue<Owner: WornContract, Value: HostRepresentable & Walked>(
+        _ property: ElementProperty<Owner, Value>,
         on state: Binding<Value>,
         as passage: StatePassage<Value>
     ) -> Modified {
@@ -231,16 +231,16 @@ extension PropertyContainer {
     /// where the member travels, and sets it as it stands where it does not - the contract decides, so a twin never
     /// disagrees with the value it twins.
     /// Design: docs/design/views/bindings.md#binding-twins
-    func twin<Owner: WornContract, Value: Walked & HostRepresentable, Capability>(
-        _ property: ContractProperty<Owner, Value, Capability>,
+    func twin<Owner: WornContract, Value: Walked & HostRepresentable>(
+        _ property: ElementProperty<Owner, Value>,
         by state: Binding<Value>
     ) -> Modified {
         property.travels ? journey(property.token, by: state) : plain(property.token, by: state)
     }
 
     /// A twin over a value no host walks: set as it stands.
-    func twin<Owner: WornContract, Value: LaneValue & HostRepresentable, Capability>(
-        _ property: ContractProperty<Owner, Value, Capability>,
+    func twin<Owner: WornContract, Value: LaneValue & HostRepresentable>(
+        _ property: ElementProperty<Owner, Value>,
         by state: Binding<Value>
     ) -> Modified {
         plain(property.token, by: state)
@@ -248,24 +248,24 @@ extension PropertyContainer {
 
     /// A twin whose state carries another type than its member's - a color into a material, a radius into its
     /// corners: walked where the member travels and the value can be.
-    func twin<Owner: WornContract, Member, Value: Walked, Capability>(
-        _ property: ContractProperty<Owner, Member, Capability>,
+    func twin<Owner: WornContract, Member, Value: Walked>(
+        _ property: ElementProperty<Owner, Member>,
         carrying state: Binding<Value>
     ) -> Modified {
         property.travels ? journey(property.token, by: state) : plain(property.token, by: state)
     }
 
     /// A twin carrying another type than its member's that no host walks: set as it stands.
-    func twin<Owner: WornContract, Member, Value: LaneValue, Capability>(
-        _ property: ContractProperty<Owner, Member, Capability>,
+    func twin<Owner: WornContract, Member, Value: LaneValue>(
+        _ property: ElementProperty<Owner, Member>,
         carrying state: Binding<Value>
     ) -> Modified {
         plain(property.token, by: state)
     }
 
     /// `words(_:by:mode:)` over a text member.
-    func words<Owner: WornContract, Capability>(
-        _ property: ContractProperty<Owner, String, Capability>,
+    func words<Owner: WornContract>(
+        _ property: ElementProperty<Owner, String>,
         by state: Binding<String>,
         mode: StateMode = .out
     ) -> Modified {
@@ -277,8 +277,8 @@ extension ElementView {
     /// `isOpen` from a state, both ways: the host opens and closes as the state stands, and the user's opening and
     /// closing come back into it as the platform raises them.
     /// Design: docs/design/views/bindings.md#binding-twins
-    func opening<Owner: WornContract, Capability>(
-        _ property: ContractProperty<Owner, Bool, Capability>, by state: Binding<Bool>,
+    func opening<Owner: WornContract>(
+        _ property: ElementProperty<Owner, Bool>, by state: Binding<Bool>,
         opened: ElementEvent<Owner, Void>, closed: ElementEvent<Owner, Void>
     ) -> Self {
         twin(property, carrying: state).modified {

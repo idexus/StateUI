@@ -16,7 +16,7 @@ public enum MotionLayoutContract: ElementContract {
 
     /// Where the parameters rest or are going, one number an axis: the element wears the layout's parameters, so the
     /// host walks them under the layout's motion and says where they stand every frame.
-    public static let parameters = MovingProperty<Self, [Double]>("parameters", layer: .stateUI)
+    public static let parameters = ElementProperty<Self, [Double]>("parameters", layer: .stateUI)
 
     /// The hand holding one view by itself: its phase, where it is in the element, how fast it was going as it lets
     /// go, per second, how long it has stood still, in milliseconds, and which view - its place among the

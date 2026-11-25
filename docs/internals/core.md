@@ -463,15 +463,9 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   kinds of `ContractMember` an application declares, each carrying its
   value's types. *Application*; each member's `token` is the host's.
   ([Members are written with their contract](../design/core/contracts.md#members-are-written-with-their-contract))
-- **`ContractProperty`** is a property with its capability in its type - a
-  **`PropertyCapability`**, one of **`PropertyCapabilities`** - with two
-  spellings: `ElementProperty`, said by its description alone, and
-  **`MovingProperty`**, which is read as the host shows it. What takes a
-  property takes one of any capability. *Application*.
-  ([A property's capability](../design/core/contracts.md#a-propertys-capability))
 - **`PresentationKeys`** names the properties of a view of one type that are
-  read as the host shows them; each key answers a **`MovingKey`**, made of a
-  `MovingProperty` and of no other, and `samples(_:)` takes one.
+  read as the host shows them; each key answers a **`SampleKey`**, made of a
+  member with its value's type, and `samples(_:)` takes one.
   **`ParameterLayout`** names a layout's parameters for the key
   `\.parameters`. A movement is commanded through a binding's
   **`MotionChannel`**, never through a key. *Application*.

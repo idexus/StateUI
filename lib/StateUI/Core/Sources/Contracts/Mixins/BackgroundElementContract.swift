@@ -8,7 +8,7 @@ public enum BackgroundElementContract: Tier {
 
     /// What it is painted on: a color, a gradient, or a blur or glass what is
     /// behind shows through.
-    public static let background = MovingProperty<Self, Material>("background", layer: .adaptive)
+    public static let background = ElementProperty<Self, Material>("background", layer: .adaptive)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [background]

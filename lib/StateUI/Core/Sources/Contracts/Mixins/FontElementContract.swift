@@ -25,7 +25,7 @@ public enum FontElementContract: Tier {
     public static let fontFamily = ElementProperty<Self, Name>("fontFamily", layer: .native)
 
     /// The font size, in device units.
-    public static let fontSize = MovingProperty<Self, Double>("fontSize", layer: .native, moves: .text)
+    public static let fontSize = ElementProperty<Self, Double>("fontSize", layer: .native, moves: .text)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [

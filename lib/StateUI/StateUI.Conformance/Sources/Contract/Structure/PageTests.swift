@@ -106,8 +106,8 @@
     /// `member` of the page a stack standing in a sheet shows holds what its view says, and what it says once its
     /// body - and nothing around it - is built again.
     @MainActor
-    static func sheetsStackHolds<Value: HostRepresentable & Sendable & Equatable, Capability>(
-        _ member: ContractProperty<PageContract, Value, Capability>, _ first: Value, then second: Value,
+    static func sheetsStackHolds<Value: HostRepresentable & Sendable & Equatable>(
+        _ member: ElementProperty<PageContract, Value>, _ first: Value, then second: Value,
         _ say: @escaping @MainActor (VStack, Value) -> VStack
     ) -> ConformanceCase {
         ConformanceCase("Page.\(member.name).holdsWhatItsViewSaysInASheetsStack", proves: [
@@ -154,8 +154,8 @@
     /// `member` of a page pushed over the root holds what its view says, and what it says once its body - and
     /// nothing around it - is built again.
     @MainActor
-    static func pushedHolds<Value: HostRepresentable & Sendable & Equatable, Capability>(
-        _ member: ContractProperty<PageContract, Value, Capability>, _ first: Value, then second: Value,
+    static func pushedHolds<Value: HostRepresentable & Sendable & Equatable>(
+        _ member: ElementProperty<PageContract, Value>, _ first: Value, then second: Value,
         _ say: @escaping @MainActor (VStack, Value) -> VStack
     ) -> ConformanceCase {
         ConformanceCase("Page.\(member.name).holdsWhatItsViewSaysAndChanges", proves: [
@@ -176,8 +176,8 @@
     /// `member` of a page pushed over the root holds the state its view says it from, and follows the state as it
     /// is written, no view built again.
     @MainActor
-    static func pushedFollows<Value: HostRepresentable & StateValue & Sendable & Equatable, Capability>(
-        _ member: ContractProperty<PageContract, Value, Capability>, _ first: Value, then second: Value,
+    static func pushedFollows<Value: HostRepresentable & StateValue & Sendable & Equatable>(
+        _ member: ElementProperty<PageContract, Value>, _ first: Value, then second: Value,
         _ say: @escaping @MainActor (VStack, Binding<Value>) -> VStack
     ) -> ConformanceCase {
         ConformanceCase("Page.\(member.name).followsItsState", proves: [
@@ -205,8 +205,8 @@
     }
 
     /// The pushed page holds `first`, then `second` once the button is clicked.
-    @MainActor static func held<Owner: Contract, Value: HostRepresentable & Equatable, Capability>(
-        _ member: ContractProperty<Owner, Value, Capability>, _ first: Value, then second: Value, _ s: Session
+    @MainActor static func held<Owner: Contract, Value: HostRepresentable & Equatable>(
+        _ member: ElementProperty<Owner, Value>, _ first: Value, then second: Value, _ s: Session
     ) throws {
         let pushed = try pushedPage(s)
         try s.settle { try s.held(member, on: pushedPage(s)) == first }

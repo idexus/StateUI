@@ -24,7 +24,7 @@ public enum ScrollViewContract: ElementContract {
 
     /// Where the scroller stands, in device units from the content's top-left
     /// corner: one point, so a diagonal scroll arrives on both axes together.
-    public static let scrollOffset = MovingProperty<Self, Point>(
+    public static let scrollOffset = ElementProperty<Self, Point>(
         "scrollOffset", layer: .structure, travels: false)
 
     /// The scroller came to rest.

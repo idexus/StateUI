@@ -5,24 +5,22 @@
 /// the state it shows travels.
 extension PresentationKeys where Target: RangeElement & VisualElement {
     /// Where it stands between its ends.
-    public var value: MovingKey<Double> { MovingKey(RangeElementContract.value) }
+    public var value: SampleKey<Double> { SampleKey(RangeElementContract.value) }
 }
 
 /// The key of a scroller: how far it is scrolled - within its reach, where
 /// the state bound to it with `.scrollOffset($offset)` was sent past it.
 extension PresentationKeys where Target: ScrollViewProperties & VisualElement {
     /// How far its content is scrolled.
-    public var scrollOffset: MovingKey<Point> { MovingKey(ScrollViewContract.scrollOffset) }
+    public var scrollOffset: SampleKey<Point> { SampleKey(ScrollViewContract.scrollOffset) }
 }
 
 /// The key of a layout placed by parameters: the parameters themselves, in
 /// their own type, as the layout shows them.
 extension PresentationKeys where Target: ParameterLayout & VisualElement {
     /// The parameters the layout places its views by.
-    public var parameters: MovingKey<Target.Parameters> {
-        MovingKey(MotionLayoutContract.parameters) { parameters in
-            Target.Parameters.axes.map { parameters[keyPath: $0] }
-        } shown: { numbers in
+    public var parameters: SampleKey<Target.Parameters> {
+        SampleKey(MotionLayoutContract.parameters) { numbers in
             let axes = Target.Parameters.axes
             guard numbers.count == axes.count else { return nil }
 

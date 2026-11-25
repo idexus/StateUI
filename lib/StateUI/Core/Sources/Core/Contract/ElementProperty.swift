@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A property of an element, said by its description: its name, and the type
-/// of the value it holds.
+/// A property of an element: its name, and the type of the value it holds.
 ///
 ///     static let signal = ElementProperty<Self, TrafficSignal>("signal")
 ///
@@ -12,26 +11,7 @@
 ///     func signal(_ value: TrafficSignal) -> Self {
 ///         setValue(TrafficLightContract.signal, value)
 ///     }
-public typealias ElementProperty<Owner: Contract, Value: HostRepresentable> =
-    ContractProperty<Owner, Value, PropertyCapabilities.Described>
-
-/// A property of an element that is read as the host shows it, declared as
-/// `ElementProperty` is:
-///
-///     static let level = MovingProperty<Self, Double>("level")
-///
-/// It is a request of how the view looks or stands, with a value that has a
-/// way from one to another - a size, a color, a spacing. A key of
-/// `PresentationKeys` names it for `samples(_:)`.
-public typealias MovingProperty<Owner: Contract, Value: HostRepresentable> =
-    ContractProperty<Owner, Value, PropertyCapabilities.Moving>
-
-/// A property of an element as its contract declares it. A declaration is
-/// written with the spelling of its capability, `ElementProperty` or
-/// `MovingProperty`; what takes a property of either takes this.
-public struct ContractProperty<
-    Owner: Contract, Value: HostRepresentable, Capability: PropertyCapability
->: ContractMember {
+public struct ElementProperty<Owner: Contract, Value: HostRepresentable>: ContractMember {
     /// The property's name: what crosses the boundary.
     public let name: String
 

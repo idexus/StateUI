@@ -7,7 +7,7 @@ public enum LineHeightElementContract: Tier {
     public static let name = "LineHeightElement"
 
     /// The height of one line, as a multiple of the font's own.
-    public static let lineHeight = MovingProperty<Self, Double>("lineHeight", layer: .native, moves: .text)
+    public static let lineHeight = ElementProperty<Self, Double>("lineHeight", layer: .native, moves: .text)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [lineHeight]

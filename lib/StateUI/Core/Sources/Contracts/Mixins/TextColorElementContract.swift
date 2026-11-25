@@ -7,7 +7,7 @@ public enum TextColorElementContract: Tier {
     public static let name = "TextColorElement"
 
     /// The color the text is drawn in.
-    public static let textColor = MovingProperty<Self, Color>("textColor", layer: .native)
+    public static let textColor = ElementProperty<Self, Color>("textColor", layer: .native)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [textColor]

@@ -41,7 +41,7 @@ swift.method TestClock.advance(by:step:): @MainActor func advance(by duration: D
 swift.method TestElement.perform(_:): @MainActor func perform(_ act: UserAct) async throws
 swift.method TestElement.presentation(): @MainActor func presentation() throws -> TestPresentation
 swift.method TestElement.send(_:): @MainActor func send(_ act: UserAct) throws
-swift.method TestElement.value(_:): @MainActor func value<Owner, Value, Capability>(_ member: ContractProperty<Owner, Value, Capability>) throws -> Value? where Owner : WornContract, Value : HostRepresentable, Capability : PropertyCapability
+swift.method TestElement.value(_:): @MainActor func value<Owner, Value>(_ member: ElementProperty<Owner, Value>) throws -> Value? where Owner : WornContract, Value : HostRepresentable
 swift.method TestWindow.close(): @MainActor func close() async throws
 swift.method TestWindow.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement
 swift.method TestWindow.element(_:): @MainActor func element<Target>(_ aim: Aim<Target>) throws -> TestElement

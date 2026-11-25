@@ -236,14 +236,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   A read through a field's binding in a body no longer makes that body a reader of the whole record. `$model.name`,
   through a class held in a state, reads, writes and posts as before; handed to a control it is said once, shows
   the value as built and writes nothing back - the property's own state is `model.$name`.
-- **A property's capability is part of its type.** `ElementProperty<Owner, Value>` is a spelling of
-  `ContractProperty<Owner, Value, Capability>`: a property said by its description alone. A contract declares its
-  properties as before, and whatever takes a property - `setValue`, a style, a registration, a host's read - takes
-  one of any capability. An extension's own function over every property names the third parameter:
-
-  ```swift
-  func written<Owner: WornContract, Value, Capability>(_ member: ContractProperty<Owner, Value, Capability>)
-  ```
 - **The hand's number is named by its binding.** `Interaction.value(_:axis:input:)` is gone: an axis of a state of
   several numbers is its field, and `value(_:input:)` takes it. The hand holds that axis of the state's own channel,
   as before - the layout on the whole state follows it frame for frame, and a write of another field takes its own
@@ -289,7 +281,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   and that state is handed what the view shows. A view that comes to show nothing of the property delivers
   nothing. A reading into the state that moves the property, into one that state is worked out of, or into a
   conversion's result is said and reads nothing, and so is one of a property the platform does not show on that
-  view. A control of an application's own declares the property `MovingProperty` and its key with `MovingKey`.
+  view. A control of an application's own names its property's key with `SampleKey`.
 - **A reading is taken once its frame is shown.** `.samples(…)` delivers a reading after the frame it reads is
   presented - never a frame ahead of the view - and before a movement's `result()` is answered, so whoever awaited
   the movement finds the last reading taken. A reading held back by its cadence keeps no frames running: the display

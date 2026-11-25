@@ -52,7 +52,7 @@ protocol PropertyMember: DeclaredMember {
     var valueType: any HostRepresentable.Type { get }
 }
 
-extension ContractProperty: PropertyMember {
+extension ElementProperty: PropertyMember {
     var facts: MemberFacts {
         MemberFacts(
             kind: .property, layer: layer, travels: travels, cleared: cleared, moves: moves, remakes: remakes,
