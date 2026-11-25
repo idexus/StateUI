@@ -88,8 +88,8 @@ MapSample.swift 9a6aed334665c0de
 MaterialsSample.swift 9bec51fd1229db7f
 MenuBarSample.swift d88594b78fedd72a
 ModalSample.swift da3fe595d009b093
+MotionLawSample.swift 06864fbe51212900
 MotionLayoutSample.swift 479501305ba6138b
-MotionSample.swift e78f92c0e5b47f04
 MultiWindowSample.swift 4e527c3fa84658e1
 NavigationSample.swift 8a1e25122e6b3073
 NextFieldSample.swift b365cbd1626b4437

@@ -1973,7 +1973,7 @@ enum Listings {
         }
         """#,
         "ChangeAwaited": #"""
-        // Sources/Samples/Animation/MotionSample.swift
+        // Sources/Samples/Animation/MotionLawSample.swift
         @State private var shown = true
         @State private var far = false
         @State private var said = "-"
@@ -8727,6 +8727,98 @@ enum Listings {
             }
         }
         """#,
+        "MotionLawSample": #"""
+        // Sources/Samples/Animation/MotionLawSample.swift
+        static let laws = ["Eased 200ms", "Spring", "Long and slow", "None"]
+
+        static func law(_ index: Int) -> Motion {
+            switch index {
+            case 1: .spring(response: .milliseconds(320))
+            case 2: .eased(.milliseconds(900), curve: .sineInOut)
+            case 3: .none
+            default: .standard
+            }
+        }
+
+        @State private var law = 2
+        @State private var wide = false
+        @State private var warm = false
+        @State(motion: .spring(response: .milliseconds(320))) private var reach = 120.0
+
+        var body: some View {
+            // NOTHING HERE SAYS "ANIMATE". A value that changes is a setpoint: the
+            // tree says where the panel is going and the host carries it there.
+            VStack {
+                // The panels are described from `wide`, `warm` and `law`, read
+                // here, so a press builds this closure once and the host walks
+                // the rest.
+                DebugInfoLabel()
+
+                Text("A change that travels")
+                    .tracking(1)
+
+                panel(travels: true)
+
+                Text("The same, told to stay still")
+                    .tracking(1)
+
+                panel(travels: false)
+
+                Text("The same, holding only its size still")
+                    .tracking(1)
+
+                sized()
+
+                HStack {
+                    Button("Size").onClicked { wide.toggle() }
+                    Button("Color").onClicked { warm.toggle() }
+                    Button(Self.laws[law]).onClicked { law = (law + 1) % Self.laws.count }
+                }
+
+                Text("A move's own law, then the value's")
+                    .tracking(1)
+
+                Rectangle()
+                    .fill(Palette.brand)
+                    .width($reach)
+                    .height(24)
+                    .horizontalAlignment(.start)
+
+                HStack {
+                    // The law given here is this move's alone...
+                    Button("Slow move").onClicked {
+                        $reach.journey.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
+                    }
+                    // ...and a plain write travels on the value's own spring.
+                    Button("Back").onClicked { reach = 120 }
+                }
+            }
+        }
+
+        /// One panel, either traveling at the chosen law or arriving at once.
+        private func panel(travels: Bool) -> some View {
+            // `.motion` is per view: the chosen law, or `.none` to arrive at once.
+            Rectangle()
+                .fill(warm ? Palette.accent : Palette.brand)
+                .width(wide ? 300 : 120)
+                .height(wide ? 110 : 56)
+                .horizontalAlignment(.start)
+                .motion(travels ? Self.law(law) : .none)
+        }
+
+        /// The same panel with a RULE: everything travels except its size, which
+        /// `.size` takes to be its width and its height - its corners are its
+        /// shape, and travel with the rest.
+        private func sized() -> some View {
+            Rectangle()
+                .fill(warm ? Palette.accent : Palette.brand)
+                .width(wide ? 300 : 120)
+                .height(wide ? 110 : 56)
+                .horizontalAlignment(.start)
+                .motion(Self.law(law))
+                .motion(.none, .size)
+        }
+        """#,
         "MotionLayoutSample": #"""
         // Sources/Samples/MotionLayout/MotionLayoutSample.swift
         import StateUIFoundation
@@ -9106,98 +9198,6 @@ enum Listings {
             max(0, 1 - abs(step))
         }
 
-        """#,
-        "MotionSample": #"""
-        // Sources/Samples/Animation/MotionSample.swift
-        static let laws = ["Eased 200ms", "Spring", "Long and slow", "None"]
-
-        static func law(_ index: Int) -> Motion {
-            switch index {
-            case 1: .spring(response: .milliseconds(320))
-            case 2: .eased(.milliseconds(900), curve: .sineInOut)
-            case 3: .none
-            default: .standard
-            }
-        }
-
-        @State private var law = 2
-        @State private var wide = false
-        @State private var warm = false
-        @State(motion: .spring(response: .milliseconds(320))) private var reach = 120.0
-
-        var body: some View {
-            // NOTHING HERE SAYS "ANIMATE". A value that changes is a setpoint: the
-            // tree says where the panel is going and the host carries it there.
-            VStack {
-                // The panels are described from `wide`, `warm` and `law`, read
-                // here, so a press builds this closure once and the host walks
-                // the rest.
-                DebugInfoLabel()
-
-                Text("A change that travels")
-                    .tracking(1)
-
-                panel(travels: true)
-
-                Text("The same, told to stay still")
-                    .tracking(1)
-
-                panel(travels: false)
-
-                Text("The same, holding only its size still")
-                    .tracking(1)
-
-                sized()
-
-                HStack {
-                    Button("Size").onClicked { wide.toggle() }
-                    Button("Color").onClicked { warm.toggle() }
-                    Button(Self.laws[law]).onClicked { law = (law + 1) % Self.laws.count }
-                }
-
-                Text("A move's own law, then the value's")
-                    .tracking(1)
-
-                Rectangle()
-                    .fill(Palette.brand)
-                    .width($reach)
-                    .height(24)
-                    .horizontalAlignment(.start)
-
-                HStack {
-                    // The law given here is this move's alone...
-                    Button("Slow move").onClicked {
-                        $reach.journey.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
-                    }
-                    // ...and a plain write travels on the value's own spring.
-                    Button("Back").onClicked { reach = 120 }
-                }
-            }
-        }
-
-        /// One panel, either traveling at the chosen law or arriving at once.
-        private func panel(travels: Bool) -> some View {
-            // `.motion` is per view: the chosen law, or `.none` to arrive at once.
-            Rectangle()
-                .fill(warm ? Palette.accent : Palette.brand)
-                .width(wide ? 300 : 120)
-                .height(wide ? 110 : 56)
-                .horizontalAlignment(.start)
-                .motion(travels ? Self.law(law) : .none)
-        }
-
-        /// The same panel with a RULE: everything travels except its size, which
-        /// `.size` takes to be its width and its height - its corners are its
-        /// shape, and travel with the rest.
-        private func sized() -> some View {
-            Rectangle()
-                .fill(warm ? Palette.accent : Palette.brand)
-                .width(wide ? 300 : 120)
-                .height(wide ? 110 : 56)
-                .horizontalAlignment(.start)
-                .motion(Self.law(law))
-                .motion(.none, .size)
-        }
         """#,
         "MultiWindowSample": #"""
         // Sources/Samples/Windows/MultiWindowSample.swift

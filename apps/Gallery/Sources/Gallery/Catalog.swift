@@ -159,7 +159,7 @@ final class Catalog {
             icon: ImageSource(light: "nav_animation.png", dark: "nav_animation_dark.png"),
             card: "cat_animation.png",
             samples: [
-                Sample(MotionSample()),
+                Sample(MotionLawSample()),
                 Sample(AnimationSample()),
                 Sample(AnimatedPropertySample()),
                 Sample(AnimatedInputSample()),

@@ -2,7 +2,7 @@ import StateUI
 
 /// A value that changes TRAVELS - under the default law, a spring or a long
 /// eased one - or, under `.none`, arrives at once.
-struct MotionSample: SampleContent, ExampleContent {
+struct MotionLawSample: SampleContent, ExampleContent {
     static let id = "motion"
     static let title = "Motion"
     static let summary = "Assign the state and the control travels there - at a length, on a spring, or not at all."
@@ -11,7 +11,7 @@ struct MotionSample: SampleContent, ExampleContent {
         [Example(self), Example(ChangeAwaited())]
     }
 
-    // listing: MotionSample
+    // listing: MotionLawSample
     static let laws = ["Eased 200ms", "Spring", "Long and slow", "None"]
 
     static func law(_ index: Int) -> Motion {
