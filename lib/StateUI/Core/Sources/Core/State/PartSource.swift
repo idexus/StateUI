@@ -16,11 +16,18 @@ protocol FollowingPart: AnyObject {
 
     /// Takes what the part's model holds now, the model having said the part changes, and hears it again.
     func heard(_ owner: any AnyStateStorage, in parts: Parts)
+
+    /// Puts what travels of the part where it is bound, standing still - its rules came to disagree.
+    func landWhereBound()
 }
 
 /// One part's source: the storage its users hold, and the road its value comes by.
 @MainActor
 final class PartSource<Value>: FollowingPart {
+    func landWhereBound() {
+        storage?.hostLand?(nil)
+    }
+
     /// The source's storage, held by the elements that use it - or here, where it was made outside every build.
     private(set) weak var storage: State<Value>.Storage?
     private var held: State<Value>.Storage?

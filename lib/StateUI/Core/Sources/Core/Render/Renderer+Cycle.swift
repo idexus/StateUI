@@ -212,5 +212,6 @@ extension Renderer {
 
         nextNumber = 1
         board.clear()
+        motionRules.clear()
     }
 }

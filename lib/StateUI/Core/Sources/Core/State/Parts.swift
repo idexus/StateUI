@@ -18,6 +18,15 @@ final class Parts {
     /// Design: docs/design/core/state.md#an-observable-model
     private var hearings: [PartIdentity: ObjectHearing] = [:]
 
+    /// Lands what travels of the part `identity` names - of every part where nil - where it is bound.
+    func land(_ identity: PartIdentity?) {
+        if let identity {
+            if let place = places[identity], sources[place].isLive { sources[place].landWhereBound() }
+        } else {
+            for source in sources where source.isLive { source.landWhereBound() }
+        }
+    }
+
     /// The source standing for the part `identity` names, if any of that type does.
     func known<Value>(_: Value.Type, at identity: PartIdentity) -> PartSource<Value>? {
         guard let place = places[identity], let known = sources[place] as? PartSource<Value>, known.isLive else {

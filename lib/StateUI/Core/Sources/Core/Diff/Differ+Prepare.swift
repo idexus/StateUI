@@ -192,6 +192,10 @@ extension Differ {
             forget(rendered)
         }
 
+        // The rules it declares for bindings stand while it does, weighed once the walk is done.
+        // Design: docs/design/core/journeys.md#a-rule-for-a-binding
+        Renderer.shared.motionRules.declare(node.rules, by: ObjectIdentifier(kept), at: "the \(node.type) `\(id)`")
+
         // Armed once the old element is let go: a replaced one starts its engines over under fresh numbers.
         pass.engines = arm(node.engines, previous: previous?.engines, at: "the \(node.type) `\(id)`")
 

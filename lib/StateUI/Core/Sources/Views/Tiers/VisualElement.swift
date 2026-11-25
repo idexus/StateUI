@@ -51,6 +51,28 @@ extension VisualElement {
         }
     }
 
+    /// How the destinations of the state `binding` lends travel, wherever the state is shown: one rule for
+    /// every view the binding is handed to, so a slider's thumb and the bar beside it go together.
+    ///
+    ///     VStack {
+    ///         Slider($width)
+    ///         Rectangle().width($width)
+    ///     }
+    ///     .motion(.eased(.milliseconds(300)), for: $width)
+    ///
+    /// The rule is the binding's, not this view's: it stands while this view does, whichever views show the
+    /// state, and declaring it opens nothing. Where several views declare one for the same binding, the motions
+    /// agree - or the state's writes land at once and a movement of it is refused until they do. A field of a
+    /// state of several numbers takes a rule of its own, `for: $table.zoom`, beside its whole state's.
+    ///
+    /// - Parameters:
+    ///   - motion: how its destinations travel.
+    ///   - binding: the state, or the part of one, the rule is for.
+    /// - Returns: the view, with the rule declared on it.
+    public func motion<Value: Walked>(_ motion: Motion, for binding: Binding<Value>) -> Modified {
+        modified { node in node.rules.append(binding.rule(motion)) }
+    }
+
     /// Who this view is among its siblings: its key across renders.
     ///
     /// A view that comes back with the same key keeps its control, and only the

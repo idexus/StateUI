@@ -336,6 +336,9 @@ public struct Node {
     /// application's. Per node, never inherited (MotionPlan.swift).
     var motion: MotionPlan?
 
+    /// The rules it declares for how states travel - what `.motion(_:for:)` wrote (MotionRules.swift).
+    var rules: [MotionRules.Declaration] = []
+
     /// The values `.onChanged` watches, in written order (Changes.swift).
     var watches: [Watch] = []
 

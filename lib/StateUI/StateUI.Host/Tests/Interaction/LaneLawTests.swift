@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+
+/// A phase of two axes.
+private struct Orbit: LayoutParameters {
+    var turn = 0.0
+    var zoom = 0.0
+
+    static var axes: [WritableKeyPath<Orbit, Double>] { [\.turn, \.zoom] }
+}
+
+/// Which law each axis of one state travels under.
+@MainActor
+final class LaneLawTests: XCTestCase {
+    private let bench = LayoutBench()
+    private let slow = Motion.eased(.milliseconds(320), curve: .linear)
+    private let fast = Motion.eased(.milliseconds(80), curve: .linear)
+
+    override func setUp() async throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+    }
+
+    private func tree(_ orbit: State<Orbit>) -> () -> Node {
+        {
+            MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
+                [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+            }
+            .node
+        }
+    }
+
+    /// TWO AXES WRITTEN A FRAME APART TRAVEL EACH UNDER THE LAW ITS WRITE WAS LAID WITH: the turn a quarter of
+    /// its slow way while the zoom, sent later under the fast one, has arrived. Within one cycle a state's image
+    /// holds one law, the last laid, for every lane written in it.
+    func testTwoAxesWrittenAFrameApartTravelEachUnderItsOwnLaw() throws {
+        let orbit = State(wrappedValue: Orbit())
+        bench.laid(tree(orbit))
+
+        try orbit.projectedValue.journey.setMotion(slow)
+        orbit.wrappedValue.turn = 1
+        bench.frames(1)
+        try orbit.projectedValue.journey.setMotion(fast)
+        orbit.wrappedValue.zoom = 1
+        bench.frames(6)
+
+        let journey = try XCTUnwrap(bench.journey)
+        XCTAssertEqual(journey.value[1], 1, accuracy: 0.001, "the zoom under the fast law is there")
+        XCTAssertTrue(journey.value[0] > 0.2 && journey.value[0] < 0.4, "the turn on its slow way: \(journey.value)")
+    }
+}

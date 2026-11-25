@@ -176,8 +176,23 @@ extension State {
         var carried: Bool { image != nil }
 
         /// The value's own motion - `@State(motion:)`, else `.inherited`, or what `journey.setMotion(_:)`
-        /// gave it - which a write that names none travels under.
+        /// gave it - which a write that names none travels under where no view declares a rule for the state.
         var law: Motion = .inherited
+
+        /// Puts the lanes named - every lane where nil - where they are bound, standing still: installed with the
+        /// journey's image.
+        var hostLand: ((_ lanes: [Int]?) -> Void)?
+
+        func rulesDisagree(on part: PartIdentity?) {
+            guard let part else {
+                hostLand?(nil)
+                madeParts?.land(nil)
+                return
+            }
+
+            madeParts?.land(part)
+            if let lane = (self as? any AxisOwner)?.lane(of: part) { hostLand?([lane]) }
+        }
 
         /// The seat of the engine that animates this state, where it is declared `@State(animatedBy: .engine)`.
         /// Design: docs/design/core/journeys.md#an-engine-that-animates
@@ -424,7 +439,7 @@ extension State.Storage where Value: Walked {
             if let image, image.number != nil { return nil }
 
             let initial = image.map { Self.lifted(from: $0) } ?? settled()
-            let start = JourneyLanes(initial, motion: law)
+            let start = JourneyLanes(initial, motion: travelling().law)
 
             themed = Self.wearsTheTheme(initial) ? initial : nil
             let made: HostStorage
@@ -453,11 +468,14 @@ extension State.Storage where Value: Walked {
             hostWrite = { [weak self] target in
                 var journey = Self.journey(on: made)
 
+                let changed = Self.lanes(changedFrom: journey.destination, to: target)
                 journey.destination = target
 
-                // A move's own law ended with it: a write travels under the value's own.
-                // Design: docs/design/core/journeys.md#moving-and-waiting
-                let own = self?.law ?? journey.motion
+                // A move's own law ended with it: a write travels under the rule declared for the state, else the
+                // value's own - and lands at once on the lanes whose rules disagree.
+                // Design: docs/design/core/journeys.md#a-rule-for-a-binding
+                let ruled = self?.travelling(changed)
+                let own = ruled?.law ?? journey.motion
                 let lawful: [JourneyPart] = journey.motion == own ? [] : [.motion]
                 journey.motion = own
 
@@ -477,7 +495,23 @@ extension State.Storage where Value: Walked {
                 }
 
                 known.destination = target
+                if let landing = ruled?.landing, !landing.isEmpty {
+                    journey.value = Self.laying(landing, of: target, on: journey.value)
+                    journey.velocity = Self.laying(landing, of: JourneyLanes<Value>.still, on: journey.velocity)
+                    Self.lay([.value, .destination, .velocity] + lawful, of: journey, on: made)
+                    return
+                }
                 Self.lay([.destination] + lawful, of: journey, on: made)
+            }
+            hostLand = { lanes in
+                var journey = Self.journey(on: made)
+                let bound = lanes ?? Array(0..<max(Value.lanes, 1))
+                let landed = Self.laying(bound, of: journey.destination, on: journey.value)
+                guard Self.lanes(changedFrom: journey.value, to: landed).isEmpty == false else { return }
+
+                journey.value = landed
+                journey.velocity = Self.laying(bound, of: JourneyLanes<Value>.still, on: journey.velocity)
+                Self.lay([.value, .velocity], of: journey, on: made)
             }
             hostSnap = { [weak self] landed in
                 var journey = Self.journey(on: made)

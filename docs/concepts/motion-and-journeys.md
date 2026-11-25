@@ -272,7 +272,8 @@ Every movement ends exactly once:
 `.notStarted(.noReceiver)` is the answer where nothing shows the state: the
 destination is written, and nothing moved. The other reasons say a refusal:
 the state refuses the destination, an engine's state was given a motion, a
-derived state has no way back.
+derived state has no way back, the views that declare a rule for the state
+disagree.
 
 The destination is written as `move` is called, so moves sent one after
 another are in the air together, each awaited apart. A task cancelled while it
@@ -300,14 +301,65 @@ struct Drawer: View {
 For a state a host shows, the motion is chosen in this order:
 
 1. an explicit motion supplied to `move(to:_:)`;
-2. the state's own, from `@State(motion:)` or `journey.setMotion(_:)`;
-3. the application's motion, then `Motion.standard`.
+2. the rule a view declares for the binding, `.motion(_:for:)`
+   ([one binding, one movement](#one-binding-one-movement));
+3. the state's own, from `@State(motion:)` or `journey.setMotion(_:)`;
+4. the application's motion, then `Motion.standard`.
 
 One state is one host motion channel, and the channel is every receiver's:
 each control and driven property attached to it shows the same standing value,
 destination and velocity, and none of them decides the motion - an element's
 `.motion(_:)` says how its own described properties travel. Use separate
 states for independent animations.
+
+## One binding, one movement
+
+A state shown in several places moves as one: the thumb and the bar below are
+handed the same binding, so they stand at the same value on every frame. How
+that value travels is said once, for the binding, on any view that stands
+while it should hold:
+
+```swift
+struct SharedWidth: View {
+    @State private var width = 140.0
+    @State private var slow = false
+
+    var body: some View {
+        VStack {
+            Slider($width).minimum(100).maximum(300)
+            Rectangle().fill(.indigo).width($width).height(12)
+
+            Button("Wider").onClicked { width = 260 }
+            Switch("Slowly", isOn: $slow)
+        }
+        .motion(.eased(.milliseconds(slow ? 1200 : 300)), for: $width)
+    }
+}
+```
+
+`width = 260` is a plain write, and it travels under the rule. The switch
+changes the rule of the next movement; one under way keeps the motion it set
+out under. A bar that joins half way stands where the others do, and the
+slider taken away leaves the bar travelling: the channel is the state's, not
+a view's.
+
+The rule belongs to the binding, not to the view that declares it and not to
+a view that shows the state - `.motion(.none, .size)` on the rectangle is
+about the rectangle's own described size and does not hold the shared width
+back. `.width(width)` describes the rectangle's own property, rebuilt with
+the body; `.width($width)` joins the shared movement, and no body is built
+for it.
+
+| The rule | What happens |
+| --- | --- |
+| declared in several places with the same motion - two windows of one scene | they agree, and nothing is cut short as a place comes or goes |
+| declared with different motions | said once, naming the places; the state's writes land at once, a movement of it answers `.notStarted(.conflictingMotion)`, and `move(to:_:)` with `.none` still puts it there. As the disagreement arises a movement under way ends `.superseded`, its target put |
+| its last place gone | the next destination travels under the state's own motion, then the application's |
+| for a field, `for: $table.zoom` | that number's alone, beside the rule of the whole `$table`; where the two differ the field's writes land at once and the others travel under the whole state's |
+| for a conversion's result, `for: barWidth` | the result's: it travels under it as its sources are written |
+
+Numbers of one state written in one turn travel under one motion, the last
+laid; written a frame apart, each goes under its own.
 
 ## Stop and snap
 

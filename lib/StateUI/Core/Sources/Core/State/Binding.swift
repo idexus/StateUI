@@ -274,6 +274,17 @@ extension Binding {
 
 extension Binding: PostTarget {}
 
+extension Binding {
+    /// The rule `motion` for what this binding lends, as a view declares it: keyed by the owner and the part,
+    /// so declaring it makes no source and opens no channel.
+    func rule(_ motion: Motion) -> MotionRules.Declaration {
+        let (lender, lent) = lends
+        return MotionRules.Declaration(
+            key: MotionRules.Key(state: ObjectIdentifier(lender), part: lent?.base as? PartIdentity), motion: motion,
+            owner: lender as? any AnyStateStorage)
+    }
+}
+
 extension Binding: BorrowedState {
     var lends: (lender: AnyObject, lent: AnyHashable?) {
         if case .part(let part) = lending { return (part.whole.owner(), AnyHashable(part.road.identity)) }

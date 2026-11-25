@@ -265,6 +265,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A rule for a binding: `.motion(_:for:)`.** How a state's destinations travel is declared once, on any view, for
+  the binding: `.motion(.eased(.milliseconds(300)), for: $width)`. Every view the binding is handed to moves under
+  it together; a plain write, and a `move` that names no motion, travel under it; `@State(motion:)` and
+  `journey.setMotion(_:)` are what the state falls back to once no view declares a rule. A field takes its own,
+  `for: $table.zoom`, and so does a conversion's result. Places that declare different motions for one binding are
+  said once: until they agree its writes land at once and a movement of it answers the new
+  `.notStarted(.conflictingMotion)`, `.none` alone going through.
 - **A view's property moves through its aim.** `try panel.move(\.width, to: 200, .eased(.milliseconds(260)))` sends
   one property of the aimed view to a value and answers its `MotionRun`; `try panel.stop(\.width)` stops it where
   the view shows it. The target is the view's own: it stands over what the description says of the property until

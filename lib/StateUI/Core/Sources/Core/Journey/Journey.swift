@@ -153,6 +153,13 @@ public struct Journey<Value: Walked> {
         let engineAnimates = storage.law.kind == .custom
         if engineAnimates, motion != nil { return MotionRun(ended: .notStarted(.incompatibleAnimator)) }
 
+        // The rules views declare for it disagree: only a movement that does not animate goes through.
+        let standing = storage.journeyLanes?.destination ?? state.wrappedValue
+        let ruled = storage.travelling(State<Value>.Storage.lanes(changedFrom: standing, to: target))
+        if !ruled.landing.isEmpty, motion?.kind != Motion.Kind.none {
+            return MotionRun(ended: .notStarted(.conflictingMotion))
+        }
+
         // A destination the state refuses is no journey.
         guard storage.admits(target) else { return MotionRun(ended: .notStarted(.invalidDestination)) }
 
@@ -186,8 +193,9 @@ public struct Journey<Value: Walked> {
         traveling.destination = target
         traveling.completion = Double(Renderer.shared.book { run.land($0) })
 
-        // A motion given is this move's alone; without one the value travels under its own.
-        traveling.motion = motion ?? storage.law
+        // A motion given is this move's alone; without one the value travels under the rule declared for it,
+        // else its own.
+        traveling.motion = motion ?? ruled.law
 
         // The waiter forces the destination only where no lane of it changes - a fresh journey even to where it is
         // going; otherwise the lanes it changes are the journey, and the others travel on.
@@ -226,7 +234,7 @@ public struct Journey<Value: Walked> {
 
     /// Where `motion` alone carries a value standing at `at`, going at `velocity`.
     func reach(_ motion: Motion, from at: Value, at velocity: Value) -> Value {
-        let law = motion.kind == .inherited ? storage.law : motion
+        let law = motion.kind == .inherited ? storage.travelling().law : motion
         guard case .lanes(let from) = at.carried(in: .current), case .lanes(let speed) = velocity.carried(in: .current),
               from.count == speed.count
         else { return at }

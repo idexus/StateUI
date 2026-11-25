@@ -26,6 +26,16 @@ protocol AxisOwner: AnyObject {
 
     /// The consumer of the state's channel, whatever number of it is moved.
     var axisConsumer: JourneyConsumer { get }
+
+    /// The part the number on `lane` is, as a binding of that field lends it; nil past the value's axes.
+    func axisIdentity(_ lane: Int) -> PartIdentity?
+}
+
+extension AxisOwner {
+    /// The place among the value's axes of the part `part`; nil where it is none of them.
+    func lane(of part: PartIdentity) -> Int? {
+        part.properties.flatMap(lane(of:))
+    }
 }
 
 extension State.Storage: AxisOwner where Value: LayoutParameters {
@@ -35,6 +45,12 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
 
     var axisConsumer: JourneyConsumer {
         JourneyConsumer(image: { [self] in carryAsJourney() }, laneKind: Value.laneKind)
+    }
+
+    func axisIdentity(_ lane: Int) -> PartIdentity? {
+        guard Value.axes.indices.contains(lane) else { return nil }
+
+        return PartIdentity().stepping(AnyHashable(Value.axes[lane] as AnyKeyPath))
     }
 }
 
