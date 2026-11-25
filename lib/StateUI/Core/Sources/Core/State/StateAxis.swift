@@ -30,6 +30,9 @@ protocol AxisOwner: AnyObject {
     /// The consumer of the state's channel, whatever number of it is moved.
     var axisConsumer: JourneyConsumer { get }
 
+    /// The image the host shows the state's journey on, while it has a channel there.
+    var shownChannel: HostStorage? { get }
+
     /// The part the number on `lane` is, as a binding of that field lends it; nil past the value's axes.
     func axisIdentity(_ lane: Int) -> PartIdentity?
 

@@ -1,0 +1,154 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+
+/// A movement commanded through a binding's channel, through the real display cycle: every view showing the state
+/// travels together on the one host channel, and the movement the channel answered ends as that channel's does.
+@MainActor
+final class MotionChannelCycleTests: XCTestCase {
+    private let clock = WoundClock()
+    private let width = VisualElementContract.width.token
+    private let scale = VisualElementContract.scale.token
+
+    private func mounted() -> (runtime: HostRuntime, model: Model) {
+        let model = Model()
+        held = model
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        Renderer.shared.setApplication(ChannelApplication())
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        return (runtime, model)
+    }
+
+    private func frame(_ runtime: HostRuntime) {
+        clock.time += 16
+        runtime.displayCycle.frame(now: clock.time)
+        runtime.pump.turn()
+    }
+
+    /// THE THUMB GOES WITH THE BAR, AND THE RESULT IS THE SHARED MOVEMENT'S: one channel, the binding's rule of 320
+    /// milliseconds - the command named no motion - and `.reached(.animated)` as both arrive.
+    func testTheChannelMovesTheBarAndTheThumbTogether() throws {
+        let (runtime, model) = mounted()
+        let root = try XCTUnwrap(runtime.tree.root)
+        let (slider, bar) = (try XCTUnwrap(root.first(type: .slider)), try XCTUnwrap(root.first(type: .rectangle)))
+        let channel = try XCTUnwrap(model.$width.motionChannel, "two views show the width")
+
+        let run = try channel.move(to: 260)
+        XCTAssertEqual(model.width, 260, "the state holds the destination at once")
+        runtime.pump.turn()
+        for _ in 0..<10 {
+            frame(runtime)
+            XCTAssertEqual(bar.number(width), slider.number(.value), "the thumb and the bar parted")
+        }
+        let half = try XCTUnwrap(slider.number(.value))
+        XCTAssertEqual(half, 140 + 120 * 0.5, accuracy: 8, "half the rule's 320 milliseconds on: \(half)")
+        XCTAssertNil(run.outcome, "under way")
+        XCTAssertEqual(runtime.stateChannels.count, 2, "the width's channel and the caption's, no second for the bar")
+
+        for _ in 0..<20 { frame(runtime) }
+        XCTAssertEqual(bar.number(width), 260)
+        XCTAssertEqual(slider.number(.value), 260)
+        XCTAssertEqual(run.outcome, .reached(.animated))
+    }
+
+    /// A STOP THROUGH THE CHANNEL STOPS EVERY VIEW OF THE STATE WHERE IT STANDS: the movement ends `.stopped`, and
+    /// the state takes the value they stopped at.
+    func testAStopThroughTheChannelStopsEveryViewOfTheState() throws {
+        let (runtime, model) = mounted()
+        let root = try XCTUnwrap(runtime.tree.root)
+        let (slider, bar) = (try XCTUnwrap(root.first(type: .slider)), try XCTUnwrap(root.first(type: .rectangle)))
+        let channel = try XCTUnwrap(model.$width.motionChannel)
+        let run = try channel.move(to: 260)
+        runtime.pump.turn()
+        for _ in 0..<8 { frame(runtime) }
+
+        try channel.stop()
+        runtime.pump.turn()
+        frame(runtime)
+        let stood = try XCTUnwrap(bar.number(width))
+
+        XCTAssertEqual(run.outcome, .stopped)
+        XCTAssertTrue(stood > 140 && stood < 260, "stopped on the way: \(stood)")
+        XCTAssertEqual(slider.number(.value), stood, "the thumb stands with the bar")
+        XCTAssertEqual(model.width, stood, "the state took where they stood")
+        for _ in 0..<10 { frame(runtime) }
+        XCTAssertEqual(bar.number(width), stood, "and nothing travels on")
+    }
+
+    /// ONE VIEW'S IMPULSE GOES OUT AND BACK THROUGH ITS CHANNEL: a state one caption alone shows is commanded the
+    /// same way, the second movement begun as the first is heard to have arrived.
+    func testOneViewsImpulseGoesOutAndBackThroughItsChannel() throws {
+        let (runtime, model) = mounted()
+        let caption = try XCTUnwrap(runtime.tree.root?.first(type: .text))
+        let channel = try XCTUnwrap(model.$hint.motionChannel, "one view shows the scale")
+
+        let up = try channel.move(to: 1.08, .eased(.milliseconds(96), curve: .linear))
+        runtime.pump.turn()
+        for _ in 0..<3 { frame(runtime) }
+        let rising = try XCTUnwrap(caption.number(scale))
+        XCTAssertTrue(rising > 1 && rising < 1.08, "on its way up: \(rising)")
+        for _ in 0..<6 { frame(runtime) }
+        XCTAssertEqual(up.outcome, .reached(.animated))
+        XCTAssertEqual(caption.number(scale), 1.08)
+
+        let down = try channel.move(to: 1, .eased(.milliseconds(96), curve: .linear))
+        runtime.pump.turn()
+        for _ in 0..<10 { frame(runtime) }
+        XCTAssertEqual(down.outcome, .reached(.animated))
+        XCTAssertEqual(caption.number(scale), 1)
+        XCTAssertEqual(model.hint, 1)
+    }
+
+    /// THE VIEW LEAVING ENDS ITS MOVEMENT DETACHED, ONCE: the last view showing the state gone, the channel is
+    /// gone with it - none to ask for, none on the host - and the state stands at the destination it was sent to.
+    func testTheLastViewLeavingEndsItsMovementDetached() throws {
+        let (runtime, model) = mounted()
+        let channel = try XCTUnwrap(model.$hint.motionChannel)
+        let run = try channel.move(to: 1.08, .eased(.milliseconds(400), curve: .linear))
+        runtime.pump.turn()
+        for _ in 0..<4 { frame(runtime) }
+        XCTAssertNil(run.outcome, "under way")
+
+        model.captioned = false
+        runtime.pump.turn()
+        frame(runtime)
+
+        XCTAssertEqual(run.outcome, .detached)
+        XCTAssertNil(model.$hint.motionChannel, "nothing shows the scale any more")
+        XCTAssertEqual(runtime.stateChannels.count, 1, "the width's channel alone")
+        XCTAssertEqual(model.hint, 1.08, "the destination the state was sent to stands")
+    }
+}
+
+/// The state the page shows.
+@MainActor
+private final class Model {
+    @State var width = 140.0
+    @State var hint = 1.0
+    @State var captioned = true
+}
+
+@MainActor private var held = Model()
+
+private struct ChannelApplication: Application {
+    var body: some Scene { WindowGroup { ChannelPage() } }
+}
+
+private struct ChannelPage: View {
+    var body: some View {
+        let model = held
+
+        VStack {
+            Slider(model.$width).minimum(100).maximum(300)
+            Rectangle().width(model.$width).height(12)
+            if model.captioned { Text("Preview").scale(model.$hint) }
+        }
+        .motion(.eased(.milliseconds(320), curve: .linear), for: model.$width)
+    }
+}

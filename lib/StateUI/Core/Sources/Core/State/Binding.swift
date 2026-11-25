@@ -156,6 +156,16 @@ public struct Binding<Value> {
         return nil
     }
 
+    /// The storage behind what this lends as it stands, where there is one: the state's own, or a part's source
+    /// something made already. Asking makes none and hears nothing.
+    var standingSource: State<Value>.Storage? {
+        switch lending {
+        case .box(let box): box.storage
+        case .storage(let storage): storage
+        case .part(let part): part.standingSource
+        }
+    }
+
     /// This binding as what its parts are reached from: the part it is, or the whole state.
     private var whole: LentPart<Value> {
         if case .part(let part) = lending { return part }

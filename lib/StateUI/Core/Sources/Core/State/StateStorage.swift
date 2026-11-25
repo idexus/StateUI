@@ -574,6 +574,14 @@ extension State.Storage where Value: Walked {
         return carryAsJourney()
     }
 
+    /// The image the host shows this state's journey on, while it has a channel there; nil where nothing shows
+    /// it. Asking carries nothing.
+    var shownChannel: HostStorage? {
+        guard journeyed, let image, image.hasChannel else { return nil }
+
+        return image
+    }
+
     /// The journey's lanes as they stand, read without recording.
     var journeyLanes: JourneyLanes<Value>? {
         guard journeyed, let image else { return nil }

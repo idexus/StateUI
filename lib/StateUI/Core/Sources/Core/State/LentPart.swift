@@ -98,6 +98,11 @@ struct LentPart<Value> {
         source(in: whole.owner())
     }
 
+    /// The part's source where something made one already and it still stands; asking makes none.
+    var standingSource: State<Value>.Storage? {
+        whole.owner().madeParts?.known(Value.self, at: road.identity)?.storage
+    }
+
     /// The source as a conversion keeps it: found again each time it is asked, in the owner as it stands then, and
     /// held between.
     var sourceReach: () -> State<Value>.Storage? {

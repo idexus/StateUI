@@ -64,6 +64,33 @@ The trap is a getter that makes a channel. Reading `sample`, `motion` or
 `reach(_:)` makes no image and asks for no cycle, so a thousand handles cost
 nothing (`ChannelLifetimeTests`).
 
+## A binding's channel
+
+`$width.motionChannel` is the handle a movement is commanded through:
+`move(to:)`, `move(to:_:)` and `stop()`, and nothing else - no setter of the
+motion, the position or the speed. It is there while the state has a channel
+and nil otherwise, so `try $width.motionChannel?.move(to: 200)` says "if a
+view shows it", and `width = 200` says "from here on", shown or not.
+
+The getter is passive. It asks what already stands and makes nothing: the
+state's own storage, or a field's source where a build made one
+(`LentPart.standingSource`) - never `Binding.storage`, which makes a field a
+source and arms a model's hearing. A field that is an axis of its owner is
+asked first, for the same reason: its handle is the owner's channel with that
+lane alone. A body that takes a handle records no read.
+
+A handle stands for one channel. It knows the storage weakly and the
+channel's generation (`HostStorage.generation`), so a command through a handle
+whose storage is gone, whose state nothing shows, or whose channel is of
+another generation is refused before anything is written: `move` answers
+`.notStarted(.noReceiver)`, `stop` throws. A command a live handle takes is
+the state's own movement: the state's refusal, a conversion's way back and the
+rule declared for the binding hold as for any movement.
+
+The trap is a handle that keeps something alive, or that steers a channel
+opened after it was taken: an application may keep one in a property for as
+long as it likes (`MotionChannelTests`).
+
 ## The sample
 
 `journey.sample` is the host's last report of the channel, whole: where the

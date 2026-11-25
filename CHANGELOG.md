@@ -265,6 +265,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A binding's channel: `motionChannel`.** `$width.motionChannel` is the channel a state is shown on, there while a
+  view shows it: `try channel.move(to: 200)` sends the state there - every view showing it together - and answers
+  the movement, and `try channel.stop()` stops it where it stands. It is nil while nothing shows the state, so
+  `try $width.motionChannel?.move(to: 200)` moves the width if it is shown and writes nothing otherwise; `width =
+  200` is the write that holds shown or not. A field has a channel of its own, and a field that is an axis of its
+  state the channel of that axis alone. A `MotionChannel` kept past the last view showing the state refuses, with
+  nothing written.
 - **A rule for a binding: `.motion(_:for:)`.** How a state's destinations travel is declared once, on any view, for
   the binding: `.motion(.eased(.milliseconds(300)), for: $width)`. Every view the binding is handed to moves under
   it together; a plain write, and a `move` that names no motion, travel under it; `@State(motion:)` and

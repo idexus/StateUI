@@ -571,6 +571,7 @@ swift.conformance Motion: Swift.Equatable
 swift.conformance Motion: Swift.Sendable
 swift.conformance MotionArrival: Swift.Equatable
 swift.conformance MotionArrival: Swift.Sendable
+swift.conformance MotionChannel: Swift.Sendable
 swift.conformance MotionImmediateReason: Swift.Equatable
 swift.conformance MotionImmediateReason: Swift.Hashable
 swift.conformance MotionImmediateReason: Swift.Sendable
@@ -6906,6 +6907,9 @@ swift.method ModifiedContent.translationY(_:): @MainActor func translationY(_ st
 swift.method ModifiedContent.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ModifiedContent.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method ModifiedContent.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
+swift.method MotionChannel.move(to:): @discardableResult @MainActor func move(to target: Value) throws -> MotionRun
+swift.method MotionChannel.move(to:_:): @discardableResult @MainActor func move(to target: Value, _ motion: Motion) throws -> MotionRun
+swift.method MotionChannel.stop(): @MainActor func stop() throws
 swift.method MotionLayout.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method MotionLayout.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method MotionLayout.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -13022,6 +13026,7 @@ swift.property Battery.energySaverStatus: @MainActor var energySaverStatus: Ener
 swift.property Battery.powerSource: @MainActor var powerSource: BatteryPowerSource { get }
 swift.property Battery.state: @MainActor var state: BatteryState { get }
 swift.property Binding.journey: @MainActor var journey: Journey<Value> { get }
+swift.property Binding.motionChannel: @MainActor var motionChannel: MotionChannel<Value>? { get }
 swift.property Binding.projectedValue: @MainActor var projectedValue: Binding<Value> { get }
 swift.property Binding.wrappedValue: @MainActor var wrappedValue: Value { get nonmutating set }
 swift.property Blur.thickness: let thickness: Blur.Thickness
@@ -13441,6 +13446,7 @@ swift.struct Message: struct Message<Arguments>
 swift.struct MessageContext: struct MessageContext
 swift.struct ModifiedContent: @MainActor struct ModifiedContent<Content> where Content : View
 swift.struct Motion: struct Motion
+swift.struct MotionChannel: @MainActor struct MotionChannel<Value> where Value : Walked
 swift.struct MotionLayout: @MainActor struct MotionLayout<Items, ID, Parameters> where Items : RandomAccessCollection, ID : Hashable, Parameters : LayoutParameters
 swift.struct MotionValues: struct MotionValues
 swift.struct MovingKey: struct MovingKey<Value>

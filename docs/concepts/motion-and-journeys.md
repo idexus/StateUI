@@ -412,6 +412,52 @@ a `ParameterLayout`, whose key takes the parameters in the layout's own type,
 A movement that did not start wrote nothing: the state and every view of it
 stand as they did.
 
+### Commanded through its channel
+
+`$width.motionChannel` is the channel the state is shown on, there while a
+view shows it. Its `move` and `stop` are the state's own, whichever view shows
+the state and however many do:
+
+```swift
+struct CommandedTogether: View {
+    @State private var width = 140.0
+
+    var body: some View {
+        VStack {
+            Slider($width).minimum(100).maximum(300)
+            Rectangle().fill(.indigo).width($width).height(12)
+
+            Button("Out and back").onClicked(policy: .cancelPrevious) {
+                guard let channel = $width.motionChannel else { return }
+                let out = try channel.move(to: 260)
+                guard case .reached = try await out.result() else { return }
+                try channel.move(to: 140, .eased(.milliseconds(900)))
+            }
+            Button("Stop").onClicked { try $width.motionChannel?.stop() }
+            Button("Wide").onClicked { width = 260 }
+        }
+        .motion(.eased(.milliseconds(300)), for: $width)
+    }
+}
+```
+
+`motionChannel` is nil while nothing shows the state, so
+`try $width.motionChannel?.move(to: 200)` moves the width if it is shown and
+otherwise does nothing: the state is not written. `width = 260` says the width
+is 260 from here on, shown or not, and the first view to show it starts there.
+
+A field has a channel of its own, `$draft.progress.motionChannel`. A field
+that is an axis of its state has the channel of that axis alone:
+`try $table.zoom.motionChannel?.stop()` stops the zoom and leaves the other
+axes travelling.
+
+A `MotionChannel` stands for the channel it was taken on and keeps nothing
+alive. Kept past the last view showing the state, it refuses - `move` answers
+`.notStarted(.noReceiver)` with nothing written, `stop` throws - and the
+channel the state has when it is shown again is asked for again. Taking one
+in a body reads nothing, so the body is not rebuilt as the channel comes and
+goes.
+
 ## Stop and snap
 
 `stop()` ends the movement `.stopped` where its views last stood, and the

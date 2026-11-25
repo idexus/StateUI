@@ -34,16 +34,6 @@ public struct Journey<Value: Walked> {
     /// The journey of a state, reached as `$fade.journey`.
     init(of state: Binding<Value>) { self.state = state }
 
-    /// The image the host shows the state on, where it has a channel there.
-    private var shownImage: HostStorage? { Self.shown(storage) }
-
-    /// The image of `storage` the host shows a journey on; nil where nothing shows it.
-    private static func shown(_ storage: State<Value>.Storage) -> HostStorage? {
-        guard storage.journeyed, let image = storage.image, image.hasChannel else { return nil }
-
-        return image
-    }
-
     /// Where the host shows the value on its last frame - its place, the
     /// destination it is taken to and its speed, all of that one frame - or
     /// nil where nothing shows the state.
@@ -62,7 +52,7 @@ public struct Journey<Value: Walked> {
         let watch = storage.presentation
         if Renderer.shared.stateRead(watch) { watch.readAtBuild = true }
 
-        return shownImage?.sample?.typed(
+        return storage.shownChannel?.sample?.typed(
             Value.self, at: Renderer.shared.board.frameTime)
     }
 
@@ -187,7 +177,7 @@ public struct Journey<Value: Walked> {
         }
 
         // Nothing shows it: the destination is written, and nothing moves.
-        guard let image = Self.shown(storage), let lanes = storage.journeyLanes else {
+        guard let image = storage.shownChannel, let lanes = storage.journeyLanes else {
             if !derived { state.wrappedValue = target }
             let carriedWhole = storage.carried && !storage.journeyed
             return MotionRun(ended: .notStarted(carriedWhole ? .unsupportedValue : .noReceiver))
@@ -265,7 +255,7 @@ public struct Journey<Value: Walked> {
     func halt(_ lanes: [Int]? = nil) throws {
         // Reached once, as a movement's is.
         let storage = storage
-        guard HandlerRun.admits("a stop"), Self.shown(storage) != nil, let standing = storage.journeyLanes
+        guard HandlerRun.admits("a stop"), storage.shownChannel != nil, let standing = storage.journeyLanes
         else { return }
         // An engine's movement is the engine's to stop: the host walks nothing of it.
         guard storage.law.kind != .custom else { return storage.stopTheEngine() }
