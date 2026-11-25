@@ -178,7 +178,7 @@ The target is the view's own:
 | The view says | A movement sent to the property |
 | --- | --- |
 | `.width(120)`, or a value worked out in `body` | holds its target over the description. The body built again saying 120 keeps the movement and where it arrived; a description that says something else - 160, or no width - takes the property back |
-| `.width($width)` | is refused - `move` throws: the state is what moves the property, for every view that shows it |
+| `.width($width)` | is the state's: the destination is written into the state, and every view showing it travels there together ([moved through an aim](#moved-through-an-aim)). The view keeps no target of its own |
 | nothing of the property | starts from what a view saying nothing stands at - no turn, no padding, a scale of one. A size nothing asked for has no such value: it is put there at once, `.reached(.immediate(.noStartingValue))`, and a view that is to travel from 120 says `.width(120)` |
 
 The target goes with the view. A view that leaves ends its movements
@@ -186,7 +186,8 @@ The target goes with the view. A view that leaves ends its movements
 and what is to be remembered after the view is gone belongs in a state.
 
 `try panel.stop(\.width)` stops the movement where the view shows it: it ends
-`.stopped`, and the property stands there. A later movement of the same
+`.stopped`, and the property stands there - the state too, with every view
+showing it, where a state drives the property. A later movement of the same
 property ends the one before it `.superseded`; where the host does not
 realize the property on that view, `move` answers a movement that ended
 `.notStarted(.unsupportedProperty)` and nothing was written.
@@ -360,6 +361,56 @@ for it.
 
 Numbers of one state written in one turn travel under one motion, the last
 laid; written a frame apart, each goes under its own.
+
+### Moved through an aim
+
+A movement sent through an aim to a property a state drives is the state's
+movement, started from one of the views that show it:
+
+```swift
+struct MovedTogether: View {
+    @State private var width = 140.0
+    @Aim(Rectangle.self) private var bar
+
+    var body: some View {
+        VStack {
+            Slider($width).minimum(100).maximum(300)
+            Rectangle().fill(.indigo).width($width).height(12).aim(bar)
+
+            Button("Out and back").onClicked(policy: .cancelPrevious) {
+                let out = try bar.move(\.width, to: 260)
+                guard case .reached = try await out.result() else { return }
+                try bar.move(\.width, to: 140, .eased(.milliseconds(900)))
+            }
+        }
+        .motion(.eased(.milliseconds(300)), for: $width)
+    }
+}
+```
+
+The bar is aimed at and the thumb goes along. `move` writes `width` - 260 as
+the next line runs, the program's write - and answers the movement of the
+state itself, so its result is the shared movement's. With no motion named it
+travels under the binding's rule, never under the `.motion` of the view the
+aim stands on; a motion named at the call is that movement's alone.
+
+A control's own value has its key too: `\.value` of a slider or a stepper,
+`\.scrollOffset` of a scroll view, and `\.parameters` of a `MotionLayout` -
+a `ParameterLayout`, whose key takes the parameters in the layout's own type,
+`try board.move(\.parameters, to: Table(x: 2, zoom: 1))`.
+
+| Where | `move` answers |
+| --- | --- |
+| the state travels - a number, a point, a color | the state's movement: `.reached` as it arrives, `.superseded` by its next destination, `.stopped` |
+| the host shows the state as it stands - a material, a choice | it is put there at once: `.reached(.immediate(.notInterpolated))`, or `.alreadyAtDestination` or `.motionDisabled` where one of those holds first |
+| the state is a conversion's result | the destination goes back to the sources by the conversion's `back:`; with none, `.notStarted(.readOnlyDerived)` |
+| the state refuses the destination | `.notStarted(.invalidDestination)` |
+| the state cannot hold the value - glass sent to a background a `Color` state drives | `.notStarted(.unsupportedValue)` |
+| the rules for the binding disagree | `.notStarted(.conflictingMotion)`; `.none` puts it there all the same |
+| nothing is bound to a property that moves only through a state - `\.scrollOffset` | `.notStarted(.noReceiver)` |
+
+A movement that did not start wrote nothing: the state and every view of it
+stand as they did.
 
 ## Stop and snap
 

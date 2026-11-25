@@ -7,7 +7,7 @@ public enum RangeElementContract: Tier {
     public static let name = "RangeElement"
 
     /// Where it stands, between the minimum and the maximum.
-    public static let value = ElementProperty<Self, Double>("value", layer: .native)
+    public static let value = MovingProperty<Self, Double>("value", layer: .native)
 
     /// The user changed it, to the value it carries.
     public static let valueChanged = ElementEvent<Self, Double>("valueChanged", layer: .native)

@@ -474,6 +474,9 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   `MovingProperty` and of no other. `Aim.move` and `Aim.stop` take a key,
   the core holds the movement's target for the element (`LocalTargets`), and
   the next message carries it as the property's patch with the waiter's id.
+  A property a state drives is moved through that state instead, by the
+  `StateMover` its registration carries; **`ParameterLayout`** names a
+  layout's parameters for the key `\.parameters`.
   *Application*; `HostTransition.completion` and `HostRender.stops` are the
   host's.
   ([A movement sent to a property](../design/core/acts.md#a-movement-sent-to-a-property))

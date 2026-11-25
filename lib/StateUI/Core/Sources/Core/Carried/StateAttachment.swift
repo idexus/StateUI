@@ -58,6 +58,69 @@ struct StateRegistration {
 
     /// The value as this side reads it now, the read noted as a build's; nil where nothing can.
     var current: (() -> StateCarried)? = nil
+
+    /// What sends the state somewhere for a movement an aim sent to the property.
+    let mover: StateMover
+}
+
+/// The state behind a property, as a movement sent to that property reaches it: the binding's own road, so a
+/// conversion's way back, the state's refusal and the rule declared for it all hold.
+/// Design: docs/design/core/acts.md#a-movement-sent-to-a-property
+@MainActor
+struct StateMover {
+    /// Sends the state to `value` - the key's own value, and as it crosses for a state of another type - under
+    /// `motion`, `.inherited` for the state's rule.
+    let move: (_ value: Any, _ crossing: PropValue?, _ motion: Motion) -> MotionRun
+
+    /// Stops the state's movement where it stands.
+    let stop: () -> Void
+
+    /// What moves the state `state` lends, the host walking it.
+    init<Value: Walked>(walking state: Binding<Value>) {
+        move = { value, crossing, motion in
+            guard let target = Self.value(Value.self, of: value, crossing) else {
+                return MotionRun(ended: .notStarted(.unsupportedValue))
+            }
+            return motion.kind == .inherited ? state.journey.move(to: target) : state.journey.move(to: target, motion)
+        }
+        stop = { state.journey.stop() }
+    }
+
+    /// What moves the state `state` lends where the host carries it as it stands: put there at once, with no
+    /// way between the two values - and the first reason that holds is the one answered.
+    init<Value: StateValue>(putting state: Binding<Value>) {
+        move = { value, crossing, motion in
+            guard let target = Self.value(Value.self, of: value, crossing) else {
+                return MotionRun(ended: .notStarted(.unsupportedValue))
+            }
+            guard state.storage.admits(target) else { return MotionRun(ended: .notStarted(.invalidDestination)) }
+
+            let why: MotionImmediateReason = state.wrappedValue == target
+                ? .alreadyAtDestination : motion.kind == .none ? .motionDisabled : .notInterpolated
+            if let conversion = state.storage.conversion {
+                switch conversion.writeBack(target, origin: .program) {
+                case .landed: break
+                case .readOnly: return MotionRun(ended: .notStarted(.readOnlyDerived))
+                case .refused(let why):
+                    complain(why)
+                    return MotionRun(ended: .notStarted(.invalidDestination))
+                }
+            } else {
+                state.wrappedValue = target
+            }
+            return MotionRun(ended: .reached(.immediate(why)))
+        }
+        stop = {}
+    }
+
+    /// `value` as the state's own type: itself, or - a key of another type than the state's, a material sent to
+    /// a state of a color - what crossed read back as that type.
+    private static func value<Value>(_: Value.Type, of value: Any, _ crossing: PropValue?) -> Value? {
+        if let own = value as? Value { return own }
+        guard let crossing, let read = Value.self as? any HostRepresentable.Type else { return nil }
+
+        return read.init(propValue: crossing) as? Value
+    }
 }
 
 /// One registration as a host is handed it: the state by its number, which is

@@ -280,8 +280,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   does, and `.none` puts it there at once. The keys - `\.width`, `\.background`, `\.fontSize` and the rest - are
   members of `PresentationKeys`, there for the view types whose contract declares the property moving, so a key of
   another kind of view, a value of another type, a measurement and an end of a range do not compile. A property a
-  state drives is refused: the state moves it, for every view that shows it. A control of an application's own
-  declares `MovingProperty` and its key with `MovingKey`. Where nothing travels the result says why:
+  state drives - `.width($width)` - is moved through that state: the destination is written, as the program's, and
+  every view showing the state travels there together under the binding's rule, so the movement's result is the
+  shared one; `stop` stops them all. A control's value has its key too - `\.value` of a slider or a stepper,
+  `\.scrollOffset` of a scroll view, `\.parameters` of a motion layout in the layout's own type (`ParameterLayout`).
+  A state the host shows as it stands is put there at once, `.reached(.immediate(.notInterpolated))`; a conversion
+  with no way back answers `.notStarted(.readOnlyDerived)`, a value the state cannot hold
+  `.notStarted(.unsupportedValue)`, and a scroll view with no offset bound `.notStarted(.noReceiver)`, each before
+  anything is written. A control of an application's own declares `MovingProperty` and its key with `MovingKey`. Where nothing travels the result says why:
   `.reached(.immediate(...))` with `.alreadyAtDestination`, `.motionDisabled`, `.reducedMotion`,
   `.noStartingValue` or `.notInterpolated`; a property the host does not realize on that view answers
   `.notStarted(.unsupportedProperty)` before anything is written.

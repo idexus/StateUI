@@ -105,7 +105,8 @@ extension PropertyContainer {
                 kind: kind,
                 laneKind: laneKind,
                 values: property.facts.moves.union(Value.moving),
-                current: { state.wrappedValue.carried(in: .current) })
+                current: { state.wrappedValue.carried(in: .current) },
+                mover: StateMover(putting: state))
         }
     }
 
@@ -127,7 +128,8 @@ extension PropertyContainer {
             state.storage.wearThemedPair()
 
             return setValue(property, onImage: image, mode: mode, kind: kind,
-                            moving: Value.moving, laneKind: Value.laneKind, conversion: state.conversion)
+                            moving: Value.moving, laneKind: Value.laneKind, conversion: state.conversion,
+                            mover: StateMover(putting: state))
         }
 
         guard let image = state.journeyImage else {
@@ -139,7 +141,8 @@ extension PropertyContainer {
         state.storage.wearThemedPair()
 
         return setValue(property, onImage: image, mode: mode, kind: kind,
-                        moving: JourneyLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion)
+                        moving: JourneyLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion,
+                        mover: StateMover(walking: state))
     }
 
     /// The same registration over an image already made; `moving` says which
@@ -151,7 +154,8 @@ extension PropertyContainer {
         kind: StateKind,
         moving: MotionValues,
         laneKind: LaneKind,
-        conversion: Conversion? = nil
+        conversion: Conversion? = nil,
+        mover: StateMover
     ) -> Modified {
         modified {
             $0.driven[property] = StateRegistration(
@@ -160,7 +164,8 @@ extension PropertyContainer {
                 mode: mode,
                 kind: kind,
                 laneKind: laneKind,
-                values: property.facts.moves.union(moving))
+                values: property.facts.moves.union(moving),
+                mover: mover)
         }
     }
 
@@ -178,7 +183,8 @@ extension PropertyContainer {
         state.storage.wearThemedPair()
 
         return setValue(property, onImage: image, mode: .inOut, kind: .property,
-                        moving: JourneyLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion)
+                        moving: JourneyLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion,
+                        mover: StateMover(walking: state))
     }
 
     /// A property the host sets as the state's value stands, with no animation;

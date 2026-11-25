@@ -178,9 +178,12 @@ description alone.
 
 ```text
   aim.move(key, to:, motion)             on the UI thread, in a run not superseded
-      |  thrown: the aim stands on no view or on two, its view left, a state drives the property
+      |  thrown: the aim stands on no view or on two, its view left
       |  refused before anything is written, the run ended .notStarted(.unsupportedProperty):
       |  the element does not wear the member, or the host does not realize it there
+      |
+      |-- a state drives the property --> StateMover: the state's own movement, below
+      |-- the member does not travel, and no state drives it --> .notStarted(.noReceiver)
       v
   LocalTargets                            one object an element, while it stands
       a target a property: its value, the movement waiting for its message,
@@ -233,8 +236,43 @@ stop starts from where the property stood - answered `.stopped` with the value
 it stood at, and that value is the target from then on. A property that rests
 is left alone.
 
-A property a state drives is the state's: every view showing the state moves
-with it, so a movement sent to one of them through its aim is refused.
+### A property a state drives
+
+A property a state drives is the state's, and every view showing the state
+moves with it: a movement sent to one of them through its aim is sent to the
+state. The registration that drives the property carries a `StateMover` made
+of the very binding the view was handed, and the rendered element keeps it by
+property (`RenderedNode.movers`); a property with a mover never takes a
+target of its own.
+
+- **A state the host walks** - a number, a point, a color, a layout's
+  parameters - is moved as its journey is: `move(to:)` under the binding's
+  rule where the call names no motion, `move(to:_:)` under the one it names.
+  The answer is the journey's own `MotionRun`, so a refusal of the state, a
+  conversion's way back, an engine that animates it and rules that disagree
+  all answer as they do for any movement of that state
+  ([moving and waiting](journeys.md#moving-and-waiting)).
+- **A state the host carries as it stands** - a material, a flag, a choice -
+  is written, by the conversion's way back where it is a result, and the
+  movement has ended as it is answered: `.reached(.immediate(why))`, the first
+  reason that holds of `.alreadyAtDestination`, `.motionDisabled` and
+  `.notInterpolated`. A stop of it stops nothing.
+- **The value in the state's type.** A key's value is the state's own type
+  nearly always; where it is not - a material sent to a background a state of
+  a color drives - the value as it crosses is read back as the state's type,
+  and one that cannot be is refused, `.notStarted(.unsupportedValue)`.
+- **A key in the author's type.** `\.parameters` of a layout takes the
+  layout's own parameters, where the member holds a number an axis: the key
+  is made with what turns one into the other, and its target type names the
+  parameters through `ParameterLayout`.
+- **A member that moves only through a state.** `MovingProperty` says a
+  movement may be sent; `travels: false` beside it says a described change
+  does not animate, so there is no road of the view's own. A scroller's
+  offset is such a member: with no state bound nothing receives the movement.
+- **The host's realization is asked first**, as on the view's own road: a
+  property the host does not realize on that element refuses the movement
+  before the state is written, while a plain write of the state works
+  whatever the host shows.
 
 ## An aim a view is handed
 

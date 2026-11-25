@@ -305,16 +305,6 @@ final class LocalMovementTests: XCTestCase {
 
     // MARK: - What is refused
 
-    /// A PROPERTY A STATE DRIVES IS THE STATE'S TO MOVE: the call throws before anything is written - the state
-    /// stands, and no message is asked for.
-    func testAPropertyAStateDrivesIsRefusedBeforeAnythingIsWritten() throws {
-        XCTAssertThrowsError(try model.panel.move(\.opacity, to: 0.2, eased))
-
-        XCTAssertEqual(model.fade, 1)
-        XCTAssertFalse(Renderer.shared.needsRender)
-        XCTAssertThrowsError(try model.panel.stop(\.opacity))
-    }
-
     /// A PROPERTY THE HOST DOES NOT REALIZE ON THAT VIEW IS REFUSED BEFORE ANYTHING IS WRITTEN: the movement has
     /// ended as it is answered, and no message is asked for.
     func testAPropertyTheHostDoesNotRealizeThereIsRefused() throws {
@@ -349,7 +339,6 @@ private final class Model {
     @State var caption = "A property, carried"
     @State var shown = true
     @State var sideways = false
-    @State var fade = 1.0
 
     let panel = Aim(VStack.self)
     let words = Aim(Text.self)
@@ -374,7 +363,6 @@ private struct PanelPage: View {
                 } else {
                     VStack { Text(model.caption).fontSize(17).aim(model.words) }
                         .width(model.width)
-                        .opacity(model.$fade)
                         .motion(.spring(response: .milliseconds(240)))
                         .motion(.none, .size)
                         .aim(model.panel)

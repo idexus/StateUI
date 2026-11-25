@@ -662,6 +662,44 @@ final class ContractRoadsTests: XCTestCase {
                 @Aim(VStack.self) var panel
                 try panel.move(\\.background, to: .color(.red), .eased(.milliseconds(300)))
                 """),
+        Road(
+            name: "a control's value sent to a view over no range",
+            closed: """
+                @Aim(Text.self) var caption
+                try caption.move(\\.value, to: 0.5)
+                """,
+            open: """
+                @Aim(Slider.self) var slider
+                try slider.move(\\.value, to: 0.5)
+                """),
+        Road(
+            name: "a scroller's offset sent to a view that scrolls nothing",
+            closed: """
+                @Aim(VStack.self) var panel
+                try panel.move(\\.scrollOffset, to: Point(x: 0, y: 120))
+                """,
+            open: """
+                @Aim(ScrollView.self) var strip
+                try strip.move(\\.scrollOffset, to: Point(x: 0, y: 120))
+                """),
+        Road(
+            name: "a layout's parameters sent in a type that is not the layout's",
+            closed: """
+                struct Table: LayoutParameters {
+                    var zoom = 1.0
+                    static var axes: [WritableKeyPath<Table, Double>] { [\\.zoom] }
+                }
+                @Aim(MotionLayout<[Int], Int, Table>.self) var board
+                try board.move(\\.parameters, to: 2.0)
+                """,
+            open: """
+                struct Table: LayoutParameters {
+                    var zoom = 1.0
+                    static var axes: [WritableKeyPath<Table, Double>] { [\\.zoom] }
+                }
+                @Aim(MotionLayout<[Int], Int, Table>.self) var board
+                try board.move(\\.parameters, to: Table(zoom: 2))
+                """),
     ]
 
     /// Each closed road fails to compile, and the open road beside it compiles.

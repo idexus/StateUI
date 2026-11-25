@@ -34,6 +34,7 @@ extension Differ {
         result.pressEffect = pass.pressEffect
         result.targets = pass.targets
         result.plan = node.motion
+        result.movers = node.driven.mapValues(\.mover)
         result.conversions = pass.conversions
         result.contentAim = node.aim
         result.identity = pass.identity

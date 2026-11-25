@@ -6,7 +6,7 @@
 /// declares as moving, and of no other:
 ///
 ///     MovingKey(RatingBarContract.rating)
-public struct MovingKey<Value: HostRepresentable>: Sendable {
+public struct MovingKey<Value> {
     /// The property it names.
     let property: Prop
 
@@ -16,13 +16,35 @@ public struct MovingKey<Value: HostRepresentable>: Sendable {
     /// Whether an element of a contract wears it, said once where it does not.
     let isWorn: @MainActor @Sendable ((any ElementContract.Type)?) -> Bool
 
+    /// The value as the property holds it.
+    let crossing: (Value) -> PropValue
+
     /// The key of `member`.
     ///
     /// - Parameter member: a property declared `MovingProperty`, written with
     ///   its contract.
-    public init<Owner: WornContract>(_ member: MovingProperty<Owner, Value>) {
+    public init<Owner: WornContract>(_ member: MovingProperty<Owner, Value>) where Value: HostRepresentable {
         property = member.token
         moves = member.moves
-        isWorn = { Wearing.takes($0, member) }
+        isWorn = Self.wearing(member)
+        crossing = { $0.propValue }
+    }
+
+    /// Whether an element's contract takes `member`, asked of the member with its value's type put aside.
+    private static func wearing(
+        _ member: any KeyedMember & Sendable
+    ) -> @MainActor @Sendable ((any ElementContract.Type)?) -> Bool {
+        { Wearing.takes($0, member) }
+    }
+
+    /// The key of `member` for a value written in a type of its own, which the member holds as `held` says:
+    /// a layout's parameters, held a number an axis.
+    init<Owner: WornContract, Held: HostRepresentable>(
+        _ member: MovingProperty<Owner, Held>, held: @escaping (Value) -> Held
+    ) {
+        property = member.token
+        moves = member.moves
+        isWorn = Self.wearing(member)
+        crossing = { held($0).propValue }
     }
 }

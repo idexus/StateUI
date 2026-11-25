@@ -8,17 +8,20 @@
 extension Renderer {
     /// Accepts a movement of the property `key` names to `value`, on the view the aim behind `box` stands on.
     /// A property the element does not wear, or the host does not realize there, is refused before anything
-    /// is written; one a state drives is the state's to move.
+    /// is written. One a state drives is moved through the state: every view showing it goes with it. One whose
+    /// description does not travel has no road of its own, and with no state behind it nothing receives it.
     func move<Value>(
         aimedThrough box: AimBox, _ key: MovingKey<Value>, to value: Value, under motion: Motion
     ) throws -> MotionRun {
-        let (node, place) = try aimed(box, key.property, for: "move")
+        let (node, place) = try aimed(box, for: "move")
         guard key.isWorn(box.declaration), HostRealizations.unhonored(key.property.key, on: node.type) == nil else {
             return MotionRun(ended: .notStarted(.unsupportedProperty))
         }
+        if let mover = node.movers[key.property] { return mover.move(value, key.crossing(value), motion) }
+        guard key.property.facts.travels else { return MotionRun(ended: .notStarted(.noReceiver)) }
 
         // A color of the theme is the one in force as the movement is accepted.
-        let described = value.propValue
+        let described = key.crossing(value)
         let target = described.isThemed ? described.resolvingTheme() : described
         let rule = node.plan?.motion(for: target.kind.union(key.moves)) ?? .inherited
         let law = motion.resolved(against: rule.resolved(against: differ.motion))
@@ -30,19 +33,19 @@ extension Renderer {
         return run
     }
 
-    /// Stops the movement of the property `key` names where the host shows it; nothing where none is under way.
+    /// Stops the movement of the property `key` names where the host shows it - the state's, where a state
+    /// drives the property; nothing where none is under way.
     func stop<Value>(aimedThrough box: AimBox, _ key: MovingKey<Value>) throws {
-        let (node, place) = try aimed(box, key.property, for: "stop")
+        let (node, place) = try aimed(box, for: "stop")
+        if let mover = node.movers[key.property] { return mover.stop() }
         guard let targets = node.targets else { return }
 
         targets.stop(key.property)
         if targets.hasWork { carry(targets, at: place) }
     }
 
-    /// The element the aim behind `box` stands on, and where - or why nothing may be sent to its `property`.
-    private func aimed(
-        _ box: AimBox, _ property: Prop, for act: String
-    ) throws -> (node: RenderedNode, place: [ElementID]) {
+    /// The element the aim behind `box` stands on, and where - or why nothing may be sent to it.
+    private func aimed(_ box: AimBox, for act: String) throws -> (node: RenderedNode, place: [ElementID]) {
         // A superseded run's movement never leaves: it fails as the run's cancellation.
         guard HandlerRun.admits("a movement") else { throw CancellationError() }
         guard HostTeardown.current == nil else {
@@ -55,11 +58,6 @@ extension Renderer {
         _ = try box.target
         guard let place = box.place, let node = rendered?.chain(to: place)?.last else {
             throw StateUIError.notPerformed(act: act, reason: "its view is no longer on screen")
-        }
-        // A property a state drives moves as the state does.
-        guard node.driven[property] == nil else {
-            throw StateUIError.notPerformed(
-                act: act, reason: "a state drives `\(property.name)` on that view: the state is what moves it")
         }
         return (node, place)
     }

@@ -197,6 +197,9 @@ final class RenderedNode {
     /// The targets the movements sent to it hold, one object while it stands; nil until one is sent.
     var targets: LocalTargets?
 
+    /// What moves the state behind each property a state drives.
+    var movers: [Prop: StateMover] = [:]
+
     /// One element as the host has it. Made by the differ.
     init(
         id: ElementID,

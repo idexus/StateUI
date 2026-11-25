@@ -1,6 +1,7 @@
 swift.associatedtype Application.Body: associatedtype Body : Scene
 swift.associatedtype LocalizationCatalog.CatalogLanguage: associatedtype CatalogLanguage : CaseIterable, Hashable, RawRepresentable, Sendable where Self.CatalogLanguage.RawValue == LocaleTag
 swift.associatedtype LocalizedResources.Catalog: associatedtype Catalog : LocalizationCatalog
+swift.associatedtype ParameterLayout.Parameters: associatedtype Parameters : LayoutParameters
 swift.associatedtype PropertyContainer.Modified: associatedtype Modified = Self
 swift.associatedtype Scene.Body: associatedtype Body : Scene
 swift.associatedtype View.Body: associatedtype Body : View
@@ -573,6 +574,7 @@ swift.conformance MotionArrival: Swift.Sendable
 swift.conformance MotionImmediateReason: Swift.Equatable
 swift.conformance MotionImmediateReason: Swift.Hashable
 swift.conformance MotionImmediateReason: Swift.Sendable
+swift.conformance MotionLayout: StateUI.ParameterLayout where ID : Hashable, Items : RandomAccessCollection, Parameters : LayoutParameters
 swift.conformance MotionLayout: StateUI.View
 swift.conformance MotionLayout: StateUI.Views
 swift.conformance MotionLayout: Swift.Sendable
@@ -590,7 +592,6 @@ swift.conformance MotionValues: Swift.OptionSet
 swift.conformance MotionValues: Swift.RawRepresentable
 swift.conformance MotionValues: Swift.Sendable
 swift.conformance MotionValues: Swift.SetAlgebra
-swift.conformance MovingKey: Swift.Sendable
 swift.conformance MultiBinding: Swift.Sendable
 swift.conformance NavigationStack: StateUI.View
 swift.conformance NavigationStack: StateUI.Views
@@ -1748,7 +1749,7 @@ swift.init MotionLayout.init(_:id:parameters:content:placements:): @MainActor in
 swift.init MotionLayout.init(_:id:parameters:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters, Parameters) -> [Placement]) where Content : View
 swift.init MotionLayout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters) -> [Placement]) where ID == Items.Element, Content : View
 swift.init MotionLayout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters, Parameters) -> [Placement]) where ID == Items.Element, Content : View
-swift.init MovingKey.init(_:): init<Owner>(_ member: MovingProperty<Owner, Value>) where Owner : WornContract
+swift.init MovingKey.init(_:): init<Owner>(_ member: MovingProperty<Owner, Value>) where Value : HostRepresentable, Owner : WornContract
 swift.init NavigationStack.init(_:root:destination:): @MainActor init<Route, Root, Destination>(_ path: Binding<[Route]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Route) -> Destination) where Route : Hashable, Root : View, Destination : View
 swift.init Path.init(_:): @MainActor init(_ data: String)
 swift.init PersistentKey.init(_:): init(_ name: String)
@@ -2029,13 +2030,13 @@ swift.method Aim.evaluateJavaScript(_:): @MainActor func evaluateJavaScript(_ sc
 swift.method Aim.focus(): @discardableResult @MainActor func focus() async throws -> Bool
 swift.method Aim.goBack(): @MainActor func goBack() async throws
 swift.method Aim.goForward(): @MainActor func goForward() async throws
-swift.method Aim.move(_:to:_:): @discardableResult @MainActor func move<Value>(_ key: KeyPath<PresentationKeys<Target>, MovingKey<Value>>, to value: Value, _ motion: Motion = .inherited) throws -> MotionRun where Value : HostRepresentable
+swift.method Aim.move(_:to:_:): @discardableResult @MainActor func move<Value>(_ key: KeyPath<PresentationKeys<Target>, MovingKey<Value>>, to value: Value, _ motion: Motion = .inherited) throws -> MotionRun
 swift.method Aim.presentationChange(_:): @MainActor func presentationChange(_ update: () -> Void) throws -> PresentationChange
 swift.method Aim.presentationSample(): @MainActor func presentationSample() async throws -> PresentationSample
 swift.method Aim.reload(): @MainActor func reload() async throws
 swift.method Aim.scroll(to:anchor:): @MainActor func scroll<ID>(to item: ID, anchor: ScrollAnchor = .nearest) async throws where Target == ItemsView<ID>, ID : Hashable
 swift.method Aim.show(_:): @MainActor func show(_ region: MapRegion) async throws
-swift.method Aim.stop(_:): @MainActor func stop<Value>(_ key: KeyPath<PresentationKeys<Target>, MovingKey<Value>>) throws where Value : HostRepresentable
+swift.method Aim.stop(_:): @MainActor func stop<Value>(_ key: KeyPath<PresentationKeys<Target>, MovingKey<Value>>) throws
 swift.method Aim.unfocus(): @MainActor func unfocus() async throws
 swift.method AnyView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method AnyView.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
@@ -13114,6 +13115,7 @@ swift.property PresentationKeys.minimumHeight: var minimumHeight: MovingKey<Doub
 swift.property PresentationKeys.minimumWidth: var minimumWidth: MovingKey<Double> { get }
 swift.property PresentationKeys.opacity: var opacity: MovingKey<Double> { get }
 swift.property PresentationKeys.padding: var padding: MovingKey<Insets> { get }
+swift.property PresentationKeys.parameters: var parameters: MovingKey<Target.Parameters> { get }
 swift.property PresentationKeys.pivotX: var pivotX: MovingKey<Double> { get }
 swift.property PresentationKeys.pivotY: var pivotY: MovingKey<Double> { get }
 swift.property PresentationKeys.placeholderColor: var placeholderColor: MovingKey<Color> { get }
@@ -13124,6 +13126,7 @@ swift.property PresentationKeys.rowSpacing: var rowSpacing: MovingKey<Double> { 
 swift.property PresentationKeys.scale: var scale: MovingKey<Double> { get }
 swift.property PresentationKeys.scaleX: var scaleX: MovingKey<Double> { get }
 swift.property PresentationKeys.scaleY: var scaleY: MovingKey<Double> { get }
+swift.property PresentationKeys.scrollOffset: var scrollOffset: MovingKey<Point> { get }
 swift.property PresentationKeys.spacing: var spacing: MovingKey<Double> { get }
 swift.property PresentationKeys.stroke: var stroke: MovingKey<Brush> { get }
 swift.property PresentationKeys.textColor: var textColor: MovingKey<Color> { get }
@@ -13131,6 +13134,7 @@ swift.property PresentationKeys.tint: var tint: MovingKey<Color> { get }
 swift.property PresentationKeys.tracking: var tracking: MovingKey<Double> { get }
 swift.property PresentationKeys.translationX: var translationX: MovingKey<Double> { get }
 swift.property PresentationKeys.translationY: var translationY: MovingKey<Double> { get }
+swift.property PresentationKeys.value: var value: MovingKey<Double> { get }
 swift.property PresentationKeys.width: var width: MovingKey<Double> { get }
 swift.property PresentationOffset.rotation: var rotation: Double
 swift.property PresentationOffset.scaleX: var scaleX: Double
@@ -13244,6 +13248,7 @@ swift.protocol LayoutInterpolation: protocol LayoutInterpolation : Sendable
 swift.protocol LayoutParameters: protocol LayoutParameters : Walked
 swift.protocol LocalizationCatalog: protocol LocalizationCatalog
 swift.protocol LocalizedResources: @MainActor protocol LocalizedResources
+swift.protocol ParameterLayout: protocol ParameterLayout
 swift.protocol PersistentValue: protocol PersistentValue
 swift.protocol PointsShape: @MainActor protocol PointsShape : PropertyContainer
 swift.protocol Scene: @MainActor protocol Scene
@@ -13336,7 +13341,7 @@ swift.struct ModifiedContent: @MainActor struct ModifiedContent<Content> where C
 swift.struct Motion: struct Motion
 swift.struct MotionLayout: @MainActor struct MotionLayout<Items, ID, Parameters> where Items : RandomAccessCollection, ID : Hashable, Parameters : LayoutParameters
 swift.struct MotionValues: struct MotionValues
-swift.struct MovingKey: struct MovingKey<Value> where Value : HostRepresentable
+swift.struct MovingKey: struct MovingKey<Value>
 swift.struct MultiBinding: @MainActor struct MultiBinding<Out, Sources> where Out : StateValue
 swift.struct NavigationStack: @MainActor struct NavigationStack
 swift.struct PanUpdate: struct PanUpdate
@@ -13807,7 +13812,7 @@ swift.type.property MotionLayoutContract.itemDragUpdated: static let itemDragUpd
 swift.type.property MotionLayoutContract.layout: static let layout: ElementProgram<MotionLayoutContract, LayoutProgramDefinition>
 swift.type.property MotionLayoutContract.mirrorsRightToLeft: static let mirrorsRightToLeft: ElementProperty<MotionLayoutContract, Bool>
 swift.type.property MotionLayoutContract.name: static var name: String { get }
-swift.type.property MotionLayoutContract.parameters: static let parameters: ElementProperty<MotionLayoutContract, [Double]>
+swift.type.property MotionLayoutContract.parameters: static let parameters: MovingProperty<MotionLayoutContract, [Double]>
 swift.type.property MotionLayoutContract.settled: static let settled: ElementEvent<MotionLayoutContract, [Double]>
 swift.type.property MotionValues.all: static let all: MotionValues
 swift.type.property MotionValues.color: static let color: MotionValues
@@ -13880,7 +13885,7 @@ swift.type.property ProgressBarContract.progress: static let progress: ElementPr
 swift.type.property RangeElementContract.maximum: static let maximum: ElementProperty<RangeElementContract, Double>
 swift.type.property RangeElementContract.minimum: static let minimum: ElementProperty<RangeElementContract, Double>
 swift.type.property RangeElementContract.name: static let name: String
-swift.type.property RangeElementContract.value: static let value: ElementProperty<RangeElementContract, Double>
+swift.type.property RangeElementContract.value: static let value: MovingProperty<RangeElementContract, Double>
 swift.type.property RangeElementContract.valueChanged: static let valueChanged: ElementEvent<RangeElementContract, Double>
 swift.type.property Rect.zero: static let zero: Rect
 swift.type.property RectangleContract.cornerRadius: static let cornerRadius: MovingProperty<RectangleContract, CornerRadius>
@@ -13904,7 +13909,7 @@ swift.type.property ScrollAxes.vertical: static let vertical: ScrollAxes
 swift.type.property ScrollViewContract.axes: static let axes: ElementProperty<ScrollViewContract, ScrollAxes>
 swift.type.property ScrollViewContract.horizontalScrollIndicator: static let horizontalScrollIndicator: ElementProperty<ScrollViewContract, ScrollIndicatorVisibility>
 swift.type.property ScrollViewContract.name: static var name: String { get }
-swift.type.property ScrollViewContract.scrollOffset: static let scrollOffset: ElementProperty<ScrollViewContract, Point>
+swift.type.property ScrollViewContract.scrollOffset: static let scrollOffset: MovingProperty<ScrollViewContract, Point>
 swift.type.property ScrollViewContract.scrollStopped: static let scrollStopped: ElementEvent<ScrollViewContract, Void>
 swift.type.property ScrollViewContract.verticalScrollIndicator: static let verticalScrollIndicator: ElementProperty<ScrollViewContract, ScrollIndicatorVisibility>
 swift.type.property SearchFieldContract.name: static var name: String { get }

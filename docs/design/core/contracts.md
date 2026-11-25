@@ -65,11 +65,14 @@ property what it can do while a program runs.
 
 A member is declared moving where it is a request of how a view looks or
 stands whose value has a way from one to another - a size, an opacity, a
-transform, a spacing, a color, a brush. A measurement the host reports, an end
-of a range, a count, a control's own value are declared by their description.
-What the type promises is that the movement may be sent: whether a host walks
-the property or puts it there at once is the host's answer
-([a movement sent to a property](acts.md#a-movement-sent-to-a-property)).
+transform, a spacing, a color, a brush - and where it is a value a state
+bound to it moves: where a control over a range stands, how far a scroller
+is scrolled, a layout's parameters. A measurement the host reports, an end of
+a range, a count are declared by their description. What the type promises is
+that the movement may be sent: whether a host walks the property or puts it
+there at once is the host's answer, and a moving member whose described
+change does not animate (`travels: false`) moves through a state alone
+([a property a state drives](acts.md#a-property-a-state-drives)).
 
 The capability is not a [member fact](#member-facts): a fact says how a
 described change is carried, a capability says which roads exist.
