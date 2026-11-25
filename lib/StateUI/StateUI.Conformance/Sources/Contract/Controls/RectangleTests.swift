@@ -121,6 +121,39 @@
                     try s.color(of: shape, at: Point(x: 1, y: 1)), shows: .red,
                     "square where the movement sent it, its body built again handing on the same state")
             },
+            ConformanceCase("itsCornersTravelWhereTheDescriptionTakesThem", proves: [
+                Covered(RectangleContract.cornerRadius),
+            ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let clock = TestClock()
+                let square = State(wrappedValue: false)
+                s.start(clock: clock) {
+                    VStack {
+                        Rectangle()
+                            .fill(.red)
+                            .cornerRadius(square.wrappedValue ? 0 : 20)
+                            .width(100)
+                            .height(60)
+                            .motion(.eased(.milliseconds(320), curve: .linear))
+                            .id("shape")
+                        Button("Square").onClicked { square.wrappedValue = true }.id("change")
+                    }
+                    .horizontalAlignment(.start)
+                }
+                let shape = try s.element("shape")
+                try s.settle { try s.shows(.red, on: shape, at: Point(x: 50, y: 30)) }
+                s.expect(try s.color(of: shape, at: Point(x: 4, y: 4)), nil, "rounded away four points in, at rest")
+
+                // Half-way the radius is near ten: four points in is drawn, and the corner's tip is not yet.
+                try s.perform(.activate, on: s.element("change"))
+                s.frames(of: clock, until: 160)
+                try s.settle { try s.shows(.red, on: shape, at: Point(x: 4, y: 4)) }
+                s.expect(try s.color(of: shape, at: Point(x: 4, y: 4)), shows: .red, "half-way, four points in is drawn")
+                s.expect(try s.color(of: shape, at: Point(x: 1, y: 1)), nil, "and the tip is still rounded away")
+
+                s.frames(of: clock, until: 1_000)
+                try s.settle { try s.shows(.red, on: shape, at: Point(x: 1, y: 1)) }
+                s.expect(try s.color(of: shape, at: Point(x: 1, y: 1)), shows: .red, "square where the description took it")
+            },
         ]
     }
 }
