@@ -272,6 +272,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `for: $table.zoom`, and so does a conversion's result. Places that declare different motions for one binding are
   said once: until they agree its writes land at once and a movement of it answers the new
   `.notStarted(.conflictingMotion)`, `.none` alone going through.
+- **A reading is taken once its frame is shown.** `.samples(…)` delivers a reading after the frame it reads is
+  presented - never a frame ahead of the view - and before a movement's `result()` is answered, so whoever awaited
+  the movement finds the last reading taken. A reading held back by its cadence keeps no frames running: the display
+  rests until the window's end, where one frame delivers what stands.
 - **A view's property moves through its aim.** `try panel.move(\.width, to: 200, .eased(.milliseconds(260)))` sends
   one property of the aimed view to a value and answers its `MotionRun`; `try panel.stop(\.width)` stops it where
   the view shows it. The target is the view's own: it stands over what the description says of the property until

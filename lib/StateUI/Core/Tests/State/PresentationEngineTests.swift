@@ -118,8 +118,9 @@ final class PresentationEngineTests: XCTestCase {
 
     // MARK: - Readings
 
-    /// A READING IS TAKEN ON THE DISPLAY'S FRAMES: the first sample at once, one inside the window on the first
-    /// frame at or past the window's end - what stands then - and the clock is held until it is.
+    /// A READING IS TAKEN ON THE DISPLAY'S FRAMES, AS EACH IS SHOWN: the first sample at once, one inside the
+    /// window on the first frame at or past the window's end - what stands then - with no cycle asked for
+    /// meanwhile: one frame is owed at the window's end.
     func testAReadingIsTakenOnTheFramesByTheirTime() {
         let (fade, shown) = (State(wrappedValue: 1.0), State(wrappedValue: 1.0))
         let renders = Renders()
@@ -131,7 +132,10 @@ final class PresentationEngineTests: XCTestCase {
 
         report(fade, value: 0.8, destination: 0, velocity: -1, at: 20)
         XCTAssertEqual(shown.wrappedValue, 0.9, "one inside the window waits for its end")
-        XCTAssertTrue(Renderer.shared.cycleAwake(), "and holds the clock until then")
+        // The cycle that takes the first reading's write in: after it nothing but the reading waits.
+        Renderer.shared.board.cycle(now: 20, reducesMotion: false)
+        XCTAssertFalse(Renderer.shared.cycleAwake(), "and a reading that waits asks for no cycle")
+        XCTAssertEqual(HostBoundary.frameApplied(at: 20), 110, "one frame is owed at the window's end")
 
         report(fade, value: 0.7, destination: 0, velocity: -1, at: 60)
         cycle(at: 60)
@@ -140,7 +144,8 @@ final class PresentationEngineTests: XCTestCase {
         cycle(at: 110)
         XCTAssertEqual(shown.wrappedValue, 0.7, "the window ended: what stands then is read")
         cycle(at: 126)
-        XCTAssertFalse(Renderer.shared.cycleAwake(), "and nothing holds the clock with no sample to deliver")
+        XCTAssertFalse(Renderer.shared.cycleAwake())
+        XCTAssertNil(HostBoundary.frameApplied(at: 126), "and no frame is owed with no sample to deliver")
         _ = renders
     }
 
@@ -246,9 +251,10 @@ final class PresentationEngineTests: XCTestCase {
         return patch.children.lazy.compactMap { self.followed(in: $0) }.first
     }
 
-    /// Runs the display's cycle at `time`.
+    /// Runs the display's cycle at `time`, and shows its frame.
     private func cycle(at time: Double) {
         Renderer.shared.board.cycle(now: time, reducesMotion: false)
+        HostBoundary.frameApplied(at: time)
     }
 
     /// Reports where the host's channel of `state` stands on the frame at `time`.
@@ -266,6 +272,8 @@ final class PresentationEngineTests: XCTestCase {
         XCTAssertTrue(
             HostBoundary.report(journey, updating: .frame, through: binding, at: time), "the report was refused",
             file: file, line: line)
+        // The host shows the frame it reported: the readings of it are taken then.
+        HostBoundary.frameApplied(at: time)
     }
 }
 

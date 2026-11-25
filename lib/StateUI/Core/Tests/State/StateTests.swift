@@ -770,8 +770,8 @@ extension StateTests {
         moved(fade.number, to: [0.25, 0, 0, 0, 0, 0, 0, 0], mask: 0b1)
         XCTAssertEqual(shown.wrappedValue, 0.5, "inside the window, it waits for the window's end")
 
-        // The window's end, by the display's time, wherever this board's clock stands.
-        Renderer.shared.board.cycle(now: Renderer.shared.board.frameTime + 30, reducesMotion: false)
+        // The window's end, by the display's time, wherever this board's clock stands: the frame shown then.
+        HostBoundary.frameApplied(at: Renderer.shared.board.frameTime + 30)
         XCTAssertEqual(shown.wrappedValue, 0.25, "the frame inside the window was dropped, so the sample ends short")
     }
 

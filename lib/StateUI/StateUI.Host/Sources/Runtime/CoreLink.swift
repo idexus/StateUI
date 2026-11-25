@@ -56,6 +56,12 @@
     /// What this process's renders came to - the tally a runtime prints to count leaks.
     public var tally: HostTally { HostBoundary.tally }
 
+    /// The frame at `now` is shown: the core takes the readings of what it shows, and answers the earliest time
+    /// one held back by its cadence still waits for.
+    public func frameApplied(at now: Double) -> Double? {
+        HostBoundary.frameApplied(at: now)
+    }
+
     /// Runs the display's cycle at `now` and returns what it published.
     public func cycle(now: Double, reducesMotion: Bool) -> HostCycle {
         HostBoundary.cycle(now: now, reducesMotion: reducesMotion)

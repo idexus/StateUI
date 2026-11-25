@@ -114,7 +114,8 @@ final class HostStorage: NamedState {
 
         self.sample = sample
         presented?()
-        if !samplings.isEmpty { sampleTaken(at: Renderer.shared.board.frameTime) }
+        // A reading is of what the host shows: taken once the frame that shows this sample is.
+        if !samplings.isEmpty { Renderer.shared.board.sampled(self) }
     }
 
     /// Settles the channel after a walk: opened with a first consumer, a new generation; closed with the last one

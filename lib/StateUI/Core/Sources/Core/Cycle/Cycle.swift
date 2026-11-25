@@ -57,9 +57,29 @@ final class CycleBoard {
     /// Design: docs/design/core/journeys.md#readings
     private var readings: [WeakSampling] = []
 
-    /// Books `sampling` for the first frame at or past the end of its window: the clock is held until then.
+    /// Books `sampling` for the first frame shown at or past the end of its window; `wake` says when that is.
     func book(_ sampling: Sampling) {
         readings.append(WeakSampling(sampling))
+    }
+
+    /// The images whose sample changed since a frame was last shown: their readings are taken once this one is.
+    private var sampled: [HostStorage] = []
+
+    /// `image`'s sample changed: its readings wait for the frame that shows it.
+    func sampled(_ image: HostStorage) {
+        if !sampled.contains(where: { $0 === image }) { sampled.append(image) }
+    }
+
+    /// The host has shown the frame at `now`: the readings of what it shows are taken - of every sample that
+    /// changed, and those booked whose window has ended. Answers the earliest time a reading still waits for.
+    /// Design: docs/design/core/journeys.md#readings
+    func applied(at now: Double) -> Double? {
+        frame(at: now)
+        let changed = sampled
+        sampled = []
+        for image in changed { image.sampleTaken(at: now) }
+        readings.removeAll { $0.sampling?.takeBooked(at: now) ?? true }
+        return readings.compactMap { $0.sampling?.booked }.min()
     }
 
     /// Whether a cycle is between its latch and its publish - which decides where a
@@ -290,7 +310,7 @@ final class CycleBoard {
 
     /// Whether anything at all is waiting for a cycle.
     var awake: Bool {
-        stirring || written || conversions.isStale || readings.contains { $0.sampling?.booked != nil }
+        stirring || written || conversions.isStale
     }
 
     /// Whether anything waits that a turn answers at once: a write latched or to be, an engine armed or a state it
@@ -331,9 +351,6 @@ final class CycleBoard {
         // The destinations written since, carried to what is derived from them, before anything reads them.
         // Design: docs/design/core/journeys.md#the-graph-of-destinations
         conversions.settle()
-
-        // The readings whose window ended take what stands, before the engines read their targets.
-        readings.removeAll { $0.sampling?.takeBooked(at: now) ?? true }
 
         // A start moves every engine's clock to now: one with a reason runs, told nought.
         if started {
@@ -410,6 +427,7 @@ final class CycleBoard {
         storages = []
         engines = []
         readings = []
+        sampled = []
         finished = []
         offered = []
         conversions.clear()

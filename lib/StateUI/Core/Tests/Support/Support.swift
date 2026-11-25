@@ -1054,6 +1054,8 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
     XCTAssertTrue(
         HostBoundary.report(journey, updating: update, through: binding),
         "the host's report of state \(number) was refused")
+    // The host shows the frame it reported: the readings of it are taken then.
+    HostBoundary.frameApplied(at: Renderer.shared.board.frameTime)
 }
 
 /// Says where the user SCROLLED a scroller to, the way the HOST says it for a

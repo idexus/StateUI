@@ -734,6 +734,13 @@ The target is ordinary state, so each changed sample rebuilds its readers. The
 sample keeps its cadence across those rebuilds, writes only when the value
 differs, and delivers the final value. `.always` takes every changed frame.
 
+A reading is of what the view shows: it is delivered once the frame it reads
+is shown, never ahead of it, and before whoever awaited the movement goes on -
+so after `try await run.result()` the target already holds the last value. A
+reading that waits for its cadence asks for no frames meanwhile: with nothing
+else moving the display rests until the window ends, and one frame then
+delivers what stands.
+
 ## Custom engines
 
 Write a custom engine for frame arithmetic that needs memory or sequencing and

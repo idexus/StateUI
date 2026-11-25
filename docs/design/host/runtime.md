@@ -83,7 +83,9 @@ display cycle, in this order, in every runtime:
     4  the elements the batch touches             each element's native setters once,
                                                    deepest first, each changed parent
                                                    arranged once, after its children;
-                                                   finished animations answer their waiters
+                                                   the core is told the frame is shown and
+                                                   takes its readings; then finished
+                                                   animations answer their waiters
     5  the clock stays held while anything moves; it lets go only here
     6  a render, when the core needs one
 ```
@@ -123,6 +125,31 @@ no view of its own and is drawn by its parent's; and the window's chrome is
 composed again where it shows what moved (`WindowChrome.follows`): a window's
 frame, an arrangement's bar colors, and a page's title, bar, way back and
 back button's words said from a state, which no render follows.
+
+## A wake at a time
+
+A reading is of what the host shows, so it is taken once the frame is shown:
+step 2 tells the core where each channel stands, and step 4, the elements
+presented, tells it the frame is shown (`CoreLink.frameApplied(at:)`). The
+core takes the readings of every sample that changed, then the waiters of the
+animations that ended are answered - whoever awaited a movement finds its last
+reading taken. The core is told only on a frame a channel reported in, or
+while a reading waits: a frame nothing reads costs no call.
+
+A reading held back by its cadence holds no frames. `frameApplied` answers the
+earliest time such a reading waits for; when nothing else holds the clock the
+cycle lets it go and arms one deadline for that time (`FrameDeadline`: a task
+of the UI thread that sleeps to it), cancelled as soon as frames run again or
+nothing waits. At the deadline the clock is held for one frame, which shows
+nothing new and takes the reading; the clock is let go again in its step 5.
+
+```text
+  a reading every 10 s, a movement of 32 ms
+      frame 0..2    the movement; its readings fall inside the window: booked for t0 + 10 s
+      frame 3       nothing moves: the clock is let go, the deadline armed for t0 + 10 s
+      ...           no frame
+      t0 + 10 s     the deadline holds the clock: one frame, the last value read, let go
+```
 
 ## One turn
 

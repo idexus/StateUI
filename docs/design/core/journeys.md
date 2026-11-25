@@ -416,10 +416,18 @@ its element stands.
                                         waiting    -> one is booked and covers this
 ```
 
-Time is the display's: a reading asks the board's `frameTime`, and one booked
-is taken by the first cycle at or past its time (`CycleBoard.book`), the board
-awake until then, so the last frame of an animation arrives. With no sample to
-deliver nothing is booked and no clock is held. Nothing here sleeps.
+A reading is of what the host shows: a sample that changed is noted
+(`CycleBoard.sampled`), and its readings are taken once the host says the
+frame showing it is shown (`CycleBoard.applied(at:)`, the host's
+`HostBoundary.frameApplied(at:)`) - never ahead of the view they read.
+
+Time is the display's: a reading is taken at the shown frame's time, and one
+booked is taken by the first frame shown at or past its time
+(`CycleBoard.book`), so the last frame of an animation arrives. A booked
+reading keeps no cycle awake: `applied` answers the earliest time one waits
+for, and the host owes one frame then and none meanwhile
+([a wake at a time](../host/runtime.md#a-wake-at-a-time)). With no sample to
+deliver nothing is booked. Nothing here sleeps.
 
 The window has to survive the render the reading's own write asks for. That
 render walks the very view that asked for the reading; made afresh there, the

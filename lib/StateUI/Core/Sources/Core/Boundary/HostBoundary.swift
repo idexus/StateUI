@@ -335,6 +335,16 @@
     /// Whether any state or engine is waiting for a host cycle.
     public static var cyclesPending: Bool { Renderer.shared.cycleAwake() }
 
+    /// The host has shown the frame at `now`: the readings of what it shows are taken.
+    ///
+    /// - Parameter now: the frame's time, on the display's clock.
+    /// - Returns: the earliest time a reading held back by its cadence waits for - one frame is owed at or past
+    ///   it, and none meanwhile; nil where none waits.
+    @discardableResult
+    public static func frameApplied(at now: Double) -> Double? {
+        Renderer.shared.board.applied(at: now)
+    }
+
     /// Whether a handler was told what it awaited is over and has not run a line since: work on its way that no
     /// turn sees yet.
     public static var resumesWaiting: Bool { Renderer.shared.resumesPending > 0 }
