@@ -335,6 +335,10 @@
     /// Whether any state or engine is waiting for a host cycle.
     public static var cyclesPending: Bool { Renderer.shared.cycleAwake() }
 
+    /// Whether a sample changed since a frame was last shown, with a reading that waits for the frame showing
+    /// it: the host says `frameApplied(at:)` once it has shown this one.
+    public static var readingsWait: Bool { Renderer.shared.board.readingsWait }
+
     /// The host has shown the frame at `now`: the readings of what it shows are taken.
     ///
     /// - Parameter now: the frame's time, on the display's clock.

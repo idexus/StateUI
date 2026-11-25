@@ -80,10 +80,8 @@ extension FramePresenter {
     private var states: [Int32: HostStateValue] = [:]
     private var properties: [UInt64: Set<Prop>] = [:]
 
-    /// Whether a channel told the core where it stands since a frame was last shown, and the time a reading held
-    /// back by its cadence waits for: the two reasons the core is told a frame is shown.
+    /// The time a reading held back by its cadence waits for; nil where none does.
     /// Design: docs/design/host/runtime.md#a-wake-at-a-time
-    private var sampled = false
     private var wakes: Double?
     let deadline = FrameDeadline()
 
@@ -274,7 +272,6 @@ extension FramePresenter {
             if let report = output.report {
                 _ = core.report(
                     output.journey, updating: report, through: output.binding, at: time, origin: output.origin)
-                sampled = true
             }
         }
     }
@@ -290,10 +287,7 @@ extension FramePresenter {
 
         // The readings of what this frame shows, now that it is shown - and before a movement's waiter is
         // answered, so whoever awaited the movement finds its last reading taken.
-        if sampled || wakes != nil {
-            sampled = false
-            wakes = core.frameApplied(at: time)
-        }
+        if core.readingsWait || wakes != nil { wakes = core.frameApplied(at: time) }
 
         for completion in stateChannels.takeCompletions() + describedMotion.takeCompletions() {
             _ = core.complete(completion.id, as: completion.outcome, standing: completion.standing)

@@ -70,6 +70,10 @@ final class CycleBoard {
         if !sampled.contains(where: { $0 === image }) { sampled.append(image) }
     }
 
+    /// Whether a sample changed whose readings wait for the frame to be shown - whoever told of it, a host's
+    /// channel or an engine of the application in the cycle itself.
+    var readingsWait: Bool { !sampled.isEmpty }
+
     /// The host has shown the frame at `now`: the readings of what it shows are taken - of every sample that
     /// changed, and those booked whose window has ended. Answers the earliest time a reading still waits for.
     /// Design: docs/design/core/journeys.md#readings

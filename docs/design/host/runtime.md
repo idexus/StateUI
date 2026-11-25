@@ -133,8 +133,11 @@ step 2 tells the core where each channel stands, and step 4, the elements
 presented, tells it the frame is shown (`CoreLink.frameApplied(at:)`). The
 core takes the readings of every sample that changed, then the waiters of the
 animations that ended are answered - whoever awaited a movement finds its last
-reading taken. The core is told only on a frame a channel reported in, or
-while a reading waits: a frame nothing reads costs no call.
+reading taken. The core is told only where it says a sample changed that a
+reading waits for (`CoreLink.readingsWait` - a host's channel told of it, or
+an engine of the application made it in the cycle itself), or while a reading
+waits for its window's end: a frame nothing reads costs no more than the
+question.
 
 A reading held back by its cadence holds no frames. `frameApplied` answers the
 earliest time such a reading waits for; when nothing else holds the clock the

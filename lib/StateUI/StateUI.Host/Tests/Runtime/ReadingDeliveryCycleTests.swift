@@ -93,6 +93,34 @@ final class ReadingDeliveryCycleTests: XCTestCase {
         XCTAssertFalse(clock.held)
     }
 
+    /// A STATE AN ENGINE OF THE APPLICATION ANIMATES IS READ TOO: its samples are made in the core's own cycle, with
+    /// no channel of the host's telling of them - the readings are taken all the same, each of what the view
+    /// shows, and the last where it came to rest.
+    func testAStateAnEngineAnimatesIsRead() throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        let model = Sprung()
+        sprung = model
+        Renderer.shared.setApplication(SprungApplication())
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { [unowned self] element in
+            let view = ShowingView(element)
+            views[ObjectIdentifier(element)] = view
+            return view
+        }, log: { _ in })
+        runtime.presenter = presenter
+        runtime.connectWindow()
+        frame(runtime)
+        var taken: [Double] = []
+        model.$shown.storage.keep = { taken.append($0) }
+
+        model.y = 100
+        for _ in 0..<12 { frame(runtime) }
+
+        XCTAssertEqual(taken.last, 100, "the last reading is where the engine brought it: \(taken)")
+        XCTAssertGreaterThan(taken.count, 2, "the readings of the frames on the way")
+        XCTAssertEqual(taken, taken.sorted(), "in the order the engine walked")
+    }
+
     /// A READING HELD BACK BY ITS CADENCE ASKS FOR NO FRAME MEANWHILE: the first reading was the view at rest as it
     /// mounted, so the whole movement falls inside the window - nothing is delivered, and the clock is let go as
     /// the movement lands, one deadline armed for the window's end. There the clock is held for one frame, the
@@ -196,6 +224,41 @@ private struct FadingPage: View {
             Rectangle()
                 .opacity(model.$fade)
                 .samples(model.$fade.journey, into: model.$shown, model.read)
+        }
+    }
+}
+
+/// A number an engine of the application walks, twenty-five a frame, and what was last read of it.
+@MainActor
+private final class Sprung {
+    @State(animatedBy: .engine) var y = 0.0
+    @State var shown = 0.0
+}
+
+@MainActor private var sprung = Sprung()
+
+private struct SprungApplication: Application {
+    var body: some Scene { WindowGroup { SprungPage() } }
+}
+
+private struct SprungPage: View {
+    var body: some View {
+        let model = sprung
+
+        VStack {
+            Rectangle()
+                .translationY(model.$y)
+                .engine(animating: model.$y) { _, motion in
+                    let next = min(motion.value + 25, motion.destination)
+                    if next == motion.destination {
+                        motion.update(value: next, velocity: 0)
+                        motion.finish()
+                        return .wait
+                    }
+                    motion.update(value: next, velocity: 25)
+                    return .again
+                }
+                .samples(model.$y.journey, into: model.$shown, .always)
         }
     }
 }

@@ -56,6 +56,9 @@
     /// What this process's renders came to - the tally a runtime prints to count leaks.
     public var tally: HostTally { HostBoundary.tally }
 
+    /// Whether a sample changed whose readings wait for this frame to be shown.
+    public var readingsWait: Bool { HostBoundary.readingsWait }
+
     /// The frame at `now` is shown: the core takes the readings of what it shows, and answers the earliest time
     /// one held back by its cadence still waits for.
     public func frameApplied(at now: Double) -> Double? {
