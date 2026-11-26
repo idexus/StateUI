@@ -119,14 +119,14 @@ final class MotionLaws {
     func settle() {
         guard !touched.isEmpty else { return }
 
-        // A whole state's declarations changed: every part of it is weighed again. A part's did: so is its whole
-        // state, which an animator beside a part's law disagrees with.
+        // Anything declared for a state changed: the whole and every part declared or settled for it are weighed
+        // again - a part goes by its whole, and the whole's animator by every part.
         var changed: [Key] = []
         for key in touched {
-            let whole = Key(state: key.state, part: nil)
-            let keys = [whole] + declared.keys.filter { $0.state == key.state && $0.part != nil }
+            let parts = Set(declared.keys.filter { $0.state == key.state && $0.part != nil })
+                .union(settled.keys.filter { $0.state == key.state && $0.part != nil })
                 .sorted { "\($0.part!)" < "\($1.part!)" }
-            for key in key.part == nil ? keys : [whole, key] where !changed.contains(key) { changed.append(key) }
+            for key in [Key(state: key.state, part: nil)] + parts where !changed.contains(key) { changed.append(key) }
         }
         touched = []
 

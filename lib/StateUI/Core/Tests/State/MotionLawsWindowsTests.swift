@@ -10,8 +10,12 @@ private extension WindowKind where Value == Void {
 
 /// The scene's width, as its pages last borrowed it.
 @MainActor private var borrowed: Binding<Double>?
+@MainActor private var built = 0
 
-@MainActor private func borrow(_ width: Binding<Double>) { borrowed = width }
+@MainActor private func borrow(_ width: Binding<Double>) {
+    borrowed = width
+    built += 1
+}
 
 /// A page showing the scene's width on a bar, and declaring the scene's law for it.
 private struct Bar: View {
@@ -50,7 +54,7 @@ final class MotionLawsWindowsTests: XCTestCase {
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
-        borrowed = nil
+        (borrowed, built) = (nil, 0)
         Renderer.shared.setApplication(BarsApplication())
     }
 
@@ -60,6 +64,11 @@ final class MotionLawsWindowsTests: XCTestCase {
 
     private func render() {
         renders.render(OpenScenes.shared.tree(of: Renderer.shared.madeApplication()!))
+    }
+
+    /// Renders again what a window opening or closing changed, as the renderer does.
+    private func renderChanges() {
+        _ = renders.revisit(changed: Renderer.shared.pendingChanges)
     }
 
     private var application: ApplicationSession { StandardEnvironment.application }
@@ -75,15 +84,16 @@ final class MotionLawsWindowsTests: XCTestCase {
         XCTAssertEqual(width.storage.journeyLanes?.motion, Bars.law, "the scene's law is the law")
 
         try await application.openWindow(.second)
-        render()
+        renderChanges()
         XCTAssertEqual(OpenScenes.shared.list.first?.windows.count, 2)
+        XCTAssertGreaterThanOrEqual(built, 2, "the second window's page was built")
         XCTAssertNil(run.outcome, "a second window agreeing cut the movement")
         XCTAssertEqual(width.storage.journeyLanes?.destination, 260)
         XCTAssertNotEqual(width.storage.journeyLanes?.value, 260, "landed where it was bound")
         XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(Bars.law))
 
         try await application.closeWindow(.second)
-        render()
+        renderChanges()
         XCTAssertEqual(OpenScenes.shared.list.first?.windows.count, 1)
         XCTAssertNil(run.outcome, "the window closing cut the movement")
         XCTAssertNotEqual(width.storage.journeyLanes?.value, 260)

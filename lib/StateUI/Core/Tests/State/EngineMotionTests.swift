@@ -226,6 +226,40 @@ final class EngineMotionTests: XCTestCase {
         _ = renders
     }
 
+    /// LAWS OF A STATE'S PARTS GONE ONE BY ONE GIVE IT BACK TO ITS ANIMATOR, AND THEN TO THE HOST: each part is
+    /// weighed again as the whole's verdict changes, so none keeps a disagreement that no longer stands.
+    func testLawsOfPartsGoneOneByOneLeaveNoDisagreementBehind() throws {
+        let place = State(wrappedValue: Point(x: 0, y: 0))
+        var ran = 0
+        let renders = Renders()
+        let shown = { Rectangle().translationX(place.projectedValue.x).id("shown").node }
+        let animator = {
+            Rectangle().engine(animating: place.projectedValue) { _, motion in ran += 1; motion.finish(); return .wait }
+                .id("animator").node
+        }
+        let law = { (id: String, part: Binding<Double>) in
+            VStack {}.motionLaw(.eased(.milliseconds(400)), for: part).id(id).node
+        }
+        renders.render(stack([
+            shown(), animator(), law("x", place.projectedValue.x), law("y", place.projectedValue.y),
+        ], id: "root"))
+        cycle(at: 0)
+        XCTAssertEqual(ran, 0, "an animator ran beside the laws of its state's parts")
+
+        renders.render(stack([shown(), animator(), law("y", place.projectedValue.y)], id: "root"))
+        renders.render(stack([shown(), animator()], id: "root"))
+        let run = place.projectedValue.journey.move(to: Point(x: 10, y: 10))
+        cycle(at: 16).forEach { HostBoundary.complete($0.completion, as: $0.outcome) }
+        XCTAssertGreaterThan(ran, 0, "the laws gone, the animator animates")
+        XCTAssertEqual(run.outcome, .reached(.animated))
+
+        renders.render(stack([shown()], id: "root"))
+        place.wrappedValue.x = 50
+        let field = try XCTUnwrap(place.projectedValue.x.storage.journeyLanes, "the field shown has a journey")
+        XCTAssertEqual(field.destination, 50)
+        XCTAssertNotEqual(field.value, 50, "the host walks the field's next destination: no disagreement was left")
+    }
+
     /// THE ANIMATOR GONE, ITS MOVEMENT ENDS DETACHED AND THE STATE IS THE HOST'S AGAIN: whoever still shows the
     /// state stands at its destination, and the next destination travels under the state's law.
     func testAnAnimatorLeavingHandsTheStateBack() throws {
