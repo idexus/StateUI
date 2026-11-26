@@ -443,6 +443,7 @@ ZStack
   dragStarting()
   dropped()
   filesDropped()
+  heldChanged()
   isFocusedChanged()
   keyPressed()
   layoutFrameChanged()
