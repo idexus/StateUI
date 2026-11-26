@@ -93,6 +93,14 @@ A host's write names the lanes it wrote. Those lanes are laid into the image
 and their dirty bits cleared: a lane the host wrote is one the host already has,
 and reading it back out would tell the platform what it just said, every frame.
 
+A report made while no cycle runs is the picture as it is told. With no write
+waiting it is laid into the image and the published copy together - between
+cycles the two are one picture - so a registration made before the next cycle
+reads what the host said, and nothing is left for a cycle to latch. Where a
+write waits, the report is laid beside it in the pending slot, and the write's
+cycle latches both. A report is therefore no reason for a cycle
+(`ReportBetweenCyclesTests`).
+
 A report speaks about lanes and never about shape. The shape is the value's
 declaration's, so only the named lanes both sides have are laid; a shorter or
 longer report leaves the rest of the image standing. Replacing the image would
@@ -253,6 +261,12 @@ the followers move on the user's frame. An engine going on of its own is
 served by the display's frames alone; a turn running it too would work a frame
 out for every input event - 120 a second on a tablet - beside the screen's
 own.
+
+A host's report is no write waiting. What a frame's channels answer the
+cycle's own writes - a state an engine wrote, landed at once - leaves the board
+asking for nothing, so the turn after a frame runs no cycle: a frame is worked
+out once, on the display's time, and no engine runs between two frames
+(`FrameOrderCycleTests`).
 
 A state's stamp is its storage's own write count plus its image's, because a
 value has two homes in its life: the storage, and the image once the host

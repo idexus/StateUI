@@ -507,6 +507,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   leaves it up for the next message. On Android a text field that names no return offers Done. On iOS a drag of
   a `ScrollView` or an `ItemsView` takes the keyboard down with the finger, the road out of a `TextEditor`.
 
+- **A frame an engine writes on is worked out once.** Where an engine wrote a state a view shows, a turn taken
+  between two display frames worked a frame of its own out: every animation stepped, the engine ran again and
+  every moving view was set a second time. What a host answers a frame's own writes now asks for no cycle.
+
 - **A motion layout that leaves stands its views where its program put them.** As it faded out, or went along
   with a card opening into its detail, every view in it was drawn across the layout's whole room, the last one
   over the rest, until it was gone.

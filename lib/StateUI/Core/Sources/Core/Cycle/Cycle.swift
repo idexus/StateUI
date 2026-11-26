@@ -229,12 +229,16 @@ final class CycleBoard {
         if cycling {
             lay(into: &storage.image)
             storage.dirty &= ~laid
-        } else {
-            var slot = storage.pending ?? storage.image
-
+        } else if var slot = storage.pending {
             lay(into: &slot)
             storage.pending = slot
             storage.pendingMask &= ~laid
+            storage.dirty &= ~laid
+        } else {
+            // With no write waiting the host's word is the picture at once: nothing is left for a cycle to latch.
+            // Design: docs/design/core/cycle.md#what-the-host-reports
+            lay(into: &storage.image)
+            storage.published = storage.image
             storage.dirty &= ~laid
         }
 
