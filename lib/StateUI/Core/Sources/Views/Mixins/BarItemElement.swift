@@ -9,7 +9,7 @@
 ///         .background(.white)
 ///         .shape(.roundedRectangle(12))
 ///         .stroke(.gray)
-///         .controlState(.pointerOver) { $0.stroke(.accent) }
+///         .controlState(.hovered) { $0.stroke(.accent) }
 public protocol BarItemElement: PropertyContainer {}
 
 extension BarItemElement {
@@ -27,6 +27,6 @@ extension BarItemElement {
 /// A button on a bar - an action or a setting: the user presses it, and its control states follow.
 ///
 ///     ToolbarButton("Share")
-///         .controlState(.pointerOver) { $0.background(.gray.opacity(0.12)) }
+///         .controlState(.hovered) { $0.background(.gray.opacity(0.12)) }
 ///         .controlState(.pressed) { $0.background(.gray.opacity(0.2)) }
 public protocol BarButtonElement: BarItemElement {}

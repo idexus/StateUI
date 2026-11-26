@@ -186,14 +186,14 @@ final class ControlStateTests: XCTestCase {
         XCTAssertEqual(fire(renders, row, "released")?.cleared, ["background"])
     }
 
-    /// The first state that holds by precedence wins: Disabled before Pressed, PointerOver before Focused, and
+    /// The first state that holds by precedence wins: Disabled before Pressed, Hovered before Focused, and
     /// Normal's values show where none holds.
     func testTheFirstStateThatHoldsWinsAValue() throws {
         let renders = Renders()
         let lamp = try XCTUnwrap(render(renders, Button("Lamp")
             .controlState(.normal) { $0.opacity(1) }
             .controlState(.focused) { $0.opacity(0.9) }
-            .controlState(.pointerOver) { $0.opacity(0.8) }
+            .controlState(.hovered) { $0.opacity(0.8) }
             .id("c")
             .node))
         XCTAssertEqual(lamp.props["opacity"], .number(1))
@@ -453,12 +453,12 @@ final class ControlStateTests: XCTestCase {
         XCTAssertEqual(heard, [], "Disabled stood throughout: no word")
     }
 
-    /// LET GO UNDER THE POINTER, A PRESSED BUTTON IS BACK IN POINTER-OVER, and is heard so.
-    func testAPressLetGoUnderThePointerIsPointerOverAgain() throws {
+    /// LET GO UNDER THE POINTER, A PRESSED BUTTON IS BACK IN HOVERED, and is heard so.
+    func testAPressLetGoUnderThePointerIsHoveredAgain() throws {
         var heard: [String] = []
         let renders = Renders()
         let button = try XCTUnwrap(render(renders, Button("Save")
-            .controlState(.pointerOver) { $0.opacity(0.8) }
+            .controlState(.hovered) { $0.opacity(0.8) }
             .controlState(.pressed) { $0.opacity(0.6) }
             .onControlStateChanged { heard.append($0.name) }
             .id("c").node))
@@ -466,7 +466,7 @@ final class ControlStateTests: XCTestCase {
         XCTAssertEqual(fire(renders, button, "pointerEntered")?.props["opacity"], .number(0.8))
         XCTAssertEqual(fire(renders, button, "pressed")?.props["opacity"], .number(0.6))
         XCTAssertEqual(fire(renders, button, "released")?.props["opacity"], .number(0.8), "the pointer's look again")
-        XCTAssertEqual(heard, ["PointerOver", "Pressed", "PointerOver"])
+        XCTAssertEqual(heard, ["Hovered", "Pressed", "Hovered"])
     }
 
     // MARK: - What a state's change builds

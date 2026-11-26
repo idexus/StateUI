@@ -10,8 +10,8 @@
     /// The values the two styles say, each with its states that hold laid over its own - the button's over the
     /// group's box - each theme picked.
     @MainActor
-    public static func look(pressed: Bool, pointerOver: Bool) -> [Prop: HostValue] {
-        let facts = ControlStateRules.Facts(pressed: pressed, pointerOver: pointerOver)
+    public static func look(pressed: Bool, hovered: Bool) -> [Prop: HostValue] {
+        let facts = ControlStateRules.Facts(pressed: pressed, hovered: hovered)
         let box = [BorderElementContract.shape.token, BorderElementContract.stroke.token,
                    BorderElementContract.lineWidth.token, BackgroundElementContract.background.token]
         let group = resolved(Node(contract: ToolbarGroupContract.self), facts).filter { box.contains($0.key) }

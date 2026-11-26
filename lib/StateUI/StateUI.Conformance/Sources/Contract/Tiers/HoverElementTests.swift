@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// `HoverElementContract` on a host: the pointer coming over an element and leaving it is heard - a view's, with
-/// the moves and presses between, which its case needs too - and a bar's item shows its pointer-over look.
+/// the moves and presses between, which its case needs too - and a bar's item shows its hovered look.
 @_spi(Host) public enum HoverElementTests: ConformanceFamily {
     public static let name = "HoverElement"
 

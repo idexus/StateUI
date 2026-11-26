@@ -9,14 +9,14 @@
 final class ControlInput {
     // Written by the element's handlers and read by the walk, both on the UI thread.
     private var pressed = false
-    private var pointerOver = false
+    private var hovered = false
     private var focused = false
     private var held = false
 
     /// What the user is doing now, the read made the element's.
-    func read() -> (pressed: Bool, pointerOver: Bool, focused: Bool, held: Bool) {
+    func read() -> (pressed: Bool, hovered: Bool, focused: Bool, held: Bool) {
         Renderer.shared.stateRead(self)
-        return (pressed, pointerOver, focused, held)
+        return (pressed, hovered, focused, held)
     }
 
     /// The hand took the element by its drag or let it go.
@@ -35,8 +35,8 @@ final class ControlInput {
 
     /// The pointer came over the element or left it.
     func hover(_ over: Bool) {
-        guard over != pointerOver else { return }
-        pointerOver = over
+        guard over != hovered else { return }
+        hovered = over
         Renderer.shared.stateChanged(self)
     }
 

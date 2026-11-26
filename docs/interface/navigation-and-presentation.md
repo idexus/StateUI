@@ -825,13 +825,13 @@ enum BarStyles {
                 .lineWidth(1)
                 .padding(3)
                 .spacing(2)
-                .controlState(.pointerOver) { $0.stroke(.cornflowerBlue) }
+                .controlState(.hovered) { $0.stroke(.cornflowerBlue) }
 
             Style<ToolbarButton>()
                 .fontWeight(.semibold)
                 .shape(.roundedRectangle(9))
                 .padding(horizontal: 12, vertical: 0)
-                .controlState(.pointerOver) { $0.background(Color(hex: 0xEEF1F4)) }
+                .controlState(.hovered) { $0.background(Color(hex: 0xEEF1F4)) }
                 .controlState(.pressed) { $0.background(Color(hex: 0xDDE3E8)) }
         }
     }
@@ -847,7 +847,7 @@ struct InboxPage: View {
                 }
                 ToolbarButton("Sign out")
                     .stroke(.gray)
-                    .controlState(.pointerOver) { $0.stroke(.firebrick) }
+                    .controlState(.hovered) { $0.stroke(.firebrick) }
             }
     }
 }

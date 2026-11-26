@@ -226,7 +226,7 @@ enum AppStyles {
                 .controlState(.pressed) { $0
                     .background(Palette.selected)
                 }
-                .controlState(.pointerOver) { $0
+                .controlState(.hovered) { $0
                     .background(Palette.hovered)
                 }
 
@@ -275,18 +275,18 @@ enum AppStyles {
             .lineWidth(1)
             .padding(3)
             .spacing(2)
-            .controlState(.pointerOver) { $0.stroke(Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))) }
+            .controlState(.hovered) { $0.stroke(Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))) }
 
         Style<ToolbarButton>()
             .fontWeight(.semibold)
             .shape(.roundedRectangle(9))
-            .controlState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+            .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
             .controlState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
 
         Style<ToolbarToggle>()
             .fontWeight(.semibold)
             .shape(.roundedRectangle(9))
-            .controlState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+            .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
         // listing: end
     }
 }

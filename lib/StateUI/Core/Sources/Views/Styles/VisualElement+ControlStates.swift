@@ -11,7 +11,7 @@ extension StyleTarget {
     /// A state written here is written over the state of the same name in the
     /// control's style, one setter at a time. Leaving the state gives the
     /// control its own values back, and where several states hold, the first of
-    /// disabled, dragging, pressed, pointer-over, focused, on and off wins a value.
+    /// disabled, dragging, pressed, hovered, focused, on and off wins a value.
     ///
     /// - Parameters:
     ///   - state: which state these setters describe. What is offered after
@@ -44,8 +44,8 @@ extension StyleTarget {
     ///
     ///     ZStack { Text("Open") }
     ///         .scale($lift)
-    ///         .onControlStateChanged([.pointerOver, .normal]) { state in
-    ///             $lift.journey.move(to: state == .pointerOver ? 1.03 : 1, .eased(.milliseconds(120)))
+    ///         .onControlStateChanged([.hovered, .normal]) { state in
+    ///             $lift.journey.move(to: state == .hovered ? 1.03 : 1, .eased(.milliseconds(120)))
     ///         }
     ///
     /// It runs after the render in which the control entered the state, never

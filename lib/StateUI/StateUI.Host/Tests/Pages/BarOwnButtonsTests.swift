@@ -8,7 +8,7 @@ import XCTest
 /// The look a bar's own buttons wear: the application's style for every toolbar button, in the user's state.
 @MainActor
 final class BarOwnButtonsTests: XCTestCase {
-    /// The style every toolbar button wears is the own buttons' too, its pointer-over state as the pointer comes,
+    /// The style every toolbar button wears is the own buttons' too, its hovered state as the pointer comes,
     /// over the box the style every group wears gives them.
     func testTheOwnButtonsWearTheToolbarButtonsStyle() throws {
         StyledBarApplication.register()
@@ -16,11 +16,11 @@ final class BarOwnButtonsTests: XCTestCase {
         runtime.connectWindow()
         runtime.pump.turn()
 
-        XCTAssertEqual(BarOwnButtons.look(pressed: false, pointerOver: false)[.background],
+        XCTAssertEqual(BarOwnButtons.look(pressed: false, hovered: false)[.background],
                        Material.color(Color(hex: 0x008000)).propValue)
-        XCTAssertEqual(BarOwnButtons.look(pressed: false, pointerOver: true)[.background],
+        XCTAssertEqual(BarOwnButtons.look(pressed: false, hovered: true)[.background],
                        Material.color(Color(hex: 0x0000FF)).propValue)
-        XCTAssertEqual(BarOwnButtons.look(pressed: false, pointerOver: false)[BorderElementContract.stroke.token],
+        XCTAssertEqual(BarOwnButtons.look(pressed: false, hovered: false)[BorderElementContract.stroke.token],
                        Brush.solidColor(Color(hex: 0x808080)).propValue, "the group's outline")
     }
 }
@@ -33,7 +33,7 @@ private struct StyledBarApplication: Application {
             Style<ToolbarGroup>().background(.white).stroke(.gray)
             Style<ToolbarButton>()
                 .background(.green)
-                .controlState(.pointerOver) { $0.background(.blue) }
+                .controlState(.hovered) { $0.background(.blue) }
         }
     }
 

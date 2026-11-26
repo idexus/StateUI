@@ -285,7 +285,8 @@ region that is only its material, holding nothing, is a `Fill` -
 ## Control states
 
 A control state is a set of values a control shows while it is in a state:
-disabled, dragged by the hand, held down, under the pointer, holding the
+disabled, dragged by the hand, held down, hovered by a pointer - a mouse, a
+trackpad's, a pen held above the screen, never a touch alone - holding the
 keyboard, on or off. Two
 modifiers work with it, one for each half of a control: `.controlState` says
 what the control looks like in a state, in a style or on the control, and
@@ -305,7 +306,7 @@ Style<Button>()
 ```
 
 The states offered after the dot are the ones that control enters. Every
-view has normal, disabled, pointer-over and pressed - a button pressed, and
+view has normal, disabled, hovered and pressed - a button pressed, and
 any view that hears taps while the press stands over it - and dragging, while
 the hand holds a view by its own drag; a control taking the focus adds
 focused, a switch on and off, a check box on. A state the control never enters
@@ -329,7 +330,7 @@ and normal once, and a card in a layout carries its own lifted look with no
 state of the page's.
 
 StateUI decides which state a control is in, the same way on every platform:
-the first that holds of disabled, dragging, pressed, pointer-over, focused, on,
+the first that holds of disabled, dragging, pressed, hovered, focused, on,
 off - and normal when none does. What the control shows
 is every state that holds at once, the earlier in that order winning a value
 two of them set. A disabled switch that is on is dimmed, and green where its

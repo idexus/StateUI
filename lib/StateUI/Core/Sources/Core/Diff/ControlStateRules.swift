@@ -9,7 +9,7 @@ enum ControlStateRules {
         var disabled = false
         var dragging = false
         var pressed = false
-        var pointerOver = false
+        var hovered = false
         var focused = false
 
         /// Whether it is on; nil for a control that is neither.
@@ -18,7 +18,7 @@ enum ControlStateRules {
 
     /// The states in the order they come first: the first that holds is the control's state, and wins a value.
     static let precedence = [
-        ControlStateName.disabled, ControlStateName.dragging, ControlStateName.pressed, ControlStateName.pointerOver,
+        ControlStateName.disabled, ControlStateName.dragging, ControlStateName.pressed, ControlStateName.hovered,
         ControlStateName.focused,
         ControlStateName.on, ControlStateName.off,
     ]
@@ -32,7 +32,7 @@ enum ControlStateRules {
         case ControlStateName.disabled: facts.disabled
         case ControlStateName.dragging: facts.dragging
         case ControlStateName.pressed: facts.pressed
-        case ControlStateName.pointerOver: facts.pointerOver
+        case ControlStateName.hovered: facts.hovered
         case ControlStateName.focused: facts.focused
         case ControlStateName.on: facts.isOn == true
         case ControlStateName.off: facts.isOn == false

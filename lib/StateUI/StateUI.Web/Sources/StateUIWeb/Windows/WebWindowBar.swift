@@ -357,7 +357,7 @@ final class WebWindowBar: WebDOMView {
     /// One of the bar's own buttons in the look its user's state gives it.
     private func showOwnLook(_ button: WebDOMView) {
         let state = ownStates[ObjectIdentifier(button)] ?? (false, false)
-        let look = BarOwnButtons.look(pressed: state.pressed, pointerOver: state.over)
+        let look = BarOwnButtons.look(pressed: state.pressed, hovered: state.over)
         button.showBarLook { look[$0] }
     }
 

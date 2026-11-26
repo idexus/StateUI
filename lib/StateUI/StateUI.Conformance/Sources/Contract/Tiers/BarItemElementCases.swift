@@ -38,21 +38,21 @@ enum BarItemElementCases {
         }
     }
 
-    /// The pointer coming over an item shows its pointer-over values, and leaving gives its own back.
+    /// The pointer coming over an item shows its hovered values, and leaving gives its own back.
     @MainActor
     static func pointed(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).followsThePointerOverIt", proves: [
             Covered(HoverElementContract.pointerEntered, on: element),
             Covered(HoverElementContract.pointerExited, on: element),
         ], needs: [Covered(BackgroundElementContract.background, on: element)]) { s in
-            s.start { BarItemStates.page(element, .pointerOver) }
+            s.start { BarItemStates.page(element, .hovered) }
             let item = try s.element("specimen")
             let background = { try s.held(BackgroundElementContract.background, on: item) }
             try s.settle { try background() == .color(.steelBlue) }
 
             try s.perform(.hover(at: Point(x: 8, y: 8)), on: item)
             try s.settle { try background() == .color(.firebrick) }
-            s.expect(try background(), .color(.firebrick), "its pointer-over background")
+            s.expect(try background(), .color(.firebrick), "its hovered background")
 
             try s.perform(.leave, on: item)
             try s.settle { try background() == .color(.steelBlue) }
@@ -66,7 +66,7 @@ enum BarItemElementCases {
 @MainActor
 enum BarItemStates {
     /// The state an item shows firebrick in.
-    enum Lit { case pointerOver, pressed }
+    enum Lit { case hovered, pressed }
 
     static func page(_ element: String, _ state: Lit) -> AnyView {
         AnyView(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
@@ -82,14 +82,14 @@ enum BarItemStates {
     }
 
     private static func lit(_ item: ToolbarButton, _ state: Lit) -> ToolbarButton {
-        item.background(.steelBlue).controlState(state == .pressed ? .pressed : .pointerOver) { $0.background(.firebrick) }
+        item.background(.steelBlue).controlState(state == .pressed ? .pressed : .hovered) { $0.background(.firebrick) }
     }
 
     private static func lit(_ item: ToolbarToggle, _ state: Lit) -> ToolbarToggle {
-        item.background(.steelBlue).controlState(state == .pressed ? .pressed : .pointerOver) { $0.background(.firebrick) }
+        item.background(.steelBlue).controlState(state == .pressed ? .pressed : .hovered) { $0.background(.firebrick) }
     }
 
     private static func lit(_ item: ToolbarGroup, _ state: Lit) -> ToolbarGroup {
-        item.background(.steelBlue).controlState(.pointerOver) { $0.background(.firebrick) }
+        item.background(.steelBlue).controlState(.hovered) { $0.background(.firebrick) }
     }
 }

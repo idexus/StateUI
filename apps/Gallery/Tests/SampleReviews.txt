@@ -10,7 +10,7 @@ AnimatedPropertySample.swift 82d6fd03c126280a
 AnimationSample.swift 37db0e9277b19034
 AppSwitcherSample.swift 366bfb68af8a0be9
 AppThemeSample.swift e3467cfdec02937b
-AppearanceSample.swift e34b74f5d2f304a9
+AppearanceSample.swift c04d32436c783059
 ApplicationSessionSample.swift 587665157321c1bd
 BatterySample.swift 128720d18b4dffd2
 BindingReaderSample.swift 8e0ef555f9f0619c
@@ -33,7 +33,7 @@ ConcurrentAnimationSample.swift 172bb3654221727f
 ConcurrentStateSample.swift ea26ba1bc9d59073
 ConnectivitySample.swift b032daec8c0b386f
 ContextMenuSample.swift 3e5f2705df54f438
-ControlStateSample.swift 769312f2e65b4706
+ControlStateSample.swift 910a9f617c84dca6
 ConverterSample.swift 87c7114b511b96aa
 Cube3DSample.swift c06a2a60a59af751
 DatePickerSample.swift 82ff486bed5d3d98
@@ -134,7 +134,7 @@ StackLayoutSample.swift 66f1433b24fdf522
 StateClassSample.swift 1aafda814ae33894
 StateSample.swift abfc1c415e278290
 StepperSample.swift a1eb96147d1526c6
-StyleSample.swift d04dad1876f0a045
+StyleSample.swift 0ac7cffe8353a8c9
 SwipeSample.swift 08474c7e17a14ce7
 SwitchSample.swift e646ed7699a72afe
 TabsSample.swift 618744d7d6d1f707

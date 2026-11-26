@@ -89,7 +89,7 @@ two roles alike would be one.
 ## Control states
 
 A control state is a named state a control can be in - Normal, Disabled,
-PointerOver, On - with the property values in force while it is there. A
+Hovered, On - with the property values in force while it is there. A
 control declares its states as data: each a name and its values. Nothing of a state crosses to a host; the differ resolves the
 states into the values the control shows, as it resolves a style.
 
@@ -128,7 +128,7 @@ moving channel. A value merely stated beside a binding covers nothing
 
 ## Which state a control is in
 
-A control's states come in one order: Disabled, Dragging, Pressed, PointerOver,
+A control's states come in one order: Disabled, Dragging, Pressed, Hovered,
 Focused, On, Off. The control is in the first of
 its declared states that holds, and in Normal, written or not, where none
 does; that is the state `.onControlStateChanged` hears. What each follows:
@@ -139,7 +139,7 @@ does; that is the state `.onControlStateChanged` hears. What each follows:
   from the drag taking it, after its long press where it begins so, until it
   is lifted, taken away or thrown, or the drag leaves it; the host layer says
   so by `ViewContract.heldChanged`, only where a declared state hears it.
-- Pressed: a button held down; PointerOver: a pointer over the control;
+- Pressed: a button held down; Hovered: a pointer hovering over the control;
   Focused: the keyboard in it ([what the user does](#what-the-user-does)).
 - On, Off: `isOn`.
 
@@ -192,7 +192,7 @@ and a new one joins after the rest.
 
 A state written on a control is written over the state of the same name in its
 style, one setter at a time, rather than replacing it - merging being what
-every other value here already does. A control that declares `.pointerOver`
+every other value here already does. A control that declares `.hovered`
 only to hear it keeps whatever its style paints there, and a state that sets
 nothing changes nothing, which is why declaring one is safe. A state the
 style does not have joins after the style's.

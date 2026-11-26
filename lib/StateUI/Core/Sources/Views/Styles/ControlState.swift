@@ -22,7 +22,7 @@ public struct ControlState<Target>: Equatable, Sendable {
 enum ControlStateName {
     static let normal = KeyName("Normal")
     static let disabled = KeyName("Disabled")
-    static let pointerOver = KeyName("PointerOver")
+    static let hovered = KeyName("Hovered")
     static let focused = KeyName("Focused")
     static let pressed = KeyName("Pressed")
     static let dragging = KeyName("Dragging")
@@ -39,8 +39,9 @@ extension ControlState where Target: VisualElement {
     /// While `isEnabled` is false.
     public static var disabled: Self { Self(ControlStateName.disabled) }
 
-    /// While a mouse or pen is over the control. Never on a touch-only device.
-    public static var pointerOver: Self { Self(ControlStateName.pointerOver) }
+    /// While a pointer hovers over the control - a mouse, a trackpad's, or a pen held above the screen. A touch
+    /// alone never hovers.
+    public static var hovered: Self { Self(ControlStateName.hovered) }
 
     /// While the view is held down: a button by a finger, a pointer or a key, and any view that hears taps while the
     /// press stands over it - out as it leaves, lit again as it comes back.
@@ -62,8 +63,9 @@ extension ControlState where Target: BarItemElement {
     /// While `isEnabled` is false.
     public static var disabled: Self { Self(ControlStateName.disabled) }
 
-    /// While a mouse or pen is over the item - over a group, over any of its buttons. Never on a touch-only device.
-    public static var pointerOver: Self { Self(ControlStateName.pointerOver) }
+    /// While a pointer hovers over the item - over a group, over any of its buttons: a mouse, a trackpad's, or a pen
+    /// held above the screen. A touch alone never hovers.
+    public static var hovered: Self { Self(ControlStateName.hovered) }
 }
 
 /// A button on a bar is pressed.

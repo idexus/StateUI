@@ -39,7 +39,7 @@ struct ControlStateSample: SampleContent, ExampleContent {
                     // its own size again let go - and disabled under a press,
                     // its own size too, as .disabled comes first.
                     .scale(1)
-                    .controlState(.pointerOver)
+                    .controlState(.hovered)
                     .controlState(.pressed) { $0.background(Palette.brand).scale(0.94) }
                     .controlState(.disabled) { $0
                         .background(Palette.outline)

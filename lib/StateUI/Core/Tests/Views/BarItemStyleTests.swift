@@ -52,7 +52,7 @@ final class BarItemStyleTests: XCTestCase {
     /// its own back.
     func testAButtonsStateFollowsThePointer() throws {
         let renders = Renders()
-        let item = ToolbarButton("Share").controlState(.pointerOver) { $0.textColor(.green) }.id("c")
+        let item = ToolbarButton("Share").controlState(.hovered) { $0.textColor(.green) }.id("c")
         let button = try XCTUnwrap(render(renders, item.node))
         XCTAssertEqual(button.eventNames, ["pointerEntered", "pointerExited"])
 
@@ -75,7 +75,7 @@ final class BarItemStyleTests: XCTestCase {
         let renders = Renders()
         var group = ToolbarGroup { ToolbarButton("Add") }
             .stroke(.green)
-            .controlState(.pointerOver) { $0.stroke(.blue) }
+            .controlState(.hovered) { $0.stroke(.blue) }
             .node
         group.identify("c")
         let shown = try XCTUnwrap(render(renders, group))

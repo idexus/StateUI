@@ -749,16 +749,16 @@ enum Listings {
         Style<ToolbarGroup>()
             .stroke(Color(light: Color(hex: 0xB8BEC6), dark: Color(hex: 0x4A515C)))
             .lineWidth(1)
-            .controlState(.pointerOver) { $0.stroke(Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))) }
+            .controlState(.hovered) { $0.stroke(Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))) }
 
         Style<ToolbarButton>()
             .fontWeight(.semibold)
-            .controlState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+            .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
             .controlState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
 
         Style<ToolbarToggle>()
             .fontWeight(.semibold)
-            .controlState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+            .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
         """#,
         "AppStyles.sample": #"""
         // Sources/Styles/AppStyles.swift
@@ -3053,7 +3053,7 @@ enum Listings {
                         // its own size again let go - and disabled under a press,
                         // its own size too, as .disabled comes first.
                         .scale(1)
-                        .controlState(.pointerOver)
+                        .controlState(.hovered)
                         .controlState(.pressed) { $0.background(Palette.brand).scale(0.94) }
                         .controlState(.disabled) { $0
                             .background(Palette.outline)

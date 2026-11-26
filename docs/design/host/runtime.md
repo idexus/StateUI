@@ -740,7 +740,8 @@ being no button's gesture.
 A mouse or a pen comes over a view, moves over it and leaves it; a finger
 presses and lets go. The platforms made for the finger tell it so - UIKit's
 hover and Android's hover events come from a pointer that hovers alone - and
-`.pointerOver` promises it: never on a touch-only device. A browser and WinUI
+`.hovered` promises it: a pointer hovering - a mouse, a trackpad's, a pen
+held above the screen - and never a touch alone. A browser and WinUI
 tell a finger's touch as a pointer coming over the view, and a finger that
 slides off a view and lifts elsewhere may leave it entered for good. So the
 host layer drops a finger's entering, moving over and leaving

@@ -214,7 +214,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a control state by a name of the author's own",
             closed: #"_ = Button("Save").controlState(ControlState("Hovered")) { $0.opacity(0.5) }"#,
-            open: #"_ = Button("Save").controlState(.pointerOver) { $0.opacity(0.5) }"#),
+            open: #"_ = Button("Save").controlState(.hovered) { $0.opacity(0.5) }"#),
         Road(
             name: "a dragging state on what the hand takes by no drag",
             closed: #"_ = Text("Notes").toolbar { ToolbarButton("Save").controlState(.dragging) { $0.opacity(0.5) } }"#,
