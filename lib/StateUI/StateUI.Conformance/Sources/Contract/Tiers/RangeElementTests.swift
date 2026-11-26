@@ -165,7 +165,8 @@
                 Covered(RangeElementContract.value, on: SliderContract.self),
             ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let clock = TestClock()
-                let level = State(wrappedValue: 0.25)
+                // A third is no whole number of any toolkit's steps: what is read is the tree's own number.
+                let level = State(wrappedValue: 1.0 / 3)
                 let (read, sent) = (Received<Double>(), Received<Bool>())
                 s.start(clock: clock) {
                     VStack {
@@ -183,7 +184,7 @@
                 }
 
                 s.settle { !read.values.isEmpty }
-                s.expect(read.values.first ?? -1, 0.25, within: 1e-6, "a reading begins with where the thumb stands at rest")
+                s.expect(read.values.first ?? -1, 1.0 / 3, within: 0, "a reading begins with where the thumb stands at rest, the tree's own number")
 
                 try s.perform(.activate, on: s.element("full"))
                 s.settle { !sent.values.isEmpty }

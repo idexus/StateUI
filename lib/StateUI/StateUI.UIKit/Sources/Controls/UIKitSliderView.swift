@@ -14,6 +14,16 @@ final class UIKitSliderView: UISlider {
     var onPressed: (() -> Void)?
     var onReleased: (() -> Void)?
 
+    /// The value the tree last wrote, whole: the toolkit keeps it in single precision.
+    private var written: Double?
+
+    /// Where the thumb stands: the tree's own number while the control still holds its image, else what the
+    /// toolkit holds - where the user's hand left it, or the end of its range.
+    var standing: Double {
+        if let written, Float(written) == value { return written }
+        return Double(value)
+    }
+
     init() {
         super.init(frame: .zero)
         addAction(UIAction { [weak self] _ in
@@ -33,7 +43,10 @@ final class UIKitSliderView: UISlider {
     func apply(value: Double?, minimum: Double, maximum: Double) {
         let (lower, upper) = ValueArithmetic.range(minimum, maximum)
         (minimumValue, maximumValue) = (Float(lower), Float(upper))
-        if let value { self.value = Float(value) }
+        if let value {
+            self.value = Float(value)
+            written = value
+        }
     }
 }
 #endif

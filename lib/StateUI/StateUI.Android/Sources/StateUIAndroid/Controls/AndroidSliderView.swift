@@ -37,8 +37,16 @@ final class AndroidSliderView: AndroidView {
         listen(JavaAPI.setOnSeekBarChangeListener)
     }
 
-    /// The value the thumb stands at.
-    var value: Double { value(at: Java.callInt(reference, JavaAPI.getProgress)) }
+    /// The value the tree last wrote, kept inside the range: the SeekBar holds the step nearest to it.
+    private var written: Double?
+
+    /// The value the thumb stands at: the tree's own number while the SeekBar still stands at its step, else the
+    /// value of the step the user's hand left it at.
+    var value: Double {
+        let progress = Java.callInt(reference, JavaAPI.getProgress)
+        if let written, self.progress(of: written) == progress { return written }
+        return value(at: progress)
+    }
 
     /// The value of the step `progress`.
     func value(at progress: Int32) -> Double {
@@ -49,13 +57,19 @@ final class AndroidSliderView: AndroidView {
     func apply(value: Double, minimum: Double, maximum: Double) {
         (self.minimum, self.maximum) = ValueArithmetic.range(minimum, maximum)
 
-        let span = self.maximum - self.minimum
         let clamped = ValueArithmetic.clamped(value, lower: self.minimum, upper: self.maximum)
-        let share = span > 0 ? ValueArithmetic.share((clamped - self.minimum) / span) : 0
-        let progress = Int32((share * Double(Self.steps)).rounded())
+        written = clamped
+        let progress = progress(of: clamped)
         if progress != Java.callInt(reference, JavaAPI.getProgress) {
             Java.call(reference, JavaAPI.setProgress, .int(progress), .bool(false))
         }
+    }
+
+    /// The step nearest to `value`, a value inside the range.
+    private func progress(of value: Double) -> Int32 {
+        let span = maximum - minimum
+        let share = span > 0 ? ValueArithmetic.share((value - minimum) / span) : 0
+        return Int32((share * Double(Self.steps)).rounded())
     }
 
     /// The color of the track's filled part and the thumb; nil puts back the platform's.

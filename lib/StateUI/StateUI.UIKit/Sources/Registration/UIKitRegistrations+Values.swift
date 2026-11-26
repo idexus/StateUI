@@ -21,7 +21,7 @@ extension UIKitRegistrations {
                 view.apply(
                     value: values.written(
                         RangeElementContract.value, within: [RangeElementContract.minimum, RangeElementContract.maximum],
-                        standing: Double(view.value)),
+                        standing: view.standing),
                     minimum: values.ends.minimum,
                     maximum: values.ends.maximum)
             }
