@@ -216,6 +216,22 @@ final class MotionLawsTests: XCTestCase {
         XCTAssertEqual(lanes.motion, quick)
     }
 
+    /// A LAW WRITTEN ON A COMPOSED VIEW IS DECLARED: a motion layout folds what is written on it onto the view its
+    /// body builds - the law among it - and the state travels under it.
+    func testALawWrittenOnAComposedViewIsDeclared() throws {
+        let phase = State(wrappedValue: 0.0)
+        renders.render(stack([
+            MotionLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+                [Placement(Rect(x: at, y: 0, width: 10, height: 10))]
+            }
+            .motionLaw(slow, for: phase.projectedValue)
+            .node,
+        ], id: "page"))
+
+        phase.wrappedValue = 1
+        XCTAssertEqual(try laid(phase).motion, slow, "the law written on the layout")
+    }
+
     // MARK: - What a declaration costs
 
     /// A LAW DECLARED WHERE NOTHING SHOWS THE STATE OPENS NOTHING: no state is carried for it, no field's source

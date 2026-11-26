@@ -89,6 +89,11 @@ private struct StackPresenting: View {
     }
 }
 
+/// A view standing for the one its body builds.
+private struct Plain: View {
+    var body: some View { Text("Plain") }
+}
+
 /// A group of one word or another.
 @MainActor private func branches(_ wide: Bool) -> Group<Either<Text, Text>> {
     Group {
@@ -123,6 +128,35 @@ final class AnchorTests: XCTestCase {
 
         XCTAssertEqual(shown.type, .text)
         XCTAssertNotNil(shown.props[.opacity])
+    }
+
+    /// EVERYTHING WRITTEN ON A VIEW KEEPING NO NODE OF ITS OWN, BUT WHAT OUTLIVES ITS BRANCH, STANDS ON WHAT IT
+    /// BUILDS, ONCE: a law, a reading of a key and a value asked as it is described - on a composed view, folded onto
+    /// its body's root, and on an anchored one, written before its anchor or after.
+    func testWhatIsWrittenOnAViewStandsOnWhatItBuildsOnce() throws {
+        let phase = State(wrappedValue: 0.0), room = State(wrappedValue: Rect.zero)
+        let law = MotionLaw.eased(.milliseconds(900))
+
+        let composed = try XCTUnwrap(VStack {
+            Plain().motionLaw(law, for: phase.projectedValue).samples(\.layoutFrame, into: room.projectedValue)
+        }.node.built.children.first)
+        XCTAssertEqual(composed.type, .text)
+        XCTAssertEqual(composed.laws.count, 1, "a law written on a composed view")
+        XCTAssertEqual(composed.reads.count, 1, "a reading written on a composed view")
+
+        let anchor = try XCTUnwrap(VStack {
+            branches(false).motionLaw(law, for: phase.projectedValue).onChanged(1) {}
+                .samples(\.layoutFrame, into: room.projectedValue)
+                .setValue(EnabledElementContract.isEnabled, whenDescribed: { false })
+                .motionLaw(law, for: room.projectedValue)
+        }.node.built.children.first)
+        let held = try XCTUnwrap(anchor.children.first)
+        XCTAssertEqual(anchor.type, .anchor)
+        XCTAssertEqual(anchor.watches.count, 1, "what outlives the branch stays on the anchor")
+        XCTAssertTrue(anchor.laws.isEmpty && anchor.reads.isEmpty && anchor.props.isEmpty)
+        XCTAssertEqual(held.laws.count, 2, "a law written before the anchor and after")
+        XCTAssertEqual(held.reads.count, 1, "a reading written after the anchor, once")
+        XCTAssertEqual(held.props[.isEnabled], .bool(false), "a value asked as it is described")
     }
 
     /// A view whose root never changes takes no anchor: what is written on it stands on that root, which stands as

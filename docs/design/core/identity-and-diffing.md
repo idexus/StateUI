@@ -443,10 +443,14 @@ the list and not its anchor, and the anchor stands under an identity made from
 it (`AnchorIdentity`), which matches it among its siblings as they reorder; a
 branch's own identity stays the branch's. Every modifier written after it lands
 through it (`Node.writing`): what outlives a branch on the anchor, the rest -
-values, handlers, motion, engines, aims, readings, a context menu, what the
-view says of its page - on what it holds, so a look never waits on an element
-of no view. A composed view folds what is written on it onto its body's root
-the same way, through an anchor its body stands on (`Node.land`).
+values, handlers, motion, the laws declared for bindings, engines, aims,
+readings, control states, a context menu, what the view says of its page - on
+what it holds, once, so a look never waits on an element of no view. A
+composed view folds what is written on it onto its body's root the same way,
+through an anchor its body stands on (`Node.land`): what an anchor keeps is
+one list (`keep(outliving:)`) and what lands is the other. An aim is the one
+road apart: a composed view's names its element from the view's own place, so
+`land` leaves it there, and an anchor hands its own to what it holds.
 
 An anchor is made only where the view's root may change, which its type tells
 (`Node.flips`): an `if/else`, an `AnyView`, a modifier or a composed view over

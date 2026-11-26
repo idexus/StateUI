@@ -41,11 +41,7 @@ extension Node {
     private func anchored() -> Node {
         var held = self
         var anchor = Node(contract: AnchorContract.self)
-        swap(&anchor.watches, &held.watches)
-        swap(&anchor.created, &held.created)
-        swap(&anchor.destroying, &held.destroying)
-        swap(&anchor.hostEvents, &held.hostEvents)
-        swap(&anchor.environments, &held.environments)
+        anchor.keep(outliving: &held)
         anchor.children = [held] + held.children.filter { NodeType.presented.contains($0.type) }
         anchor.children[0].children.removeAll { NodeType.presented.contains($0.type) }
         if let identity = held.identity { anchor.identifyHeld(identity) }
@@ -62,31 +58,29 @@ extension Node {
         self.identity = ElementIdentity(AnyHashable(AnchorIdentity(held: held)))
     }
 
+    /// Takes from `node` what an anchor keeps: what outlives a branch, and the environments provided on the view.
+    private mutating func keep(outliving node: inout Node) {
+        swap(&watches, &node.watches)
+        swap(&created, &node.created)
+        swap(&destroying, &node.destroying)
+        swap(&hostEvents, &node.hostEvents)
+        swap(&environments, &node.environments)
+    }
+
     /// This anchor keeping what outlives a branch and its environments; the rest written on it - an identity
     /// included - lands on what it holds.
     private mutating func settle() {
         if let identity { identifyHeld(identity) }
-        var written = Node(contract: AnchorContract.self)
-        swap(&written.props, &props)
-        swap(&written.driven, &driven)
-        swap(&written.motion, &motion)
-        swap(&written.events, &events)
-        swap(&written.programs, &programs)
-        swap(&written.engines, &engines)
-        swap(&written.pageValues, &pageValues)
-        swap(&written.aim, &aim)
-        swap(&written.samples, &samples)
-        swap(&written.reads, &reads)
-        swap(&written.controlStates, &controlStates)
-        swap(&written.controlStateListeners, &controlStateListeners)
-        written.children = children.dropFirst().filter { !NodeType.presented.contains($0.type) }
-        children = [children[0]] + children.dropFirst().filter { NodeType.presented.contains($0.type) }
+        var written = self
+        self = Node(contract: AnchorContract.self)
+        (identity, key, branch) = (written.identity, written.key, written.branch)
+        keep(outliving: &written)
+        let presented = written.children.dropFirst().filter { NodeType.presented.contains($0.type) }
+        children = [written.children[0]] + presented
+        written.children = written.children.dropFirst().filter { !NodeType.presented.contains($0.type) }
         children[0].land(written)
+        // A composed view's aim names its element from its placeholder; an anchor's goes to what it holds.
         children[0].aim = written.aim ?? children[0].aim
-        children[0].samples += written.samples
-        children[0].reads += written.reads
-        children[0].controlStates += written.controlStates
-        children[0].controlStateListeners += written.controlStateListeners
     }
 
     /// `written` - what is written on a view - landed on this node, the one the view builds, over what it says
@@ -97,6 +91,7 @@ extension Node {
         props.merge(written.props) { _, wrote in wrote }
         driven.merge(written.driven) { _, wrote in wrote }
         motion = MotionPlan.merged(motion, under: written.motion)
+        laws += written.laws
         for (name, handlers) in written.events.sorted(by: { $0.key < $1.key }) {
             addHandlers(name, handlers)
         }
@@ -107,7 +102,10 @@ extension Node {
         hostEvents += written.hostEvents
         engines += written.engines
         reads += written.reads
+        samples += written.samples
         describedReads += written.describedReads
+        controlStates += written.controlStates
+        controlStateListeners += written.controlStateListeners
         children += written.children
         if let wrote = written.pageValues {
             pageValues = pageValues.map { $0.merged(under: wrote) } ?? wrote
