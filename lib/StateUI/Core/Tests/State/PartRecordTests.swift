@@ -206,7 +206,8 @@ final class PartRecordTests: XCTestCase {
     /// the element its road reached last.
     func testARowGoneIsFreedWithItsFieldsLastUser() {
         let rows = State([Row()])
-        weak var tag = rows.wrappedValue[0].tag
+        weak var tag: Tag?
+        tag = rows.wrappedValue[0].tag
 
         do {
             let held = Holding()
