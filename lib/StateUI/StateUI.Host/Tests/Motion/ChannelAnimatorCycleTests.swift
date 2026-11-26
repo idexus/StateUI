@@ -78,18 +78,69 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         XCTAssertEqual(thumb.number(.value), 0.4)
         XCTAssertTrue(model.asked > 0, "a command naming no motion is the animator's")
     }
+
+    /// THE ANIMATOR LEAVING, THROUGH THE DISPLAY CYCLE: its movement ends `.detached` once, the state and the thumb
+    /// stand at the destination, and the next write is the host's to walk.
+    func testTheAnimatorLeavingDetachesItsMovementAndTheHostWalksTheNext() throws {
+        let (runtime, model, thumb) = try mounted(animated: true)
+        model.endless = true
+        let run = try XCTUnwrap(model.$drift.motionChannel).move(to: 0.8)
+        runtime.pump.turn()
+        for _ in 0..<3 { frame(runtime) }
+        XCTAssertNil(run.outcome, "the engine walks on")
+        XCTAssertLessThan(thumb.number(.value) ?? 0.8, 0.8, "and the thumb shows its frames")
+
+        model.animated = false
+        runtime.pump.turn()
+        frame(runtime)
+        XCTAssertEqual(run.outcome, .detached)
+        XCTAssertEqual(model.drift, 0.8)
+        XCTAssertEqual(thumb.number(.value), 0.8, "the thumb stands at the destination")
+
+        model.drift = 0.3
+        runtime.pump.turn()
+        frame(runtime)
+        XCTAssertNotEqual(thumb.number(.value), 0.3, "the host walks the next destination")
+        for _ in 0..<40 { frame(runtime) }
+        XCTAssertEqual(thumb.number(.value), 0.3)
+        XCTAssertEqual(run.outcome, .detached, "answered once")
+    }
+
+    /// AN ANIMATOR COMING WHILE THE HOST WALKS THE STATE: the host's movement ends once, `.superseded` - the engine
+    /// took the state over - and the engine goes on from where the thumb stood.
+    func testAnAnimatorComingDuringTheHostsMovementEndsItOnce() throws {
+        let (runtime, model, thumb) = try mounted(animated: false)
+        let run = try XCTUnwrap(model.$drift.motionChannel).move(to: 0.8, .eased(.milliseconds(1000)))
+        runtime.pump.turn()
+        for _ in 0..<5 { frame(runtime) }
+        let stood = try XCTUnwrap(thumb.number(.value))
+        XCTAssertGreaterThan(stood, 0.2)
+        XCTAssertLessThan(stood, 0.8)
+
+        model.endless = true
+        model.animated = true
+        runtime.pump.turn()
+        frame(runtime)
+        XCTAssertEqual(run.outcome, .superseded, "the engine took the state over")
+        let first = try XCTUnwrap(thumb.number(.value))
+        XCTAssertEqual(first, stood + 0.01, accuracy: 0.02, "the engine went on from where the thumb stood")
+        for _ in 0..<5 { frame(runtime) }
+        XCTAssertEqual(run.outcome, .superseded, "answered once")
+    }
 }
 
-/// The state the page shows, and whether an animator stands for it.
+/// The state the page shows, and whether an animator stands for it - one that finishes at once, or one that walks
+/// on and never finishes.
 @MainActor
 private final class Model {
     @State var drift = 0.2
-    let animated: Bool
+    @State var animated: Bool
+    var endless = false
 
     /// How many times the animator was asked.
     var asked = 0
 
-    init(animated: Bool = false) { self.animated = animated }
+    init(animated: Bool = false) { _animated = State(wrappedValue: animated) }
 }
 
 @MainActor private var held = Model()
@@ -105,8 +156,12 @@ private struct DriftPage: View {
         if model.animated {
             Slider(model.$drift).engine(animating: model.$drift) { _, motion in
                 model.asked += 1
-                motion.finish()
-                return .wait
+                guard model.endless else {
+                    motion.finish()
+                    return .wait
+                }
+                motion.update(value: motion.value + 0.01, velocity: 0.6)
+                return .again
             }
         } else {
             Slider(model.$drift)

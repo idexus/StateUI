@@ -385,9 +385,10 @@ protocol AnyStateStorage: FollowedState, NamedState {
     /// Design: docs/design/core/journeys.md#a-law-for-a-binding
     func lawsDisagree(on part: PartIdentity?)
 
-    /// What views declare for this state came to the engine armed as `engine` animating it, or to none.
+    /// What views declare for this state came to the engine armed as `engine` animating it, or to none - to a
+    /// disagreement where `disagreeing`.
     /// Design: docs/design/core/journeys.md#an-engine-that-animates
-    func animatorSettled(_ engine: Int?)
+    func animatorSettled(_ engine: Int?, disagreeing: Bool)
 
     /// The record this state would hold with `parts` laid into it, as one candidate - nil where they cannot stand
     /// together. The state is left as it stood.

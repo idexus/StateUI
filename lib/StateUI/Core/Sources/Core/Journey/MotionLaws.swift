@@ -92,7 +92,10 @@ final class MotionLaws {
 
         declaring[element] = (place, laws)
         for law in laws {
-            declared[law.key, default: [:]][element, default: []].append(law.mover)
+            // A law written after another for the same binding takes its place; every animator stands.
+            var movers = declared[law.key]?[element] ?? []
+            if !law.mover.isAnimator { movers.removeAll { !$0.isAnimator } }
+            declared[law.key, default: [:]][element] = movers + [law.mover]
             owners[law.key] = Owner(storage: law.owner)
             touched.append(law.key)
         }
@@ -132,7 +135,9 @@ final class MotionLaws {
             let before = settled[key] ?? .none
             settled[key] = law == .none ? nil : law
 
-            if key.part == nil, before.engine != law.engine { owners[key]?.storage?.animatorSettled(law.engine) }
+            if key.part == nil, before.engine != law.engine {
+                owners[key]?.storage?.animatorSettled(law.engine, disagreeing: law == .conflict)
+            }
             guard law == .conflict, before != .conflict else { continue }
 
             complain(disagreement(on: key))

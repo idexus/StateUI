@@ -234,8 +234,8 @@ extension State {
         /// Whether an engine of the application's animates this state now: one is mounted for it, alone.
         var engineAnimates: Bool { animatorSeat?.engine != nil }
 
-        func animatorSettled(_ engine: Int?) {
-            animatorSeat?.settle(engine)
+        func animatorSettled(_ engine: Int?, disagreeing: Bool) {
+            animatorSeat?.settle(engine, ending: disagreeing ? .superseded : .detached)
         }
 
         /// Whether any build ever read this state - sticky, and what a write consults

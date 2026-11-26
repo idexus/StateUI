@@ -176,6 +176,36 @@ final class EngineMotionTests: XCTestCase {
         XCTAssertEqual(run.outcome, .reached(.animated))
     }
 
+    /// A DISAGREEMENT ARISING ENDS THE ENGINE'S MOVEMENT SUPERSEDED: a second animator coming beside the one
+    /// that walks the state takes the movement from it, and the state stands at its destination.
+    func testADisagreementArisingEndsTheEnginesMovementSuperseded() throws {
+        let ball = State(wrappedValue: 0.0)
+        let renders = Renders()
+        let dot = { Rectangle().translationY(ball.projectedValue).id("dot").node }
+        let walking = {
+            Rectangle().engine(animating: ball.projectedValue) { _, motion in
+                motion.update(value: motion.value + 1, velocity: 60)
+                return .again
+            }.id("walking").node
+        }
+        renders.render(stack([dot(), walking()], id: "root"))
+        cycle(at: 0)
+        let run = ball.projectedValue.journey.move(to: 80)
+        cycle(at: 16)
+        XCTAssertNil(run.outcome)
+
+        renders.render(stack([
+            dot(), walking(),
+            Rectangle().engine(animating: ball.projectedValue) { _, motion in motion.finish(); return .wait }
+                .id("second").node,
+        ], id: "root"))
+
+        XCTAssertEqual(run.outcome, .superseded, "the disagreement took the movement")
+        cycle(at: 32)
+        let crossed = try XCTUnwrap(Renderer.shared.board.whole(ball.number))
+        XCTAssertEqual(StateImage.lane(0, of: crossed), 80, "put where it was going")
+    }
+
     /// AN ANIMATOR BESIDE A DECLARED LAW DISAGREES WITH IT: a state an engine animates takes no law, so the two
     /// stand as two animators do.
     func testAnAnimatorBesideADeclaredLawDisagrees() throws {
@@ -258,7 +288,6 @@ final class EngineMotionTests: XCTestCase {
             HostBoundary.report(landed, updating: [.value, .destination, .velocity], through: binding),
             "the frame it was handed under the engine is no report of the host's")
         cycle(at: 48)
-
         XCTAssertEqual(ball.wrappedValue, 80, "the author's destination stands")
     }
 

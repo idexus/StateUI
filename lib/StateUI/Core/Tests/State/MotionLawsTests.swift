@@ -50,6 +50,20 @@ final class MotionLawsTests: XCTestCase {
         XCTAssertEqual(try laid(fade).motion, slow, "the law again")
     }
 
+    /// ONE VIEW DECLARING TWO LAWS FOR ONE BINDING DECLARES THE LAST: a modifier written after another takes its
+    /// place, as on any property, and no disagreement is said.
+    func testTheLastLawAViewDeclaresForABindingIsItsLaw() throws {
+        let fade = State(wrappedValue: 1.0)
+        renders.render(stack([
+            Rectangle().opacity(fade.projectedValue).node,
+            VStack {}.motionLaw(slow, for: fade.projectedValue).motionLaw(quick, for: fade.projectedValue).id("twice").node,
+        ], id: "page"))
+
+        fade.wrappedValue = 0
+        XCTAssertEqual(try laid(fade).motion, quick, "the last law written")
+        XCTAssertFalse(try laid(fade).landed, "it travels: no disagreement")
+    }
+
     /// THE STATE'S OWN MOTION IS THE FALLBACK: set while a law stands it changes nothing, and it is what the next
     /// write travels under once the law's view is gone.
     func testTheStatesOwnMotionShowsOnlyOnceTheLawIsGone() throws {

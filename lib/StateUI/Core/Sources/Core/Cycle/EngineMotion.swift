@@ -118,11 +118,12 @@ final class AnimatorSeat {
     }
 
     /// What views declare for the state came to the engine `id`, or to none: the movements handed to the one
-    /// before end `.detached`, and the state takes its movement over or gives it back.
-    func settle(_ id: Int?) {
+    /// before end `ending` - `.detached` as it left, `.superseded` as a disagreement took them - and the state
+    /// takes its movement over or gives it back.
+    func settle(_ id: Int?, ending: HostMotionOutcome) {
         guard engine != id else { return }
 
-        end(.detached, afterPresentation: false)
+        end(ending, afterPresentation: false)
         (engine, live, putAt) = (id, nil, nil)
         changed(id)
     }
