@@ -839,13 +839,14 @@ then or later (`Conversion.declareAgain`, `declareBack`).
 
 ## Many sources
 
-`.multi($a, $b).convert { a, b in … }` is the same machinery over two to ten
+`.multi($a, $b).convert { a, b in … }` is the same machinery over two or more
 states. `.multi` is a static member of `Binding`, so the leading dot resolves
-against the type the control takes. The arities are written out one overload
-each, because no parameter pack says "two or more" (measured on Swift 6.4): a
-pack alone takes `.multi()` and `.multi($a)`, and a pack after two named
-sources leaves its empty tail uninferred, so the commonest call does not
-compile. The sources are read off their storage, not through their bindings,
+against the type the control takes. It is one declaration: two named sources
+and a pack of the rest, which the sources' type keeps as a tuple of its own -
+`(A, B, (repeat each More))` - so an empty rest is `()`, a type the call infers,
+and two sources compile as ten do; a pack alone would take `.multi()` and
+`.multi($a)`, and a flat `(A, B, repeat each More)` leaves an empty tail
+uninferred. The sources are read off their storage, not through their bindings,
 so the line that wrote the conversion does not become a reader of every
 source. Two states take a way back as one does, the way back answering both,
 each in its own type.

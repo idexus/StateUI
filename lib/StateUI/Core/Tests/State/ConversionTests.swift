@@ -495,8 +495,23 @@ final class ConversionTests: XCTestCase {
         XCTAssertEqual(words(), "height = 8", "including the first one")
     }
 
-    /// Ten is the last arity `.multi` is written out for, and it reads like
-    /// the two-state one: the arguments arrive in the order they were named.
+    /// SOURCES OF THEIR OWN TYPES, AS MANY AS NAMED: the closure's arguments arrive in the types the states were
+    /// declared with, in the order named, and the result's type is the one the control takes.
+    func testMultiTakesSourcesOfTheirOwnTypes() throws {
+        let (name, width) = (State(wrappedValue: "Panel"), State(wrappedValue: 120.0))
+        let (place, shown) = (State(wrappedValue: Point(x: 1, y: 2)), State(wrappedValue: true))
+
+        let patch = Renders().render(
+            Text(Binding.multi(name.projectedValue, width.projectedValue, place.projectedValue, shown.projectedValue)
+                .convert { name, width, place, shown in "\(name) \(Int(width)) \(Int(place.x)),\(Int(place.y)) \(shown)" })
+                .node)
+
+        let number = try XCTUnwrap(patch.driven?[.text]?.state)
+        let image = try XCTUnwrap(Renderer.shared.storage(of: number))
+        XCTAssertEqual(String(carried: Renderer.shared.board.read(image, lanes: 0)), "Panel 120 1,2 true")
+    }
+
+    /// Ten states read like two: the arguments arrive in the order they were named.
     func testMultiReadsAsManyAsTenStates() throws {
         let first = State(wrappedValue: 1.0)
         let rest = (0 ..< 9).map { _ in State(wrappedValue: 1.0) }

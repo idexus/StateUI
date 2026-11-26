@@ -639,8 +639,8 @@ or not at all, and the control then stands at what its sources make of it.
 The program's write must be exactly that - `forward(back(value)) == value` -
 or it is refused. Without `back` the result is read-only.
 
-Use `.multi` for a conversion of two through ten states; two states take a
-way back as one does:
+Use `.multi` for a conversion of two or more states; two states take a way
+back as one does:
 
 ```swift
 @State var name = "Panel"
