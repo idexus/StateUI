@@ -26,7 +26,7 @@ struct MotionLawSample: SampleContent, ExampleContent {
     @State private var law = 2
     @State private var wide = false
     @State private var warm = false
-    @State(motion: .spring(response: .milliseconds(320))) private var reach = 120.0
+    @State private var reach = 120.0
 
     var body: some View {
         // NOTHING HERE SAYS "ANIMATE". A value that changes is a setpoint: the
@@ -65,7 +65,7 @@ struct MotionLawSample: SampleContent, ExampleContent {
             }
             .spacing(8)
 
-            Text("A move's own law, then the value's")
+            Text("A move's own law, then the one declared for the value")
                 .fontSize(11)
                 .tracking(1)
                 .textColor(Palette.subtle)
@@ -82,12 +82,15 @@ struct MotionLawSample: SampleContent, ExampleContent {
                 Button("Slow move").onClicked {
                     try $reach.motionChannel?.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
                 }
-                // ...and a plain write travels on the value's own spring.
+                // ...and a plain write travels on the spring declared below.
                 Button("Back").onClicked { reach = 120 }
             }
             .spacing(8)
         }
         .spacing(10)
+        // THE LAW FOR `reach`, wherever it is shown: a write naming none
+        // travels under it.
+        .motionLaw(.spring(response: .milliseconds(320)), for: $reach)
     }
 
     /// One panel, either traveling at the chosen law or arriving at once.
@@ -145,8 +148,8 @@ struct ChangeAwaited: ExampleContent {
     @State private var far = false
     @State private var said = "-"
 
-    /// A state the host carries, under a motion of its own.
-    @State(motion: .eased(.milliseconds(900))) private var shift = 0.0
+    /// A state the host carries, under the law the page declares for it.
+    @State private var shift = 0.0
 
     // THE VIEW A CHANGE WATCHES: everything its writes move in here.
     @Aim(VStack.self) private var panel
@@ -205,6 +208,7 @@ struct ChangeAwaited: ExampleContent {
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
+        .motionLaw(.eased(.milliseconds(900)), for: $shift)
     }
 
     /// Says how `change` ended, once every movement it started has.

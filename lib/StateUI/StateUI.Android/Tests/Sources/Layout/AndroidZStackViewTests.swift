@@ -77,7 +77,7 @@ final class AndroidZStackViewTests: XCTestCase {
     func testAPlacementRunStandsAndDrawsEachChildAsItSays() throws {
         try onMainActor {
             let clock = TestClock()
-            let placed = State(wrappedValue: 0.0, motion: .none)
+            let placed = State(wrappedValue: 0.0)
             let host = AndroidRenderer.running(clock: clock) {
                 VStack {
                     MotionLayout(["back", "front"], parameters: placed.projectedValue) { name in
@@ -92,6 +92,7 @@ final class AndroidZStackViewTests: XCTestCase {
 
                     Button("Place").onClicked { placed.wrappedValue = 1 }
                 }
+                .motionLaw(.none, for: placed.projectedValue)
             }
             host.layOut()
             let layout = try XCTUnwrap(host.views(AndroidZStackView.self).first)

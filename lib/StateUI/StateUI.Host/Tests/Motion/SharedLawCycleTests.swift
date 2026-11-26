@@ -31,7 +31,7 @@ final class SharedLawCycleTests: XCTestCase {
     }
 
     /// THE THUMB AND THE BAR GO TOGETHER UNDER THE LAW, AND A BAR THAT JOINS HALF WAY STANDS WHERE THEY DO: one
-    /// channel, the declared 320 milliseconds - not the state's own motion - and the late bar never at the start
+    /// channel, the declared 320 milliseconds - not the application's - and the late bar never at the start
     /// nor at the destination.
     func testTheThumbAndTheBarGoTogetherAndALateBarJoinsWhereTheyStand() throws {
         let (runtime, model) = try mounted()
@@ -95,7 +95,7 @@ private extension MountedElement {
 /// The state the page shows, whether a second bar stands, and whether a second place declares another motion.
 @MainActor
 private final class Model {
-    @State(motion: .eased(.milliseconds(2_000), curve: .linear)) var width = 140.0
+    @State var width = 140.0
     @State var second = false
     @State var differs = false
 }

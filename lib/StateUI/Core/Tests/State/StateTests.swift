@@ -689,7 +689,6 @@ extension StateTests {
         XCTAssertEqual(readers.count, 2, "the body that printed the state was not built again for the move")
         XCTAssertEqual(fade.wrappedValue, 0.2, "and it reads where the value is going")
         XCTAssertEqual(fade.storage.journeyLanes?.motion, .eased(.milliseconds(400), curve: .linear), "on the move's own law")
-        XCTAssertEqual(fade.projectedValue.journey.motion, .inherited, "the value's own standing")
         XCTAssertEqual(fade.projectedValue.journey.walked, 1, "the value waits for the host to walk it")
     }
 

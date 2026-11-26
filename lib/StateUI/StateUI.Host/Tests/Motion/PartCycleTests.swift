@@ -28,8 +28,10 @@ final class PartCycleTests: XCTestCase {
         let thumb = try XCTUnwrap(slider.driven[.value])
         XCTAssertEqual(thumb.state, bar.driven[.opacity]?.state, "the slider and the bar wear one state")
         XCTAssertEqual(runtime.stateChannels.count, 1, "one field, one channel")
-        // The field's own motion, which its channel travels under.
-        try model.$draft.progress.journey.setMotion(.eased(.milliseconds(200), curve: .linear))
+        // The law declared for the field, which its channel travels under.
+        let laws = Renderer.shared.motionLaws
+        laws.declare([model.$draft.progress.law(.eased(.milliseconds(200), curve: .linear))], by: ObjectIdentifier(model), at: "a test")
+        laws.settle()
 
         let text = try XCTUnwrap(field.driven[.text])
         model.draft = Draft(title: "Hull", progress: 1)

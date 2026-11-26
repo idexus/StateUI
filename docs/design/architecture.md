@@ -97,7 +97,7 @@ frame, and never computes again what the core decides.
 ## A moving value has three owners
 
 ```text
-  Core           State.Storage     the destination, the value's own motion,
+  Core           State.Storage     the destination, the law it travels under,
                                    what refuses a value, what derives from it
   StateUIHost    StateChannels     a bound state's value on this frame, its
                  Animator          speed and its runs; a described property's

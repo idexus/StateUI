@@ -32,6 +32,7 @@ private struct StagedPage: View {
                 .onEvent(ViewContract.layoutFrameChanged) { Staged.heardLayout.append($0) }
                 .onEvent(ViewContract.presentationFrameChanged) { Staged.heardPresentation.append($0) }
         }
+        .motionLaw(.none, for: Staged.moved.projectedValue)
     }
 }
 
@@ -58,7 +59,7 @@ final class GeometryStageTests: XCTestCase {
     private func staged() throws -> (runtime: HostRuntime, view: MountedElement, stack: MountedElement) {
         Staged.layout = State(wrappedValue: .zero)
         Staged.presentation = State(wrappedValue: .zero)
-        Staged.moved = State(wrappedValue: 0, motion: .none)
+        Staged.moved = State(wrappedValue: 0)
         Staged.heardLayout = []
         Staged.heardPresentation = []
         StagedApplication.register()

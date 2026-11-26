@@ -124,7 +124,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
     /// hand names the card it passes and the one it comes to rest on. It
     /// starts on the middle card, and it has no end: a turn on, it is the same
     /// card again.
-    @State(motion: .eased(.milliseconds(300))) private var turn =
+    @State private var turn =
         Double(MotionLayoutSample.cards.count / 2)
 
     /// The device - a phone's cards carry their names alone, smaller.
@@ -217,6 +217,8 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
         .rows(.fill, .automatic, .automatic, .automatic, .automatic)
         .rowSpacing(10)
         .onDestroying { beat.stop() }
+        // THE LAW `turn` TRAVELS UNDER, wherever it is shown.
+        .motionLaw(.eased(.milliseconds(300)), for: $turn)
     }
 
     /// The ring of cards and its dots, placed by the arithmetic below.
@@ -450,8 +452,8 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
                 + "still, it rests on the card it is nearest; let go with speed, it goes on to "
                 + "the card nearest where the throw would end, in one movement. It has no "
                 + "end: past the last card is the first again. `Back` and `Next` send it "
-                + "there without the hand - the parameters themselves travel, under their state's own "
-                + "motion, `@State(motion:)`. The parameters, `parameters: $turn`, are the card at the front; "
+                + "there without the hand - the parameters themselves travel, under the law declared "
+                + "for them, `.motionLaw(_:for:)`. The parameters, `parameters: $turn`, are the card at the front; "
                 + "`.interaction(.value($turn, input: .translation(…)).range(…).periodic(true)"
                 + ".snaps(.every(1)))` gives it to the hand, resting on a card and coming round. The picker changes "
                 + "how a throw goes on - `.release(.projected(_:))` takes any motion: eased, its length says how far a "

@@ -385,6 +385,10 @@ protocol AnyStateStorage: FollowedState, NamedState {
     /// Design: docs/design/core/journeys.md#a-law-for-a-binding
     func lawsDisagree(on part: PartIdentity?)
 
+    /// What views declare for this state, or for its part `part`, came to another law.
+    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    func lawSettled(on part: PartIdentity?)
+
     /// What views declare for this state came to the engine armed as `engine` animating it, or to none - to a
     /// disagreement where `disagreeing`.
     /// Design: docs/design/core/journeys.md#an-engine-that-animates
@@ -410,9 +414,10 @@ extension Binding where Value: StateValue {
     ///         .maximum(100)                                     // the thumb in percent
     ///
     /// The result is a state of its own: shown by a host it has its own
-    /// channel and travels under `motion`, whatever its source travels under,
-    /// and it is worked out from where the source is going, never from where
-    /// the source stands on a frame. `back` says how a write into the result -
+    /// channel and travels under the law declared for it,
+    /// `.motionLaw(_:for:)`, whatever its source travels under, and it is
+    /// worked out from where the source is going, never from where the
+    /// source stands on a frame. `back` says how a write into the result -
     /// the user's on a control, or the program's - lands on the source, in the
     /// source's own type; without it the result is read-only. A body that
     /// reads the result reads the source too, and is rebuilt when it moves.
@@ -422,8 +427,6 @@ extension Binding where Value: StateValue {
     ///     but its argument and writes nothing.
     ///   - back: the source's value, from a derived one; nil where nothing is
     ///     written back.
-    ///   - motion: how the result travels where a host shows it; the
-    ///     application's unless said.
     ///   - file: where the conversion is written - which, with the line, is
     ///     what keeps the derived state one object across renders.
     ///   - line: the same.
@@ -432,7 +435,6 @@ extension Binding where Value: StateValue {
     public func convert<Out: StateValue>(
         _ transform: @escaping (Value) -> Out,
         back: ((Out) -> Value)? = nil,
-        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
@@ -446,7 +448,7 @@ extension Binding where Value: StateValue {
         }
         let conversion = derived.conversion ?? Conversion()
 
-        conversion.declare(derived, from: [anyReach], upstream: source.conversion.map { [$0] } ?? [], motion: motion) {
+        conversion.declare(derived, from: [anyReach], upstream: source.conversion.map { [$0] } ?? []) {
             reach().map { transform($0.value) }
         }
 
@@ -471,7 +473,6 @@ extension Conversion {
         _ derived: State<Out>.Storage,
         from sources: [() -> (any AnyStateStorage)?],
         upstream: [Conversion],
-        motion: MotionLaw,
         _ read: @escaping () -> Out?
     ) {
         guard !upstream.contains(where: { feeds($0) }) else {
@@ -483,7 +484,6 @@ extension Conversion {
         declareAgain()
         reach(sources)
         self.upstream = upstream
-        derived.law = motion
         forward = { [weak derived] asking in
             guard let derived, let value = ConversionEvaluation.run(read) else { return }
 

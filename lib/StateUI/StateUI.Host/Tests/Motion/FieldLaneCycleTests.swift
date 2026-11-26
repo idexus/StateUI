@@ -14,7 +14,8 @@ final class FieldLaneCycleTests: XCTestCase {
     private let value = RangeElementContract.value.token
 
     /// A layout on `orbit`, whose hand moves the turn a hundred points a unit, and a slider showing `field` of it
-    /// - the zoom, unless said - above the layout or below it, while `shown` says so.
+    /// - the zoom, unless said - above the layout or below it, while `shown` says so; the turn travels 320
+    /// milliseconds, the zoom under `law`.
     private func page(
         _ orbit: State<Orbit>, sliderFirst: Bool = true,
         showing field: WritableKeyPath<Orbit, Double> & Sendable = \.zoom, shown: State<Bool>? = nil,
@@ -22,7 +23,7 @@ final class FieldLaneCycleTests: XCTestCase {
         wholeLaw: MotionLaw? = nil
     ) -> () -> Node {
         {
-            let layout = MotionLayout([1], parameters: orbit.traveling(.eased(.milliseconds(320), curve: .linear))) {
+            let layout = MotionLayout([1], parameters: orbit.projectedValue) {
                 Text("\($0)")
             } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
@@ -41,6 +42,7 @@ final class FieldLaneCycleTests: XCTestCase {
                 if let wholeLaw { Text("whole").motionLaw(wholeLaw, for: orbit.projectedValue) }
             }
             .motionLaw(law, for: orbit.projectedValue.zoom)
+            .motionLaw(.eased(.milliseconds(320), curve: .linear), for: orbit.projectedValue.turn)
             .node
         }
     }
@@ -259,7 +261,7 @@ extension FieldLaneCycleTests {
     }
 
     /// A MOVEMENT SENT THROUGH THE FIELD'S CHANNEL IS THE LANE'S: the zoom travels under the law declared for the
-    /// field - 640 milliseconds, not the whole state's 320 - the turn stands, and the movement ends as the lane
+    /// field - 640 milliseconds, not the turn's 320 - the turn stands, and the movement ends as the lane
     /// arrives.
     func testAMovementSentThroughTheFieldsChannelIsTheLanes() throws {
         let orbit = State(wrappedValue: Orbit(turn: 1, zoom: 2))
@@ -271,7 +273,7 @@ extension FieldLaneCycleTests {
         bench.runtime?.pump.turn()
         bench.frames(10)
         let quarter = try XCTUnwrap(thumb.number(value))
-        XCTAssertEqual(quarter, 2.5, accuracy: 0.15, "a quarter of the field's law on, not half the state's own")
+        XCTAssertEqual(quarter, 2.5, accuracy: 0.15, "a quarter of the field's law on, not half the turn's")
         XCTAssertNil(run.outcome, "under way")
         XCTAssertEqual(bench.journey?.value[0], 1, "the turn stands")
 

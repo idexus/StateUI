@@ -1787,7 +1787,6 @@ swift.init Spinner.init(_:): @MainActor init(_ state: Binding<Bool>)
 swift.init SplitView.init(sidebar:detail:): @MainActor init<Sidebar, Detail>(@ViewBuilder sidebar: () -> Sidebar, @ViewBuilder detail: () -> Detail) where Sidebar : View, Detail : View
 swift.init State.init(_:): @MainActor convenience init(_ initialValue: @autoclosure @escaping () -> Value)
 swift.init State.init(wrappedValue:): @MainActor convenience init(wrappedValue: @autoclosure @escaping () -> Value)
-swift.init State.init(wrappedValue:motion:): @MainActor convenience init(wrappedValue: @autoclosure @escaping () -> Value, motion: MotionLaw)
 swift.init State.init(wrappedValue:persistentKey:): @MainActor convenience init(wrappedValue: @autoclosure @escaping () -> Value, persistentKey key: PersistentKey<Value>)
 swift.init State.init(wrappedValue:sceneKey:): @MainActor convenience init(wrappedValue: @autoclosure @escaping () -> Value, sceneKey key: SceneKey<Value>)
 swift.init Stepper.init(_:): @MainActor init(_ state: Binding<Double>)
@@ -2254,7 +2253,7 @@ swift.method BarElement.toolbarStyle(_:): @MainActor func toolbarStyle(_ value: 
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Binding.convert(_:back:motion:file:line:column:): @MainActor func convert<Out>(_ transform: @escaping (Value) -> Out, back: ((Out) -> Value)? = nil, motion: MotionLaw = .inherited, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Out : StateValue
+swift.method Binding.convert(_:back:file:line:column:): @MainActor func convert<Out>(_ transform: @escaping (Value) -> Out, back: ((Out) -> Value)? = nil, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Out : StateValue
 swift.method Binding.post(_:): nonisolated func post(_ transform: @escaping @Sendable (Value) -> Value)
 swift.method Binding.post(_:): nonisolated func post(_ value: Value)
 swift.method Blur.tint(_:): func tint(_ color: Color) -> Blur
@@ -6013,7 +6012,6 @@ swift.method ItemsView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>)
 swift.method Journey.move(to:): @discardableResult @MainActor func move(to target: Value) -> MotionRun
 swift.method Journey.move(to:_:): @discardableResult @MainActor func move(to target: Value, _ motion: MotionLaw) -> MotionRun
 swift.method Journey.reach(_:): @MainActor func reach(_ motion: MotionLaw) -> Value?
-swift.method Journey.setMotion(_:): @MainActor func setMotion(_ motion: MotionLaw) throws
 swift.method Journey.snap(to:): @MainActor func snap(to value: Value)
 swift.method Journey.stop(): @MainActor func stop()
 swift.method KeyboardElement.onKeyPressed(_:_:): @MainActor func onKeyPressed(_ keys: [Key], _ handler: @escaping @MainActor @Sendable (KeyPress) throws -> Void) -> Self.Modified
@@ -7129,16 +7127,16 @@ swift.method MotionLayout.width(_:): @MainActor func width(_ state: Binding<Doub
 swift.method MotionLayout.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method MotionRun.result(): @discardableResult @MainActor func result() async throws -> MotionResult
 swift.method MotionSample.reach(_:): func reach(_ law: MotionLaw) -> Value?
-swift.method MultiBinding.convert(_:back:motion:file:line:column:): @MainActor func convert<A, B>(_ transform: @escaping (A, B) -> Out, back: @escaping (Out) -> (A, B), motion: MotionLaw = .inherited, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B), A : StateValue, B : StateValue
-swift.method MultiBinding.convert(_:motion:file:line:column:): @MainActor func convert<A, B, C, D, E, F, G, H, I, J>(_ transform: @escaping (A, B, C, D, E, F, G, H, I, J) -> Out, motion: MotionLaw = .inherited, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E, F, G, H, I, J)
-swift.method MultiBinding.convert(_:motion:file:line:column:): @MainActor func convert<A, B, C, D, E, F, G, H, I>(_ transform: @escaping (A, B, C, D, E, F, G, H, I) -> Out, motion: MotionLaw = .inherited, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E, F, G, H, I)
-swift.method MultiBinding.convert(_:motion:file:line:column:): @MainActor func convert<A, B, C, D, E, F, G, H>(_ transform: @escaping (A, B, C, D, E, F, G, H) -> Out, motion: MotionLaw = .inherited, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E, F, G, H)
-swift.method MultiBinding.convert(_:motion:file:line:column:): @MainActor func convert<A, B, C, D, E, F, G>(_ transform: @escaping (A, B, C, D, E, F, G) -> Out, motion: MotionLaw = .inherited, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E, F, G)
-swift.method MultiBinding.convert(_:motion:file:line:column:): @MainActor func convert<A, B, C, D, E, F>(_ transform: @escaping (A, B, C, D, E, F) -> Out, motion: MotionLaw = .inherited, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E, F)
-swift.method MultiBinding.convert(_:motion:file:line:column:): @MainActor func convert<A, B, C, D, E>(_ transform: @escaping (A, B, C, D, E) -> Out, motion: MotionLaw = .inherited, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E)
-swift.method MultiBinding.convert(_:motion:file:line:column:): @MainActor func convert<A, B, C, D>(_ transform: @escaping (A, B, C, D) -> Out, motion: MotionLaw = .inherited, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D)
-swift.method MultiBinding.convert(_:motion:file:line:column:): @MainActor func convert<A, B, C>(_ transform: @escaping (A, B, C) -> Out, motion: MotionLaw = .inherited, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C)
-swift.method MultiBinding.convert(_:motion:file:line:column:): @MainActor func convert<A, B>(_ transform: @escaping (A, B) -> Out, motion: MotionLaw = .inherited, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B)
+swift.method MultiBinding.convert(_:back:file:line:column:): @MainActor func convert<A, B>(_ transform: @escaping (A, B) -> Out, back: @escaping (Out) -> (A, B), file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B), A : StateValue, B : StateValue
+swift.method MultiBinding.convert(_:file:line:column:): @MainActor func convert<A, B, C, D, E, F, G, H, I, J>(_ transform: @escaping (A, B, C, D, E, F, G, H, I, J) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E, F, G, H, I, J)
+swift.method MultiBinding.convert(_:file:line:column:): @MainActor func convert<A, B, C, D, E, F, G, H, I>(_ transform: @escaping (A, B, C, D, E, F, G, H, I) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E, F, G, H, I)
+swift.method MultiBinding.convert(_:file:line:column:): @MainActor func convert<A, B, C, D, E, F, G, H>(_ transform: @escaping (A, B, C, D, E, F, G, H) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E, F, G, H)
+swift.method MultiBinding.convert(_:file:line:column:): @MainActor func convert<A, B, C, D, E, F, G>(_ transform: @escaping (A, B, C, D, E, F, G) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E, F, G)
+swift.method MultiBinding.convert(_:file:line:column:): @MainActor func convert<A, B, C, D, E, F>(_ transform: @escaping (A, B, C, D, E, F) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E, F)
+swift.method MultiBinding.convert(_:file:line:column:): @MainActor func convert<A, B, C, D, E>(_ transform: @escaping (A, B, C, D, E) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D, E)
+swift.method MultiBinding.convert(_:file:line:column:): @MainActor func convert<A, B, C, D>(_ transform: @escaping (A, B, C, D) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C, D)
+swift.method MultiBinding.convert(_:file:line:column:): @MainActor func convert<A, B, C>(_ transform: @escaping (A, B, C) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, C)
+swift.method MultiBinding.convert(_:file:line:column:): @MainActor func convert<A, B>(_ transform: @escaping (A, B) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B)
 swift.method NavigationStack.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method NavigationStack.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method NavigationStack.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -13134,7 +13132,6 @@ swift.property ItemDrag.room: let room: Rect
 swift.property ItemDrag.still: let still: Duration
 swift.property ItemDrag.velocity: let velocity: Point
 swift.property ItemsView.body: @MainActor var body: some View { get }
-swift.property Journey.motion: @MainActor var motion: MotionLaw? { get }
 swift.property Journey.sample: @MainActor var sample: JourneySample<Value>? { get }
 swift.property JourneySample.destination: let destination: Value
 swift.property JourneySample.time: let time: Duration

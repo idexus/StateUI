@@ -27,12 +27,13 @@ final class LayoutShownTests: XCTestCase {
     /// A run of three views moved a hundred points a unit, and beside it a view whose engine follows the phase.
     private func tree(_ phase: State<Double>, _ read: Read) -> Node {
         ZStack {
-            MotionLayout([0, 1, 2], parameters: phase.traveling(.eased(.milliseconds(160), curve: .linear))) { Text("\($0)") } placements: { _, at in
+            MotionLayout([0, 1, 2], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<3).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             .interaction(
-                .value(phase.traveling(.eased(.milliseconds(160), curve: .linear)), input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
+                .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
                     .release(.projected(.eased(.milliseconds(400)))))
+            .motionLaw(.eased(.milliseconds(160), curve: .linear), for: phase.projectedValue)
 
             Rectangle()
                 .fill(.red)

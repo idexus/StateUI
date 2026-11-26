@@ -1989,8 +1989,8 @@ enum Listings {
         @State private var far = false
         @State private var said = "-"
 
-        /// A state the host carries, under a motion of its own.
-        @State(motion: .eased(.milliseconds(900))) private var shift = 0.0
+        /// A state the host carries, under the law the page declares for it.
+        @State private var shift = 0.0
 
         // THE VIEW A CHANGE WATCHES: everything its writes move in here.
         @Aim(VStack.self) private var panel
@@ -2035,6 +2035,7 @@ enum Listings {
 
                 Text("the change · \(said)")
             }
+            .motionLaw(.eased(.milliseconds(900)), for: $shift)
         }
 
         /// Says how `change` ended, once every movement it started has.
@@ -2099,7 +2100,7 @@ enum Listings {
         @State private var cards = Array(Self.all.prefix(4))
 
         /// Which card is at the front - handed on with `$`, never read in the body.
-        @State(motion: .eased(.milliseconds(400))) private var turn = 1.0
+        @State private var turn = 1.0
 
         /// Whether the cards fan out or stand in a pile: read in the body, so a
         /// change is a new description of the layout, and so is the hand's unit.
@@ -2152,17 +2153,15 @@ enum Listings {
                 // cards reaching new places - the other stays as it was.
                 HStack {
                     SwitchRow("Slow turn", $slowTurn)
-                        // THE TURN'S LAW IS ITS STATE'S: set on the state, it moves the
-                        // next turn that way.
-                        .onChanged(slowTurn) {
-                            try $turn.journey.setMotion(.eased(.milliseconds(slowTurn ? 1600 : 400)))
-                        }
                     SwitchRow("Bouncy cards", $bouncy)
                 }
                 .horizontalAlignment(.center)
                 .gridRow(3)
             }
             .rows(.fill, .automatic, .automatic, .automatic)
+            // THE TURN'S LAW, declared for its state: switched, it moves the
+            // next turn that way.
+            .motionLaw(.eased(.milliseconds(slowTurn ? 1600 : 400)), for: $turn)
         }
 
         /// The next card not in the deck, if any is left.
@@ -2219,7 +2218,7 @@ enum Listings {
             // let go far enough, it flies out of the deck and leaves it; short
             // of that, it goes back.
             .onItemDismissed { name in try remove(name) }
-            // THE TURN'S OWN MOTION, `@State(motion:)`, DRIVES MOVING BETWEEN CARDS;
+            // THE TURN'S LAW, DECLARED FOR `$turn`, DRIVES MOVING BETWEEN CARDS;
             // `.layoutBodies` THE CARDS reaching their new places after a card
             // joins, leaves or the order changes.
             .layoutBodies(.onChange(response: .milliseconds(bouncy ? 600 : 300), damping: bouncy ? 0.4 : 1))
@@ -2416,7 +2415,7 @@ enum Listings {
         @State private var closed: [Card] = []
 
         /// Which card is in front - its law is the state's own, and the hand's.
-        @State(motion: .spring(response: .milliseconds(420), damping: 0.82)) private var turn = 0.0
+        @State private var turn = 0.0
 
         /// Whether the cards stand as a grid, the card opened, and the board's
         /// name, an ordinary field beside it all.
@@ -2504,6 +2503,8 @@ enum Listings {
 
                 Text(said)
             }
+            // THE LAW `turn` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.spring(response: .milliseconds(420), damping: 0.82), for: $turn)
         }
 
         /// The cards, placed as a deck around the one in front or as a grid.
@@ -2553,8 +2554,8 @@ enum Listings {
             let close: @MainActor @Sendable () -> Void
 
             /// Where the hand draws the detail: moved down, and smaller.
-            @State(motion: .spring(response: .milliseconds(320), damping: 0.88)) private var down = 0.0
-            @State(motion: .spring(response: .milliseconds(320), damping: 0.88)) private var size = 1.0
+            @State private var down = 0.0
+            @State private var size = 1.0
 
             var body: some View {
                 VStack {
@@ -2580,6 +2581,9 @@ enum Listings {
                 .translationY($down)
                 .scaleX($size)
                 .scaleY($size)
+                // Let go short, it stands again on a spring.
+                .motionLaw(.spring(response: .milliseconds(320), damping: 0.88), for: $down)
+                .motionLaw(.spring(response: .milliseconds(320), damping: 0.88), for: $size)
             }
 
             /// The hand on the detail: a short spring a step behind it, still
@@ -3234,14 +3238,16 @@ enum Listings {
                 }
 
                 row("8 · a result with a motion of its own") {
-                    // TWO SOURCES, ONE RESULT, ITS OWN MOTION: the bar's width is
+                    // TWO SOURCES, ONE RESULT, ITS OWN LAW: the bar's width is
                     // where both are GOING, multiplied - worked out once a write -
-                    // and it travels there on a spring that is the result's alone.
-                    // The sources are plain numbers: nothing animates them.
+                    // and it travels there on a spring declared for the result
+                    // alone. The sources are plain numbers: nothing animates them.
+                    let area = Binding<Double>.multi($columns, $cell).convert { $0 * $1 }
                     Rectangle()
                         .fill(Palette.accent)
                         .height(12)
-                        .width(Binding<Double>.multi($columns, $cell).convert({ $0 * $1 }, motion: .spring()))
+                        .width(area)
+                        .motionLaw(.spring(), for: area)
                         .horizontalAlignment(.start)
                     // The same result with no motion: the destination, at once.
                     Text(.multi($columns, $cell).convert { "going to \(Int($0 * $1))" })
@@ -3845,17 +3851,20 @@ enum Listings {
 
                 SwitchRow("Take the long way", $slowly)
             }
+            // THE LAW BOTH VALUES TRAVEL UNDER, declared for each: the switch
+            // gives the next destination its way.
+            .motionLaw(Self.law(slowly: slowly), for: $offset)
+            .motionLaw(Self.law(slowly: slowly), for: $tint)
         }
 
-        /// One place to be sent to, under whichever law the switch asks for.
+        /// The law the switch asks for.
+        private static func law(slowly: Bool) -> MotionLaw {
+            slowly ? .eased(.milliseconds(1600), curve: .cubicInOut) : .eased(.milliseconds(350), curve: .cubicOut)
+        }
+
+        /// One place to be sent to: written, and traveling under the law declared for each value.
         private func go(to place: Double) throws {
-            let law: MotionLaw = slowly ? .eased(.milliseconds(1600), curve: .cubicInOut) : .eased(.milliseconds(350), curve: .cubicOut)
-
-            // The motion is the value's own: the next destination travels under it.
-            try $offset.journey.setMotion(law)
             offset = Self.run * place
-
-            try $tint.journey.setMotion(law)
             tint = place > 0 ? Palette.accent : Palette.outline
         }
 
@@ -5675,8 +5684,8 @@ enum Listings {
         "HandMovesStateSample": #"""
         // Sources/Samples/Gestures/HandMovesStateSample.swift
         /// WHERE THE PANEL STANDS OR IS GOING: the buttons write it and the hand moves it - one value, traveling under
-        /// the motion said here.
-        @State(motion: .spring()) private var offset = 0.0
+        /// the law the page declares for it.
+        @State private var offset = 0.0
 
         var body: some View {
             VStack {
@@ -5714,6 +5723,8 @@ enum Listings {
                 }
                 .horizontalAlignment(.center)
             }
+            // THE LAW THE BUTTONS' WRITES TRAVEL UNDER.
+            .motionLaw(.spring(), for: $offset)
         }
         """#,
         "HandOnViewSample": #"""
@@ -5856,7 +5867,7 @@ enum Listings {
         @State private var icons = Self.all
 
         /// Which board is in front - handed on with `$`, never read in the body.
-        @State(motion: Self.turning) private var board = 0.0
+        @State private var board = 0.0
 
         /// The grid the boards' room fits, which the body reads: a new grid is a
         /// new description, and every icon travels to its new place.
@@ -5934,6 +5945,8 @@ enum Listings {
                 }
             }
             .rows(.fill, .automatic)
+            // THE LAW `board` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(Self.turning, for: $board)
         }
 
         /// The grid `room` fits, written where it changed - the board in front
@@ -6023,9 +6036,9 @@ enum Listings {
 
             /// Where the hand draws the app: moved, and scaled about its foot -
             /// the same each way. An app opened again stands whole.
-            @State(motion: HomeScreenSample.opening) private var x = 0.0
-            @State(motion: HomeScreenSample.opening) private var y = 0.0
-            @State(motion: HomeScreenSample.opening) private var size = 1.0
+            @State private var x = 0.0
+            @State private var y = 0.0
+            @State private var size = 1.0
 
             var body: some View {
                 ZStack {
@@ -6088,6 +6101,10 @@ enum Listings {
                 .scaleX($size)
                 .scaleY($size)
                 .pivotY(1)
+                // Let go short, the app stands again under the opening law.
+                .motionLaw(HomeScreenSample.opening, for: $x)
+                .motionLaw(HomeScreenSample.opening, for: $y)
+                .motionLaw(HomeScreenSample.opening, for: $size)
             }
 
             /// The hand on the app's bar: the app follows it, smaller the farther
@@ -7021,7 +7038,7 @@ enum Listings {
         }
 
         /// Where the strips stand - handed on with `$`, never read in the body.
-        @State(motion: .spring(response: .milliseconds(360), damping: 0.8)) private var strips = Strips()
+        @State private var strips = Strips()
 
         var body: some View {
             // ONE INPUT: the hand dragged across, carrying the cards with it...
@@ -7051,6 +7068,8 @@ enum Listings {
                 .release(.projected(.eased(.milliseconds(400)))))
             }
             .clipsContent(true)
+            // THE LAW `strips` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.spring(response: .milliseconds(360), damping: 0.8), for: $strips)
         }
 
         /// The view for one part: words, a frame or a card.
@@ -7152,7 +7171,7 @@ enum Listings {
 
         /// Which layout stands: 0 the ring, 1 the grid - the one it opens on, in
         /// the middle - 2 the pile; handed on with `$`, never read in the body.
-        @State(motion: .eased(.milliseconds(700), curve: .cubicInOut)) private var arrangement = 1.0
+        @State private var arrangement = 1.0
 
         /// Whether the cards go between the layouts by a smooth curve rather than
         /// straight: read in the body.
@@ -7187,6 +7206,8 @@ enum Listings {
                     .gridRow(3)
             }
             .rows(.fill, .automatic, .automatic, .automatic)
+            // THE LAW `arrangement` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.eased(.milliseconds(700), curve: .cubicInOut), for: $arrangement)
         }
 
         /// The cards: one arithmetic, asked at the keyframes alone.
@@ -7325,7 +7346,7 @@ enum Listings {
 
         /// Where the run stands on both axes - handed on with `$`, never read in
         /// the body.
-        @State(motion: .eased(.milliseconds(600))) private var deal = Deal()
+        @State private var deal = Deal()
 
         /// The switch's own value: what the body reads.
         @State private var fanned = false
@@ -7348,6 +7369,8 @@ enum Listings {
                 .gridRow(1)
             }
             .rows(.fill, .automatic)
+            // THE LAW `deal` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.eased(.milliseconds(600)), for: $deal)
         }
 
         /// The cards, placed from both axes of the parameters.
@@ -7542,7 +7565,7 @@ enum Listings {
 
         /// Where the table stands on every axis - handed on with `$`, never read
         /// in the body.
-        @State(motion: .spring(response: .milliseconds(420), damping: 0.82)) private var table = Table()
+        @State private var table = Table()
 
         /// Whether the table rests on a photo and the photos on a quarter turn:
         /// read in the body, so the switch declares the axes again.
@@ -7578,6 +7601,8 @@ enum Listings {
                     .gridRow(3)
             }
             .rows(.fill, .automatic, .automatic, .automatic)
+            // THE LAW `table` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.spring(response: .milliseconds(420), damping: 0.82), for: $table)
         }
 
         /// The photos, placed from every axis of the table.
@@ -8845,7 +8870,7 @@ enum Listings {
         @State private var law = 2
         @State private var wide = false
         @State private var warm = false
-        @State(motion: .spring(response: .milliseconds(320))) private var reach = 120.0
+        @State private var reach = 120.0
 
         var body: some View {
             // NOTHING HERE SAYS "ANIMATE". A value that changes is a setpoint: the
@@ -8877,7 +8902,7 @@ enum Listings {
                     Button(Self.laws[law]).onClicked { law = (law + 1) % Self.laws.count }
                 }
 
-                Text("A move's own law, then the value's")
+                Text("A move's own law, then the one declared for the value")
                     .tracking(1)
 
                 Rectangle()
@@ -8891,10 +8916,13 @@ enum Listings {
                     Button("Slow move").onClicked {
                         try $reach.motionChannel?.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
                     }
-                    // ...and a plain write travels on the value's own spring.
+                    // ...and a plain write travels on the spring declared below.
                     Button("Back").onClicked { reach = 120 }
                 }
             }
+            // THE LAW FOR `reach`, wherever it is shown: a write naming none
+            // travels under it.
+            .motionLaw(.spring(response: .milliseconds(320)), for: $reach)
         }
 
         /// One panel, either traveling at the chosen law or arriving at once.
@@ -9037,7 +9065,7 @@ enum Listings {
         /// hand names the card it passes and the one it comes to rest on. It
         /// starts on the middle card, and it has no end: a turn on, it is the same
         /// card again.
-        @State(motion: .eased(.milliseconds(300))) private var turn =
+        @State private var turn =
             Double(MotionLayoutSample.cards.count / 2)
 
         /// The device - a phone's cards carry their names alone, smaller.
@@ -9110,6 +9138,8 @@ enum Listings {
             }
             .rows(.fill, .automatic, .automatic, .automatic, .automatic)
             .onDestroying { beat.stop() }
+            // THE LAW `turn` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.eased(.milliseconds(300)), for: $turn)
         }
 
         /// The ring of cards and its dots, placed by the arithmetic below.
@@ -14477,7 +14507,7 @@ enum Listings {
 
         /// Where the ring stands on both axes - handed on with `$`, never read in
         /// the body.
-        @State(motion: .spring(response: .milliseconds(420), damping: 0.8)) private var ring = Ring()
+        @State private var ring = Ring()
 
         var body: some View {
             let count = Double(Self.cards.count)
@@ -14501,6 +14531,8 @@ enum Listings {
                 .release(.projected(.eased(.milliseconds(400)))))
             }
             .clipsContent(true)
+            // THE LAW `ring` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.spring(response: .milliseconds(420), damping: 0.8), for: $ring)
         }
 
         /// Where the card at `index` stands: round the middle of the room, turned

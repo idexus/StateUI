@@ -208,7 +208,7 @@ private final class HandClock: FrameClock {
 }
 
 private struct HandPage: View {
-    @State(motion: .eased(.milliseconds(200), curve: .linear)) private var turn = 0.0
+    @State private var turn = 0.0
 
     var body: some View {
         MotionLayout([0, 1, 2, 3, 4], parameters: $turn) { Text("\($0)") } placements: { _, phase in
@@ -218,6 +218,7 @@ private struct HandPage: View {
         .interaction(
             .value($turn, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $turn)
     }
 }
 
@@ -247,7 +248,7 @@ private struct TappedHandApplication: Application {
 /// A run of cards laid out right to left, mirrored or placed as written, the hand taking one card by moving across.
 private struct RightToLeftPage: View {
     let mirrors: Bool
-    @State(motion: .eased(.milliseconds(200), curve: .linear)) private var turn = 0.0
+    @State private var turn = 0.0
 
     var body: some View {
         MotionLayout([0, 1, 2, 3, 4], parameters: $turn) {
@@ -262,6 +263,7 @@ private struct RightToLeftPage: View {
         .mirrorsRightToLeft(mirrors)
         .onItemDragged { drag in dragged.append((drag.id, drag.at)) }
         .layoutDirection(.rightToLeft)
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $turn)
     }
 }
 

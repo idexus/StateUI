@@ -28,7 +28,7 @@ struct TwoFingersSample: SampleContent, ExampleContent {
 
     /// Where the ring stands on both axes - handed on with `$`, never read in
     /// the body.
-    @State(motion: .spring(response: .milliseconds(420), damping: 0.8)) private var ring = Ring()
+    @State private var ring = Ring()
     // listing: end
 
     // The ring is moved by two fingers of its own, so the example is not put
@@ -62,6 +62,8 @@ struct TwoFingersSample: SampleContent, ExampleContent {
             .release(.projected(.eased(.milliseconds(400)))))
         }
         .clipsContent(true)
+        // THE LAW `ring` TRAVELS UNDER, wherever it is shown.
+        .motionLaw(.spring(response: .milliseconds(420), damping: 0.8), for: $ring)
     }
 
     /// Where the card at `index` stands: round the middle of the room, turned

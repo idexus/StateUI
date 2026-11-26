@@ -88,7 +88,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
     @State private var icons = Self.all
 
     /// Which board is in front - handed on with `$`, never read in the body.
-    @State(motion: Self.turning) private var board = 0.0
+    @State private var board = 0.0
 
     /// The grid the boards' room fits, which the body reads: a new grid is a
     /// new description, and every icon travels to its new place.
@@ -177,6 +177,8 @@ struct HomeScreenSample: SampleContent, ExampleContent {
         }
         .rows(.fill, .automatic)
         .rowSpacing(8)
+        // THE LAW `board` TRAVELS UNDER, wherever it is shown.
+        .motionLaw(Self.turning, for: $board)
     }
 
     /// The grid `room` fits, written where it changed - the board in front
@@ -266,9 +268,9 @@ struct HomeScreenSample: SampleContent, ExampleContent {
 
         /// Where the hand draws the app: moved, and scaled about its foot -
         /// the same each way. An app opened again stands whole.
-        @State(motion: HomeScreenSample.opening) private var x = 0.0
-        @State(motion: HomeScreenSample.opening) private var y = 0.0
-        @State(motion: HomeScreenSample.opening) private var size = 1.0
+        @State private var x = 0.0
+        @State private var y = 0.0
+        @State private var size = 1.0
 
         var body: some View {
             ZStack {
@@ -340,6 +342,10 @@ struct HomeScreenSample: SampleContent, ExampleContent {
             .scaleY($size)
             .pivotY(1)
             .accessibilityIdentifier("home.app")
+            // Let go short, the app stands again under the opening law.
+            .motionLaw(HomeScreenSample.opening, for: $x)
+            .motionLaw(HomeScreenSample.opening, for: $y)
+            .motionLaw(HomeScreenSample.opening, for: $size)
         }
 
         /// The hand on the app's bar: the app follows it, smaller the farther

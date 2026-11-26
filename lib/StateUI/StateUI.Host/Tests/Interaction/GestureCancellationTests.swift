@@ -38,6 +38,7 @@ final class GestureCancellationTests: XCTestCase {
                             .snaps(.every(1)).release(.projected(.eased(.milliseconds(400))))
                             .programWrites(waits ? .deferLatest : .interrupt))
             }
+            .motionLaw(.eased(.milliseconds(200)), for: value.projectedValue)
             .node
         }
     }
@@ -48,7 +49,7 @@ final class GestureCancellationTests: XCTestCase {
     /// same hand letting go at that speed throws it on.
     func testAHandTakenAwayThrowsNothing() throws {
         func rest(_ last: GesturePhase) throws -> Double {
-            let value = State(wrappedValue: 0.0, motion: .eased(.milliseconds(200)))
+            let value = State(wrappedValue: 0.0)
             bench.mounted(bar(value))
             let view = try XCTUnwrap(bench.element(.rectangle))
             hear(.hand(.began, moved: .zero, speed: nil), on: view)
@@ -67,7 +68,7 @@ final class GestureCancellationTests: XCTestCase {
 
     /// A HAND THAT WAITS, TAKEN AWAY, GOES WHERE THE PROGRAM SENT THE NUMBER MEANWHILE.
     func testAHandThatWaitsTakenAwayGoesWhereTheProgramSent() throws {
-        let value = State(wrappedValue: 0.0, motion: .eased(.milliseconds(200)))
+        let value = State(wrappedValue: 0.0)
         bench.mounted(bar(value, waits: true))
         let view = try XCTUnwrap(bench.element(.rectangle))
         hear(.hand(.began, moved: .zero, speed: nil), on: view)
@@ -120,7 +121,7 @@ final class GestureCancellationTests: XCTestCase {
 
     /// A NUMBER TAKEN FROM THE HAND TWICE GOES ONCE: the second end finds nothing held.
     func testANumberTakenFromTheHandTwiceGoesOnce() throws {
-        let value = State(wrappedValue: 0.0, motion: .eased(.milliseconds(200)))
+        let value = State(wrappedValue: 0.0)
         bench.mounted(bar(value))
         let view = try XCTUnwrap(bench.element(.rectangle))
         hear(.hand(.began, moved: .zero, speed: nil), on: view)
@@ -218,7 +219,7 @@ final class GestureCancellationTests: XCTestCase {
     /// A VIEW DRAWN AT NO SIZE IS NO TARGET: nothing begins on it or on what it holds, and what began before it
     /// shrank ends there, as cancelled.
     func testAViewDrawnAtNoSizeIsNoTarget() throws {
-        let (told, scale) = (Told(), State(wrappedValue: 1.0, motion: .none))
+        let (told, scale) = (Told(), State(wrappedValue: 1.0))
         bench.mounted {
             VStack {
                 Rectangle()
@@ -227,6 +228,7 @@ final class GestureCancellationTests: XCTestCase {
                     .onTapped { told.said.append("tapped") }
             }
             .scale(scale.projectedValue)
+            .motionLaw(.none, for: scale.projectedValue)
             .node
         }
         let view = try XCTUnwrap(bench.element(.rectangle))

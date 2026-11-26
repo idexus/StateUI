@@ -9,8 +9,8 @@ same vocabulary answers everywhere it is said.
 ```text
   application.motionLaw = ...                  what every value uses by default
   .motionLaw(.none)                            what this element does instead
-  @State(motion: .none) var x               what this state does instead, wherever it is shown
-  $fade.journey.move(to: 0.1, .spring())    what this one write does instead
+  .motionLaw(.none, for: $x)                   what this state does instead, wherever it is shown
+  $fade.motionChannel?.move(to: 0.1, .spring())  what this one movement does instead
 ```
 
 The tree describes where the interface is going; the host is how the screen
@@ -78,8 +78,8 @@ and lasts while its view stands - so no `MotionLaw` spells it, and no place
 taking a law can be handed one that means nothing there. The state's image
 carries it as a law of its own, `custom`, which only the host's side names;
 the host never sees it: what crosses is `.none` over the value the engine
-wrote, so the host wears each frame as it comes, and `$x.journey.motion`
-answers nil: the state takes no motion
+wrote, so the host wears each frame as it comes, and the state takes no
+law
 ([an engine that animates](../core/journeys.md#an-engine-that-animates)).
 
 ## Inherited and none

@@ -207,13 +207,12 @@ extension State {
         /// Whether the host carries this state.
         var carried: Bool { image != nil }
 
-        /// The value's own motion - `@State(motion:)`, else `.inherited`, or what `journey.setMotion(_:)`
-        /// gave it - which a write that names none travels under where no view declares a law for the state.
-        var law: MotionLaw = .inherited
-
         /// Puts the lanes named - every lane where nil - where they are bound, standing still: installed with the
         /// journey's image.
         var hostLand: ((_ lanes: [Int]?) -> Void)?
+
+        /// Lays the law every lane goes by on the image, for what moves next; nil while there is none.
+        var hostLaw: (() -> Void)?
 
         func lawsDisagree(on part: PartIdentity?) {
             guard let part else {
@@ -224,6 +223,20 @@ extension State {
 
             madeParts?.land(part)
             if let lane = (self as? any AxisOwner)?.lane(of: part) { hostLand?([lane]) }
+        }
+
+        /// What views declare for this state, or for its part `part`, came to another law: the image takes it for
+        /// what moves next - a hand let go still comes to rest under it - and a movement under way keeps its own.
+        /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+        func lawSettled(on part: PartIdentity?) {
+            guard let part else {
+                hostLaw?()
+                madeParts?.lawSettled(nil)
+                return
+            }
+
+            madeParts?.lawSettled(part)
+            if (self as? any AxisOwner)?.lane(of: part) != nil { hostLaw?() }
         }
 
         /// The seat of the engine that animates this state, made as an `engine(animating:)` is first declared
@@ -555,6 +568,14 @@ extension State.Storage where Value: Walked {
                 journey.rest(bound)
                 Self.lay([.value, .velocity], of: journey, on: made)
             }
+            hostLaw = { [weak self] in
+                var journey = Self.journey(on: made)
+                guard let law = self?.standingLaw(), law != journey.motion else { return }
+
+                // The law alone: a movement under way keeps the one it set out under.
+                journey.motion = law
+                Self.lay([.motion], of: journey, on: made)
+            }
             hostSnap = { [weak self] landed in
                 var journey = Self.journey(on: made)
 
@@ -757,7 +778,7 @@ extension State.Storage where Value: Walked {
 
 extension State.Storage where Value: StateValue {
     /// Publishes a destination worked out for a derived state: written where it differs, lane for lane - a
-    /// destination alone, so a host showing the state takes it there under the state's own motion - and the
+    /// destination alone, so a host showing the state takes it there under the law declared for it - and the
     /// readers asked where `asking` says. An equal one is nothing: no revision, no movement begun again.
     /// Design: docs/design/core/journeys.md#conversions
     func publish(_ destination: Value, asking: Bool) {

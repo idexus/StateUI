@@ -21,16 +21,22 @@ final class LaneLawTests: XCTestCase {
     private let slow = MotionLaw.eased(.milliseconds(320), curve: .linear)
     private let fast = MotionLaw.eased(.milliseconds(80), curve: .linear)
 
+    /// The law the page declares for the orbit, a class so the closure that reads it is not walked for state.
+    private final class Declared {
+        var law: MotionLaw = .inherited
+    }
+
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
     }
 
-    private func tree(_ orbit: State<Orbit>) -> () -> Node {
+    private func tree(_ orbit: State<Orbit>, _ declared: Declared) -> () -> Node {
         {
             MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
+            .motionLaw(declared.law, for: orbit.projectedValue)
             .node
         }
     }
@@ -39,13 +45,14 @@ final class LaneLawTests: XCTestCase {
     /// its slow way while the zoom, sent later under the fast one, has arrived. Within one cycle a state's image
     /// holds one law, the last laid, for every lane written in it.
     func testTwoAxesWrittenAFrameApartTravelEachUnderItsOwnLaw() throws {
-        let orbit = State(wrappedValue: Orbit())
-        bench.laid(tree(orbit))
+        let (orbit, declared) = (State(wrappedValue: Orbit()), Declared())
+        declared.law = slow
+        bench.laid(tree(orbit, declared))
 
-        try orbit.projectedValue.journey.setMotion(slow)
         orbit.wrappedValue.turn = 1
         bench.frames(1)
-        try orbit.projectedValue.journey.setMotion(fast)
+        declared.law = fast
+        bench.render()
         orbit.wrappedValue.zoom = 1
         bench.frames(6)
 

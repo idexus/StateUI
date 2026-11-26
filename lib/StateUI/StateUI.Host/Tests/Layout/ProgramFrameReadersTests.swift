@@ -21,12 +21,13 @@ final class ProgramFrameReadersTests: XCTestCase {
     /// A FRAME OF THE PARAMETERS' WAY HAS A FRAME'S READER SAY WHERE IT STANDS: each frame the run moved its views
     /// something was laid out to say, and a run at rest says nothing more.
     func testAFrameOfTheParametersWayTellsWhoeverReadsAFrame() throws {
-        let phase = State(wrappedValue: 0.0, motion: .eased(.milliseconds(400)))
+        let phase = State(wrappedValue: 0.0)
         func tree() -> Node {
             MotionLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<2).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             .layoutBodies(LayoutBody.none)
+            .motionLaw(.eased(.milliseconds(400)), for: phase.projectedValue)
             .node
         }
         bench.laid(tree)

@@ -1076,7 +1076,11 @@ final class MountedTreeTests: XCTestCase {
         defer { Renderer.shared.clearStates() }
 
         let law = MotionLaw.eased(.milliseconds(400), curve: .linear)
-        let states = [State(wrappedValue: 0.0, motion: law), State(wrappedValue: 0.0, motion: law)]
+        let states = [State(wrappedValue: 0.0), State(wrappedValue: 0.0)]
+        // What a view's `.motionLaw(_:for:)` declares, which the differ would.
+        Renderer.shared.motionLaws.declare(
+            states.map { $0.projectedValue.law(law) }, by: ObjectIdentifier(self), at: "a test")
+        Renderer.shared.motionLaws.settle()
         let images = try states.map { try XCTUnwrap($0.projectedValue.journeyImage) }
         for image in images {
             // What the differ sets as an element registers the state.

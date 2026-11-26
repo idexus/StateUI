@@ -42,11 +42,12 @@ final class LayoutHandAxisTests: XCTestCase {
     ) -> () -> Node {
         {
             declared(
-                MotionLayout([0], parameters: table.traveling(motion)) { Text("\($0)") } placements: { _, table in
+                MotionLayout([0], parameters: table.projectedValue) { Text("\($0)") } placements: { _, table in
                     handed.tables.append(table)
                     return [Placement(Rect(x: 0, y: 0, width: 40, height: 40))]
                 }
             )
+            .motionLaw(motion, for: table.projectedValue)
             .node
         }
     }

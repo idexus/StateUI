@@ -44,11 +44,13 @@ final class LayoutKeyframeTests: XCTestCase {
         _ declared: @escaping (MotionLayout<[Int], Int, Double>) -> MotionLayout<[Int], Int, Double>
     ) -> () -> Node {
         {
-            let layout = MotionLayout([0, 1], parameters: phase.traveling(.eased(.milliseconds(160), curve: .linear))) { Text("\($0)") } placements: { _, at in
+            let layout = MotionLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 asked.phases.append(at)
                 return Self.poses(at, gap: gap?.wrappedValue ?? 10)
             }
-            return declared(gap.map { layout.following($0.projectedValue) } ?? layout).node
+            return declared(gap.map { layout.following($0.projectedValue) } ?? layout)
+                .motionLaw(.eased(.milliseconds(160), curve: .linear), for: phase.projectedValue)
+                .node
         }
     }
 

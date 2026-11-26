@@ -105,9 +105,10 @@ final class LayoutHandTests: XCTestCase {
     func testTheHandTakesTheRunWhereItIsShown() throws {
         let phase = State(wrappedValue: 0.0)
         let handed = Handed()
-        func tree() -> Node { handTree(phase, handed: handed, range: 0...1, snaps: [0.5]) }
+        func tree() -> Node {
+            handTree(phase, handed: handed, range: 0...1, snaps: [0.5], law: .eased(.milliseconds(320), curve: .linear))
+        }
 
-        _ = phase.traveling(.eased(.milliseconds(320), curve: .linear))
         bench.laid(tree)
 
         phase.wrappedValue = 1
@@ -275,7 +276,8 @@ final class LayoutHandTests: XCTestCase {
 
     /// A layout of one view a hand moves, a hundred points a unit, over `range`, resting on `snaps`.
     private func handTree(
-        _ phase: State<Double>, handed: Handed? = nil, range: ClosedRange<Double>, snaps: AxisValues? = .every(1)
+        _ phase: State<Double>, handed: Handed? = nil, range: ClosedRange<Double>, snaps: AxisValues? = .every(1),
+        law: MotionLaw = .inherited
     ) -> Node {
         MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
             handed?.phases.append(at)
@@ -284,6 +286,7 @@ final class LayoutHandTests: XCTestCase {
         .interaction(
             .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(range).snaps(snaps)
                 .release(.projected(.eased(.milliseconds(400)))))
+        .motionLaw(law, for: phase.projectedValue)
         .node
     }
 

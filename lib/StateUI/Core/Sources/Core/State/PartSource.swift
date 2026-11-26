@@ -19,6 +19,9 @@ protocol FollowingPart: AnyObject {
 
     /// Puts what travels of the part where it is bound, standing still - its laws came to disagree.
     func landWhereBound()
+
+    /// Lays the law the part goes by on its image, where nothing moves it - its laws came to another.
+    func lawSettled()
 }
 
 /// One part's source: the storage its users hold, and the road its value comes by.
@@ -26,6 +29,10 @@ protocol FollowingPart: AnyObject {
 final class PartSource<Value>: FollowingPart {
     func landWhereBound() {
         storage?.hostLand?(nil)
+    }
+
+    func lawSettled() {
+        storage?.hostLaw?()
     }
 
     /// The source's storage, held by the elements that use it - or here, where it was made outside every build.

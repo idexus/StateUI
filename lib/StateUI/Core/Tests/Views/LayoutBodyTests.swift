@@ -26,7 +26,7 @@ final class LayoutBodyTests: XCTestCase {
     ) -> Node {
         let shown = items.wrappedValue
         let first = shown.first
-        return MotionLayout(shown, parameters: phase.traveling(.none)) { item in
+        return MotionLayout(shown, parameters: phase.projectedValue) { item in
             if let own, item == first {
                 Text("\(item)").layoutBody(own)
             } else {
@@ -36,6 +36,7 @@ final class LayoutBodyTests: XCTestCase {
             shown.indices.map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
         }
         .layoutBodies(bodies)
+        .motionLaw(.none, for: phase.projectedValue)
         .node
     }
 

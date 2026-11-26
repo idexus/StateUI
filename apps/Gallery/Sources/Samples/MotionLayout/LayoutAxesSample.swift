@@ -49,7 +49,7 @@ struct LayoutAxesSample: SampleContent, ExampleContent {
     }
 
     /// Where the strips stand - handed on with `$`, never read in the body.
-    @State(motion: .spring(response: .milliseconds(360), damping: 0.8)) private var strips = Strips()
+    @State private var strips = Strips()
     // listing: end
 
     // The strips are moved by the hand of their own, so the example is not put
@@ -88,6 +88,8 @@ struct LayoutAxesSample: SampleContent, ExampleContent {
             .release(.projected(.eased(.milliseconds(400)))))
         }
         .clipsContent(true)
+        // THE LAW `strips` TRAVELS UNDER, wherever it is shown.
+        .motionLaw(.spring(response: .milliseconds(360), damping: 0.8), for: $strips)
     }
 
     /// The view for one part: words, a frame or a card.

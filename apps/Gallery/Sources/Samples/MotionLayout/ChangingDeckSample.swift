@@ -31,7 +31,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
     @State private var cards = Array(Self.all.prefix(4))
 
     /// Which card is at the front - handed on with `$`, never read in the body.
-    @State(motion: .eased(.milliseconds(400))) private var turn = 1.0
+    @State private var turn = 1.0
 
     /// Whether the cards fan out or stand in a pile: read in the body, so a
     /// change is a new description of the layout, and so is the hand's unit.
@@ -95,11 +95,6 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
             // cards reaching new places - the other stays as it was.
             HStack {
                 SwitchRow("Slow turn", $slowTurn)
-                    // THE TURN'S LAW IS ITS STATE'S: set on the state, it moves the
-                    // next turn that way.
-                    .onChanged(slowTurn) {
-                        try $turn.journey.setMotion(.eased(.milliseconds(slowTurn ? 1600 : 400)))
-                    }
                 SwitchRow("Bouncy cards", $bouncy)
             }
             .spacing(16)
@@ -108,6 +103,9 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
         }
         .rows(.fill, .automatic, .automatic, .automatic)
         .rowSpacing(10)
+        // THE TURN'S LAW, declared for its state: switched, it moves the
+        // next turn that way.
+        .motionLaw(.eased(.milliseconds(slowTurn ? 1600 : 400)), for: $turn)
     }
 
     /// The next card not in the deck, if any is left.
@@ -164,7 +162,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
         // let go far enough, it flies out of the deck and leaves it; short
         // of that, it goes back.
         .onItemDismissed { name in try remove(name) }
-        // THE TURN'S OWN MOTION, `@State(motion:)`, DRIVES MOVING BETWEEN CARDS;
+        // THE TURN'S LAW, DECLARED FOR `$turn`, DRIVES MOVING BETWEEN CARDS;
         // `.layoutBodies` THE CARDS reaching their new places after a card
         // joins, leaves or the order changes.
         .layoutBodies(.onChange(response: .milliseconds(bouncy ? 600 : 300), damping: bouncy ? 0.4 : 1))
@@ -258,7 +256,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
             Text("Add, insert, remove, reverse or spread the cards while the deck stands - or while it "
                 + "still turns. Nothing here animates a card: after a change of the layout's description "
                 + "each card goes from where it was shown to where the new arithmetic puts it on the "
-                + "spring `.layoutBodies` names, while the turn's own motion - its `@State(motion:)` - moves the "
+                + "spring `.layoutBodies` names, while the law declared for the turn - `.motionLaw(_:for:)` - moves the "
                 + "parameters, the turn between cards.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

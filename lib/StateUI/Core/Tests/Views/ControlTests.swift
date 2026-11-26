@@ -355,14 +355,14 @@ final class ControlTests: XCTestCase {
             // The motion layout as its view writes it: the views, the arithmetic, the
             // phase and the hand over them. A composed view, so the case is its body built.
             ControlCase("MotionLayout", sources: ["PlacedStack.swift", "MotionLayout.swift"],
-                MotionLayout(["one", "two"], parameters: turn.traveling(.spring(response: .milliseconds(240)))) {
+                MotionLayout(["one", "two"], parameters: turn.projectedValue) {
                     Text($0)
                         .layoutBody(.followsLayout(response: .milliseconds(420), damping: 0.6))
                 } placements: { context, phase in
                     [Placement(Rect(x: phase, y: 0, width: context.bounds.width / 2, height: context.bounds.height)), Placement(Rect(x: context.bounds.width / 2, y: 0, width: 10, height: 10))]
                 }
                 .interaction(
-                    .value(turn.traveling(.spring(response: .milliseconds(240))), input: .translation(.horizontal, unit: .points(90))).reversed(true).range(0...1).snaps(.every(1))
+                    .value(turn.projectedValue, input: .translation(.horizontal, unit: .points(90))).reversed(true).range(0...1).snaps(.every(1))
                         .release(.projected(.eased(.milliseconds(400)))))
                 .following(chosen.projectedValue)
                 .shade {
@@ -374,6 +374,7 @@ final class ControlTests: XCTestCase {
                 .onItemActivated { _ in }
                 .onItemDragged { _ in }
                 .onItemDismissed { _ in }
+                .motionLaw(.spring(response: .milliseconds(240)), for: turn.projectedValue)
                 .node.built),
 
             // A pan and two fingers over the motion layout: a rotation and a magnification, each driving its axis.

@@ -75,8 +75,7 @@ final class EngineMotionTests: XCTestCase {
         XCTAssertEqual(fourth.outcome, .detached, "its animator and its last consumer left")
     }
 
-    /// AN ENGINE'S STATE TAKES NO MOTION: a move naming one is refused before anything is written, and so is
-    /// `setMotion`.
+    /// AN ENGINE'S STATE TAKES NO MOTION: a move naming one is refused before anything is written.
     func testAnEnginesStateTakesNoMotion() throws {
         let handle = Handle()
         let renders = Renders()
@@ -88,8 +87,6 @@ final class EngineMotionTests: XCTestCase {
             offset.journey.move(to: 40, .none).outcome, .notStarted(.incompatibleAnimator),
             "the journey's `.none` is a motion as any: a channel alone puts the state there")
         XCTAssertEqual(offset.wrappedValue, 0, "nothing was written")
-        XCTAssertNil(offset.journey.motion)
-        XCTAssertThrowsError(try offset.journey.setMotion(.spring()))
         _ = renders
     }
 
@@ -109,7 +106,7 @@ final class EngineMotionTests: XCTestCase {
         let crossed = try XCTUnwrap(Renderer.shared.board.whole(ball.number))
         XCTAssertEqual(StateImage.lane(0, of: crossed), 0, "the host is handed where it stands")
         XCTAssertEqual(StateImage.lane(1, of: crossed), 50, "and where it goes")
-        XCTAssertNotNil(ball.projectedValue.journey.motion, "under a law of the host's")
+        XCTAssertNotEqual(ball.projectedValue.storage.journeyLanes?.motion.kind, .custom, "under a law of the host's")
         _ = renders
     }
 
@@ -284,7 +281,7 @@ final class EngineMotionTests: XCTestCase {
         cycle(at: 32)
         var crossed = try XCTUnwrap(Renderer.shared.board.whole(ball.number))
         XCTAssertEqual(StateImage.lane(0, of: crossed), 80, "whoever shows it still stands at its destination")
-        XCTAssertNotNil(ball.projectedValue.journey.motion, "and the state has a law again")
+        XCTAssertNotEqual(ball.projectedValue.storage.journeyLanes?.motion.kind, .custom, "and the state has a law again")
 
         ball.wrappedValue = 10
         cycle(at: 48)

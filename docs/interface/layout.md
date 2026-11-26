@@ -836,7 +836,7 @@ number moves them left - most carousels - says `.reversed(true)`:
 
 ```swift
 struct Carousel: View {
-    @State(motion: .spring(response: .milliseconds(240))) private var turn = 0.0
+    @State private var turn = 0.0
 
     let names = ["Mural", "Nebula", "Ridge", "Bloom"]
 
@@ -861,6 +861,7 @@ struct Carousel: View {
 
             Button("Next").onClicked { turn = min(turn + 1, Double(names.count - 1)) }
         }
+        .motionLaw(.spring(response: .milliseconds(240)), for: $turn)
     }
 }
 ```
@@ -869,8 +870,8 @@ The arithmetic is handed the parameters as they stand each frame, and each
 placement lands as written: what moves smoothly are the parameters, so every view
 keeps to the path the arithmetic draws - an arc, a fan opening - rather than
 cutting across it. `turn` is the snap the run rests on: written by the
-program, the run travels there under the state's own motion, `@State(motion:)` -
-with a hand or none - and `try await $turn.journey.move(to: 2).result()` waits until it has; under
+program, the run travels there under the law declared for it, `.motionLaw(_:for:)` -
+with a hand or none - and `try await $turn.motionChannel?.move(to: 2).result()` waits until it has; under
 the hand it is the snap the run passes and the one it comes to rest on, and
 a hand taking the run on its way stops the journey. A tap activates the view
 drawn on top, and `.onItemActivated` is handed its item's identity, as a
@@ -955,7 +956,7 @@ the same parameters leaves the hand its own:
 
 ```swift
 struct TurningCards: View {
-    @State(motion: .spring(response: .milliseconds(360))) private var turn = 0.0
+    @State private var turn = 0.0
     @State private var turning = Ticker(every: .seconds(3))
 
     let names = ["Mural", "Nebula", "Ridge", "Bloom"]
@@ -979,6 +980,7 @@ struct TurningCards: View {
             turning.start()
         }
         .onDestroying { turning.stop() }
+        .motionLaw(.spring(response: .milliseconds(360)), for: $turn)
     }
 }
 ```
@@ -1268,7 +1270,7 @@ struct Orbit: LayoutParameters {
 }
 
 struct Planets: View {
-    @State(motion: .spring(response: .milliseconds(240))) private var orbit = Orbit()
+    @State private var orbit = Orbit()
 
     let names = ["Mercury", "Venus", "Earth", "Mars"]
 
@@ -1291,6 +1293,7 @@ struct Planets: View {
 
             Button("Nearer").onClicked { orbit.zoom = orbit.zoom == 1 ? 2 : 1 }
         }
+        .motionLaw(.spring(response: .milliseconds(240)), for: $orbit)
     }
 }
 ```
@@ -1476,7 +1479,7 @@ takes for the hand to move it too, and its range is the hand's own:
 
 ```swift
 struct Rearranged: View {
-    @State(motion: .eased(.milliseconds(700), curve: .cubicInOut)) private var arrangement = 0.0
+    @State private var arrangement = 0.0
 
     let names = ["Ada", "Ben", "Cy", "Di", "Eve"]
 
@@ -1499,6 +1502,7 @@ struct Rearranged: View {
                 Button("Column").onClicked { arrangement = 1 }
             }
         }
+        .motionLaw(.eased(.milliseconds(700), curve: .cubicInOut), for: $arrangement)
     }
 }
 ```

@@ -33,6 +33,8 @@ private struct BoardPage: View {
             .layoutBodies(.onChange(response: .milliseconds(160)))
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: BoardBench.lineShift.projectedValue)
+        .motionLaw(.none, for: BoardBench.dealt.projectedValue)
         .aim(BoardBench.scope)
     }
 }
@@ -46,9 +48,9 @@ private struct BoardApplication: Application {
 final class BoardBench {
     /// Whether the board shows its card - its detail otherwise - how far its line is moved, and the aim on its scope.
     static let cardShown = State(wrappedValue: true)
-    static let lineShift = State(wrappedValue: 0.0, motion: .eased(.milliseconds(200), curve: .linear))
+    static let lineShift = State(wrappedValue: 0.0)
     static let scope = Aim(VStack.self)
-    static let dealt = State(wrappedValue: 0.0, motion: .none)
+    static let dealt = State(wrappedValue: 0.0)
 
     /// A native half held weakly: alive only while something still keeps it.
     final class Made {

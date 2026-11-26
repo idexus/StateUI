@@ -243,7 +243,7 @@
             Covered(ViewContract.layoutBody, on: element),
         ], needs: [Covered(MotionLayoutContract.self), Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let clock = TestClock()
-            let phase = State(wrappedValue: 0.0, motion: .none)
+            let phase = State(wrappedValue: 0.0)
             let laid = Received<Double>()
             let body = LayoutBody.followsLayout(response: .milliseconds(400), damping: 0.5)
             s.start(clock: clock) {
@@ -263,6 +263,7 @@
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
+                .motionLaw(.none, for: phase.projectedValue)
             }
             s.settle { laid.values.last == 0 }
             // Where the host stands it once its frames have laid it out.

@@ -28,13 +28,14 @@ final class LayoutApproachTests: XCTestCase {
     private func tree(_ phase: State<Double>, _ handed: Handed, _ motion: MotionLaw = .eased(.milliseconds(320), curve: .linear))
         -> Node
     {
-        MotionLayout([1], parameters: phase.traveling(motion)) { Text("\($0)") } placements: { _, at in
+        MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
             handed.phases.append(at)
             return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
         .interaction(
-            .value(phase.traveling(motion), input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
+            .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
+        .motionLaw(motion, for: phase.projectedValue)
         .node
     }
 
@@ -63,6 +64,30 @@ final class LayoutApproachTests: XCTestCase {
         XCTAssertEqual(flown[0], 0.65, accuracy: 0.001, "a frame on from where the hand left it")
         XCTAssertEqual(flown[3], 0.8, accuracy: 0.001, "a unit in 320 ms")
         XCTAssertEqual(flown[7], 1, accuracy: 0.000_1, "there in 128 ms")
+    }
+
+    /// A LAW CHANGED WHILE A RUN GOES ON LEAVES THE RUN ITS OWN, and the next comes to rest under the new one: a
+    /// write's run under 320 ms arrives in 320 ms though the law turns 640 on its way; let go still 0.4 past it, the
+    /// run approaches a unit in 640 ms.
+    func testALawChangedOnTheWayLeavesTheRunItsOwn() {
+        let phase = State(wrappedValue: 0.0)
+        let handed = Handed()
+        var motion = MotionLaw.eased(.milliseconds(320), curve: .linear)
+        func built() -> Node { tree(phase, handed, motion) }
+        bench.laid(built)
+
+        phase.wrappedValue = 1
+        bench.frames(2)
+        motion = .eased(.milliseconds(640), curve: .linear)
+        bench.render()
+        bench.frames(20)
+        XCTAssertEqual(handed.phases.last ?? 0, 1, accuracy: 0.000_1, "arrived under the law it set out under")
+
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: -40, y: 0))
+        bench.hand(.ended)
+        let flown = flight(handed)
+        XCTAssertEqual(flown[3], 1.3, accuracy: 0.001, "a unit in 640 ms")
     }
 
     /// A RUN LET GO FAR PAST ITS AXIS - parameters written so by the application - approaches its target in a

@@ -77,7 +77,7 @@ final class GTKZStackViewTests: XCTestCase {
     func testAPlacementRunStandsAndDrawsEachChildAsItSays() throws {
         try onUIThread {
             let clock = TestClock()
-            let placed = State(wrappedValue: 0.0, motion: .none)
+            let placed = State(wrappedValue: 0.0)
             let host = GTKRenderer.running(clock: clock) {
                 VStack {
                     MotionLayout(["back", "front"], parameters: placed.projectedValue) { name in
@@ -92,6 +92,7 @@ final class GTKZStackViewTests: XCTestCase {
 
                     Button("Place").onClicked { placed.wrappedValue = 1 }
                 }
+                .motionLaw(.none, for: placed.projectedValue)
             }
             let layout = try XCTUnwrap(host.views(GTKZStackView.self).first)
             let holders = host.views(GTKGridView.self)

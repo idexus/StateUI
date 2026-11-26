@@ -119,26 +119,6 @@ public final class State<Value> {
     var lender: AnyObject { storage }
 }
 
-extension State where Value: Walked {
-    /// State declared with its journey's law - how this value animates wherever it
-    /// is shown.
-    ///
-    ///     @State(motion: .spring()) private var lift = 1.0    // a spring, wherever it is shown
-    ///     @State(motion: .none) private var box = Rect.zero    // lands at once, wherever it is written
-    ///
-    /// The value's own law comes ahead of the application's and the
-    /// library's, and `$x.journey.setMotion(_:)` changes it later.
-    ///
-    /// - Parameters:
-    ///   - wrappedValue: what the state holds, and where the journey starts.
-    ///   - motion: the law the value animates under.
-    public convenience init(wrappedValue: @autoclosure @escaping () -> Value, motion: MotionLaw) {
-        self.init(making: wrappedValue)
-
-        storage.law = motion
-    }
-}
-
 extension State where Value: PersistentValue {
     /// State the application keeps: the same state, under a name, still there on
     /// the next launch.

@@ -142,7 +142,7 @@ private final class FingersClock: FrameClock {
 }
 
 private struct FingersPage: View {
-    @State(motion: .eased(.milliseconds(200), curve: .linear)) private var dial = Dial()
+    @State private var dial = Dial()
 
     var body: some View {
         MotionLayout([0, 1, 2, 3, 4], parameters: $dial) { Text("\($0)") } placements: { _, dial in
@@ -155,6 +155,7 @@ private struct FingersPage: View {
                 Interaction.value($dial.zoom, input: .magnification).range(1...2).snaps(.endpoints),
             ])
                 .release(.projected(.eased(.milliseconds(400)))))
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $dial)
     }
 }
 

@@ -33,7 +33,7 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
 
     /// Which layout stands: 0 the ring, 1 the grid - the one it opens on, in
     /// the middle - 2 the pile; handed on with `$`, never read in the body.
-    @State(motion: .eased(.milliseconds(700), curve: .cubicInOut)) private var arrangement = 1.0
+    @State private var arrangement = 1.0
 
     /// Whether the cards go between the layouts by a smooth curve rather than
     /// straight: read in the body.
@@ -79,6 +79,8 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
         }
         .rows(.fill, .automatic, .automatic, .automatic)
         .rowSpacing(10)
+        // THE LAW `arrangement` TRAVELS UNDER, wherever it is shown.
+        .motionLaw(.eased(.milliseconds(700), curve: .cubicInOut), for: $arrangement)
     }
 
     /// The cards: one arithmetic, asked at the keyframes alone.

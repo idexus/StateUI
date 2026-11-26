@@ -12,8 +12,6 @@ enum HandLayouts {
     static func hand(
         _ s: Session, clock: TestClock, phase: State<Double>, mirrored: Bool = false
     ) throws -> MountedElement {
-        // The parameters travel under their state's own motion.
-        try? phase.projectedValue.journey.setMotion(.eased(.milliseconds(300), curve: .linear))
         s.start(clock: clock) {
             VStack {
                 MotionLayout([0, 1, 2], parameters: phase.projectedValue) { _ in
@@ -31,6 +29,8 @@ enum HandLayouts {
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
             .layoutDirection(mirrored ? .rightToLeft : .inherited)
+            // The parameters travel under the law declared for them.
+            .motionLaw(.eased(.milliseconds(300), curve: .linear), for: phase.projectedValue)
         }
         s.frames(of: clock, until: 64)
         return try s.element(ofType: .motionLayout)
@@ -48,8 +48,6 @@ enum HandLayouts {
     /// element, once the room is told.
     @MainActor
     static func pan(_ s: Session, clock: TestClock, square: State<Square>) throws -> MountedElement {
-        // The parameters travel under their state's own motion.
-        try? square.projectedValue.journey.setMotion(.eased(.milliseconds(300), curve: .linear))
         s.start(clock: clock) {
             VStack {
                 MotionLayout([0, 1, 2], parameters: square.projectedValue) { _ in
@@ -68,6 +66,8 @@ enum HandLayouts {
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
+            // The parameters travel under the law declared for them.
+            .motionLaw(.eased(.milliseconds(300), curve: .linear), for: square.projectedValue)
         }
         s.frames(of: clock, until: 64)
         return try s.element(ofType: .motionLayout)
@@ -79,8 +79,6 @@ enum HandLayouts {
     static func fingers(
         _ s: Session, clock: TestClock, phase: State<Double>, input: InteractionInput
     ) throws -> MountedElement {
-        // The parameters travel under their state's own motion.
-        try? phase.projectedValue.journey.setMotion(.eased(.milliseconds(200), curve: .linear))
         s.start(clock: clock) {
             VStack {
                 MotionLayout([0, 1, 2], parameters: phase.projectedValue) { _ in
@@ -96,6 +94,8 @@ enum HandLayouts {
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
+            // The parameters travel under the law declared for them.
+            .motionLaw(.eased(.milliseconds(200), curve: .linear), for: phase.projectedValue)
         }
         s.frames(of: clock, until: 64)
         return try s.element(ofType: .motionLayout)

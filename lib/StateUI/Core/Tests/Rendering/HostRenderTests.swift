@@ -214,9 +214,10 @@ final class HostRenderTests: XCTestCase {
     }
 
     func testANativeHostReportsOnlyTheJourneyGroupsItWalked() throws {
-        let fade = State(wrappedValue: 0.0, motion: .eased(.milliseconds(400), curve: .linear))
+        let fade = State(wrappedValue: 0.0)
         let renders = Renders()
-        let patch = renders.render(Text("moving").opacity(fade.projectedValue).node)
+        let patch = renders.render(Text("moving").opacity(fade.projectedValue)
+            .motionLaw(.eased(.milliseconds(400), curve: .linear), for: fade.projectedValue).node)
 
         guard case .replace(let driven, _)? = patch.driven else {
             return XCTFail("expected the opacity state attachment")
@@ -249,9 +250,10 @@ final class HostRenderTests: XCTestCase {
     /// stands, and crosses on the next cycle. A snap's value stands against a
     /// frame the same way.
     func testAJourneyReportLeavesWhatTheProgramWroteSinceTheHostRead() throws {
-        let fade = State(wrappedValue: 0.0, motion: .eased(.milliseconds(400), curve: .linear))
+        let fade = State(wrappedValue: 0.0)
         let renders = Renders()
-        let patch = renders.render(Text("moving").opacity(fade.projectedValue).node)
+        let patch = renders.render(Text("moving").opacity(fade.projectedValue)
+            .motionLaw(.eased(.milliseconds(400), curve: .linear), for: fade.projectedValue).node)
 
         guard case .replace(let driven, _)? = patch.driven else {
             return XCTFail("expected the opacity state attachment")

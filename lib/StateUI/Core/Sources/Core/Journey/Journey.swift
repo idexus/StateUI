@@ -5,9 +5,9 @@
 /// The journey of a state - reached as `$fade.journey`: a handle to how the
 /// host shows the value between two destinations. This library's own.
 ///
-///     @State(motion: .spring()) private var fade = 1.0
+///     @State private var fade = 1.0
 ///
-///     Rectangle().opacity($fade)
+///     Rectangle().opacity($fade).motionLaw(.spring(), for: $fade)
 ///
 ///     fade = 0.2                                              // the destination: the box animates there
 ///     $fade.journey.move(to: 0.2, .eased(.milliseconds(400)))  // the same, under a motion of its own
@@ -54,37 +54,6 @@ public struct Journey<Value: Walked> {
 
         return storage.shownChannel?.sample?.typed(
             Value.self, at: Renderer.shared.board.frameTime)
-    }
-
-    /// The motion this value animates under wherever it is shown -
-    /// `@State(motion:)`'s, or the one `setMotion(_:)` gave; `.inherited` is the
-    /// application's. Nil for a state an engine of the application animates,
-    /// which takes none.
-    public var motion: MotionLaw? {
-        storage.engineAnimates ? nil : storage.law
-    }
-
-    /// Gives the value the motion its next destination travels under.
-    ///
-    ///     try $rotation.journey.setMotion(.spring())
-    ///
-    /// It starts nothing and bends nothing under way: a movement begun keeps
-    /// the motion it set out under.
-    ///
-    /// - Parameter motion: the motion, `.inherited` for the application's.
-    /// - Throws: `StateUIError.notPerformed` while an engine of the
-    ///   application animates the state - `engine(animating:)` - which
-    ///   takes no motion; nothing changes.
-    public func setMotion(_ motion: MotionLaw) throws {
-        guard HandlerRun.admits("a journey's motion") else { return }
-        guard !storage.engineAnimates else {
-            throw StateUIError.notPerformed(
-                act: "setMotion",
-                reason: "`\(storage.origin ?? "a state")` is animated by an engine - `engine(animating:)` - "
-                    + "and takes no motion")
-        }
-
-        storage.law = motion
     }
 
     /// Puts the value there at once: shown there, going nowhere, standing still.

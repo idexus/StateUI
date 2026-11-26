@@ -12,7 +12,6 @@ final class MotionLawsTests: XCTestCase {
     private let renders = Renders()
     private let slow = MotionLaw.eased(.milliseconds(900), curve: .linear)
     private let quick = MotionLaw.eased(.milliseconds(120), curve: .linear)
-    private let own = MotionLaw.spring(response: .milliseconds(300))
 
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
@@ -64,19 +63,18 @@ final class MotionLawsTests: XCTestCase {
         XCTAssertFalse(try laid(fade).landed, "it travels: no disagreement")
     }
 
-    /// THE STATE'S OWN MOTION IS THE FALLBACK: set while a law stands it changes nothing, and it is what the next
-    /// write travels under once the law's view is gone.
-    func testTheStatesOwnMotionShowsOnlyOnceTheLawIsGone() throws {
+    /// THE APPLICATION'S IS THE FALLBACK: the next write travels under the declared law while its view stands, and
+    /// under `.inherited` - the application's - once it is gone.
+    func testTheLawGoneTheNextWriteTravelsUnderTheApplications() throws {
         let fade = State(wrappedValue: 1.0)
         renders.render(page(fade, laws: [("law", slow)]))
 
-        try fade.projectedValue.journey.setMotion(own)
         fade.wrappedValue = 0
-        XCTAssertEqual(try laid(fade).motion, slow, "the law stands over it")
+        XCTAssertEqual(try laid(fade).motion, slow, "the law stands")
 
         renders.render(page(fade, laws: []))
         fade.wrappedValue = 1
-        XCTAssertEqual(try laid(fade).motion, own, "the law gone, the state's own")
+        XCTAssertEqual(try laid(fade).motion, .inherited, "the law gone, the application's")
     }
 
     // MARK: - Several places
@@ -152,10 +150,9 @@ final class MotionLawsTests: XCTestCase {
 
     // MARK: - A field beside its whole state
 
-    /// A LAW FOR A FIELD IS THAT NUMBER'S ALONE: the zoom travels under its own law, the turn under the state's.
+    /// A LAW FOR A FIELD IS THAT NUMBER'S ALONE: the zoom travels under its own law, the turn under the application's.
     func testALawForAFieldIsThatNumbersAlone() throws {
         let orbit = State(wrappedValue: Orbit())
-        try orbit.projectedValue.journey.setMotion(own)
         renders.render(table(orbit) { $0.motionLaw(quick, for: orbit.projectedValue.zoom) })
 
         orbit.wrappedValue.zoom = 2
@@ -163,7 +160,7 @@ final class MotionLawsTests: XCTestCase {
 
         _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
         orbit.wrappedValue.turn = 1
-        XCTAssertEqual(orbit.projectedValue.storage.journeyLanes?.motion, own, "no law names the turn")
+        XCTAssertEqual(orbit.projectedValue.storage.journeyLanes?.motion, .inherited, "no law names the turn")
     }
 
     /// A LAW ON THE WHOLE AND ANOTHER ON A FIELD DISAGREE ON THAT FIELD ALONE: the zoom lands at once and its
@@ -200,9 +197,9 @@ final class MotionLawsTests: XCTestCase {
     // MARK: - A conversion's result, an engine's state
 
     /// A LAW FOR A CONVERSION'S RESULT IS THE RESULT'S: the width worked out of the level travels under it as the
-    /// level is written, whatever the level's own motion.
+    /// level is written, whatever law the level travels under.
     func testALawForAConversionsResultIsTheResults() throws {
-        let level = State(wrappedValue: 0.0, motion: own)
+        let level = State(wrappedValue: 0.0)
         let width = level.projectedValue.convert { 80 + 200 * $0 }
         renders.render(stack([
             VStack { Rectangle().width(width) }.motionLaw(quick, for: width).node,
@@ -230,6 +227,21 @@ final class MotionLawsTests: XCTestCase {
 
         phase.wrappedValue = 1
         XCTAssertEqual(try laid(phase).motion, slow, "the law written on the layout")
+    }
+
+    /// A LAW STANDS ON THE STATE'S IMAGE FROM THE RENDER THAT DECLARES IT, before any write - the state first shown
+    /// in that render too - and a law changed reaches it as it settles: what a hand let go still comes to rest under.
+    func testALawStandsOnTheImageFromTheRenderThatDeclaresIt() throws {
+        let fade = State(wrappedValue: 1.0)
+        func page(_ law: MotionLaw) -> Node {
+            stack([Rectangle().opacity(fade.projectedValue).motionLaw(law, for: fade.projectedValue).node], id: "page")
+        }
+
+        renders.render(page(slow))
+        XCTAssertEqual(try laid(fade).motion, slow, "on the image before any write")
+
+        renders.render(page(.spring()))
+        XCTAssertEqual(try laid(fade).motion, .spring(), "a law changed reaches it")
     }
 
     // MARK: - What a declaration costs

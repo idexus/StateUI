@@ -4,7 +4,7 @@
 extension State.Storage where Value: Walked {
     /// The law the lanes `changed` travel to their destination under - every lane where none is named - and the
     /// lanes among them whose laws disagree, which land where they are sent. A lane goes by the law views
-    /// declare for it, `.motionLaw(_:for:)`, and where none does by the state's own law. A state an engine
+    /// declare for it, `.motionLaw(_:for:)`, and where none does by the application's. A state an engine
     /// animates takes no law: what the host is handed is the engine's.
     /// Design: docs/design/core/journeys.md#a-law-for-a-binding
     func travelling(_ changed: [Int] = []) -> (law: MotionLaw, landing: [Int]) {
@@ -14,19 +14,39 @@ extension State.Storage where Value: Walked {
         var laws: [MotionLaw] = []
         var landing: [Int] = []
         for lane in lanes {
-            switch declared(for: lane) {
-            case .conflict: landing.append(lane)
-            case .one(let motion): if !laws.contains(motion) { laws.append(motion) }
-            // A part of a state an engine animates is a source of its own, under its own law.
-            case .none, .animator: if !laws.contains(law) { laws.append(law) }
+            guard let law = law(on: lane) else {
+                landing.append(lane)
+                continue
             }
+            if !laws.contains(law) { laws.append(law) }
         }
         // The image holds one law a write: the host hears a state once a cycle.
         if laws.count > 1 {
             complain("One write of `\(origin ?? "a state")` moved numbers whose `.motionLaw(_:for:)` laws differ: they "
                 + "travel together under the first. Write them apart, a frame between, for each to go its own way.")
         }
-        return (laws.first ?? law, landing)
+        return (laws.first ?? .inherited, landing)
+    }
+
+    /// The law every lane goes by - what a hand let go still comes to rest under; nil where the lanes' laws differ
+    /// or disagree, or an engine animates the state.
+    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    func standingLaw() -> MotionLaw? {
+        guard !engineAnimates else { return nil }
+
+        let laws = (0..<max(Value.lanes, 1)).map(law(on:))
+        guard let first = laws.first, let law = first, laws.allSatisfy({ $0 == law }) else { return nil }
+        return law
+    }
+
+    /// The law the number on `lane` goes by; nil where the laws declared for it disagree.
+    private func law(on lane: Int) -> MotionLaw? {
+        switch declared(for: lane) {
+        case .conflict: nil
+        case .one(let motion): motion
+        // A part of a state an engine animates is a source of its own, under its own law.
+        case .none, .animator: .inherited
+        }
     }
 
     /// What the laws views declare for the number on `lane` come to: a field's source asks for its own part and

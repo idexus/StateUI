@@ -193,8 +193,6 @@ two destinations. It owns nothing and starts nothing:
 | Member | Meaning |
 | --- | --- |
 | `sample` | where the host shows the value on this frame - its place, the destination it is taken to, its speed - or `nil` while nothing shows the state |
-| `motion` | the motion this value travels under wherever it is shown; `nil` for a state an engine animates |
-| `setMotion(_:)` | give the value the motion its next destination travels under |
 | `move(to:_:)` | set a destination; the `MotionRun` it returns awaits how the movement ends |
 | `reach(_:)` | where a motion would carry the value on alone, at the speed it has; `nil` while nothing shows the state |
 | `stop()` | stop at the standing value |
@@ -275,19 +273,20 @@ waits stops waiting; the movement goes on. An unrelated body rebuild does not
 restart or cancel a movement: the motion channel belongs to the state and
 continues from its standing value and velocity. A motion passed to `move` is
 that move's alone: the next plain write, or a move that names no motion,
-travels under the value's own again.
+travels under the law declared for the binding again.
 
 ```swift
 struct Drawer: View {
-    @State(motion: .spring()) private var offset = 0.0
+    @State private var offset = 0.0
 
     var body: some View {
         Button("Open")
             .onClicked {
-                $offset.journey.move(to: 300, .eased(.milliseconds(2000)))
-                offset = 0   // on the value's own spring, not the two seconds
+                try $offset.motionChannel?.move(to: 300, .eased(.milliseconds(2000)))
+                offset = 0   // on the binding's spring, not the two seconds
             }
             .translationY($offset)
+            .motionLaw(.spring(), for: $offset)
     }
 }
 ```
@@ -303,8 +302,7 @@ For a state a host shows, the motion is chosen in this order:
 1. an explicit motion supplied to `move(to:_:)`;
 2. the law a view declares for the binding, `.motionLaw(_:for:)`
    ([one binding, one movement](#one-binding-one-movement));
-3. the state's own, from `@State(motion:)` or `journey.setMotion(_:)`;
-4. the application's motion, then `MotionLaw.standard`.
+3. the application's motion, then `MotionLaw.standard`.
 
 One state is one host motion channel, and the channel is every receiver's:
 each control and driven property attached to it shows the same standing value,
@@ -354,7 +352,7 @@ for it.
 | --- | --- |
 | declared in several places with the same motion - two windows of one scene | they agree, and nothing is cut short as a place comes or goes |
 | declared with different motions | said once, naming the places; the state's writes land at once, a movement of it answers `.notStarted(.conflictingMotion)`, and `move(to:_:)` with `.none` still puts it there. As the disagreement arises a movement under way ends `.superseded`, its target put |
-| its last place gone | the next destination travels under the state's own motion, then the application's |
+| its last place gone | the next destination travels under the application's |
 | for a field, `for: $table.zoom` | that number's alone, beside the law of the whole `$table`; where the two differ the field's writes land at once and the others travel under the whole state's |
 | for a conversion's result, `for: barWidth` | the result's: it travels under it as its sources are written |
 

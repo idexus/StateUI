@@ -22,13 +22,13 @@ public struct MultiBinding<Out: StateValue, Sources> {
 
     /// The derived state: one object per line that wrote a conversion, kept on the
     /// first source, its destination worked out by the conversions' graph.
-    func made(at key: PathNumber, motion: MotionLaw, _ read: @escaping () -> Out) -> Binding<Out> {
+    func made(at key: PathNumber, _ read: @escaping () -> Out) -> Binding<Out> {
         // Every source stands while the bindings `values` reads hold it.
         let parts = reaches.compactMap { $0() }
         let derived = parts[0].derived(Out.self, at: key) { ConversionEvaluation.run(read) }
         let conversion = derived.conversion ?? Conversion()
 
-        conversion.declare(derived, from: reaches, upstream: parts.compactMap(\.conversion), motion: motion) { read() }
+        conversion.declare(derived, from: reaches, upstream: parts.compactMap(\.conversion)) { read() }
 
         return Binding<Out>(over: derived)
     }
@@ -231,7 +231,6 @@ extension MultiBinding {
     ///
     /// - Parameters:
     ///   - transform: the derived value, from each source in turn.
-    ///   - motion: how the result travels where a host shows it; the application's unless said.
     ///   - file: where the conversion is written - which, with the line, is
     ///     what keeps the derived state one object across renders.
     ///   - line: the same.
@@ -239,14 +238,13 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B>(
         _ transform: @escaping (A, B) -> Out,
-        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
     ) -> Binding<Out> where Sources == (A, B) {
         let values = values
 
-        return made(at: PathNumber(file: file, line: line, column: column), motion: motion) {
+        return made(at: PathNumber(file: file, line: line, column: column)) {
             let read = values()
 
             return transform(read.0, read.1)
@@ -263,7 +261,6 @@ extension MultiBinding {
     /// - Parameters:
     ///   - transform: the derived value, from each source in turn.
     ///   - back: both sources' values, from a reported derived one.
-    ///   - motion: how the result travels where a host shows it; the application's unless said.
     ///   - file: where the conversion is written - which, with the line, is
     ///     what keeps the derived state one object across renders.
     ///   - line: the same.
@@ -272,12 +269,11 @@ extension MultiBinding {
     public func convert<A: StateValue, B: StateValue>(
         _ transform: @escaping (A, B) -> Out,
         back: @escaping (Out) -> (A, B),
-        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
     ) -> Binding<Out> where Sources == (A, B) {
-        let converted = convert(transform, motion: motion, file: file, line: line, column: column)
+        let converted = convert(transform, file: file, line: line, column: column)
         let reaches = reaches
 
         // A write into the result goes back to both states `multi` was handed, each in its own type.
@@ -297,7 +293,6 @@ extension MultiBinding {
     ///
     /// - Parameters:
     ///   - transform: the derived value, from each source in turn.
-    ///   - motion: how the result travels where a host shows it; the application's unless said.
     ///   - file: where the conversion is written - which, with the line, is
     ///     what keeps the derived state one object across renders.
     ///   - line: the same.
@@ -305,14 +300,13 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C>(
         _ transform: @escaping (A, B, C) -> Out,
-        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
     ) -> Binding<Out> where Sources == (A, B, C) {
         let values = values
 
-        return made(at: PathNumber(file: file, line: line, column: column), motion: motion) {
+        return made(at: PathNumber(file: file, line: line, column: column)) {
             let read = values()
 
             return transform(read.0, read.1, read.2)
@@ -324,7 +318,6 @@ extension MultiBinding {
     ///
     /// - Parameters:
     ///   - transform: the derived value, from each source in turn.
-    ///   - motion: how the result travels where a host shows it; the application's unless said.
     ///   - file: where the conversion is written - which, with the line, is
     ///     what keeps the derived state one object across renders.
     ///   - line: the same.
@@ -332,14 +325,13 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D>(
         _ transform: @escaping (A, B, C, D) -> Out,
-        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
     ) -> Binding<Out> where Sources == (A, B, C, D) {
         let values = values
 
-        return made(at: PathNumber(file: file, line: line, column: column), motion: motion) {
+        return made(at: PathNumber(file: file, line: line, column: column)) {
             let read = values()
 
             return transform(read.0, read.1, read.2, read.3)
@@ -351,7 +343,6 @@ extension MultiBinding {
     ///
     /// - Parameters:
     ///   - transform: the derived value, from each source in turn.
-    ///   - motion: how the result travels where a host shows it; the application's unless said.
     ///   - file: where the conversion is written - which, with the line, is
     ///     what keeps the derived state one object across renders.
     ///   - line: the same.
@@ -359,14 +350,13 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E>(
         _ transform: @escaping (A, B, C, D, E) -> Out,
-        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
     ) -> Binding<Out> where Sources == (A, B, C, D, E) {
         let values = values
 
-        return made(at: PathNumber(file: file, line: line, column: column), motion: motion) {
+        return made(at: PathNumber(file: file, line: line, column: column)) {
             let read = values()
 
             return transform(read.0, read.1, read.2, read.3, read.4)
@@ -378,7 +368,6 @@ extension MultiBinding {
     ///
     /// - Parameters:
     ///   - transform: the derived value, from each source in turn.
-    ///   - motion: how the result travels where a host shows it; the application's unless said.
     ///   - file: where the conversion is written - which, with the line, is
     ///     what keeps the derived state one object across renders.
     ///   - line: the same.
@@ -386,14 +375,13 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E, F>(
         _ transform: @escaping (A, B, C, D, E, F) -> Out,
-        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
     ) -> Binding<Out> where Sources == (A, B, C, D, E, F) {
         let values = values
 
-        return made(at: PathNumber(file: file, line: line, column: column), motion: motion) {
+        return made(at: PathNumber(file: file, line: line, column: column)) {
             let read = values()
 
             return transform(read.0, read.1, read.2, read.3, read.4, read.5)
@@ -405,7 +393,6 @@ extension MultiBinding {
     ///
     /// - Parameters:
     ///   - transform: the derived value, from each source in turn.
-    ///   - motion: how the result travels where a host shows it; the application's unless said.
     ///   - file: where the conversion is written - which, with the line, is
     ///     what keeps the derived state one object across renders.
     ///   - line: the same.
@@ -413,14 +400,13 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E, F, G>(
         _ transform: @escaping (A, B, C, D, E, F, G) -> Out,
-        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
     ) -> Binding<Out> where Sources == (A, B, C, D, E, F, G) {
         let values = values
 
-        return made(at: PathNumber(file: file, line: line, column: column), motion: motion) {
+        return made(at: PathNumber(file: file, line: line, column: column)) {
             let read = values()
 
             return transform(read.0, read.1, read.2, read.3, read.4, read.5, read.6)
@@ -432,7 +418,6 @@ extension MultiBinding {
     ///
     /// - Parameters:
     ///   - transform: the derived value, from each source in turn.
-    ///   - motion: how the result travels where a host shows it; the application's unless said.
     ///   - file: where the conversion is written - which, with the line, is
     ///     what keeps the derived state one object across renders.
     ///   - line: the same.
@@ -440,14 +425,13 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E, F, G, H>(
         _ transform: @escaping (A, B, C, D, E, F, G, H) -> Out,
-        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
     ) -> Binding<Out> where Sources == (A, B, C, D, E, F, G, H) {
         let values = values
 
-        return made(at: PathNumber(file: file, line: line, column: column), motion: motion) {
+        return made(at: PathNumber(file: file, line: line, column: column)) {
             let read = values()
 
             return transform(read.0, read.1, read.2, read.3, read.4, read.5, read.6, read.7)
@@ -459,7 +443,6 @@ extension MultiBinding {
     ///
     /// - Parameters:
     ///   - transform: the derived value, from each source in turn.
-    ///   - motion: how the result travels where a host shows it; the application's unless said.
     ///   - file: where the conversion is written - which, with the line, is
     ///     what keeps the derived state one object across renders.
     ///   - line: the same.
@@ -467,14 +450,13 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E, F, G, H, I>(
         _ transform: @escaping (A, B, C, D, E, F, G, H, I) -> Out,
-        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
     ) -> Binding<Out> where Sources == (A, B, C, D, E, F, G, H, I) {
         let values = values
 
-        return made(at: PathNumber(file: file, line: line, column: column), motion: motion) {
+        return made(at: PathNumber(file: file, line: line, column: column)) {
             let read = values()
 
             return transform(read.0, read.1, read.2, read.3, read.4, read.5, read.6, read.7, read.8)
@@ -486,7 +468,6 @@ extension MultiBinding {
     ///
     /// - Parameters:
     ///   - transform: the derived value, from each source in turn.
-    ///   - motion: how the result travels where a host shows it; the application's unless said.
     ///   - file: where the conversion is written - which, with the line, is
     ///     what keeps the derived state one object across renders.
     ///   - line: the same.
@@ -494,14 +475,13 @@ extension MultiBinding {
     /// - Returns: the derived state, to hand on.
     public func convert<A, B, C, D, E, F, G, H, I, J>(
         _ transform: @escaping (A, B, C, D, E, F, G, H, I, J) -> Out,
-        motion: MotionLaw = .inherited,
         file: StaticString = #fileID,
         line: UInt = #line,
         column: UInt = #column
     ) -> Binding<Out> where Sources == (A, B, C, D, E, F, G, H, I, J) {
         let values = values
 
-        return made(at: PathNumber(file: file, line: line, column: column), motion: motion) {
+        return made(at: PathNumber(file: file, line: line, column: column)) {
             let read = values()
 
             return transform(read.0, read.1, read.2, read.3, read.4, read.5, read.6, read.7, read.8, read.9)

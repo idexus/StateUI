@@ -75,7 +75,6 @@ final class LayoutBench {
     /// What the layout last answered its host: each view's place, its body, and where a change measures its way to.
     var answer: HostLayoutAnswer { program?.answered() ?? HostLayoutAnswer() }
 
-
     /// Says the layout its room, as the host does when its toolkit lays it out anew.
     func room(_ width: Double, _ height: Double) {
         program?.layOut(width, height)
@@ -202,16 +201,6 @@ final class LayoutBench {
         cycle()
 
         return (patch, placed)
-    }
-}
-
-extension State where Value: Walked {
-    /// The state's binding, the state moving under `motion` from now on: how a test gives a layout's parameters
-    /// their law, which is their state's own.
-    @MainActor
-    func traveling(_ motion: MotionLaw) -> Binding<Value> {
-        try? projectedValue.journey.setMotion(motion)
-        return projectedValue
     }
 }
 

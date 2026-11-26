@@ -337,7 +337,7 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Rectangle().fill(.red)"#),
         Road(
             name: "an engine said by a motion",
-            closed: #"_ = State(wrappedValue: 0.0, motion: .custom)"#,
+            closed: #"_ = Rectangle().opacity(0.5).motionLaw(.custom)"#,
             open: #"_ = Rectangle().engine(animating: State(wrappedValue: 0.0).projectedValue) { _, m in m.finish(); return .wait }"#),
         Road(
             name: "a purpose value given by a modifier",

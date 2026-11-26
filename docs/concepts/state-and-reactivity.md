@@ -607,18 +607,20 @@ VStack {
 ```
 
 The result is a state of its own. Shown by a host it has its own motion
-channel, and travels under `motion:` - the application's unless said -
-whatever its sources travel under:
+channel, and travels under the law declared for it, `.motionLaw(_:for:)` - the
+application's unless said - whatever its sources travel under:
 
 ```swift
 @State var columns = 2.0
 @State var cellWidth = 80.0
 
+let width = Binding<Double>.multi($columns, $cellWidth).convert { $0 * $1 }
+
 Rectangle()
     .fill(.cornflowerBlue)
     .height(40)
-    .width(Binding<Double>.multi($columns, $cellWidth)
-        .convert({ $0 * $1 }, motion: .spring()))
+    .width(width)
+    .motionLaw(.spring(), for: width)
 ```
 
 Writing both sources in one handler works the result out once, from both, and
@@ -669,7 +671,6 @@ immediately holds the destination:
 | Member | Meaning |
 | --- | --- |
 | `journey.sample` | where the host shows the value on this frame, the destination it is taken to and its speed; `nil` while nothing shows the state |
-| `journey.motion`, `setMotion(_:)` | the motion used wherever this state is shown |
 | `move(to:_:)` | set a destination; `result()` awaits how the movement ended |
 | `stop()` | settle an active animation at its current presentation |
 | `snap(to:)` | set presentation, destination, and zero velocity together |

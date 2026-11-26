@@ -262,7 +262,6 @@ nothing.
 | Journey member | Meaning |
 | --- | --- |
 | `sample` | where the host shows the value on this frame, where it is taking it and how fast; `nil` while nothing shows the state |
-| `motion`, `setMotion(_:)` | the motion this state travels under wherever it is shown |
 | `move(to:_:)` | set a destination; the `MotionRun` it answers awaits how the movement ends |
 | `reach(_:)` | where a motion alone would carry the value on from where it stands |
 | `stop()` | end the active animation where it currently stands |
@@ -336,8 +335,8 @@ There are three movement laws:
   is sent, within its longest - a throw.
 
 `MotionLaw.none` snaps. `MotionLaw.inherited` on a described property resolves
-through the element, then the application, then `MotionLaw.standard`. A motion on
-`@State(motion:)`, or given by `journey.setMotion(_:)`, belongs to that value:
+through the element, then the application, then `MotionLaw.standard`. A law
+declared for a binding, `.motionLaw(_:for:)`, belongs to the state it lends:
 it is what the state's channel travels under whatever shows it, and no
 element showing the state decides it. `.motionLaw(_:_:)` can override semantic groups such as opacity, size,
 place, transform, spacing, and text. Layout placement uses `HostLayoutMotion`

@@ -52,8 +52,8 @@ final class InteractionSessionsTests: XCTestCase {
     /// points a unit, resting on each whole one.
     private func layout(
         _ orbit: State<Orbit>, tilts: Bool = true, policy: InteractionProgramWrites = .interrupt
-    ) -> MotionLayout<[Int], Int, Orbit> {
-        let moved = orbit.traveling(linear)
+    ) -> some View {
+        let moved = orbit.projectedValue
         var values = [
             Interaction.value(moved.turn, input: .translation(.horizontal, unit: .points(100)))
                 .range(0...4).snaps(.every(1)),
@@ -67,6 +67,7 @@ final class InteractionSessionsTests: XCTestCase {
             [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
         .interaction(.simultaneous(values).release(.nearest(linear)).programWrites(policy))
+        .motionLaw(linear, for: moved)
     }
 
     /// ONE HAND A NUMBER, across every view: a second view's hand on a number another holds moves nothing of it,
@@ -127,7 +128,7 @@ final class InteractionSessionsTests: XCTestCase {
     /// and turn - a light table's Closer - and the turn goes on under them; the size is the program's until they lift.
     func testAWriteOfOneNumberTwoFingersHoldLeavesThemTheOther() throws {
         let orbit = State(wrappedValue: Orbit(turn: 1, tilt: 0))
-        let moved = orbit.traveling(linear)
+        let moved = orbit.projectedValue
         bench.laid {
             MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
@@ -136,6 +137,7 @@ final class InteractionSessionsTests: XCTestCase {
                 .value(moved.turn, input: .magnification).range(0.5...4),
                 .value(moved.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
             ]).release(.nearest(self.linear)))
+            .motionLaw(self.linear, for: moved)
             .node
         }
         let (layout, runtime) = (try XCTUnwrap(bench.layout), try XCTUnwrap(bench.runtime))
@@ -161,7 +163,7 @@ final class InteractionSessionsTests: XCTestCase {
     /// their own number from their first report, a beginning heard or not.
     func testAWriteTakingAHandsNumberLeavesTwoFingersTheirs() throws {
         let orbit = State(wrappedValue: Orbit())
-        let moved = orbit.traveling(linear)
+        let moved = orbit.projectedValue
         bench.laid {
             MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
@@ -170,6 +172,7 @@ final class InteractionSessionsTests: XCTestCase {
                 .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4),
                 .value(moved.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
             ]).release(.nearest(self.linear)))
+            .motionLaw(self.linear, for: moved)
             .node
         }
         let runtime = try XCTUnwrap(bench.runtime)
@@ -212,8 +215,8 @@ final class InteractionSessionsTests: XCTestCase {
     }
 
     /// A view the hand turns across and two fingers tilt: a light table's pan and pinch.
-    private func table(_ orbit: State<Orbit>) -> MotionLayout<[Int], Int, Orbit> {
-        let moved = orbit.traveling(linear)
+    private func table(_ orbit: State<Orbit>) -> some View {
+        let moved = orbit.projectedValue
         return MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
             [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
@@ -221,6 +224,7 @@ final class InteractionSessionsTests: XCTestCase {
             .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4),
             .value(moved.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
         ]).release(.nearest(linear)))
+        .motionLaw(linear, for: moved)
     }
 
     /// A WRITE OF WHAT TWO FINGERS MOVE LEAVES ONE FINGER ITS OWN: a finger turning the table while the program
@@ -344,7 +348,10 @@ final class InteractionSessionsTests: XCTestCase {
     // MARK: - On any view
 
     /// A panel a hand drags across between three snaps, its place the state itself.
-    private func panel(_ offset: State<Double>, release: InteractionRelease = .nearest(.eased(.milliseconds(160), curve: .linear))) -> Node {
+    private func panel(
+        _ offset: State<Double>, release: InteractionRelease = .nearest(.eased(.milliseconds(160), curve: .linear)),
+        law: MotionLaw = .inherited
+    ) -> Node {
         Rectangle()
             .width(100)
             .height(80)
@@ -352,6 +359,7 @@ final class InteractionSessionsTests: XCTestCase {
             .interaction(
                 .value(offset.projectedValue, input: .translation(.horizontal))
                     .range(0...240).snaps([120]).release(release))
+            .motionLaw(law, for: offset.projectedValue)
             .node
     }
 
@@ -458,8 +466,7 @@ final class InteractionSessionsTests: XCTestCase {
     /// panel is taken where it is shown, and let go it comes onto a snap from there.
     func testAProgramsJourneyIsCaughtByTheHandOnAnyView() throws {
         let offset = State(wrappedValue: 0.0)
-        _ = offset.traveling(.eased(.milliseconds(320), curve: .linear))
-        bench.mounted { self.panel(offset) }
+        bench.mounted { self.panel(offset, law: .eased(.milliseconds(320), curve: .linear)) }
         let panel = try XCTUnwrap(bench.element(.rectangle))
 
         offset.wrappedValue = 240

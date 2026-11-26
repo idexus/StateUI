@@ -160,7 +160,7 @@ final class LayoutHandParametersTests: XCTestCase {
         _ orbit: State<Orbit>, handed: Handed? = nil, range: ClosedRange<Double>, snaps: AxisValues = .every(1)
     ) -> () -> Node {
         {
-            MotionLayout([1], parameters: orbit.traveling(.eased(.milliseconds(320), curve: .linear))) { Text("\($0)") } placements: { _, phase in
+            MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, phase in
                 handed?.phases.append(phase)
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
@@ -168,6 +168,7 @@ final class LayoutHandParametersTests: XCTestCase {
                 .value(orbit.projectedValue.turn, input: .translation(.horizontal, unit: .points(100)))
                     .reversed(true).range(range).snaps(snaps)
                     .release(.projected(.eased(.milliseconds(400)))))
+            .motionLaw(.eased(.milliseconds(320), curve: .linear), for: orbit.projectedValue)
             .node
         }
     }

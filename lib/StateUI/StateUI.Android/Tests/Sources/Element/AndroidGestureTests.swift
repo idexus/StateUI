@@ -296,7 +296,7 @@ final class AndroidGestureTests: XCTestCase {
     /// finger put down on the card and dragged along the run is the layout's - and no tap of the card.
     func testAHandOnACardThatAnswersATapMovesTheRun() throws {
         try onMainActor {
-            let turn = State(wrappedValue: 0.0, motion: .none)
+            let turn = State(wrappedValue: 0.0)
             let tapped = Received<Int>()
             let host = AndroidRenderer.running {
                 MotionLayout([0, 1, 2, 3], parameters: turn.projectedValue) { card in
@@ -310,6 +310,7 @@ final class AndroidGestureTests: XCTestCase {
                     .value(turn.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).snaps(.every(1))
                         .release(.projected(.eased(.milliseconds(400)))))
                 .height(100)
+                .motionLaw(.none, for: turn.projectedValue)
             }
             host.layOut()
             let layout = try XCTUnwrap(host.views(AndroidZStackView.self).first)
@@ -370,7 +371,7 @@ final class AndroidGestureTests: XCTestCase {
     /// called off in the scroller's parts as the hand takes it is no end of the hand.
     func testAHandOnAScrollerStaysTakenAsItMoves() throws {
         try onMainActor {
-            let offset = State(wrappedValue: 0.0, motion: .none)
+            let offset = State(wrappedValue: 0.0)
             let host = AndroidRenderer.running {
                 ScrollView {
                     Rectangle()
@@ -382,6 +383,7 @@ final class AndroidGestureTests: XCTestCase {
                 .height(100)
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
+                .motionLaw(.none, for: offset.projectedValue)
             }
             host.layOut()
             let scroller = try XCTUnwrap(host.views(AndroidScrollView.self).first)

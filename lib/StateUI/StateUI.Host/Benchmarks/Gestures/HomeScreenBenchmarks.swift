@@ -42,7 +42,7 @@ private struct HomeApplication: Application {
 /// The icons, a board of twenty in four columns a board, the held one lifted by its own state.
 private struct HomeBoard: View {
     @State private var icons = (0..<48).map { "Icon \($0)" }
-    @State(motion: .spring(response: .milliseconds(380), damping: 0.86)) private var board = 0.0
+    @State private var board = 0.0
 
     var body: some View {
         let count = icons.count
@@ -59,6 +59,7 @@ private struct HomeBoard: View {
             guard drag.phase == .changed else { return }
             move(drag.id, to: Self.slot(at: drag.at, in: drag.room, board: board))
         }
+        .motionLaw(.spring(response: .milliseconds(380), damping: 0.86), for: $board)
     }
 
     private func move(_ icon: String, to slot: Int) {

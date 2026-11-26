@@ -98,8 +98,8 @@ public final class ApplicationSession {
     /// A color animates to its new color, a view that grew to its new size.
     /// `.none` turns animation off everywhere, for an application that draws
     /// its own. A view overrides it with `.motionLaw(_:)`, a state with
-    /// `@State(motion:)`, and one write with `$state.journey.snap(to:)` or
-    /// `$state.journey.move(to:_:)`.
+    /// `.motionLaw(_:for:)`, and one movement with
+    /// `$state.motionChannel?.move(to:_:)`.
     @State public var motionLaw: MotionLaw = .standard
 
     /// A fresh instance, for providing a fake to one branch with

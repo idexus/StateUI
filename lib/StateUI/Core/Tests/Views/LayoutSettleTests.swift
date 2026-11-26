@@ -25,11 +25,12 @@ final class LayoutSettleTests: XCTestCase {
     /// Views a hundred apart a unit of the phase, telling `told` each rest.
     private func tree(_ phase: State<Double>, _ items: State<[Int]>, _ told: Told) -> Node {
         let count = items.wrappedValue.count
-        return MotionLayout(items.wrappedValue, parameters: phase.traveling(.eased(.milliseconds(160)))) { Text("\($0)") } placements: { _, at in
+        return MotionLayout(items.wrappedValue, parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
             (0..<count).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
         }
         .layoutBodies(.onChange(response: .milliseconds(160)))
         .onSettled { told.phases.append($0) }
+        .motionLaw(.eased(.milliseconds(160)), for: phase.projectedValue)
         .node
     }
 
@@ -39,7 +40,7 @@ final class LayoutSettleTests: XCTestCase {
         let (phase, renders) = (State(wrappedValue: 0.0), Renders())
         var heard: [Int] = []
         func built() -> Node {
-            MotionLayout([0, 1, 2, 3], parameters: phase.traveling(.eased(.milliseconds(160)))) { Text("\($0)") } placements: { _, at in
+            MotionLayout([0, 1, 2, 3], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<4).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             .onSettled(policy: .ignoreWhileRunning) { _ in
@@ -47,6 +48,7 @@ final class LayoutSettleTests: XCTestCase {
                 try await Task.sleep(for: .seconds(60))
             }
             .onSettled(policy: .ignoreWhileRunning) { _ in heard.append(2) }
+            .motionLaw(.eased(.milliseconds(160)), for: phase.projectedValue)
             .node
         }
         _ = bench.laid(renders, built)
@@ -64,12 +66,12 @@ final class LayoutSettleTests: XCTestCase {
         let (phase, hears, renders) = (State(wrappedValue: 0.0), State(true), Renders())
         let gate = Gate(.ignoreWhileRunning)
         func built() -> Node {
-            let layout = MotionLayout([0, 1, 2, 3], parameters: phase.traveling(.eased(.milliseconds(160)))) { Text("\($0)") } placements: { _, at in
+            let layout = MotionLayout([0, 1, 2, 3], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<4).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             return (hears.wrappedValue
                 ? layout.onSettled(gate: gate) { _ in try await Task.sleep(for: .seconds(60)) }
-                : layout).node
+                : layout).motionLaw(.eased(.milliseconds(160)), for: phase.projectedValue).node
         }
         _ = bench.laid(renders, built)
 
@@ -90,11 +92,12 @@ final class LayoutSettleTests: XCTestCase {
     func testEveryHandlerOfTheRestRunsInWritingOrder() async {
         let (phase, told, renders) = (State(wrappedValue: 0.0), Told(), Renders())
         func built() -> Node {
-            MotionLayout([0, 1, 2, 3], parameters: phase.traveling(.eased(.milliseconds(160)))) { Text("\($0)") } placements: { _, at in
+            MotionLayout([0, 1, 2, 3], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<4).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             .onSettled { told.phases.append($0) }
             .onSettled { told.phases.append($0 + 10) }
+            .motionLaw(.eased(.milliseconds(160)), for: phase.projectedValue)
             .node
         }
         _ = bench.laid(renders, built)

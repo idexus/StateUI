@@ -306,8 +306,8 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 
 - **`Journey`** is `$x.journey`, a handle that holds no value: its `sample`
   (a **`JourneySample`**: where the host shows the value, the destination it
-  is taken to, its speed and the frame's time), its `motion` and
-  `setMotion(_:)`, with `move(to:_:)`, `stop()`, `snap(to:)` and `reach(_:)`.
+  is taken to, its speed and the frame's time), with `move(to:_:)`, `stop()`,
+  `snap(to:)` and `reach(_:)`.
   *Application.* ([The journey lanes](../design/core/journeys.md#the-journey-lanes),
   [the sample](../design/core/journeys.md#the-sample);
   [a state and its journey](../concepts/motion-and-journeys.md#a-state-and-its-journey))

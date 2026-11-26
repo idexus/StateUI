@@ -21,14 +21,13 @@ final class JourneyTests: XCTestCase {
         Renderer.shared.clearStates()
     }
 
-    /// A HANDLE AND NOTHING MORE: a state declared as a plain number has a journey, which says its motion and has
-    /// no sample while nothing shows the state.
+    /// A HANDLE AND NOTHING MORE: a state declared as a plain number has a journey, which has no sample while
+    /// nothing shows the state.
     func testEveryWalkedStateHasAJourney() {
         let rotation = State(wrappedValue: 2.0)
         let journey = rotation.projectedValue.journey
 
         XCTAssertNil(journey.sample, "nothing shows it")
-        XCTAssertEqual(journey.motion, .inherited, "the application's, until said")
         XCTAssertFalse(rotation.storage.carried, "reading the handle carried nothing")
     }
 
@@ -161,11 +160,14 @@ final class JourneyTests: XCTestCase {
         XCTAssertEqual(image.sealed.count, 2, "each movement a crossing of its own")
     }
 
-    /// A LAW GIVEN TO A MOVE IS THAT MOVE'S ALONE: the value travels under it, its own law standing, and the next
-    /// write that names no law - an assignment, or a move without one - travels under the value's own again.
+    /// A LAW GIVEN TO A MOVE IS THAT MOVE'S ALONE: the value travels under it, the law declared for it standing,
+    /// and the next write that names no law - an assignment, or a move without one - travels under the declared
+    /// law again.
     func testALawGivenToAMoveIsThatMovesAlone() throws {
-        let offset = State(wrappedValue: Point(x: 0, y: 0), motion: .spring())
-        Renders().render(ScrollView { Text("a") }.scrollOffset(offset.projectedValue).node)
+        let offset = State(wrappedValue: Point(x: 0, y: 0))
+        let renders = Renders()
+        renders.render(ScrollView { Text("a") }.scrollOffset(offset.projectedValue)
+            .motionLaw(.spring(), for: offset.projectedValue).node)
         let image = try XCTUnwrap(offset.storage.walkedImage())
         let slow = MotionLaw.eased(.milliseconds(2000))
         var now = 0.0
@@ -177,60 +179,42 @@ final class JourneyTests: XCTestCase {
 
         offset.projectedValue.journey.move(to: Point(x: 0, y: 5), slow)
         XCTAssertEqual(crossing(), slow, "the move travels under the law it was given")
-        XCTAssertEqual(offset.projectedValue.journey.motion, .spring(), "the value's own law stands")
 
         offset.wrappedValue = Point(x: 0, y: 0)
-        XCTAssertEqual(crossing(), .spring(), "an assignment travels under the value's own")
+        XCTAssertEqual(crossing(), .spring(), "an assignment travels under the declared law")
 
         offset.projectedValue.journey.move(to: Point(x: 0, y: 5), slow)
         offset.projectedValue.journey.move(to: Point(x: 0, y: 1))
         XCTAssertEqual(crossing(), .spring(), "and so does a move that names none")
+        _ = renders
     }
 
-    /// THE LAW RIDES THE VALUE, not the view showing it. `.motionLaw(_:)` on an
-    /// element says how everything that element does travels; `@State(motion:)`
-    /// says how THIS value travels wherever it is shown, and it survives on the
-    /// image like every other lane.
-    func testAValueCarriesItsOwnLaw() {
-        let stated = State(wrappedValue: 0.0, motion: .spring())
-        let plain = State(wrappedValue: 0.0)
-
-        XCTAssertEqual(stated.projectedValue.journey.motion, .spring(), "the law is the value's own")
-        XCTAssertEqual(plain.projectedValue.journey.motion, .inherited, "the element's, until said")
-
-        stated.wrappedValue = 10
-        XCTAssertEqual(stated.projectedValue.journey.motion, .spring(), "and sending it kept the law")
-
-        XCTAssertNoThrow(try plain.projectedValue.journey.setMotion(.eased(.milliseconds(90), curve: .linear)))
-        XCTAssertEqual(plain.projectedValue.journey.motion, .eased(.milliseconds(90), curve: .linear), "written later, it is the value's too")
-    }
-
-    /// A motion given to a move of a state nothing shows goes with the move, which made no movement: the value's
-    /// own motion stands.
+    /// A motion given to a move of a state nothing shows goes with the move, which made no movement.
     func testAMotionGivenToAMoveOfAStateNothingShowsGoesWithIt() {
         let fade = State(wrappedValue: 1.0)
 
         let run = fade.projectedValue.journey.move(to: 0, .eased(.milliseconds(400), curve: .cubicIn))
 
         XCTAssertEqual(run.outcome, .notStarted(.noReceiver))
-        XCTAssertEqual(fade.projectedValue.journey.motion, .inherited, "the value's own motion")
     }
 
     /// `.none` given to a move is the law that does not move, never "no law given": the value travels under it, not
-    /// under its own.
+    /// under the one declared for it.
     func testAMoveGivenNoMotionTravelsUnderNone() throws {
-        let offset = State(wrappedValue: Point(x: 0, y: 0), motion: .spring())
-        Renders().render(ScrollView { Text("a") }.scrollOffset(offset.projectedValue).node)
+        let offset = State(wrappedValue: Point(x: 0, y: 0))
+        let renders = Renders()
+        renders.render(ScrollView { Text("a") }.scrollOffset(offset.projectedValue)
+            .motionLaw(.spring(), for: offset.projectedValue).node)
         let image = try XCTUnwrap(offset.storage.walkedImage())
 
         offset.projectedValue.journey.move(to: Point(x: 0, y: 5), .none)
         Renderer.shared.board.cycle(now: 16, reducesMotion: false)
 
         XCTAssertEqual(law(crossing: image), MotionLaw.none, "the law it was given, `.none`")
-        XCTAssertEqual(offset.projectedValue.journey.motion, .spring(), "the value's own standing")
+        _ = renders
     }
 
-    /// THE VALUE'S OWN LAW OVERRIDES THE ELEMENT'S, per property. `.inherited`
+    /// A LAW ON THE IMAGE OVERRIDES THE ELEMENT'S, per property. `.inherited`
     /// is a REQUEST - the crossing answers it with whatever the element
     /// resolved - and anything else is an answer already given, which the
     /// crossing leaves alone. So a color driven from one value can travel the
@@ -250,27 +234,6 @@ final class JourneyTests: XCTestCase {
                        "`.inherited` is answered by the element's law")
         XCTAssertEqual(law(crossing: stated), .spring(),
                        "a law the value states is left alone")
-    }
-
-    /// A law said at the DECLARATION is on the image from birth - in the
-    /// published bytes, so the very first crossing reads it - where one written
-    /// afterwards is a write outside a cycle and waits to be latched. Leaving
-    /// it out means `.inherited`, which the element answers.
-    func testALawStatedAtTheDeclarationIsOnTheImageFromBirth() throws {
-        let plain = State(wrappedValue: 0.0)
-        let stated = State(wrappedValue: 0.0, motion: .spring())
-
-        let images = try [plain, stated].map { try XCTUnwrap($0.projectedValue.journeyImage) }
-
-        for image in images {
-            image.door = .property
-            image.inherited = .eased(.milliseconds(200))
-        }
-
-        XCTAssertEqual(law(crossing: images[0]), .eased(.milliseconds(200)),
-                       "leaving it out means the element's")
-        XCTAssertEqual(law(crossing: images[1]), .spring(),
-                       "and a stated law is read before any cycle has run")
     }
 
     /// A HOST'S REPORT IS NO WORD ON A STATE AN ENGINE ANIMATES: the host is handed the engine's frame as its

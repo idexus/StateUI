@@ -140,7 +140,7 @@ extension View {
     /// What the user's hand moves on the view, and how: a number of a state, held under the hand while it moves
     /// it and let go as the interaction's release says.
     ///
-    ///     @State(motion: .spring()) private var offset = 0.0
+    ///     @State private var offset = 0.0
     ///
     ///     Rectangle()
     ///         .translationX($offset)
@@ -148,6 +148,7 @@ extension View {
     ///             .value($offset, input: .translation(.horizontal))
     ///                 .range(0...240)
     ///                 .snaps([0, 120, 240]))
+    ///         .motionLaw(.spring(), for: $offset)
     ///
     /// The hand moves the state itself, on the display's frames and with no view built: whatever shows the state
     /// follows the hand, and a write of the program travels on the same value. One `.interaction(_:)` says the whole

@@ -312,9 +312,9 @@ for the parameters alone).
 
 The parameters are where the run rests or is going, two-way: the program writes them,
 the hand names the snap it is bound for. It is the one thing that travels: a write is its
-destination, which the host walks under the state's own motion
-(`@State(motion:)`, else the application's) and reports frame
-by frame, so `$parameters.journey.move(to:)` is awaited until the run arrives and
+destination, which the host walks under the law declared for the parameters
+(`.motionLaw(_:for:)`, else the application's) and reports frame
+by frame, so the run `$parameters.motionChannel?.move(to:)` answers is awaited until it arrives and
 the arithmetic is handed each frame where the parameters stand - never the
 destination at once, which would make a ring jump. Under the hand, the hand's
 axis stands in the channel where the hand holds it.

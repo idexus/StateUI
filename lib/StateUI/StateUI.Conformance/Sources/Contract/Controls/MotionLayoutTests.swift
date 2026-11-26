@@ -395,7 +395,7 @@
                 Covered(MotionLayoutContract.parameters),
             ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let clock = TestClock()
-                let phase = State(wrappedValue: 0.0, motion: .eased(.milliseconds(400), curve: .linear))
+                let phase = State(wrappedValue: 0.0)
                 let (handed, arrived) = (Received<Double>(), Received<MotionResult>())
                 s.start(clock: clock) {
                     VStack {
@@ -414,6 +414,7 @@
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
+                    .motionLaw(.eased(.milliseconds(400), curve: .linear), for: phase.projectedValue)
                 }
                 s.settle { handed.values.last == 0 }
 
@@ -436,7 +437,7 @@
                 Covered(ClickElementContract.clicked, on: ButtonContract.self),
             ]) { s in
                 let clock = TestClock()
-                let phase = State(wrappedValue: 0.0, motion: .eased(.milliseconds(200), curve: .linear))
+                let phase = State(wrappedValue: 0.0)
                 let rested = Received<Double>()
                 s.start(clock: clock) {
                     VStack {
@@ -453,6 +454,7 @@
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear), for: phase.projectedValue)
                 }
                 s.frames(of: clock, until: 64)
                 s.turn()
@@ -474,7 +476,7 @@
                 Covered(MotionLayoutContract.parameters),
             ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let clock = TestClock()
-                let phase = State(wrappedValue: Orbit(), motion: .eased(.milliseconds(400), curve: .linear))
+                let phase = State(wrappedValue: Orbit())
                 let (handed, arrived) = (Received<Orbit>(), Received<MotionResult>())
                 s.start(clock: clock) {
                     VStack {
@@ -495,6 +497,7 @@
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
+                    .motionLaw(.eased(.milliseconds(400), curve: .linear), for: phase.projectedValue)
                 }
                 s.settle { handed.values.last == Orbit() }
 
@@ -529,7 +532,7 @@
             ConformanceCase("anAxisOfKeyframesAloneLeavesTheHandAlone", proves: [
                 Covered(MotionLayoutContract.self),
             ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let arrangement = State(wrappedValue: 0.0, motion: .eased(.milliseconds(200), curve: .linear))
+                let arrangement = State(wrappedValue: 0.0)
                 let (clock, handed) = (TestClock(), Received<Double>())
                 s.start(clock: clock) {
                     VStack {
@@ -547,6 +550,7 @@
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear), for: arrangement.projectedValue)
                 }
                 s.settle { handed.values.last == 0 }
                 let layout = try s.element(ofType: .motionLayout)
@@ -630,8 +634,6 @@ private func itemLayout(
     _ s: Session, clock: TestClock, phase: State<Double>, drag: Interaction, told: Received<String>,
     dismissing: Bool = false
 ) throws -> MountedElement {
-    // The parameters travel under their state's own motion.
-    try? phase.projectedValue.journey.setMotion(.eased(.milliseconds(200), curve: .linear))
     s.start(clock: clock) {
         VStack {
             let layout = MotionLayout([0, 1, 2], parameters: phase.projectedValue) { index in
@@ -655,6 +657,8 @@ private func itemLayout(
         }
         .horizontalAlignment(.start)
         .verticalAlignment(.start)
+        // The parameters travel under the law declared for them.
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: phase.projectedValue)
     }
     s.frames(of: clock, until: 64)
     return try s.element("view1")

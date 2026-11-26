@@ -67,7 +67,7 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("A view nearer the value still answers first: `.motionLaw(_:)` on a view, "
-                + "`@State(motion:)` on a state, `$state.journey.snap(to:)` on one write.")
+                + "`.motionLaw(_:for:)` on a binding, a law given to one movement through its channel.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

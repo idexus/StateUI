@@ -219,7 +219,7 @@ private struct TravelApplication: Application {
 }
 
 private struct TravelPage: View {
-    @State(motion: .eased(.milliseconds(200), curve: .linear)) private var level = 0.0
+    @State private var level = 0.0
 
     var body: some View {
         VStack {
@@ -227,6 +227,7 @@ private struct TravelPage: View {
             Button("Up").onClicked { level = 1 }.id("up")
             Button("Down").onClicked { level = 0.25 }.id("down")
         }
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $level)
     }
 }
 
@@ -238,7 +239,7 @@ private struct ReadTravelApplication: Application {
 }
 
 private struct ReadTravelPage: View {
-    @State(motion: .eased(.milliseconds(200), curve: .linear)) private var level = 0.0
+    @State private var level = 0.0
     @State private var room = Rect(x: 0, y: 0, width: 0, height: 0)
 
     var body: some View {
@@ -250,6 +251,7 @@ private struct ReadTravelPage: View {
             .samples(\.layoutFrame, into: $room)
             .id("read")
         }
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $level)
     }
 }
 

@@ -65,8 +65,9 @@ private struct PercentApplication: Application {
 
 private struct PercentPage: View {
     var body: some View {
-        Slider(held.$volume.convert(
-            { ($0 * 100).rounded() }, back: { $0 / 100 }, motion: .eased(.milliseconds(200), curve: .linear)))
+        let percent = held.$volume.convert({ ($0 * 100).rounded() }, back: { $0 / 100 })
+        Slider(percent)
             .maximum(100)
+            .motionLaw(.eased(.milliseconds(200), curve: .linear), for: percent)
     }
 }

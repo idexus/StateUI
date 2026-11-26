@@ -349,8 +349,8 @@ private final class Model {
     @State var scrolled = Point(x: 0, y: 0)
     @State var tick = 0.0
     @State var draggedTo = 0.0
-    @State(motion: .eased(.milliseconds(40), curve: .linear)) var progress = 0.0
-    @State(motion: .eased(.milliseconds(10), curve: .linear)) var target = 0.0
+    @State var progress = 0.0
+    @State var target = 0.0
     var readProgress = 0.0
     var readWidth = 0.0
     var readAt: [Duration] = []
@@ -394,11 +394,14 @@ private struct ScrolledPage: View {
                 }
             }
             if model.saying == .readsMotion {
-                Rectangle().translationX(model.$progress).samples(\.translationX) { shown in
+                Rectangle().translationX(model.$progress)
+                    .motionLaw(.eased(.milliseconds(40), curve: .linear), for: model.$progress)
+                    .samples(\.translationX) { shown in
                     model.readProgress = shown
                     if let sample = model.$progress.journey.sample { model.readAt.append(sample.time) }
                 }
                 Rectangle().translationX(model.$target)
+                    .motionLaw(.eased(.milliseconds(10), curve: .linear), for: model.$target)
                     .width(100 + model.scrolled.y)
                     .samples(\.layoutFrame.width) { model.readWidth = $0 }
                     .id("measured")

@@ -34,7 +34,7 @@ final class LayoutPinchTests: XCTestCase {
     /// Four views a dial turns - a unit every 90 degrees, round and round - and spreads, resting at half, whole and
     /// twice its size.
     private func tree(_ dial: State<Dial>, _ handed: Handed, itemDrag: Bool = false) -> Node {
-        let layout = MotionLayout([0, 1, 2, 3], parameters: dial.traveling(.eased(.milliseconds(160), curve: .linear))) {
+        let layout = MotionLayout([0, 1, 2, 3], parameters: dial.projectedValue) {
             Text("\($0)").interaction(itemDrag ? .drag(.both, begins: .longPress) : nil)
         } placements: { _, dial in
             handed.dials.append(dial)
@@ -42,11 +42,11 @@ final class LayoutPinchTests: XCTestCase {
         }
         .interaction(
             .simultaneous([
-                Interaction.value(dial.traveling(.eased(.milliseconds(160), curve: .linear)).zoom, input: .magnification).range(0.5...2).snaps([1]),
-                Interaction.value(dial.traveling(.eased(.milliseconds(160), curve: .linear)).turn, input: .rotation(degreesPerUnit: 90)).range(0...4).snaps(.every(1)).periodic(true),
+                Interaction.value(dial.projectedValue.zoom, input: .magnification).range(0.5...2).snaps([1]),
+                Interaction.value(dial.projectedValue.turn, input: .rotation(degreesPerUnit: 90)).range(0...4).snaps(.every(1)).periodic(true),
             ])
                 .release(.projected(.eased(.milliseconds(400)))))
-        return layout.node
+        return layout.motionLaw(.eased(.milliseconds(160), curve: .linear), for: dial.projectedValue).node
     }
 
 

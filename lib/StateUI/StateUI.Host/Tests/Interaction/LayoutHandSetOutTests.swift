@@ -25,7 +25,7 @@ final class LayoutHandSetOutTests: XCTestCase {
     }
 
     /// One view whose arithmetic notes what it is handed, moved by the hand a hundred points a unit.
-    private func tree(_ phase: State<Double>, _ handed: Handed) -> Node {
+    private func tree(_ phase: State<Double>, _ handed: Handed, law: MotionLaw = .inherited) -> Node {
         MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at, from in
             handed.phases.append(at)
             handed.froms.append(from)
@@ -35,6 +35,7 @@ final class LayoutHandSetOutTests: XCTestCase {
         .interaction(
             .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...6).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
+        .motionLaw(law, for: phase.projectedValue)
         .node
     }
 
@@ -82,8 +83,7 @@ final class LayoutHandSetOutTests: XCTestCase {
     func testAHandTakingTheRunOnItsWayKeepsWhereItSetOut() throws {
         let phase = State(wrappedValue: 1.0)
         let handed = Handed()
-        func built() -> Node { tree(phase, handed) }
-        _ = phase.traveling(.eased(.milliseconds(320), curve: .linear))
+        func built() -> Node { tree(phase, handed, law: .eased(.milliseconds(320), curve: .linear)) }
         bench.laid(built)
 
         phase.wrappedValue = 2

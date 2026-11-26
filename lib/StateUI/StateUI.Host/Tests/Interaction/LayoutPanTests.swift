@@ -35,7 +35,7 @@ final class LayoutPanTests: XCTestCase {
     /// A board of three by three a hand pans a hundred points a unit, resting on each square, and two fingers spread
     /// as large as twice.
     private func tree(_ board: State<Board>, _ handed: Handed, downFirst: Bool = false) -> Node {
-        let moved = board.traveling(.eased(.milliseconds(160), curve: .linear))
+        let moved = board.projectedValue
         let across = Interaction.value(moved.x, input: .translation(.horizontal, unit: .points(100)))
             .reversed(true).range(0...2).snaps(.every(1))
         let down = Interaction.value(moved.y, input: .translation(.vertical, unit: .points(100)))
@@ -48,6 +48,7 @@ final class LayoutPanTests: XCTestCase {
         .interaction(
             .simultaneous((downFirst ? [down, across] : [across, down]) + [zoom])
                 .release(.projected(.eased(.milliseconds(400)))))
+        .motionLaw(.eased(.milliseconds(160), curve: .linear), for: moved)
         .node
     }
 

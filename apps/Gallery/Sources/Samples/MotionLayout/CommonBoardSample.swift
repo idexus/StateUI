@@ -29,7 +29,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
     @State private var closed: [Card] = []
 
     /// Which card is in front - its law is the state's own, and the hand's.
-    @State(motion: .spring(response: .milliseconds(420), damping: 0.82)) private var turn = 0.0
+    @State private var turn = 0.0
 
     /// Whether the cards stand as a grid, the card opened, and the board's
     /// name, an ordinary field beside it all.
@@ -141,6 +141,8 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
+        // THE LAW `turn` TRAVELS UNDER, wherever it is shown.
+        .motionLaw(.spring(response: .milliseconds(420), damping: 0.82), for: $turn)
     }
 
     /// The cards, placed as a deck around the one in front or as a grid.
@@ -191,8 +193,8 @@ struct CommonBoardSample: SampleContent, ExampleContent {
         let close: @MainActor @Sendable () -> Void
 
         /// Where the hand draws the detail: moved down, and smaller.
-        @State(motion: .spring(response: .milliseconds(320), damping: 0.88)) private var down = 0.0
-        @State(motion: .spring(response: .milliseconds(320), damping: 0.88)) private var size = 1.0
+        @State private var down = 0.0
+        @State private var size = 1.0
 
         var body: some View {
             VStack {
@@ -222,6 +224,9 @@ struct CommonBoardSample: SampleContent, ExampleContent {
             .translationY($down)
             .scaleX($size)
             .scaleY($size)
+            // Let go short, it stands again on a spring.
+            .motionLaw(.spring(response: .milliseconds(320), damping: 0.88), for: $down)
+            .motionLaw(.spring(response: .milliseconds(320), damping: 0.88), for: $size)
         }
 
         /// The hand on the detail: a short spring a step behind it, still

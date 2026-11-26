@@ -38,7 +38,7 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
 
     /// Where the run stands on both axes - handed on with `$`, never read in
     /// the body.
-    @State(motion: .eased(.milliseconds(600))) private var deal = Deal()
+    @State private var deal = Deal()
 
     /// The switch's own value: what the body reads.
     @State private var fanned = false
@@ -71,6 +71,8 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
         }
         .rows(.fill, .automatic)
         .rowSpacing(10)
+        // THE LAW `deal` TRAVELS UNDER, wherever it is shown.
+        .motionLaw(.eased(.milliseconds(600)), for: $deal)
     }
 
     /// The cards, placed from both axes of the parameters.
@@ -151,8 +153,8 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
         VStack {
             Text("The parameters are a `LayoutParameters` of two axes: `turn`, the card at the front, and "
                 + "`spread`, how far the pile is fanned out. Swipe to turn the cards, and switch "
-                + "`Fan out` while they still move: each axis travels on its own under the parameters' "
-                + "motion, `@State(motion:)`, so neither cuts the other short.")
+                + "`Fan out` while they still move: each axis travels on its own under the law declared "
+                + "for the parameters, `.motionLaw(_:for:)`, so neither cuts the other short.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

@@ -147,15 +147,17 @@ struct ConverterSample: SampleContent, ExampleContent {
             }
 
             row("8 · a result with a motion of its own") {
-                // TWO SOURCES, ONE RESULT, ITS OWN MOTION: the bar's width is
+                // TWO SOURCES, ONE RESULT, ITS OWN LAW: the bar's width is
                 // where both are GOING, multiplied - worked out once a write -
-                // and it travels there on a spring that is the result's alone.
-                // The sources are plain numbers: nothing animates them.
+                // and it travels there on a spring declared for the result
+                // alone. The sources are plain numbers: nothing animates them.
+                let area = Binding<Double>.multi($columns, $cell).convert { $0 * $1 }
                 Rectangle()
                     .fill(Palette.accent)
                     .height(12)
                     .cornerRadius(6)
-                    .width(Binding<Double>.multi($columns, $cell).convert({ $0 * $1 }, motion: .spring()))
+                    .width(area)
+                    .motionLaw(.spring(), for: area)
                     .horizontalAlignment(.start)
                     .accessibilityIdentifier("converters.bar")
                 // The same result with no motion: the destination, at once.
@@ -217,12 +219,12 @@ struct ConverterSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("The last row's bar is a result too: its width is where both sources are "
-                + "going, multiplied, and `motion: .spring()` is the result's own motion. "
+                + "going, multiplied, and `.motionLaw(.spring(), for: area)` is the result's own law. "
                 + "Press Change both: the two writes work the result out once, the bar makes "
-                + "one journey to it, and the caption - the same result with no motion - "
+                + "one movement to it, and the caption - the same result with no motion - "
                 + "says where it is going at once. A conversion never follows a source "
-                + "frame by frame; a value that must is written by an engine following a "
-                + "journey, as Reading a driven state shows.")
+                + "frame by frame; a value that must is written by an engine sampling the "
+                + "source, as Reading a driven state shows.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

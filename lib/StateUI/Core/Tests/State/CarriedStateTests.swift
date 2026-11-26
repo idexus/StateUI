@@ -932,7 +932,6 @@ final class CarriedStateTests: XCTestCase {
         let shown = { Text("x").motionLaw(.spring()).opacity(fade.projectedValue).id("one").node }
 
         renders.render(shown(), motion: .eased(.milliseconds(90), curve: .linear))
-        XCTAssertEqual(fade.projectedValue.journey.motion, .inherited)
 
         renders.render(shown(), motion: .eased(.milliseconds(700), curve: .cubicIn))
         XCTAssertEqual(
@@ -940,28 +939,32 @@ final class CarriedStateTests: XCTestCase {
             .eased(.milliseconds(700), curve: .cubicIn))
     }
 
-    /// The state's own motion comes first, whatever shows it - a color too, under an element whose law names
+    /// The law declared for a state comes first, whatever shows it - a color too, under an element whose law names
     /// colors.
-    func testAStatesOwnMotionComesBeforeEverythingShowingIt() {
+    func testAStatesDeclaredLawComesBeforeEverythingShowingIt() {
         let own = MotionLaw.eased(.milliseconds(640), curve: .cubicIn)
-        let tint = State(wrappedValue: Color(hex: 0x102030), motion: own)
+        let tint = State(wrappedValue: Color(hex: 0x102030))
         let renders = Renders()
 
         renders.render(Text("x").motionLaw(.none).motionLaw(.spring(), .color)
-            .background(tint.projectedValue).id("one").node)
+            .background(tint.projectedValue).motionLaw(own, for: tint.projectedValue).id("one").node)
+        // The law is weighed after the walk and laid on the image the next cycle latches.
+        _ = HostBoundary.cycle(now: 0, reducesMotion: false)
 
         XCTAssertEqual(standing(tint.number, as: JourneyLanes<Color>.self)?.motion, own)
     }
 
-    /// TWO RECEIVERS OF ONE STATE, each with a motion of its own, show it under one: the state's.
+    /// TWO RECEIVERS OF ONE STATE, each with a motion of its own, show it under one: the law declared for the state.
     func testTwoReceiversShowOneStateUnderOneMotion() {
-        let fade = State(wrappedValue: 1.0, motion: .eased(.milliseconds(250), curve: .linear))
+        let fade = State(wrappedValue: 1.0)
         let renders = Renders()
 
         renders.render(stack([
             Rectangle().opacity(fade.projectedValue).motionLaw(.spring()).id("a").node,
             Rectangle().opacity(fade.projectedValue).motionLaw(.eased(.milliseconds(900), curve: .cubicIn)).id("b").node,
+            VStack {}.motionLaw(.eased(.milliseconds(250), curve: .linear), for: fade.projectedValue).id("law").node,
         ], id: "root"))
+        _ = HostBoundary.cycle(now: 0, reducesMotion: false)
 
         XCTAssertEqual(
             standing(fade.number, as: JourneyLanes<Double>.self)?.motion,

@@ -257,7 +257,6 @@ A channel with the host's animator travels under, in order:
 ```text
   the motion given to `move(to:_:)`     that move's alone
   the law a view declares for it        `.motionLaw(_:for:)`, the binding's
-  the state's own                       `@State(motion:)`, `journey.setMotion(_:)`
   the application's                     `ApplicationSession.motionLaw`
   `MotionLaw.standard`
 ```
@@ -270,8 +269,8 @@ answers with the application's motion on every read (`HostStorage.crossing()`,
 `inherited`), so a change of the application's reaches a value already
 standing.
 
-`setMotion(_:)` changes what the next destination travels under. It lays
-nothing on the image: a movement begun keeps the motion it set out under.
+A law declared or let go changes what the next destination travels under. It
+lays nothing on the image: a movement begun keeps the motion it set out under.
 
 ## A law for a binding
 
@@ -287,22 +286,25 @@ field, arms no hearing of a model and opens no channel.
   the differ, describing the element     MotionLaws.declare(_:by:at:)   - gone with the element (retract)
   the walk done                          MotionLaws.settle()            - beside the channels' settling
       |
-  a write, a move, the first image       State.Storage.travelling(_:) -> (law, the lanes that land)
+  a write, a move                        State.Storage.travelling(_:) -> (law, the lanes that land)
+  the law settled                        State.Storage.standingLaw() laid on the image
       a field's source     its own part's law, weighed with its whole state's
       a state of several   the law of each lane changed: the whole state's with that axis's
 ```
 
 A lane goes by the one motion among the declarations on its whole state and on
 its own field. Law B on `$table.zoom` alone is the zoom's and leaves the turn
-to the state's own motion; A on `$table` with B on `$table.zoom` disagree on
-the zoom and nowhere else.
+to the application's; A on `$table` with B on `$table.zoom` disagree on the
+zoom and nowhere else.
 
 The laws are weighed once a render, after the whole walk, never as an
 element declares or lets go: two places that switch together - a setting both
-read - pass through no disagreement. The state's own motion stays where it
-was, the fallback: `setMotion(_:)` under a standing law changes what the next
-destination travels under only once the law's view is gone, and no law is
-ever written into it. An engine's state takes no law, and one declared for
+read - pass through no disagreement. A law settled lays itself on the state's
+image (`State.Storage.lawSettled`) - the first image too, made during the walk
+before any law is weighed - so a hand let go still comes to rest under it. It
+lays the law alone: a movement under way keeps the one it set out under, the
+host's channel planning a run once. Where no law stands the application's
+motion is the state's, and no law is ever written into the state. An engine's state takes no law, and one declared for
 it is said.
 
 Declarations of one motion agree, however many places make them. Different
@@ -369,12 +371,12 @@ sending a value where it is already going is still a fresh movement with a
 fresh waiter. Where some lanes change, only they are laid: the host sends those
 lanes on as one run, and a lane the move leaves alone travels on as it was
 (host/motion.md, a channel lane by lane). A given motion is that move's alone:
-the next write that names none lays the value's own back with its destination.
+the next write that names none lays the state's law back with its destination.
 
 A movement reaches its state's storage once. A field of a model is caught up
 with its model each time it is reached; reached again between the destination
 laid and the model told, it would be put back where the model still stands,
-and the write that put it there would lay the state's own motion over the
+and the write that put it there would lay the state's law over the
 movement's (`ObservedPartTests.testAMovementOfAModelsFieldKeepsItsOwnMotion`).
 
 ## A movement's result

@@ -69,8 +69,8 @@ final class MotionLaws {
     /// What each key's declarations came to as the last render ended - a part's weighed with its whole state's.
     private var settled: [Key: Declared] = [:]
 
-    /// The state each key was declared from.
-    private var owners: [Key: Owner] = [:]
+    /// Each state declared for, by its identity - the whole of it and every part.
+    private var owners: [ObjectIdentifier: Owner] = [:]
 
     private struct Owner {
         weak var storage: (any AnyStateStorage)?
@@ -96,7 +96,7 @@ final class MotionLaws {
             var movers = declared[law.key]?[element] ?? []
             if !law.mover.isAnimator { movers.removeAll { !$0.isAnimator } }
             declared[law.key, default: [:]][element] = movers + [law.mover]
-            owners[law.key] = Owner(storage: law.owner)
+            owners[law.key.state] = Owner(storage: law.owner)
             touched.append(law.key)
         }
     }
@@ -135,13 +135,15 @@ final class MotionLaws {
             let before = settled[key] ?? .none
             settled[key] = law == .none ? nil : law
 
+            let storage = owners[key.state]?.storage
             if key.part == nil, before.engine != law.engine {
-                owners[key]?.storage?.animatorSettled(law.engine, disagreeing: law == .conflict)
+                storage?.animatorSettled(law.engine, disagreeing: law == .conflict)
             }
+            if law != before { storage?.lawSettled(on: key.part) }
             guard law == .conflict, before != .conflict else { continue }
 
             complain(disagreement(on: key))
-            owners[key]?.storage?.lawsDisagree(on: key.part)
+            storage?.lawsDisagree(on: key.part)
         }
     }
 
@@ -157,7 +159,7 @@ final class MotionLaws {
     /// once that one is gone.
     private func standing(_ key: Key) -> Declared? {
         guard let law = settled[key] else { return nil }
-        guard owners[key]?.storage != nil else {
+        guard owners[key.state]?.storage != nil else {
             settled[key] = nil
             return nil
         }
@@ -197,7 +199,7 @@ final class MotionLaws {
         let places = declaring.values
             .filter { place in place.laws.contains { keys.contains($0.key) } }
             .map(\.place).sorted()
-        let name = "`\(owners[key]?.storage?.origin ?? "a state")\(key.part.map { "\($0)" } ?? "")`"
+        let name = "`\(owners[key.state]?.storage?.origin ?? "a state")\(key.part.map { "\($0)" } ?? "")`"
         let ending = ". Until they agree its writes land at once, and a movement of it is refused."
         guard animated else {
             return "Views declare different motions for \(name) with `.motionLaw(_:for:)`: "

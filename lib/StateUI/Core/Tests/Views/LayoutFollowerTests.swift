@@ -18,7 +18,7 @@ final class LayoutFollowerTests: XCTestCase {
 
     /// Two views a hundred apart a unit of the phase: the first following its place, the second the world's own.
     private func tree(_ phase: State<Double>) -> Node {
-        MotionLayout([0, 1], parameters: phase.traveling(.none)) { index in
+        MotionLayout([0, 1], parameters: phase.projectedValue) { index in
             if index == 0 {
                 Text("\(index)").layoutBody(.followsLayout(response: .milliseconds(400), damping: 0.5))
             } else {
@@ -27,6 +27,7 @@ final class LayoutFollowerTests: XCTestCase {
         } placements: { _, at in
             [Placement(Rect(x: at * 100, y: 0, width: 10, height: 10)), Placement(Rect(x: at * 100, y: 20, width: 10, height: 10))]
         }
+        .motionLaw(.none, for: phase.projectedValue)
         .node
     }
 
@@ -55,7 +56,7 @@ final class LayoutFollowerTests: XCTestCase {
         let (phase, sways) = (State(wrappedValue: 0.0), State(wrappedValue: false))
         let renders = Renders()
         func built() -> Node {
-            let layout = MotionLayout([0], parameters: phase.traveling(.none)) { index in
+            let layout = MotionLayout([0], parameters: phase.projectedValue) { index in
                 if sways.wrappedValue {
                     Text("\(index)").layoutBody(.followsLayout(response: .milliseconds(400), damping: 0.5))
                 } else {
@@ -64,7 +65,7 @@ final class LayoutFollowerTests: XCTestCase {
             } placements: { _, at in
                 [Placement(Rect(x: at * 100, y: 0, width: 10, height: 10))]
             }
-            return (shaded ? layout.shade { Rectangle() } : layout).node
+            return (shaded ? layout.shade { Rectangle() } : layout).motionLaw(.none, for: phase.projectedValue).node
         }
         let layout = try XCTUnwrap(bench.laid(renders, built).patch.first(.motionLayout))
         let worn = try XCTUnwrap(layout.driven?[.parameters]?.state)

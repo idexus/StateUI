@@ -15,8 +15,8 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
 
     /// A layout on `table` whose hand moves both of its numbers, a hundred points a unit, and waits for a
     /// program's write of a number it holds.
-    private func layout(_ table: State<Table>) -> MotionLayout<[Int], Int, Table> {
-        let moved = table.traveling(linear(320))
+    private func layout(_ table: State<Table>) -> some View {
+        let moved = table.projectedValue
         return MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
             [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
@@ -26,6 +26,7 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
                 Interaction.value(moved.y, input: .translation(.vertical, unit: .points(100))).range(0...4),
             ])
             .programWrites(.deferLatest))
+        .motionLaw(linear(320), for: moved)
     }
 
     private func mounted() throws -> (table: State<Table>, x: MotionChannel<Double>, y: MotionChannel<Double>) {

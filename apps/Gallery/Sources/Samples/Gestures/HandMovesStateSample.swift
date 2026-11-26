@@ -4,8 +4,8 @@ import StateUI
 struct HandMovesStateSample: SampleContent, ExampleContent {
     // listing: HandMovesStateSample
     /// WHERE THE PANEL STANDS OR IS GOING: the buttons write it and the hand moves it - one value, traveling under
-    /// the motion said here.
-    @State(motion: .spring()) private var offset = 0.0
+    /// the law the page declares for it.
+    @State private var offset = 0.0
     // listing: end
 
     static let id = "handMovesState"
@@ -57,6 +57,8 @@ struct HandMovesStateSample: SampleContent, ExampleContent {
             .horizontalAlignment(.center)
         }
         .spacing(16)
+        // THE LAW THE BUTTONS' WRITES TRAVEL UNDER.
+        .motionLaw(.spring(), for: $offset)
     }
     // listing: end
 

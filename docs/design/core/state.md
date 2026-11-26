@@ -431,7 +431,7 @@ A value's protocols are what the API refuses it by, each a capability the
 compiler checks: `StateValue` rides a state - lanes or text, what
 `Binding.convert` makes; `LaneValue` lies as lanes - what a lane property and
 a twin take, so text cannot reach the lane door; `Walked` has a half way -
-what a journey, `samples` and `@State(motion:)` take, so a `Bool` asked for
+what a journey, `samples` and `.motionLaw(_:for:)` take, so a `Bool` asked for
 its journey does not compile. Folding the first two into one protocol with a
 text kind would leave a generic caller to choose the door at run time, by a
 value a type decides now. An application's own value conforms to `LaneValue`,

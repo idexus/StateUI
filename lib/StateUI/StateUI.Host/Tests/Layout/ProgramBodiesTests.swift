@@ -39,6 +39,8 @@ final class ProgramBodiesTests: XCTestCase {
             }
             .layoutBodies(bodies)
             .onSettled { _ in settled?.count += 1 }
+            // The parameters land where they are written.
+            .motionLaw(.none, for: phase)
         }
     }
 
@@ -52,7 +54,7 @@ final class ProgramBodiesTests: XCTestCase {
     private struct Scene {
         let items = State(wrappedValue: [0, 1, 2])
         let gap = State(wrappedValue: 100.0)
-        let phase = State(wrappedValue: 0.0, motion: .none)
+        let phase = State(wrappedValue: 0.0)
 
         func bench(
             bodies: LayoutBody, own: LayoutBody? = nil, settled: Settles? = nil, reducesMotion: Bool = false

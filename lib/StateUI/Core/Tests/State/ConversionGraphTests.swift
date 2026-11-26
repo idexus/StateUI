@@ -91,17 +91,20 @@ final class ConversionGraphTests: XCTestCase {
         _ = renders
     }
 
-    /// THE RESULT TRAVELS BY ITS OWN MOTION: what it is given, whatever its sources travel under; and showing it
-    /// opens no channel for a source.
-    func testTheResultHasItsOwnMotionAndItsSourcesNoChannel() throws {
-        let width = State(wrappedValue: 100.0, motion: .eased(.seconds(2)))
-        let height = State(wrappedValue: 50.0, motion: .glide(longest: .milliseconds(300)))
+    /// THE RESULT TRAVELS BY THE LAW DECLARED FOR IT, whatever its sources travel under; and showing it opens no
+    /// channel for a source.
+    func testTheResultHasItsOwnLawAndItsSourcesNoChannel() throws {
+        let width = State(wrappedValue: 100.0)
+        let height = State(wrappedValue: 50.0)
         let area = Binding<Double>.multi(width.projectedValue, height.projectedValue)
-            .convert({ min($0 * $1 / 40_000, 1) }, motion: .spring())
+            .convert { min($0 * $1 / 40_000, 1) }
         let renders = Renders()
-        renders.render(Rectangle().opacity(area).node)
+        renders.render(Rectangle().opacity(area).motionLaw(.spring(), for: area)
+            .motionLaw(.eased(.seconds(2)), for: width.projectedValue)
+            .motionLaw(.glide(longest: .milliseconds(300)), for: height.projectedValue).node)
+        board.cycle(now: 0, reducesMotion: false)
 
-        XCTAssertEqual(area.journey.motion, .spring())
+        XCTAssertEqual(area.storage.journeyLanes?.motion, .spring())
         XCTAssertFalse(width.storage.carried, "a source is plain data")
         XCTAssertFalse(height.storage.carried)
 

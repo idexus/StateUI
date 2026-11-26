@@ -27,8 +27,8 @@ private struct FadingApplication: Application {
 }
 
 /// Two states a host carries - one moving a line in the panel, one a line beside it - and the aim on the panel.
-@MainActor private let panelShift = State(wrappedValue: 0.0, motion: .eased(.milliseconds(200), curve: .linear))
-@MainActor private let besideShift = State(wrappedValue: 0.0, motion: .eased(.milliseconds(600), curve: .linear))
+@MainActor private let panelShift = State(wrappedValue: 0.0)
+@MainActor private let besideShift = State(wrappedValue: 0.0)
 @MainActor private let slidingPanel = Aim(VStack.self)
 
 /// A panel whose line a state moves, beside a line another state moves.
@@ -39,6 +39,8 @@ private struct Sliding: View {
                 .aim(slidingPanel)
             Text("beside").translationX(besideShift.projectedValue)
         }
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: panelShift.projectedValue)
+        .motionLaw(.eased(.milliseconds(600), curve: .linear), for: besideShift.projectedValue)
     }
 }
 
@@ -404,7 +406,7 @@ final class PresentationChangesTests: XCTestCase {
     /// parameters arrived, and the change is settled as the layout says it rests - once.
     func testAChangeWaitsForTheRestOfALayoutItsWritesMoved() async throws {
         let bench = LayoutBench()
-        let phase = State(wrappedValue: 0.0, motion: .eased(.milliseconds(200)))
+        let phase = State(wrappedValue: 0.0)
         let aim = Aim(VStack.self)
         var rested = 0
         bench.laid {
@@ -417,6 +419,7 @@ final class PresentationChangesTests: XCTestCase {
                 .onSettled { _ in rested += 1 }
             }
             .aim(aim)
+            .motionLaw(.eased(.milliseconds(200)), for: phase.projectedValue)
             .node
         }
 

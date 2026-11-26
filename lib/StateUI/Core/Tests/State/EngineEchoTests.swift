@@ -358,7 +358,7 @@ final class EngineEchoTests: XCTestCase {
 
     /// A WIDE STATE'S OWN LANDING LEAVES ITS WRITER ASLEEP when the written axis has a distinct bit.
     func testAnEngineFollowingAWideJourneySleepsThroughItsOwnLanding() {
-        let wide = State(wrappedValue: Wide(), motion: .none)
+        let wide = State(wrappedValue: Wide())
         let still = wide.wrappedValue.numbers
         var runs = 0
         let renders = Renders()
@@ -366,7 +366,7 @@ final class EngineEchoTests: XCTestCase {
             runs += 1
             wide.wrappedValue[0] += 1
             return .wait
-        }.node)
+        }.motionLaw(.none, for: wide.projectedValue).node)
         say(wide, still, to: still, at: still, time: 16)
         cycle(at: 16)
         for _ in 0..<8 {

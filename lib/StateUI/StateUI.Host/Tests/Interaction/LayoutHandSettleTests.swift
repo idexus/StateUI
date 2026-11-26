@@ -19,7 +19,7 @@ final class LayoutHandSettleTests: XCTestCase {
 
     /// Views a hundred apart a unit of the phase, snapping to each unit, telling `told` each rest.
     private func tree(_ phase: State<Double>, _ told: Told) -> Node {
-        let moved = phase.traveling(.eased(.milliseconds(160)))
+        let moved = phase.projectedValue
         return MotionLayout([0, 1, 2, 3], parameters: moved) { Text("\($0)") } placements: { _, at in
             (0..<4).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
         }
@@ -29,6 +29,7 @@ final class LayoutHandSettleTests: XCTestCase {
                 .release(.projected(.eased(.milliseconds(400)))))
         .layoutBodies(.none)
         .onSettled { told.phases.append($0) }
+        .motionLaw(.eased(.milliseconds(160)), for: moved)
         .node
     }
 

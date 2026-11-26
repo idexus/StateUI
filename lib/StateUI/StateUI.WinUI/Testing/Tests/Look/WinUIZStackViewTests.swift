@@ -50,7 +50,7 @@ final class WinUIZStackViewTests: XCTestCase {
     func testAPlacementRunStandsAndDrawsEachChildAsItSays() throws {
         try onUIThread {
             let clock = TestClock()
-            let placed = State(wrappedValue: 0.0, motion: .none)
+            let placed = State(wrappedValue: 0.0)
             let host = WinUIRenderer.running(clock: clock) {
                 VStack {
                     MotionLayout(["back", "front"], parameters: placed.projectedValue) { name in
@@ -65,6 +65,7 @@ final class WinUIZStackViewTests: XCTestCase {
 
                     Button("Place").onClicked { placed.wrappedValue = 1 }
                 }
+                .motionLaw(.none, for: placed.projectedValue)
             }
             let layout = try XCTUnwrap(host.views(WinUIZStackView.self).first)
             let holders = host.views(WinUIGridView.self)

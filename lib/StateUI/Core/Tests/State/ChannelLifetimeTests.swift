@@ -50,7 +50,6 @@ final class ChannelLifetimeTests: XCTestCase {
             let state = State(wrappedValue: Double(index))
             let journey = state.projectedValue.journey
             _ = journey.sample
-            _ = journey.motion
             _ = journey.reach(.spring())
             journey.stop()
             states.append(state)

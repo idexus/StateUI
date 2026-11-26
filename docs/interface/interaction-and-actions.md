@@ -197,7 +197,7 @@ and caught on its way goes on from where the hand took it:
 
 ```swift
 struct Panel: View {
-    @State(motion: .spring()) private var offset = 0.0
+    @State private var offset = 0.0
 
     var body: some View {
         VStack {
@@ -215,6 +215,7 @@ struct Panel: View {
             Button("Middle").onClicked { offset = 120 }
             Button("Start").onClicked { offset = 0 }
         }
+        .motionLaw(.spring(), for: $offset)
     }
 }
 ```
