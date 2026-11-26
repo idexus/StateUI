@@ -98,10 +98,25 @@ its own before it, so a display frame is one cycle and an engine going on of
 its own runs once in it (`FrameOrderCycleTests`). The state takes the user's
 word at once all the same (`collectStateChannels`), so what the scroller says
 next on that frame - that it came to rest - is handled reading the move. And
-the frame stays one cycle to its end (`ScrolledFrameCycleTests`): what a turn
-of it asks for after its cycle - a view its render made, with an engine of
-its own - is a round of the frame, and a frame entered again from inside its
-own hearing finds the flags as the outer one left them.
+the frame stays one cycle from its start to its end
+(`ScrolledFrameCycleTests`):
+
+```text
+  every turn of it     from the hearing on, a turn that drains - a press the
+                       hand's pace lights, a view the frame's render made with an
+                       engine of its own - runs the frame's cycle if none has run,
+                       and a round of it after
+  its instant stands   every drain of the frame runs at the time the frame began,
+                       as through the toolkit's layout pass: no animation takes a
+                       second step in it, and a round's engines are told that time
+  the render waits     while the frame hears the user its cycle is still to come:
+                       a turn then raises handlers and renders nothing, so what the
+                       render finds changed - `onChanged` of the offset - is handled
+                       reading what the frame's engines made of it
+  entered again        a tick delivered from inside a frame's hearing, at its own
+                       instant or a later one, is that frame: one presentation comes
+                       of the two, and the next tick tells the engines the time
+```
 
 ## A frame settles
 

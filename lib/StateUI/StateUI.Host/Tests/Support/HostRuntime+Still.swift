@@ -10,7 +10,15 @@ final class WoundClock: FrameClock {
     var time = 0.0
     var held = false
     var onFrame: ((Double) -> Void)?
-    var now: () -> Double { { [unowned self] in time } }
+
+    /// How far the clock moves on at each reading: nought unless a test asks time to pass inside a frame.
+    var creep = 0.0
+    var now: () -> Double {
+        { [unowned self] in
+            time += creep
+            return time
+        }
+    }
 }
 
 /// A clock no display drives.

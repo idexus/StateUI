@@ -76,6 +76,57 @@ final class ScrolledFrameCycleTests: XCTestCase {
         }
     }
 
+    /// A FRAME ENTERED AGAIN AT A LATER INSTANT, from inside its own hearing, IS THAT FRAME STILL: one presentation
+    /// comes of the two, so one cycle works it out, at the instant the frame began.
+    func testALaterTickEnteredFromInsideAFrameIsThatFrame() throws {
+        let (runtime, _) = try mounted(.entersLater)
+
+        for _ in 0..<3 {
+            XCTAssertEqual(frame(runtime), 1, "an engine going on ran again in the display's callback")
+        }
+    }
+
+    /// A PRESS LIT AS THE FRAME PACES THE HAND TURNS THE PUMP INSIDE THE FRAME: the cycle that turn runs is the
+    /// frame's own, and the frame's drain after it a round.
+    func testAPressLitInsideAFrameCostsItNoSecondCycle() throws {
+        let (runtime, model) = try mounted(.moves)
+        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .manual("pad")))
+
+        frame(runtime)
+        _ = pad.buttonPress.step(.began, over: true, waits: true, at: clock.time - 1000)
+        runtime.handPace.opened(pad)
+        XCTAssertEqual(frame(runtime), 1, "an engine going on ran again in the display's callback")
+        XCTAssertEqual(model.presses, 1, "the press was lit on that frame")
+    }
+
+    /// THE FRAME'S INSTANT STANDS WHILE IT IS WORKED OUT: a round a render of the frame asks for runs at the time
+    /// the frame began, though the clock has moved on - no animation takes a second step in it.
+    func testARoundOfAFrameRunsAtTheFramesInstant() throws {
+        let (runtime, model) = try mounted(.moves)
+        clock.creep = 0.25
+
+        for _ in 0..<5 {
+            model.instants.removeAll()
+            clock.time += 13
+            runtime.pump.turn()
+            runtime.displayCycle.frame(now: clock.time)
+            XCTAssertEqual(Set(model.instants).count, 1, "two instants in one display callback: \(model.instants)")
+            clock.time += 3
+            runtime.pump.turn()
+        }
+        XCTAssertGreaterThan(model.late, 0, "the view the scroll made ran in a round")
+    }
+
+    /// A CHANGE HANDLER OF THE SCROLL READS WHAT THE FRAME'S ENGINES MADE OF IT: the render that finds the change
+    /// waits for the frame's cycle.
+    func testAChangeHandlerOfTheScrollReadsTheFramesEngines() throws {
+        let (runtime, model) = try mounted(.moves)
+
+        frame(runtime)
+        frame(runtime)
+        XCTAssertEqual(model.seen, [10, 20], "the handler read the engine's result of the frame before")
+    }
+
     /// WHAT THE SCROLLER SAYS AFTER ITS MOVE READS THE MOVE: a rest said on the frame of the move finds the state
     /// where the user put it.
     func testARestSaidAfterAMoveReadsTheMove() throws {
@@ -91,7 +142,7 @@ final class ScrolledFrameCycleTests: XCTestCase {
 @MainActor
 private final class Scrolling: FramedScroller {
     enum Saying {
-        case moves, movesAndRests, entersAgain
+        case moves, movesAndRests, entersAgain, entersLater
     }
 
     weak var element: MountedElement?
@@ -109,9 +160,9 @@ private final class Scrolling: FramedScroller {
 
     func frame(now: Double) {
         guard let element, let runtime, !entered else { return }
-        if saying == .entersAgain {
+        if saying == .entersAgain || saying == .entersLater {
             entered = true
-            runtime.displayCycle.frame(now: now)
+            runtime.displayCycle.frame(now: saying == .entersLater ? now + 16 : now)
             entered = false
         }
         let from = Point(x: 0, y: down)
@@ -131,6 +182,13 @@ private final class Model {
     var going = 0
     var late = 0
     var rested: [Double] = []
+
+    /// How often the pad was lit, the instant each engine's run was told, and what an engine made of the offset
+    /// with what a change handler of the offset read of it.
+    var presses = 0
+    var instants: [Double] = []
+    var mirror = 0.0
+    var seen: [Double] = []
 }
 
 @MainActor private var held = Model()
@@ -148,14 +206,21 @@ private struct ScrolledPage: View {
                 .scrollOffset(model.$scrolled)
                 .onScrollStopped { model.rested.append(model.scrolled.y) }
                 .id("strip")
-            Text("going").engine(tracking: model.$tick) { _ in
+            Text("going").engine(tracking: model.$tick) { cycle in
                 model.going += 1
+                model.instants.append(cycle.nowSeconds)
                 return .again
             }
+            Text("mirror").engine(following: model.$scrolled) { _ in model.mirror = model.scrolled.y }
+            Button("pad").onPressed { model.presses += 1 }.id("pad")
             // A view the scroll makes as it crosses a line.
             if model.scrolled.y > 25 {
-                Text("late").engine(following: model.$tick) { _ in model.late += 1 }
+                Text("late").engine(following: model.$tick) { cycle in
+                    model.late += 1
+                    model.instants.append(cycle.nowSeconds)
+                }
             }
         }
+        .onChanged(model.scrolled.y) { model.seen.append(model.mirror) }
     }
 }

@@ -80,6 +80,9 @@ extension FramePresenter {
     /// out after it is a round of the frame.
     private var (framing, worked) = (false, false)
 
+    /// Whether a frame is hearing the user's reports still: a render waits for the cycle that works them out.
+    var isHearing: Bool { committing }
+
     /// Whether the toolkit lays out the frame the cycle last ran at, whose time stands while it does.
     private var layingOut = false
 
@@ -121,12 +124,13 @@ extension FramePresenter {
         // What the user did since the last frame is said here and worked out in this frame's one cycle.
         // Design: docs/design/host/runtime.md#one-frame
         // A frame entered again from inside its own hearing is the frame still: the flags stand as it found them.
+        // From here to its end every turn is the frame's, at the frame's instant - a press the hand's pace lights
+        // turns the pump before the frame's own drain, and that turn's cycle is the frame's.
         let (hearing, outer) = (committing, framing)
-        committing = true
+        (committing, framing) = (true, true)
         HostProbe.timed(.events) { presenter?.commitUserReports(now: now) }
         committing = hearing
         if let runtime { handPace.pace(now: now, in: runtime) }
-        framing = true
         drain(now: now)
         // A change waiting for the layout pass after its patch counts the frame.
         // Design: docs/design/host/motion.md#a-change-and-what-it-started
@@ -263,7 +267,8 @@ extension FramePresenter {
 
     /// `now`, or the cycle's latest time where `now` stands before it or a layout pass holds the frame's.
     private func onward(_ now: Double) -> Double {
-        if !layingOut || time == -.infinity { time = max(time, now) }
+        // A frame's instant stands while the frame is worked out, as it does through the toolkit's layout pass.
+        if !(layingOut || framing) || time == -.infinity { time = max(time, now) }
         return time
     }
 

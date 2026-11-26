@@ -103,7 +103,10 @@
             displayCycle.drain(now: now())
         }
 
-        if tree.root == nil || core.needsRender {
+        // While a frame hears the user its cycle is still to come: the render waits for it, so what the render
+        // finds changed is handled reading what the frame's engines made of it.
+        // Design: docs/design/host/runtime.md#one-frame
+        if tree.root == nil || (core.needsRender && !displayCycle.isHearing) {
             render()
 
             // The cycle the render asks for runs before the turn ends: a layout's run stands with the views it places.
