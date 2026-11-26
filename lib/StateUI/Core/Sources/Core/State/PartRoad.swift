@@ -105,9 +105,13 @@ struct FieldIdentity: Equatable {
     let holder: ObjectIdentifier
     var way: [AnyHashable]
 
-    /// The field `step` reaches from this one.
+    /// The field `step` reaches from this one: properties one after another are one key path, however written.
     func stepping(_ step: AnyHashable) -> FieldIdentity {
-        FieldIdentity(holder: holder, way: way + [step])
+        if let property = step.base as? AnyKeyPath, let before = way.last?.base as? AnyKeyPath,
+           let joined = before.appending(path: property) {
+            return FieldIdentity(holder: holder, way: way.dropLast() + [AnyHashable(joined)])
+        }
+        return FieldIdentity(holder: holder, way: way + [step])
     }
 }
 

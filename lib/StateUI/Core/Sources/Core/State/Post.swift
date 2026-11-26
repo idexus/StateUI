@@ -107,10 +107,19 @@ final class Mailroom: Sendable {
         _ value: Target.Value, through target: Target, order: UInt64
     ) where Target.Value: Sendable {
         let onward = book { entries in
-            entries.removeAll { PartPath.covers(target.lent, $0.part) }
+            Self.drop(whatWaitsFor: target.lent, from: &entries)
             entries.append(PartPost(target: target, value: (order, value)))
         }
         onward?.post(value, through: target, order: order)
+    }
+
+    /// Drops what waits for `part` and for every part of it - back to the last change waiting of a whole it is a
+    /// part of, which reads what was posted before it: a value posted since replaces nothing that change is owed.
+    private static func drop(whatWaitsFor part: PartPath?, from entries: inout [any PostEntry]) {
+        let reader = entries.lastIndex { !PartPath.covers(part, $0.part) && PartPath.covers($0.part, part) }
+        let first = reader.map { $0 + 1 } ?? 0
+
+        entries = Array(entries[..<first]) + entries[first...].filter { !PartPath.covers(part, $0.part) }
     }
 
     /// Queues a change after whatever waits - on the last entry where it is this part's, so a loop's changes are one
@@ -159,7 +168,7 @@ final class Mailroom: Sendable {
 
             var merged: [any PostEntry] = []
             for step in (waiting.entries + moved).flatMap(\.steps).sorted(by: { $0.order < $1.order }) {
-                if step.replaces { merged.removeAll { PartPath.covers(step.part, $0.part) } }
+                if step.replaces { Self.drop(whatWaitsFor: step.part, from: &merged) }
                 merged.append(step)
             }
             waiting.entries = merged

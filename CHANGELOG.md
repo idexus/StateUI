@@ -541,8 +541,16 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   exchanged back and forth were heard once more at each return; a build reading a field whose type does not
   compare asked for its own render again; and `$holder.model.title` shown after
   `$holder[dynamicMember: \.model.title]` wrote nothing back.
+- **A value posted to a field keeps what a change of the whole reads.** `title.post("one")`, a posted change of
+  the record that reads its title, then `title.post("two")` ran the change over the title before the first post.
+- **A field of a conversion's result is written over its sources as they stand.** `$converted.x = 2` straight
+  after a source was written sent the source's value before back with it.
+- **A way back into two fields of a record is asked of the record whole.** A record its owner takes was refused
+  where one field alone, laid in the record before, made one it does not.
 - **A position of a list that is gone takes no report, and one back none of the element before.** The control is
   put back where it stood; until the host heard that another element stands there, its word is refused.
+- **A row removed is freed with its field's last user**, and a field's conversion kept past its view keeps no
+  state.
 - **A conversion's arithmetic writes no model.** A write through a binding past an object is refused there, as a
   state's is.
 - **A frame the user scrolls on is one cycle.** A scroller's move said at a frame's start ran a cycle of its own

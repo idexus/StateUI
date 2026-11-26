@@ -75,6 +75,8 @@ struct LentPart<Value> {
     func write(_ value: Value) {
         let owner = whole.owner()
 
+        // A conversion's result is worked out of its sources as they stand: the part is laid in that.
+        if whole.derived { whole.record() }
         guard road.get(owner) != nil else {
             return complain("A write through a part of a state to an element its collection no longer has - "
                 + "the list shrank under it - was dropped. Hand the element's identity rather than its index.")
@@ -112,10 +114,14 @@ struct LentPart<Value> {
 
     /// The source as a conversion keeps it: found again each time it is asked, in the owner as it stands then, and
     /// held between.
+    /// It keeps the road and the owner's reach alone: nothing of the binding it was asked of, whose box an
+    /// adoption hands another state.
     var sourceReach: () -> State<Value>.Storage? {
         let held = HeldSource<Value>()
-        return { [self] in
-            held.source = whole.reach().map { source(in: $0) }
+
+        if road.hearing == .nothing { silent() }
+        return { [reach = whole.reach, road] in
+            held.source = reach().map { $0.parts.source(of: road, in: $0) }
             return held.source
         }
     }

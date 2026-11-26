@@ -770,7 +770,10 @@ owner (`PartCandidate`): the parts of one owner are laid into one record, each
 over the one before, and every part read again - a record that cannot hold
 them all together is the conflict above. That record is what is asked, staged
 and committed, once, whatever the owner's type; the parts' sources are staged
-beside it and follow its commit. A part that is a property of an object has
+beside it and follow its commit. No part is asked on its own: its word is its
+owner's on the record with that part alone replaced, a record half written,
+which may be refused where the whole is taken - a span moved from `0...1` to
+`2...5` passes `2...1` (`PartRecordTests`). A part that is a property of an object has
 no record to be laid in: asking would write the object, so a way back into
 one is refused before anything is asked or written.
 
@@ -787,6 +790,16 @@ read-only. A program's write to a read-only result is refused and said, and
 `move` answers `.notStarted(.readOnlyDerived)`. A `move` of a result with a way
 back is the transaction first, then one movement of the result's own channel
 under the motion given.
+
+A field of a result - `$converted.x` - is written as the result with that
+field replaced, sent back whole. The result is worked out of its sources as
+they stand first (`LentPart.write`): laid in the result as it was last read,
+the write would send back what a source no longer holds.
+
+A conversion keeps its sources' reach and nothing of the binding it was made
+of. A field's is the owner's reach and the road (`LentPart.sourceReach`): the
+binding's box is handed another state at an adoption, and a conversion
+keeping it would keep that state past its view.
 
 ## A conversion declared again
 

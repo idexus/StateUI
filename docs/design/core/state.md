@@ -89,7 +89,11 @@ writes it entry by entry, in the order posted, each through a binding to its
 part. A value posted to a part drops what waits for that part and for every
 part of it, and goes last: the last one posted stands, whenever the job runs -
 a title posted after the whole lands over it, the whole posted after a title
-replaces it. A change goes on the last entry when that is its own part's, and
+replaces it. It drops them back to the last change waiting of a whole the
+part belongs to, and no further: that change reads what was posted before it
+- `title.post("one")`, a change of the record copying its title, then
+`title.post("two")` copies "one" (`Mailroom.drop`, `PartRecordTests`). A
+change goes on the last entry when that is its own part's, and
 runs over what the one before it left, so a hundred tasks counting with
 `post { $0 + 1 }` count every one, in one write. A post is deferred on every
 thread, the UI thread too: it is a message rather than a write, and nothing

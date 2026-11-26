@@ -163,8 +163,9 @@ final class Conversion {
             }
         }
 
-        // Each state's own word first, as things stand.
-        for candidate in candidates + records {
+        // Each state's own word first, as things stand - a part's being its owner's on the record whole, with
+        // every part of the way back laid in it.
+        for candidate in candidates.filter({ $0.part == nil }) + records {
             if let why = candidate.refusal() { return .refused(why) }
         }
 
