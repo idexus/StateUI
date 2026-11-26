@@ -182,10 +182,18 @@ nothing. With nothing read the frame asks no view anything.
 A value the user sets on a control no state carries - a slider written
 `Slider(0.4)` - is the control's own: nothing is reported and no frame comes
 to say it. Where that property is read, the readings are told as the user's
-change is carried (`MountedElement.carry`), and a turn renders what a reading
+change is carried (`MountedElement.carry`), and a turn works out what a reading
 changed. A scroller the user moves tells its readings as the move is said
 (`reportScrolled`), inside the frame's transaction: a rest said after the move
 on the same frame is heard with the last offset read.
+
+Such a reading is an input of its turn. The toolkit shows the value already,
+so nothing waits for a frame: the reading is told as the hand is heard, a
+state it writes runs the engine following it in the same turn, the engine's
+result is presented, and the reading of that result comes last - on every
+host alike, whatever turns its loop (`FrameOrderCycleTests`). A reading of
+what a frame presents is told after the frame's engines and its presentation;
+no reading is told before what it reads is shown.
 
 ## A frame read by key
 
