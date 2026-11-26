@@ -22,10 +22,16 @@ final class UIKitHandPan: UIPanGestureRecognizer {
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         super.touchesBegan(touches, with: event)
-        guard !pressing, let touch = touches.first, let view else { return }
+        guard let touch = touches.first, let view else { return }
+
+        pressed(at: touch.location(in: view))
+    }
+
+    /// A finger went down at `at`, in the view: told once a press.
+    func pressed(at: CGPoint) {
+        guard !pressing else { return }
 
         pressing = true
-        let at = touch.location(in: view)
         onPress?(Point(x: Double(at.x), y: Double(at.y)))
     }
 
@@ -41,12 +47,15 @@ final class UIKitHandPan: UIPanGestureRecognizer {
 
     override func reset() {
         super.reset()
+        // A pan that failed is told no end of its touches: the press it told ends here, taken away.
+        // Design: docs/design/platforms/uikit/input.md#the-hand-over-a-layout
+        lifted(cancelled: true)
         pressing = false
         dragging = false
     }
 
     /// The finger lifted or taken away: told where the press never moved as a drag.
-    private func lifted(cancelled: Bool) {
+    func lifted(cancelled: Bool) {
         guard pressing, !dragging, numberOfTouches <= 1 else { return }
 
         pressing = false

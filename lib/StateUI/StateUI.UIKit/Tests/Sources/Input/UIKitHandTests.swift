@@ -29,6 +29,34 @@ final class UIKitHandTests: XCTestCase {
         }
     }
 
+    /// A PRESS ENDS ONCE, HOWEVER ITS PAN ENDS: a pan that fails - its first move across the layout's axis, which
+    /// the page's scroller takes - is told no end of its touches, only reset, so the press it told ends there, as
+    /// taken away; a press lifted is told its lift and nothing more at the reset that follows.
+    @MainActor
+    func testAPressEndsOnceHoweverItsPanEnds() {
+        let pan = UIKitHandPan(target: nil, action: nil)
+        var (presses, lifts) = (0, [Bool]())
+        pan.onPress = { _ in presses += 1 }
+        pan.onLift = { lifts.append($0) }
+
+        pan.pressed(at: CGPoint(x: 10, y: 10))
+        pan.reset()
+        XCTAssertEqual(presses, 1)
+        XCTAssertEqual(lifts, [true], "a press whose pan failed ends as taken away")
+        pan.reset()
+        XCTAssertEqual(lifts, [true], "once")
+
+        pan.pressed(at: CGPoint(x: 10, y: 10))
+        pan.lifted(cancelled: false)
+        pan.reset()
+        XCTAssertEqual(lifts, [true, false], "a press lifted is told its lift, and no more at the reset")
+
+        pan.pressed(at: CGPoint(x: 10, y: 10))
+        pan.dragging = true
+        pan.reset()
+        XCTAssertEqual(lifts, [true, false], "a press that moved as a drag is ended by the pan's own end")
+    }
+
     /// THE HAND IS READ IN A VIEW IT DOES NOT MOVE: a view saying its own drag comes after the hand, and a pan read
     /// in the view itself tells less than the finger went - the view trailing it. The pan is read in the view the
     /// host layer names, the stack the view stands in.

@@ -82,6 +82,14 @@ trackpad tells no move yet - by the host layer's rule, recognize alone, and
 a scroller holding the layout waits for them to fail, so a page scrolls by a
 hand across the layout's axis.
 
+The press is told as the finger goes down (`UIKitHandPan`), before the pan
+has begun or failed. A pan that fails - the first move across the axis, the
+page's scroller taking the hand - is told no end of its touches: UIKit only
+resets it. So the reset ends a press still standing, as taken away, and a
+press ends once however its pan does: lifted, it is told its lift and nothing
+at the reset that follows; moved as a drag, the pan's own end tells it
+(`UIKitHandTests`).
+
 The pan's moves and the speed of its lift are read in the view the host
 layer names for the hand (`handSpace`,
 [where the hand is measured](../../host/interaction.md#where-the-hand-is-measured)):

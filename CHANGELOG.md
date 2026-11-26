@@ -532,6 +532,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A frame an engine writes on is worked out once.** Where an engine wrote a state a view shows, a turn taken
   between two display frames worked a frame of its own out: every animation stepped, the engine ran again and
   every moving view was set a second time. What a host answers a frame's own writes now asks for no cycle.
+- **On iOS a press on a motion layout ends when the page scrolls it away.** A finger that went down on a layout
+  and moved across its axis - the page's scroller taking the hand - left the press standing: its end was never
+  told, and what the press held or drew stayed. It ends as taken away, once.
 - **Engines that feed one another settle on one frame.** An engine following or sampling what another engine
   wrote ran a cycle later where it stood earlier in the order - a frame late, and in a turn that stepped every
   animation between two frames of the display. It now runs in a round of the same frame: one presentation carries
