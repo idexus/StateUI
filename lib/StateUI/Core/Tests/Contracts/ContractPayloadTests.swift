@@ -44,6 +44,7 @@ final class ContractPayloadTests: XCTestCase {
         check(ViewContract.rotationUpdated, [.enumeration(1), .number(30), .number(90)])
         check(ViewContract.swiped, [.enumeration(1)])
         check(ViewContract.dismissed, [.enumeration(4), .numbers([0, -900])])
+        check(ViewContract.heldChanged, [.bool(true)])
         check(MotionLayoutContract.itemDismissed, [.number(1), .enumeration(4), .numbers([0, -900])])
         check(MotionLayoutContract.settled, [.numbers([1.5, 0])])
         check(KeyboardElementContract.keyPressed, [Key.escape.propValue, KeyModifiers.shift.propValue])
