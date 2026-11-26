@@ -1867,7 +1867,6 @@ swift.method @SwiftNever.engine(tracking:_:priority:_:): @MainActor func engine<
 swift.method @SwiftNever.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method @SwiftNever.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
 swift.method @SwiftNever.environment(_:): @MainActor func environment<Value>(_ object: Value) -> some Scene where Value : AnyObject
-swift.method @SwiftNever.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method @SwiftNever.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method @SwiftNever.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method @SwiftNever.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -2066,7 +2065,6 @@ swift.method AnyView.engine(following:_:priority:_:): @MainActor func engine<Fir
 swift.method AnyView.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method AnyView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method AnyView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method AnyView.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method AnyView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method AnyView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method AnyView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -2294,7 +2292,6 @@ swift.method Button.fontAttributes(_:): @MainActor func fontAttributes(_ state: 
 swift.method Button.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method Button.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified
-swift.method Button.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Button.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Button.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Button.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -2526,7 +2523,6 @@ swift.method Canvas.engine(following:_:priority:_:): @MainActor func engine<Firs
 swift.method Canvas.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Canvas.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Canvas.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Canvas.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Canvas.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Canvas.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Canvas.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -2728,7 +2724,6 @@ swift.method Capsule.fill(_:): @MainActor func fill(_ state: Binding<Material>) 
 swift.method Capsule.fill(_:): @MainActor func fill(_ value: Brush) -> Self.Modified
 swift.method Capsule.fill(_:): @MainActor func fill(_ value: Color) -> Self.Modified
 swift.method Capsule.fill(_:): @MainActor func fill(_ value: Material) -> Self.Modified
-swift.method Capsule.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Capsule.geometryTransform(_:): @MainActor func geometryTransform(_ value: ViewTransform) -> Self.Modified
 swift.method Capsule.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Capsule.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
@@ -2926,7 +2921,6 @@ swift.method CheckBox.engine(following:_:priority:_:): @MainActor func engine<Fi
 swift.method CheckBox.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method CheckBox.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method CheckBox.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method CheckBox.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method CheckBox.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method CheckBox.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method CheckBox.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -3140,7 +3134,6 @@ swift.method ColorPicker.engine(following:_:priority:_:): @MainActor func engine
 swift.method ColorPicker.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method ColorPicker.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method ColorPicker.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method ColorPicker.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method ColorPicker.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method ColorPicker.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ColorPicker.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -3353,7 +3346,6 @@ swift.method DatePicker.fontFamily(_:): @MainActor func fontFamily(_ value: Stri
 swift.method DatePicker.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified
 swift.method DatePicker.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified
 swift.method DatePicker.format(_:): @MainActor func format(_ state: Binding<DateFormat>) -> DatePicker.Modified
-swift.method DatePicker.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method DatePicker.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method DatePicker.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method DatePicker.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -3570,7 +3562,6 @@ swift.method DebugInspector.engine(following:_:priority:_:): @MainActor func eng
 swift.method DebugInspector.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method DebugInspector.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method DebugInspector.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method DebugInspector.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method DebugInspector.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method DebugInspector.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method DebugInspector.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -3758,7 +3749,6 @@ swift.method DebugInspectorButton.engine(following:_:priority:_:): @MainActor fu
 swift.method DebugInspectorButton.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method DebugInspectorButton.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method DebugInspectorButton.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method DebugInspectorButton.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method DebugInspectorButton.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method DebugInspectorButton.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method DebugInspectorButton.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -3960,7 +3950,6 @@ swift.method Either.engine(following:_:priority:_:): @MainActor func engine<Firs
 swift.method Either.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Either.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Either.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Either.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Either.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Either.gridColumn(_:): @MainActor func gridColumn(_ value: Int) -> Self.Modified
 swift.method Either.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
@@ -4187,7 +4176,6 @@ swift.method Ellipse.fill(_:): @MainActor func fill(_ state: Binding<Material>) 
 swift.method Ellipse.fill(_:): @MainActor func fill(_ value: Brush) -> Self.Modified
 swift.method Ellipse.fill(_:): @MainActor func fill(_ value: Color) -> Self.Modified
 swift.method Ellipse.fill(_:): @MainActor func fill(_ value: Material) -> Self.Modified
-swift.method Ellipse.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Ellipse.geometryTransform(_:): @MainActor func geometryTransform(_ value: ViewTransform) -> Self.Modified
 swift.method Ellipse.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Ellipse.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
@@ -4387,7 +4375,6 @@ swift.method Fill.engine(following:_:priority:_:): @MainActor func engine<First,
 swift.method Fill.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Fill.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Fill.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Fill.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Fill.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Fill.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Fill.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -4604,7 +4591,6 @@ swift.method GalleryView.engine(tracking:_:priority:_:): @MainActor func engine<
 swift.method GalleryView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method GalleryView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
 swift.method GalleryView.fade(_:): @MainActor func fade(_ amount: Double) -> GalleryView<Items, ID>
-swift.method GalleryView.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method GalleryView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method GalleryView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method GalleryView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -4804,7 +4790,6 @@ swift.method GeometryReader.engine(following:_:priority:_:): @MainActor func eng
 swift.method GeometryReader.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method GeometryReader.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method GeometryReader.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method GeometryReader.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method GeometryReader.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method GeometryReader.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method GeometryReader.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -4997,7 +4982,6 @@ swift.method Grid.engine(following:_:priority:_:): @MainActor func engine<First,
 swift.method Grid.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Grid.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Grid.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Grid.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Grid.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Grid.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Grid.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -5209,7 +5193,6 @@ swift.method Group.engine(following:_:priority:_:): @MainActor func engine<First
 swift.method Group.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Group.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Group.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Group.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Group.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Group.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Group.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -5398,7 +5381,6 @@ swift.method HStack.engine(following:_:priority:_:): @MainActor func engine<Firs
 swift.method HStack.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method HStack.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method HStack.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method HStack.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method HStack.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method HStack.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method HStack.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -5613,7 +5595,6 @@ swift.method Image.engine(following:_:priority:_:): @MainActor func engine<First
 swift.method Image.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Image.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Image.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Image.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Image.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Image.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Image.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -5818,7 +5799,6 @@ swift.method ItemsView.engine(tracking:_:priority:_:): @MainActor func engine<Fi
 swift.method ItemsView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method ItemsView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
 swift.method ItemsView.footer(_:): @MainActor func footer<Content>(@ViewBuilder _ content: () -> Content) -> ItemsView<ID> where Content : View
-swift.method ItemsView.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method ItemsView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method ItemsView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ItemsView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -6062,7 +6042,6 @@ swift.method Line.engine(following:_:priority:_:): @MainActor func engine<First,
 swift.method Line.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Line.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Line.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Line.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Line.geometryTransform(_:): @MainActor func geometryTransform(_ value: ViewTransform) -> Self.Modified
 swift.method Line.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Line.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
@@ -6264,7 +6243,6 @@ swift.method Link.engine(following:_:priority:_:): @MainActor func engine<First,
 swift.method Link.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Link.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Link.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Link.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Link.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Link.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Link.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -6477,7 +6455,6 @@ swift.method Map.engine(following:_:priority:_:): @MainActor func engine<First, 
 swift.method Map.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Map.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Map.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Map.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Map.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Map.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Map.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -6744,7 +6721,6 @@ swift.method ModifiedContent.engine(following:_:priority:_:): @MainActor func en
 swift.method ModifiedContent.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method ModifiedContent.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method ModifiedContent.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method ModifiedContent.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method ModifiedContent.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method ModifiedContent.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ModifiedContent.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -6939,7 +6915,6 @@ swift.method MotionLayout.engine(tracking:priority:_:): @MainActor func engine<e
 swift.method MotionLayout.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
 swift.method MotionLayout.following(_:): @MainActor func following<each Value>(_ states: repeat Binding<each Value>) -> MotionLayout<Items, ID, Parameters>
 swift.method MotionLayout.following(_:_:): @MainActor func following<First, each More>(_ first: Journey<First>, _ more: repeat Journey<each More>) -> MotionLayout<Items, ID, Parameters> where First : Walked, repeat each More : Walked
-swift.method MotionLayout.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method MotionLayout.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method MotionLayout.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method MotionLayout.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -7170,7 +7145,6 @@ swift.method NavigationStack.engine(following:_:priority:_:): @MainActor func en
 swift.method NavigationStack.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method NavigationStack.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method NavigationStack.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method NavigationStack.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method NavigationStack.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method NavigationStack.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method NavigationStack.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -7374,7 +7348,6 @@ swift.method Path.fill(_:): @MainActor func fill(_ state: Binding<Material>) -> 
 swift.method Path.fill(_:): @MainActor func fill(_ value: Brush) -> Self.Modified
 swift.method Path.fill(_:): @MainActor func fill(_ value: Color) -> Self.Modified
 swift.method Path.fill(_:): @MainActor func fill(_ value: Material) -> Self.Modified
-swift.method Path.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Path.geometryTransform(_:): @MainActor func geometryTransform(_ value: ViewTransform) -> Self.Modified
 swift.method Path.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Path.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
@@ -7578,7 +7551,6 @@ swift.method Picker.fontAttributes(_:): @MainActor func fontAttributes(_ state: 
 swift.method Picker.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method Picker.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified
 swift.method Picker.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified
-swift.method Picker.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Picker.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Picker.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Picker.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -7807,7 +7779,6 @@ swift.method Polygon.fill(_:): @MainActor func fill(_ value: Brush) -> Self.Modi
 swift.method Polygon.fill(_:): @MainActor func fill(_ value: Color) -> Self.Modified
 swift.method Polygon.fill(_:): @MainActor func fill(_ value: Material) -> Self.Modified
 swift.method Polygon.fillRule(_:): @MainActor func fillRule(_ state: Binding<FillRule>) -> Self.Modified
-swift.method Polygon.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Polygon.geometryTransform(_:): @MainActor func geometryTransform(_ value: ViewTransform) -> Self.Modified
 swift.method Polygon.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Polygon.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
@@ -8016,7 +7987,6 @@ swift.method Polyline.fill(_:): @MainActor func fill(_ value: Brush) -> Self.Mod
 swift.method Polyline.fill(_:): @MainActor func fill(_ value: Color) -> Self.Modified
 swift.method Polyline.fill(_:): @MainActor func fill(_ value: Material) -> Self.Modified
 swift.method Polyline.fillRule(_:): @MainActor func fillRule(_ state: Binding<FillRule>) -> Self.Modified
-swift.method Polyline.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Polyline.geometryTransform(_:): @MainActor func geometryTransform(_ value: ViewTransform) -> Self.Modified
 swift.method Polyline.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Polyline.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
@@ -8234,7 +8204,6 @@ swift.method PositionDots.engine(following:_:priority:_:): @MainActor func engin
 swift.method PositionDots.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method PositionDots.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method PositionDots.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method PositionDots.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method PositionDots.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method PositionDots.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method PositionDots.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -8436,7 +8405,6 @@ swift.method ProgressBar.engine(following:_:priority:_:): @MainActor func engine
 swift.method ProgressBar.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method ProgressBar.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method ProgressBar.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method ProgressBar.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method ProgressBar.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method ProgressBar.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ProgressBar.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -8648,7 +8616,6 @@ swift.method Rectangle.fill(_:): @MainActor func fill(_ state: Binding<Material>
 swift.method Rectangle.fill(_:): @MainActor func fill(_ value: Brush) -> Self.Modified
 swift.method Rectangle.fill(_:): @MainActor func fill(_ value: Color) -> Self.Modified
 swift.method Rectangle.fill(_:): @MainActor func fill(_ value: Material) -> Self.Modified
-swift.method Rectangle.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Rectangle.geometryTransform(_:): @MainActor func geometryTransform(_ value: ViewTransform) -> Self.Modified
 swift.method Rectangle.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Rectangle.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
@@ -8860,7 +8827,6 @@ swift.method ScrollView.engine(following:_:priority:_:): @MainActor func engine<
 swift.method ScrollView.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method ScrollView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method ScrollView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method ScrollView.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method ScrollView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method ScrollView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ScrollView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -9085,7 +9051,6 @@ swift.method SearchField.fontAttributes(_:): @MainActor func fontAttributes(_ st
 swift.method SearchField.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method SearchField.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified
-swift.method SearchField.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method SearchField.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method SearchField.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method SearchField.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -9310,7 +9275,6 @@ swift.method Separator.engine(following:_:priority:_:): @MainActor func engine<F
 swift.method Separator.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Separator.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Separator.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Separator.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Separator.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Separator.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Separator.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -9516,7 +9480,6 @@ swift.method Slider.engine(following:_:priority:_:): @MainActor func engine<Firs
 swift.method Slider.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Slider.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Slider.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Slider.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Slider.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Slider.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Slider.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -9726,7 +9689,6 @@ swift.method Space.engine(following:_:priority:_:): @MainActor func engine<First
 swift.method Space.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Space.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Space.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Space.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Space.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Space.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Space.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -9923,7 +9885,6 @@ swift.method Spinner.engine(following:_:priority:_:): @MainActor func engine<Fir
 swift.method Spinner.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Spinner.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Spinner.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Spinner.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Spinner.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Spinner.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Spinner.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -10127,7 +10088,6 @@ swift.method SplitView.engine(following:_:priority:_:): @MainActor func engine<F
 swift.method SplitView.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method SplitView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method SplitView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method SplitView.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method SplitView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -10335,7 +10295,6 @@ swift.method Stepper.engine(following:_:priority:_:): @MainActor func engine<Fir
 swift.method Stepper.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Stepper.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Stepper.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Stepper.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Stepper.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Stepper.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Stepper.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -10684,7 +10643,6 @@ swift.method Switch.engine(following:_:priority:_:): @MainActor func engine<Firs
 swift.method Switch.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method Switch.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Switch.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method Switch.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Switch.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Switch.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Switch.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -10897,7 +10855,6 @@ swift.method TabView.engine(following:_:priority:_:): @MainActor func engine<Fir
 swift.method TabView.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method TabView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method TabView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method TabView.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method TabView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method TabView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method TabView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -11094,7 +11051,6 @@ swift.method Text.fontAttributes(_:): @MainActor func fontAttributes(_ state: Bi
 swift.method Text.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method Text.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified
-swift.method Text.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method Text.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Text.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Text.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -11316,7 +11272,6 @@ swift.method TextEditor.fontAttributes(_:): @MainActor func fontAttributes(_ sta
 swift.method TextEditor.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method TextEditor.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified
-swift.method TextEditor.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method TextEditor.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method TextEditor.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method TextEditor.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -11542,7 +11497,6 @@ swift.method TextField.fontAttributes(_:): @MainActor func fontAttributes(_ stat
 swift.method TextField.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method TextField.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified
-swift.method TextField.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method TextField.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method TextField.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method TextField.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -11826,7 +11780,6 @@ swift.method TimePicker.fontFamily(_:): @MainActor func fontFamily(_ value: Stri
 swift.method TimePicker.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified
 swift.method TimePicker.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified
 swift.method TimePicker.format(_:): @MainActor func format(_ state: Binding<TimeFormat>) -> TimePicker.Modified
-swift.method TimePicker.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method TimePicker.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method TimePicker.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method TimePicker.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -12150,7 +12103,6 @@ swift.method VStack.engine(following:_:priority:_:): @MainActor func engine<Firs
 swift.method VStack.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method VStack.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method VStack.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method VStack.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method VStack.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method VStack.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method VStack.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -12478,7 +12430,6 @@ swift.method VisualElement.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Sel
 swift.method VisualElement.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
 swift.method VisualElement.background(_:): @MainActor func background(_ state: Binding<Material>) -> Self.Modified
 swift.method VisualElement.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method VisualElement.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method VisualElement.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method VisualElement.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method VisualElement.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -12580,7 +12531,6 @@ swift.method WebView.engine(following:_:priority:_:): @MainActor func engine<Fir
 swift.method WebView.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method WebView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method WebView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method WebView.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method WebView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method WebView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method WebView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -12811,7 +12761,6 @@ swift.method ZStack.engine(following:_:priority:_:): @MainActor func engine<Firs
 swift.method ZStack.engine(tracking:_:priority:_:): @MainActor func engine<First, each More>(tracking first: Journey<First>, _ more: repeat Journey<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified where First : Walked, repeat each More : Walked
 swift.method ZStack.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method ZStack.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method ZStack.frame(into:stage:): @MainActor func frame(into state: Binding<Rect>, stage: GeometryStage = .layout) -> Self.Modified
 swift.method ZStack.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method ZStack.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ZStack.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified

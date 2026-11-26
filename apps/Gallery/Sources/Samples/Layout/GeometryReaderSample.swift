@@ -9,11 +9,11 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
 
     @State private var width = 220.0
 
-    // The rectangle fed into a state: the first, or the second while the
-    // switch says so. A state handed over reads it as it is handed over.
+    // The rectangle read by its key into a state: the first, or the second
+    // while the switch says so. A state named is handed it as it is named.
     @State private var first = Rect(x: 0, y: 0, width: 0, height: 0)
     @State private var second = Rect(x: 0, y: 0, width: 0, height: 0)
-    @State private var feedsSecond = false
+    @State private var readsSecond = false
     // listing: end
 
     static let id = "geometryReader"
@@ -66,9 +66,9 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .onFrameChanged { slot = $0 }
                 .onFrameChanged(in: .global) { window = $0 }
                 .onFrameChanged(in: .safeArea) { safe = $0 }
-                // Fed one way into a state, with no handler; the text below
-                // reads it, so a new size renders this view.
-                .frame(into: feedsSecond ? $second : $first)
+                // Read by its key into a state, with no handler; the text
+                // below reads the state, so a new size renders this view.
+                .samples(\.layoutFrame, into: readsSecond ? $second : $first)
             }
             .spacing(8)
             .padding(16)
@@ -80,7 +80,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .minimum(140)
                 .maximum(340)
 
-            Switch("Feed the rectangle into the second state", isOn: $feedsSecond)
+            Switch("Read the rectangle into the second state", isOn: $readsSecond)
                 .accessibilityIdentifier("frameReader.second")
 
             Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")
@@ -142,8 +142,8 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("A state handed to `.frame` reads the rectangle as it is handed over: feed the second "
-                + "state while nothing moves, and it says the panel's size at once.")
+            Text("A state named by `.samples(\\.layoutFrame, into:)` is handed the rectangle as it is named: "
+                + "turn the switch while nothing moves, and the second state says the panel's size at once.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
@@ -188,8 +188,8 @@ struct FrameStages: ExampleContent {
                     .horizontalAlignment(far ? .end : .start)
                     // ONE VIEW, TWO RECTANGLES, a state each: where its layout
                     // puts it, and the rectangle around what is drawn of it.
-                    .frame(into: $placed)
-                    .frame(into: $drawn, stage: .presentation)
+                    .samples(\.layoutFrame, into: $placed)
+                    .samples(\.presentationFrame, into: $drawn)
                     .aim(card)
                     .accessibilityIdentifier("stages.card")
             }

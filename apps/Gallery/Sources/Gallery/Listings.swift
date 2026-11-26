@@ -4365,8 +4365,8 @@ enum Listings {
                         .horizontalAlignment(far ? .end : .start)
                         // ONE VIEW, TWO RECTANGLES, a state each: where its layout
                         // puts it, and the rectangle around what is drawn of it.
-                        .frame(into: $placed)
-                        .frame(into: $drawn, stage: .presentation)
+                        .samples(\.layoutFrame, into: $placed)
+                        .samples(\.presentationFrame, into: $drawn)
                         .aim(card)
                 }
                 // Slow enough to read the numbers on the way.
@@ -5299,11 +5299,11 @@ enum Listings {
 
         @State private var width = 220.0
 
-        // The rectangle fed into a state: the first, or the second while the
-        // switch says so. A state handed over reads it as it is handed over.
+        // The rectangle read by its key into a state: the first, or the second
+        // while the switch says so. A state named is handed it as it is named.
         @State private var first = Rect(x: 0, y: 0, width: 0, height: 0)
         @State private var second = Rect(x: 0, y: 0, width: 0, height: 0)
-        @State private var feedsSecond = false
+        @State private var readsSecond = false
 
         var body: some View {
             VStack {
@@ -5341,16 +5341,16 @@ enum Listings {
                     .onFrameChanged { slot = $0 }
                     .onFrameChanged(in: .global) { window = $0 }
                     .onFrameChanged(in: .safeArea) { safe = $0 }
-                    // Fed one way into a state, with no handler; the text below
-                    // reads it, so a new size renders this view.
-                    .frame(into: feedsSecond ? $second : $first)
+                    // Read by its key into a state, with no handler; the text
+                    // below reads the state, so a new size renders this view.
+                    .samples(\.layoutFrame, into: readsSecond ? $second : $first)
                 }
 
                 Slider($width)
                     .minimum(140)
                     .maximum(340)
 
-                Switch("Feed the rectangle into the second state", isOn: $feedsSecond)
+                Switch("Read the rectangle into the second state", isOn: $readsSecond)
 
                 Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")
 

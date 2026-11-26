@@ -133,8 +133,8 @@ the swipe to refresh whole: it holds its own spinner beside the scroller.
 
 ## Where a view stands
 
-A view whose frame the tree reads - a state its frame drives, or a handler
-for its changes - says where it stands on the display's next frame after
+A view whose frame the tree reads - a handler for its changes, or a reading
+by key - says where it stands on the display's next frame after
 Android laid the window out or scrolled it: its frame in its parent as the
 view holds it (`getLeft`, `getTop`, `getRight`, `getBottom`), its place in the
 window, and that place from the safe area's corner - the corner of the page it

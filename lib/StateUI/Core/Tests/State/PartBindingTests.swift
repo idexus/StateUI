@@ -240,14 +240,14 @@ final class PartBindingTests: XCTestCase {
         _ room: State<Rect>, _ offset: State<Point>, _ renders: Renders
     ) throws -> (measured: Int32, width: Int32, scroller: Int32, y: Int32) {
         let patch = renders.render(VStack {
-            Rectangle().frame(into: room.projectedValue).id("measured")
+            Caliper().measured(into: room.projectedValue).id("measured")
             Slider(room.projectedValue.width).maximum(400).id("width")
             ScrollView { Text("long") }.scrollOffset(offset.projectedValue).id("scroller")
             Slider(offset.projectedValue.y).maximum(400).id("y")
         }.node)
 
         return (
-            try XCTUnwrap(find("measured", in: patch)?.driven?.bindings[.layoutFrame]?.state),
+            try XCTUnwrap(find("measured", in: patch)?.driven?.bindings[CaliperContract.measured.token]?.state),
             try XCTUnwrap(find("width", in: patch)?.driven?.bindings[.value]?.state),
             try XCTUnwrap(find("scroller", in: patch)?.driven?.bindings[.scrollOffset]?.state),
             try XCTUnwrap(find("y", in: patch)?.driven?.bindings[.value]?.state))
@@ -525,7 +525,7 @@ final class PartBindingTests: XCTestCase {
         let room = State(Rect(x: 0, y: 0, width: 10, height: 20))
         let renders = Renders()
         let patch = renders.render(VStack {
-            Rectangle().frame(into: room.projectedValue).id("measured")
+            Caliper().measured(into: room.projectedValue).id("measured")
             Slider(room.projectedValue.width).maximum(100).id("slider")
         }.node)
         let tie = try XCTUnwrap(find("slider", in: patch)?.driven?.bindings[.value]?.state)

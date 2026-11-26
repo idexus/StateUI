@@ -49,7 +49,7 @@ final class ModifierShapeTests: XCTestCase {
             }
         }
 
-        XCTAssertGreaterThanOrEqual(feeds, 5, "the walk found almost no feed")
+        XCTAssertGreaterThanOrEqual(feeds, 4, "the walk found almost no feed")
         XCTAssertEqual(offenders, [], "a state only the platform writes is handed `into:`, and no other")
     }
 

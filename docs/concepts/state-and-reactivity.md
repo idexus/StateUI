@@ -775,6 +775,7 @@ struct WidthExample: View {
 | `into:` another state, or at another cadence | begins again: the state named now is handed what the view shows, and what waited for the one named before is let go |
 | of a view that comes to show nothing of the property - a width left to the layout | delivers nothing, lets go of what waited, and a state read into keeps its last value |
 | of a control the platform limits | reads what the control shows - a scroller sent past its end reads its end, while the state keeps where it was sent |
+| of a view's frame, `\.layoutFrame` or `\.presentationFrame` | reads where its layout puts it, or the rectangle around what is drawn of it; `\.layoutFrame.width` is one number of it, delivered as that number changes ([frame readings](../interface/layout.md#frame-readings)) |
 | into the state that moves the property, one that state is worked out of, or a conversion's result | is said and reads nothing: it would feed itself, or need the conversion's way back |
 | of a property the platform does not show on that view | is said and reads nothing |
 | as its view leaves | ends |

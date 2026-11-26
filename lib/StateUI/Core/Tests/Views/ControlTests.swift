@@ -618,9 +618,9 @@ final class ControlTests: XCTestCase {
                 .pivotX(0.25)
                 .pivotY(0.75)
                 .zIndex(3)
-                // Where the layout puts the view and where it is drawn: a feed each.
-                .frame(into: placed.projectedValue)
-                .frame(into: drawn.projectedValue, stage: .presentation)
+                // Where the layout puts the view and where it is drawn: a reading by key each.
+                .samples(\.layoutFrame, into: placed.projectedValue)
+                .samples(\.presentationFrame, into: drawn.projectedValue)
                 // Every gesture StateUI has, on one view - which is legal, and the
                 // only way to check that each recognizer is asked for on its
                 // own terms.
@@ -1020,7 +1020,7 @@ final class ControlTests: XCTestCase {
     /// rather than from the sources. An element with cases carries each
     /// property of its own in them, and every property of every contract, a
     /// tier's and a structure element's included, is carried by some case,
-    /// described or driven, or built by a test that reads it off the node.
+    /// described, driven or read by its key, or built by a test that reads it off the node.
     func testEveryPropertyOfEveryContractIsCarried() throws {
         let rendered = Self.cases.reduce(into: Set<String>()) { $0.formUnion(Self.carriedNames(in: $1.node)) }
         let tests = try SourceTree.testSources().map(\.text).joined(separator: "\n")
@@ -1061,7 +1061,7 @@ final class ControlTests: XCTestCase {
             || tests.contains("props[\"\(name)\"]") || tests.contains("\"\(name)\": ")
     }
 
-    /// Every property a tree describes and every one it drives, the root's
+    /// Every property a tree describes, every one it drives and every one it reads by key, the root's
     /// and its children's. Materialized first, as `propNames` is.
     private static func carriedNames(in node: Node) -> Set<String> {
         var node = node
@@ -1069,6 +1069,7 @@ final class ControlTests: XCTestCase {
         node.readAsDescribed()
 
         let own = Set(node.props.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
+            .union(node.reads.map { $0.property.memberName })
 
         return node.children.reduce(into: own) { names, child in
             names.formUnion(carriedNames(in: child))
@@ -1446,8 +1447,9 @@ final class ControlTests: XCTestCase {
         node.materialize()
         node.readAsDescribed()
 
-        // A property driven from a state is carried as much as one stated.
+        // A property driven from a state is carried as much as one stated, and so is one read by its key.
         let carried = Set(node.props.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
+            .union(node.reads.map { $0.property.memberName })
 
         return node.children.reduce(into: carried) { names, child in
             names.formUnion(propNames(in: child))

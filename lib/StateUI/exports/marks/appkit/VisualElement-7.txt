@@ -1,4 +1,4 @@
-# revision 32.1
+# revision 33.1
 Button.rotation: ✓ read rotation of Button: the host's own transform, checked against the layer it composed itself
 Canvas.tooltip: ✅
 Capsule.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.

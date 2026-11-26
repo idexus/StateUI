@@ -479,17 +479,17 @@ There are three readings of the same native measurement:
 
 | Surface | Use |
 | --- | --- |
-| `.frame(into: $room)` | a one-way host feed of the parent-space rectangle into state |
+| `.samples(\.layoutFrame, into: $room)` | the parent-space rectangle read by its key into a state, once the frame showing it is shown |
 | `.onFrameChanged(in:)` | a handler run after layout for one selected coordinate space |
 | `GeometryReader` | local content rebuilt from its last measured rectangle |
 
-A view has two rectangles, and a reading names the one it wants with
-`stage:`, a `GeometryStage`:
+A view has two rectangles. A reading by key names the rectangle itself, and
+a handler names the one it wants with `stage:`, a `GeometryStage`:
 
-| Stage | The rectangle |
-| --- | --- |
-| `.layout`, unless said | where the view's layout puts it |
-| `.presentation` | the rectangle around the view as it is drawn |
+| The rectangle | Its key | A handler's stage |
+| --- | --- | --- |
+| where the view's layout puts it | `\.layoutFrame` | `.layout`, unless said |
+| the rectangle around the view as it is drawn | `\.presentationFrame` | `.presentation` |
 
 ```swift
 @State private var placed = Rect.zero
@@ -498,8 +498,8 @@ A view has two rectangles, and a reading names the one it wants with
 
 Text("Card")
     .scale(lifted ? 1.2 : 1)
-    .frame(into: $placed)
-    .frame(into: $drawn, stage: .presentation)
+    .samples(\.layoutFrame, into: $placed)
+    .samples(\.presentationFrame, into: $drawn)
 ```
 
 At rest, under no transform, the two are one rectangle. They part in two
@@ -551,8 +551,8 @@ movement has reached. It is one reading: what must follow a view as it
 moves reads its frame or the state that moves it. A view not yet laid out,
 or no longer shown, throws as any aim on a view not shown does.
 
-The frame feed is useful when an engine or authored layout needs the native
-rectangle without making a body read it:
+A frame read into a state is useful when an engine or authored layout needs
+the native rectangle without making a body read it:
 
 ```swift
 @State private var room = Rect.zero
@@ -560,16 +560,38 @@ rectangle without making a body read it:
 let tiles = Text("Tiles")
 
 Grid { tiles }
-    .frame(into: $room)
+    .samples(\.layoutFrame, into: $room)
     .engine(following: $room) { _ in columns = max((room.width / 240).rounded(.down), 1) }
 ```
 
-Handing over `$room` is not a state read and therefore causes no body rebuild
-by itself. The host writes the standing parent-space rectangle into the state
-as it is handed over and again as the rectangle changes; an application write
-to that input feed does not set a native frame. A body
-that separately reads `room` still follows ordinary state invalidation, and an
-engine listing the state in `following:` wakes on the host write.
+Naming `$room` is not a state read and therefore causes no body rebuild by
+itself. The state is handed the standing parent-space rectangle as the reading
+begins and again as the rectangle changes - once the frame showing it is
+shown, or as the platform's layout pass ends; a write of the application's
+own to it sets no native frame. A body that separately reads `room` still
+follows ordinary state invalidation, and an engine listing the state in
+`following:` wakes as the reading lands.
+
+One number of a frame is a key of its own - `x`, `y`, `width`, `height` -
+delivered as that number changes: a view moved aside, as wide as it was, says
+no width.
+
+```swift
+@State private var columns = 1
+let tiles = Text("Tiles")
+
+Grid { tiles }
+    .samples(\.layoutFrame.width) { width in
+        let next = max(1, Int((width / 240).rounded(.down)))
+        if columns != next { columns = next }
+    }
+```
+
+A frame's reading is a reading like any other: it takes a cadence, begins
+with where the view stands, and ends with its view
+([journey and sampled readings](../concepts/state-and-reactivity.md#journey-and-sampled-readings)).
+A handler, `.onFrameChanged`, hears the frame in the layout's own pass, in
+any coordinate space.
 
 The coordinate spaces are:
 

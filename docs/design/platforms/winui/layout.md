@@ -147,8 +147,8 @@ were measured tells the layout holding it through the relay.
 
 ## Where a view stands
 
-A view whose frame the tree reads - a state its frame drives, or a handler
-for its changes - says where it stands on the display's next frame after a
+A view whose frame the tree reads - a handler for its changes, or a reading
+by key - says where it stands on the display's next frame after a
 layout pass or a scroll: its frame in its parent, its place in the window's
 content, and that place from the page's corner, all in DIPs. The host hears
 every StateUI layout WinUI arranges and every scroller's movement, and tells

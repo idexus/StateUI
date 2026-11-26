@@ -3,17 +3,15 @@
 
 @_spi(Host) import StateUI
 
-/// What reads one of an element's two rectangles: the state the frame drives, the handler of its changes, and a
-/// reading of it by key - which is said nothing, and asks what the element shows once the frame is shown.
+/// What reads one of an element's two rectangles: the handler of its changes, and a reading of it by key - which
+/// is said nothing, and asks what the element shows once the frame is shown.
 struct FrameReader: Equatable {
-    let state: HostStateBinding?
     let handler: Int32?
     let reading: Bool
 
-    /// The reader of `state`, `handler` and `reading`; nil where there is none.
-    init?(state: HostStateBinding?, handler: Int32?, reading: Bool) {
-        guard state != nil || handler != nil || reading else { return nil }
-        self.state = state
+    /// The reader of `handler` and `reading`; nil where there is neither.
+    init?(handler: Int32?, reading: Bool) {
+        guard handler != nil || reading else { return nil }
         self.handler = handler
         self.reading = reading
     }
@@ -34,9 +32,9 @@ struct FrameReaders: Equatable {
 /// Where an element stands, said to the tree that reads it, the same on every host.
 /// Design: docs/design/host/runtime.md#where-a-view-stands
 extension MountedElement {
-    /// Whether the tree reads where this element itself stands: a state its frame drives, a handler of its changes,
-    /// a layout's program or a hand's unit worked out of its room, or - a split view - the state its sidebar's
-    /// place drives (`reportSidebarOverlays(_:in:)`), said with it once laid out.
+    /// Whether the tree reads where this element itself stands: a handler of its frame's changes, a reading of its
+    /// frame by key, a layout's program or a hand's unit worked out of its room, or - a split view - the state its
+    /// sidebar's place drives (`reportSidebarOverlays(_:in:)`), said with it once laid out.
     public var readsOwnFrame: Bool {
         frameReaders != nil || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength
             || holdsDismissing || interactionProgram?.drag?.dismissal != nil
@@ -50,14 +48,12 @@ extension MountedElement {
         } == true
     }
 
-    /// What reads this element's frame itself, a stage each - a state it drives, a handler of its changes - or nil
+    /// What reads this element's frame itself, a stage each - a handler of its changes, a reading by key - or nil
     /// for nothing.
     var frameReaders: FrameReaders? {
-        let layout = FrameReader(
-            state: driven[.layoutFrame], handler: events[.layoutFrameChanged], reading: readFrames.layout)
+        let layout = FrameReader(handler: events[.layoutFrameChanged], reading: readFrames.layout)
         let presentation = FrameReader(
-            state: driven[.presentationFrame], handler: events[.presentationFrameChanged],
-            reading: readFrames.presentation)
+            handler: events[.presentationFrameChanged], reading: readFrames.presentation)
         return layout == nil && presentation == nil ? nil : FrameReaders(layout: layout, presentation: presentation)
     }
 
@@ -127,9 +123,6 @@ extension MountedElement {
     }
 
     private func say(_ numbers: [Double], to reader: FrameReader, in runtime: HostRuntime) {
-        if let binding = reader.state {
-            runtime.report(.lanes(Array(numbers.prefix(4))), through: binding, origin: .measurement)
-        }
         if let handler = reader.handler {
             runtime.dispatch(handler, payload: [.numbers(numbers)])
         }

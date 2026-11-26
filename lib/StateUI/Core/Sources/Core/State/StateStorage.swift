@@ -593,7 +593,7 @@ extension State.Storage where Value: Walked {
         }()
 
         if made == nil {
-            complain("`\(origin ?? "a state")` is a feed - the host writes it, a frame or an offset it measures - "
+            complain("`\(origin ?? "a state")` is a feed - the host writes it, what an element's host measures - "
                 + "and was handed to something that walks it, or its journey was read. Declare a second state for "
                 + "what is walked.")
         }

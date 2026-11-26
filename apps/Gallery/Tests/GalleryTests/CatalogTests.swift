@@ -1563,7 +1563,7 @@ final class CatalogTests: XCTestCase {
 
         func walk(_ node: RenderedNode) {
             if node.driven[VisualElementContract.height.token] != nil { heights.append(node.type.name) }
-            if node.driven[.layoutFrame] != nil { rooms.append(node.type.name) }
+            if node.shown.contains(where: { $0.property == .layoutFrame }) { rooms.append(node.type.name) }
             if node.layout != nil { programs.append(node.type.name) }
             if node.driven[.opacity] != nil { fades.append(node.type.name) }
 
@@ -1579,7 +1579,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(heights.count, 1,
                        "the run's height is described rather than driven")
 
-        // ONE room measured onto a number: the page's own, which that height
+        // ONE room read by its key onto a number: the page's own, which that height
         // is arithmetic over. The gallery's goes to its layout's program, which
         // its cards are placed by.
         XCTAssertEqual(rooms, ["Grid"], "the page is measured onto a number")

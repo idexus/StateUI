@@ -192,8 +192,10 @@ the old value. The payload carries the new value either way.
 ## Feeds
 
 A feed is a value only the platform knows, written into a state:
-`.frame(into: $room)` writes the frame layout gave the view. Nothing this
-side writes reaches the platform through it, and it reads nothing at build.
+`.isFocused(into: $focused)` writes whether the control has the focus. Nothing
+this side writes reaches the platform through it, and it reads nothing at
+build. Where a view stands is no feed: its frame is a property it shows, read
+by its key ([a frame read by key](../host/runtime.md#a-frame-read-by-key)).
 
 A value the hand moves is no feed: `.interaction(_:)` hands the host a
 program naming the state's channel and its lane

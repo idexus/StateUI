@@ -233,7 +233,8 @@ per described node, each with a native half its toolkit writes.
   hears a patch applied (`applied`), presents a frame's changed properties
   (`presentFrame`) - what the frame asks around it (`FrameImpact`) the mounted
   element decides - arranges its children, takes a turned direction
-  (`directionChanged`), says whether it shows a view of its own
+  (`directionChanged`), follows its view as a reading of its frame by key
+  begins or ends (`frameReadersChanged`), says whether it shows a view of its own
   (`presentsView`), says where a property stands natively (`standingValue`) and
   whether the toolkit animates it, says the tab the user chose (`chosenTab`)
   and whether a sidebar shows on screen (`showsSidebar`) where its toolkit
@@ -252,7 +253,7 @@ toolkit's calls:
 | `drawingTransform`, `placement` | how a view is moved, turned and scaled over its place, and a placing run's places | [Drawn over its place](../design/host/tree.md#drawn-over-its-place) |
 | `accessibilityWords` | its identifier, label, hint and heading level, and whether assistive technology meets it | [What assistive technology meets](../design/host/tree.md#what-assistive-technology-meets) |
 | `arrangedProperties`, `unmeasuredProperties` | which change arranges the parent again, and which measures nothing | [Measured once](../design/host/layout.md#measured-once) |
-| `readsOwnFrame`, `reportFrame`, `frameNumbers` | whether the tree reads where the element stands, and the report it is told | [Where a view stands](../design/host/runtime.md#where-a-view-stands) |
+| `readsOwnFrame`, `reportFrame`, `frameNumbers`, `shownFrame` | whether the tree reads where the element stands, the report it is told, and the rectangle a key reads | [Where a view stands](../design/host/runtime.md#where-a-view-stands), [a frame read by key](../design/host/runtime.md#a-frame-read-by-key) |
 | `hearing`, `hear` | what input a view listens for, and the events each input raises | [What the user does with a finger](../design/host/runtime.md#what-the-user-does-with-a-finger) |
 
 - **`NodeType.pageTypes`**, **`viewlessTypes`** and **`slotTypes`** say which

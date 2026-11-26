@@ -189,16 +189,53 @@ final class FrameReadingCycleTests: XCTestCase {
         XCTAssertEqual(model.room, standing, "where its layout puts it is no other")
     }
 
+    /// A VIEW READ BY KEY THAT IS MADE ANEW IS STILL READ: no patch carries a reading, so the element that takes
+    /// the place is followed in its turn and handed where it stands.
+    func testAViewMadeAnewIsStillRead() throws {
+        let (runtime, model, _) = try mounted()
+        frame(runtime)
+        let before = try XCTUnwrap(runtime.tree.root?.first(id: .manual("words")))
+        XCTAssertEqual(model.words, [100])
+        let followed = runtime.frames.entries
+
+        model.selectable = true
+        runtime.pump.turn()
+        let after = try XCTUnwrap(runtime.tree.root?.first(id: .manual("words")))
+        XCTAssertFalse(after === before, "the element was made anew")
+        XCTAssertTrue(after.readsOwnFrame, "the one that took its place is read")
+        XCTAssertEqual(runtime.frames.entries, followed, "and followed, the one that left let go")
+
+        stands(runtime, at: [10, 20, 140, 60, 10, 20, 10, 20])
+        XCTAssertEqual(model.words, [100, 140])
+    }
+
+    /// A VIEW THAT LEAVES WHILE READ AND HEARD IS FOLLOWED NO MORE: its reading ends with it, and nothing asks its
+    /// host to follow a view that is the application's no more - though something keeps the element a while,
+    /// as a view kept while it leaves is.
+    func testAViewThatLeavesWhileReadAndHeardIsFollowedNoMore() throws {
+        let (runtime, model, kept) = try mounted()
+        model.heard = true
+        frame(runtime)
+        let followed = runtime.frames.entries
+
+        model.gone = true
+        runtime.pump.turn()
+        XCTAssertNil(runtime.tree.root?.first(id: .manual("measured")))
+        XCTAssertNotEqual(kept.lifecycle, .active)
+        XCTAssertEqual(runtime.frames.entries, followed - 1, "the view that left is followed no more")
+    }
+
     /// A READING THAT ENDS LETS THE VIEW GO, AND ONE THAT BEGINS AGAIN IS HANDED NOTHING STALE: where the view
     /// stood while nobody read it is not what it stands at.
     func testAReadingBegunAgainIsHandedWhereTheViewStandsNow() throws {
         let (runtime, model, view) = try mounted()
         frame(runtime)
+        let followed = runtime.frames.entries
 
         model.reads = false
         runtime.pump.turn()
         XCTAssertFalse(view.readsOwnFrame)
-        XCTAssertEqual(runtime.frames.entries, 0, "the view is followed no more")
+        XCTAssertEqual(runtime.frames.entries, followed - 1, "the view is followed no more")
 
         room.numbers = [10, 20, 220, 60, 10, 20, 10, 20]
         model.reads = true
@@ -259,7 +296,11 @@ private final class Model {
     @State var reads = true
     @State var tall = false
     @State var scale = 1.0
+    @State var selectable = false
+    @State var heard = false
+    @State var gone = false
     var sides: [Double] = []
+    var words: [Double] = []
     var paced: [Double] = []
     var drawn: [Rect] = []
 }
@@ -285,6 +326,14 @@ private struct FramedPage: View {
                 .samples(\.presentationFrame.width, .every(.milliseconds(100))) { model.paced.append($0) }
                 .samples(\.presentationFrame) { model.drawn.append($0) }
         }
-        return VStack { view.id("measured") }
+        if model.heard { view = view.onFrameChanged { _ in } }
+        return VStack {
+            if !model.gone { view.id("measured") }
+            // A text is made anew as it turns selectable.
+            Text("words")
+                .isSelectable(model.selectable)
+                .samples(\.layoutFrame.width) { model.words.append($0) }
+                .id("words")
+        }
     }
 }

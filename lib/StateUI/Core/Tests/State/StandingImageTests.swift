@@ -163,24 +163,24 @@ final class StandingImageTests: XCTestCase {
 
     /// A FEED STANDS BESIDE NO JOURNEY, whichever came first: the host writes a feed, and nothing walks it.
     func testAFeedStandsBesideNoJourney() throws {
-        let frame = VisualElementContract.layoutFrame.token
+        let measured = CaliperContract.measured.token
         let fed = State(wrappedValue: Rect.zero)
-        _ = Renders().render(VStack { Rectangle().frame(into: fed.projectedValue).id("fed") }.node)
+        _ = Renders().render(VStack { Caliper().measured(into: fed.projectedValue).id("fed") }.node)
 
         XCTAssertNil(fed.projectedValue.journeyImage, "a feed was walked")
         XCTAssertNil(fed.projectedValue.storage.standingImage)
 
         let walked = State(wrappedValue: Rect.zero)
         _ = walked.projectedValue.journeyImage
-        let patch = Renders().render(VStack { Rectangle().frame(into: walked.projectedValue).id("fed") }.node)
+        let patch = Renders().render(VStack { Caliper().measured(into: walked.projectedValue).id("fed") }.node)
 
-        XCTAssertNil(find("fed", in: patch)?.driven?.bindings[frame], "a walked state was fed")
+        XCTAssertNil(find("fed", in: patch)?.driven?.bindings[measured], "a walked state was fed")
         XCTAssertNil(walked.projectedValue.storage.standingImage, "the refused feed stood an image beside the journey")
 
         // And by the token's road, which knows the value only as one the host can carry.
-        let tokened = fedByToken(walked.projectedValue, through: frame)
+        let tokened = fedByToken(walked.projectedValue, through: measured)
         let byToken = Renders().render(VStack { tokened.id("token") }.node)
-        XCTAssertNil(find("token", in: byToken)?.driven?.bindings[frame], "a walked state was fed by its token")
+        XCTAssertNil(find("token", in: byToken)?.driven?.bindings[measured], "a walked state was fed by its token")
         XCTAssertNil(walked.projectedValue.storage.standingImage)
     }
 

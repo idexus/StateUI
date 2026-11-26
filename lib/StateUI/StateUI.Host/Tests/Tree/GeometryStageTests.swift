@@ -19,7 +19,7 @@ private struct StagedApplication: Application {
     var body: some Scene { WindowGroup { StagedPage() } }
 }
 
-/// A rectangle reading both of its rectangles, each into a state and to a handler, moved across by a state.
+/// A rectangle reading both of its rectangles, each by key into a state and by a handler, moved across by a state.
 private struct StagedPage: View {
     var body: some View {
         VStack {
@@ -27,8 +27,8 @@ private struct StagedPage: View {
                 .width(100)
                 .height(60)
                 .translationX(Staged.moved.projectedValue)
-                .frame(into: Staged.layout.projectedValue)
-                .frame(into: Staged.presentation.projectedValue, stage: .presentation)
+                .samples(\.layoutFrame, into: Staged.layout.projectedValue)
+                .samples(\.presentationFrame, into: Staged.presentation.projectedValue)
                 .onEvent(ViewContract.layoutFrameChanged) { Staged.heardLayout.append($0) }
                 .onEvent(ViewContract.presentationFrameChanged) { Staged.heardPresentation.append($0) }
         }
@@ -48,6 +48,12 @@ private final class Seated: PlacedView {
 final class GeometryStageTests: XCTestCase {
     /// A view a hundred by sixty, ten and twenty into its parent, its corner at 110, 120 in the window.
     private let standing: [Double] = [10, 20, 100, 60, 110, 120, 110, 80]
+
+    /// What the host said is taken: the readings told, as its layout pass ends with them, and a turn.
+    private func settle(_ runtime: HostRuntime) {
+        runtime.displayCycle.tellReadings()
+        runtime.pump.turn()
+    }
 
     private func staged() throws -> (runtime: HostRuntime, view: MountedElement, stack: MountedElement) {
         Staged.layout = State(wrappedValue: .zero)
@@ -69,7 +75,7 @@ final class GeometryStageTests: XCTestCase {
         let (runtime, view, _) = try staged()
 
         view.reportFrame(standing, in: runtime)
-        runtime.pump.turn()
+        settle(runtime)
 
         XCTAssertEqual(Staged.layout.wrappedValue, Rect(x: 10, y: 20, width: 100, height: 60))
         XCTAssertEqual(Staged.presentation.wrappedValue, Rect(x: 10, y: 20, width: 100, height: 60))
@@ -82,13 +88,13 @@ final class GeometryStageTests: XCTestCase {
     func testATransformMovesThePresentationAlone() throws {
         let (runtime, view, _) = try staged()
         view.reportFrame(standing, in: runtime)
-        runtime.pump.turn()
+        settle(runtime)
 
         Staged.moved.wrappedValue = 30
-        runtime.pump.turn()
+        settle(runtime)
         runtime.displayCycle.frame(now: 0)
         view.reportFrame(standing, in: runtime)
-        runtime.pump.turn()
+        settle(runtime)
 
         XCTAssertEqual(Staged.layout.wrappedValue, Rect(x: 10, y: 20, width: 100, height: 60), "where its layout puts it")
         XCTAssertEqual(Staged.presentation.wrappedValue, Rect(x: 40, y: 20, width: 100, height: 60), "where it is drawn")
@@ -112,13 +118,13 @@ final class GeometryStageTests: XCTestCase {
         }
         arrange(at: Rect(x: 10, y: 20, width: 100, height: 60))
         view.reportFrame(standing, in: runtime)
-        runtime.pump.turn()
+        settle(runtime)
 
         // Its layout puts it forty points down; it stands where it stood, on its way.
         arrange(at: Rect(x: 10, y: 60, width: 100, height: 60))
         XCTAssertEqual(seat.placedFrame.y, 20)
         view.reportFrame(standing, in: runtime)
-        runtime.pump.turn()
+        settle(runtime)
 
         XCTAssertEqual(Staged.layout.wrappedValue, Rect(x: 10, y: 60, width: 100, height: 60), "its destination, at once")
         XCTAssertEqual(Staged.heardLayout.last, [10, 60, 100, 60, 110, 160, 110, 120], "its corner where it will stand")
@@ -146,13 +152,13 @@ final class GeometryStageTests: XCTestCase {
         view.reportFrame(standing, in: runtime)
         arrange(at: Rect(x: 10, y: 60, width: 100, height: 60))
         view.reportFrame(standing, in: runtime)
-        runtime.pump.turn()
+        settle(runtime)
         let (said, drawn) = (Staged.heardLayout.count, Staged.heardPresentation.count)
 
         for step in 1...3 {
             let down = Double(step) * 40 / 3
             view.reportFrame([10, 20 + down, 100, 60, 110, 120.1 + down - 0.1, 110, 80.3 + down - 0.3], in: runtime)
-            runtime.pump.turn()
+            settle(runtime)
         }
 
         XCTAssertEqual(Staged.heardLayout.count, said, "its destination was said: the way says nothing more")
@@ -163,7 +169,7 @@ final class GeometryStageTests: XCTestCase {
         places.patchArrived()
         runtime.layoutMotion.remove(mount: view.mount)
         view.reportFrame([10, 60, 100, 60, 110, 160, 110, 120], in: runtime)
-        runtime.pump.turn()
+        settle(runtime)
         XCTAssertEqual(Staged.heardLayout.count, said, "come to rest: nothing new for the layout's stage")
     }
 
@@ -174,7 +180,7 @@ final class GeometryStageTests: XCTestCase {
 
         view.reportFrame([10, 20, 89.99999999926833, 60, 110, 120, 110, 80], in: runtime)
         view.reportFrame([10, 20, 90, 60, 110, 120, 110, 80], in: runtime)
-        runtime.pump.turn()
+        settle(runtime)
 
         XCTAssertEqual(Staged.layout.wrappedValue.width, 90)
         XCTAssertEqual(Staged.presentation.wrappedValue.width, 90)
@@ -189,7 +195,7 @@ final class GeometryStageTests: XCTestCase {
 
         view.reportFrame([10, 20, 100, 60, 110, 120, 110, 80], in: runtime)
         view.reportFrame([10, 20, 100, 60, 110, 120.0000001, 110, 80.0000001], in: runtime)
-        runtime.pump.turn()
+        settle(runtime)
 
         XCTAssertEqual(Staged.heardLayout.count, 2)
     }
@@ -208,11 +214,11 @@ final class GeometryStageTests: XCTestCase {
         }
         arrange(at: Rect(x: 0, y: 0, width: 300, height: 200))
         view.reportFrame(standing, in: runtime)
-        runtime.pump.turn()
+        settle(runtime)
 
         arrange(at: Rect(x: 0, y: 50, width: 300, height: 200))
         view.reportFrame(standing, in: runtime)
-        runtime.pump.turn()
+        settle(runtime)
 
         XCTAssertEqual(Staged.heardLayout.last, [10, 20, 100, 60, 110, 170, 110, 130], "fifty down with its stack")
         XCTAssertEqual(Staged.heardPresentation.count, 1, "and drawn where it was")

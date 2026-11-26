@@ -1,4 +1,4 @@
-# revision 32.1
+# revision 33.1
 Button.ignoresInput: ✅
 Button.translationX: ✓ read translationX of Button: the host's own transform, checked against the layer it composed itself
 Canvas.pivotY: ✓ read pivotY of Canvas: the host's own transform, checked against the layer it composed itself

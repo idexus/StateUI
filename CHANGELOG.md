@@ -52,6 +52,27 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   A conversion with no `back:` is read-only: a write to it is refused and said, and `move(to:)` answers
   `.notStarted(.readOnlyDerived)`. A program's write to a result is one the conversion gives back unchanged, or it is
   refused. A conversion's closures read only the states they are handed and write none.
+- **A view's frame is read by its key.** `.frame(into:stage:)` is gone. A view's two rectangles are properties it
+  shows, read like any other: `\.layoutFrame` is where its layout puts it, `\.presentationFrame` the rectangle around
+  what is drawn of it, and `\.layoutFrame.width` - `x`, `y`, `width`, `height` - one number, delivered as that
+  number changes. A reading is handed where the view stands as it begins, takes a cadence, and is delivered once
+  the frame showing it is shown or as the platform's layout pass ends; `.onFrameChanged` still hears the frame in
+  the layout's own pass.
+
+  ```swift
+  // before
+  Grid { tiles }
+      .frame(into: $room)
+      .frame(into: $drawn, stage: .presentation)
+
+  // now
+  Grid { tiles }
+      .samples(\.layoutFrame, into: $room)
+      .samples(\.presentationFrame, into: $drawn)
+  ```
+
+  A host built on `StateUIHost` answers `NativeElement.frameReadersChanged()` with what it does as a patch is in:
+  it follows its view while the tree reads where it stands.
 - **A reading samples a journey.** `.samples($fade, into: $shown, cadence)` becomes
   `.samples($fade.journey, into: $shown, cadence)`. It is taken on the display's frames, so its pace is counted in
   the time the host animates by, and the last sample of a movement always arrives.
@@ -125,8 +146,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   under their layout's `.motionLaw(_:)` and a size under its view's, read or not. A size or a place worked out from a
   measurement says `.motionLaw(.none)` itself - on the view for its size, on the layout for where it puts its
   children. A host built on `StateUIHost` no longer sets `TravelingPlaces.framesRead`.
-- **A frame is read where the layout puts the view.** `.onFrameChanged` and `.frame(into:)` report the layout's
-  rectangle: a view traveling to a new place reports where it is going, once, where it reported every step of the
+- **A frame is read where the layout puts the view.** `.onFrameChanged` and a reading of `\.layoutFrame` report the
+  layout's rectangle: a view traveling to a new place reports where it is going, once, where it reported every step of the
   way. The steps are the presentation's (`stage: .presentation`, below). In the contracts
   `VisualElementContract.frame` is `layoutFrame` and `ViewContract.frameChanged` is `layoutFrameChanged`.
 - **A hand's speed is no longer written into a journey.** `$x.journey.velocity = update.velocity.x` is gone with the
@@ -282,8 +303,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   frame has passed are heard in their order, each with its own motion and result - under a hand that waits too.
 - **One state for a view that travels and a view that sets it as it stands.** `Rectangle().width($limit)` beside
   `Slider(0.5).maximum($limit)`, mounted in either order: the bar travels to a new limit, and the slider's maximum
-  is the new limit at once. A state handed to both was refused with a complaint; a state the host feeds - a
-  frame it measures - still is.
+  is the new limit at once. A state handed to both was refused with a complaint; a state an element's own host
+  feeds still is.
 - **A law for a binding: `.motionLaw(_:for:)`.** How a state's destinations travel is declared once, on any view, for
   the binding: `.motionLaw(.eased(.milliseconds(300)), for: $width)`. Every view the binding is handed to moves under
   it together; a plain write, and a `move` that names no motion, travel under it; `@State(motion:)` and
@@ -443,10 +464,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   write of another number of the same state leaves the hand its own either way.
 - **Snaps with no range.** `.snaps(.every(1))` on a value given no range is every whole number, worked out and
   never listed, and a list stands as written; only `.endpoints` needs a range.
-- **A view's two rectangles.** `.frame(into:stage:)` and `.onFrameChanged(in:stage:)` take a `GeometryStage`:
-  `.layout`, unless said, is where the view's layout puts it, and `.presentation` the rectangle around what is
-  drawn of it - every step of its way to a new place, and its own `.scale`, `.rotation` and move. One view feeds
-  both into two states: `.frame(into: $placed).frame(into: $drawn, stage: .presentation)`.
+- **A view's two rectangles.** `.onFrameChanged(in:stage:)` takes a `GeometryStage`: `.layout`, unless said, is
+  where the view's layout puts it, and `.presentation` the rectangle around what is drawn of it - every step of
+  its way to a new place, and its own `.scale`, `.rotation` and move. A reading names each by its key, so one view
+  is read into two states: `.samples(\.layoutFrame, into: $placed).samples(\.presentationFrame, into: $drawn)`.
 - **A motion layout follows a journey.** `.following($tilt.journey)` runs the arithmetic on every frame the value
   moves, where it reads `$tilt.journey.sample`; `.following($tilt)` runs it at a write of where the state is going,
   as before.

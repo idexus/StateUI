@@ -74,8 +74,8 @@ struct HomePage: View {
 
     /// The page's own room, as the platform lays it out.
     ///
-    /// DRIVEN, so the host writes it on its own frames and nothing is built
-    /// again for it. Two things read it: the engine below, which is what sizes
+    /// READ BY ITS KEY, so it is written as the page's frame is shown and
+    /// nothing is built again for it. Two things read it: the engine below, which is what sizes
     /// the run, and the entrance, which waits for it to hold still.
     @State private var room = Rect(x: 0, y: 0, width: 0, height: 0)
 
@@ -307,17 +307,17 @@ struct HomePage: View {
         // The margin is the rows' own to lose: the frame below is this grid's
         // outer one, so the arithmetic takes the margin off explicitly.
         .padding(horizontal: Self.margin, vertical: Self.margin)
-        // THE PAGE'S OWN ROOM, written by the host and read by the arithmetic
-        // that sizes the run. Nothing is built for it, which is the whole
+        // THE PAGE'S OWN ROOM, read by its key into a state the arithmetic
+        // that sizes the run reads. Nothing is built for it, which is the whole
         // difference between this and measuring a page with a `GeometryReader`:
         // the run's height would ride a render per settling pass, and
         // everything under it with it.
-        .frame(into: $room)
+        .samples(\.layoutFrame, into: $room)
         .engine(tracking: $room) { cycle in
             // NOTHING IS DECIDED FROM A ROOM NOBODY HAS MEASURED. Every render
             // arms every engine, so this runs once over the room as DECLARED -
-            // before any layout has happened - and the host writes a frame
-            // only once the platform has really laid the view out. Until then
+            // before any layout has happened - and a frame is read only once
+            // the platform has really laid the view out. Until then
             // the state holds what is written beside it, and there is nothing
             // here to work out.
             if room.height > 0 {

@@ -352,9 +352,9 @@ Each image counts its own consumers, so a channel stands while a presentation
 receiver does - the slider's maximum alone opens none - and a write with
 nothing to walk it lands. A model exchanged renews both.
 
-A feed is the exception. The host writes it - a frame, an offset it measures -
-so it stands beside no journey, and a state handed to both is refused with a
-complaint: declare a second state for what is walked.
+A feed is the exception. The host writes it - what an element's own host
+measures - so it stands beside no journey, and a state handed to both is
+refused with a complaint: declare a second state for what is walked.
 
 The trap is one image read as two shapes: a discrete receiver handed a
 journey's lanes shows where the value has got to, not where it is going

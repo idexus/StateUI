@@ -101,6 +101,23 @@ final class ShownReadingCycleTests: XCTestCase {
         XCTAssertEqual(model.paced, [120], "a width the bar shows no more was read as its window ended")
     }
 
+    /// A VIEW READ BY KEY THAT IS MADE ANEW IS READ FROM ITS BEGINNING: the element that takes its place is asked
+    /// what it shows, and its reading begins as any does - handed that, then what changes.
+    func testAViewMadeAnewIsStillRead() throws {
+        let (runtime, model) = mounted(frames: false)
+        let before = try XCTUnwrap(runtime.tree.root?.first(id: .manual("remade")))
+        XCTAssertEqual(model.sizes, [12])
+
+        model.selectable = true
+        runtime.pump.turn()
+        XCTAssertFalse(runtime.tree.root?.first(id: .manual("remade")) === before, "the element was made anew")
+        XCTAssertEqual(model.sizes, [12, 12], "a new element's reading begins with what it shows")
+
+        model.big = true
+        runtime.pump.turn()
+        XCTAssertEqual(model.sizes, [12, 12, 16], "the size the description now says, read off the new element")
+    }
+
     /// A DESCRIBED CHANGE THAT TRAVELS IS READ ON ITS WAY: nothing of the panel's width is a state, and the
     /// reading still follows where the change has got it to.
     func testADescribedChangeThatTravelsIsReadOnItsWay() throws {
@@ -176,7 +193,10 @@ private final class Model {
     @State var other = 0.0
     @State var span = 120.0
     @State var sized = true
+    @State var selectable = false
+    @State var big = false
     var read: [Double] = []
+    var sizes: [Double] = []
     var paced: [Double] = []
 }
 
@@ -204,6 +224,13 @@ private struct ReadPage: View {
             ScrollView { Text("Lines") }
                 .scrollOffset(model.$offset)
                 .samples(\.scrollOffset, into: model.$down)
+            // A text is made anew as it turns selectable.
+            Text("Remade")
+                .fontSize(model.big ? 16 : 12)
+                .isSelectable(model.selectable)
+                .motionLaw(.none)
+                .samples(\.fontSize) { model.sizes.append($0) }
+                .id("remade")
         }
     }
 }

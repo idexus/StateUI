@@ -52,7 +52,8 @@ final class ShownReads {
             let readers = element.frameReaders
             element.readFrames = frames
             element.settleFrameReaders(from: readers)
-            element.native.frameReadersChanged()
+            // One that is the application's no more is followed no more, whatever keeps it a while.
+            if element.lifecycle == .active { element.native.frameReadersChanged() }
         }
     }
 

@@ -7,9 +7,10 @@
 /// pan carries, an aim - put on whatever kind the specimen is.
 @MainActor
 enum Opened {
-    /// `view`, its frame at `stage` landing in `room`.
+    /// `view`, its frame at `stage` read by its key into `room`.
     static func framed<V: View>(_ view: V, into room: Binding<Rect>, stage: GeometryStage = .layout) -> some View {
-        view.frame(into: room, stage: stage)
+        let key: KeyPath<PresentationKeys<V>, SampleKey<Rect>> = stage == .layout ? \.layoutFrame : \.presentationFrame
+        return view.samples(key, into: room)
     }
 
     /// `view`, the hand moving `x` across it a point a point, left where the hand leaves it.

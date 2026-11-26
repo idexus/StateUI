@@ -36,8 +36,12 @@ final class CountedView: NativeElement, FrameReporter {
             if !wasDescribed || changed.contains(.items) { cells?.takeEntries() }
             cells?.childrenChanged()
         }
-        if element.readsOwnFrame { bench.runtime.frames.follow(self, of: element, reads: true) }
+        frameReadersChanged()
         if !changed.isDisjoint(with: element.ownPlacementRun) { place() }
+    }
+
+    func frameReadersChanged() {
+        if element.readsOwnFrame { bench.runtime.frames.follow(self, of: element, reads: true) }
     }
 
     func presentFrame(_ changed: Set<Prop>) {

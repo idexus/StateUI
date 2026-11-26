@@ -229,7 +229,7 @@ a property, a layout's parameters. A layout says where each child goes, and
 the child's body, or the layout's motion, how it comes there. Three things
 come back up, each a write of a state like any other: what the user did to a
 control, what an engine or a reading following a journey chose to write, and
-where a view stands, into a state its frame feeds. A frame of a state's
+where a view stands, read by its key into a state. A frame of a state's
 animation never comes back as a write of that state.
 
 ### What always holds

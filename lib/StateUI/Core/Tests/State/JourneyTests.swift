@@ -317,12 +317,12 @@ final class JourneyTests: XCTestCase {
         XCTAssertEqual(law(publishedBy: image), .custom, "the engine still animates it")
     }
 
-    /// The journey of a state the host FEEDS - a frame it measures - has no sample: the host writes it, and
+    /// The journey of a state the host FEEDS - what an element's host measures - has no sample: the host writes it, and
     /// nothing walks it. A move writes the value and says why nothing moved.
     func testTheJourneyOfAFedStateHasNoSample() {
         let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
 
-        _ = Renders().render(VStack { Rectangle().frame(into: room.projectedValue) }.node)
+        _ = Renders().render(VStack { Caliper().measured(into: room.projectedValue) }.node)
         room.wrappedValue = Rect(x: 1, y: 2, width: 3, height: 4)
 
         let journey = room.projectedValue.journey

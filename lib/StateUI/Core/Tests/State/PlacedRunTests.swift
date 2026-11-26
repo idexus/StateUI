@@ -80,37 +80,17 @@ final class PlacedRunTests: XCTestCase {
         return nil
     }
 
-    /// A ROOM IS A FEED: the host writes it, this side reads it, and no mode
-    /// is offered because a view's frame is the layout's answer.
-    func testAFrameIsRegisteredAsAFeedTheHostWrites() {
+    /// A FEED IS THE HOST'S TO WRITE: what an element's own host measures is registered into the state one way,
+    /// this side reading it.
+    func testAFeedIsRegisteredAsTheHostsToWrite() {
         let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
         let renders = Renders()
 
-        let patch = renders.render(Rectangle().frame(into: room.projectedValue).id("box").node)
+        let patch = renders.render(Caliper().measured(into: room.projectedValue).id("caliper").node)
 
         XCTAssertEqual(
-            patch.driven?[.layoutFrame],
+            patch.driven?[CaliperContract.measured.token],
             HostStateBinding(state: room.number, mode: .in, kind: .feed, laneKind: .number))
-    }
-
-    /// EACH STAGE IS A FEED OF ITS OWN: where the layout puts a view and where it is drawn are two states the host
-    /// writes, and a view read at one stage names that member alone.
-    func testEachStageOfAFrameIsItsOwnFeed() {
-        let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
-        let drawn = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
-        let renders = Renders()
-
-        let both = renders.render(
-            Rectangle().frame(into: room.projectedValue).frame(into: drawn.projectedValue, stage: .presentation).id("box").node)
-        XCTAssertEqual(
-            both.driven?[.layoutFrame],
-            HostStateBinding(state: room.number, mode: .in, kind: .feed, laneKind: .number))
-        XCTAssertEqual(
-            both.driven?[.presentationFrame],
-            HostStateBinding(state: drawn.number, mode: .in, kind: .feed, laneKind: .number))
-
-        let one = Renders().render(Rectangle().frame(into: drawn.projectedValue, stage: .presentation).id("box").node)
-        XCTAssertNil(one.driven?[.layoutFrame], "the stage it does not read is not asked")
     }
 
     /// A DRAWING ORDER IS WRITTEN AS AN ORDER, never as the number the

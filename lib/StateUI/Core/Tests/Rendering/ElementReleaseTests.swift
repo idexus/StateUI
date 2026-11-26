@@ -36,6 +36,11 @@ private struct Held: View {
     var body: some View { read(); return Text("held") }
 }
 
+/// A composed view whose element its host feeds.
+private struct Measuring: View {
+    var body: some View { Caliper() }
+}
+
 /// An object a test provides to a subtree, or hands to a handler to capture.
 private final class Carried {}
 
@@ -167,12 +172,14 @@ final class ElementReleaseTests: XCTestCase {
         })
     }
 
-    /// The image of a state a FRAME FEED is written into.
-    func testAFrameFeedGoesWithTheElement() {
+    /// The image of a state a FEED is written into.
+    func testAFeedGoesWithTheElement() {
         XCTAssertTrue(released { renders in
             let room = State(Rect(x: 0, y: 0, width: 0, height: 0))
 
-            renders.render(stack([Held().frame(into: room.projectedValue).node], id: "root"))
+            renders.render(stack([
+                Measuring().setValue(CaliperContract.measured, on: room.projectedValue, as: .feed).node,
+            ], id: "root"))
             return room.storage.image ?? Carried()
         })
     }

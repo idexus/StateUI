@@ -1,4 +1,4 @@
-# revision 32.4
+# revision 33.4
 Button.presentationFrame: ✅
 Button.rotationY: ✓ read rotationY of Button: the host's own tip, checked against the projection it laid on the element
 Canvas.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.

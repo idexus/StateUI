@@ -50,12 +50,12 @@ public enum VisualElementContract: Tier {
     public static let accessibilityPresence = ElementProperty<Self, AccessibilityPresence>(
         "accessibilityPresence", layer: .native)
 
-    /// Where the element's layout puts it, fed by the host into a state: its destination, whether or not it has
-    /// come there.
+    /// Where the element's layout puts it, read by its key, `\.layoutFrame`: its destination, whether or not it
+    /// has come there.
     public static let layoutFrame = ElementProperty<Self, Rect>("layoutFrame", layer: .structure)
 
-    /// The rectangle around what is drawn of the element, fed by the host into a state: on its way to its place,
-    /// and under its own transform.
+    /// The rectangle around what is drawn of the element, read by its key, `\.presentationFrame`: on its way to
+    /// its place, and under its own transform.
     public static let presentationFrame = ElementProperty<Self, Rect>("presentationFrame", layer: .structure)
 
     /// The height the element asks for.

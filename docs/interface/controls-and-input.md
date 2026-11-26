@@ -36,7 +36,7 @@ Common view modifiers are grouped by meaning:
 - size, margin, alignment, clipping, and drawing order;
 - planar transform;
 - accessibility and automation;
-- gestures, frame feeds, focus feeds, and motion.
+- gestures, frame readings, focus feeds, and motion.
 
 The matrix is authoritative for the exact members and host evidence.
 
@@ -86,12 +86,14 @@ closures - so every binding a control is handed is a storage the host
 carries: a state's own, or that of one field of a record,
 `$record.field` ([Two words](../concepts/why.md#two-words-state-and-binding)).
 
-A state only the platform writes is handed with `into:`: the frame a layout
-settled on, `.frame(into: $room)`; whether a control has the focus,
-`.isFocused(into: $focused)`; whether a web view can go back or forward,
-`.canGoBack(into: $back)`; whether a sidebar lies over the page,
+A state only the platform writes is handed with `into:`: whether a control
+has the focus, `.isFocused(into: $focused)`; whether a web view can go back or
+forward, `.canGoBack(into: $back)`; whether a sidebar lies over the page,
 `.sidebarOverlays(into: $over)`. The label gives the direction: writing such
 a state moves nothing on screen, and the platform's next report replaces it.
+What a view shows is read into a state under the same label - the frame a
+layout settled on, `.samples(\.layoutFrame, into: $room)`
+([frame readings](layout.md#frame-readings)).
 
 ## Two-way input and event ordering
 

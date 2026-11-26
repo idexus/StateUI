@@ -440,7 +440,7 @@ final class MotionTests: XCTestCase {
     // ---- A frame read changes nothing ----------------------------------------
 
     /// WHAT READS A FRAME DECIDES NOTHING ABOUT MOTION: a size in a layout whose frame is read - by a handler or a
-    /// feed, at either stage, on the layout, on the view itself or on a view beside it - travels as the same
+    /// key, at either stage, on the layout, on the view itself or on a view beside it - travels as the same
     /// change does where nothing is read.
     func testAFrameReadChangesNoMotion() {
         let fed = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
@@ -451,8 +451,9 @@ final class MotionTests: XCTestCase {
             ("the layout's frame heard", { width in
                 VStack { ZStack { Text("x") }.width(width).id("held") }.onFrameChanged { _ in }.id("room").node
             }),
-            ("the layout's frame fed", { width in
-                VStack { ZStack { Text("x") }.width(width).id("held") }.frame(into: fed.projectedValue).id("room").node
+            ("the layout's frame read by key", { width in
+                VStack { ZStack { Text("x") }.width(width).id("held") }
+                    .samples(\.layoutFrame, into: fed.projectedValue).id("room").node
             }),
             ("the view's own frame heard", { width in
                 VStack { ZStack { Text("x") }.width(width).onFrameChanged { _ in }.id("held") }.id("room").node

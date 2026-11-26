@@ -71,15 +71,15 @@ for a zero rectangle would stand at no size and grow when the frame came, and
 a web engine keeps the height of a caption it measured at no width, a list
 standing short under it.
 
-## A frame feed
+## A frame read into a state
 
-`.frame(into: $room)` writes the same frame into a state with no render at all: the
-arithmetic that lays views out has it, and no view is built for it - the
-difference from `GeometryReader`, whose answer is a value the tree can show. Only
-the host writes it; nothing this side writes reaches the platform, a view's
-frame being the layout's answer. It feeds the stage it names
-(`frame(into:stage:)`), each stage a feed of its own, so one view feeds both
-its rectangles into two states.
+`.samples(\.layoutFrame, into: $room)` reads the same frame into a state with
+no render at all: the arithmetic that lays views out has it, and no view is
+built for it - the difference from `GeometryReader`, whose answer is a value
+the tree can show. Nothing this side writes reaches the platform, a view's
+frame being the layout's answer. Each rectangle has its key - `\.layoutFrame`,
+`\.presentationFrame` - so one view is read into two states
+([a frame read by key](../host/runtime.md#a-frame-read-by-key)).
 
 ## Sizes worked out from a measurement
 

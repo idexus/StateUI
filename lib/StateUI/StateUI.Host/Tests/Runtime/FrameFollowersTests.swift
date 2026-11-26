@@ -115,7 +115,7 @@ final class FrameFollowersTests: XCTestCase {
         XCTAssertEqual(log.values, ["kept stands"])
     }
 
-    /// An element followed again as another state came to read its frame says where it stands on the next frame,
+    /// An element followed again as another handler came to hear its frame says where it stands on the next frame,
     /// so the reader come since hears it; followed again for the same reader, it says nothing more.
     func testAnElementFollowedAgainForAReaderComeSinceSaysWhereItStands() {
         let runtime = HostRuntime.still()
@@ -123,7 +123,7 @@ final class FrameFollowersTests: XCTestCase {
         let element = Self.elements(of: runtime, ["reader"])[0]
         let reader = Standing(element, in: runtime, log)
         var reads = HostPatch(id: element.id, type: element.type)
-        reads.driven = .replace([.layoutFrame: HostStateBinding(state: 1, mode: .in, kind: .feed, laneKind: .number)])
+        reads.events = .replace([.layoutFrameChanged: 1])
         element.apply(reads)
         runtime.frames.follow(reader, of: element, reads: true)
         runtime.frames.commit(now: 16)
@@ -133,11 +133,11 @@ final class FrameFollowersTests: XCTestCase {
         runtime.frames.commit(now: 32)
         XCTAssertEqual(log.values, ["said"], "followed again for the same reader, nothing to say")
 
-        reads.driven = .replace([.layoutFrame: HostStateBinding(state: 2, mode: .in, kind: .feed, laneKind: .number)])
+        reads.events = .replace([.layoutFrameChanged: 2])
         element.apply(reads)
         runtime.frames.follow(reader, of: element, reads: true)
         runtime.frames.commit(now: 48)
-        XCTAssertEqual(log.values, ["said", "said"], "another state reads it since")
+        XCTAssertEqual(log.values, ["said", "said"], "another handler hears it since")
     }
 
     /// The elements `names` stand in `runtime`'s tree, in that order - the tree before replaced.

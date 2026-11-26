@@ -41,7 +41,7 @@ public struct StatePassage<Value>: Equatable, Sendable {
 }
 
 extension StatePassage where Value: LaneValue {
-    /// Written by the host alone, and read by the application - the frame a layout settled on.
+    /// Written by the host alone, and read by the application - what an element's own host measures.
     public static var feed: Self { Self(way: .feed) }
 }
 
