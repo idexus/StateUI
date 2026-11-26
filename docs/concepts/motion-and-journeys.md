@@ -292,6 +292,12 @@ struct Drawer: View {
 }
 ```
 
+Each movement is answered its own result, and the handler that awaited it
+goes on on the main actor. Two handlers whose movements are answered on the
+same frame go on in no promised order: where one must follow the other, one
+handler awaits the results one after another, and two handlers that each keep
+what they heard keep it in a state each.
+
 For a state a host shows, the motion is chosen in this order:
 
 1. an explicit motion supplied to `move(to:_:)`;

@@ -71,7 +71,10 @@ final class WoundSequenceTests: XCTestCase {
                 XCTAssertTrue(stands.translation.x.isFinite && stands.opacity.isFinite)
                 did += " across \(stands.translation.x) opacity \(stands.opacity) mounting \(stands.generation)"
             }
-            trace.append(did + " said \(try window.element("board.said").value(TextElementContract.text) ?? "")")
+            // Each movement's own result: the two handlers go on in no promised order, so each says into its own.
+            let far = try window.element("board.saidFar").value(TextElementContract.text) ?? ""
+            let near = try window.element("board.saidNear").value(TextElementContract.text) ?? ""
+            trace.append(did + " far said \(far) near said \(near)")
         }
         try await window.close()
 
@@ -106,13 +109,15 @@ private struct Draw {
 }
 
 /// A box two buttons send near and far, a third stops, a pan moves and a switch takes off the page; words say how
-/// the last movement ended.
+/// the last movement each button sent ended - each button's its own, since two handlers answered in one frame go
+/// on in no promised order.
 private struct BoardPage: View {
     @State private var across = 0.0
     @State private var fade = 1.0
     @State private var taken = 0.0
     @State private var shown = true
-    @State private var said = ""
+    @State private var saidFar = ""
+    @State private var saidNear = ""
 
     var body: some View {
         VStack {
@@ -131,14 +136,15 @@ private struct BoardPage: View {
                     .id("box")
                     .accessibilityIdentifier("board.box")
             }
-            Text(said).accessibilityIdentifier("board.said")
+            Text(saidFar).accessibilityIdentifier("board.saidFar")
+            Text(saidNear).accessibilityIdentifier("board.saidNear")
             Button("Far").accessibilityIdentifier("board.far").onClicked(policy: .cancelPrevious) {
                 $fade.journey.move(to: 0.2, .eased(.milliseconds(120)))
-                said = "\(try await $across.journey.move(to: 300, .eased(.milliseconds(250), curve: .cubicInOut)).result())"
+                saidFar = "\(try await $across.journey.move(to: 300, .eased(.milliseconds(250), curve: .cubicInOut)).result())"
             }
             Button("Near").accessibilityIdentifier("board.near").onClicked(policy: .cancelPrevious) {
                 $fade.journey.move(to: 1, .eased(.milliseconds(80), curve: .linear))
-                said = "\(try await $across.journey.move(to: 40, .spring()).result())"
+                saidNear = "\(try await $across.journey.move(to: 40, .spring()).result())"
             }
             Button("Stop").accessibilityIdentifier("board.stop").onClicked { $across.journey.stop() }
             Switch($shown).accessibilityIdentifier("board.shown")
