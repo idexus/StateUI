@@ -60,8 +60,8 @@ extension MotionLayout {
         let dragged: [ValueHandler<ItemDrag<ID>>]
         let dismissals: [ValueHandler<ID>]
 
-        /// The parameters the element wears: the author's, or the layout's own.
-        let parameters: Binding<Parameters>
+        /// The state the parameters stand in; none for a layout placed by no parameters.
+        let parameters: Binding<Parameters>?
         let states: States
 
         /// Every axis the hand and the fingers move, and the one the run works on: the first the hand moves unless
@@ -110,7 +110,7 @@ extension MotionLayout {
         /// hand holds them.
         /// Design: docs/design/views/motion-layout.md#the-parameters
         func live() -> Parameters {
-            parameters.journey.walked
+            (parameters as? any WalkedBinding<Parameters>)?.walked ?? Parameters()
         }
 
         // MARK: - On the cycle
@@ -121,7 +121,8 @@ extension MotionLayout {
         func tellNamed() {
             guard let named else { return }
 
-            let going = parameters.journey.going
+            guard let going = (parameters as? any WalkedBinding<Parameters>)?.going else { return }
+
             let told = states.lastNamed.wrappedValue
             guard told != going else { return }
 

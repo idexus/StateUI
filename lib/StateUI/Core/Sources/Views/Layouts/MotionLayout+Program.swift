@@ -78,6 +78,6 @@ extension MotionLayout.Run {
         guard let hand = hands.first(where: { $0.index == lane }) else { return nil }
 
         let run = on(hand)
-        return run.measured(at: value, from: from ?? run.placing(value, in: parameters.journey.walked))
+        return run.measured(at: value, from: from ?? run.placing(value, in: live()))
     }
 }

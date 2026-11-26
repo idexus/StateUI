@@ -376,9 +376,47 @@ goes on beside the hand. `Double` parameters have one axis, `\.self`, which
 name by themselves: an author writes the key path for parameters of several.
 
 The type is inferred from the parameters lent, `parameters: $orbit`, which stands in
-the same initializer as the arithmetic: every layout is lent its parameters, a
-state of the application's - none of its own hidden from the program. Parameters
-naming no axes is said.
+the same initializer as the arithmetic: a layout placed by parameters is lent
+them, a state of the application's - none of its own hidden from the program.
+Parameters lent that name no axes are said.
+
+## Placed by no parameters
+
+A layout worked out of its room and its views alone is lent nothing:
+`MotionLayout(items) { … } placements: { context in … }`, its `measure`
+handed the room offered and the views. Its parameters' type is `NoParameters`,
+which the initializer fixes.
+
+```text
+  LayoutAxes         what a layout is placed by: `axes`, `init()` - the struct's constraint
+  LayoutParameters   axes a state carries: `LayoutAxes` and `Walked`; an application's type
+  NoParameters       no axis, and no `Walked`: no state carries one, so a binding of it has
+                     no journey and no channel by its type
+```
+
+With no parameters lent the layout holds no binding, and everything that
+reaches a state is absent, not empty: its element ties nothing to
+`MotionLayoutContract.parameters`, its entry on the cycle follows its slot and
+what `following(_:)` names, the arithmetic is handed `NoParameters()`, and no
+one is told where parameters are going. The host reads a layout no numbers
+move (`MountedElement.programSamples` is nil) and asks its program where it
+stands - when its room changes, a view measures otherwise, or a followed state
+is written (`NoParametersLayoutTests`, `ProgramNoParametersTests`).
+
+What belongs to real parameters is closed by the type, each a road
+`ContractRoadsTests` holds shut: `\.parameters` (`ParameterLayout` is the
+layout's only `where Parameters: LayoutParameters`), an axis mapped, the
+two-argument `measure`, `onSettled`, which hands the parameters at rest, and
+`parameters:` handed a `NoParameters`.
+
+Inside, the roads a walked value has are reached through `WalkedBinding`,
+which `Binding` is where its value is walked: the layout's own code is
+generic over `LayoutAxes`, and asks its binding for where the channel shows
+the parameters, where they are going, and the tie to its element.
+
+The trap is a state made for nothing - `@State private var still = 0.0` lent
+as parameters: a channel on the host, a consumer registered, a lane walked
+that no arithmetic reads.
 
 ## An axis
 

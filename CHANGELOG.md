@@ -299,6 +299,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A motion layout placed by no parameters.** `MotionLayout(items) { … } placements: { context in … }` is a
+  layout worked out of its room and its views alone, with `.measure { context in … }` for a size of its own: no
+  state is lent, none is made, and the host carries no channel for it. It is placed again when its room changes,
+  a view measures otherwise or a state named in `.following(_:)` is written. A layout whose parameter never moved
+  - `parameters: $still` - is written so. Its parameters' type is `NoParameters`; `LayoutParameters` now refines
+  `LayoutAxes`, what any layout is placed by, and an application's own parameters change no line. What needs real
+  parameters does not compile on such a layout: `.samples(\.parameters)`, `.axis(…)`, `.onSettled`.
 - **An engine samples a state.** `.engine(sampling: $x, $y) { cycle, x, y in … }` runs before a frame is shown and
   is handed where each state stands on it: a `MotionSample` each - `value`, the `destination` the host is taking it
   to, `velocity` in the value's `Velocity`, and the frame's `time` - all of one frame, in the order the states are

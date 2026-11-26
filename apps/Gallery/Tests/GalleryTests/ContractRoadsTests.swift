@@ -656,6 +656,59 @@ final class ContractRoadsTests: XCTestCase {
                 @State var draft = Draft()
                 try $draft.progress.motionChannel?.stop()
                 """),
+        Road(
+            name: "the parameters of a layout placed by none, read",
+            closed: """
+                _ = MotionLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                    .samples(\\.parameters) { _ in }
+                """,
+            open: """
+                @State var turn = 0.0
+                _ = MotionLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
+                    .samples(\\.parameters) { (_: Double) in }
+                """),
+        Road(
+            name: "an axis of a layout placed by none, mapped",
+            closed: """
+                _ = MotionLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                    .axis(range: 0...1)
+                """,
+            open: """
+                @State var turn = 0.0
+                _ = MotionLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
+                    .axis(range: 0...1)
+                """),
+        Road(
+            name: "the rest of a layout placed by none, told its parameters",
+            closed: """
+                _ = MotionLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                    .onSettled { _ in }
+                """,
+            open: """
+                @State var turn = 0.0
+                _ = MotionLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
+                    .onSettled { _ in }
+                """),
+        Road(
+            name: "no parameters handed in a state",
+            closed: """
+                @State var none = NoParameters()
+                _ = MotionLayout([0, 1], parameters: $none) { Text("\\($0)") } placements: { _, _ in [] }
+                """,
+            open: """
+                _ = MotionLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                    .measure { context in LayoutSize(width: context.proposal.width ?? 0, height: 20) }
+                """),
+        Road(
+            name: "no parameters walked by a channel",
+            closed: """
+                @State var none = NoParameters()
+                _ = $none.motionChannel
+                """,
+            open: """
+                @State var turn = 0.0
+                _ = $turn.motionChannel
+                """),
     ]
 
     /// Each closed road fails to compile, and the open road beside it compiles.

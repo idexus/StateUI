@@ -321,11 +321,12 @@
                 let rows = Received<Int>()
                 s.start {
                     VStack {
-                        MotionLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
+                        // Placed by no parameters: the row turns a column by its room alone.
+                        MotionLayout([0, 1]) { index in
                             TextField(index == 0 ? name.projectedValue : city.projectedValue)
                                 .width(150)
                                 .id(index == 0 ? "name" : "city")
-                        } placements: { context, _ in
+                        } placements: { context in
                             // Side by side while the fields' own widths fit the room, else one under the other.
                             let sizes = context.subviews.map { $0.sizeThatFits() }
                             let stacked = sizes.reduce(10) { $0 + $1.width } > context.bounds.width

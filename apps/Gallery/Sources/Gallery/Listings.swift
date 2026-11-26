@@ -94,22 +94,20 @@ enum Listings {
         /// The most room the fields are given, across.
         @State private var room = 640.0
 
-        /// The layout has no parameter to move: its arithmetic is of its room
-        /// and its views alone.
-        @State private var still = 0.0
-
         var body: some View {
             VStack {
-                MotionLayout([0, 1], parameters: $still) { index in
+                // NO PARAMETERS: the arithmetic is of the room and the views
+                // alone, so the layout has no state to move and none is made.
+                MotionLayout([0, 1]) { index in
                     TextField(index == 0 ? $name : $city)
                         .minimumWidth(140)
-                } placements: { context, _ in
+                } placements: { context in
                     // THE ROOM'S WIDTH IS WHAT THE VIEWS ARE OFFERED.
                     Self.plan(LayoutProposal(width: context.bounds.width), context.subviews).placements
                 }
                 // THE LAYOUT'S OWN SIZE, from the same arithmetic: as tall as
                 // one field in a row, as both in a column.
-                .measure { context, _ in
+                .measure { context in
                     Self.plan(context.proposal, context.subviews).size
                 }
                 .maximumWidth($room)

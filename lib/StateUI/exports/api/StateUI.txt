@@ -25,6 +25,7 @@ swift.class State: @MainActor @propertyWrapper final class State<Value>
 swift.class Ticker: @MainActor final class Ticker
 swift.class WindowSession: @MainActor final class WindowSession
 swift.conformance @SwiftBool: StateUI.PersistentValue
+swift.conformance @SwiftDouble: StateUI.LayoutAxes
 swift.conformance @SwiftDouble: StateUI.LayoutParameters
 swift.conformance @SwiftDouble: StateUI.PersistentValue
 swift.conformance @SwiftInt: StateUI.PersistentValue
@@ -463,6 +464,8 @@ swift.conformance LanguageElementContract: StateUI.WornContract
 swift.conformance LanguageElementContract: Swift.Sendable
 swift.conformance Layout: StateUI.View
 swift.conformance Layout: StateUI.Views
+swift.conformance LayoutAxes: Swift.Equatable
+swift.conformance LayoutAxes: Swift.Sendable
 swift.conformance LayoutBody: Swift.Equatable
 swift.conformance LayoutBody: Swift.Sendable
 swift.conformance LayoutContract: StateUI.Tier
@@ -476,6 +479,7 @@ swift.conformance LayoutDirection: Swift.Hashable
 swift.conformance LayoutDirection: Swift.RawRepresentable
 swift.conformance LayoutDirection: Swift.Sendable
 swift.conformance LayoutInterpolation: Swift.Sendable
+swift.conformance LayoutParameters: StateUI.LayoutAxes
 swift.conformance LayoutParameters: Swift.Equatable
 swift.conformance LayoutParameters: Swift.Sendable
 swift.conformance LayoutProposal: Swift.Equatable
@@ -605,6 +609,9 @@ swift.conformance NetworkAccess: Swift.Equatable
 swift.conformance NetworkAccess: Swift.Hashable
 swift.conformance NetworkAccess: Swift.RawRepresentable
 swift.conformance NetworkAccess: Swift.Sendable
+swift.conformance NoParameters: StateUI.LayoutAxes
+swift.conformance NoParameters: Swift.Equatable
+swift.conformance NoParameters: Swift.Sendable
 swift.conformance OpenedLinkElementContract: StateUI.Tier
 swift.conformance OpenedLinkElementContract: StateUI.WornContract
 swift.conformance OpenedLinkElementContract: Swift.Sendable
@@ -1722,7 +1729,7 @@ swift.init ItemsView.init(sections:): @MainActor init(sections: [Section<ID>])
 swift.init Key.init(_:): init(_ character: Character)
 swift.init Key.init(extendedGraphemeClusterLiteral:): init(extendedGraphemeClusterLiteral value: Character)
 swift.init KeyPress.init(_:modifiers:): init(_ key: Key, modifiers: KeyModifiers = [])
-swift.init LayoutParameters.init(): init()
+swift.init LayoutAxes.init(): init()
 swift.init LayoutProposal.init(width:height:): init(width: Double? = nil, height: Double? = nil)
 swift.init LayoutSize.init(width:height:): init(width: Double, height: Double)
 swift.init Line.init(from:to:): @MainActor init(from start: Binding<Point>, to end: Binding<Point>)
@@ -1745,11 +1752,14 @@ swift.init MenuSeparator.init(): @MainActor init()
 swift.init MenuToggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Binding<Bool>)
 swift.init MenuToggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Bool)
 swift.init Message.init(_:): init(_ say: @escaping @MainActor @Sendable (Arguments, MessageContext) -> String)
-swift.init MotionLayout.init(_:id:parameters:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters) -> [Placement]) where Content : View
-swift.init MotionLayout.init(_:id:parameters:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters, Parameters) -> [Placement]) where Content : View
-swift.init MotionLayout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters) -> [Placement]) where ID == Items.Element, Content : View
-swift.init MotionLayout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters, Parameters) -> [Placement]) where ID == Items.Element, Content : View
+swift.init MotionLayout.init(_:content:placements:): @MainActor init<Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>) -> [Placement]) where ID == Items.Element, Parameters == NoParameters, Content : View
+swift.init MotionLayout.init(_:id:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>) -> [Placement]) where Parameters == NoParameters, Content : View
+swift.init MotionLayout.init(_:id:parameters:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters) -> [Placement]) where Parameters : LayoutParameters, Content : View
+swift.init MotionLayout.init(_:id:parameters:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters, Parameters) -> [Placement]) where Parameters : LayoutParameters, Content : View
+swift.init MotionLayout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters) -> [Placement]) where ID == Items.Element, Parameters : LayoutParameters, Content : View
+swift.init MotionLayout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutContext<ID>, Parameters, Parameters) -> [Placement]) where ID == Items.Element, Parameters : LayoutParameters, Content : View
 swift.init NavigationStack.init(_:root:destination:): @MainActor init<Route, Root, Destination>(_ path: Binding<[Route]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Route) -> Destination) where Route : Hashable, Root : View, Destination : View
+swift.init NoParameters.init(): init()
 swift.init Path.init(_:): @MainActor init(_ data: String)
 swift.init PersistentKey.init(_:): init(_ name: String)
 swift.init Picker.init(_:selection:caption:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item>, caption: (Item) -> String = { "\($0)" }) where Item : Equatable
@@ -6965,7 +6975,8 @@ swift.method MotionLayout.margin(horizontal:vertical:): @MainActor func margin(h
 swift.method MotionLayout.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method MotionLayout.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method MotionLayout.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method MotionLayout.measure(_:): @MainActor func measure(_ measure: @escaping @MainActor @Sendable (LayoutMeasurementContext<ID>, Parameters) -> LayoutSize) -> MotionLayout<Items, ID, Parameters>
+swift.method MotionLayout.measure(_:): @MainActor func measure(_ measure: @escaping @MainActor @Sendable (LayoutMeasurementContext<ID>) -> LayoutSize) -> MotionLayout<Items, ID, Parameters> where Parameters == NoParameters
+swift.method MotionLayout.measure(_:): @MainActor func measure(_ measure: @escaping @MainActor @Sendable (LayoutMeasurementContext<ID>, Parameters) -> LayoutSize) -> MotionLayout<Items, ID, Parameters> where Parameters : LayoutParameters
 swift.method MotionLayout.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method MotionLayout.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method MotionLayout.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
@@ -7062,9 +7073,9 @@ swift.method MotionLayout.onPointerReleased(policy:_:): @MainActor func onPointe
 swift.method MotionLayout.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
 swift.method MotionLayout.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
 swift.method MotionLayout.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
-swift.method MotionLayout.onSettled(_:): @MainActor func onSettled(_ handler: @escaping @MainActor @Sendable (Parameters) throws -> Void) -> MotionLayout<Items, ID, Parameters>
-swift.method MotionLayout.onSettled(gate:_:): @MainActor func onSettled(gate: Gate, _ handler: @escaping ValueEventHandler<Parameters>) -> MotionLayout<Items, ID, Parameters>
-swift.method MotionLayout.onSettled(policy:_:): @MainActor func onSettled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Parameters>) -> MotionLayout<Items, ID, Parameters>
+swift.method MotionLayout.onSettled(_:): @MainActor func onSettled(_ handler: @escaping @MainActor @Sendable (Parameters) throws -> Void) -> MotionLayout<Items, ID, Parameters> where Parameters : LayoutParameters
+swift.method MotionLayout.onSettled(gate:_:): @MainActor func onSettled(gate: Gate, _ handler: @escaping ValueEventHandler<Parameters>) -> MotionLayout<Items, ID, Parameters> where Parameters : LayoutParameters
+swift.method MotionLayout.onSettled(policy:_:): @MainActor func onSettled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Parameters>) -> MotionLayout<Items, ID, Parameters> where Parameters : LayoutParameters
 swift.method MotionLayout.onSwiped(directions:threshold:_:): @MainActor func onSwiped(directions: SwipeDirections = .all, threshold: Double? = nil, _ handler: @escaping @MainActor @Sendable (SwipeDirection) throws -> Void) -> Self.Modified
 swift.method MotionLayout.onSwiped(directions:threshold:gate:_:): @MainActor func onSwiped(directions: SwipeDirections = .all, threshold: Double? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<SwipeDirection>) -> Self.Modified
 swift.method MotionLayout.onSwiped(directions:threshold:policy:_:): @MainActor func onSwiped(directions: SwipeDirections = .all, threshold: Double? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<SwipeDirection>) -> Self.Modified
@@ -13360,8 +13371,9 @@ swift.protocol Application: @MainActor protocol Application
 swift.protocol CorneredShape: @MainActor protocol CorneredShape : CorneredShapeProperties, Shape
 swift.protocol FilledShape: @MainActor protocol FilledShape : FilledShapeProperties, Shape
 swift.protocol Layout: @MainActor protocol Layout : BorderElement, ElementView, KeyboardElement, LayoutProperties, PaddingElement
+swift.protocol LayoutAxes: protocol LayoutAxes : Equatable, Sendable
 swift.protocol LayoutInterpolation: protocol LayoutInterpolation : Sendable
-swift.protocol LayoutParameters: protocol LayoutParameters : Walked
+swift.protocol LayoutParameters: protocol LayoutParameters : LayoutAxes, Walked
 swift.protocol LocalizationCatalog: protocol LocalizationCatalog
 swift.protocol LocalizedResources: @MainActor protocol LocalizedResources
 swift.protocol ParameterLayout: protocol ParameterLayout
@@ -13456,11 +13468,12 @@ swift.struct MessageContext: struct MessageContext
 swift.struct ModifiedContent: @MainActor struct ModifiedContent<Content> where Content : View
 swift.struct MotionChannel: @MainActor struct MotionChannel<Value> where Value : Walked
 swift.struct MotionLaw: struct MotionLaw
-swift.struct MotionLayout: @MainActor struct MotionLayout<Items, ID, Parameters> where Items : RandomAccessCollection, ID : Hashable, Parameters : LayoutParameters
+swift.struct MotionLayout: @MainActor struct MotionLayout<Items, ID, Parameters> where Items : RandomAccessCollection, ID : Hashable, Parameters : LayoutAxes
 swift.struct MotionSample: struct MotionSample<Value> where Value : Walked
 swift.struct MotionValues: struct MotionValues
 swift.struct MultiBinding: @MainActor struct MultiBinding<Out, Sources> where Out : StateValue
 swift.struct NavigationStack: @MainActor struct NavigationStack
+swift.struct NoParameters: struct NoParameters
 swift.struct PanUpdate: struct PanUpdate
 swift.struct Path: @MainActor struct Path
 swift.struct PersistentKey: struct PersistentKey<Value> where Value : PersistentValue
@@ -13876,6 +13889,7 @@ swift.type.property KeyboardElementContract.keysTaken: static let keysTaken: Ele
 swift.type.property KeyboardElementContract.name: static let name: String
 swift.type.property LanguageElementContract.language: static let language: ElementProperty<LanguageElementContract, LocaleTag>
 swift.type.property LanguageElementContract.name: static let name: String
+swift.type.property LayoutAxes.axes: static var axes: [WritableKeyPath<Self, Double>] { get }
 swift.type.property LayoutBody.none: static let none: LayoutBody
 swift.type.property LayoutContract.clipsContent: static let clipsContent: ElementProperty<LayoutContract, Bool>
 swift.type.property LayoutContract.ignoresSafeArea: static let ignoresSafeArea: ElementProperty<LayoutContract, SafeAreaEdges>
@@ -13888,7 +13902,6 @@ swift.type.property LayoutCurve.monotone: static var monotone: LayoutCurve { get
 swift.type.property LayoutInterpolation.catmullRom: static var catmullRom: LayoutCurve { get }
 swift.type.property LayoutInterpolation.linear: static var linear: LayoutCurve { get }
 swift.type.property LayoutInterpolation.monotone: static var monotone: LayoutCurve { get }
-swift.type.property LayoutParameters.axes: static var axes: [WritableKeyPath<Self, Double>] { get }
 swift.type.property LayoutSize.zero: static let zero: LayoutSize
 swift.type.property LineBreakElementContract.lineBreak: static let lineBreak: ElementProperty<LineBreakElementContract, LineBreak>
 swift.type.property LineBreakElementContract.name: static let name: String
@@ -13945,6 +13958,7 @@ swift.type.property MotionValues.transform: static let transform: MotionValues
 swift.type.property MotionValues.width: static let width: MotionValues
 swift.type.property NavigationStackContract.name: static var name: String { get }
 swift.type.property NavigationStackContract.popped: static let popped: ElementEvent<NavigationStackContract, Int>
+swift.type.property NoParameters.axes: static var axes: [WritableKeyPath<NoParameters, Double>] { get }
 swift.type.property OpenedLinkElementContract.linkOpened: static let linkOpened: ElementEvent<OpenedLinkElementContract, String>
 swift.type.property OpenedLinkElementContract.name: static let name: String
 swift.type.property OverlayContract.name: static var name: String { get }

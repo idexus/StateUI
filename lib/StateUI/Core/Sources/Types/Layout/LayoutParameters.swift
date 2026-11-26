@@ -23,12 +23,37 @@
 /// The axes are what the hand and the program move independently; how many dimensions the layout itself has is
 /// the arithmetic's. The host walks the parameters one lane an axis, in the order `axes` names them.
 /// Design: docs/design/views/motion-layout.md#parameters-of-many-axes
-public protocol LayoutParameters: Walked {
+public protocol LayoutParameters: LayoutAxes, Walked {}
+
+/// What a motion layout's arithmetic is placed by: its axes, each a number.
+/// `LayoutParameters` are axes a state carries, which the user's hand and the
+/// program move; a layout worked out of its room and its views alone is placed
+/// by none, `NoParameters`. A type of the application's conforms to
+/// `LayoutParameters`.
+public protocol LayoutAxes: Equatable, Sendable {
     /// The axes, each a number of the parameters, in the order the host walks them.
     static var axes: [WritableKeyPath<Self, Double>] { get }
 
     /// Parameters each axis of which stands at its start: what the host's lanes write over.
     init()
+}
+
+/// The parameters of a motion layout placed by none: no axis, no state, and
+/// nothing the hand or the program moves - what `MotionLayout(items) { … }
+/// placements: { context in … }` is placed by.
+///
+///     MotionLayout(fields) { field in TextField(field.text) } placements: { context in
+///         plan(context.bounds.width, context.subviews)
+///     }
+///
+/// It is no `LayoutParameters`: such a layout has no `\.parameters` to read
+/// and no axis to map, and no state can carry one.
+public struct NoParameters: LayoutAxes {
+    /// None.
+    public static var axes: [WritableKeyPath<NoParameters, Double>] { [] }
+
+    /// The one value there is.
+    public init() {}
 }
 
 extension LayoutParameters {

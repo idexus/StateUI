@@ -34,7 +34,7 @@
 /// per view, in the items' order - where the view goes from the layout's top left, how it is turned, how opaque, which
 /// is drawn over which - and each lands as written: what moves smoothly are the parameters it is worked out from.
 /// Parameters of several axes are a `LayoutParameters` of your own, each axis moved by its own hand or by the program.
-public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Parameters: LayoutParameters>: View {
+public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Parameters: LayoutAxes>: View {
     // State first: boxes are adopted by path, and the views stored below may carry boxes of their own.
     // Design: docs/design/views/composition.md#state-declared-first
 
@@ -67,8 +67,8 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// Design: docs/design/views/composition.md#items-held-behind-a-class
     private let source: Source
 
-    /// Where the parameters are written and read.
-    private let parameters: Binding<Parameters>
+    /// Where the parameters are written and read; none for a layout placed by no parameters.
+    private let parameters: Binding<Parameters>?
 
     /// The axes the layout maps by keyframes or segments, one declaration an axis (`axis`).
     private var mappings: [Mapping] = []
@@ -134,7 +134,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         }
         // Every value that stands is the hand's, as on any view; those of the layout's own parameters are axes the
         // run works on.
-        let own = ObjectIdentifier(parameters.storage)
+        let own = parameters.map { ObjectIdentifier($0.storage) }
         let moving = said?.leaves ?? []
         var hands: [Hand] = []
         for leaf in moving where leaf.state == own {
@@ -211,7 +211,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         parameters: Binding<Parameters>,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
         placements: @escaping @MainActor (LayoutContext<ID>, Parameters) -> [Placement]
-    ) {
+    ) where Parameters: LayoutParameters {
         self.parameters = parameters
         source = Source(
             items: items, path: id, view: { content($0).node }, holder: { LayoutItemView(content: content($0)).node },
@@ -233,7 +233,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         parameters: Binding<Parameters>,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
         placements: @escaping @MainActor (LayoutContext<ID>, Parameters) -> [Placement]
-    ) where Items.Element: Hashable, ID == Items.Element {
+    ) where Items.Element: Hashable, ID == Items.Element, Parameters: LayoutParameters {
         self.init(items, id: \.self, parameters: parameters, content: content, placements: placements)
     }
 
@@ -262,7 +262,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         parameters: Binding<Parameters>,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
         placements: @escaping @MainActor (LayoutContext<ID>, Parameters, Parameters) -> [Placement]
-    ) {
+    ) where Parameters: LayoutParameters {
         self.parameters = parameters
         source = Source(items: items, path: id, view: { content($0).node }, holder: { LayoutItemView(content: content($0)).node }, arithmetic: placements, readsFrom: true)
     }
@@ -273,7 +273,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         parameters: Binding<Parameters>,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
         placements: @escaping @MainActor (LayoutContext<ID>, Parameters, Parameters) -> [Placement]
-    ) where Items.Element: Hashable, ID == Items.Element {
+    ) where Items.Element: Hashable, ID == Items.Element, Parameters: LayoutParameters {
         self.init(items, id: \.self, parameters: parameters, content: content, placements: placements)
     }
 
@@ -426,7 +426,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// - Returns: the layout, with a size of its own.
     public func measure(
         _ measure: @escaping @MainActor (LayoutMeasurementContext<ID>, Parameters) -> LayoutSize
-    ) -> Self {
+    ) -> Self where Parameters: LayoutParameters {
         var copy = self
         copy.sized = measure
         return copy
@@ -518,21 +518,27 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// view at its place - with the parameters it rests at: the one event of rest, whatever moved it.
     ///
     ///     .onSettled { parameters in save(parameters) }
-    public func onSettled(_ handler: @escaping @MainActor (Parameters) throws -> Void) -> Self {
+    public func onSettled(
+        _ handler: @escaping @MainActor (Parameters) throws -> Void
+    ) -> Self where Parameters: LayoutParameters {
         var copy = self
         copy.settled.append(ValueHandler(step: handler))
         return copy
     }
 
     /// The same, with a handler that awaits: its `policy` says what a rest does while a run is under way.
-    public func onSettled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Parameters>) -> Self {
+    public func onSettled(
+        policy: GatePolicy, _ handler: @escaping ValueEventHandler<Parameters>
+    ) -> Self where Parameters: LayoutParameters {
         var copy = self
         copy.settled.append(ValueHandler(run: handler, gate: .own(policy)))
         return copy
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
-    public func onSettled(gate: Gate, _ handler: @escaping ValueEventHandler<Parameters>) -> Self {
+    public func onSettled(
+        gate: Gate, _ handler: @escaping ValueEventHandler<Parameters>
+    ) -> Self where Parameters: LayoutParameters {
         var copy = self
         copy.settled.append(ValueHandler(run: handler, gate: .shared(gate)))
         return copy
@@ -619,7 +625,8 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         settledRuns.keep(settled.count)
         dragRuns.keep(dragged.count)
 
-        if Parameters.axes.isEmpty {
+        // Parameters handed in a state that name no axis move nothing; a layout placed by none is written so.
+        if parameters != nil, Parameters.axes.isEmpty {
             complain("A MotionLayout's parameters name no axes: `axes` lists the numbers the hand and the program move.")
         }
         let worked = self.worked
@@ -663,12 +670,12 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
                 }
             }
         }
-        .setValue(MotionLayoutContract.parameters.token, on: run.parameters, mode: .inOut, kind: .property)
+        .parameters(run.parameters)
         // The host is told to ask the program again whenever what it works from was written - the room the host
         // said, the parameters, a state the arithmetic follows. A frame of the parameters' way wakes nothing here:
         // the host asks the program where they stand in its own frame.
         // Design: docs/design/core/layout-program.md#what-runs-it-again
-        .engine([slot, run.parameters.followed] + followed, consuming: consumed, priority: 0) { [slot] _ in
+        .engine([slot] + (run.parameters.map { [$0.followed] } ?? []) + followed, consuming: consumed, priority: 0) { [slot] _ in
             run.tellNamed()
             Renderer.shared.board.stirred.append(slot.number)
             return .wait
@@ -849,7 +856,7 @@ extension MotionLayout: WalkedView {
             ("_item", _item),
             ("_slot", _slot), ("_lastNamed", _lastNamed), ("_room", _room), ("_numbers", _numbers),
             ("_dismissalRuns", _dismissalRuns), ("_settledRuns", _settledRuns), ("_dragRuns", _dragRuns),
-            ("source", source), ("parameters", parameters), ("mappings", mappings), ("declared", declared as Any), ("curve", curve as Any),
+            ("source", source), ("parameters", parameters as Any), ("mappings", mappings), ("declared", declared as Any), ("curve", curve as Any),
             ("followed", followed), ("consumed", consumed), ("mask", mask as Any), ("activated", activated),
             ("dragged", dragged), ("dismissals", dismissals),
             ("settled", settled), ("sized", sized as Any),
@@ -863,3 +870,80 @@ private extension Point {
     /// The point a host told, each coordinate that is no finite number nought.
     var told: Point { Point(x: x.isFinite ? x : 0, y: y.isFinite ? y : 0) }
 }
+
+// MARK: - Placed by no parameters
+
+extension MotionLayout {
+    /// A layout worked out of its room and its views alone: no parameters, no state of its own, nothing the hand
+    /// or the program moves.
+    ///
+    ///     MotionLayout(fields, id: \.name) { field in TextField(field.text) } placements: { context in
+    ///         plan(context.bounds.width, context.subviews)
+    ///     }
+    ///
+    /// The arithmetic runs again when the room changes, a view measures otherwise, or a state named in
+    /// `following(_:)` is written; the views keep their identity, their text and the keyboard as they move. Such
+    /// a layout has no `\.parameters` to read and no axis to map.
+    ///
+    /// - Parameters:
+    ///   - items: what the layout shows, in order.
+    ///   - id: what makes an item itself.
+    ///   - content: the view of one item.
+    ///   - placements: where every view goes, given the room - from the layout's top left, at its size.
+    public init<Content: View>(
+        _ items: Items,
+        id: KeyPath<Items.Element, ID>,
+        @ViewBuilder content: @escaping (Items.Element) -> Content,
+        placements: @escaping @MainActor (LayoutContext<ID>) -> [Placement]
+    ) where Parameters == NoParameters {
+        parameters = nil
+        source = Source(
+            items: items, path: id, view: { content($0).node }, holder: { LayoutItemView(content: content($0)).node },
+            arithmetic: { context, _, _ in placements(context) },
+            readsFrom: false)
+    }
+
+    /// The same over items that are their own identity.
+    ///
+    ///     MotionLayout([0, 1]) { index in TextField(index == 0 ? $name : $city) } placements: { context in … }
+    ///
+    /// - Parameters:
+    ///   - items: what the layout shows, in order.
+    ///   - content: the view of one item.
+    ///   - placements: where every view goes, given the room.
+    public init<Content: View>(
+        _ items: Items,
+        @ViewBuilder content: @escaping (Items.Element) -> Content,
+        placements: @escaping @MainActor (LayoutContext<ID>) -> [Placement]
+    ) where Items.Element: Hashable, ID == Items.Element, Parameters == NoParameters {
+        self.init(items, id: \.self, content: content, placements: placements)
+    }
+
+    /// The layout's own size, worked out of the room offered and its views.
+    ///
+    ///     .measure { context in plan(context.proposal, context.subviews).size }
+    ///
+    /// Without it the layout takes the room it is given. The closure measures and answers: it writes no state.
+    ///
+    /// - Parameter measure: the size, given the room offered and the views.
+    /// - Returns: the layout, with a size of its own.
+    public func measure(
+        _ measure: @escaping @MainActor (LayoutMeasurementContext<ID>) -> LayoutSize
+    ) -> Self where Parameters == NoParameters {
+        var copy = self
+        copy.sized = { context, _ in measure(context) }
+        return copy
+    }
+}
+
+extension PropertyContainer {
+    /// Ties a layout's parameters to the state they stand in, as a value the host walks; a layout placed by no
+    /// parameters wears nothing, so no channel is made and nothing registered.
+    /// Design: docs/design/views/motion-layout.md#the-parameters
+    func parameters<Parameters>(_ binding: Binding<Parameters>?) -> Modified {
+        guard let walked = binding as? any WalkedBinding<Parameters> else { return modified { _ in } }
+
+        return walked.tie(MotionLayoutContract.parameters.token, of: self, mode: .inOut, kind: .property)
+    }
+}
+

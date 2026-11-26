@@ -1542,7 +1542,7 @@ the size the view is drawn at.
 `.measure(_:)` gives the layout a size of its own from the same views: its
 closure is handed a `LayoutMeasurementContext` - the room offered as
 `context.proposal`, a `LayoutProposal`, and `context.subviews` - with the
-parameters, and
+parameters where the layout has any, and
 answers a `LayoutSize`. Here two fields stand side by side while their own
 widths fit, one under the other where they do not, and the layout is as
 tall as that makes it:
@@ -1551,15 +1551,14 @@ tall as that makes it:
 struct Fields: View {
     @State private var name = ""
     @State private var city = ""
-    @State private var still = 0.0
 
     var body: some View {
-        MotionLayout([0, 1], parameters: $still) { index in
+        MotionLayout([0, 1]) { index in
             TextField(index == 0 ? $name : $city)
-        } placements: { context, _ in
+        } placements: { context in
             Self.plan(LayoutProposal(width: context.bounds.width), context.subviews).placements
         }
-        .measure { context, _ in
+        .measure { context in
             Self.plan(context.proposal, context.subviews).size
         }
     }
@@ -1585,6 +1584,16 @@ struct Fields: View {
     }
 }
 ```
+
+This layout is placed by no parameters: `MotionLayout(items) { … }
+placements: { context in … }` is lent none, and its arithmetic and its
+`measure` are handed the room and the views alone. Its type says so - a
+`MotionLayout<[Int], Int, NoParameters>` - where one placed by parameters
+names their type, a `LayoutParameters`; both are `LayoutAxes`, what any
+motion layout is placed by. It has no state of its own
+- nothing the hand or the program moves, so no `\.parameters` to read and no
+axis to map - and is worked out again when its room changes, a view measures
+otherwise, or a state it names with `.following(_:)` is written.
 
 Both arrangements are one layout of the same two views, so a field keeps
 what was typed in it and the keyboard as the row becomes a column. A view

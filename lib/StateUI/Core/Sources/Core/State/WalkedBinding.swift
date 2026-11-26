@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// A binding of a walked value, of no named constraint: how a view generic over more than walked values reaches
+/// its state's channel where the value is one.
+/// Design: docs/design/views/motion-layout.md#the-parameters
+@MainActor
+protocol WalkedBinding<Value> {
+    associatedtype Value
+
+    /// Where the host's channel shows the value - under the hand, where a hand holds it.
+    var walked: Value { get }
+
+    /// Where the value is going: the state's own, read without recording.
+    var going: Value { get }
+
+    /// Ties `property` of `element` to the state, as a value the host walks.
+    func tie<Element: PropertyContainer>(
+        _ property: Prop, of element: Element, mode: StateMode, kind: StateKind
+    ) -> Element.Modified
+}
+
+extension Binding: WalkedBinding where Value: Walked {
+    var walked: Value { Journey(of: self).walked }
+
+    var going: Value { Journey(of: self).going }
+
+    func tie<Element: PropertyContainer>(
+        _ property: Prop, of element: Element, mode: StateMode, kind: StateKind
+    ) -> Element.Modified {
+        element.setValue(property, on: self, mode: mode, kind: kind)
+    }
+}

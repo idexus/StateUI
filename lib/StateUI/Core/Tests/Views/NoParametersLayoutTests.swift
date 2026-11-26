@@ -1,0 +1,113 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+@_spi(Host) @testable import StateUI
+
+/// A motion layout placed by no parameters: worked out of its room and its views alone, it wears no state, makes
+/// no channel and follows nothing but its room and what its arithmetic names.
+/// Design: docs/design/views/motion-layout.md#placed-by-no-parameters
+@MainActor
+final class NoParametersLayoutTests: XCTestCase {
+    private let bench = LayoutBench()
+
+    override func setUp() async throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+    }
+
+    /// What the arithmetic was handed, each time it was asked.
+    private final class Asked {
+        var rooms: [Double] = []
+    }
+
+    /// Two views side by side while the room holds both, else one under the other.
+    private func fields(_ asked: Asked, gap: Binding<Double>? = nil) -> MotionLayout<[Int], Int, NoParameters> {
+        let layout = MotionLayout([0, 1]) { Text("\($0)") } placements: { context in
+            asked.rooms.append(context.bounds.width)
+            let stacked = context.bounds.width < 200
+            return (0..<2).map { index in
+                let step = Double(index) * (100 + (gap?.wrappedValue ?? 0))
+                return Placement(Rect(x: stacked ? 0 : step, y: stacked ? step : 0, width: 100, height: 20))
+            }
+        }
+        return gap.map { layout.following($0) } ?? layout
+    }
+
+    /// IT WEARS NO STATE AND MAKES NO CHANNEL: its element ties nothing to its parameters, follows no journey,
+    /// and no state stands for it - and nothing is said of parameters that name no axes.
+    func testItWearsNoStateAndMakesNoChannel() throws {
+        let patch = Renders().render(fields(Asked()).node)
+        let layout = try XCTUnwrap(patch.first(.motionLayout))
+
+        XCTAssertNil(layout.driven?.bindings[.parameters], "no state is tied to its parameters")
+        XCTAssertNil(layout.followed, "and it consumes no channel")
+        XCTAssertTrue(Renderer.shared.states.isEmpty, "no state the host carries stands for the layout")
+        XCTAssertFalse(hasComplained("parameters name no axes"), "placed by none is no mistake")
+    }
+
+    /// ITS ARITHMETIC IS ASKED AGAIN WHEN ITS ROOM CHANGES, AND NOT WHILE NOTHING DOES: the views go one under
+    /// the other in the narrower room.
+    func testItsArithmeticIsAskedAgainWhenItsRoomChanges() {
+        let asked = Asked()
+        let renders = Renders()
+        bench.takes(renders.render(fields(asked).node))
+        bench.room(400, 100)
+        bench.cycle()
+        XCTAssertEqual(asked.rooms.last, 400)
+        XCTAssertEqual(bench.placed.map(\.bounds.x), [0, 100], "side by side")
+
+        let before = asked.rooms.count
+        bench.cycle()
+        bench.cycle()
+        XCTAssertEqual(asked.rooms.count, before, "nothing changed: nothing is asked")
+
+        bench.room(150, 100)
+        bench.cycle()
+        XCTAssertEqual(asked.rooms.last, 150)
+        XCTAssertEqual(bench.placed.map(\.bounds.y), [0, 100], "one under the other")
+        _ = renders
+    }
+
+    /// A STATE ITS ARITHMETIC FOLLOWS RUNS IT AGAIN, as it does a layout placed by parameters.
+    func testAStateItFollowsRunsItAgain() {
+        let (asked, gap) = (Asked(), State(wrappedValue: 0.0))
+        let renders = Renders()
+        bench.takes(renders.render(fields(asked, gap: gap.projectedValue).node))
+        bench.room(400, 100)
+        bench.cycle()
+        XCTAssertEqual(bench.placed.map(\.bounds.x), [0, 100])
+
+        gap.wrappedValue = 20
+        bench.cycle()
+        XCTAssertEqual(bench.placed.map(\.bounds.x), [0, 120], "placed again by the state it follows")
+        _ = renders
+    }
+
+    /// ITS OWN SIZE IS WORKED OUT OF THE ROOM OFFERED AND ITS VIEWS.
+    func testItMeasuresByTheRoomOffered() throws {
+        let layout = fields(Asked()).measure { context in
+            LayoutSize(width: context.proposal.width ?? 0, height: (context.proposal.width ?? 0) < 200 ? 120 : 20)
+        }
+        let program = try XCTUnwrap(bench.takes(Renders().render(layout.node)))
+        let measure = try XCTUnwrap(program.measure, "a layout that says a size has a measure")
+
+        XCTAssertEqual(measure(400, nil).height, 20)
+        XCTAssertEqual(measure(150, nil).height, 120)
+    }
+
+    /// PARAMETERS HANDED IN A STATE THAT NAME NO AXIS ARE STILL SAID: a type of the application's with no axes
+    /// moves nothing, which is a mistake where a state was made for it.
+    func testParametersThatNameNoAxisAreStillSaid() {
+        let still = State(wrappedValue: Axisless())
+        _ = Renders().render(
+            MotionLayout([0], parameters: still.projectedValue) { Text("\($0)") } placements: { _, _ in [] }.node)
+
+        XCTAssertTrue(hasComplained("parameters name no axes"))
+    }
+}
+
+/// An application's parameters that name no axis.
+private struct Axisless: LayoutParameters {
+    static var axes: [WritableKeyPath<Axisless, Double>] { [] }
+}
