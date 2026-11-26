@@ -303,8 +303,11 @@ read - pass through no disagreement. A law settled lays itself on the state's
 image (`State.Storage.lawSettled`) - the first image too, made during the walk
 before any law is weighed - so a hand let go still comes to rest under it. It
 lays the law alone: a movement under way keeps the one it set out under, the
-host's channel planning a run once. Where no law stands the application's
-motion is the state's, and no law is ever written into the state. An engine's state takes no law, and one declared for
+host's channel planning a run once, and a command sent in the turn the law
+changes keeps its own, its crossing closed with it (`Board.seal`); a plain
+write in that turn travels under the new law, which the image takes before the
+cycle latches. Where no law stands the application's motion is the state's,
+and no law is ever written into the state. An engine's state takes no law, and one declared for
 it is said.
 
 Declarations of one motion agree, however many places make them. Different

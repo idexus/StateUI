@@ -90,6 +90,23 @@ final class LayoutApproachTests: XCTestCase {
         XCTAssertEqual(flown[3], 1.3, accuracy: 0.001, "a unit in 640 ms")
     }
 
+    /// A MOVEMENT SENT IN THE TURN THE LAW CHANGES TRAVELS UNDER ITS OWN: sent under 160 ms as the page's law turns
+    /// 640, it arrives in 160 ms.
+    func testAMovementSentAsTheLawChangesKeepsItsOwn() throws {
+        let phase = State(wrappedValue: 0.0)
+        let handed = Handed()
+        var motion = MotionLaw.eased(.milliseconds(320), curve: .linear)
+        func built() -> Node { tree(phase, handed, motion) }
+        bench.laid(built)
+
+        let run = try XCTUnwrap(phase.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(160), curve: .linear))
+        motion = .eased(.milliseconds(640), curve: .linear)
+        bench.render()
+        bench.frames(12)
+        XCTAssertEqual(handed.phases.last ?? 0, 1, accuracy: 0.000_1, "arrived under its own 160 ms")
+        XCTAssertEqual(run.outcome, .reached(.animated))
+    }
+
     /// A RUN LET GO FAR PAST ITS AXIS - parameters written so by the application - approaches its target in a
     /// motion of numbers, however long the way: the run walks, and the target named stands on the axis.
     func testARunLetGoFarPastItsAxisApproachesInAMotionOfNumbers() {
