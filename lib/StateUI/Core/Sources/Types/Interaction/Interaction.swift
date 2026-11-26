@@ -175,10 +175,11 @@ extension Interaction {
         self.init(leaves: leaves, isSet: true)
     }
 
-    /// The values that stand on a view - one that measures a front view, where `measuresFront` - and what is wrong
-    /// with the others, as the author is told it: a declaration that does not stand moves nothing.
+    /// The values that stand on a view and what is wrong with the others, as the author is told it: a declaration
+    /// that does not stand moves nothing. `front` says why a value measured by the view in front does not stand
+    /// there, or nil where the view's layout measures it.
     /// Design: docs/design/views/interaction.md#what-is-refused
-    func standing(measuresFront: Bool) -> (leaves: [Leaf], complaints: [String]) {
+    func standing(front: (Leaf) -> String?) -> (leaves: [Leaf], complaints: [String]) {
         var complaints = refused
         // Two moving one number are refused together: neither is the one the author meant.
         var moved: [Number: Int] = [:]
@@ -193,7 +194,7 @@ extension Interaction {
                 return false
             }
             if moved[Number(state: leaf.state, lane: lane)] ?? 0 > 1 { return false }
-            if let complaint = Self.complaint(of: leaf, measuresFront: measuresFront) {
+            if let complaint = Self.complaint(of: leaf, front: front) {
                 complaints.append(complaint)
                 return false
             }
@@ -209,7 +210,7 @@ extension Interaction {
     }
 
     /// What is wrong with one value, if anything, as the author is told it.
-    private static func complaint(of leaf: Leaf, measuresFront: Bool) -> String? {
+    private static func complaint(of leaf: Leaf, front: (Leaf) -> String?) -> String? {
         let magnifies = leaf.input.gesture == .magnification
         if let range = leaf.range {
             if !range.lowerBound.isFinite || !range.upperBound.isFinite {
@@ -236,11 +237,25 @@ extension Interaction {
             return "An interaction was given the ends of a range, and no range, to rest at. The hand moves nothing "
                 + "of it."
         }
-        if case .hand(_, .front, _) = leaf.input.gesture, !measuresFront {
+        if case .hand(_, .front, _) = leaf.input.gesture { return front(leaf) }
+        return nil
+    }
+
+    /// Why a value measured by the view in front does not stand on a view running `layout`, placed by the state
+    /// carried on `placedBy`; nil where that layout moves its views by the value, and so says how far the view in
+    /// front goes for it.
+    /// Design: docs/design/views/interaction.md#the-unit
+    static func frontComplaint(of leaf: Leaf, layout: HostLayoutProgram?, placedBy: HostStorage?) -> String? {
+        guard let layout else {
             return "An interaction's unit is the view in front, and its view runs no layout that draws one: say "
                 + "`.points(_:)` or `.containerLength`. The hand moves nothing of it."
         }
-        return nil
+        if let placedBy, leaf.image() === placedBy, layout.axes.contains(where: { $0.lane == leaf.lane }) { return nil }
+
+        return "An interaction's unit is the view in front, on a value the layout its view runs does not move its "
+            + "views by - an axis of its own parameters, in an interaction written on the layout itself: the layout "
+            + "cannot say how far that view goes for it. Say `.points(_:)` or `.containerLength`. The hand moves "
+            + "nothing of it."
     }
 
     /// The states the values move, each a consumer of its channel while the view stands.

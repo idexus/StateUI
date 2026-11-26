@@ -559,6 +559,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   state's is.
 - **Parameters that keep a stored number no axis names are said.** The host carries a layout's parameters by
   their axes: the number was lost without a word once a view showed the state.
+- **A hand measured by the view in front stands on the layout's own axes alone.** `.frontItem` on a value of
+  another state than the layout is placed by was measured by whichever of the layout's axes shared its lane, or
+  moved nothing without a word. It is said, and the host is handed no hand for it; `.points(_:)` and
+  `.containerLength` measure any value.
 - **A frame the user scrolls on is one cycle.** A scroller's move said at a frame's start ran a cycle of its own
   before the frame's: an engine answering `.again` ran twice in one frame of the display. The move is worked out by
   the frame's own cycle.

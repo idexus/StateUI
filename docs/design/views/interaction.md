@@ -237,7 +237,10 @@ A declaration that does not stand moves nothing and is said (`complain`,
 
 - a value that is no number of its state's `axes`;
 - the view in front for a unit (`.frontItem`) on a view that runs no layout
-  drawing one;
+  drawing one, or on a value that layout does not move its views by - an
+  axis its program works on, of the state it is placed by: the host asks the
+  layout by the value's lane, and another state's value on that lane would be
+  measured by an axis that is not its own;
 - two values moving one number - both, as neither is the one the author
   meant;
 - a range with no end; a magnification's range reaching nought, or told to

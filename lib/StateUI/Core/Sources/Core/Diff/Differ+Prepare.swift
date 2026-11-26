@@ -214,7 +214,11 @@ extension Differ {
         // element wears it already.
         // Design: docs/design/views/interaction.md#what-the-host-is-handed
         let declared = node.program(ViewContract.interaction)
-        let moved = declared.map { $0.standing(measuresFront: node.program(MotionLayoutContract.layout) != nil) }
+        // A value measured by the view in front stands where the element's layout moves its views by it.
+        let (layout, placedBy) = (node.program(MotionLayoutContract.layout)?.host, node.driven[.parameters]?.state)
+        let moved = declared.map { declared in
+            declared.standing { Interaction.frontComplaint(of: $0, layout: layout, placedBy: placedBy) }
+        }
         let local = declared?.standingLocal()
         for complaint in (moved?.complaints ?? []) + (local?.complaints ?? []) { complain(complaint) }
         var hand = moved.map { Interaction(standing: $0.leaves) }

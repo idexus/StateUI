@@ -127,7 +127,8 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// Design: docs/design/views/interaction.md#on-a-motion-layout
     private var worked: (hands: [Hand], complaints: [String], moving: [Interaction.Leaf]) {
         // What an interaction is refused for on any view is said by the interaction; the layout adds its own.
-        let said = declared?.standing(measuresFront: true)
+        // Whether the view in front measures a value is weighed where the element's declarations are whole.
+        let said = declared?.standing { _ in nil }
         var complaints = (said?.complaints ?? []) + mappings.compactMap { $0.complaint }
         if curve != nil, !mappings.contains(where: { $0.keyframes != nil }) {
             complaints.append("A MotionLayout was given an interpolation and no axis with keyframes: nothing is blended.")
@@ -137,14 +138,6 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         let own = parameters.map { ObjectIdentifier($0.storage) }
         let moving = said?.leaves ?? []
         var hands: [Hand] = []
-        // A hand measured by the view in front moves an axis of the layout's own: of any other value the layout
-        // cannot say how far that view goes, and the hand would move nothing.
-        for leaf in moving where leaf.state != own {
-            if case .hand(_, .front, _) = leaf.input.gesture {
-                complaints.append("A MotionLayout was given a hand measured by its view in front on a value that is "
-                    + "no axis of its parameters: say `.points(_:)` or `.containerLength`. The hand moves nothing of it.")
-            }
-        }
         for leaf in moving where leaf.state == own {
             guard let index = leaf.lane else { continue }
             let mapping = mappings.last { $0.stands && Parameters.axes.firstIndex(of: $0.axis) == index }

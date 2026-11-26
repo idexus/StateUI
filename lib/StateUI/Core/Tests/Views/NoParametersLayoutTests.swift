@@ -100,12 +100,55 @@ final class NoParametersLayoutTests: XCTestCase {
     /// say how far that view goes for it, and the hand would move nothing with no word.
     func testAHandMeasuredByTheFrontViewOnNoAxisIsSaid() {
         let pull = State(wrappedValue: 0.0)
-        _ = Renders().render(
+        let patch = Renders().render(
             fields(Asked())
                 .interaction(.value(pull.projectedValue, input: .translation(.horizontal, unit: .frontItem)))
                 .node)
 
-        XCTAssertTrue(hasComplained("no axis of its parameters"))
+        XCTAssertTrue(hasComplained("the layout its view runs does not move its views by"))
+        XCTAssertEqual(patch.first(.motionLayout)?.moved.count, 0, "and the host is handed no hand for it")
+    }
+
+    /// THE SAME WHERE THE HAND IS WRITTEN OVER THE LAYOUT, on a view that wraps it: what stands is weighed where
+    /// the element's declarations are whole.
+    func testAHandWrittenOverTheLayoutIsSaidToo() {
+        let pull = State(wrappedValue: 0.0)
+        let patch = Renders().render(
+            AnyView(fields(Asked()))
+                .interaction(.value(pull.projectedValue, input: .translation(.horizontal, unit: .frontItem)))
+                .node)
+
+        XCTAssertEqual(patch.first(.motionLayout)?.moved.count, 0, "the host was handed a hand nothing measures")
+    }
+
+    /// ANOTHER STATE'S VALUE IS NOT MEASURED BY THE LAYOUT'S AXIS ON ITS LANE: a layout placed by one number, mapped,
+    /// hands the host its own number's hand and none for the other.
+    func testAnotherStatesValueIsNotMeasuredByTheLayoutsLane() throws {
+        let (turn, other) = (State(wrappedValue: 0.0), State(wrappedValue: 0.0))
+        let patch = Renders().render(
+            MotionLayout([0], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+                .axis(range: 0...3)
+                .interaction(.simultaneous([
+                    .value(turn.projectedValue, input: .translation(.horizontal, unit: .frontItem)),
+                    .value(other.projectedValue, input: .translation(.vertical, unit: .frontItem)),
+                ]))
+                .node)
+        let layout = try XCTUnwrap(patch.first(.motionLayout))
+
+        XCTAssertEqual(layout.moved.map(\.state), [try XCTUnwrap(layout.driven?[.parameters]?.state)])
+    }
+
+    /// A LAYOUT PLACED BY ONE NUMBER OF A STATE OF SEVERAL, MOVED BY THAT NUMBER, IS NOT SAID: the hand's value is
+    /// the layout's own axis.
+    func testAHandOnTheFieldTheLayoutIsPlacedByIsNotSaid() {
+        let orbit = State(wrappedValue: Pair())
+        let patch = Renders().render(
+            MotionLayout([0], parameters: orbit.projectedValue.turn) { Text("\($0)") } placements: { _, _ in [] }
+                .axis(range: 0...3)
+                .interaction(.value(orbit.projectedValue.turn, input: .translation(.horizontal, unit: .frontItem)))
+                .node)
+
+        XCTAssertEqual(patch.first(.motionLayout)?.moved.count, 1, "the layout's own axis was refused")
     }
 
     /// PARAMETERS HANDED IN A STATE THAT NAME NO AXIS ARE STILL SAID: a type of the application's with no axes
@@ -117,6 +160,14 @@ final class NoParametersLayoutTests: XCTestCase {
 
         XCTAssertTrue(hasComplained("parameters name no axes"))
     }
+}
+
+/// A state of two numbers, one of which a layout is placed by.
+private struct Pair: LayoutParameters {
+    var turn = 0.0
+    var zoom = 1.0
+
+    static var axes: [WritableKeyPath<Pair, Double>] { [\.turn, \.zoom] }
 }
 
 /// An application's parameters that name no axis.

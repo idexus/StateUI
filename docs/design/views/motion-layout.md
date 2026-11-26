@@ -410,9 +410,12 @@ two-argument `measure`, `onSettled`, which hands the parameters at rest, and
 `parameters:` handed a `NoParameters`. An axis by key path asks
 `LayoutParameters` too, so a number an application adds to `NoParameters`
 maps nothing. A hand measured by the view in front
-(`unit: .frontItem`) on a value that is no axis of the layout's own is said,
-on either kind of layout: the layout cannot say how far that view goes for
-it, and the hand would move nothing.
+(`unit: .frontItem`) stands where the layout moves its views by the value:
+an axis its program works on, of the state it is placed by. That is weighed
+where the element's declarations are whole - the differ, with the layout's
+program and the interaction as written on the layout or on a view wrapping
+it (`Interaction.frontComplaint`). Any other value is said and handed to no
+hand: the layout cannot say how far that view goes for it.
 
 Inside, the roads a walked value has are reached through `WalkedBinding`,
 which `Binding` is where its value is walked: the layout's own code is
