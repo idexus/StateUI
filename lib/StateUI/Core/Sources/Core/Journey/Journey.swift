@@ -247,16 +247,8 @@ public struct Journey<Value: Walked> {
         // The speed as the host said it, lane by lane: read through the value's type, a color's would be clipped.
         guard let sample, let speed = storage.shownChannel?.sample?.velocity else { return nil }
 
-        return reach(motion, from: sample.value, at: speed)
-    }
-
-    /// Where `motion` alone carries a value standing at `at`, its lanes going at `speed`.
-    func reach(_ motion: MotionLaw, from at: Value, at speed: [Double]) -> Value {
         let law = motion.kind == .inherited ? storage.travelling().law : motion
-        guard case .lanes(let from) = at.carried(in: .current), from.count == speed.count else { return at }
-
-        let reached = zip(from, speed).map { $0 + HostMotionLaw.carried($1, under: law) }
-        return Value(carried: .lanes(reached)) ?? at
+        return sample.value.reached(under: law, at: speed, in: .current)
     }
 
     /// Stops a movement where it stands; whoever waits on it hears `.stopped`.

@@ -22,10 +22,12 @@ final class FrameOrderCycleTests: XCTestCase {
     private let presenter = Presenting()
     private let hand = Hand()
 
-    private func mounted() -> (runtime: HostRuntime, model: Model) {
+    private func mounted(sampling: Bool = true, with extra: Extra? = nil) -> (runtime: HostRuntime, model: Model) {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
         let model = Model()
+        model.sampling = sampling
+        model.extra = extra
         held = model
         Renderer.shared.setApplication(OrderApplication())
         let hand = hand
@@ -41,9 +43,14 @@ final class FrameOrderCycleTests: XCTestCase {
 
     /// A display frame, 16 ms after the last, with the turn the loop takes before it.
     private func frame(_ runtime: HostRuntime) {
+        turnBeforeFrame(runtime)
+        runtime.displayCycle.frame(now: clock.time)
+    }
+
+    /// The turn the loop takes as a frame comes due: what a handler wrote since is worked out in it.
+    private func turnBeforeFrame(_ runtime: HostRuntime) {
         clock.time += 13
         runtime.pump.turn()
-        runtime.displayCycle.frame(now: clock.time)
     }
 
     /// The turn the platform's loop takes after a frame, before the display's next.
@@ -57,14 +64,20 @@ final class FrameOrderCycleTests: XCTestCase {
     /// the same frame shows, never of the frame before. And the frame is the display's: what its channels answer
     /// the engine's write asks for no cycle, so a turn before the next frame works nothing out.
     func testAFramesEngineRunsBeforeItIsPresentedAndItsReadingsAfter() throws {
-        let (runtime, model) = mounted()
+        // The engine handed its samples, and the one following the journey and reading the sample itself.
+        for sampling in [true, false] { try frameOrder(sampling: sampling) }
+    }
+
+    private func frameOrder(sampling: Bool) throws {
+        let (runtime, model) = mounted(sampling: sampling)
         model.said.removeAll()
 
         model.level = 1
         var (frames, shade) = (0, 1.0)
         for _ in 0..<14 {
+            turnBeforeFrame(runtime)
             let before = model.said.count
-            frame(runtime)
+            runtime.displayCycle.frame(now: clock.time)
             let said = Array(model.said[before...])
             XCTAssertFalse(HostBoundary.cyclesAsked, "the frame left a cycle asked for: \(said)")
 
@@ -87,6 +100,16 @@ final class FrameOrderCycleTests: XCTestCase {
                 XCTAssertEqual(said[shown].value, 1 - level / 2, accuracy: 1e-12, "its result is in the same frame")
                 XCTAssertLessThan(ran, shown, "the engine ran before the frame was presented")
                 shade = said[shown].value
+                shownAt = max(shownAt, shown)
+            }
+
+            // The second engine samples what the first wrote, in the same frame, and its result is in the same
+            // presentation.
+            if let echoed = said.lastIndex(where: { $0.what == .engineEcho }) {
+                XCTAssertGreaterThan(echoed, ran, "the sampler ran after what it samples was written")
+                XCTAssertEqual(said[echoed].value, shade, accuracy: 1e-12, "on this frame's shade: \(said)")
+                let shown = try XCTUnwrap(said.lastIndex { $0.what == .presentedEcho }, "the echo was not presented")
+                XCTAssertEqual(said[shown].value, shade, accuracy: 1e-12)
                 shownAt = max(shownAt, shown)
             }
 
@@ -126,6 +149,110 @@ final class FrameOrderCycleTests: XCTestCase {
     }
 }
 
+extension FrameOrderCycleTests {
+    /// The frames of the level's way with `extra` on the page: what each display frame said, a turn taken
+    /// between two frames having worked nothing out.
+    private func framesOfTheWay(with extra: Extra) -> (model: Model, frames: [[Said]]) {
+        let (runtime, model) = mounted(with: extra)
+        model.said.removeAll()
+        model.level = 1
+        var frames: [[Said]] = []
+        for _ in 0..<12 {
+            turnBeforeFrame(runtime)
+            let before = model.said.count
+            runtime.displayCycle.frame(now: clock.time)
+            frames.append(Array(model.said[before...]))
+            turnBetweenFrames(runtime)
+            XCTAssertEqual(model.said.count, before + frames.last!.count, "a turn between two frames worked a frame out")
+        }
+        return (model, frames)
+    }
+
+    /// AN ENGINE THE ONLY CONSUMER OF A STATE'S CHANNEL IS HANDED ITS SAMPLES: the host carries the channel for it
+    /// alone, says its first word as the view stands - the engine runs once, where the state stands - and the
+    /// engine follows the state when it is written.
+    func testAnEngineAloneOnAChannelIsHandedItsSamples() {
+        let (runtime, model) = mounted()
+        XCTAssertEqual(
+            model.said.filter { $0.what == .engineAlone }.map(\.value), [3], "once, where the state stands")
+
+        model.said.removeAll()
+        model.alone = 5
+        for _ in 0..<40 {
+            frame(runtime)
+            turnBetweenFrames(runtime)
+        }
+        let read = model.said.filter { $0.what == .engineAlone }.map(\.value)
+        XCTAssertEqual(read.last, 5, "it followed the state to where it was sent: \(read)")
+        XCTAssertFalse(HostBoundary.cyclesAsked)
+    }
+
+    /// AN ENGINE GOING ON OF ITS OWN RUNS ONCE A FRAME, whatever rounds the frame settled in beside it.
+    func testAnEngineGoingOnRunsOnceAFrameBesideTheChain() {
+        let (_, frames) = framesOfTheWay(with: .going)
+
+        XCTAssertTrue(frames.contains { $0.contains { $0.what == .engineEcho } }, "the chain settled beside it")
+        for said in frames {
+            XCTAssertEqual(said.filter { $0.what == .going }.count, 1, "once a frame: \(said)")
+        }
+    }
+
+    /// AN ANIMATOR AT REST WHOSE DESTINATION ANOTHER ENGINE WRITES ON A FRAME runs in that frame's round, once,
+    /// told how long it has been: it sees this frame's destination, and nothing is left asking.
+    func testAnAnimatorAtRestHandedADestinationByAnEngineRunsInThatFrame() {
+        let (model, frames) = framesOfTheWay(with: .chased)
+
+        let written = frames.filter { $0.contains { $0.what == .animatorElapsed } }
+        XCTAssertGreaterThan(written.count, 5)
+        for said in written {
+            let runs = said.filter { $0.what == .animatorElapsed }.map(\.value)
+            XCTAssertEqual(runs.count, 1, "once a frame: \(said)")
+            XCTAssertGreaterThan(runs[0], 0, "told the time since it last ran")
+            let level = said.last { $0.what == .engine }?.value
+            XCTAssertEqual(said.last { $0.what == .animatorDestination }?.value, level, "this frame's destination")
+        }
+        XCTAssertFalse(HostBoundary.cyclesAsked)
+        XCTAssertEqual(model.chased, 1)
+    }
+
+    /// AN ANIMATOR GOING ON runs once a frame, on the frame's own time, though another engine writes its
+    /// destination on every one: it reads that destination on its next frame, takes no step twice, and nothing
+    /// is left asking.
+    func testAnAnimatorGoingOnRunsOnceAFrameThoughItsDestinationIsWritten() {
+        let (_, frames) = framesOfTheWay(with: .chasing)
+
+        let moving = frames.filter { $0.contains { $0.what == .engine } }
+        XCTAssertGreaterThan(moving.count, 5)
+        for said in moving.dropFirst() {
+            let runs = said.filter { $0.what == .animatorElapsed }.map(\.value)
+            XCTAssertEqual(runs, [16], "one run, of the frame's sixteen milliseconds: \(said)")
+        }
+        XCTAssertFalse(HostBoundary.cyclesAsked)
+    }
+
+    /// TWO ENGINES THAT WRITE EACH OTHER FOR EVER ARE HELD TO A FRAME'S ROUNDS: the frame ends, it is said, and
+    /// the rest waits for the next cycle.
+    func testTwoEnginesWritingEachOtherAreHeldToAFramesRounds() {
+        let (runtime, model) = mounted(with: .rivals)
+        model.said.removeAll()
+
+        model.ping = 1
+        turnBeforeFrame(runtime)
+        let first = model.said.filter { $0.what == .rival }.count
+        XCTAssertGreaterThan(first, 2, "they woke one another within the turn")
+        XCTAssertLessThanOrEqual(first, 2 * 9, "and were held to its rounds: \(first)")
+        XCTAssertTrue(HostBoundary.cyclesAsked, "the rest waits")
+
+        runtime.displayCycle.frame(now: clock.time)
+        XCTAssertLessThanOrEqual(model.said.filter { $0.what == .rival }.count, first + 2 * 9)
+    }
+}
+
+/// What else a test puts on the page.
+private enum Extra {
+    case going, chased, chasing, rivals
+}
+
 /// Where the user's hand left the thumb no state carries; nil until it moved it.
 @MainActor
 private final class Hand {
@@ -137,6 +264,8 @@ private struct Said: Equatable {
     enum What {
         case engine, presentedLevel, presentedShade, readLevel, readShade
         case readOwn, engineHeard, presentedTint, readTint
+        case engineEcho, presentedEcho, engineAlone
+        case going, animatorElapsed, animatorDestination, rival
     }
     let what: What
     let value: Double
@@ -180,6 +309,9 @@ private final class SayingView: NativeElement {
         if element.id == .manual("tint"), changed.contains(.opacity), let tint = element.number(.opacity) {
             model.said.append(Said(what: .presentedTint, value: tint))
         }
+        if element.id == .manual("echo"), changed.contains(.opacity), let echo = element.number(.opacity) {
+            model.said.append(Said(what: .presentedEcho, value: echo))
+        }
     }
 }
 
@@ -191,6 +323,19 @@ private final class Model {
     @State var shade = 1.0
     @State var heard = 0.4
     @State var tint = 0.2
+    @State var echo = 1.0
+    @State var alone = 3.0
+
+    @State(animatedBy: .engine) var chased = 0.0
+    @State var ping = 0.0
+    @State var pong = 0.0
+    @State var tick = 0.0
+
+    /// Whether the engine observing the level is handed its sample, or follows the journey and reads it.
+    var sampling = true
+
+    /// What else the page holds.
+    var extra: Extra?
     var said: [Said] = []
 }
 
@@ -212,18 +357,69 @@ private struct OrderPage: View {
                 .motionLaw(.eased(.milliseconds(160), curve: .linear), for: model.$level)
                 .samples(\.value) { model.said.append(Said(what: .readLevel, value: $0)) }
                 .id("thumb")
-            Rectangle()
-                .opacity(model.$shade)
-                .motionLaw(.none, for: model.$shade)
-                // The shade is worked out of where the level has got to on this frame, and stands at once.
-                .engine(following: model.$level.journey, priority: OrderPage.observerPriority) { _ in
-                    guard let sample = model.$level.journey.sample else { return }
-                    model.said.append(Said(what: .engine, value: sample.value))
-                    let next = 1 - sample.value / 2
-                    if model.shade != next { model.shade = next }
+            // The shade is worked out of where the level has got to on this frame, and stands at once.
+            let shade = Rectangle().opacity(model.$shade).motionLaw(.none, for: model.$shade)
+            let work: (Double) -> Void = { level in
+                model.said.append(Said(what: .engine, value: level))
+                let next = 1 - level / 2
+                if model.shade != next { model.shade = next }
+                if model.extra == .chased || model.extra == .chasing, model.chased != level { model.chased = level }
+            }
+            (model.sampling
+                ? shade.engine(sampling: model.$level, priority: OrderPage.observerPriority) { _, level in
+                    work(level.value)
+                    return .wait
                 }
+                : shade.engine(following: model.$level.journey, priority: OrderPage.observerPriority) { _ in
+                    if let sample = model.$level.journey.sample { work(sample.value) }
+                })
                 .samples(\.opacity) { model.said.append(Said(what: .readShade, value: $0)) }
                 .id("shade")
+            // A second engine, sampling what the first wrote.
+            Rectangle()
+                .opacity(model.$echo)
+                .motionLaw(.none, for: model.$echo)
+                .engine(sampling: model.$shade, priority: OrderPage.observerPriority + 1) { _, shade in
+                    model.said.append(Said(what: .engineEcho, value: shade.value))
+                    if model.echo != shade.value { model.echo = shade.value }
+                    return .wait
+                }
+                .id("echo")
+            // An engine the only consumer of its state's channel: no view shows the state.
+            Text("alone").engine(sampling: model.$alone) { _, alone in
+                model.said.append(Said(what: .engineAlone, value: alone.value))
+                return .wait
+            }
+            if model.extra == .going {
+                Text("going").engine(tracking: model.$tick) { _ in
+                    model.said.append(Said(what: .going, value: 0))
+                    return .again
+                }
+            }
+            if model.extra == .chased || model.extra == .chasing {
+                // An animator saying how long it was told has passed: it lands at once and waits, or goes half
+                // the way and goes on.
+                Rectangle().translationX(model.$chased).engine(animating: model.$chased) { cycle, motion in
+                    model.said.append(Said(what: .animatorElapsed, value: cycle.elapsed))
+                    model.said.append(Said(what: .animatorDestination, value: motion.destination))
+                    guard model.extra == .chasing else {
+                        motion.update(value: motion.destination, velocity: 0)
+                        return .wait
+                    }
+                    motion.update(value: motion.value + (motion.destination - motion.value) / 2, velocity: 0)
+                    return .again
+                }
+            }
+            if model.extra == .rivals {
+                Text("ping").engine(following: model.$ping) { _ in
+                    model.said.append(Said(what: .rival, value: model.ping))
+                    model.pong += 1
+                }
+                Text("pong").engine(following: model.$pong) { _ in
+                    model.said.append(Said(what: .rival, value: model.pong))
+                    model.ping += 1
+                }
+            }
             // A thumb no state carries: the reading of it writes the state the second engine follows.
             Slider(0.4)
                 .samples(\.value) {

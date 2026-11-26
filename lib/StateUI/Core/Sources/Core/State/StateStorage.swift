@@ -45,6 +45,10 @@ extension State {
 
         private var madePresentation: PresentationWatch?
 
+        /// What follows one number of a value of several, by its lane - made as an engine first samples it.
+        /// Design: docs/design/core/journeys.md#an-engines-samples
+        var laneWatches: [Int: LaneWatch] = [:]
+
         /// The sample changed, came or went, or a run shows the value elsewhere: the bodies
         /// that read it are asked and the engines following the journey have a reason to run.
         func presentationMoved() {

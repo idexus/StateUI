@@ -325,13 +325,21 @@
         return Renderer.shared.dispatch(completion)
     }
 
-    /// Runs the display's cycle and returns the state values it published.
-    public static func cycle(now: Double, reducesMotion: Bool) -> HostCycle {
-        Renderer.shared.hostCycle(now: now, reducesMotion: reducesMotion)
+    /// Runs the display's cycle and returns the state values it published. A `settling` one is a round of the
+    /// frame the last cycle worked out, at that frame's instant: what the cycle's own writes made the host say
+    /// may stir an engine, and only what was asked runs - an engine going on of its own waits for the next frame.
+    /// Design: docs/design/core/cycle.md#a-frame-settles
+    public static func cycle(now: Double, reducesMotion: Bool, settling: Bool = false) -> HostCycle {
+        Renderer.shared.hostCycle(now: now, reducesMotion: reducesMotion, settling: settling)
     }
 
     /// Whether any state or engine is waiting for a host cycle.
     public static var cyclesPending: Bool { Renderer.shared.cycleAwake() }
+
+    /// Says, once a process, what the host layer found an application doing that it cannot serve as written.
+    public static func complain(_ message: String) {
+        StateUI.complain(message)
+    }
 
     /// The host shows `value` for a property the application reads on the view at `place`
     /// (`HostRender.reads`): said as the value it shows changes, and once as the reading begins.

@@ -176,6 +176,49 @@ from lanes this side wrote since. It carries no time of its own: a channel
 standing still is the same sample on every frame and wakes nobody; the time
 handed out is the board's `frameTime`, the latest frame the core heard of.
 
+## An engine's samples
+
+`.engine(sampling: $x, $y) { cycle, x, y in … }` hands an engine where each
+state stands on the frame being worked out: a `MotionSample` each, in the
+order the states are named - `value`, the `destination` the channel was taking
+it to, `velocity` in the value's own `Velocity` ([a speed](#a-speed)), and the
+frame's `time`.
+
+```text
+  one declaration     the samples are a parameter pack; every state is resolved once,
+                      as the view is described (`SampledState`)
+  a consumer          of each state's channel while its view stands, though no
+                      property shows the state
+  no run              until every state named has a sample
+  one frame           every sample of a run carries the frame's time, the one that
+                      stood still too
+  a changed sample    its value, its destination or its speed - never time alone,
+                      never the engine's own write
+  a field of a state  a field that is an axis of its state is that state's lane:
+                      its own number of the state's sample
+```
+
+A whole state's engine follows the state's presentation watch. One sampling
+a field that is an axis follows a `LaneWatch`, kept by the state a lane: the
+state's own watch moves when any of its numbers does, the lane's only where
+that number's value, destination or speed did, so another axis moving alone
+is no reason to run.
+
+`sample.reach(_:)` is where a law alone would carry the value from the
+sample, by the speed as it is: the same arithmetic as `Journey.reach`, worked
+out of the sample alone - so of one kept after its view left. `.none` answers
+the value; `.inherited` names no law a sample knows and answers nil, where a
+journey's `reach` reads its state's.
+
+A state the host writes itself - a feed - has no channel to have: an engine
+handed one would wait for a sample that never comes, which is said as its
+view is described. A conversion's result is a state with a channel of its own
+and is sampled as any other.
+
+The trap is reading a second state inside the closure instead of naming it:
+what the closure reads of a state it does not sample is the state's
+destination, not where it stands, and of no frame in particular.
+
 ## Two reader sets
 
 A body that reads `fade` is a reader of the state's storage and is asked when

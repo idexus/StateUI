@@ -70,9 +70,15 @@
         HostBoundary.frameApplied(at: now)
     }
 
-    /// Runs the display's cycle at `now` and returns what it published.
-    public func cycle(now: Double, reducesMotion: Bool) -> HostCycle {
-        HostBoundary.cycle(now: now, reducesMotion: reducesMotion)
+    /// Runs the display's cycle at `now` and returns what it published; a `settling` one is a round of the frame
+    /// the last cycle worked out, in which only what was asked runs.
+    public func cycle(now: Double, reducesMotion: Bool, settling: Bool = false) -> HostCycle {
+        HostBoundary.cycle(now: now, reducesMotion: reducesMotion, settling: settling)
+    }
+
+    /// Says, once a process, what an application does that the host layer cannot serve as written.
+    public func complain(_ message: String) {
+        HostBoundary.complain(message)
     }
 
     /// The complete image of an attached state.

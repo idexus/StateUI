@@ -93,6 +93,36 @@ display cycle, in this order, in every runtime:
 A user's own change drains steps 2 to 5 at once, so the followers and
 the engines move on the user's frame.
 
+## A frame settles
+
+Step 3 is a cycle and the rounds that settle it (`DisplayCycle.drain`). The
+channels are handed what the cycle published and tell the core at once what
+they answered - a state landed, a destination taken. Where that stirs an
+engine, or an engine follows what a later one wrote, the core has a reason
+for another run; the host layer asks for it there, as a settling round
+([a frame settles](../core/cycle.md#a-frame-settles)), and again until
+nothing asks:
+
+```text
+  cycle -> the channels take its changes -> their answers reach the core
+     ^                                              |
+     |           a round, at the frame's instant    v
+     +---------- while the core has a reason, eight rounds at most
+  then, once: the layouts the rounds stirred are asked, their bodies step, the frame
+  is presented, the readings are told, the finished movements answered
+```
+
+Nothing but the cycle, the channels' taking and their answers repeats: no
+animation is advanced in a round, and the frame is presented once, with what
+every round wrote. So an engine sampling what another wrote is handed it on
+the same frame, a layout following an engine's result is asked on that frame
+whichever was declared first, and no reason is left for a turn - which would
+advance the animations at its own time and work a frame out between two of
+the display's (`FrameOrderCycleTests`, `ProgramFollowsEngineTests`).
+
+Engines that go on waking one another for ever are held to the rounds: the
+frame ends, it is said once, and the rest waits for the next cycle.
+
 Where a toolkit gives frames one window at a time - AppKit's display link,
 GTK's frame clock - the clock takes them from a window the screen shows
 (`ApplicationLifecycle.framesWindow`): the one the user is in, else the

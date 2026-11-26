@@ -137,16 +137,30 @@ extension FramePresenter {
         // as landed. Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
         runtime?.tree.exits.expire(now: now)
 
-        let cycle = HostProbe.timed(.cycle) { core.cycle(now: now, reducesMotion: reducesMotion) }
+        var cycle = HostProbe.timed(.cycle) { core.cycle(now: now, reducesMotion: reducesMotion) }
+        var (stirred, finished) = (cycle.stirred, cycle.finished)
+        take(cycle.changes, now: now, reducesMotion: reducesMotion)
 
-        for change in cycle.changes {
-            states[change.state] = change.value
-            stateChannels.receive(change, now: now, reducesMotion: reducesMotion)
+        // The frame settles at its own instant: what the channels answered the cycle's writes may stir an engine,
+        // which runs in a round of this frame - no animation stepped, nothing presented between.
+        // Design: docs/design/host/runtime.md#a-frame-settles
+        var rounds = 0
+        while core.cyclesAsked, rounds < Self.mostRounds {
+            rounds += 1
+            cycle = HostProbe.timed(.cycle) { core.cycle(now: now, reducesMotion: reducesMotion, settling: true) }
+            stirred += cycle.stirred.filter { !stirred.contains($0) }
+            finished += cycle.finished
+            take(cycle.changes, now: now, reducesMotion: reducesMotion)
         }
+        if rounds == Self.mostRounds, core.cyclesAsked {
+            core.complain("Engines went on waking one another within one frame: \(Self.mostRounds) rounds ran and "
+                + "the rest waits for the next cycle.")
+        }
+
         HostProbe.timed(.layouts) {
             // A layout the cycle stirred is asked where its children stand now.
             // Design: docs/design/host/layout.md#a-layout-program
-            for slot in cycle.stirred {
+            for slot in stirred {
                 if let mount = presenter?.mount(ofLayout: slot) { properties[mount, default: []].insert(.area) }
             }
             // And the children still on their way to their places take this frame's step.
@@ -175,12 +189,25 @@ extension FramePresenter {
         }
 
         // What an engine of the application finished is answered once its last frame is shown.
-        for finished in cycle.finished {
+        for finished in finished {
             _ = core.complete(finished.completion, as: finished.outcome)
         }
 
         continues = cycle.continues
         hold()
+    }
+
+    /// How many rounds a frame settles in at most: a chain of engines each sampling what the one before wrote
+    /// takes one a link; two that write each other for ever are left to the next cycle.
+    private static let mostRounds = 8
+
+    /// Hands the channels what a cycle published, and tells the core what they answered at once.
+    private func take(_ changes: [HostStateChange], now: Double, reducesMotion: Bool) {
+        for change in changes {
+            states[change.state] = change.value
+            stateChannels.receive(change, now: now, reducesMotion: reducesMotion)
+        }
+        collectStateChannels()
     }
 
     /// Advances every animation to `now` and presents what moved.

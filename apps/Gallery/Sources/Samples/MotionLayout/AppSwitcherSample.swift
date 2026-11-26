@@ -136,8 +136,9 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
     /// One card: its icon and name over its window - its picture, cut to the
     /// card's corners; the icon is the same picture, small. Its name fades
     /// as the card goes under the one in front: a state of the card's own,
-    /// which an engine following the parameters' journey lands where the run
-    /// is shown - the hand's place too - and the name's opacity wears.
+    /// which an engine sampling the parameters works out of where the run
+    /// stands on each frame - the hand's place too - and the name's opacity
+    /// wears.
     struct AppCard: View {
         let app: RunningApp
         let index: Int
@@ -159,6 +160,8 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
                         .textColor(Palette.onBrand)
                         .lineBreak(.tailTruncation)
                         .opacity($named)
+                        // The number is the opacity already: nothing walks to it.
+                        .motionLaw(.none, for: $named)
                 }
                 .spacing(10)
                 .gridRow(0)
@@ -170,12 +173,12 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
             }
             .rows(.automatic, .fill)
             .rowSpacing(8)
-            // Worked out from where the run is shown, not chosen: landed, so
-            // the name keeps up in the hand and in a throw with no journey of
-            // its own behind it.
-            .engine(following: turn.journey) { _ in
-                guard let shown = turn.journey.sample?.value else { return }
-                $named.journey.snap(to: min(max(1 + (Double(index) - shown) / 0.6, 0), 1))
+            // Worked out of where the run stands on this frame, before the
+            // frame is shown: the name keeps up in the hand and in a throw.
+            .engine(sampling: turn) { _, shown in
+                let next = min(max(1 + (Double(index) - shown.value) / 0.6, 0), 1)
+                if named != next { named = next }
+                return .wait
             }
             // THE HAND TAKES THE CARD ITSELF where its first move goes up or
             // down; a first move sideways is the run's. Thrown 120 points

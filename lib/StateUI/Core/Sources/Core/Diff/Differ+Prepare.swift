@@ -223,6 +223,11 @@ extension Differ {
         let held = (hand?.consumers ?? []).filter { consumer in
             consumer.image().map { !worn.contains(ObjectIdentifier($0)) } ?? false
         }
+        // An engine handed a state the host writes itself would wait for a sample that never comes: said.
+        if node.engines.contains(where: { $0.consumes.contains { $0.image() == nil } }) {
+            complain("An engine was handed a state that has no channel: the host writes it itself, as a feed. "
+                + "No sample of it ever comes.")
+        }
         for consumer in node.engines.flatMap(\.consumes) + pass.consumers + held {
             guard let state = consumer.image() else { continue }
 

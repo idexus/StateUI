@@ -299,6 +299,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **An engine samples a state.** `.engine(sampling: $x, $y) { cycle, x, y in … }` runs before a frame is shown and
+  is handed where each state stands on it: a `MotionSample` each - `value`, the `destination` the host is taking it
+  to, `velocity` in the value's `Velocity`, and the frame's `time` - all of one frame, in the order the states are
+  named. It runs once every state named has a sample and again when one changes, its speed included; it answers
+  `.wait` or `.again`. What it writes is shown on the same frame. A field that is an axis of its state is sampled
+  as that state's own number, and `sample.reach(_:)` says where a law alone would carry the value, of a sample kept
+  after its view left too. An engine and a layout's `placements` command no channel: `motionChannel?.move(to:)` and
+  `stop()` are refused there and said - a handler commands a channel.
+
 - **A binding's channel: `motionChannel`.** `$width.motionChannel` is the channel a state is shown on, there while a
   view shows it: `try channel.move(to: 200)` sends the state there - every view showing it together - and answers
   the movement, and `try channel.stop()` stops it where it stands. It is nil while nothing shows the state, so
@@ -516,6 +525,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A frame an engine writes on is worked out once.** Where an engine wrote a state a view shows, a turn taken
   between two display frames worked a frame of its own out: every animation stepped, the engine ran again and
   every moving view was set a second time. What a host answers a frame's own writes now asks for no cycle.
+- **Engines that feed one another settle on one frame.** An engine following or sampling what another engine
+  wrote ran a cycle later where it stood earlier in the order - a frame late, and in a turn that stepped every
+  animation between two frames of the display. It now runs in a round of the same frame: one presentation carries
+  what every engine wrote, and a layout following an engine's result is asked on that frame whichever was declared
+  first.
 
 - **A motion layout that leaves stands its views where its program put them.** As it faded out, or went along
   with a card opening into its detail, every view in it was drawn across the layout's whole room, the last one

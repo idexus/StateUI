@@ -184,6 +184,15 @@ struct EngineEntry {
         follows.contains { seen[ObjectIdentifier($0)] != $0.stamp }
     }
 
+    /// Notes where everything it follows stands with no run: what stirred an engine going on of its own in a
+    /// frame's settling round is read on the frame it has coming.
+    /// Design: docs/design/core/cycle.md#a-frame-settles
+    mutating func noticed() {
+        for storage in follows {
+            seen[ObjectIdentifier(storage)] = storage.stamp
+        }
+    }
+
     /// Notes that it ran at `now` and what it answered, and where everything it
     /// follows stands - after the run, so its own writes are no reason to run again.
     mutating func ran(at now: Double, answering answer: EngineAnswer) {

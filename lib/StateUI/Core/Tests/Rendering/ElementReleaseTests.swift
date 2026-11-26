@@ -44,6 +44,14 @@ private struct Measuring: View {
 /// An object a test provides to a subtree, or hands to a handler to capture.
 private final class Carried {}
 
+/// A layout's parameters of two axes.
+private struct Orbit: LayoutParameters {
+    var turn = 0.0
+    var zoom = 1.0
+
+    static var axes: [WritableKeyPath<Orbit, Double>] { [\.turn, \.zoom] }
+}
+
 /// A view counting with a ticker of its own, which it shows the test.
 private struct Counting: View {
     @State private var ticker = Ticker(every: .milliseconds(10))
@@ -111,6 +119,32 @@ final class ElementReleaseTests: XCTestCase {
                 Held().engine(following: step.projectedValue) { _ in out.wrappedValue += 1 }.node,
             ], id: "root"))
             return step.storage
+        })
+    }
+
+    /// A state an engine SAMPLES. The engine's closure holds what reads the state's sample, and the board the
+    /// watch it follows; the element handing its numbers back ends both.
+    func testASamplingEngineGoesWithTheElement() {
+        XCTAssertTrue(released { renders in
+            let level = State(0.0)
+
+            renders.render(stack([
+                Held().engine(sampling: level.projectedValue) { _, _ in .wait }.node,
+            ], id: "root"))
+            return level.storage
+        })
+    }
+
+    /// And one sampling a FIELD THAT IS AN AXIS, whose lane's watch the state itself keeps: the watch knows its
+    /// state weakly, so the two are no ring.
+    func testAnEngineSamplingAnAxisGoesWithTheElement() {
+        XCTAssertTrue(released { renders in
+            let orbit = State(Orbit())
+
+            renders.render(stack([
+                Held().engine(sampling: orbit.projectedValue.zoom) { _, _ in .wait }.node,
+            ], id: "root"))
+            return orbit.storage
         })
     }
 

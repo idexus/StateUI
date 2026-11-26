@@ -814,6 +814,64 @@ new animation never prolongs an old wait, and a task cancelled while it
 waits stops waiting while the movements go on. An aim that reached no view
 throws before the writes are run.
 
+## An engine that samples
+
+`.engine(sampling: $x) { cycle, x in … }` is arithmetic the host runs before
+it shows a frame, handed where the state stands on that frame: a
+`MotionSample` with its `value`, the `destination` the host is taking it to,
+its `velocity` and the frame's `time`. What the engine writes is shown on the
+same frame, so a number worked out of a movement keeps up with it - under the
+hand and in a throw alike:
+
+```swift
+struct Caption: View {
+    @State private var turn = 0.0
+    @State private var shade = 1.0
+
+    var body: some View {
+        VStack {
+            Slider($turn)
+            Text("Front card")
+                .opacity($shade)
+                .motionLaw(.none, for: $shade)
+                .engine(sampling: $turn) { _, turn in
+                    let next = min(max(1 - turn.value, 0), 1)
+                    if shade != next { shade = next }
+                    return .wait
+                }
+            Button("Turn").onClicked { turn = turn == 0 ? 1 : 0 }
+        }
+        .motionLaw(.spring(response: .milliseconds(380), damping: 0.86), for: $turn)
+    }
+}
+```
+
+The shade is the number the engine worked out, as it is, so its own law is
+`.none`: nothing walks to it a second time.
+
+Name several states and each sample is an argument, in the order named and
+all of one frame - `.engine(sampling: $x, $y) { _, x, y in … }` - so a
+distance or a direction is never worked out of this frame's x and the last
+one's y. The engine runs once every state named has a sample, and again when
+one changes: a value, a destination or a speed. It answers `.wait` until
+then, or `.again` to run on the next frame whatever happens; time passing
+alone wakes it not, nor does what it writes itself. One going on with
+`.again` runs once a frame: what another engine writes on a frame it has
+already run on, it reads on the next. While its view stands it
+is a consumer of each state's channel, though no property shows the state. A
+field that is an axis of its state, `$table.zoom`, is sampled as that
+state's own number.
+
+`sample.reach(_:)` is where a law alone would carry the value from there at
+the speed it has; it needs nothing but the sample, so one kept after its view
+left still answers. `.none` answers the value itself, and `.inherited` nil.
+
+An engine reads and writes states, and commands no channel: a
+`motionChannel?.move(to:)` sent from one - or from a layout's `placements` -
+is refused and said. A handler commands a channel. And where a caption only
+shows a number, a reading does: `.samples(…)` is told once the frame is
+shown, while an engine works the frame out.
+
 ## An engine that animates
 
 `@State(animatedBy: .engine)` - the one `AnimationOwner` - fixes who animates

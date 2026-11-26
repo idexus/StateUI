@@ -33,6 +33,9 @@ protocol AxisOwner: AnyObject {
     /// The image the host shows the state's journey on, while it has a channel there.
     var shownChannel: HostStorage? { get }
 
+    /// What an engine sampling the number on `lane` follows: one object a lane while the state stands.
+    func laneWatch(_ lane: Int) -> LaneWatch
+
     /// The part the number on `lane` is, as a binding of that field lends it; nil past the value's axes.
     func axisIdentity(_ lane: Int) -> PartIdentity?
 
@@ -58,6 +61,14 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
 
     var axisConsumer: JourneyConsumer {
         JourneyConsumer(image: { [self] in carryAsJourney() }, laneKind: Value.laneKind)
+    }
+
+    func laneWatch(_ lane: Int) -> LaneWatch {
+        if let made = laneWatches[lane] { return made }
+
+        let made = LaneWatch(of: self, lane: lane)
+        laneWatches[lane] = made
+        return made
     }
 
     func axisIdentity(_ lane: Int) -> PartIdentity? {

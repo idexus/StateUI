@@ -8,7 +8,7 @@ AnalogClockSample.swift 36fae89e23890a5c
 AnimatedInputSample.swift 8d8e13501ba09a0a
 AnimatedPropertySample.swift 82d6fd03c126280a
 AnimationSample.swift 37db0e9277b19034
-AppSwitcherSample.swift d6c197d132065a3b
+AppSwitcherSample.swift 366bfb68af8a0be9
 AppThemeSample.swift e3467cfdec02937b
 AppearanceSample.swift 348208e2cc7d9598
 ApplicationSessionSample.swift 587665157321c1bd

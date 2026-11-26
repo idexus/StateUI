@@ -351,15 +351,18 @@ final class CycleBoard {
 
     /// One cycle: what was written latched, the engines with a reason run, and what
     /// they wrote published. A first cycle, or one after a long silence, tells them nought.
-    /// Design: docs/design/core/cycle.md#a-start-is-a-gap
+    /// A `settling` one is a round of the frame the last cycle worked out, at that frame's
+    /// instant: only what was asked runs - an engine armed or stirred - and one going on of
+    /// its own waits for the next frame.
+    /// Design: docs/design/core/cycle.md#a-frame-settles
     @discardableResult
-    func cycle(now instant: Double, reducesMotion: Bool) -> CycleReport {
+    func cycle(now instant: Double, reducesMotion: Bool, settling: Bool = false) -> CycleReport {
         var report = CycleReport()
         let now = max(last, instant)
         frame(at: now)
-        let started = count == 0 || now - last > EngineCycle.mostElapsedMilliseconds
+        let started = !settling && (count == 0 || now - last > EngineCycle.mostElapsedMilliseconds)
 
-        count &+= 1
+        if !settling { count &+= 1 }
         cycling = true
 
         for held in storages {
@@ -394,7 +397,13 @@ final class CycleBoard {
                 publish.forEach { $0() }
                 continue
             }
-            guard let place = place(of: id), engines[place].due else {
+            guard let place = place(of: id), settling ? engines[place].asked : engines[place].due else {
+                report.skipped += 1
+                continue
+            }
+            // One going on of its own ran on this frame and has the next coming: it reads there what stirred it.
+            if settling, engines[place].awake, !engines[place].armed {
+                engines[place].noticed()
                 report.skipped += 1
                 continue
             }

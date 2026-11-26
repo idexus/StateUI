@@ -293,6 +293,33 @@ predecessor by the order the modifiers appear in, so an `.engine` under an
 `if` changes the count, and every engine of that element starts over
 (identity-and-diffing.md).
 
+## A frame settles
+
+A cycle's own writes may be a reason for another run: a state one engine
+wrote, which another samples or follows and which ran earlier in the order;
+what the host's channels answered those writes, told to the core as the cycle
+ends. Left for a turn, that reason would work a frame out between two frames
+of the display - every animation stepped at a time no frame is shown at.
+
+So the frame settles in rounds (`CycleBoard.cycle(settling:)`), which the
+host layer asks for while the core has a reason
+([a frame settles](../host/runtime.md#a-frame-settles)):
+
+```text
+  the frame's instant   a round runs at the time the frame's cycle ran at, and is
+                        told the frame's own count
+  what was asked        what was written is latched, the conversions settle, and an
+                        engine armed or stirred runs
+  one going on          an engine whose answer was `.again` ran on this frame and
+                        has the next coming: what stirred it is noted, and it reads
+                        it there - it is never run twice on one frame
+  published             what a round wrote crosses to the host as a cycle's does
+```
+
+An engine that follows what a later one wrote therefore runs in a round of
+the same frame, and a chain of engines each sampling what the one before
+wrote takes a round a link (`SettlingRoundTests`).
+
 An engine comes in two forms told apart by their label: `.engine(following:)`,
 which answers nothing and runs on the cycle after a followed state is written,
 however many writes came between, and `.engine(tracking:)`, which answers an
