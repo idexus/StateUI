@@ -158,13 +158,21 @@ final class PartSource<Value>: FollowingPart {
 
     /// How two values of the part compare, or nil where its type does not say.
     private static func comparison() -> ((Value, Value) -> Bool)? {
-        guard let comparable = Value.self as? any Equatable.Type else { return nil }
+        guard let comparable = equatable(Value.self) else { return nil }
 
         func opened<Compared: Equatable>(_: Compared.Type) -> (Value, Value) -> Bool {
             { ($0 as? Compared) == ($1 as? Compared) }
         }
         return opened(comparable)
     }
+}
+
+/// `type` as one whose values compare, asked at run time: asked of a type the optimizer knows, the cast is
+/// folded into the caller's specialization, which the Windows compiler does not survive.
+/// Design: docs/design/core/state.md#a-parts-source
+@inline(never)
+private func equatable(_ type: Any.Type) -> (any Equatable.Type)? {
+    type as? any Equatable.Type
 }
 
 extension State.Storage {

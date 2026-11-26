@@ -208,7 +208,12 @@ conversion's publication, a kept value landing (`Storage.taken`). There each
 part with a source takes what the record now holds of it: nothing where it
 compares equal, so its lanes, speed and stamp stay; a destination under its
 own motion for a program's write; at once and still for a landing. A part
-whose type does not compare is written and its readers asked. A write that
+whose type does not compare is written and its readers asked. Whether a
+part's type compares is asked at run time, of the type as `Any.Type`, in a
+function never inlined (`PartSource.swift`): asked of a type the optimizer
+knows, the cast is folded into the caller's specialization, and the Windows
+toolchain's compiler, built with assertions, dies on that in a release
+build. A write that
 names the part - `$draft.progress.wrappedValue = x`, a `@Binding` - is the
 part's write even where equal, so an engine following it wakes;
 `draft.progress = x` hands the wrapper the whole record and wakes only the
