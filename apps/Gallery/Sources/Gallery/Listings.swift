@@ -3344,11 +3344,11 @@ enum Listings {
             /// same state grows the cube on the host's own frames, and nothing here is
             /// built again for it.
             ///
-            /// A `.journey`: the host walks it and reports where the walk has got to,
-            /// which is what `$size.journey.sample` reads - so `$size.journey.move(to: 1)`
-            /// grows the cube the way it moves any other walked value.
+            /// `.animated`: the host walks it on the state's channel - so
+            /// `$size.motionChannel?.move(to: 1)` grows the cube the way it moves any
+            /// other walked value.
             public func size(_ state: Binding<Double>) -> Modified {
-                setValue(Cube3DContract.size, on: state, as: .journey)
+                setValue(Cube3DContract.size, on: state, as: .animated)
             }
 
             /// Which color the cube is painted.
@@ -15014,16 +15014,16 @@ enum Listings {
         // Sources/Samples/Interop/RatingBar.swift
         /// How many stars are filled, walked by the host from a state.
         ///
-        ///     try await $stars.journey.move(to: 5, .eased(.milliseconds(1200))).result()
+        ///     try await $stars.motionChannel?.move(to: 5, .eased(.milliseconds(1200))).result()
         ///
-        /// A `.journey`: the host walks it and reports where the walk has got to,
-        /// which is what `$stars.journey.sample` reads. A tap does not arrive this
-        /// way; `.onRatingChanged(_:)` hears it.
+        /// `.animated`: the host walks it on the state's channel, and a tap the
+        /// native bar reports lands on the state before `.onRatingChanged(_:)`
+        /// hears it.
         ///
         /// On the control and not on `RatingBarProperties`: a style wears that
         /// protocol, and a style has no state to follow.
         public func rating(_ state: Binding<Double>) -> Modified {
-            setValue(RatingBarContract.rating, on: state, as: .journey)
+            setValue(RatingBarContract.rating, on: state, as: .animated)
         }
         """#,
     ]

@@ -3353,8 +3353,8 @@ swift.type.property StackContract.tiers: static var tiers: [any Tier.Type] { get
 swift.type.property StateChoice.laneKind: static var laneKind: LaneKind { get }
 swift.type.property StateChoice.lanes: static var lanes: Int { get }
 swift.type.property StateChoice.moving: static var moving: MotionValues { get }
+swift.type.property StatePassage.animated: static var animated: StatePassage<Value> { get }
 swift.type.property StatePassage.feed: static var feed: StatePassage<Value> { get }
-swift.type.property StatePassage.journey: static var journey: StatePassage<Value> { get }
 swift.type.property StatePassage.oneWay: static var oneWay: StatePassage<Value> { get }
 swift.type.property StatePassage.twoWay: static var twoWay: StatePassage<Value> { get }
 swift.type.property StateValue.lanes: static var lanes: Int { get }

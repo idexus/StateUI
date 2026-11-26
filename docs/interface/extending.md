@@ -206,7 +206,7 @@ enum GaugeContract: ElementContract {
 struct Gauge: ElementView {
     var node = Node(contract: GaugeContract.self)
 
-    func level(_ state: Binding<Double>) -> Self { setValue(GaugeContract.level, on: state, as: .journey) }
+    func level(_ state: Binding<Double>) -> Self { setValue(GaugeContract.level, on: state, as: .animated) }
 }
 
 extension PresentationKeys where Target == Gauge {
@@ -246,28 +246,28 @@ The next section says how a control takes that state.
 ### A state the host walks
 
 A property bound to a state is handed to the host with the state.
-`setValue(_:on:as:)` says how it crosses, a `StatePassage`: `.journey`, walked
-by the host and where the walk has got to reported back; `.oneWay`, written
-to the host as it stands; `.twoWay`, written so, and what the control reports
-landing back on the state; `.feed`, written by the host alone and read by the
-application. A state takes only the ways its value can - a journey where the
-host can walk it, a feed where it is numbers - so a flag or words walked as
-a journey does not compile:
+`setValue(_:on:as:)` says how it crosses, a `StatePassage`: `.animated`,
+walked by the host on the state's channel and what the user moves reported
+back; `.oneWay`, written to the host as it stands; `.twoWay`, written so, and
+what the control reports landing back on the state; `.feed`, written by the
+host alone and read by the application. A state takes only the ways its value
+can - animated where the host can walk it, a feed where it is numbers - so a
+flag or words animated does not compile:
 
 ```swift listing extending.md.state
 // Sources/Samples/Interop/RatingBar.swift
 /// How many stars are filled, walked by the host from a state.
 ///
-///     try await $stars.journey.move(to: 5, .eased(.milliseconds(1200))).result()
+///     try await $stars.motionChannel?.move(to: 5, .eased(.milliseconds(1200))).result()
 ///
-/// A `.journey`: the host walks it and reports where the walk has got to,
-/// which is what `$stars.journey.sample` reads. A tap does not arrive this
-/// way; `.onRatingChanged(_:)` hears it.
+/// `.animated`: the host walks it on the state's channel, and a tap the
+/// native bar reports lands on the state before `.onRatingChanged(_:)`
+/// hears it.
 ///
 /// On the control and not on `RatingBarProperties`: a style wears that
 /// protocol, and a style has no state to follow.
 public func rating(_ state: Binding<Double>) -> Modified {
-    setValue(RatingBarContract.rating, on: state, as: .journey)
+    setValue(RatingBarContract.rating, on: state, as: .animated)
 }
 ```
 

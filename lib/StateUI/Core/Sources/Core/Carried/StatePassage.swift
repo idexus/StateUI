@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// How a state crosses to the host for a property a control takes from it - what `setValue(_:on:as:)` is told. A
-/// state takes only the ways its value can: a journey where the host can walk it, a feed where it is numbers.
+/// state takes only the ways its value can: animated where the host can walk it, a feed where it is numbers.
 ///
-///     setValue(RatingBarContract.rating, on: state, as: .journey)
+///     setValue(RatingBarContract.rating, on: state, as: .animated)
 public struct StatePassage<Value>: Equatable, Sendable {
     /// The four ways, which the state's value narrows.
     enum Way: Equatable, Sendable {
-        case oneWay, twoWay, feed, journey
+        case oneWay, twoWay, feed, animated
     }
 
     /// The way this passage is.
@@ -25,7 +25,7 @@ public struct StatePassage<Value>: Equatable, Sendable {
     var mode: StateMode {
         switch way {
         case .oneWay: .out
-        case .twoWay, .journey: .inOut
+        case .twoWay, .animated: .inOut
         case .feed: .in
         }
     }
@@ -35,7 +35,7 @@ public struct StatePassage<Value>: Equatable, Sendable {
         switch way {
         case .oneWay, .twoWay: .plain
         case .feed: .feed
-        case .journey: .property
+        case .animated: .property
         }
     }
 }
@@ -46,7 +46,7 @@ extension StatePassage where Value: LaneValue {
 }
 
 extension StatePassage where Value: Walked {
-    /// Walked by the host along the state's journey, and where the walk has got to reported back - so
-    /// `$x.journey.move(to:)` moves the property.
-    public static var journey: Self { Self(way: .journey) }
+    /// Walked by the host on the state's channel, and what the user moves reported back - so
+    /// `$x.motionChannel?.move(to:)` moves the property, and a native control's report lands on the state.
+    public static var animated: Self { Self(way: .animated) }
 }

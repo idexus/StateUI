@@ -86,11 +86,11 @@ public struct Cube3D: ElementView {
     /// same state grows the cube on the host's own frames, and nothing here is
     /// built again for it.
     ///
-    /// A `.journey`: the host walks it and reports where the walk has got to,
-    /// which is what `$size.journey.sample` reads - so `$size.journey.move(to: 1)`
-    /// grows the cube the way it moves any other walked value.
+    /// `.animated`: the host walks it on the state's channel - so
+    /// `$size.motionChannel?.move(to: 1)` grows the cube the way it moves any
+    /// other walked value.
     public func size(_ state: Binding<Double>) -> Modified {
-        setValue(Cube3DContract.size, on: state, as: .journey)
+        setValue(Cube3DContract.size, on: state, as: .animated)
     }
 
     /// Which color the cube is painted.

@@ -39,18 +39,18 @@ extension ModifiableElement {
     }
 
     /// The same, for a value the host can animate - a number, a color, a
-    /// thickness, a point. As a `.journey` the host animates the property
-    /// along the state's journey, so `$stars.journey.move(to: 5)` moves it;
-    /// any other passage carries the value as it stands.
+    /// thickness, a point. `.animated`, the host animates the property on the
+    /// state's channel, so `$stars.motionChannel?.move(to: 5)` moves it; any
+    /// other passage carries the value as it stands.
     ///
     ///     func rating(_ state: Binding<Double>) -> Modified {
-    ///         setValue(RatingBarContract.rating, on: state, as: .journey)
+    ///         setValue(RatingBarContract.rating, on: state, as: .animated)
     ///     }
     ///
     /// - Parameters:
     ///   - property: the member, written with its contract.
     ///   - state: the state, `$x`.
-    ///   - passage: how the value crosses - `.journey`, `.oneWay`, `.twoWay` or `.feed`.
+    ///   - passage: how the value crosses - `.animated`, `.oneWay`, `.twoWay` or `.feed`.
     /// - Returns: the element, with the registration on it.
     public func setValue<Owner: WornContract, Value: HostRepresentable & Walked>(
         _ property: ElementProperty<Owner, Value>,

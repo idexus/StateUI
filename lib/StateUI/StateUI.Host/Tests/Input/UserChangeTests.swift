@@ -22,4 +22,56 @@ final class UserChangeTests: XCTestCase {
                        Color(hex: 0x336699, opacity: 0.4).carried)
         XCTAssertNil(HostStateValue(carrying: .nothing))
     }
+
+    /// A USER'S REPORT LANDS THE STATE, THEN RAISES ITS EVENT: a value carried as a journey stands where the user
+    /// left it, travelling nowhere, and the handler of the event finds it there - no handler writes it back.
+    func testAUsersReportLandsTheStateBeforeItsEvent() throws {
+        let model = Model()
+        held = model
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        Renderer.shared.setApplication(LevelApplication())
+        let clock = WoundClock()
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        clock.time += 16
+        runtime.displayCycle.frame(now: clock.time)
+        runtime.pump.turn()
+        let slider = try XCTUnwrap(runtime.tree.root?.first(type: .slider))
+        let state = try XCTUnwrap(slider.driven[RangeElementContract.value.token]?.state)
+
+        runtime.performUserTransaction {
+            slider.reportUserChange(
+                RangeElementContract.value.token, RangeElementContract.valueChanged.token, .number(0.7), in: runtime)
+        }
+        runtime.pump.turn()
+
+        XCTAssertEqual(model.heard, [0.7], "the event once, the state already where the user left it")
+        XCTAssertEqual(model.level, 0.7)
+        let standing = try XCTUnwrap(runtime.stateChannels.standing(state))
+        XCTAssertEqual(standing.value, [0.7])
+        XCTAssertEqual(standing.destination, [0.7], "standing, travelling nowhere")
+        XCTAssertEqual(standing.velocity, [0])
+    }
+}
+
+/// A level a slider carries, and what its event's handler found.
+@MainActor
+private final class Model {
+    @State var level = 0.2
+    var heard: [Double] = []
+}
+
+@MainActor private var held = Model()
+
+private struct LevelApplication: Application {
+    var body: some Scene { WindowGroup { LevelPage() } }
+}
+
+private struct LevelPage: View {
+    var body: some View {
+        let model = held
+        Slider(model.$level).onValueChanged { _ in model.heard.append(model.level) }
+    }
 }

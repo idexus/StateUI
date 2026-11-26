@@ -16,7 +16,7 @@ final class WearingTests: XCTestCase {
 
     func testAStateOfAContractTheElementDoesNotWearIsSaid() {
         _ = Beacon().setValue(
-            RangeElementContract.maximum, on: State(wrappedValue: 1.0).projectedValue, as: .journey)
+            RangeElementContract.maximum, on: State(wrappedValue: 1.0).projectedValue, as: .animated)
 
         XCTAssertTrue(hasComplained("Test.Beacon was handed `RangeElement.maximum`"))
     }

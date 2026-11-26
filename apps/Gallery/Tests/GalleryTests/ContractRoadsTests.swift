@@ -88,27 +88,27 @@ final class ContractRoadsTests: XCTestCase {
             name: "a property driven from a state by its token",
             closed: """
                 @State var level = 0.5
-                _ = Beacon().setValue(Prop("level"), on: $level, as: .journey)
+                _ = Beacon().setValue(Prop("level"), on: $level, as: .animated)
                 """,
             open: """
                 @State var level = 0.5
-                _ = Beacon().setValue(BeaconContract.level, on: $level, as: .journey)
+                _ = Beacon().setValue(BeaconContract.level, on: $level, as: .animated)
                 """),
         Road(
-            name: "words from a state walked as a journey",
+            name: "words from a state animated",
             closed: """
                 @State var title = "Harbour"
-                _ = Beacon().setValue(BeaconContract.title, on: $title, as: .journey)
+                _ = Beacon().setValue(BeaconContract.title, on: $title, as: .animated)
                 """,
             open: """
                 @State var title = "Harbour"
                 _ = Beacon().setValue(BeaconContract.title, on: $title, as: .oneWay)
                 """),
         Road(
-            name: "a flag from a state walked as a journey",
+            name: "a flag from a state animated",
             closed: """
                 @State var lit = false
-                _ = Beacon().setValue(BeaconContract.isLit, on: $lit, as: .journey)
+                _ = Beacon().setValue(BeaconContract.isLit, on: $lit, as: .animated)
                 """,
             open: """
                 @State var lit = false
@@ -365,8 +365,8 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Style<Picker>(presentation: .segmented)"#),
         Road(
             name: "a state handed to a style by setValue(_:on:)",
-            closed: #"_ = Style<Slider>().setValue(RangeElementContract.maximum, on: State(wrappedValue: 1.0).projectedValue, as: .journey)"#,
-            open: #"_ = Slider(0.5).setValue(RangeElementContract.maximum, on: State(wrappedValue: 1.0).projectedValue, as: .journey)"#),
+            closed: #"_ = Style<Slider>().setValue(RangeElementContract.maximum, on: State(wrappedValue: 1.0).projectedValue, as: .animated)"#,
+            open: #"_ = Slider(0.5).setValue(RangeElementContract.maximum, on: State(wrappedValue: 1.0).projectedValue, as: .animated)"#),
         Road(
             name: "an application calling the library's own act",
             closed: #"_ = ApplicationContract.handlerFailed"#,

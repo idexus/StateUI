@@ -70,32 +70,28 @@ public struct RatingBar: ElementView, RatingBarProperties {
     ///     RatingBar($stars)
     ///
     /// The state is handed to the host, which walks the property from it, so
-    /// the view writing this line is not a reader of it. A tap reaches Swift
-    /// as `ratingChanged`, and the write-back snaps the state to it: the
-    /// control already shows the tapped star, so nothing travels. An
-    /// assignment - `stars = 0` - travels the stars there.
-    ///
-    /// The write-back is an event handler because a change the control makes
-    /// itself reaches Swift only as its event.
+    /// the view writing this line is not a reader of it. A tap is reported
+    /// with the rating it gave, which lands on the state as the user's - the
+    /// control already shows the tapped star, so nothing travels - and then
+    /// raises `ratingChanged`. An assignment - `stars = 0` - travels the stars
+    /// there.
     public init(_ rating: Binding<Double>) {
-        self = RatingBar()
-            .rating(rating)
-            .onRatingChanged { rating.journey.snap(to: $0) }
+        self = RatingBar().rating(rating)
     }
 
 // listing: extending.md.state
     /// How many stars are filled, walked by the host from a state.
     ///
-    ///     try await $stars.journey.move(to: 5, .eased(.milliseconds(1200))).result()
+    ///     try await $stars.motionChannel?.move(to: 5, .eased(.milliseconds(1200))).result()
     ///
-    /// A `.journey`: the host walks it and reports where the walk has got to,
-    /// which is what `$stars.journey.sample` reads. A tap does not arrive this
-    /// way; `.onRatingChanged(_:)` hears it.
+    /// `.animated`: the host walks it on the state's channel, and a tap the
+    /// native bar reports lands on the state before `.onRatingChanged(_:)`
+    /// hears it.
     ///
     /// On the control and not on `RatingBarProperties`: a style wears that
     /// protocol, and a style has no state to follow.
     public func rating(_ state: Binding<Double>) -> Modified {
-        setValue(RatingBarContract.rating, on: state, as: .journey)
+        setValue(RatingBarContract.rating, on: state, as: .animated)
     }
 // listing: end
 
