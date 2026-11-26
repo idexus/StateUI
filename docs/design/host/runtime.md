@@ -95,7 +95,13 @@ the engines move on the user's frame. What the user did since the last frame
 and is said at step 1 - a scroller moved - is the exception: it is said into
 the frame's batch and worked out by the frame's own cycle, never by one of
 its own before it, so a display frame is one cycle and an engine going on of
-its own runs once in it (`FrameOrderCycleTests`).
+its own runs once in it (`FrameOrderCycleTests`). The state takes the user's
+word at once all the same (`collectStateChannels`), so what the scroller says
+next on that frame - that it came to rest - is handled reading the move. And
+the frame stays one cycle to its end (`ScrolledFrameCycleTests`): what a turn
+of it asks for after its cycle - a view its render made, with an engine of
+its own - is a round of the frame, and a frame entered again from inside its
+own hearing finds the flags as the outer one left them.
 
 ## A frame settles
 

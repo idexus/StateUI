@@ -76,6 +76,10 @@ extension FramePresenter {
     /// Whether a frame is hearing the user's reports: its own cycle works them out, and none runs before it.
     private var committing = false
 
+    /// Whether a display frame is under way, and whether its own cycle has run: what a turn of that frame works
+    /// out after it is a round of the frame.
+    private var (framing, worked) = (false, false)
+
     /// Whether the toolkit lays out the frame the cycle last ran at, whose time stands while it does.
     private var layingOut = false
 
@@ -116,16 +120,21 @@ extension FramePresenter {
         let now = onward(now)
         // What the user did since the last frame is said here and worked out in this frame's one cycle.
         // Design: docs/design/host/runtime.md#one-frame
+        // A frame entered again from inside its own hearing is the frame still: the flags stand as it found them.
+        let (hearing, outer) = (committing, framing)
         committing = true
         HostProbe.timed(.events) { presenter?.commitUserReports(now: now) }
-        committing = false
+        committing = hearing
         if let runtime { handPace.pace(now: now, in: runtime) }
+        framing = true
         drain(now: now)
         // A change waiting for the layout pass after its patch counts the frame.
         // Design: docs/design/host/motion.md#a-change-and-what-it-started
         runtime?.tree.changes.frameEnded()
         runtime?.tree.shared.frameEnded()
         presenter?.renderIfNeeded()
+        framing = outer
+        if !framing { worked = false }
         hold()
     }
 
@@ -134,7 +143,9 @@ extension FramePresenter {
     public func drain(now: Double, reported: [Int32: HostStateValue] = [:]) {
         let now = onward(now)
         states.merge(reported) { _, reported in reported }
-        guard !committing else { return }
+        // The frame's own cycle is still to come: the state takes the user's word now, so what the user says
+        // next - a rest after a move - reads it.
+        guard !committing else { return collectStateChannels() }
 
         let reducesMotion = reducesMotion()
         sidebarSlide.pace(now: now)
@@ -145,7 +156,10 @@ extension FramePresenter {
         // as landed. Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
         runtime?.tree.exits.expire(now: now)
 
-        var cycle = HostProbe.timed(.cycle) { core.cycle(now: now, reducesMotion: reducesMotion) }
+        // A display frame is one cycle: what a turn of it asks for after - a view its render made - is a round.
+        let round = framing && worked
+        if framing { worked = true }
+        var cycle = HostProbe.timed(.cycle) { core.cycle(now: now, reducesMotion: reducesMotion, settling: round) }
         var (stirred, finished) = (cycle.stirred, cycle.finished)
         take(cycle.changes, now: now, reducesMotion: reducesMotion)
 
