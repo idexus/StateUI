@@ -46,6 +46,7 @@ final class AndroidElement: NativeElement {
         switch (type, property) {
         case (_, .opacity): view.map { .number($0.opacity) }
         case (.slider, .value): (view as? AndroidSliderView).map { .number($0.value) }
+        case (_, .scrollOffset): (view as? AndroidScrollView).map { $0.offset.propValue }
         default: nil
         }
     }

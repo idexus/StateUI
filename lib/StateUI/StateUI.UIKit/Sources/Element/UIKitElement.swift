@@ -103,6 +103,7 @@ final class UIKitElement: NativeElement {
     func standingValue(_ property: Prop) -> HostValue? {
         switch property {
         case .opacity: drawing.map { .number($0.opacity) }
+        case .scrollOffset: (view as? UIKitScrollView).map { $0.toolkitStanding.propValue }
         default: nil
         }
     }

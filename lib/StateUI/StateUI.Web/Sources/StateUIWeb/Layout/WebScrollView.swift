@@ -23,6 +23,9 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     /// writes (`ScrollerOffset`).
     private var scrollerOffset = ScrollerOffset()
 
+    /// Where the scroller stands, within its reach.
+    var offset: Point { scrollerOffset.standing }
+
     init() {
         super.init(arrangement: .single)
         attribute("class", "stateui-scroller")

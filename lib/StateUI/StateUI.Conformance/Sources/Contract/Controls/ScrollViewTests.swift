@@ -87,6 +87,36 @@
                 try s.settle { try s.held(ScrollViewContract.scrollOffset, on: scroller) == Point(x: 0, y: 1500) }
                 s.expect(try s.held(ScrollViewContract.scrollOffset, on: scroller), Point(x: 0, y: 1500), "no further than its end")
             },
+            ConformanceCase("anOffsetSentPastItsEndIsReadAtItsEnd", proves: [
+                Covered(ScrollViewContract.scrollOffset),
+            ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let offset = State(wrappedValue: Point(x: 0, y: 0))
+                let shown = State(wrappedValue: Point(x: -1, y: -1))
+                s.start(reducesMotion: true) {
+                    VStack {
+                        Button("Past").onClicked { offset.wrappedValue = Point(x: 0, y: 5000) }.id("past")
+                        ScrollView {
+                            Rectangle()
+                                .fill(.red)
+                                .height(2000)
+                        }
+                            .scrollOffset(offset.projectedValue)
+                            // What the scroller shows, read by its key: its own offset, within its reach.
+                            .samples(\.scrollOffset, into: shown.projectedValue)
+                            .width(200).height(500).id("scroller")
+                    }
+                    .horizontalAlignment(.start)
+                    .verticalAlignment(.start)
+                }
+
+                s.settle { shown.wrappedValue == Point(x: 0, y: 0) }
+                s.expect(shown.wrappedValue, Point(x: 0, y: 0), "a reading begins with where the scroller stands at rest")
+
+                try s.perform(.activate, on: s.element("past"))
+                s.settle { shown.wrappedValue == Point(x: 0, y: 1500) }
+                s.expect(shown.wrappedValue, Point(x: 0, y: 1500), "read where the scroller stands, no further than its end")
+                s.expect(offset.wrappedValue, Point(x: 0, y: 5000), "the state keeps where it was sent")
+            },
             ConformanceCase("anOffsetSentThroughItsStatesChannelScrollsIt", proves: [
                 Covered(ScrollViewContract.scrollOffset),
             ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

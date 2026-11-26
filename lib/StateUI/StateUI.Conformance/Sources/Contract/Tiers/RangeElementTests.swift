@@ -161,6 +161,39 @@
                 s.turn()
                 s.expect(heard.values, [], "no frame of the movement was heard as the user's")
             },
+            ConformanceCase("Slider.aValueOnItsWayIsReadAsItsThumbShowsIt", proves: [
+                Covered(RangeElementContract.value, on: SliderContract.self),
+            ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let clock = TestClock()
+                let level = State(wrappedValue: 0.25)
+                let (read, sent) = (Received<Double>(), Received<Bool>())
+                s.start(clock: clock) {
+                    VStack {
+                        Slider(level.projectedValue)
+                            // What the thumb shows, read by its key: where it stands, on its way too.
+                            .samples(\.value) { read.values.append($0) }
+                            .id("slider")
+                        Button("Full").onClicked {
+                            let run = try level.projectedValue.motionChannel?.move(
+                                to: 1, .eased(.milliseconds(300), curve: .linear))
+                            sent.values.append(run != nil)
+                        }
+                        .id("full")
+                    }
+                }
+
+                s.settle { !read.values.isEmpty }
+                s.expect(read.values.first ?? -1, 0.25, within: 1e-6, "a reading begins with where the thumb stands at rest")
+
+                try s.perform(.activate, on: s.element("full"))
+                s.settle { !sent.values.isEmpty }
+                s.expect(level.wrappedValue, 1, "the state holds the destination as the movement is sent")
+                s.frames(of: clock, until: 1_000)
+                s.settle { (read.values.last ?? 0) > 0.999 }
+                s.expect(read.values.last ?? -1, 1, within: 1e-6, "the last reading is where the thumb came to rest")
+                s.expect(read.values.count > 3, true, "its way was read on the frames that showed it: \(read.values)")
+                s.expect(read.values == read.values.sorted(), true, "in the order shown")
+            },
             ConformanceCase("Slider.aThumbOnAnAxisOfParametersIsThatAxis", proves: [
                 Covered(RangeElementContract.value, on: SliderContract.self), Covered(RangeElementContract.valueChanged, on: SliderContract.self),
             ], needs: [

@@ -58,6 +58,7 @@ final class WebElement: NativeElement {
 
     /// A slider's or a stepper's value as it stands on the page, where an animation of it starts.
     func standingValue(_ property: Prop) -> HostValue? {
+        if property == .scrollOffset { return (view as? WebScrollView).map { $0.offset.propValue } }
         guard property == .value else { return nil }
         if let slider = view as? WebSliderView { return .number(slider.value) }
         return (view as? WebStepperView).map { .number($0.value) }
