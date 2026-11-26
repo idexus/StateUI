@@ -151,9 +151,12 @@ next movement. So `move` and `stop` throw there, and the refusal is said as
 well: such a closure throws nothing, and behind `try?` a refusal alone would
 pass unseen. A handler commands a channel (`FrameArithmeticTests`). The mark
 is the arithmetic's own run, not whatever happens to be on the stack under
-it: a handler begun meanwhile - an event a view raises as it is measured -
-is begun outside it (`FrameArithmetic.outside`), and a layout's interpolation
-is a `Sendable` value with no road to a channel at all.
+it: a handler begun meanwhile - an event a view raises as it is measured, an
+`onCreated` a render finds there - is begun outside it, at the one place
+every handler's run begins (`RunSlot.start`, `FrameArithmetic.outside`). A
+layout's curve between its keyframes is its arithmetic too, and runs under
+the mark: a curve of the application's that reaches the UI thread's state is
+refused as the placements are.
 
 The trap is a handle that keeps something alive, or that steers a channel
 opened after it was taken: an application may keep one in a property for as

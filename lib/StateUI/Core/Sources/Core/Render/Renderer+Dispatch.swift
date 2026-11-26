@@ -47,7 +47,7 @@ extension Renderer {
         // Read now: a handler that suspends keeps the payload it started with.
         let payload = EventBuffer.current
         return HostTeardown.$current.withValue(nil) {
-            HandlerRun.$current.withValue(nil) { FrameArithmetic.outside { registration.start(payload: payload) } }
+            HandlerRun.$current.withValue(nil) { registration.start(payload: payload) }
         }
     }
 
@@ -69,15 +69,17 @@ extension Renderer {
     /// Runs a handler on `MainActor` here and now, up to its first suspension.
     /// Design: docs/design/core/render.md#starting-a-handler
     private func begin(_ handler: @escaping EventHandler, payload: [PropValue]?) {
-        let task = Task.immediate { @MainActor in
-            if let payload {
-                EventBuffer.current = payload
-            }
+        let task = FrameArithmetic.outside {
+            Task.immediate { @MainActor in
+                if let payload {
+                    EventBuffer.current = payload
+                }
 
-            do {
-                try await handler()
-            } catch {
-                Renderer.shared.report(error)
+                do {
+                    try await handler()
+                } catch {
+                    Renderer.shared.report(error)
+                }
             }
         }
         HostTeardown.record(task)

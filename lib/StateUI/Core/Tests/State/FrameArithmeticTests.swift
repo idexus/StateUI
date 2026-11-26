@@ -95,4 +95,79 @@ final class FrameArithmeticTests: XCTestCase {
         XCTAssertEqual(shade.wrappedValue, 0, "nothing was sent")
         _ = renders
     }
+
+    /// A HANDLER A RENDER FINDS WHILE A LAYOUT IS WORKED OUT IS A HANDLER TOO: a view made in that render starts
+    /// its `onCreated` at once, and it commands a channel.
+    func testAHandlerARenderBeginsWhileALayoutIsWorkedOutCommandsAChannel() throws {
+        let (phase, shade) = (State(wrappedValue: 0.0), State(wrappedValue: 0.0))
+        var refusals: [String] = []
+        var renderNow = true
+        let bench = LayoutBench()
+        let (renders, other) = (Renders(), Renders())
+        let patch = renders.render(VStack {
+            Rectangle().opacity(shade.projectedValue)
+            MotionLayout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, _ in
+                if renderNow {
+                    renderNow = false
+                    other.render(Text("made").onCreated {
+                        do { _ = try shade.projectedValue.motionChannel?.move(to: 1) } catch { refusals.append("\(error)") }
+                    }.node)
+                }
+                return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+            }
+        }.node)
+        bench.takes(patch)
+        bench.room(100, 100)
+        bench.cycle()
+        _ = bench.answer
+
+        XCTAssertFalse(renderNow, "the render was begun inside the arithmetic")
+        XCTAssertEqual(refusals, [], "a handler was refused its channel")
+        XCTAssertEqual(shade.wrappedValue, 1)
+        _ = (renders, other)
+    }
+
+    /// A LAYOUT'S CURVE BETWEEN ITS KEYFRAMES IS ITS ARITHMETIC TOO: one that reaches the UI thread's state and
+    /// commands a channel is refused and said, as its placements are.
+    func testALayoutsCurveCommandsNoChannel() throws {
+        let (phase, shade) = (State(wrappedValue: 0.5), State(wrappedValue: 0.0))
+        let bench = LayoutBench()
+        let renders = Renders()
+        let layout = MotionLayout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, phase in
+            [Placement(Rect(x: phase * 10, y: 0, width: 10, height: 10))]
+        }
+        let patch = renders.render(VStack {
+            Rectangle().opacity(shade.projectedValue)
+            layout.axis(range: 0...2, keyframes: .every(1)).interpolation(CommandingCurve())
+        }.node)
+        curveCommands = { try shade.projectedValue.motionChannel?.move(to: 1) }
+        defer { curveCommands = nil }
+        curveRefusals = []
+        bench.takes(patch)
+        bench.room(100, 100)
+        bench.cycle()
+        _ = bench.answer
+
+        XCTAssertFalse(curveRefusals.isEmpty, "the curve was asked")
+        XCTAssertTrue(
+            curveRefusals.allSatisfy { $0.contains("a layout's arithmetic commands no channel") }, "\(curveRefusals)")
+        XCTAssertEqual(shade.wrappedValue, 0, "nothing was sent")
+        _ = renders
+    }
+}
+
+/// What the curve under test commands, and what it was refused.
+@MainActor private var curveCommands: (() throws -> MotionRun?)?
+@MainActor private var curveRefusals: [String] = []
+
+/// A curve that reaches for a channel as it is asked - straight lines between the keyframes otherwise.
+private struct CommandingCurve: LayoutInterpolation {
+    var reach: Int { 0 }
+
+    func value(at place: Double, segment: Int, knots: [Double], values: [Double]) -> Double {
+        MainActor.assumeIsolated {
+            do { _ = try curveCommands?() } catch { curveRefusals.append("\(error)") }
+        }
+        return LayoutCurve.linear.value(at: place, segment: segment, knots: knots, values: values)
+    }
 }

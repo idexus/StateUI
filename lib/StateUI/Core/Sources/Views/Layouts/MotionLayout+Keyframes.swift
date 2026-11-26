@@ -39,9 +39,12 @@ extension MotionLayout.Run {
         if let exact = around.exact { return at(exact) }
 
         let runs = around.knots.map(at)
-        return around.beyond
-            ? LayoutBlend.blend(runs, at: around.place, segment: around.segment, knots: around.knots, curve: .linear)
-            : LayoutBlend.blend(runs, at: around.place, segment: around.segment, knots: around.knots, curve: curve)
+        // The curve between the keyframes is the layout's arithmetic too: it commands no channel.
+        return FrameArithmetic.run(as: .layout) {
+            around.beyond
+                ? LayoutBlend.blend(runs, at: around.place, segment: around.segment, knots: around.knots, curve: .linear)
+                : LayoutBlend.blend(runs, at: around.place, segment: around.segment, knots: around.knots, curve: curve)
+        }
     }
 
     /// The parameters' axes, one number each, in the order `axes` names them.

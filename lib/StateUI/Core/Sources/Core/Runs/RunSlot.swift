@@ -48,30 +48,34 @@ final class RunSlot {
         let entry = Entry(owner: ObjectIdentifier(owner))
         let run = entry.run
 
-        let task = Task.immediate { @MainActor in
-            guard await self.admit(entry, policy) else { return }
+        // Begun wherever its event was raised - inside an engine's run, a layout's arithmetic - it is a handler's.
+        // Design: docs/design/core/journeys.md#a-bindings-channel
+        let task = FrameArithmetic.outside {
+            Task.immediate { @MainActor in
+                guard await self.admit(entry, policy) else { return }
 
-            if Task.isCancelled {
-                run.supersede()
-            } else {
-                await HandlerRun.$current.withValue(run) {
-                    if let payload { EventBuffer.current = payload }
+                if Task.isCancelled {
+                    run.supersede()
+                } else {
+                    await HandlerRun.$current.withValue(run) {
+                        if let payload { EventBuffer.current = payload }
 
-                    do {
-                        try await withTaskCancellationHandler {
-                            try await handler()
-                        } onCancel: {
-                            run.supersede()
+                        do {
+                            try await withTaskCancellationHandler {
+                                try await handler()
+                            } onCancel: {
+                                run.supersede()
+                            }
+                        } catch is CancellationError where run.superseded {
+                            // A superseded run ends here, as asked.
+                        } catch {
+                            Renderer.shared.report(error)
                         }
-                    } catch is CancellationError where run.superseded {
-                        // A superseded run ends here, as asked.
-                    } catch {
-                        Renderer.shared.report(error)
                     }
                 }
-            }
 
-            self.finished(entry)
+                self.finished(entry)
+            }
         }
 
         entry.task = task
