@@ -14,6 +14,10 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
     @State private var first = Rect(x: 0, y: 0, width: 0, height: 0)
     @State private var second = Rect(x: 0, y: 0, width: 0, height: 0)
     @State private var readsSecond = false
+
+    // One number of the frame, read by a key of its own into words no body
+    // reads: the panel's width alone.
+    @State private var widthWords = "its width alone · -"
     // listing: end
 
     static let id = "geometryReader"
@@ -69,6 +73,12 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 // Read by its key into a state, with no handler; the text
                 // below reads the state, so a new size renders this view.
                 .samples(\.layoutFrame, into: readsSecond ? $second : $first)
+                // ONE NUMBER OF THE FRAME is a key of its own, delivered as
+                // that number changes - a panel moved aside says nothing.
+                .samples(\.layoutFrame.width) { width in
+                    let next = "its width alone · \(Int(width.rounded()))"
+                    if widthWords != next { widthWords = next }
+                }
             }
             .spacing(8)
             .padding(16)
@@ -84,6 +94,10 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("frameReader.second")
 
             Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")
+                .fontSize(13)
+                .horizontalTextAlignment(.center)
+
+            Text($widthWords)
                 .fontSize(13)
                 .horizontalTextAlignment(.center)
 
@@ -144,6 +158,11 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
 
             Text("A state named by `.samples(\\.layoutFrame, into:)` is handed the rectangle as it is named: "
                 + "turn the switch while nothing moves, and the second state says the panel's size at once.")
+                .fontSize(12)
+                .textColor(Palette.subtle)
+
+            Text("One number of a frame is a key of its own: `.samples(\\.layoutFrame.width)` writes the last "
+                + "line as the width changes, and builds nothing.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

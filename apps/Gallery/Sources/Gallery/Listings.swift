@@ -5306,6 +5306,10 @@ enum Listings {
         @State private var second = Rect(x: 0, y: 0, width: 0, height: 0)
         @State private var readsSecond = false
 
+        // One number of the frame, read by a key of its own into words no body
+        // reads: the panel's width alone.
+        @State private var widthWords = "its width alone · -"
+
         var body: some View {
             VStack {
                 // `slot`, `window` and `safe` are read in these braces - the three
@@ -5345,6 +5349,12 @@ enum Listings {
                     // Read by its key into a state, with no handler; the text
                     // below reads the state, so a new size renders this view.
                     .samples(\.layoutFrame, into: readsSecond ? $second : $first)
+                    // ONE NUMBER OF THE FRAME is a key of its own, delivered as
+                    // that number changes - a panel moved aside says nothing.
+                    .samples(\.layoutFrame.width) { width in
+                        let next = "its width alone · \(Int(width.rounded()))"
+                        if widthWords != next { widthWords = next }
+                    }
                 }
 
                 Slider($width)
@@ -5354,6 +5364,8 @@ enum Listings {
                 Switch("Read the rectangle into the second state", isOn: $readsSecond)
 
                 Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")
+
+                Text($widthWords)
 
                 // Where the panel sits, in three spaces. The first is against the
                 // tinted box above, which is why that box is drawn at all.
