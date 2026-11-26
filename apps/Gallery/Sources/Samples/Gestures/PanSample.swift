@@ -25,7 +25,7 @@ struct PanSample: SampleContent, ExampleContent {
     /// a report writes them without a render.
     @State private var held = "Hold the box"
 
-    /// How far the box has got, in words an engine following both journeys
+    /// How far the box has got, in words an engine sampling both states
     /// writes on the host's frames.
     @State private var moved = "Moved 0, 0"
     // listing: end
@@ -43,7 +43,7 @@ struct PanSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             // The box is moved by DRIVEN states, so a drag builds nothing: the
-            // reading below is written by an engine following the same two,
+            // reading below is written by an engine sampling the same two,
             // and the switch is handed its state - this stands at one build.
             DebugInfoLabel()
 
@@ -101,15 +101,15 @@ struct PanSample: SampleContent, ExampleContent {
             .shape(.roundedRectangle(10))
             .height(200)
 
-            // Two journeys followed by one engine: on the host's frames it
-            // reads where the box HAS GOT TO - both samples of one frame - and
-            // writes the words.
+            // Two states sampled by one engine: before each frame is shown
+            // it is handed where the box HAS GOT TO - both samples of that
+            // one frame - and writes the words.
             Text($moved)
                 .fontSize(15)
                 .horizontalTextAlignment(.center)
-                .engine(following: $liveX.journey, $liveY.journey) { _ in
-                    guard let x = $liveX.journey.sample, let y = $liveY.journey.sample else { return }
+                .engine(sampling: $liveX, $liveY) { _, x, y in
                     moved = "Moved \(Int(x.value)), \(Int(y.value))"
+                    return .wait
                 }
 
             Text($held)

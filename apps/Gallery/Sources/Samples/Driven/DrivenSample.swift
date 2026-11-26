@@ -65,16 +65,16 @@ struct DrivenSample: SampleContent, ExampleContent {
             .shape(.roundedRectangle(12))
             .horizontalAlignment(.center)
 
-            // WORDS AN ENGINE WRITES, following the same value's journey: on the
-            // host's frames it reads where the marker HAS GOT TO and writes
-            // the percentage, and nothing here reads anything.
+            // WORDS AN ENGINE WRITES, sampling the same value: before each
+            // frame is shown it is handed where the marker HAS GOT TO and
+            // writes the percentage, and nothing here reads anything.
             Text($percent)
                 .fontSize(28)
                 .fontWeight(.bold)
                 .horizontalAlignment(.center)
-                .engine(following: $offset.journey) { _ in
-                    guard let sample = $offset.journey.sample else { return }
-                    percent = "\(Int((sample.value / Self.run * 100).rounded()))%"
+                .engine(sampling: $offset) { _, offset in
+                    percent = "\(Int((offset.value / Self.run * 100).rounded()))%"
+                    return .wait
                 }
 
             // Off ordinary state: described again each time the switch is
@@ -125,9 +125,9 @@ struct DrivenSample: SampleContent, ExampleContent {
                 + "`$offset.journey.sample`: where it stands on this frame, where the host "
                 + "is taking it and how fast - or nothing, while no view shows the state. "
                 + "Writing the state asks the host for a journey; `$offset.journey.snap(to:)` "
-                + "puts the value there at once. `.engine(following: $offset.journey)` runs "
-                + "on every frame the marker moves and writes the percentage from the "
-                + "sample; words that come out the same are no write, so a reading that "
+                + "puts the value there at once. `.engine(sampling: $offset)` runs on "
+                + "every frame the marker moves, handed that frame's sample, and writes "
+                + "the percentage; words that come out the same are no write, so a reading that "
                 + "rounds to the same number costs nothing.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

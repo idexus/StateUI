@@ -205,7 +205,7 @@ The built-in `Walked` values are `Double`, `Point`, `Rect`, `Insets`, and
 complete storage image a host needs to walk; move the complete state instead.
 
 A state is shown once a control, a driven modifier or a scroller is handed
-it; an engine following its journey and a reading of it count too. Only then
+it; an engine sampling it and a reading of it count too. Only then
 does the host carry it, and only then is there a sample:
 
 ```swift
@@ -217,9 +217,9 @@ struct Fader: View {
         VStack {
             Rectangle().fill(.cornflowerBlue).height(40).opacity($fade)
             Text($words)
-                .engine(following: $fade.journey) { _ in
-                    guard let sample = $fade.journey.sample else { return }
-                    words = "\(Int(sample.value * 100))%"
+                .engine(sampling: $fade) { _, fade in
+                    words = "\(Int(fade.value * 100))%"
+                    return .wait
                 }
             Button("Fade").onClicked { fade = 0.2 }
         }

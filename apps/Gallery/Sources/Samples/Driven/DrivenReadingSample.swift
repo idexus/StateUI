@@ -8,7 +8,7 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
     /// The bar's width, driven - so neither reading costs a render.
     @State private var width = 60.0
 
-    /// What the engine following the bar's journey writes: the caption's
+    /// What the engine sampling the bar's width writes: the caption's
     /// words, and how far apart the two readings are. The host shows both;
     /// no body reads them.
     @State private var readings = "going to 60 — showing 60"
@@ -23,9 +23,9 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             // NOTHING in this closure reads: the bar is a channel, and both
-            // readings are written by an engine following its journey on the
-            // host's own frames. So this stays at one build while the numbers
-            // move on every frame.
+            // readings are written by an engine sampling it on the host's own
+            // frames. So this stays at one build while the numbers move on
+            // every frame.
             DebugInfoLabel()
 
             // The bar: one driven property, and the host moves it.
@@ -40,16 +40,16 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
             .lineWidth(0)
             .horizontalAlignment(.start)
 
-            // The two readings, off ONE sample of the journey: `destination`
-            // is where the host is taking the value and `value` where it has
-            // got to, both of the same frame. The distance between them is a
-            // number worked out, not chosen: it is snapped, never animated.
+            // The two readings, off ONE sample the engine is handed:
+            // `destination` is where the host is taking the value and `value`
+            // where it has got to, both of the same frame. The distance
+            // between them is written as it is, and shown on that frame.
             Text($readings)
                 .fontSize(17)
-                .engine(following: $width.journey) { _ in
-                    guard let sample = $width.journey.sample else { return }
-                    readings = "going to \(Int(sample.destination)) — showing \(Int(sample.value))"
-                    $apart.journey.snap(to: abs(sample.destination - sample.value))
+                .engine(sampling: $width) { _, width in
+                    readings = "going to \(Int(width.destination)) — showing \(Int(width.value))"
+                    apart = abs(width.destination - width.value)
+                    return .wait
                 }
 
             Text("how far apart the two readings are")
@@ -64,6 +64,8 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
             }
             .style(.card)
             .width($apart)
+            // A number worked out, not chosen: it stands at once, never walked.
+            .motionLaw(.none, for: $apart)
             .height(10)
             .background(Palette.subtle)
             .shape(.roundedRectangle(5))
@@ -104,9 +106,9 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("Both numbers, and the gray bar's width, are written by one ENGINE "
-                + "FOLLOWING THE JOURNEY: `.engine(following: $width.journey) { … }` runs "
-                + "whenever the sample changes and reads `destination` and `value` off "
-                + "it, both of one frame. Nothing on this page reads `width` in a body, "
+                + "SAMPLING THE WIDTH: `.engine(sampling: $width) { _, width in … }` runs "
+                + "whenever the sample changes and is handed `destination` and `value`, "
+                + "both of one frame. Nothing on this page reads `width` in a body, "
                 + "so a 1600ms journey costs no renders at all: a body printing `width` "
                 + "would be built once per press, and one printing "
                 + "`$width.journey.sample` once per frame.")

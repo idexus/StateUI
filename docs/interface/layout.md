@@ -1519,9 +1519,11 @@ A value read in the body is a change of the description: the layout is built
 again and its arithmetic with it. A state the arithmetic reads that moves on
 the host's frames - a drag of your own - is named in `.following(_:)` instead:
 `.following($drag)` runs the arithmetic at a write of where the state is
-going, and `.following($tilt.journey)` at every frame of its way there, the
-arithmetic reading where it stands with `$tilt.journey.sample`
-([Motion and journeys](../concepts/motion-and-journeys.md)).
+going. What the arithmetic needs of a state on its way - where it stands, how
+fast it goes - an engine works out first: `.engine(sampling: $tilt)` is
+handed the frame's sample and writes a state of its own, which the layout
+follows, and the arithmetic runs with it on that same frame
+([an engine that samples](../concepts/motion-and-journeys.md#an-engine-that-samples)).
 On an axis nothing bounds - inside a scroller - keep the answer bounded:
 placements that grow with the room grow the room, and the layout never
 settles.

@@ -676,8 +676,8 @@ immediately holds the destination:
 
 Reading `journey.sample` in a body explicitly requests a rebuild for every
 reported frame. Where only a native property or a caption needs the live
-value, follow the journey with an engine instead, which writes a state the
-host shows:
+value, sample the state with an engine instead, which is handed where the
+value stands on each frame and writes a state the host shows:
 
 ```swift
 struct LiveWidth: View {
@@ -693,9 +693,9 @@ struct LiveWidth: View {
 
             Text($width.convert { "Target: \(Int($0))" })
             Text($now)
-                .engine(following: $width.journey) { _ in
-                    guard let sample = $width.journey.sample else { return }
-                    now = "Now: \(Int(sample.value))"
+                .engine(sampling: $width) { _, width in
+                    now = "Now: \(Int(width.value))"
+                    return .wait
                 }
 
             Button("Grow").onClicked { width = width < 200 ? 280 : 80 }

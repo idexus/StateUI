@@ -3600,7 +3600,7 @@ enum Listings {
         /// The bar's width, driven - so neither reading costs a render.
         @State private var width = 60.0
 
-        /// What the engine following the bar's journey writes: the caption's
+        /// What the engine sampling the bar's width writes: the caption's
         /// words, and how far apart the two readings are. The host shows both;
         /// no body reads them.
         @State private var readings = "going to 60 — showing 60"
@@ -3609,9 +3609,9 @@ enum Listings {
         var body: some View {
             VStack {
                 // NOTHING in this closure reads: the bar is a channel, and both
-                // readings are written by an engine following its journey on the
-                // host's own frames. So this stays at one build while the numbers
-                // move on every frame.
+                // readings are written by an engine sampling it on the host's own
+                // frames. So this stays at one build while the numbers move on
+                // every frame.
                 DebugInfoLabel()
 
                 // The bar: one driven property, and the host moves it.
@@ -3624,15 +3624,15 @@ enum Listings {
                 .lineWidth(0)
                 .horizontalAlignment(.start)
 
-                // The two readings, off ONE sample of the journey: `destination`
-                // is where the host is taking the value and `value` where it has
-                // got to, both of the same frame. The distance between them is a
-                // number worked out, not chosen: it is snapped, never animated.
+                // The two readings, off ONE sample the engine is handed:
+                // `destination` is where the host is taking the value and `value`
+                // where it has got to, both of the same frame. The distance
+                // between them is written as it is, and shown on that frame.
                 Text($readings)
-                    .engine(following: $width.journey) { _ in
-                        guard let sample = $width.journey.sample else { return }
-                        readings = "going to \(Int(sample.destination)) — showing \(Int(sample.value))"
-                        $apart.journey.snap(to: abs(sample.destination - sample.value))
+                    .engine(sampling: $width) { _, width in
+                        readings = "going to \(Int(width.destination)) — showing \(Int(width.value))"
+                        apart = abs(width.destination - width.value)
+                        return .wait
                     }
 
                 Text("how far apart the two readings are")
@@ -3645,6 +3645,8 @@ enum Listings {
                 }
                 .style(.card)
                 .width($apart)
+                // A number worked out, not chosen: it stands at once, never walked.
+                .motionLaw(.none, for: $apart)
                 .height(10)
                 .lineWidth(0)
                 .horizontalAlignment(.start)
@@ -3722,15 +3724,15 @@ enum Listings {
                 .stroke(.transparent)
                 .horizontalAlignment(.center)
 
-                // WORDS AN ENGINE WRITES, following the same value's journey: on the
-                // host's frames it reads where the marker HAS GOT TO and writes
-                // the percentage, and nothing here reads anything.
+                // WORDS AN ENGINE WRITES, sampling the same value: before each
+                // frame is shown it is handed where the marker HAS GOT TO and
+                // writes the percentage, and nothing here reads anything.
                 Text($percent)
                     .fontWeight(.bold)
                     .horizontalAlignment(.center)
-                    .engine(following: $offset.journey) { _ in
-                        guard let sample = $offset.journey.sample else { return }
-                        percent = "\(Int((sample.value / Self.run * 100).rounded()))%"
+                    .engine(sampling: $offset) { _, offset in
+                        percent = "\(Int((offset.value / Self.run * 100).rounded()))%"
+                        return .wait
                     }
 
                 // Off ordinary state: described again each time the switch is
@@ -8927,8 +8929,12 @@ enum Listings {
         @State private var swaying = true
 
         /// Whether the ring grows as it turns - the cards flung outward, as a
-        /// weight on a string is - read by the arithmetic below, never the body.
+        /// weight on a string is - read by the engine below, never the body.
         @State private var flungOut = true
+
+        /// How far the ring is flung out, worked out of how fast it turns by an
+        /// engine on each frame, and followed by the arithmetic.
+        @State private var flung = 0.0
 
         /// Whether the ring turns by itself, a card every two seconds - a write of
         /// the program - and whether such a write waits for a hand holding the ring.
@@ -9041,8 +9047,8 @@ enum Listings {
             } placements: { context, turn in
                 // THE WHOLE LAYOUT, run on the display's own frames whenever the
                 // room or the parameters have moved, with no view built.
-                // FLUNG OUTWARD, the ring grows with how fast it turns.
-                let flung = flungOut ? min(abs($turn.journey.sample?.velocity ?? 0) * 0.05, 0.35) : 0
+                // FLUNG OUTWARD, the ring grows with how fast it turns: a number
+                // an engine works out of the turn's speed, which this follows.
                 return Self.cards.indices.map { place($0, turn, context.bounds, flung: flung) }
                     + Self.cards.indices.map { dot($0, turn, context.bounds) }
             }
@@ -9080,6 +9086,14 @@ enum Listings {
             // the arithmetic above still written left to right, and the hand turns
             // it the mirror's way. Not mirrored, it keeps the shape it is written in.
             .mirrorsRightToLeft(mirrored)
+            // THE SPEED OF THE TURN, HANDED TO AN ENGINE before each frame is
+            // shown: what it writes, the arithmetic follows on that same frame.
+            .following($flung)
+            .engine(sampling: $turn) { _, turn in
+                let next = flungOut ? min(abs(turn.velocity) * 0.05, 0.35) : 0
+                if flung != next { flung = next }
+                return .wait
+            }
         }
 
         /// A card either way, from a button: the ring travels there, and the
@@ -9576,10 +9590,10 @@ enum Listings {
         }
 
         /// THE OFFSET THROUGH A CHANNEL: nothing here reads it. The words are written
-        /// by an engine following the offset's journey on the host's own frames, so the
-        /// number keeps up with the finger and this view is never built again.
+        /// by an engine sampling the offset on the host's own frames, so the number
+        /// keeps up with the finger and this view is never built again.
         private struct DrivenOffset: View {
-            /// Handed to the scroller and, as its journey, to the engine; read by nobody.
+            /// Handed to the scroller and to the engine that samples it; read by nobody.
             @Binding var offset: Point
 
             /// The words the engine writes and the host shows.
@@ -9594,21 +9608,22 @@ enum Listings {
                         .gridRow(1)
 
                     // NO GET. The engine writes a state the host shows, so the reading
-                    // moves without a view being built - and it reads the sample's
-                    // `value`, where the offset IS, so it follows a glide frame by
-                    // frame rather than jumping to where it is going.
+                    // moves without a view being built - and it is handed the sample:
+                    // its `value`, where the offset IS, so it follows a glide frame by
+                    // frame rather than jumping to where it is going, and its
+                    // `velocity`, a point a second, which no body could read.
                     Text($down)
                         .gridRow(2)
-                        .engine(following: $offset.journey) { _ in
-                            guard let sample = $offset.journey.sample else { return }
-                            down = "\(Int(sample.value.y)) down"
+                        .engine(sampling: $offset) { _, offset in
+                            down = "\(Int(offset.value.y)) down, \(Int(abs(offset.velocity.y))) a second"
+                            return .wait
                         }
 
                     DebugInfoLabel()
                         .horizontalAlignment(.center)
                         .gridRow(3)
 
-                    spelling(".engine(following: $offset.journey) { … }")
+                    spelling(".engine(sampling: $offset) { … }")
                         .gridRow(4)
                 }
                 .rows(.automatic, .fill, .automatic, .automatic, .automatic)
@@ -9965,14 +9980,14 @@ enum Listings {
         /// a report writes them without a render.
         @State private var held = "Hold the box"
 
-        /// How far the box has got, in words an engine following both journeys
+        /// How far the box has got, in words an engine sampling both states
         /// writes on the host's frames.
         @State private var moved = "Moved 0, 0"
 
         var body: some View {
             VStack {
                 // The box is moved by DRIVEN states, so a drag builds nothing: the
-                // reading below is written by an engine following the same two,
+                // reading below is written by an engine sampling the same two,
                 // and the switch is handed its state - this stands at one build.
                 DebugInfoLabel()
 
@@ -10028,13 +10043,13 @@ enum Listings {
                 .lineWidth(1)
                 .height(200)
 
-                // Two journeys followed by one engine: on the host's frames it
-                // reads where the box HAS GOT TO - both samples of one frame - and
-                // writes the words.
+                // Two states sampled by one engine: before each frame is shown
+                // it is handed where the box HAS GOT TO - both samples of that
+                // one frame - and writes the words.
                 Text($moved)
-                    .engine(following: $liveX.journey, $liveY.journey) { _ in
-                        guard let x = $liveX.journey.sample, let y = $liveY.journey.sample else { return }
+                    .engine(sampling: $liveX, $liveY) { _, x, y in
                         moved = "Moved \(Int(x.value)), \(Int(y.value))"
+                        return .wait
                     }
 
                 Text($held)

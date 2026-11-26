@@ -102,8 +102,12 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
     @State private var swaying = true
 
     /// Whether the ring grows as it turns - the cards flung outward, as a
-    /// weight on a string is - read by the arithmetic below, never the body.
+    /// weight on a string is - read by the engine below, never the body.
     @State private var flungOut = true
+
+    /// How far the ring is flung out, worked out of how fast it turns by an
+    /// engine on each frame, and followed by the arithmetic.
+    @State private var flung = 0.0
 
     /// Whether the ring turns by itself, a card every two seconds - a write of
     /// the program - and whether such a write waits for a hand holding the ring.
@@ -237,8 +241,8 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
         } placements: { context, turn in
             // THE WHOLE LAYOUT, run on the display's own frames whenever the
             // room or the parameters have moved, with no view built.
-            // FLUNG OUTWARD, the ring grows with how fast it turns.
-            let flung = flungOut ? min(abs($turn.journey.sample?.velocity ?? 0) * 0.05, 0.35) : 0
+            // FLUNG OUTWARD, the ring grows with how fast it turns: a number
+            // an engine works out of the turn's speed, which this follows.
             return Self.cards.indices.map { place($0, turn, context.bounds, flung: flung) }
                 + Self.cards.indices.map { dot($0, turn, context.bounds) }
         }
@@ -277,6 +281,14 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
         // the arithmetic above still written left to right, and the hand turns
         // it the mirror's way. Not mirrored, it keeps the shape it is written in.
         .mirrorsRightToLeft(mirrored)
+        // THE SPEED OF THE TURN, HANDED TO AN ENGINE before each frame is
+        // shown: what it writes, the arithmetic follows on that same frame.
+        .following($flung)
+        .engine(sampling: $turn) { _, turn in
+            let next = flungOut ? min(abs(turn.velocity) * 0.05, 0.35) : 0
+            if flung != next { flung = next }
+            return .wait
+        }
     }
 
     /// A card either way, from a button: the ring travels there, and the
@@ -453,8 +465,9 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
             Text("Nothing that turns the ring is read in the body. The arithmetic runs on "
                 + "the display's own frames whenever the room or the parameters have moved, and the "
                 + "host wears the placements straight onto the cards, so the ring turns with "
-                + "no view built. Flung outward, that arithmetic reads how fast the parameters "
-                + "travel - `$turn.journey.sample?.velocity` - and the ring grows the faster it turns.")
+                + "no view built. Flung outward, an engine is handed how fast the parameters "
+                + "travel - `.engine(sampling: $turn)`, its sample's `velocity` - and writes how far "
+                + "the ring is flung, which the arithmetic follows on the same frame.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

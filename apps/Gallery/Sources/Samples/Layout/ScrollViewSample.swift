@@ -157,10 +157,10 @@ private struct PacedOffset: View {
 
 // listing: OffsetStrips
 /// THE OFFSET THROUGH A CHANNEL: nothing here reads it. The words are written
-/// by an engine following the offset's journey on the host's own frames, so the
-/// number keeps up with the finger and this view is never built again.
+/// by an engine sampling the offset on the host's own frames, so the number
+/// keeps up with the finger and this view is never built again.
 private struct DrivenOffset: View {
-    /// Handed to the scroller and, as its journey, to the engine; read by nobody.
+    /// Handed to the scroller and to the engine that samples it; read by nobody.
     @Binding var offset: Point
 
     /// The words the engine writes and the host shows.
@@ -175,16 +175,17 @@ private struct DrivenOffset: View {
                 .gridRow(1)
 
             // NO GET. The engine writes a state the host shows, so the reading
-            // moves without a view being built - and it reads the sample's
-            // `value`, where the offset IS, so it follows a glide frame by
-            // frame rather than jumping to where it is going.
+            // moves without a view being built - and it is handed the sample:
+            // its `value`, where the offset IS, so it follows a glide frame by
+            // frame rather than jumping to where it is going, and its
+            // `velocity`, a point a second, which no body could read.
             Text($down)
                 .fontSize(14)
                 .horizontalTextAlignment(.center)
                 .gridRow(2)
-                .engine(following: $offset.journey) { _ in
-                    guard let sample = $offset.journey.sample else { return }
-                    down = "\(Int(sample.value.y)) down"
+                .engine(sampling: $offset) { _, offset in
+                    down = "\(Int(offset.value.y)) down, \(Int(abs(offset.velocity.y))) a second"
+                    return .wait
                 }
 
             DebugInfoLabel()
@@ -192,7 +193,7 @@ private struct DrivenOffset: View {
                 .horizontalTextAlignment(.center)
                 .gridRow(3)
 
-            spelling(".engine(following: $offset.journey) { … }")
+            spelling(".engine(sampling: $offset) { … }")
                 .gridRow(4)
         }
         .rows(.automatic, .fill, .automatic, .automatic, .automatic)
@@ -285,8 +286,8 @@ private struct OffsetStrips: ExampleContent {
                 + "again on every report. On a cadence reads a sample of it - "
                 + "`.samples($offset.journey, into: $shown, .every(.milliseconds(100)))` - at most "
                 + "ten times a second, so its count climbs no faster. A channel reads nothing: "
-                + "`.engine(following: $offset.journey) { … }` writes the words on the host's "
-                + "own frames, and the count stays at one.")
+                + "`.engine(sampling: $offset) { _, offset in … }` writes the words on the host's "
+                + "own frames - where the offset stands and how fast it goes - and the count stays at one.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
