@@ -95,9 +95,8 @@ extension MotionLayout {
             return run
         }
 
-        /// The axis in focus, and whether a hand moves it across.
+        /// The axis in focus.
         var axis: WritableKeyPath<Parameters, Double>? { focus?.axis }
-        var across: Bool { focus?.way != .vertical }
 
         // MARK: - The parameters
 
@@ -210,7 +209,7 @@ extension MotionLayout {
         /// How far the view drawn in front of those the parameters move goes for one unit of the hand's axis at
         /// `value`, the motion setting out from `from`; a room's length where nothing moves, none where the room is not
         /// measured yet.
-        func measured(at value: Double, from: Parameters) -> Double? {
+        func measured(at value: Double, across: Bool, from: Parameters) -> Double? {
             let laid = states.room.wrappedValue
             guard laid.width > 0, laid.height > 0 else { return nil }
 

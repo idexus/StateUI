@@ -73,7 +73,10 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// The state the parameters are one number of, and that number's lane there, where they are a field that is
     /// an axis of a larger state: the hand's values of that state and lane are the layout's own axis.
     /// Design: docs/design/core/state.md#a-field-that-is-an-axis
-    private var owned: StateAxis? { (parameters as? Binding<Double>)?.ownedAxis() }
+    private var owned: StateAxis? {
+        guard let axis = (parameters as? Binding<Double>)?.ownedAxis(), axis.lane != nil else { return nil }
+        return axis
+    }
 
     /// The state the hand's values of the layout's own parameters name, and the lane of it the parameters are.
     private var own: ObjectIdentifier? { owned?.state ?? parameters.map { ObjectIdentifier($0.storage) } }

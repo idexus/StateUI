@@ -174,6 +174,42 @@ final class NoParametersLayoutTests: XCTestCase {
         XCTAssertEqual(patch.first(.motionLayout)?.moved.count, 0, "a sibling took the layout's hand")
     }
 
+    /// A LAYOUT PLACED BY A COMPUTED FIELD gives the host a hand on either owner lane without claiming it as a layout axis.
+    func testAHandOnAnOwnerLaneIsIndependentOfALayoutPlacedByAComputedField() throws {
+        let pair = State(wrappedValue: Pair())
+        for (lane, hand) in [pair.projectedValue.turn, pair.projectedValue.zoom].enumerated() {
+            let patch = Renders().render(
+                MotionLayout([0], parameters: pair.projectedValue.sum) { Text("\($0)") } placements: { _, sum in
+                    [Placement(Rect(x: sum, y: 0, width: 20, height: 20))]
+                }
+                .interaction(.value(hand, input: .translation(.horizontal, unit: .points(40))))
+                .node)
+            let layout = try XCTUnwrap(patch.first(.motionLayout))
+            let program = try XCTUnwrap(layout.program)
+
+            XCTAssertEqual(layout.moved.map(\.lane), [lane])
+            XCTAssertTrue(program.axes.isEmpty, "the owner's lane became a layout axis")
+        }
+    }
+
+    /// A HAND ON A WRAPPED LAYOUT measures its mapped field along the direction of the drag.
+    func testAHandOnAWrappedLayoutMeasuresTheFrontViewInItsDirection() throws {
+        let pair = State(wrappedValue: Pair())
+        let zoom = pair.projectedValue.zoom
+        let layout = MotionLayout([0], parameters: zoom) { Text("\($0)") } placements: { _, zoom in
+            [Placement(Rect(x: 0, y: zoom * 40, width: 20, height: 20))]
+        }
+        .axis(range: 0...3, segments: .every(1))
+        let patch = Renders().render(
+            AnyView(layout).interaction(.value(zoom, input: .translation(.vertical, unit: .frontItem))).node)
+        let described = try XCTUnwrap(patch.first(.motionLayout))
+        let program = try XCTUnwrap(described.program)
+
+        XCTAssertEqual(described.moved.map(\.lane), [1])
+        program.layOut(200, 100)
+        XCTAssertEqual(program.frontItemUnit?(1, 1, false, nil) ?? .nan, 40, accuracy: 1e-6)
+    }
+
     /// PARAMETERS HANDED IN A STATE THAT NAME NO AXIS ARE STILL SAID: a type of the application's with no axes
     /// moves nothing, which is a mistake where a state was made for it.
     func testParametersThatNameNoAxisAreStillSaid() {
@@ -189,6 +225,10 @@ final class NoParametersLayoutTests: XCTestCase {
 private struct Pair: LayoutParameters {
     var turn = 0.0
     var zoom = 1.0
+    var sum: Double {
+        get { turn + zoom }
+        set { turn = newValue - zoom }
+    }
 
     static var axes: [WritableKeyPath<Pair, Double>] { [\.turn, \.zoom] }
 }

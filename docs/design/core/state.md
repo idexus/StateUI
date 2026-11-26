@@ -277,6 +277,11 @@ owner's image with the lane as any property is, asked by the host at that
 lane's number (`MountedElement.programSamples`), resting by that lane alone,
 and moved by a hand's value of the same state and lane
 (`MotionLayout.owned`). A sibling field is no axis of that layout.
+A mapped axis measures the front view along the
+translation direction the host requests, including for a hand on a wrapper.
+A layout placed by a computed field outside `axes` uses the field's own
+source. A hand on an owner lane can still move that lane in points, while
+the layout reads its scalar parameter from the computed field.
 
 The parameters are their axes. Carried, the state lives on its lanes and is
 rebuilt of them (`LayoutParameters.init(carried:)`): a field no axis names is
