@@ -153,8 +153,8 @@ extension FramePresenter {
             take(cycle.changes, now: now, reducesMotion: reducesMotion)
         }
         if rounds == Self.mostRounds, core.cyclesAsked {
-            core.complain("Engines went on waking one another within one frame: \(Self.mostRounds) rounds ran and "
-                + "the rest waits for the next cycle.")
+            core.complain("A frame settled in \(Self.mostRounds) rounds with engines still at work: the rest of it "
+                + "runs in the next cycle.")
         }
 
         HostProbe.timed(.layouts) {
@@ -198,7 +198,8 @@ extension FramePresenter {
     }
 
     /// How many rounds a frame settles in at most: a chain of engines each sampling what the one before wrote
-    /// takes one a link; two that write each other for ever are left to the next cycle.
+    /// takes one a link. Past them the rest of the work is carried over to the next cycle, which is said once -
+    /// a long sequence engines step through on purpose reaches the bound too, so no loop is accused.
     private static let mostRounds = 8
 
     /// Hands the channels what a cycle published, and tells the core what they answered at once.

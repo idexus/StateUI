@@ -120,8 +120,10 @@ whichever was declared first, and no reason is left for a turn - which would
 advance the animations at its own time and work a frame out between two of
 the display's (`FrameOrderCycleTests`, `ProgramFollowsEngineTests`).
 
-Engines that go on waking one another for ever are held to the rounds: the
-frame ends, it is said once, and the rest waits for the next cycle.
+A frame takes eight rounds at most, a number of the host layer's own and no
+setting. Past them the frame ends and the rest of the work is carried over to
+the next cycle, which is said once. Reaching the bound is no proof of a loop:
+a sequence two engines step through on purpose reaches it too, and goes on.
 
 Where a toolkit gives frames one window at a time - AppKit's display link,
 GTK's frame clock - the clock takes them from a window the screen shows
