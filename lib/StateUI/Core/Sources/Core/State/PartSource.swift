@@ -40,14 +40,21 @@ final class PartSource<Value>: FollowingPart {
     /// Up while the owner lays its value on the source: that value is the owner's already.
     private let laying = Laying()
 
-    /// The object the part was last read from, where its road passes one: another is another model.
+    /// The objects the part was last read past: another last one is another model, and another on the way there
+    /// is heard from then on.
     /// Design: docs/design/core/state.md#an-observable-model
-    private weak var model: AnyObject?
+    private var passage = Passage()
+
+    /// Who says that the part changed, as the road this source was made for hears it.
+    var hearing: PartHearing { road.hearing }
 
     /// Whether the owner had nothing where the road leads as it was last asked: a position its collection lost.
     private var lost = false
 
     var isLive: Bool { storage != nil }
+
+    /// Whether nothing held the storage as the source was made: the source keeps it, and its owner the source.
+    var keepsItself: Bool { held != nil }
 
     init(of road: PartRoad<Value>, in owner: any AnyStateStorage) {
         self.road = road
@@ -60,8 +67,9 @@ final class PartSource<Value>: FollowingPart {
         _ = made.value
         made.origin = "\(name)\(road.identity)"
         storage = made
-        model = road.model(in: owner)
-        if !DerivationScope.hold(made) { held = made }
+        passage = Passage(road.passed(in: owner))
+        // Held by what uses it, the storage keeps its source; with nobody to hold it, the source keeps both.
+        if DerivationScope.hold(made) { made.ofSource = self } else { held = made }
 
         guard road.hearing != .nothing else { return }
 
@@ -106,19 +114,24 @@ final class PartSource<Value>: FollowingPart {
 
     /// Takes what the part's model holds now, where it differs - and, where the model is another object than the
     /// one read last, at once and still whatever it holds: a new model begins where it stands. Answers whether
-    /// the model is another.
+    /// the part is read past other objects than before, the model or any on the way to it. `asked` is a read
+    /// that only asks: a part that cannot be compared takes nothing by it, its model's word being what says
+    /// it changed.
     /// Design: docs/design/core/state.md#an-observable-model
     @discardableResult
-    func catchUp(_ owner: any AnyStateStorage, landing: Bool) -> Bool {
-        let standing = road.model(in: owner)
-        let another = standing !== model
+    func catchUp(_ owner: any AnyStateStorage, landing: Bool, asked: Bool = false) -> Bool {
+        let passed = road.passed(in: owner)
+        let another = passed.last !== passage.model
+        let rerouted = another || !passage.passes(passed)
 
-        model = standing
+        passage = Passage(passed)
         // What was moving or held was the model before's: whoever waits on it hears `.detached`, and the host
         // lets go of it.
         if another { storage?.renewImages() }
+        if asked, !another, same == nil { return rerouted }
+
         show(owner, landing: landing || another, always: another)
-        return another
+        return rerouted
     }
 
     /// Lays what `owner` holds of the part on the source where it differs - or whatever it holds, where `always`
@@ -135,6 +148,8 @@ final class PartSource<Value>: FollowingPart {
         lost = false
         if !always, !back, let same, same(storage.value, now) { return }
 
+        // The host is told the position holds another element before its word of the one before is taken.
+        if back { storage.renewImages() }
         lay(now, on: storage, landing: landing || back)
     }
 

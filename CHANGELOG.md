@@ -535,6 +535,16 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **On iOS a press on a motion layout ends when the page scrolls it away.** A finger that went down on a layout
   and moved across its axis - the page's scroller taking the hand - left the press standing: its end was never
   told, and what the press held or drew stayed. It ends as taken away, once.
+- **A field of an observable model follows the model it is shown of.** A model exchanged inside its model
+  (`deck.track = other`) was edited by what the user typed into the one before, where the report came before the
+  exchange was heard; a root exchanged for one holding the same model left the field deaf to the new root; models
+  exchanged back and forth were heard once more at each return; a build reading a field whose type does not
+  compare asked for its own render again; and `$holder.model.title` shown after
+  `$holder[dynamicMember: \.model.title]` wrote nothing back.
+- **A position of a list that is gone takes no report, and one back none of the element before.** The control is
+  put back where it stood; until the host heard that another element stands there, its word is refused.
+- **A conversion's arithmetic writes no model.** A write through a binding past an object is refused there, as a
+  state's is.
 - **A frame the user scrolls on is one cycle.** A scroller's move said at a frame's start ran a cycle of its own
   before the frame's: an engine answering `.again` ran twice in one frame of the display. The move is worked out by
   the frame's own cycle.

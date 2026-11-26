@@ -93,6 +93,9 @@ extension State {
         /// What makes this storage the source of one part of another state; nil for a state of its own.
         var partOf: PartTie<Value>?
 
+        /// The part's source this storage is the picture of, which lives while the storage does.
+        var ofSource: AnyObject?
+
         /// The storage this one was given up for - a view's state adopted - while that one stands.
         private weak var adopted: Storage?
         private var givenUp = false
@@ -131,11 +134,23 @@ extension State {
         /// The image the host carries this state on, once anything asks; on the storage,
         /// because its number is issued against it.
         /// Design: docs/design/core/state.md#carried-state
-        private(set) var image: HostStorage?
+        private(set) var image: HostStorage? {
+            didSet { image.map(tieToItsModel) }
+        }
 
         /// The value's own image beside a journey's, for what sets the state as it stands; nil with one image.
         /// Design: docs/design/core/state.md#two-images-side-by-side
-        private(set) var standingImage: HostStorage?
+        private(set) var standingImage: HostStorage? {
+            didSet { standingImage.map(tieToItsModel) }
+        }
+
+        /// A property of an observable model is asked for its model as the host speaks of it.
+        /// Design: docs/design/core/state.md#an-observable-model
+        private func tieToItsModel(_ image: HostStorage) {
+            guard partOf?.road.hearing == .object else { return }
+
+            image.catchUp = { [weak self] in self?.catchUpWithItsModel() }
+        }
 
         /// What answers the value's own image of a walked state, standing one beside the journey where none does.
         var standBeside: (() -> HostStorage)?

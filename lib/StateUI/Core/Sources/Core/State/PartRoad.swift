@@ -80,14 +80,22 @@ class PartRoad<Value> {
         preconditionFailure("a state always has itself")
     }
 
-    /// The last object the road passes in `owner` - the model a part past it belongs to; nil where it passes none.
-    func model(in owner: any AnyStateStorage) -> AnyObject? {
-        nil
+    /// Every object the road passes in `owner`, from the state on: the last is the model a part past it belongs
+    /// to, and the ones before it are what an observation of the part hears too.
+    func passed(in owner: any AnyStateStorage) -> [AnyObject] {
+        []
     }
 
     /// Which field the road reaches in `owner`, whoever lends it: the state itself here.
     func field(in owner: any AnyStateStorage) -> FieldIdentity {
         FieldIdentity(holder: ObjectIdentifier(owner), way: [])
+    }
+
+    /// Why a value for an element its collection no longer has is refused.
+    /// Design: docs/design/core/state.md#an-element-gone
+    static var lost: String {
+        "A value for a part of a state of an element its collection no longer has - the list shrank under it - "
+            + "was refused. Hand the element's identity rather than its index."
     }
 }
 
@@ -137,8 +145,8 @@ final class PropertyRoad<Whole, Value>: PartRoad<Value> {
         whole.get(owner)?[keyPath: keyPath]
     }
 
-    override func model(in owner: any AnyStateStorage) -> AnyObject? {
-        whole.model(in: owner)
+    override func passed(in owner: any AnyStateStorage) -> [AnyObject] {
+        whole.passed(in: owner)
     }
 
     override func field(in owner: any AnyStateStorage) -> FieldIdentity {
@@ -153,7 +161,7 @@ final class PropertyRoad<Whole, Value>: PartRoad<Value> {
     }
 
     override func refusal(of value: Value, in owner: any AnyStateStorage) -> String? {
-        guard var record = whole.get(owner) else { return nil }
+        guard var record = whole.get(owner) else { return Self.lost }
 
         record[keyPath: keyPath] = value
         return whole.refusal(of: record, in: owner)
@@ -186,8 +194,8 @@ final class ObjectRoad<Whole, Value>: PartRoad<Value> {
         whole.get(owner)?[keyPath: keyPath]
     }
 
-    override func model(in owner: any AnyStateStorage) -> AnyObject? {
-        whole.get(owner).map { $0 as AnyObject }
+    override func passed(in owner: any AnyStateStorage) -> [AnyObject] {
+        whole.passed(in: owner) + (whole.get(owner).map { [$0 as AnyObject] } ?? [])
     }
 
     override func field(in owner: any AnyStateStorage) -> FieldIdentity {
@@ -228,8 +236,8 @@ final class ElementRoad<Whole: MutableCollection>: PartRoad<Whole.Element> where
         super.init(index, from: whole, hearing: whole.hearing)
     }
 
-    override func model(in owner: any AnyStateStorage) -> AnyObject? {
-        whole.model(in: owner)
+    override func passed(in owner: any AnyStateStorage) -> [AnyObject] {
+        whole.passed(in: owner)
     }
 
     override func field(in owner: any AnyStateStorage) -> FieldIdentity {
@@ -251,7 +259,7 @@ final class ElementRoad<Whole: MutableCollection>: PartRoad<Whole.Element> where
     }
 
     override func refusal(of value: Whole.Element, in owner: any AnyStateStorage) -> String? {
-        guard var all = whole.get(owner), all.indices.contains(index) else { return nil }
+        guard var all = whole.get(owner), all.indices.contains(index) else { return Self.lost }
 
         all[index] = value
         return whole.refusal(of: all, in: owner)

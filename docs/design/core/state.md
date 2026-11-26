@@ -198,9 +198,21 @@ rebuild meet one source, one image, one number.
 ```
 
 Who holds it: the element being built, as a conversion's derived state is
-(`DerivationScope.hold`). The owner knows the source weakly and the source
-knows its owner weakly, so neither outlives what uses it; a source asked for
-outside every build is held by the owner's table.
+(`DerivationScope.hold`). The part's storage keeps its source
+(`Storage.ofSource`), the owner's table knows the source weakly and the source
+knows its owner weakly, so neither outlives what uses it - and a row's last
+element, which the source's road keeps to answer a read once the row is gone,
+goes with the field's last user (`PartRecordTests`). A source asked for
+outside every build has nobody to hold its storage: the source keeps it, and
+the owner's table the source.
+
+One part is one source, however its road is written - with one exception. A
+source made for a spelling that hears nothing
+(`$holder[dynamicMember: \.model.title]`, a struct's key path through an
+object) writes nothing back and follows nothing; the spelling that hears
+(`$holder.model.title`) finds it under the same identity and takes its place
+in the table, and the next build hands the first control the source that
+hears too (`Parts.source`).
 
 Every value the owner takes for good ends in one place, whichever road it
 came by - a write, a snap, a host's report, a movement's destination, a
@@ -284,8 +296,13 @@ reached it - at its making or at any read since (`LastElement`) - so the
 caller carries on, as with any value the library could not use. A binding
 made for an index the collection never had has nothing to answer: its read
 stops the program, naming the part. Its source stands as it stood while the
-position is gone and takes what stands there once the collection has the
-position again. An index is a position, never a row: handing an element's
+position is gone - a control's report for it is refused as a value its owner
+refuses is, said once, and the control put back (`PartRoad.lost`) - and takes
+what stands there once the collection has the position again. What stands
+there then is another element: the source is renewed as a property of an
+exchanged model is ([an observable model](#an-observable-model)), so what
+the host says before it heard is of the element before and is refused. An
+index is a position, never a row: handing an element's
 identity rather than its index is what keeps a binding from going stale.
 
 ## Reading without recording
@@ -606,17 +623,24 @@ around the read of that one part alone.
 ```
 
 A hearing is armed only when something takes the part's source, and one
-hearing serves a part and a model: Observation hands back nothing to cancel
-with, so a hearing armed stays armed in the model until the model speaks, and a
-source that comes back before that finds it (`Parts.hearings`). It knows the
-table, the owner and the model weakly; spoken to with no source standing, it
-is dropped and nothing is armed again. Several writes of one turn are one
-hearing and one read, of the last.
+hearing serves a part and the objects its road passes (`Passage`, every
+object from the state to the model - `$deck.track.title` passes the deck and
+its track): Observation hands back nothing to cancel with, so a hearing armed
+stays armed in its objects until one speaks, and a source that comes back to
+those very objects before that finds it, whenever it was armed
+(`Parts.hearings`, the first of a part's the one it is heard by now) - models
+exchanged back and forth are each heard once. It knows the table, the owner
+and the objects weakly; spoken to with no source standing, it is dropped and
+nothing is armed again. Several writes of one turn are one hearing and one
+read, of the last.
 
 The source also takes what the model holds whenever it is asked for
 (`Parts.source`), so a conversion read straight after `model.progress = 0.5`,
 in the same handler, is worked out from it; the job that follows finds nothing
-to publish and only hears again.
+to publish and only hears again. A part whose type does not compare takes
+nothing by being asked: with nothing to tell a change by, the read of a build
+would be a write, and the build its own reader's cause. Its model's word is
+what says it changed (`ObservedRoadTests`).
 
 A write through the binding, and a control's report, run the property's setter
 once (`ObjectRoad.put`); the source is then sent to what the model kept, which
@@ -625,7 +649,9 @@ is refused before the setter runs: an object has no record to lay the value in
 beforehand ([the way back](journeys.md#the-way-back)).
 
 The state coming to hold another object is the owner's write: the source reads
-the model its road passes now (`PartRoad.model`), and where that is another
+the objects its road passes now (`PartRoad.passed`). Where one on the way is
+another - a root exchanged for one that holds the same model - the part is
+heard through the new one from then on. Where the model itself is another
 object it stands at the new model's value at once and still, whatever the old
 one held, and hears the new model. The hearing armed on the old model has been
 taken the place of: what the old model says afterwards changes nothing. What
@@ -638,7 +664,10 @@ every hand holding the state lets go
 That change crosses whether or not a lane moved - two models may hold the
 same - and until it has, whatever the host reports of the state speaks of the
 model before and is refused (`Renderer.hostReported`): a gesture's word made
-before the swap and committed with the next frame writes nothing. A report
+before the swap and committed with the next frame writes nothing. The host's
+word may arrive before the exchange's own - a model exchanged inside its
+model says so in a job of the UI thread's - so the source is asked for its
+model as the report arrives (`HostStorage.speaksOfTheModelBefore`). A report
 made once the host was told is the user's on the model the control shows. A
 setter that puts another model in its own place is the same case, met inside
 a write: what was written went to the model it was written to, and the new
@@ -648,7 +677,15 @@ A model's reads and writes are the UI thread's. Its word comes before the
 write is done, on the writer's thread, so a write from another thread may be
 read too early: it is said once, and read all the same. A superseded run's
 write past an object is refused before the setter, as a state's own write is
-(`LentPart.write`).
+(`LentPart.write`), and so is one made by a conversion's arithmetic, which
+reads its sources and writes nothing.
+
+A road written as one key path through two objects -
+`$rig[dynamicMember: \.dial.level]` - passes the first alone: a key path
+does not say which objects it crosses. The dial exchanged is heard, as a
+change of the value; that it is another model is not known, so a movement
+goes on and its handle stands. Written step by step, `$rig.dial.level`, each
+object is passed and the exchange ends both (`ObservedRoadTests`).
 
 Past an object that is not observable nothing is said, and no part follows;
 a `@State`-declaring class's own property is `object.$field`, never a second

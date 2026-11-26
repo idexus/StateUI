@@ -8,40 +8,49 @@ import Observation
 @usableFromInline
 @MainActor
 final class Parts {
-    private var sources: [any FollowingPart] = []
+    private var sources: [StandingPart] = []
     private var places: [PartIdentity: Int] = [:]
 
     /// How many sources the last sweep left: the gone ones are swept once as many again were made.
     private var swept = 0
 
-    /// The hearing armed for each part past an observable object, until its object speaks.
+    /// The hearings armed for each part past an observable object, each until its objects speak - the first
+    /// the one the part is heard by now, the others armed in objects the part was read past before.
     /// Design: docs/design/core/state.md#an-observable-model
-    private var hearings: [PartIdentity: ObjectHearing] = [:]
+    private var hearings: [PartIdentity: [ObjectHearing]] = [:]
+
+    /// The source standing for the part `identity` names, whatever its type.
+    private func live(_ identity: PartIdentity) -> (any FollowingPart)? {
+        guard let place = places[identity], let source = sources[place].source, source.isLive else { return nil }
+
+        return source
+    }
 
     /// Lands what travels of the part `identity` names - of every part where nil - where it is bound.
     func land(_ identity: PartIdentity?) {
         if let identity {
-            if let place = places[identity], sources[place].isLive { sources[place].landWhereBound() }
+            live(identity)?.landWhereBound()
         } else {
-            for source in sources where source.isLive { source.landWhereBound() }
+            for standing in sources {
+                if let source = standing.source, source.isLive { source.landWhereBound() }
+            }
         }
     }
 
     /// The source standing for the part `identity` names, if any of that type does.
     func known<Value>(_: Value.Type, at identity: PartIdentity) -> PartSource<Value>? {
-        guard let place = places[identity], let known = sources[place] as? PartSource<Value>, known.isLive else {
-            return nil
-        }
-        return known
+        live(identity) as? PartSource<Value>
     }
 
     /// The source of the part `road` reaches, found or made now and handed to the build to hold - standing at
-    /// what its owner or its model holds as it is handed.
+    /// what its owner or its model holds as it is handed. One made for a spelling nothing says the changes of
+    /// serves no road that hears: the road that hears takes its place.
     func source<Value>(of road: PartRoad<Value>, in owner: any AnyStateStorage) -> State<Value>.Storage {
-        if let known = known(Value.self, at: road.identity), let storage = known.handed() {
-            switch road.hearing {
+        if let known = known(Value.self, at: road.identity), known.hearing != .nothing || road.hearing == .nothing,
+           let storage = known.handed() {
+            switch known.hearing {
             case .owner: break
-            case .object: known.catchUp(owner, landing: false)
+            case .object: if known.catchUp(owner, landing: false, asked: true) { hear(road, in: owner) }
             case .nothing: known.show(owner, landing: true)
             }
             return storage
@@ -51,10 +60,10 @@ final class Parts {
 
         let made = PartSource(of: road, in: owner)
         if let place = places[road.identity] {
-            sources[place] = made
+            sources[place] = StandingPart(made)
         } else {
             places[road.identity] = sources.count
-            sources.append(made)
+            sources.append(StandingPart(made))
         }
         if road.hearing == .object { hear(road, in: owner) }
         // Made a moment ago, it stands.
@@ -63,16 +72,16 @@ final class Parts {
 
     /// Each live part takes what `owner` now holds of it.
     func follow(_ owner: any AnyStateStorage, landing: Bool) {
-        for source in sources { source.follow(owner, landing: landing, in: self) }
+        for standing in sources { standing.source?.follow(owner, landing: landing, in: self) }
     }
 
     /// How many sources stand - what a test of leaks counts.
-    var count: Int { sources.reduce(0) { $0 + ($1.isLive ? 1 : 0) } }
+    var count: Int { sources.reduce(0) { $0 + ($1.source?.isLive == true ? 1 : 0) } }
 
     private func sweep() {
         guard sources.count >= max(swept * 2, 16) else { return }
 
-        let live = places.filter { sources[$0.value].isLive }.sorted { $0.value < $1.value }
+        let live = places.filter { sources[$0.value].source?.isLive == true }.sorted { $0.value < $1.value }
 
         sources = live.map { sources[$0.value] }
         places = Dictionary(uniqueKeysWithValues: live.enumerated().map { ($1.key, $0) })
@@ -81,17 +90,22 @@ final class Parts {
 
     // MARK: - An observable model
 
-    /// Hears the model the part `road` reaches stands in: one hearing a part and a model, armed around the read
-    /// of that part alone, which says once that the part is about to change. A hearing still armed for the same
-    /// model is the hearing.
+    /// Hears the objects the part `road` reaches is read past: one hearing a part and the objects it passes,
+    /// armed around the read of that part alone, which says once that the part is about to change. A hearing
+    /// still armed in those very objects is the hearing, whenever it was armed.
     /// Design: docs/design/core/state.md#an-observable-model
     func hear<Value>(_ road: PartRoad<Value>, in owner: any AnyStateStorage) {
-        let model = road.model(in: owner)
+        let passed = road.passed(in: owner)
+        var armed = (hearings[road.identity] ?? []).filter(\.stands)
 
-        if let armed = hearings[road.identity], armed.model === model, model != nil { return }
+        if let place = armed.firstIndex(where: { $0.passes(passed) }) {
+            armed.insert(armed.remove(at: place), at: 0)
+            hearings[road.identity] = armed
+            return
+        }
 
-        let hearing = ObjectHearing(of: road.identity, in: self, owner: owner, model: model)
-        hearings[road.identity] = hearing
+        let hearing = ObjectHearing(of: road.identity, in: self, owner: owner, passed: passed)
+        hearings[road.identity] = [hearing] + armed
         ObjectHearing.armed += 1
         withObservationTracking {
             _ = road.get(owner)
@@ -107,20 +121,34 @@ final class Parts {
         }
     }
 
-    /// The model `hearing` was armed for said its part changes: the part's source, where one stands, takes what
+    /// An object `hearing` was armed in said its part changes: the part's source, where one stands, takes what
     /// the model holds and hears again. A hearing another took the place of says nothing.
     fileprivate func spoke(_ hearing: ObjectHearing, in owner: any AnyStateStorage) {
-        guard hearings[hearing.identity] === hearing else { return }
+        guard var armed = hearings[hearing.identity], let place = armed.firstIndex(where: { $0 === hearing })
+        else { return }
 
-        hearings[hearing.identity] = nil
-        if let place = places[hearing.identity], sources[place].isLive {
-            sources[place].heard(owner, in: self)
-        }
+        armed.remove(at: place)
+        hearings[hearing.identity] = armed.isEmpty ? nil : armed
+        if place == 0 { live(hearing.identity)?.heard(owner, in: self) }
+    }
+}
+
+/// One source as its owner's table knows it: weakly, the storage its users hold keeping it - and kept here
+/// where nothing holds the storage, made outside every build.
+/// Design: docs/design/core/state.md#a-parts-source
+@MainActor
+private struct StandingPart {
+    private(set) weak var source: (any FollowingPart)?
+    private let kept: (any FollowingPart)?
+
+    init<Value>(_ source: PartSource<Value>) {
+        self.source = source
+        kept = source.keepsItself ? source : nil
     }
 }
 
 /// One hearing of a part of an observable model: armed once, told once. It knows the table, the owner and the
-/// model weakly, so a hearing nobody waits for keeps nothing alive.
+/// objects weakly, so a hearing nobody waits for keeps nothing alive.
 /// Design: docs/design/core/state.md#an-observable-model
 @MainActor
 final class ObjectHearing {
@@ -128,16 +156,22 @@ final class ObjectHearing {
     static var armed = 0
 
     let identity: PartIdentity
-    private(set) weak var model: AnyObject?
+    private let passage: Passage
     private weak var parts: Parts?
     private weak var owner: (any AnyStateStorage)?
 
-    init(of identity: PartIdentity, in parts: Parts, owner: any AnyStateStorage, model: AnyObject?) {
+    init(of identity: PartIdentity, in parts: Parts, owner: any AnyStateStorage, passed: [AnyObject]) {
         self.identity = identity
         self.parts = parts
         self.owner = owner
-        self.model = model
+        passage = Passage(passed)
     }
+
+    /// Whether every object it was armed in still lives.
+    var stands: Bool { passage.stands }
+
+    /// Whether it was armed in these very objects.
+    func passes(_ objects: [AnyObject]) -> Bool { passage.passes(objects) }
 
     /// The model spoke, and its setter is done.
     func spoke() {

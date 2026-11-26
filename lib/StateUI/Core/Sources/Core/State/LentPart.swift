@@ -80,9 +80,16 @@ struct LentPart<Value> {
                 + "the list shrank under it - was dropped. Hand the element's identity rather than its index.")
         }
 
-        // Past an object no state's own write stands guard: a superseded run's write is refused here.
-        if road.hearing != .owner, !HandlerRun.admitsWrite(of: "\(owner.origin ?? "a state")\(road.identity)") {
-            return
+        // Past an object no state's own write stands guard: a superseded run's write is refused here, and one
+        // from a conversion's arithmetic, which may be worked out again.
+        if road.hearing != .owner {
+            let name = "\(owner.origin ?? "a state")\(road.identity)"
+
+            guard !ConversionEvaluation.running else {
+                return complain("`\(name)` was written inside a conversion's arithmetic, which reads its sources "
+                    + "and writes nothing; the write is refused.")
+            }
+            guard HandlerRun.admitsWrite(of: name) else { return }
         }
 
         let named = owner.madeParts?.known(Value.self, at: road.identity)

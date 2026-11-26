@@ -186,6 +186,14 @@ final class HostStorage: NamedState {
     /// Design: docs/design/core/state.md#an-observable-model
     var renewed = false
 
+    /// What brings the value up with its model, and whether the host's word of it now is of the model before.
+    var catchUp: (() -> Void)?
+
+    func speaksOfTheModelBefore() -> Bool {
+        catchUp?()
+        return renewed
+    }
+
     /// The value is another model's from here on: its movement ends, and a host that reads it is told with its
     /// next crossing - which this makes one, where no lane moved.
     func renew() {
