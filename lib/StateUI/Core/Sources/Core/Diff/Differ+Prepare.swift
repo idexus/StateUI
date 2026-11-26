@@ -134,9 +134,10 @@ extension Differ {
         // The conversions whose derived states this element wears, each chain from its first sources, each
         // conversion once, in property order: the graph keeps them up to date while it stands.
         // Design: docs/design/core/journeys.md#the-graph-of-destinations
+        // A derived state an engine alone consumes is worn too: nothing else would work its destination out.
         var convertedOnce = Set<ObjectIdentifier>()
-        let converting = node.driven.keys.sorted()
-            .compactMap { node.driven[$0]!.conversion }
+        let converting = (node.driven.keys.sorted().compactMap { node.driven[$0]!.conversion }
+            + node.engines.flatMap(\.consumes).compactMap { $0.conversion() })
             .flatMap(\.chain)
             .filter { convertedOnce.insert(ObjectIdentifier($0)).inserted }
 

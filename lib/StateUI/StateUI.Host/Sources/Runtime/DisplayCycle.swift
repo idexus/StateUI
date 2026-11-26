@@ -73,6 +73,9 @@ extension FramePresenter {
     /// Design: docs/design/host/runtime.md#one-frame
     private var time = -Double.infinity
 
+    /// Whether a frame is hearing the user's reports: its own cycle works them out, and none runs before it.
+    private var committing = false
+
     /// Whether the toolkit lays out the frame the cycle last ran at, whose time stands while it does.
     private var layingOut = false
 
@@ -111,7 +114,11 @@ extension FramePresenter {
     /// One frame: the user's reports, the animations, the core's cycle, one walk, the hold, a render.
     public func frame(now: Double) {
         let now = onward(now)
+        // What the user did since the last frame is said here and worked out in this frame's one cycle.
+        // Design: docs/design/host/runtime.md#one-frame
+        committing = true
         HostProbe.timed(.events) { presenter?.commitUserReports(now: now) }
+        committing = false
         if let runtime { handPace.pace(now: now, in: runtime) }
         drain(now: now)
         // A change waiting for the layout pass after its patch counts the frame.
@@ -127,6 +134,7 @@ extension FramePresenter {
     public func drain(now: Double, reported: [Int32: HostStateValue] = [:]) {
         let now = onward(now)
         states.merge(reported) { _, reported in reported }
+        guard !committing else { return }
 
         let reducesMotion = reducesMotion()
         sidebarSlide.pace(now: now)

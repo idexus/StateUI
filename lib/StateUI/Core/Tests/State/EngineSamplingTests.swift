@@ -176,6 +176,47 @@ final class EngineSamplingTests: XCTestCase {
         _ = renders
     }
 
+    /// A SAMPLE'S TIME IS ITS RUN'S: though a reading taken since moved the board's latest frame on, the sample an
+    /// engine is handed carries the instant its cycle is told.
+    func testASamplesTimeIsItsCyclesOwn() throws {
+        let level = State(wrappedValue: 0.0)
+        var seen: [(sample: Duration, cycle: Double)] = []
+        let renders = Renders()
+        renders.render(Text("at").engine(sampling: level.projectedValue) { cycle, level in
+            seen.append((level.time, cycle.now))
+            return .wait
+        }.node)
+        cycle(at: 0)
+        report(level, value: [1], destination: [9], velocity: [1], at: 100)
+        cycle(at: 100)
+        _ = HostBoundary.frameApplied(at: 105)
+        report(level, value: [2], destination: [9], velocity: [1], at: 104)
+        cycle(at: 104)
+
+        let last = try XCTUnwrap(seen.last)
+        XCTAssertEqual(last.sample, .microseconds(Int64(last.cycle * 1000)), "the sample is of the cycle it is handed in")
+        _ = renders
+    }
+
+    /// A SAMPLER THE ONLY CONSUMER OF A CONVERSION FOLLOWS ITS SOURCE: with no view wearing the derived state and
+    /// no body reading it, a write of the source is worked out into the derived destination the host is handed.
+    func testASamplerAloneOnAConversionFollowsItsSource() throws {
+        let source = State(wrappedValue: 2.0)
+        let doubled = source.projectedValue.convert { $0 * 2 }
+        let renders = Renders()
+        renders.render(Text("at").engine(sampling: doubled) { _, _ in .wait }.node)
+        cycle(at: 0)
+        let number = try XCTUnwrap(doubled.journeyImage?.number)
+        XCTAssertEqual(try XCTUnwrap(HostAnimatorReport.standing(number)).journey.destination, [4])
+
+        source.wrappedValue = 3
+        cycle(at: 16)
+        XCTAssertEqual(
+            try XCTUnwrap(HostAnimatorReport.standing(number)).journey.destination, [6],
+            "the source's write never reached the derived state")
+        _ = renders
+    }
+
     /// A STATE A CONTROL READS AS A DISCRETE NUMBER AND AN ENGINE SAMPLES SHARE NOTHING BUT THE STATE, WHICHEVER
     /// MOUNTED FIRST: the control is handed the destination, the engine the channel's sample.
     func testADiscreteReceiverAndASamplingEngineStandInEitherOrder() throws {

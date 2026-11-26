@@ -190,8 +190,12 @@ frame's `time`.
   a consumer          of each state's channel while its view stands, though no
                       property shows the state
   no run              until every state named has a sample
-  one frame           every sample of a run carries the frame's time, the one that
-                      stood still too
+  one frame           every sample of a run carries the run's own instant, the one
+                      that stood still too
+  one set a frame     a state another engine wrote on this frame has its sample of
+                      the frame still to come: the engine waits for the host's answer
+                      and runs in the round after it, handed the whole set once -
+                      where the engine that writes says the lower priority
   a changed sample    its value, its destination or its speed - never time alone,
                       never the engine's own write
   a field of a state  a field that is an axis of its state is that state's lane:
@@ -695,7 +699,10 @@ a conversion is the element wearing its result and the binding made for it.
 ## The graph of destinations
 
 The conversions whose results live elements wear form a graph
-(`ConversionGraph`, the board's). A conversion is stale when a source's
+(`ConversionGraph`, the board's). An element wears a result by a property
+that shows it, and by an engine that consumes its channel - one sampling it
+with no view showing it would otherwise be handed its first destination for
+ever (`EngineSamplingTests`). A conversion is stale when a source's
 destination revision moved since it was worked out
 (`AnyStateStorage.targetRevision`: the image's count of changed destination
 lanes, or every write where the value cannot be compared).

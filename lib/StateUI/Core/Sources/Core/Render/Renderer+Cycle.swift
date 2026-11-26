@@ -137,6 +137,11 @@ extension Renderer {
         // Design: docs/design/core/journeys.md#the-sample
         board.frame(at: time)
         storage.took(HostSample(value: journey.value, destination: journey.destination, velocity: journey.velocity))
+        // The answer to an engine's own write is the sample that engine made.
+        if let writer = storage.writer {
+            storage.writer = nil
+            board.answered(writer, of: storage.watches?() ?? [])
+        }
         storage.told?(laid, origin)
         return true
     }

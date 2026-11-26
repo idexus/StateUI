@@ -76,6 +76,10 @@ final class HostStorage: NamedState {
     /// What hears that the sample changed, came or went.
     var presented: (() -> Void)?
 
+    /// An engine's write the host has yet to answer. Design: docs/design/core/cycle.md#what-wakes-an-engine
+    var writer: Int?
+    var watches: (() -> [any FollowedState])?
+
     /// What hears that the channel closed with its last consumer.
     var closed: (() -> Void)?
 

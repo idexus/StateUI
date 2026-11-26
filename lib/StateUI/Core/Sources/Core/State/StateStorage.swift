@@ -466,6 +466,7 @@ extension State.Storage where Value: Walked {
             Renderer.shared.board.hold(made)
             made.journeyWidth = Value.lanes
             made.presented = { [weak self] in self?.presentationMoved() }
+            made.watches = { [weak self] in self.map { [$0.presentation] + $0.laneWatches.values.map { $0 } } ?? [] }
             made.closed = { [weak self] in self?.animatorSeat?.end(.detached, afterPresentation: false) }
             image = made
             journeyed = true

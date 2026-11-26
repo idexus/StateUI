@@ -14,6 +14,11 @@ struct SampledState<Value: Walked> {
     /// The host's last word of the channel; nil with none.
     private let said: () -> HostSample?
 
+    /// Whether an engine wrote the state on this frame and the host has yet to answer: its sample of the frame
+    /// is still to come.
+    /// Design: docs/design/core/journeys.md#an-engines-samples
+    private let awaited: () -> Bool
+
     init(_ binding: Binding<Value>) {
         // A field that is an axis of its state travels on that state's channel: its lane of that sample.
         // Design: docs/design/core/state.md#a-field-that-is-an-axis
@@ -22,6 +27,7 @@ struct SampledState<Value: Walked> {
             watch = lanes
             consumer = axis.consumer
             said = { lanes.sample }
+            awaited = { [weak owner = axis.owner] in owner?.shownChannel?.writer != nil }
             return
         }
 
@@ -29,11 +35,13 @@ struct SampledState<Value: Walked> {
         watch = storage.presentation
         consumer = JourneyConsumer(of: Journey(of: binding))
         said = { storage.shownChannel?.sample }
+        awaited = { storage.shownChannel?.writer != nil }
     }
 
-    /// The frame's sample, thrown for where the channel has said nothing yet.
+    /// The frame's sample, thrown for where the channel has said nothing yet - or has yet to answer what an
+    /// engine wrote on this frame: the engine runs in the round after the answer, handed one set of the frame.
     func taken(at time: Double) throws(Unsampled) -> MotionSample<Value> {
-        guard let sample = said()?.motion(Value.self, at: time) else { throw Unsampled() }
+        guard !awaited(), let sample = said()?.motion(Value.self, at: time) else { throw Unsampled() }
 
         return sample
     }
@@ -88,8 +96,8 @@ extension ModifiableElement {
         }
 
         return engine(follows, consuming: consumes, priority: priority) { cycle in
-            // One frame's time for every sample of the run; no run until each state has its word.
-            let time = Renderer.shared.board.frameTime
+            // The run's own instant for every sample of it; no run until each state has its word.
+            let time = cycle.now
             do {
                 return run(cycle, try head.taken(at: time), repeat try (each rest).taken(at: time))
             } catch {

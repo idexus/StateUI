@@ -91,7 +91,11 @@ display cycle, in this order, in every runtime:
 ```
 
 A user's own change drains steps 2 to 5 at once, so the followers and
-the engines move on the user's frame.
+the engines move on the user's frame. What the user did since the last frame
+and is said at step 1 - a scroller moved - is the exception: it is said into
+the frame's batch and worked out by the frame's own cycle, never by one of
+its own before it, so a display frame is one cycle and an engine going on of
+its own runs once in it (`FrameOrderCycleTests`).
 
 ## A frame settles
 

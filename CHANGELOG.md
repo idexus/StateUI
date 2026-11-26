@@ -535,6 +535,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **On iOS a press on a motion layout ends when the page scrolls it away.** A finger that went down on a layout
   and moved across its axis - the page's scroller taking the hand - left the press standing: its end was never
   told, and what the press held or drew stayed. It ends as taken away, once.
+- **A frame the user scrolls on is one cycle.** A scroller's move said at a frame's start ran a cycle of its own
+  before the frame's: an engine answering `.again` ran twice in one frame of the display. The move is worked out by
+  the frame's own cycle.
+- **An engine is not woken by what the host answers its own write.** An engine sampling a state, or following its
+  journey, that wrote that state ran again when the host showed the write, and again - for ever, where each run
+  wrote. The answer to its own write is what it has seen; another engine sampling the state still hears it.
+- **A converted state only an engine consumes follows its source.** `.engine(sampling: $x.convert { … })` with no
+  view showing the result was handed the first result for ever: nothing worked the conversion out again.
 - **Engines that feed one another settle on one frame.** An engine following or sampling what another engine
   wrote ran a cycle later where it stood earlier in the order - a frame late, and in a turn that stepped every
   animation between two frames of the display. It now runs in a round of the same frame: one presentation carries

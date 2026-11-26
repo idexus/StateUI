@@ -240,7 +240,13 @@ is of one frame.
 
 An engine's own write to a state it follows is no reason either: where
 everything it follows stands is noted after the run (`ran(at:answering:)`), so
-what it changed itself is what it has already seen. A render that describes the
+what it changed itself is what it has already seen. The same holds for a
+state it samples, whose sample is the host's word and comes after the run:
+the board notes which engine wrote a carried state in a cycle
+(`HostStorage.writer`), and the host's answer to that write is noted as seen
+for that engine alone (`CycleBoard.answered`) - another engine sampling the
+state is stirred by it, and so is the writer by any later frame of the
+movement its write began. A render that describes the
 view again arms the engine once with the new closure (`rearm`).
 
 ```text

@@ -165,6 +165,10 @@ final class CycleBoard {
         if cycling {
             let moved = HostStorage.lay(bytes, into: &storage.image)
             storage.dirty |= moved | forced
+            // An engine's write of where a host-walked value is going awaits the host's answer.
+            if running != nil, storage.journeyWidth != nil, !storage.engineAnimates, moved & storage.destinationMask != 0 {
+                storage.writer = running
+            }
             if moved & storage.targetMask != 0 { storage.targetRevision &+= 1 }
             return
         }
@@ -366,6 +370,8 @@ final class CycleBoard {
         cycling = true
 
         for held in storages {
+            // A frame's own cycle awaits no answer of the frame before.
+            if !settling { held.storage?.writer = nil }
             guard let storage = held.storage, let pending = storage.pending else { continue }
 
             storage.image = pending
@@ -411,9 +417,11 @@ final class CycleBoard {
             // Taken out first: the engine may arm or disarm others as it runs.
             let (run, lastRan) = (engines[place].run, engines[place].lastRan)
             let elapsed = min(max(now - lastRan, 0), EngineCycle.mostElapsedMilliseconds)
+            running = id
             let answer = FrameArithmetic.run(as: .engine) {
                 run(EngineCycle(now: now, elapsed: elapsed, count: count, reducesMotion: reducesMotion))
             }
+            running = nil
 
             // The engine may have taken its view, and itself, away.
             // Design: docs/design/core/cycle.md#what-wakes-an-engine
@@ -441,6 +449,16 @@ final class CycleBoard {
         last = now
 
         return report
+    }
+
+    /// The engine running now, by its number; nil between runs.
+    private var running: Int?
+
+    /// The host answered what the engine `id` wrote to a state: where that state is shown is what the engine
+    /// has seen, so the answer to its own write is no reason for it to run again.
+    /// Design: docs/design/core/cycle.md#what-wakes-an-engine
+    func answered(_ id: Int, of watches: [any FollowedState]) {
+        place(of: id).map { engines[$0].noticed(watches) }
     }
 
     /// The place in a cycle's order where the animators' samples are published: no engine's number.

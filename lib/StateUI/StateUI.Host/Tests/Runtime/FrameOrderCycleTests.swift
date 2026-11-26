@@ -187,6 +187,58 @@ extension FrameOrderCycleTests {
         XCTAssertFalse(HostBoundary.cyclesAsked)
     }
 
+    /// AN ENGINE SAMPLING THE STATE IT WRITES IS NOT WOKEN BY ITS OWN WRITE: what the host answers that write is
+    /// the sample it made itself, so it runs once for a sample another made and the frame is left asking nothing.
+    func testAnEngineSamplingWhatItWritesIsNotWokenByItsOwnWrite() {
+        let (runtime, model) = mounted(with: .ownWriter)
+        let first = model.said.filter { $0.what == .ownWrite }.map(\.value)
+        XCTAssertEqual(first, [0], "once, on the sample the channel opened with: \(first)")
+        XCTAssertFalse(HostBoundary.cyclesAsked, "its own write left a cycle asked for")
+
+        model.said.removeAll()
+        for _ in 0..<3 {
+            frame(runtime)
+            turnBetweenFrames(runtime)
+        }
+        XCTAssertEqual(model.said.filter { $0.what == .ownWrite }.count, 0, "and nothing since: \(model.said)")
+        XCTAssertEqual(model.loop, 1, "it wrote once")
+    }
+
+    /// A SCROLLER THE USER MOVES ON A DISPLAY FRAME COSTS THAT FRAME ONE CYCLE: an engine going on of its own
+    /// runs once in the display's callback, the user's report worked out in the frame's own cycle.
+    func testAUsersScrollOnAFrameRunsAnEngineGoingOnOnce() throws {
+        let (runtime, model) = mounted(with: .scrolled)
+        let strip = try XCTUnwrap(runtime.tree.root?.first(id: .manual("strip")))
+        let scroller = MovingScroller(strip, in: runtime)
+        runtime.frames.serve(scroller, order: 1)
+
+        for _ in 0..<4 {
+            turnBeforeFrame(runtime)
+            let before = model.said.count
+            runtime.displayCycle.frame(now: clock.time)
+            let said = Array(model.said[before...])
+            XCTAssertEqual(said.filter { $0.what == .going }.count, 1, "once in a display's callback: \(said)")
+            turnBetweenFrames(runtime)
+        }
+        XCTAssertGreaterThan(model.scrolled.y, 0, "the state took the user's scroll")
+    }
+
+    /// AN ENGINE SAMPLING TWO STATES IS HANDED ONE PAIR A FRAME where one of them is what another engine works out
+    /// of the other: it waits for the host's answer to that engine's write, and is handed both of the frame.
+    func testAnEngineSamplingAnEnginesResultIsHandedOnePairAFrame() {
+        let (model, frames) = framesOfTheWay(with: .pair)
+
+        let moving = frames.filter { $0.contains { $0.what == .engine } }.dropFirst()
+        XCTAssertGreaterThan(moving.count, 5)
+        for said in moving {
+            let pairs = said.filter { $0.what == .pairLevel }
+            XCTAssertEqual(pairs.count, 1, "one pair a frame: \(said)")
+            let level = said.last { $0.what == .pairLevel }?.value ?? .nan
+            XCTAssertEqual(said.last { $0.what == .pairMirror }?.value ?? .nan, level * 10, accuracy: 1e-9, "of one frame")
+        }
+        XCTAssertEqual(model.mirror, 10)
+    }
+
     /// AN ENGINE GOING ON OF ITS OWN RUNS ONCE A FRAME, whatever rounds the frame settled in beside it.
     func testAnEngineGoingOnRunsOnceAFrameBesideTheChain() {
         let (_, frames) = framesOfTheWay(with: .going)
@@ -250,7 +302,28 @@ extension FrameOrderCycleTests {
 
 /// What else a test puts on the page.
 private enum Extra {
-    case going, chased, chasing, rivals
+    case going, chased, chasing, rivals, ownWriter, scrolled, pair
+}
+
+/// A scroller the user moves ten points on every display frame, as its host's view says it.
+@MainActor
+private final class MovingScroller: FramedScroller {
+    weak var element: MountedElement?
+    weak var runtime: HostRuntime?
+    private var down = 0.0
+    var wantsFrames = true
+
+    init(_ element: MountedElement, in runtime: HostRuntime) {
+        self.element = element
+        self.runtime = runtime
+    }
+
+    func frame(now: Double) {
+        guard let element, let runtime else { return }
+        let from = Point(x: 0, y: down)
+        down += 10
+        element.reportScrolled(from: from, to: Point(x: 0, y: down), in: runtime)
+    }
 }
 
 /// Where the user's hand left the thumb no state carries; nil until it moved it.
@@ -265,7 +338,7 @@ private struct Said: Equatable {
         case engine, presentedLevel, presentedShade, readLevel, readShade
         case readOwn, engineHeard, presentedTint, readTint
         case engineEcho, presentedEcho, engineAlone
-        case going, animatorElapsed, animatorDestination, rival
+        case going, animatorElapsed, animatorDestination, rival, ownWrite, pairLevel, pairMirror
     }
     let what: What
     let value: Double
@@ -330,6 +403,9 @@ private final class Model {
     @State var ping = 0.0
     @State var pong = 0.0
     @State var tick = 0.0
+    @State var loop = 0.0
+    @State var mirror = 0.0
+    @State var scrolled = Point(x: 0, y: 0)
 
     /// Whether the engine observing the level is handed its sample, or follows the journey and reads it.
     var sampling = true
@@ -390,7 +466,32 @@ private struct OrderPage: View {
                 model.said.append(Said(what: .engineAlone, value: alone.value))
                 return .wait
             }
-            if model.extra == .going {
+            if model.extra == .pair {
+                // One engine works a second number out of the level; another samples both.
+                Text("producer").motionLaw(.none, for: model.$mirror)
+                    .engine(sampling: model.$level, priority: OrderPage.observerPriority) { _, level in
+                        if model.mirror != level.value * 10 { model.mirror = level.value * 10 }
+                        return .wait
+                    }
+                Text("observer")
+                    .engine(sampling: model.$level, model.$mirror, priority: OrderPage.observerPriority + 1) { _, level, mirror in
+                        model.said.append(Said(what: .pairLevel, value: level.value))
+                        model.said.append(Said(what: .pairMirror, value: mirror.value))
+                        return .wait
+                    }
+            }
+            if model.extra == .ownWriter {
+                // An engine that samples a state and writes that state, once.
+                Text("loop").motionLaw(.none, for: model.$loop).engine(sampling: model.$loop) { _, loop in
+                    model.said.append(Said(what: .ownWrite, value: loop.value))
+                    if loop.value < 1 { model.loop = loop.value + 1 }
+                    return .wait
+                }
+            }
+            if model.extra == .scrolled {
+                ScrollView { Text("lines") }.scrollOffset(model.$scrolled).id("strip")
+            }
+            if model.extra == .going || model.extra == .scrolled {
                 Text("going").engine(tracking: model.$tick) { _ in
                     model.said.append(Said(what: .going, value: 0))
                     return .again
