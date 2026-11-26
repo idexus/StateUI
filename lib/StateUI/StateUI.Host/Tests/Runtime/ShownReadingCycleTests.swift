@@ -20,6 +20,7 @@ final class ShownReadingCycleTests: XCTestCase {
 
     private let clock = WoundClock()
     private let presenter = Presenting()
+    private let hand = Hand()
 
     private func mounted(reach: Double? = nil, frames: Bool = true) -> (runtime: HostRuntime, model: Model) {
         Renderer.shared.clearInvalidation()
@@ -27,8 +28,9 @@ final class ShownReadingCycleTests: XCTestCase {
         let model = Model()
         held = model
         Renderer.shared.setApplication(ReadApplication())
+        let hand = hand
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { element in
-            ReachingView(element, reach: reach)
+            ReachingView(element, reach: reach, hand: hand)
         }, log: { _ in })
         runtime.presenter = presenter
         runtime.connectWindow()
@@ -118,6 +120,19 @@ final class ShownReadingCycleTests: XCTestCase {
         XCTAssertEqual(model.sizes, [12, 12, 16], "the size the description now says, read off the new element")
     }
 
+    /// A VALUE THE USER SETS ON A CONTROL NO STATE CARRIES IS READ: the thumb's place is the control's own, nothing
+    /// is reported and no frame comes - the reading is told as the user's change is said.
+    func testAUsersChangeOfAControlWithNoStateIsRead() throws {
+        let (runtime, model) = mounted(frames: false)
+        let own = try XCTUnwrap(runtime.tree.root?.first(id: .manual("own")))
+        XCTAssertEqual(model.own, [0.4], "the first reading: what the description says")
+
+        hand.value = 0.7
+        own.reportUserChange(.value, .valueChanged, .number(0.7), in: runtime)
+        XCTAssertEqual(model.own, [0.4, 0.7], "where the hand left the thumb")
+        XCTAssertFalse(clock.held, "nothing moves")
+    }
+
     /// A DESCRIBED CHANGE THAT TRAVELS IS READ ON ITS WAY: nothing of the panel's width is a state, and the
     /// reading still follows where the change has got it to.
     func testADescribedChangeThatTravelsIsReadOnItsWay() throws {
@@ -149,20 +164,30 @@ final class ShownReadingCycleTests: XCTestCase {
     }
 }
 
-/// A native half that holds a scroller's offset within its reach, as a toolkit's scroller does, and says so.
+/// Where the user's hand left the thumb of the slider no state carries; nil until it moved it.
+@MainActor
+private final class Hand {
+    var value: Double?
+}
+
+/// A native half that holds a scroller's offset within its reach, as a toolkit's scroller does, and a thumb where
+/// the user's hand left it, and says so.
 @MainActor
 private final class ReachingView: NativeElement {
     weak var element: MountedElement?
     let reach: Double?
+    let hand: Hand
     let presentsView = true
 
-    init(_ element: MountedElement, reach: Double?) {
+    init(_ element: MountedElement, reach: Double?, hand: Hand) {
         self.element = element
         self.reach = reach
+        self.hand = hand
     }
 
     func measured(width: Double?, height: Double?) -> HostChildMeasured { HostChildMeasured(size: .zero, firstBaseline: nil) }
     func standingValue(_ property: Prop) -> HostValue? {
+        if property == .value, element?.id == .manual("own"), let moved = hand.value { return .number(moved) }
         guard property == .scrollOffset, let reach, element?.type == .scrollView,
               let sent = element?.resolvedValue(.scrollOffset).flatMap(Point.init(propValue:))
         else { return nil }
@@ -197,6 +222,7 @@ private final class Model {
     @State var big = false
     var read: [Double] = []
     var sizes: [Double] = []
+    var own: [Double] = []
     var paced: [Double] = []
 }
 
@@ -224,6 +250,8 @@ private struct ReadPage: View {
             ScrollView { Text("Lines") }
                 .scrollOffset(model.$offset)
                 .samples(\.scrollOffset, into: model.$down)
+            // A thumb no state carries: its place is the control's own.
+            Slider(0.4).samples(\.value) { model.own.append($0) }.id("own")
             // A text is made anew as it turns selectable.
             Text("Remade")
                 .fontSize(model.big ? 16 : 12)

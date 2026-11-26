@@ -179,6 +179,12 @@ nothing (`.nothing`), once, as a value is: what the core kept waiting for its
 window is then let go. A view that is the application's no more is asked
 nothing. With nothing read the frame asks no view anything.
 
+A value the user sets on a control no state carries - a slider written
+`Slider(0.4)` - is the control's own: nothing is reported and no frame comes
+to say it. Where that property is read, the readings are told as the user's
+change is carried (`MountedElement.carry`), and a turn renders what a reading
+changed.
+
 ## A frame read by key
 
 A view's two rectangles are properties it shows like any other:

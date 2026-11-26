@@ -194,6 +194,26 @@
                 s.expect(read.values.count > 3, true, "its way was read on the frames that showed it: \(read.values)")
                 s.expect(read.values == read.values.sorted(), true, "in the order shown")
             },
+            ConformanceCase("Slider.aValueTheControlLimitsOrTheHandSetsIsReadAsItShows", proves: [
+                Covered(RangeElementContract.value, on: SliderContract.self),
+            ]) { s in
+                let (over, own) = (Received<Double>(), Received<Double>())
+                s.start {
+                    VStack {
+                        // Past its range, the thumb stands at its end; with no state, the hand's move is the thumb's alone.
+                        Slider(15).minimum(0).maximum(10).samples(\.value) { over.values.append($0) }.id("over")
+                        Slider(0.25).samples(\.value) { own.values.append($0) }.id("own")
+                    }
+                }
+
+                s.settle { !over.values.isEmpty && !own.values.isEmpty }
+                s.expect(over.values.last ?? -1, 10, within: 1e-9, "read where the thumb stands: at its end, not where it was sent")
+                s.expect(own.values.last ?? -1, 0.25, within: 1e-6, "a reading begins with where the thumb stands")
+
+                try s.perform(.slide(to: 0.75), on: s.element("own"))
+                s.settle { (own.values.last ?? 0) > 0.7 }
+                s.expect(own.values.last ?? -1, 0.75, within: 1e-6, "where the hand left the thumb, which no state holds")
+            },
             ConformanceCase("Slider.aThumbOnAnAxisOfParametersIsThatAxis", proves: [
                 Covered(RangeElementContract.value, on: SliderContract.self), Covered(RangeElementContract.valueChanged, on: SliderContract.self),
             ], needs: [

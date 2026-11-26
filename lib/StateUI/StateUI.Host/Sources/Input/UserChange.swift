@@ -69,7 +69,9 @@ extension MountedElement {
     }
 
     /// One value onto the state that carries it - a journey the host carries, else a report - then the event with
-    /// what it carries; with no handler, a turn renders what the state changed.
+    /// what it carries; with no handler, a turn renders what the state changed. A value no state took is the
+    /// control's own: where it is read by key, the readings are told, since no frame comes to say it.
+    /// Design: docs/design/host/runtime.md#what-a-view-shows-read
     func carry(
         _ property: Prop, _ value: HostValue, then event: Event, _ payload: [HostValue], in runtime: HostRuntime
     ) {
@@ -87,6 +89,10 @@ extension MountedElement {
             runtime.dispatch(handler, payload: payload)
         } else if reported {
             runtime.pump.turn()
+        }
+        if !reported, tree?.shownReads.reads(property, of: self) == true {
+            runtime.displayCycle.tellReadings()
+            runtime.renderIfNeeded()
         }
     }
 }

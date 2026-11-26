@@ -20,6 +20,11 @@ final class ShownReads {
     /// Whether nothing is read: a frame then asks nothing of any view.
     var isEmpty: Bool { reads.isEmpty }
 
+    /// Whether `property` of `element` is read.
+    func reads(_ property: Prop, of element: MountedElement) -> Bool {
+        reads.contains { $0.property == property && $0.element === element }
+    }
+
     /// The core says the whole set again: a view still read of the same property keeps what was told of it, so
     /// only what it shows anew is told again.
     func set(_ said: [HostPropertyRead], in root: MountedElement?) {

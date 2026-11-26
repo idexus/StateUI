@@ -113,7 +113,7 @@ ActionElement 2
 Menu 3
 ToolbarLabel 3
 ContentModeElement 2
-RangeElement 6
+RangeElement 7
 HoverElement 2
 PresentedElement 2
 Anchor 2
