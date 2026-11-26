@@ -216,6 +216,10 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = Button("Save").controlState(ControlState("Hovered")) { $0.opacity(0.5) }"#,
             open: #"_ = Button("Save").controlState(.pointerOver) { $0.opacity(0.5) }"#),
         Road(
+            name: "a dragging state on what the hand takes by no drag",
+            closed: #"_ = Text("Notes").toolbar { ToolbarButton("Save").controlState(.dragging) { $0.opacity(0.5) } }"#,
+            open: #"_ = Rectangle().interaction(.drag(.both)).controlState(.dragging) { $0.scale(1.1) }"#),
+        Road(
             name: "an action standing in a stack",
             closed: #"_ = VStack { ToolbarButton("Save") }"#,
             open: #"_ = VStack { Text("Notes") }.toolbar { ToolbarButton("Save") }"#),

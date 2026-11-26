@@ -373,6 +373,50 @@ final class ControlStateTests: XCTestCase {
                        "a write to the state bound now")
     }
 
+    /// THE HAND TAKING A VIEW BY ITS DRAG PUTS IT IN DRAGGING, after the press it began with and before its
+    /// pressed look; let go, it is back in Normal - one word for each, and no word for the hand's moves.
+    func testAViewTheHandTakesIsDraggingAfterItsPress() throws {
+        var heard: [String] = []
+        let renders = Renders()
+        let card = try XCTUnwrap(render(renders, Rectangle()
+            .interaction(.drag(.both, begins: .longPress))
+            .controlState(.dragging) { $0.scale(1.18) }
+            .controlState(.pressed) { $0.opacity(0.9) }
+            .onControlStateChanged { heard.append($0.name) }
+            .id("c").node))
+        XCTAssertEqual(card.eventNames, ["heldChanged", "pressed", "released"])
+
+        XCTAssertEqual(fire(renders, card, "pressed")?.props["opacity"], .number(0.9))
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(card.events?["released"] ?? -1))
+        XCTAssertTrue(renders.fire(card.events?["heldChanged"] ?? -1, with: [.bool(true)]))
+        let taken = renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
+        XCTAssertEqual(taken?.props["scale"], .number(1.18), "held by the hand")
+        XCTAssertEqual(taken?.cleared, ["opacity"], "no longer pressed")
+        XCTAssertEqual(fire(renders, card, "heldChanged", [.bool(false)])?.cleared, ["scale"], "let go")
+
+        XCTAssertEqual(heard, ["Pressed", "Dragging", "Normal"])
+    }
+
+    /// DISABLED COMES BEFORE DRAGGING: a view held by the hand as it is disabled shows Disabled's value where both
+    /// set one.
+    func testDisabledComesBeforeDragging() throws {
+        let enabled = State(wrappedValue: true)
+        let renders = Renders()
+        let card = try XCTUnwrap(render(renders, Rectangle()
+            .isEnabled(enabled.projectedValue)
+            .interaction(.drag(.both))
+            .controlState(.dragging) { $0.scale(1.18) }
+            .controlState(.disabled) { $0.scale(1) }
+            .id("c").node))
+
+        XCTAssertEqual(fire(renders, card, "heldChanged", [.bool(true)])?.props["scale"], .number(1.18))
+        Renderer.shared.clearInvalidation()
+        enabled.wrappedValue = false
+        let disabled = renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
+        XCTAssertEqual(disabled?.props["scale"], .number(1), "Disabled's value wins")
+    }
+
     // MARK: - What a state's change builds
 
     /// A PRESS BUILDS NO BODY: the view that returned the button reads nothing the press moves, so a press and its

@@ -310,7 +310,8 @@ focus adds focused, a switch on and off, a check box on. A state the control
 never enters does not compile.
 
 StateUI decides which state a control is in, the same way on every platform:
-the first that holds of disabled, pressed, pointer-over, focused, on, off -
+the first that holds of disabled, dragging, pressed, pointer-over, focused, on,
+off -
 and normal when none does. What the control shows
 is every state that holds at once, the earlier in that order winning a value
 two of them set. A disabled switch that is on is dimmed, and green where its

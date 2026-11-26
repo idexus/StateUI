@@ -167,6 +167,9 @@
     var dragFrom = Point.zero
     var dragOrigin = Rect.zero
 
+    /// Whether the element was told the hand holds it by its drag, `ViewContract.heldChanged`.
+    var toldHeld = false
+
     /// The view's way out once the user threw it away, what its handlers are told when it is out, and how many
     /// of the runs they started have not ended yet.
     /// Design: docs/design/host/interaction.md#a-view-thrown-away

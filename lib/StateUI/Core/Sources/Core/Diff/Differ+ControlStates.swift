@@ -24,6 +24,11 @@ extension Differ {
             node.addHandler(.pointerEntered) { input.hover(true) }
             node.addHandler(.pointerExited) { input.hover(false) }
         }
+        if declared.contains(ControlStateName.dragging) {
+            node.addHandler(.heldChanged) {
+                if let held = EventBuffer.current.first?.bool { input.hold(byDrag: held) }
+            }
+        }
         if declared.contains(ControlStateName.focused) {
             node.addHandler(.isFocusedChanged) {
                 if let focused = EventBuffer.current.first?.bool { input.focus(focused) }
@@ -39,8 +44,11 @@ extension Differ {
             let doing = input.read()
             let disabled = follows.enablement
                 && (Enablement(node)?.isEnabled() == false || enablements.contains { !$0.isEnabled() })
+            // A view whose drag is gone is held by no drag, whatever the host has still to say.
+            let dragging = doing.held && node.program(ViewContract.interaction)?.drag != nil
             return ControlStateRules.Facts(
-                disabled: disabled, pressed: doing.pressed, pointerOver: doing.pointerOver, focused: doing.focused,
+                disabled: disabled, dragging: dragging, pressed: doing.pressed, pointerOver: doing.pointerOver,
+                focused: doing.focused,
                 isOn: follows.isOn ? Enablement.shown(.isOn, of: node) : nil)
         }
 

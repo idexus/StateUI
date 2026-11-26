@@ -86,6 +86,8 @@ extension MountedElement {
     /// The hand holding the view itself, as `report` says: the view stays under it along its drag's axes, and goes
     /// back where its layout puts it let go - at the hand's speed - or taken away.
     func draggedLocally(_ report: HandReading.Report, in runtime: HostRuntime) {
+        // Let go, the element is told so once, though its drag left it while the hand held it.
+        if report.phase == .ended || report.phase == .cancelled { tellHeld(false, in: runtime) }
         guard let drag = interactionProgram?.drag else { return }
 
         // A layout program places its views as its run wrote them: laid out right to left and mirrored, across
@@ -98,6 +100,7 @@ extension MountedElement {
         switch report.phase {
         case .began:
             dragTakesThePress(in: runtime)
+            tellHeld(true, in: runtime)
             // A hand taking a view on its way out takes it where it stands: its flight ends, and nothing is told.
             let flown = interruptFlight() ?? caught
             caught = nil
@@ -135,6 +138,15 @@ extension MountedElement {
             runtime.tree.movedLocally(self)
         }
         tellLayout(of: report, in: runtime)
+    }
+
+    /// Tells the element the hand took it by its drag, or let it go - once each, and only where it hears it.
+    /// Design: docs/design/host/interaction.md#a-views-own-press-and-drag
+    private func tellHeld(_ held: Bool, in runtime: HostRuntime) {
+        guard held != toldHeld else { return }
+
+        toldHeld = held
+        if handler(.heldChanged) != nil { send(.heldChanged, [.bool(held)], in: runtime) }
     }
 
     /// Tells the layout placing the view of the hand that holds it, where the layout listens: the hand's phase,

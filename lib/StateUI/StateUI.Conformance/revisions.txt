@@ -47,7 +47,7 @@ Page 10
 PageElement 7
 IconElement 2
 BackgroundElement 2
-View 47
+View 48
 RefreshElement 2
 VisualElement 33
 Shape 6

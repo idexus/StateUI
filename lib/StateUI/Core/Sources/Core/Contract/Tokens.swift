@@ -297,6 +297,7 @@ extension NodeType {
     static let disappearing = PageContract.disappearing.token
     static let dragEntered = ViewContract.dragEntered.token
     static let dismissed = ViewContract.dismissed.token
+    static let heldChanged = ViewContract.heldChanged.token
     static let dragExited = ViewContract.dragExited.token
     static let dragStarting = ViewContract.dragStarting.token
     static let dropped = ViewContract.dropped.token

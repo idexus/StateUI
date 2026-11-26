@@ -307,6 +307,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A view the hand holds is in `.dragging`.** `.controlState(.dragging) { $0.scale(1.18) }` on a view with its own
+  drag, `.interaction(.drag(…))`, is its look while the hand holds it: from the drag taking it - after the long press
+  where it begins so - until it is lifted, taken away, thrown or its drag goes. It comes after `.disabled` and before
+  `.pressed`, and `.onControlStateChanged` hears it once each way, never for the hand's moves. The host layer tells
+  it as `ViewContract.heldChanged`. A control state's change - a press, a bound `isEnabled` - no longer builds the
+  view that returned the control.
 - **A motion layout placed by no parameters.** `MotionLayout(items) { … } placements: { context in … }` is a
   layout worked out of its room and its views alone, with `.measure { context in … }` for a size of its own: no
   state is lent, none is made, and the host carries no channel for it. It is placed again when its room changes,

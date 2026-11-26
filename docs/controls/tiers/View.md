@@ -34,6 +34,7 @@ How each of them realizes these members is on its own page.
 | `onDragEnded` (`dragEnded`) | event |  | native |
 | `onDismissed` (`dismissed`) | event | `(SwipeDirection, Point)` | stateUI |
 | `onDropped` (`filesDropped`) | event | `[ChosenFile]` | native |
+| `heldChanged` | event | `Bool` | stateUI |
 | `layoutFrameChanged` | event | `[Double]` | native |
 | `presentationFrameChanged` | event | `[Double]` | native |
 | `gridColumn` | property | `Int` | stateUI |

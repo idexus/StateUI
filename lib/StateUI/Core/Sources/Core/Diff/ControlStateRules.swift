@@ -7,6 +7,7 @@ enum ControlStateRules {
     /// What the states follow: the control's values and what the user is doing to it.
     struct Facts: Equatable {
         var disabled = false
+        var dragging = false
         var pressed = false
         var pointerOver = false
         var focused = false
@@ -17,7 +18,8 @@ enum ControlStateRules {
 
     /// The states in the order they come first: the first that holds is the control's state, and wins a value.
     static let precedence = [
-        ControlStateName.disabled, ControlStateName.pressed, ControlStateName.pointerOver, ControlStateName.focused,
+        ControlStateName.disabled, ControlStateName.dragging, ControlStateName.pressed, ControlStateName.pointerOver,
+        ControlStateName.focused,
         ControlStateName.on, ControlStateName.off,
     ]
 
@@ -28,6 +30,7 @@ enum ControlStateRules {
     static func holds(_ state: KeyName, _ facts: Facts) -> Bool {
         switch state {
         case ControlStateName.disabled: facts.disabled
+        case ControlStateName.dragging: facts.dragging
         case ControlStateName.pressed: facts.pressed
         case ControlStateName.pointerOver: facts.pointerOver
         case ControlStateName.focused: facts.focused

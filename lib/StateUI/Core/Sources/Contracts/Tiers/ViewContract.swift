@@ -49,6 +49,10 @@ public enum ViewContract: Tier {
     /// hand let it go, in points a second.
     public static let dismissed = ElementEvent<Self, (SwipeDirection, Point)>("dismissed", layer: .stateUI)
 
+    /// The hand took the view by its own drag - `true` - or let it go: lifted, taken away, thrown, or the drag
+    /// gone from the view - `false`. What `ControlState.dragging` follows.
+    public static let heldChanged = ElementEvent<Self, Bool>("heldChanged", layer: .stateUI)
+
     /// The view's layout gave it another place: eight numbers - x, y, width, height, the
     /// window's x and y, and the safe area's x and y - of where it is put, whether or not it has come there.
     public static let layoutFrameChanged = ElementEvent<Self, [Double]>("layoutFrameChanged", layer: .native)
@@ -162,5 +166,5 @@ public enum ViewContract: Tier {
         "verticalAlignment", layer: .native)
 
     /// The tier's own members.
-    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, dropped, droppedFileTypes, dragEnded, dismissed, filesDropped, layoutFrameChanged, presentationFrameChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, margin, panTouchCount, panUpdated, layoutBody, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, tapCount, tapped, transition, transitionID, transitionScope, verticalAlignment]
+    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, dropped, droppedFileTypes, dragEnded, dismissed, filesDropped, heldChanged, layoutFrameChanged, presentationFrameChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, margin, panTouchCount, panUpdated, layoutBody, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, tapCount, tapped, transition, transitionID, transitionScope, verticalAlignment]
 }

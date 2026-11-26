@@ -333,6 +333,13 @@ where that would pass the highest rank an integer holds. Let go, a body
 sets out from where it was shown at the hand's speed; a child of no body is
 at its place at once; a hand taken away gives it no speed.
 
+The element is told the hand took it by its drag, and let it go, by
+`ViewContract.heldChanged` - `true` as the drag takes it, after the long press
+where it begins so; `false` once as it is lifted, taken away or thrown, though
+its drag left it meanwhile - only where it hears it, which a declared
+`.dragging` state does. The hand's moves between tell nothing (`toldHeld`).
+A view disabled while held stays held; its Disabled state comes first.
+
 Over its own transform the offset is the outer layer - the view's own move
 turned and scaled by it - and a frame that changed it draws the view by the
 property every host already presents on a frame (`presentFrame`), so no

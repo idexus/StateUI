@@ -13775,6 +13775,7 @@ swift.type.property ContentModeElementContract.contentMode: static let contentMo
 swift.type.property ContentModeElementContract.name: static let name: String
 swift.type.property ContextMenuContract.name: static var name: String { get }
 swift.type.property ControlState.disabled: static var disabled: ControlState<Target> { get }
+swift.type.property ControlState.dragging: static var dragging: ControlState<Target> { get }
 swift.type.property ControlState.focused: static var focused: ControlState<Target> { get }
 swift.type.property ControlState.normal: static var normal: ControlState<Target> { get }
 swift.type.property ControlState.off: static var off: ControlState<CheckBox> { get }
@@ -14169,6 +14170,7 @@ swift.type.property ViewContract.gridColumn: static let gridColumn: ElementPrope
 swift.type.property ViewContract.gridColumnSpan: static let gridColumnSpan: ElementProperty<ViewContract, Int>
 swift.type.property ViewContract.gridRow: static let gridRow: ElementProperty<ViewContract, Int>
 swift.type.property ViewContract.gridRowSpan: static let gridRowSpan: ElementProperty<ViewContract, Int>
+swift.type.property ViewContract.heldChanged: static let heldChanged: ElementEvent<ViewContract, Bool>
 swift.type.property ViewContract.horizontalAlignment: static let horizontalAlignment: ElementProperty<ViewContract, Alignment>
 swift.type.property ViewContract.interaction: static let interaction: ElementProgram<ViewContract, Interaction>
 swift.type.property ViewContract.isDraggable: static let isDraggable: ElementProperty<ViewContract, Bool>

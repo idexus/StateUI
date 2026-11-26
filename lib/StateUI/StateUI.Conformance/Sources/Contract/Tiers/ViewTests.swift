@@ -20,7 +20,7 @@
         Specimens.wearing(ViewContract.self).flatMap { element in
             [
                 margined(element), drawn(element), sampled(element), aligned(element), inArea(element), inCell(element), acrossCells(element),
-                tapped(element), pressedAsAButton(element), longPressed(element), longPressedAfterItsTime(element), panned(element), moved(element), pressedByItself(element), taken(element), thrown(element), pressTakenAway(element), takenFromTheHand(element), swiped(element), pinched(element), rotated(element), pointed(element),
+                tapped(element), pressedAsAButton(element), longPressed(element), longPressedAfterItsTime(element), panned(element), moved(element), pressedByItself(element), taken(element), held(element), thrown(element), pressTakenAway(element), takenFromTheHand(element), swiped(element), pinched(element), rotated(element), pointed(element),
                 dragged(element), droppedOn(element), filesDroppedOn(element), bodied(element), entered(element), joined(element), left(element), returned(element), shared(element), sharedInItsScope(element),
             ]
         } + Specimens.wearing(LayoutContract.self).flatMap { element in
@@ -1183,6 +1183,40 @@
             s.frames(of: clock, until: clock.now + 48)
             s.settle { drawn.values.last.map(FrameReport.place) == [0, 0, 100, 100] }
             s.expect(drawn.values.last.map(FrameReport.place), [0, 0, 100, 100], "let go: where its layout puts it")
+        }
+    }
+
+    /// A view the hand takes by its own drag is told so as the drag takes it and once as it is let go - and nothing
+    /// for the hand's moves between.
+    @MainActor
+    static func held(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).aViewTheHandHoldsIsToldTakenAndLetGo", proves: [
+            Covered(ViewContract.heldChanged, on: element),
+        ], needs: [Covered(ViewContract.interaction, on: element)]) { s in
+            let (clock, told) = (TestClock(), Received<Bool>())
+            s.start(clock: clock) {
+                VStack {
+                    Opened.taken(Specimens.view(element, [
+                        Write(VisualElementContract.width, 100), Write(VisualElementContract.height, 100),
+                        Hear(ViewContract.heldChanged) { held in told.values.append(held) },
+                    ]))
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            let view = try s.element("specimen")
+
+            try s.perform(.pressDown(at: Point(x: 50, y: 50)), on: view)
+            try s.perform(.drag(to: Point(x: 70, y: 60)), on: view)
+            try s.perform(.drag(to: Point(x: 80, y: 70)), on: view)
+            s.frames(of: clock, until: clock.now + 48)
+            s.settle { told.values == [true] }
+            s.expect(told.values, [true], "taken once, however the hand moves")
+
+            try s.perform(.lift(at: Point(x: 80, y: 70)), on: view)
+            s.frames(of: clock, until: clock.now + 48)
+            s.settle { told.values == [true, false] }
+            s.expect(told.values, [true, false], "let go once")
         }
     }
 

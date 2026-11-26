@@ -108,13 +108,17 @@ For the same reason there is no state by a name of the author's own.
 
 ## Which state a control is in
 
-A control's states come in one order: Disabled, Pressed, PointerOver,
+A control's states come in one order: Disabled, Dragging, Pressed, PointerOver,
 Focused, On, Off. The control is in the first of
 its declared states that holds, and in Normal, written or not, where none
 does; that is the state `.onControlStateChanged` hears. What each follows:
 
 - Disabled: `isEnabled` false - the control's own, or any element's holding
   it, since a disabled branch disables everything in it.
+- Dragging: a view the hand holds by its own drag, `.interaction(.drag(…))` -
+  from the drag taking it, after its long press where it begins so, until it
+  is lifted, taken away or thrown, or the drag leaves it; the host layer says
+  so by `ViewContract.heldChanged`, only where a declared state hears it.
 - Pressed: a button held down; PointerOver: a pointer over the control;
   Focused: the keyboard in it ([what the user does](#what-the-user-does)).
 - On, Off: `isOn`.

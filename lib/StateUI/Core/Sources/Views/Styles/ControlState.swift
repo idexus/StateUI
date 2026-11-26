@@ -25,6 +25,7 @@ enum ControlStateName {
     static let pointerOver = KeyName("PointerOver")
     static let focused = KeyName("Focused")
     static let pressed = KeyName("Pressed")
+    static let dragging = KeyName("Dragging")
     static let on = KeyName("On")
     static let off = KeyName("Off")
 }
@@ -44,6 +45,13 @@ extension ControlState where Target: VisualElement {
     /// While the view is held down: a button by a finger, a pointer or a key, and any view that hears taps while the
     /// press stands over it - out as it leaves, lit again as it comes back.
     public static var pressed: Self { Self(ControlStateName.pressed) }
+}
+
+/// A view the hand takes by its own drag, `.interaction(.drag(…))`.
+extension ControlState where Target: View {
+    /// While the hand holds the view by its drag: from the moment the drag takes it - after the long press, where
+    /// it begins so - until it is lifted, taken away or thrown, or the drag leaves the view.
+    public static var dragging: Self { Self(ControlStateName.dragging) }
 }
 
 /// The states every item on a bar has - a button, a setting, a group of them.

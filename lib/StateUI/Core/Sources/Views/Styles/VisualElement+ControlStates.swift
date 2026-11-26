@@ -11,7 +11,7 @@ extension StyleTarget {
     /// A state written here is written over the state of the same name in the
     /// control's style, one setter at a time. Leaving the state gives the
     /// control its own values back, and where several states hold, the first of
-    /// disabled, pressed, pointer-over, focused, on and off wins a value.
+    /// disabled, dragging, pressed, pointer-over, focused, on and off wins a value.
     ///
     /// - Parameters:
     ///   - state: which state these setters describe. What is offered after

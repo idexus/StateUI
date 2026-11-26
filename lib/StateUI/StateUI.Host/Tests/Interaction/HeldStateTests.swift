@@ -1,0 +1,121 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+// A view the hand holds by its own drag is in its Dragging state: told once as the drag takes it and once as it
+// is let go - lifted, taken away, thrown, its drag gone - and never for the hand's moves between.
+
+import XCTest
+
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+
+@MainActor
+final class HeldStateTests: XCTestCase {
+    private let bench = LayoutBench()
+
+    /// What the card heard, and whether it still takes a drag.
+    private final class Card {
+        var heard: [String] = []
+        var draggable = true
+    }
+
+    /// A card 100 by 40, larger while the hand holds it, its drag as `drag` says while `card` takes one.
+    private func page(_ card: Card, _ drag: Interaction) -> () -> Node {
+        {
+            VStack {
+                Rectangle().width(100).height(40)
+                    .interaction(card.draggable ? drag : nil)
+                    .controlState(.dragging) { $0.scale(1.18) }
+                    .motionLaw(.none)
+                    .onControlStateChanged { card.heard.append($0.name) }
+            }.node
+        }
+    }
+
+    /// The hand at `phase` on `element`, and a frame after it.
+    private func hand(
+        _ phase: GesturePhase, moved: Point = .zero, speed: Point? = nil, point: Point? = nil, on element: MountedElement
+    ) {
+        bench.cycle(on: element) { runtime, element in
+            _ = element.hear(.hand(phase, moved: moved, speed: speed, point: point), in: runtime)
+        }
+    }
+
+    private func taken(_ view: MountedElement) {
+        hand(.began, point: Point(x: 10, y: 10), on: view)
+        hand(.changed, moved: Point(x: 0, y: 30), on: view)
+    }
+
+    /// LIFTED: Dragging as the drag takes the card, larger while held, nothing told for the moves, Normal let go.
+    func testACardLiftedIsDraggingWhileHeldAndNormalLetGo() throws {
+        let card = Card()
+        bench.mounted(page(card, .drag(.both)))
+        let view = try XCTUnwrap(bench.element(.rectangle))
+
+        taken(view)
+        XCTAssertEqual(card.heard, ["Dragging"])
+        XCTAssertEqual(view.number(.scale), 1.18, "larger in the hand")
+        for _ in 0..<5 { hand(.changed, moved: Point(x: 3, y: 4), on: view) }
+        XCTAssertEqual(card.heard, ["Dragging"], "the hand's moves tell nothing")
+
+        hand(.ended, speed: .zero, on: view)
+        XCTAssertEqual(card.heard, ["Dragging", "Normal"])
+        XCTAssertEqual(view.number(.scale) ?? 1, 1, "its own size let go")
+    }
+
+    /// TAKEN AWAY: the platform taking the hand ends Dragging once.
+    func testACardTakenAwayFromTheHandIsNormalAgain() throws {
+        let card = Card()
+        bench.mounted(page(card, .drag(.both)))
+        let view = try XCTUnwrap(bench.element(.rectangle))
+
+        taken(view)
+        hand(.cancelled, on: view)
+        XCTAssertEqual(card.heard, ["Dragging", "Normal"])
+    }
+
+    /// THROWN: a card past its dismissal's threshold is Normal as it is let go, though it flies on.
+    func testACardThrownIsNormalAsItIsLetGo() throws {
+        let card = Card()
+        bench.mounted(page(card, .drag(.vertical).dismissal(directions: .up, threshold: 30)))
+        let view = try XCTUnwrap(bench.element(.rectangle))
+
+        hand(.began, point: Point(x: 10, y: 10), on: view)
+        hand(.changed, moved: Point(x: 0, y: -40), on: view)
+        hand(.ended, speed: Point(x: 0, y: -900), on: view)
+        XCTAssertEqual(card.heard, ["Dragging", "Normal"])
+    }
+
+    /// ITS DRAG GONE WHILE HELD: the card is Normal at once, and its lift tells nothing more.
+    func testACardWhoseDragGoesWhileHeldIsNormal() throws {
+        let card = Card()
+        bench.mounted(page(card, .drag(.both)))
+        let view = try XCTUnwrap(bench.element(.rectangle))
+
+        taken(view)
+        card.draggable = false
+        bench.render()
+        bench.cycle()
+        XCTAssertEqual(card.heard, ["Dragging", "Normal"], "no drag, no Dragging")
+
+        hand(.ended, speed: .zero, on: view)
+        bench.cycle()
+        XCTAssertEqual(card.heard, ["Dragging", "Normal"], "the lift told nothing more")
+    }
+
+    /// A LONG PRESS: the card is not Dragging while the press stands; it is once the press has stood its time and
+    /// the drag takes it.
+    func testACardTakenByALongPressIsDraggingOnlyOnceTaken() throws {
+        let card = Card()
+        bench.mounted(page(card, .drag(.both, begins: .longPress)))
+        let view = try XCTUnwrap(bench.element(.rectangle))
+
+        hand(.began, point: Point(x: 10, y: 10), on: view)
+        XCTAssertEqual(card.heard, [], "a press is no drag")
+        bench.frames(Int(HandReading.longPress / 16) + 2)
+        hand(.changed, moved: Point(x: 20, y: 0), on: view)
+        XCTAssertEqual(card.heard, ["Dragging"])
+        hand(.ended, speed: .zero, on: view)
+        XCTAssertEqual(card.heard, ["Dragging", "Normal"])
+    }
+}

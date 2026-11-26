@@ -11,11 +11,19 @@ final class ControlInput {
     private var pressed = false
     private var pointerOver = false
     private var focused = false
+    private var held = false
 
     /// What the user is doing now, the read made the element's.
-    func read() -> (pressed: Bool, pointerOver: Bool, focused: Bool) {
+    func read() -> (pressed: Bool, pointerOver: Bool, focused: Bool, held: Bool) {
         Renderer.shared.stateRead(self)
-        return (pressed, pointerOver, focused)
+        return (pressed, pointerOver, focused, held)
+    }
+
+    /// The hand took the element by its drag or let it go.
+    func hold(byDrag taken: Bool) {
+        guard taken != held else { return }
+        held = taken
+        Renderer.shared.stateChanged(self)
     }
 
     /// The user held the element down or let it go.
