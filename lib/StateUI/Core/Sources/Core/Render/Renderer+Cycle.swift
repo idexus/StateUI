@@ -138,7 +138,7 @@ extension Renderer {
         board.frame(at: time)
         let said = HostSample(value: journey.value, destination: journey.destination, velocity: journey.velocity)
         let (before, echoes) = (storage.sample, origin != .user && !storage.writers.isEmpty)
-        let stamps = echoes ? (storage.watches?() ?? []).map { (watch: $0, stamp: $0.stamp) } : []
+        let stamps = echoes ? (storage.watches?() ?? []).map { (watch: $0.watch, axes: $0.axes, stamp: $0.watch.stamp) } : []
         storage.took(said)
         // The answer to an engine's own write is the sample that engine made.
         if echoes { board.answered(storage, changed: said.axes(changedFrom: before), from: stamps) }

@@ -55,9 +55,12 @@ struct HostSample: Equatable {
 }
 
 extension HostSample {
-    /// The axes `moved` lanes of a journey `width` wide belong to: a number's value, destination or speed.
-    static func axes(of moved: UInt64, width: Int) -> UInt64 {
-        (0..<width).reduce(into: UInt64(0)) { axes, lane in
+    /// The axes `moved` lanes of a journey `width` wide belong to: a number's value, destination or speed. Nil
+    /// for a journey too wide for each of those lanes to have a bit of its own, where a bit says no axis.
+    static func axes(of moved: UInt64, width: Int) -> UInt64? {
+        guard width * 3 <= 63 else { return nil }
+
+        return (0..<width).reduce(into: UInt64(0)) { axes, lane in
             let lanes = HostStorage.bit(of: lane) | HostStorage.bit(of: width + lane) | HostStorage.bit(of: width * 2 + lane)
             if moved & lanes != 0 { axes |= HostStorage.bit(of: lane) }
         }

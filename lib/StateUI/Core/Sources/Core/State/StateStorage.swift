@@ -482,7 +482,11 @@ extension State.Storage where Value: Walked {
             Renderer.shared.board.hold(made)
             made.journeyWidth = Value.lanes
             made.presented = { [weak self] in self?.presentationMoved() }
-            made.watches = { [weak self] in self.map { [$0.presentation] + $0.laneWatches.values.map { $0 } } ?? [] }
+            made.watches = { [weak self] in
+                guard let self else { return [] }
+                // What follows the sample, and the axes each asks of: the whole of it, or one number.
+                return [(presentation, ~0)] + laneWatches.map { (watch: $0.value, axes: HostStorage.bit(of: $0.key)) }
+            }
             made.closed = { [weak self] in self?.animatorSeat?.end(.detached, afterPresentation: false) }
             image = made
             journeyed = true

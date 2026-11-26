@@ -245,22 +245,36 @@ state it samples, whose sample is the host's word and comes after the run.
 The image keeps, for the frame, which axes of a host-walked state each engine
 wrote (`HostStorage.writers`, by the engine whose run it is,
 `FrameArithmetic.engine`). A sample the host says anew is that engine's own
-making where every axis that changed is one the engine wrote
-(`CycleBoard.answered`): it is noted as seen for that engine alone, whichever
-report of the frame it is - a movement ended first and the one begun after
-are both answers to the write that sent the state elsewhere.
+making, for each thing the engine follows, where every axis that thing asks
+of and that changed is one the engine wrote (`CycleBoard.answered`): it is
+noted as seen for that engine alone, whichever report of the frame it is - a
+movement ended first and the one begun after are both answers to the write
+that sent the state elsewhere.
 
 ```text
-  another's axis     an answer that also carries an axis another engine wrote is
-                     no echo of either: both are stirred
+  a watch            the state's own watch asks of every axis, a field's of its
+                     one: two engines each sampling and writing its own axis are
+                     both answered by one report of the two, each on its own
+  another's axis     for an engine following the whole state, an answer that
+                     also carries an axis another wrote is no echo: it is stirred
+  the later writer   a number another engine writes over is that engine's from
+                     then on: its next answer is no echo of the first writer
   the user's hand    said by the user, a report is nobody's echo
   not yet seen       an engine that had not seen the sample before the answer
                      keeps its reason: the answer hides nothing older
   a handler          begun inside an engine's run it writes as itself
-  the next frame     an ordinary cycle forgets the frame's writers: a later
-                     frame of the movement a write began stirs its writer too
+  a later frame      its time arriving forgets the writers of the one before
+                     (`frame(at:)`): the landing of a movement an engine began,
+                     said as the next frame begins and before its cycle, stirs it
+  too wide           a state of more lanes than an image has bits (three a
+                     number, sixty-three) credits nobody and is awaited whole
   taken back         a way back refused puts the image back with what it kept
 ```
+
+In a round of a frame, an engine going on of its own that already ran on
+that frame waits for its next one though a render of this frame described
+its view again: the closure that render handed it runs there
+(`ScrolledFrameCycleTests`).
 
 A render that describes the view again arms the engine once with the new
 closure (`rearm`).

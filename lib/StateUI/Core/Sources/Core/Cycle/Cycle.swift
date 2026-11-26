@@ -103,9 +103,15 @@ final class CycleBoard {
     /// Design: docs/design/core/journeys.md#the-sample
     private(set) var frameTime: Double = 0
 
-    /// The display's frame at `time` has begun; time never goes back.
+    /// The display's frame at `time` has begun; time never goes back. What the host says while a cycle runs is
+    /// of that cycle's instant; a later frame forgets which engine wrote what on the one before, so the frames
+    /// of a movement an engine began - its landing on the very next - are that engine's to hear.
+    /// Design: docs/design/core/cycle.md#what-wakes-an-engine
     func frame(at time: Double) {
-        frameTime = max(frameTime, time)
+        guard !cycling, time > frameTime else { return }
+
+        frameTime = time
+        for held in storages { held.storage?.writers = [:] }
     }
 
     /// A storage's image, what of it waits to be published and its counts, as they stand.
@@ -169,12 +175,18 @@ final class CycleBoard {
         if cycling {
             let moved = HostStorage.lay(bytes, into: &storage.image)
             storage.dirty |= moved | forced
-            // An engine's write of a host-walked value awaits the host's answer, and is that engine's of the frame.
+            // An engine's write of a host-walked value awaits the host's answer, and is that engine's of the frame:
+            // the later writer of a number takes it from the earlier, whose write it went over.
             if let engine = FrameArithmetic.engine, let width = storage.journeyWidth, !storage.engineAnimates {
-                let axes = HostSample.axes(of: moved, width: width)
-                if axes != 0 {
+                if let axes = HostSample.axes(of: moved, width: width) {
                     storage.awaited |= axes
-                    storage.writers[engine, default: 0] |= axes
+                    if axes != 0 {
+                        for other in storage.writers.keys { storage.writers[other]? &= ~axes }
+                        storage.writers[engine, default: 0] |= axes
+                    }
+                } else if moved != 0 {
+                    // Too wide for a bit a lane: awaited whole, and nobody's echo.
+                    storage.awaited = ~0
                 }
             }
             if moved & storage.targetMask != 0 { storage.targetRevision &+= 1 }
@@ -379,10 +391,8 @@ final class CycleBoard {
         cycling = true
 
         for held in storages {
-            // What a cycle awaited the host has answered or will not on this frame; a frame's own cycle begins
-            // with no engine's writes.
+            // What a cycle awaited the host has answered or will not on this frame.
             held.storage?.awaited = 0
-            if !settling { held.storage?.writers = [:] }
             guard let storage = held.storage, let pending = storage.pending else { continue }
 
             storage.image = pending
@@ -418,9 +428,11 @@ final class CycleBoard {
                 report.skipped += 1
                 continue
             }
-            // One going on of its own ran on this frame and has the next coming: it reads there what stirred it.
-            if settling, engines[place].awake, !engines[place].armed {
+            // One going on of its own ran on this frame and has the next coming: it reads there what stirred it,
+            // and runs there the closure a render of this frame handed it.
+            if settling, engines[place].awake, !engines[place].armed || engines[place].lastRan == now {
                 engines[place].noticed()
+                engines[place].armed = false
                 report.skipped += 1
                 continue
             }
@@ -473,13 +485,15 @@ final class CycleBoard {
     }
 
     /// The host said `storage` anew, `changed` axes of it, by no hand of the user's: an engine that wrote every
-    /// one of those axes on this frame made that sample itself, and has seen it - where it had seen all `before`.
+    /// one of those a watch asks of made that sample itself, and has seen it - where it had seen all `before`.
     /// Design: docs/design/core/cycle.md#what-wakes-an-engine
-    func answered(_ storage: HostStorage, changed: UInt64, from before: [(watch: any FollowedState, stamp: Int)]) {
-        guard changed != 0 else { return }
-
-        for (id, axes) in storage.writers where changed & ~axes == 0 {
-            place(of: id).map { engines[$0].noticed(before) }
+    func answered(
+        _ storage: HostStorage, changed: UInt64, from before: [(watch: any FollowedState, axes: UInt64, stamp: Int)]
+    ) {
+        for (id, wrote) in storage.writers {
+            // A watch asks of its own axes: what changed of those is the engine's echo where it wrote them all.
+            let own = before.filter { changed & $0.axes != 0 && changed & $0.axes & ~wrote == 0 }
+            if !own.isEmpty { place(of: id).map { engines[$0].noticed(own.map { ($0.watch, $0.stamp) }) } }
         }
     }
 

@@ -200,7 +200,8 @@ frame's `time`.
   one frame           every sample of a run carries the run's own instant, the one
                       that stood still too - and so does one read inside the run,
                       `$x.journey.sample`: a cycle's instant is the latest frame's
-                      this side heard of, a report's or its own
+                      this side heard of, a report's or its own, and a report made
+                      while the cycle runs moves no clock
   one set a frame     a number another engine wrote on this cycle - where it is
                       going, or where it stands, put there at once - has its sample
                       of the frame still to come (`HostStorage.awaited`, by axis):

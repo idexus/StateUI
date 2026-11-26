@@ -12,6 +12,18 @@ private struct Orbit: LayoutParameters {
     static var axes: [WritableKeyPath<Orbit, Double>] { [\.turn, \.zoom] }
 }
 
+/// A state of more numbers than an image's lanes have bits of their own.
+private struct Wide: LayoutParameters {
+    var numbers = [Double](repeating: 0, count: 32)
+
+    subscript(index: Int) -> Double {
+        get { numbers[index] }
+        set { numbers[index] = newValue }
+    }
+
+    static var axes: [WritableKeyPath<Wide, Double>] { (0..<32).map { \Wide.[$0] } }
+}
+
 /// What the host answers an engine's own write is what that engine has seen, and nothing else is: another's
 /// change, the user's hand, a frame put off for an answer still to come.
 /// Design: docs/design/core/cycle.md#what-wakes-an-engine
@@ -168,6 +180,148 @@ final class EngineEchoTests: XCTestCase {
         XCTAssertTrue(HostBoundary.cyclesAsked, "the handler's write was credited to the engine")
     }
 
+    /// TWO ENGINES EACH SAMPLING AND WRITING ITS OWN AXIS ARE EACH ANSWERED BY THE ONE REPORT OF BOTH: on its own
+    /// axis the answer is its own echo, whatever else the report carries.
+    func testAnAnswerOfTwoAxesIsEachWritersEchoOnItsOwn() {
+        let orbit = State(wrappedValue: Orbit())
+        var (turns, zooms) = (false, false)
+        let renders = Renders()
+        renders.render(VStack {
+            Slider(orbit.projectedValue.zoom)
+            Text("turn").engine(sampling: orbit.projectedValue.turn, priority: 0) { _, _ in
+                if turns {
+                    turns = false
+                    orbit.wrappedValue.turn += 1
+                }
+                return .wait
+            }
+            Text("zoom").engine(sampling: orbit.projectedValue.zoom, priority: 1) { _, _ in
+                if zooms {
+                    zooms = false
+                    orbit.wrappedValue.zoom += 1
+                }
+                return .wait
+            }
+        }.node)
+        cycle(at: 0)
+        say(orbit, [0, 1], to: [0, 1], at: [0, 0], time: 0)
+        cycle(at: 16)
+
+        (turns, zooms) = (true, true)
+        say(orbit, [0, 1], to: [0, 1], at: [0.5, 0.5], time: 32, updating: .frame)
+        cycle(at: 32)
+        XCTAssertFalse(turns || zooms, "both ran, and wrote")
+        say(orbit, [0, 1], to: [1, 2], at: [0, 0], time: 32, as: .program)
+
+        XCTAssertFalse(HostBoundary.cyclesAsked, "each was woken by the answer to its own axis")
+        _ = renders
+    }
+
+    /// A WRITE ANOTHER ENGINE MAKES OVER AN ENGINE'S OWN IS NO ECHO OF THE FIRST: the later writer of a number
+    /// is the one its next answer is of.
+    func testAnAnswerToALaterWritersWriteWakesTheEarlier() {
+        let place = State(wrappedValue: 0.0)
+        var first = false
+        var answered = false
+        let renders = Renders()
+        renders.render(VStack {
+            Rectangle().translationX(place.projectedValue)
+            Text("first").engine(sampling: place.projectedValue, priority: 0) { _, _ in
+                if first {
+                    first = false
+                    place.wrappedValue = 1
+                }
+                return .wait
+            }
+            Text("second").engine(sampling: place.projectedValue, priority: 1) { _, sample in
+                if sample.destination == 1, !answered {
+                    answered = true
+                    place.wrappedValue = 2
+                }
+                return .wait
+            }
+        }.node)
+        cycle(at: 0)
+        say(place, [0], to: [0], at: [0], time: 0)
+        cycle(at: 16)
+
+        first = true
+        say(place, [0], to: [0], at: [0.5], time: 32, updating: .frame)
+        cycle(at: 32)
+        say(place, [0], to: [1], at: [1], time: 32, as: .program)
+        cycle(at: 32, settling: true)
+        XCTAssertTrue(answered, "the second ran on the answer, and wrote")
+        say(place, [0], to: [2], at: [1], time: 32, as: .program)
+
+        XCTAssertTrue(HostBoundary.cyclesAsked, "the first never saw what the second wrote over it")
+        _ = renders
+    }
+
+    /// THE LANDING OF A MOVEMENT AN ENGINE BEGAN IS A SAMPLE OF A LATER FRAME: said as that frame begins, before
+    /// its cycle, it wakes the engine.
+    func testTheLandingOnTheNextFrameWakesTheEngineThatBeganIt() {
+        let place = State(wrappedValue: 0.0)
+        var sends = false
+        let renders = Renders()
+        renders.render(VStack {
+            Rectangle().translationX(place.projectedValue)
+            Text("at").engine(sampling: place.projectedValue) { _, _ in
+                if sends {
+                    sends = false
+                    place.wrappedValue = 1
+                }
+                return .wait
+            }
+        }.node)
+        cycle(at: 0)
+        say(place, [0], to: [0], at: [0], time: 0)
+        cycle(at: 16)
+
+        sends = true
+        say(place, [0], to: [0], at: [0.5], time: 32, updating: .frame)
+        cycle(at: 32)
+        say(place, [0], to: [1], at: [60], time: 32, as: .program)
+        XCTAssertFalse(HostBoundary.cyclesAsked, "the answer of the frame is its echo")
+
+        say(place, [1], to: [1], at: [0], time: 48)
+        XCTAssertTrue(HostBoundary.cyclesAsked, "the landing was taken for the echo")
+        _ = renders
+    }
+
+    /// A STATE TOO WIDE FOR ITS LANES TO HAVE A BIT EACH CREDITS NO ENGINE WITH AN AXIS: an answer is nobody's
+    /// echo there, so no engine is hidden another's write.
+    func testAWideStatesAnswerIsNobodysEcho() {
+        let (wide, trigger) = (State(wrappedValue: Wide()), State(wrappedValue: 0.0))
+        var writes = false
+        let renders = Renders()
+        renders.render(VStack {
+            Text("last").engine(tracking: wide.projectedValue.journey, priority: 0) { _ in
+                if writes {
+                    writes = false
+                    wide.wrappedValue[31] = 1
+                }
+                return .wait
+            }
+            Text("first").engine(following: trigger.projectedValue, priority: 1) { _ in wide.wrappedValue[0] = 1 }
+        }.node)
+        let still = [Double](repeating: 0, count: 32)
+        var (moving, there) = (still, still)
+        (moving[5], there[0], there[31]) = (0.5, 1, 1)
+        cycle(at: 0)
+        say(wide, still, to: still, at: still, time: 0)
+        cycle(at: 16)
+
+        writes = true
+        trigger.wrappedValue = 1
+        say(wide, still, to: still, at: moving, time: 32, updating: .frame)
+        cycle(at: 32)
+        XCTAssertFalse(writes)
+        say(wide, still, to: there, at: still, time: 32, as: .program)
+
+        XCTAssertTrue(HostBoundary.cyclesAsked, "the first number, another's, went unseen")
+        _ = renders
+    }
+
     // MARK: - A run put off
 
     /// A SAMPLER GOING ON OF ITS OWN GOES ON PAST A WAY BACK REFUSED: the write taken back leaves nothing awaited.
@@ -305,6 +459,41 @@ final class EngineEchoTests: XCTestCase {
         let last = try XCTUnwrap(seen.last)
         XCTAssertEqual(last.read, last.handed, "two times in one run")
         XCTAssertEqual(last.handed, .microseconds(Int64((last.cycle * 1000).rounded())), "and the run's own")
+        _ = renders
+    }
+
+    /// WHAT THE HOST SAYS WHILE A RUN IS UNDER WAY IS OF THE RUN'S INSTANT: a report made inside it moves no
+    /// clock, so a sample read after it is of the time the run was handed.
+    func testAReportMadeInsideARunMovesNoClock() throws {
+        let (level, other) = (State(wrappedValue: 0.0), State(wrappedValue: 0.0))
+        var seen: [(handed: Duration, read: Duration?)] = []
+        var inside: (() -> Void)?
+        let renders = Renders()
+        renders.render(VStack {
+            Rectangle().translationX(other.projectedValue)
+            Text("at").engine(sampling: level.projectedValue) { _, sample in
+                inside?()
+                seen.append((sample.time, level.projectedValue.journey.sample?.time))
+                return .wait
+            }
+        }.node)
+        cycle(at: 0)
+        say(level, [1], to: [9], at: [1], time: 100)
+        say(other, [0], to: [0], at: [0], time: 100)
+        cycle(at: 100)
+
+        let (binding, standing) = try XCTUnwrap(HostAnimatorReport.standing(other.number))
+        inside = {
+            let moved = HostJourney(
+                value: [3], destination: standing.destination, velocity: [1], motion: standing.motion,
+                completion: standing.completion, stopped: standing.stopped)
+            _ = HostBoundary.report(moved, updating: .frame, through: binding, at: 105, origin: .animation)
+        }
+        say(level, [2], to: [9], at: [1], time: 104)
+        cycle(at: 104)
+
+        let last = try XCTUnwrap(seen.last)
+        XCTAssertEqual(last.read, last.handed, "the report inside the run split its clock")
         _ = renders
     }
 

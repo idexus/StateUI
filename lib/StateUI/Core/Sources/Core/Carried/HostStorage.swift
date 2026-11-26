@@ -79,7 +79,7 @@ final class HostStorage: NamedState {
     /// Axes engines wrote in the cycle under way, each engine's of this frame, and what follows the sample.
     var awaited: UInt64 = 0
     var writers: [Int: UInt64] = [:]
-    var watches: (() -> [any FollowedState])?
+    var watches: (() -> [(watch: any FollowedState, axes: UInt64)])?
 
     /// What hears that the channel closed with its last consumer.
     var closed: (() -> Void)?
