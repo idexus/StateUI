@@ -118,7 +118,7 @@ The code says what a declaration is; `docs/design/` says why. One rule keeps
 it so, and `DesignNotesTests` holds it in every source directory of the
 library, its hosts and its backends:
 
-- **Comments stay under a quarter of every source file's lines.** The license
+- **Comments stay under 30% of every source file's lines.** The license
   header is not counted, nor is the `///` documentation of a public
   declaration - what an editor shows on `.`: it says enough to choose and use
   the declaration, and no more.

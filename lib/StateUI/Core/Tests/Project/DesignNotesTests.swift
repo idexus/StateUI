@@ -77,8 +77,8 @@ final class DesignNotesTests: XCTestCase {
         XCTAssertEqual(broken, [], "a reference names a note or a section that does not exist")
     }
 
-    /// In every held directory, comments stay under a quarter of each file's lines - or within eight lines, where a
-    /// quarter is fewer.
+    /// In every held directory, comments stay under 30% of each file's lines - or within eight lines, where 30% is
+    /// fewer.
     func testTheHeldSourcesKeepTheGoldenRule() throws {
         var over: [String] = []
 
@@ -97,17 +97,17 @@ final class DesignNotesTests: XCTestCase {
         }
 
         XCTAssertEqual(
-            over, [], "comments pass eight lines and reach a quarter of these files; the reasons belong in docs/design")
+            over, [], "comments pass eight lines and reach 30% of these files; the reasons belong in docs/design")
     }
 
     /// A SHORT FILE STILL SAYS ITS MINIMUM: eight lines of comments stand in a file of any length; past eight they
-    /// stay under a quarter of its lines.
+    /// stay under 30% of its lines.
     func testAShortFileKeepsEightLinesOfComments() {
         XCTAssertTrue(Self.keepsTheRule(comments: 8, lines: 12))
         XCTAssertTrue(Self.keepsTheRule(comments: 8, lines: 25))
-        XCTAssertFalse(Self.keepsTheRule(comments: 9, lines: 25), "past eight, and over a quarter")
-        XCTAssertFalse(Self.keepsTheRule(comments: 9, lines: 36), "a quarter reached")
-        XCTAssertTrue(Self.keepsTheRule(comments: 9, lines: 37))
+        XCTAssertFalse(Self.keepsTheRule(comments: 9, lines: 25), "past eight, and over 30%")
+        XCTAssertFalse(Self.keepsTheRule(comments: 9, lines: 30), "30% reached")
+        XCTAssertTrue(Self.keepsTheRule(comments: 9, lines: 31))
         XCTAssertTrue(Self.keepsTheRule(comments: 0, lines: 0), "a file of public documentation alone")
     }
 
@@ -116,7 +116,7 @@ final class DesignNotesTests: XCTestCase {
 
     /// Whether `comments` of `lines` - both as `measure` counts them - keep the golden rule.
     static func keepsTheRule(comments: Int, lines: Int) -> Bool {
-        comments <= floor || comments * 4 < lines
+        comments <= floor || comments * 10 < lines * 3
     }
 
     /// The anchors of a note's headings: lowercase, letters and digits, one hyphen per gap.

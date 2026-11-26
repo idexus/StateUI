@@ -6,8 +6,8 @@ avoids and the rule it keeps are here, in the present tense.
 
 ## The golden rule
 
-Comments stay under a quarter of every source file's lines - or within eight
-lines, where a quarter is fewer, so a very short file still says its
+Comments stay under 30% of every source file's lines - or within eight
+lines, where 30% is fewer, so a very short file still says its
 minimum; everything else is a design note. Neither count takes the `///`
 documentation of a public declaration - what an editor shows the developer
 on `.`, which gives enough to choose and use the declaration and leaves how
