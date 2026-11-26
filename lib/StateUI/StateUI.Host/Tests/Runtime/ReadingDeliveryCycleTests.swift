@@ -223,7 +223,7 @@ private struct FadingPage: View {
         VStack {
             Rectangle()
                 .opacity(model.$fade)
-                .samples(model.$fade.journey, into: model.$shown, model.read)
+                .samples(\.opacity, into: model.$shown, model.read)
         }
     }
 }
@@ -258,7 +258,7 @@ private struct SprungPage: View {
                     motion.update(value: next, velocity: 25)
                     return .again
                 }
-                .samples(model.$y.journey, into: model.$shown, .always)
+                .samples(\.translationY, into: model.$shown, .always)
         }
     }
 }

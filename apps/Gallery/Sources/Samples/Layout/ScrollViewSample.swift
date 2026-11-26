@@ -73,7 +73,7 @@ private func spelling(_ text: String) -> Text {
 // listing: end
 
 // listing: OffsetStrips
-/// THE OFFSET DESCRIBED: the reading is a get in these braces, so this view is
+/// THE OFFSET DESCRIBED: the offset is a get in these braces, so this view is
 /// the reader and is built again on every report the strip makes.
 private struct DescribedOffset: View {
     /// Where the strip is - the state declared beside the buttons that move
@@ -89,10 +89,10 @@ private struct DescribedOffset: View {
                 .scrollOffset($offset)
                 .gridRow(1)
 
-            // THE GET. Reading where the scroller stands here is what makes
-            // this Grid its reader, and a render is what every single report
-            // then costs.
-            Text("\(Int(($offset.journey.sample?.value ?? offset).y)) down")
+            // THE GET. Reading the offset here is what makes this Grid its
+            // reader - every report of the strip's writes it - and a render is
+            // what every single report then costs.
+            Text("\(Int(offset.y)) down")
                 .fontSize(14)
                 .horizontalTextAlignment(.center)
                 .gridRow(2)
@@ -112,27 +112,31 @@ private struct DescribedOffset: View {
 // listing: end
 
 // listing: OffsetStrips
-/// THE SAME GET, OFF A SAMPLE: the scroller writes a state of its own, as the
-/// column before does, and this column shows a READING of it taken at most ten
-/// times a second - so the number is as right whenever it is read, and the
-/// count climbs no faster than that.
+/// THE SAME GET, OFF A READING: the scroller writes a state of its own, as the
+/// column before does, and this column shows a READING of where the scroller
+/// stands, taken at most ten times a second - so the number is as right
+/// whenever it is read, and the count climbs no faster than that.
 private struct PacedOffset: View {
     /// Handed to the scroller, as the column before.
     @Binding var offset: Point
 
-    /// Where the value had got to when the reading was taken. An ordinary
-    /// state, so the get below is a get like any other.
-    let shown: Point
+    /// Where the scroller stood when the reading was taken. An ordinary state,
+    /// so the get below is a get like any other.
+    @Binding var shown: Point
 
     var body: some View {
         Grid {
             columnTitle("ON A CADENCE")
 
+            // THE READING IS ASKED FOR OF THE VIEW THAT SHOWS THE VALUE, and it
+            // is of where the scroller HAS GOT TO - which the state itself
+            // never says, standing at its destination.
             numberedLines()
                 .scrollOffset($offset)
+                .samples(\.scrollOffset, into: $shown, .every(.milliseconds(100)))
                 .gridRow(1)
 
-            // The same get as the column before, over the SAMPLE rather than
+            // The same get as the column before, over the READING rather than
             // over the scroller's own state. The number is right the moment
             // the reading was taken; what the window holds back is how often
             // one is taken.
@@ -146,7 +150,7 @@ private struct PacedOffset: View {
                 .horizontalTextAlignment(.center)
                 .gridRow(3)
 
-            spelling(".samples($offset.journey, into: $shown, .every(.milliseconds(100)))")
+            spelling(".samples(\\.scrollOffset, into: $shown, .every(.milliseconds(100)))")
                 .gridRow(4)
         }
         .rows(.automatic, .fill, .automatic, .automatic, .automatic)
@@ -228,11 +232,7 @@ private struct OffsetStrips: ExampleContent {
             Grid {
                 DescribedOffset(offset: $described)
 
-                // THE READING IS ASKED FOR WHERE IT IS SHOWN, and it is a
-                // reading of where the value HAS GOT TO - which the state
-                // itself never says, standing at its destination.
-                PacedOffset(offset: $paced, shown: pacedShown)
-                    .samples($paced.journey, into: $pacedShown, .every(.milliseconds(100)))
+                PacedOffset(offset: $paced, shown: $pacedShown)
                     .gridColumn(1)
 
                 DrivenOffset(offset: $driven)
@@ -283,8 +283,8 @@ private struct OffsetStrips: ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("Described reads the offset in its own braces, so the column is built "
-                + "again on every report. On a cadence reads a sample of it - "
-                + "`.samples($offset.journey, into: $shown, .every(.milliseconds(100)))` - at most "
+                + "again on every report. On a cadence reads where the scroller stands - "
+                + "`.samples(\\.scrollOffset, into: $shown, .every(.milliseconds(100)))` - at most "
                 + "ten times a second, so its count climbs no faster. A channel reads nothing: "
                 + "`.engine(sampling: $offset) { _, offset in … }` writes the words on the host's "
                 + "own frames - where the offset stands and how fast it goes - and the count stays at one.")
@@ -320,18 +320,21 @@ private struct RestStrips: ExampleContent {
     // listing: RestStrips
     @State private var offset = Point.zero
 
+    /// Where the scroller stands, read off it: the last reading is taken
+    /// before the scroller says it stopped.
+    @State private var stands = Point.zero
+
     @State private var rested = 1
 
     var body: some View {
         Grid {
             tileStrip()
                 .scrollOffset($offset)
+                .samples(\.scrollOffset, into: $stands)
                 // Once a movement has ended - a drag let go of, a throw that
                 // ran out - a write carries the strip on to the tile it is
                 // nearest.
                 .onScrollStopped {
-                    // Where the scroller stands as it stops: its journey's sample.
-                    let stands = $offset.journey.sample?.value ?? offset
                     let tile = max((stands.x / 160).rounded(), 0)
                     rested = Int(tile) + 1
                     offset = Point(x: tile * 160, y: 0)

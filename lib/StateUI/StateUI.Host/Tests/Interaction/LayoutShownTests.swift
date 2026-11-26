@@ -24,7 +24,7 @@ final class LayoutShownTests: XCTestCase {
         var bodies = 0
     }
 
-    /// A run of three views moved a hundred points a unit, and beside it a view whose engine follows the phase.
+    /// A run of three views moved a hundred points a unit, and beside it a view whose engine samples the phase.
     private func tree(_ phase: State<Double>, _ read: Read) -> Node {
         ZStack {
             MotionLayout([0, 1, 2], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
@@ -37,8 +37,9 @@ final class LayoutShownTests: XCTestCase {
 
             Rectangle()
                 .fill(.red)
-                .engine(following: phase.projectedValue.journey) { _ in
-                    if let sample = phase.projectedValue.journey.sample { read.values.append(sample.value) }
+                .engine(sampling: phase.projectedValue) { _, sample in
+                    read.values.append(sample.value)
+                    return .wait
                 }
         }
         .node
@@ -59,8 +60,8 @@ final class LayoutShownTests: XCTestCase {
         XCTAssertEqual(phase.projectedValue.journey.sample?.velocity, 0, "standing under the hand")
     }
 
-    /// AN ENGINE FOLLOWING THE PHASE GOES WITH THE HAND, move by move, and with the run as it comes onto its target.
-    func testAnEngineFollowingThePhaseGoesWithTheHand() {
+    /// AN ENGINE SAMPLING THE PHASE GOES WITH THE HAND, move by move, and with the run as it comes onto its target.
+    func testAnEngineSamplingThePhaseGoesWithTheHand() {
         let (phase, read) = (State(wrappedValue: 0.0), Read())
         func built() -> Node { tree(phase, read) }
         bench.laid(built)

@@ -478,7 +478,7 @@ Use the consequence you need as the selection rule:
 | Give a child access to the same value | pass `$value` to `@Binding` | determined by what the child does with it |
 | Give a child one field of a record | pass `$record.field` to `@Binding` | as for a whole state; a child that reads it is built when that field changes |
 | Keep a native property synchronized continuously | hand the state, or one field of it, to a binding-taking control or modifier | host-cycle update, no body read |
-| Wake arithmetic on a display frame | name the state in `engine(following:)` or `engine(tracking:)`; its journey, to wake on every frame it moves | wake that engine |
+| Wake arithmetic on a display frame | name the state in `engine(following:)` or `engine(tracking:)`; in `engine(sampling:)`, to wake on every frame it moves | wake that engine |
 | Turn where one or more states are going into another value | `convert`, or `multi` for several | worked out once a write, no body read |
 | Let a continuous value make an occasional structural decision | `samples` into ordinary state, or an engine that writes only when a threshold changes | rebuild only for sampled or changed decisions |
 
@@ -628,7 +628,7 @@ the rectangle makes one journey to it. The sources stay plain data: showing
 the result opens no channel for them. What a conversion does not promise is
 `result(t) == f(source(t))` frame by frame - it never reads where a source
 stands on a frame. A value that must follow the presentation is an
-[engine following a journey](#journey-and-sampled-readings).
+[engine sampling it](#journey-and-sampled-readings).
 
 `back` says how a write into the result lands on the source, in the source's
 own type: a way back that answers anything else does not compile. It runs for
@@ -786,10 +786,6 @@ struct WidthExample: View {
 The target is ordinary state, so each changed reading rebuilds its readers. The
 reading keeps its cadence across those rebuilds, writes only when the value
 differs, and delivers the final value.
-
-`.samples($progress.journey, into: $shown, .every(.milliseconds(100)))` reads
-a state's journey instead of a view; it is the same reading, taken of the
-state's channel.
 
 A reading is of what the view shows: it is delivered once the frame it reads
 is shown, never ahead of it, and before whoever awaited the movement goes on -

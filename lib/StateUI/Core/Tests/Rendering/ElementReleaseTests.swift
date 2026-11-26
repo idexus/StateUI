@@ -257,19 +257,19 @@ final class ElementReleaseTests: XCTestCase {
         })
     }
 
-    /// A state a READING is taken of. The value's image knows the reading
-    /// weakly and the element holds it, so the reading ends with the view.
+    /// A state a READING is taken into. The element holds the reading, and the reading the state, so both end
+    /// with the view.
     func testAReadingGoesWithTheElement() {
         XCTAssertTrue(released { renders in
             let fade = State(1.0)
             let shown = State(1.0)
 
             renders.render(stack([
-                Held { _ = shown.wrappedValue }
-                    .samples(fade.projectedValue.journey, into: shown.projectedValue, .every(.milliseconds(100)))
+                Rectangle().opacity(fade.projectedValue)
+                    .samples(\.opacity, into: shown.projectedValue, .every(.milliseconds(100)))
                     .node,
             ], id: "root"))
-            return fade.storage
+            return shown.storage
         })
     }
 

@@ -121,59 +121,6 @@ extension VisualElement {
         modified { $0.aim = aim.box }
     }
 
-    /// Copies where the host shows a state into a state of your own, at most
-    /// so many times a second.
-    ///
-    ///     @State private var fade = 1.0
-    ///     @State private var shown = 1.0
-    ///
-    ///     VStack {
-    ///         Text("\(Int(shown * 100))%")
-    ///     }
-    ///     .opacity($fade)
-    ///     .samples($fade.journey, into: $shown, .every(.milliseconds(100)))
-    ///
-    /// Reading `fade` answers where it is going, and `$fade.journey.sample` in
-    /// a body rebuilds that body on every frame; this copies some of those
-    /// frames into an ordinary state instead. It stops when the value lands,
-    /// the last one copied being where it ended. While its view stands the
-    /// reading is a consumer of the journey. The target may not be the source,
-    /// nor a state the source is derived from.
-    ///
-    /// - Parameters:
-    ///   - source: the journey to read, `$x.journey` of a `@State`.
-    ///   - target: the state to read it into, `$y`.
-    ///   - cadence: how often, at most.
-    /// - Returns: the element, with that reading asked for.
-    public func samples<Value: Walked>(
-        _ source: Journey<Value>,
-        into target: Binding<Value>,
-        _ cadence: Cadence
-    ) -> Modified {
-        modified {
-            let from = source.storage, into = target.storage
-
-            // A reading into its own source, or a state its source goes back to, would feed itself.
-            guard into !== from, from.conversion?.chain.flatMap(\.sources).contains(where: { $0 === into }) != true
-            else {
-                complain("`.samples` was asked to read `\(from.origin ?? "a state")` into itself or into a state "
-                    + "it is derived from, which would feed the reading its own writes. Read it into another "
-                    + "state, or follow the journey with an engine.")
-                return
-            }
-
-            $0.samples.append((source: JourneyConsumer(of: source), into: ObjectIdentifier(into), cadence: cadence, take: {
-                // Off the image, not the journey's own read: the element being built is no reader of it.
-                guard let now = from.image?.sample?.typed(Value.self, at: 0)?.value,
-                      StateImage.bytes(of: now.carried(in: .current))
-                        != StateImage.bytes(of: into.value.carried(in: .current))
-                else { return }
-
-                target.wrappedValue = now
-            }))
-        }
-    }
-
     /// Provides an object to this view and everything under it, resolved by
     /// type: any view below declaring `@Environment var context: MyContext`
     /// reads the nearest `MyContext` provided above it. A nearer

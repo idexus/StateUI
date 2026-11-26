@@ -176,11 +176,8 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// The curve between the poses at the axes' keyframes, where one was given.
     private var curve: (any LayoutInterpolation)?
 
-    /// States whose writes - and journeys whose frames - run the arithmetic again on the host's frames.
+    /// States whose writes run the arithmetic again on the host's frames.
     private var followed: [any FollowedState] = []
-
-    /// The journeys the layout follows, each a consumer of its channel while the layout stands.
-    private var consumed: [JourneyConsumer] = []
 
     /// What is drawn over each view at its placement's `shade`, if anything.
     private var mask: Node?
@@ -395,32 +392,6 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     public func following<each Value>(_ states: repeat Binding<each Value>) -> Self {
         var copy = self
         for state in repeat each states { copy.followed.append(state.followed) }
-        return copy
-    }
-
-    /// Journeys the arithmetic samples beside the room and the parameters: a frame of one runs it again, and the
-    /// views land where it says.
-    ///
-    ///     .following($tilt.journey)
-    ///
-    /// Following `$tilt` runs the arithmetic at a write of where the state is going; following `$tilt.journey`
-    /// runs it at every frame of the way there. While the layout stands it is a consumer of each journey: the host
-    /// carries the state for it though no property shows it, so `$tilt.journey.sample` answers in the arithmetic.
-    ///
-    /// - Parameters:
-    ///   - first: a journey whose sample the arithmetic reads.
-    ///   - more: any others.
-    /// - Returns: the layout, following them.
-    public func following<First: Walked, each More: Walked>(
-        _ first: Journey<First>, _ more: repeat Journey<each More>
-    ) -> Self {
-        var copy = self
-        copy.followed.append(first.storage.presentation)
-        copy.consumed.append(JourneyConsumer(of: first))
-        for journey in repeat each more {
-            copy.followed.append(journey.storage.presentation)
-            copy.consumed.append(JourneyConsumer(of: journey))
-        }
         return copy
     }
 
@@ -688,7 +659,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         // said, the parameters, a state the arithmetic follows. A frame of the parameters' way wakes nothing here:
         // the host asks the program where they stand in its own frame.
         // Design: docs/design/core/layout-program.md#what-runs-it-again
-        .engine([slot] + (run.parameters.map { [$0.followed] } ?? []) + followed, consuming: consumed, priority: 0) { [slot] _ in
+        .engine([slot] + (run.parameters.map { [$0.followed] } ?? []) + followed, priority: 0) { [slot] _ in
             run.tellNamed()
             Renderer.shared.board.stirred.append(slot.number)
             return .wait
@@ -871,7 +842,7 @@ extension MotionLayout: WalkedView {
             ("_slot", _slot), ("_lastNamed", _lastNamed), ("_room", _room), ("_numbers", _numbers),
             ("_dismissalRuns", _dismissalRuns), ("_settledRuns", _settledRuns), ("_dragRuns", _dragRuns),
             ("source", source), ("parameters", parameters as Any), ("mappings", mappings), ("declared", declared as Any), ("curve", curve as Any),
-            ("followed", followed), ("consumed", consumed), ("mask", mask as Any), ("activated", activated),
+            ("followed", followed), ("mask", mask as Any), ("activated", activated),
             ("dragged", dragged), ("dismissals", dismissals),
             ("settled", settled), ("sized", sized as Any),
             ("mirrors", mirrors),

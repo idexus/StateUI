@@ -32,7 +32,7 @@ extension State {
         var targetRevision: Int { written &+ (image?.targetRevision ?? 0) }
 
         /// What follows where the state is shown - a body that read its sample, an engine
-        /// following its journey - made at the first such read; it is no image and opens
+        /// sampling it - made at the first such read; it is no image and opens
         /// no channel.
         /// Design: docs/design/core/journeys.md#two-reader-sets
         var presentation: PresentationWatch {
@@ -50,7 +50,7 @@ extension State {
         var laneWatches: [Int: LaneWatch] = [:]
 
         /// The sample changed, came or went, or a run shows the value elsewhere: the bodies
-        /// that read it are asked and the engines following the journey have a reason to run.
+        /// that read it are asked and the engines sampling the state have a reason to run.
         func presentationMoved() {
             guard let watch = madePresentation else { return }
 

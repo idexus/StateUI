@@ -1,12 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// Readings: where the host shows a value, copied into an ordinary state at a rate an author chooses - on the
-// display's frames, by the display's time.
-// Design: docs/design/core/journeys.md#readings
+// The rate of a reading of what a view shows: taken on the display's frames, by the display's time, at most as
+// often as its author chose.
+// Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
 
-/// One reading of one journey into one target, at one rate - held by the element
-/// that asked for it, known weakly by the source and by the board.
+/// The window of one reading - held by the reading, known weakly by the board while a reading is booked.
 @MainActor
 final class Sampling {
     /// The earliest frame this reading may be taken again, in the display clock's milliseconds.
@@ -71,54 +70,4 @@ final class WeakSampling {
     weak var sampling: Sampling?
 
     init(_ sampling: Sampling) { self.sampling = sampling }
-}
-
-extension HostStorage {
-    /// Asks for a reading of this value into `target`, or hands this render's closure
-    /// to the standing one at the same rate, which keeps its window; a changed rate
-    /// is a new reading. The element keeps what this answers.
-    /// Design: docs/design/core/journeys.md#readings
-    func sample(
-        into target: ObjectIdentifier,
-        every window: Int,
-        take: @escaping @MainActor () -> Void
-    ) -> Sampling {
-        let place = samplings.firstIndex { $0.target == target }
-
-        if let place, let standing = samplings[place].held.sampling, standing.window == window {
-            standing.take = take
-            return standing
-        }
-
-        let made = Sampling(window: window, take: take)
-
-        if let place {
-            samplings[place].held = WeakSampling(made)
-        } else {
-            samplings.append((target, WeakSampling(made)))
-        }
-        return made
-    }
-
-    /// Runs every reading asked for of this value as its sample changes, on the frame at `now`; a
-    /// reading inside its window is booked with the board for the window's end.
-    func sampleTaken(at now: Double) {
-        // A reading whose element has gone is swept.
-        samplings.removeAll { $0.held.sampling == nil }
-
-        for entry in samplings {
-            guard let sampling = entry.held.sampling else { continue }
-
-            switch sampling.due(at: now) {
-            case .now:
-                sampling.take()
-
-            case .waiting:
-                break
-
-            case .waitUntil:
-                Renderer.shared.board.book(sampling)
-            }
-        }
-    }
 }

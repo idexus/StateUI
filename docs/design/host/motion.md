@@ -30,7 +30,7 @@ same speed on the same frame. A control that joins mid-animation joins at the
 value where the channel stands.
 
 The channel is its consumers' together: every control showing the state, and
-every element following its journey with no property (`HostPatch.followed`).
+every element sampling it with no property (`HostPatch.followed`).
 A state with no consumer has no channel - a value read for it is the state's
 own. When the last consumer lets go the channel goes at once, its runs with
 it, and says nothing: the core counted the same consumers and answers whoever

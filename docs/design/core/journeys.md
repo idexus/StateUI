@@ -70,7 +70,7 @@ stands with the journey.
 ## A channel's life
 
 A channel exists while the state has a consumer: a property of a live element
-showing it, an engine following its journey, or a reading of it. The core
+showing it, an engine sampling or animating it, or a hand moving it. The core
 counts them on the image (`HostStorage.consumers`); the host layer counts the
 same ones ([motion in the runtime](../host/motion.md#state-channels)).
 
@@ -247,7 +247,7 @@ goes. So an animation costs a build per frame exactly where somebody asked to
 see it move. The watch is made at the first such read; it is no image and
 keeps no channel.
 
-The same watch is what an engine following the journey compares
+The same watch is what an engine sampling the state compares
 ([what wakes an engine](cycle.md#what-wakes-an-engine)).
 
 ## Which motion
@@ -576,42 +576,42 @@ host's, said as the channel's reports
 
 ## Readings
 
-`.samples($fade.journey, into: $shown, .every(.milliseconds(100)))` copies the
-sample's value into an ordinary state at most ten times a second; the body
-reads that state under the ordinary rules. The window belongs to the reading,
-not the state: one journey may be read by two views into two states at two
-rates, taken in the order asked. A reading is a consumer of the channel while
-its element stands.
+A reading is taken at a rate its author chooses:
+`.samples(\.opacity, into: $shown, .every(.milliseconds(100)))` delivers at
+most ten times a second, and the body reads that state under the ordinary
+rules. The window belongs to the reading, not the property: one view's opacity
+read twice at two rates is two readings, taken in the order asked
+(`Sampling`).
 
 ```text
-  the sample changes   due(at: frame):  now        -> take it, the window starts here
-                                        waitUntil  -> book it with the board for the
-                                                      window's end
-                                        waiting    -> one is booked and covers this
+  a value told changes  due(at: frame):  now        -> take it, the window starts here
+                                         waitUntil  -> book it with the board for the
+                                                       window's end
+                                         waiting    -> one is booked and covers this
 ```
 
-A reading is of what the host shows: a sample that changed is noted
-(`CycleBoard.sampled`), and its readings are taken once the host says the
-frame showing it is shown (`CycleBoard.applied(at:)`, the host's
-`HostBoundary.frameApplied(at:)`) - never ahead of the view they read.
+A reading is of what the host shows: a value told is noted
+(`CycleBoard.sampled`), and taken once the host says the frame showing it is
+shown (`CycleBoard.applied(at:)`, the host's `HostBoundary.frameApplied(at:)`) -
+never ahead of the view it reads.
 
 Time is the display's: a reading is taken at the shown frame's time, and one
 booked is taken by the first frame shown at or past its time
 (`CycleBoard.book`), so the last frame of an animation arrives. A booked
 reading keeps no cycle awake: `applied` answers the earliest time one waits
 for, and the host owes one frame then and none meanwhile
-([a wake at a time](../host/runtime.md#a-wake-at-a-time)). With no sample to
+([a wake at a time](../host/runtime.md#a-wake-at-a-time)). With no value to
 deliver nothing is booked. Nothing here sleeps.
 
 The window has to survive the render the reading's own write asks for. That
 render walks the very view that asked for the reading; made afresh there, the
-window would start over. So a standing reading at the same rate is handed the
-new render's closure and kept; a changed rate is a new reading.
+window would start over. So the standing reading is handed the new render's
+closure and kept ([a reading of what a view shows](#a-reading-of-what-a-view-shows));
+a changed rate is a new reading.
 
-A reading belongs to the element that asked for it. The image and the board
-know it weakly and the element (`RenderedNode.readings`) holds it: one whose
-element left is never taken. A reading into its own source, or into a state
-its source goes back to, is refused: it would feed itself.
+A reading reads a view. Where no view's property carries a value on its way,
+an engine reads it: `.engine(sampling: $x)` is handed the channel's sample on
+each frame and writes a state of its own ([an engine's samples](#an-engines-samples)).
 
 ## A reading of what a view shows
 

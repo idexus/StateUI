@@ -5,14 +5,12 @@
 // once the frame showing it is shown, at the rate its author chose.
 // Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
 
-/// What a frame shown may have a reading to take of: a state's image, or one view's reading of a property.
+/// What a frame shown may have a reading to take of: one view's reading of a property.
 @MainActor
 protocol SampledSource: AnyObject {
     /// Takes, or books, the readings of what this holds, on the frame shown at `now`.
     func sampleTaken(at now: Double)
 }
-
-extension HostStorage: SampledSource {}
 
 /// One reading asked for with `.samples(key…)`, as the node being built says it.
 struct ReadDeclaration {

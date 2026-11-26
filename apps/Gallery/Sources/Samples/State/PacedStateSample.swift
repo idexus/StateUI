@@ -11,8 +11,12 @@ struct PacedStateSample: SampleContent, ExampleContent {
     /// the host walks the control there on its own frames.
     @State private var fade = 1.0
 
-    /// The reading the third column shows: where the value had got to when the
-    /// sample was taken. An ordinary state, so an ordinary get reads it.
+    /// The reading the second block shows on every frame: where its swatch
+    /// stands. An ordinary state, so an ordinary get reads it.
+    @State private var atFrame = 1.0
+
+    /// The reading the third block shows: where its swatch stood when the
+    /// reading was taken, at most ten times a second.
     @State private var shown = 1.0
 
     /// Whether the view taking the samples stands, and how many it has taken.
@@ -37,15 +41,18 @@ struct PacedStateSample: SampleContent, ExampleContent {
             .padding(14)
             .background(Palette.well)
 
-            // THE JOURNEY. This closure reads the sample - where the host shows
-            // the value - and the host says that every frame it moves, so it is
+            // A READING ON EVERY FRAME. Its swatch shows the value, and the
+            // reading of it lands in a state this closure reads - the host says
+            // where the swatch stands every frame it moves, so the closure is
             // built again on every one of them, printing a number that moves
             // because the value does.
             VStack {
                 DebugInfoLabel()
 
-                Text("at \(Int(($fade.journey.sample?.value ?? fade) * 100))%")
+                Text("at \(Int(atFrame * 100))%")
                     .fontSize(17)
+
+                swatch.samples(\.opacity, into: $atFrame)
             }
             .spacing(4)
             .padding(14)
@@ -60,11 +67,12 @@ struct PacedStateSample: SampleContent, ExampleContent {
 
                     Text("at \(Int(shown * 100))%")
                         .fontSize(17)
+
+                    swatch.samples(\.opacity, into: $shown, .every(.milliseconds(100)))
                 }
                 .spacing(4)
                 .padding(14)
                 .background(Palette.well)
-                .samples($fade.journey, into: $shown, .every(.milliseconds(100)))
             }
 
             // The count reads the samples in a closure of its own, so a sample
@@ -100,6 +108,14 @@ struct PacedStateSample: SampleContent, ExampleContent {
         }
         .spacing(12)
     }
+
+    /// A thin bar showing the value: what a reading reads.
+    private var swatch: Rectangle {
+        Rectangle()
+            .fill(Palette.accent)
+            .height(4)
+            .opacity($fade)
+    }
     // listing: end
 
     var notes: (any View)? {
@@ -121,12 +137,12 @@ struct PacedStateSample: SampleContent, ExampleContent {
             Text("A state is at its value the moment it is written. `move(to:)` puts "
                 + "the destination on the state at once and the host walks the control "
                 + "there - which is what lets the box travel without a single render. "
-                + "`fade` is that destination; `$fade.journey.sample` says where the box "
-                + "has got to.")
+                + "`fade` is that destination; a reading of a view showing it - "
+                + "`.samples(\\.opacity, into: $shown)` - says where it has got to.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("A read of the journey's sample is a build per frame. The host says where the "
+            Text("A reading on every frame is a build per frame. The host says where the "
                 + "value is on every frame it moves, and a closure that prints it asks to "
                 + "see every one of them. A closure that prints `fade` alone is built once "
                 + "per write, the destination never moving in between. That is the honest "
@@ -139,8 +155,8 @@ struct PacedStateSample: SampleContent, ExampleContent {
                 + "because a reading writes only what changed and the host stops sending "
                 + "the moment the value lands. Reach for a converter where the value is "
                 + "only shown, since it costs no render at all; a reading where it decides "
-                + "which views there are while it travels; the journey itself where every "
-                + "frame matters and the closure is small.")
+                + "which views there are while it travels; an engine sampling the state "
+                + "where every frame matters and no body need be built.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

@@ -22,11 +22,10 @@ final class FrameOrderCycleTests: XCTestCase {
     private let presenter = Presenting()
     private let hand = Hand()
 
-    private func mounted(sampling: Bool = true, with extra: Extra? = nil) -> (runtime: HostRuntime, model: Model) {
+    private func mounted(with extra: Extra? = nil) -> (runtime: HostRuntime, model: Model) {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
         let model = Model()
-        model.sampling = sampling
         model.extra = extra
         held = model
         Renderer.shared.setApplication(OrderApplication())
@@ -64,12 +63,7 @@ final class FrameOrderCycleTests: XCTestCase {
     /// the same frame shows, never of the frame before. And the frame is the display's: what its channels answer
     /// the engine's write asks for no cycle, so a turn before the next frame works nothing out.
     func testAFramesEngineRunsBeforeItIsPresentedAndItsReadingsAfter() throws {
-        // The engine handed its samples, and the one following the journey and reading the sample itself.
-        for sampling in [true, false] { try frameOrder(sampling: sampling) }
-    }
-
-    private func frameOrder(sampling: Bool) throws {
-        let (runtime, model) = mounted(sampling: sampling)
+        let (runtime, model) = mounted()
         model.said.removeAll()
 
         model.level = 1
@@ -426,9 +420,6 @@ private final class Model {
     @State var scrolled = Point(x: 0, y: 0)
     @State var snap = 0.0
 
-    /// Whether the engine observing the level is handed its sample, or follows the journey and reads it.
-    var sampling = true
-
     /// What else the page holds.
     var extra: Extra?
     var said: [Said] = []
@@ -460,14 +451,10 @@ private struct OrderPage: View {
                 if model.shade != next { model.shade = next }
                 if model.extra == .chased || model.extra == .chasing, model.chased != level { model.chased = level }
             }
-            (model.sampling
-                ? shade.engine(sampling: model.$level, priority: OrderPage.observerPriority) { _, level in
+            shade.engine(sampling: model.$level, priority: OrderPage.observerPriority) { _, level in
                     work(level.value)
                     return .wait
                 }
-                : shade.engine(following: model.$level.journey, priority: OrderPage.observerPriority) { _ in
-                    if let sample = model.$level.journey.sample { work(sample.value) }
-                })
                 .samples(\.opacity) { model.said.append(Said(what: .readShade, value: $0)) }
                 .id("shade")
             // A second engine, sampling what the first wrote.

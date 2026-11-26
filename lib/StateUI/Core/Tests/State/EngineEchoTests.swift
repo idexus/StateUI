@@ -138,7 +138,7 @@ final class EngineEchoTests: XCTestCase {
         renders.render(VStack {
             Slider(orbit.projectedValue.zoom)
             Text("zoom").engine(following: trigger.projectedValue, priority: 0) { _ in orbit.wrappedValue.zoom = 2 }
-            Text("turn").engine(tracking: orbit.projectedValue.journey, priority: 1) { _ in
+            Text("turn").engine(sampling: orbit.projectedValue, priority: 1) { _, _ in
                 if turns {
                     turns = false
                     orbit.wrappedValue.turn = 1
@@ -323,13 +323,13 @@ final class EngineEchoTests: XCTestCase {
         _ = renders
     }
 
-    /// A WIDE STATE'S ANSWER THAT CARRIES ANOTHER ENGINE'S NUMBER wakes the writer following the whole journey.
+    /// A WIDE STATE'S ANSWER THAT CARRIES ANOTHER ENGINE'S NUMBER wakes the writer sampling the whole state.
     func testAWideStatesAnswerIsNobodysEcho() {
         let (wide, trigger) = (State(wrappedValue: Wide()), State(wrappedValue: 0.0))
         var writes = false
         let renders = Renders()
         renders.render(VStack {
-            Text("last").engine(tracking: wide.projectedValue.journey, priority: 0) { _ in
+            Text("last").engine(sampling: wide.projectedValue, priority: 0) { _, _ in
                 if writes {
                     writes = false
                     wide.wrappedValue[31] = 1
@@ -357,12 +357,12 @@ final class EngineEchoTests: XCTestCase {
     }
 
     /// A WIDE STATE'S OWN LANDING LEAVES ITS WRITER ASLEEP when the written axis has a distinct bit.
-    func testAnEngineFollowingAWideJourneySleepsThroughItsOwnLanding() {
+    func testAnEngineSamplingAWideStateSleepsThroughItsOwnLanding() {
         let wide = State(wrappedValue: Wide())
         let still = wide.wrappedValue.numbers
         var runs = 0
         let renders = Renders()
-        renders.render(Text("next").engine(tracking: wide.projectedValue.journey) { _ in
+        renders.render(Text("next").engine(sampling: wide.projectedValue) { _, _ in
             runs += 1
             wide.wrappedValue[0] += 1
             return .wait

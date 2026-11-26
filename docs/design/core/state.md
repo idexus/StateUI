@@ -458,8 +458,7 @@ While a state has no consumer - before the first element shows it, and again
 after the last one leaves - nothing animates it: it has a value and a motion,
 no sample and no speed. A state's number stays once issued, so what counts is
 its consumers: the differ counts every property of a live element driven by
-it, every engine following its journey and every reading of it
-(`HostStorage.consumers`), one more as each is described, one fewer as it goes
+it and every engine sampling it (`HostStorage.consumers`), one more as each is described, one fewer as it goes
 or its element leaves. With none, a write puts the value at the destination as
 well, standing still, so a view described later shows it from its first frame,
 and a move answers `.notStarted(.noReceiver)`. A state an engine animates

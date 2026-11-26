@@ -40,7 +40,7 @@ and this table maps the two.
 | reader (of a state) | dependent, subscriber | the body or content that read a state and is rebuilt when it changes |
 | binding twin | binding overload | the `Binding` form of a value modifier |
 | driven property | bound property | a control property that reads a state the host carries |
-| follow (`following:`) | depend on, subscribe to | what wakes an engine: a write to a state it follows, or a frame of a journey it follows |
+| follow (`following:`) | depend on, subscribe to | what wakes an engine: a write to a state it follows, or a changed sample of a state it samples (`engine(sampling:)`) |
 | track (`tracking:`) | follow continuously | an engine that follows and keeps running on the next cycles while it answers `.again` |
 | conversion (`convert`) | derived binding | a binding whose destination is worked out from other states' destinations, with a way back where one is given |
 | way back (`back:`) | inverse mapping | what a write into a conversion's result writes to its sources |
@@ -106,7 +106,7 @@ and this table maps the two.
 | movement, run (`MotionRun`) | animation handle | one `move(to:)`, awaited for its result |
 | result (`MotionResult`) | completion status | the one way a movement ended: reached, superseded, stopped, detached, not started |
 | key (`PresentationKeys`, `SampleKey`) | property reference | the name a view's property is read by as the host shows it, with the type of its value: `\.width` |
-| consumer (of a state channel) | subscriber | what keeps a state's channel alive: a property showing the state, an engine following its journey, a reading |
+| consumer (of a state channel) | subscriber | what keeps a state's channel alive: a property showing the state, an engine sampling or animating it, a hand moving it |
 | animation (`Animation`) | animation | one running animation of one value |
 | animator (`Animator`), advance | animator, advance a frame | the one place a runtime advances every animation |
 | lane | component | one number of an animated value: x of a point, red of a color |

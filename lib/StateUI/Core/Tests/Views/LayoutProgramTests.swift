@@ -184,49 +184,33 @@ final class LayoutProgramTests: XCTestCase {
         var views = 0
     }
 
-    /// A layout whose arithmetic samples `tilt`'s journey, and follows it.
-    private func tilted(_ tilt: State<Double>, _ read: Read) -> Node {
-        MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
-            read.views += 1
-            return Text("card")
-        } placements: { _, _ in
-            let sample = tilt.projectedValue.journey.sample
-            read.samples.append(sample?.value)
-            return [Placement(Rect(x: sample?.value ?? 0, y: 0, width: 10, height: 10))]
+    /// A layout placing its card where `tilt` stands: an engine sampling the tilt writes where it stands into
+    /// `stands`, which the arithmetic follows.
+    private func tilted(_ tilt: State<Double>, _ stands: State<Double>, _ read: Read) -> Node {
+        ZStack {
+            Text("tilt").engine(sampling: tilt.projectedValue) { _, sample in
+                stands.wrappedValue = sample.value
+                return .wait
+            }
+            MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+                read.views += 1
+                return Text("card")
+            } placements: { _, _ in
+                read.samples.append(stands.wrappedValue)
+                return [Placement(Rect(x: stands.wrappedValue, y: 0, width: 10, height: 10))]
+            }
+            .following(stands.projectedValue)
         }
-        .following(tilt.projectedValue.journey)
         .node
     }
 
-    /// A LAYOUT FOLLOWING A JOURNEY IS A CONSUMER of the state's channel while it stands: the host is told to
-    /// carry the state though no property shows it, and lets it go with the layout.
-    func testALayoutFollowingAJourneyIsAConsumer() throws {
-        let tilt = State(wrappedValue: 0.0)
-        let renders = Renders()
-
-        let layout = tilted(tilt, Read())
-        let mounted = renders.render(ZStack { BuiltViews(nodes: [layout]) }.id("root").node)
-        let image = try XCTUnwrap(tilt.storage.image)
-
-        XCTAssertEqual(image.consumers, 1)
-        XCTAssertTrue(image.hasChannel)
-        XCTAssertTrue(
-            mounted.subtree.contains { patch in
-                if case .replace(let followed)? = patch.followed { return followed.contains { $0.state == tilt.number } }
-                return false
-            }, "the host is told the layout follows the state")
-
-        renders.render(ZStack {}.id("root").node)
-        XCTAssertEqual(image.consumers, 0)
-        XCTAssertFalse(image.hasChannel, "the layout gone, the channel went with its last consumer")
-    }
-
-    /// A FRAME OF THE JOURNEY WAKES THE PROGRAM ALONE: the arithmetic runs again and reads the frame's sample, no
-    /// view is built; where the state is going, written, is no frame and runs nothing.
-    func testAFrameOfAFollowedJourneyRunsTheArithmeticAlone() throws {
-        let tilt = State(wrappedValue: 0.0)
+    /// A FRAME OF A STATE ON ITS WAY RUNS THE ARITHMETIC ON THAT FRAME, through an engine sampling it: the engine
+    /// writes where the state stands, the layout follows that write, and no view is built; where the state is
+    /// going, written, is no frame and runs nothing.
+    func testAFrameOfASampledStateRunsTheArithmeticOnThatFrame() throws {
+        let (tilt, stands) = (State(wrappedValue: 0.0), State(wrappedValue: 0.0))
         let read = Read()
-        let (_, _) = bench.laid(Renders(), { tilted(tilt, read) })
+        let (_, _) = bench.laid(Renders(), { tilted(tilt, stands, read) })
         let (ran, built) = (read.samples.count, read.views)
 
         tilt.wrappedValue = 40

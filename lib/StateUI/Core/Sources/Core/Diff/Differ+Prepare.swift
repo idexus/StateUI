@@ -72,14 +72,6 @@ extension Differ {
             node.aim?.declaration = declaration
         }
 
-        // The same for a reading written on that root.
-        for reading in node.samples {
-            guard let image = reading.source.image() else { continue }
-
-            pass.readings.append(image.sample(into: reading.into, every: reading.cadence.window, take: reading.take))
-            pass.consumers.append(reading.source)
-        }
-
         // What the element reads of a state it was handed - a picker's place, a tab, a stack's pages - read here, so
         // the element is that state's reader, never the body that wrote it.
         // Design: docs/design/core/invalidation.md#an-element-reads-what-it-was-handed
@@ -242,7 +234,7 @@ extension Differ {
             complain("An engine was handed a state that has no channel: the host writes it itself, as a feed. "
                 + "No sample of it ever comes.")
         }
-        for consumer in node.engines.flatMap(\.consumes) + pass.consumers + held {
+        for consumer in node.engines.flatMap(\.consumes) + held {
             guard let state = consumer.image() else { continue }
 
             if state.door == nil { state.door = .property }

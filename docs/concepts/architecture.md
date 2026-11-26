@@ -213,7 +213,7 @@ flowchart TD
     N["Native input"] -->|"the user's report"| S
     N -->|"the hand over a layout"| L
     H --> P["A control's property"]
-    H --> E["Engines and readings following a journey"]
+    H --> E["Engines sampling a state"]
     E -->|"write a state"| S
     H --> L["A layout: its parameters, its room, its views' measures"]
     L --> G["Each child's place: where it goes"]
@@ -228,7 +228,7 @@ between, to the channel, and from the channel to whatever shows the value -
 a property, a layout's parameters. A layout says where each child goes, and
 the child's body, or the layout's motion, how it comes there. Three things
 come back up, each a write of a state like any other: what the user did to a
-control, what an engine or a reading following a journey chose to write, and
+control, what an engine sampling a state chose to write, and
 where a view stands, read by its key into a state. A frame of a state's
 animation never comes back as a write of that state.
 
@@ -243,7 +243,7 @@ them:
 | One sample | A state has one channel, and every control showing the state draws the same sample of it. |
 | Nothing starts by being named | Making a binding, taking `$x.journey` or declaring a conversion starts no channel and no clock. A channel lives while something shows or follows the state. |
 | Destinations in, a destination out | A conversion reads where its sources are going and nothing else: never where they stand, how fast they go, or their motion. |
-| Watching changes nothing | Reading where a value stands - an engine following a journey, a reading, a body reading the sample - is said outright and never alters the movement it watches. Reading where a view stands is the same: a frame read at either [stage](../interface/layout.md#frame-readings) changes no motion of the view or of the views around it. |
+| Watching changes nothing | Reading where a value stands - an engine sampling it, a reading, a body reading the sample - is said outright and never alters the movement it watches. Reading where a view stands is the same: a frame read at either [stage](../interface/layout.md#frame-readings) changes no motion of the view or of the views around it. |
 | One way onto a place | A layout says where a view goes; the view's [body](../interface/layout.md#how-children-come-onto-their-places), or the layout's motion, says how it comes there. Nothing else moves that place: no second animation runs beside a body. |
 | One result | Every movement ends exactly once, with one result, and a movement begun earlier never answers for one begun later. |
 | One clock | Every movement runs on the display's one clock, under one rule for a user who asks for less motion. |
@@ -353,7 +353,7 @@ declared with `.engine(following:)` runs on the display cycle after what it
 follows changed - once, however many changes came - and once after each
 render that describes its view; one declared with `.engine(tracking:)` answers
 `.again` while it needs another frame, or `.wait` until then. Following `$x`
-wakes it on a write of the destination; following `$x.journey` wakes it on a
+wakes it on a write of the destination; `.engine(sampling: $x)` wakes it on a
 frame of where the host shows the value.
 
 An engine mounted with `.engine(animating:)` takes the walk of a state over

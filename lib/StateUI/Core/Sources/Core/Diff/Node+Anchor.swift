@@ -102,7 +102,6 @@ extension Node {
         hostEvents += written.hostEvents
         engines += written.engines
         reads += written.reads
-        samples += written.samples
         describedReads += written.describedReads
         controlStates += written.controlStates
         controlStateListeners += written.controlStateListeners

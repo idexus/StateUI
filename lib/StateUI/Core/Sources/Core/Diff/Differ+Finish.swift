@@ -24,7 +24,6 @@ extension Differ {
             watched: node.watches.map(\.value),
             engines: pass.engines,
             driven: pass.driven,
-            readings: pass.readings,
             derived: pass.derived,
             children: children
         )

@@ -112,8 +112,8 @@ the host. The state a value moves is carried as a journey from there on, and
 the view is a consumer of its channel while it stands
 ([a channel's life](../core/journeys.md#a-channels-life)) - unless the view
 already wears the state as a property, which is its consumer - so a hand
-moves a state nothing draws, and an engine following its journey reads the
-hand's place frame by frame.
+moves a state nothing draws, and an engine sampling it reads the hand's
+place frame by frame.
 
 The hand moves one number, `value(_:input:)`: a `Double` state, or a field of
 a `LayoutParameters` state that its `axes` list - `$table.zoom` is then the

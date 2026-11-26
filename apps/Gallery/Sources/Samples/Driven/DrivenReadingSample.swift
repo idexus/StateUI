@@ -99,7 +99,7 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("One state, two readings. `width` is 300 the instant Grow is "
-                + "pressed; `$width.journey.sample` is what the bar is actually showing this "
+                + "pressed; the sample the engine is handed is what the bar is actually showing this "
                 + "frame. The gray bar under the caption is the distance between them, "
                 + "widest at the start and nought on arrival.")
                 .fontSize(12)
@@ -110,8 +110,8 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
                 + "whenever the sample changes and is handed `destination` and `value`, "
                 + "both of one frame. Nothing on this page reads `width` in a body, "
                 + "so a 1600ms journey costs no renders at all: a body printing `width` "
-                + "would be built once per press, and one printing "
-                + "`$width.journey.sample` once per frame.")
+                + "would be built once per press, and one printing a reading of the bar's "
+                + "`\\.width` once per frame.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

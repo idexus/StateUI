@@ -39,14 +39,14 @@ public struct Journey<Value: Walked> {
     /// nil where nothing shows the state.
     ///
     ///     Text($caption)
-    ///         .engine(following: $fade.journey) { _ in
-    ///             guard let sample = $fade.journey.sample else { return }
-    ///             caption = "\(Int(sample.value * 100))%"
+    ///         .engine(sampling: $fade) { _, fade in
+    ///             caption = "\(Int(fade.value * 100))%"
+    ///             return .wait
     ///         }
     ///
     /// Reading it starts nothing. Read in a body, it rebuilds the body on
     /// every frame the value moves, and as the state comes to be shown or
-    /// stops being; an engine following the journey reads it with no build.
+    /// stops being; an engine sampling the state is handed it with no build.
     /// Design: docs/design/core/journeys.md#the-sample
     public var sample: JourneySample<Value>? {
         let watch = storage.presentation

@@ -169,10 +169,6 @@ final class RenderedNode {
     /// Design: docs/design/core/journeys.md#the-graph-of-destinations
     var conversions: [Conversion] = []
 
-    /// The readings `.samples` asked for here, held - which is how long one lives.
-    /// Design: docs/design/core/journeys.md#readings
-    let readings: [Sampling]
-
     /// The derived states its builds made or found - its conversions' - which it holds while it stands.
     /// Design: docs/design/core/journeys.md#conversions
     let derived: [AnyObject]
@@ -216,7 +212,6 @@ final class RenderedNode {
         watched: [Any] = [],
         engines: [Int] = [],
         driven: [Prop: StateEntry] = [:],
-        readings: [Sampling] = [],
         derived: [AnyObject] = [],
         children: [RenderedNode]
     ) {
@@ -232,7 +227,6 @@ final class RenderedNode {
         self.watched = watched
         self.engines = engines
         self.driven = driven
-        self.readings = readings
         self.derived = derived
         self.id = id
         self.type = type

@@ -31,7 +31,7 @@ A number a hand holds lives in its state's channel
 ([motion.md](motion.md#a-lane-a-hand-holds)): its lane stands where the
 hand holds it, with no speed, and is bound for where it would rest let go
 there. So the value under the hand is the journey's sample - what a layout's
-arithmetic, an engine following the journey and every control wearing the
+arithmetic, an engine sampling the state and every control wearing the
 state read alike - and the state's own value is the rest: with snaps, the
 snap nearest, written only as the hand passes halfway between two; with
 none, the value itself inside its range, written as the hand moves, as a

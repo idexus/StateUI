@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The reader key of the bodies that read a state's sample, and what an engine following its journey compares.
+/// The reader key of the bodies that read a state's sample, and what an engine sampling the state compares.
 /// Design: docs/design/core/journeys.md#two-reader-sets
 @MainActor
 final class PresentationWatch: FollowedState, NamedState {

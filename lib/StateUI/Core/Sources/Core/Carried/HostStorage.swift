@@ -32,10 +32,6 @@ final class HostStorage: NamedState {
     /// The waiters of the movements sent on this image that may still wait.
     var waiters: [Int] = []
 
-    /// The readings asked for of this value, in the order asked, each known weakly with its target.
-    /// Design: docs/design/core/journeys.md#readings
-    var samplings: [(target: ObjectIdentifier, held: WeakSampling)] = []
-
     /// How many times the value was written, equal bytes included - what an engine following the state compares.
     /// On a journey's image a write is one of its destination: a frame of where it stands moves the sample instead.
     /// Design: docs/design/core/cycle.md#what-wakes-an-engine
@@ -129,8 +125,6 @@ final class HostStorage: NamedState {
 
         self.sample = sample
         presented?()
-        // A reading is of what the host shows: taken once the frame that shows this sample is.
-        if !samplings.isEmpty { Renderer.shared.board.sampled(self) }
     }
 
     /// Settles the channel after a walk: opened with a first consumer, a new generation; closed with the last one

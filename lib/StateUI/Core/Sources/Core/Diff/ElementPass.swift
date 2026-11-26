@@ -50,10 +50,6 @@ final class ElementPass {
 
     var ownReads: Set<ObjectIdentifier> = []
 
-    var readings: [Sampling] = []
-
-    /// The journeys its readings read: each a consumer of its state's channel.
-    var consumers: [JourneyConsumer] = []
     var reads: Set<ObjectIdentifier> = []
     var derived: [AnyObject] = []
 

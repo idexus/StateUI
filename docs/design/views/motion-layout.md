@@ -91,9 +91,9 @@ again and its arithmetic with it - and the change travels ([a change where the
 parameters stand](#a-change-where-the-parameters-stand)); a state the arithmetic reads
 that moves on the host's frames - a finger's - is named in `following(_:)`
 instead, or its writes ask nothing. `following($x)` has the arithmetic asked
-at a write of where the state is going; `following($x.journey)` at every
-frame of the way there, the layout a consumer of the state's channel so
-`$x.journey.sample` answers in the arithmetic.
+at a write of where the state is going; what it needs of a state on its way
+an engine works out first - `.engine(sampling: $x)` writing a state the
+layout follows.
 
 ## Measuring a view
 

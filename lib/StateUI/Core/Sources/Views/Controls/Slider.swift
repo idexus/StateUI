@@ -35,8 +35,9 @@ public struct Slider: ElementView, TintElement, FocusElement, PressElement, Rang
     ///     Slider($volume)
     ///
     /// An assignment (`volume = 1`) animates the thumb there under the
-    /// state's motion; `$volume.journey.sample` reads where the thumb is, and
-    /// `try await $volume.journey.move(to: 1).result()` waits for the arrival.
+    /// state's law; `.samples(\.value) { … }` reads where the thumb is, and
+    /// `try await $volume.motionChannel?.move(to: 1).result()` waits for the
+    /// arrival.
     public init(_ state: Binding<Double>) {
         self = Slider().value(state)
     }

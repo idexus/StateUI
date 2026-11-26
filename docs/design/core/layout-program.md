@@ -59,10 +59,9 @@ The arithmetic runs where the host asks it, and writes nothing. What the
 cycle does is say when to ask: the layout declares an entry beside its
 program, which follows the slot - whose stamp a room the host said moves,
 and a measure said again to a layout that measured - the parameters'
-state, and every state and journey named in `following(_:)`. A journey
-followed makes the layout a consumer of its channel while it stands
-([a channel's life](journeys.md#a-channels-life)), so the arithmetic reads
-the frame's sample of it. A run of the entry tells a named target
+state, and every state named in `following(_:)` - what an engine sampling a
+state on its way wrote, where the arithmetic needs where it stands
+([an engine's samples](journeys.md#an-engines-samples)). A run of the entry tells a named target
 ([a target named](../views/motion-layout.md#a-target-named)) and names the
 slot in the cycle's answer (`HostCycle.stirred`); it never answers
 `.again`.

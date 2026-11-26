@@ -79,15 +79,6 @@ extension Differ {
         // An aim takes where this element stands (Aim.swift).
         pass.written?.attach(standing, walk: walkStamp)
 
-        // The readings asked for here, keyed by their target and held by this element
-        // (Sampling.swift).
-        for reading in node.samples {
-            guard let image = reading.source.image() else { continue }
-
-            pass.readings.append(image.sample(into: reading.into, every: reading.cadence.window, take: reading.take))
-            pass.consumers.append(reading.source)
-        }
-
         // What `.environment()` provided here joins the scope before anything below
         // resolves; the count is kept for the clean walk.
         pass.pushed = node.environments.count
@@ -485,7 +476,6 @@ extension Differ {
             node.motion == kept.motion,
             node.children.isEmpty, kept.children.isEmpty,
             node.engines.isEmpty, kept.engines.isEmpty,
-            node.samples.isEmpty, kept.samples.isEmpty,
             node.reads.isEmpty, kept.reads.isEmpty,
             Set(node.events.keys) == Set(kept.events.keys),
             node.watches.count == kept.watches.count,

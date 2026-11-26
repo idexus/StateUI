@@ -232,11 +232,11 @@ followed, or read in the body and handed over as a local.
 
 What is named says which change wakes it. `$x` names the state: a write of its
 destination, an equal one included, and never a frame of where the host shows
-it. `$x.journey` names where it is shown: a sample that changed, came or went
-(the state's `PresentationWatch`), and never a destination written. An engine
-following a journey is a consumer of the state's channel while its element
-stands (journeys.md, a channel's life), and every sample it reads in one run
-is of one frame.
+it. `.engine(sampling: $x)` follows where it is shown: a sample that changed,
+came or went (the state's `PresentationWatch`), and never a destination
+written. An engine sampling a state is a consumer of the state's channel while
+its element stands (journeys.md, a channel's life), and every sample it is
+handed in one run is of one frame.
 
 An engine's own write to a state it follows is no reason either: where
 everything it follows stands is noted after the run (`EngineEntry.ran`), so

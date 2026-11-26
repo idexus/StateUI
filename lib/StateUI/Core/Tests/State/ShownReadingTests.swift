@@ -119,6 +119,18 @@ final class ShownReadingTests: XCTestCase {
         XCTAssertEqual(model.paced, [130, 170], "what stands as the window ends")
     }
 
+    /// TWO READINGS OF ONE PROPERTY ARE TWO, each with its own window: the one with no cadence takes every value
+    /// shown, the paced one the first and then what stands as its window ends.
+    func testTwoReadingsOfOnePropertyKeepTheirOwnWindows() throws {
+        try shown(.number(130), of: width, on: "panel", at: 10)
+        try shown(.number(150), of: width, on: "panel", at: 26)
+
+        XCTAssertEqual(model.shownWidth, 150, "every value shown")
+        XCTAssertEqual(model.paced, [130], "the paced one inside its window")
+        HostBoundary.frameApplied(at: 110)
+        XCTAssertEqual(model.paced, [130, 150], "and what stands as it ends")
+    }
+
     /// A VIEW THAT LEFT IS READ NO MORE: what the host says of it afterwards reaches nobody.
     func testAViewThatLeftIsReadNoMore() throws {
         let at = try place("panel")
