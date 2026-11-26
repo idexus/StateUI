@@ -42,6 +42,7 @@ final class GTKElement: NativeElement {
         switch (type, property) {
         case (_, .opacity): view.map { .number($0.opacity) }
         case (.slider, .value): (view as? GTKSliderView).map { .number($0.value) }
+        case (.stepper, .value): (view as? GTKStepperView).map { .number($0.value) }
         case (_, .scrollOffset): (view as? GTKScrollView).map { $0.offset.propValue }
         default: nil
         }

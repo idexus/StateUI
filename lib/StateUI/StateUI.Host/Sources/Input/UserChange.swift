@@ -58,12 +58,17 @@ extension MountedElement {
     }
 
     /// The user moved the scroller from `old` to `new`, as the display's frame saw it: onto its state, as one
-    /// user's transaction.
+    /// user's transaction. Where its offset is read by key the readings are told there, so a rest said after the
+    /// move in the same frame is heard with the last reading taken.
+    /// Design: docs/design/host/runtime.md#what-a-view-shows-read
     public func reportScrolled(from old: Point, to new: Point, in runtime: HostRuntime) {
         guard lifecycle == .active else { return }
         runtime.performUserTransaction {
             if old != new, let binding = driven[.scrollOffset] {
                 runtime.take([new.x, new.y], through: binding)
+            }
+            if old != new, tree?.shownReads.reads(.scrollOffset, of: self) == true {
+                runtime.displayCycle.tellReadings()
             }
         }
     }

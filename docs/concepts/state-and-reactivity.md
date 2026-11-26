@@ -774,7 +774,9 @@ struct WidthExample: View {
 | `into:` a state | the state holds the last value read, and lands there: a view showing that state does not travel to it |
 | `into:` another state, or at another cadence | begins again: the state named now is handed what the view shows, and what waited for the one named before is let go |
 | of a view that comes to show nothing of the property - a width left to the layout | delivers nothing, lets go of what waited, and a state read into keeps its last value |
-| of a control the platform limits | reads what the control shows - a scroller sent past its end reads its end, while the state keeps where it was sent |
+| of a control the platform limits | reads what the control shows - a scroller sent past its end reads its end, a slider or a stepper written past its range its end - while the state keeps where it was sent |
+| of a control no state carries - `Slider(0.4)`, a scroller with no `.scrollOffset($offset)` | reads where the user's hand left it |
+| of a scroller coming to rest | is taken before `.onScrollStopped` is heard, so the handler of the rest finds the last offset read |
 | of a view's frame, `\.layoutFrame` or `\.presentationFrame` | reads where its layout puts it, or the rectangle around what is drawn of it; `\.layoutFrame.width` is one number of it, delivered as that number changes ([frame readings](../interface/layout.md#frame-readings)) |
 | into the state that moves the property, one that state is worked out of, or a conversion's result | is said and reads nothing: it would feed itself, or need the conversion's way back |
 | of a property the platform does not show on that view | is said and reads nothing |

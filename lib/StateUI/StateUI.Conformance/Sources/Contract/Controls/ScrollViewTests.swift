@@ -214,6 +214,38 @@
 
                 s.expect(offset.wrappedValue, Point(x: 300, y: 0))
             },
+            ConformanceCase("aUsersScrollWithNoStateIsReadBeforeItsRestIsHeard", proves: [
+                Covered(ScrollViewContract.scrollOffset), Covered(ScrollViewContract.scrollStopped),
+            ]) { s in
+                let clock = TestClock()
+                let (shown, atRest) = (Received<Point>(), Received<Point>())
+                s.start(clock: clock) {
+                    VStack {
+                        ScrollView {
+                            Rectangle()
+                                .fill(.red)
+                                .height(2000)
+                        }
+                            // No state carries the offset: it is the scroller's own, read by its key.
+                            .samples(\.scrollOffset) { shown.values.append($0) }
+                            .onScrollStopped { atRest.values.append(shown.values.last ?? Point(x: -1, y: -1)) }
+                            .width(200).height(500).id("scroller")
+                    }
+                    .horizontalAlignment(.start)
+                    .verticalAlignment(.start)
+                }
+                let scroller = try s.element("scroller")
+
+                s.settle { !shown.values.isEmpty }
+                s.expect(shown.values.last, Point(x: 0, y: 0), "a reading begins with where the scroller stands")
+
+                try s.perform(.scroll(to: Point(x: 0, y: 200)), on: scroller)
+                s.turn()
+                s.frames(of: clock, until: 400)
+
+                s.expect(shown.values.last, Point(x: 0, y: 200), "where the hand left it, which no state holds")
+                s.expect(atRest.values, [Point(x: 0, y: 200)], "its last reading was taken before its rest was heard")
+            },
             Aspects.holds(ScrollViewContract.verticalScrollIndicator, on: "ScrollView", .visible, then: .never),
             Aspects.holds(ScrollViewContract.horizontalScrollIndicator, on: "ScrollView", .visible, then: .never,
                           with: [Write(ScrollViewContract.axes, ScrollAxes.horizontal)]),

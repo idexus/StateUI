@@ -214,6 +214,26 @@
                 s.settle { (own.values.last ?? 0) > 0.7 }
                 s.expect(own.values.last ?? -1, 0.75, within: 1e-6, "where the hand left the thumb, which no state holds")
             },
+            ConformanceCase("Stepper.aValueTheControlLimitsOrTheHandSetsIsReadAsItShows", proves: [
+                Covered(RangeElementContract.value, on: StepperContract.self),
+            ]) { s in
+                let (over, own) = (Received<Double>(), Received<Double>())
+                s.start {
+                    VStack {
+                        // Past its range, the stepper stands at its end; with no state, a step is the stepper's alone.
+                        Stepper(25).minimum(0).maximum(20).step(1).samples(\.value) { over.values.append($0) }.id("over")
+                        Stepper(3).minimum(0).maximum(20).step(1).samples(\.value) { own.values.append($0) }.id("own")
+                    }
+                }
+
+                s.settle { !over.values.isEmpty && !own.values.isEmpty }
+                s.expect(over.values.last ?? -1, 20, within: 1e-9, "read where the stepper stands: at its end, not where it was sent")
+                s.expect(own.values.last ?? -1, 3, within: 1e-9, "a reading begins with the value the stepper shows")
+
+                try s.perform(.step(up: true), on: s.element("own"))
+                s.settle { (own.values.last ?? 0) > 3.5 }
+                s.expect(own.values.last ?? -1, 4, within: 1e-9, "the step the user made, which no state holds")
+            },
             ConformanceCase("Slider.aThumbOnAnAxisOfParametersIsThatAxis", proves: [
                 Covered(RangeElementContract.value, on: SliderContract.self), Covered(RangeElementContract.valueChanged, on: SliderContract.self),
             ], needs: [

@@ -120,6 +120,38 @@ final class ShownReadingCycleTests: XCTestCase {
         XCTAssertEqual(model.sizes, [12, 12, 16], "the size the description now says, read off the new element")
     }
 
+    /// A USER'S MOVE BETWEEN FRAMES IS READ ONCE: the hand's report lands on the state and is read as it is
+    /// shown, with no frame of the display between - and the frames after it repeat nothing.
+    func testAUsersMoveBetweenFramesIsReadOnce() throws {
+        let (runtime, model) = mounted()
+        let thumb = try XCTUnwrap(runtime.tree.root?.first(id: .manual("thumb")))
+        XCTAssertEqual(model.read, [0.2])
+
+        thumb.reportUserChange(.value, .valueChanged, .number(0.6), in: runtime)
+        XCTAssertEqual(model.level, 0.6, "the state took the hand's value")
+        XCTAssertEqual(model.read, [0.2, 0.6], "read as it is shown, before any frame of the display")
+
+        frame(runtime)
+        frame(runtime)
+        XCTAssertEqual(model.read, [0.2, 0.6], "the frames after it read the same value no more")
+    }
+
+    /// A SCROLLER'S REST HEARD ON THE FRAME OF ITS LAST MOVE FINDS THE READING TAKEN: the move is read as it is
+    /// said, so the handler of the rest - said after it in the same transaction - reads where the scroller stopped.
+    func testAScrollersRestFindsItsLastReadingTaken() throws {
+        let (runtime, model) = mounted(frames: false)
+        let free = try XCTUnwrap(runtime.tree.root?.first(id: .manual("free")))
+        XCTAssertEqual(model.free, [Point(x: 0, y: 0)], "the first reading: where the scroller stands")
+
+        hand.offset = Point(x: 0, y: 200)
+        runtime.performUserTransaction {
+            free.reportScrolled(from: Point(x: 0, y: 0), to: Point(x: 0, y: 200), in: runtime)
+            free.send(.scrollStopped, [], in: runtime)
+        }
+        XCTAssertEqual(model.free.last, Point(x: 0, y: 200), "where the hand left it, which no state holds")
+        XCTAssertEqual(model.atRest, [Point(x: 0, y: 200)], "the rest was heard with the last reading taken")
+    }
+
     /// A VALUE THE USER SETS ON A CONTROL NO STATE CARRIES IS READ: the thumb's place is the control's own, nothing
     /// is reported and no frame comes - the reading is told as the user's change is said.
     func testAUsersChangeOfAControlWithNoStateIsRead() throws {
@@ -168,6 +200,7 @@ final class ShownReadingCycleTests: XCTestCase {
 @MainActor
 private final class Hand {
     var value: Double?
+    var offset = Point(x: 0, y: 0)
 }
 
 /// A native half that holds a scroller's offset within its reach, as a toolkit's scroller does, and a thumb where
@@ -188,6 +221,7 @@ private final class ReachingView: NativeElement {
     func measured(width: Double?, height: Double?) -> HostChildMeasured { HostChildMeasured(size: .zero, firstBaseline: nil) }
     func standingValue(_ property: Prop) -> HostValue? {
         if property == .value, element?.id == .manual("own"), let moved = hand.value { return .number(moved) }
+        if property == .scrollOffset, element?.id == .manual("free") { return hand.offset.propValue }
         guard property == .scrollOffset, let reach, element?.type == .scrollView,
               let sent = element?.resolvedValue(.scrollOffset).flatMap(Point.init(propValue:))
         else { return nil }
@@ -223,6 +257,8 @@ private final class Model {
     var read: [Double] = []
     var sizes: [Double] = []
     var own: [Double] = []
+    var free: [Point] = []
+    var atRest: [Point] = []
     var paced: [Double] = []
 }
 
@@ -240,6 +276,7 @@ private struct ReadPage: View {
             Slider(model.$level)
                 .motionLaw(.eased(.milliseconds(160), curve: .linear), for: model.$level)
                 .samples(\.value) { model.read.append($0) }
+                .id("thumb")
             VStack { Text("Panel") }
                 .width(model.wide ? 160 : 120)
                 .motionLaw(model.law, .size)
@@ -250,6 +287,11 @@ private struct ReadPage: View {
             ScrollView { Text("Lines") }
                 .scrollOffset(model.$offset)
                 .samples(\.scrollOffset, into: model.$down)
+            // A scroller no state carries, whose rest is heard.
+            ScrollView { Text("More") }
+                .samples(\.scrollOffset) { model.free.append($0) }
+                .onScrollStopped { model.atRest.append(model.free.last ?? Point(x: -1, y: -1)) }
+                .id("free")
             // A thumb no state carries: its place is the control's own.
             Slider(0.4).samples(\.value) { model.own.append($0) }.id("own")
             // A text is made anew as it turns selectable.

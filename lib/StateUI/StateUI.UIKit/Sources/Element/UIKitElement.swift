@@ -104,7 +104,9 @@ final class UIKitElement: NativeElement {
         switch property {
         case .opacity: drawing.map { .number($0.opacity) }
         case .scrollOffset: (view as? UIKitScrollView).map { $0.toolkitStanding.propValue }
-        case .value: (view as? UIKitSliderView).map { .number(Double($0.value)) }
+        case .value:
+            (view as? UIKitSliderView).map { .number(Double($0.value)) }
+                ?? (view as? UIKitStepperView).map { .number($0.value) }
         default: nil
         }
     }

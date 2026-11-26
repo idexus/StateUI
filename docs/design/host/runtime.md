@@ -183,7 +183,9 @@ A value the user sets on a control no state carries - a slider written
 `Slider(0.4)` - is the control's own: nothing is reported and no frame comes
 to say it. Where that property is read, the readings are told as the user's
 change is carried (`MountedElement.carry`), and a turn renders what a reading
-changed.
+changed. A scroller the user moves tells its readings as the move is said
+(`reportScrolled`), inside the frame's transaction: a rest said after the move
+on the same frame is heard with the last offset read.
 
 ## A frame read by key
 

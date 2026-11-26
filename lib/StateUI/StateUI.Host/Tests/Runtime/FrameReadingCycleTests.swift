@@ -172,6 +172,26 @@ final class FrameReadingCycleTests: XCTestCase {
         XCTAssertNil(runtime.displayCycle.deadline.time)
     }
 
+    /// A READING THAT ENDS WHILE IT WAITS TAKES ITS WAKE WITH IT: what waited for its window is delivered to
+    /// nobody, and nothing is left to ask for a frame.
+    func testAWaitingReadingThatEndsLeavesNoWake() throws {
+        let (runtime, model, _) = try mounted()
+        frame(runtime)
+        stands(runtime, at: [10, 20, 140, 60, 10, 20, 10, 20])
+        XCTAssertEqual(model.paced, [100], "inside the window")
+        let wake = try XCTUnwrap(runtime.displayCycle.deadline.time, "no wake was armed for the window's end")
+
+        model.reads = false
+        runtime.pump.turn()
+        clock.time = wake
+        if runtime.displayCycle.deadline.time != nil { runtime.displayCycle.deadline.fire() }
+        frame(runtime, 0)
+
+        XCTAssertEqual(model.paced, [100], "what waited as its reading ended is delivered to nobody")
+        XCTAssertNil(runtime.displayCycle.deadline.time, "no wake stands for a reading that ended")
+        XCTAssertFalse(clock.held)
+    }
+
     /// A TRANSFORM PRESENTED IS READ ON THE FRAME THAT SHOWS IT: the rectangle around what is drawn follows the
     /// scale the frame just presented, and ends twice as wide.
     func testAPresentedTransformIsReadOnTheFrameThatShowsIt() throws {

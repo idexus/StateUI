@@ -72,7 +72,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   ```
 
   A host built on `StateUIHost` answers `NativeElement.frameReadersChanged()` with what it does as a patch is in:
-  it follows its view while the tree reads where it stands.
+  it follows its view while the tree reads where it stands. Its `standingValue(_:)` says where a scroller stands
+  within its reach and what a slider and a stepper show, which a reading of them delivers.
 - **A reading samples a journey.** `.samples($fade, into: $shown, cadence)` becomes
   `.samples($fade.journey, into: $shown, cadence)`. It is taken on the display's frames, so its pace is counted in
   the time the host animates by, and the last sample of a movement always arrives.
