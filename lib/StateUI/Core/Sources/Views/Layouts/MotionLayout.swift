@@ -137,6 +137,14 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         let own = parameters.map { ObjectIdentifier($0.storage) }
         let moving = said?.leaves ?? []
         var hands: [Hand] = []
+        // A hand measured by the view in front moves an axis of the layout's own: of any other value the layout
+        // cannot say how far that view goes, and the hand would move nothing.
+        for leaf in moving where leaf.state != own {
+            if case .hand(_, .front, _) = leaf.input.gesture {
+                complaints.append("A MotionLayout was given a hand measured by its view in front on a value that is "
+                    + "no axis of its parameters: say `.points(_:)` or `.containerLength`. The hand moves nothing of it.")
+            }
+        }
         for leaf in moving where leaf.state == own {
             guard let index = leaf.lane else { continue }
             let mapping = mappings.last { $0.stands && Parameters.axes.firstIndex(of: $0.axis) == index }
@@ -304,7 +312,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         keyframes: AxisValues? = nil,
         segments: AxisValues? = nil,
         periodic: Bool = false
-    ) -> Self {
+    ) -> Self where Parameters: LayoutParameters {
         var copy = self
         copy.mappings.removeAll { $0.axis == axis }
         copy.mappings.append(

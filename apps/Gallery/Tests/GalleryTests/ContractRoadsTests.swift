@@ -72,6 +72,10 @@ final class ContractRoadsTests: XCTestCase {
         final class Profile {
             @State var name = ""
         }
+
+        extension NoParameters {
+            var reach: Double { get { 0 } set {} }
+        }
         """
 
     /// Each road the API closes, beside the one it offers.
@@ -677,6 +681,17 @@ final class ContractRoadsTests: XCTestCase {
                 @State var turn = 0.0
                 _ = MotionLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
                     .axis(range: 0...1)
+                """),
+        Road(
+            name: "an axis of an application's own making on a layout placed by none",
+            closed: """
+                _ = MotionLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                    .axis(\\.reach, range: 0...1)
+                """,
+            open: """
+                @State var turn = 0.0
+                _ = MotionLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
+                    .axis(\\.self, range: 0...1)
                 """),
         Road(
             name: "the rest of a layout placed by none, told its parameters",

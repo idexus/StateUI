@@ -407,7 +407,12 @@ What belongs to real parameters is closed by the type, each a road
 `ContractRoadsTests` holds shut: `\.parameters` (`ParameterLayout` is the
 layout's only `where Parameters: LayoutParameters`), an axis mapped, the
 two-argument `measure`, `onSettled`, which hands the parameters at rest, and
-`parameters:` handed a `NoParameters`.
+`parameters:` handed a `NoParameters`. An axis by key path asks
+`LayoutParameters` too, so a number an application adds to `NoParameters`
+maps nothing. A hand measured by the view in front
+(`unit: .frontItem`) on a value that is no axis of the layout's own is said,
+on either kind of layout: the layout cannot say how far that view goes for
+it, and the hand would move nothing.
 
 Inside, the roads a walked value has are reached through `WalkedBinding`,
 which `Binding` is where its value is walked: the layout's own code is

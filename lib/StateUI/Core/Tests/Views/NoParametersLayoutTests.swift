@@ -96,6 +96,18 @@ final class NoParametersLayoutTests: XCTestCase {
         XCTAssertEqual(measure(150, nil).height, 120)
     }
 
+    /// A HAND MEASURED BY THE VIEW IN FRONT ON A VALUE THAT IS NO AXIS OF THE LAYOUT IS SAID: the layout cannot
+    /// say how far that view goes for it, and the hand would move nothing with no word.
+    func testAHandMeasuredByTheFrontViewOnNoAxisIsSaid() {
+        let pull = State(wrappedValue: 0.0)
+        _ = Renders().render(
+            fields(Asked())
+                .interaction(.value(pull.projectedValue, input: .translation(.horizontal, unit: .frontItem)))
+                .node)
+
+        XCTAssertTrue(hasComplained("no axis of its parameters"))
+    }
+
     /// PARAMETERS HANDED IN A STATE THAT NAME NO AXIS ARE STILL SAID: a type of the application's with no axes
     /// moves nothing, which is a mistake where a state was made for it.
     func testParametersThatNameNoAxisAreStillSaid() {
