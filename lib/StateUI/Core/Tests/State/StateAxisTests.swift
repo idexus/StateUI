@@ -171,11 +171,15 @@ extension StateAxisTests {
     }
 }
 
-/// A phase of two axes, and a number beside them the host walks no lane of.
+/// A phase of two axes, and a number worked out of one, which the host walks no lane of.
 private struct Orbit: LayoutParameters {
     var turn = 0.0
     var zoom = 1.0
-    var weight = 3.0
+
+    var weight: Double {
+        get { zoom * 3 }
+        set { zoom = newValue / 3 }
+    }
 
     static var axes: [WritableKeyPath<Orbit, Double>] { [\.turn, \.zoom] }
 }

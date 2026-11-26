@@ -21,7 +21,8 @@
 ///     orbit.zoom = 2                    // travels there, the turn going on as it was
 ///
 /// The axes are what the hand and the program move independently; how many dimensions the layout itself has is
-/// the arithmetic's. The host walks the parameters one lane an axis, in the order `axes` names them.
+/// the arithmetic's. The host walks the parameters one lane an axis, in the order `axes` names them, and
+/// carries nothing else of them: every stored property is an axis, and any other number is worked out of them.
 /// Design: docs/design/views/motion-layout.md#parameters-of-many-axes
 public protocol LayoutParameters: LayoutAxes, Walked {}
 

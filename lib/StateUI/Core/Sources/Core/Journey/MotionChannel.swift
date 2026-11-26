@@ -151,7 +151,8 @@ extension Binding where Value: Walked {
     /// it. Taking it starts nothing, and a body that takes it is no reader of
     /// anything. A field that is an axis of its state has the channel of that
     /// axis alone: `try $table.zoom.motionChannel?.stop()` leaves the others
-    /// travelling.
+    /// travelling - unless an engine animates the state, whose movement is
+    /// one: the stop of an axis it moves stops it whole.
     ///
     ///     try $width.motionChannel?.move(to: 200)   // if a view shows the width
     ///     width = 200                               // the width is 200 from here on, shown or not

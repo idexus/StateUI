@@ -475,6 +475,7 @@ extension State.Storage where Value: Walked {
             let start = JourneyLanes(initial, motion: travelling().law)
 
             themed = Self.wearsTheTheme(initial) ? initial : nil
+            saysWhatItsLanesLose(initial)
             let made = HostStorage(StateImage.bytes(of: start.carried(in: .current)))
 
             made.origin = origin
@@ -493,6 +494,9 @@ extension State.Storage where Value: Walked {
 
             hostRead = { Self.journey(on: made).destination }
             hostWrite = { [weak self] target in
+                #if DEBUG
+                self?.saysWhatItsLanesLose(target)
+                #endif
                 var journey = Self.journey(on: made)
 
                 let changed = Self.lanes(changedFrom: journey.destination, to: target)
@@ -670,6 +674,16 @@ extension State.Storage where Value: Walked {
         noteDestination(destination)
         askForRender()
         taken(destination, landing: false)
+    }
+
+    /// Says, once, that `value` holds more than its lanes: carried, the state is rebuilt of its lanes alone.
+    /// Design: docs/design/core/state.md#carried-state
+    func saysWhatItsLanesLose(_ value: Value) {
+        guard !Self.wearsTheTheme(value), Value(carried: value.carried(in: .current)) != value else { return }
+
+        complain("`\(origin ?? "a state")` holds something its lanes do not say - of a layout's parameters, a "
+            + "stored property no axis names. The host carries the state by its lanes, and the rest is lost. "
+            + "Keep the rest in a state of its own.")
     }
 
     /// Lets go of the pair a stopped value no longer stands for.

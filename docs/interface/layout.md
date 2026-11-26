@@ -1256,7 +1256,8 @@ struct Ring: View {
 Parameters of several axes are a `LayoutParameters` of your own: a struct of numbers
 listing its axes. Each axis moves on its own - one under the hand, another
 written by the program - and travels under the one motion of the state that
-holds them:
+holds them. Every stored property is an axis; a number worked out of the axes
+is a computed one:
 
 ```swift
 struct Orbit: LayoutParameters {

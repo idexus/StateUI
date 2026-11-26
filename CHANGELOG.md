@@ -549,10 +549,16 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   where one field alone, laid in the record before, made one it does not.
 - **A position of a list that is gone takes no report, and one back none of the element before.** The control is
   put back where it stood; until the host heard that another element stands there, its word is refused.
+- **An axis sent where it is going already begins again alone.** `try $table.zoom.motionChannel?.move(to:)`
+  with the zoom's own destination took the hand off the other axes.
+- **The stop of an axis is its number's under an engine too.** One at rest stopped the engine's whole movement,
+  and a stop left the fields' readers at the destination before.
 - **A row removed is freed with its field's last user**, and a field's conversion kept past its view keeps no
   state.
 - **A conversion's arithmetic writes no model.** A write through a binding past an object is refused there, as a
   state's is.
+- **Parameters that keep a stored number no axis names are said.** The host carries a layout's parameters by
+  their axes: the number was lost without a word once a view showed the state.
 - **A frame the user scrolls on is one cycle.** A scroller's move said at a frame's start ran a cycle of its own
   before the frame's: an engine answering `.again` ran twice in one frame of the display. The move is worked out by
   the frame's own cycle.

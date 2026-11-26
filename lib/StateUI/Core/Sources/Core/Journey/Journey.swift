@@ -139,8 +139,12 @@ public struct Journey<Value: Walked> {
     /// Sends the value there under `motion`, or its own where none is given: the two `move`s, each spelling
     /// one, so `.none` is always the motion that does not move. `entry` says who sends it: a binding's channel
     /// refuses an engine's state nothing animates before it writes, and puts one there at once under `.none`.
+    /// `axis` is the one number moved, where the movement is an axis's: sent where it is going already, it alone
+    /// begins again.
     /// Design: docs/design/core/journeys.md#moving-and-waiting
-    func send(to target: Value, under motion: MotionLaw?, entry: MovementEntry = .journey) -> MotionRun {
+    func send(
+        to target: Value, under motion: MotionLaw?, entry: MovementEntry = .journey, axis: Int? = nil
+    ) -> MotionRun {
         guard HandlerRun.admits("a movement") else { return MotionRun(ended: .notStarted(.inactiveOwner)) }
 
         // Reached once: a model's field is caught up with its model each time it is reached, and between the
@@ -217,7 +221,8 @@ public struct Journey<Value: Walked> {
         // The waiter forces the destination only where no lane of it changes - a fresh journey even to where it is
         // going; otherwise the lanes it changes are the journey, and the others travel on.
         // Design: docs/design/core/journeys.md#moving-and-waiting
-        let fresh = lanes.destination == target ? JourneyLanes<Value>.mask(of: .destination) : 0
+        let whole = axis.map { HostStorage.bit(of: Value.lanes + $0) } ?? JourneyLanes<Value>.mask(of: .destination)
+        let fresh = lanes.destination == target ? whole : 0
         storage.lay(
             [.destination, .completion, .motion], of: traveling,
             forcing: fresh | JourneyLanes<Value>.mask(of: .completion))
@@ -267,13 +272,16 @@ public struct Journey<Value: Walked> {
         let storage = storage
         guard HandlerRun.admits("a stop"), let image = storage.shownChannel, let standing = storage.journeyLanes
         else { return }
-        // An engine's movement is the engine's to stop: the host walks nothing of it.
-        guard storage.law.kind != .custom else { return storage.stopTheEngine() }
         guard case .lanes(var numbers) = standing.carried(in: .current) else { return }
 
         let width = Value.lanes
         let moving = (lanes ?? Array(0..<width)).filter {
             numbers[$0] != numbers[width + $0] || numbers[width * 2 + $0] != 0
+        }
+        // An engine's movement is the engine's to stop, and one movement: the host walks nothing of it, and a
+        // number of it that moves stops it whole.
+        guard storage.law.kind != .custom else {
+            return lanes == nil || !moving.isEmpty ? storage.stopTheEngine() : ()
         }
         guard !moving.isEmpty else { return }
 

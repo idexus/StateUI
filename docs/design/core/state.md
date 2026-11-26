@@ -271,6 +271,12 @@ is no axis keeps its own source and its own channel: a field the axes do not
 name, a field of a record the host walks no lanes of, a position, a field of
 a conversion's result.
 
+The parameters are their axes. Carried, the state lives on its lanes and is
+rebuilt of them (`LayoutParameters.init(carried:)`): a field no axis names is
+one worked out of the axes, never a stored one, which the lanes could not
+say. A value that holds more than its lanes is said as the host comes to
+carry it, and in a debug build at each write after (`saysWhatItsLanesLose`).
+
 Everything that would carry the field carries the owner's lane instead:
 
 - **A hand** - `.value($table.zoom, input:)` - holds that lane.
@@ -283,7 +289,12 @@ Everything that would carry the field carries the owner's lane instead:
 - **A command through the field's channel**, `$table.zoom.motionChannel`, is
   the owner's movement with that number alone sent on
   (`AxisOwner.move(lane:to:under:entry:)`), under the law declared for the
-  field, and a stop stops that number alone.
+  field, and a stop stops that number alone. Sent where it is going already,
+  that number alone begins again: the other axes' destinations are not said
+  again, so a hand holding one keeps it. An engine's movement is one
+  movement: the stop of an axis it moves stops it whole, the owner's fields
+  following where it stands, and the stop of an axis at rest stops nothing
+  (`AxisCommandTests`).
 - **A law**, `.motionLaw(_:for: $table.zoom)`, is that lane's
   ([a law for a binding](journeys.md#a-law-for-a-binding)).
 

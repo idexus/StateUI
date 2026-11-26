@@ -84,7 +84,7 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
         var target = journeyLanes?.destination ?? self.value
         target[keyPath: Value.axes[lane]] = value
 
-        return Journey(of: Binding(over: self)).send(to: target, under: motion, entry: entry)
+        return Journey(of: Binding(over: self)).send(to: target, under: motion, entry: entry, axis: lane)
     }
 
     func halt(lane: Int) throws {
