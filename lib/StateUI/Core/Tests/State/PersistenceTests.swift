@@ -255,7 +255,7 @@ final class PersistenceTests: XCTestCase {
     func testAKeptStateTheHostReportsIsSentToTheStore() throws {
         let preferences = Preferences()
         let patch = Renders().render(TextField(preferences.$name).node)
-        guard case .replace(let driven)? = patch.driven else { return XCTFail("expected the field's state") }
+        guard case .replace(let driven, _)? = patch.driven else { return XCTFail("expected the field's state") }
         _ = drainedActs()
 
         XCTAssertTrue(HostBoundary.report(.string("Grace"), through: try XCTUnwrap(driven[.text])))

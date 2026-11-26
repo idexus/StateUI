@@ -106,6 +106,26 @@ list after the dot the states that control actually enters:
 into On, and a state nothing enters is a style that silently does nothing.
 For the same reason there is no state by a name of the author's own.
 
+## A state over a binding
+
+A state's setter may name a property a binding carries: `.scale($s)` with
+`.controlState(.pressed) { $0.scale(0.94) }`. While the state holds the
+control shows the setter - 0.94 - and the binding's channel goes on beneath
+it: every other receiver follows the channel, an engine sampling `$s` reads
+it, a movement under way is neither cut nor detached, and `stop()` takes the
+channel's value into the model. The core names the covered properties with
+the ties (`HostDrivenUpdate`: `.replace` with the ties, `.cover` where they
+stand) - the setters of the states that hold over properties a binding carries
+as a journey. The update is boxed: a patch is copied on every level of a tree
+being mounted, and a field of its own would cost each level its bytes
+(`MountStackTests`). The host layer shows each covered property as
+described (`MountedElement.plainValue`), the one road every host reads a value
+by, so neither a description nor a channel's frame overwrites it. As the
+state leaves, the control joins the channel's sample where it stands, as a
+receiver attaching mid-movement does; nothing blends from the setter onto a
+moving channel. A value merely stated beside a binding covers nothing
+([a stated value beside a driven one](bindings.md#a-stated-value-beside-a-driven-one)).
+
 ## Which state a control is in
 
 A control's states come in one order: Disabled, Dragging, Pressed, PointerOver,

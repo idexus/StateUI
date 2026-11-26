@@ -140,9 +140,23 @@ extension HostChildrenUpdate: RandomAccessCollection {
 }
 
 /// How a sparse patch changes host-driven state attachments.
-@_spi(Host) public enum HostDrivenUpdate: Sendable {
-    /// Replaces the complete attachment map; an empty map removes every attachment.
-    case replace([Prop: HostStateBinding])
+/// Boxed, so a patch - copied on every level of a tree being mounted - grows by none of it.
+/// Design: docs/design/views/styles.md#a-state-over-a-binding
+@_spi(Host) public indirect enum HostDrivenUpdate: Sendable {
+    /// Replaces the complete attachment map, and which of them a state the control is in covers, in name order; an
+    /// empty map removes every attachment.
+    case replace([Prop: HostStateBinding], covered: [Prop] = [])
+
+    /// The attachments stand; a state the control is in covers these, in name order, and none of the others. While
+    /// covered, the host shows the value in `properties` in place of the state's, and the state's channel goes on.
+    case cover([Prop])
+
+    /// This update followed by `later`, as one message.
+    static func merging(_ earlier: Self?, with later: Self?) -> Self? {
+        guard case .cover(let covered)? = later, case .replace(let ties, _)? = earlier else { return later ?? earlier }
+
+        return .replace(ties, covered: covered)
+    }
 }
 
 /// How a sparse patch changes the journeys an element follows with no property.

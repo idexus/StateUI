@@ -56,9 +56,11 @@ extension HostPatch {
 }
 
 extension HostDrivenUpdate {
+    /// The ties a replacement names; none where it only says which stand covered.
     var bindings: [Prop: HostStateBinding] {
         switch self {
-        case .replace(let bindings): bindings
+        case .replace(let bindings, _): bindings
+        case .cover: [:]
         }
     }
 

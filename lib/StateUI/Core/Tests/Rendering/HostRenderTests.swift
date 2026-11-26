@@ -43,7 +43,7 @@ final class HostRenderTests: XCTestCase {
         XCTAssertEqual(patch.motion?.lanes, [.x, .height])
         XCTAssertEqual(patch.transitions[.opacity]?.motion.milliseconds, 120)
 
-        guard case .replace(let driven)? = patch.driven else {
+        guard case .replace(let driven, _)? = patch.driven else {
             return XCTFail("expected a complete driven-state replacement")
         }
         XCTAssertEqual(driven[.opacity]?.state, 17)
@@ -78,7 +78,7 @@ final class HostRenderTests: XCTestCase {
         cleared.events = .replace([:])
         cleared.children = .arranged([])
 
-        guard case .replace(let driven)? = cleared.driven else {
+        guard case .replace(let driven, _)? = cleared.driven else {
             return XCTFail("expected an empty driven-state replacement")
         }
         XCTAssertTrue(driven.isEmpty)
@@ -107,7 +107,7 @@ final class HostRenderTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(TextField(name.projectedValue).node)
 
-        guard case .replace(let driven)? = patch.driven else {
+        guard case .replace(let driven, _)? = patch.driven else {
             return XCTFail("expected the TextField's state attachment")
         }
 
@@ -123,7 +123,7 @@ final class HostRenderTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(Text(caption.projectedValue).node)
 
-        guard case .replace(let driven)? = patch.driven else {
+        guard case .replace(let driven, _)? = patch.driven else {
             return XCTFail("expected the Text's state attachment")
         }
 
@@ -139,7 +139,7 @@ final class HostRenderTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(Text(caption.projectedValue).node)
 
-        guard case .replace(let driven)? = patch.driven else {
+        guard case .replace(let driven, _)? = patch.driven else {
             return XCTFail("expected the Text's state attachment")
         }
 
@@ -218,7 +218,7 @@ final class HostRenderTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(Text("moving").opacity(fade.projectedValue).node)
 
-        guard case .replace(let driven)? = patch.driven else {
+        guard case .replace(let driven, _)? = patch.driven else {
             return XCTFail("expected the opacity state attachment")
         }
 
@@ -253,7 +253,7 @@ final class HostRenderTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(Text("moving").opacity(fade.projectedValue).node)
 
-        guard case .replace(let driven)? = patch.driven else {
+        guard case .replace(let driven, _)? = patch.driven else {
             return XCTFail("expected the opacity state attachment")
         }
 

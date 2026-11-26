@@ -668,13 +668,13 @@ final class PageTests: XCTestCase {
 
     /// The properties a patch ties to states.
     private static func channels(of patch: HostPatch) -> [String] {
-        guard case .replace(let ties)? = patch.driven else { return [] }
+        guard case .replace(let ties, _)? = patch.driven else { return [] }
         return ties.keys.map(\.name).sorted()
     }
 
     /// The kind of each channel a patch carries, in the order of their names.
     private static func kinds(of patch: HostPatch) -> [HostStateKind] {
-        guard case .replace(let ties)? = patch.driven else { return [] }
+        guard case .replace(let ties, _)? = patch.driven else { return [] }
         return ties.sorted { $0.key.name < $1.key.name }.map(\.value.kind)
     }
 

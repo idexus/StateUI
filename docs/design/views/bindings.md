@@ -104,7 +104,8 @@ A value and a state may stand together on one property:
 `.opacity(dim).opacity($fade)`. A change of the stated value crosses as a value
 like any other and a write to the state crosses as nothing; while the state is
 carried the host shows the state's value, the stated one standing only where
-the state has none.
+the state has none. A state the control is in that sets the property covers
+it instead ([a state over a binding](styles.md#a-state-over-a-binding)).
 
 ## Driven text
 

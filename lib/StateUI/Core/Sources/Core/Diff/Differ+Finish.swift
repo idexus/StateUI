@@ -49,6 +49,7 @@ extension Differ {
         result.controlInput = pass.controlInput
         result.runs = pass.kept
         result.controlState = pass.controlState
+        result.covered = pass.covered
 
         // What it says of the page it is the view of.
         result.pageValues = !pass.atPageRoot ? nil : node.type == .anchor ? children.first?.pageValues : pass.pageValues

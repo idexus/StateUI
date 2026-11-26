@@ -191,6 +191,9 @@ final class RenderedNode {
     var controlInput: ControlInput?
     var controlState: KeyName?
 
+    /// The driven properties the states it is in set, which the host shows as set while they hold.
+    var covered: [Prop] = []
+
     /// Its readings of what it shows, held while it stands.
     var shown: [ShownReading] = []
 
@@ -304,7 +307,7 @@ extension HostPatch {
 
         merged.motion = later.motion ?? motion
         merged.menuKey = later.menuKey ?? menuKey
-        merged.driven = later.driven ?? driven
+        merged.driven = HostDrivenUpdate.merging(driven, with: later.driven)
         merged.followed = later.followed ?? followed
         merged.layout = later.layout ?? layout
         merged.interaction = later.interaction ?? interaction

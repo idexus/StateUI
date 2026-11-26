@@ -313,6 +313,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.pressed`, and `.onControlStateChanged` hears it once each way, never for the hand's moves. The host layer tells
   it as `ViewContract.heldChanged`. A control state's change - a press, a bound `isEnabled` - no longer builds the
   view that returned the control.
+- **A control state covers a property a binding carries.** `.scale($zoom).controlState(.pressed) { $0.scale(0.94) }`
+  shows 0.94 while pressed, where the binding's value showed and the setter was lost; the binding's channel goes on
+  for every other view, a movement of it, `stop()` and a sampling engine, and the control shows the channel's value
+  again as the state leaves.
 - **A motion layout placed by no parameters.** `MotionLayout(items) { … } placements: { context in … }` is a
   layout worked out of its room and its views alone, with `.measure { context in … }` for a size of its own: no
   state is lent, none is made, and the host carries no channel for it. It is placed again when its room changes,

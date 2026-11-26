@@ -347,6 +347,12 @@ Switch($isOn)
 
 Normal's values show only while no other state the control declares holds.
 
+A state may set a property a binding carries. While it holds, the control
+shows the state's value and the binding goes on beneath it: a button scaled by
+`.scale($zoom)` and pressed to `0.94` shows 0.94, while every other view showing
+`$zoom` - and a movement of it - goes on as before. Let go, the button shows the
+binding's value where it stands.
+
 A state follows what the control shows. A control is disabled while its own
 `isEnabled` says so, or that of any view holding it - a form disabled while it
 saves puts every control in it in its disabled look - and on or off as its

@@ -60,13 +60,22 @@ final class DrivenPatchTests: XCTestCase {
         })
     }
 
+    /// The ties a state the card is in covers, as its patch says them.
+    private func covered(_ card: HostPatch) -> [Prop]? {
+        switch card.driven {
+        case .replace(_, let covered)?: covered
+        case .cover(let covered)?: covered
+        case nil: nil
+        }
+    }
+
     // MARK: - The registrations
 
     /// A STATED VALUE, A CONTROL STATE AND A DRIVEN STATE ON ONE PROPERTY, which is the
     /// pair the whole design turns on: the value crosses as a value, the
     /// registration says the host also reads that property off a driven state, and
     /// neither is a complaint about the other. A state the control is in crosses
-    /// as its value, the tie beside it.
+    /// as its value, the tie beside it, and names the property it covers.
     func testADrivenPropertyBesideAStatedValueCrossesAsBoth() throws {
         let fade = State(wrappedValue: 1.0)
 
@@ -84,10 +93,12 @@ final class DrivenPatchTests: XCTestCase {
         let enabled = try card(enabled: true)
         XCTAssertEqual(enabled.card.props["opacity"], .number(0.5), "the stated value crosses as a value")
         XCTAssertEqual(ties(enabled.patch, .auto(3)), tied(["opacity"], to: 1, .inOut, .property, .number))
+        XCTAssertEqual(covered(enabled.card), [], "a stated value covers nothing: the state's value shows")
 
         let disabled = try card(enabled: false)
         XCTAssertEqual(disabled.card.props["opacity"], .number(0.1), "and the state's in its place")
         XCTAssertEqual(ties(disabled.patch, .auto(3)), tied(["opacity"], to: 1, .inOut, .property, .number))
+        XCTAssertEqual(covered(disabled.card), ["opacity"], "a control state's setter covers the tie")
     }
 
     /// THE FIVE SHAPES A BINDING TAKES ON A PROPERTY, as a host is handed them: a journey

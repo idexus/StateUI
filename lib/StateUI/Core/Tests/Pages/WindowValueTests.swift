@@ -82,7 +82,7 @@ final class WindowValueTests: XCTestCase {
     /// The channel the first element of `type` under `patch` is driven on for `key`.
     private func channel(_ type: NodeType, _ key: Prop, in patch: HostPatch) throws -> HostStateBinding {
         let element = try XCTUnwrap(patch.subtree.first { $0.type == type })
-        guard case .replace(let driven)? = element.driven else { throw Unexpected() }
+        guard case .replace(let driven, _)? = element.driven else { throw Unexpected() }
         return try XCTUnwrap(driven[key])
     }
 

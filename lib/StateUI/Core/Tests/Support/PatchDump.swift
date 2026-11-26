@@ -61,7 +61,7 @@ enum PatchDump {
             out += indent + "  \(key.name) \(traveling(patch.transitions[key]!.motion))\n"
         }
 
-        if case .replace(let driven)? = patch.driven {
+        if case .replace(let driven, _)? = patch.driven {
             let all = driven.keys
                 .sorted { ($0.name, driven[$0]!.kind.rawValue) < ($1.name, driven[$1]!.kind.rawValue) }
                 .map { key in

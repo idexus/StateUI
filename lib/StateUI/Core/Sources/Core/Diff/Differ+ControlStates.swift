@@ -12,7 +12,7 @@ extension Differ {
         input: ControlInput,
         previous: KeyName?,
         reads: inout Set<ObjectIdentifier>
-    ) -> (state: KeyName, heard: [(index: Int, listener: ControlStateListener)]) {
+    ) -> (state: KeyName, heard: [(index: Int, listener: ControlStateListener)], covered: [Prop]) {
         let declared = Set(node.controlStates.map { $0.key })
 
         // Only what a declared state follows is heard.
@@ -56,10 +56,16 @@ extension Differ {
         let state = holding.first ?? ControlStateRules.normal
         node.props = ControlStateRules.resolved(node.props, states: node.controlStates, holding: holding)
 
-        guard let previous, previous != state else { return (state, []) }
+        // A state's setter over a property a binding carries covers it while the state holds: the host shows the
+        // setter, and the binding's channel goes on.
+        // Design: docs/design/views/styles.md#a-state-over-a-binding
+        let set = Set(node.controlStates.filter { holding.contains($0.key) }.flatMap { $0.setters.keys })
+        let covered = node.driven.filter { set.contains($0.key) && $0.value.kind == .property }.keys.sorted()
+
+        guard let previous, previous != state else { return (state, [], covered) }
 
         let heard = node.controlStateListeners.enumerated().filter { $0.element.hears(state) }
-        return (state, heard.map { ($0.offset, $0.element) })
+        return (state, heard.map { ($0.offset, $0.element) }, covered)
     }
 }
 

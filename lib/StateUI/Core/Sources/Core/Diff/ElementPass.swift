@@ -65,6 +65,7 @@ final class ElementPass {
 
     var controlInput: ControlInput?
     var controlState: KeyName?
+    var covered: [Prop] = []
     var engines: [Int] = []
     var previous: RenderedNode?
     var kept = RunSlots()

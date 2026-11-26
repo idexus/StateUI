@@ -383,6 +383,10 @@
     private var wornStates: [Int32] = []
     private var presentedStates: [Int32] = []
     private var drivenValues: [Prop: HostStateValue] = [:]
+
+    /// The driven properties a state the control is in sets: shown as set, their channels going on beneath.
+    /// Design: docs/design/views/styles.md#a-state-over-a-binding
+    private var covered: Set<Prop> = []
     private var created = false
     private var described = false
 
@@ -490,15 +494,21 @@
         let complete = tree.appliesCompleteMessage
         var changed = Set(patch.clearedProperties)
         changed.formUnion(patch.properties.keys.filter { !complete || properties[$0] != patch.properties[$0] })
-        if case .replace(let replacement) = patch.driven {
+        switch patch.driven {
+        case .replace(let replacement, let covered)?:
             let named = Set(driven.keys).union(replacement.keys)
             changed.formUnion(named.filter { !complete || driven[$0] != replacement[$0] })
+            changed.formUnion(cover(covered))
+        case .cover(let covered)?:
+            changed.formUnion(cover(covered))
+        case nil:
+            break
         }
 
         // Nothing of an element being made runs to be cut short: it receives what it animates and what a state drives,
         // whose channel its first reading opens.
         var bound: Set<Prop> = []
-        if case .replace(let driven) = patch.driven { bound = Set(driven.keys) }
+        if case .replace(let driven, _) = patch.driven { bound = Set(driven.keys) }
         let received = described ? changed : changed.filter { patch.transitions[$0] != nil || bound.contains($0) }
         let standing = Dictionary(uniqueKeysWithValues: received.compactMap { property in
             standingValue(property, target: patch.properties[property]).map { (property, $0) }
@@ -525,7 +535,7 @@
             eventsReplaced = true
         }
 
-        if case .replace(let driven) = patch.driven {
+        if case .replace(let driven, _) = patch.driven {
             self.driven = driven
             drivenValues = drivenValues.filter { driven[$0.key] != nil }
             let presented = driven.values.filter { $0.mode != .in }.map(\.state).sorted()
@@ -1097,7 +1107,20 @@
 
     /// The value `property` presents with no way worked out over it: a bound one's while the element is the
     /// application's - else a running animation's, where it ended or stood as it left, else the described one.
+    /// Takes `named` as the covered properties; answers those that came or went. Apart from `apply`, whose frame
+    /// every level of a tree being mounted stands on.
+    @inline(never)
+    private func cover(_ named: [Prop]) -> Set<Prop> {
+        let taken = Set(named)
+        defer { covered = taken }
+        return taken.symmetricDifference(covered)
+    }
+
     func plainValue(_ property: Prop) -> HostValue? {
+        // A state's setter over a bound property: its value, as described or on its way there.
+        if covered.contains(property) {
+            return tree?.presentedPropertyValue(mount: mount, property: property) ?? properties[property]
+        }
         if driven[property].map({ $0.mode != .in }) == true, lifecycle == .active || standsAt[property] == nil {
             return resolvedValue(property)
         }
@@ -1195,7 +1218,7 @@
 
     /// The value `property` settles at: the bound state's, else the described one.
     public func resolvedValue(_ property: Prop) -> HostValue? {
-        guard let binding = driven[property], binding.mode != .in else {
+        guard let binding = driven[property], binding.mode != .in, !covered.contains(property) else {
             return properties[property]
         }
 

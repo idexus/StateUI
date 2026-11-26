@@ -110,7 +110,7 @@ extension Differ {
         pass.controlInput = controlInput
 
         if let controlInput {
-            (pass.controlState, heard) = resolveControlStates(
+            (pass.controlState, heard, pass.covered) = resolveControlStates(
                 &node, input: controlInput, previous: rendered?.controlState, reads: &pass.reads)
             if pass.expanded == nil { pass.expanded = pass.madeByViews }
 
@@ -444,8 +444,12 @@ extension Differ {
             ? !driven.isEmpty
             : driven != previous!.driven
 
+        // Which ties a state the control is in covers goes with them, or alone where the ties stand.
+        // Design: docs/design/views/styles.md#a-state-over-a-binding
         if tiesChanged {
-            patch.driven = .replace(driven.mapValues(HostStateBinding.init))
+            patch.driven = .replace(driven.mapValues(HostStateBinding.init), covered: pass.covered)
+        } else if describeAll || previous == nil ? !pass.covered.isEmpty : pass.covered != previous!.covered {
+            patch.driven = .cover(pass.covered)
         }
         if describeAll || previous == nil ? !followed.isEmpty : followed != previous!.followed {
             patch.followed = .replace(followed.map(HostStateBinding.init))
