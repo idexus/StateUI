@@ -417,6 +417,58 @@ final class ControlStateTests: XCTestCase {
         XCTAssertEqual(disabled?.props["scale"], .number(1), "Disabled's value wins")
     }
 
+    /// A BUTTON MOUNTED DISABLED ARRIVES IN ITS DISABLED LOOK AND IS HEARD ENTERING NOTHING: the state it arrives
+    /// in is no change.
+    func testAButtonMountedDisabledIsHeardEnteringNothing() throws {
+        var heard: [String] = []
+        let button = try XCTUnwrap(render(Renders(), Button("Save")
+            .isEnabled(false)
+            .controlState(.disabled) { $0.opacity(0.5) }
+            .onControlStateChanged { heard.append($0.name) }
+            .id("c").node))
+
+        XCTAssertEqual(button.props["opacity"], .number(0.5))
+        XCTAssertEqual(heard, [])
+    }
+
+    /// A SWITCH'S ON, CHANGED UNDER DISABLED, MOVES ITS LOOK WITH NO WORD: Disabled stays the state it is in, and
+    /// On's value goes as the switch is turned off.
+    func testASwitchTurnedOffUnderDisabledLosesOnsLookUnheard() throws {
+        let isOn = State(wrappedValue: true)
+        var heard: [String] = []
+        let renders = Renders()
+        let toggle = try XCTUnwrap(render(renders, Switch("Wi-Fi", isOn: isOn.projectedValue)
+            .isEnabled(false)
+            .controlState(.disabled) { $0.opacity(0.5) }
+            .controlState(.on) { $0.background(.green) }
+            .onControlStateChanged { heard.append($0.name) }
+            .id("c").node))
+        XCTAssertEqual(toggle.props["opacity"], .number(0.5))
+        XCTAssertEqual(toggle.props["background"], green, "On's value where Disabled sets none")
+
+        Renderer.shared.clearInvalidation()
+        isOn.wrappedValue = false
+        let off = renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
+        XCTAssertEqual(off?.cleared, ["background"], "On's look gone")
+        XCTAssertEqual(heard, [], "Disabled stood throughout: no word")
+    }
+
+    /// LET GO UNDER THE POINTER, A PRESSED BUTTON IS BACK IN POINTER-OVER, and is heard so.
+    func testAPressLetGoUnderThePointerIsPointerOverAgain() throws {
+        var heard: [String] = []
+        let renders = Renders()
+        let button = try XCTUnwrap(render(renders, Button("Save")
+            .controlState(.pointerOver) { $0.opacity(0.8) }
+            .controlState(.pressed) { $0.opacity(0.6) }
+            .onControlStateChanged { heard.append($0.name) }
+            .id("c").node))
+
+        XCTAssertEqual(fire(renders, button, "pointerEntered")?.props["opacity"], .number(0.8))
+        XCTAssertEqual(fire(renders, button, "pressed")?.props["opacity"], .number(0.6))
+        XCTAssertEqual(fire(renders, button, "released")?.props["opacity"], .number(0.8), "the pointer's look again")
+        XCTAssertEqual(heard, ["PointerOver", "Pressed", "PointerOver"])
+    }
+
     // MARK: - What a state's change builds
 
     /// A PRESS BUILDS NO BODY: the view that returned the button reads nothing the press moves, so a press and its

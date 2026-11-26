@@ -90,9 +90,6 @@ struct HomeScreenSample: SampleContent, ExampleContent {
     /// Which board is in front - handed on with `$`, never read in the body.
     @State(motion: Self.turning) private var board = 0.0
 
-    /// The icon the hand holds, lifted: larger, so the hand knows it has it.
-    @State private var lifted: String?
-
     /// The grid the boards' room fits, which the body reads: a new grid is a
     /// new description, and every icon travels to its new place.
     @State private var fit = Fit()
@@ -121,8 +118,8 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                 // two they go straight - as the arithmetic says they do.
                 MotionLayout(icons, id: \.name, parameters: $board) { icon in
                     // A VIEW OF ITS OWN: a new order builds no icon again,
-                    // only the one lifted or let go, opened or closed.
-                    HomeTile(icon: icon, lifted: lifted == icon.name, open: opened == icon.name, opened: $opened)
+                    // only the one opened or closed.
+                    HomeTile(icon: icon, open: opened == icon.name, opened: $opened)
                 } placements: { context, board in
                     (0..<count).map { Self.place($0, board, context.bounds, fit) }
                 }
@@ -140,21 +137,14 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                 // HELD, AN ICON LEAVES ITS BOARD for the hand - each icon
                 // says so itself, below: each move gives it the slot under
                 // the hand, and the others travel to make room; held still at
-                // an edge, the boards turn under it. Taken, it lifts, so the
-                // hand knows it has it; let go, it settles back.
+                // an edge, the boards turn under it.
                 .onItemDragged { drag in
-                    switch drag.phase {
-                    case .began:
-                        lifted = drag.id
-                    case .ended, .cancelled:
-                        lifted = nil
-                    default:
-                        // The icon under the hand gives the held one its place.
-                        if let over = drag.over, let place = icons.firstIndex(where: { $0.name == over }) { move(drag.id, to: place) }
-                        // At an edge, standing there or pushed against it fast, the board turns.
-                        if drag.still >= .milliseconds(500) || Self.pushes(drag) {
-                            try turn(at: drag.at, in: drag.room, of: boards)
-                        }
+                    guard drag.phase == .changed else { return }
+                    // The icon under the hand gives the held one its place.
+                    if let over = drag.over, let place = icons.firstIndex(where: { $0.name == over }) { move(drag.id, to: place) }
+                    // At an edge, standing there or pushed against it fast, the board turns.
+                    if drag.still >= .milliseconds(500) || Self.pushes(drag) {
+                        try turn(at: drag.at, in: drag.room, of: boards)
                     }
                 }
             }
@@ -378,7 +368,6 @@ struct HomeScreenSample: SampleContent, ExampleContent {
     /// the hand holds it; pressed, its app opens out of it.
     struct HomeTile: View {
         let icon: HomeIcon
-        let lifted: Bool
         let open: Bool
         @Binding var opened: String?
 
@@ -426,9 +415,9 @@ struct HomeScreenSample: SampleContent, ExampleContent {
             }
             .spacing(6)
             .verticalAlignment(.center)
-            // Lifted while the hand holds it, on a spring of its own that goes
-            // a little past and back.
-            .scale(lifted ? 1.18 : 1)
+            // LIFTED WHILE THE HAND HOLDS IT, so the hand knows it has it - the
+            // icon's own state, on a spring that goes a little past and back.
+            .controlState(.dragging) { $0.scale(1.18) }
             .motionLaw(.spring(response: .milliseconds(260), damping: 0.55), .transform)
             // THE HAND TAKES THE ICON ITSELF once a press has stood still on
             // it: said here, in the icon's own body, so a new order still

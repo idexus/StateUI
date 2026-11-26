@@ -8,10 +8,9 @@ struct ControlStateSample: SampleContent, ExampleContent {
     @State private var presses = 0
     @State private var entered = "Normal"
 
-    /// How big the button is drawn, and what the state handler moves. DRIVEN:
-    /// the button's scale is read off this state on the host's own frames, so
-    /// the handler has nothing to aim at and no render carries the movement.
-    @State private var press = 1.0
+    /// How big the hint beside the buttons is drawn: a press sends it up and
+    /// back through its channel, and the hint shows each frame of it.
+    @State private var hintScale = 1.0
     // listing: end
 
     static let id = "control-states"
@@ -36,18 +35,26 @@ struct ControlStateSample: SampleContent, ExampleContent {
                 // the dot are the ones a Button actually enters: .pressed is there,
                 // and .on - which is a Switch's - does not compile.
                 Button(enabled ? "Hold me" : "Disabled")
-                    .scale($press)
-                    .controlState(.pressed) { $0.background(Palette.brand) }
+                    // THE SCALE IS A RULE OF EACH STATE: smaller while held,
+                    // its own size again let go - and disabled under a press,
+                    // its own size too, as .disabled comes first.
+                    .scale(1)
+                    .controlState(.pointerOver)
+                    .controlState(.pressed) { $0.background(Palette.brand).scale(0.94) }
                     .controlState(.disabled) { $0
                         .background(Palette.outline)
                         .textColor(Palette.disabled)
+                        .scale(1)
                     }
-                    // The color is a setter, which travels under the button's
-                    // own motion. The scale is DRIVEN by `press`: the handler
-                    // sends the state there over 90ms, and the button follows it.
-                    .onControlStateChanged { state in
-                        entered = state.name
-                        $press.journey.move(to: state == .pressed ? 0.94 : 1, .eased(.milliseconds(90)))
+                    .motionLaw(.eased(.milliseconds(90)), .transform)
+                    .onControlStateChanged { entered = $0.name }
+                    // ENTERING PRESSED STARTS SOMETHING ELSE: the hint grows
+                    // once and comes back, though the button is let go first.
+                    .onControlStateChanged([.pressed], policy: .cancelPrevious) { _ in
+                        guard let channel = $hintScale.motionChannel else { return }
+                        let up = try channel.move(to: 1.08, .eased(.milliseconds(90)))
+                        guard case .reached = try await up.result() else { return }
+                        try channel.move(to: 1, .eased(.milliseconds(140)))
                     }
                     .onClicked { presses += 1 }
 
@@ -69,6 +76,10 @@ struct ControlStateSample: SampleContent, ExampleContent {
             .spacing(12)
             .horizontalAlignment(.center)
 
+            Text("Hint")
+                .scale($hintScale)
+                .horizontalAlignment(.center)
+
             Switch("Enabled", isOn: $enabled)
                 .accessibilityIdentifier("control-states.enabled")
                 .horizontalAlignment(.center)
@@ -83,8 +94,8 @@ struct ControlStateSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Hold each button down: the left crosses to its pressed color, the right arrives at it. "
-            + "Turn Enabled off for the disabled look.")
+        Text("Hold each button down: the left shrinks and crosses to its pressed color, the right arrives at "
+            + "it; the hint pulses once a press. Turn Enabled off for the disabled look.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

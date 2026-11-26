@@ -39,16 +39,15 @@ private struct HomeApplication: Application {
     }
 }
 
-/// The icons, a board of twenty in four columns a board, the held one lifted.
+/// The icons, a board of twenty in four columns a board, the held one lifted by its own state.
 private struct HomeBoard: View {
     @State private var icons = (0..<48).map { "Icon \($0)" }
     @State(motion: .spring(response: .milliseconds(380), damping: 0.86)) private var board = 0.0
-    @State private var lifted: String?
 
     var body: some View {
         let count = icons.count
         return MotionLayout(icons, parameters: $board) { icon in
-            HomeTile(name: icon, lifted: lifted == icon)
+            HomeTile(name: icon)
         } placements: { context, board in
             (0..<count).map { Self.place($0, board, context.bounds) }
         }
@@ -57,11 +56,8 @@ private struct HomeBoard: View {
             .value($board, input: .swipe(.horizontal, unit: .containerLength)).reversed(true).range(0...2).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
         .onItemDragged { drag in
-            switch drag.phase {
-            case .began: lifted = drag.id
-            case .ended, .cancelled: lifted = nil
-            default: move(drag.id, to: Self.slot(at: drag.at, in: drag.room, board: board))
-            }
+            guard drag.phase == .changed else { return }
+            move(drag.id, to: Self.slot(at: drag.at, in: drag.room, board: board))
         }
     }
 
@@ -92,7 +88,6 @@ private struct HomeBoard: View {
 /// One icon: a glyph on a disc on a rounded square, and its name; larger while held.
 private struct HomeTile: View {
     let name: String
-    let lifted: Bool
 
     var body: some View {
         VStack {
@@ -116,7 +111,7 @@ private struct HomeTile: View {
                 .fontSize(12)
         }
         .spacing(6)
-        .scale(lifted ? 1.18 : 1)
+        .controlState(.dragging) { $0.scale(1.18) }
         .motionLaw(.spring(response: .milliseconds(260), damping: 0.55), .transform)
         // Said in the tile's own body, so the board's holders are carried whole across its descriptions.
         .interaction(.drag(.both, begins: .longPress))

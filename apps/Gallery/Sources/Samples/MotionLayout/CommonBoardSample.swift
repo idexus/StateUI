@@ -31,10 +31,9 @@ struct CommonBoardSample: SampleContent, ExampleContent {
     /// Which card is in front - its law is the state's own, and the hand's.
     @State(motion: .spring(response: .milliseconds(420), damping: 0.82)) private var turn = 0.0
 
-    /// Whether the cards stand as a grid, the card the hand holds, the card
-    /// opened, and the board's name, an ordinary field beside it all.
+    /// Whether the cards stand as a grid, the card opened, and the board's
+    /// name, an ordinary field beside it all.
     @State private var asGrid = false
-    @State private var held: String?
     @State private var opened: Card?
     @State private var name = "My board"
 
@@ -148,7 +147,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
     private var deck: some View {
         let (count, grid) = (cards.count, asGrid)
         return MotionLayout(cards, id: \.name, parameters: $turn) { card in
-            BoardCard(card: card, held: held == card.name) {
+            BoardCard(card: card) {
                 opened = card
                 said = "Opened \(card.name)"
             }
@@ -166,15 +165,14 @@ struct CommonBoardSample: SampleContent, ExampleContent {
         // HELD STILL, A CARD IS THE HAND'S: the card under it gives it its place.
         .onItemDragged { drag in
             switch drag.phase {
-            case .began:
-                held = drag.id
             case .ended, .cancelled:
-                held = nil
                 said = "Moved \(drag.id)"
-            default:
+            case .changed:
                 if let over = drag.over, let place = cards.firstIndex(where: { $0.name == over }) {
                     move(drag.id, to: place)
                 }
+            default:
+                break
             }
         }
         // The cards reaching new places - a move, a card closed or come back,
@@ -313,7 +311,6 @@ struct CommonBoardSample: SampleContent, ExampleContent {
     /// One card: its color and name, lifted while the hand holds it, opened by a press.
     struct BoardCard: View {
         let card: Card
-        let held: Bool
         let open: @MainActor @Sendable () throws -> Void
 
         var body: some View {
@@ -332,7 +329,8 @@ struct CommonBoardSample: SampleContent, ExampleContent {
             // grows from it; back, the detail shrinks into it as its deck comes.
             .transitionID(card.name)
             .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
-            .scale(held ? 1.1 : 1)
+            // LIFTED WHILE THE HAND HOLDS IT: the card's own state.
+            .controlState(.dragging) { $0.scale(1.1) }
             // THE HAND TAKES THE CARD ITSELF once a press has stood still on it.
             .interaction(.drag(.both, begins: .longPress))
             .onTapped { try open() }

@@ -285,7 +285,8 @@ region that is only its material, holding nothing, is a `Fill` -
 ## Control states
 
 A control state is a set of values a control shows while it is in a state:
-disabled, held down, under the pointer, holding the keyboard, on or off. Two
+disabled, dragged by the hand, held down, under the pointer, holding the
+keyboard, on or off. Two
 modifiers work with it, one for each half of a control: `.controlState` says
 what the control looks like in a state, in a style or on the control, and
 `.onControlStateChanged` says what happens when it enters one.
@@ -305,14 +306,31 @@ Style<Button>()
 
 The states offered after the dot are the ones that control enters. Every
 view has normal, disabled, pointer-over and pressed - a button pressed, and
-any view that hears taps while the press stands over it; a control taking the
-focus adds focused, a switch on and off, a check box on. A state the control
-never enters does not compile.
+any view that hears taps while the press stands over it - and dragging, while
+the hand holds a view by its own drag; a control taking the focus adds
+focused, a switch on and off, a check box on. A state the control never enters
+does not compile.
+
+```swift
+Rectangle()
+    .fill(.indigo)
+    .width(80)
+    .height(80)
+    .interaction(.drag(.both, begins: .longPress))
+    .controlState(.dragging) { $0.scale(1.1) }
+    .motionLaw(.spring(response: .milliseconds(260), damping: 0.55), .transform)
+```
+
+A view is dragging from the moment its drag takes it - after the long press,
+where it begins so; a press alone is not a drag - until the hand lifts it, the
+platform takes the hand away, it is thrown, or its drag leaves it. The hand's
+moves in between enter nothing, so `.onControlStateChanged` hears dragging once
+and normal once, and a card in a layout carries its own lifted look with no
+state of the page's.
 
 StateUI decides which state a control is in, the same way on every platform:
 the first that holds of disabled, dragging, pressed, pointer-over, focused, on,
-off -
-and normal when none does. What the control shows
+off - and normal when none does. What the control shows
 is every state that holds at once, the earlier in that order winning a value
 two of them set. A disabled switch that is on is dimmed, and green where its
 host paints a switch's background - GTK paints none, its switch's box being its

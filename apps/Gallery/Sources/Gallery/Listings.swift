@@ -2406,10 +2406,9 @@ enum Listings {
         /// Which card is in front - its law is the state's own, and the hand's.
         @State(motion: .spring(response: .milliseconds(420), damping: 0.82)) private var turn = 0.0
 
-        /// Whether the cards stand as a grid, the card the hand holds, the card
-        /// opened, and the board's name, an ordinary field beside it all.
+        /// Whether the cards stand as a grid, the card opened, and the board's
+        /// name, an ordinary field beside it all.
         @State private var asGrid = false
-        @State private var held: String?
         @State private var opened: Card?
         @State private var name = "My board"
 
@@ -2499,7 +2498,7 @@ enum Listings {
         private var deck: some View {
             let (count, grid) = (cards.count, asGrid)
             return MotionLayout(cards, id: \.name, parameters: $turn) { card in
-                BoardCard(card: card, held: held == card.name) {
+                BoardCard(card: card) {
                     opened = card
                     said = "Opened \(card.name)"
                 }
@@ -2517,15 +2516,14 @@ enum Listings {
             // HELD STILL, A CARD IS THE HAND'S: the card under it gives it its place.
             .onItemDragged { drag in
                 switch drag.phase {
-                case .began:
-                    held = drag.id
                 case .ended, .cancelled:
-                    held = nil
                     said = "Moved \(drag.id)"
-                default:
+                case .changed:
                     if let over = drag.over, let place = cards.firstIndex(where: { $0.name == over }) {
                         move(drag.id, to: place)
                     }
+                default:
+                    break
                 }
             }
             // The cards reaching new places - a move, a card closed or come back,
@@ -2659,7 +2657,6 @@ enum Listings {
         /// One card: its color and name, lifted while the hand holds it, opened by a press.
         struct BoardCard: View {
             let card: Card
-            let held: Bool
             let open: @MainActor @Sendable () throws -> Void
 
             var body: some View {
@@ -2675,7 +2672,8 @@ enum Listings {
                 // grows from it; back, the detail shrinks into it as its deck comes.
                 .transitionID(card.name)
                 .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
-                .scale(held ? 1.1 : 1)
+                // LIFTED WHILE THE HAND HOLDS IT: the card's own state.
+                .controlState(.dragging) { $0.scale(1.1) }
                 // THE HAND TAKES THE CARD ITSELF once a press has stood still on it.
                 .interaction(.drag(.both, begins: .longPress))
                 .onTapped { try open() }
@@ -3030,10 +3028,9 @@ enum Listings {
         @State private var presses = 0
         @State private var entered = "Normal"
 
-        /// How big the button is drawn, and what the state handler moves. DRIVEN:
-        /// the button's scale is read off this state on the host's own frames, so
-        /// the handler has nothing to aim at and no render carries the movement.
-        @State private var press = 1.0
+        /// How big the hint beside the buttons is drawn: a press sends it up and
+        /// back through its channel, and the hint shows each frame of it.
+        @State private var hintScale = 1.0
 
         var body: some View {
             VStack {
@@ -3052,18 +3049,26 @@ enum Listings {
                     // the dot are the ones a Button actually enters: .pressed is there,
                     // and .on - which is a Switch's - does not compile.
                     Button(enabled ? "Hold me" : "Disabled")
-                        .scale($press)
-                        .controlState(.pressed) { $0.background(Palette.brand) }
+                        // THE SCALE IS A RULE OF EACH STATE: smaller while held,
+                        // its own size again let go - and disabled under a press,
+                        // its own size too, as .disabled comes first.
+                        .scale(1)
+                        .controlState(.pointerOver)
+                        .controlState(.pressed) { $0.background(Palette.brand).scale(0.94) }
                         .controlState(.disabled) { $0
                             .background(Palette.outline)
                             .textColor(Palette.disabled)
+                            .scale(1)
                         }
-                        // The color is a setter, which travels under the button's
-                        // own motion. The scale is DRIVEN by `press`: the handler
-                        // sends the state there over 90ms, and the button follows it.
-                        .onControlStateChanged { state in
-                            entered = state.name
-                            $press.journey.move(to: state == .pressed ? 0.94 : 1, .eased(.milliseconds(90)))
+                        .motionLaw(.eased(.milliseconds(90)), .transform)
+                        .onControlStateChanged { entered = $0.name }
+                        // ENTERING PRESSED STARTS SOMETHING ELSE: the hint grows
+                        // once and comes back, though the button is let go first.
+                        .onControlStateChanged([.pressed], policy: .cancelPrevious) { _ in
+                            guard let channel = $hintScale.motionChannel else { return }
+                            let up = try channel.move(to: 1.08, .eased(.milliseconds(90)))
+                            guard case .reached = try await up.result() else { return }
+                            try channel.move(to: 1, .eased(.milliseconds(140)))
                         }
                         .onClicked { presses += 1 }
 
@@ -3084,6 +3089,10 @@ enum Listings {
                 .isEnabled($enabled)
                 .spacing(12)
                 .horizontalAlignment(.center)
+
+                Text("Hint")
+                    .scale($hintScale)
+                    .horizontalAlignment(.center)
 
                 Switch("Enabled", isOn: $enabled)
                     .horizontalAlignment(.center)
@@ -5834,9 +5843,6 @@ enum Listings {
         /// Which board is in front - handed on with `$`, never read in the body.
         @State(motion: Self.turning) private var board = 0.0
 
-        /// The icon the hand holds, lifted: larger, so the hand knows it has it.
-        @State private var lifted: String?
-
         /// The grid the boards' room fits, which the body reads: a new grid is a
         /// new description, and every icon travels to its new place.
         @State private var fit = Fit()
@@ -5856,8 +5862,8 @@ enum Listings {
                     // two they go straight - as the arithmetic says they do.
                     MotionLayout(icons, id: \.name, parameters: $board) { icon in
                         // A VIEW OF ITS OWN: a new order builds no icon again,
-                        // only the one lifted or let go, opened or closed.
-                        HomeTile(icon: icon, lifted: lifted == icon.name, open: opened == icon.name, opened: $opened)
+                        // only the one opened or closed.
+                        HomeTile(icon: icon, open: opened == icon.name, opened: $opened)
                     } placements: { context, board in
                         (0..<count).map { Self.place($0, board, context.bounds, fit) }
                     }
@@ -5875,21 +5881,14 @@ enum Listings {
                     // HELD, AN ICON LEAVES ITS BOARD for the hand - each icon
                     // says so itself, below: each move gives it the slot under
                     // the hand, and the others travel to make room; held still at
-                    // an edge, the boards turn under it. Taken, it lifts, so the
-                    // hand knows it has it; let go, it settles back.
+                    // an edge, the boards turn under it.
                     .onItemDragged { drag in
-                        switch drag.phase {
-                        case .began:
-                            lifted = drag.id
-                        case .ended, .cancelled:
-                            lifted = nil
-                        default:
-                            // The icon under the hand gives the held one its place.
-                            if let over = drag.over, let place = icons.firstIndex(where: { $0.name == over }) { move(drag.id, to: place) }
-                            // At an edge, standing there or pushed against it fast, the board turns.
-                            if drag.still >= .milliseconds(500) || Self.pushes(drag) {
-                                try turn(at: drag.at, in: drag.room, of: boards)
-                            }
+                        guard drag.phase == .changed else { return }
+                        // The icon under the hand gives the held one its place.
+                        if let over = drag.over, let place = icons.firstIndex(where: { $0.name == over }) { move(drag.id, to: place) }
+                        // At an edge, standing there or pushed against it fast, the board turns.
+                        if drag.still >= .milliseconds(500) || Self.pushes(drag) {
+                            try turn(at: drag.at, in: drag.room, of: boards)
                         }
                     }
                 }
@@ -6102,7 +6101,6 @@ enum Listings {
         /// the hand holds it; pressed, its app opens out of it.
         struct HomeTile: View {
             let icon: HomeIcon
-            let lifted: Bool
             let open: Bool
             @Binding var opened: String?
 
@@ -6145,9 +6143,9 @@ enum Listings {
                         .horizontalAlignment(.center)
                 }
                 .verticalAlignment(.center)
-                // Lifted while the hand holds it, on a spring of its own that goes
-                // a little past and back.
-                .scale(lifted ? 1.18 : 1)
+                // LIFTED WHILE THE HAND HOLDS IT, so the hand knows it has it - the
+                // icon's own state, on a spring that goes a little past and back.
+                .controlState(.dragging) { $0.scale(1.18) }
                 .motionLaw(.spring(response: .milliseconds(260), damping: 0.55), .transform)
                 // THE HAND TAKES THE ICON ITSELF once a press has stood still on
                 // it: said here, in the icon's own body, so a new order still

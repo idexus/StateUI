@@ -27,13 +27,13 @@ CheckBoxSample.swift 59e11010b2651d72
 ChoosingItemsSample.swift 85105c1d71a4884c
 ClipboardSample.swift a210a3c26540a05e
 ColorPickerSample.swift e4dfd0184c4251ec
-CommonBoardSample.swift 902879505fe9a232
+CommonBoardSample.swift 841a1f8040daa7b1
 ComplaintsSample.swift 12dd4def1812d374
 ConcurrentAnimationSample.swift 172bb3654221727f
 ConcurrentStateSample.swift ea26ba1bc9d59073
 ConnectivitySample.swift b032daec8c0b386f
 ContextMenuSample.swift 3e5f2705df54f438
-ControlStateSample.swift 8564b077f6db7b0b
+ControlStateSample.swift 769312f2e65b4706
 ConverterSample.swift 87c7114b511b96aa
 Cube3DSample.swift c06a2a60a59af751
 DatePickerSample.swift 82ff486bed5d3d98
@@ -57,7 +57,7 @@ GridSample.swift 9c95bd0181e0d392
 HTTPRequestSample.swift bf26141a6d52f7d9
 HandMovesStateSample.swift 7b5ef0a4304c1b44
 HandOnViewSample.swift b267b589aefde162
-HomeScreenSample.swift 7ac787332a35ced0
+HomeScreenSample.swift 27ab682c3639fdc4
 HostTimeSample.swift 45f0551e77c396a8
 IconButtonSample.swift a4ebe7201bac278c
 IconSample.swift 086e9eaca0e7c97a
