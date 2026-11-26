@@ -60,6 +60,9 @@ public struct EngineMotion<Value: Walked> {
         guard speed.allSatisfy(\.isFinite) else {
             return complain("An engine gave a speed that is no number. Nothing is written.")
         }
+        guard case .lanes(let stands) = value.carried(in: .current), stands.allSatisfy(\.isFinite) else {
+            return complain("An engine gave a value that is no number. Nothing is written.")
+        }
 
         lanes.value = value
         lanes.velocity = speed

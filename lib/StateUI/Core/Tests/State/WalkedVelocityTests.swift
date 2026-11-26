@@ -102,6 +102,24 @@ final class WalkedVelocityTests: XCTestCase {
         XCTAssertTrue(hasComplained("a speed that is no number"))
     }
 
+    /// A VALUE THAT IS NO NUMBER IS REFUSED AND SAID, as a speed is: the frame writes nothing.
+    func testAValueThatIsNoNumberIsRefusedAndSaid() throws {
+        let level = State(wrappedValue: 0.5, animatedBy: .engine)
+        let renders = Renders()
+        renders.render(Text("walked").engine(animating: level.projectedValue) { _, motion in
+            motion.update(value: .nan, velocity: 0)
+            return .wait
+        }.node)
+        _ = HostBoundary.cycle(now: 0, reducesMotion: false)
+        level.wrappedValue = 1
+        _ = HostBoundary.cycle(now: 16, reducesMotion: false)
+
+        let image = try XCTUnwrap(level.projectedValue.journeyImage?.number.flatMap(Renderer.shared.board.whole))
+        XCTAssertEqual(StateImage.lane(0, of: image), 0.5, "nothing was written")
+        XCTAssertTrue(hasComplained("a value that is no number"))
+        _ = renders
+    }
+
     /// WHERE A THROW REACHES IS WORKED OUT OF THE SPEED AS THE HOST SAID IT: a color's channel falling faster than
     /// a color can say still falls.
     func testAReachUsesTheSpeedTheHostSaid() throws {
