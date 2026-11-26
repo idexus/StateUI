@@ -352,7 +352,7 @@ extension ModifiableElement {
         }
 
         let storage = state.storage
-        let consumer = JourneyConsumer(of: state.journey)
+        let consumer = JourneyConsumer(of: Journey(of: state))
         return modified {
             $0.engines.append(EngineDeclaration(
                 follows: [storage], consumes: [consumer], animates: animator, priority: priority, run: { _ in .wait }))

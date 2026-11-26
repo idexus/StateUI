@@ -529,7 +529,7 @@ final class EngineEchoTests: XCTestCase {
         renders.render(VStack {
             Rectangle().translationX(place.projectedValue)
             Text("lander").engine(following: trigger.projectedValue, priority: 0) { _ in
-                place.projectedValue.journey.snap(to: 10)
+                place.projectedValue.land(10)
             }
             Text("at").engine(sampling: place.projectedValue, priority: 1) { _, place in
                 read.append(place.value)
@@ -560,7 +560,7 @@ final class EngineEchoTests: XCTestCase {
         var seen: [(handed: Duration, read: Duration?, cycle: Double)] = []
         let renders = Renders()
         renders.render(Text("at").engine(sampling: level.projectedValue) { cycle, sample in
-            seen.append((sample.time, level.projectedValue.journey.sample?.time, cycle.nowSeconds * 1000))
+            seen.append((sample.time, level.projectedValue.channelSample?.time, cycle.nowSeconds * 1000))
             return .wait
         }.node)
         cycle(at: 0)
@@ -587,7 +587,7 @@ final class EngineEchoTests: XCTestCase {
             Rectangle().translationX(other.projectedValue)
             Text("at").engine(sampling: level.projectedValue) { _, sample in
                 inside?()
-                seen.append((sample.time, level.projectedValue.journey.sample?.time))
+                seen.append((sample.time, level.projectedValue.channelSample?.time))
                 return .wait
             }
         }.node)

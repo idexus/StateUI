@@ -168,7 +168,7 @@ final class ConversionGraphTests: XCTestCase {
         XCTAssertEqual(shown.wrappedValue, 50, "nothing was written")
         XCTAssertEqual(source.wrappedValue, 0.5)
         XCTAssertTrue(Said.shared.said("derived with no way back"))
-        XCTAssertEqual(shown.journey.move(to: 70).outcome, .notStarted(.readOnlyDerived))
+        XCTAssertEqual(try XCTUnwrap(shown.motionChannel).move(to: 70).outcome, .notStarted(.readOnlyDerived))
 
         dragged(Renderer.shared.number(for: try XCTUnwrap(shown.storage.image)), to: 70)
         XCTAssertEqual(source.wrappedValue, 0.5, "a report with no way back goes nowhere")
@@ -202,7 +202,7 @@ final class ConversionGraphTests: XCTestCase {
         board.cycle(now: 0, reducesMotion: false)
         _ = board.dirty()
 
-        let run = percent.journey.move(to: 80, .eased(.milliseconds(400), curve: .linear))
+        let run = try XCTUnwrap(percent.motionChannel).move(to: 80, .eased(.milliseconds(400), curve: .linear))
 
         XCTAssertNil(run.outcome, "shown, the result's channel travels")
         XCTAssertEqual(volume.wrappedValue, 0.8, "the source took what the value goes back to, at once")

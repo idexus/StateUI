@@ -12,7 +12,7 @@
 ///
 ///     VStack { … }.motionLaw(.spring(response: .milliseconds(260)))
 ///
-///     $fade.journey.move(to: 0.1, .eased(.milliseconds(400)))
+///     try $fade.motionChannel?.move(to: 0.1, .eased(.milliseconds(400)))
 ///
 /// `.none` applies a change at once. `.eased`, `.spring` and `.glide` name a
 /// timing law and its numbers. A state an engine of the application's animates
@@ -102,7 +102,7 @@ public struct MotionLaw: Equatable, Sendable {
     /// destination, as long as that speed takes to get there - what a value
     /// already moving goes on with.
     ///
-    ///     $offset.journey.move(to: 0, .glide(longest: .milliseconds(800)))
+    ///     try $offset.motionChannel?.move(to: 0, .glide(longest: .milliseconds(800)))
     ///
     /// It always lands where it is sent, never sooner than 80 milliseconds nor
     /// later than `longest`; a value standing still, or going the other way,

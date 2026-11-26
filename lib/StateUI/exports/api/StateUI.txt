@@ -1520,12 +1520,10 @@ swift.enum.case MotionImmediateReason.alreadyAtDestination: case alreadyAtDestin
 swift.enum.case MotionImmediateReason.motionDisabled: case motionDisabled
 swift.enum.case MotionImmediateReason.reducedMotion: case reducedMotion
 swift.enum.case MotionRefusal.conflictingMotion: case conflictingMotion
-swift.enum.case MotionRefusal.inactiveOwner: case inactiveOwner
 swift.enum.case MotionRefusal.incompatibleAnimator: case incompatibleAnimator
 swift.enum.case MotionRefusal.invalidDestination: case invalidDestination
 swift.enum.case MotionRefusal.noReceiver: case noReceiver
 swift.enum.case MotionRefusal.readOnlyDerived: case readOnlyDerived
-swift.enum.case MotionRefusal.unsupportedValue: case unsupportedValue
 swift.enum.case MotionResult.detached: case detached
 swift.enum.case MotionResult.notStarted(_:): case notStarted(MotionRefusal)
 swift.enum.case MotionResult.reached(_:): case reached(MotionArrival)

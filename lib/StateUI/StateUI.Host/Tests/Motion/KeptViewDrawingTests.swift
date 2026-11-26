@@ -95,8 +95,8 @@ final class KeptViewDrawingTests: XCTestCase {
     /// Mounts the app, open and where it rests.
     private func mount() {
         appOpen.wrappedValue = true
-        appLift.projectedValue.journey.snap(to: 0)
-        appPlace.projectedValue.journey.snap(to: Place())
+        appLift.projectedValue.land(0)
+        appPlace.projectedValue.land(Place())
         LiftedAppApplication.register()
         runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { [unowned self] element in
             let view = DrawingView(element)
@@ -124,7 +124,7 @@ final class KeptViewDrawingTests: XCTestCase {
     /// holds it - not where its last frame left it while the tree holds it farther on.
     func testAViewKeptForItsPartnerIsDrawnAsItIsHeld() throws {
         let holder = try XCTUnwrap(runtime?.tree.root?.first(type: .zStack))
-        _ = appLift.projectedValue.journey.move(to: -200, .spring(response: .milliseconds(80), damping: 1))
+        _ = try XCTUnwrap(appLift.projectedValue.motionChannel).move(to: -200, .spring(response: .milliseconds(80), damping: 1))
         step(16)
         step(16)
         let lifted = try XCTUnwrap(views[ObjectIdentifier(holder)]?.drawn[.translationY])
@@ -145,7 +145,7 @@ final class KeptViewDrawingTests: XCTestCase {
         liftIsAField = true
         mount()
         let holder = try XCTUnwrap(runtime?.tree.root?.first(type: .zStack))
-        _ = appPlace.projectedValue.journey.move(
+        _ = try XCTUnwrap(appPlace.projectedValue.motionChannel).move(
             to: Place(across: 40, lift: -200), .spring(response: .milliseconds(80), damping: 1))
         step(16)
         step(16)

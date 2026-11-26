@@ -31,8 +31,8 @@ final class SealedCrossingTests: XCTestCase {
         typealias Lanes = JourneyLanes<Point>
         let (x, y) = (Lanes.range(of: .destination).lowerBound, Lanes.range(of: .destination).lowerBound + 1)
 
-        offset.projectedValue.journey.move(to: Point(x: 10, y: 0), linear(96))
-        offset.projectedValue.journey.move(to: Point(x: 10, y: 20), linear(640))
+        try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 10, y: 0), linear(96))
+        try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 10, y: 20), linear(640))
 
         let changes = Renderer.shared.hostCycle(now: 16, reducesMotion: false).changes.filter { $0.state == number }
         XCTAssertEqual(changes.count, 2, "one change a movement")
@@ -52,7 +52,7 @@ final class SealedCrossingTests: XCTestCase {
         let offset = State(wrappedValue: Point(x: 0, y: 0))
         let number = try shown(offset)
 
-        offset.projectedValue.journey.move(to: Point(x: 10, y: 20), linear(96))
+        try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 10, y: 20), linear(96))
         slid(number, to: Point(x: 3, y: 4))
 
         XCTAssertEqual(offset.wrappedValue, Point(x: 10, y: 20), "a report took a lane the host had not read")

@@ -390,7 +390,7 @@ Button("Hold")
     }
 ```
 
-Use the handler when entering a state starts or sequences another `Journey`,
+Use the handler when entering a state starts or sequences another movement,
 as the scale does here, or when the application acts on it. A look belongs
 in `.controlState`: a style can carry it for every control of a type, and a
 style carries no handlers.

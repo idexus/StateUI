@@ -135,7 +135,7 @@ final class WalkedVelocityTests: XCTestCase {
         XCTAssertTrue(HostBoundary.report(frame, updating: .frame, through: binding, at: 16))
 
         let law = MotionLaw.eased(.milliseconds(300), curve: .linear)
-        let reached = try XCTUnwrap(tint.projectedValue.journey.reach(law))
+        let reached = try XCTUnwrap(tint.projectedValue.channelSample?.reach(law))
         guard case .lanes(let lanes) = reached.carried else { return XCTFail("a color lies as lanes") }
         XCTAssertLessThan(lanes[0], standing.value[0] - 0.1, "the red went on falling")
         XCTAssertEqual(lanes[1], standing.value[1], accuracy: 0.01, "the green stood")

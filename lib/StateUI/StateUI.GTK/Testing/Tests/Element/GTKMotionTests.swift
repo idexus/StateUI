@@ -90,9 +90,9 @@ final class GTKMotionTests: XCTestCase {
                     Text("moving").background(fill.projectedValue).padding(room.projectedValue).fontSize(size.projectedValue)
                     Button("Go").onClicked {
                         let motion = MotionLaw.eased(.milliseconds(200), curve: .linear)
-                        _ = fill.projectedValue.journey.move(to: Color(red: 0, green: 0, blue: 255), motion)
-                        _ = room.projectedValue.journey.move(to: Insets(24), motion)
-                        _ = size.projectedValue.journey.move(to: 24, motion)
+                        _ = try XCTUnwrap(fill.projectedValue.motionChannel).move(to: Color(red: 0, green: 0, blue: 255), motion)
+                        _ = try XCTUnwrap(room.projectedValue.motionChannel).move(to: Insets(24), motion)
+                        _ = try XCTUnwrap(size.projectedValue.motionChannel).move(to: 24, motion)
                     }
                 }
             }
@@ -117,7 +117,7 @@ final class GTKMotionTests: XCTestCase {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Button("Go")
                         .onClicked {
-                            _ = bar.projectedValue.journey.move(
+                            _ = try XCTUnwrap(bar.projectedValue.motionChannel).move(
                                 to: Color(red: 0, green: 0, blue: 255), .eased(.milliseconds(200), curve: .linear))
                         }
                         .pageTitle("Notes")
@@ -167,7 +167,7 @@ final class GTKMotionTests: XCTestCase {
                     Slider(level.projectedValue)
                     Slider(level.projectedValue)
                     Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await level.projectedValue.journey.move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
+                        try await try XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
                         arrived.wrappedValue = true
                     }
                 }
@@ -200,7 +200,7 @@ final class GTKMotionTests: XCTestCase {
                     Stepper(count.projectedValue).minimum(0).maximum(10).step(2)
                     Slider(count.projectedValue).minimum(0).maximum(10)
                     Button("Far").onClicked(policy: .ignoreWhileRunning) {
-                        try await count.projectedValue.journey.move(to: 9.2, .eased(.milliseconds(400), curve: .linear))
+                        try await try XCTUnwrap(count.projectedValue.motionChannel).move(to: 9.2, .eased(.milliseconds(400), curve: .linear))
                             .result()
                     }
                 }
@@ -262,7 +262,7 @@ final class GTKMotionTests: XCTestCase {
                 VStack {
                     Text("moving").translationX(offset.projectedValue)
                     Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await offset.projectedValue.journey.move(to: 100, .eased(.milliseconds(200), curve: .linear)).result()
+                        try await try XCTUnwrap(offset.projectedValue.motionChannel).move(to: 100, .eased(.milliseconds(200), curve: .linear)).result()
                     }
                 }
             }

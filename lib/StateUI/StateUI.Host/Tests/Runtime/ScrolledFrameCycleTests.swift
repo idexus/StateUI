@@ -90,7 +90,7 @@ final class ScrolledFrameCycleTests: XCTestCase {
         XCTAssertEqual(model.landings, [0])
         XCTAssertEqual(model.target, 1, "the sampler started the movement")
         runtime.displayCycle.frame(now: 116)
-        XCTAssertEqual(model.$target.journey.sample?.value, 1)
+        XCTAssertEqual(model.$target.channelSample?.value, 1)
         XCTAssertEqual(model.landings, [0, 1])
     }
 
@@ -398,7 +398,7 @@ private struct ScrolledPage: View {
                     .motionLaw(.eased(.milliseconds(40), curve: .linear), for: model.$progress)
                     .samples(\.translationX) { shown in
                     model.readProgress = shown
-                    if let sample = model.$progress.journey.sample { model.readAt.append(sample.time) }
+                    if let sample = model.$progress.channelSample { model.readAt.append(sample.time) }
                 }
                 Rectangle().translationX(model.$target)
                     .motionLaw(.eased(.milliseconds(10), curve: .linear), for: model.$target)

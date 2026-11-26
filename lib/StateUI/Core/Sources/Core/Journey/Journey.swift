@@ -15,51 +15,17 @@ struct Journey<Value: Walked> {
     /// The storage as the state's binding reaches it when asked.
     var anyReach: () -> (any AnyStateStorage)? { state.anyReach }
 
-    /// The journey of a state, reached as `$fade.journey`.
+    /// The journey of the state `state` lends.
     init(of state: Binding<Value>) { self.state = state }
 
-    /// Where the host shows the value on its last frame, or nil where nothing shows the state. Read in a body, it
-    /// rebuilds the body on every frame the value moves.
-    /// Design: docs/design/core/journeys.md#the-sample
-    var sample: JourneySample<Value>? {
-        let watch = storage.presentation
-        if Renderer.shared.stateRead(watch) { watch.readAtBuild = true }
-
-        return storage.shownChannel?.sample?.typed(
-            Value.self, at: Renderer.shared.board.frameTime)
-    }
-
-    /// Puts the value there at once, standing still; on a state nothing shows, a plain write.
-    func snap(to value: Value) {
-        guard HandlerRun.admits("a snap") else { return }
-
-        state.land(value)
-    }
-
-    /// Sends the value there under `motion`, answering the movement. Where nothing shows the state the answer is
-    /// `.notStarted(.noReceiver)`: written, and nothing moved.
-    @discardableResult
-    func move(to target: Value, _ motion: MotionLaw) -> MotionRun {
-        send(to: target, under: motion)
-    }
-
-    /// Sends the value there under its law, as `move(to:_:)` does under one given.
-    @discardableResult
-    func move(to target: Value) -> MotionRun {
-        send(to: target, under: nil)
-    }
-
-    /// Sends the value there under `motion`, or its own where none is given: the two `move`s, each spelling
-    /// one, so `.none` is always the motion that does not move. `entry` says who sends it: a binding's channel
-    /// refuses an engine's state nothing animates before it writes, and puts one there at once under `.none`.
-    /// `axis` is the one number moved, where the movement is an axis's: sent where it is going already, it alone
-    /// begins again.
+    /// Sends the value there under `motion`, or its law where none is given - a binding's channel's movement, which
+    /// has admitted the command and found the channel standing. An engine's state takes no motion, and is put
+    /// there at once under `.none`. `axis` is the one number moved, where the movement is an axis's: sent where it
+    /// is going already, it alone begins again.
     /// Design: docs/design/core/journeys.md#moving-and-waiting
     func send(
-        to target: Value, under motion: MotionLaw?, entry: MovementEntry = .journey, axis: Int? = nil
+        to target: Value, under motion: MotionLaw?, axis: Int? = nil
     ) -> MotionRun {
-        guard HandlerRun.admits("a movement") else { return MotionRun(ended: .notStarted(.inactiveOwner)) }
-
         // Reached once: a model's field is caught up with its model each time it is reached, and between the
         // destination laid and the model told that would put the field back where the model still stands.
         // Design: docs/design/core/journeys.md#moving-and-waiting
@@ -69,7 +35,7 @@ struct Journey<Value: Walked> {
         // no motion but a place to be put at, and a state nothing animates takes no movement at all.
         // Design: docs/design/core/journeys.md#a-bindings-channel
         let engineAnimates = storage.engineAnimates
-        let put = entry == .channel && engineAnimates && motion?.kind == MotionLaw.Kind.none
+        let put = engineAnimates && motion?.kind == MotionLaw.Kind.none
         if engineAnimates, motion != nil, !put { return MotionRun(ended: .notStarted(.incompatibleAnimator)) }
 
         // The laws views declare for it disagree: only a movement that does not animate goes through.
@@ -84,7 +50,6 @@ struct Journey<Value: Walked> {
 
         // A derived state goes back to its sources first, whole or not at all: then its own channel travels.
         // Design: docs/design/core/journeys.md#the-way-back
-        let derived = storage.conversion != nil
         if let conversion = storage.conversion {
             switch conversion.writeBack(target, origin: .program) {
             case .landed:
@@ -97,11 +62,9 @@ struct Journey<Value: Walked> {
             }
         }
 
-        // Nothing shows it: the destination is written, and nothing moves.
+        // The channel stands, or the command found none and sent nothing.
         guard let image = storage.shownChannel, let lanes = storage.journeyLanes else {
-            if !derived { state.wrappedValue = target }
-            let carriedWhole = storage.carried && !storage.journeyed
-            return MotionRun(ended: .notStarted(carriedWhole ? .unsupportedValue : .noReceiver))
+            return MotionRun(ended: .notStarted(.noReceiver))
         }
 
         if put { return storage.put(target) }
@@ -137,25 +100,6 @@ struct Journey<Value: Walked> {
 
         storage.moved(to: target)
         return run
-    }
-
-    /// Where the value comes to rest if `motion` carries it on from where it
-    /// stands, at the speed it has, alone - what a throw reaches, to send it to
-    /// the nearest place it may rest at. Nil where nothing shows the state.
-    /// Design: docs/design/types/motion.md#where-a-throw-reaches
-    func reach(_ motion: MotionLaw) -> Value? {
-        // The speed as the host said it, lane by lane: read through the value's type, a color's would be clipped.
-        guard let sample, let speed = storage.shownChannel?.sample?.velocity else { return nil }
-
-        let law = motion.kind == .inherited ? storage.travelling().law : motion
-        return sample.value.reached(under: law, at: speed, in: .current)
-    }
-
-    /// Stops a movement where it stands; whoever waits on it hears `.stopped`.
-    /// A value that was not moving, or that nothing shows, is unaffected - and so
-    /// is one the state refuses to stand at, which is said.
-    func stop() {
-        do { try halt() } catch { complain("\(error)") }
     }
 
     /// Stops the movement of `lanes` - of every number where none is named - where the host last showed them:
@@ -226,10 +170,4 @@ struct Journey<Value: Walked> {
             storage.lay([.value, .velocity], of: landing, forcing: named)
         }
     }
-}
-
-/// Who sends a movement: the journey's handle, or a binding's channel.
-enum MovementEntry {
-    case journey
-    case channel
 }

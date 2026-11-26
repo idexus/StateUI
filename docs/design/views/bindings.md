@@ -61,7 +61,7 @@ else, and a value moving many times a second rebuilds nothing.
 
 After the registration no message mentions the property. The host reads it
 off the image on its own frames: the state's value says where it is going,
-and `$x.journey.snap(to:)` puts it there at once. A value moving
+and a movement under `.none` through its channel puts it there at once. A value moving
 under a finger costs the arithmetic and nothing else.
 
 A part of a state (`$room.width`) is a binding too: what a registration takes
@@ -143,8 +143,8 @@ its value one of two ways, each its own type:
 Every selection, presentation and toggle that only reads and writes - a tab or
 a stack's path, a sheet or popover's `isPresented`, a menu or toolbar toggle,
 a list's selection, `isFocused` - takes a `Binding`. A slider and a stepper
-carry their state as a journey, so `$volume.journey.move(to:)` moves the
-thumb.
+carry their state on a channel, so `$volume.motionChannel?.move(to:)` moves
+the thumb.
 
 A value the library works out itself takes the described road inside it, fed
 by the library alone: a picker's choice crosses as its place in the list,
@@ -209,10 +209,10 @@ the hand's hold on one value.
 A state is at its value the moment it is written: `fade = 0.1` puts the
 destination on the state at once and the host animates the control there, so
 reading `fade` answers where it is going from the first frame to the last.
-Where it has got to is the journey's sample, `$fade.journey.sample`, and reading that in
-a body builds the body on every frame the value moves. `.samples(_:into:_:)`
-is the road between: some of those frames, copied into an ordinary state that
-renders under the ordinary rules while the source goes on costing nothing.
+Where it has got to is the channel's sample, which an engine sampling it is
+handed with no build. `.samples(_:into:_:)` reads what a view shows of it:
+some of those frames, copied into an ordinary state that renders under the
+ordinary rules while the source goes on costing nothing.
 
 A reading copies only what changed, so a landed value writes nothing, and the
 host stops sending once the state channel stops moving. The last frame of an

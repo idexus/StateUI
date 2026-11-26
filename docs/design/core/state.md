@@ -73,7 +73,7 @@ from a state with no value yet.
 
 ## The UI thread's state
 
-A state belongs to the UI thread: `State`, `Binding`, `Journey` and everything
+A state belongs to the UI thread: `State`, `Binding`, `MotionChannel` and everything
 that reads or writes them are `MainActor`'s, so a write from another thread
 does not compile. On the UI thread a handler's lines run with nothing between
 them - `counter += 1` is one step - and a write made while a render runs, by
@@ -719,7 +719,7 @@ channel guessed from a key path.
 
 ## Sendable
 
-`State`, `Binding` and `Journey` are `MainActor`'s, which makes each
+`State`, `Binding` and `MotionChannel` are `MainActor`'s, which makes each
 `Sendable` by its type: a binding handed to a task can be posted to, and
 nothing else. Nothing promises more than the compiler checks: what other
 threads share - a mailroom's waiting entries, the executor's queue, the

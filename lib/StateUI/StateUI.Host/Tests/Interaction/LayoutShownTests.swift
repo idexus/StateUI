@@ -55,9 +55,9 @@ final class LayoutShownTests: XCTestCase {
         bench.hand(.changed, moved: Point(x: -60, y: 0))
 
         XCTAssertEqual(phase.wrappedValue, 1, "the target named")
-        XCTAssertEqual(phase.projectedValue.journey.sample?.value ?? 0, 0.6, accuracy: 0.001, "where the hand holds the run")
-        XCTAssertEqual(phase.projectedValue.journey.sample?.destination, 1, "bound for the snap")
-        XCTAssertEqual(phase.projectedValue.journey.sample?.velocity, 0, "standing under the hand")
+        XCTAssertEqual(phase.projectedValue.channelSample?.value ?? 0, 0.6, accuracy: 0.001, "where the hand holds the run")
+        XCTAssertEqual(phase.projectedValue.channelSample?.destination, 1, "bound for the snap")
+        XCTAssertEqual(phase.projectedValue.channelSample?.velocity, 0, "standing under the hand")
     }
 
     /// AN ENGINE SAMPLING THE PHASE GOES WITH THE HAND, move by move, and with the run as it comes onto its target.
@@ -79,6 +79,6 @@ final class LayoutShownTests: XCTestCase {
         XCTAssertLessThan(read.values.last ?? 0, 0.4, "on its way back")
         for _ in 0..<20 { bench.cycle() }
         XCTAssertEqual(read.values.last ?? 1, 0, accuracy: 0.000_1, "and on its target")
-        XCTAssertEqual(phase.projectedValue.journey.sample?.value ?? 1, 0, accuracy: 0.000_1, "the value the target at rest")
+        XCTAssertEqual(phase.projectedValue.channelSample?.value ?? 1, 0, accuracy: 0.000_1, "the value the target at rest")
     }
 }

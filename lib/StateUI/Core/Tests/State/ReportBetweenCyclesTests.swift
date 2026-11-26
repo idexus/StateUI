@@ -49,7 +49,7 @@ final class ReportBetweenCyclesTests: XCTestCase {
         XCTAssertFalse(Renderer.shared.cycleAwake(), "and held the display's clock")
         XCTAssertEqual(try whole(binding).value, [0.4], "a registration reads the value from before the report")
         XCTAssertEqual(try whole(binding).velocity, [-2])
-        XCTAssertEqual(fade.projectedValue.journey.sample?.value, 0.4)
+        XCTAssertEqual(fade.projectedValue.channelSample?.value, 0.4)
         XCTAssertEqual(board.cycle(now: 16, reducesMotion: false).latched, 0, "the next cycle has nothing to latch")
         XCTAssertEqual(try whole(binding).value, [0.4], "and the cycle leaves the report standing")
     }
@@ -79,12 +79,12 @@ final class ReportBetweenCyclesTests: XCTestCase {
     /// published, one the host reported on - which is what lets a report stand as the picture with no latch.
     func testBetweenCyclesTheImageIsWhatWasPublished() throws {
         let (fade, binding, standing) = try shown()
-        let image = try XCTUnwrap(fade.projectedValue.journey.storage.carryAsJourney())
+        let image = try XCTUnwrap(fade.projectedValue.storage.carryAsJourney())
         XCTAssertEqual(image.image, image.published, "after a cycle")
 
         let late = State(wrappedValue: 0.25)
         Renders().render(Rectangle().opacity(late.projectedValue).node)
-        let made = try XCTUnwrap(late.projectedValue.journey.storage.carryAsJourney())
+        let made = try XCTUnwrap(late.projectedValue.storage.carryAsJourney())
         XCTAssertEqual(made.image, made.published, "carried since the last cycle")
 
         HostBoundary.report(frame(standing, value: 0.4, velocity: -2), updating: .frame, through: binding, at: 16)

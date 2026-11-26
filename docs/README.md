@@ -30,21 +30,21 @@ matrix, the control dictionary and the design notes beside them.
   once, the launches, the suites, deploying, the conformance marks and project
   groups.
 - [Glossary](design/glossary.md) maps StateUI's own words - kept, worn,
-  honors, journey, aim - to the common term for each; keep it open beside
+  honors, channel, aim - to the common term for each; keep it open beside
   the rest.
 
 ## Concepts
 
 - [Architecture](concepts/architecture.md) defines StateUI's two reactive
-  paths, `Journey`, host-side motion, engines, and ownership split.
+  paths, the motion channel, host-side motion, engines, and ownership split.
 - [Why StateUI is shaped this way](concepts/why.md) states the decisions every
   API follows and the shapes deliberately rejected; read it before
   contributing.
 - [State and reactivity](concepts/state-and-reactivity.md) is the practical
   guide to `@State`, `@Binding`, persistence, conversions, sampling, and
   engines.
-- [Motion and journeys](concepts/motion-and-journeys.md) defines motion laws,
-  precedence, value journeys, interruption, visibility, layout motion, and
+- [Motion and channels](concepts/motion-and-channels.md) defines motion laws,
+  precedence, a state's channel, interruption, visibility, layout motion, and
   how a view comes and goes.
 - [Environment](concepts/environment.md) covers application objects, the
   facts the library offers by name (`\.application`, `\.scene`, `\.window`,

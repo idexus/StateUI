@@ -233,7 +233,7 @@ final class ModelStateTests: XCTestCase {
     }
 
     /// A walked state in a model is walked by the host as one in a view is: a
-    /// driven modifier takes `cart.$fade`, the journey is `cart.$fade.journey`,
+    /// driven modifier takes `cart.$fade`, the channel is `cart.$fade.motionChannel`,
     /// and the value moving renders nobody.
     func testAJourneyInAModelIsWalkedByTheHost() {
         let cart = Cart()
@@ -241,7 +241,7 @@ final class ModelStateTests: XCTestCase {
         let renders = Renders()
 
         XCTAssertNotNil(cart.$fade.journeyImage, "a walked state in a model has an image the host walks")
-        XCTAssertEqual(cart.$fade.journey.walked, 1, "and a journey to read")
+        XCTAssertEqual(cart.$fade.walked, 1, "and a journey to read")
 
         renders.render(stack([
             Reader { _ in holder.builds += 1; _ = Rectangle().opacity(cart.$fade) }.node,

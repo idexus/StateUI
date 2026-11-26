@@ -43,9 +43,9 @@ final class MotionLawsTests: XCTestCase {
         XCTAssertEqual(try laid(fade).motion, slow)
         XCTAssertFalse(try laid(fade).landed, "it travels")
 
-        fade.projectedValue.journey.move(to: 0.5, quick)
+        try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.5, quick)
         XCTAssertEqual(try laid(fade).motion, quick, "the call's own")
-        fade.projectedValue.journey.move(to: 0.8)
+        try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.8)
         XCTAssertEqual(try laid(fade).motion, slow, "the law again")
     }
 
@@ -83,7 +83,7 @@ final class MotionLawsTests: XCTestCase {
     func testTheSameMotionFromASecondPlaceCutsNothing() throws {
         let fade = State(wrappedValue: 1.0)
         renders.render(page(fade, laws: [("first", slow)]))
-        let run = fade.projectedValue.journey.move(to: 0)
+        let run = try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0)
 
         renders.render(page(fade, laws: [("first", slow), ("second", slow)]))
 
@@ -97,7 +97,7 @@ final class MotionLawsTests: XCTestCase {
     func testTwoPlacesSwitchingTogetherNeverDisagree() throws {
         let fade = State(wrappedValue: 1.0)
         renders.render(page(fade, laws: [("first", slow), ("second", slow)]))
-        fade.projectedValue.journey.move(to: 0)
+        try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0)
 
         renders.render(page(fade, laws: [("first", quick), ("second", quick)]))
 
@@ -112,7 +112,7 @@ final class MotionLawsTests: XCTestCase {
     func testDifferentMotionsAreADisagreement() throws {
         let fade = State(wrappedValue: 1.0)
         renders.render(page(fade, laws: [("agreeing.place", slow)]))
-        fade.projectedValue.journey.move(to: 0)
+        try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0)
         XCTAssertFalse(try laid(fade).landed)
 
         renders.render(page(fade, laws: [("agreeing.place", slow), ("differing.place", quick)]))
@@ -124,11 +124,11 @@ final class MotionLawsTests: XCTestCase {
         fade.wrappedValue = 0.4
         XCTAssertTrue(try laid(fade).landed, "a write lands at once")
 
-        XCTAssertEqual(fade.projectedValue.journey.move(to: 0.9).outcome, .notStarted(.conflictingMotion))
-        XCTAssertEqual(fade.projectedValue.journey.move(to: 0.9, quick).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9, quick).outcome, .notStarted(.conflictingMotion))
         XCTAssertEqual(fade.wrappedValue, 0.4, "refused before anything is written")
 
-        let put = fade.projectedValue.journey.move(to: 0.9, .none)
+        let put = try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9, .none)
         XCTAssertNil(put.outcome, "the one command that goes through: the host answers it")
         XCTAssertEqual(fade.wrappedValue, 0.9)
     }
@@ -145,7 +145,7 @@ final class MotionLawsTests: XCTestCase {
 
         XCTAssertEqual(try laid(fade).motion, slow)
         XCTAssertFalse(try laid(fade).landed)
-        XCTAssertNil(fade.projectedValue.journey.move(to: 0.5).outcome, "and a movement is taken again")
+        XCTAssertNil(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.5).outcome, "and a movement is taken again")
     }
 
     // MARK: - A field beside its whole state
@@ -183,7 +183,7 @@ final class MotionLawsTests: XCTestCase {
 
         var sent = orbit.wrappedValue
         sent.zoom = 3
-        XCTAssertEqual(orbit.projectedValue.journey.move(to: sent).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(orbit.projectedValue.motionChannel).move(to: sent).outcome, .notStarted(.conflictingMotion))
     }
 
     /// A layout on `orbit`, which carries it, dressed by `declaring`.

@@ -163,7 +163,7 @@ and follows its click by the frame it was laid out in.
 Each report also says how fast the gesture goes, a second - `velocity`, a
 `Point`, for a pan, and for a pinch's scale and a rotation's angle a number -
 nought as it begins and, at its end, as fast as it lifted, beside where it
-reached. A cubic-out journey sets out three times as fast as it averages, so
+reached. A cubic-out movement sets out three times as fast as it averages, so
 one a third of that speed's way long goes on at the hand's speed and slows to
 rest:
 

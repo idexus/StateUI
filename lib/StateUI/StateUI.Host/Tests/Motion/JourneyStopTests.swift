@@ -5,7 +5,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// A journey stopped mid-way stays where it stood: through the core and the host's channel, across the render
+/// A movement stopped mid-way stays where it stood: through the core and the host's channel, across the render
 /// the stop's own handler causes and the frames after it.
 @MainActor
 final class JourneyStopTests: XCTestCase {
@@ -13,14 +13,14 @@ final class JourneyStopTests: XCTestCase {
     func testAStoppedNumberStaysWhereItStood() throws {
         let (runtime, clock) = start()
 
-        Stage.held.$fade.journey.move(to: 0, .eased(.milliseconds(1000), curve: .linear))
+        try XCTUnwrap(Stage.held.$fade.motionChannel).move(to: 0, .eased(.milliseconds(1000), curve: .linear))
         turn(runtime, clock, to: 500)
-        let stood = try XCTUnwrap(Stage.held.$fade.journey.sample?.value)
+        let stood = try XCTUnwrap(Stage.held.$fade.channelSample?.value)
         XCTAssertEqual(stood, 0.5, accuracy: 0.05, "half-way at half the time")
 
-        stop(runtime, clock) { Stage.held.$fade.journey.stop() }
+        try stop(runtime, clock) { try XCTUnwrap(Stage.held.$fade.motionChannel).stop() }
 
-        let shown = try XCTUnwrap(Stage.held.$fade.journey.sample?.value)
+        let shown = try XCTUnwrap(Stage.held.$fade.channelSample?.value)
         XCTAssertEqual(shown, stood, accuracy: 0.02, "where it stood")
         XCTAssertEqual(Stage.held.fade, shown, accuracy: 0.001, "and the state answers it")
     }
@@ -30,13 +30,13 @@ final class JourneyStopTests: XCTestCase {
     func testAStoppedColorStaysWhereItStood() throws {
         let (runtime, clock) = start()
 
-        Stage.held.$wash.journey.move(to: Stage.brand, .eased(.milliseconds(1000), curve: .linear))
+        try XCTUnwrap(Stage.held.$wash.motionChannel).move(to: Stage.brand, .eased(.milliseconds(1000), curve: .linear))
         turn(runtime, clock, to: 500)
-        stop(runtime, clock, after: 16) { Stage.held.$wash.journey.stop() }
-        let stood = try XCTUnwrap(Stage.held.$wash.journey.sample?.value)
+        try stop(runtime, clock, after: 16) { try XCTUnwrap(Stage.held.$wash.motionChannel).stop() }
+        let stood = try XCTUnwrap(Stage.held.$wash.channelSample?.value)
         turn(runtime, clock, to: clock.time + 1500)
 
-        XCTAssertEqual(Stage.held.$wash.journey.sample?.value, stood, "where it stood")
+        XCTAssertEqual(Stage.held.$wash.channelSample?.value, stood, "where it stood")
         XCTAssertEqual(Stage.held.wash, stood, "and the state answers it")
     }
 
@@ -44,11 +44,11 @@ final class JourneyStopTests: XCTestCase {
     func testAMovedColorAnswersWhereItIsGoing() throws {
         let (runtime, clock) = start()
 
-        Stage.held.$wash.journey.move(to: Stage.brand, .eased(.milliseconds(1000), curve: .linear))
+        try XCTUnwrap(Stage.held.$wash.motionChannel).move(to: Stage.brand, .eased(.milliseconds(1000), curve: .linear))
 
         XCTAssertEqual(Stage.held.wash, Stage.brand, "the state answers where it is going")
         turn(runtime, clock, to: 1500)
-        let arrived = try XCTUnwrap(Stage.held.$wash.journey.sample?.value)
+        let arrived = try XCTUnwrap(Stage.held.$wash.channelSample?.value)
         XCTAssertEqual(lanes(arrived), lanes(Stage.brand), "and arrives there")
     }
 
@@ -78,8 +78,10 @@ final class JourneyStopTests: XCTestCase {
     }
 
     /// Stops as the Gallery's Stop does - the stop, then a write the body reads - and runs the frames after it.
-    private func stop(_ runtime: HostRuntime, _ clock: TurnedClock, after: Double = 1500, _ stop: () -> Void) {
-        stop()
+    private func stop(
+        _ runtime: HostRuntime, _ clock: TurnedClock, after: Double = 1500, _ stop: () throws -> Void
+    ) rethrows {
+        try stop()
         Stage.held.playing = false
         runtime.pump.turn()
         turn(runtime, clock, to: clock.time + after)

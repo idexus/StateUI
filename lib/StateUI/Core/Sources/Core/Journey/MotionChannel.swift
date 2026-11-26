@@ -117,13 +117,13 @@ public struct MotionChannel<Value: Walked> {
             guard let owner, owner.shownChannel?.generation == opened, let number = target as? Double else {
                 return MotionRun(ended: .notStarted(.noReceiver))
             }
-            return owner.move(lane: lane, to: number, under: motion, entry: .channel)
+            return owner.move(lane: lane, to: number, under: motion)
         }
         source?.catchUpWithItsModel()
         guard let source, source.shownChannel?.generation == opened else {
             return MotionRun(ended: .notStarted(.noReceiver))
         }
-        return Journey(of: Binding(over: source)).send(to: target, under: motion, entry: .channel)
+        return Journey(of: Binding(over: source)).send(to: target, under: motion)
     }
 
     /// Whether a command is taken at all, before the channel is looked at: thrown in a superseded run, while

@@ -7,7 +7,7 @@ import XCTest
 /// Every handbook page is named by one rule, so a link to it is written without looking it up.
 @MainActor
 final class DocumentNamesTests: XCTestCase {
-    /// Every Markdown document under `docs/` is named in lowercase words joined by `-` - `motion-and-journeys.md` -
+    /// Every Markdown document under `docs/` is named in lowercase words joined by `-` - `motion-and-channels.md` -
     /// and a folder's own page `README.md`. A page of the control dictionary, under `docs/controls/`, is named as
     /// its contract's type is, with no `-`: `BottomBar.md`, `tiers/TextualElement.md`.
     func testEveryDocumentIsNamedInLowercaseWordsJoinedByHyphens() throws {

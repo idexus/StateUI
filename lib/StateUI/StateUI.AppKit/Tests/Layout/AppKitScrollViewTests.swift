@@ -529,7 +529,7 @@ private struct BoundStrip: View {
             .scrollOffset($offset)
             .height(300)
 
-            Text("\(Int($offset.journey.sample?.value.y ?? 0)) down")
+            Text("\(Int($offset.channelSample?.value.y ?? 0)) down")
         }
     }
 }

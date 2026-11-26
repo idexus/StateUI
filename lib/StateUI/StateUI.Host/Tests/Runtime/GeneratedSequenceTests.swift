@@ -63,7 +63,7 @@ final class GeneratedSequenceTests: XCTestCase {
                 shift.wrappedValue = [0, 60, 150, 300][draw.next(4)]
                 did = "write \(shift.wrappedValue)"
             case 2:
-                shift.projectedValue.journey.stop()
+                try XCTUnwrap(shift.projectedValue.motionChannel).stop()
                 did = "stop"
             case 3 where !pressed && bench.line != nil:
                 bench.hand(.began)

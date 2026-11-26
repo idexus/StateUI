@@ -26,8 +26,8 @@ final class RefusedReportTests: XCTestCase {
         let board = Renderer.shared.board
         board.cycle(now: 0, reducesMotion: false)
         _ = board.dirty()
-        a.projectedValue.journey.snap(to: 0)
-        let arrival = a.projectedValue.journey.move(to: 1, .eased(.seconds(1), curve: .linear))
+        a.projectedValue.land(0)
+        let arrival = try XCTUnwrap(a.projectedValue.motionChannel).move(to: 1, .eased(.seconds(1), curve: .linear))
         board.cycle(now: 0, reducesMotion: false)
         _ = board.dirty()
         let image = try XCTUnwrap(a.storage.carryAsJourney())

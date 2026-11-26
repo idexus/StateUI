@@ -61,7 +61,7 @@ How far a value going at a speed carries on under a law alone
 the law sets out (`HostMotionLaw.setsOut`): an eased law on its curve's first
 slope, never under a tenth; a glide and a spring as `cubicOut` does - a
 spring's length its response. A law that does not animate carries it
-nowhere. `journey.reach(_:)` is that, lane by lane, from where the sample
+nowhere. `MotionSample.reach(_:)` is that, lane by lane, from where the sample
 says the value stands at the speed it has - nil where nothing shows the
 state; a motion layout's throw finds the snap it goes on
 to by the same rule, so a value an application throws and a run the hand

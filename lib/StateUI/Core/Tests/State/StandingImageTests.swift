@@ -78,16 +78,16 @@ final class StandingImageTests: XCTestCase {
         XCTAssertEqual(try standing(binding), 0.5, "a write")
         XCTAssertEqual(binding.storage.journeyLanes?.value, 0.2, "the bar has yet to travel")
 
-        binding.journey.move(to: 0.6)
+        try XCTUnwrap(binding.motionChannel).move(to: 0.6)
         XCTAssertEqual(try standing(binding), 0.6, "a movement")
 
         let bar = try tie("bar", width, in: patch)
         moved(bar, to: [0.35], mask: 1)
-        binding.journey.stop()
+        try XCTUnwrap(binding.motionChannel).stop()
         XCTAssertEqual(level.wrappedValue, 0.35)
         XCTAssertEqual(try standing(binding), 0.35, "a stop")
 
-        binding.journey.snap(to: 0.7)
+        binding.land(0.7)
         XCTAssertEqual(try standing(binding), 0.7, "a snap")
 
         // The host reads what was written before it reports: a lane written since its last read stands.
@@ -112,7 +112,7 @@ final class StandingImageTests: XCTestCase {
             Rectangle().width(binding).id("bar")
         }.node)
         let limit = try tie("limit", maximum, in: patch)
-        binding.journey.move(to: 0.9)
+        try XCTUnwrap(binding.motionChannel).move(to: 0.9)
 
         moved(limit, to: 0.4)
 

@@ -6,7 +6,7 @@
 ///
 ///     extension Temperature: Walked {}
 ///
-/// `$x.journey` exists on a binding to one, `.motionLaw(_:for:)` is declared
+/// `$x.motionChannel` exists on a binding to one, `.motionLaw(_:for:)` is declared
 /// for one, and a driven property animates one. Text, whole numbers and truth values
 /// have no half way and are not `Walked`, so asking for their journey does not
 /// compile.

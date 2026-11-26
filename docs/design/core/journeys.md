@@ -1,9 +1,10 @@
 # Journeys
 
 A state is discrete: reading `fade` answers the destination at once, and
-writing it sends the value there. Its journey, `$fade.journey`, is a handle to
-how a host shows the value between two destinations. The handle owns nothing
-and starts nothing. A value that can have one conforms to `Walked`: a number,
+writing it sends the value there. Its journey is how a host shows the value
+between two destinations - inside the core, the channel's lanes
+(`JourneyLanes`); an application reaches it through the binding's channel,
+`$fade.motionChannel`, which owns nothing and starts nothing. A value that can have one conforms to `Walked`: a number,
 a point, a rectangle, insets, a color. Text has no half way, a whole number
 animated through rounding stutters, and a truth value has two places and no
 distance, so none of them is `Walked`.
@@ -64,8 +65,8 @@ said, and the frame writes nothing.
 The trap is the speed read through the value's type: a color made of the
 speed's lanes holds each to a channel's range and its eight bits, and laid in
 the theme in force it is another color again - a channel falling at two stood
-still (`WalkedVelocityTests`). `journey.sample.velocity` is still read so; it
-stands with the journey.
+still (`WalkedVelocityTests`). `MotionSample.velocity` is read lane by lane, in
+the value's own `Velocity`.
 
 ## A channel's life
 
@@ -163,7 +164,7 @@ long as it likes (`MotionChannelTests`).
 
 ## The sample
 
-`journey.sample` is the host's last report of the channel, whole: where the
+The sample (`HostSample`, read as a `MotionSample`) is the host's last report of the channel, whole: where the
 value stands, the destination the channel is taking it to, and its speed, with
 the time of the display's frame it is read on. It is nil where the state has no
 channel.
@@ -198,7 +199,7 @@ frame's `time`.
   no run              until every state named has a sample
   one frame           every sample of a run carries the run's own instant, the one
                       that stood still too - and so does one read inside the run,
-                      `$x.journey.sample`: a cycle's instant is the latest frame's
+                      as an engine is handed it: a cycle's instant is the latest frame's
                       this side heard of, a report's or its own, and a report made
                       while the cycle runs moves no clock
   one set a frame     a number another engine wrote on this cycle - where it is
@@ -241,13 +242,10 @@ destination, not where it stands, and of no frame in particular.
 ## Two reader sets
 
 A body that reads `fade` is a reader of the state's storage and is asked when
-the destination moves. A body that reads `$fade.journey.sample` is a reader of
-the state's `PresentationWatch` and is asked when the sample changes, comes or
-goes. So an animation costs a build per frame exactly where somebody asked to
-see it move. The watch is made at the first such read; it is no image and
-keeps no channel.
-
-The same watch is what an engine sampling the state compares
+the destination moves. No body reads the sample: an engine sampling the state
+is handed it, and compares the state's `PresentationWatch` - asked when the
+sample changes, comes or goes. The watch is made at the first such engine; it
+is no image and keeps no channel
 ([what wakes an engine](cycle.md#what-wakes-an-engine)).
 
 ## Which motion
@@ -359,7 +357,7 @@ which the engine reads, and the host never sees - sends the host nowhere.
 
 ## Moving and waiting
 
-`$x.journey.move(to:_:)` sends the value and returns its `MotionRun` at once.
+`$x.motionChannel?.move(to:_:)` sends the value and returns its `MotionRun` at once.
 It has two spellings, one with a motion and one without, and no optional
 motion: `.none` written there is always the motion that does not move. A move
 is a write of the destination: admitted as one (`Storage.admits`, state.md),
@@ -395,13 +393,11 @@ Every movement ends once, and `MotionRun.result()` answers how:
                                           user's hand
   .stopped                                `stop()`
   .detached                               the last consumer left
-  .notStarted(.noReceiver)                nothing shows the state: written by a
-                                          journey, nothing written by a channel
+  .notStarted(.noReceiver)                nothing shows the state any more: a
+                                          channel kept past its last view writes
+                                          nothing
   .notStarted(.invalidDestination)        the state refuses it; nothing written
-  .notStarted(.unsupportedValue)          written; the host carries the state as
-                                          the value itself
   .notStarted(.incompatibleAnimator)      an engine's state takes no motion
-  .notStarted(.inactiveOwner)             the handler asking was superseded
   .notStarted(.readOnlyDerived)           a derived state with no way back
 ```
 
@@ -497,7 +493,7 @@ moving is not named, so its lane, a hand on it and a run beside it are left
 as they are. A model may take another value than it was handed - a setter
 that keeps tenths: the movement ends on what the model holds, its setter run
 once. A stop through a channel throws what the state refuses
-(`.notPerformed`); `journey.stop()` says it instead. The color pair the state
+(`.notPerformed`). The color pair the state
 kept is let go: the value stands at a color between two, which no pair names.
 A state with no channel is unaffected.
 

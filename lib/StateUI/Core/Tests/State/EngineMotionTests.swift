@@ -24,7 +24,7 @@ final class EngineMotionTests: XCTestCase {
         let offset = try XCTUnwrap(handle.offset)
         cycle(at: 0)
 
-        let run = offset.journey.move(to: 120)
+        let run = try XCTUnwrap(offset.motionChannel).move(to: 120)
         XCTAssertNil(run.outcome, "handed to the engine, it waits for the engine's word")
         XCTAssertEqual(offset.wrappedValue, 120, "the destination is the state's at once")
 
@@ -32,7 +32,7 @@ final class EngineMotionTests: XCTestCase {
         var samples: [Double] = []
         for frame in 1...200 where run.outcome == nil {
             answered += cycle(at: Double(frame) * 16)
-            if let sample = offset.journey.sample { samples.append(sample.value) }
+            if let sample = offset.channelSample { samples.append(sample.value) }
             let crossed = try XCTUnwrap(offset.journeyImage?.number.flatMap(Renderer.shared.board.whole))
             XCTAssertEqual(
                 StateImage.lane(0, of: crossed), StateImage.lane(1, of: crossed),
@@ -43,8 +43,8 @@ final class EngineMotionTests: XCTestCase {
         XCTAssertEqual(run.outcome, .reached(.animated))
         XCTAssertEqual(answered.count, 1, "answered once")
         XCTAssertTrue(samples.contains { $0 > 0 && $0 < 120 }, "the frames between were the journey's samples")
-        XCTAssertEqual(offset.journey.sample?.value, 120)
-        XCTAssertEqual(offset.journey.sample?.velocity, 0)
+        XCTAssertEqual(offset.channelSample?.value, 120)
+        XCTAssertEqual(offset.channelSample?.velocity, 0)
         _ = renders
     }
 
@@ -57,20 +57,20 @@ final class EngineMotionTests: XCTestCase {
         let offset = try XCTUnwrap(handle.offset)
         cycle(at: 0)
 
-        let first = offset.journey.move(to: 100)
-        let second = offset.journey.move(to: 50)
+        let first = try XCTUnwrap(offset.motionChannel).move(to: 100)
+        let second = try XCTUnwrap(offset.motionChannel).move(to: 50)
         XCTAssertEqual(first.outcome, .superseded, "a newer destination took it")
 
         cycle(at: 16)
-        offset.journey.stop()
+        try XCTUnwrap(offset.motionChannel).stop()
         XCTAssertEqual(second.outcome, .stopped)
-        XCTAssertEqual(offset.wrappedValue, offset.journey.sample?.value, "stopped, it goes nowhere from there")
+        XCTAssertEqual(offset.wrappedValue, offset.channelSample?.value, "stopped, it goes nowhere from there")
 
-        let third = offset.journey.move(to: 10)
+        let third = try XCTUnwrap(offset.motionChannel).move(to: 10)
         offset.wrappedValue = 20
         XCTAssertEqual(third.outcome, .superseded, "a plain write is a newer destination too")
 
-        let fourth = offset.journey.move(to: 30)
+        let fourth = try XCTUnwrap(offset.motionChannel).move(to: 30)
         renders.render(stack([], id: "root"))
         XCTAssertEqual(fourth.outcome, .detached, "its animator and its last consumer left")
     }
@@ -82,10 +82,7 @@ final class EngineMotionTests: XCTestCase {
         renders.render(Dot(handle: handle).node)
         let offset = try XCTUnwrap(handle.offset)
 
-        XCTAssertEqual(offset.journey.move(to: 40, .spring()).outcome, .notStarted(.incompatibleAnimator))
-        XCTAssertEqual(
-            offset.journey.move(to: 40, .none).outcome, .notStarted(.incompatibleAnimator),
-            "the journey's `.none` is a motion as any: a channel alone puts the state there")
+        XCTAssertEqual(try XCTUnwrap(offset.motionChannel).move(to: 40, .spring()).outcome, .notStarted(.incompatibleAnimator))
         XCTAssertEqual(offset.wrappedValue, 0, "nothing was written")
         _ = renders
     }
@@ -98,7 +95,7 @@ final class EngineMotionTests: XCTestCase {
         renders.render(Rectangle().translationY(ball.projectedValue).node)
         cycle(at: 0)
 
-        let run = ball.projectedValue.journey.move(to: 50)
+        let run = try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 50)
 
         XCTAssertNil(run.outcome, "the host has it, and has not answered")
         XCTAssertEqual(ball.wrappedValue, 50)
@@ -130,7 +127,7 @@ final class EngineMotionTests: XCTestCase {
             Rectangle().engine(animating: ball.projectedValue) { _, motion in ran.second += 1; motion.finish(); return .wait }
                 .id("second").node,
         ], id: "root"))
-        let run = ball.projectedValue.journey.move(to: 30)
+        let run = try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 30)
         cycle(at: 16).forEach { HostBoundary.complete($0.completion, as: $0.outcome) }
 
         XCTAssertGreaterThan(ran.second, 0, "the animator that came never ran")
@@ -158,7 +155,7 @@ final class EngineMotionTests: XCTestCase {
 
         XCTAssertEqual(ran.first + ran.second, 0, "an animator ran while two stood")
         XCTAssertTrue(Said.shared.said("Views disagree on what moves"))
-        XCTAssertEqual(ball.projectedValue.journey.move(to: 40).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 40).outcome, .notStarted(.conflictingMotion))
         XCTAssertEqual(ball.wrappedValue, 0, "a refused movement wrote")
 
         ball.wrappedValue = 25
@@ -167,7 +164,7 @@ final class EngineMotionTests: XCTestCase {
         XCTAssertEqual(StateImage.lane(0, of: crossed), 25, "a write lands at once while they disagree")
 
         renders.render(stack([dot(), first()], id: "root"))
-        let run = ball.projectedValue.journey.move(to: 60)
+        let run = try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 60)
         cycle(at: 32).forEach { HostBoundary.complete($0.completion, as: $0.outcome) }
         XCTAssertGreaterThan(ran.first, 0, "left alone, the animator animates")
         XCTAssertEqual(run.outcome, .reached(.animated))
@@ -187,7 +184,7 @@ final class EngineMotionTests: XCTestCase {
         }
         renders.render(stack([dot(), walking()], id: "root"))
         cycle(at: 0)
-        let run = ball.projectedValue.journey.move(to: 80)
+        let run = try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 80)
         cycle(at: 16)
         XCTAssertNil(run.outcome)
 
@@ -219,7 +216,7 @@ final class EngineMotionTests: XCTestCase {
 
         XCTAssertEqual(ran, 0, "the animator ran beside a law")
         XCTAssertTrue(Said.shared.said("Views disagree on what moves"))
-        XCTAssertEqual(ball.projectedValue.journey.move(to: 40).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 40).outcome, .notStarted(.conflictingMotion))
         _ = renders
     }
 
@@ -245,7 +242,7 @@ final class EngineMotionTests: XCTestCase {
 
         renders.render(stack([shown(), animator(), law("y", place.projectedValue.y)], id: "root"))
         renders.render(stack([shown(), animator()], id: "root"))
-        let run = place.projectedValue.journey.move(to: Point(x: 10, y: 10))
+        let run = try XCTUnwrap(place.projectedValue.motionChannel).move(to: Point(x: 10, y: 10))
         cycle(at: 16).forEach { HostBoundary.complete($0.completion, as: $0.outcome) }
         XCTAssertGreaterThan(ran, 0, "the laws gone, the animator animates")
         XCTAssertEqual(run.outcome, .reached(.animated))
@@ -272,7 +269,7 @@ final class EngineMotionTests: XCTestCase {
         ], id: "root"))
         cycle(at: 0)
 
-        let run = ball.projectedValue.journey.move(to: 80)
+        let run = try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 80)
         cycle(at: 16)
         XCTAssertNil(run.outcome)
 
@@ -344,7 +341,7 @@ final class EngineMotionTests: XCTestCase {
                 return .wait
             }.id("animator").node,
         ], id: "root"))
-        _ = ball.projectedValue.journey.move(to: 120)
+        _ = try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 120)
         cycle(at: 32)
 
         XCTAssertEqual(first?.value, 40, "the animator began where the host showed the value")
@@ -420,7 +417,7 @@ final class EngineMotionTests: XCTestCase {
 
         XCTAssertEqual(stale.value, 0, "a kept token moved the value")
         cycle(at: 16)
-        XCTAssertNil(ball.projectedValue.journey.sample, "and offered no sample")
+        XCTAssertNil(ball.projectedValue.channelSample, "and offered no sample")
         _ = renders
     }
 
@@ -434,18 +431,18 @@ final class EngineMotionTests: XCTestCase {
         cycle(at: 0)
         let ranBefore = handle.ran
 
-        let run = offset.journey.move(to: 90)
+        let run = try XCTUnwrap(offset.motionChannel).move(to: 90)
         let answered = cycle(at: 16, reducesMotion: true)
         answered.forEach { HostBoundary.complete($0.completion, as: $0.outcome) }
 
         XCTAssertEqual(run.outcome, .reached(.immediate(.reducedMotion)))
-        XCTAssertEqual(offset.journey.sample?.value, 90)
+        XCTAssertEqual(offset.channelSample?.value, 90)
         XCTAssertEqual(handle.ran, ranBefore, "the author's arithmetic ran with less motion asked for")
         _ = renders
     }
 
     /// `.wait` IS NO ARRIVAL: an engine that waits without finishing leaves the movement open.
-    func testWaitingIsNotFinishing() {
+    func testWaitingIsNotFinishing() throws {
         let ball = State(wrappedValue: 0.0)
         let renders = Renders()
         renders.render(
@@ -456,7 +453,7 @@ final class EngineMotionTests: XCTestCase {
                 }.node)
         cycle(at: 0)
 
-        let run = ball.projectedValue.journey.move(to: 10)
+        let run = try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 10)
         for frame in 1...5 { cycle(at: Double(frame) * 16).forEach { HostBoundary.complete($0.completion, as: $0.outcome) } }
 
         XCTAssertNil(run.outcome, "the engine waits for its next input: it never said it arrived")

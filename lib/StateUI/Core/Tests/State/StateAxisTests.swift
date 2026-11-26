@@ -150,19 +150,6 @@ extension StateAxisTests {
         XCTAssertEqual([first.lane, second.lane], [1, 0])
     }
 
-    /// AN AXIS HAS NO JOURNEY OF ITS OWN, WHICH IS SAID: asking for one names the state's channel; a field no axis
-    /// names, and the whole state, are asked in silence.
-    func testAnAxisHasNoJourneyOfItsOwn() {
-        let orbit = State(wrappedValue: Orbit())
-
-        _ = orbit.projectedValue.journey
-        _ = orbit.projectedValue.weight.journey
-        XCTAssertFalse(hasComplained("has no journey of its own"))
-
-        _ = orbit.projectedValue.zoom.journey
-        XCTAssertTrue(hasComplained("has no journey of its own"))
-    }
-
     /// The element `id` anywhere in a patch.
     private func find(_ id: String, in patch: HostPatch) -> HostPatch? {
         if patch.id == .manual(id) { return patch }

@@ -7,8 +7,8 @@
 /// A movement as `move(to:)` answers it - started already, or refused; `result()`
 /// waits for how it ends.
 ///
-///     let fading = $fade.journey.move(to: 0)
-///     if try await fading.result() == .reached(.animated) { … }
+///     if let fading = try $fade.motionChannel?.move(to: 0),
+///        try await fading.result() == .reached(.animated) { … }
 ///
 /// Every movement ends exactly once. A run nobody awaits ends all the same.
 @MainActor

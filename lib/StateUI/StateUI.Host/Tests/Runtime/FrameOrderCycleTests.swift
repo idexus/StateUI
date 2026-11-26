@@ -503,7 +503,7 @@ private struct OrderPage: View {
                 Rectangle().translationX(model.$snap)
                     .motionLaw(.spring(response: .milliseconds(300), damping: 1), for: model.$snap)
                     .engine(sampling: model.$snap, priority: OrderPage.observerPriority) { _, snap in
-                        if snap.destination == 10, snap.value == 0 { model.$snap.journey.snap(to: 10) }
+                        if snap.destination == 10, snap.value == 0 { model.$snap.land(10) }
                         return .wait
                     }
                 Text("watch").engine(sampling: model.$snap, priority: OrderPage.observerPriority + 1) { _, snap in

@@ -47,7 +47,7 @@ and this table maps the two.
 | origin (`WriteOrigin`) | change source | who wrote a state: the user, the program, an animation's frame, a measurement, a conversion |
 | lender, lent | source storage | what a binding borrows: the state's storage, and which part of it where it lends one |
 | road (`PartRoad`, `PartPath`) | lens path | every step from a state to one part of it - a property, an element - and how the part is read out and written back |
-| reading (`.samples`) | throttled copy | a journey's sample copied into ordinary state at a pace |
+| reading (`.samples`) | throttled copy | what one view shows of one property, read by its key into ordinary state or a closure at a pace |
 | host-carried state, reactive path 2 | bound control value | a state a native control shows and changes with no rebuild |
 | attachment, wear (a state), wearer | binding, bound control | a control property tied to a state |
 | report | input event | the user's change on its way from a control to the core |
@@ -101,8 +101,8 @@ and this table maps the two.
 | --- | --- | --- |
 | motion law, law (`MotionLaw`) | animation timing | how a change animates: an eased curve over a duration, a spring, a glide, or none - what a view, a binding or the application declares with `.motionLaw`; a state travels under the law declared for its binding (`.motionLaw(_:for:)`), else the application's |
 | law arithmetic (`HostMotionLaw`) | timing function | the value a law's curve, spring or glide gives at a time, worked out once for every host |
-| journey (`$x.journey`) | animated value's handle | a state's handle to how it is shown: its sample, its motion, move, stop and snap |
-| sample (`journey.sample`, `JourneySample`) | presentation value | where the host shows a state on its last frame: the value, the destination it is taken to and its speed |
+| channel (`$x.motionChannel`, `MotionChannel`) | animated value's handle | how the host shows a state while something shows it: a movement sent (`move(to:_:)`), a stop; inside the core its lanes are the state's journey (`JourneyLanes`) |
+| sample (`MotionSample`) | presentation value | where the host shows a state on its last frame: the value, the destination it is taken to and its speed |
 | movement, run (`MotionRun`) | animation handle | one `move(to:)`, awaited for its result |
 | result (`MotionResult`) | completion status | the one way a movement ended: reached, superseded, stopped, detached, not started |
 | key (`PresentationKeys`, `SampleKey`) | property reference | the name a view's property is read by as the host shows it, with the type of its value: `\.width` |

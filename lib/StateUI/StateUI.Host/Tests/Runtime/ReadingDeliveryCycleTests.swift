@@ -56,7 +56,7 @@ final class ReadingDeliveryCycleTests: XCTestCase {
         var taken: [(read: Double, drawn: Double?)] = []
         model.$shown.storage.keep = { read in taken.append((read, box.drawn[.opacity])) }
 
-        _ = model.$fade.journey.move(to: 0, .eased(.milliseconds(160), curve: .linear))
+        _ = try XCTUnwrap(model.$fade.motionChannel).move(to: 0, .eased(.milliseconds(160), curve: .linear))
         for _ in 0..<14 { frame(runtime) }
 
         XCTAssertGreaterThan(taken.count, 5, "the readings of a movement of ten frames")
@@ -70,7 +70,7 @@ final class ReadingDeliveryCycleTests: XCTestCase {
     /// delivered before the movement is answered.
     func testAMovementsWaiterFindsItsLastReadingTaken() throws {
         let (runtime, _, model) = try mounted(.always)
-        let run = model.$fade.journey.move(to: 0, .eased(.milliseconds(64), curve: .linear))
+        let run = try XCTUnwrap(model.$fade.motionChannel).move(to: 0, .eased(.milliseconds(64), curve: .linear))
         var answeredAtTheLast: MotionResult??
         model.$shown.storage.keep = { read in if read == 0 { answeredAtTheLast = .some(run.outcome) } }
 
@@ -131,7 +131,7 @@ final class ReadingDeliveryCycleTests: XCTestCase {
         var taken: [Double] = []
         model.$shown.storage.keep = { taken.append($0) }
 
-        _ = model.$fade.journey.move(to: 0, .eased(.milliseconds(32), curve: .linear))
+        _ = try XCTUnwrap(model.$fade.motionChannel).move(to: 0, .eased(.milliseconds(32), curve: .linear))
         for _ in 0..<8 { frame(runtime) }
 
         XCTAssertEqual(taken, [], "the window holds the movement's readings back")
@@ -153,11 +153,11 @@ final class ReadingDeliveryCycleTests: XCTestCase {
     /// kept beside them - the reading is taken by the first of those frames at or past its time.
     func testFramesThatRunAgainLetTheDeadlineGo() throws {
         let (runtime, _, model) = try mounted(.every(.seconds(1)))
-        _ = model.$fade.journey.move(to: 0.5, .eased(.milliseconds(32), curve: .linear))
+        _ = try XCTUnwrap(model.$fade.motionChannel).move(to: 0.5, .eased(.milliseconds(32), curve: .linear))
         for _ in 0..<6 { frame(runtime) }
         XCTAssertNotNil(runtime.displayCycle.deadline.time)
 
-        _ = model.$fade.journey.move(to: 0, .eased(.milliseconds(2_000), curve: .linear))
+        _ = try XCTUnwrap(model.$fade.motionChannel).move(to: 0, .eased(.milliseconds(2_000), curve: .linear))
         frame(runtime)
         frame(runtime)
         XCTAssertTrue(clock.held, "the movement holds the clock")

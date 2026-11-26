@@ -411,7 +411,7 @@ its row by identity, not by place.
 | The record | a value: `Codable` and `Equatable` come with it | a class: shared, never copied | a value, found by its identity |
 | One keystroke | writes the record once; a body is built only where it read the record or that field | writes that field's state, builds nothing | writes the whole list, builds its readers |
 | The control's value | carried by the host | carried by the host | described by the body |
-| A journey, an animation, an engine on a field | yes | yes | no |
+| A channel, an animation, an engine on a field | yes | yes | no |
 | Suits | a form over one record | a model shared and edited live | a list that reorders while a row is edited |
 
 A value that crosses to the host as it is - text, on or off, a number, a day,
@@ -624,11 +624,11 @@ Rectangle()
 ```
 
 Writing both sources in one handler works the result out once, from both, and
-the rectangle makes one journey to it. The sources stay plain data: showing
+the rectangle makes one movement to it. The sources stay plain data: showing
 the result opens no channel for them. What a conversion does not promise is
 `result(t) == f(source(t))` frame by frame - it never reads where a source
 stands on a frame. A value that must follow the presentation is an
-[engine sampling it](#journey-and-sampled-readings).
+[engine sampling it](#the-channel-and-sampled-readings).
 
 `back` says how a write into the result lands on the source, in the source's
 own type: a way back that answers anything else does not compile. It runs for
@@ -662,23 +662,23 @@ Conversions take bindings as sources - a state, or one field of it:
 changes and not when the title does. A way back into two fields of one record
 writes the record once.
 
-## Journey and sampled readings
+## The channel and sampled readings
 
-Every state whose value conforms to `Walked` exposes `$value.journey`, a
-handle to how a host shows the value. The state itself remains discrete and
-immediately holds the destination:
+A state whose value conforms to `Walked` is shown by the host on a channel
+while something shows it. The state itself remains discrete and immediately
+holds the destination; where the value stands is the channel's:
 
-| Member | Meaning |
+| Road | What it does |
 | --- | --- |
-| `journey.sample` | where the host shows the value on this frame, the destination it is taken to and its speed; `nil` while nothing shows the state |
-| `move(to:_:)` | set a destination; `result()` awaits how the movement ended |
-| `stop()` | settle an active animation at its current presentation |
-| `snap(to:)` | set presentation, destination, and zero velocity together |
+| `$x.motionChannel` | the channel the state is shown on; `nil` while nothing shows it |
+| `try channel.move(to:_:)` | sends the state there; the `MotionRun` it answers awaits how the movement ends - `.none` puts it there at once |
+| `try channel.stop()` | ends the movement where the views stand; the state takes that value |
+| `.engine(sampling: $x)` | hands an engine where the host shows the value this frame, where it is taking it and how fast - a `MotionSample` |
+| `sample.reach(_:)` | where a law alone would carry the value on from where it stands |
 
-Reading `journey.sample` in a body explicitly requests a rebuild for every
-reported frame. Where only a native property or a caption needs the live
-value, sample the state with an engine instead, which is handed where the
-value stands on each frame and writes a state the host shows:
+Where a native property or a caption needs the live value, sample the state
+with an engine, which is handed where the value stands on each frame and
+writes a state the host shows:
 
 ```swift
 struct LiveWidth: View {
@@ -706,9 +706,9 @@ struct LiveWidth: View {
 ```
 
 The engine is a consumer of the state's channel while its view stands, and
-every sample it reads in one run is of one frame. For a number that must
-match the sample, write `output.journey.snap(to:)`, which moves no second
-animation.
+every sample it reads in one run is of one frame. A number that must match
+the sample is written as a state under `.motionLaw(.none, for: $output)`, so it
+stands at once and moves no second animation.
 
 When what a view shows on its way must feed description logic, read it off
 the view that shows it, by the property's key:
@@ -839,9 +839,9 @@ struct SpringDot: View {
 
 The engine contract is deliberately narrow:
 
-- `following:` and `tracking:` name what wakes it - a state, for a write of its
-  destination; a state's journey, for a frame of where the host shows it - and
-  do not limit which values the closure may read;
+- `following:` and `tracking:` name the states whose writes of a destination
+  wake it, and `engine(sampling:)` the states whose frames of where the host
+  shows them do; neither limits which values the closure may read;
 - a time-driven engine may omit `tracking:`: its answer controls whether it
   receives another cycle;
 - an engine runs once after every render that describes its view;
@@ -849,7 +849,7 @@ The engine contract is deliberately narrow:
 - `.again` requests the next display cycle, while `.wait` sleeps until a
   tracked state is written or a render rearms the declaration;
 - `EngineCycle.elapsedSeconds` is the seconds since this engine last ran,
-  capped at `EngineCycle.mostElapsedSeconds`, as a journey's velocity is per
+  capped at `EngineCycle.mostElapsedSeconds`, as a sample's velocity is per
   second; `nowSeconds`, `count` and `reducesMotion` describe the same display
   board;
 - engines run by ascending `priority`, with stable registration order breaking
@@ -880,7 +880,7 @@ responsibility and need no custom engine.
 
 - [Architecture](architecture.md) defines the two reactive paths, motion axis,
   sessions, and ownership boundaries.
-- [Motion and journeys](motion-and-journeys.md) defines motion precedence,
+- [Motion and channels](motion-and-channels.md) defines motion precedence,
   interruption, visibility, and layout motion.
 - [Environment](environment.md) covers provided objects, standard host facts,
   sessions, dates, clocks, and time zones.

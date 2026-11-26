@@ -88,10 +88,12 @@ elsewhere posts to it (`$count.post { $0 + 1 }`), and a handler that awaits
 says what its event does when it comes again
 ([Concurrency](docs/interface/concurrency.md)).
 
-`Journey` belongs to the same state and carries its current value, destination,
-velocity, and motion. A host with verified motion support animates compatible
-property changes on the platform display clock; an unverified or unsupported
-pair snaps to its destination.
+The host shows a moving state on a channel: `$x.motionChannel` sends it
+somewhere and stops it, `.motionLaw(_:for:)` says how its destinations
+travel, and an engine sampling it is handed where it stands and how fast. A
+host with verified motion support animates compatible property changes on the
+platform display clock; an unverified or unsupported pair snaps to its
+destination.
 
 StateUI is under active development. Until a 1.0 release, the public Swift API
 and host contract may change together when native evidence reveals a clearer
@@ -102,7 +104,7 @@ that is usable now.
 
 - [StateUI handbook](docs/README.md) — the complete guide to applications,
   state, layout, controls, interaction, concurrency, and native hosts.
-- [Architecture](docs/concepts/architecture.md) — state, reactivity, Journey, motion,
+- [Architecture](docs/concepts/architecture.md) — state, reactivity, the channel, motion,
   and application sessions.
 - [Why StateUI is shaped this way](docs/concepts/why.md) — the decisions every API
   follows, and the shapes deliberately rejected. Read it before contributing.

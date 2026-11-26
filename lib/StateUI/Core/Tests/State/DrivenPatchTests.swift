@@ -470,11 +470,9 @@ final class DrivenPatchTests: XCTestCase {
         }
 
         XCTAssertEqual(
-            declared.count, 4,
-            "two of the channel and two of the journey - with a law and without - and no other: \(declared)")
+            declared.count, 2, "the channel's two - with a law and without - and no other: \(declared)")
         XCTAssertEqual(
-            Set(declared.map { SourceTree.name(of: $0.file) }), ["Journey.swift", "MotionChannel.swift"],
-            "they live with the channel and the journey")
+            Set(declared.map { SourceTree.name(of: $0.file) }), ["MotionChannel.swift"], "they live with the channel")
         XCTAssertTrue(
             declared.allSatisfy { $0.line.contains("target: Value") },
             "and take the value's own type: they are the state's, and no view's")

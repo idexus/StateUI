@@ -188,18 +188,17 @@ final class LayoutApproachTests: XCTestCase {
         bench.hand(.began)
         bench.hand(.changed, moved: Point(x: -60, y: 0))
         bench.hand(.ended, velocity: Point(x: -1_200, y: 0))
-        let journey = phase.projectedValue.journey
-        XCTAssertEqual(journey.sample?.velocity ?? 0, 12, accuracy: 0.000_1, "setting out at the hand's speed")
-        XCTAssertEqual(journey.sample?.value ?? 0, 0.6, accuracy: 0.000_1, "from where it left it")
+        XCTAssertEqual(phase.projectedValue.channelSample?.velocity ?? 0, 12, accuracy: 0.000_1, "setting out at the hand's speed")
+        XCTAssertEqual(phase.projectedValue.channelSample?.value ?? 0, 0.6, accuracy: 0.000_1, "from where it left it")
 
         bench.cycle()
-        XCTAssertGreaterThan(journey.sample?.velocity ?? 0, 0, "going on")
-        XCTAssertLessThan(journey.sample?.velocity ?? 12, 12, "slowing")
-        XCTAssertEqual(journey.sample?.value ?? 0, handed.phases.last ?? 0, accuracy: 0.000_1, "where the run is shown")
+        XCTAssertGreaterThan(phase.projectedValue.channelSample?.velocity ?? 0, 0, "going on")
+        XCTAssertLessThan(phase.projectedValue.channelSample?.velocity ?? 12, 12, "slowing")
+        XCTAssertEqual(phase.projectedValue.channelSample?.value ?? 0, handed.phases.last ?? 0, accuracy: 0.000_1, "where the run is shown")
 
         for _ in 0..<60 { bench.cycle() }
-        XCTAssertEqual(journey.sample?.velocity, 0, "at rest")
-        XCTAssertEqual(journey.sample?.value, 2, "on its target")
+        XCTAssertEqual(phase.projectedValue.channelSample?.velocity, 0, "at rest")
+        XCTAssertEqual(phase.projectedValue.channelSample?.value, 2, "on its target")
     }
 
     /// A SPRING'S APPROACH settles as the spring does, its response cut to the way left: there long before the

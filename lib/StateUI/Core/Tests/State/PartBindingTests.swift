@@ -561,12 +561,12 @@ final class PartBindingTests: XCTestCase {
         let (room, offset, renders) = (State(Rect(x: 0, y: 0, width: 10, height: 20)), State(Point(x: 0, y: 0)), Renders())
         let ties = try carriedOwners(room, offset, renders)
 
-        offset.projectedValue.journey.move(to: Point(x: 0, y: 200), .eased(.milliseconds(300)))
+        try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 0, y: 200), .eased(.milliseconds(300)))
         XCTAssertEqual(offset.wrappedValue.y, 200)
         XCTAssertEqual(journey(ties.y)?.destination, 200, "the owner's movement sent its field there")
         XCTAssertEqual(journey(ties.y)?.value, 0, "a destination: the field travels there")
 
-        offset.projectedValue.journey.snap(to: Point(x: 0, y: 50))
+        offset.projectedValue.land(Point(x: 0, y: 50))
         XCTAssertEqual(journey(ties.y)?.destination, 50)
         XCTAssertEqual(journey(ties.y)?.value, 50, "a landing: the field stands there at once")
     }

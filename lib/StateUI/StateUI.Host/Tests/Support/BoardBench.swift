@@ -70,7 +70,7 @@ final class BoardBench {
 
     init() {
         Self.cardShown.wrappedValue = true
-        Self.lineShift.projectedValue.journey.snap(to: 0)
+        Self.lineShift.projectedValue.land(0)
         BoardApplication.register()
         runtime = HostRuntime(
             clock: clock, reducesMotion: { [unowned self] in reducesMotion },

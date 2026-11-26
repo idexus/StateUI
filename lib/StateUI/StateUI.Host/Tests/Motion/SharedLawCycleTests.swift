@@ -69,7 +69,7 @@ final class SharedLawCycleTests: XCTestCase {
         let (runtime, model) = try mounted()
         let slider = try XCTUnwrap(runtime.tree.root?.first(type: .slider))
 
-        let run = model.$width.journey.move(to: 260)
+        let run = try XCTUnwrap(model.$width.motionChannel).move(to: 260)
         runtime.pump.turn()
         for _ in 0..<6 { frame(runtime) }
         XCTAssertNil(run.outcome)
@@ -81,7 +81,7 @@ final class SharedLawCycleTests: XCTestCase {
 
         XCTAssertEqual(slider.number(.value), 260, "put where it was bound")
         XCTAssertEqual(run.outcome, .superseded)
-        XCTAssertEqual(model.$width.journey.move(to: 140).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(model.$width.motionChannel).move(to: 140).outcome, .notStarted(.conflictingMotion))
     }
 }
 

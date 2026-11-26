@@ -731,10 +731,10 @@ final class ConversionTests: XCTestCase {
         let number = try XCTUnwrap(patch.children.last?.driven?[.value]?.state)
         let board = Renderer.shared.board
         board.cycle(now: 0, reducesMotion: false)
-        a.projectedValue.journey.snap(to: 5)
-        _ = a.projectedValue.journey.move(to: 1, .eased(.seconds(1), curve: .linear))
-        b.projectedValue.journey.snap(to: 0)
-        _ = b.projectedValue.journey.move(to: 2, .eased(.seconds(2), curve: .linear))
+        a.projectedValue.land(5)
+        _ = try XCTUnwrap(a.projectedValue.motionChannel).move(to: 1, .eased(.seconds(1), curve: .linear))
+        b.projectedValue.land(0)
+        _ = try XCTUnwrap(b.projectedValue.motionChannel).move(to: 2, .eased(.seconds(2), curve: .linear))
         let before = try (XCTUnwrap(a.storage.journeyLanes), XCTUnwrap(b.storage.journeyLanes))
 
         dragged(number, to: 33)
@@ -773,7 +773,7 @@ final class ConversionTests: XCTestCase {
             _ = board.dirty()
             let number = try XCTUnwrap(a.storage.carryAsJourney()?.number)
 
-            _ = a.projectedValue.journey.move(to: 1, .eased(.seconds(1), curve: .linear))
+            _ = try XCTUnwrap(a.projectedValue.motionChannel).move(to: 1, .eased(.seconds(1), curve: .linear))
             if refused {
                 guard case .refused = conversion.writeBack(6.0, origin: .user) else {
                     return XCTFail("two windows of a kind asked for one value")

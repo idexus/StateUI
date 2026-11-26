@@ -81,7 +81,7 @@ Across the catalog, applicable examples prove:
 
 - a state read rebuilding only its reader;
 - a host-carried binding updating without that rebuild;
-- `Journey` and host-side motion.
+- a state's motion channel and host-side motion.
 
 Detailed teaching belongs in the Markdown documentation and public `///`
 comments. A sample outside the active contract does not remain in the catalog.

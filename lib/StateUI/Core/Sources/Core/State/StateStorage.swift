@@ -49,13 +49,10 @@ extension State {
         /// Design: docs/design/core/journeys.md#an-engines-samples
         var laneWatches: [Int: LaneWatch] = [:]
 
-        /// The sample changed, came or went, or a run shows the value elsewhere: the bodies
-        /// that read it are asked and the engines sampling the state have a reason to run.
+        /// The sample changed, came or went, or a run shows the value elsewhere: the engines
+        /// sampling the state have a reason to run.
         func presentationMoved() {
-            guard let watch = madePresentation else { return }
-
-            watch.revision &+= 1
-            if watch.readAtBuild { Renderer.shared.stateChanged(watch) }
+            madePresentation?.revision &+= 1
         }
 
         /// The value, once anybody has wanted it; one optional deeper than `Value`, so a
@@ -478,9 +475,9 @@ extension State {
 
 extension State.Storage where Value: Walked {
     /// The image the host carries this state on as a journey - a slider's thumb, a
-    /// driven property, a scroller's offset, and what `$x.journey` reads. A read
+    /// driven property, a scroller's offset, and what a sampling engine reads. A read
     /// answers the destination; a write moves the destination and the host animates
-    /// the value there; a snap lands both. A value image that stands stays the value's,
+    /// the value there; a landing puts both. A value image that stands stays the value's,
     /// beside it. Nothing, said out loud, where the state is a feed.
     /// Design: docs/design/core/state.md#two-images-side-by-side
     func carryAsJourney() -> HostStorage? {

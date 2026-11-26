@@ -627,51 +627,11 @@ extension StateTests {
         return done()
     }
 
-    /// A READ OF THE SAMPLE IS A BUILD PER FRAME, AND A READ OF THE STATE IS
-    /// NOT. Two readers over one value the host is walking: a body that prints
-    /// `fade` reads the destination, which no frame of the walk moves; a body
-    /// that prints `$fade.journey.sample` asked to see every frame, and is
-    /// built on every one of them. Two reader sets, one keyed by the state and
-    /// one by its presentation - see `State.Storage.presentationMoved()`.
-    func testAJourneyReadIsABuildPerFrameAndADestinationReadIsNot() {
-        let fade = State(1.0)
-        let destination = Builds()
-        let journey = Builds()
-        let renders = Renders()
-
-        renders.render(stack([
-            Text("walked").opacity(fade.projectedValue).node,
-            Shown { destination.count += 1; _ = fade.wrappedValue }.node,
-            Shown { journey.count += 1; _ = fade.projectedValue.journey.sample }.node,
-        ], id: "root"))
-        _ = Renderer.shared.renderHost(baseline: 0)
-        XCTAssertEqual(destination.count, 1)
-        XCTAssertEqual(journey.count, 1)
-
-        // Three frames of a walk: the value moving, the destination standing.
-        for value in [0.9, 0.8, 0.7] {
-            moved(fade.number, to: [value, 1, 0, 0, 0, 0, 0, 0], mask: 0b1)
-            _ = renders.revisit(changed: Renderer.shared.pendingChanges)
-            Renderer.shared.clearInvalidation()
-        }
-
-        XCTAssertEqual(destination.count, 1, """
-            A body that printed the DESTINATION was built for a frame of the \
-            walk, which moves nothing it printed.
-            """)
-        XCTAssertEqual(journey.count, 4, """
-            A body that printed the JOURNEY was not built for a frame of the \
-            walk - the number it shows is stale, and nothing says so.
-            """)
-        XCTAssertEqual(fade.projectedValue.journey.sample?.value, 0.7)
-        XCTAssertEqual(fade.wrappedValue, 1, "and the state itself stood at its destination throughout")
-    }
-
     /// A MOVE IS A WRITE OF THE DESTINATION. A body that printed the state is
     /// built again at once and reads where the value is going, as after an
     /// assignment - and the journey the host walks is the one the move sent,
     /// on its own law, not a second one on the value's.
-    func testAMoveIsAWriteOfTheDestination() {
+    func testAMoveIsAWriteOfTheDestination() throws {
         let fade = State(1.0)
         let readers = Builds()
         let renders = Renders()
@@ -683,13 +643,13 @@ extension StateTests {
         _ = Renderer.shared.renderHost(baseline: 0)
         XCTAssertEqual(readers.count, 1)
 
-        fade.projectedValue.journey.move(to: 0.2, .eased(.milliseconds(400), curve: .linear))
+        try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.2, .eased(.milliseconds(400), curve: .linear))
         _ = renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(readers.count, 2, "the body that printed the state was not built again for the move")
         XCTAssertEqual(fade.wrappedValue, 0.2, "and it reads where the value is going")
         XCTAssertEqual(fade.storage.journeyLanes?.motion, .eased(.milliseconds(400), curve: .linear), "on the move's own law")
-        XCTAssertEqual(fade.projectedValue.journey.walked, 1, "the value waits for the host to walk it")
+        XCTAssertEqual(fade.projectedValue.walked, 1, "the value waits for the host to walk it")
     }
 
     /// A WRITE MADE ON THIS SIDE ASKS AT ONCE, whatever anybody is sampling:

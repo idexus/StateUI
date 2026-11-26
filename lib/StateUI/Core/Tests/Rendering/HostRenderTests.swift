@@ -235,10 +235,11 @@ final class HostRenderTests: XCTestCase {
             stopped: journey.stopped)
 
         XCTAssertTrue(HostBoundary.report(frame, updating: .frame, through: binding, at: 16))
+        let sample = try XCTUnwrap(fade.projectedValue.channelSample)
         XCTAssertEqual(
-            fade.projectedValue.journey.sample,
-            JourneySample(value: 0.4, destination: 0.9, velocity: 2.5, time: .milliseconds(16)),
+            [sample.value, sample.destination, sample.velocity], [0.4, 0.9, 2.5],
             "the sample is the channel's own word of the frame, whole")
+        XCTAssertEqual(sample.time, .milliseconds(16))
         XCTAssertEqual(fade.wrappedValue, 0, "a frame report does not replace the destination")
 
         XCTAssertTrue(HostBoundary.report(frame, updating: .position, through: binding))
@@ -270,19 +271,19 @@ final class HostRenderTests: XCTestCase {
 
         XCTAssertTrue(HostBoundary.report(landing, updating: .position, through: binding))
         XCTAssertEqual(fade.wrappedValue, 0.9, "the destination the program wrote")
-        XCTAssertEqual(fade.projectedValue.journey.sample?.value, 0.4, "where the host landed")
+        XCTAssertEqual(fade.projectedValue.channelSample?.value, 0.4, "where the host landed")
 
         let crossed = HostBoundary.cycle(now: 16, reducesMotion: false).changes.first { $0.state == binding.state }
         let journey = try XCTUnwrap(crossed.flatMap { HostBoundary.journey(from: $0.value) })
         XCTAssertEqual(journey.destination, [0.9], "the host hears it")
 
-        fade.projectedValue.journey.snap(to: 0.2)
+        fade.projectedValue.land(0.2)
         let frame = HostJourney(
             value: [0.5], destination: [0.9], velocity: [1],
             motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
 
         XCTAssertTrue(HostBoundary.report(frame, updating: .frame, through: binding))
-        XCTAssertEqual(fade.projectedValue.journey.walked, 0.2, "the value the program snapped to")
+        XCTAssertEqual(fade.projectedValue.walked, 0.2, "the value the program snapped to")
         XCTAssertEqual(fade.wrappedValue, 0.2)
     }
 

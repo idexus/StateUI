@@ -41,7 +41,7 @@ protocol AxisOwner: AnyObject {
 
     /// Sends the number on `lane` to `value` under `motion` - the state's law where nil - and leaves the
     /// others where they are going: the state's own movement, with that number alone changed.
-    func move(lane: Int, to value: Double, under motion: MotionLaw?, entry: MovementEntry) -> MotionRun
+    func move(lane: Int, to value: Double, under motion: MotionLaw?) -> MotionRun
 
     /// Stops the number on `lane` where it stands, the state taking that value first.
     func halt(lane: Int) throws
@@ -77,14 +77,14 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
         return PartIdentity().stepping(AnyHashable(Value.axes[lane] as AnyKeyPath))
     }
 
-    func move(lane: Int, to value: Double, under motion: MotionLaw?, entry: MovementEntry) -> MotionRun {
+    func move(lane: Int, to value: Double, under motion: MotionLaw?) -> MotionRun {
         guard Value.axes.indices.contains(lane) else { return MotionRun(ended: .notStarted(.noReceiver)) }
 
         // Where the state is going, with that number sent elsewhere: the lanes it changes are the journey.
         var target = journeyLanes?.destination ?? self.value
         target[keyPath: Value.axes[lane]] = value
 
-        return Journey(of: Binding(over: self)).send(to: target, under: motion, entry: entry, axis: lane)
+        return Journey(of: Binding(over: self)).send(to: target, under: motion, axis: lane)
     }
 
     func halt(lane: Int) throws {
@@ -100,7 +100,7 @@ extension Binding where Value == Double {
 
         let storage = storage
         return StateAxis(
-            state: ObjectIdentifier(storage), consumer: JourneyConsumer(of: journey), keyPath: \Double.self,
+            state: ObjectIdentifier(storage), consumer: JourneyConsumer(of: Journey(of: self)), keyPath: \Double.self,
             lane: Double.axes.firstIndex(of: \.self), owner: storage)
     }
 }

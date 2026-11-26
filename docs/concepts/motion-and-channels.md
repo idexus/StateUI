@@ -1,4 +1,4 @@
-# Motion and journeys
+# Motion and channels
 
 StateUI describes a destination once. A native host that implements the
 corresponding motion surface advances the visible value on its display clock,
@@ -9,7 +9,7 @@ tree.
 This chapter defines the semantic motion contract, not blanket platform
 availability. An unverified host or unsupported `(NodeType, Prop)` pair must
 still apply the final destination, normally by snapping. Only checked rows in
-[Platform contract](../platform-contract.md) authorize reliance on the journey.
+[Platform contract](../platform-contract.md) authorize reliance on the channel.
 
 ## Motion laws
 
@@ -183,20 +183,22 @@ application's own takes a binding for a property that is commanded, as the
 library's controls do
 ([Extending StateUI](../interface/extending.md#a-state-the-host-walks)).
 
-## A state and its journey
+## A state and its channel
 
-Every `@State` whose value conforms to `Walked` has a journey, `$value.journey`.
-The state itself remains discrete: reading it returns the destination
-immediately. The journey is a handle to how a host shows the value between
-two destinations. It owns nothing and starts nothing:
+A `@State` whose value conforms to `Walked` is shown by the host on a channel
+while something shows it. The state itself remains discrete: reading it
+returns the destination immediately. Where the value stands between two
+destinations is the channel's, and every road to it is one of these:
 
-| Member | Meaning |
+| Road | What it does |
 | --- | --- |
-| `sample` | where the host shows the value on this frame - its place, the destination it is taken to, its speed - or `nil` while nothing shows the state |
-| `move(to:_:)` | set a destination; the `MotionRun` it returns awaits how the movement ends |
-| `reach(_:)` | where a motion would carry the value on alone, at the speed it has; `nil` while nothing shows the state |
-| `stop()` | stop at the standing value |
-| `snap(to:)` | put the value there at once: standing there, going nowhere, still |
+| `$x.motionChannel` | the channel, `nil` while nothing shows the state; taking it starts nothing |
+| `try channel.move(to:_:)` | sends the state there, under a law of its own or the declared one; the `MotionRun` it returns awaits how the movement ends - `.none` puts it there at once |
+| `try channel.stop()` | stops the movement where the views stand; the state takes that value |
+| `.motionLaw(_:for: $x)` | declares the law the state's destinations travel under, wherever it is shown |
+| `.engine(sampling: $x) { _, sample in … }` | hands an engine the frame's `MotionSample` - `value`, `destination`, `velocity`, `time` - before the frame is drawn |
+| `sample.reach(_:)` | where a law would carry the value on alone from the sample, at the speed it has |
+| `.samples(\.key) { … }`, `.samples(\.key, into: $y)` | reads what one view shows of one property, after the frame is shown |
 
 The built-in `Walked` values are `Double`, `Point`, `Rect`, `Insets`, and
 `Color`. Each has a fixed set of numeric lanes. A part binding does not own the
@@ -254,15 +256,13 @@ Every movement ends exactly once:
 | --- | --- |
 | `.reached(.animated)` | it traveled to its destination |
 | `.reached(.immediate(reason))` | it was put there at once: it stood there already, its motion does not animate, the user asks for less motion, nothing said where it stood, or nothing leads from the one value to the other |
-| `.superseded` | a newer destination, a snap or the user's hand took the value |
+| `.superseded` | a newer destination, a movement under `.none` or the user's hand took the value |
 | `.stopped` | `stop()` ended it |
 | `.detached` | nothing shows the state any more |
 | `.notStarted(reason)` | no movement was made |
 
-`.notStarted(.noReceiver)` is the answer where nothing shows the state:
-through the journey the destination is written, and nothing moved; through a
-channel kept past its last view nothing is written. The other reasons say a
-refusal:
+`.notStarted(.noReceiver)` is the answer of a channel kept past its last
+view: nothing is written. The other reasons say a refusal:
 the state refuses the destination, an engine's state was given a motion, a
 derived state has no way back, the views that declare a law for the state
 disagree.
@@ -444,17 +444,13 @@ own. Taking one
 in a body reads nothing, so the body is not rebuilt as the channel comes and
 goes.
 
-## Stop and snap
+## Stop
 
-`stop()` ends the movement `.stopped` where its views last stood, and the
-state holds that value as the call returns. `snap(to:)` synchronously makes
-the standing value and destination equal and zeros velocity. It is the right
-operation for a measurement or report that was observed rather than chosen as
-a destination. On a state nothing shows, a snap is a plain write and a stop
-changes nothing; a state at rest is left alone by a stop.
-
-A stop through the channel, `try $width.motionChannel?.stop()`, is the same
-stop, and it throws where the state will not stand there:
+`try $width.motionChannel?.stop()` ends the movement `.stopped` where its views
+last stood, and the state holds that value as the call returns. A value put
+there at once - a measurement or a report observed rather than chosen - is a
+movement under `.none`; on a state nothing shows, an assignment is the whole of
+it. A stop throws where the state will not stand there:
 
 | Where | `stop` |
 | --- | --- |
@@ -468,8 +464,8 @@ stop, and it throws where the state will not stand there:
 ## A throw
 
 A gesture's report says how fast the hand goes, and its end how fast it
-lifted. A cubic-out journey sets out three times as fast as it averages, so a
-journey a third of that speed's way long leaves at the hand's speed and slows
+lifted. A cubic-out movement sets out three times as fast as it averages, so a
+movement a third of that speed's way long leaves at the hand's speed and slows
 to rest:
 
 ```swift

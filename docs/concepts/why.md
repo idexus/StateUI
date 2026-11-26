@@ -41,7 +41,7 @@ value belongs to the description: when a state the body read changes it, the
 body is built again, compared, and the host is sent the difference. A state
 handed as `$weight` is carried by the host: a write reaches the native control
 on the host's own cycle and no body is built again; a value that can move
-travels to each new one ([Motion and journeys](motion-and-journeys.md)); and
+travels to each new one ([Motion and channels](motion-and-channels.md)); and
 what the platform reports lands on the same state. Every property that crosses
 to the host as it is offers both paths, because each has the same shape; one
 the library translates to the host's shape takes the state alone
@@ -99,7 +99,7 @@ struct ProfileCard: View {
   `@State` is a view's `@State`: read in a body, a write builds that body
   again; handed to a control as `profile.$name`, it is carried by the host;
   named in an engine's `following:` or `tracking:`, a write wakes the engine;
-  and its journey is part of it. A model needs no second kind of state, and an
+  and the channel the host shows it on is part of it. A model needs no second kind of state, and an
   author learns one.
 - **Precision.** The core records which state each body read while it was
   built, so `profile.visits += 1` builds again the bodies that read `visits`
@@ -114,17 +114,18 @@ used as it is: its properties are lent as a record's fields are, each heard by
 a scope armed around the read of that one property alone
 ([Swift Observation](state-and-reactivity.md#swift-observation)).
 
-## One kind of state, and its journey is part of it
+## One kind of state, and its channel is part of it
 
-A state is discrete: `fade` is where the value is going. Where it is now, how
-fast it moves and under what law is `$fade.journey`, the same state seen in
-motion ([Motion and journeys](motion-and-journeys.md)). A state named in an
+A state is discrete: `fade` is where the value is going. Where it is now and
+how fast it moves is the channel's, `$fade.motionChannel`, and the law it
+travels under is the one declared for it, `.motionLaw(_:for: $fade)` - the same
+state seen in motion ([Motion and channels](motion-and-channels.md)). A state named in an
 engine's `following:` or `tracking:` wakes the engine when it is written by
 anyone but that engine: a handler, the host, or another engine; reading a
 state wakes nothing.
 
 **Deliberately rejected:** a second declaration for a value that moves, a
-declared journey type, and an engine woken by what it reads. Each would double
+declared type of its motion, and an engine woken by what it reads. Each would double
 every API that takes a state, and where a state is used already says what it
 is.
 
@@ -160,8 +161,8 @@ struct Mixer: View {
 }
 ```
 
-- **The road is the type's.** A `Binding` rides the host's channel, has a
-  journey and wakes an engine; a value is read where the body is built.
+- **The road is the type's.** A `Binding` rides the host's channel, takes its
+  commands and wakes an engine; a value is read where the body is built.
   Nothing decides it at run time.
 - **One type for whatever is lent.** A field of a record is lent as the
   record is: the same `Binding`, the same controls, the same `@Binding` in a
@@ -278,7 +279,7 @@ library can carry on past.
 
 ## A state belongs to the UI thread
 
-A `@State`, its bindings and its journey are read and written on `MainActor`,
+A `@State`, its bindings and its channel are read and written on `MainActor`,
 with no lock: a handler's lines between two `await`s run with nothing between
 them, and a write is what the next read sees. Another thread posts -
 `$x.post` - the one door in, landing on the UI thread in the order posted.

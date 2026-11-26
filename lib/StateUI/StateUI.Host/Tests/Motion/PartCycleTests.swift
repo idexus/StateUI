@@ -79,7 +79,7 @@ extension PartCycleTests {
         runtime.pump.turn()
         let slider = try XCTUnwrap(runtime.tree.root?.first(type: .slider))
 
-        let run = model.$player.progress.journey.move(to: 0.8, .eased(.milliseconds(400), curve: .linear))
+        let run = try XCTUnwrap(model.$player.progress.motionChannel).move(to: 0.8, .eased(.milliseconds(400), curve: .linear))
         runtime.pump.turn()
         for _ in 0..<6 {
             clock.time += 16

@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// The journey of a walked state, and what `$x.journey` offers.
+// How a walked state travels on its channel.
 //
-// A state is DISCRETE - reading it answers the destination, writing it sends the value there - and its journey is a
-// HANDLE to how the host shows it between two destinations: the sample of a frame, the motion the value travels
-// under, and the road to send it somewhere and wait. What these pin is that surface, the motion's two homes (the
-// declaration and the lanes) and what a state an engine animates leaves to the engine.
+// A state is DISCRETE - reading it answers the destination, writing it sends the value there - and its channel is
+// how the host shows it between two destinations: the sample of a frame, the law the value travels under, and the
+// road to send it somewhere and wait. What these pin is that road, the law's two homes (the declaration and the
+// lanes) and what a state an engine animates leaves to the engine.
 //
-// A channel's life is ChannelLifetimeTests', the engine that animates EngineMotionTests', what follows a journey
+// A channel's life is ChannelLifetimeTests', the engine that animates EngineMotionTests', what samples a state
 // PresentationEngineTests'.
 
 import XCTest
@@ -21,31 +21,19 @@ final class JourneyTests: XCTestCase {
         Renderer.shared.clearStates()
     }
 
-    /// A HANDLE AND NOTHING MORE: a state declared as a plain number has a journey, which has no sample while
-    /// nothing shows the state.
-    func testEveryWalkedStateHasAJourney() {
-        let rotation = State(wrappedValue: 2.0)
-        let journey = rotation.projectedValue.journey
-
-        XCTAssertNil(journey.sample, "nothing shows it")
-        XCTAssertFalse(rotation.storage.carried, "reading the handle carried nothing")
-    }
-
-    /// `snap(to:)` says all three at once - here, going nowhere, standing still: the host is handed the value at
-    /// the place it was put, with no way left to travel and no speed.
-    func testSnappingSaysHereGoingNowhereAndStandingStill() throws {
+    /// A MOVEMENT UNDER `.none` IS HANDED WITH NO WAY TO TRAVEL: the destination under the law that does not move,
+    /// which the host puts its value at - the state holds it at once.
+    func testAMovementUnderNoneIsHandedWithNoWayToTravel() throws {
         let box = State(wrappedValue: 0.0)
-        let journey = box.projectedValue.journey
         Renders().render(Rectangle().translationX(box.projectedValue).node)
 
         box.wrappedValue = 400
-        journey.snap(to: 240)
+        try XCTUnwrap(box.projectedValue.motionChannel).move(to: 240, .none)
         Renderer.shared.board.cycle(now: 16, reducesMotion: false)
 
         let (_, handed) = try XCTUnwrap(HostAnimatorReport.standing(box.number))
-        XCTAssertEqual(handed.value, [240], "on the screen")
-        XCTAssertEqual(handed.destination, [240], "and going nowhere else")
-        XCTAssertEqual(handed.velocity, [0], "and not moving")
+        XCTAssertEqual(handed.destination, [240], "handed where it is put")
+        XCTAssertEqual(handed.motion, MotionLaw.none, "under the law that does not move")
         XCTAssertEqual(box.wrappedValue, 240)
     }
 
@@ -53,8 +41,7 @@ final class JourneyTests: XCTestCase {
     /// out - a glide as `cubicOut` does, an eased motion on its curve; standing still, or under no motion, where it is.
     func testWhereAThrowReaches() throws {
         let offset = State(wrappedValue: Point(x: 0, y: 0))
-        let journey = offset.projectedValue.journey
-        XCTAssertNil(journey.reach(.glide(longest: .milliseconds(900))), "nothing shows it: nothing carries it")
+        XCTAssertNil(offset.projectedValue.channelSample, "nothing shows it: nothing carries it")
 
         Renders().render(ScrollView { Text("a") }.scrollOffset(offset.projectedValue).node)
         let (binding, standing) = try XCTUnwrap(HostAnimatorReport.standing(offset.number))
@@ -66,16 +53,17 @@ final class JourneyTests: XCTestCase {
                 updating: .frame, through: binding, at: 16)
         }
         XCTAssertTrue(frame([600, -300]))
+        let sample = { try XCTUnwrap(offset.projectedValue.channelSample) }
 
-        let glided = try XCTUnwrap(journey.reach(.glide(longest: .milliseconds(900))))
+        let glided = try XCTUnwrap(sample().reach(.glide(longest: .milliseconds(900))))
         XCTAssertEqual(glided.x, 100 + 600 * 0.9 / 3, accuracy: 0.1, "a glide sets out as cubicOut does")
         XCTAssertEqual(glided.y, 20 - 300 * 0.9 / 3, accuracy: 0.1)
-        let eased = try XCTUnwrap(journey.reach(.eased(.milliseconds(400), curve: .linear)))
+        let eased = try XCTUnwrap(sample().reach(.eased(.milliseconds(400), curve: .linear)))
         XCTAssertEqual(eased.x, 100 + 600 * 0.4, accuracy: 0.1)
-        XCTAssertEqual(journey.reach(.none), Point(x: 100, y: 20), "no motion carries it")
+        XCTAssertEqual(try sample().reach(.none), Point(x: 100, y: 20), "no motion carries it")
 
         XCTAssertTrue(frame([0, 0]))
-        XCTAssertEqual(journey.reach(.glide(longest: .milliseconds(900))), Point(x: 100, y: 20), "still, where it is")
+        XCTAssertEqual(try sample().reach(.glide(longest: .milliseconds(900))), Point(x: 100, y: 20), "still, where it is")
     }
 
     /// A STATE NOTHING SHOWS IS WHERE IT IS WRITTEN; SHOWN, A WRITE MOVES THE DESTINATION ALONE. With no element
@@ -87,7 +75,7 @@ final class JourneyTests: XCTestCase {
 
         fade.wrappedValue = 0.2
         XCTAssertEqual(fade.wrappedValue, 0.2)
-        XCTAssertNil(fade.projectedValue.journey.sample, "nobody walks it")
+        XCTAssertNil(fade.projectedValue.channelSample, "nobody walks it")
 
         renders.render(Rectangle().opacity(fade.projectedValue).node)
         fade.wrappedValue = 0.9
@@ -124,7 +112,7 @@ final class JourneyTests: XCTestCase {
         }
 
         frame()
-        wash.projectedValue.journey.move(to: Color(hex: 0xEA580C), .eased(.milliseconds(400)))
+        try XCTUnwrap(wash.projectedValue.motionChannel).move(to: Color(hex: 0xEA580C), .eased(.milliseconds(400)))
         let moved = image.sealed.last?.mask ?? 0
         XCTAssertEqual(moved & (Lanes.mask(of: .value) | Lanes.mask(of: .velocity)), 0, "a move leaves the value and the speed")
         XCTAssertNotEqual(moved & Lanes.mask(of: .destination), 0, "and lays where it goes")
@@ -132,7 +120,7 @@ final class JourneyTests: XCTestCase {
         _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
         frame()
         _ = Renderer.shared.hostCycle(now: 16, reducesMotion: false)
-        wash.projectedValue.journey.stop()
+        try XCTUnwrap(wash.projectedValue.motionChannel).stop()
         let stopped = Lanes.mask(of: .value) | Lanes.mask(of: .destination) | Lanes.mask(of: .velocity)
             | Lanes.mask(of: .stopped)
         XCTAssertEqual(image.pendingMask, stopped, "a stop names the lanes it stops and its counter")
@@ -152,10 +140,10 @@ final class JourneyTests: XCTestCase {
         typealias Lanes = JourneyLanes<Point>
         let y = HostStorage.bit(of: Lanes.range(of: .destination).lowerBound + 1)
 
-        offset.projectedValue.journey.move(to: Point(x: 10, y: 0))
+        try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 10, y: 0))
         XCTAssertEqual((image.sealed.last?.mask ?? 0) & y, 0, "the lane it does not change, left alone")
 
-        offset.projectedValue.journey.move(to: Point(x: 10, y: 0))
+        try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 10, y: 0))
         XCTAssertNotEqual((image.sealed.last?.mask ?? 0) & y, 0, "every lane laid again where none changes")
         XCTAssertEqual(image.sealed.count, 2, "each movement a crossing of its own")
     }
@@ -177,25 +165,16 @@ final class JourneyTests: XCTestCase {
             return self.law(crossing: image)
         }
 
-        offset.projectedValue.journey.move(to: Point(x: 0, y: 5), slow)
+        try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 0, y: 5), slow)
         XCTAssertEqual(crossing(), slow, "the move travels under the law it was given")
 
         offset.wrappedValue = Point(x: 0, y: 0)
         XCTAssertEqual(crossing(), .spring(), "an assignment travels under the declared law")
 
-        offset.projectedValue.journey.move(to: Point(x: 0, y: 5), slow)
-        offset.projectedValue.journey.move(to: Point(x: 0, y: 1))
+        try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 0, y: 5), slow)
+        try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 0, y: 1))
         XCTAssertEqual(crossing(), .spring(), "and so does a move that names none")
         _ = renders
-    }
-
-    /// A motion given to a move of a state nothing shows goes with the move, which made no movement.
-    func testAMotionGivenToAMoveOfAStateNothingShowsGoesWithIt() {
-        let fade = State(wrappedValue: 1.0)
-
-        let run = fade.projectedValue.journey.move(to: 0, .eased(.milliseconds(400), curve: .cubicIn))
-
-        XCTAssertEqual(run.outcome, .notStarted(.noReceiver))
     }
 
     /// `.none` given to a move is the law that does not move, never "no law given": the value travels under it, not
@@ -207,7 +186,7 @@ final class JourneyTests: XCTestCase {
             .motionLaw(.spring(), for: offset.projectedValue).node)
         let image = try XCTUnwrap(offset.storage.walkedImage())
 
-        offset.projectedValue.journey.move(to: Point(x: 0, y: 5), .none)
+        try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 0, y: 5), .none)
         Renderer.shared.board.cycle(now: 16, reducesMotion: false)
 
         XCTAssertEqual(law(crossing: image), MotionLaw.none, "the law it was given, `.none`")
@@ -262,22 +241,19 @@ final class JourneyTests: XCTestCase {
         }
 
         XCTAssertEqual(offset.wrappedValue, 120, "the author's destination stands")
-        XCTAssertEqual(try XCTUnwrap(offset.journey.sample).value, 120, accuracy: 0.5, "the engine walked the value there")
+        XCTAssertEqual(try XCTUnwrap(offset.channelSample).value, 120, accuracy: 0.5, "the engine walked the value there")
     }
 
-    /// The journey of a state the host FEEDS - what an element's host measures - has no sample: the host writes it, and
-    /// nothing walks it. A move writes the value and says why nothing moved.
-    func testTheJourneyOfAFedStateHasNoSample() {
+    /// A STATE THE HOST FEEDS - what an element's host measures - has no channel and no sample: the host writes it,
+    /// and nothing walks it.
+    func testAFedStateHasNoChannel() {
         let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
 
         _ = Renders().render(VStack { Caliper().measured(into: room.projectedValue) }.node)
         room.wrappedValue = Rect(x: 1, y: 2, width: 3, height: 4)
 
-        let journey = room.projectedValue.journey
-
-        XCTAssertNil(journey.sample)
-        XCTAssertEqual(journey.move(to: Rect(x: 5, y: 6, width: 7, height: 8)).outcome, .notStarted(.unsupportedValue))
-        XCTAssertEqual(room.wrappedValue, Rect(x: 5, y: 6, width: 7, height: 8), "the value is written all the same")
+        XCTAssertNil(room.projectedValue.channelSample)
+        XCTAssertNil(room.projectedValue.motionChannel, "nothing is commanded to the host's own measurement")
         XCTAssertNil(room.projectedValue.journeyImage, "and it stays the host's to write")
     }
 

@@ -112,7 +112,7 @@ final class AndroidScrollViewTests: XCTestCase {
 
             clock.now = 16
             host.frame()
-            XCTAssertEqual(offset.projectedValue.journey.sample?.value, Point(x: 0, y: 100))
+            XCTAssertEqual(offset.projectedValue.channelSample?.value, Point(x: 0, y: 100))
 
             clock.now = 100
             host.frame()

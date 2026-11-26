@@ -341,8 +341,8 @@ final class PresentationChangesTests: XCTestCase {
 
     /// A runtime showing the sliding application, both its states at rest at nought, on a clock wound by hand.
     private func sliding() -> (runtime: HostRuntime, frame: (Double) -> Void) {
-        panelShift.projectedValue.journey.snap(to: 0)
-        besideShift.projectedValue.journey.snap(to: 0)
+        panelShift.projectedValue.land(0)
+        besideShift.projectedValue.land(0)
         SlidingApplication.register()
         let clock = WoundClock()
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
@@ -383,7 +383,7 @@ final class PresentationChangesTests: XCTestCase {
         let stopped = try slidingPanel.presentationChange { panelShift.wrappedValue = 100 }
         frame(0)
         frame(100)
-        panelShift.projectedValue.journey.stop()
+        try XCTUnwrap(panelShift.projectedValue.motionChannel).stop()
         frame(116)
         XCTAssertEqual(stopped.answered.settled, .interrupted([.stopped]))
 

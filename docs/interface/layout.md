@@ -148,7 +148,7 @@ than the row stands - at its start unless said, `.center`, or `.end`:
 
 ```swift
 struct Tags: View {
-    let tags = ["Swift", "Layout", "State", "Motion", "Journey", "Native"]
+    let tags = ["Swift", "Layout", "State", "Motion", "Channel", "Native"]
 
     var body: some View {
         HStack {
@@ -322,7 +322,7 @@ occupy the same cell; they overlap and `zIndex` decides drawing order.
 Grid definitions are data. Changing a definition keeps child identities and
 rearranges the existing controls, and each child rectangle travels to its new
 place under the grid's layout motion rather than being described frame by
-frame - see [Motion and journeys](../concepts/motion-and-journeys.md).
+frame - see [Motion and channels](../concepts/motion-and-channels.md).
 
 ## Layers
 
@@ -591,7 +591,7 @@ Grid { tiles }
 
 A frame's reading is a reading like any other: it takes a cadence, begins
 with where the view stands, and ends with its view
-([journey and sampled readings](../concepts/state-and-reactivity.md#journey-and-sampled-readings)).
+([the channel and sampled readings](../concepts/state-and-reactivity.md#the-channel-and-sampled-readings)).
 A handler, `.onFrameChanged`, hears the frame in the layout's own pass, in
 any coordinate space.
 
@@ -875,7 +875,7 @@ cutting across it. `turn` is the snap the run rests on: written by the
 program, the run travels there under the law declared for it, `.motionLaw(_:for:)` -
 with a hand or none - and `try await $turn.motionChannel?.move(to: 2).result()` waits until it has; under
 the hand it is the snap the run passes and the one it comes to rest on, and
-a hand taking the run on its way stops the journey. A tap activates the view
+a hand taking the run on its way stops the movement. A tap activates the view
 drawn on top, and `.onItemActivated` is handed its item's identity, as a
 list's and a gallery's activation is; `.shade(_:)` darkens a far view by
 the `shade` its placement answers.
@@ -935,8 +935,8 @@ on: eased, its length says how far it
 carries, a shorter length stopping it sooner, and it slows onto the snap from
 the hand's speed; a spring carries it as far as its response and settles as
 springs do. A throw sets out at the hand's speed, and goes on as the parameters'
-journey does: `$turn.journey` says where the run is and how fast it goes while
-it does, as for any journey. The landing on the next snap is never slower
+channel does: `.engine(sampling: $turn)` is handed where the run is and how
+fast it goes while it does, as for any channel. The landing on the next snap is never slower
 than the parameters' motion moves a unit: a hand let go still, thrown back, or too slow
 to get there sooner, brings the run onto it under that motion over as much of
 its length as the way left is of a unit - the last tenth of a card takes a
@@ -945,8 +945,8 @@ the run a snap a notch, under the parameters' motion, however far apart the snap
 stand - an axis with none, a hundred points' worth of the hand.
 
 While the hand holds a value, the value stands under the hand: the state
-itself is the snap it is bound for, and `$turn.journey.sample` says where the
-hand has it. A write of the program meets the hand as the interaction's
+itself is the snap it is bound for, and an engine sampling it is handed where
+the hand has it. A write of the program meets the hand as the interaction's
 `.programWrites(_:)` says, an `InteractionProgramWrites`. `.interrupt`, unless
 said, takes the value from the hand: it travels where the program sent it
 from under the hand, the gesture moves it no more until it ends, and every
@@ -1032,8 +1032,8 @@ struct Hand: View {
 
 Removing the card at the front brings the one behind it there, as the
 others close up. Where the front card was the last, the parameters themselves have to
-go: `$turn.journey.move(to:)` in the same handler sends the run to the card
-before it, under the state's motion.
+go: `try $turn.motionChannel?.move(to:)` in the same handler sends the run to
+the card before it, under the law declared for it.
 
 A view can say its own body, which wins over its layout's: `.layoutBody(.none)`
 stands it at its place at once, `.layoutBody(.onChange(response:damping:))` gives
@@ -1070,7 +1070,7 @@ struct Swaying: View {
 ```
 
 The arithmetic can also be handed where the run's motion set out: the parameters
-it stood at when the hand, a throw or a journey took it away, then each
+it stood at when the hand, a throw or a movement took it away, then each
 snap the run passes. The parameters' side of it is the way the run goes, so a pile can
 send the card that stood in front out that way - left as the hand moves the
 run on, right as it takes it back - and under the others, while the next
@@ -1530,7 +1530,7 @@ going. What the arithmetic needs of a state on its way - where it stands, how
 fast it goes - an engine works out first: `.engine(sampling: $tilt)` is
 handed the frame's sample and writes a state of its own, which the layout
 follows, and the arithmetic runs with it on that same frame
-([an engine that samples](../concepts/motion-and-journeys.md#an-engine-that-samples)).
+([an engine that samples](../concepts/motion-and-channels.md#an-engine-that-samples)).
 On an axis nothing bounds - inside a scroller - keep the answer bounded:
 placements that grow with the room grow the room, and the layout never
 settles.

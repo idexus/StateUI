@@ -135,7 +135,7 @@ A host attachment declares its direction:
 | input | native report to state | measured `frame` |
 | input/output | both directions on one channel | `Slider($value)` |
 
-One state has one carried shape. A journey channel cannot simultaneously be a
+One state has one carried shape. A walked channel cannot simultaneously be a
 plain text/feed channel. Declare a second state when the two roles are
 different.
 
@@ -241,7 +241,7 @@ them:
 | --- | --- |
 | One value | A state's value is the one value of the model. While it animates, it is where the animation is going, never the frame it has reached. |
 | One sample | A state has one channel, and every control showing the state draws the same sample of it. |
-| Nothing starts by being named | Making a binding, taking `$x.journey` or declaring a conversion starts no channel and no clock. A channel lives while something shows or follows the state. |
+| Nothing starts by being named | Making a binding, taking `$x.motionChannel` or declaring a conversion starts no channel and no clock. A channel lives while something shows or follows the state. |
 | Destinations in, a destination out | A conversion reads where its sources are going and nothing else: never where they stand, how fast they go, or their motion. |
 | Watching changes nothing | Reading where a value stands - an engine sampling it, a reading, a body reading the sample - is said outright and never alters the movement it watches. Reading where a view stands is the same: a frame read at either [stage](../interface/layout.md#frame-readings) changes no motion of the view or of the views around it. |
 | One way onto a place | A layout says where a view goes; the view's [body](../interface/layout.md#how-children-come-onto-their-places), or the layout's motion, says how it comes there. Nothing else moves that place: no second animation runs beside a body. |
@@ -252,20 +252,20 @@ A clock wound by hand therefore gives the same frames every time: a test
 that advances it by the same steps reads the same values
 ([Testing an application](../interface/testing.md#time-wound-by-hand)).
 
-## Journey
+## The channel
 
 A state remains discrete: reading the state answers its destination
-immediately. For every `Walked` value, `$value.journey` is a handle to how a
-host shows the value between destinations. It owns nothing and starts
-nothing.
+immediately. A `Walked` value is shown by the host on a channel while
+something shows it, and where the value stands between destinations is the
+channel's. Taking the channel starts nothing.
 
-| Journey member | Meaning |
+| Road | What it does |
 | --- | --- |
-| `sample` | where the host shows the value on this frame, where it is taking it and how fast; `nil` while nothing shows the state |
-| `move(to:_:)` | set a destination; the `MotionRun` it answers awaits how the movement ends |
-| `reach(_:)` | where a motion alone would carry the value on from where it stands |
-| `stop()` | end the active animation where it currently stands |
-| `snap(to:)` | set current value, destination, and zero velocity together |
+| `$x.motionChannel` | the channel the state is shown on; `nil` while nothing shows it |
+| `try channel.move(to:_:)` | sends the state there; the `MotionRun` it answers awaits how the movement ends - `.none` puts it there at once |
+| `try channel.stop()` | ends the movement where the views stand; the state takes that value |
+| `.engine(sampling: $x)` | hands an engine where the host shows the value this frame, where it is taking it and how fast - a `MotionSample` |
+| `sample.reach(_:)` | where a law alone would carry the value on from where it stands |
 
 ```swift
 struct Fader: View {
@@ -282,10 +282,8 @@ struct Fader: View {
 }
 ```
 
-Reading `fade` in a body subscribes to destination writes. Reading
-`$fade.journey.sample` in a body subscribes to the host's frames and therefore
-rebuilds while the value moves. When a body does not need every frame, read
-the view that shows the value, `.samples(\.opacity, into: $shown, .every(.milliseconds(100)))`. When only a native property or
+Reading `fade` in a body subscribes to destination writes. Where a body needs
+where the value stands, read the view that shows the value, `.samples(\.opacity, into: $shown, .every(.milliseconds(100)))`. When only a native property or
 caption needs the live value, sample the state with an engine -
 `.engine(sampling: $fade) { _, fade in … }` - and keep the work on the host-cycle path.
 
@@ -294,9 +292,9 @@ it. Independent motion requires independent state.
 
 ## Motion
 
-The complete motion contract, including selection precedence, awaited journey
+The complete motion contract, including selection precedence, awaited movement
 outcomes, visibility, layout lanes, and the `Walked` value set, is in
-[Motion and journeys](motion-and-journeys.md).
+[Motion and channels](motion-and-channels.md).
 
 StateUI describes destinations once. A host that implements the corresponding
 motion surface advances current property values and layout placements on its

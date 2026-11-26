@@ -30,7 +30,7 @@ final class RuntimeHoldingsTests: XCTestCase {
             bench.close()
             bench.step(16)
             shown.wrappedValue = true
-            shift.projectedValue.journey.snap(to: 0)
+            shift.projectedValue.land(0)
             bench.open()
             return bench.rest()
         }

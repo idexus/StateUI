@@ -157,7 +157,7 @@ final class WindowValueTests: XCTestCase {
     /// and the movement answers that its destination was refused.
     func testAMovementToAValueAnotherWindowIsOpenForIsRefused() async throws {
         let (first, _) = try await gauges()
-        let movement = first.journey.move(to: 2, .none)
+        let movement = try XCTUnwrap(first.motionChannel).move(to: 2, .none)
 
         XCTAssertEqual(first.wrappedValue, 1)
         XCTAssertEqual(about(.gauge).values, [AnyHashable(1.0), AnyHashable(2.0)])
@@ -169,12 +169,12 @@ final class WindowValueTests: XCTestCase {
     /// window, the state and the window's record never parting.
     func testALandingIsRefusedOrRetargetsTheWindowAsAWriteDoes() async throws {
         let (first, _) = try await gauges()
-        first.journey.snap(to: 2)
+        first.land(2)
 
         XCTAssertEqual(first.wrappedValue, 1)
         XCTAssertEqual(about(.gauge).values, [AnyHashable(1.0), AnyHashable(2.0)])
 
-        first.journey.snap(to: 3)
+        first.land(3)
 
         XCTAssertEqual(first.wrappedValue, 3)
         XCTAssertEqual(about(.gauge).values, [AnyHashable(3.0), AnyHashable(2.0)])

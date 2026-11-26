@@ -80,7 +80,7 @@ final class MotionLawsWindowsTests: XCTestCase {
         let width = try XCTUnwrap(borrowed)
         let key = ObjectIdentifier(width.storage)
 
-        let run = width.journey.move(to: 260)
+        let run = try XCTUnwrap(width.motionChannel).move(to: 260)
         XCTAssertEqual(width.storage.journeyLanes?.motion, Bars.law, "the scene's law is the law")
 
         try await application.openWindow(.second)

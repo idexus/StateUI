@@ -383,7 +383,7 @@ semantics it needs.
 ## Related contracts
 
 - [State and reactivity](state-and-reactivity.md) covers state ownership,
-  bindings, persistence, journeys, conversions, samples, and engines.
+  bindings, persistence, channels, conversions, samples, and engines.
 - [Architecture](architecture.md) defines session ownership and the complete
   two-path model.
 - [Host contract](../internals/host-contract.md) defines typed state channels and host

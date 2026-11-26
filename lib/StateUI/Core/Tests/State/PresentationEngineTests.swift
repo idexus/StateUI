@@ -76,7 +76,7 @@ final class PresentationEngineTests: XCTestCase {
             Rectangle().translationX(shown.projectedValue)
             Text("at").engine(sampling: x.projectedValue) { _, sample in
                 ran += 1
-                shown.projectedValue.journey.snap(to: sample.value)
+                shown.projectedValue.land(sample.value)
                 return .wait
             }
         }.node)
@@ -88,7 +88,7 @@ final class PresentationEngineTests: XCTestCase {
 
         XCTAssertEqual(ran, 1, "once, for the frame")
         XCTAssertEqual(shown.wrappedValue, 7)
-        XCTAssertEqual(x.projectedValue.journey.sample?.value, 7)
+        XCTAssertEqual(x.projectedValue.channelSample?.value, 7)
         _ = renders
     }
 

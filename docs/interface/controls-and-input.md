@@ -482,7 +482,7 @@ to each new value, and `Spinner($loading)` one it sets as it stands. Both
 take `.tint`. Nothing about either is the user's to change, so neither reports
 anything back.
 
-A stepper shows only its steps. A state sent far - `$done.journey.move(to: 5)`
+A stepper shows only its steps. A state sent far - `$done.motionChannel?.move(to: 5)`
 - travels smoothly underneath, and the stepper shows each step of where it is
 headed on the way, never a number between two; at rest it shows the value
 itself.
@@ -523,7 +523,7 @@ VStack {
 }
 ```
 
-The host carries the color as a journey, as it carries a fill or a
+The host carries the color on a channel, as it carries a fill or a
 background, so one state takes what the user chooses and paints whatever
 wears it, with no render. Every change the user makes in the picker is heard,
 as a slider's drag is; a color the program writes moves the well and is heard

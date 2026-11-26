@@ -3,9 +3,9 @@
 
 /// How a movement ended - what `MotionRun.result()` answers, once.
 ///
-///     switch try await $fade.journey.move(to: 0).result() {
+///     switch try await $fade.motionChannel?.move(to: 0).result() {
 ///     case .reached: remove()
-///     case .superseded, .stopped, .detached, .notStarted: break
+///     case .superseded, .stopped, .detached, .notStarted, nil: break
 ///     }
 ///
 /// Design: docs/design/core/journeys.md#a-movements-result
@@ -50,22 +50,16 @@ public enum MotionImmediateReason: Equatable, Sendable {
 
 /// Why no movement was made.
 public enum MotionRefusal: Equatable, Sendable {
-    /// Nothing shows the state. A channel kept past its last view writes
-    /// nothing; a journey writes the destination, and nothing moves.
+    /// Nothing shows the state any more: a channel kept past its last view
+    /// writes nothing.
     case noReceiver
 
     /// The state refuses the destination; nothing is written.
     case invalidDestination
 
-    /// The host carries the state as the value itself, which nothing animates.
-    case unsupportedValue
-
     /// An engine of the application animates the state, which takes no motion;
     /// nothing is written.
     case incompatibleAnimator
-
-    /// Whoever asked no longer runs: its handler was superseded.
-    case inactiveOwner
 
     /// The state is derived with no way back; nothing is written.
     case readOnlyDerived

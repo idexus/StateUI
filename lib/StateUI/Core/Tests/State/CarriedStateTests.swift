@@ -307,7 +307,7 @@ final class CarriedStateTests: XCTestCase {
     /// a value nothing showed.
     ///
     /// The read is taken with a scope OPEN, which is what a build looks like.
-    func testAJourneysOwnMachineryMakesNoReader() {
+    func testAJourneysOwnMachineryMakesNoReader() throws {
         let dip = State(wrappedValue: 1.0)
         let renders = Renders()
 
@@ -317,10 +317,11 @@ final class CarriedStateTests: XCTestCase {
         // A build's scope, and the machinery of a write running inside it -
         // which is where a resumed handler runs when a completion is answered
         // mid-render.
+        let channel = try XCTUnwrap(dip.projectedValue.motionChannel)
         let (_, reads) = ReadScope.collect {
             dip.wrappedValue = 0.96
-            dip.projectedValue.journey.snap(to: 0.96)
-            dip.projectedValue.journey.stop()
+            dip.projectedValue.land(0.96)
+            try? channel.stop()
         }
 
         XCTAssertTrue(reads.isEmpty, "a write reading what it changes is not a dependency")
@@ -583,7 +584,7 @@ final class CarriedStateTests: XCTestCase {
 
         XCTAssertEqual(fresh.owner, 0.2, "the state adopted")
         XCTAssertEqual(carried, original, "the binding carries the adopted state, on its number")
-        XCTAssertEqual(fresh.borrowed.journey.going, 0.2)
+        XCTAssertEqual(fresh.borrowed.going, 0.2)
 
         dragged(carried, to: 0.4)
         XCTAssertEqual(fresh.owner, 0.4, "the control's report reached the owner")
@@ -784,18 +785,6 @@ final class CarriedStateTests: XCTestCase {
         let child = patch.children.first
         XCTAssertNotNil(child, "the child whose tie went has to be in the message")
         XCTAssertEqual(child?.driven?.isEmpty, true, "and what it says is: no states tied")
-    }
-
-    /// A MOVE OF A STATE NOTHING SHOWS ANSWERS AT ONCE, AND SAYS NOTHING MOVED. No element shows the state, so
-    /// nobody walks it - and a waiter booked on it would wait for good. The destination is written, for whichever
-    /// view is described next, and the movement says it had no receiver.
-    func testAMoveOfAStateNothingShowsAnswersAtOnce() throws {
-        let fade = State(wrappedValue: 1.0)
-        let run = fade.projectedValue.journey.move(to: 0.1, .eased(.milliseconds(400)))
-
-        XCTAssertEqual(run.outcome, .notStarted(.noReceiver))
-        XCTAssertEqual(fade.wrappedValue, 0.1, "the destination is written")
-        XCTAssertNil(fade.projectedValue.journey.sample, "and nothing shows it")
     }
 
     /// A DRIVEN STATE WRITTEN ON A COMPOSED VIEW IS ABOUT THAT VIEW, and reaches

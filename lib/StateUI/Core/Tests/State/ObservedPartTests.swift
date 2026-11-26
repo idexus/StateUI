@@ -370,7 +370,7 @@ final class ObservedPartTests: XCTestCase {
         let ties = try form(over: player, Counts(), renders)
         let sent = MotionLaw.eased(.milliseconds(300), curve: .linear)
 
-        let run = player.projectedValue.progress.journey.move(to: 0.6, sent)
+        let run = try XCTUnwrap(player.projectedValue.progress.motionChannel).move(to: 0.6, sent)
 
         XCTAssertNil(run.outcome)
         XCTAssertEqual(journey(ties.slider)?.motion, sent, "the movement's own motion was laid over")
@@ -384,7 +384,7 @@ final class ObservedPartTests: XCTestCase {
         let (player, renders) = (State(Player(progress: 0.2)), Renders())
         let ties = try form(over: player, Counts(), renders)
 
-        let run = player.projectedValue.progress.journey.move(to: 0.6, .eased(.milliseconds(300)))
+        let run = try XCTUnwrap(player.projectedValue.progress.motionChannel).move(to: 0.6, .eased(.milliseconds(300)))
         XCTAssertNil(run.outcome, "the old model's progress travels")
         XCTAssertEqual(journey(ties.slider)?.value, 0.2)
 
@@ -403,7 +403,7 @@ final class ObservedPartTests: XCTestCase {
         first.afterProgress = { player.wrappedValue = second }
         second.afterProgress = { player.wrappedValue = third }
 
-        let run = player.projectedValue.progress.journey.move(to: 0.6, .eased(.milliseconds(300)))
+        let run = try XCTUnwrap(player.projectedValue.progress.motionChannel).move(to: 0.6, .eased(.milliseconds(300)))
         XCTAssertEqual(run.outcome, .detached, "taken for the first model, which is gone")
         XCTAssertEqual(first.progress, 0.6, "the first model took its write")
         XCTAssertEqual([second.progress, Double(second.writes.progress)], [0.9, 0], "the second kept its own")

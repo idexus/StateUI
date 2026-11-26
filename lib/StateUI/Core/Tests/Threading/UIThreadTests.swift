@@ -204,7 +204,7 @@ final class UIThreadTests: XCTestCase {
         let key = PersistentKey<Double>("mainThread.snapped")
         let kept = State(wrappedValue: 1.0, persistentKey: key)
 
-        XCTAssertEqual(asked { kept.projectedValue.journey.snap(to: 0.5) }, 1, "the snap asked for no turn")
+        XCTAssertEqual(asked { kept.projectedValue.land(0.5) }, 1, "a landing asked for no turn")
         XCTAssertFalse(Renderer.shared.needsRender, "nobody reads it, so no render was asked for")
         XCTAssertEqual(drainedActs().map { $0.name }, ["Application.persistValue"], "the turn takes the save")
     }
@@ -235,7 +235,7 @@ final class UIThreadTests: XCTestCase {
         _ = Renderer.shared.dispatch(before)
 
         XCTAssertEqual(
-            asked { fade.projectedValue.journey.move(to: 0.1, .eased(.milliseconds(400))) }, 1,
+            try asked { try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.1, .eased(.milliseconds(400))) }, 1,
             "the movement asked for no turn - the host would not start it until the next event")
 
         ReplyBuffer.current = .finished([.bool(true)])
@@ -279,11 +279,11 @@ final class UIThreadTests: XCTestCase {
 
     /// How many turns `change` asked the host for, through a poster standing for
     /// the host's, none asked first.
-    private func asked(by change: () -> Void) -> Int {
+    private func asked(by change: () throws -> Void) rethrows -> Int {
         let posts = postingTurns()
         defer { stopPostingTurns() }
 
-        change()
+        try change()
 
         return posts.count.load(ordering: .relaxed)
     }

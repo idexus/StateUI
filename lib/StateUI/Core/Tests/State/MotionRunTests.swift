@@ -151,7 +151,7 @@ final class MotionRunTests: XCTestCase {
 
         // The waiter this move books, told from whatever earlier movements left waiting.
         let waitingBefore = Set(Renderer.shared.waiting)
-        let run = fade.projectedValue.journey.move(to: 0, .eased(.milliseconds(300)))
+        let run = try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0, .eased(.milliseconds(300)))
         XCTAssertNil(run.outcome)
         let waiter = Task { @MainActor in try await run.result() }
         await settle { false }

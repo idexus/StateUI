@@ -173,7 +173,7 @@ A Swift `Style` can target the control once its Swift struct conforms to
 the style's values already among its own; the registration needs nothing for
 it. A value handed over as a state - `.rating($stars)` over
 `setValue(_:on:as:)` - reaches the same applier on the host's own
-frames; see [Motion and journeys](../concepts/motion-and-journeys.md). A state
+frames; see [Motion and channels](../concepts/motion-and-channels.md). A state
 the host cannot carry, or one the control translates - an enumeration, a choice
 by its place - is read by the element as it is described: `.signal($signal)`
 over `setValue(_:whenDescribed:)`, and the body that handed it over is not its

@@ -26,7 +26,7 @@ decides again; one concept has one owner, one spelling and one source:
   ([The packages](../design/architecture.md#the-packages))
 - **One declaration of state.** `@State` is the only one. Read in a body, a
   write rebuilds that body (reactive path 1); handed on as `$x`, the host
-  carries it with no rebuild (reactive path 2). Its journey is part of it.
+  carries it with no rebuild (reactive path 2). Its channel is part of it.
   ([Architecture](../concepts/architecture.md), [state](../design/core/state.md))
 - **One contract per node type.** Every node type, tier and member exists
   through one contract, and everything writes and hears through its members;
@@ -207,7 +207,7 @@ author's open vocabulary as a `Name`, and absence as `.nothing`.
 | `Drawing/` | `ImageSource`, `ContainerShape`, `ContentMode`, the strokes, `Draw`, `DrawCommand`, `DrawingBuilder` | [drawing on a canvas](../design/types/drawing.md) |
 | `Text/` | `Name`, `FontAttributes`, `LineBreak`, `TextAlignment`, `TextCase`, `TextDecorations`, `InputPurpose`, `SubmitLabel`, `AccessibilityHeadingLevel` | [text and names](../design/types/values.md#text-and-names), [closed vocabularies](../design/types/vocabularies.md) |
 | `Time/` | `CalendarDate`, `ClockTime`, `WallClock`, `Weekday` | [dates and time](../design/types/dates-and-time.md) |
-| `Motion/` | `MotionLaw`, `Easing`, `MotionValues`, `MotionLanes`; a view's `MotionPlan`, internal | [motion](../design/types/motion.md); [motion and journeys](../concepts/motion-and-journeys.md) |
+| `Motion/` | `MotionLaw`, `Easing`, `MotionValues`, `MotionLanes`; a view's `MotionPlan`, internal | [motion](../design/types/motion.md); [motion and journeys](../concepts/motion-and-channels.md) |
 | `Gestures/` | `GesturePhase`, `PanUpdate`, `PinchUpdate`, `RotationUpdate`, `SwipeDirection`, `SwipeDirections` | [gestures](../design/types/gestures.md) |
 | `Environment/` | what the host knows - `Device` (`DeviceInfo`, `DeviceDisplay`, `Battery`, `Connectivity`), `LocaleInfo`, `ApplicationInfo` - their vocabularies and `ColorScheme`; `StandardEnvironment`, internal | [the standard environment](../design/types/environment.md); [environment](../concepts/environment.md) |
 | `Sessions/` | `ApplicationSession`, `SceneSession`, `WindowSession`, their phases | [sessions](../design/types/sessions.md); [applications and sessions](../interface/application-and-sessions.md) |
@@ -302,24 +302,26 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   `StateImage` are internal.
   ([A state the host carries](../design/types/README.md#a-state-the-host-carries))
 
-### Journeys
+### Channels
 
-- **`Journey`** is `$x.journey`, a handle that holds no value: its `sample`
-  (a **`JourneySample`**: where the host shows the value, the destination it
-  is taken to, its speed and the frame's time), with `move(to:_:)`, `stop()`,
-  `snap(to:)` and `reach(_:)`.
+- **`MotionChannel`** is `$x.motionChannel`, the channel a state is shown on
+  while something shows it: `move(to:_:)` and `stop()`. **`MotionSample`** is
+  where the host shows the value on one frame - its place, the destination it
+  is taken to, its speed and the frame's time - as `engine(sampling:)` is
+  handed it, with `reach(_:)`. Inside the core the channel's lanes are a
+  state's journey (`JourneyLanes`), which nothing public reaches.
   *Application.* ([The journey lanes](../design/core/journeys.md#the-journey-lanes),
   [the sample](../design/core/journeys.md#the-sample);
-  [a state and its journey](../concepts/motion-and-journeys.md#a-state-and-its-journey))
+  [a state and its channel](../concepts/motion-and-channels.md#a-state-and-its-channel))
 - **`MotionRun`** is what `move(to:)` answers, and **`MotionResult`** the one
   way it ended - reached (`MotionArrival`, at once for a
   `MotionImmediateReason`), superseded, stopped, detached, or not started for
   a `MotionRefusal`. *Application.* `HostMotionOutcome` is the host's word
   for it. *Host.*
   ([A movement's result](../design/core/journeys.md#a-movements-result);
-  [a movement and its result](../concepts/motion-and-journeys.md#a-movement-and-its-result))
+  [a movement and its result](../concepts/motion-and-channels.md#a-movement-and-its-result))
 - **Conversions and readings** - `convert`, `.multi` (`MultiBinding`) and
-  `.samples(_:into:_:)` at the pace its `Cadence` gives. A conversion is a
+  `.samples(_:into:_:)` by a view's key at the pace its `Cadence` gives. A conversion is a
   node of the graph of destinations the board settles (`Conversion`,
   `ConversionGraph`, internal), and a write into its result carries a
   **`WriteOrigin`** (*Host*); a reading (`Sampling`, internal) is no engine,
@@ -343,10 +345,10 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   ([The board](../design/core/cycle.md#the-board),
   [where a write lands](../design/core/cycle.md#where-a-write-lands))
 - **`.engine(following:)`**, **`.engine(tracking:)`**,
-  **`.engine(animating:)`** with **`EngineMotion`**, **`EngineCycle`**
+  **`.engine(sampling:)`**, **`.engine(animating:)`** with **`EngineMotion`**, **`EngineCycle`**
   and **`EngineAnswer`** make an engine: application frame code that
   runs while it has a reason - armed by a render, stirred by a write to a
-  state it follows or a frame of a journey it follows, awake after `.again`.
+  state it follows or a frame of a state it samples, awake after `.again`.
   Its own write never wakes it.
   *Application.* ([What wakes an engine](../design/core/cycle.md#what-wakes-an-engine);
   [custom engines](../concepts/state-and-reactivity.md#custom-engines))
