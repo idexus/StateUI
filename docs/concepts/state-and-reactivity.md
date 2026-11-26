@@ -668,13 +668,9 @@ A state whose value conforms to `Walked` is shown by the host on a channel
 while something shows it. The state itself remains discrete and immediately
 holds the destination; where the value stands is the channel's:
 
-| Road | What it does |
-| --- | --- |
-| `$x.motionChannel` | the channel the state is shown on; `nil` while nothing shows it |
-| `try channel.move(to:_:)` | sends the state there; the `MotionRun` it answers awaits how the movement ends - `.none` puts it there at once |
-| `try channel.stop()` | ends the movement where the views stand; the state takes that value |
-| `.engine(sampling: $x)` | hands an engine where the host shows the value this frame, where it is taking it and how fast - a `MotionSample` |
-| `sample.reach(_:)` | where a law alone would carry the value on from where it stands |
+`$x.motionChannel` sends it somewhere and stops it, an engine sampling it is
+handed where it stands, and a view's key reads what that view shows -
+[which road answers which question](motion-and-channels.md#which-road-answers-which-question).
 
 Where a native property or a caption needs the live value, sample the state
 with an engine, which is handed where the value stands on each frame and
@@ -783,6 +779,26 @@ struct WidthExample: View {
 | of a property the platform does not show on that view | is said and reads nothing |
 | as its view leaves | ends |
 
+### The keys a view is read by
+
+A key belongs to the kind of view that shows its property, so the compiler
+offers after `\.` exactly what the view can be read by:
+
+| A view that is | Its keys |
+| --- | --- |
+| any visual element | `\.width`, `\.height`, `\.minimumWidth`, `\.minimumHeight`, `\.maximumWidth`, `\.maximumHeight`, `\.opacity`, `\.rotation`, `\.rotationX`, `\.rotationY`, `\.scale`, `\.scaleX`, `\.scaleY`, `\.translationX`, `\.translationY`, `\.pivotX`, `\.pivotY`, `\.background`, `\.layoutFrame`, `\.presentationFrame` |
+| placed by a layout | `\.margin` |
+| a range - `Slider`, `Stepper` | `\.value` |
+| a scroller | `\.scrollOffset` |
+| a `MotionLayout` | `\.parameters`, in the layout's own parameters type |
+| a shape | `\.stroke`, `\.lineWidth`; filled, `\.fill`; a `Rectangle`, `\.cornerRadius` |
+| text | `\.fontSize`, `\.lineHeight`, `\.tracking`, `\.textColor`, `\.tint`; a field, `\.placeholderColor` |
+| a layout | `\.padding`; bordered, `\.stroke`, `\.lineWidth`; a stack, `\.spacing`; an `HStack` or a `Grid`, `\.rowSpacing`; a `Grid`, `\.columnSpacing` |
+
+`\.layoutFrame.width` and every other number of a rectangle is a key too, read
+as that number. An application's own control names its own keys in an
+extension of `PresentationKeys` ([extending](../interface/extending.md)).
+
 The target is ordinary state, so each changed reading rebuilds its readers. The
 reading keeps its cadence across those rebuilds, writes only when the value
 differs, and delivers the final value.
@@ -844,7 +860,9 @@ The engine contract is deliberately narrow:
   shows them do; neither limits which values the closure may read;
 - a time-driven engine may omit `tracking:`: its answer controls whether it
   receives another cycle;
-- an engine runs once after every render that describes its view;
+- an engine following or tracking runs once after every render that
+  describes its view; one sampling runs once its states have a sample, and
+  then on each frame that changes one;
 - a write made by the engine itself does not wake that same engine;
 - `.again` requests the next display cycle, while `.wait` sleeps until a
   tracked state is written or a render rearms the declaration;

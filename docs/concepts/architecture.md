@@ -259,13 +259,9 @@ immediately. A `Walked` value is shown by the host on a channel while
 something shows it, and where the value stands between destinations is the
 channel's. Taking the channel starts nothing.
 
-| Road | What it does |
-| --- | --- |
-| `$x.motionChannel` | the channel the state is shown on; `nil` while nothing shows it |
-| `try channel.move(to:_:)` | sends the state there; the `MotionRun` it answers awaits how the movement ends - `.none` puts it there at once |
-| `try channel.stop()` | ends the movement where the views stand; the state takes that value |
-| `.engine(sampling: $x)` | hands an engine where the host shows the value this frame, where it is taking it and how fast - a `MotionSample` |
-| `sample.reach(_:)` | where a law alone would carry the value on from where it stands |
+`$x.motionChannel` sends it somewhere and stops it, an engine sampling it is
+handed where it stands, and a view's key reads what that view shows -
+[which road answers which question](motion-and-channels.md#which-road-answers-which-question).
 
 ```swift
 struct Fader: View {

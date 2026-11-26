@@ -11,6 +11,31 @@ availability. An unverified host or unsupported `(NodeType, Prop)` pair must
 still apply the final destination, normally by snapping. Only checked rows in
 [Platform contract](../platform-contract.md) authorize reliance on the channel.
 
+## Which road answers which question
+
+| The author's question | The one road | What answers it |
+| --- | --- | --- |
+| What is the application's data? | `width`, `width = 200` | `@State` holds the destination; a `Binding` lends the whole value, or one field of it |
+| How does a value travel to its next destination? | `MotionLaw`; `.motionLaw(law)`, `.motionLaw(law, .size)`, `.motionLaw(law, for: $width)` | the value is the law; the modifier gives it to an element, a group of its properties, or one binding - declaring it starts nothing ([motion laws](#motion-laws), [one binding, one movement](#one-binding-one-movement)) |
+| How do I start or stop a value's movement? | `$width.motionChannel` | an optional, typed handle to the channel standing now: `move(to:_:) throws -> MotionRun` and `stop() throws` ([a state and its channel](#a-state-and-its-channel)) |
+| When is describing the look enough? | `.scale(expanded ? 1.08 : 1)`, `.controlState(.pressed) { $0.scale(0.94) }` | where the destination follows from data or a control's state, the description says the value and the host carries the change under the view's law ([described property motion](#described-property-motion)) |
+| How did one command end? | `try await run.result()` | a `MotionRun` is the receipt of one movement; `MotionResult` tells arrival, takeover, stop, detachment and refusal apart ([a movement and its result](#a-movement-and-its-result)) |
+| Where does the shared value stand on this frame? | `.engine(sampling: $width) { cycle, sample in … }` | a `MotionSample` reads one frame - place, the destination taken, speed, time - and the engine works its result out for that same frame ([an engine that samples](#an-engine-that-samples)) |
+| What does this view actually show? | `.samples(\.width) { … }`, `.samples(\.width, into: $shown, .every(…))` | a reading taken once the frame is shown, the control's own style or limit in it; a view's geometry is `\.layoutFrame` and `\.presentationFrame` ([state and reactivity](state-and-reactivity.md#the-channel-and-sampled-readings)) |
+| Who works the next place out themselves? | `.engine(animating: $offset) { cycle, motion in … }` | `EngineMotion` lets one animator `update(value:velocity:)` and `finish()` for the length of one call ([an engine that animates](#an-engine-that-animates)) |
+| What does the user's hand move? | `.interaction(.value($x, input: …))`, `.release(…)` | the interaction names the number the hand takes; its release, where it comes to rest and how ([the hand moving a state](../interface/interaction-and-actions.md#the-hand-moving-a-state)) |
+
+A channel has no setter of a law, a place or a speed: a setting the user
+should keep is ordinary state, and a law that follows it is declared from it
+(`.motionLaw(slow ? a : b, for: $x)`).
+
+Each road is shown working in the Gallery: *Motion* (laws), *A value the host
+moves* (commands through the channel and the law declared from a switch),
+*Control states* (the look by a control's state), *Animated properties* (a
+movement awaited), *Reading a driven state* (an engine sampling), *A state on a
+cadence* (readings by key), *Engine animation* (an animator) and *A state under
+the hand* (the hand's interaction).
+
 ## Motion laws
 
 `MotionLaw` has three destination-seeking laws:
@@ -188,25 +213,21 @@ library's controls do
 A `@State` whose value conforms to `Walked` is shown by the host on a channel
 while something shows it. The state itself remains discrete: reading it
 returns the destination immediately. Where the value stands between two
-destinations is the channel's, and every road to it is one of these:
-
-| Road | What it does |
-| --- | --- |
-| `$x.motionChannel` | the channel, `nil` while nothing shows the state; taking it starts nothing |
-| `try channel.move(to:_:)` | sends the state there, under a law of its own or the declared one; the `MotionRun` it returns awaits how the movement ends - `.none` puts it there at once |
-| `try channel.stop()` | stops the movement where the views stand; the state takes that value |
-| `.motionLaw(_:for: $x)` | declares the law the state's destinations travel under, wherever it is shown |
-| `.engine(sampling: $x) { _, sample in … }` | hands an engine the frame's `MotionSample` - `value`, `destination`, `velocity`, `time` - before the frame is drawn |
-| `sample.reach(_:)` | where a law would carry the value on alone from the sample, at the speed it has |
-| `.samples(\.key) { … }`, `.samples(\.key, into: $y)` | reads what one view shows of one property, after the frame is shown |
+destinations is the channel's: `$x.motionChannel` is `nil` while nothing shows
+the state, and taking it starts nothing. A movement under `.none` hands the
+host the destination under the law that does not move, and the host puts the
+value there; `sample.reach(_:)` says where a law would carry the value on
+alone from a sample, at the speed it has.
 
 The built-in `Walked` values are `Double`, `Point`, `Rect`, `Insets`, and
-`Color`. Each has a fixed set of numeric lanes. A part binding does not own the
-complete storage image a host needs to walk; move the complete state instead.
+`Color`. Each has a fixed set of numeric lanes. A field that is an axis of a
+state of several numbers (`$table.zoom`) is one lane of that state's channel;
+its own channel moves and stops that lane alone.
 
 A state is shown once a control, a driven modifier or a scroller is handed
-it; an engine sampling it and a reading of it count too. Only then
-does the host carry it, and only then is there a sample:
+it; an engine sampling it counts too, while a reading of what a view shows
+opens no channel of its own. Only then does the host carry the state, and
+only then is there a sample:
 
 ```swift
 struct Fader: View {
@@ -357,7 +378,11 @@ for it.
 | for a conversion's result, `for: barWidth` | the result's: it travels under it as its sources are written |
 
 Numbers of one state written in one turn travel under one motion, the last
-laid; written a frame apart, each goes under its own.
+laid; written a frame apart, each goes under its own. A hand let go still
+comes to rest under the one law the state's channel holds: the law every
+number of it goes by, else the last write's - so where the axes of one state
+declare laws of their own, a hand on one axis after a write of another rests
+under that other's law, and before any write under the application's.
 
 ### Commanded through its channel
 

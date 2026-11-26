@@ -12,12 +12,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.onControlStateChanged` with the same filter, `policy:` and `gate:`, and a style's scope `StyleScope.VisualState`
   is `StyleScope.ControlState`; `.pointerOver` is `.hovered`, its name `"Hovered"`, the events it follows still
   `pointerEntered` and `pointerExited`. What the states are and how they hold is unchanged: rename the calls.
-- **A state's value is where it is going; where the host shows it is its journey's sample.** `$x.journey` is a
-  handle: it holds no value and reading it starts nothing. `Journey.value`, `Journey.velocity` and
-  `Journey.destination` are gone, and every setter with them. The destination is the state itself, and where the
-  value stands is `journey.sample` - a `JourneySample` with its `value`, the `destination` the host is taking it to,
-  its `velocity` and the frame's `time`, all of one frame - nil where nothing shows the state. A body that reads the
-  sample is rebuilt on every frame the value moves; an engine following the journey reads it with no build:
+- **A state's value is where it is going; the host shows it on a channel, and `$x.journey` is gone.** The state is
+  the destination. Where it stands, how fast and its movement are the channel's, which stands while something shows
+  the state: `$x.motionChannel` is nil until then, and taking it starts nothing. `journey.move(to:)` is
+  `try $x.motionChannel?.move(to:)`, `journey.stop()` is `try $x.motionChannel?.stop()`, and `journey.snap(to:)` is
+  a movement under `.none` - or, where nothing shows the state, an assignment. Where the value stands is handed to an
+  engine, `.engine(sampling: $x) { cycle, sample in ... }`, as a `MotionSample` - its `value`, the `destination` the
+  host is taking it to, its `velocity` and the frame's `time`, all of one frame - and `sample.reach(_:)` is what
+  `journey.reach(_:)` was. What one view shows of a property is read by its key, `.samples(\.opacity) { ... }`. A
+  body no longer reads where a value stands:
 
   ```swift
   // before
@@ -25,38 +28,42 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
   // now
   Text($caption)
-      .engine(following: $fade.journey) { _ in
-          guard let sample = $fade.journey.sample else { return }
-          caption = "\(Int(sample.value * 100))%"
+      .engine(sampling: $fade) { _, fade in
+          caption = "\(Int(fade.value * 100))%"
+          return .wait
       }
   ```
 
-  `journey.snap(to:)` puts a value there at once and `journey.stop()` halts it where it stands, as before;
-  `journey.reach(_:)` answers nil where nothing shows the state.
-- **A movement answers a `MotionRun`, which ends one way.** `Arrival` and `arrived() -> Bool` are gone.
-  `journey.move(to:)` answers a `MotionRun`, and `try await run.result()` a `MotionResult`: `.reached(.animated)`,
+- **A movement answers a `MotionRun`, which ends one way.** `Arrival` and `arrived() -> Bool` are gone. A channel's
+  `move(to:)` answers a `MotionRun`, and `try await run.result()` a `MotionResult`: `.reached(.animated)`,
   `.reached(.immediate(reason))` - already there, motion off, the user asking for less motion - `.superseded` by a
-  newer destination, a snap or the user's hand, `.stopped`, `.detached` as the last control showing the state went,
-  or `.notStarted(reason)` where no movement was made: the state shown nowhere (`.noReceiver` - the value is written
-  all the same), a destination its validator refused, a conversion with no way back. `run.outcome` reads the same
-  without waiting. `try await $x.journey.move(to: 1).arrived()` becomes `.result()`; code that tested the `Bool`
-  compares with `.reached(.animated)` or switches over the result.
-- **A state's motion is the state's, whichever control shows it.** A write that names no motion animates under the
-  state's own - `@State(motion:)`, changed later with `try $x.journey.setMotion(_:)` - else the application's, else
-  the library's standard one. The `.motionLaw(_:)` of a control showing the state no longer decides it: two controls
-  showing one state travel alike whichever was built first. An element's `.motionLaw(_:)` animates its own described
-  properties as before. `journey.motion = ...` becomes `try journey.setMotion(...)`, and `journey.motion` is
-  optional: nil for a state an engine animates.
+  newer destination or the user's hand, `.stopped`, `.detached` as the last control showing the state went, or
+  `.notStarted(reason)` where no movement was made: a channel kept past its last view (`.noReceiver` - nothing is
+  written), a destination its validator refused, a conversion with no way back, an engine's state given a motion,
+  laws that disagree. `run.outcome` reads the same without waiting. `try await $x.journey.move(to: 1).arrived()`
+  becomes `try await $x.motionChannel?.move(to: 1).result()`; code that tested the `Bool` compares with
+  `.reached(.animated)` or switches over the result.
+- **A state travels under the law declared for its binding, whichever control shows it.** A write that names no
+  motion animates under the law a view declares for the binding - `.motionLaw(law, for: $x)`, on any view that
+  stands while it should hold - else the application's, else the library's standard one. The `.motionLaw(_:)` of a
+  control showing the state no longer decides it: two controls showing one state travel alike whichever was built
+  first. An element's `.motionLaw(_:)` animates its own described properties as before. A law that should change is
+  declared from ordinary state: `.motionLaw(slow ? a : b, for: $x)`. Two views declaring different laws for one
+  state disagree: its writes land at once and a movement of it is refused, which is said.
 - **A conversion works out a destination from destinations.** `$x.convert { ... }` and
   `.multi($a, $b).convert { ... }` give the result's destination from their sources' destinations and nothing else;
-  a control showing the result animates it under the result's own motion - `motion:` on `convert`, the state's
-  default where none is given - and never under a source's. `Journey.convert` and `Binding.multi` over journeys are
-  gone: what must follow a value frame by frame as it moves is an engine following the journeys and writing a state,
-  as above. The way back runs when the result itself is written - by the user through a control, or by the program -
-  and never on a frame of the result's animation, so a rounded result no longer rounds its source while it travels.
-  A conversion with no `back:` is read-only: a write to it is refused and said, and `move(to:)` answers
-  `.notStarted(.readOnlyDerived)`. A program's write to a result is one the conversion gives back unchanged, or it is
-  refused. A conversion's closures read only the states they are handed and write none.
+  a control showing the result animates it under the law declared for the result - `.motionLaw(_:for: result)` -
+  and never under a source's. `Journey.convert` and `Binding.multi` over journeys are gone: what must follow a value
+  frame by frame as it moves is an engine sampling it and writing a state, as above. The way back runs when the
+  result itself is written - by the user through a control, or by the program - and never on a frame of the
+  result's animation, so a rounded result no longer rounds its source while it travels. A conversion with no `back:`
+  is read-only: a write to it is refused and said, and a movement of it answers `.notStarted(.readOnlyDerived)`. A
+  program's write to a result is one the conversion gives back unchanged, or it is refused. A conversion's closures
+  read only the states they are handed and write none.
+- **A walked state crosses to an application's control as `.animated`.** `StatePassage.journey` is
+  `StatePassage.animated`: `setValue(RatingBarContract.rating, on: state, as: .animated)`. The host walks the
+  property on the state's channel, and what the native control reports lands on the state as the user's before its
+  event is raised, so an event handler that wrote the reported value back - `rating.journey.snap(to: $0)` - goes.
 - **A view's frame is read by its key.** `.frame(into:stage:)` is gone. A view's two rectangles are properties it
   shows, read like any other: `\.layoutFrame` is where its layout puts it, `\.presentationFrame` the rectangle around
   what is drawn of it, and `\.layoutFrame.width` - `x`, `y`, `width`, `height` - one number, delivered as that
@@ -79,9 +86,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   A host built on `StateUIHost` answers `NativeElement.frameReadersChanged()` with what it does as a patch is in:
   it follows its view while the tree reads where it stands. Its `standingValue(_:)` says where a scroller stands
   within its reach and what a slider and a stepper show, which a reading of them delivers.
-- **A reading samples a journey.** `.samples($fade, into: $shown, cadence)` becomes
-  `.samples($fade.journey, into: $shown, cadence)`. It is taken on the display's frames, so its pace is counted in
-  the time the host animates by, and the last sample of a movement always arrives.
+- **A reading reads what a view shows, by its key.** `.samples($fade, into: $shown, cadence)` becomes
+  `.samples(\.opacity, into: $shown, cadence)` on the view that shows `fade`, or `.samples(\.opacity) { ... }`. It
+  is taken once the frame showing it is shown, so its pace is counted in the time the host animates by, and the
+  last value of a movement always arrives.
 - **An engine that animates a state is mounted for it.** A plain `@State` is animated by
   `.engine(animating: $x) { cycle, motion in ... }` while its view stands: `motion.value`, `motion.destination` and
   `motion.velocity` are where it stands, `motion.update(value:velocity:)` shows a frame and `motion.finish()` lands it
@@ -92,8 +100,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.notStarted(.incompatibleAnimator)`, and `move(to:)` hands the destination to the engine. Its view gone, the
   movements handed to it end `.detached` and the state is the host's to move again. `@State(animatedBy: .engine)`,
   `AnimationOwner` and `MotionResult`'s `.notStarted(.noAnimator)` are gone: drop `animatedBy:` from the declaration.
-  `.engine(following:)` and `.engine(tracking:)` take journeys beside states: a state wakes the engine as it is
-  written, a journey on every frame its sample moves.
+  `.engine(following:)` and `.engine(tracking:)` wake an engine as a state they name is written;
+  `.engine(sampling: $x, $y)` on every frame a sample of a state it names changes, handed the samples of that frame.
   The speed an engine reads and gives is its value's `Velocity`, a type `Walked` names: signed amounts a second,
   one for each lane. A number's is a `Double`, a point's a `Point`, a rectangle's a `Rect` and insets' are `Insets`;
   a color's is `[Double]` - red, green, blue, alpha, so `[2, -2, 0, 0]` - where `journey.velocity` was a `Color`,
@@ -110,10 +118,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   and `.followsLayout(response:damping:)`, which lags behind a moving place too - and a view's own
   `.layoutBody(_:)` wins over its
   layout's: a view saying `.followsLayout` in a layout of `.none` now moves, where it stood still before.
-- **A motion layout's parameters travel under their state's motion.** `.parameterMotion(_:)` is gone: say the
-  motion where the parameters are declared, `@State(motion: .spring(response: .milliseconds(240))) private
-  var turn = 0.0`, and change it later with `try $turn.journey.setMotion(_:)`. A hand let go short of a rest comes
-  onto it under the same motion.
+- **A motion layout's parameters travel under the law declared for them.** `.parameterMotion(_:)` is gone: declare
+  the law for the parameters' binding, `.motionLaw(.spring(response: .milliseconds(240)), for: $turn)`, from ordinary
+  state where it should change. A hand let go short of a rest comes onto it under the same law.
 - **What the hand moves is one declaration, `.interaction(_:)`.** A motion layout's `.axis(_:input:range:keyframes:
   snaps:periodic:)` no longer says the hand: an `Interaction` names the state and the input - for parameters of
   several axes, the axis too (`.value($orbit, axis: \.turn, input: ...)`) - and says the
@@ -137,7 +144,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   mapping's range and the hand's are two: the hand's is the interaction's `.range(_:)`.
 - **A swipe given no snaps moves nothing,** and says so, where it swiped from end to end of its range.
 - **A value the hand holds stands under the hand.** While a hand moves a motion layout's parameters, their state's
-  channel shows them where the hand has them: `$turn.journey.sample` answers that place, bound for the snap the
+  channel shows them where the hand has them: an engine sampling them is handed that place, bound for the snap the
   state itself names, and every control wearing the same state follows the hand, where it stood on the snap last
   passed. A value with no snaps is going where the hand holds it, written as the hand moves - it was written only
   once it rested. Of two snaps as near, a value let go takes the one the hand was going toward.
@@ -155,7 +162,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   answers `frontItemUnit`.
 - **`panX(_:)` and `panY(_:)` are an interaction.** `.panX($x)` is `.interaction(.value($x, input:
   .translation(.horizontal)).release(.stay))`, and down alike with `.vertical`; both on one view are
-  `Interaction.simultaneous([...])`. The state is carried as a journey now, so a write of the program travels on
+  `Interaction.simultaneous([...])`. The state is carried on a channel now, so a write of the program travels on
   the same value. `ViewContract.panXChannel` and `panYChannel` are gone, with `HostRuntime.takeGestureValue`.
 - **Reading a frame changes no motion.** A layout whose frame, or a frame under it, was read stood every child at
   its place at once, and a stated size in it changed with no travel. A reader changes nothing now: children travel
@@ -166,8 +173,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   layout's rectangle: a view traveling to a new place reports where it is going, once, where it reported every step of the
   way. The steps are the presentation's (`stage: .presentation`, below). In the contracts
   `VisualElementContract.frame` is `layoutFrame` and `ViewContract.frameChanged` is `layoutFrameChanged`.
-- **A hand's speed is no longer written into a journey.** `$x.journey.velocity = update.velocity.x` is gone with the
-  setter. A throw is a movement of its own: a cubic-out journey sets out three times as fast as it averages, so one
+- **A hand's speed is no longer written into a value.** `$x.journey.velocity = update.velocity.x` is gone with the
+  setter. A throw is a movement of its own: a cubic-out movement sets out three times as fast as it averages, so one
   to `update.total.x + update.velocity.x * seconds / 3` over `seconds` goes on at the hand's speed and slows to rest.
 - **A placement is no value a state carries.** `Placement.carried`, `Placement.init(carried:)` and
   `Placement.lanes` are gone, and `Placement` is no `LaneValue`: a motion layout hands the host its views' places
@@ -284,7 +291,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A view says its law with `.motionLaw`.** `.motion(_:)` and `.motion(_:_:)` are `.motionLaw(_:)` and
   `.motionLaw(_:_:)`, the application's `application.motion` is `application.motionLaw`, and the two parameters that
   name a law take it under that label: `dismissal(directions:threshold:motionLaw:)`, `TestWindow(motionLaw:)`.
-  `@State(motion:)`, `journey.setMotion(_:)` and `convert(_:motion:)` are spelled as they were.
+  A state's law is declared for its binding, `.motionLaw(_:for:)`, below.
 
   ```swift
   VStack { … }.motion(.spring())        // before
@@ -349,8 +356,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   feeds still is.
 - **A law for a binding: `.motionLaw(_:for:)`.** How a state's destinations travel is declared once, on any view, for
   the binding: `.motionLaw(.eased(.milliseconds(300)), for: $width)`. Every view the binding is handed to moves under
-  it together; a plain write, and a `move` that names no motion, travel under it; `@State(motion:)` and
-  `journey.setMotion(_:)` are what the state falls back to once no view declares a law. A field takes its own,
+  it together; a plain write, and a `move` that names no motion, travel under it, and where no view declares one
+  the state travels under the application's law. `@State(motion:)`, `journey.setMotion(_:)` and
+  `convert(_:motion:)` are gone: declare the law for the binding. A field takes its own,
   `for: $table.zoom`, and so does a conversion's result. Places that declare different motions for one binding are
   said once: until they agree its writes land at once and a movement of it answers the new
   `.notStarted(.conflictingMotion)`, `.none` alone going through.
@@ -371,13 +379,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A stop takes where the views stand.** `try $width.motionChannel?.stop()` stops every view showing the state
   where it last stood, the state holding that value as the call returns; it throws, and the movement goes on, where
   the state refuses that value or is a conversion's result with no way back, and a state at rest is left alone.
-  `journey.stop()` stops the same way and says what it would throw. A movement of a conversion's result goes back to
+  A movement of a conversion's result goes back to
   its sources by `back:`, whole or not at all; with none it answers `.notStarted(.readOnlyDerived)` before anything
   is written.
 - **A control on a field that is an axis is that axis.** `Slider($table.zoom)` beside a layout on `$table` shows the
   field on every frame of its way, a drag of it moves that axis alone, and a movement or a stop through
-  `$table.zoom.motionChannel` is that axis's. Such a field has no journey of its own, which `$table.zoom.journey`
-  says.
+  `$table.zoom.motionChannel` is that axis's.
 - **A movement that does not travel says why.** `.reached(.immediate(...))` with `.alreadyAtDestination`,
   `.motionDisabled` or `.reducedMotion`.
 - **A view the hand has taken taps nothing as it is let go.** A drag of the view's own - `.interaction(.drag(_:begins:))`
@@ -510,9 +517,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   where the view's layout puts it, and `.presentation` the rectangle around what is drawn of it - every step of
   its way to a new place, and its own `.scale`, `.rotation` and move. A reading names each by its key, so one view
   is read into two states: `.samples(\.layoutFrame, into: $placed).samples(\.presentationFrame, into: $drawn)`.
-- **A motion layout follows a journey.** `.following($tilt.journey)` runs the arithmetic on every frame the value
-  moves, where it reads `$tilt.journey.sample`; `.following($tilt)` runs it at a write of where the state is going,
-  as before.
+- **A motion layout follows a state an engine works out.** `.following($tilt)` runs the arithmetic at a write of
+  where the state is going, as before; where it needs where a value stands on its way, an engine sampling it writes
+  a state the layout follows - `.engine(sampling: $tilt) { _, tilt in leaning = tilt.value; return .wait }` with
+  `.following($leaning)` - and the arithmetic runs with it on that same frame.
 - **A test winds its window's time by hand.** `TestWindow(clock:)` takes a `TestClock`: the page mounts moving no
   time, `element.send(_:)` does an act and waits for nothing, `window.flush()` runs the work that is ready at the
   present time, and `try await clock.advance(by:)` moves the time on a display frame at a time. A movement travels
@@ -588,8 +596,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A frame the user scrolls on is one cycle.** A scroller's move said at a frame's start ran a cycle of its own
   before the frame's: an engine answering `.again` ran twice in one frame of the display. When a scroll and a
   delayed press arrive together, `.onChanged` reads the value the engine computed for that scroll.
-- **An engine is not woken by what the host answers its own write.** An engine sampling a state, or following its
-  journey, that wrote that state ran again when the host showed the write, and again - for ever, where each run
+- **An engine is not woken by what the host answers its own write.** An engine sampling a state, that wrote that
+  state ran again when the host showed the write, and again - for ever, where each run
   wrote. Another engine sampling the state still hears the change. If a handler then changes the same number,
   the first engine hears the handler's value too.
 - **A converted state only an engine consumes follows its source.** `.engine(sampling: $x.convert { … })` with no
