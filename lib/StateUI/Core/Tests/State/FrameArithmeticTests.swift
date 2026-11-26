@@ -154,11 +154,50 @@ final class FrameArithmeticTests: XCTestCase {
         XCTAssertEqual(shade.wrappedValue, 0, "nothing was sent")
         _ = renders
     }
+
+    /// AND WHAT A CURVE SAYS OF ITS REACH IS ASKED UNDER THE SAME MARK.
+    func testALayoutsCurvesReachCommandsNoChannel() throws {
+        let (phase, shade) = (State(wrappedValue: 1.0), State(wrappedValue: 0.0))
+        let bench = LayoutBench()
+        let renders = Renders()
+        let layout = MotionLayout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, phase in
+            [Placement(Rect(x: phase * 10, y: 0, width: 10, height: 10))]
+        }
+        let patch = renders.render(VStack {
+            Rectangle().opacity(shade.projectedValue)
+            layout.axis(range: 0...2, keyframes: .every(1)).interpolation(ReachingCurve())
+        }.node)
+        curveCommands = { try shade.projectedValue.motionChannel?.move(to: 1) }
+        defer { curveCommands = nil }
+        curveRefusals = []
+        bench.takes(patch)
+        bench.room(100, 100)
+        bench.cycle()
+        _ = bench.answer
+
+        XCTAssertFalse(curveRefusals.isEmpty, "the reach was asked")
+        XCTAssertEqual(shade.wrappedValue, 0, "nothing was sent")
+        _ = renders
+    }
 }
 
 /// What the curve under test commands, and what it was refused.
 @MainActor private var curveCommands: (() throws -> MotionRun?)?
 @MainActor private var curveRefusals: [String] = []
+
+/// A curve that reaches for a channel as it is asked how far it reads.
+private struct ReachingCurve: LayoutInterpolation {
+    var reach: Int {
+        MainActor.assumeIsolated {
+            do { _ = try curveCommands?() } catch { curveRefusals.append("\(error)") }
+        }
+        return 0
+    }
+
+    func value(at place: Double, segment: Int, knots: [Double], values: [Double]) -> Double {
+        LayoutCurve.linear.value(at: place, segment: segment, knots: knots, values: values)
+    }
+}
 
 /// A curve that reaches for a channel as it is asked - straight lines between the keyframes otherwise.
 private struct CommandingCurve: LayoutInterpolation {

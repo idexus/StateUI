@@ -35,11 +35,14 @@ extension MotionLayout.Run {
             return pose(in: room, at: placed, from: from, blending: axes.dropFirst())
         }
 
-        let around = hand.keyframes(around: parameters[keyPath: hand.axis], reach: curve.reach)
+        // The curve is the layout's arithmetic too - how far it reads, and each number between the keyframes: it
+        // commands no channel.
+        let around = FrameArithmetic.run(as: .layout) {
+            hand.keyframes(around: parameters[keyPath: hand.axis], reach: curve.reach)
+        }
         if let exact = around.exact { return at(exact) }
 
         let runs = around.knots.map(at)
-        // The curve between the keyframes is the layout's arithmetic too: it commands no channel.
         return FrameArithmetic.run(as: .layout) {
             around.beyond
                 ? LayoutBlend.blend(runs, at: around.place, segment: around.segment, knots: around.knots, curve: .linear)

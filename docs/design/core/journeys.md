@@ -154,8 +154,9 @@ is the arithmetic's own run, not whatever happens to be on the stack under
 it: a handler begun meanwhile - an event a view raises as it is measured, an
 `onCreated` a render finds there - is begun outside it, at the one place
 every handler's run begins (`RunSlot.start`, `FrameArithmetic.outside`). A
-layout's curve between its keyframes is its arithmetic too, and runs under
-the mark: a curve of the application's that reaches the UI thread's state is
+layout's curve between its keyframes is its arithmetic too, and is asked
+under the mark - how far it reads (`reach`) and each number between the
+keyframes: a curve of the application's that reaches the UI thread's state is
 refused as the placements are.
 
 The trap is a handle that keeps something alive, or that steers a channel
