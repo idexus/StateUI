@@ -176,10 +176,10 @@ Rectangle()
     .onPanUpdated { update in
         switch update.phase {
         case .changed:
-            $x.journey.snap(to: update.total.x)
+            try $x.motionChannel?.move(to: update.total.x, .none)
         case .ended:
             let rest = update.total.x + update.velocity.x * 0.9 / 3
-            $x.journey.move(to: rest, .eased(.milliseconds(900)))
+            try $x.motionChannel?.move(to: rest, .eased(.milliseconds(900)))
         default:
             break
         }

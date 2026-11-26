@@ -84,6 +84,18 @@ final class GalleryViewHandTests: XCTestCase {
         XCTAssertEqual(shown.wrappedValue, 4, "a card past the last is the last")
     }
 
+    /// A GALLERY MADE AT A POSITION STANDS ON THAT CARD FROM ITS FIRST PRESENTATION: the run starts where the
+    /// position stands, with no way to it.
+    func testAGalleryMadeAtAPositionStandsOnItsCard() throws {
+        let shown = State(3)
+        bench.laid({ self.gallery(5).position(shown.projectedValue).node }, room: room)
+
+        let journey = try XCTUnwrap(bench.journey)
+        XCTAssertEqual(journey.value, [3], "the third card in front from the first frames")
+        XCTAssertEqual(journey.destination, [3])
+        XCTAssertEqual(journey.velocity, [0], "with no way to it")
+    }
+
     /// A ROOM THAT GROWS KEEPS THE CARD IN FRONT: the run stands on its parameters, which a room does not move - a
     /// phone turned shows the card the user left there.
     func testARoomThatGrowsKeepsTheCardInFront() throws {

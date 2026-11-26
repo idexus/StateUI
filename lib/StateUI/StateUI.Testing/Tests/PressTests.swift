@@ -133,18 +133,20 @@ private struct PanPage: View {
 private struct ThrownPage: View {
     @State private var x = 0.0
     @State private var taken = 0.0
+    @State private var standing = 0.0
     @State private var said = ""
 
     var body: some View {
         VStack {
             Rectangle()
                 .translationX($x)
+                .samples(\.translationX, into: $standing)
                 .onPanUpdated { update in
                     switch update.phase {
-                    case .began: taken = $x.journey.sample?.value ?? x
-                    case .changed: $x.journey.snap(to: taken + update.total.x)
+                    case .began: taken = standing
+                    case .changed: try $x.motionChannel?.move(to: taken + update.total.x, .none)
                     case .cancelled:
-                        $x.journey.snap(to: taken)
+                        try $x.motionChannel?.move(to: taken, .none)
                         said = "cancelled"
                     default: break
                     }
@@ -154,7 +156,8 @@ private struct ThrownPage: View {
             Button("Go")
                 .accessibilityIdentifier("thrown.go")
                 .onClicked(policy: .ignoreWhileRunning) {
-                    let result = try await $x.journey.move(to: 200, .eased(.milliseconds(400), curve: .linear)).result()
+                    guard let channel = $x.motionChannel else { return }
+                    let result = try await channel.move(to: 200, .eased(.milliseconds(400), curve: .linear)).result()
                     said = "\(result)"
                 }
         }

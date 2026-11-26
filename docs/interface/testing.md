@@ -111,12 +111,13 @@ struct PanelPage: View {
             Button("Open")
                 .accessibilityIdentifier("panel.open")
                 .onClicked(policy: .ignoreWhileRunning) {
-                    let result = try await $lift.journey.move(to: -240, .eased(.milliseconds(300), curve: .linear)).result()
+                    guard let channel = $lift.motionChannel else { return }
+                    let result = try await channel.move(to: -240, .eased(.milliseconds(300), curve: .linear)).result()
                     said = result == .reached(.animated) ? "open" : "stopped on the way"
                 }
             Button("Stop")
                 .accessibilityIdentifier("panel.stop")
-                .onClicked { $lift.journey.stop() }
+                .onClicked { try $lift.motionChannel?.stop() }
         }
     }
 }
@@ -179,8 +180,8 @@ struct SlidingPage: View {
             .translationX($across)
             .onPanUpdated { update in
                 switch update.phase {
-                case .changed: $across.journey.snap(to: update.total.x)
-                case .cancelled: $across.journey.snap(to: 0)
+                case .changed: try $across.motionChannel?.move(to: update.total.x, .none)
+                case .cancelled: try $across.motionChannel?.move(to: 0, .none)
                 default: break
                 }
             }

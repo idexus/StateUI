@@ -408,7 +408,8 @@
                         }
                         .width(100).height(40)
                         Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                            arrived.values.append(try await phase.projectedValue.journey.move(to: 4).result())
+                            guard let channel = phase.projectedValue.motionChannel else { return }
+                            arrived.values.append(try await channel.move(to: 4).result())
                         }
                         .id("go")
                     }
@@ -489,7 +490,8 @@
                         }
                         .width(100).height(40)
                         Button("Turn").onClicked(policy: .ignoreWhileRunning) {
-                            arrived.values.append(try await phase.projectedValue.journey.move(to: Orbit(turn: 4)).result())
+                            guard let channel = phase.projectedValue.motionChannel else { return }
+                            arrived.values.append(try await channel.move(to: Orbit(turn: 4)).result())
                         }
                         .id("turn")
                         Button("Zoom").onClicked { phase.wrappedValue.zoom = 2 }

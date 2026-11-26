@@ -464,8 +464,13 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
                 positionRuns.starting(moved.map { $0.given(position) })()
             }
         }
-        // The run starts where the position stands, with no journey to it.
-        .onCreated { turns.projectedValue.journey.snap(to: Double(asked())) }
+        // The run starts where the position stands, with no way to it: put there on the channel, or written where
+        // no view shows it yet.
+        .onCreated {
+            let at = Double(asked())
+            guard let channel = turns.projectedValue.motionChannel else { return turns.wrappedValue = at }
+            try channel.move(to: at, .none)
+        }
         // What the position and the activation asked for ends with the gallery.
         .onDestroying {
             positionRuns.orphan()

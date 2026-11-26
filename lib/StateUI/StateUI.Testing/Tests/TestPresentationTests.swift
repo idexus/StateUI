@@ -86,10 +86,10 @@ private struct CardPage: View {
                 .accessibilityIdentifier("card.send")
                 .onClicked {
                     let motion = MotionLaw.eased(.milliseconds(200), curve: .linear)
-                    $across.journey.move(to: 100, motion)
-                    $turn.journey.move(to: 90, motion)
-                    $size.journey.move(to: 2, motion)
-                    $fade.journey.move(to: 0.5, motion)
+                    try $across.motionChannel?.move(to: 100, motion)
+                    try $turn.motionChannel?.move(to: 90, motion)
+                    try $size.motionChannel?.move(to: 2, motion)
+                    try $fade.motionChannel?.move(to: 0.5, motion)
                 }
         }
     }

@@ -38,9 +38,8 @@ extension ViewTests {
             ConformanceCase("MotionLayout.aThrowGoesOnAsThePhasesJourney", proves: [
                 Covered(ViewContract.interaction, on: MotionLayoutContract.self),
             ]) { s in
-                let (clock, phase) = (TestClock(), State(wrappedValue: 0.0))
-                let layout = try HandLayouts.hand(s, clock: clock, phase: phase)
-                let journey = phase.projectedValue.journey
+                let (clock, phase, sampled) = (TestClock(), State(wrappedValue: 0.0), Received<MotionSample<Double>>())
+                let layout = try HandLayouts.hand(s, clock: clock, phase: phase, sampled: sampled)
 
                 try s.perform(.sweep(by: Point(x: -10, y: 0), speed: Point(x: -2_250, y: 0)), on: layout)
                 // Each frame read as the host walks it: on its way to the target named already, going on.
@@ -48,15 +47,15 @@ extension ViewTests {
                 while clock.now < 1_600 {
                     clock.now += 16
                     s.frame()
-                    guard let sample = journey.sample else { continue }
+                    guard let sample = sampled.values.last else { continue }
 
                     fastest = max(fastest, sample.velocity)
                     if phase.wrappedValue == 3, sample.value > 0.1, sample.value < 3 { onItsWay = true }
                 }
                 s.expect(fastest > 0, true, "going on, as the host walks the phase")
                 s.expect(onItsWay, true, "on its way to the target it named")
-                s.expect(journey.sample?.value, 3, "on its target")
-                s.expect(journey.sample?.velocity, 0, "at rest")
+                s.expect(sampled.values.last?.value, 3, "on its target")
+                s.expect(sampled.values.last?.velocity, 0, "at rest")
             },
             ConformanceCase("MotionLayout.aWheelsNotchStepsTheRunToTheNextTarget", proves: [
                 Covered(ViewContract.interaction, on: MotionLayoutContract.self),
@@ -76,8 +75,8 @@ extension ViewTests {
             ConformanceCase("MotionLayout.aProgramsWriteTakesTheRunFromTheHand", proves: [
                 Covered(ViewContract.interaction, on: MotionLayoutContract.self),
             ]) { s in
-                let (clock, phase) = (TestClock(), State(wrappedValue: 0.0))
-                let layout = try HandLayouts.hand(s, clock: clock, phase: phase)
+                let (clock, phase, sampled) = (TestClock(), State(wrappedValue: 0.0), Received<MotionSample<Double>>())
+                let layout = try HandLayouts.hand(s, clock: clock, phase: phase, sampled: sampled)
 
                 // The hand takes the run and holds it 0.4 targets on, bound for the first.
                 try s.perform(.pressDown(at: Point(x: 60, y: 10)), on: layout)
@@ -94,7 +93,7 @@ extension ViewTests {
                 s.frames(of: clock, until: clock.now + 1_600)
 
                 s.expect(phase.wrappedValue, 4, "where the program sent it")
-                s.expect(phase.projectedValue.journey.sample?.value, 4, "and standing there")
+                s.expect(sampled.values.last?.value, 4, "and standing there")
             },
             ConformanceCase("MotionLayout.aHandAcrossItsAxisLeavesTheRun", proves: [
                 Covered(ViewContract.interaction, on: MotionLayoutContract.self),

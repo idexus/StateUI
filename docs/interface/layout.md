@@ -384,9 +384,9 @@ ScrollView {
 ```
 
 The `Point` binding is two-way. A program write moves the viewport; native
-scrolling reports the standing offset into the same state. The state walks a
-journey: `offset` is its destination and `$offset.journey.sample` says where the
-viewport stands this frame.
+scrolling reports the standing offset into the same state. `offset` is where
+the viewport is going, and `.samples(\.scrollOffset) { … }` reads where it
+stands as each frame is shown.
 
 Where a scroller comes to rest is the platform's, with the platform's own
 deceleration. `onScrollStopped` runs once a movement has ended, and a write to
@@ -395,13 +395,15 @@ author's own:
 
 ```swift
 @State private var offset = Point(x: 0, y: 0)
+@State private var stands = Point(x: 0, y: 0)
 let cards = Text("Cards")
 
 ScrollView { cards }
     .axes(.horizontal)
     .scrollOffset($offset)
+    // The last reading is taken before the scroller says it stopped.
+    .samples(\.scrollOffset, into: $stands)
     .onScrollStopped {
-        let stands = $offset.journey.sample?.value ?? offset
         let card = (stands.x / 320).rounded()
         offset = Point(x: card * 320, y: 0)
     }

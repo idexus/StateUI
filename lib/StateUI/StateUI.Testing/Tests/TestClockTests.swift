@@ -170,12 +170,13 @@ private struct FadingPage: View {
                 .accessibilityIdentifier("fade.go")
                 .onClicked(policy: .ignoreWhileRunning) {
                     said = "moving"
-                    let result = try await $fade.journey.move(to: 0, .eased(.milliseconds(200), curve: .linear)).result()
+                    guard let channel = $fade.motionChannel else { return }
+                    let result = try await channel.move(to: 0, .eased(.milliseconds(200), curve: .linear)).result()
                     said = result == .reached(.animated) ? "reached" : "\(result)"
                 }
             Button("Stop")
                 .accessibilityIdentifier("fade.stop")
-                .onClicked { $fade.journey.stop() }
+                .onClicked { try $fade.motionChannel?.stop() }
         }
     }
 }

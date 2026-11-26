@@ -513,14 +513,14 @@ final class ContractRoadsTests: XCTestCase {
                     .following($room.width)
                 """),
         Road(
-            name: "a position of a list on a journey",
+            name: "a position of a list moved through a channel",
             closed: """
                 @State var names = ["a", "b"]
-                _ = $names[1].journey
+                _ = $names[1].motionChannel
                 """,
             open: """
                 @State var levels = [0.2, 0.5]
-                _ = $levels[1].journey
+                _ = $levels[1].motionChannel
                 """),
         Road(
             name: "a field of a record driving a property",

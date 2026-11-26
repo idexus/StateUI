@@ -54,6 +54,34 @@ final class UserChangeTests: XCTestCase {
         XCTAssertEqual(standing.destination, [0.7], "standing, travelling nowhere")
         XCTAssertEqual(standing.velocity, [0])
     }
+
+    /// A USER'S REPORT THROUGH A CONVERTED BINDING GOES BACK ONCE: the way back runs for the one value reported,
+    /// and the source takes it.
+    func testAUsersReportGoesBackOnce() throws {
+        let model = Model()
+        held = model
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        Renderer.shared.setApplication(PercentApplication())
+        let clock = WoundClock()
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        clock.time += 16
+        runtime.displayCycle.frame(now: clock.time)
+        runtime.pump.turn()
+        let slider = try XCTUnwrap(runtime.tree.root?.first(type: .slider))
+
+        runtime.performUserTransaction {
+            slider.reportUserChange(
+                RangeElementContract.value.token, RangeElementContract.valueChanged.token, .number(70), in: runtime)
+        }
+        runtime.pump.turn()
+
+        XCTAssertEqual(model.backs, 1, "the way back, once")
+        XCTAssertEqual(model.level, 0.7, accuracy: 0.000_1)
+        XCTAssertEqual(model.heard.count, 1, "and the event once")
+    }
 }
 
 /// A level a slider carries, and what its event's handler found.
@@ -61,6 +89,7 @@ final class UserChangeTests: XCTestCase {
 private final class Model {
     @State var level = 0.2
     var heard: [Double] = []
+    var backs = 0
 }
 
 @MainActor private var held = Model()
@@ -73,5 +102,20 @@ private struct LevelPage: View {
     var body: some View {
         let model = held
         Slider(model.$level).onValueChanged { _ in model.heard.append(model.level) }
+    }
+}
+
+private struct PercentApplication: Application {
+    var body: some Scene { WindowGroup { PercentPage() } }
+}
+
+private struct PercentPage: View {
+    var body: some View {
+        let model = held
+        let percent = model.$level.convert({ $0 * 100 }, back: { (percent: Double) -> Double in
+            model.backs += 1
+            return percent / 100
+        })
+        Slider(percent).maximum(100).onValueChanged { _ in model.heard.append(model.level) }
     }
 }

@@ -239,12 +239,12 @@ once, answering a `MotionRun`, whose `result()` awaits how the movement ends:
 ```swift
 @State private var opacity = 1.0
 
-let result = try await $opacity.journey.move(
-    to: 0.2,
-    .eased(.milliseconds(400))).result()
+if let channel = $opacity.motionChannel {
+    let result = try await channel.move(to: 0.2, .eased(.milliseconds(400))).result()
 
-if case .reached = result {
-    // The value stands at 0.2.
+    if case .reached = result {
+        // The value stands at 0.2.
+    }
 }
 ```
 
@@ -475,6 +475,7 @@ to rest:
 ```swift
 struct Strip: View {
     @State private var offset = 0.0
+    @State private var stands = 0.0
     @State private var start = 0.0
 
     var body: some View {
@@ -483,19 +484,20 @@ struct Strip: View {
             .width(60)
             .height(60)
             .translationX($offset)
+            .samples(\.translationX, into: $stands)
             .onPanUpdated { pan in
                 switch pan.phase {
                 case .began:
                     // Where the strip stands as the hand takes it - a throw still under way included.
-                    start = $offset.journey.sample?.value ?? offset
+                    start = stands
                 case .changed:
-                    $offset.journey.snap(to: start + pan.total.x)
+                    try $offset.motionChannel?.move(to: start + pan.total.x, .none)
                 case .ended:
                     let seconds = 0.8
                     let thrown = start + pan.total.x + pan.velocity.x * seconds / 3
                     // The nearest stop of every hundred points to where the throw would land.
                     let stop = (thrown / 100).rounded() * 100
-                    $offset.journey.move(to: stop, .eased(.seconds(seconds)))
+                    try $offset.motionChannel?.move(to: stop, .eased(.seconds(seconds)))
                 default:
                     break
                 }

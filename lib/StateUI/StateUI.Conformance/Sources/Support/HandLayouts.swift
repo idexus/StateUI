@@ -10,7 +10,8 @@ enum HandLayouts {
     /// `mirrored`, laid out right to left and turned about its middle: the layout's element, once the room is told.
     @MainActor
     static func hand(
-        _ s: Session, clock: TestClock, phase: State<Double>, mirrored: Bool = false
+        _ s: Session, clock: TestClock, phase: State<Double>, mirrored: Bool = false,
+        sampled: Received<MotionSample<Double>>? = nil
     ) throws -> MountedElement {
         s.start(clock: clock) {
             VStack {
@@ -25,6 +26,14 @@ enum HandLayouts {
                         .release(.projected(.eased(.milliseconds(400)))))
                 .mirrorsRightToLeft(mirrored)
                 .width(100).height(40)
+
+                // Where the host shows the phase, frame by frame, where a case asks.
+                if let sampled {
+                    Text("").engine(sampling: phase.projectedValue) { _, sample in
+                        sampled.values.append(sample)
+                        return .wait
+                    }
+                }
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)

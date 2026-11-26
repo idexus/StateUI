@@ -2,26 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Design: docs/design/core/journeys.md#who-animates-it
-/// The journey of a state - reached as `$fade.journey`: a handle to how the
-/// host shows the value between two destinations. This library's own.
-///
-///     @State private var fade = 1.0
-///
-///     Rectangle().opacity($fade).motionLaw(.spring(), for: $fade)
-///
-///     fade = 0.2                                              // the destination: the box animates there
-///     $fade.journey.move(to: 0.2, .eased(.milliseconds(400)))  // the same, under a motion of its own
-///     try await $fade.journey.move(to: 1).result()            // back, waiting for how it ends
-///     $fade.journey.sample?.value                             // where it has got to this frame
-///     $fade.journey.stop()                                    // leaves it where it is
-///
-/// The state's own value is the destination. The handle owns nothing and
-/// starts nothing: a state handed to a driven modifier, a two-way control or a
-/// scroller is shown by the host, which alone knows where it stands - `sample`;
-/// a state nothing shows has no sample. One field of a record has its own:
-/// `$draft.progress.journey`.
+/// The core's handle to how the host shows a state between two destinations: what a binding's channel sends a
+/// movement and a stop by. It owns nothing and starts nothing; nothing public reaches it.
 @MainActor
-public struct Journey<Value: Walked> {
+struct Journey<Value: Walked> {
     /// The state this is the journey of.
     private let state: Binding<Value>
 
@@ -34,21 +18,10 @@ public struct Journey<Value: Walked> {
     /// The journey of a state, reached as `$fade.journey`.
     init(of state: Binding<Value>) { self.state = state }
 
-    /// Where the host shows the value on its last frame - its place, the
-    /// destination it is taken to and its speed, all of that one frame - or
-    /// nil where nothing shows the state.
-    ///
-    ///     Text($caption)
-    ///         .engine(sampling: $fade) { _, fade in
-    ///             caption = "\(Int(fade.value * 100))%"
-    ///             return .wait
-    ///         }
-    ///
-    /// Reading it starts nothing. Read in a body, it rebuilds the body on
-    /// every frame the value moves, and as the state comes to be shown or
-    /// stops being; an engine sampling the state is handed it with no build.
+    /// Where the host shows the value on its last frame, or nil where nothing shows the state. Read in a body, it
+    /// rebuilds the body on every frame the value moves.
     /// Design: docs/design/core/journeys.md#the-sample
-    public var sample: JourneySample<Value>? {
+    var sample: JourneySample<Value>? {
         let watch = storage.presentation
         if Renderer.shared.stateRead(watch) { watch.readAtBuild = true }
 
@@ -56,52 +29,23 @@ public struct Journey<Value: Walked> {
             Value.self, at: Renderer.shared.board.frameTime)
     }
 
-    /// Puts the value there at once: shown there, going nowhere, standing still.
-    ///
-    ///     $box.journey.snap(to: measured)
-    ///
-    /// For a value worked out rather than chosen - a size from a measurement, a place
-    /// from a report - which, animated as a destination, would crawl after what
-    /// decided it. Synchronous: nothing is booked and nobody waits. On a state
-    /// nothing shows it is a plain write.
-    ///
-    /// - Parameter value: where it now is, and stays.
-    public func snap(to value: Value) {
+    /// Puts the value there at once, standing still; on a state nothing shows, a plain write.
+    func snap(to value: Value) {
         guard HandlerRun.admits("a snap") else { return }
 
         state.land(value)
     }
 
-    /// Sends the value there under `motion` - now, before the next line runs - and
-    /// answers the movement, whose `result()` waits for how it ends.
-    ///
-    ///     try await $fade.journey.move(to: 0.1, .eased(.milliseconds(400))).result()
-    ///
-    ///     let fading = $fade.journey.move(to: 0)       // both start now, in this order
-    ///     let sliding = $offset.journey.move(to: .zero)
-    ///     try await fading.result()
-    ///     try await sliding.result()
-    ///
-    /// The destination is written wherever the state takes it. Where nothing
-    /// shows the state the answer is `.notStarted(.noReceiver)`: written, and
-    /// nothing moved. A motion given here is this move's alone: the next write
-    /// that names none travels under the value's own.
-    ///
-    /// - Parameters:
-    ///   - target: where to send it.
-    ///   - motion: the motion to travel under - `.none` to arrive at once.
-    /// - Returns: the movement, to await its result or leave going.
+    /// Sends the value there under `motion`, answering the movement. Where nothing shows the state the answer is
+    /// `.notStarted(.noReceiver)`: written, and nothing moved.
     @discardableResult
-    public func move(to target: Value, _ motion: MotionLaw) -> MotionRun {
+    func move(to target: Value, _ motion: MotionLaw) -> MotionRun {
         send(to: target, under: motion)
     }
 
-    /// Sends the value there under its own motion, as `move(to:_:)` does under one given.
-    ///
-    /// - Parameter target: where to send it.
-    /// - Returns: the movement, to await its result or leave going.
+    /// Sends the value there under its law, as `move(to:_:)` does under one given.
     @discardableResult
-    public func move(to target: Value) -> MotionRun {
+    func move(to target: Value) -> MotionRun {
         send(to: target, under: nil)
     }
 
@@ -198,21 +142,8 @@ public struct Journey<Value: Walked> {
     /// Where the value comes to rest if `motion` carries it on from where it
     /// stands, at the speed it has, alone - what a throw reaches, to send it to
     /// the nearest place it may rest at. Nil where nothing shows the state.
-    ///
-    ///     let glide = MotionLaw.glide(longest: .milliseconds(800))
-    ///     if let reached = $offset.journey.reach(glide) {
-    ///         $offset.journey.move(to: rows.nearest(to: reached), glide)
-    ///     }
-    ///
-    /// A value goes as far as its speed for the motion's length over how
-    /// steeply the motion sets out: an eased one on its curve, a glide and a
-    /// spring as `cubicOut` does. Standing still, or under a motion that does
-    /// not animate, it rests where it is; `.inherited` is the value's own.
-    ///
-    /// - Parameter motion: the motion that would carry it.
-    /// - Returns: where it would come to rest.
     /// Design: docs/design/types/motion.md#where-a-throw-reaches
-    public func reach(_ motion: MotionLaw) -> Value? {
+    func reach(_ motion: MotionLaw) -> Value? {
         // The speed as the host said it, lane by lane: read through the value's type, a color's would be clipped.
         guard let sample, let speed = storage.shownChannel?.sample?.velocity else { return nil }
 
@@ -223,7 +154,7 @@ public struct Journey<Value: Walked> {
     /// Stops a movement where it stands; whoever waits on it hears `.stopped`.
     /// A value that was not moving, or that nothing shows, is unaffected - and so
     /// is one the state refuses to stand at, which is said.
-    public func stop() {
+    func stop() {
         do { try halt() } catch { complain("\(error)") }
     }
 

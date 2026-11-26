@@ -1102,12 +1102,17 @@
         ConformanceCase("\(element).theHandMovesTheStateItsInteractionNames", proves: [
             Covered(ViewContract.interaction, on: element),
         ]) { s in
-            let (clock, x) = (TestClock(), State(wrappedValue: 10.0))
+            let (clock, x, shown) = (TestClock(), State(wrappedValue: 10.0), Received<MotionSample<Double>>())
             s.start(clock: clock) {
                 VStack {
                     Opened.moved(Specimens.view(element, [
                         Write(VisualElementContract.width, 100), Write(VisualElementContract.height, 100),
                     ]), across: x.projectedValue)
+                    // Where the host shows the state, frame by frame.
+                    Text("").engine(sampling: x.projectedValue) { _, sample in
+                        shown.values.append(sample)
+                        return .wait
+                    }
                 }
                 .horizontalAlignment(.start)
             }
@@ -1116,7 +1121,8 @@
             try s.perform(.sweep(by: Point(x: -60, y: 0), speed: .zero), on: s.element("specimen"))
             s.frames(of: clock, until: clock.now + 320)
             s.expect(x.wrappedValue, -50, "the state moved as far as the hand went, and left there")
-            s.expect(x.projectedValue.journey.sample?.value, -50, "shown there, standing still")
+            s.expect(shown.values.last?.value, -50, "shown there")
+            s.expect(shown.values.last?.velocity, 0, "standing still")
         }
     }
 

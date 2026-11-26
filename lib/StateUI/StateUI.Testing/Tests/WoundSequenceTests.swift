@@ -115,6 +115,7 @@ private struct BoardPage: View {
     @State private var across = 0.0
     @State private var fade = 1.0
     @State private var taken = 0.0
+    @State private var standing = 0.0
     @State private var shown = true
     @State private var saidFar = ""
     @State private var saidNear = ""
@@ -125,12 +126,13 @@ private struct BoardPage: View {
                 Rectangle()
                     .translationX($across)
                     .opacity($fade)
+                    .samples(\.translationX, into: $standing)
                     .onPanUpdated { update in
                         switch update.phase {
-                        case .began: taken = $across.journey.sample?.value ?? across
-                        case .changed: $across.journey.snap(to: taken + update.total.x)
-                        case .ended: $across.journey.move(to: 0, .spring())
-                        default: $across.journey.snap(to: taken)
+                        case .began: taken = standing
+                        case .changed: try $across.motionChannel?.move(to: taken + update.total.x, .none)
+                        case .ended: try $across.motionChannel?.move(to: 0, .spring())
+                        default: try $across.motionChannel?.move(to: taken, .none)
                         }
                     }
                     .id("box")
@@ -139,14 +141,16 @@ private struct BoardPage: View {
             Text(saidFar).accessibilityIdentifier("board.saidFar")
             Text(saidNear).accessibilityIdentifier("board.saidNear")
             Button("Far").accessibilityIdentifier("board.far").onClicked(policy: .cancelPrevious) {
-                $fade.journey.move(to: 0.2, .eased(.milliseconds(120)))
-                saidFar = "\(try await $across.journey.move(to: 300, .eased(.milliseconds(250), curve: .cubicInOut)).result())"
+                try $fade.motionChannel?.move(to: 0.2, .eased(.milliseconds(120)))
+                guard let channel = $across.motionChannel else { return saidFar = "not shown" }
+                saidFar = "\(try await channel.move(to: 300, .eased(.milliseconds(250), curve: .cubicInOut)).result())"
             }
             Button("Near").accessibilityIdentifier("board.near").onClicked(policy: .cancelPrevious) {
-                $fade.journey.move(to: 1, .eased(.milliseconds(80), curve: .linear))
-                saidNear = "\(try await $across.journey.move(to: 40, .spring()).result())"
+                try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(80), curve: .linear))
+                guard let channel = $across.motionChannel else { return saidNear = "not shown" }
+                saidNear = "\(try await channel.move(to: 40, .spring()).result())"
             }
-            Button("Stop").accessibilityIdentifier("board.stop").onClicked { $across.journey.stop() }
+            Button("Stop").accessibilityIdentifier("board.stop").onClicked { try $across.motionChannel?.stop() }
             Switch($shown).accessibilityIdentifier("board.shown")
         }
     }

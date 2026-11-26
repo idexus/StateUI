@@ -435,9 +435,6 @@ swift.conformance ItemsView: StateUI.Views
 swift.conformance ItemsView: Swift.Sendable
 swift.conformance ItemsViewContract: StateUI.WornContract
 swift.conformance ItemsViewContract: Swift.Sendable
-swift.conformance Journey: Swift.Sendable
-swift.conformance JourneySample: Swift.Equatable
-swift.conformance JourneySample: Swift.Sendable
 swift.conformance Key: Swift.Equatable
 swift.conformance Key: Swift.ExpressibleByExtendedGraphemeClusterLiteral
 swift.conformance Key: Swift.ExpressibleByUnicodeScalarLiteral
@@ -5949,11 +5946,6 @@ swift.method ItemsView.translationY(_:): @MainActor func translationY(_ state: B
 swift.method ItemsView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ItemsView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method ItemsView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
-swift.method Journey.move(to:): @discardableResult @MainActor func move(to target: Value) -> MotionRun
-swift.method Journey.move(to:_:): @discardableResult @MainActor func move(to target: Value, _ motion: MotionLaw) -> MotionRun
-swift.method Journey.reach(_:): @MainActor func reach(_ motion: MotionLaw) -> Value?
-swift.method Journey.snap(to:): @MainActor func snap(to value: Value)
-swift.method Journey.stop(): @MainActor func stop()
 swift.method KeyboardElement.onKeyPressed(_:_:): @MainActor func onKeyPressed(_ keys: [Key], _ handler: @escaping @MainActor @Sendable (KeyPress) throws -> Void) -> Self.Modified
 swift.method KeyboardElement.onKeyPressed(_:gate:_:): @MainActor func onKeyPressed(_ keys: [Key], gate: Gate, _ handler: @escaping ValueEventHandler<KeyPress>) -> Self.Modified
 swift.method KeyboardElement.onKeyPressed(_:policy:_:): @MainActor func onKeyPressed(_ keys: [Key], policy: GatePolicy, _ handler: @escaping ValueEventHandler<KeyPress>) -> Self.Modified
@@ -12870,7 +12862,6 @@ swift.property Battery.chargeLevel: @MainActor var chargeLevel: Double? { get }
 swift.property Battery.energySaverStatus: @MainActor var energySaverStatus: EnergySaverStatus { get }
 swift.property Battery.powerSource: @MainActor var powerSource: BatteryPowerSource { get }
 swift.property Battery.state: @MainActor var state: BatteryState { get }
-swift.property Binding.journey: @MainActor var journey: Journey<Value> { get }
 swift.property Binding.motionChannel: @MainActor var motionChannel: MotionChannel<Value>? { get }
 swift.property Binding.projectedValue: @MainActor var projectedValue: Binding<Value> { get }
 swift.property Binding.wrappedValue: @MainActor var wrappedValue: Value { get nonmutating set }
@@ -12976,11 +12967,6 @@ swift.property ItemDrag.room: let room: Rect
 swift.property ItemDrag.still: let still: Duration
 swift.property ItemDrag.velocity: let velocity: Point
 swift.property ItemsView.body: @MainActor var body: some View { get }
-swift.property Journey.sample: @MainActor var sample: JourneySample<Value>? { get }
-swift.property JourneySample.destination: let destination: Value
-swift.property JourneySample.time: let time: Duration
-swift.property JourneySample.value: let value: Value
-swift.property JourneySample.velocity: let velocity: Value
 swift.property KeyPress.key: let key: Key
 swift.property KeyPress.modifiers: let modifiers: KeyModifiers
 swift.property LayoutContext.bounds: let bounds: Rect
@@ -13272,8 +13258,6 @@ swift.struct Interaction: @MainActor struct Interaction
 swift.struct InteractionInput: struct InteractionInput
 swift.struct ItemDrag: struct ItemDrag<ID> where ID : Hashable
 swift.struct ItemsView: @MainActor struct ItemsView<ID> where ID : Hashable
-swift.struct Journey: @MainActor struct Journey<Value> where Value : Walked
-swift.struct JourneySample: struct JourneySample<Value> where Value : Walked
 swift.struct Key: struct Key
 swift.struct KeyModifiers: struct KeyModifiers
 swift.struct KeyPress: struct KeyPress
