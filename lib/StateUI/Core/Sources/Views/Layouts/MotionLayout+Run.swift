@@ -69,6 +69,10 @@ extension MotionLayout {
         let hands: [Hand]
         var focus: Hand?
 
+        /// The lane of a larger state the parameters are, where they are one number of one: the host names the
+        /// axis by that lane, and the run by its own, nought.
+        let field: Int?
+
         /// How the views come onto their places as the layout itself was told (`layoutBodies(_:)`) - what a
         /// dismissed view's flight is timed by; and the body the view at an index says it is itself - nil for one
         /// that says none.

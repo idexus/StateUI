@@ -242,15 +242,21 @@ extension Interaction {
     }
 
     /// Why a value measured by the view in front does not stand on a view running `layout`, placed by the state
-    /// carried on `placedBy`; nil where that layout moves its views by the value, and so says how far the view in
-    /// front goes for it.
+    /// carried on `placedBy` - by one lane of it, where it says one; nil where that layout moves its views by the
+    /// value, and so says how far the view in front goes for it.
     /// Design: docs/design/views/interaction.md#the-unit
-    static func frontComplaint(of leaf: Leaf, layout: HostLayoutProgram?, placedBy: HostStorage?) -> String? {
+    static func frontComplaint(
+        of leaf: Leaf, layout: HostLayoutProgram?, placedBy: (image: HostStorage, lane: Int?)?
+    ) -> String? {
         guard let layout else {
             return "An interaction's unit is the view in front, and its view runs no layout that draws one: say "
                 + "`.points(_:)` or `.containerLength`. The hand moves nothing of it."
         }
-        if let placedBy, leaf.image() === placedBy, layout.axes.contains(where: { $0.lane == leaf.lane }) { return nil }
+        if let placedBy, leaf.image() === placedBy.image {
+            // A layout placed by one number of a larger state works on that number alone, its own axis nought.
+            let axis = placedBy.lane.map { leaf.lane == $0 ? 0 : nil } ?? leaf.lane
+            if layout.axes.contains(where: { $0.lane == axis }) { return nil }
+        }
 
         return "An interaction's unit is the view in front, on a value the layout its view runs does not move its "
             + "views by - an axis of its own parameters, in an interaction written on the layout itself: the layout "

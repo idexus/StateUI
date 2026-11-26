@@ -271,6 +271,13 @@ is no axis keeps its own source and its own channel: a field the axes do not
 name, a field of a record the host walks no lanes of, a position, a field of
 a conversion's result.
 
+A layout may be placed by one such field - `MotionLayout(…, parameters:
+$pair.zoom)` - and then that lane is the layout's one axis: registered on the
+owner's image with the lane as any property is, asked by the host at that
+lane's number (`MountedElement.programSamples`), resting by that lane alone,
+and moved by a hand's value of the same state and lane
+(`MotionLayout.owned`). A sibling field is no axis of that layout.
+
 The parameters are their axes. Carried, the state lives on its lanes and is
 rebuilt of them (`LayoutParameters.init(carried:)`): a field no axis names is
 one worked out of the axes, never a stored one, which the lanes could not

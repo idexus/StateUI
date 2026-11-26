@@ -138,17 +138,40 @@ final class NoParametersLayoutTests: XCTestCase {
         XCTAssertEqual(layout.moved.map(\.state), [try XCTUnwrap(layout.driven?[.parameters]?.state)])
     }
 
-    /// A LAYOUT PLACED BY ONE NUMBER OF A STATE OF SEVERAL, MOVED BY THAT NUMBER, IS NOT SAID: the hand's value is
-    /// the layout's own axis.
-    func testAHandOnTheFieldTheLayoutIsPlacedByIsNotSaid() {
-        let orbit = State(wrappedValue: Pair())
+    /// A LAYOUT PLACED BY ONE NUMBER OF A STATE OF SEVERAL IS MOVED BY THAT NUMBER, MEASURED BY ITS VIEW IN FRONT:
+    /// the number is the layout's own axis - mapped or not, whichever of its state's numbers it is - and the
+    /// layout answers how far that view goes for it, asked by the state's lane.
+    func testAHandOnTheNumberTheLayoutIsPlacedByStands() throws {
+        for (field, lane) in [(\Pair.turn, 0), (\Pair.zoom, 1)] {
+            let pair = State(wrappedValue: Pair())
+            let binding = pair.projectedValue[dynamicMember: field]
+            let patch = Renders().render(
+                MotionLayout([0], parameters: binding) { Text("\($0)") } placements: { context, number in
+                    [Placement(Rect(x: number * 40, y: 0, width: 40, height: context.bounds.height))]
+                }
+                .interaction(.value(binding, input: .translation(.horizontal, unit: .frontItem)))
+                .node)
+            let layout = try XCTUnwrap(patch.first(.motionLayout))
+            let program = try XCTUnwrap(bench.takes(patch))
+
+            XCTAssertEqual(layout.moved.map(\.lane), [lane], "the layout's own number was refused")
+            program.layOut(200, 100)
+            XCTAssertEqual(
+                program.frontItemUnit?(lane, 0, true, []) ?? .nan, 40, accuracy: 1e-6, "asked by the state's lane")
+        }
+    }
+
+    /// A SIBLING OF THE NUMBER THE LAYOUT IS PLACED BY IS NOT THE LAYOUT'S: though the layout numbers its one axis
+    /// nought and the sibling lies on its state's lane nought, the view in front measures nothing of it.
+    func testASiblingOfTheLayoutsNumberIsNotMeasuredByIt() throws {
+        let pair = State(wrappedValue: Pair())
         let patch = Renders().render(
-            MotionLayout([0], parameters: orbit.projectedValue.turn) { Text("\($0)") } placements: { _, _ in [] }
+            MotionLayout([0], parameters: pair.projectedValue.zoom) { Text("\($0)") } placements: { _, _ in [] }
                 .axis(range: 0...3)
-                .interaction(.value(orbit.projectedValue.turn, input: .translation(.horizontal, unit: .frontItem)))
+                .interaction(.value(pair.projectedValue.turn, input: .translation(.horizontal, unit: .frontItem)))
                 .node)
 
-        XCTAssertEqual(patch.first(.motionLayout)?.moved.count, 1, "the layout's own axis was refused")
+        XCTAssertEqual(patch.first(.motionLayout)?.moved.count, 0, "a sibling took the layout's hand")
     }
 
     /// PARAMETERS HANDED IN A STATE THAT NAME NO AXIS ARE STILL SAID: a type of the application's with no axes

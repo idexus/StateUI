@@ -7,8 +7,14 @@ extension MountedElement {
     /// The numbers the layout's parameters stand at this frame: where their channel shows them, else - a state
     /// that moves under no law has none to walk - where they are written. Nil for a layout no numbers move.
     var programSamples: [Double]? {
-        guard let state = driven[.parameters]?.state else { return nil }
-        return tree?.stateChannels.standing(state)?.value ?? resolvedValue(.parameters)?.numbers
+        guard let worn = driven[.parameters] else { return nil }
+        guard let lanes = tree?.stateChannels.standing(worn.state)?.value else {
+            return resolvedValue(.parameters)?.numbers
+        }
+        // Parameters that are one number of a larger state are the lane they were registered on.
+        // Design: docs/design/host/layout.md#a-layout-program
+        guard let lane = worn.lane else { return lanes }
+        return lanes.indices.contains(lane) ? [lanes[lane]] : nil
     }
 
     /// Where the layout's motion set out, its parameters standing at `samples`: there, where nothing moves them -
@@ -45,9 +51,14 @@ extension MountedElement {
     /// Whether nothing moves the layout's parameters: no hand holds one of their numbers, and they stand where
     /// they are going.
     private func programRests(at samples: [Double]) -> Bool {
-        guard let state = driven[.parameters]?.state, let channels = tree?.stateChannels else { return true }
-        guard channels.held(state).isEmpty else { return false }
-        return channels.standing(state).map { $0.value == $0.destination } ?? true
+        guard let worn = driven[.parameters], let channels = tree?.stateChannels else { return true }
+        let (state, held) = (worn.state, channels.held(worn.state))
+        guard let lane = worn.lane else {
+            return held.isEmpty && (channels.standing(state).map { $0.value == $0.destination } ?? true)
+        }
+        // One number of a larger state rests by its own lane, whatever the state's others do.
+        guard !held.contains(lane), let standing = channels.standing(state) else { return !held.contains(lane) }
+        return !standing.value.indices.contains(lane) || standing.value[lane] == standing.destination[lane]
     }
 
     /// The run the element's view stands its children by as its toolkit lays it out in a room: the run it shows,

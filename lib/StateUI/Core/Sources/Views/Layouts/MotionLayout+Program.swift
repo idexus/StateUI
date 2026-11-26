@@ -11,7 +11,10 @@ extension MotionLayout.Run {
             measure = { width, height in sized(width, height, live()) }
         }
         let front: @MainActor (Int, Double, Bool, [Double]?) -> Double? = { lane, value, _, from in
-            frontItemUnit(of: lane, at: value, from: from.map(standing(at:)))
+            // Asked by the lane the host knows the number by: of a larger state, where the parameters are a field.
+            guard let axis = field.map({ lane == $0 ? 0 : nil }) ?? lane else { return nil }
+
+            return frontItemUnit(of: axis, at: value, from: from.map(standing(at:)))
         }
         // Asked at no parameters of the host's own: where the layout stands, its motion setting out there.
         let answered: @MainActor () -> HostLayoutAnswer = {

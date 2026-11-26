@@ -559,6 +559,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   state's is.
 - **Parameters that keep a stored number no axis names are said.** The host carries a layout's parameters by
   their axes: the number was lost without a word once a view showed the state.
+- **A layout placed by one number of a state of several stands at that number.** `MotionLayout(…, parameters:
+  $pair.zoom)` was asked for its places at the state's first number on the host's frames, whichever it was
+  handed. The hand's value of that number is the layout's own axis, measured by its view in front too.
 - **A hand measured by the view in front stands on the layout's own axes alone.** `.frontItem` on a value of
   another state than the layout is placed by was measured by whichever of the layout's axes shared its lane, or
   moved nothing without a word. It is said, and the host is handed no hand for it; `.points(_:)` and
