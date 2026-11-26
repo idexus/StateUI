@@ -754,7 +754,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
             sizing = { width, height, parameters in
                 let context = LayoutMeasurementContext(
                     proposal: LayoutProposal(width: width, height: height), subviews: subviews)
-                return Self.held(sized(context, parameters))
+                return Self.held(FrameArithmetic.run(as: .layout) { sized(context, parameters) })
             }
         }
         let bodies = Bodies { [items, view = source.view] index in
@@ -770,7 +770,9 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
             make: source.view,
             holder: source.holder,
             arithmetic: { [arithmetic = source.arithmetic, subviews] room, parameters, from in
-                arithmetic(LayoutContext(bounds: room, subviews: subviews), parameters, from)
+                FrameArithmetic.run(as: .layout) {
+                    arithmetic(LayoutContext(bounds: room, subviews: subviews), parameters, from)
+                }
             },
             curve: curve ?? LayoutCurve.linear,
             readsFrom: source.readsFrom,

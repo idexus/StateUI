@@ -1,0 +1,66 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+@_spi(Host) @testable import StateUI
+
+/// The arithmetic that works a frame out commands no channel: an engine's run and a layout's placements are
+/// refused, thrown and said, and a handler commands as it did.
+/// Design: docs/design/core/journeys.md#a-bindings-channel
+@MainActor
+final class FrameArithmeticTests: XCTestCase {
+    override func setUp() async throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+    }
+
+    /// AN ENGINE'S RUN IS REFUSED A CHANNEL'S COMMAND: thrown, said - its closure throws nothing, so a refusal
+    /// alone would pass unseen - and nothing is sent; outside the run the same command is taken.
+    func testAnEngineCommandsNoChannel() throws {
+        let (level, shade) = (State(wrappedValue: 0.0), State(wrappedValue: 0.0))
+        var refusals: [String] = []
+        let renders = Renders()
+        renders.render(VStack {
+            Rectangle().opacity(shade.projectedValue)
+            Text("at").engine(following: level.projectedValue) { _ in
+                do { _ = try shade.projectedValue.motionChannel?.move(to: 1) } catch { refusals.append("\(error)") }
+                do { try shade.projectedValue.motionChannel?.stop() } catch { refusals.append("\(error)") }
+            }
+        }.node)
+        Renderer.shared.board.cycle(now: 0, reducesMotion: false)
+
+        XCTAssertEqual(refusals.count, 2, "the movement and the stop: \(refusals)")
+        XCTAssertTrue(refusals.allSatisfy { $0.contains("an engine commands no channel") }, "\(refusals)")
+        XCTAssertTrue(hasComplained("A channel was commanded from an engine"))
+        XCTAssertEqual(shade.wrappedValue, 0, "nothing was sent")
+
+        XCTAssertNotNil(try shade.projectedValue.motionChannel?.move(to: 1), "a handler commands it")
+        XCTAssertEqual(shade.wrappedValue, 1)
+        _ = renders
+    }
+
+    /// A LAYOUT'S PLACEMENTS ARE REFUSED IT TOO, asked as the host asks them, outside any cycle.
+    func testALayoutsArithmeticCommandsNoChannel() throws {
+        let (phase, shade) = (State(wrappedValue: 0.0), State(wrappedValue: 0.0))
+        var refusals: [String] = []
+        let bench = LayoutBench()
+        let renders = Renders()
+        let patch = renders.render(VStack {
+            Rectangle().opacity(shade.projectedValue)
+            MotionLayout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, _ in
+                do { _ = try shade.projectedValue.motionChannel?.move(to: 1) } catch { refusals.append("\(error)") }
+                return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+            }
+        }.node)
+        bench.takes(patch)
+        bench.room(100, 100)
+        bench.cycle()
+        _ = bench.answer
+
+        XCTAssertFalse(refusals.isEmpty, "the arithmetic was asked")
+        XCTAssertTrue(refusals.allSatisfy { $0.contains("a layout's arithmetic commands no channel") }, "\(refusals)")
+        XCTAssertTrue(hasComplained("A channel was commanded from a layout's arithmetic"))
+        XCTAssertEqual(shade.wrappedValue, 0, "nothing was sent")
+        _ = renders
+    }
+}

@@ -402,11 +402,9 @@ final class CycleBoard {
             // Taken out first: the engine may arm or disarm others as it runs.
             let (run, lastRan) = (engines[place].run, engines[place].lastRan)
             let elapsed = min(max(now - lastRan, 0), EngineCycle.mostElapsedMilliseconds)
-            let answer = run(EngineCycle(
-                now: now,
-                elapsed: elapsed,
-                count: count,
-                reducesMotion: reducesMotion))
+            let answer = FrameArithmetic.run(as: .engine) {
+                run(EngineCycle(now: now, elapsed: elapsed, count: count, reducesMotion: reducesMotion))
+            }
 
             // The engine may have taken its view, and itself, away.
             // Design: docs/design/core/cycle.md#what-wakes-an-engine

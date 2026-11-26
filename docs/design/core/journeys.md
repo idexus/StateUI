@@ -143,6 +143,14 @@ host is closing, and from a conversion's arithmetic - which is worked out, and
 may be worked out again - it throws `StateUIError.notPerformed`, `move` and
 `stop` alike, and nothing is written (`ChannelMovementTests`).
 
+The arithmetic that works a frame out commands no channel either
+(`FrameArithmetic`): an engine's run, and a layout's placements and its own
+size. It reads samples and writes states; a command sent from it would reach
+a channel the frame is being worked out of, and mix what it read with the
+next movement. So `move` and `stop` throw there, and the refusal is said as
+well: such a closure throws nothing, and behind `try?` a refusal alone would
+pass unseen. A handler commands a channel (`FrameArithmeticTests`).
+
 The trap is a handle that keeps something alive, or that steers a channel
 opened after it was taken: an application may keep one in a property for as
 long as it likes (`MotionChannelTests`).

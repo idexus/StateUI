@@ -127,7 +127,9 @@ public struct MotionChannel<Value: Walked> {
     }
 
     /// Whether a command is taken at all, before the channel is looked at: thrown in a superseded run, while
-    /// the application's host is closing, and from a conversion's arithmetic, which may be worked out again.
+    /// the application's host is closing, from a conversion's arithmetic, which may be worked out again, and from
+    /// the arithmetic that works a frame out - an engine, a layout's placements - where it is said too: such a
+    /// closure throws nothing, so a refusal alone would pass unseen.
     private static func admit(_ act: String) throws {
         guard HandlerRun.admits(act == "stop" ? "a stop" : "a movement") else { throw CancellationError() }
         guard HostTeardown.current == nil else {
@@ -135,6 +137,11 @@ public struct MotionChannel<Value: Walked> {
         }
         guard !ConversionEvaluation.running else {
             throw StateUIError.notPerformed(act: act, reason: "a conversion's arithmetic commands no channel")
+        }
+        if let place = FrameArithmetic.running {
+            complain("A channel was commanded from \(place.said), which works a frame out. A handler commands a "
+                + "channel; nothing was sent.")
+            throw StateUIError.notPerformed(act: act, reason: "\(place.said) commands no channel")
         }
     }
 }
