@@ -16,7 +16,7 @@
 ///
 /// `.none` applies a change at once. `.eased`, `.spring` and `.glide` name a
 /// timing law and its numbers. A state an engine of the application's animates
-/// says so at its declaration, `@State(animatedBy: .engine)`.
+/// takes none: the engine mounted for it, `engine(animating:)`, moves it.
 ///
 /// Design: docs/design/types/motion.md#three-laws
 public struct MotionLaw: Equatable, Sendable {

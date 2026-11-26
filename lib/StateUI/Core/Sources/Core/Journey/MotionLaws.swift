@@ -1,23 +1,37 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The laws views declare for how a state's destinations travel - `.motionLaw(_:for:)` - by the binding each names.
-/// A declaration stands while its view does, opens no channel, and is weighed with the others once a render.
+/// What views declare of how a state's destinations travel, by the binding each names: a law,
+/// `.motionLaw(_:for:)`, or the engine that animates the state, `engine(animating:)`. A declaration stands while its
+/// view does, opens no channel, and is weighed with the others once a render.
 /// Design: docs/design/core/journeys.md#a-law-for-a-binding
 @MainActor
 final class MotionLaws {
-    /// What a law is declared for: a state, or one part of it - what the binding lends.
+    /// What a declaration is for: a state, or one part of it - what the binding lends.
     struct Key: Hashable {
         let state: ObjectIdentifier
         let part: PartIdentity?
     }
 
-    /// One law as a view wrote it.
+    /// What a view declares to move a state: a law the host walks it under, or an engine of the application's, by
+    /// the number it is armed under - two engines are never one.
+    enum Mover: Equatable {
+        case law(MotionLaw)
+        case animator(Int)
+
+        var isAnimator: Bool {
+            if case .animator = self { return true }
+
+            return false
+        }
+    }
+
+    /// One declaration as a view wrote it.
     struct Declaration {
         let key: Key
-        let motion: MotionLaw
+        let mover: Mover
 
-        /// The state the binding lends from, known weakly: what is told when its laws come to disagree.
+        /// The state the binding lends from, known weakly: what is told when its declarations come to disagree.
         weak var owner: (any AnyStateStorage)?
     }
 
@@ -25,24 +39,31 @@ final class MotionLaws {
     enum Declared: Equatable {
         case none
         case one(MotionLaw)
+        case animator(Int)
         case conflict
 
-        /// This law and `other` weighed as one: the motion they share, or a conflict.
+        /// This and `other` weighed as one: what they share, or a conflict.
         func with(_ other: Declared) -> Declared {
             switch (self, other) {
-            case (.conflict, _), (_, .conflict): .conflict
-            case (.none, let law), (let law, .none): law
-            case (.one(let mine), .one(let theirs)): mine == theirs ? self : .conflict
+            case (.none, let declared), (let declared, .none): declared
+            default: self == other ? self : .conflict
             }
+        }
+
+        /// The engine that animates the state, where the declarations come to one.
+        var engine: Int? {
+            if case .animator(let id) = self { return id }
+
+            return nil
         }
     }
 
     /// Who declares what: each element's laws, with where it stands as an author is told it.
     private var declaring: [ObjectIdentifier: (place: String, laws: [Declaration])] = [:]
 
-    /// The motions declared for each key, by the element declaring, and the keys changed since they were weighed,
+    /// What is declared for each key, by the element declaring, and the keys changed since they were weighed,
     /// in the order they changed.
-    private var declared: [Key: [ObjectIdentifier: MotionLaw]] = [:]
+    private var declared: [Key: [ObjectIdentifier: [Mover]]] = [:]
     private var touched: [Key] = []
 
     /// What each key's declarations came to as the last render ended - a part's weighed with its whole state's.
@@ -63,7 +84,7 @@ final class MotionLaws {
     /// The laws the element `element`, standing at `place`, declares now: what it declared before goes.
     func declare(_ laws: [Declaration], by element: ObjectIdentifier, at place: String) {
         let before = declaring[element]?.laws ?? []
-        guard before.count != laws.count || !zip(before, laws).allSatisfy({ $0.key == $1.key && $0.motion == $1.motion })
+        guard before.count != laws.count || !zip(before, laws).allSatisfy({ $0.key == $1.key && $0.mover == $1.mover })
         else { return }
 
         retract(element)
@@ -71,7 +92,7 @@ final class MotionLaws {
 
         declaring[element] = (place, laws)
         for law in laws {
-            declared[law.key, default: [:]][element] = law.motion
+            declared[law.key, default: [:]][element, default: []].append(law.mover)
             owners[law.key] = Owner(storage: law.owner)
             touched.append(law.key)
         }
@@ -88,17 +109,21 @@ final class MotionLaws {
         }
     }
 
-    /// Weighs the laws changed since the last render, once its whole pass is done: two places switching together
-    /// never pass through a disagreement. A key come to disagree is said, with both places, and its state told.
+    /// Weighs what changed since the last render, once its whole pass is done: two places switching together never
+    /// pass through a disagreement, and an animator replaced never stands beside the one it replaces. A state is
+    /// told the engine that animates it as that changes; a key come to disagree is said, with every place, and
+    /// its state told.
     func settle() {
         guard !touched.isEmpty else { return }
 
-        // A whole state's law changed: every part of it is weighed again.
+        // A whole state's declarations changed: every part of it is weighed again. A part's did: so is its whole
+        // state, which an animator beside a part's law disagrees with.
         var changed: [Key] = []
         for key in touched {
-            let keys = key.part == nil ? [key] + declared.keys.filter { $0.state == key.state && $0.part != nil }
-                .sorted { "\($0.part!)" < "\($1.part!)" } : [key]
-            for key in keys where !changed.contains(key) { changed.append(key) }
+            let whole = Key(state: key.state, part: nil)
+            let keys = [whole] + declared.keys.filter { $0.state == key.state && $0.part != nil }
+                .sorted { "\($0.part!)" < "\($1.part!)" }
+            for key in key.part == nil ? keys : [whole, key] where !changed.contains(key) { changed.append(key) }
         }
         touched = []
 
@@ -107,6 +132,7 @@ final class MotionLaws {
             let before = settled[key] ?? .none
             settled[key] = law == .none ? nil : law
 
+            if key.part == nil, before.engine != law.engine { owners[key]?.storage?.animatorSettled(law.engine) }
             guard law == .conflict, before != .conflict else { continue }
 
             complain(disagreement(on: key))
@@ -133,30 +159,47 @@ final class MotionLaws {
         return law
     }
 
-    /// The declarations for `key` as they stand now, a part's weighed with its whole state's.
+    /// The declarations for `key` as they stand now, a part's weighed with its whole state's. An engine animates
+    /// a whole state, so a law for any part of it disagrees with the animator.
     private func weighed(_ key: Key) -> Declared {
         let own = Self.one(of: declared[key])
-        guard key.part != nil else { return own }
+        guard key.part != nil else {
+            let lawsOfParts = own.engine != nil && declared.keys.contains { $0.state == key.state && $0.part != nil }
+            return lawsOfParts ? .conflict : own
+        }
 
-        return own.with(Self.one(of: declared[Key(state: key.state, part: nil)]))
+        return own.with(weighed(Key(state: key.state, part: nil)))
     }
 
-    private static func one(of motions: [ObjectIdentifier: MotionLaw]?) -> Declared {
-        guard let motions, let first = motions.values.first else { return .none }
+    private static func one(of movers: [ObjectIdentifier: [Mover]]?) -> Declared {
+        let all = (movers ?? [:]).values.flatMap { $0 }
+        guard let first = all.first else { return .none }
+        guard all.allSatisfy({ $0 == first }) else { return .conflict }
 
-        return motions.values.allSatisfy { $0 == first } ? .one(first) : .conflict
+        switch first {
+        case .law(let motion): return .one(motion)
+        // One engine armed under one number is declared once: twice is two.
+        case .animator(let id): return all.count == 1 ? .animator(id) : .conflict
+        }
     }
 
-    /// The disagreement on `key`, naming every place that declares for it and for its whole state.
+    /// The disagreement on `key`, naming every place that declares for it and for its whole state - and, where an
+    /// engine animates the state, for any part of it.
     private func disagreement(on key: Key) -> String {
-        let keys = key.part == nil ? [key] : [key, Key(state: key.state, part: nil)]
+        let whole = Key(state: key.state, part: nil)
+        let animated = declared[whole]?.values.joined().contains(where: \.isAnimator) == true
+        let keys = key.part != nil ? [key, whole] : animated ? declared.keys.filter { $0.state == key.state } : [key]
         let places = declaring.values
             .filter { place in place.laws.contains { keys.contains($0.key) } }
             .map(\.place).sorted()
-        let name = owners[key]?.storage?.origin ?? "a state"
+        let name = "`\(owners[key]?.storage?.origin ?? "a state")\(key.part.map { "\($0)" } ?? "")`"
+        let ending = ". Until they agree its writes land at once, and a movement of it is refused."
+        guard animated else {
+            return "Views declare different motions for \(name) with `.motionLaw(_:for:)`: "
+                + places.joined(separator: ", ") + ending
+        }
 
-        return "Views declare different motions for `\(name)\(key.part.map { "\($0)" } ?? "")` with `.motionLaw(_:for:)`: "
-            + places.joined(separator: ", ") + ". Until they agree its writes land at once, and a movement of it "
-            + "is refused."
+        return "Views disagree on what moves \(name): " + places.joined(separator: ", ") + ". One "
+            + "`engine(animating:)` animates a state, and no `.motionLaw(_:for:)` stands beside it" + ending
     }
 }

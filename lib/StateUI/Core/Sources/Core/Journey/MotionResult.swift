@@ -60,11 +60,6 @@ public enum MotionRefusal: Equatable, Sendable {
     /// The host carries the state as the value itself, which nothing animates.
     case unsupportedValue
 
-    /// An engine of the application animates the state and none is registered.
-    /// Through a channel nothing is written; a journey writes the destination,
-    /// which is shown at once.
-    case noAnimator
-
     /// An engine of the application animates the state, which takes no motion;
     /// nothing is written.
     case incompatibleAnimator

@@ -306,8 +306,8 @@ extension Binding {
     func law(_ motion: MotionLaw) -> MotionLaws.Declaration {
         let (lender, lent) = lends
         return MotionLaws.Declaration(
-            key: MotionLaws.Key(state: ObjectIdentifier(lender), part: lent?.base as? PartIdentity), motion: motion,
-            owner: lender as? any AnyStateStorage)
+            key: MotionLaws.Key(state: ObjectIdentifier(lender), part: lent?.base as? PartIdentity),
+            mover: .law(motion), owner: lender as? any AnyStateStorage)
     }
 }
 

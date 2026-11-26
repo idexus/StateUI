@@ -385,6 +385,10 @@ protocol AnyStateStorage: FollowedState, NamedState {
     /// Design: docs/design/core/journeys.md#a-law-for-a-binding
     func lawsDisagree(on part: PartIdentity?)
 
+    /// What views declare for this state came to the engine armed as `engine` animating it, or to none.
+    /// Design: docs/design/core/journeys.md#an-engine-that-animates
+    func animatorSettled(_ engine: Int?)
+
     /// The record this state would hold with `parts` laid into it, as one candidate - nil where they cannot stand
     /// together. The state is left as it stood.
     func record(laying parts: [BackCandidate]) -> BackCandidate?
@@ -478,7 +482,7 @@ extension Conversion {
         declareAgain()
         reach(sources)
         self.upstream = upstream
-        if derived.law.kind != .custom { derived.law = motion }
+        derived.law = motion
         forward = { [weak derived] asking in
             guard let derived, let value = ConversionEvaluation.run(read) else { return }
 

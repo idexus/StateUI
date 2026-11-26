@@ -231,7 +231,7 @@ private struct FadingPage: View {
 /// A number an engine of the application walks, twenty-five a frame, and what was last read of it.
 @MainActor
 private final class Sprung {
-    @State(animatedBy: .engine) var y = 0.0
+    @State var y = 0.0
     @State var shown = 0.0
 }
 

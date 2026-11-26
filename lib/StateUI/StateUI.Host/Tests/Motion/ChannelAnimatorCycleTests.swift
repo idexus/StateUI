@@ -5,9 +5,9 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// A command through the channel of a state an engine of the application animates, through the real display
-/// cycle: with no animator registered it is refused before anything is written, `.none` puts the state there
-/// once whether an animator stands or not, and a motion of its own is refused.
+/// A command through the channel of a plain state, through the real display cycle: with no animator mounted the host
+/// moves it; with one mounted, `.none` puts the state there once, a motion of its own is refused, and a command
+/// naming none is the animator's.
 @MainActor
 final class ChannelAnimatorCycleTests: XCTestCase {
     private let clock = WoundClock()
@@ -30,27 +30,23 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         runtime.pump.turn()
     }
 
-    /// NO ANIMATOR, AND A MOVEMENT IS REFUSED BEFORE ANYTHING IS WRITTEN: the state, its count of writes and the
-    /// thumb stand as they did - where `.none` writes the destination once and the thumb is there.
-    func testWithNoAnimatorAMovementIsRefusedAndNonePutsItThere() throws {
+    /// NO ANIMATOR MOUNTED, AND THE HOST MOVES THE STATE: a movement of it is written once and walked by the host
+    /// to the thumb's new place - nothing about the state says an engine.
+    func testWithNoAnimatorTheHostMovesTheState() throws {
         let (runtime, model, thumb) = try mounted(animated: false)
         let channel = try XCTUnwrap(model.$drift.motionChannel, "a slider shows the state")
         let stamp = model.$drift.storage.stamp
 
-        let refused = try channel.move(to: 0.8)
-        XCTAssertEqual(refused.outcome, .notStarted(.noAnimator))
-        XCTAssertEqual(model.drift, 0.2, "the destination stands")
-        XCTAssertEqual(model.$drift.storage.stamp, stamp, "something was written")
-        runtime.pump.turn()
-        frame(runtime)
-        XCTAssertEqual(thumb.number(.value), 0.2, "the thumb stands")
-
-        let put = try channel.move(to: 0.8, .none)
+        let run = try channel.move(to: 0.8)
+        XCTAssertNil(run.outcome, "the host has it")
         XCTAssertEqual(model.drift, 0.8)
         XCTAssertEqual(model.$drift.storage.stamp, stamp + 1, "written once")
         runtime.pump.turn()
-        frame(runtime)
-        XCTAssertEqual(put.outcome, .reached(.immediate(.motionDisabled)))
+        for _ in 0..<40 {
+            guard run.outcome == nil else { break }
+            frame(runtime)
+        }
+        XCTAssertEqual(run.outcome, .reached(.animated))
         XCTAssertEqual(thumb.number(.value), 0.8)
     }
 
@@ -87,7 +83,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
 /// The state the page shows, and whether an animator stands for it.
 @MainActor
 private final class Model {
-    @State(animatedBy: .engine) var drift = 0.2
+    @State var drift = 0.2
     let animated: Bool
 
     /// How many times the animator was asked.

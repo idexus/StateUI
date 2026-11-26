@@ -32,8 +32,8 @@ Two values name no timing:
   and finally `MotionLaw.standard`;
 - `.none` snaps to the destination.
 
-A state an engine of the application's animates says so where it is
-declared, `@State(animatedBy: .engine)`, not by a motion
+A state an engine of the application's animates is said so where the engine
+is mounted, `.engine(animating:)`, not by a motion
 ([An engine that animates](#an-engine-that-animates)).
 
 `MotionLaw.standard` is a 200-millisecond cubic-out movement. Reduced-motion input
@@ -880,16 +880,16 @@ shown, while an engine works the frame out.
 
 ## An engine that animates
 
-`@State(animatedBy: .engine)` - the one `AnimationOwner` - fixes who animates
-the state where it is declared: an engine of the application, registered with
-`.engine(animating:)`, and no motion can be given to it later. On each frame
-the engine is handed an `EngineMotion`: it reads the destination, where it
-last put the value and at what speed, and says where the value stands now
-with `update(value:velocity:)`, or `finish()` once it is there.
+An `.engine(animating:)` mounted for a plain state is what moves it while its
+view stands: the host animates nothing of it, and the state takes no motion.
+On each frame the engine is handed an `EngineMotion`: it reads the
+destination, where it last put the value and at what speed, and says where
+the value stands now with `update(value:velocity:)`, or `finish()` once it is
+there.
 
 ```swift
 struct Ball: View {
-    @State(animatedBy: .engine) private var y = 0.0
+    @State private var y = 0.0
 
     var body: some View {
         VStack {
@@ -934,9 +934,9 @@ Through the state's channel, `try $y.motionChannel?.move(to: 120)` hands the
 destination to the engine, and a motion of the command's own is refused with
 nothing written, `.notStarted(.incompatibleAnimator)`. `.none` is not a
 motion but a place: `move(to: 120, .none)` puts the state there at once, the
-engine not asked, and answers `.reached(.immediate(.motionDisabled))`. While
-no `engine(animating:)` is registered for the state, a command that would
-move it is refused, `.notStarted(.noAnimator)`, and nothing is written.
+engine not asked, and answers `.reached(.immediate(.motionDisabled))`. With
+no `engine(animating:)` mounted for it, the state is the host's to move, as
+any is.
 
 See [State and reactivity](state-and-reactivity.md) for conversions, sampling,
 and engine composition, and [Host contract](../internals/host-contract.md) for the native

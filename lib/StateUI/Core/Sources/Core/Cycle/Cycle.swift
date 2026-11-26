@@ -306,7 +306,7 @@ final class CycleBoard {
     }
 
     /// Registers an engine, which runs from the next cycle. One entry a number: an entry the board still holds
-    /// under it - a differ begun afresh numbers from one again - gives way, with what it claimed.
+    /// under it - a differ begun afresh numbers from one again - gives way.
     /// Design: docs/design/core/cycle.md#the-board
     func arm(_ entry: EngineEntry) {
         disarm(entry.id)
@@ -319,11 +319,9 @@ final class CycleBoard {
         engines.sort { ($0.priority, $0.id) < ($1.priority, $1.id) }
     }
 
-    /// Forgets an engine - the view that declared it has gone - and lets go of what it claimed.
+    /// Forgets an engine: the view that declared it has gone.
     func disarm(_ id: Int) {
-        let released = engines.first { $0.id == id }?.released
         engines.removeAll { $0.id == id }
-        released?()
     }
 
     /// Hands an engine a fresh render's closure, priority and followed states, and arms it - moved in the order

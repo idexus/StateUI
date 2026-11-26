@@ -334,7 +334,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "an engine said by a motion",
             closed: #"_ = State(wrappedValue: 0.0, motion: .custom)"#,
-            open: #"_ = State(wrappedValue: 0.0, animatedBy: .engine)"#),
+            open: #"_ = Rectangle().engine(animating: State(wrappedValue: 0.0).projectedValue) { _, m in m.finish(); return .wait }"#),
         Road(
             name: "a purpose value given by a modifier",
             closed: #"_ = CheckBox(State(wrappedValue: false).projectedValue).isOn(true)"#,

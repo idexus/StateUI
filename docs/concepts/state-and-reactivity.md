@@ -806,11 +806,11 @@ and runs inside the host's display cycle. It comes three ways:
 - once, however many changes came - and once after each render that describes
 its view; `.engine(tracking:)` keeps tracking, answering on each cycle whether
 it has more to do - a stopwatch; `.engine(animating:)` is the animator of a
-state declared `@State(animatedBy: .engine)` - a spring of your own:
+state, a spring of your own:
 
 ```swift
 struct SpringDot: View {
-    @State(animatedBy: .engine) private var y = 0.0
+    @State private var y = 0.0
 
     var body: some View {
         VStack {
@@ -871,10 +871,13 @@ needs no reduced-motion branch: with less motion asked for, the value is put
 at its destination for it. Any other engine that draws movement makes that
 decision itself, from `cycle.reducesMotion`.
 
-Use `@State(animatedBy: .engine)` only when the engine owns the movement: the
-state has one animator, takes no motion, and a `move(to:)` of it ends when the
-engine calls `finish()`. Ordinary motion laws remain the host's responsibility
-and need no custom engine.
+Use `.engine(animating:)` only when the engine owns the movement: while it is
+mounted the state has that one animator, takes no motion, and a `move(to:)` of
+it ends when the engine calls `finish()`. A second animator, or a
+`.motionLaw(_:for:)` beside it, is a disagreement: none animates, the state's
+writes land at once, and both places are said. Once its view leaves, the
+state is the host's again. Ordinary motion laws remain the host's
+responsibility and need no custom engine.
 
 ## Related contracts
 

@@ -3772,7 +3772,7 @@ enum Listings {
         "EngineAnimationSample": #"""
         // Sources/Samples/Driven/EngineAnimationSample.swift
         /// Where the dot is going; where it stands frame by frame is the engine's to say.
-        @State(animatedBy: .engine) private var offset = 0.0
+        @State private var offset = 0.0
 
         var body: some View {
             VStack {
@@ -3790,6 +3790,7 @@ enum Listings {
                 }
                 .horizontalAlignment(.center)
             }
+            // THE ENGINE THAT ANIMATES THE STATE, while this view stands.
             .engine(animating: $offset) { cycle, motion in
                 // A spring towards the destination, damped by the speed.
                 let seconds = cycle.elapsedSeconds

@@ -69,9 +69,6 @@ swift.conformance Alignment: Swift.RawRepresentable
 swift.conformance Alignment: Swift.Sendable
 swift.conformance AnchorContract: StateUI.WornContract
 swift.conformance AnchorContract: Swift.Sendable
-swift.conformance AnimationOwner: Swift.Equatable
-swift.conformance AnimationOwner: Swift.Hashable
-swift.conformance AnimationOwner: Swift.Sendable
 swift.conformance AnyStyle: Swift.Sendable
 swift.conformance AnyView: StateUI.View
 swift.conformance AnyView: StateUI.Views
@@ -1099,7 +1096,6 @@ swift.enum ActionElementContract: enum ActionElementContract
 swift.enum ActionRole: enum ActionRole
 swift.enum Alignment: enum Alignment
 swift.enum AnchorContract: enum AnchorContract
-swift.enum AnimationOwner: enum AnimationOwner
 swift.enum ApplicationBuilder: @MainActor @resultBuilder enum ApplicationBuilder
 swift.enum ApplicationContract: enum ApplicationContract
 swift.enum Area: enum Area
@@ -1329,7 +1325,6 @@ swift.enum.case Alignment.end: case end
 swift.enum.case Alignment.fill: case fill
 swift.enum.case Alignment.firstBaseline: case firstBaseline
 swift.enum.case Alignment.start: case start
-swift.enum.case AnimationOwner.engine: case engine
 swift.enum.case Area.absolute(_:): case absolute(Rect)
 swift.enum.case Area.proportional(_:): case proportional(Rect)
 swift.enum.case BatteryPowerSource.ac: case ac
@@ -1531,7 +1526,6 @@ swift.enum.case MotionRefusal.conflictingMotion: case conflictingMotion
 swift.enum.case MotionRefusal.inactiveOwner: case inactiveOwner
 swift.enum.case MotionRefusal.incompatibleAnimator: case incompatibleAnimator
 swift.enum.case MotionRefusal.invalidDestination: case invalidDestination
-swift.enum.case MotionRefusal.noAnimator: case noAnimator
 swift.enum.case MotionRefusal.noReceiver: case noReceiver
 swift.enum.case MotionRefusal.readOnlyDerived: case readOnlyDerived
 swift.enum.case MotionRefusal.unsupportedValue: case unsupportedValue
@@ -1793,7 +1787,6 @@ swift.init Spinner.init(_:): @MainActor init(_ state: Binding<Bool>)
 swift.init SplitView.init(sidebar:detail:): @MainActor init<Sidebar, Detail>(@ViewBuilder sidebar: () -> Sidebar, @ViewBuilder detail: () -> Detail) where Sidebar : View, Detail : View
 swift.init State.init(_:): @MainActor convenience init(_ initialValue: @autoclosure @escaping () -> Value)
 swift.init State.init(wrappedValue:): @MainActor convenience init(wrappedValue: @autoclosure @escaping () -> Value)
-swift.init State.init(wrappedValue:animatedBy:): @MainActor convenience init(wrappedValue: @autoclosure @escaping () -> Value, animatedBy owner: AnimationOwner)
 swift.init State.init(wrappedValue:motion:): @MainActor convenience init(wrappedValue: @autoclosure @escaping () -> Value, motion: MotionLaw)
 swift.init State.init(wrappedValue:persistentKey:): @MainActor convenience init(wrappedValue: @autoclosure @escaping () -> Value, persistentKey key: PersistentKey<Value>)
 swift.init State.init(wrappedValue:sceneKey:): @MainActor convenience init(wrappedValue: @autoclosure @escaping () -> Value, sceneKey key: SceneKey<Value>)

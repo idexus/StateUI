@@ -43,7 +43,7 @@ DragAndDropSample.swift 19e8883698b44756
 DrawnAwaySample.swift d7c269b2977887d8
 DrivenReadingSample.swift 324a3e629e95023d
 DrivenSample.swift ce9509f806383fea
-EngineAnimationSample.swift 886833b7cce11997
+EngineAnimationSample.swift 0bddd2d74f2ff2c2
 EngineSample.swift 785c3bb904fdaa52
 EnvironmentSample.swift cb3fd389ce8ef814
 FilesSample.swift 2a39c84d37c9d924

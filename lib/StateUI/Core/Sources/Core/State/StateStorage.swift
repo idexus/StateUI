@@ -226,9 +226,17 @@ extension State {
             if let lane = (self as? any AxisOwner)?.lane(of: part) { hostLand?([lane]) }
         }
 
-        /// The seat of the engine that animates this state, where it is declared `@State(animatedBy: .engine)`.
+        /// The seat of the engine that animates this state, made as an `engine(animating:)` is first declared
+        /// for it.
         /// Design: docs/design/core/journeys.md#an-engine-that-animates
         var animatorSeat: AnimatorSeat?
+
+        /// Whether an engine of the application's animates this state now: one is mounted for it, alone.
+        var engineAnimates: Bool { animatorSeat?.engine != nil }
+
+        func animatorSettled(_ engine: Int?) {
+            animatorSeat?.settle(engine)
+        }
 
         /// Whether any build ever read this state - sticky, and what a write consults
         /// before asking for a render.
@@ -518,10 +526,9 @@ extension State.Storage where Value: Walked {
                 let engineAnimates = journey.motion.kind == .custom
                 if engineAnimates { self?.animatorSeat?.end(.superseded, afterPresentation: false) }
 
-                // Nobody animates it - no consumer, or an engine's state with no engine registered: the value
-                // lands where it is sent.
+                // Nobody animates it - no consumer, and no engine: the value lands where it is sent.
                 // Design: docs/design/core/state.md#a-state-nobody-wears
-                if engineAnimates ? self?.animatorSeat?.isTaken != true : made.consumers == 0 {
+                if !engineAnimates, made.consumers == 0 {
                     journey.value = target
                     journey.velocity = JourneyLanes<Value>.still
                     known.destination = target

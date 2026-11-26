@@ -70,17 +70,16 @@ throws reach alike.
 ## An engine animates a state of its own
 
 An engine is not a third law but a third animator. The host animates
-nothing, and an engine of the application - the one registered for the state
+nothing, and an engine of the application - the one mounted for the state
 with `.engine(animating:)` - says where the value is and how
 fast it is going, frame by frame, toward a destination the state still
-holds. It is said where the value is declared, `@State(animatedBy: .engine)`,
-because which side animates a state is fixed when the state is first
-registered with the host - so no `MotionLaw` spells it, and no place taking a
-law can be handed one that means nothing there. The state's image carries
-it as a law of its own, `custom`, which only the host's side names; the host
-never sees it: what crosses is `.none` over the value the engine wrote, so
-the host wears each frame as it comes, and `$x.journey.motion` answers
-nil: the state takes no motion
+holds. It is said where the engine is mounted, as a law for a binding is,
+and lasts while its view stands - so no `MotionLaw` spells it, and no place
+taking a law can be handed one that means nothing there. The state's image
+carries it as a law of its own, `custom`, which only the host's side names;
+the host never sees it: what crosses is `.none` over the value the engine
+wrote, so the host wears each frame as it comes, and `$x.journey.motion`
+answers nil: the state takes no motion
 ([an engine that animates](../core/journeys.md#an-engine-that-animates)).
 
 ## Inherited and none

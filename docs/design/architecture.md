@@ -159,8 +159,8 @@ lives, each by tests of its own:
                          (DisplayCycleTests, TestClockTests, WoundSequenceTests)
 ```
 
-Two movements are worked out by the application's own code. A state
-declared `@State(animatedBy: .engine)` is animated by an engine of the
+Two movements are worked out by the application's own code. A state an
+`engine(animating:)` is mounted for is animated by that engine of the
 application, which writes each frame's value and speed, and the host wears
 them as they come ([journeys](core/journeys.md#who-animates-it)). A motion
 layout's places are its arithmetic's, which the host layer asks in its own

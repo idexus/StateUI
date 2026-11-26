@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// The engine that animates a state: one animator a state, a token good for one call, a movement that ends when
-// the engine says so and is answered once the host has shown the frame.
+// The engine that animates a state: a state's animator is the one `engine(animating:)` mounted for it, a token
+// good for one call, a movement that ends when the engine says so and is answered once the host has shown the frame.
 
 import XCTest
 @_spi(Host) @testable import StateUI
@@ -93,64 +93,257 @@ final class EngineMotionTests: XCTestCase {
         _ = renders
     }
 
-    /// NO ANIMATOR REGISTERED: a state declared for an engine and shown with none takes its destination and shows
-    /// it at once, and the movement says why nothing moved.
-    func testWithNoAnimatorTheDestinationIsShownAtOnce() throws {
-        let ball = State(wrappedValue: 0.0, animatedBy: .engine)
+    /// WITH NO ANIMATOR MOUNTED A STATE IS THE HOST'S TO MOVE: nothing about the state says an engine, so a
+    /// movement of it is the host's - handed its destination under the state's law, not put there.
+    func testWithNoAnimatorTheHostMovesTheState() throws {
+        let ball = State(wrappedValue: 0.0)
         let renders = Renders()
         renders.render(Rectangle().translationY(ball.projectedValue).node)
         cycle(at: 0)
 
         let run = ball.projectedValue.journey.move(to: 50)
 
-        XCTAssertEqual(run.outcome, .notStarted(.noAnimator))
+        XCTAssertNil(run.outcome, "the host has it, and has not answered")
         XCTAssertEqual(ball.wrappedValue, 50)
         cycle(at: 16)
         let crossed = try XCTUnwrap(Renderer.shared.board.whole(ball.number))
-        XCTAssertEqual(StateImage.lane(0, of: crossed), 50, "the host is handed the destination as where it stands")
-        XCTAssertTrue(Said.shared.said("no `engine(animating:)` is registered"))
+        XCTAssertEqual(StateImage.lane(0, of: crossed), 0, "the host is handed where it stands")
+        XCTAssertEqual(StateImage.lane(1, of: crossed), 50, "and where it goes")
+        XCTAssertNotNil(ball.projectedValue.journey.motion, "under a law of the host's")
         _ = renders
     }
 
-    /// ONE STATE, ONE ANIMATOR: a second is refused, naming both places, and never runs.
-    func testASecondAnimatorIsRefused() {
-        let ball = State(wrappedValue: 0.0, animatedBy: .engine)
+    /// AN ANIMATOR REPLACED IN ONE RENDER ANIMATES: who animates is settled once the whole pass is done, so the
+    /// view that left and the one that came never stand as two.
+    func testAnAnimatorReplacedInOneRenderAnimates() throws {
+        let ball = State(wrappedValue: 0.0)
         var ran = (first: 0, second: 0)
         let renders = Renders()
-        renders.render(VStack {
-            Rectangle().translationY(ball.projectedValue)
-                .engine(animating: ball.projectedValue) { _, motion in ran.first += 1; motion.finish(); return .wait }
-                .id("first")
-            Rectangle()
-                .engine(animating: ball.projectedValue) { _, motion in ran.second += 1; motion.finish(); return .wait }
-                .id("second")
-        }.node)
+        let dot = { Rectangle().translationY(ball.projectedValue).id("dot").node }
+        renders.render(stack([
+            dot(),
+            Rectangle().engine(animating: ball.projectedValue) { _, motion in ran.first += 1; motion.finish(); return .wait }
+                .id("first").node,
+        ], id: "root"))
         cycle(at: 0)
-
         XCTAssertEqual(ran.first, 1)
-        XCTAssertEqual(ran.second, 0, "the second animator ran")
-        XCTAssertTrue(Said.shared.said("A state has one animator"))
+
+        renders.render(stack([
+            dot(),
+            Rectangle().engine(animating: ball.projectedValue) { _, motion in ran.second += 1; motion.finish(); return .wait }
+                .id("second").node,
+        ], id: "root"))
+        let run = ball.projectedValue.journey.move(to: 30)
+        cycle(at: 16).forEach { HostBoundary.complete($0.completion, as: $0.outcome) }
+
+        XCTAssertGreaterThan(ran.second, 0, "the animator that came never ran")
+        XCTAssertEqual(run.outcome, .reached(.animated), "and the movement is its own to end: two never stood")
         _ = renders
     }
 
-    /// A STATE THE HOST ANIMATES TAKES NO ANIMATOR: `engine(animating:)` is for `@State(animatedBy: .engine)`.
-    func testAnAnimatorOfAStateTheHostAnimatesIsRefused() {
-        let fade = State(wrappedValue: 1.0)
+    /// TWO ANIMATORS DISAGREE, WHICHEVER MOUNTED FIRST: neither runs, the state's writes land at once, a movement
+    /// of it is refused before anything is written, and both places are named. One gone, the other animates.
+    func testTwoAnimatorsDisagreeAndNeitherRuns() throws {
+        let ball = State(wrappedValue: 0.0)
+        var ran = (first: 0, second: 0)
+        let renders = Renders()
+        let dot = { Rectangle().translationY(ball.projectedValue).id("dot").node }
+        let first = {
+            Rectangle().engine(animating: ball.projectedValue) { _, motion in ran.first += 1; motion.finish(); return .wait }
+                .id("first").node
+        }
+        renders.render(stack([
+            dot(), first(),
+            Rectangle().engine(animating: ball.projectedValue) { _, motion in ran.second += 1; motion.finish(); return .wait }
+                .id("second").node,
+        ], id: "root"))
+        cycle(at: 0)
+
+        XCTAssertEqual(ran.first + ran.second, 0, "an animator ran while two stood")
+        XCTAssertTrue(Said.shared.said("Views disagree on what moves"))
+        XCTAssertEqual(ball.projectedValue.journey.move(to: 40).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(ball.wrappedValue, 0, "a refused movement wrote")
+
+        ball.wrappedValue = 25
+        cycle(at: 16)
+        let crossed = try XCTUnwrap(Renderer.shared.board.whole(ball.number))
+        XCTAssertEqual(StateImage.lane(0, of: crossed), 25, "a write lands at once while they disagree")
+
+        renders.render(stack([dot(), first()], id: "root"))
+        let run = ball.projectedValue.journey.move(to: 60)
+        cycle(at: 32).forEach { HostBoundary.complete($0.completion, as: $0.outcome) }
+        XCTAssertGreaterThan(ran.first, 0, "left alone, the animator animates")
+        XCTAssertEqual(run.outcome, .reached(.animated))
+    }
+
+    /// AN ANIMATOR BESIDE A DECLARED LAW DISAGREES WITH IT: a state an engine animates takes no law, so the two
+    /// stand as two animators do.
+    func testAnAnimatorBesideADeclaredLawDisagrees() throws {
+        let ball = State(wrappedValue: 0.0)
+        var ran = 0
+        let renders = Renders()
+        renders.render(stack([
+            VStack {
+                Rectangle().translationY(ball.projectedValue)
+                    .engine(animating: ball.projectedValue) { _, motion in ran += 1; motion.finish(); return .wait }
+            }.motionLaw(.eased(.milliseconds(200)), for: ball.projectedValue).id("page").node,
+        ], id: "root"))
+        cycle(at: 0)
+
+        XCTAssertEqual(ran, 0, "the animator ran beside a law")
+        XCTAssertTrue(Said.shared.said("Views disagree on what moves"))
+        XCTAssertEqual(ball.projectedValue.journey.move(to: 40).outcome, .notStarted(.conflictingMotion))
+        _ = renders
+    }
+
+    /// THE ANIMATOR GONE, ITS MOVEMENT ENDS DETACHED AND THE STATE IS THE HOST'S AGAIN: whoever still shows the
+    /// state stands at its destination, and the next destination travels under the state's law.
+    func testAnAnimatorLeavingHandsTheStateBack() throws {
+        let ball = State(wrappedValue: 0.0)
+        let renders = Renders()
+        let dot = { Rectangle().translationY(ball.projectedValue).id("dot").node }
+        renders.render(stack([
+            dot(),
+            Rectangle().engine(animating: ball.projectedValue) { _, motion in
+                motion.update(value: motion.value + 1, velocity: 60)
+                return .again
+            }.id("animator").node,
+        ], id: "root"))
+        cycle(at: 0)
+
+        let run = ball.projectedValue.journey.move(to: 80)
+        cycle(at: 16)
+        XCTAssertNil(run.outcome)
+
+        renders.render(stack([dot()], id: "root"))
+        XCTAssertEqual(run.outcome, .detached, "the animator left with its movement open")
+        cycle(at: 32)
+        var crossed = try XCTUnwrap(Renderer.shared.board.whole(ball.number))
+        XCTAssertEqual(StateImage.lane(0, of: crossed), 80, "whoever shows it still stands at its destination")
+        XCTAssertNotNil(ball.projectedValue.journey.motion, "and the state has a law again")
+
+        ball.wrappedValue = 10
+        cycle(at: 48)
+        crossed = try XCTUnwrap(Renderer.shared.board.whole(ball.number))
+        XCTAssertEqual(StateImage.lane(0, of: crossed), 80, "the next destination is the host's to walk to")
+        XCTAssertEqual(StateImage.lane(1, of: crossed), 10)
+    }
+
+    /// THE HOST'S LATE WORD ON THE ENGINE'S LAST FRAME MOVES NOTHING: what the host was handed while the engine
+    /// animated it lands as its own destination, and a report of it after the animator left does not take the
+    /// state's destination back to that frame.
+    func testAHostsLateReportOfTheEnginesLastFrameMovesNothing() throws {
+        let ball = State(wrappedValue: 0.0)
+        let renders = Renders()
+        let dot = { Rectangle().translationY(ball.projectedValue).id("dot").node }
+        renders.render(stack([
+            dot(),
+            Rectangle().engine(animating: ball.projectedValue) { _, motion in
+                motion.update(value: motion.value + 5, velocity: 300)
+                return .again
+            }.id("animator").node,
+        ], id: "root"))
+        cycle(at: 0)
+        ball.wrappedValue = 80
+        cycle(at: 16)
+        cycle(at: 32)
+        let (binding, handed) = try XCTUnwrap(HostAnimatorReport.standing(ball.number))
+        XCTAssertLessThan(handed.destination.first ?? 80, 80, "the host is handed the engine's frame")
+
+        renders.render(stack([dot()], id: "root"))
+        let landed = HostJourney(
+            value: handed.destination, destination: handed.destination, velocity: handed.velocity.map { _ in 0 },
+            motion: handed.motion, completion: handed.completion, stopped: handed.stopped)
+        XCTAssertFalse(
+            HostBoundary.report(landed, updating: [.value, .destination, .velocity], through: binding),
+            "the frame it was handed under the engine is no report of the host's")
+        cycle(at: 48)
+
+        XCTAssertEqual(ball.wrappedValue, 80, "the author's destination stands")
+    }
+
+    /// AN ANIMATOR THAT COMES WHILE THE HOST WALKS THE STATE GOES ON FROM THERE: its first frame reads where the
+    /// host shows the value and how fast it goes.
+    func testAnAnimatorComingMidWalkStartsWhereTheHostShowsIt() throws {
+        let ball = State(wrappedValue: 0.0)
+        var first: (value: Double, velocity: Double)?
+        let renders = Renders()
+        let dot = { Rectangle().translationY(ball.projectedValue).id("dot").node }
+        renders.render(stack([dot()], id: "root"))
+        cycle(at: 0)
+        ball.wrappedValue = 100
+        cycle(at: 16)
+        let image = try XCTUnwrap(ball.projectedValue.journeyImage)
+        image.took(HostSample(value: [40], destination: [100], velocity: [250]))
+
+        renders.render(stack([
+            dot(),
+            Rectangle().engine(animating: ball.projectedValue) { _, motion in
+                if first == nil { first = (motion.value, motion.velocity) }
+                motion.finish()
+                return .wait
+            }.id("animator").node,
+        ], id: "root"))
+        _ = ball.projectedValue.journey.move(to: 120)
+        cycle(at: 32)
+
+        XCTAssertEqual(first?.value, 40, "the animator began where the host showed the value")
+        XCTAssertEqual(first?.velocity, 250, "as fast as it went")
+    }
+
+    /// AN ENGINE SAMPLING A STATE AN ANIMATOR WALKS READS THE FRAME THE ANIMATOR GAVE, WHATEVER THEIR PRIORITIES:
+    /// the animator runs first though its priority comes last, and the sample is this frame's.
+    func testASamplerOfAnAnimatedStateReadsThisFramesStepWhateverItsPriority() throws {
+        let ball = State(wrappedValue: 0.0)
+        var (stepped, read) = ([Double](), [Double]())
+        let renders = Renders()
+        renders.render(stack([
+            Rectangle().translationY(ball.projectedValue)
+                .engine(animating: ball.projectedValue, priority: 10) { _, motion in
+                    let next = motion.value + 10
+                    guard next < motion.destination else {
+                        motion.finish()
+                        return .wait
+                    }
+                    motion.update(value: next, velocity: 600)
+                    stepped.append(next)
+                    return .again
+                }.id("animator").node,
+            Rectangle().engine(sampling: ball.projectedValue, priority: -10) { _, sample in
+                read.append(sample.value)
+                return .wait
+            }.id("sampler").node,
+        ], id: "root"))
+        cycle(at: 0)
+
+        ball.wrappedValue = 50
+        read.removeAll()
+        for frame in 1...4 { cycle(at: Double(frame) * 16) }
+
+        XCTAssertEqual(stepped, [10, 20, 30, 40])
+        XCTAssertEqual(read, stepped, "the sampler read each frame's step on that frame")
+        _ = renders
+    }
+
+    /// ONE NUMBER OF A STATE TAKES NO ANIMATOR: an engine animates a whole state, so one given a field is refused,
+    /// said, and never runs.
+    func testAnAnimatorOfOneNumberOfAStateIsRefused() {
+        let place = State(wrappedValue: Point(x: 0, y: 0))
         var ran = 0
         let renders = Renders()
         renders.render(
-            Rectangle().opacity(fade.projectedValue)
-                .engine(animating: fade.projectedValue) { _, _ in ran += 1; return .wait }.node)
+            Rectangle().translationX(place.projectedValue.x)
+                .engine(animating: place.projectedValue.x) { _, _ in ran += 1; return .wait }.node)
         cycle(at: 0)
 
         XCTAssertEqual(ran, 0)
-        XCTAssertTrue(Said.shared.said("Declare it `@State(animatedBy: .engine)`"))
+        XCTAssertTrue(Said.shared.said("animates a whole state"))
         _ = renders
     }
 
     /// A TOKEN IS GOOD FOR ITS CALL ALONE: kept, it writes nothing on a later frame.
     func testATokenKeptPastItsCallWritesNothing() throws {
-        let ball = State(wrappedValue: 0.0, animatedBy: .engine)
+        let ball = State(wrappedValue: 0.0)
         var kept: EngineMotion<Double>?
         let renders = Renders()
         renders.render(
@@ -193,7 +386,7 @@ final class EngineMotionTests: XCTestCase {
 
     /// `.wait` IS NO ARRIVAL: an engine that waits without finishing leaves the movement open.
     func testWaitingIsNotFinishing() {
-        let ball = State(wrappedValue: 0.0, animatedBy: .engine)
+        let ball = State(wrappedValue: 0.0)
         let renders = Renders()
         renders.render(
             Rectangle().translationY(ball.projectedValue)
@@ -226,7 +419,7 @@ private final class Handle {
 
 /// A dot an engine of its own springs to where its state is sent.
 private struct Dot: View {
-    @State(animatedBy: .engine) private var offset = 0.0
+    @State private var offset = 0.0
     let handle: Handle
 
     var body: some View {

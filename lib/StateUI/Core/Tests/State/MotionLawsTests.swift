@@ -202,17 +202,6 @@ final class MotionLawsTests: XCTestCase {
         XCTAssertEqual(lanes.motion, quick)
     }
 
-    /// AN ENGINE'S STATE TAKES NO LAW: one declared for it is said, and its law stays the engine's.
-    func testAnEnginesStateTakesNoLaw() throws {
-        let turn = State(wrappedValue: 0.0, animatedBy: .engine)
-        renders.render(stack([
-            VStack { Rectangle().rotation(turn.projectedValue) }.motionLaw(quick, for: turn.projectedValue).node,
-        ], id: "page"))
-
-        XCTAssertEqual(turn.projectedValue.storage.travelling().law.kind, .custom)
-        XCTAssertTrue(hasComplained("is animated by an engine and takes no law"))
-    }
-
     // MARK: - What a declaration costs
 
     /// A LAW DECLARED WHERE NOTHING SHOWS THE STATE OPENS NOTHING: no state is carried for it, no field's source

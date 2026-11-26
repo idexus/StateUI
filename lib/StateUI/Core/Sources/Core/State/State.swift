@@ -137,43 +137,6 @@ extension State where Value: Walked {
 
         storage.law = motion
     }
-
-    /// State an engine of the application's animates: a write moves only where
-    /// the value is going, the host animates nothing, and the engine registered
-    /// with `.engine(animating:)` says where the value is and how fast it goes,
-    /// frame by frame.
-    ///
-    ///     @State(animatedBy: .engine) private var ball = 0.0
-    ///
-    ///     Rectangle()
-    ///         .translationY($ball)
-    ///         .engine(animating: $ball) { cycle, motion in
-    ///             let seconds = cycle.elapsedSeconds
-    ///             // A spring towards the destination, damped by the speed.
-    ///             let pull = (motion.destination - motion.value) * 180 - motion.velocity * 24
-    ///             let velocity = motion.velocity + pull * seconds
-    ///             let value = motion.value + velocity * seconds
-    ///             guard abs(motion.destination - value) > 0.5 || abs(velocity) > 1 else {
-    ///                 motion.finish()
-    ///                 return .wait
-    ///             }
-    ///             motion.update(value: value, velocity: velocity)
-    ///             return .again
-    ///         }
-    ///
-    /// Who animates a state is settled here: the host is told at its first
-    /// crossing, and the state takes no law later.
-    ///
-    /// - Parameters:
-    ///   - wrappedValue: what the state holds, and where the journey starts.
-    ///   - owner: who animates it.
-    public convenience init(wrappedValue: @autoclosure @escaping () -> Value, animatedBy owner: AnimationOwner) {
-        self.init(making: wrappedValue)
-
-        switch owner {
-        case .engine: storage.law = .custom
-        }
-    }
 }
 
 extension State where Value: PersistentValue {

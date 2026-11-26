@@ -70,8 +70,9 @@ struct EngineDeclaration {
     /// The journeys it follows: each state's channel has it for a consumer while its element stands.
     var consumes: [JourneyConsumer] = []
 
-    /// The state it animates, where it is a state's animator: what claims the seat as it is armed.
-    var animates: AnimatorClaim? = nil
+    /// The state it animates, where it is declared a state's animator: weighed with what else views declare for
+    /// the state, and run as the engine it is armed as.
+    var animates: AnimatorDeclaration? = nil
 
     /// Where it comes in the order, ascending.
     let priority: Double
@@ -145,9 +146,6 @@ struct EngineEntry {
     /// Whether it is a state's animator: animators run first, on the frame before, and are published together.
     /// Design: docs/design/core/cycle.md#engine-order
     var animates = false
-
-    /// What lets go of what it claimed as it is forgotten.
-    var released: (() -> Void)?
 
     /// When it last ran, on the board's own clock.
     var lastRan: Double = 0

@@ -4,17 +4,11 @@
 extension State.Storage where Value: Walked {
     /// The law the lanes `changed` travel to their destination under - every lane where none is named - and the
     /// lanes among them whose laws disagree, which land where they are sent. A lane goes by the law views
-    /// declare for it, `.motionLaw(_:for:)`, and where none does by the state's own law. An engine's state takes
-    /// no law.
+    /// declare for it, `.motionLaw(_:for:)`, and where none does by the state's own law. A state an engine
+    /// animates takes no law: what the host is handed is the engine's.
     /// Design: docs/design/core/journeys.md#a-law-for-a-binding
     func travelling(_ changed: [Int] = []) -> (law: MotionLaw, landing: [Int]) {
-        guard law.kind != .custom else {
-            if declared(for: 0) != .none {
-                complain("`\(origin ?? "a state")` is animated by an engine and takes no law: its "
-                    + "`.motionLaw(_:for:)` changes nothing.")
-            }
-            return (law, [])
-        }
+        guard !engineAnimates else { return (.custom, []) }
 
         let lanes = changed.isEmpty ? Array(0..<max(Value.lanes, 1)) : changed
         var laws: [MotionLaw] = []
@@ -23,7 +17,8 @@ extension State.Storage where Value: Walked {
             switch declared(for: lane) {
             case .conflict: landing.append(lane)
             case .one(let motion): if !laws.contains(motion) { laws.append(motion) }
-            case .none: if !laws.contains(law) { laws.append(law) }
+            // A part of a state an engine animates is a source of its own, under its own law.
+            case .none, .animator: if !laws.contains(law) { laws.append(law) }
             }
         }
         // The image holds one law a write: the host hears a state once a cycle.

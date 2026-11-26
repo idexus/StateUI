@@ -302,21 +302,6 @@ final class JourneyTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(offset.journey.sample).value, 120, accuracy: 0.5, "the engine walked the value there")
     }
 
-    /// WHO WALKS THE VALUE IS SETTLED AT THE DECLARATION: a state an engine
-    /// animates is not given the host's law later, because the host was told
-    /// at the first crossing and cannot be told again. No law says an engine:
-    /// the declaration does.
-    func testTheWalkerIsNotChangedAfterTheDeclaration() throws {
-        let own = State(wrappedValue: 0.0, animatedBy: .engine)
-        let renders = Renders()
-        renders.render(Rectangle().translationY(own.projectedValue).node)
-        let image = try XCTUnwrap(own.projectedValue.journeyImage)
-
-        XCTAssertThrowsError(try own.projectedValue.journey.setMotion(.spring()), "refused, and said")
-        XCTAssertNil(own.projectedValue.journey.motion, "an engine's state has no motion")
-        XCTAssertEqual(law(publishedBy: image), .custom, "the engine still animates it")
-    }
-
     /// The journey of a state the host FEEDS - what an element's host measures - has no sample: the host writes it, and
     /// nothing walks it. A move writes the value and says why nothing moved.
     func testTheJourneyOfAFedStateHasNoSample() {
@@ -331,13 +316,6 @@ final class JourneyTests: XCTestCase {
         XCTAssertEqual(journey.move(to: Rect(x: 5, y: 6, width: 7, height: 8)).outcome, .notStarted(.unsupportedValue))
         XCTAssertEqual(room.wrappedValue, Rect(x: 5, y: 6, width: 7, height: 8), "the value is written all the same")
         XCTAssertNil(room.projectedValue.journeyImage, "and it stays the host's to write")
-    }
-
-    /// The law the image itself holds, before its crossing resolves it.
-    private func law(publishedBy image: HostStorage) -> MotionLaw? {
-        guard let door = image.door, let at = StateLaw.within(door, lanes: image.published.count / 8) else { return nil }
-
-        return StateLaw.motion(of: (0..<StateLaw.lanes).map { StateImage.lane(at + $0, of: image.published) })
     }
 
     /// The law lying in a crossing's bytes, read the way the host reads it.
@@ -361,7 +339,7 @@ private final class EngineHandle {
 
 /// A dot an engine of its own springs to where its state is sent, as the Gallery's Engine animation does.
 private struct EngineDot: View {
-    @State(animatedBy: .engine) private var offset = 0.0
+    @State private var offset = 0.0
     let handle: EngineHandle
 
     var body: some View {

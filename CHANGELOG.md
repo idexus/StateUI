@@ -77,12 +77,16 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A reading samples a journey.** `.samples($fade, into: $shown, cadence)` becomes
   `.samples($fade.journey, into: $shown, cadence)`. It is taken on the display's frames, so its pace is counted in
   the time the host animates by, and the last sample of a movement always arrives.
-- **An engine that animates a state is registered for it.** A state declared `@State(animatedBy: .engine)` is
-  animated by `.engine(animating: $x) { cycle, motion in ... }`: `motion.value`, `motion.destination` and
+- **An engine that animates a state is mounted for it.** A plain `@State` is animated by
+  `.engine(animating: $x) { cycle, motion in ... }` while its view stands: `motion.value`, `motion.destination` and
   `motion.velocity` are where it stands, `motion.update(value:velocity:)` shows a frame and `motion.finish()` lands it
   and ends the movements waiting on it. An engine that wrote `journey.value` and `journey.velocity` under
-  `.engine(tracking:)` moves there. One state has one animator; `move(to:_:)` with a motion of its own is refused on
-  such a state as `.notStarted(.incompatibleAnimator)`, and `move(to:)` hands the destination to the engine.
+  `.engine(tracking:)` moves there. A state has one animator: two, or one beside a `.motionLaw(_:for:)` of the state,
+  disagree - none animates, writes land at once, a movement is refused `.notStarted(.conflictingMotion)` and both
+  places are said. `move(to:_:)` with a motion of its own is refused on such a state as
+  `.notStarted(.incompatibleAnimator)`, and `move(to:)` hands the destination to the engine. Its view gone, the
+  movements handed to it end `.detached` and the state is the host's to move again. `@State(animatedBy: .engine)`,
+  `AnimationOwner` and `MotionResult`'s `.notStarted(.noAnimator)` are gone: drop `animatedBy:` from the declaration.
   `.engine(following:)` and `.engine(tracking:)` take journeys beside states: a state wakes the engine as it is
   written, a journey on every frame its sample moves.
   The speed an engine reads and gives is its value's `Velocity`, a type `Walked` names: signed amounts a second,
@@ -321,9 +325,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `try $width.motionChannel?.move(to: 200)` moves the width if it is shown and writes nothing otherwise; `width =
   200` is the write that holds shown or not. A field has a channel of its own, and a field that is an axis of its
   state the channel of that axis alone. A `MotionChannel` kept past the last view showing the state refuses, with
-  nothing written. On a state an engine animates, `.none` puts it at its destination at once, and a command is
-  refused with nothing written while no `engine(animating:)` is registered. Commands sent in one handler before a
-  frame has passed are heard in their order, each with its own motion and result - under a hand that waits too.
+  nothing written. On a state an engine animates, `.none` puts it at its destination at once. Commands sent in one
+  handler before a frame has passed are heard in their order, each with its own motion and result - under a hand
+  that waits too.
 - **One state for a view that travels and a view that sets it as it stands.** `Rectangle().width($limit)` beside
   `Slider(0.5).maximum($limit)`, mounted in either order: the bar travels to a new limit, and the slider's maximum
   is the new limit at once. A state handed to both was refused with a complaint; a state an element's own host

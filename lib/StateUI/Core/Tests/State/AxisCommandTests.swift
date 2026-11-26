@@ -57,7 +57,7 @@ final class AxisCommandTests: XCTestCase {
     /// The orbit an engine animates, its turn shown at 4 on its way to 10 and its zoom at rest, with the source
     /// a reader of the turn holds.
     private func turning() throws -> (orbit: State<Orbit>, turn: State<Double>.Storage, held: [AnyObject]) {
-        let orbit = State(wrappedValue: Orbit(), animatedBy: .engine)
+        let orbit = State(wrappedValue: Orbit())
         let held = Holding()
         let turn = DerivationScope.collect(into: &held.sources) { orbit.projectedValue.turn.storage }
         let renders = Renders()

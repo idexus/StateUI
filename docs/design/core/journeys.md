@@ -129,10 +129,8 @@ law declared for the binding hold as for any movement.
 
 A channel's command and a journey's run the same movement, entered by two
 doors (`MovementEntry`). They part on a state an engine of the application
-animates. With no `engine(animating:)` registered the channel refuses before
-anything is written - `.notStarted(.noAnimator)` - where the journey writes
-the destination and shows it at once. And `.none` through the channel is no
-motion of the command's own but a place to be put at: the state lands there
+animates: `.none` through the channel is no motion of the command's own but a
+place to be put at: the state lands there
 once, the movements handed to the engine end `.superseded`, the engine is not
 asked until the state is written again (`AnimatorSeat.putAt`), and the run is
 answered `.reached(.immediate(.motionDisabled))` once the host has shown it.
@@ -348,7 +346,7 @@ which the engine reads, and the host never sees - sends the host nowhere.
 ```text
   shown by a driven modifier, a two-way control or a scroller
       -> the HOST animates it and reports where it stands every frame
-  @State(animatedBy: .engine)
+  an engine(animating:) mounted for it, alone
       -> an engine of the application says where it stands
   no consumer
       -> nothing animates it: a write is the whole of it
@@ -397,10 +395,6 @@ Every movement ends once, and `MotionRun.result()` answers how:
   .notStarted(.invalidDestination)        the state refuses it; nothing written
   .notStarted(.unsupportedValue)          written; the host carries the state as
                                           the value itself
-  .notStarted(.noAnimator)                an engine's state with no engine
-                                          registered: written and shown at once
-                                          by a journey, nothing written by a
-                                          channel
   .notStarted(.incompatibleAnimator)      an engine's state takes no motion
   .notStarted(.inactiveOwner)             the handler asking was superseded
   .notStarted(.readOnlyDerived)           a derived state with no way back
@@ -517,14 +511,28 @@ destination's revision, which a conversion compares.
 
 ## An engine that animates
 
-A state declared `@State(animatedBy: .engine)` is animated by the one engine
-registered for it with `engine(animating:)`. The state keeps an
-`AnimatorSeat`: who the animator is, the call under way, and the movements
-handed to it.
+A state is animated by the engine mounted for it with `engine(animating:)`,
+while that view stands. The engine is a declaration of what moves the state,
+weighed with the laws views declare for it (`MotionLaws`) once a render's
+whole pass is done: one animator alone animates it; two, or an animator
+beside any `.motionLaw(_:for:)` of the state or of a part of it, disagree as
+two laws do - none animates, writes land at once, a movement is refused
+`.conflictingMotion`, every place is said. A view replaced by another in one
+render hands the state over with no disagreement between. The state keeps an
+`AnimatorSeat`: which engine the declarations settled on, the call under
+way, and the movements handed to it.
 
 ```text
-  one animator         a second `engine(animating:)` is refused, naming both
-                       places, and stands inert
+  who animates         settled with the laws, after the pass; an engine not
+                       settled on stands idle
+  coming               the animator goes on from where the host shows the
+                       value, as fast as it goes there
+  leaving              its movements end `.detached`; whoever still shows the
+                       state stands at its destination, and the next one
+                       travels under the state's law
+  a whole state        an engine animates a whole state of its own
+                       destinations: one given a part, or a conversion's
+                       result, is said and stands idle
   a token a call       `EngineMotion` is good for the call it is handed to;
                        kept, it writes nothing
   update               lays where the value stands and its speed (a speed),
@@ -534,7 +542,6 @@ handed to it.
   .wait                waits for the next destination; it is no arrival
   less motion          the value is landed for the engine and the author's
                        arithmetic is not run: `.reached(.immediate(.reducedMotion))`
-  no animator          the destination is shown at once: `.notStarted(.noAnimator)`
 ```
 
 `move(to:)` on such a state writes the destination and books the movement

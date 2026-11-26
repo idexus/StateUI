@@ -196,9 +196,9 @@ Not every state has a channel, and not every property passes through a
 layout: a color handed to a control goes from its channel straight to that
 control's property, and a state only a body reads is never animated at all.
 
-Two movements are worked out beside the state instead: a state declared
-`@State(animatedBy: .engine)`, whose every frame an engine of the application
-writes ([Custom engines](#custom-engines)), and a
+Two movements are worked out beside the state instead: a state an
+`.engine(animating:)` is mounted for, whose every frame that engine of the
+application writes ([Custom engines](#custom-engines)), and a
 [motion layout](../interface/layout.md#a-motion-layout), whose places its own
 arithmetic answers as the host asks it frame by frame, where the parameters
 stand, and whose views the host brings onto those places.
@@ -357,12 +357,12 @@ render that describes its view; one declared with `.engine(tracking:)` answers
 wakes it on a write of the destination; following `$x.journey` wakes it on a
 frame of where the host shows the value.
 
-A state declared `@State(animatedBy: .engine)` gives the walk itself to an
-engine, registered with `.engine(animating:)`:
+An engine mounted with `.engine(animating:)` takes the walk of a state over
+from the host, while its view stands:
 
 ```swift
 struct FallingDot: View {
-    @State(animatedBy: .engine) private var y = 0.0
+    @State private var y = 0.0
 
     var body: some View {
         VStack {

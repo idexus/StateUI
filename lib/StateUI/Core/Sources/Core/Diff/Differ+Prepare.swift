@@ -10,12 +10,13 @@ extension Differ {
         previous: [Int]?,
         at place: String
     ) -> [Int] {
-        // An animator a state refuses - it has one already, or the host animates it - stands inert, said once.
+        // An animator runs as the engine it is armed as; one given what takes no animator stands idle, said once.
         // Design: docs/design/core/journeys.md#an-engine-that-animates
         func admitted(_ engine: EngineDeclaration, as id: Int) -> @MainActor (EngineCycle) -> EngineAnswer {
-            guard let refused = engine.animates?.claim(id, place) else { return engine.run }
+            guard let animator = engine.animates else { return engine.run }
+            guard let refused = animator.refused else { return { animator.run(id, $0) } }
 
-            complain(refused)
+            complain("`engine(animating:)` at \(place) \(refused)")
             return { _ in .wait }
         }
 
@@ -45,7 +46,6 @@ extension Differ {
                 run: admitted(engine, as: id))
 
             entry.animates = engine.animates != nil
-            entry.released = engine.animates.map { claim in { claim.release(id) } }
             Renderer.shared.board.arm(entry)
 
             return id
@@ -193,12 +193,19 @@ extension Differ {
             forget(rendered)
         }
 
-        // The laws it declares for bindings stand while it does, weighed once the walk is done.
-        // Design: docs/design/core/journeys.md#a-law-for-a-binding
-        Renderer.shared.motionLaws.declare(node.laws, by: ObjectIdentifier(kept), at: "the \(node.type) `\(id)`")
-
         // Armed once the old element is let go: a replaced one starts its engines over under fresh numbers.
         pass.engines = arm(node.engines, previous: previous?.engines, at: "the \(node.type) `\(id)`")
+
+        // The laws it declares for bindings, and the engines it declares their animators, stand while it does,
+        // weighed once the walk is done.
+        // Design: docs/design/core/journeys.md#a-law-for-a-binding
+        let animators = zip(pass.engines, node.engines).compactMap { engine, declared -> MotionLaws.Declaration? in
+            guard let animator = declared.animates, animator.refused == nil else { return nil }
+
+            return MotionLaws.Declaration(key: animator.key, mover: .animator(engine), owner: animator.owner)
+        }
+        Renderer.shared.motionLaws.declare(
+            node.laws + animators, by: ObjectIdentifier(kept), at: "the \(node.type) `\(id)`")
 
         // Worn before the ones it wore are let go, so a conversion it keeps never leaves the graph between.
         let graph = Renderer.shared.board.conversions

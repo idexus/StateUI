@@ -1,11 +1,12 @@
 import StateUI
 
-/// A state an engine of the application's animates: the buttons say where the
-/// dot goes, and a spring the engine works out frame by frame takes it there.
+/// A plain state an engine of the application's animates: the buttons say
+/// where the dot goes, and a spring the engine works out frame by frame takes
+/// it there.
 struct EngineAnimationSample: SampleContent, ExampleContent {
     // listing: EngineAnimationSample
     /// Where the dot is going; where it stands frame by frame is the engine's to say.
-    @State(animatedBy: .engine) private var offset = 0.0
+    @State private var offset = 0.0
     // listing: end
 
     static let id = "engine-animation"
@@ -31,6 +32,7 @@ struct EngineAnimationSample: SampleContent, ExampleContent {
             .horizontalAlignment(.center)
         }
         .spacing(16)
+        // THE ENGINE THAT ANIMATES THE STATE, while this view stands.
         .engine(animating: $offset) { cycle, motion in
             // A spring towards the destination, damped by the speed.
             let seconds = cycle.elapsedSeconds

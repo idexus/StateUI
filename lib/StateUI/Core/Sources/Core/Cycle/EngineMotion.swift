@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// An engine that animates a state: the one executor of a state declared `@State(animatedBy: .engine)`.
+// An engine that animates a state: the one `engine(animating:)` mounted for it, while it stands.
 // Design: docs/design/core/journeys.md#an-engine-that-animates
 
 /// What an engine animating a state reads and writes on one of its frames -
@@ -89,13 +89,16 @@ public struct EngineMotion<Value: Walked> {
     }
 }
 
-/// What a state an engine animates keeps of its animator: who it is, the call under way, and the movements handed
-/// to it that await their end.
+/// What a state keeps of the engine that animates it: which engine the declarations settled on, the call under way,
+/// and the movements handed to it that await their end.
 /// Design: docs/design/core/journeys.md#an-engine-that-animates
 @MainActor
 final class AnimatorSeat {
-    /// The engine registered as the animator, and where it is declared; nil while none is.
-    private(set) var engine: (id: Int, place: String)?
+    /// The engine that animates the state, by the number it is armed under; nil while none does.
+    private(set) var engine: Int?
+
+    /// What the state does as its animator changes, typed where the seat is made.
+    private let changed: @MainActor (Int?) -> Void
 
     /// The call under way, or nil between calls: a token of another call writes nothing.
     private var live: Int?
@@ -106,29 +109,22 @@ final class AnimatorSeat {
     /// The waiters of the movements handed to the engine, by the ids they were booked under.
     private var runs: [Int] = []
 
-    /// Whether an animator is registered.
-    var isTaken: Bool { engine != nil }
-
     /// The state's count of writes as it was put somewhere at once: until it is written again, nothing is the
     /// animator's to do.
     var putAt: Int?
 
-    /// Registers the engine `id`, declared at `place`; answers why not where another holds the seat.
-    func claim(_ id: Int, at place: String) -> String? {
-        if let engine, engine.id != id {
-            return "A state has one animator: `engine(animating:)` at \(place) was refused, as the one at "
-                + "\(engine.place) animates it already."
-        }
-        engine = (id, place)
-        return nil
+    init(changed: @escaping @MainActor (Int?) -> Void) {
+        self.changed = changed
     }
 
-    /// The engine `id` left with its element: the movements handed to it end `.detached`.
-    func release(_ id: Int) {
-        guard engine?.id == id else { return }
+    /// What views declare for the state came to the engine `id`, or to none: the movements handed to the one
+    /// before end `.detached`, and the state takes its movement over or gives it back.
+    func settle(_ id: Int?) {
+        guard engine != id else { return }
 
-        engine = nil
         end(.detached, afterPresentation: false)
+        (engine, live, putAt) = (id, nil, nil)
+        changed(id)
     }
 
     /// Opens a call and answers its token.
@@ -165,46 +161,59 @@ final class AnimatorSeat {
     }
 }
 
-/// What registers an engine as a state's animator, without the state's type.
+/// An engine declared a state's animator: what it is weighed by with the laws declared for the state, and its
+/// frame as the engine it is armed as.
+/// Design: docs/design/core/journeys.md#an-engine-that-animates
 @MainActor
-struct AnimatorClaim {
-    /// Registers the engine under `id`, declared at the place named; answers why not, or nil.
-    let claim: (_ id: Int, _ place: String) -> String?
+struct AnimatorDeclaration {
+    /// The state it animates, as what views declare for it is keyed, and the state itself, known weakly.
+    let key: MotionLaws.Key
+    weak var owner: (any AnyStateStorage)?
 
-    /// Lets the seat go as the engine `id` leaves.
-    let release: (_ id: Int) -> Void
+    /// Why what it was given takes no animator, said after where it stands; nil where it takes one.
+    var refused: String?
+
+    /// One frame of it, as the engine armed under the number given.
+    let run: @MainActor (Int, EngineCycle) -> EngineAnswer
 }
 
 extension State.Storage where Value: Walked {
-    /// The seat of this state's animator, made as one is first asked for.
+    /// The seat of this state's animator, made as one is first declared.
     var seat: AnimatorSeat {
         if let made = animatorSeat { return made }
 
-        let made = AnimatorSeat()
+        let made = AnimatorSeat { [weak self] id in self?.animatorChanged(to: id) }
         animatorSeat = made
         return made
     }
 
-    /// What claims this state's animator's seat for an engine.
-    var animatorClaim: AnimatorClaim {
-        AnimatorClaim(
-            claim: { [weak self] id, place in
-                guard let self else { return nil }
-                guard law.kind == .custom else {
-                    return "`engine(animating:)` at \(place) was given `\(origin ?? "a state")`, which the host "
-                        + "animates. Declare it `@State(animatedBy: .engine)`."
-                }
-                return seat.claim(id, at: place)
-            },
-            release: { [weak self] id in self?.animatorSeat?.release(id) })
+    /// The engine that animates this state changed, to `id` or to none. One that came goes on from where the host
+    /// shows the value, as fast as it goes there; one gone leaves whoever still shows the state at its destination,
+    /// and the next destination travels under the state's law.
+    /// Design: docs/design/core/journeys.md#an-engine-that-animates
+    func animatorChanged(to id: Int?) {
+        guard journeyed, var lanes = journeyLanes else { return }
+
+        if id == nil {
+            lanes.value = lanes.destination
+            lanes.velocity = JourneyLanes<Value>.still
+        } else if let shown = shownChannel?.sample, let value = Value(carried: .lanes(shown.value)),
+                  shown.velocity.count == Value.lanes {
+            lanes.value = value
+            lanes.velocity = shown.velocity
+        }
+        lanes.motion = travelling().law
+        lay([.value, .velocity, .motion], of: lanes)
+        askForRender()
     }
 
-    /// One frame of the animator: `run` handed a token good for this call. Where the user asks for less motion the
-    /// value is landed here and the author's arithmetic is not run.
+    /// One frame of the animator armed as the engine `id`: `run` handed a token good for this call. An engine the
+    /// declarations did not settle on stands idle. Where the user asks for less motion the value is landed here
+    /// and the author's arithmetic is not run.
     func animate(
-        _ cycle: EngineCycle, _ run: @MainActor (EngineCycle, EngineMotion<Value>) -> EngineAnswer
+        _ cycle: EngineCycle, as id: Int, _ run: @MainActor (EngineCycle, EngineMotion<Value>) -> EngineAnswer
     ) -> EngineAnswer {
-        guard journeyed, seat.putAt != stamp else { return .wait }
+        guard journeyed, seat.engine == id, seat.putAt != stamp else { return .wait }
 
         let motion = EngineMotion(storage: self, token: seat.open())
         defer { seat.close() }
@@ -228,18 +237,9 @@ extension State.Storage where Value: Walked {
         Renderer.shared.board.offer { [weak image] in image?.took(sample) }
     }
 
-    /// Hands a destination to the engine that animates this state, as `move(to:)` does: written, and the movement
-    /// answered as the engine finishes. With no animator registered the host shows it at once, and says so.
-    func hand(_ target: Value, toTheEngineOn image: HostStorage) -> MotionRun {
-        guard seat.isTaken else {
-            complain("`\(origin ?? "a state")` is animated by an engine - `@State(animatedBy: .engine)` - and no "
-                + "`engine(animating:)` is registered for it: its destination is shown at once.")
-            write(target)
-            askForRender()
-            return MotionRun(ended: .notStarted(.noAnimator))
-        }
-
-        // The destination first: a newer one ends the movements handed over before it.
+    /// Hands a destination to the engine that animates this state, as `move(to:)` does: written - a newer one
+    /// ends the movements handed over before it - and the movement answered as the engine finishes.
+    func handToTheEngine(_ target: Value) -> MotionRun {
         write(target)
         askForRender()
         let run = MotionRun()
@@ -273,11 +273,39 @@ extension State.Storage where Value: Walked {
     }
 }
 
+extension Binding where Value: Walked {
+    /// This binding's state declared animated by an engine running `run`. An engine animates a whole state of its
+    /// own destinations: a part of one, or a conversion's result, is refused where the engine is armed.
+    func animator(
+        _ run: @escaping @MainActor (EngineCycle, EngineMotion<Value>) -> EngineAnswer
+    ) -> AnimatorDeclaration {
+        let (lender, lent) = lends
+        var declared = AnimatorDeclaration(
+            key: MotionLaws.Key(state: ObjectIdentifier(lender), part: nil), owner: lender as? any AnyStateStorage,
+            run: { _, _ in .wait })
+        let name = "`\((lender as? any AnyStateStorage)?.origin ?? "a state")`"
+
+        if lent != nil {
+            declared.refused = "animates a whole state, and was given one part of \(name): it stands idle."
+            return declared
+        }
+
+        let storage = storage
+        if storage.conversion != nil {
+            declared.refused = "animates a whole state, and was given a conversion's result: it stands idle."
+            return declared
+        }
+        _ = storage.seat
+        return AnimatorDeclaration(
+            key: declared.key, owner: storage, run: { id, cycle in storage.animate(cycle, as: id, run) })
+    }
+}
+
 extension ModifiableElement {
     /// The engine that animates a state: on the host's frames it says where
     /// the value stands and how fast it goes, until it finishes.
     ///
-    ///     @State(animatedBy: .engine) private var ball = 0.0
+    ///     @State private var ball = 0.0
     ///
     ///     Rectangle()
     ///         .translationY($ball)
@@ -291,17 +319,23 @@ extension ModifiableElement {
     ///             return .again
     ///         }
     ///
-    /// The state is declared `@State(animatedBy: .engine)`, and has one
-    /// animator: a second one is refused and said. It runs when the
-    /// destination is written, and again each frame it answers `.again`;
-    /// `.wait` waits for the next destination, it does not say the value
-    /// arrived - `finish()` does. Where the user asks for less motion the
-    /// value is put at its destination for it. While its view stands the
-    /// engine is a consumer of the state's channel; leaving, it ends the
-    /// movements handed to it `.detached`.
+    /// While its view stands the engine is what moves the state: a
+    /// destination written is its to walk to, and the host shows each
+    /// frame it says. It runs when the destination is written, and again
+    /// each frame it answers `.again`; `.wait` waits for the next
+    /// destination, it does not say the value arrived - `finish()` does.
+    /// Where the user asks for less motion the value is put at its
+    /// destination for it.
+    ///
+    /// A state has one animator, and beside it no `.motionLaw(_:for:)`:
+    /// while two stand, none animates - the state's writes land at once, a
+    /// movement of it is refused, and both places are said. Its view gone,
+    /// the movements handed to it end `.detached`, whoever still shows the
+    /// state stands at its destination, and the next one travels under the
+    /// state's law.
     ///
     /// - Parameters:
-    ///   - state: the state it animates, `$x`.
+    ///   - state: the state it animates, `$x` - a whole state.
     ///   - priority: where it comes among the animators, ascending. 0 unless said.
     ///   - run: one frame, handed the instant and the movement.
     public func engine<Value: Walked>(
@@ -309,13 +343,18 @@ extension ModifiableElement {
         priority: Double = 0,
         _ run: @escaping @MainActor (EngineCycle, EngineMotion<Value>) -> EngineAnswer
     ) -> Modified {
+        let animator = state.animator(run)
+        guard animator.refused == nil else {
+            return modified {
+                $0.engines.append(EngineDeclaration(follows: [], animates: animator, priority: priority, run: { _ in .wait }))
+            }
+        }
+
         let storage = state.storage
         let consumer = JourneyConsumer(of: state.journey)
-
         return modified {
             $0.engines.append(EngineDeclaration(
-                follows: [storage], consumes: [consumer], animates: storage.animatorClaim, priority: priority,
-                run: { cycle in storage.animate(cycle, run) }))
+                follows: [storage], consumes: [consumer], animates: animator, priority: priority, run: { _ in .wait }))
         }
     }
 }

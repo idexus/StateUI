@@ -417,7 +417,7 @@ private final class Model {
     @State var echo = 1.0
     @State var alone = 3.0
 
-    @State(animatedBy: .engine) var chased = 0.0
+    @State var chased = 0.0
     @State var ping = 0.0
     @State var pong = 0.0
     @State var tick = 0.0
