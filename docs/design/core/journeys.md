@@ -195,11 +195,19 @@ frame's `time`.
                       property shows the state
   no run              until every state named has a sample
   one frame           every sample of a run carries the run's own instant, the one
-                      that stood still too
-  one set a frame     a state another engine wrote on this frame has its sample of
-                      the frame still to come: the engine waits for the host's answer
-                      and runs in the round after it, handed the whole set once -
-                      where the engine that writes says the lower priority
+                      that stood still too - and so does one read inside the run,
+                      `$x.journey.sample`: a cycle's instant is the latest frame's
+                      this side heard of, a report's or its own
+  one set a frame     a number another engine wrote on this cycle - where it is
+                      going, or where it stands, put there at once - has its sample
+                      of the frame still to come (`HostStorage.awaited`, by axis):
+                      the run is put off, not made, and comes in the round after
+                      the host's answer, handed the whole set once - where the
+                      engine that writes says the lower priority
+  put off             it keeps its clock and its answer: told the time since it
+                      last ran, going on of its own if it was; what is awaited is
+                      forgotten as the next cycle begins, so no answer that never
+                      comes holds it
   a changed sample    its value, its destination or its speed - never time alone,
                       never the engine's own write
   a field of a state  a field that is an axis of its state is that state's lane:
@@ -706,7 +714,10 @@ The conversions whose results live elements wear form a graph
 (`ConversionGraph`, the board's). An element wears a result by a property
 that shows it, and by an engine that consumes its channel - one sampling it
 with no view showing it would otherwise be handed its first destination for
-ever (`EngineSamplingTests`). A conversion is stale when a source's
+ever (`EngineSamplingTests`). The consumer keeps the conversion
+(`JourneyConsumer`): made where the engine is declared,
+`.engine(sampling: $x.convert { … })`, its result has no other holder, and
+the storage knows it weakly. A conversion is stale when a source's
 destination revision moved since it was worked out
 (`AnyStateStorage.targetRevision`: the image's count of changed destination
 lanes, or every write where the value cannot be compared).

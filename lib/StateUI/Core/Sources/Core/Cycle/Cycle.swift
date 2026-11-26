@@ -116,13 +116,16 @@ final class CycleBoard {
         let dirty: UInt64
         let stamp: Int
         let targetRevision: Int
+        let awaited: UInt64
+        let writers: [Int: UInt64]
     }
 
     /// What `storage` holds now, for `restore` to put back.
     func held(_ storage: HostStorage) -> Held {
         Held(
             image: storage.image, pending: storage.pending, pendingMask: storage.pendingMask, dirty: storage.dirty,
-            stamp: storage.stamp, targetRevision: storage.targetRevision)
+            stamp: storage.stamp, targetRevision: storage.targetRevision, awaited: storage.awaited,
+            writers: storage.writers)
     }
 
     /// Puts `storage` back as `held` had it - its image, what waited to be published then and its counts, no
@@ -132,6 +135,7 @@ final class CycleBoard {
         (storage.image, storage.pending) = (held.image, held.pending)
         (storage.pendingMask, storage.dirty) = (held.pendingMask, held.dirty)
         (storage.stamp, storage.targetRevision) = (held.stamp, held.targetRevision)
+        (storage.awaited, storage.writers) = (held.awaited, held.writers)
     }
 
     /// The numbers of the host-carried states written while a presentation change runs its writes; nil while
@@ -165,9 +169,13 @@ final class CycleBoard {
         if cycling {
             let moved = HostStorage.lay(bytes, into: &storage.image)
             storage.dirty |= moved | forced
-            // An engine's write of where a host-walked value is going awaits the host's answer.
-            if running != nil, storage.journeyWidth != nil, !storage.engineAnimates, moved & storage.destinationMask != 0 {
-                storage.writer = running
+            // An engine's write of a host-walked value awaits the host's answer, and is that engine's of the frame.
+            if let engine = FrameArithmetic.engine, let width = storage.journeyWidth, !storage.engineAnimates {
+                let axes = HostSample.axes(of: moved, width: width)
+                if axes != 0 {
+                    storage.awaited |= axes
+                    storage.writers[engine, default: 0] |= axes
+                }
             }
             if moved & storage.targetMask != 0 { storage.targetRevision &+= 1 }
             return
@@ -362,16 +370,19 @@ final class CycleBoard {
     @discardableResult
     func cycle(now instant: Double, reducesMotion: Bool, settling: Bool = false) -> CycleReport {
         var report = CycleReport()
-        let now = max(last, instant)
-        frame(at: now)
+        // One clock: the cycle's instant is the latest frame's this side heard of, a report's or its own.
+        frame(at: max(last, instant))
+        let now = frameTime
         let started = !settling && (count == 0 || now - last > EngineCycle.mostElapsedMilliseconds)
 
         if !settling { count &+= 1 }
         cycling = true
 
         for held in storages {
-            // A frame's own cycle awaits no answer of the frame before.
-            if !settling { held.storage?.writer = nil }
+            // What a cycle awaited the host has answered or will not on this frame; a frame's own cycle begins
+            // with no engine's writes.
+            held.storage?.awaited = 0
+            if !settling { held.storage?.writers = [:] }
             guard let storage = held.storage, let pending = storage.pending else { continue }
 
             storage.image = pending
@@ -417,17 +428,18 @@ final class CycleBoard {
             // Taken out first: the engine may arm or disarm others as it runs.
             let (run, lastRan) = (engines[place].run, engines[place].lastRan)
             let elapsed = min(max(now - lastRan, 0), EngineCycle.mostElapsedMilliseconds)
-            running = id
-            let answer = FrameArithmetic.run(as: .engine) {
+            let answer = FrameArithmetic.run(engine: id) {
                 run(EngineCycle(now: now, elapsed: elapsed, count: count, reducesMotion: reducesMotion))
             }
-            running = nil
+            let waits = putOff
+            putOff = false
 
-            // The engine may have taken its view, and itself, away.
+            // The engine may have taken its view, and itself, away. One put off has not run: it keeps its clock
+            // and its answer, and runs in the round after the host's.
             // Design: docs/design/core/cycle.md#what-wakes-an-engine
-            self.place(of: id).map { engines[$0].ran(at: now, answering: answer) }
+            self.place(of: id).map { waits ? engines[$0].putOff() : engines[$0].ran(at: now, answering: answer) }
 
-            report.ran += 1
+            if waits { report.skipped += 1 } else { report.ran += 1 }
         }
 
         // And what the engines wrote, before it is published.
@@ -452,13 +464,23 @@ final class CycleBoard {
     }
 
     /// The engine running now, by its number; nil between runs.
-    private var running: Int?
+    private var putOff = false
 
-    /// The host answered what the engine `id` wrote to a state: where that state is shown is what the engine
-    /// has seen, so the answer to its own write is no reason for it to run again.
+    /// The engine running waits for the host's answer to what another wrote on this cycle: it has not run.
+    /// Design: docs/design/core/journeys.md#an-engines-samples
+    func putOffRun() {
+        putOff = true
+    }
+
+    /// The host said `storage` anew, `changed` axes of it, by no hand of the user's: an engine that wrote every
+    /// one of those axes on this frame made that sample itself, and has seen it - where it had seen all `before`.
     /// Design: docs/design/core/cycle.md#what-wakes-an-engine
-    func answered(_ id: Int, of watches: [any FollowedState]) {
-        place(of: id).map { engines[$0].noticed(watches) }
+    func answered(_ storage: HostStorage, changed: UInt64, from before: [(watch: any FollowedState, stamp: Int)]) {
+        guard changed != 0 else { return }
+
+        for (id, axes) in storage.writers where changed & ~axes == 0 {
+            place(of: id).map { engines[$0].noticed(before) }
+        }
     }
 
     /// The place in a cycle's order where the animators' samples are published: no engine's number.

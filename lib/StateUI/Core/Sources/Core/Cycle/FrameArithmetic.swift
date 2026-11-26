@@ -22,20 +22,29 @@ enum FrameArithmetic {
     /// What runs now; nil outside any.
     private(set) static var running: Place?
 
+    /// The engine whose run it is, by its number: what a write of a host-walked state is that engine's by.
+    private(set) static var engine: Int?
+
     /// Runs `body` as no arithmetic's: a handler begun while a frame is worked out - an event a view raises as
-    /// it is measured - is a handler still, and commands a channel as any does.
+    /// it is measured - is a handler still, commands a channel as any does and writes as itself.
     static func outside<T>(_ body: () -> T) -> T {
-        let outer = running
-        running = nil
-        defer { running = outer }
-        return body()
+        mark(nil, engine: nil, body)
     }
 
     /// Runs `arithmetic` as `place`'s.
     static func run<T>(as place: Place, _ arithmetic: () -> T) -> T {
-        let outer = running
-        running = place
-        defer { running = outer }
-        return arithmetic()
+        mark(place, engine: nil, arithmetic)
+    }
+
+    /// Runs `arithmetic` as the engine `id`'s.
+    static func run<T>(engine id: Int, _ arithmetic: () -> T) -> T {
+        mark(.engine, engine: id, arithmetic)
+    }
+
+    private static func mark<T>(_ place: Place?, engine id: Int?, _ body: () -> T) -> T {
+        let outer = (running, engine)
+        (running, engine) = (place, id)
+        defer { (running, engine) = outer }
+        return body()
     }
 }

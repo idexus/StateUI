@@ -53,3 +53,25 @@ struct HostSample: Equatable {
             time: .microseconds(Int64((time * 1000).rounded())))
     }
 }
+
+extension HostSample {
+    /// The axes `moved` lanes of a journey `width` wide belong to: a number's value, destination or speed.
+    static func axes(of moved: UInt64, width: Int) -> UInt64 {
+        (0..<width).reduce(into: UInt64(0)) { axes, lane in
+            let lanes = HostStorage.bit(of: lane) | HostStorage.bit(of: width + lane) | HostStorage.bit(of: width * 2 + lane)
+            if moved & lanes != 0 { axes |= HostStorage.bit(of: lane) }
+        }
+    }
+
+    /// The axes on which this sample differs from `before` - every one where there was none, or of another width.
+    func axes(changedFrom before: HostSample?) -> UInt64 {
+        guard let before, before.value.count == value.count else { return ~0 }
+
+        return value.indices.reduce(into: UInt64(0)) { axes, lane in
+            if value[lane] != before.value[lane] || destination[lane] != before.destination[lane]
+                || velocity[lane] != before.velocity[lane] {
+                axes |= HostStorage.bit(of: lane)
+            }
+        }
+    }
+}

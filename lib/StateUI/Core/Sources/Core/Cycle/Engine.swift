@@ -106,9 +106,12 @@ struct JourneyConsumer {
     /// The consumer of `journey`'s channel.
     init<Value: Walked>(of journey: Journey<Value>) {
         let storage = journey.storage
+        // Kept here: the storage knows its conversion weakly, and a result made where its consumer is declared
+        // has no other holder.
+        let made = storage.conversion
         image = { storage.carryAsJourney() }
         laneKind = Value.laneKind
-        conversion = { storage.conversion }
+        conversion = { storage.conversion ?? made }
     }
 }
 
@@ -200,11 +203,17 @@ struct EngineEntry {
         }
     }
 
-    /// Notes where `watches` stand, of those it follows: the host's answer to its own write.
-    mutating func noticed(_ watches: [any FollowedState]) {
-        for watch in watches where follows.contains(where: { $0 === watch }) {
-            seen[ObjectIdentifier(watch)] = watch.stamp
+    /// Notes where the watches stand, of those it follows and had seen as they stood `before`: the host's
+    /// answer to its own write. One it had not seen keeps its reason.
+    mutating func noticed(_ before: [(watch: any FollowedState, stamp: Int)]) {
+        for (watch, stamp) in before where seen[ObjectIdentifier(watch)] == stamp {
+            if follows.contains(where: { $0 === watch }) { seen[ObjectIdentifier(watch)] = watch.stamp }
         }
+    }
+
+    /// It was put off for an answer still to come: asked for again, with the clock and the answer it had.
+    mutating func putOff() {
+        armed = true
     }
 
     /// Notes that it ran at `now` and what it answered, and where everything it

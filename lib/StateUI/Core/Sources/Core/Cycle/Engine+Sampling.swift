@@ -14,8 +14,8 @@ struct SampledState<Value: Walked> {
     /// The host's last word of the channel; nil with none.
     private let said: () -> HostSample?
 
-    /// Whether an engine wrote the state on this frame and the host has yet to answer: its sample of the frame
-    /// is still to come.
+    /// Whether an engine wrote the state - this number of it - on the cycle under way: its sample of the frame
+    /// is the host's answer, still to come.
     /// Design: docs/design/core/journeys.md#an-engines-samples
     private let awaited: () -> Bool
 
@@ -27,7 +27,9 @@ struct SampledState<Value: Walked> {
             watch = lanes
             consumer = axis.consumer
             said = { lanes.sample }
-            awaited = { [weak owner = axis.owner] in owner?.shownChannel?.writer != nil }
+            awaited = { [weak owner = axis.owner] in
+                (owner?.shownChannel?.awaited ?? 0) & HostStorage.bit(of: lane) != 0
+            }
             return
         }
 
@@ -35,20 +37,24 @@ struct SampledState<Value: Walked> {
         watch = storage.presentation
         consumer = JourneyConsumer(of: Journey(of: binding))
         said = { storage.shownChannel?.sample }
-        awaited = { storage.shownChannel?.writer != nil }
+        awaited = { (storage.shownChannel?.awaited ?? 0) != 0 }
     }
 
     /// The frame's sample, thrown for where the channel has said nothing yet - or has yet to answer what an
-    /// engine wrote on this frame: the engine runs in the round after the answer, handed one set of the frame.
+    /// engine wrote on this cycle: the engine runs in the round after the answer, handed one set of the frame.
     func taken(at time: Double) throws(Unsampled) -> MotionSample<Value> {
-        guard !awaited(), let sample = said()?.motion(Value.self, at: time) else { throw Unsampled() }
+        guard let sample = said()?.motion(Value.self, at: time) else { throw .silent }
+        guard !awaited() else { throw .awaited }
 
         return sample
     }
 }
 
-/// A state an engine samples has no word of its channel yet.
-struct Unsampled: Error {}
+/// Why a state an engine samples has no sample of the frame: its channel has said nothing yet, or its answer to
+/// a write of this cycle is still to come.
+enum Unsampled: Error {
+    case silent, awaited
+}
 
 extension ModifiableElement {
     /// Arithmetic the host runs before it shows a frame, handed where each
@@ -100,6 +106,10 @@ extension ModifiableElement {
             let time = cycle.now
             do {
                 return run(cycle, try head.taken(at: time), repeat try (each rest).taken(at: time))
+            } catch Unsampled.awaited {
+                // Awaiting an answer, the run is put off, not made: it keeps its clock and what it answered.
+                Renderer.shared.board.putOffRun()
+                return .wait
             } catch {
                 return .wait
             }

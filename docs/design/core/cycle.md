@@ -241,13 +241,29 @@ is of one frame.
 An engine's own write to a state it follows is no reason either: where
 everything it follows stands is noted after the run (`ran(at:answering:)`), so
 what it changed itself is what it has already seen. The same holds for a
-state it samples, whose sample is the host's word and comes after the run:
-the board notes which engine wrote a carried state in a cycle
-(`HostStorage.writer`), and the host's answer to that write is noted as seen
-for that engine alone (`CycleBoard.answered`) - another engine sampling the
-state is stirred by it, and so is the writer by any later frame of the
-movement its write began. A render that describes the
-view again arms the engine once with the new closure (`rearm`).
+state it samples, whose sample is the host's word and comes after the run.
+The image keeps, for the frame, which axes of a host-walked state each engine
+wrote (`HostStorage.writers`, by the engine whose run it is,
+`FrameArithmetic.engine`). A sample the host says anew is that engine's own
+making where every axis that changed is one the engine wrote
+(`CycleBoard.answered`): it is noted as seen for that engine alone, whichever
+report of the frame it is - a movement ended first and the one begun after
+are both answers to the write that sent the state elsewhere.
+
+```text
+  another's axis     an answer that also carries an axis another engine wrote is
+                     no echo of either: both are stirred
+  the user's hand    said by the user, a report is nobody's echo
+  not yet seen       an engine that had not seen the sample before the answer
+                     keeps its reason: the answer hides nothing older
+  a handler          begun inside an engine's run it writes as itself
+  the next frame     an ordinary cycle forgets the frame's writers: a later
+                     frame of the movement a write began stirs its writer too
+  taken back         a way back refused puts the image back with what it kept
+```
+
+A render that describes the view again arms the engine once with the new
+closure (`rearm`).
 
 ```text
   stamp      every write of the state counts, this side's and the host's, equal

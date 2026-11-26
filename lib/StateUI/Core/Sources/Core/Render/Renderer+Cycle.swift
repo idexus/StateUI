@@ -136,12 +136,12 @@ extension Renderer {
         // The channel's own word of this frame, whole - what a sample is, whatever this side wrote since.
         // Design: docs/design/core/journeys.md#the-sample
         board.frame(at: time)
-        storage.took(HostSample(value: journey.value, destination: journey.destination, velocity: journey.velocity))
+        let said = HostSample(value: journey.value, destination: journey.destination, velocity: journey.velocity)
+        let (before, echoes) = (storage.sample, origin != .user && !storage.writers.isEmpty)
+        let stamps = echoes ? (storage.watches?() ?? []).map { (watch: $0, stamp: $0.stamp) } : []
+        storage.took(said)
         // The answer to an engine's own write is the sample that engine made.
-        if let writer = storage.writer {
-            storage.writer = nil
-            board.answered(writer, of: storage.watches?() ?? [])
-        }
+        if echoes { board.answered(storage, changed: said.axes(changedFrom: before), from: stamps) }
         storage.told?(laid, origin)
         return true
     }
