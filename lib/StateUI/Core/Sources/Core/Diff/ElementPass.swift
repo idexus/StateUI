@@ -42,6 +42,10 @@ final class ElementPass {
 
     var expanded: Node?
 
+    /// The element as its views made it, before its content is made: what it is described again from where what
+    /// it alone reads moves - a state's own, or what its control states follow.
+    var madeByViews: Node?
+
     var refused = false
 
     var ownReads: Set<ObjectIdentifier> = []

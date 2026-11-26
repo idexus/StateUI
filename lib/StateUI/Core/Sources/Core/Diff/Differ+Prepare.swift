@@ -112,6 +112,7 @@ extension Differ {
         if let controlInput {
             (pass.controlState, heard) = resolveControlStates(
                 &node, input: controlInput, previous: rendered?.controlState, reads: &pass.reads)
+            if pass.expanded == nil { pass.expanded = pass.madeByViews }
 
             if pass.placeholder == nil {
                 pass.placeholder = pass.authored

@@ -490,6 +490,13 @@ states or wears a themed value: then it keeps its authored node, so the clean
 walk can resolve them again ([themes](#themes)). Its properties were computed
 by an ancestor's closure, and a change to them starts at that ancestor.
 
+An element a composed view returns keeps the node its views made where it
+reads something itself: a state it was handed, or what its control states
+follow - the user's press, the pointer, a bound enablement - whether the
+states are its own or its style's, known once the style is applied. A change
+of those starts at the element, and the view that returned it is not built:
+a press or a bound `isEnabled` handed on describes the control alone.
+
 ## Containers run their own content
 
 A container's content is a deferred `producer` rather than built children. The

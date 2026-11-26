@@ -373,6 +373,67 @@ final class ControlStateTests: XCTestCase {
                        "a write to the state bound now")
     }
 
+    // MARK: - What a state's change builds
+
+    /// A PRESS BUILDS NO BODY: the view that returned the button reads nothing the press moves, so a press and its
+    /// release describe the button alone - not its body, not the page around it, not the content a stack in it runs.
+    func testAPressBuildsNoBodyAroundTheButton() throws {
+        Builds.reset()
+        let renders = Renders()
+        let page = renders.render(stack([Badge().node, BareBadge().node, Sibling().node], id: "root"))
+        XCTAssertEqual(Builds.counts, Builds.Counts(badge: 2, content: 1, sibling: 1))
+
+        let buttons = page.subtree.filter { $0.type == .button }
+        XCTAssertEqual(buttons.count, 2)
+        for button in buttons {
+            Renderer.shared.clearInvalidation()
+            XCTAssertTrue(renders.fire(button.events?["pressed"] ?? -1))
+            let pressed = renders.revisit(changed: Renderer.shared.pendingChanges)
+            XCTAssertEqual(pressed.subtree.first { $0.props["opacity"] != nil }?.id, button.id, "the press shows")
+            Renderer.shared.clearInvalidation()
+            XCTAssertTrue(renders.fire(button.events?["released"] ?? -1))
+            _ = renders.revisit(changed: Renderer.shared.pendingChanges)
+        }
+
+        XCTAssertEqual(Builds.counts, Builds.Counts(badge: 2, content: 1, sibling: 1), "a body was built for a press")
+    }
+
+    /// A PRESS ON A BUTTON WHOSE STYLE ALONE GIVES IT A PRESSED LOOK BUILDS NO BODY either: the states a style
+    /// gives are known only as the style is applied, and the button is described again from itself all the same.
+    func testAPressOnAStylesStateBuildsNoBody() throws {
+        Builds.reset()
+        let sheet = StyleSheet { Style<Button>().controlState(.pressed) { $0.opacity(0.5) } }
+        let renders = Renders()
+        let page = renders.render(stack([PlainBadge().node, Sibling().node], id: "root"), styles: sheet)
+        let button = try XCTUnwrap(page.first(.button))
+
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(button.events?["pressed"] ?? -1))
+        let pressed = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(pressed.first(.button)?.props["opacity"], .number(0.5), "the style's press shows")
+
+        XCTAssertEqual(Builds.counts, Builds.Counts(badge: 1, content: 0, sibling: 1), "a body was built for a press")
+    }
+
+    /// A BOUND ENABLEMENT'S WRITE BUILDS NO BODY that only handed the binding on: the button is described again
+    /// in its disabled look, and the view that returned it is not built.
+    func testABoundEnablementsWriteBuildsNoBodyThatHandedItOn() throws {
+        Builds.reset()
+        let enabled = State(wrappedValue: true)
+        let renders = Renders()
+        _ = renders.render(stack([Gate(enabled: enabled.projectedValue).node, Sibling().node], id: "root"))
+        XCTAssertEqual(Builds.counts, Builds.Counts(badge: 1, content: 0, sibling: 1))
+
+        Renderer.shared.clearInvalidation()
+        enabled.wrappedValue = false
+        let off = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(off.first(.button)?.props["opacity"], .number(0.5), "the disabled look shows")
+        enabled.wrappedValue = true
+        _ = renders.revisit(changed: Renderer.shared.pendingChanges)
+
+        XCTAssertEqual(Builds.counts, Builds.Counts(badge: 1, content: 0, sibling: 1), "a body was built for a write")
+    }
+
     /// A control with no state that follows its enablement reads nothing of a bound one: a write to it is the
     /// host's alone, and nothing is described again.
     func testABoundEnablementNoStateFollowsIsReadByNobody() {
@@ -399,5 +460,64 @@ private struct Branch: View {
 private struct LockedRow: View {
     var body: some View {
         Button("Save").controlState(.disabled) { $0.background(.gray) }.id("c")
+    }
+}
+
+/// How many times each view of the build trials was built.
+@MainActor
+private enum Builds {
+    struct Counts: Equatable {
+        var badge = 0
+        var content = 0
+        var sibling = 0
+    }
+
+    static var counts = Counts()
+
+    static func reset() { counts = Counts() }
+}
+
+/// A view that returns a stack holding a button with a pressed look, and reads nothing.
+private struct Badge: View {
+    var body: some View {
+        let _ = Builds.counts.badge += 1
+        VStack {
+            let _ = Builds.counts.content += 1
+            Button("Save").controlState(.pressed) { $0.opacity(0.5) }.id("c")
+        }
+    }
+}
+
+/// A view that returns a button with a pressed look as its own root, and reads nothing.
+private struct BareBadge: View {
+    var body: some View {
+        let _ = Builds.counts.badge += 1
+        Button("Open").controlState(.pressed) { $0.opacity(0.5) }.id("bare")
+    }
+}
+
+/// A view that returns a button saying nothing of its states - its style says them - and reads nothing.
+private struct PlainBadge: View {
+    var body: some View {
+        let _ = Builds.counts.badge += 1
+        Button("Plain").id("plain")
+    }
+}
+
+/// A view that hands its button a binding of its enablement, and reads nothing.
+private struct Gate: View {
+    let enabled: Binding<Bool>
+
+    var body: some View {
+        let _ = Builds.counts.badge += 1
+        Button("Save").isEnabled(enabled).controlState(.disabled) { $0.opacity(0.5) }.id("c")
+    }
+}
+
+/// A view beside them.
+private struct Sibling: View {
+    var body: some View {
+        let _ = Builds.counts.sibling += 1
+        Text("beside")
     }
 }

@@ -239,9 +239,12 @@ extension Differ {
             break
         }
 
-        // An element under composed views that reads a state itself is described again from here alone.
-        if !pass.views.isEmpty, !node.describedReads.isEmpty {
-            pass.expanded = node
+        // An element under composed views that reads a state itself is described again from here alone; so is
+        // one whose control states follow what the user does, known once its style is applied.
+        // Design: docs/design/core/identity-and-diffing.md#the-clean-walk
+        if !pass.views.isEmpty {
+            pass.madeByViews = node
+            if !node.describedReads.isEmpty { pass.expanded = node }
         }
 
         // What the view says of its page: the page takes it where this is the view it shows, an arrangement standing
