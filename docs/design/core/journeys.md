@@ -530,6 +530,10 @@ way, and the movements handed to it.
   leaving              its movements end `.detached`; whoever still shows the
                        state stands at its destination, and the next one
                        travels under the state's law
+  a disagreement       arising, it ends the animator's movements
+                       `.superseded` and puts the state at its destination
+  one view, two laws   the law written last for a binding takes the place of
+                       the one before it; animators are never one
   a whole state        an engine animates a whole state of its own
                        destinations: one given a part, or a conversion's
                        result, is said and stands idle
