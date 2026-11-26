@@ -428,17 +428,15 @@ enum Listings {
         @State private var volume = 0.2   // printed by this body: a reader
 
         /// The BOTTOM slider's value. Nothing here reads it: it is handed on as
-        /// `$level` - to the slider, and to the caption's engine as its journey -
-        /// and a binding makes no reader.
+        /// `$level` to the slider, and a binding makes no reader.
         ///
-        /// Its JOURNEY is the second half of what this page shows: `level` is
-        /// where the value is GOING and `$level.journey.sample` where it HAS GOT
-        /// TO, so a caption written from the sample counts its way along it
-        /// where one converted from the state would jump to the destination at
-        /// once.
+        /// `level` is where the value is GOING. What the slider SHOWS on its way
+        /// there is read off the slider, `.samples(\.value)`, so a caption written
+        /// from the reading counts its way along it where one converted from the
+        /// state would jump to the destination at once.
         @State private var level = 0.2   // handed on: no reader
 
-        /// What the two captions say, written by their engines and shown by the
+        /// What the two captions say, written by the readings and shown by the
         /// host: no body reads them.
         @State private var levelWords = "level · 20%"
         @State private var countWords = "count · 3"
@@ -478,21 +476,24 @@ enum Listings {
 
                     DebugInfoLabel()
 
-                    // WORDS AN ENGINE WRITES: it follows the journey, so it runs on
-                    // the display's frames as the thumb moves - under the hand or
-                    // sent - reads where the value has got to, and the words keep
-                    // up with the movement and cost no render.
+                    // WORDS A READING WRITES: the text shows a state of its own,
+                    // handed on, so the words keep up with the thumb and cost no
+                    // render.
                     Text($levelWords)
-                        .engine(following: $level.journey) { _ in
-                            guard let sample = $level.journey.sample else { return }
-                            levelWords = "level · \(Int((sample.value * 100).rounded()))%"
-                        }
 
                     // THE SAME DECLARATION as above, and the same spelling: what
                     // differs is that nothing here reads `level` at build.
                     Slider($level)
                         .minimum(0)
                         .maximum(1)
+                        // WHAT THE SLIDER SHOWS, read off it by its key - under the
+                        // hand or sent. Each value comes once the frame showing it
+                        // is shown, and the words are written only where they
+                        // change.
+                        .samples(\.value) { shown in
+                            let next = "level · \(percent(shown))"
+                            if levelWords != next { levelWords = next }
+                        }
 
                     button("Send the bottom one") {
                         // A COMMAND GOES TO THE STATE'S CHANNEL, which is there while
@@ -507,16 +508,16 @@ enum Listings {
                     DebugInfoLabel()
 
                     Text($countWords)
-                        .engine(following: $count.journey) { _ in
-                            guard let sample = $count.journey.sample else { return }
-                            countWords = "count · \(Int(sample.value.rounded()))"
-                        }
 
                     Stepper($count)
                         .minimum(0)
                         .maximum(20)
                         .step(1)
                         .horizontalAlignment(.start)
+                        .samples(\.value) { shown in
+                            let next = "count · \(Int(shown.rounded()))"
+                            if countWords != next { countWords = next }
+                        }
 
                     button("Send the stepper to 12") {
                         try await $count.motionChannel?.move(to: 12, .eased(.milliseconds(800))).result()
