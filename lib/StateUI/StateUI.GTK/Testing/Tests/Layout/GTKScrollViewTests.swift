@@ -109,7 +109,7 @@ final class GTKScrollViewTests: XCTestCase {
 
             clock.now = 16
             host.frame()
-            XCTAssertEqual(offset.projectedValue.channelSample?.value, Point(x: 0, y: 200))
+            XCTAssertEqual(offset.wrappedValue, Point(x: 0, y: 200), "the state takes where the user left it")
 
             clock.now = 100
             host.frame()

@@ -519,6 +519,9 @@ private final class ScrollWheelSpyView: NSScrollView {
 private struct BoundStrip: View {
     @State private var offset = Point.zero
 
+    /// Where the strip stands, read off it.
+    @State private var shown = Point.zero
+
     var body: some View {
         VStack {
             ScrollView {
@@ -527,9 +530,10 @@ private struct BoundStrip: View {
                     .height(2_000)
             }
             .scrollOffset($offset)
+            .samples(\.scrollOffset, into: $shown)
             .height(300)
 
-            Text("\(Int($offset.channelSample?.value.y ?? 0)) down")
+            Text("\(Int(shown.y)) down")
         }
     }
 }

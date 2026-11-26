@@ -14,7 +14,7 @@ final class UIKitScrollViewTests: XCTestCase {
     /// which would pull it back within reach.
     @MainActor
     func testAStretchPastTheEdgeStandsAsTheUserPullsIt() throws {
-        let offset = State(wrappedValue: Point(x: 0, y: 0))
+        let (offset, shown) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: Point(x: 0, y: 0)))
         let host = UIKitRenderer.running {
             VStack {
                 ScrollView {
@@ -24,8 +24,9 @@ final class UIKitScrollViewTests: XCTestCase {
                         .height(3000)
                 }
                     .scrollOffset(offset.projectedValue)
+                    .samples(\.scrollOffset, into: shown.projectedValue)
                     .height(400)
-                Text("\(Int(offset.projectedValue.channelSample?.value.y ?? 0)) down")
+                Text("\(Int(shown.wrappedValue.y)) down")
             }
         }
         defer { host.finish() }
