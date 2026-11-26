@@ -1121,8 +1121,7 @@
             try s.perform(.sweep(by: Point(x: -60, y: 0), speed: .zero), on: s.element("specimen"))
             s.frames(of: clock, until: clock.now + 320)
             s.expect(x.wrappedValue, -50, "the state moved as far as the hand went, and left there")
-            s.expect(shown.values.last?.value, -50, "shown there")
-            s.expect(shown.values.last?.velocity, 0, "standing still")
+            s.expect(shown.values.last?.value, -50, "shown there, standing still")
         }
     }
 

@@ -35,6 +35,22 @@ final class MotionChannelTests: XCTestCase {
 
     private let eased = MotionLaw.eased(.milliseconds(260), curve: .linear)
 
+    /// A STATE SHOWN ONLY AS A PLAIN VALUE HAS NO CHANNEL: a slider's maximum carries the value as it stands, which
+    /// nothing walks, so there is nothing to send a movement through - a derived one's sources untouched - and an
+    /// assignment is the whole of it.
+    func testAStateShownOnlyAsAPlainValueHasNoChannel() {
+        let limit = State(wrappedValue: 0.2)
+        let doubled = limit.projectedValue.convert({ $0 * 2 }, back: { $0 / 2 })
+        Renders().render(stack([
+            Slider(0.5).maximum(limit.projectedValue).node, Slider(0.5).maximum(doubled).node,
+        ], id: "root"))
+
+        XCTAssertTrue(limit.storage.carried, "the host carries it")
+        XCTAssertNil(limit.projectedValue.motionChannel, "but no channel walks it")
+        XCTAssertNil(doubled.motionChannel, "nor the converted one")
+        XCTAssertEqual(limit.wrappedValue, 0.2, "and nothing was written")
+    }
+
     /// A STATE NOTHING SHOWS HAS NO CHANNEL, AND ASKING MAKES NOTHING: no image, no source of a field, no number.
     func testAStateNothingShowsHasNoChannelAndAskingMakesNothing() {
         let apart = Model()
