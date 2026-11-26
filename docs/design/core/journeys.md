@@ -21,7 +21,7 @@ host's animation is fed from, read through `HostBoundary.journey(from:)`:
 ```text
   value        w lanes   where it stands, as the host last said
   destination  w lanes   where it is going: the state's own value
-  velocity     w lanes   per second, lane by lane
+  velocity     w lanes   signed, per second, lane by lane - kept as numbers (a speed)
   law          3 lanes   StateLaw: [kind, millis, curve or damping]
   completion   1 lane    the negative id a waiter is registered under, or 0
   stopped      1 lane    how many times an animation stopped - a counter, so two
@@ -33,6 +33,39 @@ One of these is one state channel on the host however many controls are handed
 `$fade`: each control holds a handle on the one value, written from the same
 lanes on the same frame, so two controls on one state can never stand in two
 places.
+
+## A speed
+
+How fast a value goes is its type's `Walked.Velocity`: signed amounts a
+second, one for each lane, in the lanes' own order.
+
+```text
+  Double                  Double
+  Point, Rect, Insets     themselves: a width shrinking, an edge going in
+  Color                   [Double] - red, green, blue, alpha
+  an application's type   [Double], unless it names another
+```
+
+A speed is no value of the type it is the speed of. A color's channel falls
+at two a second and no color holds a channel below nought, so a color's speed
+is numbers; a rectangle keeps a negative width as it is, so a rectangle's
+speed is a rectangle. `Walked.velocity(lanes:)` and `velocityLanes(_:)` are
+the two ways across, and a type that names no speed of its own has both for
+nothing.
+
+`JourneyLanes.velocity` is therefore the lanes as they lie, never a value: it
+is read from the image and laid back number for number, and where a throw
+reaches (`Journey.reach`) is worked out of the speed the host said
+(`HostSample.velocity`). `EngineMotion.velocity` reads it as the type's
+`Velocity`, and `update(value:velocity:)` takes one - a speed of another
+count than the value's lanes, or of a number that is none, is refused and
+said, and the frame writes nothing.
+
+The trap is the speed read through the value's type: a color made of the
+speed's lanes holds each to a channel's range and its eight bits, and laid in
+the theme in force it is another color again - a channel falling at two stood
+still (`WalkedVelocityTests`). `journey.sample.velocity` is still read so; it
+stands with the journey.
 
 ## A channel's life
 
@@ -422,8 +455,8 @@ handed to it.
                        places, and stands inert
   a token a call       `EngineMotion` is good for the call it is handed to;
                        kept, it writes nothing
-  update               lays where the value stands and its speed, and offers
-                       them as the frame's sample; no destination
+  update               lays where the value stands and its speed (a speed),
+                       and offers them as the frame's sample; no destination
   finish               lays the value on its destination, still, and ends the
                        movements handed over `.reached(.animated)`
   .wait                waits for the next destination; it is no arrival

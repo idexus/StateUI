@@ -118,7 +118,7 @@ final class StandingImageTests: XCTestCase {
 
         XCTAssertEqual(level.wrappedValue, 0.4)
         let lanes = try XCTUnwrap(binding.storage.journeyLanes)
-        XCTAssertEqual([lanes.value, lanes.destination, lanes.velocity], [0.4, 0.4, 0], "landed, still")
+        XCTAssertEqual([lanes.value, lanes.destination] + lanes.velocity, [0.4, 0.4, 0], "landed, still")
 
         binding.storage.refuses = { $0 > 1 ? "A level goes no further than one." : nil }
         moved(limit, to: 2)

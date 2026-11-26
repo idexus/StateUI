@@ -384,8 +384,10 @@ act and raises an event.
 A state the host carries holds a `StateValue`: a value that lies on the
 state's image and back. An application's own value conforms to `LaneValue`,
 which lies as numbers, one lane each; text is `String`'s alone. `Walked` adds
-nothing but a half way, which a journey needs, so `$temperature.journey`
-exists:
+a half way, which a journey needs, so `$temperature.journey` exists, and a
+speed: its `Velocity` is `[Double]`, one signed number a lane, a second,
+unless the type names another with the two ways across, `velocity(lanes:)`
+and `velocityLanes(_:)`:
 
 ```swift
 public struct Temperature: Walked {

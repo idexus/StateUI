@@ -85,6 +85,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   such a state as `.notStarted(.incompatibleAnimator)`, and `move(to:)` hands the destination to the engine.
   `.engine(following:)` and `.engine(tracking:)` take journeys beside states: a state wakes the engine as it is
   written, a journey on every frame its sample moves.
+  The speed an engine reads and gives is its value's `Velocity`, a type `Walked` names: signed amounts a second,
+  one for each lane. A number's is a `Double`, a point's a `Point`, a rectangle's a `Rect` and insets' are `Insets`;
+  a color's is `[Double]` - red, green, blue, alpha, so `[2, -2, 0, 0]` - where `journey.velocity` was a `Color`,
+  which holds no channel below nought and read a falling one back standing still. An application's own `Walked`
+  type has `[Double]` too unless it names another with `velocity(lanes:)` and `velocityLanes(_:)`. A speed of
+  another count than the value's lanes, or of a number that is none, is refused and said.
 - **A spring's numbers are held alike wherever one runs.** A motion's and a layout body's spring take the same
   floors - a response to the millisecond and at least 1, a damping of at least 0.05 - so a layout body's damping
   below 0.05 is 0.05, as a motion's always was.

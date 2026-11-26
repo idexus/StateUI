@@ -391,7 +391,7 @@ final class ObservedPartTests: XCTestCase {
         player.wrappedValue = Player(progress: 0.6)
         XCTAssertEqual(run.outcome, .detached, "the movement was the old model's")
         XCTAssertEqual(journey(ties.slider)?.value, 0.6, "the new model's progress, at once")
-        XCTAssertEqual(journey(ties.slider)?.velocity, 0)
+        XCTAssertEqual(journey(ties.slider)?.velocity, [0])
     }
 
     /// A SETTER THAT PUTS ANOTHER MODEL IN ITS OWN PLACE: what was written to the old model ends detached and the

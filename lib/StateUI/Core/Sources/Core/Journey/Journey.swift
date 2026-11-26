@@ -244,17 +244,16 @@ public struct Journey<Value: Walked> {
     /// - Returns: where it would come to rest.
     /// Design: docs/design/types/motion.md#where-a-throw-reaches
     public func reach(_ motion: MotionLaw) -> Value? {
-        guard let sample else { return nil }
+        // The speed as the host said it, lane by lane: read through the value's type, a color's would be clipped.
+        guard let sample, let speed = storage.shownChannel?.sample?.velocity else { return nil }
 
-        return reach(motion, from: sample.value, at: sample.velocity)
+        return reach(motion, from: sample.value, at: speed)
     }
 
-    /// Where `motion` alone carries a value standing at `at`, going at `velocity`.
-    func reach(_ motion: MotionLaw, from at: Value, at velocity: Value) -> Value {
+    /// Where `motion` alone carries a value standing at `at`, its lanes going at `speed`.
+    func reach(_ motion: MotionLaw, from at: Value, at speed: [Double]) -> Value {
         let law = motion.kind == .inherited ? storage.travelling().law : motion
-        guard case .lanes(let from) = at.carried(in: .current), case .lanes(let speed) = velocity.carried(in: .current),
-              from.count == speed.count
-        else { return at }
+        guard case .lanes(let from) = at.carried(in: .current), from.count == speed.count else { return at }
 
         let reached = zip(from, speed).map { $0 + HostMotionLaw.carried($1, under: law) }
         return Value(carried: .lanes(reached)) ?? at

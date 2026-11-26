@@ -11,8 +11,9 @@ struct JourneyLanes<Value: Walked>: StateValue {
     /// Where it is going - the state's own value.
     var destination: Value
 
-    /// How fast it is going, per second, lane by lane.
-    var velocity: Value
+    /// How fast it is going: one signed number a lane, a second - the lanes as they lie, read through no value.
+    /// Design: docs/design/core/journeys.md#a-speed
+    var velocity: [Double]
 
     /// The law an animation runs under (`StateLaw`).
     var motion: MotionLaw
@@ -32,14 +33,12 @@ struct JourneyLanes<Value: Walked>: StateValue {
         self.motion = motion
     }
 
-    /// A value of this type at nought - a speed before anything moved.
-    static var still: Value {
-        Value(carried: .lanes(Array(repeating: 0, count: max(Value.lanes, 0)))) ?? value0
-    }
+    /// Every lane at nought - a speed before anything moved.
+    static var still: [Double] { Array(repeating: 0, count: max(Value.lanes, 0)) }
 
-    /// The stand-in for text, which has no numbers; nothing reads it.
-    private static var value0: Value {
-        Value(carried: .string(""))!
+    /// Brings `lanes` of the speed to rest.
+    mutating func rest(_ lanes: [Int]) {
+        for lane in lanes where velocity.indices.contains(lane) { velocity[lane] = 0 }
     }
 
     /// Every lane: value, destination, velocity, law, waiter, stops - a value that
@@ -55,13 +54,12 @@ struct JourneyLanes<Value: Walked>: StateValue {
         let width = Value.lanes
 
         guard let value = Value(carried: .lanes(Array(lanes[0..<width]))),
-              let destination = Value(carried: .lanes(Array(lanes[width..<(width * 2)]))),
-              let velocity = Value(carried: .lanes(Array(lanes[(width * 2)..<(width * 3)])))
+              let destination = Value(carried: .lanes(Array(lanes[width..<(width * 2)])))
         else { return nil }
 
         self.value = value
         self.destination = destination
-        self.velocity = velocity
+        self.velocity = Array(lanes[(width * 2)..<(width * 3)])
         self.motion = StateLaw.motion(of: Array(lanes[(width * 3)..<(width * 3 + StateLaw.lanes)]))
         self.completion = lanes[width * 3 + StateLaw.lanes]
         self.stopped = lanes[width * 3 + StateLaw.lanes + 1]
@@ -121,7 +119,7 @@ extension JourneyLanes: ThemeWearing {
         .lanes(
             JourneyLanes.numbers(of: value, in: theme)
                 + JourneyLanes.numbers(of: destination, in: theme)
-                + JourneyLanes.numbers(of: velocity, in: theme)
+                + velocity
                 + StateLaw.lanes(of: motion)
                 + [completion, stopped])
     }

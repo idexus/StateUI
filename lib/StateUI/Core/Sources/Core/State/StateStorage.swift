@@ -504,7 +504,7 @@ extension State.Storage where Value: Walked {
                 known.destination = target
                 if let landing = ruled?.landing, !landing.isEmpty {
                     journey.value = Self.laying(landing, of: target, on: journey.value)
-                    journey.velocity = Self.laying(landing, of: JourneyLanes<Value>.still, on: journey.velocity)
+                    journey.rest(landing)
                     Self.lay([.value, .destination, .velocity] + lawful, of: journey, on: made)
                     return
                 }
@@ -517,7 +517,7 @@ extension State.Storage where Value: Walked {
                 guard Self.lanes(changedFrom: journey.value, to: landed).isEmpty == false else { return }
 
                 journey.value = landed
-                journey.velocity = Self.laying(bound, of: JourneyLanes<Value>.still, on: journey.velocity)
+                journey.rest(bound)
                 Self.lay([.value, .velocity], of: journey, on: made)
             }
             hostSnap = { [weak self] landed in

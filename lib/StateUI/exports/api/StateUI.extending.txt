@@ -1,4 +1,5 @@
 swift.associatedtype ContractMember.Owner: associatedtype Owner : Contract
+swift.associatedtype Walked.Velocity: associatedtype Velocity : Equatable, Sendable = [Double]
 swift.class HostEventSubscription: @MainActor final class HostEventSubscription
 swift.conformance @SwiftArray: StateUI.HostRepresentable where Element : HostRepresentable
 swift.conformance @SwiftBool: StateUI.HostRepresentable
@@ -2673,6 +2674,8 @@ swift.type.method @SwiftDouble.list(from:): static func list(from value: PropVal
 swift.type.method @SwiftDouble.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method @SwiftDouble.propValue(of:): static func propValue(of list: [Double]) -> PropValue
 swift.type.method @SwiftDouble.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method @SwiftDouble.velocity(lanes:): static func velocity(lanes: [Double]) -> Double
+swift.type.method @SwiftDouble.velocityLanes(_:): static func velocityLanes(_ velocity: Double) -> [Double]
 swift.type.method @SwiftInt.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method @SwiftInt.propValue(of:): static func propValue(of list: [Self]) -> PropValue
 swift.type.method @SwiftOptional.list(from:): static func list(from value: PropValue) -> [Self]?
@@ -2715,6 +2718,8 @@ swift.type.method ClockTime.list(from:): static func list(from value: PropValue)
 swift.type.method ClockTime.propValue(of:): static func propValue(of list: [Self]) -> PropValue
 swift.type.method Color.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method Color.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method Color.velocity(lanes:): static func velocity(lanes: [Double]) -> [Double]
+swift.type.method Color.velocityLanes(_:): static func velocityLanes(_ velocity: [Double]) -> [Double]
 swift.type.method ColorScheme.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method ColorScheme.propValue(of:): static func propValue(of list: [Self]) -> PropValue
 swift.type.method ContainerShape.list(from:): static func list(from value: PropValue) -> [Self]?
@@ -2758,6 +2763,8 @@ swift.type.method InputPurpose.list(from:): static func list(from value: PropVal
 swift.type.method InputPurpose.propValue(of:): static func propValue(of list: [Self]) -> PropValue
 swift.type.method Insets.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method Insets.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method Insets.velocity(lanes:): static func velocity(lanes: [Double]) -> Insets
+swift.type.method Insets.velocityLanes(_:): static func velocityLanes(_ velocity: Insets) -> [Double]
 swift.type.method ItemsEntries.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method ItemsEntries.propValue(of:): static func propValue(of list: [Self]) -> PropValue
 swift.type.method ItemsLayout.list(from:): static func list(from value: PropValue) -> [Self]?
@@ -2800,12 +2807,16 @@ swift.type.method Point.list(from:): static func list(from value: PropValue) -> 
 swift.type.method Point.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method Point.propValue(of:): static func propValue(of list: [Point]) -> PropValue
 swift.type.method Point.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method Point.velocity(lanes:): static func velocity(lanes: [Double]) -> Point
+swift.type.method Point.velocityLanes(_:): static func velocityLanes(_ velocity: Point) -> [Double]
 swift.type.method PresentationSample.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method PresentationSample.propValue(of:): static func propValue(of list: [Self]) -> PropValue
 swift.type.method PropValue.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method PropValue.propValue(of:): static func propValue(of list: [Self]) -> PropValue
 swift.type.method Rect.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method Rect.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method Rect.velocity(lanes:): static func velocity(lanes: [Double]) -> Rect
+swift.type.method Rect.velocityLanes(_:): static func velocityLanes(_ velocity: Rect) -> [Double]
 swift.type.method SafeAreaEdges.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method SafeAreaEdges.propValue(of:): static func propValue(of list: [Self]) -> PropValue
 swift.type.method ScrollAnchor.list(from:): static func list(from value: PropValue) -> [Self]?
@@ -2846,6 +2857,10 @@ swift.type.method Transition.list(from:): static func list(from value: PropValue
 swift.type.method Transition.propValue(of:): static func propValue(of list: [Self]) -> PropValue
 swift.type.method ViewTransform.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method ViewTransform.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method Walked.velocity(lanes:): static func velocity(lanes: [Double]) -> Self.Velocity
+swift.type.method Walked.velocity(lanes:): static func velocity(lanes: [Double]) -> [Double]
+swift.type.method Walked.velocityLanes(_:): static func velocityLanes(_ velocity: Self.Velocity) -> [Double]
+swift.type.method Walked.velocityLanes(_:): static func velocityLanes(_ velocity: [Double]) -> [Double]
 swift.type.method WebNavigationKind.list(from:): static func list(from value: PropValue) -> [Self]?
 swift.type.method WebNavigationKind.propValue(of:): static func propValue(of list: [Self]) -> PropValue
 swift.type.method WebNavigationResult.list(from:): static func list(from value: PropValue) -> [Self]?

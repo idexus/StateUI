@@ -854,6 +854,12 @@ struct Ball: View {
 }
 ```
 
+The speed is the value's `Velocity`: signed amounts a second. A number's is
+a number, a point's a point, a rectangle's a rectangle and insets' are
+insets. A color's is four numbers - red, green, blue, alpha, `[Double]` -
+since a channel falling at two a second is no color; `[2, -2, 0, 0]` is a
+color turning red twice over in a second.
+
 A state has one animator. The engine runs when the destination is written
 and again each frame it answers `.again`; `.wait` waits for the next
 destination and is no arrival - `finish()` is what ends a movement awaited

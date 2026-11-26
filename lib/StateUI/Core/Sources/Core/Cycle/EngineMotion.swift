@@ -34,21 +34,35 @@ public struct EngineMotion<Value: Walked> {
     /// Where the value is to go: the state's own value.
     public var destination: Value { storage.journeyLanes?.destination ?? storage.value }
 
-    /// The speed the engine last gave it, per second, lane by lane.
-    public var velocity: Value { storage.journeyLanes?.velocity ?? JourneyLanes<Value>.still }
+    /// The speed the engine last gave it: signed amounts a second, as the value's type says a speed.
+    public var velocity: Value.Velocity {
+        Value.velocity(lanes: storage.journeyLanes?.velocity ?? JourneyLanes<Value>.still)
+    }
 
     /// Puts the value where this frame shows it, at the speed it now has. It
     /// writes no destination. The host shows it on this frame, and whoever
     /// follows the journey reads it as the frame's sample.
     ///
+    /// A speed that is not one finite number for each lane of the value is
+    /// refused and said, and the frame writes nothing.
+    ///
     /// - Parameters:
     ///   - value: where the value stands on this frame.
-    ///   - velocity: how fast it goes, per second.
-    public func update(value: Value, velocity: Value) {
+    ///   - velocity: how fast it goes: signed amounts a second.
+    public func update(value: Value, velocity: Value.Velocity) {
         guard let seat = storage.animatorSeat, seat.admits(token), var lanes = storage.journeyLanes else { return }
 
+        let speed = Value.velocityLanes(velocity)
+        guard speed.count == Value.lanes else {
+            return complain(
+                "An engine gave a speed of \(speed.count) numbers to a value of \(Value.lanes) lanes. Nothing is written.")
+        }
+        guard speed.allSatisfy(\.isFinite) else {
+            return complain("An engine gave a speed that is no number. Nothing is written.")
+        }
+
         lanes.value = value
-        lanes.velocity = velocity
+        lanes.velocity = speed
         storage.lay([.value, .velocity], of: lanes)
         storage.offerSample(of: lanes)
     }
