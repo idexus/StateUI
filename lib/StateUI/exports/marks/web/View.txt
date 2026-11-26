@@ -1,4 +1,4 @@
-# revision 47.1
+# revision 48.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.area: ✅
 Button.dismissed: ✅
@@ -14,6 +14,7 @@ Button.gridColumn: ✅
 Button.gridColumnSpan: ✅
 Button.gridRow: ✅
 Button.gridRowSpan: ✅
+Button.heldChanged: ✅
 Button.horizontalAlignment: ✅
 Button.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Button.isDraggable: ✓ dragAndDrop on Button: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -55,6 +56,7 @@ Canvas.gridColumn: ✅
 Canvas.gridColumnSpan: ✅
 Canvas.gridRow: ✅
 Canvas.gridRowSpan: ✅
+Canvas.heldChanged: ✅
 Canvas.horizontalAlignment: ✅
 Canvas.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Canvas.isDraggable: ✓ dragAndDrop on Canvas: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -96,6 +98,7 @@ Capsule.gridColumn: ✅
 Capsule.gridColumnSpan: ✅
 Capsule.gridRow: ✅
 Capsule.gridRowSpan: ✅
+Capsule.heldChanged: ✅
 Capsule.horizontalAlignment: ✅
 Capsule.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Capsule.isDraggable: ✓ dragAndDrop on Capsule: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -137,6 +140,7 @@ CheckBox.gridColumn: ✅
 CheckBox.gridColumnSpan: ✅
 CheckBox.gridRow: ✅
 CheckBox.gridRowSpan: ✅
+CheckBox.heldChanged: ✅
 CheckBox.horizontalAlignment: ✅
 CheckBox.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 CheckBox.isDraggable: ✓ dragAndDrop on CheckBox: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -178,6 +182,7 @@ ColorPicker.gridColumn: ✅
 ColorPicker.gridColumnSpan: ✅
 ColorPicker.gridRow: ✅
 ColorPicker.gridRowSpan: ✅
+ColorPicker.heldChanged: ✅
 ColorPicker.horizontalAlignment: ✅
 ColorPicker.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 ColorPicker.isDraggable: ✓ dragAndDrop on ColorPicker: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -219,6 +224,7 @@ DatePicker.gridColumn: ✅
 DatePicker.gridColumnSpan: ✅
 DatePicker.gridRow: ✅
 DatePicker.gridRowSpan: ✅
+DatePicker.heldChanged: ✅
 DatePicker.horizontalAlignment: ✅
 DatePicker.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 DatePicker.isDraggable: ✓ dragAndDrop on DatePicker: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -260,6 +266,7 @@ Ellipse.gridColumn: ✅
 Ellipse.gridColumnSpan: ✅
 Ellipse.gridRow: ✅
 Ellipse.gridRowSpan: ✅
+Ellipse.heldChanged: ✅
 Ellipse.horizontalAlignment: ✅
 Ellipse.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Ellipse.isDraggable: ✓ dragAndDrop on Ellipse: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -301,6 +308,7 @@ Fill.gridColumn: ✅
 Fill.gridColumnSpan: ✅
 Fill.gridRow: ✅
 Fill.gridRowSpan: ✅
+Fill.heldChanged: ✅
 Fill.horizontalAlignment: ✅
 Fill.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Fill.isDraggable: ✓ dragAndDrop on Fill: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -342,6 +350,7 @@ Grid.gridColumn: ✅
 Grid.gridColumnSpan: ✅
 Grid.gridRow: ✅
 Grid.gridRowSpan: ✅
+Grid.heldChanged: ✅
 Grid.horizontalAlignment: ✅
 Grid.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Grid.isDraggable: ✓ dragAndDrop on Grid: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -383,6 +392,7 @@ HStack.gridColumn: ✅
 HStack.gridColumnSpan: ✅
 HStack.gridRow: ✅
 HStack.gridRowSpan: ✅
+HStack.heldChanged: ✅
 HStack.horizontalAlignment: ✅
 HStack.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 HStack.isDraggable: ✓ dragAndDrop on HStack: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -424,6 +434,7 @@ Image.gridColumn: ✅
 Image.gridColumnSpan: ✅
 Image.gridRow: ✅
 Image.gridRowSpan: ✅
+Image.heldChanged: ✅
 Image.horizontalAlignment: ✅
 Image.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Image.isDraggable: ✓ dragAndDrop on Image: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -465,6 +476,7 @@ ItemsView.gridColumn: ✅
 ItemsView.gridColumnSpan: ✅
 ItemsView.gridRow: ✅
 ItemsView.gridRowSpan: ✅
+ItemsView.heldChanged: ✅
 ItemsView.horizontalAlignment: ✅
 ItemsView.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 ItemsView.isDraggable: ✓ dragAndDrop on ItemsView: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -506,6 +518,7 @@ Line.gridColumn: ✅
 Line.gridColumnSpan: ✅
 Line.gridRow: ✅
 Line.gridRowSpan: ✅
+Line.heldChanged: ✅
 Line.horizontalAlignment: ✅
 Line.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Line.isDraggable: ✓ dragAndDrop on Line: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -547,6 +560,7 @@ Link.gridColumn: ✅
 Link.gridColumnSpan: ✅
 Link.gridRow: ✅
 Link.gridRowSpan: ✅
+Link.heldChanged: ✅
 Link.horizontalAlignment: ✅
 Link.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Link.isDraggable: ✓ dragAndDrop on Link: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -588,6 +602,7 @@ Map.gridColumn: 🧩
 Map.gridColumnSpan: 🧩
 Map.gridRow: 🧩
 Map.gridRowSpan: 🧩
+Map.heldChanged: 🧩
 Map.horizontalAlignment: 🧩
 Map.interaction: 🧩
 Map.isDraggable: 🧩
@@ -629,6 +644,7 @@ MotionLayout.gridColumn: ✅
 MotionLayout.gridColumnSpan: ✅
 MotionLayout.gridRow: ✅
 MotionLayout.gridRowSpan: ✅
+MotionLayout.heldChanged: ✅
 MotionLayout.horizontalAlignment: ✅
 MotionLayout.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 MotionLayout.isDraggable: ✓ dragAndDrop on MotionLayout: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -670,6 +686,7 @@ Path.gridColumn: ✅
 Path.gridColumnSpan: ✅
 Path.gridRow: ✅
 Path.gridRowSpan: ✅
+Path.heldChanged: ✅
 Path.horizontalAlignment: ✅
 Path.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Path.isDraggable: ✓ dragAndDrop on Path: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -711,6 +728,7 @@ Picker.gridColumn: ✅
 Picker.gridColumnSpan: ✅
 Picker.gridRow: ✅
 Picker.gridRowSpan: ✅
+Picker.heldChanged: waits on Picker.interaction
 Picker.horizontalAlignment: ✅
 Picker.interaction: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
 Picker.isDraggable: ✓ dragAndDrop on Picker: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -752,6 +770,7 @@ Polygon.gridColumn: ✅
 Polygon.gridColumnSpan: ✅
 Polygon.gridRow: ✅
 Polygon.gridRowSpan: ✅
+Polygon.heldChanged: ✅
 Polygon.horizontalAlignment: ✅
 Polygon.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Polygon.isDraggable: ✓ dragAndDrop on Polygon: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -793,6 +812,7 @@ Polyline.gridColumn: ✅
 Polyline.gridColumnSpan: ✅
 Polyline.gridRow: ✅
 Polyline.gridRowSpan: ✅
+Polyline.heldChanged: ✅
 Polyline.horizontalAlignment: ✅
 Polyline.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Polyline.isDraggable: ✓ dragAndDrop on Polyline: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -834,6 +854,7 @@ ProgressBar.gridColumn: ✅
 ProgressBar.gridColumnSpan: ✅
 ProgressBar.gridRow: ✅
 ProgressBar.gridRowSpan: ✅
+ProgressBar.heldChanged: ✅
 ProgressBar.horizontalAlignment: ✅
 ProgressBar.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 ProgressBar.isDraggable: ✓ dragAndDrop on ProgressBar: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -875,6 +896,7 @@ Rectangle.gridColumn: ✅
 Rectangle.gridColumnSpan: ✅
 Rectangle.gridRow: ✅
 Rectangle.gridRowSpan: ✅
+Rectangle.heldChanged: ✅
 Rectangle.horizontalAlignment: ✅
 Rectangle.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Rectangle.isDraggable: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -916,6 +938,7 @@ ScrollView.gridColumn: ✅
 ScrollView.gridColumnSpan: ✅
 ScrollView.gridRow: ✅
 ScrollView.gridRowSpan: ✅
+ScrollView.heldChanged: ✅
 ScrollView.horizontalAlignment: ✅
 ScrollView.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 ScrollView.isDraggable: ✓ dragAndDrop on ScrollView: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -957,6 +980,7 @@ SearchField.gridColumn: ✅
 SearchField.gridColumnSpan: ✅
 SearchField.gridRow: ✅
 SearchField.gridRowSpan: ✅
+SearchField.heldChanged: ✅
 SearchField.horizontalAlignment: ✅
 SearchField.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 SearchField.isDraggable: ✓ dragAndDrop on SearchField: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -998,6 +1022,7 @@ Separator.gridColumn: ✅
 Separator.gridColumnSpan: ✅
 Separator.gridRow: ✅
 Separator.gridRowSpan: ✅
+Separator.heldChanged: ✅
 Separator.horizontalAlignment: ✅
 Separator.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Separator.isDraggable: ✓ dragAndDrop on Separator: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1039,6 +1064,7 @@ Slider.gridColumn: ✅
 Slider.gridColumnSpan: ✅
 Slider.gridRow: ✅
 Slider.gridRowSpan: ✅
+Slider.heldChanged: ✅
 Slider.horizontalAlignment: ✅
 Slider.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Slider.isDraggable: ✓ dragAndDrop on Slider: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1080,6 +1106,7 @@ Space.gridColumn: ✅
 Space.gridColumnSpan: ✅
 Space.gridRow: ✅
 Space.gridRowSpan: ✅
+Space.heldChanged: ✅
 Space.horizontalAlignment: ✅
 Space.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Space.isDraggable: ✓ dragAndDrop on Space: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1121,6 +1148,7 @@ Spinner.gridColumn: ✅
 Spinner.gridColumnSpan: ✅
 Spinner.gridRow: ✅
 Spinner.gridRowSpan: ✅
+Spinner.heldChanged: ✅
 Spinner.horizontalAlignment: ✅
 Spinner.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Spinner.isDraggable: ✓ dragAndDrop on Spinner: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1162,6 +1190,7 @@ Stepper.gridColumn: ✅
 Stepper.gridColumnSpan: ✅
 Stepper.gridRow: ✅
 Stepper.gridRowSpan: ✅
+Stepper.heldChanged: ✅
 Stepper.horizontalAlignment: ✅
 Stepper.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Stepper.isDraggable: ✓ dragAndDrop on Stepper: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1203,6 +1232,7 @@ Switch.gridColumn: ✅
 Switch.gridColumnSpan: ✅
 Switch.gridRow: ✅
 Switch.gridRowSpan: ✅
+Switch.heldChanged: ✅
 Switch.horizontalAlignment: ✅
 Switch.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Switch.isDraggable: ✓ dragAndDrop on Switch: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1244,6 +1274,7 @@ Text.gridColumn: ✅
 Text.gridColumnSpan: ✅
 Text.gridRow: ✅
 Text.gridRowSpan: ✅
+Text.heldChanged: ✅
 Text.horizontalAlignment: ✅
 Text.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Text.isDraggable: ✓ dragAndDrop on Text: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1285,6 +1316,7 @@ TextEditor.gridColumn: ✅
 TextEditor.gridColumnSpan: ✅
 TextEditor.gridRow: ✅
 TextEditor.gridRowSpan: ✅
+TextEditor.heldChanged: ✅
 TextEditor.horizontalAlignment: ✅
 TextEditor.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 TextEditor.isDraggable: ✓ dragAndDrop on TextEditor: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1326,6 +1358,7 @@ TextField.gridColumn: ✅
 TextField.gridColumnSpan: ✅
 TextField.gridRow: ✅
 TextField.gridRowSpan: ✅
+TextField.heldChanged: ✅
 TextField.horizontalAlignment: ✅
 TextField.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 TextField.isDraggable: ✓ dragAndDrop on TextField: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1367,6 +1400,7 @@ TimePicker.gridColumn: ✅
 TimePicker.gridColumnSpan: ✅
 TimePicker.gridRow: ✅
 TimePicker.gridRowSpan: ✅
+TimePicker.heldChanged: ✅
 TimePicker.horizontalAlignment: ✅
 TimePicker.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 TimePicker.isDraggable: ✓ dragAndDrop on TimePicker: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1408,6 +1442,7 @@ VStack.gridColumn: ✅
 VStack.gridColumnSpan: ✅
 VStack.gridRow: ✅
 VStack.gridRowSpan: ✅
+VStack.heldChanged: ✅
 VStack.horizontalAlignment: ✅
 VStack.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 VStack.isDraggable: ✓ dragAndDrop on VStack: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1449,6 +1484,7 @@ WebView.gridColumn: ✅
 WebView.gridColumnSpan: ✅
 WebView.gridRow: ✅
 WebView.gridRowSpan: ✅
+WebView.heldChanged: ✅
 WebView.horizontalAlignment: ✅
 WebView.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 WebView.isDraggable: ✓ dragAndDrop on WebView: the DOM's drag events dispatched by the driver, no drag the browser began
@@ -1490,6 +1526,7 @@ ZStack.gridColumn: ✅
 ZStack.gridColumnSpan: ✅
 ZStack.gridRow: ✅
 ZStack.gridRowSpan: ✅
+ZStack.heldChanged: ✅
 ZStack.horizontalAlignment: ✅
 ZStack.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 ZStack.isDraggable: ✓ dragAndDrop on ZStack: the DOM's drag events dispatched by the driver, no drag the browser began
