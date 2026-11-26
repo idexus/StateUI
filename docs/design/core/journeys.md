@@ -149,7 +149,11 @@ size. It reads samples and writes states; a command sent from it would reach
 a channel the frame is being worked out of, and mix what it read with the
 next movement. So `move` and `stop` throw there, and the refusal is said as
 well: such a closure throws nothing, and behind `try?` a refusal alone would
-pass unseen. A handler commands a channel (`FrameArithmeticTests`).
+pass unseen. A handler commands a channel (`FrameArithmeticTests`). The mark
+is the arithmetic's own run, not whatever happens to be on the stack under
+it: a handler begun meanwhile - an event a view raises as it is measured -
+is begun outside it (`FrameArithmetic.outside`), and a layout's interpolation
+is a `Sendable` value with no road to a channel at all.
 
 The trap is a handle that keeps something alive, or that steers a channel
 opened after it was taken: an application may keep one in a property for as

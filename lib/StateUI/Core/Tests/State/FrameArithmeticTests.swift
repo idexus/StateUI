@@ -39,6 +39,38 @@ final class FrameArithmeticTests: XCTestCase {
         _ = renders
     }
 
+    /// A HANDLER BEGUN WHILE A LAYOUT IS WORKED OUT IS A HANDLER STILL: an event a view raises as it is measured
+    /// starts its handler at once, and that handler commands a channel as any does.
+    func testAHandlerBegunWhileALayoutIsWorkedOutCommandsAChannel() throws {
+        let (phase, shade) = (State(wrappedValue: 0.0), State(wrappedValue: 0.0))
+        var refusals: [String] = []
+        var clicked: Int?
+        let bench = LayoutBench()
+        let renders = Renders()
+        let patch = renders.render(VStack {
+            Rectangle().opacity(shade.projectedValue)
+            Button("go").onClicked {
+                do { _ = try shade.projectedValue.motionChannel?.move(to: 1) } catch { refusals.append("\(error)") }
+            }
+            MotionLayout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, _ in
+                if let handler = clicked {
+                    clicked = nil
+                    _ = renders.fire(handler)
+                }
+                return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+            }
+        }.node)
+        bench.takes(patch)
+        bench.room(100, 100)
+        clicked = try XCTUnwrap(patch.first(.button)?.events?[.clicked])
+        bench.cycle()
+        _ = bench.answer
+
+        XCTAssertNil(clicked, "the handler was begun inside the arithmetic")
+        XCTAssertEqual(refusals, [], "a handler was refused its channel")
+        XCTAssertEqual(shade.wrappedValue, 1)
+    }
+
     /// A LAYOUT'S PLACEMENTS ARE REFUSED IT TOO, asked as the host asks them, outside any cycle.
     func testALayoutsArithmeticCommandsNoChannel() throws {
         let (phase, shade) = (State(wrappedValue: 0.0), State(wrappedValue: 0.0))

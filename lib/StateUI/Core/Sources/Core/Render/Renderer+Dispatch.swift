@@ -47,7 +47,7 @@ extension Renderer {
         // Read now: a handler that suspends keeps the payload it started with.
         let payload = EventBuffer.current
         return HostTeardown.$current.withValue(nil) {
-            HandlerRun.$current.withValue(nil) { registration.start(payload: payload) }
+            HandlerRun.$current.withValue(nil) { FrameArithmetic.outside { registration.start(payload: payload) } }
         }
     }
 

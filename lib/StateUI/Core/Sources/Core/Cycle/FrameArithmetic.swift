@@ -22,6 +22,15 @@ enum FrameArithmetic {
     /// What runs now; nil outside any.
     private(set) static var running: Place?
 
+    /// Runs `body` as no arithmetic's: a handler begun while a frame is worked out - an event a view raises as
+    /// it is measured - is a handler still, and commands a channel as any does.
+    static func outside<T>(_ body: () -> T) -> T {
+        let outer = running
+        running = nil
+        defer { running = outer }
+        return body()
+    }
+
     /// Runs `arithmetic` as `place`'s.
     static func run<T>(as place: Place, _ arithmetic: () -> T) -> T {
         let outer = running
