@@ -120,8 +120,8 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                     // spins back and a late tick catches up in one movement.
                     // The STATE is where the last movement was going, which
                     // is where the hand belongs now, so the arithmetic starts
-                    // from it - never from the journey's value, which is
-                    // wherever the host had got to when this reading came
+                    // from it - never from where the host shows the hand,
+                    // which is wherever it had got to when this reading came
                     // in. All three start as they are sent, and are awaited
                     // after; each is short, because the movement IS the tick.
                     let atSecond = sAngle
@@ -132,20 +132,20 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                     let toMinute = atMinute + (minute - atMinute).forwardTurn
                     let toHour = atHour + (hour - atHour).forwardTurn
 
-                    let s = $sAngle.journey.move(to: toSecond, .eased(.milliseconds(260), curve: .backOut))
-                    let m = $mAngle.journey.move(to: toMinute, .eased(.milliseconds(300)))
-                    let h = $hAngle.journey.move(to: toHour, .eased(.milliseconds(300)))
-                    try await s.result()
-                    try await m.result()
-                    try await h.result()
+                    let s = try $sAngle.motionChannel?.move(to: toSecond, .eased(.milliseconds(260), curve: .backOut))
+                    let m = try $mAngle.motionChannel?.move(to: toMinute, .eased(.milliseconds(300)))
+                    let h = try $hAngle.motionChannel?.move(to: toHour, .eased(.milliseconds(300)))
+                    try await s?.result()
+                    try await m?.result()
+                    try await h?.result()
                 } else {
-                    // The first reading SETS the hands: a snap puts each where
+                    // The first reading SETS the hands: `.none` puts each where
                     // it is and going nowhere, so nothing travels and nothing
                     // is awaited.
                     started = true
-                    $sAngle.journey.snap(to: second)
-                    $mAngle.journey.snap(to: minute)
-                    $hAngle.journey.snap(to: hour)
+                    try $sAngle.motionChannel?.move(to: second, .none)
+                    try $mAngle.motionChannel?.move(to: minute, .none)
+                    try $hAngle.motionChannel?.move(to: hour, .none)
                 }
 
                 // Sleep to the NEXT whole second, not for a fixed while: the
@@ -196,8 +196,8 @@ struct AnalogClockSample: SampleContent, ExampleContent {
             Text("Leaving this page stops the loop, and coming back starts a "
                 + "fresh one. The hands are drawn wherever the angles were left, "
                 + "because the angles are state, and the first reading ASSIGNS "
-                + "the time instead of flying to it - each journey's `value` is "
-                + "written, and the state to match, so nothing travels - and "
+                + "the time instead of flying to it - each hand is put there through "
+                + "its channel with `.none`, the state to match, so nothing travels - and "
                 + "the clock is right at once, with no winding through what "
                 + "passed.")
                 .fontSize(12)

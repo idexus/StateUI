@@ -49,13 +49,11 @@ struct HomePage: View {
 
     /// How tall the run of cards stands, which the engine below answers.
     ///
-    /// A SIZE WORKED OUT FROM A MEASUREMENT DOES NOT TRAVEL, and here that is
-    /// what the WRITE says rather than a word beside it: the engine writes a
-    /// whole journey already standing at its answer, so every write is an
-    /// arrival. Sent as the plain name - which is a set point, and a journey -
-    /// this size would crawl to its answer under the application's motion -
-    /// 200 ms unless said - with everything under the run riding every step of
-    /// it.
+    /// A SIZE WORKED OUT FROM A MEASUREMENT DOES NOT TRAVEL: the page declares
+    /// `.motionLaw(.none, for: $box)`, so every write the engine makes is an
+    /// arrival. Under the application's motion - 200 ms unless said - this size
+    /// would crawl to its answer, with everything under the run riding every
+    /// step of it.
     @State private var box = HomePage.gallery
 
     /// How far the page has come in.
@@ -321,13 +319,9 @@ struct HomePage: View {
             // the state holds what is written beside it, and there is nothing
             // here to work out.
             if room.height > 0 {
-                // A SIZE WORKED OUT FROM A MEASUREMENT DOES NOT TRAVEL, and
-                // `snap(to:)` is the one write that says so - there, going
-                // nowhere, standing still. Written as the plain name, which is
-                // a set point, this number would crawl to its answer under the
-                // application's motion - 200 ms unless said - with everything
-                // under the run riding every step of it.
-                $box.journey.snap(to: Self.fitted(in: room, at: ceiling, stepping: stepping).run)
+                // A SIZE WORKED OUT FROM A MEASUREMENT DOES NOT TRAVEL: the law
+                // declared for `box` below is `.none`, so this write lands.
+                box = Self.fitted(in: room, at: ceiling, stepping: stepping).run
             }
 
             guard phase == .measuring else { return .wait }
@@ -354,7 +348,8 @@ struct HomePage: View {
             // ever put it still.
             guard settled || waited >= Self.patience else { return .again }
 
-            $shown.journey.move(to: 1, .eased(Self.entrance))
+            // Comes in under the entrance's law, declared for `shown` below.
+            shown = 1
             // `phase` is named in no `tracking:`, so writing it wakes
             // nothing and the entrance is over for good - the engine goes on
             // waking for `room`, sizing the run, and answering `.wait` at the
@@ -380,6 +375,8 @@ struct HomePage: View {
         // traveling there would lag the room it was measured in. Reading a
         // frame says nothing of the kind by itself, so the grid says it.
         .motionLaw(.none)
+        .motionLaw(.none, for: $box)
+        .motionLaw(.eased(Self.entrance), for: $shown)
         .opacity($shown)
         // No home button: this is it. The inspector stays, as it does on
         // every page - what each render cost is a question about any of them.

@@ -80,7 +80,7 @@ struct MotionLawSample: SampleContent, ExampleContent {
             HStack {
                 // The law given here is this move's alone...
                 Button("Slow move").onClicked {
-                    $reach.journey.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
+                    try $reach.motionChannel?.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
                 }
                 // ...and a plain write travels on the value's own spring.
                 Button("Back").onClicked { reach = 120 }

@@ -82,7 +82,7 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                         if !finished { playing = false }
                     }
 
-                    try await $breath.journey.move(to: 1, .eased(.milliseconds(200))).result()
+                    try await $breath.motionChannel?.move(to: 1, .eased(.milliseconds(200))).result()
                 }
                 .isEnabled(!playing)
 
@@ -92,12 +92,13 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                     // One stop per state, each leaving the value where it had
                     // got to, so the bars have somewhere honest to come home
                     // from.
-                    $wash.journey.stop()
-                    $breath.journey.stop()
+                    try $wash.motionChannel?.stop()
+                    try $breath.motionChannel?.stop()
 
                     for bar in bars {
-                        bar.journey.stop()
-                        try await bar.journey.move(to: 0, .eased(.milliseconds(120))).result()
+                        guard let channel = bar.motionChannel else { continue }
+                        try channel.stop()
+                        try await channel.move(to: 0, .eased(.milliseconds(120))).result()
                     }
                 }
                 .isEnabled(playing)
@@ -134,8 +135,8 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("Where it is going and where it has got to are two readings: `breath` is "
-                + "0.25 from the moment the movement is sent, while `$breath.journey.sample` "
-                + "says what is on the screen. That is what lets one movement follow another with "
+                + "0.25 from the moment the movement is sent, while a reading of the view, "
+                + "`samples(…)`, says what is on the screen. That is what lets one movement follow another with "
                 + "nothing to put back afterwards.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
@@ -161,11 +162,12 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
         // A movement starts as it is sent and is awaited apart, so both of these
         // are running while the bars below hop. Each is its own value on its own
         // state, and the host carries all three on the same frames.
-        let washing = $wash.journey.move(to:
+        guard let wash = $wash.motionChannel, let breath = $breath.motionChannel else { return false }
+        let washing = try wash.move(to:
             n.isMultiple(of: 2) ? Palette.brand : Palette.accent,
             .eased(.milliseconds(1200), curve: .cubicInOut))
 
-        let breathing = $breath.journey.move(to: 0.25, .eased(.milliseconds(600), curve: .cubicInOut))
+        let breathing = try breath.move(to: 0.25, .eased(.milliseconds(600), curve: .cubicInOut))
 
         // 4 bars x 300ms = the 1200ms the wash takes, so the wave crosses the
         // stage exactly once per color. A hop that did not run to the end is
@@ -174,10 +176,11 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
         var hopped = true
 
         for bar in bars {
-            let up = try await bar.journey.move(to: -26, .eased(.milliseconds(150))).result()
+            guard let channel = bar.motionChannel else { hopped = false; break }
+            let up = try await channel.move(to: -26, .eased(.milliseconds(150))).result()
             guard case .reached = up else { hopped = false; break }
 
-            let down = try await bar.journey.move(to: 0, .eased(.milliseconds(150), curve: .cubicIn)).result()
+            let down = try await channel.move(to: 0, .eased(.milliseconds(150), curve: .cubicIn)).result()
             guard case .reached = down else { hopped = false; break }
         }
 
@@ -187,7 +190,7 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
         let washed = try await washing.result()
         let breathed = try await breathing.result()
 
-        try await $breath.journey.move(to: 1, .eased(.milliseconds(300), curve: .cubicInOut)).result()
+        try await breath.move(to: 1, .eased(.milliseconds(300), curve: .cubicInOut)).result()
 
         guard hopped, case .reached = washed, case .reached = breathed else { return false }
         return true

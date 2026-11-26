@@ -341,8 +341,8 @@ enum Listings {
                         // spins back and a late tick catches up in one movement.
                         // The STATE is where the last movement was going, which
                         // is where the hand belongs now, so the arithmetic starts
-                        // from it - never from the journey's value, which is
-                        // wherever the host had got to when this reading came
+                        // from it - never from where the host shows the hand,
+                        // which is wherever it had got to when this reading came
                         // in. All three start as they are sent, and are awaited
                         // after; each is short, because the movement IS the tick.
                         let atSecond = sAngle
@@ -353,20 +353,20 @@ enum Listings {
                         let toMinute = atMinute + (minute - atMinute).forwardTurn
                         let toHour = atHour + (hour - atHour).forwardTurn
 
-                        let s = $sAngle.journey.move(to: toSecond, .eased(.milliseconds(260), curve: .backOut))
-                        let m = $mAngle.journey.move(to: toMinute, .eased(.milliseconds(300)))
-                        let h = $hAngle.journey.move(to: toHour, .eased(.milliseconds(300)))
-                        try await s.result()
-                        try await m.result()
-                        try await h.result()
+                        let s = try $sAngle.motionChannel?.move(to: toSecond, .eased(.milliseconds(260), curve: .backOut))
+                        let m = try $mAngle.motionChannel?.move(to: toMinute, .eased(.milliseconds(300)))
+                        let h = try $hAngle.motionChannel?.move(to: toHour, .eased(.milliseconds(300)))
+                        try await s?.result()
+                        try await m?.result()
+                        try await h?.result()
                     } else {
-                        // The first reading SETS the hands: a snap puts each where
+                        // The first reading SETS the hands: `.none` puts each where
                         // it is and going nowhere, so nothing travels and nothing
                         // is awaited.
                         started = true
-                        $sAngle.journey.snap(to: second)
-                        $mAngle.journey.snap(to: minute)
-                        $hAngle.journey.snap(to: hour)
+                        try $sAngle.motionChannel?.move(to: second, .none)
+                        try $mAngle.motionChannel?.move(to: minute, .none)
+                        try $hAngle.motionChannel?.move(to: hour, .none)
                     }
 
                     // Sleep to the NEXT whole second, not for a fixed while: the
@@ -638,7 +638,7 @@ enum Listings {
         ///
         /// Each is DRIVEN on the card below - the property is read off the state
         /// on the host's own frames rather than described - so a four-hundred
-        /// millisecond journey costs no renders at all. A card that names none
+        /// millisecond movement costs no renders at all. A card that names none
         /// of them has nothing to move.
         @State private var fade = 1.0
         @State private var shift = 0.0
@@ -649,7 +649,7 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // A curve chosen builds this closure once; the four journeys are
+                // A curve chosen builds this closure once; the four movements are
                 // the host's, so a button pressed builds nothing.
                 DebugInfoLabel()
 
@@ -676,9 +676,10 @@ enum Listings {
                     // where the way out was `.reached`, which is what lets Stop
                     // leave the card where it stood.
                     button("Fade") {
-                        let out = try await $fade.journey.move(to: 0.1, .eased(.milliseconds(400), curve: curve)).result()
+                        guard let channel = $fade.motionChannel else { return }
+                        let out = try await channel.move(to: 0.1, .eased(.milliseconds(400), curve: curve)).result()
                         if case .reached = out {
-                            try await $fade.journey.move(to: 1, .eased(.milliseconds(400), curve: curve)).result()
+                            try await channel.move(to: 1, .eased(.milliseconds(400), curve: curve)).result()
                         }
                     }
 
@@ -687,16 +688,18 @@ enum Listings {
                     // beside this one before either is awaited, so the two land
                     // together.
                     button("Move") {
-                        let out = try await $shift.journey.move(to: 60, .eased(.milliseconds(400), curve: curve)).result()
+                        guard let channel = $shift.motionChannel else { return }
+                        let out = try await channel.move(to: 60, .eased(.milliseconds(400), curve: curve)).result()
                         if case .reached = out {
-                            try await $shift.journey.move(to: 0, .eased(.milliseconds(400), curve: curve)).result()
+                            try await channel.move(to: 0, .eased(.milliseconds(400), curve: curve)).result()
                         }
                     }
 
                     button("Scale") {
-                        let out = try await $scale.journey.move(to: 1.4, .eased(.milliseconds(400), curve: curve)).result()
+                        guard let channel = $scale.motionChannel else { return }
+                        let out = try await channel.move(to: 1.4, .eased(.milliseconds(400), curve: curve)).result()
                         if case .reached = out {
-                            try await $scale.journey.move(to: 1, .eased(.milliseconds(400), curve: curve)).result()
+                            try await channel.move(to: 1, .eased(.milliseconds(400), curve: curve)).result()
                         }
                     }
 
@@ -705,7 +708,7 @@ enum Listings {
                     // headed, which is what makes the next press carry on from
                     // there rather than start over.
                     button("Spin") {
-                        try await $angle.journey.move(to: angle + 360, .eased(.milliseconds(700), curve: curve)).result()
+                        try await $angle.motionChannel?.move(to: angle + 360, .eased(.milliseconds(700), curve: curve)).result()
                     }
                 }
                 .horizontalAlignment(.center)
@@ -714,10 +717,10 @@ enum Listings {
                 // unaffected. Each stop leaves the value where it had got to, so
                 // the card stays exactly where the user saw it stop.
                 button("Stop") {
-                    $fade.journey.stop()
-                    $shift.journey.stop()
-                    $scale.journey.stop()
-                    $angle.journey.stop()
+                    try $fade.motionChannel?.stop()
+                    try $shift.motionChannel?.stop()
+                    try $scale.motionChannel?.stop()
+                    try $angle.motionChannel?.stop()
                 }
                 .horizontalAlignment(.center)
             }
@@ -899,14 +902,14 @@ enum Listings {
                     // it follows the hand; let go high or fast, it flies off and
                     // the app closes - the others close up, the card in front
                     // staying in front.
-                    .onItemDismissed { name in close(name) }
+                    .onItemDismissed { name in try close(name) }
                 }
                 .gridRow(0)
                 .clipsContent(true)
 
                 Button("Open all again").onClicked {
                     apps = Self.all
-                    $turn.journey.snap(to: 2)
+                    try put(2)
                 }
                 .horizontalAlignment(.center)
                 .gridRow(1)
@@ -917,15 +920,21 @@ enum Listings {
         /// The app `name` closed: the others close up; one before the card in front keeps
         /// that card in front, and where the last closes, the parameters travel
         /// to the one before.
-        private func close(_ name: String) {
+        private func close(_ name: String) throws {
             guard let leaving = apps.firstIndex(where: { $0.name == name }) else { return }
             let front = min(max(Int(turn.rounded()), 0), apps.count - 1)
             apps.remove(at: leaving)
             if leaving < front {
-                $turn.journey.snap(to: Double(front - 1))
+                try put(Double(front - 1))
             } else if front > apps.count - 1 {
-                $turn.journey.move(to: Double(max(apps.count - 1, 0)))
+                turn = Double(max(apps.count - 1, 0))
             }
+        }
+
+        /// The run put at `place` at once: through its channel where the cards show it, else written.
+        private func put(_ place: Double) throws {
+            guard let channel = $turn.motionChannel else { return turn = place }
+            try channel.move(to: place, .none)
         }
 
         /// A card's size in `room`, and where its left edge stands `step` from
@@ -2125,7 +2134,7 @@ enum Listings {
 
                     // THE FRONT CARD LEAVES: at once, the others closing up, and
                     // the card behind it comes to the front.
-                    Button("Remove").onClicked { remove(cards[front].name) }
+                    Button("Remove").onClicked { try remove(cards[front].name) }
                 }
                 .horizontalAlignment(.center)
                 .gridRow(1)
@@ -2169,14 +2178,17 @@ enum Listings {
         /// The card `name` leaves the deck, the others closing up: one before the front
         /// card keeps that card in front; the front card's place goes to the one
         /// behind it - where it was the last, the parameters travel to the one before.
-        private func remove(_ name: String) {
+        private func remove(_ name: String) throws {
             guard cards.count > 1, let leaving = cards.firstIndex(where: { $0.name == name }) else { return }
             let shown = front
             cards.remove(at: leaving)
             if leaving < shown {
-                $turn.journey.snap(to: Double(shown - 1))
+                // The card in front stays in front: the run is put a card back at once.
+                let place = Double(shown - 1)
+                guard let channel = $turn.motionChannel else { return turn = place }
+                try channel.move(to: place, .none)
             } else {
-                $turn.journey.move(to: Double(min(shown, cards.count - 1)))
+                turn = Double(min(shown, cards.count - 1))
             }
         }
 
@@ -2206,7 +2218,7 @@ enum Listings {
             // A CARD PULLED UP is the hand's alone - each face says its own drag:
             // let go far enough, it flies out of the deck and leaves it; short
             // of that, it goes back.
-            .onItemDismissed { name in remove(name) }
+            .onItemDismissed { name in try remove(name) }
             // THE TURN'S OWN MOTION, `@State(motion:)`, DRIVES MOVING BETWEEN CARDS;
             // `.layoutBodies` THE CARDS reaching their new places after a card
             // joins, leaves or the order changes.
@@ -2553,7 +2565,7 @@ enum Listings {
                         .transitionID(card.name)
                         // Slow enough to see the way.
                         .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
-                        .onPanUpdated { pan in pulled(pan) }
+                        .onPanUpdated { pan in try pulled(pan) }
 
                     // ITS NAME comes in as the card grows; going back, it stays
                     // where it stands and fades as the card leaves.
@@ -2572,15 +2584,15 @@ enum Listings {
 
             /// The hand on the detail: a short spring a step behind it, still
             /// moving at the hand's speed as the hand lets go.
-            private func pulled(_ pan: PanUpdate) {
+            private func pulled(_ pan: PanUpdate) throws {
                 let following = MotionLaw.spring(response: .milliseconds(80), damping: 1)
                 switch pan.phase {
                 case .began:
                     break
                 case .changed:
                     let pull = max(pan.total.y, 0)
-                    $down.journey.move(to: pull, following)
-                    $size.journey.move(to: max(0.5, 1 - pull / 600), following)
+                    try $down.motionChannel?.move(to: pull, following)
+                    try $size.motionChannel?.move(to: max(0.5, 1 - pull / 600), following)
                 case .ended where pan.total.y > 120 || pan.velocity.y > 800:
                     close()
                 default:
@@ -2611,7 +2623,7 @@ enum Listings {
             let shown = min(max(Int(turn.rounded()), 0), cards.count - 1)
             cards.remove(at: leaving)
             closed.append(card)
-            $turn.journey.move(to: Double(min(leaving < shown ? shown - 1 : shown, cards.count - 1)))
+            turn = Double(min(leaving < shown ? shown - 1 : shown, cards.count - 1))
         }
 
         /// The card `card` back on the board, where it stood among the cards still on it.
@@ -2789,7 +2801,7 @@ enum Listings {
                             if !finished { playing = false }
                         }
 
-                        try await $breath.journey.move(to: 1, .eased(.milliseconds(200))).result()
+                        try await $breath.motionChannel?.move(to: 1, .eased(.milliseconds(200))).result()
                     }
                     .isEnabled(!playing)
 
@@ -2799,12 +2811,13 @@ enum Listings {
                         // One stop per state, each leaving the value where it had
                         // got to, so the bars have somewhere honest to come home
                         // from.
-                        $wash.journey.stop()
-                        $breath.journey.stop()
+                        try $wash.motionChannel?.stop()
+                        try $breath.motionChannel?.stop()
 
                         for bar in bars {
-                            bar.journey.stop()
-                            try await bar.journey.move(to: 0, .eased(.milliseconds(120))).result()
+                            guard let channel = bar.motionChannel else { continue }
+                            try channel.stop()
+                            try await channel.move(to: 0, .eased(.milliseconds(120))).result()
                         }
                     }
                     .isEnabled(playing)
@@ -2825,11 +2838,12 @@ enum Listings {
             // A movement starts as it is sent and is awaited apart, so both of these
             // are running while the bars below hop. Each is its own value on its own
             // state, and the host carries all three on the same frames.
-            let washing = $wash.journey.move(to:
+            guard let wash = $wash.motionChannel, let breath = $breath.motionChannel else { return false }
+            let washing = try wash.move(to:
                 n.isMultiple(of: 2) ? Palette.brand : Palette.accent,
                 .eased(.milliseconds(1200), curve: .cubicInOut))
 
-            let breathing = $breath.journey.move(to: 0.25, .eased(.milliseconds(600), curve: .cubicInOut))
+            let breathing = try breath.move(to: 0.25, .eased(.milliseconds(600), curve: .cubicInOut))
 
             // 4 bars x 300ms = the 1200ms the wash takes, so the wave crosses the
             // stage exactly once per color. A hop that did not run to the end is
@@ -2838,10 +2852,11 @@ enum Listings {
             var hopped = true
 
             for bar in bars {
-                let up = try await bar.journey.move(to: -26, .eased(.milliseconds(150))).result()
+                guard let channel = bar.motionChannel else { hopped = false; break }
+                let up = try await channel.move(to: -26, .eased(.milliseconds(150))).result()
                 guard case .reached = up else { hopped = false; break }
 
-                let down = try await bar.journey.move(to: 0, .eased(.milliseconds(150), curve: .cubicIn)).result()
+                let down = try await channel.move(to: 0, .eased(.milliseconds(150), curve: .cubicIn)).result()
                 guard case .reached = down else { hopped = false; break }
             }
 
@@ -2851,7 +2866,7 @@ enum Listings {
             let washed = try await washing.result()
             let breathed = try await breathing.result()
 
-            try await $breath.journey.move(to: 1, .eased(.milliseconds(300), curve: .cubicInOut)).result()
+            try await breath.move(to: 1, .eased(.milliseconds(300), curve: .cubicInOut)).result()
 
             guard hopped, case .reached = washed, case .reached = breathed else { return false }
             return true
@@ -8874,7 +8889,7 @@ enum Listings {
                 HStack {
                     // The law given here is this move's alone...
                     Button("Slow move").onClicked {
-                        $reach.journey.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
+                        try $reach.motionChannel?.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
                     }
                     // ...and a plain write travels on the value's own spring.
                     Button("Back").onClicked { reach = 120 }
@@ -10001,10 +10016,10 @@ enum Listings {
 
                 HStack {
                     Button("Fade")
-                        .onClicked { $fade.journey.move(to: 0.1, .eased(.milliseconds(2000))) }
+                        .onClicked { try $fade.motionChannel?.move(to: 0.1, .eased(.milliseconds(2000))) }
 
                     Button("Back")
-                        .onClicked { $fade.journey.move(to: 1, .eased(.milliseconds(2000))) }
+                        .onClicked { try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(2000))) }
                 }
                 .horizontalAlignment(.center)
             }
@@ -10081,29 +10096,29 @@ enum Listings {
                             held = "Held at \(Int(update.at.x)), \(Int(update.at.y)) of the box"
                             switch update.phase {
                             case .changed:
-                                follow(panX + update.total.x, panY + update.total.y)
+                                try follow(panX + update.total.x, panY + update.total.y)
                             case .ended where letting == "Springs home":
                                 // Let go, a spring brings it home from where the
                                 // hand left it.
                                 (panX, panY) = (0, 0)
-                                $liveX.journey.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
-                                $liveY.journey.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
+                                try $liveX.motionChannel?.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
+                                try $liveY.motionChannel?.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
                             case .ended where letting == "Glides on":
                                 // It goes on from the hand's speed. A cubic-out
-                                // journey sets out three times as fast as it
+                                // movement sets out three times as fast as it
                                 // averages, so one a third of the speed's way long
                                 // leaves at the hand's speed and slows to rest -
                                 // kept inside the box.
                                 let seconds = 0.9
                                 panX = min(max(panX + update.total.x + update.velocity.x * seconds / 3, -140), 140)
                                 panY = min(max(panY + update.total.y + update.velocity.y * seconds / 3, -60), 60)
-                                $liveX.journey.move(to: panX, .eased(.seconds(seconds)))
-                                $liveY.journey.move(to: panY, .eased(.seconds(seconds)))
+                                try $liveX.motionChannel?.move(to: panX, .eased(.seconds(seconds)))
+                                try $liveY.motionChannel?.move(to: panY, .eased(.seconds(seconds)))
                             case .ended:
                                 panX += update.total.x
                                 panY += update.total.y
                             case .cancelled:
-                                follow(panX, panY)
+                                try follow(panX, panY)
                             case .began:
                                 break
                             }
@@ -10146,17 +10161,17 @@ enum Listings {
 
         /// The box under the finger.
         ///
-        /// A READING WRITTEN ON EVERY REPORT IS A SNAP, and the snap is
-        /// `$liveX.journey.snap(to:)` - here, going nowhere, standing still. The
-        /// state itself is where it is GOING, so writing THAT on every report
-        /// starts a fresh little journey the next report interrupts, which is the
-        /// lag the switch is here to show.
-        private func follow(_ x: Double, _ y: Double) {
+        /// A READING WRITTEN ON EVERY REPORT IS PUT THERE AT ONCE, through the
+        /// channel with `.none` - here, going nowhere, standing still. The state
+        /// itself is where it is GOING, so writing THAT on every report starts a
+        /// fresh little movement the next report interrupts, which is the lag the
+        /// switch is here to show.
+        private func follow(_ x: Double, _ y: Double) throws {
             if snaps {
-                // HERE, GOING NOWHERE, STANDING STILL - all three, so that
-                // `Put it back` has a destination to change.
-                $liveX.journey.snap(to: x)
-                $liveY.journey.snap(to: y)
+                // HERE, GOING NOWHERE, STANDING STILL - so that `Put it back` has
+                // a destination to change.
+                try $liveX.motionChannel?.move(to: x, .none)
+                try $liveY.motionChannel?.move(to: y, .none)
             } else {
                 liveX = x
                 liveY = y

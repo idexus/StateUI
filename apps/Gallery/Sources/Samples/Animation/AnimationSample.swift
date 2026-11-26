@@ -10,7 +10,7 @@ struct AnimationSample: SampleContent, ExampleContent {
     ///
     /// Each is DRIVEN on the card below - the property is read off the state
     /// on the host's own frames rather than described - so a four-hundred
-    /// millisecond journey costs no renders at all. A card that names none
+    /// millisecond movement costs no renders at all. A card that names none
     /// of them has nothing to move.
     @State private var fade = 1.0
     @State private var shift = 0.0
@@ -27,7 +27,7 @@ struct AnimationSample: SampleContent, ExampleContent {
 
     var body: some View {
         VStack {
-            // A curve chosen builds this closure once; the four journeys are
+            // A curve chosen builds this closure once; the four movements are
             // the host's, so a button pressed builds nothing.
             DebugInfoLabel()
 
@@ -61,9 +61,10 @@ struct AnimationSample: SampleContent, ExampleContent {
                 // where the way out was `.reached`, which is what lets Stop
                 // leave the card where it stood.
                 button("Fade") {
-                    let out = try await $fade.journey.move(to: 0.1, .eased(.milliseconds(400), curve: curve)).result()
+                    guard let channel = $fade.motionChannel else { return }
+                    let out = try await channel.move(to: 0.1, .eased(.milliseconds(400), curve: curve)).result()
                     if case .reached = out {
-                        try await $fade.journey.move(to: 1, .eased(.milliseconds(400), curve: curve)).result()
+                        try await channel.move(to: 1, .eased(.milliseconds(400), curve: curve)).result()
                     }
                 }
 
@@ -72,16 +73,18 @@ struct AnimationSample: SampleContent, ExampleContent {
                 // beside this one before either is awaited, so the two land
                 // together.
                 button("Move") {
-                    let out = try await $shift.journey.move(to: 60, .eased(.milliseconds(400), curve: curve)).result()
+                    guard let channel = $shift.motionChannel else { return }
+                    let out = try await channel.move(to: 60, .eased(.milliseconds(400), curve: curve)).result()
                     if case .reached = out {
-                        try await $shift.journey.move(to: 0, .eased(.milliseconds(400), curve: curve)).result()
+                        try await channel.move(to: 0, .eased(.milliseconds(400), curve: curve)).result()
                     }
                 }
 
                 button("Scale") {
-                    let out = try await $scale.journey.move(to: 1.4, .eased(.milliseconds(400), curve: curve)).result()
+                    guard let channel = $scale.motionChannel else { return }
+                    let out = try await channel.move(to: 1.4, .eased(.milliseconds(400), curve: curve)).result()
                     if case .reached = out {
-                        try await $scale.journey.move(to: 1, .eased(.milliseconds(400), curve: curve)).result()
+                        try await channel.move(to: 1, .eased(.milliseconds(400), curve: curve)).result()
                     }
                 }
 
@@ -90,7 +93,7 @@ struct AnimationSample: SampleContent, ExampleContent {
                 // headed, which is what makes the next press carry on from
                 // there rather than start over.
                 button("Spin") {
-                    try await $angle.journey.move(to: angle + 360, .eased(.milliseconds(700), curve: curve)).result()
+                    try await $angle.motionChannel?.move(to: angle + 360, .eased(.milliseconds(700), curve: curve)).result()
                 }
             }
             .spacing(8)
@@ -100,10 +103,10 @@ struct AnimationSample: SampleContent, ExampleContent {
             // unaffected. Each stop leaves the value where it had got to, so
             // the card stays exactly where the user saw it stop.
             button("Stop") {
-                $fade.journey.stop()
-                $shift.journey.stop()
-                $scale.journey.stop()
-                $angle.journey.stop()
+                try $fade.motionChannel?.stop()
+                try $shift.motionChannel?.stop()
+                try $scale.motionChannel?.stop()
+                try $angle.motionChannel?.stop()
             }
             .horizontalAlignment(.center)
         }
@@ -114,7 +117,7 @@ struct AnimationSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("Each button moves STATE. `.opacity($fade)` DRIVES the property "
-                + "from the state behind it, and `$fade.journey.move(to: 0.1, …)` sends "
+                + "from the state behind it, and `$fade.motionChannel?.move(to: 0.1, …)` sends "
                 + "everything driven by `fade` to 0.1 at once. `result()` waits until "
                 + "the movement is over and answers how it ended - reached, stopped, "
                 + "superseded - which is what lets one follow another without a callback.")
@@ -122,10 +125,10 @@ struct AnimationSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("Where it is going and where it has got to are two readings: `fade` is "
-                + "0.1 from the moment the movement is sent, while `$fade.journey.sample` "
-                + "says where the host has got the card to. Nothing is described in between, so the "
-                + "whole 400ms costs no renders - and `$fade.journey.snap(to: 0.5)` "
-                + "puts the card there at once, with no movement.")
+                + "0.1 from the moment the movement is sent, while a reading of the card, "
+                + "`.samples(\\.opacity, into: …)`, says where the host has got it to. Nothing is described "
+                + "in between, so the whole 400ms costs no renders - and `move(to: 0.5, .none)` "
+                + "through the channel puts the card there at once, with no movement.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

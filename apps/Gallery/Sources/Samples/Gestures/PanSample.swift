@@ -67,29 +67,29 @@ struct PanSample: SampleContent, ExampleContent {
                         held = "Held at \(Int(update.at.x)), \(Int(update.at.y)) of the box"
                         switch update.phase {
                         case .changed:
-                            follow(panX + update.total.x, panY + update.total.y)
+                            try follow(panX + update.total.x, panY + update.total.y)
                         case .ended where letting == "Springs home":
                             // Let go, a spring brings it home from where the
                             // hand left it.
                             (panX, panY) = (0, 0)
-                            $liveX.journey.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
-                            $liveY.journey.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
+                            try $liveX.motionChannel?.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
+                            try $liveY.motionChannel?.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
                         case .ended where letting == "Glides on":
                             // It goes on from the hand's speed. A cubic-out
-                            // journey sets out three times as fast as it
+                            // movement sets out three times as fast as it
                             // averages, so one a third of the speed's way long
                             // leaves at the hand's speed and slows to rest -
                             // kept inside the box.
                             let seconds = 0.9
                             panX = min(max(panX + update.total.x + update.velocity.x * seconds / 3, -140), 140)
                             panY = min(max(panY + update.total.y + update.velocity.y * seconds / 3, -60), 60)
-                            $liveX.journey.move(to: panX, .eased(.seconds(seconds)))
-                            $liveY.journey.move(to: panY, .eased(.seconds(seconds)))
+                            try $liveX.motionChannel?.move(to: panX, .eased(.seconds(seconds)))
+                            try $liveY.motionChannel?.move(to: panY, .eased(.seconds(seconds)))
                         case .ended:
                             panX += update.total.x
                             panY += update.total.y
                         case .cancelled:
-                            follow(panX, panY)
+                            try follow(panX, panY)
                         case .began:
                             break
                         }
@@ -141,17 +141,17 @@ struct PanSample: SampleContent, ExampleContent {
 
     /// The box under the finger.
     ///
-    /// A READING WRITTEN ON EVERY REPORT IS A SNAP, and the snap is
-    /// `$liveX.journey.snap(to:)` - here, going nowhere, standing still. The
-    /// state itself is where it is GOING, so writing THAT on every report
-    /// starts a fresh little journey the next report interrupts, which is the
-    /// lag the switch is here to show.
-    private func follow(_ x: Double, _ y: Double) {
+    /// A READING WRITTEN ON EVERY REPORT IS PUT THERE AT ONCE, through the
+    /// channel with `.none` - here, going nowhere, standing still. The state
+    /// itself is where it is GOING, so writing THAT on every report starts a
+    /// fresh little movement the next report interrupts, which is the lag the
+    /// switch is here to show.
+    private func follow(_ x: Double, _ y: Double) throws {
         if snaps {
-            // HERE, GOING NOWHERE, STANDING STILL - all three, so that
-            // `Put it back` has a destination to change.
-            $liveX.journey.snap(to: x)
-            $liveY.journey.snap(to: y)
+            // HERE, GOING NOWHERE, STANDING STILL - so that `Put it back` has
+            // a destination to change.
+            try $liveX.motionChannel?.move(to: x, .none)
+            try $liveY.motionChannel?.move(to: y, .none)
         } else {
             liveX = x
             liveY = y
@@ -171,16 +171,16 @@ struct PanSample: SampleContent, ExampleContent {
             Text("Each report says how fast the hand goes, `velocity`, "
                 + "a second - at the end, as fast as it lifted. `Springs home` sends the "
                 + "box back on a spring. `Glides on` sends it a third of that speed's way "
-                + "on, on a cubic-out journey, which sets out at the hand's speed and "
+                + "on, on a cubic-out movement, which sets out at the hand's speed and "
                 + "slows to rest.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
             Text("`The drag snaps` is the whole lesson, and on a walked state it is "
-                + "the choice of which part to write. `$liveX.journey.snap(to:)` puts "
+                + "the choice of how to write. `$liveX.motionChannel?.move(to: x, .none)` puts "
                 + "the box under the finger, going nowhere, standing still. The state "
                 + "itself is where it is GOING, so writing that on every report starts "
-                + "a journey the next report interrupts - turn the switch off and the "
+                + "a movement the next report interrupts - turn the switch off and the "
                 + "box trails the hand.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

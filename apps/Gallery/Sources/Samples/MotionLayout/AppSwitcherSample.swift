@@ -72,14 +72,14 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
                 // it follows the hand; let go high or fast, it flies off and
                 // the app closes - the others close up, the card in front
                 // staying in front.
-                .onItemDismissed { name in close(name) }
+                .onItemDismissed { name in try close(name) }
             }
             .gridRow(0)
             .clipsContent(true)
 
             Button("Open all again").onClicked {
                 apps = Self.all
-                $turn.journey.snap(to: 2)
+                try put(2)
             }
             .horizontalAlignment(.center)
             .gridRow(1)
@@ -91,15 +91,21 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
     /// The app `name` closed: the others close up; one before the card in front keeps
     /// that card in front, and where the last closes, the parameters travel
     /// to the one before.
-    private func close(_ name: String) {
+    private func close(_ name: String) throws {
         guard let leaving = apps.firstIndex(where: { $0.name == name }) else { return }
         let front = min(max(Int(turn.rounded()), 0), apps.count - 1)
         apps.remove(at: leaving)
         if leaving < front {
-            $turn.journey.snap(to: Double(front - 1))
+            try put(Double(front - 1))
         } else if front > apps.count - 1 {
-            $turn.journey.move(to: Double(max(apps.count - 1, 0)))
+            turn = Double(max(apps.count - 1, 0))
         }
+    }
+
+    /// The run put at `place` at once: through its channel where the cards show it, else written.
+    private func put(_ place: Double) throws {
+        guard let channel = $turn.motionChannel else { return turn = place }
+        try channel.move(to: place, .none)
     }
 
     /// A card's size in `room`, and where its left edge stands `step` from

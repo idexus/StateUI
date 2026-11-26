@@ -204,7 +204,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                     .transitionID(card.name)
                     // Slow enough to see the way.
                     .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
-                    .onPanUpdated { pan in pulled(pan) }
+                    .onPanUpdated { pan in try pulled(pan) }
                     .accessibilityIdentifier("board.detail")
 
                 // ITS NAME comes in as the card grows; going back, it stays
@@ -226,15 +226,15 @@ struct CommonBoardSample: SampleContent, ExampleContent {
 
         /// The hand on the detail: a short spring a step behind it, still
         /// moving at the hand's speed as the hand lets go.
-        private func pulled(_ pan: PanUpdate) {
+        private func pulled(_ pan: PanUpdate) throws {
             let following = MotionLaw.spring(response: .milliseconds(80), damping: 1)
             switch pan.phase {
             case .began:
                 break
             case .changed:
                 let pull = max(pan.total.y, 0)
-                $down.journey.move(to: pull, following)
-                $size.journey.move(to: max(0.5, 1 - pull / 600), following)
+                try $down.motionChannel?.move(to: pull, following)
+                try $size.motionChannel?.move(to: max(0.5, 1 - pull / 600), following)
             case .ended where pan.total.y > 120 || pan.velocity.y > 800:
                 close()
             default:
@@ -265,7 +265,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
         let shown = min(max(Int(turn.rounded()), 0), cards.count - 1)
         cards.remove(at: leaving)
         closed.append(card)
-        $turn.journey.move(to: Double(min(leaving < shown ? shown - 1 : shown, cards.count - 1)))
+        turn = Double(min(leaving < shown ? shown - 1 : shown, cards.count - 1))
     }
 
     /// The card `card` back on the board, where it stood among the cards still on it.

@@ -75,7 +75,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
 
                 // THE FRONT CARD LEAVES: at once, the others closing up, and
                 // the card behind it comes to the front.
-                Button("Remove").onClicked { remove(cards[front].name) }
+                Button("Remove").onClicked { try remove(cards[front].name) }
             }
             .spacing(8)
             .horizontalAlignment(.center)
@@ -123,14 +123,17 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
     /// The card `name` leaves the deck, the others closing up: one before the front
     /// card keeps that card in front; the front card's place goes to the one
     /// behind it - where it was the last, the parameters travel to the one before.
-    private func remove(_ name: String) {
+    private func remove(_ name: String) throws {
         guard cards.count > 1, let leaving = cards.firstIndex(where: { $0.name == name }) else { return }
         let shown = front
         cards.remove(at: leaving)
         if leaving < shown {
-            $turn.journey.snap(to: Double(shown - 1))
+            // The card in front stays in front: the run is put a card back at once.
+            let place = Double(shown - 1)
+            guard let channel = $turn.motionChannel else { return turn = place }
+            try channel.move(to: place, .none)
         } else {
-            $turn.journey.move(to: Double(min(shown, cards.count - 1)))
+            turn = Double(min(shown, cards.count - 1))
         }
     }
 
@@ -160,7 +163,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
         // A CARD PULLED UP is the hand's alone - each face says its own drag:
         // let go far enough, it flies out of the deck and leaves it; short
         // of that, it goes back.
-        .onItemDismissed { name in remove(name) }
+        .onItemDismissed { name in try remove(name) }
         // THE TURN'S OWN MOTION, `@State(motion:)`, DRIVES MOVING BETWEEN CARDS;
         // `.layoutBodies` THE CARDS reaching their new places after a card
         // joins, leaves or the order changes.
