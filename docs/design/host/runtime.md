@@ -69,54 +69,47 @@ paths, the journey's animations and the frame they run on.
 ## One frame
 
 The frame clock ticks only while something holds it. Each tick runs one
-display cycle, in this order, in every runtime:
+display cycle, in this order, in every runtime, at one instant: the clock's
+as the tick began, which stands through the last round and the presentation
+even where rendering takes longer than the interval between ticks.
 
 ```text
-  frame clock tick (now, in ms on one monotonic clock)
-    |
-    1  the user's reports since the last frame     committed as one batch
-    2  Animator.advance(to: now)                   StateChannels, DescribedMotion and
-                                                   LayoutMotion follow the animations;
-                                                   the channels' reports reach the core
-    3  CoreLink.cycle(now:reducesMotion:)          engines and conversions run in the core;
-                                                   StateChannels take the changes
-    4  the elements the batch touches             each element's native setters once,
-                                                   deepest first, each changed parent
-                                                   arranged once, after its children;
-                                                   the core is told the frame is shown and
-                                                   takes its readings; then finished
-                                                   animations answer their waiters
-    5  the clock stays held while anything moves; it lets go only here
-    6  a render, when the core needs one
+  1  Hear input. Scrollers report their moves, the hand reports its paced
+     input, and their handlers run. The states take the user's values.
+  2  Advance the animations (`Animator.advance(to:)`): `StateChannels`,
+     `DescribedMotion` and `LayoutMotion` follow them, and each channel
+     reports its sample to the core.
+  3  Run the engines and settle their writes. Apply a pending render, then
+     run the round it asks for. Keep the resulting states, properties,
+     stirred layout slots and finished movements together.
+  4  Place the current tree and step its bodies. Present the accumulated
+     changes in one walk (`DisplayCycle.show`): each element's native setters
+     once, deepest first, each changed parent arranged once, after its
+     children. Deliver the readings, answer finished movements and perform
+     the acts waiting for the changed interface.
+  5  Count one displayed frame for pending changes and shared transitions.
+     Keep the clock held while work remains.
 ```
 
-A user's own change drains steps 2 to 5 at once, so the followers and
-the engines move on the user's frame. What the user did since the last frame
-and is said at step 1 - a scroller moved - is the exception: it is said into
-the frame's batch and worked out by the frame's own cycle, never by one of
-its own before it, so a display frame is one cycle and an engine going on of
-its own runs once in it (`FrameOrderCycleTests`). The state takes the user's
-word at once all the same (`collectStateChannels`), so what the scroller says
-next on that frame - that it came to rest - is handled reading the move. And
-the frame stays one cycle from its start to its end
-(`ScrolledFrameCycleTests`):
+A scroll-stop handler can read the move it just heard. A reading of a
+control the user has already moved is an input too. The render waits until
+the engines have run, so an `onChanged` handler reads what the engines made
+of this frame's offset even when a press lights on the same frame. A view
+mounted by that render can contribute another engine's result to the same
+presentation. A tick delivered during input joins the outer frame
+(`ScrolledFrameCycleTests`).
 
-```text
-  every turn of it     from the hearing on, a turn that drains - a press the
-                       hand's pace lights, a view the frame's render made with an
-                       engine of its own - runs the frame's cycle if none has run,
-                       and a round of it after
-  its instant stands   every drain of the frame runs at the time the frame began,
-                       as through the toolkit's layout pass: no animation takes a
-                       second step in it, and a round's engines are told that time
-  the render waits     while the frame hears the user its cycle is still to come:
-                       a turn then raises handlers and renders nothing, so what the
-                       render finds changed - `onChanged` of the offset - is handled
-                       reading what the frame's engines made of it
-  entered again        a tick delivered from inside a frame's hearing, at its own
-                       instant or a later one, is that frame: one presentation comes
-                       of the two, and the next tick tells the engines the time
-```
+The render and its round can each attach channels or change a property. The
+host collects their outputs before it asks the layouts for their final places.
+A toolkit layout pass inside the render or the presentation can report a
+new rectangle immediately. Its reading reaches the application after the walk.
+If presenting the tree itself asks for a render, the runtime processes that
+render at the frame's instant. Its channel and layout changes belong to the
+next presentation and hold the clock until then. Between display frames a
+drain works out and shows its changes in the same call, and so does an act:
+it waits for no tick, so what a frame left for its next presentation is
+shown with the act's own turn - a window no display ticks for answers its
+acts all the same (`ScrolledFrameCycleTests`).
 
 A number the core puts somewhere at once while it goes where it was going -
 `snap` to its own destination, as its movement sets out from rest - changes
@@ -125,7 +118,7 @@ neither destination nor speed: the channel says where it stands all the same
 
 ## A frame settles
 
-Step 3 is a cycle and the rounds that settle it (`DisplayCycle.drain`). The
+Step 3 is a cycle and the rounds that settle it (`DisplayCycle.work`). The
 channels are handed what the cycle published and tell the core at once what
 they answered - a state landed, a destination taken. Where that stirs an
 engine, or an engine follows what a later one wrote, the core has a reason
@@ -321,7 +314,8 @@ The turn always runs in the same order.
                             the generation is claimed only when it went in whole
 ```
 
-The acts come last, so an act lands on the interface its handler just changed.
+The acts come last. During a display frame they wait for its presentation, so
+an act lands on the interface its handler just changed.
 
 The cycle a render asks for runs in the same turn, once, before anything is
 drawn: a motion layout's run of the views the render put in stands with them.

@@ -95,8 +95,8 @@
         HostProbe.start(where: diagnostics)
         tree = MountedTree(
             core: core, intake: intake, stateChannels: stateChannels, describedMotion: describedMotion,
-            layoutMotion: layoutMotion, now: clock.now, reducesMotion: reducesMotion, diagnostics: diagnostics,
-            makeNative: makeNative)
+            layoutMotion: layoutMotion, now: displayCycle.presentationTime, reducesMotion: reducesMotion,
+            diagnostics: diagnostics, makeNative: makeNative)
         pump = Pump(core: core, intake: intake, tree: tree, displayCycle: displayCycle, now: clock.now, log: log)
 
         pump.presenter = self

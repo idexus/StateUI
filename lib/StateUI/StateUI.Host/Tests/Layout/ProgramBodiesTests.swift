@@ -70,7 +70,7 @@ final class ProgramBodiesTests: XCTestCase {
     private final class Bench {
         let runtime: HostRuntime
         let layout: MountedElement
-        private let clock = WoundClock()
+        let clock = WoundClock()
 
         init(reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View) throws {
             Renderer.shared.setApplication(OneWindowApplication(page: page))
@@ -159,6 +159,56 @@ final class ProgramBodiesTests: XCTestCase {
         XCTAssertGreaterThan(bench.shown[2], 150)
         bench.frames(60)
         XCTAssertEqual(bench.shown[2], 100, accuracy: 0.001)
+    }
+
+    /// A BODY TAKES ONE STEP FOR THE DISPLAY'S INSTANT even when a render takes time and asks for another drain.
+    func testALateRenderOfAFrameLeavesItsBodiesWhereTheFrameShowsThem() throws {
+        let scene = Scene()
+        let visible = State(wrappedValue: false)
+        let runs = Settles()
+        let row = Row(
+            items: scene.items.projectedValue, gap: scene.gap.projectedValue, phase: scene.phase.projectedValue,
+            bodies: .onChange(response: quick))
+        let bench = try Bench(reducesMotion: false) {
+            VStack {
+                row
+                if visible.wrappedValue {
+                    Text("late").engine(following: scene.phase.projectedValue) { _ in runs.count += 1 }
+                }
+            }
+        }
+        scene.gap.wrappedValue = 50
+        bench.frames(2)
+        var presented: [Double] = []
+        let presenter = OnPresentation {
+            presented = bench.shown
+            bench.clock.time += 8
+            visible.wrappedValue = true
+        }
+        bench.runtime.presenter = presenter
+        bench.frames(1)
+
+        let place = try XCTUnwrap(presented.last)
+        XCTAssertGreaterThan(place, 100)
+        XCTAssertLessThan(place, 200)
+        XCTAssertEqual(runs.count, 1, "the late render asked for a drain")
+        XCTAssertEqual(bench.shown.last, place)
+        bench.frames(1)
+        XCTAssertLessThan(try XCTUnwrap(bench.shown.last), place)
+    }
+
+    private final class OnPresentation: HostPresenter {
+        var shown: (() -> Void)?
+        init(_ shown: @escaping () -> Void) { self.shown = shown }
+        func presentFrame(movedChrome: Bool) {
+            let action = shown
+            shown = nil
+            action?()
+        }
+        func presentRendered(touchedChrome: Bool) {}
+        func perform(_ call: HostActCall) {}
+        func open(link address: String) {}
+        func focus(_ element: MountedElement) {}
     }
 
     /// A CHANGE WHILE THE PARAMETERS MOVE LEAVES THE PARAMETERS THEIR OWN MOVE: the change is measured where the

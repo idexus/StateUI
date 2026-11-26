@@ -73,22 +73,32 @@ extension FramePresenter {
     /// Design: docs/design/host/runtime.md#one-frame
     private var time = -Double.infinity
 
-    /// Whether a frame is hearing the user's reports: its own cycle works them out, and none runs before it.
-    private var committing = false
+    /// Where a display frame under way stands: hearing its input, working it out, or past its one walk. Nil
+    /// between frames, where a drain shows what it worked out at once.
+    private enum Phase { case hearing, working, shown }
+    private var phase: Phase?
 
-    /// Whether a display frame is under way, and whether its own cycle has run: what a turn of that frame works
-    /// out after it is a round of the frame.
-    private var (framing, worked) = (false, false)
-
-    /// Whether a frame is hearing the user's reports still: a render waits for the cycle that works them out.
-    var isHearing: Bool { committing }
+    /// The frame gathers reports before it runs the engines and renders their results.
+    var isHearing: Bool { phase == .hearing }
 
     /// Whether the toolkit lays out the frame the cycle last ran at, whose time stands while it does.
     private var layingOut = false
 
-    /// The frame's batch: bound states' values, and moved properties per mounted element.
-    private var states: [Int32: HostStateValue] = [:]
-    private var properties: [UInt64: Set<Prop>] = [:]
+    /// The output of the drains contributing to one presentation, detached before the tree calls into native layout.
+    private struct Presentation {
+        var states: [Int32: HostStateValue] = [:]
+        var properties: [UInt64: Set<Prop>] = [:]
+        var stirred: [UInt64] = []
+        var finished: [HostFinishedMotion] = []
+        var actions: [() -> Void] = []
+        var placesTraveled = false
+        var needsLayout = false
+        var needsReadings = false
+
+        var waits: Bool { needsLayout || needsReadings || !states.isEmpty || !actions.isEmpty }
+    }
+
+    private var pending = Presentation()
 
     /// The time a reading held back by its cadence waits for; nil where none does.
     /// Design: docs/design/host/runtime.md#a-wake-at-a-time
@@ -118,54 +128,57 @@ extension FramePresenter {
         self.reducesMotion = reducesMotion
     }
 
-    /// One frame: the user's reports, the animations, the core's cycle, one walk, the hold, a render.
+    /// One display frame gathers input, runs its engines, renders and settles, then presents the batch once.
     public func frame(now: Double) {
         let now = onward(now)
-        // What the user did since the last frame is said here and worked out in this frame's one cycle.
-        // Design: docs/design/host/runtime.md#one-frame
-        // A frame entered again from inside its own hearing is the frame still: the flags stand as it found them.
-        // From here to its end every turn is the frame's, at the frame's instant - a press the hand's pace lights
-        // turns the pump before the frame's own drain, and that turn's cycle is the frame's.
-        let (hearing, outer) = (committing, framing)
-        (committing, framing) = (true, true)
+        let outer = phase
+        phase = .hearing
         HostProbe.timed(.events) { presenter?.commitUserReports(now: now) }
-        committing = hearing
         if let runtime { handPace.pace(now: now, in: runtime) }
-        drain(now: now)
-        // A change waiting for the layout pass after its patch counts the frame.
-        // Design: docs/design/host/motion.md#a-change-and-what-it-started
+        if let outer {
+            phase = outer
+            return
+        }
+
+        phase = .working
+        work(now: now, settling: false)
+        presenter?.renderIfNeeded()
+        show()
         runtime?.tree.changes.frameEnded()
         runtime?.tree.shared.frameEnded()
+        // Work requested by presenting the frame keeps its instant and contributes to the next presentation.
         presenter?.renderIfNeeded()
-        framing = outer
-        if !framing { worked = false }
+        phase = nil
         hold()
     }
 
-    /// Advances the animations, runs the core's cycle, presents what moved and holds the clock.
-    /// `reported` holds states the user changed, worn by every other bound control in the same walk.
+    /// Advances the animations and runs the core's cycle. A display frame gathers every drain into one presentation.
+    /// `reported` holds the values the user changed for the other controls showing them.
     public func drain(now: Double, reported: [Int32: HostStateValue] = [:]) {
         let now = onward(now)
-        states.merge(reported) { _, reported in reported }
-        // The frame's own cycle is still to come: the state takes the user's word now, so what the user says
-        // next - a rest after a move - reads it.
-        guard !committing else { return collectStateChannels() }
+        pending.states.merge(reported) { _, reported in reported }
+        guard !isHearing else { return collectStateChannels() }
+        work(now: now, settling: phase != nil)
+        showIfBetweenFrames()
+    }
 
+    /// Works a drain out and shows nothing: the animations stepped and the frame's cycle run, where it is no
+    /// round of a frame already worked out, then the rounds that settle it.
+    private func work(now: Double, settling: Bool) {
         let reducesMotion = reducesMotion()
-        sidebarSlide.pace(now: now)
-        HostProbe.timed(.animations) {
-            follow(animator.advance(to: now, reducesMotion: reducesMotion), reducedMotion: reducesMotion)
+        if !settling {
+            sidebarSlide.pace(now: now)
+            HostProbe.timed(.animations) {
+                follow(animator.advance(to: now, reducesMotion: reducesMotion), reducedMotion: reducesMotion)
+            }
+            // An exit expires after the frame's animations have had their chance to land.
+            // Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
+            runtime?.tree.exits.expire(now: now)
         }
-        // A view kept past its time as it leaves is let go: after the frame's motions, so one landing now ends
-        // as landed. Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
-        runtime?.tree.exits.expire(now: now)
 
-        // A display frame is one cycle: what a turn of it asks for after - a view its render made - is a round.
-        let round = framing && worked
-        if framing { worked = true }
-        var cycle = HostProbe.timed(.cycle) { core.cycle(now: now, reducesMotion: reducesMotion, settling: round) }
-        var (stirred, finished) = (cycle.stirred, cycle.finished)
-        take(cycle.changes, now: now, reducesMotion: reducesMotion)
+        pending.needsLayout = true
+        var cycle = HostProbe.timed(.cycle) { core.cycle(now: now, reducesMotion: reducesMotion, settling: settling) }
+        take(cycle, now: now, reducesMotion: reducesMotion)
 
         // The frame settles at its own instant: what the channels answered the cycle's writes may stir an engine,
         // which runs in a round of this frame - no animation stepped, nothing presented between.
@@ -174,53 +187,39 @@ extension FramePresenter {
         while core.cyclesAsked, rounds < Self.mostRounds {
             rounds += 1
             cycle = HostProbe.timed(.cycle) { core.cycle(now: now, reducesMotion: reducesMotion, settling: true) }
-            stirred += cycle.stirred.filter { !stirred.contains($0) }
-            finished += cycle.finished
-            take(cycle.changes, now: now, reducesMotion: reducesMotion)
+            take(cycle, now: now, reducesMotion: reducesMotion)
         }
         if rounds == Self.mostRounds, core.cyclesAsked {
             core.complain("A frame settled in \(Self.mostRounds) rounds with engines still at work: the rest of it "
                 + "runs in the next cycle.")
         }
 
+        continues = cycle.continues
+    }
+
+    private func prepareLayouts(_ frame: inout Presentation) {
         HostProbe.timed(.layouts) {
             // A layout the cycle stirred is asked where its children stand now.
             // Design: docs/design/host/layout.md#a-layout-program
-            for slot in stirred {
-                if let mount = presenter?.mount(ofLayout: slot) { properties[mount, default: []].insert(.area) }
+            for slot in frame.stirred {
+                if let mount = presenter?.mount(ofLayout: slot) { frame.properties[mount, default: []].insert(.area) }
             }
             // And the children still on their way to their places take this frame's step.
             // Design: docs/design/host/layout.md#bodies
-            for mount in presenter?.stepLayoutBodies() ?? [] { properties[mount, default: []].insert(.area) }
+            for mount in presenter?.stepLayoutBodies() ?? [] { frame.properties[mount, default: []].insert(.area) }
         }
         // And a view the hand moved by itself is drawn by its own transform.
         // Design: docs/design/host/interaction.md#a-views-own-press-and-drag
-        for mount in presenter?.takeLocalMoves() ?? [] { properties[mount, default: []].insert(.translationX) }
+        for mount in presenter?.takeLocalMoves() ?? [] { frame.properties[mount, default: []].insert(.translationX) }
 
-        collectStateChannels()
         // A layout whose parameters moved this frame is asked where they stand, in this frame - before whoever
         // reads a frame is told what the frame moved.
         // Design: docs/design/host/layout.md#asked-in-the-hosts-frame
         HostProbe.timed(.layouts) {
-            for mount in presenter?.layouts(movedBy: Set(states.keys)) ?? [] {
-                properties[mount, default: []].insert(.area)
+            for mount in presenter?.layouts(movedBy: Set(frame.states.keys)) ?? [] {
+                frame.properties[mount, default: []].insert(.area)
             }
         }
-        tellFrameReaders()
-        present()
-        // And one that came to rest - no hand, its parameters where they are going, every child at its place -
-        // says so once the frame that brought it there is shown.
-        for rested in presenter?.takeRestedLayouts() ?? [] {
-            runtime?.dispatch(rested.handler, payload: [.numbers(rested.parameters)])
-        }
-
-        // What an engine of the application finished is answered once its last frame is shown.
-        for finished in finished {
-            _ = core.complete(finished.completion, as: finished.outcome)
-        }
-
-        continues = cycle.continues
-        hold()
     }
 
     /// How many rounds a frame settles in at most: a chain of engines each sampling what the one before wrote
@@ -229,9 +228,11 @@ extension FramePresenter {
     private static let mostRounds = 8
 
     /// Hands the channels what a cycle published, and tells the core what they answered at once.
-    private func take(_ changes: [HostStateChange], now: Double, reducesMotion: Bool) {
-        for change in changes {
-            states[change.state] = change.value
+    private func take(_ cycle: HostCycle, now: Double, reducesMotion: Bool) {
+        for slot in cycle.stirred where !pending.stirred.contains(slot) { pending.stirred.append(slot) }
+        pending.finished += cycle.finished
+        for change in cycle.changes {
+            pending.states[change.state] = change.value
             stateChannels.receive(change, now: now, reducesMotion: reducesMotion)
         }
         collectStateChannels()
@@ -242,17 +243,14 @@ extension FramePresenter {
         let now = onward(now)
         sidebarSlide.pace(now: now)
         follow(animator.advance(to: now, reducesMotion: reducesMotion), reducedMotion: reducesMotion)
-        tellFrameReaders()
-        present()
-        hold()
+        showIfBetweenFrames()
     }
 
     /// Presents the state channels on their own, after a render attached new ones, and holds the clock for what the
     /// render set moving.
     public func presentStateChannels() {
         collectStateChannels()
-        present()
-        hold()
+        showIfBetweenFrames()
     }
 
     /// Runs `body` within the toolkit's layout pass of the frame the cycle last ran at: every turn it takes runs at
@@ -265,16 +263,19 @@ extension FramePresenter {
         body()
     }
 
-    /// `now`, or the cycle's latest time where `now` stands before it or a layout pass holds the frame's.
-    private func onward(_ now: Double) -> Double {
-        // A frame's instant stands while the frame is worked out, as it does through the toolkit's layout pass.
-        if !(layingOut || framing) || time == -.infinity { time = max(time, now) }
+    /// The time that readings and layout bodies share with the animations they present.
+    func presentationTime() -> Double { onward(clock.now()) }
+
+    /// `now`, or the frame's instant while a frame or the toolkit's layout pass holds it; never before the last.
+    private func onward(_ now: @autoclosure () -> Double) -> Double {
+        if (phase == nil && !layingOut) || time == -.infinity { time = max(time, now()) }
         return time
     }
 
     /// Holds the frame clock while an animation or the core's cycle moves, or the presenter wants frames.
     public func hold() {
         clock.held = continues
+            || pending.waits
             || animator.isMoving
             || handPace.isOpen
             || core.cyclesPending
@@ -293,35 +294,31 @@ extension FramePresenter {
     /// Has whoever reads a frame say it again where this frame draws a view elsewhere than the last did with no
     /// toolkit laying anything out: a place its layout's run moved, a transform presented.
     /// Design: docs/design/host/runtime.md#two-rectangles
-    private func tellFrameReaders() {
-        let moved = properties.values.contains { !$0.isDisjoint(with: Self.presentedGeometry) }
-        if moved || placesTraveled { runtime?.frames.laidOut() }
-        placesTraveled = false
+    private func tellFrameReaders(_ frame: Presentation) {
+        let moved = frame.properties.values.contains { !$0.isDisjoint(with: Self.presentedGeometry) }
+        if moved || frame.placesTraveled { runtime?.frames.laidOut() }
     }
 
     /// What a frame presents that moves where a view is drawn.
     private static let presentedGeometry = MountedElement.transformProperties.union([.area])
 
-    /// Whether the animator moved a child's place on this frame.
-    private var placesTraveled = false
-
     private func follow(_ steps: [AnimationStep], reducedMotion: Bool) {
         stateChannels.follow(steps, reducedMotion: reducedMotion)
         describedMotion.follow(steps)
         layoutMotion.follow(steps)
-        if steps.contains(where: { if case .placed = $0.target { true } else { false } }) { placesTraveled = true }
+        if steps.contains(where: { if case .placed = $0.target { true } else { false } }) { pending.placesTraveled = true }
         sidebarSlide.follow(steps)
         collectStateChannels()
 
         for output in describedMotion.takeOutputs() {
-            properties[output.key.mount, default: []].insert(output.key.property)
+            pending.properties[output.key.mount, default: []].insert(output.key.property)
         }
     }
 
     /// Takes the channels' values into the batch, and their reports to the core at once.
     private func collectStateChannels() {
         for output in stateChannels.takeOutputs() {
-            states[output.state] = HostBoundary.value(of: output.journey)
+            pending.states[output.state] = HostBoundary.value(of: output.journey)
 
             // Every report of one frame names its time: the samples the core keeps are of one frame.
             if let report = output.report {
@@ -336,24 +333,61 @@ extension FramePresenter {
     /// Design: docs/design/host/runtime.md#a-wake-at-a-time
     func tellReadings() {
         if let reads = runtime?.tree.shownReads, !reads.isEmpty { reads.tell(core) }
-        if core.readingsWait || wakes != nil { wakes = core.frameApplied(at: max(time, clock.now())) }
+        if core.readingsWait || wakes != nil { wakes = core.frameApplied(at: presentationTime()) }
     }
 
-    /// Presents the batch in one walk, then answers every finished animation's waiter.
-    private func present() {
-        if !states.isEmpty || !properties.isEmpty {
-            HostProbe.timed(.present) { presenter?.present(states: states, properties: properties) }
+    /// A layout pass inside a frame contributes its readings to the presentation that shows its geometry.
+    func readLayoutWhenShown() {
+        switch phase {
+        case nil, .hearing: tellReadings()
+        case .working: break
+        case .shown: pending.needsReadings = true
         }
+    }
 
-        states.removeAll(keepingCapacity: true)
-        properties.removeAll(keepingCapacity: true)
+    /// An act issued during a frame runs once the interface its handler changed is shown. Between frames it
+    /// waits for no tick: what the frame before left for its next presentation is shown with the act's turn.
+    func whenPresented(_ action: @escaping () -> Void) {
+        guard phase == nil else { return pending.actions.append(action) }
 
-        // The readings of what this frame shows, now that it is shown - and before a movement's waiter is
-        // answered, so whoever awaited the movement finds its last reading taken.
+        if pending.waits {
+            show()
+            hold()
+        }
+        action()
+    }
+
+    /// Shows what a drain worked out at once between frames; inside a frame it waits for the frame's walk.
+    private func showIfBetweenFrames() {
+        guard phase == nil else {
+            pending.needsReadings = true
+            return
+        }
+        show()
+        hold()
+    }
+
+    /// The one walk of what waits: the layouts asked where their views stand, the batch presented, then the
+    /// readings of what is shown, the answers to what finished, and the acts that waited for it.
+    private func show() {
+        collectStateChannels()
+        var frame = pending
+        pending = Presentation()
+        let completions = stateChannels.takeCompletions()
+        if frame.needsLayout { prepareLayouts(&frame) }
+        tellFrameReaders(frame)
+        if !frame.states.isEmpty || !frame.properties.isEmpty {
+            HostProbe.timed(.present) { presenter?.present(states: frame.states, properties: frame.properties) }
+        }
+        if phase == .working { phase = .shown }
         tellReadings()
-
-        for completion in stateChannels.takeCompletions() {
-            _ = core.complete(completion.id, as: completion.outcome)
+        for completion in completions { _ = core.complete(completion.id, as: completion.outcome) }
+        if frame.needsLayout {
+            for rested in presenter?.takeRestedLayouts() ?? [] {
+                runtime?.dispatch(rested.handler, payload: [.numbers(rested.parameters)])
+            }
         }
+        for motion in frame.finished { _ = core.complete(motion.completion, as: motion.outcome) }
+        for action in frame.actions { action() }
     }
 }

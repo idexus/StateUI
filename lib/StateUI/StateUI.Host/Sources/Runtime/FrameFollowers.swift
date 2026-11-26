@@ -106,8 +106,7 @@
         runtime.displayCycle.inLayoutPass {
             runtime.performUserTransaction {
                 reportEveryFrame()
-                // What the pass laid out is what is drawn: a frame read by key is read now, in the same transaction.
-                runtime.displayCycle.tellReadings()
+                runtime.displayCycle.readLayoutWhenShown()
             }
         }
         return true

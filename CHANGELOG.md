@@ -567,11 +567,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   moved nothing without a word. It is said, and the host is handed no hand for it; `.points(_:)` and
   `.containerLength` measure any value.
 - **A frame the user scrolls on is one cycle.** A scroller's move said at a frame's start ran a cycle of its own
-  before the frame's: an engine answering `.again` ran twice in one frame of the display. The move is worked out by
-  the frame's own cycle.
+  before the frame's: an engine answering `.again` ran twice in one frame of the display. When a scroll and a
+  delayed press arrive together, `.onChanged` reads the value the engine computed for that scroll.
 - **An engine is not woken by what the host answers its own write.** An engine sampling a state, or following its
   journey, that wrote that state ran again when the host showed the write, and again - for ever, where each run
-  wrote. The answer to its own write is what it has seen; another engine sampling the state still hears it.
+  wrote. Another engine sampling the state still hears the change. If a handler then changes the same number,
+  the first engine hears the handler's value too.
 - **A converted state only an engine consumes follows its source.** `.engine(sampling: $x.convert { … })` with no
   view showing the result was handed the first result for ever: nothing worked the conversion out again.
 - **Engines that feed one another settle on one frame.** An engine following or sampling what another engine

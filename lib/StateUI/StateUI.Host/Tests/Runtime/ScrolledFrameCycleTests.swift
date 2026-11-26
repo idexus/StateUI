@@ -10,10 +10,15 @@ import XCTest
 /// Design: docs/design/host/runtime.md#one-frame
 @MainActor
 final class ScrolledFrameCycleTests: XCTestCase {
-    private final class Presenting: HostPresenter {
-        func presentRendered(touchedChrome: Bool) {}
-        func presentFrame(movedChrome: Bool) {}
-        func perform(_ call: HostActCall) {}
+    private final class Presenting: HostPresenter, FrameReporter {
+        var onRendered: (() -> Void)?
+        func presentRendered(touchedChrome: Bool) { onRendered?() }
+        var report: (() -> Void)?
+        func reportFrame() { report?() }
+        var onFrame: (() -> Void)?
+        func presentFrame(movedChrome: Bool) { onFrame?() }
+        var onAct: ((HostActCall) -> Void)?
+        func perform(_ call: HostActCall) { onAct?(call) }
         func open(link address: String) {}
         func focus(_ element: MountedElement) {}
     }
@@ -24,17 +29,19 @@ final class ScrolledFrameCycleTests: XCTestCase {
     /// The scroller under the user's hand, kept as its host's view keeps it: the frames know it weakly.
     private var scroller: Scrolling?
 
-    /// The page mounted, its scroller moved ten points on every display frame as `scroller` says it.
+    /// The page mounted with the chosen input: a moving scroller, or a hand on a layout item.
     private func mounted(_ saying: Scrolling.Saying) throws -> (runtime: HostRuntime, model: Model) {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
         let model = Model()
+        model.saying = saying
         held = model
         Renderer.shared.setApplication(ScrolledApplication())
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.presenter = presenter
         runtime.connectWindow()
         frame(runtime)
+        guard saying != .drags else { return (runtime, model) }
         let strip = try XCTUnwrap(runtime.tree.root?.first(id: .manual("strip")))
         let scroller = Scrolling(strip, in: runtime, saying: saying)
         runtime.frames.serve(scroller, order: 1)
@@ -54,6 +61,37 @@ final class ScrolledFrameCycleTests: XCTestCase {
         clock.time += 3
         runtime.pump.turn()
         return ran
+    }
+
+    private func slowFrame() throws -> (runtime: HostRuntime, model: Model, runs: Int) {
+        let (runtime, model) = try mounted(.readsMotion)
+        clock.time = 60
+        model.progress = 1
+        runtime.pump.turn()
+        model.readAt.removeAll()
+        let before = model.going
+        clock.time = 120
+        runtime.displayCycle.frame(now: 100)
+        XCTAssertEqual(model.scrolled.y, 10)
+        XCTAssertEqual(model.readProgress, 1, "the frame presented the end of the unrelated movement")
+        return (runtime, model, model.going - before)
+    }
+
+    /// A READING SHARES THE DISPLAY'S INSTANT WITH THE ENGINES, including a round the scroll render asks for.
+    func testAReadingOnASlowFrameSharesTheEnginesInstant() throws {
+        let (_, model, runs) = try slowFrame()
+        XCTAssertEqual(model.readAt, [.milliseconds(100)])
+        XCTAssertEqual(runs, 1)
+    }
+
+    /// A MOVEMENT BEGUN IN A LATE ROUND reports its landing to its writer on the very next display frame.
+    func testAWriterMountedOnASlowFrameHearsItsNextFramesLanding() throws {
+        let (runtime, model, _) = try slowFrame()
+        XCTAssertEqual(model.landings, [0])
+        XCTAssertEqual(model.target, 1, "the sampler started the movement")
+        runtime.displayCycle.frame(now: 116)
+        XCTAssertEqual(model.$target.journey.sample?.value, 1)
+        XCTAssertEqual(model.landings, [0, 1])
     }
 
     /// A VIEW MADE AS THE SCROLL CROSSES A LINE COSTS THE FRAME NO SECOND CYCLE: its engine runs in a round of the
@@ -86,8 +124,7 @@ final class ScrolledFrameCycleTests: XCTestCase {
         }
     }
 
-    /// A PRESS LIT AS THE FRAME PACES THE HAND TURNS THE PUMP INSIDE THE FRAME: the cycle that turn runs is the
-    /// frame's own, and the frame's drain after it a round.
+    /// A PRESS LIT AS THE FRAME PACES THE HAND joins the inputs of its single cycle.
     func testAPressLitInsideAFrameCostsItNoSecondCycle() throws {
         let (runtime, model) = try mounted(.moves)
         let pad = try XCTUnwrap(runtime.tree.root?.first(id: .manual("pad")))
@@ -138,11 +175,143 @@ final class ScrolledFrameCycleTests: XCTestCase {
     }
 }
 
+extension ScrolledFrameCycleTests {
+    /// A SCROLL THAT MOUNTS A WRITER presents once, after the render's round runs the new engine.
+    /// A layout pass the render triggers reports its width, which the application reads after presentation.
+    func testAScrollAndTheWriterItMountsPresentOneFrame() throws {
+        let (runtime, model) = try mounted(.readsMotion)
+        let measured = try XCTUnwrap(runtime.tree.root?.first(id: .manual("measured")))
+        presenter.report = {
+            guard let width = measured.number(VisualElementContract.width.token) else { return XCTFail("no declared width") }
+            measured.reportFrame([0, 0, width, 40, 0, 0, 0, 0], in: runtime)
+        }
+        runtime.frames.follow(presenter, of: measured, reads: measured.readsOwnFrame)
+        XCTAssertTrue(runtime.frames.reportLaidOut())
+        XCTAssertEqual(model.readWidth, 100)
+        presenter.onRendered = {
+            runtime.frames.laidOut()
+            XCTAssertTrue(runtime.frames.reportLaidOut())
+        }
+        var targets: [Double] = []
+        presenter.onFrame = {
+            targets.append(model.target)
+            XCTAssertEqual(model.readWidth, 100, "the new width is read after the frame is shown")
+        }
+
+        clock.time += 16
+        runtime.displayCycle.frame(now: clock.time)
+
+        XCTAssertEqual(model.scrolled.y, 10)
+        XCTAssertEqual(model.landings, [0], "the scroll mounted the sampler and its round ran")
+        XCTAssertEqual(targets, [1], "one presentation after the sampler wrote")
+        XCTAssertEqual(model.readWidth, 110)
+    }
+
+    /// A DRAG THAT CHANGES A LAYOUT'S DESCRIPTION presents the held item and the new place of its neighbor together.
+    func testAHandMoveAndTheLayoutItChangesPresentOneFrame() throws {
+        let (runtime, model) = try mounted(.drags)
+        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .motionLayout))
+        let tile = try XCTUnwrap(layout.children.first?.children.first)
+        layout.reportFrame([0, 0, 300, 200, 0, 0, 0, 0], in: runtime)
+        frame(runtime)
+        tile.hear(.hand(.began, moved: .zero, speed: nil, point: Point(x: 10, y: 10)), in: runtime)
+        frame(runtime)
+        tile.hear(.hand(.changed, moved: Point(x: 30, y: 0), speed: nil), in: runtime)
+        XCTAssertEqual(model.draggedTo, 0, "the handler waits for the display's callback")
+        var places: [[Double]] = []
+        presenter.onFrame = { places.append(layout.programPlaces.map(\.bounds.x)) }
+
+        clock.time += 16
+        runtime.displayCycle.frame(now: clock.time)
+
+        XCTAssertEqual(model.draggedTo, 40, "the frame delivered the hand's move to the handler")
+        XCTAssertEqual(places, [[30, 140]], "one presentation of both places")
+    }
+
+    /// A PRESS AND A SCROLL HEARD ON ONE FRAME are worked out before its change handler reads an engine that
+    /// copies the offset on every frame.
+    func testAPressAndAScrollShareTheEnginesResultWithTheChangeHandler() throws {
+        let (runtime, model) = try mounted(.movesWithPress)
+        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .manual("pad")))
+        _ = pad.buttonPress.step(.began, over: true, waits: true, at: clock.time - 1000)
+        runtime.handPace.opened(pad)
+
+        XCTAssertEqual(frame(runtime), 1)
+        XCTAssertEqual(model.presses, 1)
+        XCTAssertEqual(model.scrolled.y, 10)
+        XCTAssertEqual(model.seen, [10], "the handler reads the mirror of this frame's scroll")
+    }
+
+    /// A TICK HEARD INSIDE ANOTHER LEAVES ROOM FOR THE TOOLKIT'S LAYOUT after that presentation. The next
+    /// displayed frame closes the change's window.
+    func testATickHeardInsideAFrameLeavesTheChangeItsLayoutWindow() throws {
+        let (runtime, model) = try mounted(.entersLater)
+        let change = try model.pad.presentationChange { model.opacity = 0.5 }
+        runtime.pump.turn()
+        XCTAssertEqual(change.answered.applied, .applied)
+        XCTAssertNil(change.answered.settled)
+
+        XCTAssertEqual(frame(runtime), 1)
+        XCTAssertEqual(model.scrolled.y, 10)
+        XCTAssertNil(change.answered.settled, "the first presentation still awaits its layout")
+        XCTAssertEqual(frame(runtime), 1)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
+
+    /// AN ACT AN INPUT HANDLER AWAITS AFTER WRITING A VIEW'S STATE reads the presentation of that write.
+    func testAnActRequestedWhileTheFrameHearsReadsTheHandlersChange() throws {
+        let (runtime, model) = try mounted(.samplesAtRest)
+        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .manual("pad")))
+        (pad.native as? NoView)?.frame = [0, 0, 100, 40, 0, 0, 0, 0]
+        var answered: [Double] = []
+        presenter.onAct = { call in
+            guard call.act == .presentationSample, let completion = call.completion else { return }
+            guard let sample = try? runtime.tree.aimed(call).presentationSample else {
+                runtime.core.fail(completion, reason: "the pad stands nowhere")
+                return
+            }
+            answered.append(sample.opacity)
+            runtime.core.reply(completion, with: [sample.propValue])
+        }
+
+        frame(runtime)
+        XCTAssertEqual(model.scrolled.y, 10)
+        XCTAssertEqual(model.opacity, 0.5)
+        XCTAssertEqual(answered, [0.5], "the host answers the aimed act on the changed view")
+    }
+
+    /// AN ACT ISSUED BETWEEN TWO FRAMES WAITS FOR NO TICK: what the frame before left for its next presentation
+    /// is shown with the act's own turn, so the act is performed though the display never ticks again.
+    func testAnActIssuedBetweenFramesWaitsForNoTick() throws {
+        let (runtime, _) = try mounted(.samplesAtRest)
+        let ask = try XCTUnwrap(runtime.tree.root?.first(id: .manual("ask")))
+        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .manual("pad")))
+        (pad.native as? NoView)?.frame = [0, 0, 100, 40, 0, 0, 0, 0]
+        var answered = 0
+        presenter.onAct = { call in
+            guard call.act == .presentationSample, let completion = call.completion else { return }
+            answered += 1
+            if let sample = try? runtime.tree.aimed(call).presentationSample {
+                runtime.core.reply(completion, with: [sample.propValue])
+            }
+            // The toolkit lays out once more after the frame's walk: its reading belongs to the next presentation.
+            runtime.displayCycle.readLayoutWhenShown()
+        }
+
+        frame(runtime)
+        XCTAssertEqual(answered, 1, "the frame's own act")
+        scroller = nil
+
+        ask.send(.clicked, [], in: runtime)
+        XCTAssertEqual(answered, 2, "the act waits for a display tick that may never come")
+    }
+}
+
 /// A scroller the user moves ten points on every display frame, as its host's view says it.
 @MainActor
 private final class Scrolling: FramedScroller {
     enum Saying {
-        case moves, movesAndRests, entersAgain, entersLater
+        case moves, movesAndRests, entersAgain, entersLater, movesWithPress, samplesAtRest, readsMotion, drags
     }
 
     weak var element: MountedElement?
@@ -168,14 +337,24 @@ private final class Scrolling: FramedScroller {
         let from = Point(x: 0, y: down)
         down += 10
         element.reportScrolled(from: from, to: Point(x: 0, y: down), in: runtime)
-        if saying == .movesAndRests { element.send(.scrollStopped, [], in: runtime) }
+        if saying == .movesAndRests || saying == .samplesAtRest { element.send(.scrollStopped, [], in: runtime) }
     }
 }
 
 @MainActor
 private final class Model {
+    var saying: Scrolling.Saying = .moves
+    let pad = Aim(Button.self)
+    @State var opacity = 1.0
     @State var scrolled = Point(x: 0, y: 0)
     @State var tick = 0.0
+    @State var draggedTo = 0.0
+    @State(motion: .eased(.milliseconds(40), curve: .linear)) var progress = 0.0
+    @State(motion: .eased(.milliseconds(10), curve: .linear)) var target = 0.0
+    var readProgress = 0.0
+    var readWidth = 0.0
+    var readAt: [Duration] = []
+    var landings: [Double] = []
 
     /// How often the engine going on ran, how often the one the scroll made did, and where each rest found the
     /// offset.
@@ -202,17 +381,51 @@ private struct ScrolledPage: View {
         let model = held
 
         VStack {
-            ScrollView { Text("lines") }
-                .scrollOffset(model.$scrolled)
-                .onScrollStopped { model.rested.append(model.scrolled.y) }
-                .id("strip")
+            if model.saying == .drags {
+                let neighbor = 100 + model.draggedTo
+                MotionLayout([0, 1]) { _ in
+                    Rectangle().interaction(.drag(.horizontal))
+                } placements: { _ in
+                    [0.0, neighbor].map { Placement(Rect(x: $0, y: 0, width: 40, height: 40)) }
+                }
+                .layoutBodies(.none)
+                .onItemDragged { drag in
+                    if drag.phase == .changed { model.draggedTo = drag.at.x }
+                }
+            }
+            if model.saying == .readsMotion {
+                Rectangle().translationX(model.$progress).samples(\.translationX) { shown in
+                    model.readProgress = shown
+                    if let sample = model.$progress.journey.sample { model.readAt.append(sample.time) }
+                }
+                Rectangle().translationX(model.$target)
+                    .width(100 + model.scrolled.y)
+                    .samples(\.layoutFrame.width) { model.readWidth = $0 }
+                    .id("measured")
+                if model.scrolled.y > 0 { LandingSampler() }
+            }
+            let strip = ScrollView { Text("lines") }.scrollOffset(model.$scrolled)
+            if model.saying == .samplesAtRest {
+                strip.onScrollStopped(policy: .ignoreWhileRunning) {
+                    model.opacity = 0.5
+                    _ = try await model.pad.presentationSample()
+                }.id("strip")
+            } else {
+                strip.onScrollStopped { model.rested.append(model.scrolled.y) }.id("strip")
+            }
             Text("going").engine(tracking: model.$tick) { cycle in
                 model.going += 1
                 model.instants.append(cycle.nowSeconds)
+                if model.saying == .movesWithPress { model.mirror = model.scrolled.y }
                 return .again
             }
-            Text("mirror").engine(following: model.$scrolled) { _ in model.mirror = model.scrolled.y }
-            Button("pad").onPressed { model.presses += 1 }.id("pad")
+            if model.saying != .movesWithPress {
+                Text("mirror").engine(following: model.$scrolled) { _ in model.mirror = model.scrolled.y }
+            }
+            Button("pad").onPressed { model.presses += 1 }
+                .opacity(model.opacity).motionLaw(.none).aim(model.pad).id("pad")
+            Button("ask").onClicked(policy: .ignoreWhileRunning) { _ = try await model.pad.presentationSample() }
+                .id("ask")
             // A view the scroll makes as it crosses a line.
             if model.scrolled.y > 25 {
                 Text("late").engine(following: model.$tick) { cycle in
@@ -222,5 +435,16 @@ private struct ScrolledPage: View {
             }
         }
         .onChanged(model.scrolled.y) { model.seen.append(model.mirror) }
+    }
+}
+
+private struct LandingSampler: View {
+    var body: some View {
+        let model = held
+        Text("target").engine(sampling: model.$target) { _, target in
+            model.landings.append(target.value)
+            if target.destination == 0 { model.target = 1 }
+            return .wait
+        }
     }
 }

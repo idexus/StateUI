@@ -210,6 +210,7 @@ extension FrameOrderCycleTests {
         let (runtime, model) = mounted(with: .scrolled)
         let strip = try XCTUnwrap(runtime.tree.root?.first(id: .manual("strip")))
         let scroller = MovingScroller(strip, in: runtime)
+        defer { withExtendedLifetime(scroller) {} }
         runtime.frames.serve(scroller, order: 1)
 
         for _ in 0..<4 {

@@ -106,7 +106,9 @@
         // While a frame hears the user its cycle is still to come: the render waits for it, so what the render
         // finds changed is handled reading what the frame's engines made of it.
         // Design: docs/design/host/runtime.md#one-frame
-        if tree.root == nil || (core.needsRender && !displayCycle.isHearing) {
+        let needsRender = tree.root == nil || core.needsRender
+        let defersRender = needsRender && displayCycle.isHearing && tree.root != nil
+        if needsRender && !defersRender {
             render()
 
             // The cycle the render asks for runs before the turn ends: a layout's run stands with the views it places.
@@ -131,8 +133,12 @@
             return
         }
 
-        for call in core.takeActCalls() {
-            presenter?.perform(call)
+        guard !defersRender else { return }
+        let calls = core.takeActCalls()
+        if !calls.isEmpty {
+            displayCycle.whenPresented { [weak self] in
+                for call in calls { self?.presenter?.perform(call) }
+            }
         }
     }
 
