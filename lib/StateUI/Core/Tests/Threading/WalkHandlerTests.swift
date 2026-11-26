@@ -23,14 +23,14 @@ final class WalkHandlerTests: XCTestCase {
         await gate.endEveryRun()
     }
 
-    func testRemovingAVisualStateListenerCancelsItsRunningHandler() async throws {
+    func testRemovingAControlStateListenerCancelsItsRunningHandler() async throws {
         let gate = Gate(.runConcurrently)
         let renders = Renders()
         func tree(_ enabled: Bool, listening: Bool) -> Node {
             let control = Button("same").isEnabled(enabled)
-                .visualState(.disabled) { $0.opacity(0.5) }
+                .controlState(.disabled) { $0.opacity(0.5) }
             if listening {
-                return control.onVisualStateChanged(gate: gate) { _ in
+                return control.onControlStateChanged(gate: gate) { _ in
                     try await Task.sleep(for: .seconds(60))
                 }.node
             }
@@ -41,7 +41,7 @@ final class WalkHandlerTests: XCTestCase {
         XCTAssertTrue(gate.isBusy)
         renders.render(tree(false, listening: false))
         await gate.waitWhileBusy()
-        XCTAssertFalse(gate.isBusy, "a removed visual-state listener still owns a running handler")
+        XCTAssertFalse(gate.isBusy, "a removed control-state listener still owns a running handler")
         await gate.endEveryRun()
     }
 

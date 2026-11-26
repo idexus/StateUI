@@ -13,14 +13,14 @@
 ///         .background(AppColors.primary)
 ///         .shape(.roundedRectangle(8))
 ///         .padding(horizontal: 14, vertical: 10)
-///         .visualState(.disabled) { $0
+///         .controlState(.disabled) { $0
 ///             .textColor(AppColors.gray950)
 ///             .background(AppColors.gray200)
 ///         }
 ///
 /// A style takes the modifiers of its target's properties and nothing else:
 /// an event, a gesture, an `.id()` or another control's property does not
-/// compile. Write it as `Style<Button>`; its `Scope` keeps a visual state from
+/// compile. Write it as `Style<Button>`; its `Scope` keeps a control state from
 /// holding another.
 @MainActor
 public struct Styling<Target: StyleTarget, Scope> {
@@ -50,12 +50,12 @@ public struct Styling<Target: StyleTarget, Scope> {
 
 /// Where a style's setters stand - the scope a `Styling` is written in.
 public enum StyleScope {
-    /// The style itself, where `visualState` and `basedOn` may be written.
+    /// The style itself, where `controlState` and `basedOn` may be written.
     public enum Whole {}
 
-    /// Inside a `visualState` closure: the same property surface, minus what only the style itself can carry - a
+    /// Inside a `controlState` closure: the same property surface, minus what only the style itself can carry - a
     /// state cannot hold a state.
-    public enum VisualState {}
+    public enum ControlState {}
 }
 
 /// A style, `Style<Button>()`: the styling of every control of a type, in the scope of the whole style.
@@ -119,7 +119,7 @@ extension Styling where Scope == StyleScope.Whole {
     ///
     ///     Style<Button>()
     ///         .background(.cornflowerBlue)
-    ///         .visualState(.disabled) { $0.background(.gray) }
+    ///         .controlState(.disabled) { $0.background(.gray) }
     ///
     /// The closure's `$0` offers the style's own property modifiers.
     ///
@@ -127,12 +127,12 @@ extension Styling where Scope == StyleScope.Whole {
     ///   - state: which state these setters describe. What is offered after
     ///     the dot is the states this target actually enters.
     ///   - setters: the property values in force while the control is there.
-    public func visualState(
-        _ state: VisualState<Target>,
-        _ setters: (Styling<Target, StyleScope.VisualState>) -> Styling<Target, StyleScope.VisualState>
+    public func controlState(
+        _ state: ControlState<Target>,
+        _ setters: (Styling<Target, StyleScope.ControlState>) -> Styling<Target, StyleScope.ControlState>
     ) -> Self {
         var copy = self
-        let values = setters(Styling<Target, StyleScope.VisualState>(key: nil)).node.props
+        let values = setters(Styling<Target, StyleScope.ControlState>(key: nil)).node.props
         copy.states = written(copy.states, adding: DeclaredState(key: state.key, setters: values))
         return copy
     }
@@ -140,11 +140,11 @@ extension Styling where Scope == StyleScope.Whole {
     /// A state that changes nothing - declared so the control can be heard entering it.
     ///
     ///     Style<Button>()
-    ///         .visualState(.normal)
-    ///         .visualState(.disabled) { $0.textColor(.gray) }
+    ///         .controlState(.normal)
+    ///         .controlState(.disabled) { $0.textColor(.gray) }
     ///
     /// - Parameter state: the state, changing nothing.
-    public func visualState(_ state: VisualState<Target>) -> Modified {
+    public func controlState(_ state: ControlState<Target>) -> Modified {
         var copy = self
         copy.states = written(copy.states, adding: DeclaredState(key: state.key))
         return copy

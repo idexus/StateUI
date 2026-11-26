@@ -3,7 +3,7 @@
 
 /// Which state a control is in, and what it shows there: StateUI's own rules, one place.
 /// Design: docs/design/views/styles.md#which-state-a-control-is-in
-enum VisualStateRules {
+enum ControlStateRules {
     /// What the states follow: the control's values and what the user is doing to it.
     struct Facts: Equatable {
         var disabled = false
@@ -17,22 +17,22 @@ enum VisualStateRules {
 
     /// The states in the order they come first: the first that holds is the control's state, and wins a value.
     static let precedence = [
-        VisualStateName.disabled, VisualStateName.pressed, VisualStateName.pointerOver, VisualStateName.focused,
-        VisualStateName.on, VisualStateName.off,
+        ControlStateName.disabled, ControlStateName.pressed, ControlStateName.pointerOver, ControlStateName.focused,
+        ControlStateName.on, ControlStateName.off,
     ]
 
     /// The state a control is in when no other of its states holds, written or not.
-    static let normal = VisualStateName.normal
+    static let normal = ControlStateName.normal
 
     /// Whether `state` holds for these facts; Normal is not asked.
     static func holds(_ state: KeyName, _ facts: Facts) -> Bool {
         switch state {
-        case VisualStateName.disabled: facts.disabled
-        case VisualStateName.pressed: facts.pressed
-        case VisualStateName.pointerOver: facts.pointerOver
-        case VisualStateName.focused: facts.focused
-        case VisualStateName.on: facts.isOn == true
-        case VisualStateName.off: facts.isOn == false
+        case ControlStateName.disabled: facts.disabled
+        case ControlStateName.pressed: facts.pressed
+        case ControlStateName.pointerOver: facts.pointerOver
+        case ControlStateName.focused: facts.focused
+        case ControlStateName.on: facts.isOn == true
+        case ControlStateName.off: facts.isOn == false
         default: false
         }
     }

@@ -62,7 +62,7 @@ final class DrivenPatchTests: XCTestCase {
 
     // MARK: - The registrations
 
-    /// A STATED VALUE, A VISUAL STATE AND A DRIVEN STATE ON ONE PROPERTY, which is the
+    /// A STATED VALUE, A CONTROL STATE AND A DRIVEN STATE ON ONE PROPERTY, which is the
     /// pair the whole design turns on: the value crosses as a value, the
     /// registration says the host also reads that property off a driven state, and
     /// neither is a complaint about the other. A state the control is in crosses
@@ -76,7 +76,7 @@ final class DrivenPatchTests: XCTestCase {
                     .opacity(0.5)
                     .opacity(fade.projectedValue)
                     .isEnabled(enabled)
-                    .visualState(.disabled) { $0.opacity(0.1) }
+                    .controlState(.disabled) { $0.opacity(0.1) }
                     .node)
             return (page, try XCTUnwrap(page.at(.auto(3))))
         }

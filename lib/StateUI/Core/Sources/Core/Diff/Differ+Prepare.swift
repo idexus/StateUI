@@ -51,7 +51,7 @@ extension Differ {
             return id
         }
     }
-    /// The element's own description compared with what it last said: its aim and readings, its style, visual states
+    /// The element's own description compared with what it last said: its aim and readings, its style, control states
     /// and themed values, its engines, whether it is replaced, and the patch of its properties, motion, watches,
     /// events and driven states - everything but its children.
     @inline(never)
@@ -103,15 +103,15 @@ extension Differ {
         // control (StyleSheet.swift).
         node = styled(node, with: styles)
 
-        // And its visual states resolved, the element reading what they follow.
+        // And its control states resolved, the element reading what they follow.
         // Design: docs/design/views/styles.md#which-state-a-control-is-in
-        let visualInput = node.visualStates.isEmpty ? nil : (rendered?.visualInput ?? VisualInput())
-        var heard: [(index: Int, listener: VisualStateListener)] = []
-        pass.visualInput = visualInput
+        let controlInput = node.controlStates.isEmpty ? nil : (rendered?.controlInput ?? ControlInput())
+        var heard: [(index: Int, listener: ControlStateListener)] = []
+        pass.controlInput = controlInput
 
-        if let visualInput {
-            (pass.visualState, heard) = resolveVisualStates(
-                &node, input: visualInput, previous: rendered?.visualState, reads: &pass.reads)
+        if let controlInput {
+            (pass.controlState, heard) = resolveControlStates(
+                &node, input: controlInput, previous: rendered?.controlState, reads: &pass.reads)
 
             if pass.placeholder == nil {
                 pass.placeholder = pass.authored
@@ -175,17 +175,17 @@ extension Differ {
         let watchKeys = node.watches.enumerated().map {
             RunSlots.Key.watch($0.offset, ObjectIdentifier(type(of: $0.element.value)))
         }
-        let stateKeys = node.visualStateListeners.enumerated().map {
-            RunSlots.Key.visualState($0.offset, $0.element.states)
+        let stateKeys = node.controlStateListeners.enumerated().map {
+            RunSlots.Key.controlState($0.offset, $0.element.states)
         }
         kept.keep(Set(watchKeys + stateKeys + node.created.indices.map { .created($0) }))
 
         // A state entered is heard after this render; an element made again arrives in its state, unheard.
-        if !replace, let state = pass.visualState {
+        if !replace, let state = pass.controlState {
             for (index, listener) in heard {
                 fired.append(Fired(
                     run: { try await listener.handler.run(state) }, gate: listener.handler.gate,
-                    owner: kept.owner(.visualState(index, listener.states))))
+                    owner: kept.owner(.controlState(index, listener.states))))
             }
         }
 

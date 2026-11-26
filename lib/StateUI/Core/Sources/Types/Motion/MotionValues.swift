@@ -11,7 +11,7 @@
 ///
 /// The stack's children move to their new places on a spring and take their
 /// new size at once. A property in none of the groups follows the plain
-/// `.motionLaw(_:)` and `.all`. Visual states, showing and hiding, and a
+/// `.motionLaw(_:)` and `.all`. Control states, showing and hiding, and a
 /// child's placement follow the plain `.motionLaw(_:)` too, and a law naming
 /// `.place`, `.width` or `.height` can snap those parts of a placement alone.
 ///

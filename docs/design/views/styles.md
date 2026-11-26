@@ -45,8 +45,8 @@ The style takes its node type from its target, which names it
 control itself, and a view made only of something - a list of items, a layout
 of the items its arithmetic places - is styled as any other.
 `Styling<Target, Scope>` has a phantom scope - the whole style,
-`StyleScope.Whole`, or one of its states, `StyleScope.VisualState` - whose one
-job is to keep `visualState` and `basedOn`, which only the style itself says,
+`StyleScope.Whole`, or one of its states, `StyleScope.ControlState` - whose one
+job is to keep `controlState` and `basedOn`, which only the style itself says,
 out of its states: a state cannot hold a state. `Style<Target>` is a typealias
 with the scope filled in, since Swift has no default generic arguments. One
 generic type rather than a style and a nested state type: every property
@@ -86,23 +86,23 @@ wins over the variant, as it wins over the implicit style, and `.platform`
 wears neither. The sheet's sameness reads the variant, or two sheets styling
 two roles alike would be one.
 
-## Visual states
+## Control states
 
-A visual state is a named state a control can be in - Normal, Disabled,
+A control state is a named state a control can be in - Normal, Disabled,
 PointerOver, On - with the property values in force while it is there. A
 control declares its states as data: each a name and its values. Nothing of a state crosses to a host; the differ resolves the
 states into the values the control shows, as it resolves a style.
 
 The two halves of a control meet a state as they meet everything else: a
-state's look is the property half - `.visualState`, which a style carries -
-and hearing a state is the event half - `.onVisualStateChanged`, which a
+state's look is the property half - `.controlState`, which a style carries -
+and hearing a state is the event half - `.onControlStateChanged`, which a
 style cannot. A look set from a handler would reach no style and cost a
 build of the body that holds it.
 
-`VisualState<Target>` carries its control type as a phantom, which makes the
+`ControlState<Target>` carries its control type as a phantom, which makes the
 list after the dot the states that control actually enters:
-`Style<Switch>().visualState(.on)` compiles and
-`Style<Button>().visualState(.on)` does not, because nothing moves a Button
+`Style<Switch>().controlState(.on)` compiles and
+`Style<Button>().controlState(.on)` does not, because nothing moves a Button
 into On, and a state nothing enters is a style that silently does nothing.
 For the same reason there is no state by a name of the author's own.
 
@@ -111,7 +111,7 @@ For the same reason there is no state by a name of the author's own.
 A control's states come in one order: Disabled, Pressed, PointerOver,
 Focused, On, Off. The control is in the first of
 its declared states that holds, and in Normal, written or not, where none
-does; that is the state `.onVisualStateChanged` hears. What each follows:
+does; that is the state `.onControlStateChanged` hears. What each follows:
 
 - Disabled: `isEnabled` false - the control's own, or any element's holding
   it, since a disabled branch disables everything in it.
@@ -153,7 +153,7 @@ reports: a button's `pressed` and `released`, a view's `pointerEntered` and
 `pointerExited`, the `isFocusedChanged` every visual element reports. The
 differ hears them with handlers of its own beside the author's, and only
 those a declared state follows. What they say is kept in the element's
-`VisualInput` across its builds and read as a state, so a press describes that
+`ControlInput` across its builds and read as a state, so a press describes that
 element again from what its parent last wrote - the road a theme change takes
 - and nothing else.
 
@@ -175,7 +175,7 @@ style does not have joins after the style's.
 
 ## Hearing a state
 
-`onVisualStateChanged` runs after the render in which the control entered a
+`onControlStateChanged` runs after the render in which the control entered a
 state, which is where a state can animate rather than only be set: a style's
 values change with the render, and a handler can take as long as it likes. It
 runs for a state entered, never for the one the control arrives in - first

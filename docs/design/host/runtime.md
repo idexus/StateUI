@@ -715,7 +715,7 @@ input and says it as `HeardInput`.
 
 A view that hears taps is pressed as a button is, on every host
 (`ButtonPress`, `HeardInput.press`): the press lights it - its `.pressed`
-visual state - while it stands over the view, puts it out as it leaves and
+control state - while it stands over the view, puts it out as it leaves and
 lights it again as it comes back; let go over the view it taps, let go away
 it taps nothing. A scroll that takes the touch, the view's own drag and a long
 press take the press: the view goes out and nothing taps. So does a hand over a

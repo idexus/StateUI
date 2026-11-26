@@ -7,6 +7,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A control's states are `ControlState`.** `VisualState<Target>` is `ControlState<Target>`, `.visualState(_:)` and
+  `.visualState(_:_:)` are `.controlState(_:)` and `.controlState(_:_:)`, `.onVisualStateChanged` is
+  `.onControlStateChanged` with the same filter, `policy:` and `gate:`, and a style's scope `StyleScope.VisualState`
+  is `StyleScope.ControlState`. What the states are and how they hold is unchanged: rename the calls.
 - **A state's value is where it is going; where the host shows it is its journey's sample.** `$x.journey` is a
   handle: it holds no value and reading it starts nothing. `Journey.value`, `Journey.velocity` and
   `Journey.destination` are gone, and every setter with them. The destination is the state itself, and where the

@@ -1,6 +1,6 @@
 # Styles and drawing
 
-StateUI resolves styles, theme variants, and visual-state setters in Swift
+StateUI resolves styles, theme variants, and control-state setters in Swift
 before a host receives a control patch. The host sees the effective semantic
 properties it must apply; it does not run a second style cascade.
 
@@ -8,8 +8,8 @@ properties it must apply; it does not run a second style cascade.
 
 A `StyleSheet` contains typed styles, collected by a `StyleBuilder` - so `if`,
 `else` and `for` work in it - each forgetting its target as an `AnyStyle`.
-`Style<Target>` is `Styling` in its whole scope, `StyleScope.Whole`; a visual
-state's setters stand in `StyleScope.VisualState`, where a state cannot hold
+`Style<Target>` is `Styling` in its whole scope, `StyleScope.Whole`; a control
+state's setters stand in `StyleScope.ControlState`, where a state cannot hold
 another. An unkeyed style applies implicitly to
 every control of its target type. A keyed style is selected with `.style(...)`
 and its key: a `StyleKey` typed by the control it is for and declared once, so
@@ -282,23 +282,23 @@ is a material too (`window.background`, in *Application and sessions*). A
 region that is only its material, holding nothing, is a `Fill` -
 `Fill(.blur(.regular))` - which takes the room it is offered (*Layout*).
 
-## Visual states
+## Control states
 
-A visual state is a set of values a control shows while it is in a state:
+A control state is a set of values a control shows while it is in a state:
 disabled, held down, under the pointer, holding the keyboard, on or off. Two
-modifiers work with it, one for each half of a control: `.visualState` says
+modifiers work with it, one for each half of a control: `.controlState` says
 what the control looks like in a state, in a style or on the control, and
-`.onVisualStateChanged` says what happens when it enters one.
+`.onControlStateChanged` says what happens when it enters one.
 
 ```swift
 Style<Button>()
     .background(.cornflowerBlue)
-    .visualState(.disabled) { state in
+    .controlState(.disabled) { state in
         state
             .background(.gray)
             .textColor(.darkGray)
     }
-    .visualState(.pressed) { state in
+    .controlState(.pressed) { state in
         state.opacity(0.75)
     }
 ```
@@ -322,8 +322,8 @@ track:
 
 Switch($isOn)
     .isEnabled(false)
-    .visualState(.disabled) { $0.opacity(0.5) }
-    .visualState(.on) { $0.background(.green) }
+    .controlState(.disabled) { $0.opacity(0.5) }
+    .controlState(.on) { $0.background(.green) }
 ```
 
 Normal's values show only while no other state the control declares holds.
@@ -344,12 +344,12 @@ style's other values:
 
 ```swift
 Button("Save")
-    .visualState(.pressed) { state in
+    .controlState(.pressed) { state in
         state.background(.steelBlue)
     }
 ```
 
-`onVisualStateChanged` runs after the control entered a state - never for the
+`onControlStateChanged` runs after the control entered a state - never for the
 state it starts in - and receives the typed state. Naming states declares
 them without changing how the control looks and hears only them; naming none
 hears every state the control declares, normal included:
@@ -359,14 +359,14 @@ hears every state the control declares, normal included:
 
 Button("Hold")
     .scale($scale)
-    .onVisualStateChanged([.pressed, .normal]) { state in
+    .onControlStateChanged([.pressed, .normal]) { state in
         $scale.journey.move(to: state == .pressed ? 0.96 : 1, .eased(.milliseconds(90)))
     }
 ```
 
 Use the handler when entering a state starts or sequences another `Journey`,
 as the scale does here, or when the application acts on it. A look belongs
-in `.visualState`: a style can carry it for every control of a type, and a
+in `.controlState`: a style can carry it for every control of a type, and a
 style carries no handlers.
 
 ## Flat colors and brushes
@@ -514,5 +514,5 @@ whole; nothing in a drawing animates.
 Use accepted controls whenever native input, focus, selection, or accessibility
 semantics already exist.
 
-Verified shape, brush, visual-state, and drawing coverage is recorded in
+Verified shape, brush, control-state, and drawing coverage is recorded in
 [Platform contract](../platform-contract.md).

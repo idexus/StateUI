@@ -21,7 +21,7 @@ and this table maps the two.
 | slot child | auxiliary child | a child a modifier appends after the laid-out ones: a context menu |
 | watcher (`.onChanged`) | change observer | a view that runs code when a value it watches changes |
 | mixin tier | mixin, trait | a tier several contracts wear for one group of members |
-| Normal (visual state) | default visual state | the visual state a control is in when none of its other states holds |
+| Normal (control state) | default state | the control state a control is in when none of its other states holds |
 | anchor | - | the element a view whose root may change stands on, holding what is written on it to outlive a branch; no view of its own |
 | arrangement | page container | a page that arranges other pages: a stack, tabs, a split view |
 | arrangement (navigation) | navigation container | `NavigationStack`, `TabView` and `SplitView`: what decides which page shows |

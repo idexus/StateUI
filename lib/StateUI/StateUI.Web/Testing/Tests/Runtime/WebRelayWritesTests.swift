@@ -58,8 +58,8 @@ final class WebRelayWritesTests: XCTestCase {
             NavigationStack(path.projectedValue) {
                 Text("Reasons").toolbar {
                     ToolbarButton("Add").onClicked {}
-                        .visualState(.pointerOver) { $0.background(.lightGray) }
-                        .visualState(.pressed) { $0.background(.gray) }
+                        .controlState(.pointerOver) { $0.background(.lightGray) }
+                        .controlState(.pressed) { $0.background(.gray) }
                 }
             } destination: { _ in
                 Text("")

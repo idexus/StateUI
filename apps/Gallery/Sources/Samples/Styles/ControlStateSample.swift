@@ -2,8 +2,8 @@ import StateUI
 
 /// States written on the control itself, and the list of them being the
 /// control's own.
-struct VisualStateSample: SampleContent, ExampleContent {
-    // listing: VisualStateSample
+struct ControlStateSample: SampleContent, ExampleContent {
+    // listing: ControlStateSample
     @State private var enabled = true
     @State private var presses = 0
     @State private var entered = "Normal"
@@ -14,11 +14,11 @@ struct VisualStateSample: SampleContent, ExampleContent {
     @State private var press = 1.0
     // listing: end
 
-    static let id = "visual-states"
-    static let title = "Visual states"
+    static let id = "control-states"
+    static let title = "Control states"
     static let summary = "What a control looks like while it is held down, disabled or chosen."
 
-    // listing: VisualStateSample keep
+    // listing: ControlStateSample keep
     var body: some View {
         VStack {
             // A state describes the button alone. This closure reads `entered`,
@@ -37,27 +37,27 @@ struct VisualStateSample: SampleContent, ExampleContent {
                 // and .on - which is a Switch's - does not compile.
                 Button(enabled ? "Hold me" : "Disabled")
                     .scale($press)
-                    .visualState(.pressed) { $0.background(Palette.brand) }
-                    .visualState(.disabled) { $0
+                    .controlState(.pressed) { $0.background(Palette.brand) }
+                    .controlState(.disabled) { $0
                         .background(Palette.outline)
                         .textColor(Palette.disabled)
                     }
                     // The color is a setter, which travels under the button's
                     // own motion. The scale is DRIVEN by `press`: the handler
                     // sends the state there over 90ms, and the button follows it.
-                    .onVisualStateChanged { state in
+                    .onControlStateChanged { state in
                         entered = state.name
                         $press.journey.move(to: state == .pressed ? 0.94 : 1, .eased(.milliseconds(90)))
                     }
                     .onClicked { presses += 1 }
 
                 // THE SAME STATES, ARRIVING, so the two can be held down side by
-                // side: a visual state travels under the control's own motion, and
+                // side: a control state travels under the control's own motion, and
                 // `.motionLaw(.none)` is what none of it looks like.
                 Button(enabled ? "Hold me too" : "Disabled")
                     .motionLaw(.none)
-                    .visualState(.pressed) { $0.background(Palette.brand) }
-                    .visualState(.disabled) { $0
+                    .controlState(.pressed) { $0.background(Palette.brand) }
+                    .controlState(.disabled) { $0
                         .background(Palette.outline)
                         .textColor(Palette.disabled)
                     }
@@ -70,7 +70,7 @@ struct VisualStateSample: SampleContent, ExampleContent {
             .horizontalAlignment(.center)
 
             Switch("Enabled", isOn: $enabled)
-                .accessibilityIdentifier("visual-states.enabled")
+                .accessibilityIdentifier("control-states.enabled")
                 .horizontalAlignment(.center)
 
             Text("entered \(entered) · pressed \(presses) times")

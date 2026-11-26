@@ -59,8 +59,8 @@ final class ElementPass {
     var pageValues: PageValues?
     var described: (children: [RenderedNode], patch: HostPatch)?
 
-    var visualInput: VisualInput?
-    var visualState: KeyName?
+    var controlInput: ControlInput?
+    var controlState: KeyName?
     var engines: [Int] = []
     var previous: RenderedNode?
     var kept = RunSlots()

@@ -82,7 +82,7 @@ window its size, and the platform acts on the message that makes the element:
 a page presented without its style is presented wrong.
 
 So after the walk, the handlers it found - `.onDestroying` of what left, then
-`.onCreated`, `.onChanged` and `.onVisualStateChanged` in the order they were
+`.onCreated`, `.onChanged` and `.onControlStateChanged` in the order they were
 reached - run at once,
 each up to its first suspension. What they wrote is walked and merged into
 the same message, up to `settleLimit` passes. Three passes cover a handler

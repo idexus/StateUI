@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // An item on a bar is styled as a control is: a style for every one of its kind or by its key, its own values over
-// it, and its visual states followed from the pointer and the press.
+// it, and its control states followed from the pointer and the press.
 
 import XCTest
 @_spi(Host) @testable import StateUI
@@ -52,7 +52,7 @@ final class BarItemStyleTests: XCTestCase {
     /// its own back.
     func testAButtonsStateFollowsThePointer() throws {
         let renders = Renders()
-        let item = ToolbarButton("Share").visualState(.pointerOver) { $0.textColor(.green) }.id("c")
+        let item = ToolbarButton("Share").controlState(.pointerOver) { $0.textColor(.green) }.id("c")
         let button = try XCTUnwrap(render(renders, item.node))
         XCTAssertEqual(button.eventNames, ["pointerEntered", "pointerExited"])
 
@@ -63,7 +63,7 @@ final class BarItemStyleTests: XCTestCase {
     /// A button on a bar is pressed as a button is.
     func testAButtonsPressShowsItsPressedLook() throws {
         let renders = Renders()
-        let item = ToolbarButton("Share").visualState(.pressed) { $0.textColor(.green) }.id("c")
+        let item = ToolbarButton("Share").controlState(.pressed) { $0.textColor(.green) }.id("c")
         let button = try XCTUnwrap(render(renders, item.node))
 
         XCTAssertEqual(fire(renders, button, "pressed")?.props["textColor"], green)
@@ -75,7 +75,7 @@ final class BarItemStyleTests: XCTestCase {
         let renders = Renders()
         var group = ToolbarGroup { ToolbarButton("Add") }
             .stroke(.green)
-            .visualState(.pointerOver) { $0.stroke(.blue) }
+            .controlState(.pointerOver) { $0.stroke(.blue) }
             .node
         group.identify("c")
         let shown = try XCTUnwrap(render(renders, group))
@@ -86,7 +86,7 @@ final class BarItemStyleTests: XCTestCase {
 
     /// A setting wears its on look while it stands on.
     func testASettingWearsItsOnLook() throws {
-        let item = ToolbarToggle("Pin", isOn: true).visualState(.on) { $0.textColor(.blue) }.id("c")
+        let item = ToolbarToggle("Pin", isOn: true).controlState(.on) { $0.textColor(.blue) }.id("c")
 
         XCTAssertEqual(try XCTUnwrap(render(Renders(), item.node)).props["textColor"], blue)
     }

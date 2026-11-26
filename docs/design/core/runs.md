@@ -113,7 +113,7 @@ storage - `Handler(step:)`, `ValueHandler(step:)`, a watch's own - and never
 through its gated twin with `.runConcurrently`. The overloads mirror each
 other, each naming the event it hears, which is where the matrix's pages read
 a modifier's name from; what they would share beyond a line or two stands
-once beside them - `.onKeyPressed`'s keys, `.onVisualStateChanged`'s states, a
+once beside them - `.onKeyPressed`'s keys, `.onControlStateChanged`'s states, a
 frame's last answer. A composed control keeps the author's handler as a
 `ValueHandler` until an element it makes hears the event.
 
@@ -201,7 +201,7 @@ where the run stopped.
 
 ## What a walk runs
 
-`.onChanged`, `.onVisualStateChanged` and `.onCreated` run what a render's walk
+`.onChanged`, `.onControlStateChanged` and `.onCreated` run what a render's walk
 found. Each starts its runs under an owner the element's `RunSlots` keep by
 registration: a watch's place and value type, a listener's place and state
 filter, or a created handler's place. Every render keeps only the registrations

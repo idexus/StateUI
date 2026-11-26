@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// One state a control can be in, for the control type `Target`: after the
-/// dot are the states that control enters, so `Style<Switch>().visualState(.on)`
-/// compiles and `Style<Button>().visualState(.on)` does not.
-public struct VisualState<Target>: Equatable, Sendable {
+/// dot are the states that control enters, so `Style<Switch>().controlState(.on)`
+/// compiles and `Style<Button>().controlState(.on)` does not.
+public struct ControlState<Target>: Equatable, Sendable {
     /// The state's name.
     public var name: String { key.name }
 
@@ -19,7 +19,7 @@ public struct VisualState<Target>: Equatable, Sendable {
 }
 
 /// The states StateUI enters, each made once: a state is worked by its number.
-enum VisualStateName {
+enum ControlStateName {
     static let normal = KeyName("Normal")
     static let disabled = KeyName("Disabled")
     static let pointerOver = KeyName("PointerOver")
@@ -30,69 +30,69 @@ enum VisualStateName {
 }
 
 /// The states every view has.
-extension VisualState where Target: VisualElement {
+extension ControlState where Target: VisualElement {
     /// The ordinary state - what a control is in when none of its other states
     /// holds, written or not.
-    public static var normal: Self { Self(VisualStateName.normal) }
+    public static var normal: Self { Self(ControlStateName.normal) }
 
     /// While `isEnabled` is false.
-    public static var disabled: Self { Self(VisualStateName.disabled) }
+    public static var disabled: Self { Self(ControlStateName.disabled) }
 
     /// While a mouse or pen is over the control. Never on a touch-only device.
-    public static var pointerOver: Self { Self(VisualStateName.pointerOver) }
+    public static var pointerOver: Self { Self(ControlStateName.pointerOver) }
 
     /// While the view is held down: a button by a finger, a pointer or a key, and any view that hears taps while the
     /// press stands over it - out as it leaves, lit again as it comes back.
-    public static var pressed: Self { Self(VisualStateName.pressed) }
+    public static var pressed: Self { Self(ControlStateName.pressed) }
 }
 
 /// The states every item on a bar has - a button, a setting, a group of them.
-extension VisualState where Target: BarItemElement {
+extension ControlState where Target: BarItemElement {
     /// The ordinary state - what an item is in when none of its other states holds, written or not.
-    public static var normal: Self { Self(VisualStateName.normal) }
+    public static var normal: Self { Self(ControlStateName.normal) }
 
     /// While `isEnabled` is false.
-    public static var disabled: Self { Self(VisualStateName.disabled) }
+    public static var disabled: Self { Self(ControlStateName.disabled) }
 
     /// While a mouse or pen is over the item - over a group, over any of its buttons. Never on a touch-only device.
-    public static var pointerOver: Self { Self(VisualStateName.pointerOver) }
+    public static var pointerOver: Self { Self(ControlStateName.pointerOver) }
 }
 
 /// A button on a bar is pressed.
-extension VisualState where Target: BarButtonElement {
+extension ControlState where Target: BarButtonElement {
     /// While the button is held down, by a finger, a pointer or a key.
-    public static var pressed: Self { Self(VisualStateName.pressed) }
+    public static var pressed: Self { Self(ControlStateName.pressed) }
 }
 
 /// A setting on a bar says which way it is.
-extension VisualState where Target == ToolbarToggle {
+extension ControlState where Target == ToolbarToggle {
     /// While `isOn` is true.
-    public static var on: Self { Self(VisualStateName.on) }
+    public static var on: Self { Self(ControlStateName.on) }
 
     /// While `isOn` is false.
-    public static var off: Self { Self(VisualStateName.off) }
+    public static var off: Self { Self(ControlStateName.off) }
 }
 
 /// The state of a control taking the focus.
-extension VisualState where Target: FocusElement {
+extension ControlState where Target: FocusElement {
     /// While the control has the keyboard focus, or what stands in it does.
-    public static var focused: Self { Self(VisualStateName.focused) }
+    public static var focused: Self { Self(ControlStateName.focused) }
 }
 
 /// A Switch says which way it is.
-extension VisualState where Target == Switch {
+extension ControlState where Target == Switch {
     /// While `isOn` is true.
-    public static var on: Self { Self(VisualStateName.on) }
+    public static var on: Self { Self(ControlStateName.on) }
 
     /// While `isOn` is false.
-    public static var off: Self { Self(VisualStateName.off) }
+    public static var off: Self { Self(ControlStateName.off) }
 }
 
 /// A CheckBox says which way it is - the Switch's words for it.
-extension VisualState where Target == CheckBox {
+extension ControlState where Target == CheckBox {
     /// While `isOn` is true.
-    public static var on: Self { Self(VisualStateName.on) }
+    public static var on: Self { Self(ControlStateName.on) }
 
     /// While `isOn` is false.
-    public static var off: Self { Self(VisualStateName.off) }
+    public static var off: Self { Self(ControlStateName.off) }
 }

@@ -33,7 +33,7 @@ private struct StyledBarApplication: Application {
             Style<ToolbarGroup>().background(.white).stroke(.gray)
             Style<ToolbarButton>()
                 .background(.green)
-                .visualState(.pointerOver) { $0.background(.blue) }
+                .controlState(.pointerOver) { $0.background(.blue) }
         }
     }
 

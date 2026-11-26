@@ -46,9 +46,9 @@ extension Differ {
         result.branch = pass.branch
         result.ownReads = pass.ownReads
         result.pagePlacer = pass.pagePlacer
-        result.visualInput = pass.visualInput
+        result.controlInput = pass.controlInput
         result.runs = pass.kept
-        result.visualState = pass.visualState
+        result.controlState = pass.controlState
 
         // What it says of the page it is the view of.
         result.pageValues = !pass.atPageRoot ? nil : node.type == .anchor ? children.first?.pageValues : pass.pageValues

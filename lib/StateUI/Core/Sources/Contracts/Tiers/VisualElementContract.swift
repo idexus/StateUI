@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// What every drawn element has: its size and its bounds, how it is shown and
-/// turned, whether it answers input and holds the keyboard focus, the visual
+/// turned, whether it answers input and holds the keyboard focus, the control
 /// states it enters, and what a screen reader says about it.
 public enum VisualElementContract: Tier {
     /// The tier's name.

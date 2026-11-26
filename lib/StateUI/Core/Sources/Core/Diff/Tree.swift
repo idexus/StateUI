@@ -186,10 +186,10 @@ final class RenderedNode {
     /// And which parts of a child's place animated.
     var lanes: MotionLanes = .all
 
-    /// What the user is doing to it that its visual states follow, and the state it is in; nil for an element that
+    /// What the user is doing to it that its control states follow, and the state it is in; nil for an element that
     /// declares none.
-    var visualInput: VisualInput?
-    var visualState: KeyName?
+    var controlInput: ControlInput?
+    var controlState: KeyName?
 
     /// Its readings of what it shows, held while it stands.
     var shown: [ShownReading] = []

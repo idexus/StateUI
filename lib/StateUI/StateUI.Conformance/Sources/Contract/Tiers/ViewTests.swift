@@ -59,7 +59,7 @@
         }
     }
 
-    /// A view answering a tap is pressed as a button is: the look its visual state gives a pressed view stands while
+    /// A view answering a tap is pressed as a button is: the look its control state gives a pressed view stands while
     /// the press holds, and letting go gives its own back.
     @MainActor
     static var showsItsPress: ConformanceCase {
@@ -72,7 +72,7 @@
                         .width(80)
                         .height(40)
                         .background(.steelBlue)
-                        .visualState(.pressed) { $0.background(.firebrick) }
+                        .controlState(.pressed) { $0.background(.firebrick) }
                         .onTapped {}
                         .id("row")
                 }

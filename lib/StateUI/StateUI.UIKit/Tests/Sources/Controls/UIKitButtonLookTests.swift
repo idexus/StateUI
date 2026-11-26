@@ -127,7 +127,7 @@ private struct StyledButtons: View {
                     .lineWidth(0)
                     .shape(.capsule)
                     .padding(horizontal: 30, vertical: 20)
-                    .visualState(.disabled) { $0
+                    .controlState(.disabled) { $0
                         .textColor(.gray)
                         .background(.blue)
                     }

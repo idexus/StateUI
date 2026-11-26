@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A visual state a control declares - its name and the values in force while the control is in it: data the
+/// A control state a control declares - its name and the values in force while the control is in it: data the
 /// differ resolves, never crossing to a host.
-/// Design: docs/design/views/styles.md#visual-states
+/// Design: docs/design/views/styles.md#control-states
 struct DeclaredState: Equatable {
     let key: KeyName
     var setters: [Prop: PropValue] = [:]

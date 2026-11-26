@@ -106,8 +106,8 @@ private struct ScrolledRowApplication: Application {
             ScrollView {
                 ZStack { Text("Row") }
                     .onTapped { @MainActor in taps += 1 }
-                    .visualState(.pressed) { $0.background(.green) }
-                    .onVisualStateChanged { @MainActor state in states.append(state.name) }
+                    .controlState(.pressed) { $0.background(.green) }
+                    .onControlStateChanged { @MainActor state in states.append(state.name) }
                     .id("row")
             }
         }
@@ -120,8 +120,8 @@ private struct RowApplication: Application {
             ZStack { Text("Row") }
                 .onTapped { @MainActor in taps += 1 }
                 .onLongPressed { @MainActor in held += 1 }
-                .visualState(.pressed) { $0.background(.green) }
-                .onVisualStateChanged { @MainActor state in states.append(state.name) }
+                .controlState(.pressed) { $0.background(.green) }
+                .onControlStateChanged { @MainActor state in states.append(state.name) }
                 .id("row")
         }
     }

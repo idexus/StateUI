@@ -749,16 +749,16 @@ enum Listings {
         Style<ToolbarGroup>()
             .stroke(Color(light: Color(hex: 0xB8BEC6), dark: Color(hex: 0x4A515C)))
             .lineWidth(1)
-            .visualState(.pointerOver) { $0.stroke(Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))) }
+            .controlState(.pointerOver) { $0.stroke(Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))) }
 
         Style<ToolbarButton>()
             .fontWeight(.semibold)
-            .visualState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
-            .visualState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
+            .controlState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+            .controlState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
 
         Style<ToolbarToggle>()
             .fontWeight(.semibold)
-            .visualState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+            .controlState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
         """#,
         "AppStyles.sample": #"""
         // Sources/Styles/AppStyles.swift
@@ -810,12 +810,12 @@ enum Listings {
             .padding(horizontal: 16, vertical: 11)
             #endif
             #if UIKIT || ANDROID
-            .visualState(.pressed) { $0
+            .controlState(.pressed) { $0
                 .scale(1.05)
                 .background(Palette.accentLit)
             }
             #endif
-            .visualState(.disabled) { $0
+            .controlState(.disabled) { $0
                 .textColor(Palette.disabled)
                 .background(Palette.outline)
             }
@@ -829,13 +829,13 @@ enum Listings {
             .textColor(Palette.text)
             .background(Palette.selected)
             #if UIKIT || ANDROID
-            .visualState(.pressed) { $0.background(Palette.selectedLit) }
+            .controlState(.pressed) { $0.background(Palette.selectedLit) }
             #endif
         Style<Button>(role: .destructive)
             .textColor(Palette.danger)
             .background(Palette.dangerWash)
             #if UIKIT || ANDROID
-            .visualState(.pressed) { $0.background(Palette.dangerWashLit) }
+            .controlState(.pressed) { $0.background(Palette.dangerWashLit) }
             #endif
 
         // A picker's presentation chooses a style as a button's role
@@ -3022,6 +3022,78 @@ enum Listings {
                         large = false
                     }
             }
+        }
+        """#,
+        "ControlStateSample": #"""
+        // Sources/Samples/Styles/ControlStateSample.swift
+        @State private var enabled = true
+        @State private var presses = 0
+        @State private var entered = "Normal"
+
+        /// How big the button is drawn, and what the state handler moves. DRIVEN:
+        /// the button's scale is read off this state on the host's own frames, so
+        /// the handler has nothing to aim at and no render carries the movement.
+        @State private var press = 1.0
+
+        var body: some View {
+            VStack {
+                // A state describes the button alone. This closure reads `entered`,
+                // which the handler writes, `presses` and `enabled` - so the count
+                // follows what was heard and pressed, not the look.
+                DebugInfoLabel()
+
+                SectionTitle("On the control, not in a style")
+
+                // TWO OF THEM, SIDE BY SIDE, because the difference is the point:
+                // hold each one down and the left crosses to its pressed color
+                // while the right arrives at it.
+                HStack {
+                    // Written on the CONTROL rather than in a style. The states after
+                    // the dot are the ones a Button actually enters: .pressed is there,
+                    // and .on - which is a Switch's - does not compile.
+                    Button(enabled ? "Hold me" : "Disabled")
+                        .scale($press)
+                        .controlState(.pressed) { $0.background(Palette.brand) }
+                        .controlState(.disabled) { $0
+                            .background(Palette.outline)
+                            .textColor(Palette.disabled)
+                        }
+                        // The color is a setter, which travels under the button's
+                        // own motion. The scale is DRIVEN by `press`: the handler
+                        // sends the state there over 90ms, and the button follows it.
+                        .onControlStateChanged { state in
+                            entered = state.name
+                            $press.journey.move(to: state == .pressed ? 0.94 : 1, .eased(.milliseconds(90)))
+                        }
+                        .onClicked { presses += 1 }
+
+                    // THE SAME STATES, ARRIVING, so the two can be held down side by
+                    // side: a control state travels under the control's own motion, and
+                    // `.motionLaw(.none)` is what none of it looks like.
+                    Button(enabled ? "Hold me too" : "Disabled")
+                        .motionLaw(.none)
+                        .controlState(.pressed) { $0.background(Palette.brand) }
+                        .controlState(.disabled) { $0
+                            .background(Palette.outline)
+                            .textColor(Palette.disabled)
+                        }
+                        .onClicked { presses += 1 }
+                }
+                // The switch below enables the pair as one branch, through its
+                // state: each button takes its disabled look from the branch.
+                .isEnabled($enabled)
+                .spacing(12)
+                .horizontalAlignment(.center)
+
+                Switch("Enabled", isOn: $enabled)
+                    .horizontalAlignment(.center)
+
+                Text("entered \(entered) · pressed \(presses) times")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
+            }
+            .spacing(12)
         }
         """#,
         "ConverterSample": #"""
@@ -12869,8 +12941,8 @@ enum Listings {
                 .horizontalAlignment(.center)
 
                 // A style can say what a control looks like in a STATE; hearing
-                // the control enter one is what .onVisualStateChanged is for, next
-                // door in the Visual states sample.
+                // the control enter one is what .onControlStateChanged is for, next
+                // door in the Control states sample.
                 Button(enabled ? "Enabled" : "Disabled")
                     .style(look)
                     .isEnabled(enabled)
@@ -14457,78 +14529,6 @@ enum Listings {
 
                 Text(uploads.isBusy ? "Uploading…" : "Sent: \(sent.isEmpty ? "nothing" : sent.joined(separator: ", "))")
             }
-        }
-        """#,
-        "VisualStateSample": #"""
-        // Sources/Samples/Styles/VisualStateSample.swift
-        @State private var enabled = true
-        @State private var presses = 0
-        @State private var entered = "Normal"
-
-        /// How big the button is drawn, and what the state handler moves. DRIVEN:
-        /// the button's scale is read off this state on the host's own frames, so
-        /// the handler has nothing to aim at and no render carries the movement.
-        @State private var press = 1.0
-
-        var body: some View {
-            VStack {
-                // A state describes the button alone. This closure reads `entered`,
-                // which the handler writes, `presses` and `enabled` - so the count
-                // follows what was heard and pressed, not the look.
-                DebugInfoLabel()
-
-                SectionTitle("On the control, not in a style")
-
-                // TWO OF THEM, SIDE BY SIDE, because the difference is the point:
-                // hold each one down and the left crosses to its pressed color
-                // while the right arrives at it.
-                HStack {
-                    // Written on the CONTROL rather than in a style. The states after
-                    // the dot are the ones a Button actually enters: .pressed is there,
-                    // and .on - which is a Switch's - does not compile.
-                    Button(enabled ? "Hold me" : "Disabled")
-                        .scale($press)
-                        .visualState(.pressed) { $0.background(Palette.brand) }
-                        .visualState(.disabled) { $0
-                            .background(Palette.outline)
-                            .textColor(Palette.disabled)
-                        }
-                        // The color is a setter, which travels under the button's
-                        // own motion. The scale is DRIVEN by `press`: the handler
-                        // sends the state there over 90ms, and the button follows it.
-                        .onVisualStateChanged { state in
-                            entered = state.name
-                            $press.journey.move(to: state == .pressed ? 0.94 : 1, .eased(.milliseconds(90)))
-                        }
-                        .onClicked { presses += 1 }
-
-                    // THE SAME STATES, ARRIVING, so the two can be held down side by
-                    // side: a visual state travels under the control's own motion, and
-                    // `.motionLaw(.none)` is what none of it looks like.
-                    Button(enabled ? "Hold me too" : "Disabled")
-                        .motionLaw(.none)
-                        .visualState(.pressed) { $0.background(Palette.brand) }
-                        .visualState(.disabled) { $0
-                            .background(Palette.outline)
-                            .textColor(Palette.disabled)
-                        }
-                        .onClicked { presses += 1 }
-                }
-                // The switch below enables the pair as one branch, through its
-                // state: each button takes its disabled look from the branch.
-                .isEnabled($enabled)
-                .spacing(12)
-                .horizontalAlignment(.center)
-
-                Switch("Enabled", isOn: $enabled)
-                    .horizontalAlignment(.center)
-
-                Text("entered \(entered) · pressed \(presses) times")
-                    .fontSize(13)
-                    .textColor(Palette.subtle)
-                    .horizontalTextAlignment(.center)
-            }
-            .spacing(12)
         }
         """#,
         "WebBrowserPart": #"""

@@ -57,7 +57,7 @@ lib/StateUI/Core/Sources/
     Composition/                    composed views, builders, ForEach
     Controls/ Text/ Layouts/        the library's views
     Shapes/ Collections/
-    Styles/ Inspector/              styles and visual states, the inspector
+    Styles/ Inspector/              styles and control states, the inspector
   Types/         the values an application passes, and how each crosses
     Geometry/ Layout/ Color/ Drawing/ Text/ Time/ Keyboard/ Localization/
     Motion/ Gestures/ Environment/ Sessions/ Controls/ Collections/ Files/
@@ -177,7 +177,7 @@ turns the nodes into the patch.
   again. *Application.*
   ([Measured layouts](../design/views/measured-layouts.md);
   [StateUI-authored layouts](../interface/layout.md#stateui-authored-layouts))
-- **`Style`**, **`StyleSheet`**, **`StyleTarget`** and **`VisualState`**
+- **`Style`**, **`StyleSheet`**, **`StyleTarget`** and **`ControlState`**
   (`Styles/`) are resolved before the patch: a node reaches the host already
   styled. *Application*; the merge (`styled`, `DeclaredState`) is internal.
   ([Styles](../design/views/styles.md); [styles and drawing](../interface/styles-and-drawing.md))
@@ -397,8 +397,8 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   walk, and what they write is in the same message. *Application.*
   ([Created and destroying](../design/core/identity-and-diffing.md#created-and-destroying);
   [element lifetime](../interface/composition-and-identity.md#element-lifetime))
-- **`VisualStateRules`**, **`VisualInput`** and **`VisualStateListener`**
-  decide once which visual state a control is in, from what the user does to
+- **`ControlStateRules`**, **`ControlInput`** and **`ControlStateListener`**
+  decide once which control state a control is in, from what the user does to
   it. *Internal.*
   ([Which state a control is in](../design/views/styles.md#which-state-a-control-is-in))
 
@@ -654,7 +654,7 @@ never against a stored copy
 | `Contracts/` | the contracts and the library's list, closed vocabularies, payloads, the whole contract against every name the library uses, the registry, declarations, realizations, the register and its verdicts, and the rendered dictionary (`ControlDictionaryTests`) |
 | `Pages/` | scenes, windows, pages and their bars, the navigation stack, tabs, the split view, sheets, the environment a host writes, a window's value as text (`ValueTextTests`) |
 | `Acts/` | act calls and their shape, aims, host events |
-| `Views/` | controls, styles and visual states, colors and brushes, gestures, the frame reader, the gallery view, the position dots (`PositionDotsTests`), the items view (`ItemsViewTests`), context menus, drawing transforms |
+| `Views/` | controls, styles and control states, colors and brushes, gestures, the frame reader, the gallery view, the position dots (`PositionDotsTests`), the items view (`ItemsViewTests`), context menus, drawing transforms |
 | `Threading/` | the UI thread's executor and the doorbell, the jobs kept for later (`TimetableTests`), posts, the gates a handler or a task passes through and what a superseded run changes, acts sent from child tasks, no promise the compiler cannot check, every async function on its caller's executor, and the library's four rules: no Foundation, no `DispatchQueue.main` but the one drain, no `Timer` or `RunLoop`, no `strdup` |
 | `Localization/` | language tags, messages and their plural forms, the formats each language writes, a localization's choices |
 | `Realization/` | what a host's registration reads of an element's values (`ControlValues`) |

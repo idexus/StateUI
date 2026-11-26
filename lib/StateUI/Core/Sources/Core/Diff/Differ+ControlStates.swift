@@ -3,28 +3,28 @@
 
 extension Differ {
     /// Lays the setters of the states that hold over the element's values and hears what the user does that they
-    /// follow; answers the state it is in, and the `.onVisualStateChanged` listeners that hear it where its state
+    /// follow; answers the state it is in, and the `.onControlStateChanged` listeners that hear it where its state
     /// moved from `previous`.
     /// What is read here makes the element its reader, so a change describes the element again from its placeholder.
     /// Design: docs/design/views/styles.md#which-state-a-control-is-in
-    func resolveVisualStates(
+    func resolveControlStates(
         _ node: inout Node,
-        input: VisualInput,
+        input: ControlInput,
         previous: KeyName?,
         reads: inout Set<ObjectIdentifier>
-    ) -> (state: KeyName, heard: [(index: Int, listener: VisualStateListener)]) {
-        let declared = Set(node.visualStates.map { $0.key })
+    ) -> (state: KeyName, heard: [(index: Int, listener: ControlStateListener)]) {
+        let declared = Set(node.controlStates.map { $0.key })
 
         // Only what a declared state follows is heard.
-        if declared.contains(VisualStateName.pressed) {
+        if declared.contains(ControlStateName.pressed) {
             node.addHandler(.pressed) { input.hold(true) }
             node.addHandler(.released) { input.hold(false) }
         }
-        if declared.contains(VisualStateName.pointerOver) {
+        if declared.contains(ControlStateName.pointerOver) {
             node.addHandler(.pointerEntered) { input.hover(true) }
             node.addHandler(.pointerExited) { input.hover(false) }
         }
-        if declared.contains(VisualStateName.focused) {
+        if declared.contains(ControlStateName.focused) {
             node.addHandler(.isFocusedChanged) {
                 if let focused = EventBuffer.current.first?.bool { input.focus(focused) }
             }
@@ -33,24 +33,24 @@ extension Differ {
         // A fact is read as the host shows it - a bound state's value first - and only where a declared state
         // follows it, so a control with none reads nothing of a state bound to it.
         let follows = (
-            enablement: declared.contains(VisualStateName.disabled),
-            isOn: declared.contains(VisualStateName.on) || declared.contains(VisualStateName.off))
-        let facts = ReadScope.collect(into: &reads) { [node, enablements] () -> VisualStateRules.Facts in
+            enablement: declared.contains(ControlStateName.disabled),
+            isOn: declared.contains(ControlStateName.on) || declared.contains(ControlStateName.off))
+        let facts = ReadScope.collect(into: &reads) { [node, enablements] () -> ControlStateRules.Facts in
             let doing = input.read()
             let disabled = follows.enablement
                 && (Enablement(node)?.isEnabled() == false || enablements.contains { !$0.isEnabled() })
-            return VisualStateRules.Facts(
+            return ControlStateRules.Facts(
                 disabled: disabled, pressed: doing.pressed, pointerOver: doing.pointerOver, focused: doing.focused,
                 isOn: follows.isOn ? Enablement.shown(.isOn, of: node) : nil)
         }
 
-        let holding = VisualStateRules.holding(node.visualStates, facts: facts)
-        let state = holding.first ?? VisualStateRules.normal
-        node.props = VisualStateRules.resolved(node.props, states: node.visualStates, holding: holding)
+        let holding = ControlStateRules.holding(node.controlStates, facts: facts)
+        let state = holding.first ?? ControlStateRules.normal
+        node.props = ControlStateRules.resolved(node.props, states: node.controlStates, holding: holding)
 
         guard let previous, previous != state else { return (state, []) }
 
-        let heard = node.visualStateListeners.enumerated().filter { $0.element.hears(state) }
+        let heard = node.controlStateListeners.enumerated().filter { $0.element.hears(state) }
         return (state, heard.map { ($0.offset, $0.element) })
     }
 }

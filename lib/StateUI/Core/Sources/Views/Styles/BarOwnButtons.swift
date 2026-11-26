@@ -11,7 +11,7 @@
     /// group's box - each theme picked.
     @MainActor
     public static func look(pressed: Bool, pointerOver: Bool) -> [Prop: HostValue] {
-        let facts = VisualStateRules.Facts(pressed: pressed, pointerOver: pointerOver)
+        let facts = ControlStateRules.Facts(pressed: pressed, pointerOver: pointerOver)
         let box = [BorderElementContract.shape.token, BorderElementContract.stroke.token,
                    BorderElementContract.lineWidth.token, BackgroundElementContract.background.token]
         let group = resolved(Node(contract: ToolbarGroupContract.self), facts).filter { box.contains($0.key) }
@@ -20,10 +20,10 @@
 
     /// The values `node` takes from its style in the state `facts` say, each theme picked.
     @MainActor
-    private static func resolved(_ node: Node, _ facts: VisualStateRules.Facts) -> [Prop: HostValue] {
+    private static func resolved(_ node: Node, _ facts: ControlStateRules.Facts) -> [Prop: HostValue] {
         let node = styled(node, with: Renderer.shared.differ.styles)
-        let holding = VisualStateRules.holding(node.visualStates, facts: facts)
-        return VisualStateRules.resolved(node.props, states: node.visualStates, holding: holding)
+        let holding = ControlStateRules.holding(node.controlStates, facts: facts)
+        return ControlStateRules.resolved(node.props, states: node.controlStates, holding: holding)
             .mapValues { $0.isThemed ? $0.resolvingTheme() : $0 }
     }
 }

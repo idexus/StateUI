@@ -212,9 +212,9 @@ final class ContractRoadsTests: XCTestCase {
                 """,
             open: "_ = Beacon().onEvent(BeaconContract.tapped) { _ in }"),
         Road(
-            name: "a visual state by a name of the author's own",
-            closed: #"_ = Button("Save").visualState(VisualState("Hovered")) { $0.opacity(0.5) }"#,
-            open: #"_ = Button("Save").visualState(.pointerOver) { $0.opacity(0.5) }"#),
+            name: "a control state by a name of the author's own",
+            closed: #"_ = Button("Save").controlState(ControlState("Hovered")) { $0.opacity(0.5) }"#,
+            open: #"_ = Button("Save").controlState(.pointerOver) { $0.opacity(0.5) }"#),
         Road(
             name: "an action standing in a stack",
             closed: #"_ = VStack { ToolbarButton("Save") }"#,

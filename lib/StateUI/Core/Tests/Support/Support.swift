@@ -853,8 +853,8 @@ enum SourceTree {
         let skipped: Set = [
             "Application.swift", "Node+Page.swift", "Node+Window.swift", "ViewBuilder.swift",
             "Style.swift", "Styling+Properties.swift", "StyleBuilder.swift", "StyleSheet.swift",
-            "StyleTarget.swift", "VisualState.swift", "VisualStateList.swift",
-            "VisualElement+VisualStates.swift",
+            "StyleTarget.swift", "ControlState.swift",
+            "VisualElement+ControlStates.swift",
             "NavigationStack.swift", "TabView.swift", "SplitView.swift",
         ]
 

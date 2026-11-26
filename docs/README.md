@@ -67,7 +67,7 @@ matrix, the control dictionary and the design notes beside them.
   initializers, modifiers, two-way input, text, selection, focus, and control
   events.
 - [Styles and drawing](interface/styles-and-drawing.md) covers style
-  resolution, themes, visual states, images, brushes, shapes, and `Canvas`.
+  resolution, themes, control states, images, brushes, shapes, and `Canvas`.
 - [Interaction and actions](interface/interaction-and-actions.md) covers
   gestures, accessibility, `@Aim`, dialogs, and host actions.
 - [Composition and identity](interface/composition-and-identity.md) covers

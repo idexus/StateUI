@@ -77,16 +77,16 @@ extension Node {
         swap(&written.aim, &aim)
         swap(&written.samples, &samples)
         swap(&written.reads, &reads)
-        swap(&written.visualStates, &visualStates)
-        swap(&written.visualStateListeners, &visualStateListeners)
+        swap(&written.controlStates, &controlStates)
+        swap(&written.controlStateListeners, &controlStateListeners)
         written.children = children.dropFirst().filter { !NodeType.presented.contains($0.type) }
         children = [children[0]] + children.dropFirst().filter { NodeType.presented.contains($0.type) }
         children[0].land(written)
         children[0].aim = written.aim ?? children[0].aim
         children[0].samples += written.samples
         children[0].reads += written.reads
-        children[0].visualStates += written.visualStates
-        children[0].visualStateListeners += written.visualStateListeners
+        children[0].controlStates += written.controlStates
+        children[0].controlStateListeners += written.controlStateListeners
     }
 
     /// `written` - what is written on a view - landed on this node, the one the view builds, over what it says

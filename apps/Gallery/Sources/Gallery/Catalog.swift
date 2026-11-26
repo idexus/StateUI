@@ -304,7 +304,7 @@ final class Catalog {
             card: "cat_styles.png",
             samples: [
                 Sample(StyleSample()),
-                Sample(VisualStateSample()),
+                Sample(ControlStateSample()),
                 Sample(AppThemeSample()),
                 Sample(MaterialsSample()),
                 Sample(AppearanceSample(style: style)),

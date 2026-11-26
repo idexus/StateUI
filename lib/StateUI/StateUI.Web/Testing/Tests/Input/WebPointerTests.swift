@@ -47,7 +47,7 @@ final class WebPointerTests: XCTestCase {
                 ZStack { Text("Row") }
                     .width(200).height(40)
                     .onTapped { taps += 1 }
-                    .visualState(.pressed) { $0.background(.green) }
+                    .controlState(.pressed) { $0.background(.green) }
                     .id("row")
             }
             .horizontalAlignment(.start)

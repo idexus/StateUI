@@ -100,7 +100,7 @@ element are part of what it is: another kind of view there, or the same kind
 in another order, replaces the element, as another host type does. The host
 makes the control anew, the elements under it are created, and nothing the
 view before it watched, wrote or was told carries over - its page, its
-`onChanged` readings, its focus; the visual state it arrives in is not heard.
+`onChanged` readings, its focus; the control state it arrives in is not heard.
 A composed view keeps state only from a view of its own kind ([state survives
 a rebuild](#state-survives-a-rebuild)).
 
@@ -485,7 +485,7 @@ parent's business.
 An element keeps what the clean walk needs to build it without its parent:
 a composed view keeps its placeholder, a container keeps its node with the
 content still to run, the environment it provided, the scene it is in, and
-whether its sizes arrive. A leaf keeps nothing, unless it declares visual
+whether its sizes arrive. A leaf keeps nothing, unless it declares control
 states or wears a themed value: then it keeps its authored node, so the clean
 walk can resolve them again ([themes](#themes)). Its properties were computed
 by an ancestor's closure, and a change to them starts at that ancestor.
@@ -552,7 +552,7 @@ first frame anyone sees is always the value itself. Nothing is written for a
 value with no half way (text, a flag, an enumeration member) or when the
 motion resolves to none.
 
-A value taken away - a visual state left, whose scale the control never
+A value taken away - a control state left, whose scale the control never
 stated - carries the same transition beside its clearing, by the value it was:
 the host knows where the property rests and travels it back there, as it
 traveled out from there ([standing values](../host/tree.md#standing-values)).

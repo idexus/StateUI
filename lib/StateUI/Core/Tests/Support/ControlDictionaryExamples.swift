@@ -990,7 +990,7 @@ extension ControlDictionary {
                 .toolbar {
                     ToolbarButton("Sign out")
                         .shape(.roundedRectangle(12))
-                        .visualState(.pressed) { $0.background(.lightGray) }
+                        .controlState(.pressed) { $0.background(.lightGray) }
                 }
             """#),
 

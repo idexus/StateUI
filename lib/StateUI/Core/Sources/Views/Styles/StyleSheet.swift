@@ -149,7 +149,7 @@ func styled(_ node: Node, with sheet: StyleSheet?) -> Node {
     }
 
     if !style.states.isEmpty {
-        node.visualStates = merged(style.states, with: node.visualStates)
+        node.controlStates = merged(style.states, with: node.controlStates)
     }
 
     return node

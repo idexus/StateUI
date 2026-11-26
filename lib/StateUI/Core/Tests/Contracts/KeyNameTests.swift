@@ -50,14 +50,14 @@ final class KeyNameTests: XCTestCase {
         XCTAssertNil(numbers.take(8, for: "two"))
     }
 
-    /// Every name the library makes a key of - its node types, its contracts, their members, the visual states -
+    /// Every name the library makes a key of - its node types, its contracts, their members, the control states -
     /// has a number of its own.
     func testEveryNameTheLibraryKeysHasANumberOfItsOwn() {
         let contracts = LibraryContracts.tiers + LibraryContracts.elements.map { $0 as any Contract.Type }
         var names = Set(contracts.map { $0.name })
         for contract in contracts { names.formUnion(contract.members.map { $0.name }) }
         names.formUnion(LibraryContracts.elements.map { $0.nodeType.name })
-        names.formUnion(VisualStateRules.precedence.map(\.name))
+        names.formUnion(ControlStateRules.precedence.map(\.name))
 
         var holders: [UInt64: String] = [:]
         var clashes: [String] = []

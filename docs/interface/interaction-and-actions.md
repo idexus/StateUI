@@ -70,11 +70,11 @@ A single tap is pressed as a button is, on every platform: the view is
 pressed while the finger or the pointer stands over it - out as it leaves, in
 again as it comes back - and taps where it lets go over the view; let go
 away, or taken by a scroll around it or the view's own drag, it taps nothing.
-A style shows the press with `.visualState(.pressed)`:
+A style shows the press with `.controlState(.pressed)`:
 
 ```swift
 Style<ZStack>()
-    .visualState(.pressed) { $0.background(.lightGray) }
+    .controlState(.pressed) { $0.background(.lightGray) }
 ```
 
 Use `onTapped(count:_:)` for a double or higher tap, which keeps the

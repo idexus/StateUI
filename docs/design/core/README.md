@@ -108,7 +108,7 @@ relay beneath the Swift host and never calls the core.
           children matched by .id(), builder path, position
      |
      v  settle passes: .onDestroying, .onCreated, .onChanged,
-     |  .onVisualStateChanged run now, what they write is walked and
+     |  .onControlStateChanged run now, what they write is walked and
      |  merged - up to three passes
      v
   HostPatch -> HostRender
@@ -184,7 +184,7 @@ and stand in the folder of the topic they serve, usually the type's own.
                     read scopes, debugInfo()                              invalidation
   Core/Diff         the differ, Node, RenderedNode, placeholders and      identity-and-diffing
                     inputs, .onChanged, .onCreated, .onDestroying,
-                    visual states and their listeners, page values
+                    control states and their listeners, page values
   Core/Acts         acts and replies, aims, focus, dialogs, the screen    acts
                     reader, host events
   Core/Runs         a handler's runs and the gate they pass               runs

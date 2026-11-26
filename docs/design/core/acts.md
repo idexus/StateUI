@@ -181,7 +181,7 @@ model is the model's; the walk never enters a model.
 Focus is an act with two forms: `field.focus()` on a known view, and
 `window.hideOnScreenKeyboard()` for whatever in a window has the keyboard. The first exists only
 on the aim of an element that takes the focus itself - the `FocusElement`
-tier, with `.isFocused` and the `.focused` visual state - so a text or a stack,
+tier, with `.isFocused` and the `.focused` control state - so a text or a stack,
 which never can, offers none. The focused control is
 whichever one the user touched last, so the host asks its native focus system,
 and StateUI does not mirror that identity as state. The second form lets a Done

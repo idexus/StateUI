@@ -276,7 +276,7 @@ final class MotionTests: XCTestCase {
 
     /// A view that ANSWERS for itself says so, whatever it is - because what
     /// the host decides follows that answer: where it puts children, what a
-    /// visual state changes, and whether showing and hiding crosses.
+    /// control state changes, and whether showing and hiding crosses.
     func testAViewThatAnswersForItselfSaysSo() {
         let renders = Renders()
 
@@ -285,13 +285,13 @@ final class MotionTests: XCTestCase {
             MotionLaw.none)
     }
 
-    /// A VISUAL STATE's values cross as the control's own: under the
+    /// A CONTROL STATE's values cross as the control's own: under the
     /// application's motion, and at once under `.motionLaw(.none)`.
-    func testAVisualStatesValuesTravelAsTheControlsOwn() {
+    func testAControlStatesValuesTravelAsTheControlsOwn() {
         func button(_ enabled: Bool, still: Bool) -> Node {
             let base = Button("Save")
                 .isEnabled(enabled)
-                .visualState(.disabled) { $0.background(Color(hex: 0xCCCCCC)) }
+                .controlState(.disabled) { $0.background(Color(hex: 0xCCCCCC)) }
 
             return (still ? base.motionLaw(.none) : base).id("b").node
         }
@@ -307,7 +307,7 @@ final class MotionTests: XCTestCase {
         XCTAssertNil(still.render(button(false, still: true)).transitions["background"], "and at once under none")
     }
 
-    /// A VISUAL STATE LEFT TAKES ITS VALUES AWAY UNDER THE SAME MOTION: a value
+    /// A CONTROL STATE LEFT TAKES ITS VALUES AWAY UNDER THE SAME MOTION: a value
     /// only the state stated - a scale while held down - is taken away with a
     /// motion beside it, for the host to travel it back to its rest; under
     /// `.motionLaw(.none)` it goes at once.
@@ -315,7 +315,7 @@ final class MotionTests: XCTestCase {
         func button(_ enabled: Bool, still: Bool) -> Node {
             let base = Button("Save")
                 .isEnabled(enabled)
-                .visualState(.disabled) { $0.scale(0.9) }
+                .controlState(.disabled) { $0.scale(0.9) }
 
             return (still ? base.motionLaw(.none) : base).id("b").node
         }

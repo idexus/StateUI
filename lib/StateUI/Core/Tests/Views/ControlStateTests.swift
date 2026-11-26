@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// Visual states: declared as data, resolved by the differ into the values a
+// Control states: declared as data, resolved by the differ into the values a
 // control shows, followed from what the user does, and heard once entered.
 
 import XCTest
 @_spi(Host) @testable import StateUI
 
 @MainActor
-final class VisualStateTests: XCTestCase {
+final class ControlStateTests: XCTestCase {
     private let green = Color(hex: 0x008000).propValue
     private let gray = Color(hex: 0x808080).propValue
     private let blue = Color(hex: 0x0000FF).propValue
@@ -35,14 +35,14 @@ final class VisualStateTests: XCTestCase {
     /// written twice, the second writing stands where the first did.
     func testAStateIsDataAndTheSecondWritingWins() {
         var node = Switch()
-            .visualState(.on) { $0.background(.green) }
-            .visualState(.off) { $0.background(.gray) }
-            .visualState(.on) { $0.background(.blue) }
+            .controlState(.on) { $0.background(.green) }
+            .controlState(.off) { $0.background(.gray) }
+            .controlState(.on) { $0.background(.blue) }
             .node
         node.materialize()
 
-        XCTAssertEqual(node.visualStates.map(\.key.name), ["On", "Off"])
-        XCTAssertEqual(node.visualStates.first?.setters["background"], blue)
+        XCTAssertEqual(node.controlStates.map(\.key.name), ["On", "Off"])
+        XCTAssertEqual(node.controlStates.first?.setters["background"], blue)
         XCTAssertTrue(node.children.isEmpty)
     }
 
@@ -50,16 +50,16 @@ final class VisualStateTests: XCTestCase {
     /// never mentioned joins after the style's.
     func testAControlsStatesAreWrittenOverItsStyles() {
         let sheet = StyleSheet {
-            Style<Switch>().visualState(.disabled) { $0.opacity(0.5).background(.gray) }
+            Style<Switch>().controlState(.disabled) { $0.opacity(0.5).background(.gray) }
         }
         let node = styled(
             Switch()
-                .visualState(.disabled) { $0.background(.blue) }
-                .visualState(.on) { $0.background(.green) }
+                .controlState(.disabled) { $0.background(.blue) }
+                .controlState(.on) { $0.background(.green) }
                 .node,
             with: sheet)
 
-        XCTAssertEqual(node.visualStates, [
+        XCTAssertEqual(node.controlStates, [
             DeclaredState(key: KeyName("Disabled"), setters: ["opacity": .number(0.5), "background": blue]),
             DeclaredState(key: KeyName("On"), setters: ["background": green]),
         ])
@@ -71,7 +71,7 @@ final class VisualStateTests: XCTestCase {
     /// nothing.
     func testAControlArrivesWithTheValuesOfTheStatesItIsIn() {
         func control(_ enabled: Bool) -> Node {
-            Button("Save").isEnabled(enabled).visualState(.disabled) { $0.background(.gray) }.id("c").node
+            Button("Save").isEnabled(enabled).controlState(.disabled) { $0.background(.gray) }.id("c").node
         }
 
         let enabled = render(Renders(), control(true))
@@ -87,7 +87,7 @@ final class VisualStateTests: XCTestCase {
             Button("Save")
                 .background(.blue)
                 .isEnabled(enabled)
-                .visualState(.disabled) { $0.background(.gray).opacity(0.5) }
+                .controlState(.disabled) { $0.background(.gray).opacity(0.5) }
                 .id("c")
                 .node
         }
@@ -106,8 +106,8 @@ final class VisualStateTests: XCTestCase {
     func testEveryStateThatHoldsShowsTheFirstWinningAValue() {
         let patch = render(Renders(), Switch(true)
             .isEnabled(false)
-            .visualState(.on) { $0.background(.green).translationX(4) }
-            .visualState(.disabled) { $0.opacity(0.5).background(.gray) }
+            .controlState(.on) { $0.background(.green).translationX(4) }
+            .controlState(.disabled) { $0.opacity(0.5).background(.gray) }
             .id("c")
             .node)
 
@@ -121,7 +121,7 @@ final class VisualStateTests: XCTestCase {
     func testAStateFollowsTheValueItsControlIsBoundTo() {
         let on = State(wrappedValue: false)
         let renders = Renders()
-        let first = render(renders, Switch(on.projectedValue).visualState(.on) { $0.background(.green) }.id("c").node)
+        let first = render(renders, Switch(on.projectedValue).controlState(.on) { $0.background(.green) }.id("c").node)
         XCTAssertNil(first?.props["background"])
 
         Renderer.shared.clearInvalidation()
@@ -135,8 +135,8 @@ final class VisualStateTests: XCTestCase {
         let on = State(wrappedValue: false)
         let renders = Renders()
         let first = render(renders, CheckBox("Remember", isOn: on.projectedValue)
-            .visualState(.off) { $0.background(.gray) }
-            .visualState(.on) { $0.background(.green) }
+            .controlState(.off) { $0.background(.gray) }
+            .controlState(.on) { $0.background(.green) }
             .id("c").node)
         XCTAssertEqual(first?.props["background"], gray)
 
@@ -149,7 +149,7 @@ final class VisualStateTests: XCTestCase {
     func testTheUsersTurnEntersTheStateItFollows() throws {
         let on = State(wrappedValue: false)
         let renders = Renders()
-        let first = try XCTUnwrap(render(renders, Switch(on.projectedValue).visualState(.on) { $0.background(.green) }.id("c").node))
+        let first = try XCTUnwrap(render(renders, Switch(on.projectedValue).controlState(.on) { $0.background(.green) }.id("c").node))
         let binding = try XCTUnwrap(first.driven?.bindings["isOn"], "isOn is carried")
 
         Renderer.shared.clearInvalidation()
@@ -164,7 +164,7 @@ final class VisualStateTests: XCTestCase {
     /// in its pressed look, and the release gives its own back.
     func testAPressDescribesTheButtonAgainInItsPressedLook() throws {
         let renders = Renders()
-        let button = try XCTUnwrap(render(renders, Button("Save").visualState(.pressed) { $0.background(.green) }.id("c").node))
+        let button = try XCTUnwrap(render(renders, Button("Save").controlState(.pressed) { $0.background(.green) }.id("c").node))
         XCTAssertEqual(button.eventNames, ["pressed", "released"])
 
         XCTAssertEqual(fire(renders, button, "pressed")?.props["background"], green)
@@ -177,7 +177,7 @@ final class VisualStateTests: XCTestCase {
         let renders = Renders()
         let row = try XCTUnwrap(render(renders, ZStack { Text("Row") }
             .onTapped {}
-            .visualState(.pressed) { $0.background(.green) }
+            .controlState(.pressed) { $0.background(.green) }
             .id("c")
             .node))
         XCTAssertEqual(row.eventNames, ["pressed", "released", "tapped"])
@@ -191,9 +191,9 @@ final class VisualStateTests: XCTestCase {
     func testTheFirstStateThatHoldsWinsAValue() throws {
         let renders = Renders()
         let lamp = try XCTUnwrap(render(renders, Button("Lamp")
-            .visualState(.normal) { $0.opacity(1) }
-            .visualState(.focused) { $0.opacity(0.9) }
-            .visualState(.pointerOver) { $0.opacity(0.8) }
+            .controlState(.normal) { $0.opacity(1) }
+            .controlState(.focused) { $0.opacity(0.9) }
+            .controlState(.pointerOver) { $0.opacity(0.8) }
             .id("c")
             .node))
         XCTAssertEqual(lamp.props["opacity"], .number(1))
@@ -206,8 +206,8 @@ final class VisualStateTests: XCTestCase {
 
         let disabled = try XCTUnwrap(render(Renders(), Button("Save")
             .isEnabled(false)
-            .visualState(.pressed) { $0.background(.green) }
-            .visualState(.disabled) { $0.background(.gray) }
+            .controlState(.pressed) { $0.background(.green) }
+            .controlState(.disabled) { $0.background(.gray) }
             .id("c")
             .node))
         XCTAssertEqual(disabled.props["background"], gray, "disabled before pressed")
@@ -215,14 +215,14 @@ final class VisualStateTests: XCTestCase {
 
     // MARK: - Heard
 
-    /// `.onVisualStateChanged` runs after the render that entered a state, never for the state the control arrives
+    /// `.onControlStateChanged` runs after the render that entered a state, never for the state the control arrives
     /// in; naming none hears every state, Normal included.
     func testAStateEnteredIsHeardAfterItsRender() throws {
         let renders = Renders()
         var heard: [String] = []
         let button = try XCTUnwrap(render(renders, Button("Save")
-            .visualState(.pressed) { $0.background(.green) }
-            .onVisualStateChanged { heard.append($0.name) }
+            .controlState(.pressed) { $0.background(.green) }
+            .onControlStateChanged { heard.append($0.name) }
             .id("c")
             .node))
         XCTAssertEqual(heard, [], "not for the state it arrives in")
@@ -238,15 +238,15 @@ final class VisualStateTests: XCTestCase {
         let renders = Renders()
         var heard: [String] = []
         _ = try XCTUnwrap(render(renders, Button("Save")
-            .visualState(.disabled) { $0.opacity(0.5) }
-            .onVisualStateChanged { heard.append($0.name) }
+            .controlState(.disabled) { $0.opacity(0.5) }
+            .onControlStateChanged { heard.append($0.name) }
             .id("c")
             .node))
 
         let made = try XCTUnwrap(render(renders, Text("Save")
             .isEnabled(false)
-            .visualState(.disabled) { $0.opacity(0.5) }
-            .onVisualStateChanged { heard.append($0.name) }
+            .controlState(.disabled) { $0.opacity(0.5) }
+            .onControlStateChanged { heard.append($0.name) }
             .id("c")
             .node))
         XCTAssertTrue(made.replace, "another kind of control is made again")
@@ -255,13 +255,13 @@ final class VisualStateTests: XCTestCase {
 
     /// Naming states declares them without changing the look, and only they are heard - as the typed state.
     func testAListenerDeclaresTheStatesItNamesAndHearsOnlyThem() throws {
-        let node = Button("Save").onVisualStateChanged([.pressed]) { _ in }.node
-        XCTAssertEqual(node.visualStates, [DeclaredState(key: KeyName("Pressed"))])
+        let node = Button("Save").onControlStateChanged([.pressed]) { _ in }.node
+        XCTAssertEqual(node.controlStates, [DeclaredState(key: KeyName("Pressed"))])
 
         let renders = Renders()
         var heard: [String] = []
         let button = try XCTUnwrap(render(renders, Button("Save")
-            .onVisualStateChanged([.pressed]) { heard.append($0 == .pressed ? "pressed" : $0.name) }
+            .onControlStateChanged([.pressed]) { heard.append($0 == .pressed ? "pressed" : $0.name) }
             .id("c")
             .node))
 
@@ -273,11 +273,11 @@ final class VisualStateTests: XCTestCase {
     /// A style's states are the control's: its pressed look shows on a press, and declaring the state to hear it
     /// keeps that look.
     func testAStylesStateShowsAndHearingItKeepsItsLook() throws {
-        let sheet = StyleSheet { Style<Button>().visualState(.pressed) { $0.background(.green) } }
+        let sheet = StyleSheet { Style<Button>().controlState(.pressed) { $0.background(.green) } }
         let renders = Renders()
         var heard: [String] = []
         let button = try XCTUnwrap(renders.render(
-            stack([Button("Save").onVisualStateChanged([.pressed]) { heard.append($0.name) }.id("c").node], id: "root"),
+            stack([Button("Save").onControlStateChanged([.pressed]) { heard.append($0.name) }.id("c").node], id: "root"),
             styles: sheet).child("c"))
 
         Renderer.shared.clearInvalidation()
@@ -294,7 +294,7 @@ final class VisualStateTests: XCTestCase {
         let enabled = State(wrappedValue: false)
         let renders = Renders()
         let first = render(renders, Button("Save").isEnabled(enabled.projectedValue)
-            .visualState(.disabled) { $0.background(.gray) }.id("c").node)
+            .controlState(.disabled) { $0.background(.gray) }.id("c").node)
         XCTAssertEqual(first?.props["background"], gray, "disabled at its arrival")
 
         Renderer.shared.clearInvalidation()
@@ -311,7 +311,7 @@ final class VisualStateTests: XCTestCase {
     func testABoundValueWinsOverAStatedOneForItsState() {
         let on = State(wrappedValue: true)
         let stated = render(Renders(), Switch(on.projectedValue).isOn(false)
-            .visualState(.on) { $0.background(.green) }.id("c").node)
+            .controlState(.on) { $0.background(.green) }.id("c").node)
         XCTAssertEqual(stated?.props["background"], green, "the bound value, not the stated one")
     }
 
@@ -319,7 +319,7 @@ final class VisualStateTests: XCTestCase {
     /// - a view of its own carried whole inside it included.
     func testADisabledBranchPutsItsControlsInDisabled() {
         let arrived = Renders().render(VStack {
-            Button("Save").visualState(.disabled) { $0.background(.gray) }.id("c")
+            Button("Save").controlState(.disabled) { $0.background(.gray) }.id("c")
         }.isEnabled(false).node)
         XCTAssertEqual(arrived.child("c")?.props["background"], gray, "disabled by the branch at its arrival")
 
@@ -343,7 +343,7 @@ final class VisualStateTests: XCTestCase {
         let enabled = State(wrappedValue: true)
         let renders = Renders()
         _ = renders.render(VStack {
-            Button("Save").visualState(.disabled) { $0.background(.gray) }.id("c")
+            Button("Save").controlState(.disabled) { $0.background(.gray) }.id("c")
         }.isEnabled(enabled.projectedValue).node)
 
         Renderer.shared.clearInvalidation()
@@ -378,7 +378,7 @@ final class VisualStateTests: XCTestCase {
     func testABoundEnablementNoStateFollowsIsReadByNobody() {
         let enabled = State(wrappedValue: true)
         _ = render(Renders(), Button("Save").isEnabled(enabled.projectedValue)
-            .visualState(.pressed) { $0.background(.gray) }.id("c").node)
+            .controlState(.pressed) { $0.background(.gray) }.id("c").node)
 
         Renderer.shared.clearInvalidation()
         enabled.wrappedValue = false
@@ -398,6 +398,6 @@ private struct Branch: View {
 /// A button with a look of its own while disabled, and no inputs: carried whole while nothing it reads moves.
 private struct LockedRow: View {
     var body: some View {
-        Button("Save").visualState(.disabled) { $0.background(.gray) }.id("c")
+        Button("Save").controlState(.disabled) { $0.background(.gray) }.id("c")
     }
 }

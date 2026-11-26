@@ -136,7 +136,7 @@ private struct PulsingPage: View {
             Text("Saved").opacity($flash).accessibilityIdentifier("caption")
             Button("Save")
                 .isEnabled(!busy)
-                .visualState(.disabled) { $0.scale(0.8) }
+                .controlState(.disabled) { $0.scale(0.8) }
                 .motionLaw(glide)
                 .accessibilityIdentifier("save")
             Text(said).accessibilityIdentifier("said")

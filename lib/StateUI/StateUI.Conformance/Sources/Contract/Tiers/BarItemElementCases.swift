@@ -82,14 +82,14 @@ enum BarItemStates {
     }
 
     private static func lit(_ item: ToolbarButton, _ state: Lit) -> ToolbarButton {
-        item.background(.steelBlue).visualState(state == .pressed ? .pressed : .pointerOver) { $0.background(.firebrick) }
+        item.background(.steelBlue).controlState(state == .pressed ? .pressed : .pointerOver) { $0.background(.firebrick) }
     }
 
     private static func lit(_ item: ToolbarToggle, _ state: Lit) -> ToolbarToggle {
-        item.background(.steelBlue).visualState(state == .pressed ? .pressed : .pointerOver) { $0.background(.firebrick) }
+        item.background(.steelBlue).controlState(state == .pressed ? .pressed : .pointerOver) { $0.background(.firebrick) }
     }
 
     private static func lit(_ item: ToolbarGroup, _ state: Lit) -> ToolbarGroup {
-        item.background(.steelBlue).visualState(.pointerOver) { $0.background(.firebrick) }
+        item.background(.steelBlue).controlState(.pointerOver) { $0.background(.firebrick) }
     }
 }

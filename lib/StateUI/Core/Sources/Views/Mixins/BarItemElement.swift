@@ -9,7 +9,7 @@
 ///         .background(.white)
 ///         .shape(.roundedRectangle(12))
 ///         .stroke(.gray)
-///         .visualState(.pointerOver) { $0.stroke(.accent) }
+///         .controlState(.pointerOver) { $0.stroke(.accent) }
 public protocol BarItemElement: PropertyContainer {}
 
 extension BarItemElement {
@@ -24,9 +24,9 @@ extension BarItemElement {
     public func background(_ value: Brush) -> Modified { background(.gradient(value)) }
 }
 
-/// A button on a bar - an action or a setting: the user presses it, and its visual states follow.
+/// A button on a bar - an action or a setting: the user presses it, and its control states follow.
 ///
 ///     ToolbarButton("Share")
-///         .visualState(.pointerOver) { $0.background(.gray.opacity(0.12)) }
-///         .visualState(.pressed) { $0.background(.gray.opacity(0.2)) }
+///         .controlState(.pointerOver) { $0.background(.gray.opacity(0.12)) }
+///         .controlState(.pressed) { $0.background(.gray.opacity(0.2)) }
 public protocol BarButtonElement: BarItemElement {}

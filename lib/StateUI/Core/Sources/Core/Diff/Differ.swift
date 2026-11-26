@@ -62,7 +62,7 @@ final class Differ {
     var describesPagePlacer: NodeType?
 
     /// The handlers this walk found to run - `.onChanged`, `.onCreated` and
-    /// `.onVisualStateChanged` - in the order reached.
+    /// `.onControlStateChanged` - in the order reached.
     /// Design: docs/design/core/render.md#handlers-in-the-message
     var fired: [Fired] = []
 

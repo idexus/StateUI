@@ -33,8 +33,8 @@ struct StyleSample: SampleContent, ExampleContent {
             .horizontalAlignment(.center)
 
             // A style can say what a control looks like in a STATE; hearing
-            // the control enter one is what .onVisualStateChanged is for, next
-            // door in the Visual states sample.
+            // the control enter one is what .onControlStateChanged is for, next
+            // door in the Control states sample.
             Button(enabled ? "Enabled" : "Disabled")
                 .style(look)
                 .isEnabled(enabled)

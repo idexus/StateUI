@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The runs of what an element's walk finds to run - its watches, its visual states, its making - each under a
+/// The runs of what an element's walk finds to run - its watches, its control states, its making - each under a
 /// key its element keeps from one render to the next.
 /// Design: docs/design/core/runs.md#what-a-walk-runs
 @MainActor
 final class RunSlots {
     enum Key: Hashable {
         case watch(Int, ObjectIdentifier)
-        case visualState(Int, Set<KeyName>?)
+        case controlState(Int, Set<KeyName>?)
         case created(Int)
     }
 

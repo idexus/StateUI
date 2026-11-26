@@ -806,7 +806,7 @@ group the room between its buttons, `spacing` - on the item itself, or in a
 `Style` for every item of its kind or by its key. `toolbarSpacing`, beside
 `toolbarStyle`, is the room between the bar's groups. What an item says stands
 over the `toolbarStyle`, and what it leaves unsaid stays as that look has it.
-Its visual states follow the pointer over it - a group's too - and a button's
+Its control states follow the pointer over it - a group's too - and a button's
 the press; a setting has `.on` and `.off`. A group style dresses every group
 on the bar - an item standing alone stands in a group of its own - and the
 bar's own buttons - the way back, the sidebar's toggle, More - stand as an
@@ -825,14 +825,14 @@ enum BarStyles {
                 .lineWidth(1)
                 .padding(3)
                 .spacing(2)
-                .visualState(.pointerOver) { $0.stroke(.cornflowerBlue) }
+                .controlState(.pointerOver) { $0.stroke(.cornflowerBlue) }
 
             Style<ToolbarButton>()
                 .fontWeight(.semibold)
                 .shape(.roundedRectangle(9))
                 .padding(horizontal: 12, vertical: 0)
-                .visualState(.pointerOver) { $0.background(Color(hex: 0xEEF1F4)) }
-                .visualState(.pressed) { $0.background(Color(hex: 0xDDE3E8)) }
+                .controlState(.pointerOver) { $0.background(Color(hex: 0xEEF1F4)) }
+                .controlState(.pressed) { $0.background(Color(hex: 0xDDE3E8)) }
         }
     }
 }
@@ -847,7 +847,7 @@ struct InboxPage: View {
                 }
                 ToolbarButton("Sign out")
                     .stroke(.gray)
-                    .visualState(.pointerOver) { $0.stroke(.firebrick) }
+                    .controlState(.pointerOver) { $0.stroke(.firebrick) }
             }
     }
 }

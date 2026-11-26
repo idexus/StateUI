@@ -11,7 +11,7 @@ node, change one thing, return the copy. There is a single place where a
 change is stored, and only that place knows where it goes, which keeps every
 modifier working for controls, styles and composed views alike - a composed
 view's `modified` answers a `ModifiedContent` (composition.md). The few that
-edit a copy directly - `Map.markers`, a style's `basedOn` and `visualState`
+edit a copy directly - `Map.markers`, a style's `basedOn` and `controlState`
 among them - do the same thing by hand.
 
 ```text

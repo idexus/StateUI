@@ -134,12 +134,12 @@ enum AppStyles {
                 .padding(horizontal: 16, vertical: 11)
                 #endif
                 #if UIKIT || ANDROID
-                .visualState(.pressed) { $0
+                .controlState(.pressed) { $0
                     .scale(1.05)
                     .background(Palette.accentLit)
                 }
                 #endif
-                .visualState(.disabled) { $0
+                .controlState(.disabled) { $0
                     .textColor(Palette.disabled)
                     .background(Palette.outline)
                 }
@@ -153,13 +153,13 @@ enum AppStyles {
                 .textColor(Palette.text)
                 .background(Palette.selected)
                 #if UIKIT || ANDROID
-                .visualState(.pressed) { $0.background(Palette.selectedLit) }
+                .controlState(.pressed) { $0.background(Palette.selectedLit) }
                 #endif
             Style<Button>(role: .destructive)
                 .textColor(Palette.danger)
                 .background(Palette.dangerWash)
                 #if UIKIT || ANDROID
-                .visualState(.pressed) { $0.background(Palette.dangerWashLit) }
+                .controlState(.pressed) { $0.background(Palette.dangerWashLit) }
                 #endif
 
             // A picker's presentation chooses a style as a button's role
@@ -175,7 +175,7 @@ enum AppStyles {
                 .shape(.roundedRectangle(10))
                 .minimumHeight(44)
                 .minimumWidth(44)
-                .visualState(.disabled) { $0
+                .controlState(.disabled) { $0
                     .opacity(0.4)
                 }
 
@@ -193,7 +193,7 @@ enum AppStyles {
             // MARK: The menu's rows
             //
             // A menu row is a view like any other, so it takes a style like any
-            // other. What it does NOT take is a visual state saying which row
+            // other. What it does NOT take is a control state saying which row
             // you are on: the application holds the section, so the row that is
             // chosen writes its fill ON TOP of this style - see
             // Gallery/Views/MenuRow.swift, and the rule that a control's own
@@ -202,7 +202,7 @@ enum AppStyles {
             Style<HStack>(.menuRow)
                 .shape(.roundedRectangle(8))
                 .background(.transparent)
-                .visualState(.pressed) { $0
+                .controlState(.pressed) { $0
                     .background(Palette.hovered)
                 }
 
@@ -223,10 +223,10 @@ enum AppStyles {
 
             Style<ZStack>(.listRow)
                 .background(.transparent)
-                .visualState(.pressed) { $0
+                .controlState(.pressed) { $0
                     .background(Palette.selected)
                 }
-                .visualState(.pointerOver) { $0
+                .controlState(.pointerOver) { $0
                     .background(Palette.hovered)
                 }
 
@@ -275,18 +275,18 @@ enum AppStyles {
             .lineWidth(1)
             .padding(3)
             .spacing(2)
-            .visualState(.pointerOver) { $0.stroke(Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))) }
+            .controlState(.pointerOver) { $0.stroke(Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))) }
 
         Style<ToolbarButton>()
             .fontWeight(.semibold)
             .shape(.roundedRectangle(9))
-            .visualState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
-            .visualState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
+            .controlState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+            .controlState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
 
         Style<ToolbarToggle>()
             .fontWeight(.semibold)
             .shape(.roundedRectangle(9))
-            .visualState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+            .controlState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
         // listing: end
     }
 }

@@ -22,7 +22,7 @@ public enum PropValue: Equatable, Sendable {
     /// arguments or in a list, where absence cannot be left out.
     case nothing
 
-    /// A name from an open vocabulary - a style key, a visual state, a font family,
+    /// A name from an open vocabulary - a style key, a control state, a font family,
     /// a radio group. It crosses as its spelling.
     case name(String)
 
@@ -323,10 +323,10 @@ public struct Node {
         children = make() + children
     }
 
-    /// The visual states it declares, its style's merged in by the differ; and what
-    /// `.onVisualStateChanged` runs (DeclaredState.swift).
-    var visualStates: [DeclaredState] = []
-    var visualStateListeners: [VisualStateListener] = []
+    /// The control states it declares, its style's merged in by the differ; and what
+    /// `.onControlStateChanged` runs (DeclaredState.swift).
+    var controlStates: [DeclaredState] = []
+    var controlStateListeners: [ControlStateListener] = []
 
     /// Each event's handlers in written order, each with the gate it passes through; the ids belong to the element,
     /// assigned by the differ.

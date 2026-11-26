@@ -78,7 +78,7 @@ final class StyleTests: XCTestCase {
     func testAStyleCarriesValuesAndStatesOnly() {
         let style = Style<Button>()
             .lineWidth(2)
-            .visualState(.disabled) { $0.textColor(.gray) }
+            .controlState(.disabled) { $0.textColor(.gray) }
             .erased
 
         XCTAssertEqual(style.props["BorderElement.lineWidth"], .number(2))
@@ -591,8 +591,8 @@ final class StyleTests: XCTestCase {
     /// of no role, or of another, wears the implicit style alone.
     func testAStyleForARoleStandsOverTheOneEveryButtonWears() {
         let sheet = StyleSheet {
-            Style<Button>(role: .destructive).textColor(.red).visualState(.disabled) { $0.opacity(0.4) }
-            Style<Button>().fontSize(14).textColor(.black).visualState(.pressed) { $0.opacity(0.8) }
+            Style<Button>(role: .destructive).textColor(.red).controlState(.disabled) { $0.opacity(0.4) }
+            Style<Button>().fontSize(14).textColor(.black).controlState(.pressed) { $0.opacity(0.8) }
         }
 
         let delete = Renders().render(Button("Delete").role(.destructive).node, styles: sheet)
@@ -602,7 +602,7 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(delete.props["textColor"], Color.red.propValue, "the role's own")
         XCTAssertEqual(delete.props["fontSize"], .number(14), "and the implicit style's rest, written after it")
         XCTAssertEqual(
-            styled(Button("Delete").role(.destructive).node, with: sheet).visualStates.map(\.key.name),
+            styled(Button("Delete").role(.destructive).node, with: sheet).controlStates.map(\.key.name),
             ["Pressed", "Disabled"], "the states of both")
         XCTAssertEqual(cancel.props["textColor"], Color.black.propValue, "another role wears the implicit style")
         XCTAssertEqual(plain.props["textColor"], Color.black.propValue)
@@ -846,7 +846,7 @@ final class StyleTests: XCTestCase {
                 .shape(.roundedRectangle(8))
                 .padding(horizontal: 14, vertical: 10)
                 .minimumHeight(44)
-                .visualState(.disabled) { $0
+                .controlState(.disabled) { $0
                     .textColor(Color(light: Color(hex: 0x141414),
                                      dark: Color(hex: 0xC8C8C8)))
                     .background(Color(hex: 0xC8C8C8))
