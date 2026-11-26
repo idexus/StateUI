@@ -1,4 +1,4 @@
-# revision 47.1
+# revision 48.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.area: ✅
 Button.dismissed: ✅
@@ -14,6 +14,7 @@ Button.gridColumn: ✅
 Button.gridColumnSpan: ✅
 Button.gridRow: ✅
 Button.gridRowSpan: ✅
+Button.heldChanged: ✅
 Button.horizontalAlignment: ✅
 Button.interaction: ✅
 Button.isDraggable: ✓ dragAndDrop on Button: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -55,6 +56,7 @@ Canvas.gridColumn: ✅
 Canvas.gridColumnSpan: ✅
 Canvas.gridRow: ✅
 Canvas.gridRowSpan: ✅
+Canvas.heldChanged: ✅
 Canvas.horizontalAlignment: ✅
 Canvas.interaction: ✅
 Canvas.isDraggable: ✓ dragAndDrop on Canvas: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -96,6 +98,7 @@ Capsule.gridColumn: ✅
 Capsule.gridColumnSpan: ✅
 Capsule.gridRow: ✅
 Capsule.gridRowSpan: ✅
+Capsule.heldChanged: ✅
 Capsule.horizontalAlignment: ✅
 Capsule.interaction: ✅
 Capsule.isDraggable: ✓ dragAndDrop on Capsule: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -137,6 +140,7 @@ CheckBox.gridColumn: ✅
 CheckBox.gridColumnSpan: ✅
 CheckBox.gridRow: ✅
 CheckBox.gridRowSpan: ✅
+CheckBox.heldChanged: ✅
 CheckBox.horizontalAlignment: ✅
 CheckBox.interaction: ✅
 CheckBox.isDraggable: ✓ dragAndDrop on CheckBox: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -178,6 +182,7 @@ ColorPicker.gridColumn: ✅
 ColorPicker.gridColumnSpan: ✅
 ColorPicker.gridRow: ✅
 ColorPicker.gridRowSpan: ✅
+ColorPicker.heldChanged: ✅
 ColorPicker.horizontalAlignment: ✅
 ColorPicker.interaction: ✅
 ColorPicker.isDraggable: ✓ dragAndDrop on ColorPicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -219,6 +224,7 @@ DatePicker.gridColumn: ✅
 DatePicker.gridColumnSpan: ✅
 DatePicker.gridRow: ✅
 DatePicker.gridRowSpan: ✅
+DatePicker.heldChanged: ✅
 DatePicker.horizontalAlignment: ✅
 DatePicker.interaction: ✅
 DatePicker.isDraggable: ✓ dragAndDrop on DatePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -260,6 +266,7 @@ Ellipse.gridColumn: ✅
 Ellipse.gridColumnSpan: ✅
 Ellipse.gridRow: ✅
 Ellipse.gridRowSpan: ✅
+Ellipse.heldChanged: ✅
 Ellipse.horizontalAlignment: ✅
 Ellipse.interaction: ✅
 Ellipse.isDraggable: ✓ dragAndDrop on Ellipse: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -301,6 +308,7 @@ Fill.gridColumn: ✅
 Fill.gridColumnSpan: ✅
 Fill.gridRow: ✅
 Fill.gridRowSpan: ✅
+Fill.heldChanged: ✅
 Fill.horizontalAlignment: ✅
 Fill.interaction: ✅
 Fill.isDraggable: ✓ dragAndDrop on Fill: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -342,6 +350,7 @@ Grid.gridColumn: ✅
 Grid.gridColumnSpan: ✅
 Grid.gridRow: ✅
 Grid.gridRowSpan: ✅
+Grid.heldChanged: ✅
 Grid.horizontalAlignment: ✅
 Grid.interaction: ✅
 Grid.isDraggable: ✓ dragAndDrop on Grid: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -383,6 +392,7 @@ HStack.gridColumn: ✅
 HStack.gridColumnSpan: ✅
 HStack.gridRow: ✅
 HStack.gridRowSpan: ✅
+HStack.heldChanged: ✅
 HStack.horizontalAlignment: ✅
 HStack.interaction: ✅
 HStack.isDraggable: ✓ dragAndDrop on HStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -424,6 +434,7 @@ Image.gridColumn: ✅
 Image.gridColumnSpan: ✅
 Image.gridRow: ✅
 Image.gridRowSpan: ✅
+Image.heldChanged: ✅
 Image.horizontalAlignment: ✅
 Image.interaction: ✅
 Image.isDraggable: ✓ dragAndDrop on Image: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -465,6 +476,7 @@ ItemsView.gridColumn: ✅
 ItemsView.gridColumnSpan: ✅
 ItemsView.gridRow: ✅
 ItemsView.gridRowSpan: ✅
+ItemsView.heldChanged: ✅
 ItemsView.horizontalAlignment: ✅
 ItemsView.interaction: ✅
 ItemsView.isDraggable: ✓ dragAndDrop on ItemsView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -506,6 +518,7 @@ Line.gridColumn: ✅
 Line.gridColumnSpan: ✅
 Line.gridRow: ✅
 Line.gridRowSpan: ✅
+Line.heldChanged: ✅
 Line.horizontalAlignment: ✅
 Line.interaction: ✅
 Line.isDraggable: ✓ dragAndDrop on Line: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -547,6 +560,7 @@ Link.gridColumn: ✅
 Link.gridColumnSpan: ✅
 Link.gridRow: ✅
 Link.gridRowSpan: ✅
+Link.heldChanged: ✅
 Link.horizontalAlignment: ✅
 Link.interaction: ✅
 Link.isDraggable: ✓ dragAndDrop on Link: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -588,6 +602,7 @@ Map.gridColumn: 🧩
 Map.gridColumnSpan: 🧩
 Map.gridRow: 🧩
 Map.gridRowSpan: 🧩
+Map.heldChanged: 🧩
 Map.horizontalAlignment: 🧩
 Map.interaction: 🧩
 Map.isDraggable: 🧩
@@ -629,6 +644,7 @@ MotionLayout.gridColumn: ✅
 MotionLayout.gridColumnSpan: ✅
 MotionLayout.gridRow: ✅
 MotionLayout.gridRowSpan: ✅
+MotionLayout.heldChanged: ✅
 MotionLayout.horizontalAlignment: ✅
 MotionLayout.interaction: ✅
 MotionLayout.isDraggable: ✓ dragAndDrop on MotionLayout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -670,6 +686,7 @@ Path.gridColumn: ✅
 Path.gridColumnSpan: ✅
 Path.gridRow: ✅
 Path.gridRowSpan: ✅
+Path.heldChanged: ✅
 Path.horizontalAlignment: ✅
 Path.interaction: ✅
 Path.isDraggable: ✓ dragAndDrop on Path: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -711,6 +728,7 @@ Picker.gridColumn: ✅
 Picker.gridColumnSpan: ✅
 Picker.gridRow: ✅
 Picker.gridRowSpan: ✅
+Picker.heldChanged: ✅
 Picker.horizontalAlignment: ✅
 Picker.interaction: ✅
 Picker.isDraggable: ✓ dragAndDrop on Picker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -752,6 +770,7 @@ Polygon.gridColumn: ✅
 Polygon.gridColumnSpan: ✅
 Polygon.gridRow: ✅
 Polygon.gridRowSpan: ✅
+Polygon.heldChanged: ✅
 Polygon.horizontalAlignment: ✅
 Polygon.interaction: ✅
 Polygon.isDraggable: ✓ dragAndDrop on Polygon: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -793,6 +812,7 @@ Polyline.gridColumn: ✅
 Polyline.gridColumnSpan: ✅
 Polyline.gridRow: ✅
 Polyline.gridRowSpan: ✅
+Polyline.heldChanged: ✅
 Polyline.horizontalAlignment: ✅
 Polyline.interaction: ✅
 Polyline.isDraggable: ✓ dragAndDrop on Polyline: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -834,6 +854,7 @@ ProgressBar.gridColumn: ✅
 ProgressBar.gridColumnSpan: ✅
 ProgressBar.gridRow: ✅
 ProgressBar.gridRowSpan: ✅
+ProgressBar.heldChanged: ✅
 ProgressBar.horizontalAlignment: ✅
 ProgressBar.interaction: ✅
 ProgressBar.isDraggable: ✓ dragAndDrop on ProgressBar: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -875,6 +896,7 @@ Rectangle.gridColumn: ✅
 Rectangle.gridColumnSpan: ✅
 Rectangle.gridRow: ✅
 Rectangle.gridRowSpan: ✅
+Rectangle.heldChanged: ✅
 Rectangle.horizontalAlignment: ✅
 Rectangle.interaction: ✅
 Rectangle.isDraggable: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -916,6 +938,7 @@ ScrollView.gridColumn: ✅
 ScrollView.gridColumnSpan: ✅
 ScrollView.gridRow: ✅
 ScrollView.gridRowSpan: ✅
+ScrollView.heldChanged: ✅
 ScrollView.horizontalAlignment: ✅
 ScrollView.interaction: ✅
 ScrollView.isDraggable: ✓ dragAndDrop on ScrollView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -957,6 +980,7 @@ SearchField.gridColumn: ✅
 SearchField.gridColumnSpan: ✅
 SearchField.gridRow: ✅
 SearchField.gridRowSpan: ✅
+SearchField.heldChanged: ✅
 SearchField.horizontalAlignment: ✅
 SearchField.interaction: ✅
 SearchField.isDraggable: ✓ dragAndDrop on SearchField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -998,6 +1022,7 @@ Separator.gridColumn: ✅
 Separator.gridColumnSpan: ✅
 Separator.gridRow: ✅
 Separator.gridRowSpan: ✅
+Separator.heldChanged: ✅
 Separator.horizontalAlignment: ✅
 Separator.interaction: ✅
 Separator.isDraggable: ✓ dragAndDrop on Separator: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1039,6 +1064,7 @@ Slider.gridColumn: ✅
 Slider.gridColumnSpan: ✅
 Slider.gridRow: ✅
 Slider.gridRowSpan: ✅
+Slider.heldChanged: ✅
 Slider.horizontalAlignment: ✅
 Slider.interaction: ✅
 Slider.isDraggable: ✓ dragAndDrop on Slider: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1080,6 +1106,7 @@ Space.gridColumn: ✅
 Space.gridColumnSpan: ✅
 Space.gridRow: ✅
 Space.gridRowSpan: ✅
+Space.heldChanged: ✅
 Space.horizontalAlignment: ✅
 Space.interaction: ✅
 Space.isDraggable: ✓ dragAndDrop on Space: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1121,6 +1148,7 @@ Spinner.gridColumn: ✅
 Spinner.gridColumnSpan: ✅
 Spinner.gridRow: ✅
 Spinner.gridRowSpan: ✅
+Spinner.heldChanged: ✅
 Spinner.horizontalAlignment: ✅
 Spinner.interaction: ✅
 Spinner.isDraggable: ✓ dragAndDrop on Spinner: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1162,6 +1190,7 @@ Stepper.gridColumn: ✅
 Stepper.gridColumnSpan: ✅
 Stepper.gridRow: ✅
 Stepper.gridRowSpan: ✅
+Stepper.heldChanged: ✅
 Stepper.horizontalAlignment: ✅
 Stepper.interaction: ✅
 Stepper.isDraggable: ✓ dragAndDrop on Stepper: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1203,6 +1232,7 @@ Switch.gridColumn: ✅
 Switch.gridColumnSpan: ✅
 Switch.gridRow: ✅
 Switch.gridRowSpan: ✅
+Switch.heldChanged: ✅
 Switch.horizontalAlignment: ✅
 Switch.interaction: ✅
 Switch.isDraggable: ✓ dragAndDrop on Switch: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1244,6 +1274,7 @@ Text.gridColumn: ✅
 Text.gridColumnSpan: ✅
 Text.gridRow: ✅
 Text.gridRowSpan: ✅
+Text.heldChanged: ✅
 Text.horizontalAlignment: ✅
 Text.interaction: ✅
 Text.isDraggable: ✓ dragAndDrop on Text: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1285,6 +1316,7 @@ TextEditor.gridColumn: ✅
 TextEditor.gridColumnSpan: ✅
 TextEditor.gridRow: ✅
 TextEditor.gridRowSpan: ✅
+TextEditor.heldChanged: ✅
 TextEditor.horizontalAlignment: ✅
 TextEditor.interaction: ✅
 TextEditor.isDraggable: ✓ dragAndDrop on TextEditor: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1326,6 +1358,7 @@ TextField.gridColumn: ✅
 TextField.gridColumnSpan: ✅
 TextField.gridRow: ✅
 TextField.gridRowSpan: ✅
+TextField.heldChanged: ✅
 TextField.horizontalAlignment: ✅
 TextField.interaction: ✅
 TextField.isDraggable: ✓ dragAndDrop on TextField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1367,6 +1400,7 @@ TimePicker.gridColumn: ✅
 TimePicker.gridColumnSpan: ✅
 TimePicker.gridRow: ✅
 TimePicker.gridRowSpan: ✅
+TimePicker.heldChanged: ✅
 TimePicker.horizontalAlignment: ✅
 TimePicker.interaction: ✅
 TimePicker.isDraggable: ✓ dragAndDrop on TimePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1408,6 +1442,7 @@ VStack.gridColumn: ✅
 VStack.gridColumnSpan: ✅
 VStack.gridRow: ✅
 VStack.gridRowSpan: ✅
+VStack.heldChanged: ✅
 VStack.horizontalAlignment: ✅
 VStack.interaction: ✅
 VStack.isDraggable: ✓ dragAndDrop on VStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1449,6 +1484,7 @@ WebView.gridColumn: ✅
 WebView.gridColumnSpan: ✅
 WebView.gridRow: ✅
 WebView.gridRowSpan: ✅
+WebView.heldChanged: ✅
 WebView.horizontalAlignment: ✅
 WebView.interaction: ✅
 WebView.isDraggable: ✓ dragAndDrop on WebView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
@@ -1490,6 +1526,7 @@ ZStack.gridColumn: ✅
 ZStack.gridColumnSpan: ✅
 ZStack.gridRow: ✅
 ZStack.gridRowSpan: ✅
+ZStack.heldChanged: ✅
 ZStack.horizontalAlignment: ✅
 ZStack.interaction: ✅
 ZStack.isDraggable: ✓ dragAndDrop on ZStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
