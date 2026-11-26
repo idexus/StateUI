@@ -249,12 +249,19 @@ final class HostStorage: NamedState {
     /// bit, so -0.0 and a NaN are what they are.
     /// Design: docs/design/core/cycle.md#where-a-write-lands
     nonisolated static func lay(_ bytes: [UInt8], into slot: inout [UInt8]) -> UInt64 {
+        lay(bytes, into: &slot, journeyWidth: 0).lanes
+    }
+
+    nonisolated static func lay(
+        _ bytes: [UInt8], into slot: inout [UInt8], journeyWidth width: Int
+    ) -> (lanes: UInt64, axes: UInt64) {
         if slot.count != bytes.count {
             slot = bytes
-            return ~0
+            return (~0, ~(UInt64.max << width))
         }
 
         var moved: UInt64 = 0
+        var axes: UInt64 = 0
 
         for lane in stride(from: 0, to: bytes.count, by: 8) {
             var same = true
@@ -265,11 +272,13 @@ final class HostStorage: NamedState {
             }
 
             if !same {
-                moved |= bit(of: lane / 8)
+                let index = lane / 8
+                moved |= bit(of: index)
+                if index < width * 3 { axes |= bit(of: index % width) }
             }
         }
 
-        return moved
+        return (moved, axes)
     }
 
     /// Lays only the named lanes, answering which of them changed - a host's report.

@@ -239,7 +239,7 @@ stands (journeys.md, a channel's life), and every sample it reads in one run
 is of one frame.
 
 An engine's own write to a state it follows is no reason either: where
-everything it follows stands is noted after the run (`ran(at:answering:)`), so
+everything it follows stands is noted after the run (`EngineEntry.ran`), so
 what it changed itself is what it has already seen. The same holds for a
 state it samples, whose sample is the host's word and comes after the run.
 The image keeps, for the frame, which axes of a host-walked state each engine
@@ -257,8 +257,9 @@ that sent the state elsewhere.
                      both answered by one report of the two, each on its own
   another's axis     for an engine following the whole state, an answer that
                      also carries an axis another wrote is no echo: it is stirred
-  the later writer   a number another engine writes over is that engine's from
-                     then on: its next answer is no echo of the first writer
+  the later writer   a write takes the changed axes from their earlier writers.
+                     An engine owns the axes it writes. A handler's write leaves
+                     them unowned, so its answer wakes every interested engine
   the user's hand    said by the user, a report is nobody's echo
   not yet seen       an engine that had not seen the sample before the answer
                      keeps its reason: the answer hides nothing older
@@ -266,15 +267,17 @@ that sent the state elsewhere.
   a later frame      its time arriving forgets the writers of the one before
                      (`frame(at:)`): the landing of a movement an engine began,
                      said as the next frame begins and before its cycle, stirs it
-  too wide           a state of more lanes than an image has bits (three a
-                     number, sixty-three) credits nobody and is awaited whole
+  a wide state       each changed value, destination or speed identifies its axis
+                     before the image folds its dirty bits. Where axes themselves
+                     share the last bit, they are awaited together and unowned
   taken back         a way back refused puts the image back with what it kept
 ```
 
-In a round of a frame, an engine going on of its own that already ran on
-that frame waits for its next one though a render of this frame described
-its view again: the closure that render handed it runs there
-(`ScrolledFrameCycleTests`).
+An engine records the frame number when its run returns. An engine that
+answers `.again` on that frame reads a fresh render's closure on the next
+frame. A sampler put off for an answer keeps its turn in the current frame,
+including the first frame after a silence resets its elapsed time
+(`EngineEchoTests`, `ScrolledFrameCycleTests`).
 
 A render that describes the view again arms the engine once with the new
 closure (`rearm`).

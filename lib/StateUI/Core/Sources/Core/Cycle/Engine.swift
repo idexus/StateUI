@@ -152,6 +152,9 @@ struct EngineEntry {
     /// When it last ran, on the board's own clock.
     var lastRan: Double = 0
 
+    /// The cycle its last run was of, by the board's count; nil until it has run.
+    var ranOnFrame: UInt64?
+
     init(
         id: Int,
         priority: Double,
@@ -218,12 +221,13 @@ struct EngineEntry {
 
     /// Notes that it ran at `now` and what it answered, and where everything it
     /// follows stands - after the run, so its own writes are no reason to run again.
-    mutating func ran(at now: Double, answering answer: EngineAnswer) {
+    mutating func ran(at now: Double, frame: UInt64, answering answer: EngineAnswer) {
         for storage in follows {
             seen[ObjectIdentifier(storage)] = storage.stamp
         }
 
         lastRan = now
+        ranOnFrame = frame
         armed = false
         awake = answer == .again
     }

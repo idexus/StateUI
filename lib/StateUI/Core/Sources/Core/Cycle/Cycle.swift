@@ -172,36 +172,34 @@ final class CycleBoard {
         // A presentation change being made notes the states a host carries that its writes send somewhere.
         if recording != nil, stamping, let number = storage.number { recording?.insert(number) }
 
+        let engine = cycling ? FrameArithmetic.engine : nil
+        let tracks = engine != nil || !storage.writers.isEmpty
+        let width = tracks && !storage.engineAnimates ? storage.journeyWidth ?? 0 : 0
+        let change: (lanes: UInt64, axes: UInt64)
         if cycling {
-            let moved = HostStorage.lay(bytes, into: &storage.image)
-            storage.dirty |= moved | forced
-            // An engine's write of a host-walked value awaits the host's answer, and is that engine's of the frame:
-            // the later writer of a number takes it from the earlier, whose write it went over.
-            if let engine = FrameArithmetic.engine, let width = storage.journeyWidth, !storage.engineAnimates {
-                if let axes = HostSample.axes(of: moved, width: width) {
-                    storage.awaited |= axes
-                    if axes != 0 {
-                        for other in storage.writers.keys { storage.writers[other]? &= ~axes }
-                        storage.writers[engine, default: 0] |= axes
-                    }
-                } else if moved != 0 {
-                    // Too wide for a bit a lane: awaited whole, and nobody's echo.
-                    storage.awaited = ~0
-                }
-            }
-            if moved & storage.targetMask != 0 { storage.targetRevision &+= 1 }
-            return
+            change = HostStorage.lay(bytes, into: &storage.image, journeyWidth: width)
+            storage.dirty |= change.lanes | forced
+        } else {
+            var slot = storage.pending ?? storage.image
+            change = HostStorage.lay(bytes, into: &slot, journeyWidth: width)
+            storage.pendingMask |= change.lanes | forced
+            storage.pending = slot
         }
+        if change.lanes & storage.targetMask != 0 { storage.targetRevision &+= 1 }
 
-        var slot = storage.pending ?? storage.image
-        let moved = HostStorage.lay(bytes, into: &slot)
-
-        storage.pendingMask |= moved | forced
-        storage.pending = slot
-        if moved & storage.targetMask != 0 { storage.targetRevision &+= 1 }
-
-        // A write waiting for a cycle asks for a turn.
-        UIThreadExecutor.shared.askForTurn()
+        if change.axes != 0 {
+            for (writer, axes) in storage.writers where axes & change.axes != 0 {
+                let remaining = axes & ~change.axes
+                storage.writers[writer] = remaining == 0 ? nil : remaining
+            }
+            if let engine {
+                storage.awaited |= change.axes
+                // Only an axis with its own bit identifies the engine whose write the host answers.
+                let owned = width > UInt64.bitWidth ? change.axes & (UInt64.max >> 1) : change.axes
+                if owned != 0 { storage.writers[engine, default: 0] |= owned }
+            }
+        }
+        if !cycling { UIThreadExecutor.shared.askForTurn() }
     }
 
     /// Closes what was written to `storage` since it was last closed as a crossing of its own: a command's
@@ -430,7 +428,7 @@ final class CycleBoard {
             }
             // One going on of its own ran on this frame and has the next coming: it reads there what stirred it,
             // and runs there the closure a render of this frame handed it.
-            if settling, engines[place].awake, !engines[place].armed || engines[place].lastRan == now {
+            if settling, engines[place].awake, engines[place].ranOnFrame == count {
                 engines[place].noticed()
                 engines[place].armed = false
                 report.skipped += 1
@@ -449,7 +447,13 @@ final class CycleBoard {
             // The engine may have taken its view, and itself, away. One put off has not run: it keeps its clock
             // and its answer, and runs in the round after the host's.
             // Design: docs/design/core/cycle.md#what-wakes-an-engine
-            self.place(of: id).map { waits ? engines[$0].putOff() : engines[$0].ran(at: now, answering: answer) }
+            if let place = self.place(of: id) {
+                if waits {
+                    engines[place].putOff()
+                } else {
+                    engines[place].ran(at: now, frame: count, answering: answer)
+                }
+            }
 
             if waits { report.skipped += 1 } else { report.ran += 1 }
         }
@@ -505,6 +509,7 @@ final class CycleBoard {
         last = 0
         count = 0
         frameTime = 0
+        for place in engines.indices { engines[place].ranOnFrame = nil }
     }
 
     /// Forgets everything - a fresh process's board, for a test.

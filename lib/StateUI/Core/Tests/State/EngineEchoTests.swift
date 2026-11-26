@@ -24,6 +24,16 @@ private struct Wide: LayoutParameters {
     static var axes: [WritableKeyPath<Wide, Double>] { (0..<32).map { \Wide.[$0] } }
 }
 
+private struct Normalizer: View {
+    @Binding var value: Double
+
+    var body: some View {
+        Text("value").onChanged(value) { _, new in
+            if new == 1 { value = 2 }
+        }
+    }
+}
+
 /// What the host answers an engine's own write is what that engine has seen, and nothing else is: another's
 /// change, the user's hand, a frame put off for an answer still to come.
 /// Design: docs/design/core/cycle.md#what-wakes-an-engine
@@ -257,6 +267,31 @@ final class EngineEchoTests: XCTestCase {
         _ = renders
     }
 
+    /// A HANDLER WRITING OVER AN ENGINE'S NUMBER WAKES THE ENGINE with the host's answer to the handler.
+    func testASamplerSeesTheAnswerToAHandlersWriteOverItsOwn() {
+        let level = State(wrappedValue: 0.0)
+        var read: [Double] = []
+        let renders = Renders()
+        renders.render(VStack {
+            Normalizer(value: level.projectedValue)
+            Text("at").engine(sampling: level.projectedValue) { _, sample in
+                read.append(sample.destination)
+                if sample.destination == 0 { level.wrappedValue = 1 }
+                return .wait
+            }
+        }.node)
+        say(level, [0], to: [0], at: [0], time: 16)
+        cycle(at: 16)
+        say(level, [1], to: [1], at: [0], time: 16, as: .program)
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(level.wrappedValue, 2, "the handler normalized the engine's write")
+        cycle(at: 16, settling: true)
+        say(level, [2], to: [2], at: [0], time: 16, as: .program)
+        cycle(at: 16, settling: true)
+
+        XCTAssertEqual(read, [0, 2])
+    }
+
     /// THE LANDING OF A MOVEMENT AN ENGINE BEGAN IS A SAMPLE OF A LATER FRAME: said as that frame begins, before
     /// its cycle, it wakes the engine.
     func testTheLandingOnTheNextFrameWakesTheEngineThatBeganIt() {
@@ -288,8 +323,7 @@ final class EngineEchoTests: XCTestCase {
         _ = renders
     }
 
-    /// A STATE TOO WIDE FOR ITS LANES TO HAVE A BIT EACH CREDITS NO ENGINE WITH AN AXIS: an answer is nobody's
-    /// echo there, so no engine is hidden another's write.
+    /// A WIDE STATE'S ANSWER THAT CARRIES ANOTHER ENGINE'S NUMBER wakes the writer following the whole journey.
     func testAWideStatesAnswerIsNobodysEcho() {
         let (wide, trigger) = (State(wrappedValue: Wide()), State(wrappedValue: 0.0))
         var writes = false
@@ -322,7 +356,87 @@ final class EngineEchoTests: XCTestCase {
         _ = renders
     }
 
+    /// A WIDE STATE'S OWN LANDING LEAVES ITS WRITER ASLEEP when the written axis has a distinct bit.
+    func testAnEngineFollowingAWideJourneySleepsThroughItsOwnLanding() {
+        let wide = State(wrappedValue: Wide(), motion: .none)
+        let still = wide.wrappedValue.numbers
+        var runs = 0
+        let renders = Renders()
+        renders.render(Text("next").engine(tracking: wide.projectedValue.journey) { _ in
+            runs += 1
+            wide.wrappedValue[0] += 1
+            return .wait
+        }.node)
+        say(wide, still, to: still, at: still, time: 16)
+        cycle(at: 16)
+        for _ in 0..<8 {
+            let landed = wide.wrappedValue.numbers
+            say(wide, landed, to: landed, at: still, time: 16, as: .program)
+            guard HostBoundary.cyclesAsked else { break }
+            cycle(at: 16, settling: true)
+        }
+
+        XCTAssertEqual(runs, 1)
+        XCTAssertEqual(wide.wrappedValue[0], 1)
+        _ = renders
+    }
+
     // MARK: - A run put off
+
+    /// A WRITE OF A DISTINCT NUMBER IN A WIDE STATE LEAVES ITS OTHER SAMPLERS FREE TO RUN on the frame.
+    func testASamplerOfAWideStateRunsWhileADifferentAxisAwaitsItsAnswer() {
+        let (wide, trigger) = (State(wrappedValue: Wide()), State(wrappedValue: 0.0))
+        let still = wide.wrappedValue.numbers
+        var read: [Double] = []
+        let renders = Renders()
+        renders.render(VStack {
+            Text("write").engine(following: trigger.projectedValue, priority: 0) { _ in
+                if trigger.wrappedValue != 0 { wide.wrappedValue[30] = trigger.wrappedValue }
+            }
+            Text("read").engine(sampling: wide.projectedValue[dynamicMember: \Wide.[0]], priority: 1) { _, sample in
+                read.append(sample.value)
+                return .again
+            }
+        }.node)
+        say(wide, still, to: still, at: still, time: 16)
+        cycle(at: 16)
+        XCTAssertEqual(read, [0], "the sampler receives the owner's first report")
+        trigger.wrappedValue = 1
+        cycle(at: 32)
+
+        XCTAssertEqual(wide.wrappedValue[30], 1)
+        XCTAssertEqual(read, [0, 0])
+        _ = renders
+    }
+
+    /// THE FIRST FRAME AFTER A STALL RUNS A DEFERRED SAMPLER ON ITS ANSWER and gives it a fresh clock.
+    func testASamplerPutOffAfterASilenceRunsOnTheAnswerOfThatFrame() {
+        let (level, trigger) = (State(wrappedValue: 0.0), State(wrappedValue: 0.0))
+        var read: [Double] = []
+        var elapsed: [Double] = []
+        let renders = Renders()
+        renders.render(VStack {
+            Text("write").engine(following: trigger.projectedValue, priority: 0) { _ in
+                level.wrappedValue = trigger.wrappedValue
+            }
+            Text("sample").engine(sampling: level.projectedValue, priority: 1) { cycle, sample in
+                read.append(sample.destination)
+                elapsed.append(cycle.elapsedSeconds)
+                return .again
+            }
+        }.node)
+        say(level, [0], to: [0], at: [0], time: 16)
+        cycle(at: 16)
+        trigger.wrappedValue = 1
+        cycle(at: 200)
+        XCTAssertEqual(read, [0], "the sampler waits for the host")
+        say(level, [0], to: [1], at: [1], time: 200, as: .program)
+        cycle(at: 200, settling: true)
+
+        XCTAssertEqual(read, [0, 1])
+        XCTAssertEqual(elapsed, [0, 0])
+        _ = renders
+    }
 
     /// A SAMPLER GOING ON OF ITS OWN GOES ON PAST A WAY BACK REFUSED: the write taken back leaves nothing awaited.
     func testASamplerGoesOnPastAWayBackRefused() {

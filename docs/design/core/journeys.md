@@ -209,10 +209,10 @@ frame's `time`.
                       the run is put off, not made, and comes in the round after
                       the host's answer, handed the whole set once - where the
                       engine that writes says the lower priority
-  put off             it keeps its clock and its answer: told the time since it
-                      last ran, going on of its own if it was; what is awaited is
-                      forgotten as the next cycle begins, so no answer that never
-                      comes holds it
+  put off             a sampler keeps its turn in this frame and its last answer.
+                      It receives the time since its last run, zero on the first
+                      frame after a silence. Each round clears the axes awaited
+                      by the preceding round
   a changed sample    its value, its destination or its speed - never time alone,
                       never the engine's own write
   a field of a state  a field that is an axis of its state is that state's lane:
