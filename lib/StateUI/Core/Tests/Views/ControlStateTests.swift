@@ -511,6 +511,22 @@ final class ControlStateTests: XCTestCase {
         XCTAssertEqual(Builds.counts, Builds.Counts(badge: 1, content: 0, sibling: 1), "a body was built for a press")
     }
 
+    /// A CONTAINER WITH A STATE, WHOSE CONTENT READS A STATE, RUNS ITS CONTENT AGAIN FOR A WRITE and builds no body:
+    /// the view that returned it is not built, and the new words show.
+    func testAContainersContentReadsAStateWithNoBodyBuilt() throws {
+        Builds.reset()
+        let label = State(wrappedValue: "one")
+        let renders = Renders()
+        _ = renders.render(stack([Holder(label: label).node, Sibling().node], id: "root"))
+        XCTAssertEqual(Builds.counts, Builds.Counts(badge: 1, content: 1, sibling: 1))
+
+        Renderer.shared.clearInvalidation()
+        label.wrappedValue = "two"
+        let written = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(written.first(.text)?.props["text"], .string("two"), "the content ran again")
+        XCTAssertEqual(Builds.counts, Builds.Counts(badge: 1, content: 2, sibling: 1), "a body was built for a write")
+    }
+
     /// A BOUND ENABLEMENT'S WRITE BUILDS NO BODY that only handed the binding on: the button is described again
     /// in its disabled look, and the view that returned it is not built.
     func testABoundEnablementsWriteBuildsNoBodyThatHandedItOn() throws {
@@ -597,6 +613,21 @@ private struct PlainBadge: View {
     var body: some View {
         let _ = Builds.counts.badge += 1
         Button("Plain").id("plain")
+    }
+}
+
+/// A view that returns a tappable stack with a pressed look, whose content reads `label`; the view reads nothing.
+private struct Holder: View {
+    let label: State<String>
+
+    var body: some View {
+        let _ = Builds.counts.badge += 1
+        ZStack {
+            let _ = Builds.counts.content += 1
+            Text(label.wrappedValue)
+        }
+        .onTapped {}
+        .controlState(.pressed) { $0.opacity(0.5) }
     }
 }
 
