@@ -118,6 +118,11 @@ the frame stays one cycle from its start to its end
                        of the two, and the next tick tells the engines the time
 ```
 
+A number the core puts somewhere at once while it goes where it was going -
+`snap` to its own destination, as its movement sets out from rest - changes
+neither destination nor speed: the channel says where it stands all the same
+(`StateChannel.take`), or the core's sample would stay at the place before.
+
 ## A frame settles
 
 Step 3 is a cycle and the rounds that settle it (`DisplayCycle.drain`). The

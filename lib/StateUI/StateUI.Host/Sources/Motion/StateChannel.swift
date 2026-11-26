@@ -187,7 +187,8 @@ final class StateChannel {
         } else {
             motion = incoming.motion
             stopped = incoming.stopped
-            emit(self, nil, [], .animation)
+            // A number put somewhere at once, going where it was going: where it stands now is said, the program's.
+            if values.isEmpty { emit(self, nil, [], .animation) } else { emit(self, .position, [], .program) }
         }
     }
 

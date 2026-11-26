@@ -282,6 +282,23 @@ extension FrameOrderCycleTests {
         XCTAssertFalse(HostBoundary.cyclesAsked)
     }
 
+    /// A STATE PUT WHERE IT IS GOING AS IT SETS OUT HAS ITS LANDING SAID: the channel answers the place it was put
+    /// at, so an engine sampling the state is handed where it stands and not where it stood.
+    func testAStatePutWhereItIsGoingFromRestIsSampledThere() {
+        let (runtime, model) = mounted(with: .snapped)
+        XCTAssertEqual(model.said.filter { $0.what == .snapValue }.map(\.value), [0], "at rest, as mounted")
+        model.said.removeAll()
+
+        model.snap = 10
+        for _ in 0..<3 {
+            frame(runtime)
+            turnBetweenFrames(runtime)
+        }
+        let read = model.said.filter { $0.what == .snapValue }.map(\.value)
+        XCTAssertEqual(read.last, 10, "the sampler was left where the state stood before it was put: \(read)")
+        XCTAssertEqual(model.snap, 10)
+    }
+
     /// TWO ENGINES THAT WRITE EACH OTHER FOR EVER ARE HELD TO A FRAME'S ROUNDS: the frame ends, it is said, and
     /// the rest waits for the next cycle.
     func testTwoEnginesWritingEachOtherAreHeldToAFramesRounds() {
@@ -302,7 +319,7 @@ extension FrameOrderCycleTests {
 
 /// What else a test puts on the page.
 private enum Extra {
-    case going, chased, chasing, rivals, ownWriter, scrolled, pair
+    case going, chased, chasing, rivals, ownWriter, scrolled, pair, snapped
 }
 
 /// A scroller the user moves ten points on every display frame, as its host's view says it.
@@ -338,7 +355,7 @@ private struct Said: Equatable {
         case engine, presentedLevel, presentedShade, readLevel, readShade
         case readOwn, engineHeard, presentedTint, readTint
         case engineEcho, presentedEcho, engineAlone
-        case going, animatorElapsed, animatorDestination, rival, ownWrite, pairLevel, pairMirror
+        case going, animatorElapsed, animatorDestination, rival, ownWrite, pairLevel, pairMirror, snapValue
     }
     let what: What
     let value: Double
@@ -406,6 +423,7 @@ private final class Model {
     @State var loop = 0.0
     @State var mirror = 0.0
     @State var scrolled = Point(x: 0, y: 0)
+    @State var snap = 0.0
 
     /// Whether the engine observing the level is handed its sample, or follows the journey and reads it.
     var sampling = true
@@ -490,6 +508,20 @@ private struct OrderPage: View {
             }
             if model.extra == .scrolled {
                 ScrollView { Text("lines") }.scrollOffset(model.$scrolled).id("strip")
+            }
+            if model.extra == .snapped {
+                // One engine puts a state where it is going as the host says it set out, from rest; another
+                // samples the state.
+                Rectangle().translationX(model.$snap)
+                    .motionLaw(.spring(response: .milliseconds(300), damping: 1), for: model.$snap)
+                    .engine(sampling: model.$snap, priority: OrderPage.observerPriority) { _, snap in
+                        if snap.destination == 10, snap.value == 0 { model.$snap.journey.snap(to: 10) }
+                        return .wait
+                    }
+                Text("watch").engine(sampling: model.$snap, priority: OrderPage.observerPriority + 1) { _, snap in
+                    model.said.append(Said(what: .snapValue, value: snap.value))
+                    return .wait
+                }
             }
             if model.extra == .going || model.extra == .scrolled {
                 Text("going").engine(tracking: model.$tick) { _ in
