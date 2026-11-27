@@ -16,7 +16,7 @@ final class WinUIBoxView: WinUIView {
 
     init(ellipse: Bool) {
         isEllipse = ellipse
-        super.init { _ in stateui_winui_shape_make(ellipse ? .ellipse : .rectangle) }
+        super.init { _ in stateui_winui_box_make(ellipse ? .ellipse : .rectangle) }
     }
 
     /// Paints the shape, written only where it differs from what was; its corners round as far as its size holds
@@ -32,7 +32,7 @@ final class WinUIBoxView: WinUIView {
             let radius = outline.relay(width: size.width, height: size.height).radius
             fill.withRelayBrush(over: size) { fill in
                 stroke.withRelayBrush(over: size) { stroke in
-                    stateui_winui_shape_set(handle, radius, fill, stroke, width)
+                    stateui_winui_box_set(handle, radius, fill, stroke, width)
                 }
             }
         }

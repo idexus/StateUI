@@ -50,7 +50,7 @@ namespace {
 
 extern "C" void stateui_winui_set_accessibility(
     StateUIObjectRef handle, char const *identifier, char const *label, char const *hint, int32_t heading,
-    StateUIPresence presence
+    StateUIAccessibilityPresence presence
 ) {
     try {
         // A label's words are what assistive technology meets of it; the border they stand in has no peer.
@@ -61,15 +61,15 @@ extern "C" void stateui_winui_set_accessibility(
         if (heading > 0) Properties::SetHeadingLevel(element, static_cast<peers::AutomationHeadingLevel>(std::min(heading, 9)));
         else element.ClearValue(Properties::HeadingLevelProperty());
         switch (presence) {
-        case StateUIPresenceOwn: element.ClearValue(Properties::AccessibilityViewProperty()); break;
-        case StateUIPresenceMet: Properties::SetAccessibilityView(element, peers::AccessibilityView::Content); break;
-        case StateUIPresenceSkipped:
-        case StateUIPresenceSkippedWithParts: Properties::SetAccessibilityView(element, peers::AccessibilityView::Raw); break;
+        case StateUIAccessibilityPresenceOwn: element.ClearValue(Properties::AccessibilityViewProperty()); break;
+        case StateUIAccessibilityPresenceMet: Properties::SetAccessibilityView(element, peers::AccessibilityView::Content); break;
+        case StateUIAccessibilityPresenceSkipped:
+        case StateUIAccessibilityPresenceSkippedWithParts: Properties::SetAccessibilityView(element, peers::AccessibilityView::Raw); break;
         }
         // The words a button or a link holds are met as an element of their own where WinUI meets its content: left out
         // with the control.
         if (auto caption = captionOf(element)) {
-            if (presence == StateUIPresenceSkippedWithParts)
+            if (presence == StateUIAccessibilityPresenceSkippedWithParts)
                 Properties::SetAccessibilityView(caption, peers::AccessibilityView::Raw);
             else caption.ClearValue(Properties::AccessibilityViewProperty());
         }

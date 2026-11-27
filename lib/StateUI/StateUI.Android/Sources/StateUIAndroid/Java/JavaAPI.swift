@@ -229,11 +229,11 @@ enum JavaAPI {
         requests, "send", "(JLjava/lang/String;Ljava/lang/String;[Ljava/lang/String;[B)V")
     static let cancelRequest = Java.staticMethod(requests, "cancel", "(J)V")
 
-    static let store = Java.findClass("stateui/android/StateUIStore")
-    static let readStore = Java.staticMethod(
-        store, "read", "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;")
-    static let writeStore = Java.staticMethod(
-        store, "write", "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V")
+    static let keptValues = Java.findClass("stateui/android/StateUIKeptValues")
+    static let readKeptValues = Java.staticMethod(
+        keptValues, "read", "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;")
+    static let writeKeptValues = Java.staticMethod(
+        keptValues, "write", "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V")
 
     static let focus = Java.staticMethod(views, "focus", "(Landroid/view/View;Z)Z")
     static let groundSidebar = Java.staticMethod(views, "groundSidebar", "(Landroid/view/View;ZZI)V")

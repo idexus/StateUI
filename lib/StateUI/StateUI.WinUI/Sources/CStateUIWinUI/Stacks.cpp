@@ -25,7 +25,7 @@ namespace {
         }
     };
 
-    struct StateUIStackPart : controls::GridT<StateUIStackPart> {
+    struct StateUISeparator : controls::GridT<StateUISeparator> {
         peers::AutomationPeer OnCreateAutomationPeer() {
             IInspectable self = *this;
             return winrt::make<StateUIStackPartPeer>(self.as<xaml::FrameworkElement>());
@@ -35,7 +35,7 @@ namespace {
 
 extern "C" StateUIObjectRef stateui_winui_separator_make(void) {
     try {
-        auto separator = winrt::make<StateUIStackPart>().as<controls::Grid>();
+        auto separator = winrt::make<StateUISeparator>().as<controls::Grid>();
         separator.Children().Append(xaml::Markup::XamlReader::Load(
             L"<Rectangle xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\""
             L" MinWidth=\"1\" MinHeight=\"1\" Fill=\"{ThemeResource DividerStrokeColorDefaultBrush}\"/>")

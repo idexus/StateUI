@@ -369,7 +369,7 @@ class WinUIView {
     /// of 0 for none.
     /// Design: docs/design/platforms/winui/controls.md#what-assistive-technology-meets
     func setAccessibility(_ description: AccessibilityDescription) {
-        let met: StateUIPresence = switch description.presence {
+        let met: StateUIAccessibilityPresence = switch description.presence {
         case nil: .own
         case .element: .met
         case .hidden: .skipped

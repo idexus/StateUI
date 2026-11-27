@@ -56,7 +56,7 @@ namespace {
         std::vector<controls::ItemContainer> aside[StateUIItemKindEdge + 1];
 
         /// How the entries stand.
-        StateUIItemsShape shape = StateUIItemsShapeList;
+        StateUIItemsLayoutKind shape = StateUIItemsLayoutKindList;
 
         /// Whether the program is choosing, which the user's choice is not told of.
         bool choosing = false;
@@ -204,10 +204,10 @@ namespace {
     }
 
     /// The scroller moves across for a row, down otherwise.
-    void standScroller(controls::ItemsView const &list, StateUIItemsShape shape) {
+    void standScroller(controls::ItemsView const &list, StateUIItemsLayoutKind shape) {
         auto scroller = list.ScrollView();
         if (!scroller) return;
-        scroller.ContentOrientation(shape == StateUIItemsShapeRow ? controls::ScrollingContentOrientation::Horizontal
+        scroller.ContentOrientation(shape == StateUIItemsLayoutKindRow ? controls::ScrollingContentOrientation::Horizontal
                                                                    : controls::ScrollingContentOrientation::Vertical);
     }
 
@@ -218,7 +218,7 @@ namespace {
         // Nearest leaves the ratios unset: WinUI then moves the item only as far as brings it wholly into view.
         if (anchor != 3) {
             auto ratio = anchor == 0 ? 0.0 : anchor == 1 ? 0.5 : 1.0;
-            if (cellsOf(list)->shape == StateUIItemsShapeRow) options.HorizontalAlignmentRatio(ratio);
+            if (cellsOf(list)->shape == StateUIItemsLayoutKindRow) options.HorizontalAlignmentRatio(ratio);
             else options.VerticalAlignmentRatio(ratio);
         }
         list.StartBringItemIntoView(index, options);
@@ -322,7 +322,7 @@ extern "C" void stateui_winui_items_set_entries(
 }
 
 extern "C" void stateui_winui_items_set_layout(
-    StateUIObjectRef handle, StateUIItemsShape shape, double spacing, double minimumItemWidth
+    StateUIObjectRef handle, StateUIItemsLayoutKind shape, double spacing, double minimumItemWidth
 ) {
     try {
         auto list = borrow<controls::ItemsView>(handle);
@@ -332,7 +332,7 @@ extern "C" void stateui_winui_items_set_layout(
             auto list = weak.get();
             if (!list) return;
             cells->shape = shape;
-            if (shape == StateUIItemsShapeGrid) {
+            if (shape == StateUIItemsLayoutKindGrid) {
                 controls::UniformGridLayout grid;
                 grid.MinItemWidth(minimumItemWidth);
                 grid.MinColumnSpacing(spacing);
@@ -341,7 +341,7 @@ extern "C" void stateui_winui_items_set_layout(
                 list.Layout(grid);
             } else {
                 controls::StackLayout stack;
-                stack.Orientation(shape == StateUIItemsShapeRow ? controls::Orientation::Horizontal : controls::Orientation::Vertical);
+                stack.Orientation(shape == StateUIItemsLayoutKindRow ? controls::Orientation::Horizontal : controls::Orientation::Vertical);
                 stack.Spacing(spacing);
                 list.Layout(stack);
             }

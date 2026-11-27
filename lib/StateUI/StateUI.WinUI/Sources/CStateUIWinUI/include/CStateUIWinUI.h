@@ -67,11 +67,11 @@ typedef enum {
 } StateUIHearing;
 
 /// What a view heard: a tap, its place in a quick run of taps from 1, 0 for a press assistive technology made; the
-/// pointer at (x, y) DIPs of the view; a pinch's `StateUIPhase`, its scale since the last, at (x, y) as shares of the
-/// view's size; a rotation's `StateUIPhase` and its degrees clockwise since the last, in the scale's
+/// pointer at (x, y) DIPs of the view; a pinch's `StateUIGesturePhase`, its scale since the last, at (x, y) as shares of the
+/// view's size; a rotation's `StateUIGesturePhase` and its degrees clockwise since the last, in the scale's
 /// place; a wheel turned with Control, as Windows tells a trackpad's pinch, its notches in the scale's place - or,
 /// over a layout WinUI's own scroller hears, the scale it scales for it; a press held, at (x, y) DIPs of the view; a
-/// press on a view that hears taps, its `StateUIPhase` at (x, y) DIPs of the view, 1 in the scale's place where a
+/// press on a view that hears taps, its `StateUIGesturePhase` at (x, y) DIPs of the view, 1 in the scale's place where a
 /// finger presses; a tap assistive technology made.
 typedef enum STATEUI_CLOSED_ENUM {
     StateUIHeardTap,
@@ -91,7 +91,7 @@ typedef enum STATEUI_CLOSED_ENUM {
 
 /// A gesture's phase: begun, moved, ended, taken away.
 // Swift: GesturePhase
-typedef enum { StateUIPhaseBegan, StateUIPhaseChanged, StateUIPhaseEnded, StateUIPhaseCancelled } StateUIPhase;
+typedef enum { StateUIGesturePhaseBegan, StateUIGesturePhaseChanged, StateUIGesturePhaseEnded, StateUIGesturePhaseCancelled } StateUIGesturePhase;
 
 /// A press's phase, the press a drag may become: down, moved, let go, taken away.
 typedef enum STATEUI_CLOSED_ENUM {
@@ -233,21 +233,21 @@ typedef enum STATEUI_CLOSED_ENUM { StateUIGroundOwn, StateUIGroundColor, StateUI
 /// Whether assistive technology meets an element: as the control is of itself, met, skipped, or skipped with every
 /// part its template draws.
 typedef enum STATEUI_CLOSED_ENUM {
-    StateUIPresenceOwn,
-    StateUIPresenceMet,
-    StateUIPresenceSkipped,
-    StateUIPresenceSkippedWithParts,
-} StateUIPresence;
+    StateUIAccessibilityPresenceOwn,
+    StateUIAccessibilityPresenceMet,
+    StateUIAccessibilityPresenceSkipped,
+    StateUIAccessibilityPresenceSkippedWithParts,
+} StateUIAccessibilityPresence;
 
 /// An entry of a list: an item, or an edge - a header or a footer.
 typedef enum STATEUI_CLOSED_ENUM { StateUIItemKindItem, StateUIItemKindEdge } StateUIItemKind;
 
 /// How a list's entries stand: down, across, or in columns.
 typedef enum STATEUI_CLOSED_ENUM {
-    StateUIItemsShapeList,
-    StateUIItemsShapeRow,
-    StateUIItemsShapeGrid,
-} StateUIItemsShape;
+    StateUIItemsLayoutKindList,
+    StateUIItemsLayoutKindRow,
+    StateUIItemsLayoutKindGrid,
+} StateUIItemsLayoutKind;
 
 /// A theme an element stands in: light or dark; 0, none, is the system's.
 // Swift: ColorScheme
@@ -442,7 +442,7 @@ typedef struct {
     /// VirtualKey and VirtualKeyModifiers: whether a view taking it took it.
     bool (*keyTaken)(int64_t view, int32_t key, int32_t modifiers);
 
-    /// The hand over a layout - a press dragged by any pointer, a trackpad's fingers: its `StateUIPhase`, moved by
+    /// The hand over a layout - a press dragged by any pointer, a trackpad's fingers: its `StateUIGesturePhase`, moved by
     /// (x, y) DIPs since the last, let go at (speedX, speedY) DIPs a second - NaN where untold - `time` its
     /// milliseconds on the pointer's clock: whether the layout took it.
     bool (*hand)(int64_t view, int32_t phase, double x, double y, double time, double speedX, double speedY);
@@ -457,7 +457,7 @@ typedef struct {
     /// DIPs: whether the layout took it.
     bool (*wheel)(int64_t view, double x, double y);
 
-    /// A press dragged with Alt over a view two fingers move - its `StateUIPhase` - at (x, y) of the view, its middle
+    /// A press dragged with Alt over a view two fingers move - its `StateUIGesturePhase` - at (x, y) of the view, its middle
     /// at (middleX, middleY), in DIPs: two fingers, the press and its mirror.
     void (*mirrored)(int64_t view, int32_t phase, double x, double y, double middleX, double middleY);
 
@@ -1102,32 +1102,32 @@ void stateui_winui_search_type(StateUIObjectRef search, char const *utf8);
 /// Submits a search box's query as UI Automation does, its own button's way - what a test does.
 void stateui_winui_search_submit_as_user(StateUIObjectRef search);
 
-/// A shape drawn behind a layout's children: a rectangle, rounded or not, or an ellipse, filled and outlined.
-StateUIObjectRef stateui_winui_shape_make(StateUIOutline outline);
-void stateui_winui_shape_set(StateUIObjectRef shape, double radius, StateUIBrush fill, StateUIBrush stroke,
-                             double lineWidth);
+/// A box drawn behind a layout's children: a rectangle, rounded or not, or an ellipse, filled and outlined.
+StateUIObjectRef stateui_winui_box_make(StateUIOutline outline);
+void stateui_winui_box_set(StateUIObjectRef box, double radius, StateUIBrush fill, StateUIBrush stroke,
+                           double lineWidth);
 
-/// A shape: one WinUI Path, drawn by `stateui_winui_path_draw` and painted by `stateui_winui_path_paint`.
-StateUIObjectRef stateui_winui_path_make(int64_t view);
+/// A shape: one WinUI Path, drawn by `stateui_winui_shape_draw` and painted by `stateui_winui_shape_paint`.
+StateUIObjectRef stateui_winui_shape_make(int64_t view);
 
 /// Paints a shape: its fill and outline, the outline's width, its dashes and their offset in outline widths, its ends
 /// (StateUI's LineCap), its joins (LineJoin) and how far a mitred join may reach.
-void stateui_winui_path_paint(StateUIObjectRef path, StateUIBrush fill, StateUIBrush stroke, double width,
-                              double const *dashes, int32_t dashCount, double dashOffset, int32_t cap, int32_t join,
-                              double miter);
+void stateui_winui_shape_paint(StateUIObjectRef shape, StateUIBrush fill, StateUIBrush stroke, double width,
+                               double const *dashes, int32_t dashCount, double dashOffset, int32_t cap, int32_t join,
+                               double miter);
 
-/// The bounds of the geometry `commands` draw, as `stateui_winui_path_draw` takes them, as WinUI measures it: its
+/// The bounds of the geometry `commands` draw, as `stateui_winui_shape_draw` takes them, as WinUI measures it: its
 /// x, y, width and height into `bounds`, all 0 for a geometry that draws nothing.
-void stateui_winui_path_bounds(double const *commands, int32_t count, double *bounds);
+void stateui_winui_shape_bounds(double const *commands, int32_t count, double *bounds);
 
 /// Draws a shape's `figure` in a room `width` by `height` DIPs: a rectangle, its corners' `radii` clockwise from the
 /// top left, or an ellipse, both drawn `inset` from the room's edges; or the geometry `commands` draw - flat, each a
 /// `StateUICurve` and its points - filled by `evenOdd`'s rule. Each is
 /// moved by `placement` (a b c d tx ty) where one is given: a figure's places it in the room, a rectangle's and an
 /// ellipse's is their transform.
-void stateui_winui_path_draw(StateUIObjectRef path, StateUIFigureKind figure, double const *radii, double const *commands,
-                             int32_t count, bool evenOdd, double const *placement, double width, double height,
-                             double inset);
+void stateui_winui_shape_draw(StateUIObjectRef shape, StateUIFigureKind figure, double const *radii,
+                              double const *commands, int32_t count, bool evenOdd, double const *placement,
+                              double width, double height, double inset);
 
 /// A canvas: a panel its drawing is replayed on, again for each size and scale it is shown at.
 StateUIObjectRef stateui_winui_canvas_make(int64_t view);
@@ -1210,7 +1210,7 @@ void stateui_winui_items_set_entries(StateUIObjectRef items, char const *const *
                                      int32_t const *inserted, int32_t insertedCount);
 
 /// How the entries stand - in columns at least `minimumItemWidth` DIPs wide for a grid - `spacing` DIPs apart.
-void stateui_winui_items_set_layout(StateUIObjectRef items, StateUIItemsShape shape, double spacing, double minimumItemWidth);
+void stateui_winui_items_set_layout(StateUIObjectRef items, StateUIItemsLayoutKind shape, double spacing, double minimumItemWidth);
 
 /// How many items the user may choose - none (0), one (1), many (2) - the identities chosen, and whether an item is
 /// invoked.
@@ -1465,7 +1465,7 @@ int32_t stateui_winui_hung_handlers(void);
 /// What assistive technology meets of the element: its automation id, name and help text - null for the control's
 /// own - its heading level (0 none, 1 to 9), and whether it meets the element at all.
 void stateui_winui_set_accessibility(StateUIObjectRef element, char const *identifier, char const *label,
-                                     char const *hint, int32_t heading, StateUIPresence presence);
+                                     char const *hint, int32_t heading, StateUIAccessibilityPresence presence);
 
 /// Whether assistive technology meets none of what stands in a panel.
 void stateui_winui_panel_hide_children(StateUIObjectRef panel, bool hidden);

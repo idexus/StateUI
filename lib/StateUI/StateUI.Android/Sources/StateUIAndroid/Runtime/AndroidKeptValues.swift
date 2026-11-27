@@ -23,7 +23,7 @@ enum AndroidKeptValues {
     /// The words the preferences keep under `name`; nil where they keep none.
     static func word(_ name: String, context: jobject) -> String? {
         Java.frame {
-            Java.callStaticObject(JavaAPI.store, JavaAPI.readStore, .object(context), .object(Java.string(name)))
+            Java.callStaticObject(JavaAPI.keptValues, JavaAPI.readKeptValues, .object(context), .object(Java.string(name)))
                 .map { Java.text($0) }
         }
     }
@@ -40,7 +40,7 @@ enum AndroidKeptValues {
     static func writeScenes(_ text: String, context: jobject) {
         Java.frame {
             Java.callStatic(
-                JavaAPI.store, JavaAPI.writeStore, .object(context), .object(Java.string(scenesKey)),
+                JavaAPI.keptValues, JavaAPI.writeKeptValues, .object(context), .object(Java.string(scenesKey)),
                 .object(Java.string(text)))
         }
     }
@@ -50,7 +50,7 @@ enum AndroidKeptValues {
         guard let kept = KeptValueWord.kept(call.arguments) else { return }
         Java.frame {
             Java.callStatic(
-                JavaAPI.store, JavaAPI.writeStore, .object(context), .object(Java.string(kept.name)),
+                JavaAPI.keptValues, JavaAPI.writeKeptValues, .object(context), .object(Java.string(kept.name)),
                 .object(Java.string(kept.word)))
         }
     }

@@ -32,8 +32,8 @@ namespace {
     /// An oval `width` by `height`, filled in one color and outlined in another `lineWidth` wide inside its edge,
     /// drawn by the compositor as the brush's surface.
     /// Design: docs/design/platforms/winui/controls.md#an-oval-button
-    struct StateUIOval : media::XamlCompositionBrushBaseT<StateUIOval> {
-        StateUIOval(winrt::Windows::UI::Color fill, winrt::Windows::UI::Color stroke, float lineWidth, float width,
+    struct StateUIOvalBrush : media::XamlCompositionBrushBaseT<StateUIOvalBrush> {
+        StateUIOvalBrush(winrt::Windows::UI::Color fill, winrt::Windows::UI::Color stroke, float lineWidth, float width,
                     float height)
             : fill(fill), stroke(stroke), lineWidth(lineWidth), width(width), height(height) {}
 
@@ -86,7 +86,7 @@ namespace {
 namespace stateui {
     media::Brush oval(StateUIBrush const &fill, StateUIBrush const &stroke, double lineWidth, double share,
                       double width, double height) {
-        return winrt::make<StateUIOval>(
+        return winrt::make<StateUIOvalBrush>(
             faded(firstColor(fill), share), faded(firstColor(stroke), 1), static_cast<float>(lineWidth),
             static_cast<float>(width), static_cast<float>(height));
     }

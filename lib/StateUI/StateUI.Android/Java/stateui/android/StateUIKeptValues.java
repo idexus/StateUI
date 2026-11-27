@@ -7,8 +7,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /** The application's kept values, each as the words it was written in, in the platform's preferences. */
-final class StateUIStore {
-    private StateUIStore() {}
+final class StateUIKeptValues {
+    private StateUIKeptValues() {}
 
     private static SharedPreferences preferences(Context context) {
         return context.getSharedPreferences("stateui", Context.MODE_PRIVATE);

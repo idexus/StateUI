@@ -113,7 +113,7 @@ cell, one listener for what the user does to a view
 ([controls](controls.md)), a drag listener per view (`StateUIDrags`) and the
 touch watcher (`StateUIWatch`) - and where one call does what Android asks
 several for: a view's writes, a menu, a dialog, the document picker and its
-files (`StateUIFiles`), the kept values (`StateUIStore`), the environment's
+files (`StateUIFiles`), the kept values (`StateUIKeptValues`), the environment's
 facts.
 What Android tells it is forwarded to a registered Swift function.
 

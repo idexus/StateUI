@@ -52,7 +52,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         if let changes = holders.takeEntries() { writeEntries(changes) }
         if layout != shape {
             shape = layout
-            let (kind, spacing, minimum): (StateUIItemsShape, Double, Double) = switch layout {
+            let (kind, spacing, minimum): (StateUIItemsLayoutKind, Double, Double) = switch layout {
             case .list(let spacing): (.list, spacing, 0)
             case .row(let spacing): (.row, spacing, 0)
             case .grid(let minimum, let spacing): (.grid, spacing, minimum)

@@ -36,7 +36,7 @@ final class WinUIShapeView: WinUIView {
     private var figure = LayoutSize(width: 0, height: 0)
 
     init() {
-        super.init { number in stateui_winui_path_make(number) }
+        super.init { number in stateui_winui_shape_make(number) }
     }
 
     /// Paints the shape: its outline `width` wide - WinUI holding the width whatever it draws - and its figure
@@ -58,7 +58,7 @@ final class WinUIShapeView: WinUIView {
         guard let painting else { return }
         painting.fill.withRelayBrush(over: figure) { fill in
             painting.stroke.withRelayBrush(over: figure) { stroke in
-                stateui_winui_path_paint(
+                stateui_winui_shape_paint(
                     handle, fill, stroke, lineWidth, painting.dashes, Int32(painting.dashes.count),
                     painting.dashOffset, painting.cap.rawValue, painting.join.rawValue, painting.miter)
             }
@@ -76,7 +76,7 @@ final class WinUIShapeView: WinUIView {
     func draw(_ geometry: Geometry) {
         if case .authored(let commands, _, _, _) = geometry, geometry != self.geometry {
             var read = [0.0, 0.0, 0.0, 0.0]
-            stateui_winui_path_bounds(commands, Int32(commands.count), &read)
+            stateui_winui_shape_bounds(commands, Int32(commands.count), &read)
             bounds = Rect(x: read[0], y: read[1], width: read[2], height: read[3])
         }
         self.geometry = geometry
@@ -112,19 +112,19 @@ final class WinUIShapeView: WinUIView {
         switch geometry {
         case .rectangle(let radii, let transform):
             Self.moving(by: transform) { moved in
-                stateui_winui_path_draw(handle, .rectangle, radii, nil, 0, false, moved, room.width, room.height, inset)
+                stateui_winui_shape_draw(handle, .rectangle, radii, nil, 0, false, moved, room.width, room.height, inset)
             }
             standFigure(filled)
         case .ellipse(let transform):
             Self.moving(by: transform) { moved in
-                stateui_winui_path_draw(handle, .ellipse, nil, nil, 0, false, moved, room.width, room.height, inset)
+                stateui_winui_shape_draw(handle, .ellipse, nil, nil, 0, false, moved, room.width, room.height, inset)
             }
             standFigure(filled)
         case .authored(let commands, let evenOdd, let aspect, let transform):
             let placement = ShapeArithmetic.placement(
                 of: bounds, in: LayoutSize(width: room.width, height: room.height), aspect: aspect,
                 transform: transform)
-            stateui_winui_path_draw(
+            stateui_winui_shape_draw(
                 handle, .authored, nil, commands, Int32(commands.count), evenOdd, placement, room.width, room.height, inset)
             standFigure(LayoutSize(
                 width: bounds.width * (placement[0] * placement[0] + placement[1] * placement[1]).squareRoot(),

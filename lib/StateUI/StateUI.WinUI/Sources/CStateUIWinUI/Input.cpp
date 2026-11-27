@@ -106,7 +106,7 @@ namespace {
     }
 
     /// A press on a view that hears taps, followed as a button follows one: the pointer the view's own until it lets
-    /// go, each `StateUIPhase` told with where it stands in the view and whether a finger presses; the host lights the
+    /// go, each `StateUIGesturePhase` told with where it stands in the view and whether a finger presses; the host lights the
     /// view and taps it by the host layer's rule.
     void buttonPress(int64_t view, IInspectable const &sender, input::PointerRoutedEventArgs const &args, int32_t phase) {
         auto *entry = listener(view, StateUIHearingTaps);
@@ -114,7 +114,7 @@ namespace {
         auto id = args.Pointer().PointerId();
         auto element = sender.as<xaml::UIElement>();
         auto point = args.GetCurrentPoint(element);
-        if (phase == StateUIPhaseBegan) {
+        if (phase == StateUIGesturePhaseBegan) {
             bool mouse = point.PointerDeviceType() == winrt::Microsoft::UI::Input::PointerDeviceType::Mouse;
             if (entry->tapPressing || pressOwners.count(id) || (mouse && !point.Properties().IsLeftButtonPressed())) return;
             pressOwners[id] = view;
@@ -123,7 +123,7 @@ namespace {
             element.CapturePointer(args.Pointer());
         } else {
             if (!entry->tapPressing || entry->tapPointer != id) return;
-            if (phase != StateUIPhaseChanged) {
+            if (phase != StateUIGesturePhaseChanged) {
                 entry->tapPressing = false;
                 pressOwners.erase(id);
             }
@@ -199,7 +199,7 @@ namespace {
             interacting = true;
             last = aim = tracker.Position();
             aimScale = lastScale = tracker.Scale();
-            callbacks.hand(view, StateUIPhaseBegan, NAN, NAN, now(), NAN, NAN);
+            callbacks.hand(view, StateUIGesturePhaseBegan, NAN, NAN, now(), NAN, NAN);
         }
 
         void InertiaStateEntered(
@@ -210,7 +210,7 @@ namespace {
                 // The fingers lifted: the layout throws the run itself, so the tracker's own inertia moves nothing.
                 interacting = false;
                 auto speed = args.PositionVelocityInPixelsPerSecond();
-                callbacks.hand(view, StateUIPhaseEnded, 0, 0, now(), -speed.x, -speed.y);
+                callbacks.hand(view, StateUIGesturePhaseEnded, 0, 0, now(), -speed.x, -speed.y);
             } else {
                 auto scaled = args.ModifiedRestingScale();
                 float scale = scaled ? scaled.Value() : args.NaturalRestingScale();
@@ -239,7 +239,7 @@ namespace {
                 // about the fingers makes none of the hand's.
                 tell(view, StateUIHeardWheelScale, 0, Point(0.5f, 0.5f), scale / lastScale);
             } else if (interacting) {
-                callbacks.hand(view, StateUIPhaseChanged, last.x - position.x, last.y - position.y, now(), NAN, NAN);
+                callbacks.hand(view, StateUIGesturePhaseChanged, last.x - position.x, last.y - position.y, now(), NAN, NAN);
             }
             last = position;
             lastScale = scale;
@@ -274,7 +274,7 @@ namespace {
     /// Hangs every handler once; each asks what the view listens for as it runs.
     /// A press with Alt over a view two fingers move, at `phase`: told as the press and the view's middle, held from
     /// the view's others - the hand's - while it is down. Whether it was.
-    bool mirrored(int64_t view, IInspectable const &sender, input::PointerRoutedEventArgs const &args, StateUIPhase phase) {
+    bool mirrored(int64_t view, IInspectable const &sender, input::PointerRoutedEventArgs const &args, StateUIGesturePhase phase) {
         using winrt::Windows::System::VirtualKeyModifiers;
         auto found = listening.find(view);
         if (found == listening.end() || !(found->second.hearing & (StateUIHearingPinches | StateUIHearingRotations)))
@@ -331,8 +331,8 @@ namespace {
             [view](IInspectable const &sender, input::PointerRoutedEventArgs const &args) {
             pointer(view, StateUIHeardPointerPressed, sender, args);
             // A press with Alt over a view two fingers move is two fingers, mirrored about its middle.
-            if (mirrored(view, sender, args, StateUIPhaseBegan)) return;
-            buttonPress(view, sender, args, StateUIPhaseBegan);
+            if (mirrored(view, sender, args, StateUIGesturePhaseBegan)) return;
+            buttonPress(view, sender, args, StateUIGesturePhaseBegan);
             if (auto *hand = listener(view, StateUIHearingHand)) {
                 auto point = args.GetCurrentPoint(sender.as<xaml::UIElement>());
                 bool contact = point.PointerDeviceType() != winrt::Microsoft::UI::Input::PointerDeviceType::Mouse
@@ -359,8 +359,8 @@ namespace {
         entry.movedToken = element.PointerMoved(guarded("handling PointerMoved",
             [view](IInspectable const &sender, input::PointerRoutedEventArgs const &args) {
             pointer(view, StateUIHeardPointerMoved, sender, args);
-            if (mirrored(view, sender, args, StateUIPhaseChanged)) return;
-            buttonPress(view, sender, args, StateUIPhaseChanged);
+            if (mirrored(view, sender, args, StateUIGesturePhaseChanged)) return;
+            buttonPress(view, sender, args, StateUIGesturePhaseChanged);
             // A finger of a hand that may yet be the layout's, or is: the layout holds the pointer once it takes it.
             auto *hand = listener(view, StateUIHearingHand);
             if (hand && hand->handState != StateUIHandLeft && hand->handPointers.count(args.Pointer().PointerId())) {
@@ -390,22 +390,22 @@ namespace {
         entry.released = element.PointerReleased(guarded("handling PointerReleased",
             [view](IInspectable const &sender, input::PointerRoutedEventArgs const &args) {
             pointer(view, StateUIHeardPointerReleased, sender, args);
-            if (mirrored(view, sender, args, StateUIPhaseEnded)) return;
-            buttonPress(view, sender, args, StateUIPhaseEnded);
+            if (mirrored(view, sender, args, StateUIGesturePhaseEnded)) return;
+            buttonPress(view, sender, args, StateUIGesturePhaseEnded);
             handUp(view, args.Pointer().PointerId(), StateUIPressPhaseLetGo, when(args));
             letGo(view, StateUIPressPhaseLetGo);
         }));
         entry.lost = element.PointerCaptureLost(guarded("handling PointerCaptureLost",
             [view](IInspectable const &sender, input::PointerRoutedEventArgs const &args) {
-            if (mirrored(view, sender, args, StateUIPhaseCancelled)) return;
-            buttonPress(view, sender, args, StateUIPhaseCancelled);
+            if (mirrored(view, sender, args, StateUIGesturePhaseCancelled)) return;
+            buttonPress(view, sender, args, StateUIGesturePhaseCancelled);
             handUp(view, args.Pointer().PointerId(), StateUIPressPhaseTakenAway, when(args));
             letGo(view, StateUIPressPhaseTakenAway);
         }));
         entry.canceled = element.PointerCanceled(guarded("handling PointerCanceled",
             [view](IInspectable const &sender, input::PointerRoutedEventArgs const &args) {
-            if (mirrored(view, sender, args, StateUIPhaseCancelled)) return;
-            buttonPress(view, sender, args, StateUIPhaseCancelled);
+            if (mirrored(view, sender, args, StateUIGesturePhaseCancelled)) return;
+            buttonPress(view, sender, args, StateUIGesturePhaseCancelled);
             handUp(view, args.Pointer().PointerId(), StateUIPressPhaseTakenAway, when(args));
             letGo(view, StateUIPressPhaseTakenAway);
         }));
@@ -413,8 +413,8 @@ namespace {
             guarded("handling ManipulationStarted",
                 [view](IInspectable const &sender, input::ManipulationStartedRoutedEventArgs const &args) {
                 auto at = shares(sender, args.Position());
-                if (listener(view, StateUIHearingPinches)) tell(view, StateUIHeardPinch, StateUIPhaseBegan, at, 1);
-                if (listener(view, StateUIHearingRotations)) tell(view, StateUIHeardRotation, StateUIPhaseBegan, at, 0);
+                if (listener(view, StateUIHearingPinches)) tell(view, StateUIHeardPinch, StateUIGesturePhaseBegan, at, 1);
+                if (listener(view, StateUIHearingRotations)) tell(view, StateUIHeardRotation, StateUIGesturePhaseBegan, at, 0);
             }));
         entry.delta = element.ManipulationDelta(
             guarded("handling ManipulationDelta",
@@ -423,8 +423,8 @@ namespace {
                 if (!pinches && !rotations) return;
                 args.Handled(true);
                 auto at = shares(sender, args.Position());
-                if (pinches) tell(view, StateUIHeardPinch, StateUIPhaseChanged, at, args.Delta().Scale);
-                if (rotations) tell(view, StateUIHeardRotation, StateUIPhaseChanged, at, args.Delta().Rotation);
+                if (pinches) tell(view, StateUIHeardPinch, StateUIGesturePhaseChanged, at, args.Delta().Scale);
+                if (rotations) tell(view, StateUIHeardRotation, StateUIGesturePhaseChanged, at, args.Delta().Rotation);
             }));
         // A wheel turned with Control is a pinch: Windows tells a trackpad's pinch so to an application that hears no
         // gesture of it, and Control with a mouse's wheel zooms.
@@ -442,8 +442,8 @@ namespace {
             guarded("handling ManipulationCompleted",
                 [view](IInspectable const &sender, input::ManipulationCompletedRoutedEventArgs const &args) {
                 auto at = shares(sender, args.Position());
-                if (listener(view, StateUIHearingPinches)) tell(view, StateUIHeardPinch, StateUIPhaseEnded, at, 1);
-                if (listener(view, StateUIHearingRotations)) tell(view, StateUIHeardRotation, StateUIPhaseEnded, at, 0);
+                if (listener(view, StateUIHearingPinches)) tell(view, StateUIHeardPinch, StateUIGesturePhaseEnded, at, 1);
+                if (listener(view, StateUIHearingRotations)) tell(view, StateUIHeardRotation, StateUIGesturePhaseEnded, at, 0);
             }));
         ++hung;
     }
