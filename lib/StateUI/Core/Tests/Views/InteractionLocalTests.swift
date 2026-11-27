@@ -176,6 +176,17 @@ final class InteractionLocalTests: XCTestCase {
         XCTAssertTrue(hasComplained("An interaction's directional drag was given both axes"))
     }
 
+    /// A DRAG NAMES AT LEAST ONE ORIENTATION: given none, the hand would hold the view and never move it, so it
+    /// takes the view no way and the author is told.
+    func testADragOfNoOrientationIsRefused() throws {
+        for begins in [DragStart.immediately, .longPress, .directional] {
+            let patch = Renders().render(Rectangle().interaction(.drag([], begins: begins)).id("dragged").node)
+
+            XCTAssertNil(program(patch), "\(begins)")
+            XCTAssertTrue(hasComplained("An interaction's drag was given no orientation"), "\(begins)")
+        }
+    }
+
     /// TWO PRESSES, OR TWO DRAGS, SAID AT ONCE ARE REFUSED TOGETHER: neither is the one the author meant.
     func testTwoPressesOrTwoDragsAtOnceAreRefusedTogether() throws {
         let patch = Renders().render(

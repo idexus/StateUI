@@ -247,7 +247,10 @@ A declaration that does not stand moves nothing and is said (`complain`,
   come round;
 - coming round with no range of some length to come round over;
 - a swipe given no snaps - it goes a snap a hand, and has none to go to;
-- the ends of a range to rest at (`.endpoints`), and no range.
+- the ends of a range to rest at (`.endpoints`), and no range;
+- a view's own drag given no orientation (`.drag([])`) - the hand would hold
+  the view and never move it - or a directional one given both, which could
+  never tell its way from the other.
 
 ## A view thrown away
 

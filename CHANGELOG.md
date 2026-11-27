@@ -232,17 +232,17 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   was its `PickerPresentation`, `.presentation(_:)` and `Style<Picker>(presentation:)`. The contracts' names follow,
   and with them the dictionary's pages and every host's marks.
 - **The ways on the screen, a theme and a size say what they are.** The ways a scroller scrolls and a dragged view
-  follows the hand are one `Orientations` - `.horizontal`, `.vertical`, `.all` or `[]` - where they were
-  `ScrollAxes` and `DragAxes`, and `.drag(.both)` is `.drag(.all)`. What of the hand moves a value is an
-  `InteractionGesture`, handed as `.value($x, gesture:)`, where it was an `InteractionInput` handed as `input:`. The
-  application's theme is a `Theme`: `application.theme` and `info.theme`, where they were `ColorScheme`,
-  `application.colorScheme` and `info.colorScheme`. A size is `Size`, beside `Point` and `Rect`, where it was
-  `LayoutSize`. `ScrollAnchor` is `ScrollAlignment`, `SwipeDirection` and `SwipeDirections` `ScreenDirection` and
+  follows the hand are one `Orientations` - `.horizontal`, `.vertical`, `.all` or `[]` - where they were `ScrollAxes`
+  and `DragAxes`, and `.drag(.both)` is `.drag(.all)`; a drag given none, `.drag([])`, is refused. What of the hand
+  moves a value is an `InteractionGesture`, handed as `.value($x, gesture:)`, where it was an `InteractionInput` handed
+  as `input:`. The application's theme is a `Theme`: `application.theme` and `info.theme`, where they were
+  `ColorScheme`, `application.colorScheme` and `info.colorScheme`. A size is `Size`, beside `Point` and `Rect`, where it
+  was `LayoutSize`. `ScrollAnchor` is `ScrollAlignment`, `SwipeDirection` and `SwipeDirections` `ScreenDirection` and
   `ScreenDirections`, `ParameterLayout` `ParameterizedLayout`, `LocaleInfo` `UserLocale`, `NoParameters`
   `NoLayoutParameters`, `GeometryStage` `ViewFrameStage`, `LocalizationCatalog` `LanguageCatalog`, `IconPosition`
   `IconSide` and `TextStyle` `TextRole`. For a host, `HostInteractionInput` is `HostInteractionGesture`,
-  `HostLocaleInfo` `HostUserLocale`, and `HostBoundary.setColorScheme(_:)` and `setLocaleInfo(_:)` are
-  `setTheme(_:)` and `setUserLocale(_:)`.
+  `HostLocaleInfo` `HostUserLocale`, and `HostBoundary.setColorScheme(_:)` and `setLocaleInfo(_:)` are `setTheme(_:)`
+  and `setUserLocale(_:)`.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and

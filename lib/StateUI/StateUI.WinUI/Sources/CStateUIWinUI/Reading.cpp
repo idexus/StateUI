@@ -125,7 +125,7 @@ namespace {
     }
 
     /// What a button shows: how its words break, its picture - the file, where it stands beside the words
-    /// (StateUI's IconPosition), how far from them, and how it fills the room alone (WinUI's Stretch) - whether it is
+    /// (StateUI's IconSide), how far from them, and how it fills the room alone (WinUI's Stretch) - whether it is
     /// a DropDownButton, showing the arrow its menu opens by, and whether its click opens a flyout.
     std::optional<std::string> button(IInspectable const &object, std::string_view what) {
         auto shown = object.try_as<controls::Button>();

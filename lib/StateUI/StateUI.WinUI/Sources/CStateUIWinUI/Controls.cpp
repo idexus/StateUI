@@ -308,7 +308,7 @@ extern "C" void stateui_winui_button_set_content(
             return;
         }
         box.StretchDirection(controls::StretchDirection::DownOnly);
-        // StateUI's IconPosition: before the words (0), above (1), after (2), below (3), apart by the spacing given
+        // StateUI's IconSide: before the words (0), above (1), after (2), below (3), apart by the spacing given
         // or WinUI Gallery's 8.
         auto across = position == 0 || position == 2;
         controls::StackPanel both;

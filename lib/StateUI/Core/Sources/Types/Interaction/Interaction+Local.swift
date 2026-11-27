@@ -89,7 +89,7 @@ extension Interaction {
     ///     Card().interaction(.drag(.vertical, begins: .directional))
     ///
     /// - Parameters:
-    ///   - axes: which ways the hand takes the view.
+    ///   - axes: which ways the hand takes the view; at least one - a drag of none is refused.
     ///   - begins: when it takes it: `.immediately` unless said; `.longPress` after a press standing still;
     ///     `.directional` once the first move goes the drag's one axis.
     /// - Returns: the interaction.
@@ -142,7 +142,14 @@ extension Interaction {
     /// The press and the drag that stand on a view, and what is wrong with the one that does not, as the author
     /// is told it.
     func standingLocal() -> (press: Press?, drag: Drag?, complaints: [String]) {
-        guard let drag, drag.begins == .directional, drag.axes == .all else { return (press, drag, []) }
+        guard let drag else { return (press, nil, []) }
+        if drag.axes.isEmpty {
+            return (press, nil, [
+                "An interaction's drag was given no orientation, and would hold its view without moving it: say "
+                    + "`.horizontal`, `.vertical` or `.all`. The hand takes the view no way.",
+            ])
+        }
+        guard drag.begins == .directional, drag.axes == .all else { return (press, drag, []) }
 
         return (press, nil, [
             "An interaction's directional drag was given both axes, and takes the view by the one its first move "

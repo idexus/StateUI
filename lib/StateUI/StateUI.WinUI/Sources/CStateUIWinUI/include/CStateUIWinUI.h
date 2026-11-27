@@ -787,7 +787,7 @@ void stateui_winui_button_set_look(StateUIObjectRef button, StateUIBrush backgro
 
 /// What a button shows: its words - wrapped onto more lines or cut short with an ellipsis where they do not fit,
 /// else on one line - and the picture the first of the files `icons` names that the pictures hold (each ended by
-/// a line feed, empty for none): beside the words - StateUI's IconPosition, `spacing` DIPs apart, a negative one
+/// a line feed, empty for none): beside the words - StateUI's IconSide, `spacing` DIPs apart, a negative one
 /// WinUI Gallery's gap - at its own size, or alone, filling the room inside the padding as StateUI's ContentMode says.
 void stateui_winui_button_set_content(StateUIObjectRef button, char const *words, char const *icons,
                                       int32_t position, double spacing, int32_t aspect, bool wraps, bool trims);
@@ -1148,7 +1148,7 @@ uint32_t stateui_winui_canvas_ground(StateUIObjectRef canvas);
 /// what a test reads of the screen; whether it rendered.
 bool stateui_winui_pixels(StateUIObjectRef element, double const *points, int32_t count, uint32_t *argb);
 
-/// A ScrollView's scroller: a ScrollViewer around `content`, scrolling the ways `axes` says - Swift's `ScrollAxes`
+/// A ScrollView's scroller: a ScrollViewer around `content`, scrolling the ways `axes` says - Swift's `Orientations`
 /// bits, 1 across and 2 down;
 /// each bar shown as its `StateUIScrollIndicatorVisibility` says.
 StateUIObjectRef stateui_winui_scroller_make(int64_t view);

@@ -51,7 +51,7 @@ extern "C" void stateui_winui_scroller_set(
 ) {
     try {
         auto scroller = borrow<controls::ScrollViewer>(handle);
-        // Swift's ScrollAxes bits: 1 across, 2 down.
+        // Swift's Orientations bits: 1 across, 2 down.
         auto across = (axes & 1) != 0;
         auto down = (axes & 2) != 0;
         scroller.VerticalScrollMode(down ? controls::ScrollMode::Enabled : controls::ScrollMode::Disabled);
