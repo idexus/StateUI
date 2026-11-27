@@ -154,6 +154,48 @@ final class EngineMotionTests: XCTestCase {
         _ = renders
     }
 
+    /// A STOP OF THE WHOLE AT REST IDLES AN ENGINE THAT GOES ON ASKING: the movement it left open is stopped and the
+    /// engine is asked no more until the state is written again.
+    func testAStopAtRestIdlesAnEngineThatGoesOnAsking() throws {
+        let handle = Handle()
+        let renders = Renders()
+        renders.render(stack([Settling(handle: handle, again: true).node], id: "root"))
+        let offset = try XCTUnwrap(handle.offset)
+        cycle(at: 0)
+        let run = try XCTUnwrap(offset.motionChannel).move(to: 50)
+        cycle(at: 16)
+        cycle(at: 32)
+
+        try XCTUnwrap(offset.motionChannel).stop()
+        let ran = handle.ran
+        cycle(at: 48)
+        cycle(at: 64)
+
+        XCTAssertEqual(run.outcome, .stopped)
+        XCTAssertEqual(handle.ran, ran, "the engine idles")
+        _ = renders
+    }
+
+    /// A STOP OF A NUMBER AT REST STOPS NOTHING OF THE ENGINE'S MOVEMENT: it moves x, and a stop of the still y
+    /// leaves it going to its end.
+    func testAStopOfANumberAtRestLeavesTheEnginesMovementGoing() throws {
+        let handle = DuoHandle()
+        let renders = Renders()
+        renders.render(stack([Drifter(handle: handle).node], id: "root"))
+        let duo = try XCTUnwrap(handle.duo)
+        cycle(at: 0)
+        let run = try XCTUnwrap(duo.motionChannel).move(to: Duo(x: 40, y: 0))
+        cycle(at: 16)
+
+        try XCTUnwrap(duo.y.motionChannel).stop()
+        XCTAssertNil(run.outcome, "the movement goes on")
+        for frame in 2...10 {
+            for finished in cycle(at: Double(frame) * 16) { HostBoundary.complete(finished.completion, as: finished.outcome) }
+        }
+        XCTAssertEqual(run.outcome, .reached(.animated))
+        _ = renders
+    }
+
     /// A STOPPED ENGINE'S STATE IS SAMPLED WHERE IT STOOD: an engine sampling it reads the stop - there, going
     /// nowhere, still.
     func testAStoppedEnginesStateIsSampledWhereItStood() throws {
@@ -708,18 +750,56 @@ private struct Overshooting: View {
     }
 }
 
-/// A dot whose engine puts the value at its destination, still, and waits without finishing.
+/// A dot whose engine puts the value at its destination, still, and waits without finishing - or asks again.
 private struct Settling: View {
     @State private var offset = 0.0
     let handle: Handle
+    var again = false
 
     var body: some View {
         handle.offset = $offset
         return Rectangle()
             .translationX($offset)
             .engine(animating: $offset) { _, motion in
+                handle.ran += 1
                 motion.update(value: motion.destination, velocity: 0)
-                return .wait
+                return again ? .again : .wait
+            }
+    }
+}
+
+/// Two numbers an engine moves one of.
+private struct Duo: LayoutParameters {
+    var x = 0.0
+    var y = 0.0
+
+    static var axes: [WritableKeyPath<Duo, Double>] { [\.x, \.y] }
+}
+
+/// Where the drifter's state is lent out.
+@MainActor
+private final class DuoHandle {
+    var duo: Binding<Duo>?
+}
+
+/// A view whose engine steps x ten a frame to its destination and leaves y where it is.
+private struct Drifter: View {
+    @State private var duo = Duo()
+    let handle: DuoHandle
+
+    var body: some View {
+        handle.duo = $duo
+        return MotionLayout([0], parameters: $duo) { Text("\($0)") } placements: { _, _ in [] }
+            .engine(animating: $duo) { _, motion in
+                var value = motion.value
+                let left = motion.destination.x - value.x
+                value.x += min(abs(left), 10) * (left < 0 ? -1 : 1)
+                guard value.x != motion.destination.x else {
+                    motion.finish()
+                    return .wait
+                }
+                motion.update(value: value, velocity: [600, 0])
+                return .again
             }
     }
 }

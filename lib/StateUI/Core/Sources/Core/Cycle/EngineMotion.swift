@@ -148,6 +148,9 @@ final class AnimatorSeat {
         return calls
     }
 
+    /// Whether a movement handed to the engine waits for its end.
+    var holdsRuns: Bool { !runs.isEmpty }
+
     /// Closes the call under way: its token is void from here, finished or not.
     func close() {
         (live, finished) = (nil, nil)
@@ -288,6 +291,15 @@ extension State.Storage where Value: Walked {
         seat.book(run)
         seat.end(.immediate(.motionDisabled), afterPresentation: true)
         return run
+    }
+
+    /// Stops what the engine left open with the whole state at rest: whoever waits hears `.stopped`, nothing is
+    /// written, and the engine idles until the state is written again.
+    func stopTheEngineAtRest() {
+        guard let seat = animatorSeat, seat.holdsRuns else { return }
+
+        seat.end(.stopped, afterPresentation: false)
+        seat.putAt = stamp
     }
 
     /// Stops the engine's movement where it stands, still: whoever waits hears `.stopped`, the state is put where
