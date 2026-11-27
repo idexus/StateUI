@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 49.1
 Button.longPressDuration: ✅
 Button.rotationUpdated: ✓ rotate on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.transitionScope: ✅
@@ -45,6 +45,7 @@ Link.transitionScope: ✅
 Map.longPressDuration: ✅
 Map.rotationUpdated: ✓ rotate on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.transitionScope: ✅
+MotionLayout.interaction: ✓ rotate on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.longPressDuration: ✅
 MotionLayout.rotationUpdated: ✓ rotate on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.transitionScope: ✅

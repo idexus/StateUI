@@ -30,7 +30,7 @@
                     : [])
         } + [
             drawnAsOneFromAPlaceDrawnSmaller, scrolledInItsWindow, scrolledInAList, atItsPagesCorner, carriedToItsPlace, onAFirstBaseline, showsItsPress,
-            pressedByAScreenReader,
+            coversABoundLook, pressedByAScreenReader,
         ] + layoutUnderTheHand
     }
 
@@ -90,6 +90,42 @@
             try s.perform(.lift(at: Point(x: 40, y: 20)), on: row)
             try s.settle { try background() == .color(.steelBlue) }
             s.expect(try background(), .color(.steelBlue), "its own look again")
+        }
+    }
+
+    /// A pressed look over a property a state carries covers it: the native control holds the look while the press
+    /// holds and the state's value again as it lets go, and the state itself is never written.
+    @MainActor
+    static var coversABoundLook: ConformanceCase {
+        ConformanceCase("ZStack.aPressedLookCoversABoundBackground", proves: [
+            Covered(ViewContract.tapped, on: "ZStack"),
+        ], needs: [Covered(BackgroundElementContract.background, on: "ZStack")]) { s in
+            let tint = State(wrappedValue: Color.steelBlue)
+            s.start {
+                VStack {
+                    ZStack { Text("Row") }
+                        .width(80)
+                        .height(40)
+                        .background(tint.projectedValue)
+                        .controlState(.pressed) { $0.background(.firebrick) }
+                        .onTapped {}
+                        .id("row")
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            let row = try s.element("row")
+            let background = { try s.held(BackgroundElementContract.background, on: row) }
+            try s.settle { try background() == .color(.steelBlue) }
+
+            try s.perform(.pressDown(at: Point(x: 40, y: 20)), on: row)
+            try s.settle { try background() == .color(.firebrick) }
+            s.expect(try background(), .color(.firebrick), "the pressed look covers the state's value")
+            s.expect(tint.wrappedValue, .steelBlue, "and the state is not written")
+
+            try s.perform(.lift(at: Point(x: 40, y: 20)), on: row)
+            try s.settle { try background() == .color(.steelBlue) }
+            s.expect(try background(), .color(.steelBlue), "the state's value again")
         }
     }
 

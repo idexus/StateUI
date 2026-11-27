@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 49.1
 Button.swipeDirections: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.swipeThreshold: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.swiped: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
@@ -75,7 +75,7 @@ Map.swipeThreshold: ✓ pan on Map: handed to the host's recognizer or handler, 
 Map.swiped: ✓ pan on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.tapped: ✓ pressDown on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.transition: ✅
-MotionLayout.interaction: ✓ pinch on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
+MotionLayout.interaction: ✓ sweep on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.swipeDirections: ✓ pan on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.swipeThreshold: ✓ pan on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.swiped: ✓ pan on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent

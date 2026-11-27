@@ -121,8 +121,8 @@ final class WinUIMotionTests: XCTestCase {
                 VStack {
                     Slider(level.projectedValue)
                     Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(100), curve: .linear)).result()
-                        arrived.wrappedValue = true
+                        let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(100), curve: .linear)).result()
+                        arrived.wrappedValue = result == .reached(.animated)
                     }
                 }
             }
@@ -151,8 +151,8 @@ final class WinUIMotionTests: XCTestCase {
                 VStack {
                     Slider(level.projectedValue)
                     Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
-                        arrived.wrappedValue = true
+                        let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
+                        arrived.wrappedValue = result == .reached(.animated)
                     }
                 }
             }
@@ -178,8 +178,8 @@ final class WinUIMotionTests: XCTestCase {
                     Slider(level.projectedValue)
                     Slider(level.projectedValue)
                     Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
-                        arrived.wrappedValue = true
+                        let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
+                        arrived.wrappedValue = result == .reached(.animated)
                     }
                 }
             }

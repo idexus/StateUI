@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 49.1
 Button.layoutFrameChanged: ✅
 Button.margin: ✅
 Button.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
@@ -70,7 +70,6 @@ HStack.panUpdated: ✓ pan on HStack: handed to the host's recognizer or handler
 HStack.pointerMoved: ✓ hover on HStack: handed to the host's recognizer or handler, no NSEvent sent
 HStack.pointerPressed: ✓ hover on HStack: handed to the host's recognizer or handler, no NSEvent sent
 HStack.pointerReleased: ✓ hover on HStack: handed to the host's recognizer or handler, no NSEvent sent
-HStack.tapped: ✅
 HStack.transitionID: ✅
 Image.layoutFrameChanged: ✅
 Image.margin: ✅
@@ -261,4 +260,5 @@ ZStack.panUpdated: ✓ pan on ZStack: handed to the host's recognizer or handler
 ZStack.pointerMoved: ✓ hover on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.pointerPressed: ✓ hover on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.pointerReleased: ✓ hover on ZStack: handed to the host's recognizer or handler, no NSEvent sent
+ZStack.tapped: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.transitionID: ✅

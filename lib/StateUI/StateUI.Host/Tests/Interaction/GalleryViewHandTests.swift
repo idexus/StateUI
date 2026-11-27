@@ -88,10 +88,10 @@ final class GalleryViewHandTests: XCTestCase {
     /// position stands, with no way to it.
     func testAGalleryMadeAtAPositionStandsOnItsCard() throws {
         let shown = State(3)
-        bench.laid({ self.gallery(5).position(shown.projectedValue).node }, room: room)
+        bench.mounted { self.gallery(5).position(shown.projectedValue).node }
 
-        let journey = try XCTUnwrap(bench.journey)
-        XCTAssertEqual(journey.value, [3], "the third card in front from the first frames")
+        let journey = try XCTUnwrap(bench.journey, "the gallery shows its position from its first frame")
+        XCTAssertEqual(journey.value, [3], "the third card in front from the first frame")
         XCTAssertEqual(journey.destination, [3])
         XCTAssertEqual(journey.velocity, [0], "with no way to it")
     }

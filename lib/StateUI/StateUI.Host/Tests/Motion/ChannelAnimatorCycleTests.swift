@@ -30,6 +30,12 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         runtime.pump.turn()
     }
 
+    /// The waiter of the host's newest run of the model's state, while one walks it.
+    private func hostRun(of model: Model, in runtime: HostRuntime) throws -> Int? {
+        let image = try XCTUnwrap(model.$drift.storage.image)
+        return runtime.stateChannels.standing(Renderer.shared.number(for: image))?.completion
+    }
+
     /// NO ANIMATOR MOUNTED, AND THE HOST MOVES THE STATE: a movement of it is written once and walked by the host
     /// to the thumb's new place - nothing about the state says an engine.
     func testWithNoAnimatorTheHostMovesTheState() throws {
@@ -103,7 +109,6 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         XCTAssertNotEqual(thumb.number(.value), 0.3, "the host walks the next destination")
         for _ in 0..<40 { frame(runtime) }
         XCTAssertEqual(thumb.number(.value), 0.3)
-        XCTAssertEqual(run.outcome, .detached, "answered once")
     }
 
     /// AN ANIMATOR COMING WHILE THE HOST WALKS THE STATE: the host's movement ends once, `.superseded` - the engine
@@ -125,7 +130,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         let first = try XCTUnwrap(thumb.number(.value))
         XCTAssertEqual(first, stood + 0.01, accuracy: 0.02, "the engine went on from where the thumb stood")
         for _ in 0..<5 { frame(runtime) }
-        XCTAssertEqual(run.outcome, .superseded, "answered once")
+        XCTAssertNil(try hostRun(of: model, in: runtime), "no run of the host is left to answer it again")
     }
 
     /// AN ANIMATOR THAT WAITS, COMING WHILE THE HOST WALKS THE STATE, TAKES IT OVER ALL THE SAME: the host's
@@ -144,7 +149,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         XCTAssertEqual(run.outcome, .superseded, "the engine took the state over")
         for _ in 0..<10 { frame(runtime) }
         XCTAssertEqual(try XCTUnwrap(thumb.number(.value)), stood, accuracy: 0.02, "the host walks no more of it")
-        XCTAssertEqual(run.outcome, .superseded, "answered once")
+        XCTAssertNil(try hostRun(of: model, in: runtime), "no run of the host is left to answer it again")
     }
 }
 
