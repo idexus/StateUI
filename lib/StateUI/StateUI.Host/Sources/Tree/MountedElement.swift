@@ -604,8 +604,10 @@
         if case .unchanged = patch.children { childrenChanged = false } else { childrenChanged = true }
         if described, !changed.isEmpty || eventsReplaced { changedByRender(changed) }
 
-        // A child a new arrangement names for its order alone: nothing of it changed.
+        // A child a new arrangement names for its order alone: nothing of it changed - the hand's program included,
+        // which the native half takes as it is applied.
         let untouched = described && changed.isEmpty && !eventsReplaced && patch.motion == nil && !childrenChanged
+            && patch.interaction == nil
         return Applying(
             sceneBegan: sceneBegan, previouslyShown: previouslyShown, changed: changed, received: received,
             standing: standing, untouched: untouched)

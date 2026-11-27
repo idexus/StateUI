@@ -34,7 +34,9 @@ then the children, by key; then each changed property's animation starts, from
 where it stands; and last its native half presents it all. An element a patch
 changes nothing of - a child a new arrangement names for its order alone, a
 list's rows as the next ones come - asks nothing of its native half: no value,
-handler, child or motion of it changed. An element being made has nothing
+handler, child, motion or interaction of it changed. A patch saying only a new
+interaction still reaches the native half, which installs or removes what the
+hand's program asks. An element being made has nothing
 running to cut short: it receives as animations only the values it asks to
 animate and those a state drives, whose channel their first reading opens.
 After a render the frame clock is held once for whatever it set moving

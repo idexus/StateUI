@@ -505,6 +505,23 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual([mirrored.runDirection, written.runDirection], [.rightToLeft, .leftToRight])
     }
 
+    /// A PATCH SAYING ONLY A NEW INTERACTION REACHES THE NATIVE CONTROL: the hand's program is the native half's to
+    /// take - a recognizer installed or removed - so the element is applied, as for any other change.
+    @MainActor
+    func testAnInteractionAloneIsAppliedToTheNativeControl() {
+        let (tree, log) = Self.tree(viewless: [])
+        tree.apply(Self.stack("stack", ["a"]), complete: true)
+        log.applied.removeAll()
+
+        var dragged = HostPatch(id: .manual("a"), type: .text)
+        dragged.interaction = .clear
+        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        stack.children = .changed([dragged])
+        tree.apply(stack, complete: false)
+
+        XCTAssertEqual(log.applied.first, "a", "the interaction never reached the native control")
+    }
+
     /// A CHILD A NEW ARRANGEMENT KEEPS AS IT WAS IS NOT PRESENTED AGAIN: a list's next rows name the rows it keeps for
     /// their order alone; the new one and the list are.
     @MainActor
