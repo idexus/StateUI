@@ -232,6 +232,24 @@ final class ControlStateTests: XCTestCase {
         XCTAssertEqual(heard, ["Pressed", "Normal"])
     }
 
+    /// An element made again - another kind of control under the same identity - takes nothing of the hand on the
+    /// one before it: pressed there, it arrives at rest.
+    func testAnElementMadeAgainTakesNothingOfTheHandBeforeIt() throws {
+        let renders = Renders()
+        let button = try XCTUnwrap(render(renders, Button("Save")
+            .controlState(.pressed) { $0.opacity(0.5) }
+            .id("c")
+            .node))
+        _ = fire(renders, button, "pressed")
+
+        let made = try XCTUnwrap(render(renders, Text("Save")
+            .controlState(.pressed) { $0.opacity(0.5) }
+            .id("c")
+            .node))
+        XCTAssertTrue(made.replace, "another kind of control is made again")
+        XCTAssertNil(made.props["opacity"], "it arrives pressed by a hand that pressed another control")
+    }
+
     /// An element made again - another kind of control under the same identity - arrives in its state, so a
     /// listener hears nothing of it, even where the state is not the one the element before stood in.
     func testAnElementMadeAgainArrivesInItsStateUnheard() throws {

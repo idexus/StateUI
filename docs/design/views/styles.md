@@ -150,7 +150,9 @@ carried, the value stated on the control only where no state is bound - a
 style states no switch's position, what a control is for being its own ([a stated value beside a driven one](bindings.md#a-stated-value-beside-a-driven-one)).
 The walk carries down what each element says of its enablement (`Enablement`),
 and the clean walk carries it again from the elements it passes, so a control
-deep in a branch hears the branch.
+deep in a branch hears the branch. What the hand does is the control's own: a
+control of another kind made in its place under the same identity starts at
+rest, whatever the hand was doing on the one before.
 
 What the control shows lays the values of every state that holds over its
 own, the first in that order winning a value two set: a disabled switch that
