@@ -959,9 +959,10 @@ destination for the engine, whose arithmetic is not run.
 A state an engine animates takes no hand. An `.interaction` naming it moves
 the program's other states and leaves it, which is said once, and an engine
 mounted while a hand holds the state takes it from the hand. Where the user
-should move it too, let the hand move a state of its own and write the
-animated one from it - `.engine(following: $target) { _ in y = target }` - so
-the engine walks after the hand.
+should move it too, let the hand move a state of its own that a view shows,
+and write the animated one from it -
+`.engine(following: $target) { _ in y = target }` - so the engine walks after
+the hand.
 
 Through the state's channel, `try $y.motionChannel?.move(to: 120)` hands the
 destination to the engine, and a motion of the command's own is refused with

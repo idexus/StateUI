@@ -414,6 +414,50 @@ final class InteractionSessionsTests: XCTestCase {
         XCTAssertEqual(lift.wrappedValue, 60, accuracy: 0.000_1)
     }
 
+    /// AN ENGINE WALKS AFTER A STATE OF ITS OWN THE HAND MOVES, as the handbook says to let the user move a state an
+    /// engine animates: the hand moves the target, the engine's state is written from it and walked there.
+    func testAnEngineWalksAfterAStateTheHandMoves() throws {
+        let orbit = State(wrappedValue: Orbit())
+        let target = State(wrappedValue: 0.0)
+        let y = State(wrappedValue: 0.0)
+        bench.laid {
+            MotionLayout([0], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
+                [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+            }
+            .translationY(target.projectedValue)
+            .translationX(y.projectedValue)
+            .interaction(.value(target.projectedValue, input: .translation(.vertical, unit: .points(1))))
+            .engine(animating: y.projectedValue) { cycle, motion in
+                let seconds = cycle.elapsedSeconds
+                let pull = (motion.destination - motion.value) * 180 - motion.velocity * 24
+                let velocity = motion.velocity + pull * seconds
+                let value = motion.value + velocity * seconds
+                guard abs(motion.destination - value) > 0.5 || abs(velocity) > 1 else {
+                    motion.finish()
+                    return .wait
+                }
+                motion.update(value: value, velocity: velocity)
+                return .again
+            }
+            .engine(following: target.projectedValue) { _ in y.wrappedValue = target.wrappedValue }
+            .node
+        }
+        let (layout, runtime) = (try XCTUnwrap(bench.layout), try XCTUnwrap(bench.runtime))
+        let walked = try XCTUnwrap(layout.driven[.translationX]?.state)
+
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: 0, y: 60))
+        bench.frames(3)
+        XCTAssertEqual(target.wrappedValue, 60, accuracy: 0.000_1, "the hand's")
+        XCTAssertEqual(y.wrappedValue, 60, accuracy: 0.000_1, "the engine's state sent after it")
+        let early = try XCTUnwrap(runtime.stateChannels.standing(walked)).value[0]
+        XCTAssertTrue(early != 0 && abs(early - 60) > 0.5, "walked by the engine, not put there: \(early)")
+
+        bench.hand(.ended)
+        bench.frames(120)
+        XCTAssertEqual(try XCTUnwrap(runtime.stateChannels.standing(walked)).value[0], 60, accuracy: 0.5, "there")
+    }
+
     /// AN ANIMATOR COMING ENDS WHAT THE HOST WALKS AND TAKES WHAT THE HAND HOLDS: the tilt's run is superseded, and
     /// the turn under the hand is the engine's.
     func testAnAnimatorComingEndsTheRunAndTakesWhatTheHandHolds() throws {
