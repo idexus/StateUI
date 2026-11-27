@@ -24,8 +24,8 @@
 /// What the user does to an element's native control, carried into the runtime alike on every host.
 /// Design: docs/design/host/runtime.md#a-users-change
 extension MountedElement {
-    /// What the user's hand raises on a control: a click, a press and its release.
-    static let handEvents: Set<Event> = [.clicked, .pressed, .released]
+    /// What the user's hand begins on a control: a click and a press - never its release, which ends what began.
+    static let handBeginnings: Set<Event> = [.clicked, .pressed]
 
     /// An event the control raised, with what it carries, to the handler the tree listens with; a link chosen opens
     /// its address as a launched one opens; a field submitted whose return says Next hands the keyboard on
@@ -34,9 +34,10 @@ extension MountedElement {
         // What a view that left tells late has no effect: no handler, no link opened, no focus moved.
         // Design: docs/design/host/tree.md#leaving
         guard lifecycle == .active else { return }
-        // The hand on a control no input reaches - a disabled branch's - raises nothing, whatever its toolkit says.
+        // The hand begins nothing on a control no input reaches - a disabled branch's - whatever its toolkit says;
+        // a release still ends a press begun before.
         // Design: docs/design/host/runtime.md#a-disabled-branch
-        guard isTarget || !Self.handEvents.contains(event) else { return }
+        guard isTarget || !Self.handBeginnings.contains(event) else { return }
         if event == .clicked, type == .link { runtime.presenter?.open(link: string(.address) ?? "") }
         if let handler = handler(event) { runtime.dispatch(handler, payload: values) }
         if event == .submitted, let next = NextField.after(self) { runtime.presenter?.focus(next) }

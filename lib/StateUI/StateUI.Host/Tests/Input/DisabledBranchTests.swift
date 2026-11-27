@@ -87,6 +87,44 @@ final class DisabledBranchTests: XCTestCase {
         }
     }
 
+    /// A PRESS UNDER WAY AS ITS BRANCH IS TURNED OFF ENDS: its release - the toolkit's, or the press going out at the
+    /// hand's next step - reaches the control, so turned on again it is Normal, not Pressed; whether the branch is
+    /// bound or stated.
+    func testAPressUnderWayAsItsBranchTurnsOffEnds() throws {
+        for (stated, byHand) in [(false, false), (false, true), (true, false)] {
+            pressStated = stated
+            let runtime = running(PressBranchApplication.self)
+            runtime.presenter = presenter
+            let pressed = byHand ? "tile" : "hold"
+            let hold = try element(pressed, in: runtime)
+            if byHand {
+                hold.hear(.press(.began, at: Point(x: 2, y: 2), size: LayoutSize(width: 40, height: 20), byFinger: false),
+                          in: runtime)
+            } else {
+                hold.send(.pressed, [], in: runtime)
+            }
+            settle(runtime)
+            XCTAssertEqual(try element(pressed, in: runtime).value(.opacity), .number(0.5), "pressed (\(stated), \(byHand))")
+
+            try element("turn", in: runtime).hear(.tap(run: 1), in: runtime)
+            settle(runtime)
+            if byHand {
+                hold.hear(.press(.changed, at: Point(x: 3, y: 2), size: LayoutSize(width: 40, height: 20), byFinger: false),
+                          in: runtime)
+            } else {
+                hold.send(.released, [], in: runtime)
+            }
+            settle(runtime)
+            heard = []
+            try element("turn", in: runtime).hear(.tap(run: 2), in: runtime)
+            settle(runtime)
+
+            XCTAssertNotEqual(try element(pressed, in: runtime).value(.opacity), .number(0.5),
+                              "Normal again, not Pressed (\(stated), \(byHand))")
+            XCTAssertFalse(heard.contains("Pressed"), "no Pressed heard on enabling (\(stated), \(byHand)): \(heard)")
+        }
+    }
+
     /// A bar's action and a menu's entry declared in a disabled branch are out of reach as every view in it is, and
     /// come back with it.
     func testAnActionDeclaredInADisabledBranchIsOutOfReach() throws {
@@ -238,6 +276,36 @@ private struct BoundBranchPage: View {
 
 private struct BoundBranchApplication: Application {
     var body: some Scene { WindowGroup { BoundBranchPage() } }
+}
+
+/// Whether the press branch's page states its enablement rather than binding it.
+@MainActor private var pressStated = false
+
+/// A button with a pressed look in a branch a tap beside it turns off and on.
+private struct PressBranchPage: View {
+    @State private var enabled = true
+
+    var body: some View {
+        VStack {
+            let held = VStack {
+                Button("Hold")
+                    .controlState(.pressed) { $0.opacity(0.5) }
+                    .onControlStateChanged { @MainActor in heard.append($0.name) }
+                    .id("hold")
+                Text("Tile")
+                    .onTapped {}
+                    .controlState(.pressed) { $0.opacity(0.5) }
+                    .onControlStateChanged { @MainActor in heard.append($0.name) }
+                    .id("tile")
+            }
+            if pressStated { held.isEnabled(enabled) } else { held.isEnabled($enabled) }
+            Text("Turn").onTapped { @MainActor in enabled.toggle() }.id("turn")
+        }
+    }
+}
+
+private struct PressBranchApplication: Application {
+    var body: some Scene { WindowGroup { PressBranchPage() } }
 }
 
 /// A pad hearing the hand, the pointer, a pinch and swipes, locked by a tap beside it.
