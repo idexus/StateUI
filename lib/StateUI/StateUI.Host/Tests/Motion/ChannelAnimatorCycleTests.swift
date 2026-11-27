@@ -149,6 +149,9 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         XCTAssertEqual(run.outcome, .superseded, "the engine took the state over")
         for _ in 0..<10 { frame(runtime) }
         XCTAssertEqual(try XCTUnwrap(thumb.number(.value)), stood, accuracy: 0.02, "the host walks no more of it")
+        let standing = try XCTUnwrap(thumb.number(.value))
+        XCTAssertEqual(try XCTUnwrap(thumb.destination(.value)?.number), standing, accuracy: 0.000_1,
+                       "nor heads anywhere it walked")
         XCTAssertNil(try hostRun(of: model, in: runtime), "no run of the host is left to answer it again")
     }
 }

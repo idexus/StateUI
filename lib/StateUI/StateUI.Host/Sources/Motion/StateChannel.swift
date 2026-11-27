@@ -205,6 +205,10 @@ final class StateChannel {
 
         sample(now: now, emit: emit)
         halt(walked, as: .superseded, emit: emit)
+        for lane in walked {
+            destination[lane] = value[lane]
+            velocity[lane] = 0
+        }
     }
 
     /// Ends the channel as its last consumer leaves: every run stops, unanswered.
