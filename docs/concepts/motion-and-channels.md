@@ -380,10 +380,11 @@ for it.
 | for a conversion's result, `for: barWidth` | the result's: it travels under it as its sources are written |
 
 Numbers of one state written in one turn travel under one motion, the last
-laid; written a frame apart, each goes under its own. A hand let go still, a
-wheel's notch or a hand taken away rests each number under the law declared
-for it - its own axis's, else the whole state's, else the application's -
-whatever was written last.
+laid; written a frame apart, each goes under its own. A wheel's notch or a
+hand taken away rests each number under the law declared for it - its own
+axis's, else the whole state's, else the application's - whatever was written
+last. A hand let go moves every number it held on together, as one run, under
+the law of the one with the farthest left to go.
 
 ### Commanded through its channel
 
