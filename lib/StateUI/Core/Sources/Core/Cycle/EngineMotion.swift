@@ -262,15 +262,15 @@ extension State.Storage where Value: Walked {
         return run
     }
 
-    /// Stops the engine's movement where it stands: the destination is where the value is, taken as a
-    /// movement's is - its fields and whoever keeps the state follow - and whoever waits hears `.stopped`.
+    /// Stops the engine's movement where it stands, still: whoever waits hears `.stopped`, the state is put where
+    /// the value is - its fields and whoever keeps it follow - and the engine idles until it is written again.
     func stopTheEngine() {
-        guard var lanes = journeyLanes else { return }
+        guard let lanes = journeyLanes else { return }
 
         animatorSeat?.end(.stopped, afterPresentation: false)
-        lanes.destination = lanes.value
-        lay([.destination], of: lanes)
-        moved(to: lanes.destination)
+        snap(lanes.value)
+        seat.putAt = stamp
+        askForRender()
     }
 }
 

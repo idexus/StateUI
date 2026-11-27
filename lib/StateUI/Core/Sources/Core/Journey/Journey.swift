@@ -118,10 +118,15 @@ struct Journey<Value: Walked> {
         let moving = (lanes ?? Array(0..<width)).filter {
             numbers[$0] != numbers[width + $0] || numbers[width * 2 + $0] != 0
         }
+        let name = storage.origin ?? "a state"
         // An engine's movement is the engine's to stop, and one movement: the host walks nothing of it, and a
         // number of it that moves stops it whole.
         guard !storage.engineAnimates else {
-            return lanes == nil || !moving.isEmpty ? storage.stopTheEngine() : ()
+            guard lanes == nil || !moving.isEmpty else { return }
+            guard storage.admits(standing.value) else {
+                throw StateUIError.notPerformed(act: "stop", reason: "`\(name)` refuses the value it stands at")
+            }
+            return storage.stopTheEngine()
         }
         guard !moving.isEmpty else { return }
 
@@ -132,7 +137,6 @@ struct Journey<Value: Walked> {
         numbers[JourneyLanes<Value>.range(of: .stopped).lowerBound] += 1
         guard let stopping = JourneyLanes<Value>(carried: .lanes(numbers)) else { return }
 
-        let name = storage.origin ?? "a state"
         guard storage.admits(stopping.destination) else {
             throw StateUIError.notPerformed(act: "stop", reason: "`\(name)` refuses the value it stands at")
         }

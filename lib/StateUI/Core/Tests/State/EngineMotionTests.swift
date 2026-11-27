@@ -64,7 +64,13 @@ final class EngineMotionTests: XCTestCase {
         cycle(at: 16)
         try XCTUnwrap(offset.motionChannel).stop()
         XCTAssertEqual(second.outcome, .stopped)
-        XCTAssertEqual(offset.wrappedValue, offset.channelSample?.value, "stopped, it goes nowhere from there")
+        let stood = try XCTUnwrap(offset.channelSample).value
+        let ran = handle.ran
+        for frame in 2...8 { cycle(at: Double(frame) * 16) }
+        let lanes = try XCTUnwrap(offset.storage.journeyLanes)
+        XCTAssertEqual([lanes.value, lanes.destination, offset.wrappedValue], [stood, stood, stood], "where it stood")
+        XCTAssertEqual(lanes.velocity, JourneyLanes<Double>.still, "still")
+        XCTAssertEqual(handle.ran, ran, "the engine idles until the state is written again")
 
         let third = try XCTUnwrap(offset.motionChannel).move(to: 10)
         offset.wrappedValue = 20
@@ -73,6 +79,24 @@ final class EngineMotionTests: XCTestCase {
         let fourth = try XCTUnwrap(offset.motionChannel).move(to: 30)
         renders.render(stack([], id: "root"))
         XCTAssertEqual(fourth.outcome, .detached, "its animator and its last consumer left")
+    }
+
+    /// A STOP AN ENGINE'S STATE REFUSES THROWS, AND THE MOVEMENT GOES ON: the value the engine stands at is the
+    /// state's first, as a stop of the host's movement takes it.
+    func testAStopAnEnginesStateRefusesThrowsAndTheMovementGoesOn() throws {
+        let handle = Handle()
+        let renders = Renders()
+        renders.render(stack([Dot(handle: handle).node], id: "root"))
+        let offset = try XCTUnwrap(handle.offset)
+        cycle(at: 0)
+        let run = try XCTUnwrap(offset.motionChannel).move(to: 50)
+        cycle(at: 16)
+        offset.storage.refuses = { _ in "the dot will not stand between" }
+
+        XCTAssertThrowsError(try XCTUnwrap(offset.motionChannel).stop())
+        XCTAssertNil(run.outcome, "the movement goes on")
+        XCTAssertEqual(offset.wrappedValue, 50)
+        _ = renders
     }
 
     /// AN ENGINE'S STATE TAKES NO MOTION: a move naming one is refused before anything is written.
