@@ -46,7 +46,7 @@ final class PinchHearingTests: XCTestCase {
             clock: PinchClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.connectWindow()
         runtime.pump.turn()
-        return (runtime, try XCTUnwrap(runtime.tree.root?.first(id: .manual("box"))))
+        return (runtime, try XCTUnwrap(runtime.tree.root?.first(id: .named("box"))))
     }
 }
 

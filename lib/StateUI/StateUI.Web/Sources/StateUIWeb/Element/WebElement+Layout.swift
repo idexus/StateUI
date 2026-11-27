@@ -39,10 +39,10 @@ extension WebElement {
     }
 
     /// The element's own size in the room offered, as the browser lays its view out; it tells no first baseline.
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        guard let placed = placedElement?.view else { return HostChildMeasured(size: .zero, firstBaseline: nil) }
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        guard let placed = placedElement?.view else { return HostChildSize(size: .zero, firstBaseline: nil) }
         let size = placed.heldWords ?? WebRelay.fitting(placed.node, width: width)
-        return HostChildMeasured(size: size, firstBaseline: nil)
+        return HostChildSize(size: size, firstBaseline: nil)
     }
 
     /// The element whose view stands in the layout for this one: itself, or the first with a view of an element with

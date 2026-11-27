@@ -118,7 +118,7 @@ final class LayoutKeyframeTests: XCTestCase {
         let worn = try worn(bench.laid(renders, built).patch)
 
         stand(worn, at: 1)
-        XCTAssertEqual(bench.shown(renders.renderFromScratch(built())), PlacedRun(Self.poses(1)).placements)
+        XCTAssertEqual(bench.shown(renders.renderFromScratch(built())), Placements(Self.poses(1)).places)
     }
 
     /// THE SNAPS AND THE ENDS ARE KEYFRAMES: a rest is never a blend.

@@ -56,7 +56,7 @@ element. An authored value can have either representation. Position matches
 only an element with no authored identity, whatever its runtime key looks
 like. The root uses the same value equality when it has an authored identity.
 
-An identity is matched as the value it is (`ElementIdentity`): the value, and
+An identity is matched as the value it is (`AuthoredIdentity`): the value, and
 its hash worked out once as it is written, so siblings are looked up by a
 number and two values compared only where their numbers meet. Its
 description is used only for diagnostics. A non-string identity receives a
@@ -155,7 +155,7 @@ it on the stack until its subtree is done. Those frames are kept SMALL: the
 element's work is done in steps that return before its children are walked
 (`expand` - its composed views unwrapped or carried, `describePage`,
 `prepare` - its description compared and its patch made, `finish`), their
-values handed on behind one reference (`ElementPass`), and the children's
+values handed on behind one reference (`ElementWork`), and the children's
 matching likewise (`identified`, `arranged`, `ChildMatching`); what stays on
 the stack across the recursion is little more than pointers. Every step is
 `@inline(never)`, so an optimizer folding it back cannot grow the frame
@@ -168,7 +168,7 @@ its first frame (`RangeError: Maximum call stack size exceeded`).
 
 The element walk and expansion live in `Differ+Element.swift`; preparation
 and final assembly live in `Differ+Prepare.swift` and `Differ+Finish.swift`.
-`ElementPass.swift` owns their shared working values: authored inputs, the
+`ElementWork.swift` owns their shared working values: authored inputs, the
 scope entered while expanding them, the prepared registration and patch,
 and the result assembled after walking children. Each bounded step completes
 before the walk descends into the children.
@@ -237,7 +237,7 @@ repeat is said once.
 
 A composed view is a value rebuilt on every render, so a `@State` on it comes
 back as a fresh box holding the initial value. The view is not built when the
-tree is written: it goes into the tree as a placeholder (`Node.Stateful`)
+tree is written: it goes into the tree as a placeholder (`Node.Composed`)
 carrying the view's type, its state boxes and a closure that builds the real
 subtree. The differ, on reaching the placeholder, knows the element's key and
 whether the same kind of view stood there last render. If it did, the fresh
@@ -571,7 +571,7 @@ element too.
 
 ## Transitions
 
-A property that changed on a continuing element carries a `HostTransition`
+A property that changed on a continuing element carries a `HostDescribedMotion`
 beside its new value: the value is the destination and the host animates the
 control to it. An element described for the first time - built, replaced,
 resynced or adopted under a new key - has no before to animate from, so the

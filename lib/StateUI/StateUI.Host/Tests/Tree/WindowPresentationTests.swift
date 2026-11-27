@@ -13,18 +13,18 @@ final class WindowPresentationTests: XCTestCase {
     func testAWindowSaysWhatItShowsOnlyAsItChanges() throws {
         let runtime = HostRuntime.still()
         func window(_ children: [HostPatch]) -> HostPatch {
-            var window = HostPatch(id: .manual("window"), type: .window)
+            var window = HostPatch(id: .named("window"), type: .window)
             window.events = .replace([.created: 5])
             window.children = .arranged(children)
             return window
         }
-        runtime.tree.apply(window([HostPatch(id: .manual("page"), type: .page)]), complete: true)
+        runtime.tree.apply(window([HostPatch(id: .named("page"), type: .page)]), complete: true)
         var told: [Int32] = []
         runtime.tree.tellPhase = { told.append($0) }
         let presentation = WindowPresentation()
 
         let first = presentation.show(try XCTUnwrap(runtime.tree.root), in: runtime.lifecycle)
-        XCTAssertEqual(first.arrangement?.shown?.id, .manual("page"))
+        XCTAssertEqual(first.arrangement?.shown?.id, .named("page"))
         XCTAssertNil(first.arrangement?.previous)
         XCTAssertEqual(told, [5])
         XCTAssertNil(first.overlays, "no overlay, before or now: nothing to say")
@@ -36,7 +36,7 @@ final class WindowPresentationTests: XCTestCase {
     }
 
     private func node(_ id: String, _ type: NodeType, _ children: [HostPatch] = []) -> HostPatch {
-        var patch = HostPatch(id: .manual(id), type: type)
+        var patch = HostPatch(id: .named(id), type: type)
         patch.children = .arranged(children)
         return patch
     }
@@ -72,12 +72,12 @@ final class WindowPresentationTests: XCTestCase {
             return presentation.show(try XCTUnwrap(runtime.tree.root), in: runtime.lifecycle)
         }
 
-        XCTAssertEqual(try show([]).arrangement?.shown?.id, .manual("stack"))
-        XCTAssertEqual(try show(["editor"]).sheets?.map(\.id), [.manual("editor")])
-        XCTAssertEqual(try show(["editor", "picker"]).sheets?.map(\.id), [.manual("editor"), .manual("picker")])
+        XCTAssertEqual(try show([]).arrangement?.shown?.id, .named("stack"))
+        XCTAssertEqual(try show(["editor"]).sheets?.map(\.id), [.named("editor")])
+        XCTAssertEqual(try show(["editor", "picker"]).sheets?.map(\.id), [.named("editor"), .named("picker")])
         XCTAssertEqual(try show(["editor", "picker", "sharer"]).sheets?.map(\.id),
-                       [.manual("editor"), .manual("picker"), .manual("sharer")], "from beneath, over the top one")
-        XCTAssertEqual(try show(["sharer"]).sheets?.map(\.id), [.manual("sharer")], "the editor took its picker away")
+                       [.named("editor"), .named("picker"), .named("sharer")], "from beneath, over the top one")
+        XCTAssertEqual(try show(["sharer"]).sheets?.map(\.id), [.named("sharer")], "the editor took its picker away")
     }
 
     /// The overlays a window lays over its pages: those its shown path declares, the outer under the inner, then the
@@ -100,14 +100,14 @@ final class WindowPresentationTests: XCTestCase {
         let root = try XCTUnwrap(runtime.tree.root)
 
         let first = presentation.show(root, in: runtime.lifecycle)
-        XCTAssertEqual(first.overlays?.map(\.id), [.manual("stack's"), .manual("home's"), .manual("inspector")],
+        XCTAssertEqual(first.overlays?.map(\.id), [.named("stack's"), .named("home's"), .named("inspector")],
                        "the window's, under its sheets")
-        XCTAssertEqual(first.sheetOverlays?.map(\.sheet.id), [.manual("sheet")])
-        XCTAssertEqual(first.sheetOverlays?.map { $0.overlays.map(\.id) }, [[.manual("sheet's")]], "the sheet's own, over it")
+        XCTAssertEqual(first.sheetOverlays?.map(\.sheet.id), [.named("sheet")])
+        XCTAssertEqual(first.sheetOverlays?.map { $0.overlays.map(\.id) }, [[.named("sheet's")]], "the sheet's own, over it")
 
         runtime.tree.apply(tree(pushed: true), complete: true)
         let pushed = presentation.show(root, in: runtime.lifecycle)
-        XCTAssertEqual(pushed.overlays?.map(\.id), [.manual("stack's"), .manual("inspector")],
+        XCTAssertEqual(pushed.overlays?.map(\.id), [.named("stack's"), .named("inspector")],
                        "the home page's went with it")
         XCTAssertNil(pushed.sheetOverlays, "the sheet's stand as they stood")
     }
@@ -116,13 +116,13 @@ final class WindowPresentationTests: XCTestCase {
     /// takes away, moves nothing.
     func testAWindowsFrameIsFourRequestsEachAlone() throws {
         let runtime = HostRuntime.still()
-        var window = HostPatch(id: .manual("window"), type: .window)
+        var window = HostPatch(id: .named("window"), type: .window)
         window.properties = [.x: .number(40), WindowContract.width.token: .number(640)]
         runtime.tree.apply(window, complete: true)
         let presentation = WindowPresentation()
         let root = try XCTUnwrap(runtime.tree.root)
         func change(_ properties: [Prop: HostValue], clearing cleared: [Prop] = []) -> WindowFrame? {
-            var patch = HostPatch(id: .manual("window"), type: .window)
+            var patch = HostPatch(id: .named("window"), type: .window)
             patch.properties = properties
             patch.clearedProperties = cleared
             runtime.tree.apply(patch, complete: false)
@@ -141,7 +141,7 @@ final class WindowPresentationTests: XCTestCase {
     /// A window's bounds are said the first time and where they change; a greatest below the least is the least.
     func testAWindowsGreatestSizeNeverStandsBelowItsLeast() throws {
         let runtime = HostRuntime.still()
-        var window = HostPatch(id: .manual("window"), type: .window)
+        var window = HostPatch(id: .named("window"), type: .window)
         window.properties = [WindowContract.minimumWidth.token: .number(400), WindowContract.maximumWidth.token: .number(300), WindowContract.maximumHeight.token: .number(900)]
         runtime.tree.apply(window, complete: true)
         let presentation = WindowPresentation()

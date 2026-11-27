@@ -27,7 +27,7 @@ final class LayoutMeasurementTests: XCTestCase {
     private func measure(noting asked: Asked) -> HostChildMeasure {
         { place, width, height in
             asked.rooms.append([Double(place), width, height])
-            return HostChildMeasured(size: LayoutSize(width: Double(place + 1) * 10, height: 20), firstBaseline: 15)
+            return HostChildSize(size: LayoutSize(width: Double(place + 1) * 10, height: 20), firstBaseline: 15)
         }
     }
 
@@ -116,7 +116,7 @@ final class LayoutMeasurementTests: XCTestCase {
     /// AN ANSWER THAT IS NO SIZE IS NOUGHT, and said.
     func testAMeasureThatIsNoSizeIsNought() {
         let measuring = LayoutMeasuring()
-        measuring.measure = { _, _, _ in HostChildMeasured(size: LayoutSize(width: .nan, height: -5), firstBaseline: 3) }
+        measuring.measure = { _, _, _ in HostChildSize(size: LayoutSize(width: .nan, height: -5), firstBaseline: 3) }
         measuring.begin()
 
         XCTAssertEqual(LayoutSubviews([1], measuring: measuring)[0].sizeThatFits(), .zero)
@@ -168,7 +168,7 @@ final class LayoutMeasurementTests: XCTestCase {
             .node)))
         let measure = try XCTUnwrap(program.measure)
         program.measuredBy { _, _, _ in
-            HostChildMeasured(size: LayoutSize(width: 40, height: sized.height), firstBaseline: nil)
+            HostChildSize(size: LayoutSize(width: 40, height: sized.height), firstBaseline: nil)
         }
         bench.cycle()
         XCTAssertEqual(measure(nil, nil).height, 0, "its view measures nought yet")

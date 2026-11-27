@@ -310,7 +310,7 @@ final class AndroidRendererTests: XCTestCase {
             let density = AndroidEnvironment.density(of: TestContext.context.reference)
             guard density != first.density else { throw XCTSkip("the device stands at the test's density") }
             let shown = { (host: AndroidRenderer) throws -> [Double] in
-                let picture = try XCTUnwrap(host.view(id: .manual("picture")))
+                let picture = try XCTUnwrap(host.view(id: .named("picture")))
                 return [Double(picture.frame.width) / host.density, Double(picture.frame.height) / host.density]
             }
             let before = try shown(first)

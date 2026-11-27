@@ -9,7 +9,7 @@ describes the act and the host performs it.
 ```text
   handler: try await window.alert("Saved", message: "…")
      |
-     v  Renderer.send -> ActCall(act, arguments, completion: -7) in the queue
+     v  Renderer.send -> HostActCall(act, arguments, completion: -7) in the queue
      |                   (completion ids count down from -1)
      |  the handler suspends; the host is woken
      v

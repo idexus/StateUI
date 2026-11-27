@@ -482,7 +482,7 @@ final class ContractRoadsTests: XCTestCase {
             open: "_ = NotesContract.export"),
         Road(
             name: "a type of an application's own taken as properties",
-            closed: "struct Lamps: AppliedProperties {}",
+            closed: "struct Lamps: PropertyListing {}",
             open: "struct Lamps {}"),
         Road(
             name: "a field of a record followed by an engine",

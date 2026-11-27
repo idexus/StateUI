@@ -38,7 +38,7 @@ public final class SceneSession {
 
     /// The scene it is the session of - nothing for the one a view outside
     /// every scene reads, and nothing once that scene has ended.
-    weak var record: SceneRecord?
+    weak var scene: OpenScene?
 
     /// A scene's own, made by the scene it describes.
     init(id: String) {
@@ -64,11 +64,11 @@ public final class SceneSession {
 
     /// The scene while the application still lists it; `WindowError.noScene`
     /// after it ended, whoever keeps its record alive.
-    private func standing() throws -> SceneRecord {
-        guard let record, OpenScenes.shared.record(id: record.id) === record else {
+    private func standing() throws -> OpenScene {
+        guard let scene, OpenScenes.shared.record(id: scene.id) === scene else {
             throw WindowError.noScene
         }
 
-        return record
+        return scene
     }
 }

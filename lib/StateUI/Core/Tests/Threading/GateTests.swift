@@ -917,7 +917,7 @@ final class GateTests: XCTestCase {
         XCTAssertEqual(HostBoundary.runsUnderWay(since: mark), 0, "the click's run began before the mark")
         latch.open()
         try await waitUntil { latch.waiting == 1 }
-        XCTAssertEqual(RunSlot.underWay, 2, "the click's run and the work it began")
+        XCTAssertEqual(GateRuns.underWay, 2, "the click's run and the work it began")
         XCTAssertEqual(HostBoundary.runsUnderWay(since: mark), 0, "the work descends from a run begun before the mark")
 
         renders.fire(id)
@@ -927,7 +927,7 @@ final class GateTests: XCTestCase {
         XCTAssertEqual(HostBoundary.runsUnderWay(since: mark), 2, "and so is the work it began, standing beside it")
 
         latch.open()
-        try await waitUntil { RunSlot.underWay == 0 }
+        try await waitUntil { GateRuns.underWay == 0 }
     }
 
     /// A handler the host begins - an event's, or one a render's walk found - begins a line of runs of its own,
@@ -954,7 +954,7 @@ final class GateTests: XCTestCase {
 
         XCTAssertEqual(counts.values, [1, 2], "the click's run, then the change's, each its own and since the mark")
         latch.open()
-        try await waitUntil { RunSlot.underWay == 0 }
+        try await waitUntil { GateRuns.underWay == 0 }
     }
 
     /// What a handler the host begins writes stands though the run whose task called the host is superseded: an

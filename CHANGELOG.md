@@ -209,7 +209,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and
   the frame's time; `complete(_:as:)` takes a `HostMotionResult` in place of a `Bool`, and the movements an engine
-  ended come in `HostCycle.finished`. A state an engine samples or animates, or a reading reads, with no property
+  ended come in `HostCycleResult.finished`. A state an engine samples or animates, or a reading reads, with no property
   showing it, reaches the host in `HostPatch.consumed`. The host layer does all of it; a host built on `StateUIHost` changes nothing.
 - **For a host: a channel's types say channel.** `HostJourney` is `HostChannelLanes`, `HostJourneyUpdate` is
   `HostChannelLaneGroups` and `HostBoundary.journey(from:)` is `channelLanes(from:)`; in the host layer
@@ -221,7 +221,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   (`StateChannelOutput.attachment`, `StateChannel.attachment`). The aliases `HostStateMode`, `HostStateKind`,
   `HostLaneKind` and `HostStateValue` are gone - write `LaneKind` and `CarriedForm`. `HostMotionLaw` is
   `MotionLawArithmetic` and `HostMotionSample` `MotionLawInstant`. A `MotionLaw` is called a law wherever it is held
-  or handed: `HostChannelLanes.law`, `HostTransition(law:)`, `HostLayoutMotion(law:)`. The host layer does all of it.
+  or handed: `HostChannelLanes.law`, `HostDescribedMotion(law:)`, `HostLayoutMotion(law:)`. The host layer does all of it.
+- **For a host: the tree's and the boundary's values say what they are.** `HostTransition` is `HostDescribedMotion`
+  (`HostPatch.describedMotions`), and the layout's own motion is `HostPatch.layoutMotion`; `HostLayoutView` is
+  `HostLayoutChild` (`HostLayoutAnswer.children`), `HostChildMeasured` `HostChildSize`, `HostInteractionProgram`
+  `HostInteraction`, `HostPlacementRun` `HostPlacements` (its `places`), `HostCycle` `HostCycleResult` and
+  `HostCurveCommand` `HostArclessCommand`. An `ElementID` is `.numbered` or `.named`, where it was `.auto` or
+  `.manual` (`isNamed`); `HostDeclaration.Element` is `HostDeclaration.DeclaredElement`, and a record's
+  `.unrealized` says its `reason:`. The host layer does all of it.
 - **For a host: a layout says its room.** `TravelingPlaces.begin(width:)` is `begin(width:height:)`: a view
   entering or leaving wholly out of its room is moved out of sight: past its layout's room where that clips its
   content, else past the nearest scroller or page above, read off the frames the host reports.
@@ -247,7 +254,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   state, opens no link and moves no focus. `MountedElement.isLeaving`, a view fading out as it is hidden, is
   `isFadingOut`. A host built on `StateUIHost` renames the one method.
 - **For a host: a motion layout runs a layout program.** Its room and its views' places cross typed in
-  `HostPatch.layout` (`HostLayoutProgram`), and `HostCycle.stirred` names the layouts to ask again; the host layer
+  `HostPatch.layout` (`HostLayoutProgram`), and `HostCycleResult.stirred` names the layouts to ask again; the host layer
   says the room, asks the places and tells the program how a view is measured. A host's `NativeElement` answers
   `measured(width:height:)` - its view's own size and first baseline in a room offered - and its ZStack hands
   `ZStackArithmetic.size(of:padding:width:motionLayout:program:)` the element's `programSize`. `LayoutSize` is

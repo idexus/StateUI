@@ -73,14 +73,14 @@ final class LinkInboxTests: XCTestCase {
     /// Every view of the window given a link that hears links hears it, the outermost first.
     func testEveryViewOfTheWindowThatHearsLinksHearsIt() throws {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("application"), type: .application)
+        var root = HostPatch(id: .named("application"), type: .application)
         var scene = HostPatch(id: .scene("1"), type: .scene)
-        var window = HostPatch(id: .manual("window"), type: .window)
-        var outer = HostPatch(id: .manual("outer"), type: .vStack)
+        var window = HostPatch(id: .named("window"), type: .window)
+        var outer = HostPatch(id: .named("outer"), type: .vStack)
         outer.events = .replace([.linkOpened: 1])
-        var plain = HostPatch(id: .manual("plain"), type: .text)
+        var plain = HostPatch(id: .named("plain"), type: .text)
         plain.properties = [.text: .string("plain")]
-        var inner = HostPatch(id: .manual("inner"), type: .text)
+        var inner = HostPatch(id: .named("inner"), type: .text)
         inner.events = .replace([.linkOpened: 2])
         outer.children = .arranged([plain, inner])
         window.children = .arranged([outer])
@@ -98,11 +98,11 @@ final class LinkInboxTests: XCTestCase {
     /// view named for it.
     private static func windows(_ hearing: KeyValuePairs<String, Bool>) -> HostRuntime {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("application"), type: .application)
+        var root = HostPatch(id: .named("application"), type: .application)
         var scene = HostPatch(id: .scene("1"), type: .scene)
         scene.children = .arranged(hearing.enumerated().map { place, each in
-            var window = HostPatch(id: .manual("\(each.key) window"), type: .window)
-            var view = HostPatch(id: .manual(each.key), type: .vStack)
+            var window = HostPatch(id: .named("\(each.key) window"), type: .window)
+            var view = HostPatch(id: .named(each.key), type: .vStack)
             if each.value { view.events = .replace([.linkOpened: Int32(place + 1)]) }
             window.children = .arranged([view])
             return window
@@ -113,13 +113,13 @@ final class LinkInboxTests: XCTestCase {
     }
 
     private static func window(_ name: String, _ runtime: HostRuntime) throws -> MountedElement {
-        try XCTUnwrap(runtime.tree.root?.first(id: .manual(name)))
+        try XCTUnwrap(runtime.tree.root?.first(id: .named(name)))
     }
 
     /// Each delivery as "view address".
     private static func names(_ delivered: [(view: MountedElement, address: String)]) -> [String] {
         delivered.map { each in
-            guard case .manual(let name) = each.view.id else { return "? \(each.address)" }
+            guard case .named(let name) = each.view.id else { return "? \(each.address)" }
             return "\(name) \(each.address)"
         }
     }

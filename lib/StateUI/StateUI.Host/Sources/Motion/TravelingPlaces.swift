@@ -47,7 +47,7 @@
         arrangedWidth = width
 
         arrangement = layoutMotion?.arrangement(
-            said: said, resized: resized, motion: motion) ?? Arrangement()
+            said: said, resized: resized, layoutMotion: motion) ?? Arrangement()
     }
 
     /// Stands `view`, the mounted element `mount`'s, at `place`, or on its way there; its `values` say which sides

@@ -45,7 +45,7 @@ extension PropertyContainer {
         _ property: ElementProperty<Owner, Value>,
         _ value: Value
     ) -> Modified {
-        Wearing.takes(node.declaration, property)
+        WornMembers.takes(node.contract, property)
         return setValue(property.token, value.propValue)
     }
 }

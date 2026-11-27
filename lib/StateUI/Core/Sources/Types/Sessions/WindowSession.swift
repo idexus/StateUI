@@ -99,22 +99,22 @@ public final class WindowSession {
 
     /// The scene the window is in - nothing for the one a view outside every
     /// window reads, and nothing once that scene has ended.
-    weak var record: SceneRecord?
+    weak var scene: OpenScene?
 
     /// The state saying which value a window for a value is about - a `State` of the group's value type, made
     /// the first time its page is built.
     var value: AnyObject?
 
     /// A window's own, made by the scene it is in.
-    init(key: String, record: SceneRecord?) {
+    init(key: String, scene: OpenScene?) {
         self.key = key
-        self.record = record
+        self.scene = scene
     }
 
     /// A fresh instance, for providing a fake to one branch with
     /// `.environment(...)` - one that closes nothing.
     public convenience init() {
-        self.init(key: "", record: nil)
+        self.init(key: "", scene: nil)
     }
 
     /// Closes the window - and where it is its scene's last, the scene with it.
@@ -123,11 +123,11 @@ public final class WindowSession {
     ///   whose scene has ended included, whoever still holds it - and
     ///   `WindowError.notOpen` for one already closed.
     public func close() async throws {
-        guard let record, OpenScenes.shared.record(id: record.id) === record else {
+        guard let scene, OpenScenes.shared.record(id: scene.id) === scene else {
             throw WindowError.noScene
         }
 
-        try record.closeWindow(key: key)
+        try scene.closeWindow(key: key)
     }
 
     /// The window as an act aimed at it names it: its scene's key and its own - both empty for a session of no
@@ -138,14 +138,14 @@ public final class WindowSession {
     /// Design: docs/design/core/acts.md#a-windows-acts
     var address: (scene: Name, window: Name) {
         get throws {
-            guard let record else {
+            guard let scene else {
                 // A window's session has its key; the session of no scene has none.
                 guard key.isEmpty else { throw WindowError.noScene }
                 return (Name(""), Name(""))
             }
-            guard OpenScenes.shared.record(id: record.id) === record else { throw WindowError.noScene }
-            guard record.windows.contains(where: { $0.key == key }) else { throw WindowError.notOpen }
-            return (Name(record.id), Name(key))
+            guard OpenScenes.shared.record(id: scene.id) === scene else { throw WindowError.noScene }
+            guard scene.windows.contains(where: { $0.key == key }) else { throw WindowError.notOpen }
+            return (Name(scene.id), Name(key))
         }
     }
 

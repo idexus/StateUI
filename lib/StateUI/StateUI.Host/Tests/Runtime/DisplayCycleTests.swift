@@ -127,9 +127,9 @@ final class DisplayCycleTests: XCTestCase {
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.connectWindow()
         runtime.pump.turn()
-        let slider = try XCTUnwrap(runtime.tree.root?.first(id: .manual("slider")))
-        let up = try XCTUnwrap(runtime.tree.root?.first(id: .manual("up"))?.handler(.clicked))
-        let read = try XCTUnwrap(runtime.tree.root?.first(id: .manual("read")))
+        let slider = try XCTUnwrap(runtime.tree.root?.first(id: .named("slider")))
+        let up = try XCTUnwrap(runtime.tree.root?.first(id: .named("up"))?.handler(.clicked))
+        let read = try XCTUnwrap(runtime.tree.root?.first(id: .named("read")))
         let view = LaidOut(read, in: runtime)
         runtime.frames.follow(view, of: read, reads: true)
 
@@ -180,9 +180,9 @@ final class DisplayCycleTests: XCTestCase {
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.connectWindow()
         runtime.pump.turn()
-        let slider = try XCTUnwrap(runtime.tree.root?.first(id: .manual("slider")))
-        let up = try XCTUnwrap(runtime.tree.root?.first(id: .manual("up"))?.handler(.clicked))
-        let down = try XCTUnwrap(runtime.tree.root?.first(id: .manual("down"))?.handler(.clicked))
+        let slider = try XCTUnwrap(runtime.tree.root?.first(id: .named("slider")))
+        let up = try XCTUnwrap(runtime.tree.root?.first(id: .named("up"))?.handler(.clicked))
+        let down = try XCTUnwrap(runtime.tree.root?.first(id: .named("down"))?.handler(.clicked))
 
         runtime.pump.dispatch(up)
         clock.time = 100

@@ -71,7 +71,7 @@ final class SafeAreaTests: XCTestCase {
         for scroller in [NodeType.scrollView, .itemsView] {
             let runtime = HostRuntime.still()
             runtime.tree.apply(Self.layout(["rows"], scroller: scroller), complete: true)
-            XCTAssertEqual(runtime.tree.root?.pageScroller?.id, .manual("rows"), "the \(scroller) its layout holds alone")
+            XCTAssertEqual(runtime.tree.root?.pageScroller?.id, .named("rows"), "the \(scroller) its layout holds alone")
 
             runtime.tree.apply(Self.layout(["rows", "foot"], scroller: scroller), complete: true)
             XCTAssertNil(runtime.tree.root?.pageScroller, "a layout holding two views holds no page's scroller")
@@ -84,13 +84,13 @@ final class SafeAreaTests: XCTestCase {
     func testARoomSeeksItsScrollerThroughTheViewsALayoutHoldsAlone() throws {
         let runtime = HostRuntime.still()
         let inner = Self.layout(["rows", "foot"], scroller: .itemsView, id: "inner")
-        var outer = HostPatch(id: .manual("outer"), type: .vStack)
+        var outer = HostPatch(id: .named("outer"), type: .vStack)
         outer.children = .arranged([inner])
-        var page = HostPatch(id: .manual("page"), type: .page)
+        var page = HostPatch(id: .named("page"), type: .page)
         page.children = .arranged([outer])
         runtime.tree.apply(page, complete: true)
         let room = try XCTUnwrap(runtime.tree.root)
-        let seeking = { (name: String) in room.first(id: .manual(name))?.roomSeekingScroller }
+        let seeking = { (name: String) in room.first(id: .named(name))?.roomSeekingScroller }
 
         XCTAssertTrue(seeking("outer") === room, "the room's content")
         XCTAssertTrue(seeking("inner") === room, "a layout its content holds alone")
@@ -106,9 +106,9 @@ final class SafeAreaTests: XCTestCase {
 
     /// A stack named `id` holding a `scroller` for the first name and text for the rest.
     private static func layout(_ names: [String], scroller: NodeType, id: String = "stack") -> HostPatch {
-        var stack = HostPatch(id: .manual(id), type: .vStack)
+        var stack = HostPatch(id: .named(id), type: .vStack)
         stack.children = .arranged(names.enumerated().map { index, name in
-            HostPatch(id: .manual(name), type: index == 0 ? scroller : .text)
+            HostPatch(id: .named(name), type: index == 0 ? scroller : .text)
         })
         return stack
     }

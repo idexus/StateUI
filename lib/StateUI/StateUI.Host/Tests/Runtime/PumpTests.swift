@@ -158,13 +158,13 @@ final class PumpTests: XCTestCase {
         layout.laidOutRoom = (300, 200)
         try XCTUnwrap(layout.layoutProgram).layOut(300, 200)
         runtime.frame()
-        XCTAssertEqual(layout.placement?.placements.count, 2)
+        XCTAssertEqual(layout.placements?.places.count, 2)
 
         runtime.time += 16
         runtime.pump.dispatch(runtime.add)
 
         XCTAssertEqual(layout.children.count, 3)
-        XCTAssertEqual(layout.placement?.placements.count, 3, "a run of the views it places")
+        XCTAssertEqual(layout.placements?.places.count, 3, "a run of the views it places")
 
         // The layout comes to rest and the clock lets go, then a silence.
         for _ in 0..<100 {
@@ -177,7 +177,7 @@ final class PumpTests: XCTestCase {
         runtime.pump.dispatch(runtime.add)
 
         XCTAssertEqual(layout.children.count, 4)
-        XCTAssertEqual(layout.placement?.placements.count, 4, "after a silence")
+        XCTAssertEqual(layout.placements?.places.count, 4, "after a silence")
     }
 
     /// A TURN LEAVES AN ENGINE GOING ON TO THE DISPLAY'S FRAME: while an engine asks for its next frame, a turn
@@ -216,7 +216,7 @@ final class PumpTests: XCTestCase {
         runtime.frame()
 
         XCTAssertTrue(runtime.tree.layoutBodiesMove, "the dealt view is on its way in")
-        XCTAssertEqual(try XCTUnwrap(layout.placement?.placements.last).opacity, 0, accuracy: 0.2, "from nothing")
+        XCTAssertEqual(try XCTUnwrap(layout.placements?.places.last).opacity, 0, accuracy: 0.2, "from nothing")
         XCTAssertTrue(runtime.held, "and the clock is held for it")
 
         let ran = dealtRuns
@@ -226,7 +226,7 @@ final class PumpTests: XCTestCase {
             runtime.frame()
         }
         XCTAssertFalse(runtime.tree.layoutBodiesMove, "at its place")
-        XCTAssertEqual(try XCTUnwrap(layout.placement?.placements.last).opacity, 1, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(layout.placements?.places.last).opacity, 1, accuracy: 0.001)
         XCTAssertLessThanOrEqual(dealtRuns - ran, 1, "the arithmetic ran for the rest it came to, not for its frames")
     }
 }
@@ -410,8 +410,8 @@ private final class TurnRuntime: TurnPresenter, FramePresenter, FrameClock {
 /// A native half with no view, telling its runtime when a patch reaches it.
 @MainActor
 private final class HeldNative: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     unowned let element: MountedElement
     unowned let runtime: TurnRuntime

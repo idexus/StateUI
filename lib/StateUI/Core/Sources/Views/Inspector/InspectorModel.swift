@@ -87,7 +87,7 @@ final class InspectorModel {
         ]
         Inspection.landed = { [unowned self] in self.landed() }
         // A complaint comes on any thread; the inspectors hear of it on theirs.
-        Said.shared.onSaid { libraryTask { InspectorModel.shared.landed() } }
+        SaidOnce.shared.onSaid { libraryTask { InspectorModel.shared.landed() } }
 
         if !Inspection.recording && !paused {
             Inspection.start()
@@ -99,7 +99,7 @@ final class InspectorModel {
         guard !showing else { return }
 
         selected = nil
-        Said.shared.onSaid(nil)
+        SaidOnce.shared.onSaid(nil)
         Inspection.stop()
     }
 

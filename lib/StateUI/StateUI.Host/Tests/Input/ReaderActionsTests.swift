@@ -47,7 +47,7 @@ final class ReaderActionsTests: XCTestCase {
     }
 
     private func element(_ id: String, in runtime: HostRuntime) throws -> MountedElement {
-        try XCTUnwrap(runtime.tree.root?.first(id: .manual(id)))
+        try XCTUnwrap(runtime.tree.root?.first(id: .named(id)))
     }
 }
 
@@ -57,8 +57,8 @@ final class ReaderActionsTests: XCTestCase {
 /// A native half that keeps nothing.
 @MainActor
 private final class ReaderView: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     let id: ElementID
     let presentsView = true

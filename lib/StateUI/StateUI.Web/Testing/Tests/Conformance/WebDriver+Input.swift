@@ -143,7 +143,7 @@ extension WebDriver {
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
         let act = UserAct.dragAndDrop(onto: target, across: across)
         func mark(_ id: String?, as role: String) throws {
-            let found = id.map { renderer?.runtime.tree.root?.first(id: .manual($0)) } ?? element
+            let found = id.map { renderer?.runtime.tree.root?.first(id: .named($0)) } ?? element
             guard let node = (found?.native as? WebElement)?.view?.node else { throw DriverCannot(act, on: element) }
             try WebBrowser.run("e.dataset.stateuiDrag = '\(role)'", on: node)
         }

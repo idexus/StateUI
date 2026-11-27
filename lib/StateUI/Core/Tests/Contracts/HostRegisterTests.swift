@@ -87,7 +87,7 @@ final class HostRegisterTests: XCTestCase {
 
         XCTAssertEqual(
             register.judgment(of: "accessibilityIdentifier", on: "ToolbarButton", from: "AutomationElement"),
-            .unrealized(why: "The toolbar item holds none."))
+            .unrealized(reason: "The toolbar item holds none."))
         XCTAssertFalse(register.realizes("accessibilityIdentifier", on: "ToolbarButton", from: "AutomationElement"))
         XCTAssertTrue(register.realizes("accessibilityIdentifier", on: "Button", from: "AutomationElement"))
     }
@@ -96,8 +96,8 @@ final class HostRegisterTests: XCTestCase {
     /// tier declaring it is recorded on those alone, and one it realizes on all of them on the tier.
     func testAMemberRealizedOnSomeWearersIsRecordedOnThoseAlone() {
         let declaration = HostDeclaration(elements: [
-            "Text": HostDeclaration.Element(members: ["text", "textCase"]),
-            "TextField": HostDeclaration.Element(members: ["text"]),
+            "Text": HostDeclaration.DeclaredElement(members: ["text", "textCase"]),
+            "TextField": HostDeclaration.DeclaredElement(members: ["text"]),
         ])
         let records = Set(HostRegister.records(of: declaration).map { "\($0.owner).\($0.member)" })
 

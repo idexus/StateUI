@@ -146,10 +146,10 @@ final class VisibilityCrossingTests: XCTestCase {
 
     /// The stack holding the label, shown or hidden, and deaf to input where the tree says so.
     private static func stack(_ visible: Bool, ignoresInput: Bool = false) -> HostPatch {
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [.isVisible: .bool(visible)]
         if ignoresInput { label.properties[.ignoresInput] = .bool(true) }
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([label])
         return stack
     }

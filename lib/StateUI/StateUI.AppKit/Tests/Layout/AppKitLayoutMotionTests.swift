@@ -20,10 +20,10 @@ final class AppKitLayoutMotionTests: XCTestCase {
         heights: [String: Double] = [:],
         watched: String? = nil
     ) -> HostPatch {
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        if let law { stack.motion = HostLayoutMotion(law: law, lanes: .all) }
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        if let law { stack.layoutMotion = HostLayoutMotion(law: law, lanes: .all) }
         stack.children = .arranged(order.map { name in
-            var box = HostPatch(id: .manual(name), type: .rectangle)
+            var box = HostPatch(id: .named(name), type: .rectangle)
             box.properties[VisualElementContract.width.token] = .number(100)
             box.properties[VisualElementContract.height.token] = .number(heights[name] ?? 40)
             if name == watched { box.events = .replace([.layoutFrameChanged: 7]) }
@@ -46,16 +46,16 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { renderer.finish() }
 
         func caption(_ text: String) -> HostPatch {
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
-            stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-            var label = HostPatch(id: .manual("caption"), type: .text)
+            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+            var label = HostPatch(id: .named("caption"), type: .text)
             label.properties = [.text: .string(text), .horizontalAlignment: .enumeration(Alignment.start.rawValue)]
             stack.children = .arranged([label])
             return stack
         }
         renderer.applyForTesting(caption("Text"))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
-        let label = try XCTUnwrap(renderer.viewForTesting(id: .manual("caption")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
+        let label = try XCTUnwrap(renderer.viewForTesting(id: .named("caption")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
         let start = label.frame.width
@@ -87,17 +87,17 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { renderer.finish() }
 
         func row(filling: Bool) -> HostPatch {
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
-            stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-            var button = HostPatch(id: .manual("details"), type: .button)
+            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+            var button = HostPatch(id: .named("details"), type: .button)
             let alignment = filling ? Alignment.fill : Alignment.center
             button.properties = [.text: .string("Details"), .horizontalAlignment: .enumeration(alignment.rawValue)]
             stack.children = .arranged([button])
             return stack
         }
         renderer.applyForTesting(row(filling: false))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
-        let button = try XCTUnwrap(renderer.viewForTesting(id: .manual("details")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
+        let button = try XCTUnwrap(renderer.viewForTesting(id: .named("details")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
         let start = button.frame.width
@@ -129,16 +129,16 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { renderer.finish() }
 
         func row(_ words: String) -> HostPatch {
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
-            stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-            var button = HostPatch(id: .manual("toggle"), type: .button)
+            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+            var button = HostPatch(id: .named("toggle"), type: .button)
             button.properties = [.text: .string(words), .horizontalAlignment: .enumeration(Alignment.center.rawValue)]
             stack.children = .arranged([button])
             return stack
         }
         renderer.applyForTesting(row("On"))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
-        let button = try XCTUnwrap(renderer.viewForTesting(id: .manual("toggle")) as? NSButton)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
+        let button = try XCTUnwrap(renderer.viewForTesting(id: .named("toggle")) as? NSButton)
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
         let start = button.frame.width
@@ -172,19 +172,19 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { renderer.finish() }
 
         func caption(_ text: String) -> HostPatch {
-            var outer = HostPatch(id: .manual("outer"), type: .vStack)
-            outer.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
+            var outer = HostPatch(id: .named("outer"), type: .vStack)
+            outer.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+            var stack = HostPatch(id: .named("stack"), type: .vStack)
             stack.properties = [.horizontalAlignment: .enumeration(Alignment.start.rawValue)]
-            var label = HostPatch(id: .manual("caption"), type: .text)
+            var label = HostPatch(id: .named("caption"), type: .text)
             label.properties = [.text: .string(text)]
             stack.children = .arranged([label])
             outer.children = .arranged([stack])
             return outer
         }
         renderer.applyForTesting(caption("The popover shows"))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("outer")))
-        let label = try XCTUnwrap(renderer.viewForTesting(id: .manual("caption")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("outer")))
+        let label = try XCTUnwrap(renderer.viewForTesting(id: .named("caption")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
         let line = label.frame.height
@@ -215,8 +215,8 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { renderer.finish() }
 
         renderer.applyForTesting(stack(["a", "b"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
-        let moved = try XCTUnwrap(renderer.viewForTesting(id: .manual("b")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
+        let moved = try XCTUnwrap(renderer.viewForTesting(id: .named("b")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
         XCTAssertEqual(moved.frame.minY, 40, accuracy: 0.001, "the first arrangement is an arrival")
@@ -250,17 +250,17 @@ final class AppKitLayoutMotionTests: XCTestCase {
             reducesMotion: { false })
         defer { renderer.finish() }
 
-        var layout = HostPatch(id: .manual("layout"), type: .zStack)
-        layout.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-        var box = HostPatch(id: .manual("box"), type: .rectangle)
+        var layout = HostPatch(id: .named("layout"), type: .zStack)
+        layout.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        var box = HostPatch(id: .named("box"), type: .rectangle)
         box.properties[VisualElementContract.width.token] = .number(50)
         box.properties[VisualElementContract.height.token] = .number(50)
         box.properties[.horizontalAlignment] = .enumeration(Alignment.end.rawValue)
         layout.children = .arranged([box])
 
         renderer.applyForTesting(layout)
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("layout")))
-        let moved = try XCTUnwrap(renderer.viewForTesting(id: .manual("box")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("layout")))
+        let moved = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
         native.frame = NSRect(x: 0, y: 0, width: 200, height: 100)
         native.layoutSubtreeIfNeeded()
         XCTAssertEqual(moved.frame.minX, 150, accuracy: 0.001)
@@ -286,15 +286,15 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { renderer.finish() }
 
         renderer.applyForTesting(stack(["a"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
-        let first = try XCTUnwrap(renderer.viewForTesting(id: .manual("a")))
+        let first = try XCTUnwrap(renderer.viewForTesting(id: .named("a")))
         XCTAssertEqual(first.alphaValue, 1, accuracy: 0.001, "a first arrangement does not fade")
 
         renderer.applyForTesting(stack(["a", "b"]))
         native.layoutSubtreeIfNeeded()
-        let joined = try XCTUnwrap(renderer.viewForTesting(id: .manual("b")))
+        let joined = try XCTUnwrap(renderer.viewForTesting(id: .named("b")))
         XCTAssertEqual(joined.alphaValue, 0, accuracy: 0.001, "it starts unseen")
 
         now = 100
@@ -322,15 +322,15 @@ final class AppKitLayoutMotionTests: XCTestCase {
         let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
         let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func rows(_ order: [String]) -> HostPatch {
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
-            stack.motion = law
+            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            stack.layoutMotion = law
             stack.children = .arranged(order.map { name in
-                var box = HostPatch(id: .manual(name), type: .rectangle)
+                var box = HostPatch(id: .named(name), type: .rectangle)
                 box.properties[VisualElementContract.width.token] = .number(100)
                 box.properties[VisualElementContract.height.token] = .number(40)
                 if name == "b" {
                     box.properties[.transition] = leaving.propValue
-                    box.motion = law
+                    box.layoutMotion = law
                 }
                 return box
             })
@@ -338,11 +338,11 @@ final class AppKitLayoutMotionTests: XCTestCase {
         }
 
         renderer.applyForTesting(rows(["a", "b", "c"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
-        let b = try XCTUnwrap(renderer.viewForTesting(id: .manual("b")))
-        let c = try XCTUnwrap(renderer.viewForTesting(id: .manual("c")))
+        let b = try XCTUnwrap(renderer.viewForTesting(id: .named("b")))
+        let c = try XCTUnwrap(renderer.viewForTesting(id: .named("c")))
         let (stood, below) = (b.frame, c.frame)
 
         renderer.applyForTesting(rows(["a", "c"]))
@@ -377,15 +377,15 @@ final class AppKitLayoutMotionTests: XCTestCase {
         let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         let entering = Transition(enter: .translation(y: 40), exit: .identity)
         func rows(_ order: [String]) -> HostPatch {
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
-            stack.motion = law
+            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            stack.layoutMotion = law
             stack.children = .arranged(order.map { name in
-                var box = HostPatch(id: .manual(name), type: .rectangle)
+                var box = HostPatch(id: .named(name), type: .rectangle)
                 box.properties[VisualElementContract.width.token] = .number(100)
                 box.properties[VisualElementContract.height.token] = .number(40)
                 if name == "b" {
                     box.properties[.transition] = entering.propValue
-                    box.motion = law
+                    box.layoutMotion = law
                 }
                 return box
             })
@@ -393,13 +393,13 @@ final class AppKitLayoutMotionTests: XCTestCase {
         }
 
         renderer.applyForTesting(rows(["a"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
 
         renderer.applyForTesting(rows(["a", "b"]))
         native.layoutSubtreeIfNeeded()
-        let b = try XCTUnwrap(renderer.viewForTesting(id: .manual("b")))
+        let b = try XCTUnwrap(renderer.viewForTesting(id: .named("b")))
         XCTAssertEqual(try XCTUnwrap(b.layer).transform.m42, 40, accuracy: 0.001, "where it sets out, at once")
     }
 
@@ -415,25 +415,25 @@ final class AppKitLayoutMotionTests: XCTestCase {
         renderer.runtime.layoutMotion.applicationMotion = .eased(.milliseconds(200), curve: .linear)
         let law = HostLayoutMotion(law: .eased(.milliseconds(700), curve: .linear), lanes: .all)
         func keyed(_ id: String, _ key: Int, width: Double?, height: Double) -> HostPatch {
-            var box = HostPatch(id: .manual(id), type: .rectangle)
+            var box = HostPatch(id: .named(id), type: .rectangle)
             box.properties[.transitionID] = .number(Double(key))
             if let width { box.properties[VisualElementContract.width.token] = .number(width) }
             box.properties[VisualElementContract.height.token] = .number(height)
-            box.motion = law
+            box.layoutMotion = law
             return box
         }
         func scope(_ children: [HostPatch]) -> HostPatch {
-            var scope = HostPatch(id: .manual("scope"), type: .zStack)
+            var scope = HostPatch(id: .named("scope"), type: .zStack)
             scope.children = .arranged(children)
             return scope
         }
-        var row = HostPatch(id: .manual("row"), type: .hStack)
+        var row = HostPatch(id: .named("row"), type: .hStack)
         row.properties[.horizontalAlignment] = .enumeration(Alignment.start.rawValue)
         row.properties[.verticalAlignment] = .enumeration(Alignment.start.rawValue)
         row.children = .arranged((0..<3).map { keyed("thumbnail\($0)", $0, width: 56, height: 40) })
 
         renderer.applyForTesting(scope([keyed("picture", 1, width: nil, height: 150)]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("scope")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("scope")))
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 150), styleMask: .borderless, backing: .buffered,
             defer: false)
@@ -445,7 +445,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
 
         renderer.applyForTesting(scope([row]))
         native.layoutSubtreeIfNeeded()
-        let thumbnail = try XCTUnwrap(renderer.viewForTesting(id: .manual("thumbnail1")))
+        let thumbnail = try XCTUnwrap(renderer.viewForTesting(id: .named("thumbnail1")))
         let layer = try XCTUnwrap(thumbnail.layer)
         XCTAssertEqual(layer.transform.m11, 300.0 / 56, accuracy: 0.01, "as wide as the picture, at once")
         XCTAssertEqual(layer.transform.m22, 150.0 / 40, accuracy: 0.01, "as tall as the picture, at once")
@@ -456,11 +456,11 @@ final class AppKitLayoutMotionTests: XCTestCase {
             shown = view.superview
         }
         XCTAssertEqual(thumbnail.alphaValue, 1, accuracy: 0.001, "behind the picture, whole")
-        let kept = renderer.runtime.tree.root?.keptExits.first { $0.id == .manual("picture") }
+        let kept = renderer.runtime.tree.root?.keptExits.first { $0.id == .named("picture") }
         let picture = try XCTUnwrap((kept?.native as? AppKitElement)?.view)
         XCTAssertTrue(picture.superview === native, "the picture kept as it goes along")
         XCTAssertEqual(picture.alphaValue, 1, accuracy: 0.001, "drawn whole as it sets out")
-        let thumbnails = try XCTUnwrap(renderer.viewForTesting(id: .manual("row")))
+        let thumbnails = try XCTUnwrap(renderer.viewForTesting(id: .named("row")))
         let drawn = native.subviews.filter { $0 === thumbnails || $0 === picture }
         XCTAssertEqual(drawn, [thumbnails, picture], "the picture in front")
     }
@@ -515,35 +515,35 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { renderer.finish() }
         let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func scroller(_ notes: [String]) -> HostPatch {
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .vStack)
             stack.properties[VisualElementContract.width.token] = .number(200)
-            stack.motion = law
+            stack.layoutMotion = law
             stack.children = .arranged(notes.map { name in
-                var note = HostPatch(id: .manual(name), type: .rectangle)
+                var note = HostPatch(id: .named(name), type: .rectangle)
                 note.properties[VisualElementContract.width.token] = .number(100)
                 note.properties[VisualElementContract.height.token] = .number(40)
                 note.properties[.transition] = Transition(enter: .identity, exit: .outside(.right)).propValue
-                note.motion = law
+                note.layoutMotion = law
                 return note
             })
-            var scroll = HostPatch(id: .manual("scroll"), type: .scrollView)
+            var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
             scroll.children = .arranged([stack])
             return scroll
         }
 
         renderer.applyForTesting(scroller(["note"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("scroll")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("scroll")))
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: .borderless, backing: .buffered,
             defer: false)
         window.contentView?.addSubview(native)
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
-        let view = try XCTUnwrap(renderer.viewForTesting(id: .manual("note")))
+        let view = try XCTUnwrap(renderer.viewForTesting(id: .named("note")))
         let across = view.convert(view.bounds, to: native).minX
-        let stack = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
+        let stack = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
         XCTAssertLessThan(stack.frame.width, 300, "the stack is narrower than its scroller")
-        let note = try XCTUnwrap(renderer.runtime.tree.root?.first(id: .manual("note")))
+        let note = try XCTUnwrap(renderer.runtime.tree.root?.first(id: .named("note")))
 
         renderer.applyForTesting(scroller([]))
         XCTAssertEqual(note.lifecycle, .exiting)
@@ -562,14 +562,14 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { renderer.finish() }
 
         renderer.applyForTesting(stack(["a", "b"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
-        let moved = try XCTUnwrap(renderer.viewForTesting(id: .manual("b")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
+        let moved = try XCTUnwrap(renderer.viewForTesting(id: .named("b")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
 
         renderer.applyForTesting(stack(["b", "a", "c"]))
         native.layoutSubtreeIfNeeded()
-        let joined = try XCTUnwrap(renderer.viewForTesting(id: .manual("c")))
+        let joined = try XCTUnwrap(renderer.viewForTesting(id: .named("c")))
 
         XCTAssertEqual(moved.frame.minY, 0, accuracy: 0.001)
         XCTAssertEqual(joined.alphaValue, 1, accuracy: 0.001)

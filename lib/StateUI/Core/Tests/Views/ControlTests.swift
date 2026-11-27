@@ -710,7 +710,7 @@ final class ControlTests: XCTestCase {
                 let carried = Set(element.props.keys.map(\.name))
                     .union(element.cleared.map(\.name))
                     .union(element.driven?.attachments.keys.map(\.name) ?? [])
-                    .union(element.transitions.keys.map(\.name))
+                    .union(element.describedMotions.keys.map(\.name))
                     .union(element.eventNames.map(\.name))
 
                 XCTAssertEqual(

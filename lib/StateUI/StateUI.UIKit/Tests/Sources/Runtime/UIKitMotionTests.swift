@@ -334,7 +334,7 @@ final class UIKitMotionTests: XCTestCase {
     @MainActor
     private static func view(of id: String, in host: UIKitRenderer) -> UIView? {
         func find(_ element: MountedElement) -> MountedElement? {
-            element.id == .manual(id) ? element : element.children.lazy.compactMap(find).first
+            element.id == .named(id) ? element : element.children.lazy.compactMap(find).first
         }
         return host.runtime.tree.root.flatMap(find).flatMap { ($0.native as? UIKitElement)?.view }
     }

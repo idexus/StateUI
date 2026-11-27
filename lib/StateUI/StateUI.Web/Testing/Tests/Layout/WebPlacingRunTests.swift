@@ -9,8 +9,8 @@ import XCTest
 /// A ZStack whose children a placing run stands draws each as the run says, about the middle of the place it gives.
 @MainActor
 final class WebPlacingRunTests: XCTestCase {
-    private func run(width: Double, height: Double, shade: Double = 0) -> HostPlacementRun {
-        HostPlacementRun(placements: [
+    private func run(width: Double, height: Double, shade: Double = 0) -> HostPlacements {
+        HostPlacements(places: [
             HostPlacement(
                 bounds: Rect(x: 0, y: 0, width: width, height: height), translationX: 0, translationY: 0, rotation: 90,
                 scaleX: 1, scaleY: 1, opacity: 1, zIndex: 0, shade: shade),
@@ -65,7 +65,7 @@ final class WebPlacingRunTests: XCTestCase {
         defer { for view in [layout] + children { view.release() } }
         layout.setItems(children.map { child in (child, { LayoutValues() }) })
 
-        layout.setPlacement(HostPlacementRun(placements: [2, 0, 1].map { rank in
+        layout.setPlacement(HostPlacements(places: [2, 0, 1].map { rank in
             HostPlacement(
                 bounds: Rect(x: 0, y: 0, width: 10, height: 10), translationX: 0, translationY: 0, rotation: 0,
                 scaleX: 1, scaleY: 1, opacity: 1, zIndex: rank, shade: 0)
@@ -82,7 +82,7 @@ final class WebPlacingRunTests: XCTestCase {
         defer { for view in [layout, card] { view.release() } }
         layout.setItems([(card, { LayoutValues() })])
 
-        layout.setPlacement(HostPlacementRun(placements: [
+        layout.setPlacement(HostPlacements(places: [
             HostPlacement(
                 bounds: Rect(x: 30, y: 40, width: 100, height: 140), translationX: 0, translationY: 0, rotation: 0,
                 scaleX: 1, scaleY: 1, opacity: 1, zIndex: 0, shade: 0),
@@ -101,8 +101,8 @@ final class WebPlacingRunTests: XCTestCase {
         let card = WebLayoutView(arrangement: .single)
         defer { for view in [layout, card] { view.release() } }
         layout.setItems([(card, { LayoutValues() })])
-        func run(_ direction: LayoutDirection) -> HostPlacementRun {
-            HostPlacementRun(placements: [
+        func run(_ direction: LayoutDirection) -> HostPlacements {
+            HostPlacements(places: [
                 HostPlacement(
                     bounds: Rect(x: 30, y: 40, width: 100, height: 140), translationX: 0, translationY: 0, rotation: 0,
                     scaleX: 1, scaleY: 1, opacity: 1, zIndex: 0, shade: 0),

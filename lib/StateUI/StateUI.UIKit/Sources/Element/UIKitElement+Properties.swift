@@ -77,7 +77,7 @@ extension UIKitElement {
                 picture.onSized = { [weak self] in self?.invalidateMeasurements() }
             }
             if let layers = view as? UIKitZStackView {
-                layers.placement = element.placement
+                layers.placements = element.placements
                 layers.programSize = element.programSize
                 if layers.onLaidOut == nil, element.type == .motionLayout {
                     layers.placementInRoom = element.placementInRoom

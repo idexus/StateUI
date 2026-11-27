@@ -12,13 +12,13 @@ import UIKit
 @MainActor
 final class UIKitZStackView: UIKitLayoutView {
     /// The placement a state drives, one per child; nil while each child stands in its own area.
-    var placement: HostPlacementRun? {
+    var placements: HostPlacements? {
         didSet {
-            guard placement != oldValue else { return }
+            guard placements != oldValue else { return }
             orderChildren()
             guard !takingRun else { return }
             // A run moving on stands its children at once in the room it last stood them in: nothing around is measured.
-            if let run = placement, !run.placements.isEmpty, oldValue?.placements.isEmpty == false,
+            if let run = placements, !run.places.isEmpty, oldValue?.places.isEmpty == false,
                let room = runRoom {
                 apply(run, in: room)
             } else {
@@ -34,7 +34,7 @@ final class UIKitZStackView: UIKitLayoutView {
     /// The run a motion layout's program stands its children by in a room, asked in the pass that lays out a child
     /// it has shown no place for (`MountedElement.placementInRoom`).
     /// Design: docs/design/host/layout.md#placed-from-the-first-pass
-    var placementInRoom: (@MainActor (LayoutSize) -> HostPlacementRun?)?
+    var placementInRoom: (@MainActor (LayoutSize) -> HostPlacements?)?
     private var takingRun = false
 
     /// The room inside the ZStack's own edge.
@@ -63,12 +63,12 @@ final class UIKitZStackView: UIKitLayoutView {
 
     override func arrange(in bounds: Rect) {
         defer { onLaidOut?() }
-        if let asked = placementInRoom?(LayoutSize(width: bounds.width, height: bounds.height)), asked != placement {
+        if let asked = placementInRoom?(LayoutSize(width: bounds.width, height: bounds.height)), asked != placements {
             takingRun = true
-            placement = asked
+            placements = asked
             takingRun = false
         }
-        if let run = placement, !run.placements.isEmpty {
+        if let run = placements, !run.places.isEmpty {
             runRoom = bounds
             return apply(run, in: bounds)
         }
@@ -85,19 +85,19 @@ final class UIKitZStackView: UIKitLayoutView {
     /// The children back to front as the run ranks them, or in their order without one: a touch reaches the front
     /// one first.
     override func orderChildren() {
-        standInDrawingOrder(placedBy: placement?.placements ?? [])
+        standInDrawingOrder(placedBy: placements?.places ?? [])
     }
 
     /// Stands each child where the run says, drawn as it says.
-    private func apply(_ run: HostPlacementRun, in room: Rect) {
-        let placements = run.placements
-        let count = min(items.count, placements.count)
+    private func apply(_ placements: HostPlacements, in room: Rect) {
+        let places = placements.places
+        let count = min(items.count, places.count)
         for index in 0..<count {
-            let placement = placements[index]
+            let placement = places[index]
             let item = items[index]
-            item.drawing?.placement = run.drawing(of: index)
+            item.drawing?.placement = placements.drawing(of: index)
             item.drawing?.placedOpacity = placement.drawnOpacity
-            item.placed?.placedFrame = run.place(of: index, in: room)
+            item.placed?.placedFrame = placements.place(of: index, in: room)
             (item.view as? UIKitGridView)?.setShadeOpacity(placement.drawnShade)
         }
         for item in items[count...] {

@@ -119,8 +119,8 @@ final class GTKLayoutMotionTests: XCTestCase {
             let open = State(wrappedValue: true)
             let host = GTKRenderer.running(clock: clock) { SaidPage(open: open) }
             host.layOut()
-            let said = try XCTUnwrap(host.view(id: .manual("said")))
-            let stack = try XCTUnwrap(host.view(id: .manual("stack")))
+            let said = try XCTUnwrap(host.view(id: .named("said")))
+            let stack = try XCTUnwrap(host.view(id: .named("stack")))
             let line = gtk_widget_get_height(said.widget)
 
             open.wrappedValue = false
@@ -141,10 +141,10 @@ final class GTKLayoutMotionTests: XCTestCase {
 
     /// A vertical stack of 100 x 40 labels in `order`, traveling on a 200 ms linear law; `hidden` fade out in 100 ms.
     private static func stack(_ order: [String], hidden: Set<String> = []) -> HostPatch {
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         stack.children = .arranged(order.map { name in
-            var row = HostPatch(id: .manual(name), type: .text)
+            var row = HostPatch(id: .named(name), type: .text)
             row.properties = [
                 .text: .string(name), VisualElementContract.width.token: .number(100),
                 VisualElementContract.height.token: .number(40),
@@ -161,7 +161,7 @@ final class GTKLayoutMotionTests: XCTestCase {
             let clock = TestClock()
             let host = GTKRenderer.bare(clock: clock)
             host.apply(Self.stack(["a", "b"]))
-            let moved = try XCTUnwrap(host.view(id: .manual("b")))
+            let moved = try XCTUnwrap(host.view(id: .named("b")))
             host.layOut()
             XCTAssertEqual(moved.frame.y, 40, "the first arrangement is an arrival")
 
@@ -189,7 +189,7 @@ final class GTKLayoutMotionTests: XCTestCase {
 
             host.apply(Self.stack(["a", "b"]))
             host.layOut()
-            let joined = try XCTUnwrap(host.view(id: .manual("b")))
+            let joined = try XCTUnwrap(host.view(id: .named("b")))
             XCTAssertEqual(joined.drawnOpacity, 0, accuracy: GTKView.opacityStep)
 
             clock.now = 100
@@ -212,10 +212,10 @@ final class GTKLayoutMotionTests: XCTestCase {
             let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
             let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             func rows(_ order: [String]) -> HostPatch {
-                var stack = HostPatch(id: .manual("stack"), type: .vStack)
+                var stack = HostPatch(id: .named("stack"), type: .vStack)
                 stack.motion = law
                 stack.children = .arranged(order.map { name in
-                    var row = HostPatch(id: .manual(name), type: .text)
+                    var row = HostPatch(id: .named(name), type: .text)
                     row.properties = [
                         .text: .string(name), VisualElementContract.width.token: .number(100),
                         VisualElementContract.height.token: .number(40),
@@ -228,9 +228,9 @@ final class GTKLayoutMotionTests: XCTestCase {
             }
             host.apply(rows(["a", "b", "c"]))
             host.layOut()
-            let layout = try XCTUnwrap(host.view(id: .manual("stack")) as? GTKLayoutView)
-            let gone = try XCTUnwrap(host.view(id: .manual("b")))
-            let below = try XCTUnwrap(host.view(id: .manual("c")))
+            let layout = try XCTUnwrap(host.view(id: .named("stack")) as? GTKLayoutView)
+            let gone = try XCTUnwrap(host.view(id: .named("b")))
+            let below = try XCTUnwrap(host.view(id: .named("c")))
             XCTAssertEqual(below.frame.y, 80)
 
             host.apply(rows(["a", "c"]))
@@ -262,7 +262,7 @@ final class GTKLayoutMotionTests: XCTestCase {
             host.apply(Self.stack(["b", "a"]))
             host.layOut()
 
-            XCTAssertEqual(try XCTUnwrap(host.view(id: .manual("b"))).frame.y, 0)
+            XCTAssertEqual(try XCTUnwrap(host.view(id: .named("b"))).frame.y, 0)
             XCTAssertFalse(host.runtime.animator.isMoving)
         }
     }
@@ -273,8 +273,8 @@ final class GTKLayoutMotionTests: XCTestCase {
             let clock = TestClock()
             let host = GTKRenderer.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
-            let first = try XCTUnwrap(host.view(id: .manual("first")))
-            let second = try XCTUnwrap(host.view(id: .manual("second")))
+            let first = try XCTUnwrap(host.view(id: .named("first")))
+            let second = try XCTUnwrap(host.view(id: .named("second")))
             host.layOut()
             XCTAssertEqual(second.frame.y, 40)
 
@@ -308,7 +308,7 @@ final class GTKLayoutMotionTests: XCTestCase {
             let clock = TestClock()
             let host = GTKRenderer.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
-            let first = try XCTUnwrap(host.view(id: .manual("first")))
+            let first = try XCTUnwrap(host.view(id: .named("first")))
             host.layOut()
 
             host.apply(Self.stack(["first", "second"], hidden: ["first"]))

@@ -94,7 +94,7 @@ final class PageBarTests: XCTestCase {
         XCTAssertEqual(toolbar.props["position"], .enumeration(2), "ToolbarPosition.overflow")
         XCTAssertEqual(toolbar.props["hidesWithSidebar"], .bool(true))
         XCTAssertNil(toolbar.props["part"], "unsaid: its declarer's")
-        XCTAssertEqual(toolbar.children.map { $0.id }, [.manual("save"), .manual("delete")])
+        XCTAssertEqual(toolbar.children.map { $0.id }, [.named("save"), .named("delete")])
         XCTAssertEqual(toolbar.children[0].props["text"], .string("Save"))
         XCTAssertEqual(toolbar.props["isEnabled"], .bool(false), "the group's, its items out of reach with it")
         XCTAssertNotNil(toolbar.children[0].events?["clicked"])
@@ -104,7 +104,7 @@ final class PageBarTests: XCTestCase {
         XCTAssertEqual(undo.props["position"], .enumeration(1), "ToolbarPosition.start")
         XCTAssertEqual(undo.props["ToolbarGroup.order"], .number(1))
         XCTAssertEqual(undo.props["hidesWithSidebar"], .bool(true))
-        XCTAssertEqual(undo.children.map { $0.id }, [.manual("undo")])
+        XCTAssertEqual(undo.children.map { $0.id }, [.named("undo")])
         XCTAssertNil(undo.children[0].props["position"], "the item says nothing of where it stands")
 
         let ruler = try XCTUnwrap(label.children[2].children.first)
@@ -237,7 +237,7 @@ final class PageBarTests: XCTestCase {
 
         let grown = differ.reconcile(first.node, with: view(true, true))
         XCTAssertEqual(grown.node.children.last?.id, before, "the same group after a child came before it")
-        XCTAssertEqual(grown.node.children.last?.children.first?.id, .manual("save"))
+        XCTAssertEqual(grown.node.children.last?.children.first?.id, .named("save"))
 
         let gone = differ.reconcile(grown.node, with: view(true, false))
         XCTAssertFalse(gone.node.children.contains { $0.type == "ToolbarGroup" })

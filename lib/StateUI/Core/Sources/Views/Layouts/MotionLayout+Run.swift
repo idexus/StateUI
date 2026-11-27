@@ -55,10 +55,10 @@ extension MotionLayout {
 
         let mask: Node?
         let path: KeyPath<Items.Element, ID>
-        let activated: [ValueHandler<ID>]
+        let activated: [GatedValueHandler<ID>]
         let named: ((Parameters) -> Void)?
-        let dragged: [ValueHandler<ItemDrag<ID>>]
-        let dismissals: [ValueHandler<ID>]
+        let dragged: [GatedValueHandler<ItemDrag<ID>>]
+        let dismissals: [GatedValueHandler<ID>]
 
         /// The state the parameters stand in; none for a layout placed by no parameters.
         let parameters: Binding<Parameters>?
@@ -83,7 +83,7 @@ extension MotionLayout {
         let rebuilt: @MainActor (Int) -> Void
 
         /// What is told once the run comes to rest.
-        let settled: [ValueHandler<Parameters>]
+        let settled: [GatedValueHandler<Parameters>]
 
         /// The layout's own size in a room offered, at given parameters, where it says one.
         let sized: (@MainActor (Double?, Double?, Parameters) -> LayoutSize)?

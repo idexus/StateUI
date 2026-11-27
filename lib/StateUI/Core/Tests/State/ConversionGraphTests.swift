@@ -168,7 +168,7 @@ final class ConversionGraphTests: XCTestCase {
         shown.wrappedValue = 70
         XCTAssertEqual(shown.wrappedValue, 50, "nothing was written")
         XCTAssertEqual(source.wrappedValue, 0.5)
-        XCTAssertTrue(Said.shared.said("derived with no way back"))
+        XCTAssertTrue(SaidOnce.shared.said("derived with no way back"))
         XCTAssertEqual(try XCTUnwrap(shown.motionChannel).move(to: 70).resultSoFar, .notStarted(.readOnlyDerived))
 
         dragged(Renderer.shared.number(for: try XCTUnwrap(shown.storage.image)), to: 70)
@@ -190,7 +190,7 @@ final class ConversionGraphTests: XCTestCase {
         shown.wrappedValue = 47
         XCTAssertEqual(steps.wrappedValue, 4, "47 would come back as 50: refused whole")
         XCTAssertEqual(shown.wrappedValue, 40)
-        XCTAssertTrue(Said.shared.said("must be what its sources make of it"))
+        XCTAssertTrue(SaidOnce.shared.said("must be what its sources make of it"))
     }
 
     /// A MOVE OF A RESULT IS THE WAY BACK FIRST, THEN ONE MOVEMENT OF ITS OWN CHANNEL, under the motion it was
@@ -229,7 +229,7 @@ final class ConversionGraphTests: XCTestCase {
             .convert({ $0 + $1 }, back: { ($0, 0) })
         conflicting.wrappedValue = 8
         XCTAssertEqual(side.wrappedValue, 3, "two values for one state: nothing written")
-        XCTAssertTrue(Said.shared.said("one state for two values at once"))
+        XCTAssertTrue(SaidOnce.shared.said("one state for two values at once"))
         XCTAssertEqual(other.wrappedValue, 5)
     }
 
@@ -264,7 +264,7 @@ final class ConversionGraphTests: XCTestCase {
         XCTAssertEqual(second.wrappedValue, 2)
         XCTAssertEqual(first.storage.stamp, stamp, "and nothing following it is woken")
         XCTAssertEqual(first.storage.targetRevision, revision)
-        XCTAssertTrue(Said.shared.said("the second takes no more than 5"))
+        XCTAssertTrue(SaidOnce.shared.said("the second takes no more than 5"))
     }
 
     /// THE ARITHMETIC WRITES NOTHING: a state written inside a conversion is refused and said, and the conversion
@@ -279,7 +279,7 @@ final class ConversionGraphTests: XCTestCase {
 
         XCTAssertEqual(shown.wrappedValue, 2)
         XCTAssertEqual(touched.wrappedValue, 0, "the write was refused")
-        XCTAssertTrue(Said.shared.said("written inside a conversion's arithmetic"))
+        XCTAssertTrue(SaidOnce.shared.said("written inside a conversion's arithmetic"))
     }
 
     /// AN ELEMENT GONE TAKES ITS CONVERSION OUT OF THE GRAPH: nothing is worked out for a result nobody wears.

@@ -12,23 +12,23 @@ final class MenuChoiceTests: XCTestCase {
     func testAnEntryChosenTurnsTheOtherWayFromHowItStands() throws {
         let runtime = HostRuntime.still()
         func entry(_ id: String, _ type: NodeType, on: Bool?) -> HostPatch {
-            var entry = HostPatch(id: .manual(id), type: type)
+            var entry = HostPatch(id: .named(id), type: type)
             if let on { entry.properties = [.isOn: .bool(on)] }
             return entry
         }
-        var menu = HostPatch(id: .manual("menu"), type: .contextMenu)
+        var menu = HostPatch(id: .named("menu"), type: .contextMenu)
         menu.children = .arranged([
             entry("checked", .menuToggle, on: true), entry("unchecked", .menuToggle, on: false),
             entry("plain", .menuItem, on: nil),
         ])
-        var root = HostPatch(id: .manual("root"), type: .text)
+        var root = HostPatch(id: .named("root"), type: .text)
         root.children = .arranged([menu])
         runtime.tree.apply(root, complete: true)
-        let entries = try XCTUnwrap(runtime.tree.root?.first(id: .manual("menu")))
+        let entries = try XCTUnwrap(runtime.tree.root?.first(id: .named("menu")))
 
-        XCTAssertEqual(entries.first(id: .manual("checked"))?.turnsWhenChosen, false)
-        XCTAssertEqual(entries.first(id: .manual("unchecked"))?.turnsWhenChosen, true)
-        XCTAssertNil(entries.first(id: .manual("plain"))?.turnsWhenChosen, "an entry that acts is clicked")
+        XCTAssertEqual(entries.first(id: .named("checked"))?.turnsWhenChosen, false)
+        XCTAssertEqual(entries.first(id: .named("unchecked"))?.turnsWhenChosen, true)
+        XCTAssertNil(entries.first(id: .named("plain"))?.turnsWhenChosen, "an entry that acts is clicked")
         XCTAssertEqual(MenuEntry.entries(of: entries).map(\.isOn), [true, false, nil])
     }
 
@@ -37,20 +37,20 @@ final class MenuChoiceTests: XCTestCase {
     func testABarsSettingTurnsAndShowsItsOnPictureWhileOn() throws {
         let runtime = HostRuntime.still()
         func toggle(_ id: String, on: Bool, onIcon: Bool) -> HostPatch {
-            var toggle = HostPatch(id: .manual(id), type: .toolbarToggle)
+            var toggle = HostPatch(id: .named(id), type: .toolbarToggle)
             toggle.properties = [.isOn: .bool(on), .icon: .string("off.png")]
             if onIcon { toggle.properties[.onIcon] = .string("on.png") }
             return toggle
         }
-        var group = HostPatch(id: .manual("group"), type: .toolbarGroup)
+        var group = HostPatch(id: .named("group"), type: .toolbarGroup)
         group.children = .arranged([
             toggle("on", on: true, onIcon: true), toggle("off", on: false, onIcon: true),
             toggle("plain", on: true, onIcon: false),
         ])
-        var root = HostPatch(id: .manual("root"), type: .page)
+        var root = HostPatch(id: .named("root"), type: .page)
         root.children = .arranged([group])
         runtime.tree.apply(root, complete: true)
-        let items = try XCTUnwrap(runtime.tree.root?.first(id: .manual("group"))).children
+        let items = try XCTUnwrap(runtime.tree.root?.first(id: .named("group"))).children
 
         XCTAssertEqual(items.map(\.turnsWhenChosen), [false, true, false])
         XCTAssertEqual(items.map { MenuEntry.entry(of: $0).icon }, [.file("on.png"), .file("off.png"), .file("off.png")])
@@ -61,17 +61,17 @@ final class MenuChoiceTests: XCTestCase {
     /// none.
     func testAnEntryCarriesItsItemsShortcut() throws {
         let runtime = HostRuntime.still()
-        var save = HostPatch(id: .manual("save"), type: .menuItem)
+        var save = HostPatch(id: .named("save"), type: .menuItem)
         save.properties = [.keyboardShortcut: KeyboardShortcut("s", modifiers: [.primary, .shift]).propValue]
-        var menu = HostPatch(id: .manual("menu"), type: .contextMenu)
+        var menu = HostPatch(id: .named("menu"), type: .contextMenu)
         menu.children = .arranged([
-            save, HostPatch(id: .manual("plain"), type: .menuItem),
-            HostPatch(id: .manual("line"), type: .menuSeparator),
+            save, HostPatch(id: .named("plain"), type: .menuItem),
+            HostPatch(id: .named("line"), type: .menuSeparator),
         ])
-        var root = HostPatch(id: .manual("root"), type: .text)
+        var root = HostPatch(id: .named("root"), type: .text)
         root.children = .arranged([menu])
         runtime.tree.apply(root, complete: true)
-        let entries = try XCTUnwrap(runtime.tree.root?.first(id: .manual("menu")))
+        let entries = try XCTUnwrap(runtime.tree.root?.first(id: .named("menu")))
 
         XCTAssertEqual(
             MenuEntry.entries(of: entries).map(\.keyboardShortcut),
@@ -83,14 +83,14 @@ final class MenuChoiceTests: XCTestCase {
     func testWhatAnEntrySaysIsAllItShowsAndTheElementItAnswers() throws {
         let runtime = HostRuntime.still()
         func tree(_ properties: [Prop: HostValue], id: String = "save") -> [MenuEntry.Said] {
-            var save = HostPatch(id: .manual(id), type: .menuItem)
+            var save = HostPatch(id: .named(id), type: .menuItem)
             save.properties = [.text: .string("Save")].merging(properties) { $1 }
-            var menu = HostPatch(id: .manual("menu"), type: .contextMenu)
+            var menu = HostPatch(id: .named("menu"), type: .contextMenu)
             menu.children = .arranged([save])
-            var root = HostPatch(id: .manual("root"), type: .text)
+            var root = HostPatch(id: .named("root"), type: .text)
             root.children = .arranged([menu])
             runtime.tree.apply(root, complete: true)
-            return MenuEntry.entries(of: runtime.tree.root!.first(id: .manual("menu"))!).map(\.said)
+            return MenuEntry.entries(of: runtime.tree.root!.first(id: .named("menu"))!).map(\.said)
         }
         let plain = tree([:])
 

@@ -12,25 +12,25 @@ final class OpenScenes {
 
     /// The scenes standing, in the order they opened - a state the root reads, so a scene opening or ending builds
     /// the application again and no scene that stays.
-    @State var list: [SceneRecord] = [OpenScenes.launch()]
+    @State var list: [OpenScene] = [OpenScenes.launch()]
 
     /// The number the next scene gets.
     private var next = 2
 
     /// The window launch opens, while it waits for the platform's first window.
-    private var waiting: (record: SceneRecord, key: String)?
+    private var waiting: (scene: OpenScene, key: String)?
 
     /// The scene being built now, while the differ is inside one - what a `@State(sceneKey:)` made during the build
     /// claims from.
-    var building: SceneRecord?
+    var building: OpenScene?
 
     private init() {
         waiting = (list[0], list[0].windows[0].key)
     }
 
     /// The scene launch opens, with its one window, settled once the application is made.
-    private static func launch() -> SceneRecord {
-        SceneRecord(id: "1", declaration: 0, windows: [OpenedWindow(type: nil, serial: 1, value: nil, text: nil)])
+    private static func launch() -> OpenScene {
+        OpenScene(id: "1", declaration: 0, windows: [OpenWindow(kind: nil, serial: 1, value: nil, text: nil)])
     }
 
     /// Starts again with the scene launch opens, waiting for the platform's first window - what an application is
@@ -55,17 +55,17 @@ final class OpenScenes {
         }
 
         record.declaration = index
-        record.settle(OpenedWindow(type: opening.type, serial: 1, value: nil, text: nil))
+        record.settle(OpenWindow(kind: opening.type, serial: 1, value: nil, text: nil))
         waiting = (record, record.windows[0].key)
     }
 
     /// The scene with a number, if it stands - read off the storage, so no build that asks becomes the list's reader.
     /// The scene whose key in the tree is `key`; nil for a key no scene has.
-    func record(key: String) -> SceneRecord? {
-        OwnKey.sceneNumber(of: key).flatMap(record(id:))
+    func record(key: String) -> OpenScene? {
+        StructuralKey.sceneNumber(of: key).flatMap(record(id:))
     }
 
-    func record(id: String) -> SceneRecord? {
+    func record(id: String) -> OpenScene? {
         _list.storage.value.first { $0.id == id }
     }
 
@@ -93,21 +93,21 @@ final class OpenScenes {
     }
 
     /// Whether `record`'s scene declares windows of `type`.
-    func declares(_ type: KeyName, in record: SceneRecord) -> Bool {
-        scenes.map { $0.windows[record.declaration].declaration(of: type) != nil } ?? false
+    func declares(_ type: KeyName, in scene: OpenScene) -> Bool {
+        scenes.map { $0.windows[scene.declaration].declaration(of: type) != nil } ?? false
     }
 
     /// The scene of declaration `index` standing now.
-    private func standing(_ index: Int) -> SceneRecord? {
+    private func standing(_ index: Int) -> OpenScene? {
         _list.storage.value.first { $0.declaration == index }
     }
 
     /// The scene of declaration `index`: the one standing, or a new one, its kept `values` landing before its first
     /// build.
-    private func scene(_ index: Int, restoring values: [String: PropValue]) -> SceneRecord {
+    private func scene(_ index: Int, restoring values: [String: PropValue]) -> OpenScene {
         if let standing = standing(index) { return standing }
 
-        let record = SceneRecord(id: "\(next)", declaration: index)
+        let record = OpenScene(id: "\(next)", declaration: index)
         next += 1
         record.restore(values)
         list.append(record)
@@ -211,19 +211,19 @@ final class OpenScenes {
     }
 
     /// A scene has ended: its last window went, or its session closed it.
-    func ended(_ record: SceneRecord) {
-        if waiting?.record === record { waiting = nil }
-        list.removeAll { $0 === record }
-        Inspector.ended(record)
+    func ended(_ scene: OpenScene) {
+        if waiting?.scene === scene { waiting = nil }
+        list.removeAll { $0 === scene }
+        Inspector.ended(scene)
     }
 
     // MARK: - What the scenes keep
 
     /// Every key the scenes standing have waiting, as the acts that keep them.
-    func takeSaves() -> [ActCall] {
+    func takeSaves() -> [HostActCall] {
         _list.storage.value.flatMap { record in
             record.takeWaiting().map {
-                ActCall(ApplicationContract.persistSceneValue, Name(record.id), Name($0.name), $0.value)
+                HostActCall(ApplicationContract.persistSceneValue, Name(record.id), Name($0.name), $0.value)
             }
         }
     }
@@ -238,9 +238,9 @@ final class OpenScenes {
         // One scene value per scene: a scene's `@State` boxes are its value's own.
         Node(
             contract: ApplicationContract.self,
-            children: list.map { record in
+            children: list.map { openScene in
                 let scenes = Scenes.of(application.body)
-                return SceneElement(record: record, scene: scenes.declared[record.declaration]).node
+                return SceneElement(openScene: openScene, scene: scenes.declared[openScene.declaration]).node
             })
     }
 }

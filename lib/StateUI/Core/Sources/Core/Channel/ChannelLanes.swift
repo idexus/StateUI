@@ -110,9 +110,9 @@ enum ChannelLaneGroup {
     case stopped
 }
 
-extension ChannelLanes: ThemeWearing {
+extension ChannelLanes: ThemedValue {
     /// Whether the value it carries turns with the theme - an animated color pair.
-    var wearsTheTheme: Bool { (value as? any ThemeWearing)?.wearsTheTheme ?? false }
+    var wearsTheTheme: Bool { (value as? any ThemedValue)?.wearsTheTheme ?? false }
 
     /// Every lane, the values laid in `theme`.
     func carried(wearing theme: ThemeInForce) -> CarriedForm {

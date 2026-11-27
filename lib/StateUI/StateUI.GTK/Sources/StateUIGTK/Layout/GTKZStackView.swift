@@ -9,15 +9,15 @@
 @MainActor
 final class GTKZStackView: GTKTravelingLayout {
     /// The placement a state drives, one per child; nil while each child stands in its own area.
-    var placement: HostPlacementRun? {
+    var placements: HostPlacements? {
         didSet {
-            guard placement != oldValue else { return }
+            guard placements != oldValue else { return }
             holdChildren()
             guard !takingRun else { return }
 
             // A run moving on asks only for an allocation in the room it last stood its children in: nothing around
             // is measured.
-            if let run = placement, !run.placements.isEmpty, oldValue?.placements.isEmpty == false,
+            if let run = placements, !run.places.isEmpty, oldValue?.places.isEmpty == false,
                let room = runRoom {
                 apply(run, in: room)
             } else {
@@ -32,7 +32,7 @@ final class GTKZStackView: GTKTravelingLayout {
     /// The run a motion layout's program stands its children by in a room, asked in the pass that lays out a child
     /// it has shown no place for (`MountedElement.placementInRoom`).
     /// Design: docs/design/host/layout.md#placed-from-the-first-pass
-    var placementInRoom: (@MainActor (LayoutSize) -> HostPlacementRun?)?
+    var placementInRoom: (@MainActor (LayoutSize) -> HostPlacements?)?
     private var takingRun = false
 
     /// The room inside the ZStack's own edge.
@@ -52,7 +52,7 @@ final class GTKZStackView: GTKTravelingLayout {
     var onLaidOut: (@MainActor () -> Void)?
 
     /// A ZStack's children are ranked by its run, where it runs one.
-    override var rankedBy: [HostPlacement] { placement?.placements ?? [] }
+    override var rankedBy: [HostPlacement] { placements?.places ?? [] }
 
     override func contentSize(width: Double?) -> LayoutSize {
         ZStackArithmetic.size(of: items, padding: padding, width: width, motionLayout: motionLayout, program: programSize)
@@ -60,12 +60,12 @@ final class GTKZStackView: GTKTravelingLayout {
 
     override func arrange(in bounds: Rect) {
         defer { onLaidOut?() }
-        if let asked = placementInRoom?(LayoutSize(width: bounds.width, height: bounds.height)), asked != placement {
+        if let asked = placementInRoom?(LayoutSize(width: bounds.width, height: bounds.height)), asked != placements {
             takingRun = true
-            placement = asked
+            placements = asked
             takingRun = false
         }
-        if let run = placement, !run.placements.isEmpty {
+        if let run = placements, !run.places.isEmpty {
             runRoom = bounds
             return apply(run, in: bounds)
         }
@@ -81,14 +81,14 @@ final class GTKZStackView: GTKTravelingLayout {
 
     /// Stands each child where the run says, drawn as it says: at once inside an allocation, and between them in
     /// the allocation each place asks for.
-    private func apply(_ run: HostPlacementRun, in room: Rect) {
-        let placements = run.placements
-        let count = min(items.count, placements.count)
+    private func apply(_ placements: HostPlacements, in room: Rect) {
+        let places = placements.places
+        let count = min(items.count, places.count)
         for index in 0..<count {
-            let placement = placements[index]
+            let placement = places[index]
             let view = items[index].view
-            view.setPlacedDrawing(run.drawing(of: index), opacity: placement.drawnOpacity)
-            view.layout(run.place(of: index, in: room))
+            view.setPlacedDrawing(placements.drawing(of: index), opacity: placement.drawnOpacity)
+            view.layout(placements.place(of: index, in: room))
             (view as? GTKGridView)?.setShadeOpacity(placement.drawnShade)
         }
         for item in items[count...] { item.view.setPlacedDrawing(nil, opacity: 1) }

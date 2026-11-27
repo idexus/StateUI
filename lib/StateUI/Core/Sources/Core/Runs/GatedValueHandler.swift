@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// A handler for an event that hands it a value, and its gate: what a composed control keeps for an element it makes.
-struct ValueHandler<Value> {
+struct GatedValueHandler<Value> {
     let run: ValueEventHandler<Value>
-    let gate: Gating
+    let gate: HandlerGate
 
-    init(run: @escaping ValueEventHandler<Value>, gate: Gating) {
+    init(run: @escaping ValueEventHandler<Value>, gate: HandlerGate) {
         self.run = run
         self.gate = gate
     }
@@ -18,7 +18,7 @@ struct ValueHandler<Value> {
     }
 
     /// The handler run with `value`, through the same gate.
-    @MainActor func given(_ value: Value) -> Handler {
-        Handler(run: { try await run(value) }, gate: gate)
+    @MainActor func given(_ value: Value) -> GatedHandler {
+        GatedHandler(run: { try await run(value) }, gate: gate)
     }
 }

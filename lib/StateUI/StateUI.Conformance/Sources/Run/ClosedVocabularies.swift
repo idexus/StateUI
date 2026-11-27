@@ -64,7 +64,7 @@
             if written > 0 { step.wrappedValue = written }
             driver.step()
             let said = { written < cases.count ? cases[written].said : "none" }
-            if tree.root?.first(id: .manual("specimen")) ?? tree.root?.first(type: NodeType(element)) == nil {
+            if tree.root?.first(id: .named("specimen")) ?? tree.root?.first(type: NodeType(element)) == nil {
                 untaken.append("\(element): \(said()): no specimen stood")
             }
             guard let lines = try? driver.logged(), lines.count > heard else { continue }
@@ -72,7 +72,7 @@
             heard = lines.count
         }
         do {
-            guard let after = tree.root?.first(id: .manual("after")) else { throw Session.Missing(id: "after") }
+            guard let after = tree.root?.first(id: .named("after")) else { throw Session.Missing(id: "after") }
             _ = try driver.place(of: after)
         } catch {
             untaken.append("\(element): the page no longer stands (\(error))")

@@ -122,7 +122,7 @@ final class BoardBench {
     var line: MountedElement? { runtime?.tree.root?.first(type: .rectangle) }
     var holder: MountedElement? { line?.parent }
     var row: MountedElement? { runtime?.tree.root?.first(type: .motionLayout) }
-    var dealt: [Double] { row?.placement?.placements.map(\.bounds.x) ?? [] }
+    var dealt: [Double] { row?.placements?.places.map(\.bounds.x) ?? [] }
 
     /// The hand over the line as the sessions hear it, and the frame after it.
     func hand(_ phase: GesturePhase, moved: Point = .zero, velocity: Point = .zero) {

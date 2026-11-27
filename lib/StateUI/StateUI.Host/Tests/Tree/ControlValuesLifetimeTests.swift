@@ -16,7 +16,7 @@ final class ControlValuesLifetimeTests: XCTestCase {
         registry.add(TextContract.self, create: { _ in Control() }) { control in
             control.applies(TextElementContract.text) { _, values in saved = ControlValues(values) }
         }
-        var text = HostPatch(id: .manual("text"), type: TextContract.nodeType)
+        var text = HostPatch(id: .named("text"), type: TextContract.nodeType)
         text.properties[TextElementContract.text.token] = .string("First")
         runtime.tree.apply(text, complete: true)
         weak let released = runtime.tree.root
@@ -30,7 +30,7 @@ final class ControlValuesLifetimeTests: XCTestCase {
         runtime.tree.apply(text, complete: false)
         XCTAssertEqual(saved?[TextElementContract.text], "Second")
 
-        runtime.tree.apply(HostPatch(id: .manual("replacement"), type: SpaceContract.nodeType), complete: true)
+        runtime.tree.apply(HostPatch(id: .named("replacement"), type: SpaceContract.nodeType), complete: true)
         XCTAssertNil(released, "values handed to a control must not retain a removed element")
         XCTAssertNil(saved?[TextElementContract.text])
         XCTAssertEqual(saved?.changed(TextElementContract.text), true)

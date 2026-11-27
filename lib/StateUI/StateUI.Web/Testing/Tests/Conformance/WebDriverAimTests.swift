@@ -28,7 +28,7 @@ final class WebDriverAimTests: XCTestCase {
         shows.wrappedValue = true
         var button: MountedElement?
         for _ in 0..<10 {
-            button = tree.root?.first(id: .manual("another"))
+            button = tree.root?.first(id: .named("another"))
             guard button == nil else { break }
             driver.step()
         }

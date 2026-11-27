@@ -6,7 +6,7 @@
 /// Design: docs/design/core/identity-and-diffing.md#an-identity-that-comes-back
 struct Departures {
     private struct Departed {
-        let identity: ElementIdentity
+        let identity: AuthoredIdentity
         let knownAs: ElementID
     }
 
@@ -17,7 +17,7 @@ struct Departures {
     private(set) var returned: [ElementID: ElementID] = [:]
 
     /// A child of `identity`, standing as `id`, left `holder`: it is known by the id it returned as, else its own.
-    mutating func left(_ id: ElementID, of identity: ElementIdentity, from holder: ElementID) {
+    mutating func left(_ id: ElementID, of identity: AuthoredIdentity, from holder: ElementID) {
         var list = departed[holder, default: []]
         list.removeAll { $0.identity == identity }
         list.append(Departed(identity: identity, knownAs: returned[id] ?? id))
@@ -26,7 +26,7 @@ struct Departures {
     }
 
     /// A child of `identity` is born under `holder` as `id`: it returns as the one of that identity that left it.
-    mutating func born(_ id: ElementID, of identity: ElementIdentity, under holder: ElementID) {
+    mutating func born(_ id: ElementID, of identity: AuthoredIdentity, under holder: ElementID) {
         guard let index = departed[holder]?.firstIndex(where: { $0.identity == identity }) else { return }
 
         returned[id] = departed[holder]?.remove(at: index).knownAs

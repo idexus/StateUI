@@ -68,7 +68,7 @@ public struct WindowGroup: Scene {
 
                 return Node.page(content(Binding(record.windowValue(opened, as: Value.self))))
             },
-            restore: { text in ValueText.read(Value.self, from: text).map(AnyHashable.init) })
+            restore: { text in JSONText.read(Value.self, from: text).map(AnyHashable.init) })
     }
 
     /// Offers an object to everything in its windows, resolved by type the way `.environment` on a view is.

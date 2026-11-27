@@ -15,33 +15,33 @@ final class HostRenderTests: XCTestCase {
     }
 
     func testAHostPatchCarriesTheWholeSparseChange() throws {
-        var child = HostPatch(id: .auto(8), type: .text)
+        var child = HostPatch(id: .numbered(8), type: .text)
         child.fresh = true
         child.properties[.text] = .string("Ready")
 
-        var patch = HostPatch(id: .manual("save"), type: .button)
+        var patch = HostPatch(id: .named("save"), type: .button)
         patch.replace = true
         patch.fresh = true
         patch.properties[.text] = .string("Save")
         patch.clearedProperties = [.margin]
-        patch.motion = HostLayoutMotion(
+        patch.layoutMotion = HostLayoutMotion(
             law: .spring(response: .milliseconds(240), damping: 0.8),
             lanes: [.x, .height])
-        patch.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(120), curve: .linear))
+        patch.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(120), curve: .linear))
         patch.driven = .replace([
             .opacity: HostStateAttachment(state: 17, direction: .inOut, door: .animated, laneKind: .number),
         ])
         patch.events = .replace([.clicked: 23])
         patch.children = .arranged([child])
 
-        XCTAssertEqual(patch.id, .manual("save"))
+        XCTAssertEqual(patch.id, .named("save"))
         XCTAssertEqual(patch.type, .button)
         XCTAssertTrue(patch.replace)
         XCTAssertEqual(patch.properties[.text], .string("Save"))
         XCTAssertEqual(patch.clearedProperties, [.margin])
-        XCTAssertEqual(patch.motion?.law.kind, .spring(milliseconds: 240, damping: 0.8))
-        XCTAssertEqual(patch.motion?.lanes, [.x, .height])
-        XCTAssertEqual(patch.transitions[.opacity]?.law.milliseconds, 120)
+        XCTAssertEqual(patch.layoutMotion?.law.kind, .spring(milliseconds: 240, damping: 0.8))
+        XCTAssertEqual(patch.layoutMotion?.lanes, [.x, .height])
+        XCTAssertEqual(patch.describedMotions[.opacity]?.law.milliseconds, 120)
 
         guard case .replace(let driven, _)? = patch.driven else {
             return XCTFail("expected a complete driven-state replacement")
@@ -59,13 +59,13 @@ final class HostRenderTests: XCTestCase {
             return XCTFail("expected a complete child arrangement")
         }
         let carriedChild = try XCTUnwrap(children.first)
-        XCTAssertEqual(carriedChild.id, .auto(8))
+        XCTAssertEqual(carriedChild.id, .numbered(8))
         XCTAssertEqual(carriedChild.type, .text)
         XCTAssertEqual(carriedChild.properties[.text], .string("Ready"))
     }
 
     func testAHostPatchDistinguishesUnchangedFromEmptyReplacements() {
-        let unchanged = HostPatch(id: .auto(1), type: .button)
+        let unchanged = HostPatch(id: .numbered(1), type: .button)
 
         XCTAssertNil(unchanged.driven)
         XCTAssertNil(unchanged.events)
@@ -73,7 +73,7 @@ final class HostRenderTests: XCTestCase {
             return XCTFail("an absent child field must mean unchanged")
         }
 
-        var cleared = HostPatch(id: .auto(1), type: .button)
+        var cleared = HostPatch(id: .numbered(1), type: .button)
         cleared.driven = .replace([:])
         cleared.events = .replace([:])
         cleared.children = .arranged([])
@@ -93,13 +93,13 @@ final class HostRenderTests: XCTestCase {
         }
         XCTAssertTrue(children.isEmpty)
 
-        var sparse = HostPatch(id: .auto(1), type: .button)
-        sparse.children = .changed([HostPatch(id: .auto(2), type: .text)])
+        var sparse = HostPatch(id: .numbered(1), type: .button)
+        sparse.children = .changed([HostPatch(id: .numbered(2), type: .text)])
 
         guard case .changed(let changed) = sparse.children else {
             return XCTFail("expected only the changed descendant")
         }
-        XCTAssertEqual(changed.map(\.id), [.auto(2)])
+        XCTAssertEqual(changed.map(\.id), [.numbered(2)])
     }
 
     /// A PATCH SAYING ANY ONE THING IS SENT: its parent leaves out only a patch that names its element and says
@@ -117,7 +117,7 @@ final class HostRenderTests: XCTestCase {
             "children": { $0.children = .arranged([]) },
         ]
         for (field, say) in saying.sorted(by: { $0.key < $1.key }) {
-            var patch = HostPatch(id: .auto(1), type: .button)
+            var patch = HostPatch(id: .numbered(1), type: .button)
             say(&patch)
             XCTAssertFalse(patch.isEmpty, "a patch saying only its \(field) was left out")
         }
@@ -125,7 +125,7 @@ final class HostRenderTests: XCTestCase {
         // Told too, with values a test cannot make bare; the rest name the element or ride with its properties.
         let toldElsewhere: Set = ["menuKey", "motion"]
         let naming: Set = ["id", "type", "fresh", "transitions"]
-        let fields = Set(Mirror(reflecting: HostPatch(id: .auto(1), type: .button)).children.compactMap(\.label))
+        let fields = Set(Mirror(reflecting: HostPatch(id: .numbered(1), type: .button)).children.compactMap(\.label))
         XCTAssertEqual(fields, Set(saying.keys).union(toldElsewhere).union(naming))
     }
 

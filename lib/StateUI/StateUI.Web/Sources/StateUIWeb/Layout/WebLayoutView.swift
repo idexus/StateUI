@@ -60,12 +60,12 @@ class WebLayoutView: WebDOMView {
     private var padding = Insets(0)
 
     /// A ZStack's placing run; nil while each child stands in its own area.
-    private var placement: HostPlacementRun?
+    private var placements: HostPlacements?
 
     /// The run a motion layout's program stands its children by in a room, asked as the browser first lays it out
     /// (`MountedElement.placementInRoom`).
     /// Design: docs/design/host/layout.md#placed-from-the-first-pass
-    var placementInRoom: (@MainActor (LayoutSize) -> HostPlacementRun?)?
+    var placementInRoom: (@MainActor (LayoutSize) -> HostPlacements?)?
 
     /// The ways the layout scrolls its child, which there is no larger than its room.
     var scrolls = (across: false, down: false) {
@@ -155,9 +155,9 @@ class WebLayoutView: WebDOMView {
     }
 
     /// Where a ZStack's placing run puts its children; nil to stand each in its own area.
-    func setPlacement(_ run: HostPlacementRun?) {
-        guard run != placement else { return }
-        placement = run
+    func setPlacement(_ placements: HostPlacements?) {
+        guard placements != self.placements else { return }
+        self.placements = placements
         placeAll()
     }
 
@@ -198,7 +198,7 @@ class WebLayoutView: WebDOMView {
     var travels: Bool {
         switch arrangement {
         case .stack, .grid: true
-        case .layers: placement?.placements.isEmpty ?? true
+        case .layers: placements?.places.isEmpty ?? true
         case .single: false
         }
     }
@@ -213,10 +213,10 @@ class WebLayoutView: WebDOMView {
 
     private func placeAll() {
         if travels { placing?.arrange(self) }
-        let run = arrangement == .layers ? placement?.placements ?? [] : []
+        let run = arrangement == .layers ? placements?.places ?? [] : []
         for (index, view) in children.enumerated() {
-            if index < run.count, let placement {
-                placeByRun(view, placement, at: index)
+            if index < run.count, let placements {
+                placeByRun(view, placements, at: index)
             } else {
                 place(view, values(at: index))
             }
@@ -230,7 +230,7 @@ class WebLayoutView: WebDOMView {
     /// view kept as it leaves stands after the one it stood after.
     /// Design: docs/design/host/layout.md#drawing-order
     func orderChildren() {
-        let run = arrangement == .layers ? placement?.placements ?? [] : []
+        let run = arrangement == .layers ? placements?.places ?? [] : []
         let mounts = children.indices.map { $0 < travelers.count ? travelers[$0].mount : 0 }
         let standing = leaving.isEmpty ? mounts : presented
         var views: [UInt64: WebDOMView] = [:]
@@ -390,10 +390,10 @@ class WebLayoutView: WebDOMView {
 
     /// A child where the run puts it, drawn as it says, over the children placed before it in the run's order.
     /// Design: docs/design/platforms/web/layout.md#a-placing-run
-    private func placeByRun(_ view: WebDOMView, _ run: HostPlacementRun, at index: Int) {
+    private func placeByRun(_ view: WebDOMView, _ placements: HostPlacements, at index: Int) {
         // A run moves its views every frame: what has not moved is not written again, not even as words.
         // Design: docs/design/platforms/web/layout.md#a-placing-run
-        let (placement, place, last) = (run.placements[index], run.writtenPlace(of: index), view.placedByRun)
+        let (placement, place, last) = (placements.places[index], placements.writtenPlace(of: index), view.placedByRun)
         view.placedByRun = placement
         if last == nil {
             view.style("position", "absolute")
@@ -408,7 +408,7 @@ class WebLayoutView: WebDOMView {
             view.style("max-height", "none")
         }
         // Right to left the view stands at the right corner and moves left: the mirror of its place, the room unread.
-        let fromRight = run.direction == .rightToLeft
+        let fromRight = placements.direction == .rightToLeft
         if last == nil || view.placedFromRight != fromRight {
             view.style(fromRight ? "right" : "left", "0px")
             view.style(fromRight ? "left" : "right", nil)
@@ -420,7 +420,7 @@ class WebLayoutView: WebDOMView {
         }
         view.style("opacity", placement.drawnOpacity >= 1 ? nil : WebCSS.number(placement.drawnOpacity))
         view.drawInRun(
-            run.drawing(of: index), size: LayoutSize(width: place.width, height: place.height),
+            placements.drawing(of: index), size: LayoutSize(width: place.width, height: place.height),
             at: Point(x: fromRight ? -place.x : place.x, y: place.y))
         (view as? WebLayoutView)?.setShadeOpacity(placement.drawnShade)
     }

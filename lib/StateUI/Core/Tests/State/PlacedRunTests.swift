@@ -4,7 +4,7 @@
 // A RUN OF PLACEMENTS: where every view of a layout goes, as the layout's program hands it to the host - what the
 // tree says of a motion layout, and how a run ranks its views.
 //
-// The types are in Types/Layout, PlacedRun.swift and Placement.swift; the program is
+// The types are in Types/Layout, Placements.swift and Placement.swift; the program is
 // Core/Boundary/HostLayoutProgram.swift.
 
 import XCTest
@@ -102,12 +102,12 @@ final class PlacedRunTests: XCTestCase {
     /// 305, for the same picture.
     func testARunCarriesTheRankRatherThanTheNumber() {
         func run(_ at: Double) -> [Int] {
-            PlacedRun((0..<3).map { index in
+            Placements((0..<3).map { index in
                 Placement(
                     Rect(x: 0, y: 0, width: 40, height: 40),
                     zIndex: 1000 - Int(abs(Double(index) - at) * 100))
             })
-            .placements.map(\.zIndex)
+            .places.map(\.zIndex)
         }
 
         XCTAssertEqual(run(0), [2, 1, 0], """

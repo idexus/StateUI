@@ -47,11 +47,11 @@ final class PopoverTests: XCTestCase {
 
     /// A stack of buttons, each by its name with a popover the tree shows or not.
     private func anchors(_ shown: KeyValuePairs<String, Bool>) -> HostPatch {
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged(shown.map { name, isShown in
-            var popover = HostPatch(id: .manual(name + " popover"), type: .popover)
+            var popover = HostPatch(id: .named(name + " popover"), type: .popover)
             popover.properties = [.isPresented: .bool(isShown)]
-            var button = HostPatch(id: .manual(name), type: .button)
+            var button = HostPatch(id: .named(name), type: .button)
             button.children = .arranged([popover])
             return button
         })
@@ -60,6 +60,6 @@ final class PopoverTests: XCTestCase {
 
     /// The popover the button `name` declares.
     private func popover(of name: String, in root: MountedElement) throws -> MountedElement {
-        try XCTUnwrap(XCTUnwrap(root.first(id: .manual(name))).popover)
+        try XCTUnwrap(XCTUnwrap(root.first(id: .named(name))).popover)
     }
 }

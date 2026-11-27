@@ -6,7 +6,7 @@
 // Design: docs/design/core/scenes.md#what-the-platform-keeps
 
 /// A `Codable` value as text, and back.
-enum ValueText {
+enum JSONText {
     /// The JSON a value is written down as. Throws what the value's own `encode(to:)`
     /// throws, and for a number JSON cannot say - an infinity, not a number.
     static func write<Value: Encodable>(_ value: Value) throws -> String {
@@ -29,7 +29,7 @@ enum ValueText {
     }
 }
 
-extension ValueText {
+extension JSONText {
     /// A key for a place that has no key of its own - an array's index, the
     /// member a superclass is written under.
     struct PlaceKey: CodingKey {

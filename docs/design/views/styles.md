@@ -167,7 +167,7 @@ type, views of other kinds, a button opening its menu otherwise - starts at
 rest, whatever the hand was doing on the one before. A control remade for a
 value it is made by, or a property with no host default gone, is known to be
 remade only once its states are resolved, and keeps the hand. A fact no
-declared state follows any more is forgotten (`ControlInput.forget`): nothing
+declared state follows any more is forgotten (`ControlActivity.forget`): nothing
 tells it now, so a state declared again holds from its next telling.
 
 What the control shows lays the values of every state that holds over its
@@ -199,7 +199,7 @@ reports: a button's `pressed` and `released`, a view's `pointerEntered` and
 `pointerExited`, the `isFocusedChanged` every visual element reports. The
 differ hears them with handlers of its own beside the author's, and only
 those a declared state follows. What they say is kept in the element's
-`ControlInput` across its builds and read as a state, so a press describes that
+`ControlActivity` across its builds and read as a state, so a press describes that
 element again from what its parent last wrote - the road a theme change takes
 - and nothing else.
 

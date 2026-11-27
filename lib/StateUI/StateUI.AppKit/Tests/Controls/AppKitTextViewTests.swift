@@ -14,7 +14,7 @@ final class AppKitTextViewTests: XCTestCase {
     func testPlainTextMapsTypographySpacingDecorationAndPadding() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
             .text: .string("StateUI"),
             .textCase: .enumeration(TextCase.uppercase.rawValue),
@@ -33,7 +33,7 @@ final class AppKitTextViewTests: XCTestCase {
         renderer.applyForTesting(tree(label))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("label")) as? AppKitTextView)
+            renderer.viewForTesting(id: .named("label")) as? AppKitTextView)
         let attributes = native.attributedStringValue.attributes(at: 0, effectiveRange: nil)
         XCTAssertEqual(native.stringValue, "STATEUI")
         XCTAssertEqual((attributes[.font] as? NSFont)?.pointSize, 18)
@@ -201,28 +201,28 @@ final class AppKitTextViewTests: XCTestCase {
     func testFormattedSpansBecomeOneAttributedNativeString() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var first = HostPatch(id: .manual("first"), type: .textSpan)
+        var first = HostPatch(id: .named("first"), type: .textSpan)
         first.properties = [
             .text: .string("let "),
             .textColor: .color(red: 128, green: 0, blue: 128, alpha: 255),
             .fontWeight: FontWeight.bold.propValue,
         ]
-        var second = HostPatch(id: .manual("second"), type: .textSpan)
+        var second = HostPatch(id: .named("second"), type: .textSpan)
         second.properties = [
             .text: .string("counter"),
             .background: .color(red: 240, green: 230, blue: 140, alpha: 255),
             .textCase: .enumeration(TextCase.uppercase.rawValue),
         ]
-        var formatted = HostPatch(id: .manual("formatted"), type: .textSpans)
+        var formatted = HostPatch(id: .named("formatted"), type: .textSpans)
         formatted.children = .arranged([first, second])
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties[.fontSize] = .number(15)
         label.children = .arranged([formatted])
 
         renderer.applyForTesting(tree(label))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("label")) as? AppKitTextView)
+            renderer.viewForTesting(id: .named("label")) as? AppKitTextView)
         XCTAssertEqual(native.stringValue, "let COUNTER")
         XCTAssertNotNil(native.attributedStringValue.attribute(
             .foregroundColor, at: 0, effectiveRange: nil) as? NSColor)
@@ -237,29 +237,29 @@ final class AppKitTextViewTests: XCTestCase {
     func testSparseSpanPatchLeavesEveryOtherRunUnchanged() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var first = HostPatch(id: .manual("first"), type: .textSpan)
+        var first = HostPatch(id: .named("first"), type: .textSpan)
         first.properties = [.text: .string("A"), .textColor: .color(
             red: 0, green: 0, blue: 0, alpha: 255)]
-        var second = HostPatch(id: .manual("second"), type: .textSpan)
+        var second = HostPatch(id: .named("second"), type: .textSpan)
         second.properties = [.text: .string("B"), .textColor: .color(
             red: 0, green: 0, blue: 255, alpha: 255)]
-        var formatted = HostPatch(id: .manual("formatted"), type: .textSpans)
+        var formatted = HostPatch(id: .named("formatted"), type: .textSpans)
         formatted.children = .arranged([first, second])
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.children = .arranged([formatted])
         renderer.applyForTesting(tree(label))
 
-        var changedSecond = HostPatch(id: .manual("second"), type: .textSpan)
+        var changedSecond = HostPatch(id: .named("second"), type: .textSpan)
         changedSecond.properties[.textColor] = .color(
             red: 255, green: 0, blue: 0, alpha: 255)
-        var changedFormatted = HostPatch(id: .manual("formatted"), type: .textSpans)
+        var changedFormatted = HostPatch(id: .named("formatted"), type: .textSpans)
         changedFormatted.children = .changed([changedSecond])
-        var changedLabel = HostPatch(id: .manual("label"), type: .text)
+        var changedLabel = HostPatch(id: .named("label"), type: .text)
         changedLabel.children = .changed([changedFormatted])
         renderer.applyForTesting(changedTree(changedLabel))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("label")) as? AppKitTextView)
+            renderer.viewForTesting(id: .named("label")) as? AppKitTextView)
         XCTAssertEqual(native.stringValue, "AB")
         let firstColor = try XCTUnwrap((native.attributedStringValue.attribute(
             .foregroundColor, at: 0, effectiveRange: nil) as? NSColor)?.usingColorSpace(.sRGB))

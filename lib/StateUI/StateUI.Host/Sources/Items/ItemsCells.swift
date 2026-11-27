@@ -250,13 +250,13 @@
 
     /// The identity of a mounted entry; nil for anything else.
     public func identity(of item: MountedElement) -> String? {
-        guard let element, item.parent === element, case .manual(let identity) = item.id else { return nil }
+        guard let element, item.parent === element, case .named(let identity) = item.id else { return nil }
         return identity
     }
 
     /// The mounted subtree of `identity`, where there is one.
     public func item(_ identity: String) -> MountedElement? {
-        element?.children.first { $0.id == .manual(identity) }
+        element?.children.first { $0.id == .named(identity) }
     }
 
     /// The actions on `identity`'s item as a list offers them to a swipe: the items of the context menu standing on

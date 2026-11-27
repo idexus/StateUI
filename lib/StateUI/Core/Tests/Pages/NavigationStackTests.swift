@@ -239,7 +239,7 @@ final class NavigationStackTests: XCTestCase {
             "barBackground": Color(hex: 0x512BD4).propValue, "barForegroundColor": Color.white.propValue,
         ])
         XCTAssertEqual(stack.eventNames, ["popped"])
-        XCTAssertEqual(stack.children.first?.id, .manual("root"))
+        XCTAssertEqual(stack.children.first?.id, .named("root"))
         XCTAssertEqual(Set(stack.children.map(\.id)).count, 3)
         XCTAssertNotNil(stack.arrangement)
         XCTAssertEqual(stack.children.map { $0.props["PageElement.title"] }, [.string("Home"), .string("one"), .string("Level 2")])

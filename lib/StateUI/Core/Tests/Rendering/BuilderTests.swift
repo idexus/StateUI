@@ -77,7 +77,7 @@ final class BuilderTests: XCTestCase {
 
         let second = renders.render(tree(signedIn: true))
 
-        XCTAssertTrue(second.children.map(\.id).contains(entry ?? .auto(-1)),
+        XCTAssertTrue(second.children.map(\.id).contains(entry ?? .numbered(-1)),
                       "nothing left the tree - the TextField is still in the list")
 
         // The TextField moved down one place, so it is mentioned; what matters is
@@ -154,7 +154,7 @@ final class BuilderTests: XCTestCase {
         XCTAssertNotNil(name)
         XCTAssertNotNil(nickname)
         XCTAssertNotEqual(name, nickname, "both branches were given one control to share")
-        XCTAssertFalse(second.children.map(\.id).contains(name ?? .auto(-1)),
+        XCTAssertFalse(second.children.map(\.id).contains(name ?? .numbered(-1)),
                        "the branch that left took its element with it")
     }
 
@@ -417,7 +417,7 @@ final class BuilderTests: XCTestCase {
 
         XCTAssertTrue(second.arranged, "the note arrived, so the whole arrangement is said")
 
-        let row = try? XCTUnwrap(second.children.first { $0.id == .manual("row") })
+        let row = try? XCTUnwrap(second.children.first { $0.id == .named("row") })
         XCTAssertEqual(row?.props["text"], .string("b"))
         XCTAssertEqual(row?.replace, false)
     }

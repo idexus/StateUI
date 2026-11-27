@@ -25,7 +25,7 @@ extension MountedElement {
     /// The view flies out `way` as the user sees it, from where the hand left it at `speed` - the drag's own
     /// numbers, mirrored with its layout's run - and its handlers are told the hand's `told` speed once it is out.
     func dismiss(_ way: SwipeDirection, from offset: Point, speed: Point, told: Point, in runtime: HostRuntime) {
-        guard let rule = interactionProgram?.drag?.dismissal else { return }
+        guard let rule = interaction?.drag?.dismissal else { return }
 
         let mirrored = programPlacing?.layout.runDirection == .rightToLeft
         let flown: SwipeDirection = mirrored && way == .left ? .right : mirrored && way == .right ? .left : way

@@ -5,7 +5,7 @@
 /// Design: docs/design/views/styles.md#hearing-a-state
 struct ControlStateListener {
     let states: Set<KeyName>?
-    let handler: ValueHandler<KeyName>
+    let handler: GatedValueHandler<KeyName>
 
     func hears(_ state: KeyName) -> Bool {
         states?.contains(state) ?? true

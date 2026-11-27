@@ -115,7 +115,7 @@ final class KeyGuardTests: XCTestCase {
     private static let readingWords: [String: String] = [
         "HostDeclaration.swift": export, "HostRegister.swift": export,
         "KeptValuesText.swift": store,
-        "SceneRecord.swift": store, "OpenScenes.swift": "a window's kind the platform kept, found among those the "
+        "OpenScene.swift": store, "OpenScenes.swift": "a window's kind the platform kept, found among those the "
             + "scenes declare",
     ]
 
@@ -129,10 +129,10 @@ final class KeyGuardTests: XCTestCase {
         // Identities.
         "ItemsSource.swift": identity,
         "ItemsCells.swift": identity, "AppKitItemsView.swift": identity, "WebItemsView.swift": identity,
-        "SceneRecord.swift": identity + ", and " + file,
+        "OpenScene.swift": identity + ", and " + file,
         // Files.
         "HostBoundary.swift": file, "OpenScenes.swift": file,
-        "ValueText+Reading.swift": file, "KeptScenes.swift": file, "KeptValuesText.swift": file,
+        "JSONText+Reading.swift": file, "KeptScenes.swift": file, "KeptValuesText.swift": file,
         "SceneValues.swift": file, "WindowRecord.swift": file,
         "AppKitWindowController+Lifecycle.swift": file, "HostRuntime.swift": file + ", and " + register,
         // The register and its exports.

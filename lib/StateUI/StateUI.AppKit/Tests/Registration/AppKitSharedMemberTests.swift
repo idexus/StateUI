@@ -33,14 +33,14 @@ final class AppKitSharedMemberTests: XCTestCase {
         for (type, properties, isEnabled) in controls {
             let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
-            var disabled = HostPatch(id: .manual("control"), type: type)
+            var disabled = HostPatch(id: .named("control"), type: type)
             disabled.properties = properties
             disabled.properties[.isEnabled] = .bool(false)
             renderer.applyForTesting(tree(disabled))
-            let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("control")), type.name)
+            let native = try XCTUnwrap(renderer.viewForTesting(id: .named("control")), type.name)
             XCTAssertEqual(isEnabled(native), false, type.name)
 
-            var enabled = HostPatch(id: .manual("control"), type: type)
+            var enabled = HostPatch(id: .named("control"), type: type)
             enabled.properties[.isEnabled] = .bool(true)
             renderer.applyForTesting(changedTree(enabled))
             XCTAssertEqual(isEnabled(native), true, type.name)
@@ -68,7 +68,7 @@ final class AppKitSharedMemberTests: XCTestCase {
         for (type, properties, nativeFont) in controls {
             let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
-            var control = HostPatch(id: .manual("control"), type: type)
+            var control = HostPatch(id: .named("control"), type: type)
             control.properties = properties.merging([
                 .fontSize: .number(21),
                 .fontFamily: .name("Menlo"),
@@ -77,7 +77,7 @@ final class AppKitSharedMemberTests: XCTestCase {
             ]) { $1 }
             renderer.applyForTesting(tree(control))
 
-            let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("control")), type.name)
+            let native = try XCTUnwrap(renderer.viewForTesting(id: .named("control")), type.name)
             let font = try XCTUnwrap(nativeFont(native), type.name)
             let traits = NSFontManager.shared.traits(of: font)
             XCTAssertEqual(font.pointSize, 21, type.name)
@@ -114,12 +114,12 @@ final class AppKitSharedMemberTests: XCTestCase {
         for (type, properties, nativeColor) in controls {
             let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
-            var control = HostPatch(id: .manual("control"), type: type)
+            var control = HostPatch(id: .named("control"), type: type)
             control.properties = properties
             control.properties[.textColor] = .color(red: 51, green: 102, blue: 153, alpha: 255)
             renderer.applyForTesting(tree(control))
 
-            let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("control")), type.name)
+            let native = try XCTUnwrap(renderer.viewForTesting(id: .named("control")), type.name)
             assertChannels(channels(nativeColor(native)), [0.2, 0.4, 0.6, 1], type.name)
         }
     }
@@ -144,11 +144,11 @@ final class AppKitSharedMemberTests: XCTestCase {
         for (type, fill) in fills {
             let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
-            var view = HostPatch(id: .manual("view"), type: type)
+            var view = HostPatch(id: .named("view"), type: type)
             view.properties[.background] = .color(red: 51, green: 102, blue: 153, alpha: 255)
             renderer.applyForTesting(tree(view))
 
-            let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("view")), type.name)
+            let native = try XCTUnwrap(renderer.viewForTesting(id: .named("view")), type.name)
             assertChannels(fill(native), [0.2, 0.4, 0.6, 1], type.name)
         }
     }
@@ -166,7 +166,7 @@ final class AppKitSharedMemberTests: XCTestCase {
             let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             func placed(_ id: String, ignoresInput: Bool) -> HostPatch {
-                var view = HostPatch(id: .manual(id), type: type)
+                var view = HostPatch(id: .named(id), type: type)
                 view.properties = [
                     VisualElementContract.width.token: .number(40),
                     VisualElementContract.height.token: .number(20),
@@ -175,18 +175,18 @@ final class AppKitSharedMemberTests: XCTestCase {
                 ]
                 return view
             }
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .vStack)
             stack.children = .arranged([
                 placed("answering", ignoresInput: false),
                 placed("ignoring", ignoresInput: true),
             ])
             renderer.applyForTesting(tree(stack))
 
-            let nativeStack = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")), type.name)
+            let nativeStack = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")), type.name)
             nativeStack.frame = NSRect(x: 0, y: 0, width: 200, height: 100)
             nativeStack.layoutSubtreeIfNeeded()
-            let answering = try XCTUnwrap(renderer.viewForTesting(id: .manual("answering")), type.name)
-            let ignoring = try XCTUnwrap(renderer.viewForTesting(id: .manual("ignoring")), type.name)
+            let answering = try XCTUnwrap(renderer.viewForTesting(id: .named("answering")), type.name)
+            let ignoring = try XCTUnwrap(renderer.viewForTesting(id: .named("ignoring")), type.name)
 
             XCTAssertNotNil(
                 answering.hitTest(NSPoint(x: answering.frame.midX, y: answering.frame.midY)), type.name)
@@ -203,20 +203,20 @@ final class AppKitSharedMemberTests: XCTestCase {
         for type in [NodeType.vStack, .hStack, .grid, .zStack] {
             let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
-            var child = HostPatch(id: .manual("child"), type: .rectangle)
+            var child = HostPatch(id: .named("child"), type: .rectangle)
             child.properties = [
                 VisualElementContract.width.token: .number(20),
                 VisualElementContract.height.token: .number(20),
                 .horizontalAlignment: .enumeration(Alignment.start.rawValue),
                 .verticalAlignment: .enumeration(Alignment.start.rawValue),
             ]
-            var layout = HostPatch(id: .manual("layout"), type: type)
+            var layout = HostPatch(id: .named("layout"), type: type)
             layout.properties[.letsInputThrough] = .bool(true)
             layout.children = .arranged([child])
             renderer.applyForTesting(tree(layout))
 
-            let nativeLayout = try XCTUnwrap(renderer.viewForTesting(id: .manual("layout")), type.name)
-            let nativeChild = try XCTUnwrap(renderer.viewForTesting(id: .manual("child")), type.name)
+            let nativeLayout = try XCTUnwrap(renderer.viewForTesting(id: .named("layout")), type.name)
+            let nativeChild = try XCTUnwrap(renderer.viewForTesting(id: .named("child")), type.name)
             nativeLayout.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
             nativeLayout.layoutSubtreeIfNeeded()
             let onChild = nativeLayout.convert(

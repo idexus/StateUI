@@ -38,7 +38,7 @@ final class PlacingRunTests: XCTestCase {
 
     /// A placed child has no size below nothing, and its opacity stands between 0 and 1.
     func testAPlaceHasNoSizeBelowNothing() {
-        let run = HostPlacementRun(placements: [placed(z: 0, width: -3)], direction: .leftToRight)
+        let run = HostPlacements(places: [placed(z: 0, width: -3)], direction: .leftToRight)
         XCTAssertEqual(run.place(of: 0, in: Rect(x: 0, y: 0, width: 100, height: 50)), Rect(x: 1, y: 2, width: 0, height: 0))
         XCTAssertEqual([placed(z: 0, opacity: 1.5), placed(z: 0, opacity: -1)].map(\.drawnOpacity), [1, 0])
     }
@@ -50,8 +50,8 @@ final class PlacingRunTests: XCTestCase {
             bounds: Rect(x: 10, y: 5, width: 50, height: 20), translationX: 7, translationY: 3, rotation: 30,
             scaleX: 2, scaleY: 0.5, opacity: 1, zIndex: 0, shade: 0)
         let room = Rect(x: 0, y: 0, width: 200, height: 100)
-        let written = HostPlacementRun(placements: [placement], direction: .leftToRight)
-        let mirrored = HostPlacementRun(placements: [placement], direction: .rightToLeft)
+        let written = HostPlacements(places: [placement], direction: .leftToRight)
+        let mirrored = HostPlacements(places: [placement], direction: .rightToLeft)
 
         XCTAssertEqual(written.place(of: 0, in: room), Rect(x: 10, y: 5, width: 50, height: 20))
         XCTAssertEqual(mirrored.place(of: 0, in: room), Rect(x: 140, y: 5, width: 50, height: 20))
@@ -64,8 +64,8 @@ final class PlacingRunTests: XCTestCase {
 
     /// A placement is drawn about its rectangle's center, turned as the run says.
     func testAPlacementIsDrawnAboutItsRectanglesCenter() throws {
-        let run = PlacedRun([Placement(Rect(x: 0, y: 0, width: 100, height: 60), transform: .rotate(30))])
-        let drawing = HostPlacementRun(placements: HostBoundary.placements(of: run), direction: .leftToRight)
+        let run = Placements([Placement(Rect(x: 0, y: 0, width: 100, height: 60), transform: .rotate(30))])
+        let drawing = HostPlacements(places: HostBoundary.placements(of: run), direction: .leftToRight)
             .drawing(of: 0)
 
         XCTAssertEqual(drawing.rotation, 30, accuracy: 1e-9)

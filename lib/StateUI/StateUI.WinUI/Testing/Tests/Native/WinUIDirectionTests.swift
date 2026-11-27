@@ -85,7 +85,7 @@ final class WinUIDirectionTests: XCTestCase {
             let unmade = Set(WinUIRealization.unmade.map { $0.name })
             for element in Specimens.wearing(VisualElementContract.self) where !unmade.contains(element) {
                 let host = WinUIRenderer.running { Specimens.page(element) }
-                let specimen = host.runtime.tree.root?.first(id: .manual("specimen"))
+                let specimen = host.runtime.tree.root?.first(id: .named("specimen"))
                 let view = try XCTUnwrap((specimen?.native as? WinUIElement)?.view, element)
                 XCTAssertEqual(view.directionHolder != nil, !WinUIDriver.standsLeftToRight.contains(element), element)
             }

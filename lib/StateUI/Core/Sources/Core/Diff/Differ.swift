@@ -64,7 +64,7 @@ final class Differ {
     /// The handlers this walk found to run - `.onChanged`, `.onCreated` and
     /// `.onControlStateChanged` - in the order reached.
     /// Design: docs/design/core/render.md#handlers-in-the-message
-    var fired: [Fired] = []
+    var found: [FoundHandler] = []
 
     /// The `.onDestroying` handlers of what this walk let go, innermost first.
     private var leaving: [EventHandler] = []
@@ -92,7 +92,7 @@ final class Differ {
 
     /// What every live element's events run, and their runs, kept between renders.
     /// Design: docs/design/core/identity-and-diffing.md#handlers-and-their-ids
-    var handlers: [Int: EventRegistration] = [:]
+    var handlers: [Int: EventHandlers] = [:]
 
     /// The two phases of each page listening for its disappearing, by their handler ids: the page, and whether the
     /// phase is its appearing.
@@ -102,8 +102,8 @@ final class Differ {
     private var shownPages: Set<ElementID> = []
 
     /// The scene the walk is inside; `OpenScenes.building` follows it.
-    var sceneRecord: SceneRecord? {
-        didSet { OpenScenes.shared.building = sceneRecord }
+    var scene: OpenScene? {
+        didSet { OpenScenes.shared.building = scene }
     }
 
     /// Reconciles the tree just built against the one the host holds. `describeAll`
@@ -235,11 +235,11 @@ final class Differ {
         defer { if walked { Inspection.leave() } }
 
         // And the scene it is in, whose record the kept state below is claimed from.
-        let outer = sceneRecord
-        if rendered.type == .scene, sceneRecord == nil, case .manual(let name) = rendered.id {
-            sceneRecord = OpenScenes.shared.record(key: name)
+        let outer = scene
+        if rendered.type == .scene, scene == nil, case .named(let name) = rendered.id {
+            scene = OpenScenes.shared.record(key: name)
         }
-        defer { sceneRecord = outer }
+        defer { scene = outer }
 
         var patch = HostPatch(id: rendered.id, type: rendered.type)
 
@@ -269,7 +269,7 @@ final class Differ {
     }
 
     /// What an element's event runs, or nothing if the id is unknown.
-    func handler(_ id: Int) -> EventRegistration? {
+    func handler(_ id: Int) -> EventHandlers? {
         handlers[id]
     }
 
@@ -289,10 +289,10 @@ final class Differ {
 
     /// The handlers the last walk found - what left first, then the rest - taken so
     /// each runs once.
-    func takeFired() -> [Fired] {
-        let taken = leaving.map { Fired(run: $0, owner: nil) } + fired
+    func takeFired() -> [FoundHandler] {
+        let taken = leaving.map { FoundHandler(run: $0, owner: nil) } + found
         leaving.removeAll(keepingCapacity: true)
-        fired.removeAll(keepingCapacity: true)
+        found.removeAll(keepingCapacity: true)
         return taken
     }
 
@@ -361,8 +361,8 @@ final class Differ {
 
     /// A literal string keeps its name; every other element gets a fresh number.
     func identity(for node: Node) -> ElementID {
-        if let name = node.identity?.value.base as? String { return .manual(name) }
-        return .auto(allocateElementId())
+        if let name = node.identity?.value.base as? String { return .named(name) }
+        return .numbered(allocateElementId())
     }
 
     /// The next element id. Never reused.

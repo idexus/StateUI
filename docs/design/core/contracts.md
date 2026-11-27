@@ -82,7 +82,7 @@ member.
 It is no `PropertyMember`: it has no value type, travels nowhere, and
 crosses under no token - a host is handed it typed, in the patch's own
 field. `Node.setProgram(_:definition:)` is the one road onto an element,
-judged by `Wearing.takes` as every member is, and nil takes the program
+judged by `WornMembers.takes` as every member is, and nil takes the program
 away; a style and a text span take none. Only the library declares a
 program and makes its definition - the member's initializer is the
 library's, and a definition (`LayoutProgramDefinition`) is opaque, made by
@@ -242,7 +242,7 @@ host takes the same machinery.
 A view taking several properties at once names them in `applies`, one by one
 or in a `PropertyList` the hosts share, and a list holds properties alone: an
 event or an act among them does not compile. Nor does a type of an
-application's own offered as properties: `AppliedProperties` keeps its one
+application's own offered as properties: `PropertyListing` keeps its one
 requirement on the host's side, and the default it offers every other type is
 unavailable. A child the view draws itself is named the same way, its
 properties apart from its events (`children(_:properties:events:apply:)`).

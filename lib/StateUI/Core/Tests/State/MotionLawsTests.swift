@@ -223,15 +223,15 @@ final class MotionLawsTests: XCTestCase {
         let reused = MotionDeclarations.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
         var stale = gone!.projectedValue.law(slow)
         stale = MotionDeclarations.Declaration(key: reused, mover: stale.mover, owner: stale.owner)
-        laws.declare([stale], by: ObjectIdentifier(Said.shared), at: "a tree set aside")
+        laws.declare([stale], by: ObjectIdentifier(SaidOnce.shared), at: "a tree set aside")
         gone = nil
 
-        let said = Said.shared.everySaid.count
+        let said = SaidOnce.shared.everySaid.count
         laws.declare([standing.projectedValue.law(quick)], by: ObjectIdentifier(laws), at: "the view that stands")
         laws.settle()
 
         XCTAssertEqual(laws.declared(for: reused.state, part: nil), .one(quick))
-        XCTAssertEqual(Said.shared.everySaid.dropFirst(said).filter { $0.contains("different motions") }, [],
+        XCTAssertEqual(SaidOnce.shared.everySaid.dropFirst(said).filter { $0.contains("different motions") }, [],
                        "a state that is gone disagreed")
         _ = gone
     }
@@ -239,7 +239,7 @@ final class MotionLawsTests: XCTestCase {
     /// AN ANIMATOR BESIDE A LAW FOR A PART IS ONE DISAGREEMENT, said once - on the whole state, naming every place.
     func testAnAnimatorBesideALawForAPartIsSaidOnce() {
         let pair = State(wrappedValue: Pair())
-        let said = Said.shared.everySaid.count
+        let said = SaidOnce.shared.everySaid.count
         renders.render(stack([
             MotionLayout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .engine(animating: pair.projectedValue) { _, _ in .wait }
@@ -247,7 +247,7 @@ final class MotionLawsTests: XCTestCase {
                 .node,
         ], id: "page"))
 
-        let heard = Said.shared.everySaid.dropFirst(said).filter { $0.contains("disagree") }
+        let heard = SaidOnce.shared.everySaid.dropFirst(said).filter { $0.contains("disagree") }
         XCTAssertEqual(heard.count, 1, "\(heard)")
     }
 
@@ -281,11 +281,11 @@ final class MotionLawsTests: XCTestCase {
             return stack(shown ? [laws.node, layout.node] : [laws.node], id: "page")
         }
         renders.render(page(shown: false))
-        let said = Said.shared.everySaid.count
+        let said = SaidOnce.shared.everySaid.count
 
         renders.render(page(shown: true))
 
-        XCTAssertEqual(Said.shared.everySaid.dropFirst(said).filter { $0.contains("One write") }, [])
+        XCTAssertEqual(SaidOnce.shared.everySaid.dropFirst(said).filter { $0.contains("One write") }, [])
     }
 
     /// A LAW DECLARED AGAIN BY THE SAME PLACE FOR A NEW STATE AT A GONE ONE'S IDENTITY IS THE NEW STATE'S: the same
@@ -295,7 +295,7 @@ final class MotionLawsTests: XCTestCase {
         let standing = State(wrappedValue: 1.0), elsewhere = State(wrappedValue: 2.0)
         var gone: State<Double>? = State(wrappedValue: 0.0)
         let reused = MotionDeclarations.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
-        let place = ObjectIdentifier(Said.shared)
+        let place = ObjectIdentifier(SaidOnce.shared)
         let old = gone!.projectedValue.law(slow)
         laws.declare([MotionDeclarations.Declaration(key: reused, mover: old.mover, owner: old.owner)], by: place, at: "a place")
         laws.settle()

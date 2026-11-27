@@ -14,12 +14,12 @@ final class GestureRulesTests: XCTestCase {
     func testAViewListensForWhatItsHandlersAsk() throws {
         let runtime = HostRuntime.still()
         func view(_ id: String, _ properties: [Prop: HostValue], _ events: [Event: Int32]) -> HostPatch {
-            var view = HostPatch(id: .manual(id), type: .vStack)
+            var view = HostPatch(id: .named(id), type: .vStack)
             view.properties = properties
             view.events = .replace(events)
             return view
         }
-        var root = HostPatch(id: .manual("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .vStack)
         root.children = .arranged([
             view("tapped", [:], [.tapped: 1, .pinchUpdated: 2]),
             view("panned", [:], [.panUpdated: 6, .pointerMoved: 3]),
@@ -29,15 +29,15 @@ final class GestureRulesTests: XCTestCase {
             view("heldUnsaid", [:], [.longPressed: 5]),
         ])
         runtime.tree.apply(root, complete: true)
-        func hearing(_ id: String) throws -> Hearing { try XCTUnwrap(runtime.tree.root?.first(id: .manual(id))).hearing }
+        func hearing(_ id: String) throws -> Hearing { try XCTUnwrap(runtime.tree.root?.first(id: .named(id))).hearing }
 
         XCTAssertEqual(try hearing("tapped"), [.taps, .pinches])
         XCTAssertEqual(try hearing("panned"), [.drags, .pointer])
         XCTAssertEqual(try hearing("twoFingers"), [], "a pan of more than one pointer is not recognized")
         XCTAssertEqual(try hearing("deaf"), [])
         XCTAssertEqual(try hearing("held"), [.longPresses])
-        XCTAssertEqual(try XCTUnwrap(runtime.tree.root?.first(id: .manual("held"))).longPressDuration, 800)
-        XCTAssertNil(try XCTUnwrap(runtime.tree.root?.first(id: .manual("heldUnsaid"))).longPressDuration,
+        XCTAssertEqual(try XCTUnwrap(runtime.tree.root?.first(id: .named("held"))).longPressDuration, 800)
+        XCTAssertNil(try XCTUnwrap(runtime.tree.root?.first(id: .named("heldUnsaid"))).longPressDuration,
                      "the platform's own time")
     }
 

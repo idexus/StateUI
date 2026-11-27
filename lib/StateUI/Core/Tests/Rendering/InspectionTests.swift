@@ -219,7 +219,7 @@ final class InspectionTests: XCTestCase {
 
         Inspection.applied(
             generation: 7,
-            InspectedHost(apply: 352, nodes: 5, made: 2, kept: 3))
+            InspectedApply(apply: 352, nodes: 5, made: 2, kept: 3))
 
         let lines = Inspection.takeLog().split(separator: "\n").map(String.init)
         let head = try XCTUnwrap(lines.first)
@@ -383,11 +383,11 @@ final class InspectionTests: XCTestCase {
         Inspection.applied(generation: 6, scene: 1, micros: 30)
         Inspection.applied(
             generation: 6,
-            InspectedHost(apply: 40, nodes: 3, made: 1, kept: 2))
+            InspectedApply(apply: 40, nodes: 3, made: 1, kept: 2))
 
-        XCTAssertEqual(Inspection.passes.first?.host?.apply, 40)
-        XCTAssertEqual(Inspection.passes.first?.host?.scenes, [0, 30])
-        XCTAssertNil(Inspection.passes.last?.host)
+        XCTAssertEqual(Inspection.passes.first?.applied?.apply, 40)
+        XCTAssertEqual(Inspection.passes.first?.applied?.scenes, [0, 30])
+        XCTAssertNil(Inspection.passes.last?.applied)
     }
 
     // MARK: - Where it shows
@@ -434,7 +434,7 @@ final class InspectionTests: XCTestCase {
         let docked = renders.render(tree(), changed: Renderer.shared.pendingChanges)
         XCTAssertEqual(docked.at(.scene("1"), .window(2))?.children.map(\.type), [.page])
 
-        try record.closeWindow(key: OwnKey.window(kind: nil, serial: 1))
+        try record.closeWindow(key: StructuralKey.window(kind: nil, serial: 1))
         let moved = renders.render(tree(), changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(moved.at(.scene("1"))?.arrangement, [.window(2)])
@@ -468,7 +468,7 @@ final class InspectionTests: XCTestCase {
         Inspector.show(in: OpenScenes.shared.list[0], .window)
 
         XCTAssertEqual(InspectorModel.shared.places["1"], .bottom)
-        XCTAssertEqual(OpenScenes.shared.list[0].windows.map(\.key), [OwnKey.window(kind: nil, serial: 1)])
+        XCTAssertEqual(OpenScenes.shared.list[0].windows.map(\.key), [StructuralKey.window(kind: nil, serial: 1)])
     }
 
     /// The ⓘ opens the inspector of the scene whose window it is handed, and

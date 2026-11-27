@@ -493,7 +493,7 @@ every color four lanes in the theme it is laid in. A pair lies as its half in fo
 half that is none as nothing; a blur and glass lay the stand-in color of the
 theme in force too, so a theme turning changes the bytes and the host shows
 the other half. A material, a color pair and the accent are each a value
-wearing the theme (`ThemeWearing`): the storage keeps it whole and the
+wearing the theme (`ThemedValue`): the storage keeps it whole and the
 element handing it on reads the theme, as for a color pair above. A material
 is shown as it stands, never walked: `.background($material)` is a plain
 channel, while `.background($color)` stays a channel the host animates.
@@ -589,7 +589,7 @@ by the build that finds it there; one made inside a scene's build - a model a
 scene's state creates - claims at once. Each scene record keeps its own
 storages, restored values and waiting saves, which go out as one act per key
 per take (scenes.md). A scene keeps any `Codable` value - `SceneKey<Value>` -
-as its JSON text (`ValueText`), which the host keeps as it is given; a kept
+as its JSON text (`JSONText`), which the host keeps as it is given; a kept
 text that no longer reads as the key's type leaves the declared default.
 
 ## The environment

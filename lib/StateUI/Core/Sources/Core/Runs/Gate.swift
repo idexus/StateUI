@@ -36,7 +36,7 @@ public final class Gate {
     }
 
     /// The runs under way through the gate.
-    let runs = RunSlot()
+    let runs = GateRuns()
 
     /// Who starts the runs of tasks written with the gate: no element, so no element leaving ends them.
     let tasks = RunOwner()

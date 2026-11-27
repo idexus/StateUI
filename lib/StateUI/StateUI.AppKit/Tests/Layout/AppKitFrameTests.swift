@@ -167,7 +167,7 @@ final class AppKitFrameTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var patch = HostPatch(id: .manual("measured"), type: .text)
+        var patch = HostPatch(id: .named("measured"), type: .text)
         patch.properties = [.text: .string("Measured")]
         patch.events = .replace([.layoutFrameChanged: 50])
         renderer.applyForTesting(patch)
@@ -194,7 +194,7 @@ final class AppKitFrameTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var patch = HostPatch(id: .manual("measured"), type: .text)
+        var patch = HostPatch(id: .named("measured"), type: .text)
         patch.events = .replace([.layoutFrameChanged: 51])
         renderer.applyForTesting(patch)
         let node = try XCTUnwrap(renderer.rootElementForTesting)

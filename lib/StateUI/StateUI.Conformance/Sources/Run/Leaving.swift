@@ -108,8 +108,8 @@
 
     /// Clicks the page's toggle and steps the host until the specimen came or went: the views it then holds alive.
     private static func toggle(_ tree: MountedTree, on driver: any HostDriver, _ said: String) throws -> Int? {
-        func shown() -> Bool { tree.root?.first(id: .manual("specimen")) != nil }
-        guard let toggle = tree.root?.first(id: .manual("toggle")) else { throw Session.Missing(id: "toggle") }
+        func shown() -> Bool { tree.root?.first(id: .named("specimen")) != nil }
+        guard let toggle = tree.root?.first(id: .named("toggle")) else { throw Session.Missing(id: "toggle") }
         let was = shown()
         try driver.perform(.activate, on: toggle)
         for _ in 0..<150 {

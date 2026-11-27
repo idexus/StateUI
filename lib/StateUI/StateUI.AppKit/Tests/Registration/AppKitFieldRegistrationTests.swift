@@ -44,7 +44,7 @@ final class AppKitFieldRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var entry = HostPatch(id: .manual("entry"), type: .textField)
+        var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties[.text] = .string("from the tree")
         entry.driven = .replace([
             .text: HostStateAttachment(state: handMadeState(5), direction: .in, door: .text, laneKind: nil),
@@ -52,7 +52,7 @@ final class AppKitFieldRegistrationTests: XCTestCase {
         renderer.applyForTesting(tree(entry))
 
         let view = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("entry")) as? AppKitTextFieldView)
+            renderer.viewForTesting(id: .named("entry")) as? AppKitTextFieldView)
 
         XCTAssertEqual(
             view.textField.stringValue, "",
@@ -67,15 +67,15 @@ final class AppKitFieldRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var entry = HostPatch(id: .manual("entry"), type: .textField)
+        var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties[.text] = .string("Ada")
         renderer.applyForTesting(tree(entry))
 
         let view = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("entry")) as? AppKitTextFieldView)
+            renderer.viewForTesting(id: .named("entry")) as? AppKitTextFieldView)
         XCTAssertEqual(view.textField.stringValue, "Ada")
 
-        var renamed = HostPatch(id: .manual("entry"), type: .textField)
+        var renamed = HostPatch(id: .named("entry"), type: .textField)
         renamed.properties[.text] = .string("Grace")
         renderer.applyForTesting(changedTree(renamed))
 
@@ -89,14 +89,14 @@ final class AppKitFieldRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var entry = HostPatch(id: .manual("entry"), type: .textField)
+        var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties[.placeholder] = .string("Name")
         entry.properties[.isPassword] = .bool(true)
         entry.properties[.isEnabled] = .bool(false)
         renderer.applyForTesting(tree(entry))
 
         let view = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("entry")) as? AppKitTextFieldView)
+            renderer.viewForTesting(id: .named("entry")) as? AppKitTextFieldView)
 
         XCTAssertEqual(view.textField.placeholderString, "Name")
         XCTAssertTrue(view.isSecure, "a password field swaps in the secure native field")
@@ -109,13 +109,13 @@ final class AppKitFieldRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var search = HostPatch(id: .manual("search"), type: .searchField)
+        var search = HostPatch(id: .named("search"), type: .searchField)
         search.properties[.text] = .string("alpha")
         search.properties[.placeholder] = .string("Search")
         renderer.applyForTesting(tree(search))
 
         let view = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("search")) as? AppKitSearchFieldView)
+            renderer.viewForTesting(id: .named("search")) as? AppKitSearchFieldView)
 
         XCTAssertEqual(view.stringValue, "alpha")
         XCTAssertEqual(view.placeholderString, "Search")

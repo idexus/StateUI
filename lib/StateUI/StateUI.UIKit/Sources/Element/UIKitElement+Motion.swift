@@ -14,7 +14,7 @@ extension UIKitElement {
     func configureLayoutMotion() {
         guard let layout = view as? UIKitLayoutView else { return }
         layout.places.layoutMotion = host?.runtime.layoutMotion
-        layout.places.motion = element.motion
+        layout.places.motion = element.layoutMotion
         layout.places.patchArrived()
     }
 

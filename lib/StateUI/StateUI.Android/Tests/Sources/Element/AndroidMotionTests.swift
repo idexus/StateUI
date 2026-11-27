@@ -21,16 +21,16 @@ final class AndroidMotionTests: XCTestCase {
         try onMainActor {
             let clock = TestClock()
             let host = AndroidRenderer.bare(clock: clock)
-            var initial = HostPatch(id: .manual("label"), type: .text)
+            var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
 
-            var changed = HostPatch(id: .manual("label"), type: .text)
+            var changed = HostPatch(id: .named("label"), type: .text)
             changed.properties[.opacity] = .number(0.75)
-            changed.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
+            changed.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
 
-            let label = try XCTUnwrap(host.view(id: .manual("label")))
+            let label = try XCTUnwrap(host.view(id: .named("label")))
             XCTAssertEqual(label.opacity, 0.25, accuracy: 1e-6)
 
             clock.now = 100

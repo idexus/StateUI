@@ -138,7 +138,7 @@ final class WinUIDriver: HostDriver {
         switch (act, view) {
         case (.activate, _) where element.parent?.type == .itemsView:
             guard let items = (element.parent?.native as? WinUIElement)?.view as? WinUIItemsView,
-                  case .manual(let identity) = element.id, items.activateForTesting(identity)
+                  case .named(let identity) = element.id, items.activateForTesting(identity)
             else { throw DriverCannot(act, on: element) }
         case (.choose(let place), let items as WinUIItemsView): items.chooseForTesting(place)
         case (.scroll(let target), let items as WinUIItemsView): scroll(items, to: target)
@@ -555,7 +555,7 @@ final class WinUIDriver: HostDriver {
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
         let act = UserAct.dragAndDrop(onto: target, across: across)
         func taking(_ id: String) throws -> WinUIView {
-            let found = (renderer?.runtime.tree.root?.first(id: .manual(id))?.native as? WinUIElement)?.view
+            let found = (renderer?.runtime.tree.root?.first(id: .named(id))?.native as? WinUIElement)?.view
             guard let found, found.offered.takesWords else { throw DriverCannot(act, on: element) }
             return found
         }

@@ -52,7 +52,7 @@ final class LayoutBench {
 
     /// Where the first state `element`'s hand moves stands, as its channel carries it.
     func standing(movedOn element: MountedElement) -> HostChannelLanes? {
-        guard let state = element.interactionProgram?.values.first?.state else { return nil }
+        guard let state = element.interaction?.values.first?.state else { return nil }
         return runtime?.stateChannels.standing(state)
     }
 
@@ -109,7 +109,7 @@ final class LayoutBench {
     }
 
     /// Where the layout puts its views now, in the items' order: its program's places where its parameters stand.
-    var placed: [HostPlacement] { answer.views.map(\.target) }
+    var placed: [HostPlacement] { answer.children.map(\.target) }
 
     /// What the layout's program answers its element now, asked as the element asks it in its frame.
     var answer: HostLayoutAnswer {

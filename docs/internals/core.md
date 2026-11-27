@@ -85,7 +85,7 @@ leaves through one boundary:
         | read in a body          | handed on as $x
         v                         v
   Core/Render -> Core/Diff        Core/Carried, Core/Channel -> Core/Cycle
-  reactive path 1: HostRender     reactive path 2: HostCycle
+  reactive path 1: HostRender     reactive path 2: HostCycleResult
         |                         |
         +------------+------------+
                      v
@@ -250,7 +250,7 @@ declarations and each host's verdicts ([marks](../design/contracts/dictionary.md
 
 `Core/` holds the machinery: one folder a topic, one element to a file - a
 small type its element works with may share it, as `RunOwner` does
-`RunSlot.swift` and `Fired` `Handler.swift` - a type's extensions named
+`GateRuns.swift` and `Fired` `Handler.swift` - a type's extensions named
 `Type+Responsibility.swift`, in the folder of the topic they serve, usually
 the type's own ([where things live](../design/core/README.md#where-things-live)).
 
@@ -399,7 +399,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   walk, and what they write is in the same message. *Application.*
   ([Created and destroying](../design/core/identity-and-diffing.md#created-and-destroying);
   [element lifetime](../interface/composition-and-identity.md#element-lifetime))
-- **`ControlStateRules`**, **`ControlInput`** and **`ControlStateListener`**
+- **`ControlStateRules`**, **`ControlActivity`** and **`ControlStateListener`**
   decide once which control state a control is in, from what the user does to
   it. *Internal.*
   ([Which state a control is in](../design/views/styles.md#which-state-a-control-is-in))
@@ -429,8 +429,8 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   application's tier that a host raises. *Application.*
   ([Host events](../design/core/acts.md#host-events);
   [host-extension events](../interface/interaction-and-actions.md#host-extension-events))
-- **`ActCall`** and **`Reply`** are an act queued under its completion id and
-  the answer it gets. *Internal*; a host takes each as a `HostActCall`.
+- **`HostActCall`** and **`Reply`** are an act queued under its completion id and
+  the answer it gets; a host takes each call as it is queued.
   ([The act queue](../design/core/acts.md#the-act-queue),
   [completion ids](../design/core/acts.md#completion-ids))
 
@@ -444,7 +444,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   *Application.*
   ([A gate](../design/core/runs.md#a-gate),
   [work started from code](../design/core/runs.md#work-started-from-code))
-- **`RunSlot`**, **`RunOwner`**, **`RunSlots`** and **`EventRegistration`**
+- **`GateRuns`**, **`RunOwner`**, **`ElementRuns`** and **`EventHandlers`**
   are the runs under way through one gate, who started a run, the runs of
   what an element's walk finds, and what one event of one element runs;
   **`HandlerRun`** is one run, which a later event, its task's cancellation or
@@ -520,7 +520,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 - **`Scenes`** is what an application's body declares: its scenes, each with
   its windows. *Application*, as the body's type; read by the core.
   ([A scene stands once](../design/core/scenes.md#a-scene-stands-once))
-- **`OpenScenes`**, **`SceneRecord`** and **`SceneElement`** keep the scenes
+- **`OpenScenes`**, **`OpenScene`** and **`SceneElement`** keep the scenes
   standing as state the root reads, numbered by the core, each at most once
   and with its windows and their sessions. *Internal*; an application opens a
   window through its `ApplicationSession`, and a host hands one over through
@@ -532,7 +532,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   (`@State(sceneKey:)`). *Application.*
   ([Scene keys](../design/core/scenes.md#scene-keys);
   [state kept with a scene](../concepts/state-and-reactivity.md#state-kept-with-a-scene))
-- **`ValueText`** writes a `Codable` value as text and reads it back, by hand:
+- **`JSONText`** writes a `Codable` value as text and reads it back, by hand:
   a list in its order, an object's members sorted by key, so equal values are
   one text. *Internal.*
   ([What the platform keeps](../design/core/scenes.md#what-the-platform-keeps))
@@ -577,11 +577,11 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
 - **Render and patch.** `needsRender` and `render(baseline:)` answer a
   `HostRender` - its generation, whether it is complete, the root
   `HostPatch` - with `HostChildrenUpdate`, `HostDrivenUpdate`,
-  `HostEventUpdate`, `HostTransition` and `HostLayoutMotion` inside and each
+  `HostEventUpdate`, `HostDescribedMotion` and `HostLayoutMotion` inside and each
   value a `HostValue`. ([Sparse patches](host-contract.md#sparse-patches),
   [generations and recovery](host-contract.md#generations-and-recovery))
 - **The display cycle.** `cycle(_:now:reducesMotion:)` advances one clock and
-  answers a `HostCycle` of `HostStateChange`s in ascending state numbers;
+  answers a `HostCycleResult` of `HostStateChange`s in ascending state numbers;
   `cyclesPending` says whether anything waits for one.
   ([State cycles](host-contract.md#state-cycles))
 - **Carried states and channels.** `value(for:)` reads the image a
@@ -625,7 +625,7 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
   `realizes(_:)` answers; the registrations stand in
   [`Core/Realization/`](#realization).
 - **Drawing.** `HostPath` is a path's SVG text parsed once for every host -
-  with `HostCurveCommand` for a toolkit with no arc - `HostDrawingTransform`
+  with `HostArclessCommand` for a toolkit with no arc - `HostDrawingTransform`
   and `HostMatrix` how a view is drawn over its place, and `PropValue.argb` a
   color as one number for a relay.
   ([canvas and path](../design/views/controls.md#canvas-and-path))

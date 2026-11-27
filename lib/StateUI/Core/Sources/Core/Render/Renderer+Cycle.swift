@@ -148,7 +148,7 @@ extension Renderer {
 
     /// Runs the display's cycle - or a settling round of the frame it worked out - and takes the typed values
     /// it published.
-    func hostCycle(now: Double, reducesMotion: Bool, settling: Bool = false) -> HostCycle {
+    func hostCycle(now: Double, reducesMotion: Bool, settling: Bool = false) -> HostCycleResult {
         let report = board.cycle(now: now, reducesMotion: reducesMotion, settling: settling)
         let changes = board.dirty().compactMap { entry -> HostStateChange? in
             guard let storage = storage(of: entry.number), let kind = storage.door else {
@@ -169,7 +169,7 @@ extension Renderer {
         let (finished, stirred) = (board.finished, board.stirred)
         board.finished = []
         board.stirred = []
-        return HostCycle(changes: changes, continues: report.awake, finished: finished, stirred: stirred)
+        return HostCycleResult(changes: changes, continues: report.awake, finished: finished, stirred: stirred)
     }
 
     /// A mask naming `count` lanes, including values wider than one word.

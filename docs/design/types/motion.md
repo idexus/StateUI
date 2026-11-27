@@ -14,7 +14,7 @@ same vocabulary answers everywhere it is said.
 ```
 
 The tree describes where the interface is going; the host is how the screen
-catches up. The renderer resolves these choices into a `HostTransition`
+catches up. The renderer resolves these choices into a `HostDescribedMotion`
 beside each changed property, or a `HostLayoutMotion` for a layout's
 children, and a native host animates the presentation on its display frames
 while the tree keeps the destination.
@@ -88,7 +88,7 @@ law
 element's own motion, else the application's, else the standard one. It is
 what makes `move(to:)` without a motion and a plain assignment agree, so the
 two differ only in being awaited. `.none` applies a change at once, and an
-ordinary property that snaps carries no `HostTransition` beside its value.
+ordinary property that snaps carries no `HostDescribedMotion` beside its value.
 
 Each is a kind of its own: a motion is one of five kinds - inherited, none,
 eased, spring, glide - and only the last three carry numbers, an eased one

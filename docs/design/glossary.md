@@ -74,7 +74,7 @@ and this table maps the two.
 | settle pass | handler flush | the handlers a render found run, their writes merged into the same message |
 | carry, carried view | skipped subtree | a composed view whose inputs and reads held is not built, compared or sent |
 | inputs (`Input`) | props | a view's stored values, compared to decide whether to carry it |
-| placeholder (`Node.Stateful`) | lazy node | a composed view not built yet |
+| placeholder (`Node.Composed`) | lazy node | a composed view not built yet |
 | group (`Group`) | transparent container | a composed view written in place, holding one view: no element and no layout of its own |
 | producer | deferred children | a container's content, run when the element is described |
 | generation, baseline | version | the tree a patch was computed against |

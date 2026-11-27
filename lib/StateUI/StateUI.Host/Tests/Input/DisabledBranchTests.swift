@@ -33,7 +33,7 @@ final class DisabledBranchTests: XCTestCase {
         XCTAssertFalse(inner.isEffectivelyEnabled)
         XCTAssertEqual(inner.presented(.isEnabled), .bool(false), "presented disabled, its own value written nowhere")
         XCTAssertNil(inner.value(.isEnabled), "its own value is what the tree wrote")
-        XCTAssertTrue(born.contains(.manual("inner")), "made in the branch, its view was told its isEnabled")
+        XCTAssertTrue(born.contains(.named("inner")), "made in the branch, its view was told its isEnabled")
     }
 
     func testABranchEnabledAgainTellsTheViewsInIt() throws {
@@ -47,7 +47,7 @@ final class DisabledBranchTests: XCTestCase {
 
         XCTAssertTrue(inner.isEffectivelyEnabled)
         XCTAssertEqual(inner.presented(.isEnabled), nil, "its own value again: none written")
-        XCTAssertTrue(told.contains(.manual("inner")), "the view in the branch heard its enablement turn")
+        XCTAssertTrue(told.contains(.named("inner")), "the view in the branch heard its enablement turn")
 
         inner.hear(.tap(run: 1), in: runtime)
         inner.hear(.longPress, in: runtime)
@@ -70,7 +70,7 @@ final class DisabledBranchTests: XCTestCase {
             let inner = try element("inner", in: runtime)
             XCTAssertFalse(inner.isEffectivelyEnabled, "out of reach (reads \(reads))")
             XCTAssertEqual(inner.presented(.isEnabled), .bool(false), "presented disabled (reads \(reads))")
-            XCTAssertTrue(told.contains(.manual("inner")), "its view told (reads \(reads))")
+            XCTAssertTrue(told.contains(.named("inner")), "its view told (reads \(reads))")
             inner.hear(.tap(run: 2), in: runtime)
             try element("press", in: runtime).send(.clicked, [], in: runtime)
             settle(runtime)
@@ -80,7 +80,7 @@ final class DisabledBranchTests: XCTestCase {
             turn.hear(.tap(run: 3), in: runtime)
             settle(runtime)
             XCTAssertTrue(inner.isEffectivelyEnabled, "back in reach (reads \(reads))")
-            XCTAssertTrue(told.contains(.manual("inner")), "its view told again (reads \(reads))")
+            XCTAssertTrue(told.contains(.named("inner")), "its view told again (reads \(reads))")
             try element("press", in: runtime).send(.clicked, [], in: runtime)
             settle(runtime)
             XCTAssertEqual(heard, ["turned", "clicked"], "clicked once, back in reach (reads \(reads))")
@@ -187,7 +187,7 @@ final class DisabledBranchTests: XCTestCase {
     }
 
     private func element(_ id: String, in runtime: HostRuntime) throws -> MountedElement {
-        try XCTUnwrap(runtime.tree.root?.first(id: .manual(id)))
+        try XCTUnwrap(runtime.tree.root?.first(id: .named(id)))
     }
 }
 
@@ -203,8 +203,8 @@ final class DisabledBranchTests: XCTestCase {
 /// A native half that notes each later `isEnabled` it is told.
 @MainActor
 private final class TellingView: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     let id: ElementID
     let presentsView = true

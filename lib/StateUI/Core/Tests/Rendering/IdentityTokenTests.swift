@@ -92,7 +92,7 @@ final class IdentityTokenTests: XCTestCase {
             Text("Named").id("1")
             Text("Allocated").id(1)
         }.node)
-        XCTAssertEqual(patch.children[0].id, .manual("1"))
+        XCTAssertEqual(patch.children[0].id, .named("1"))
         XCTAssertNotEqual(patch.children[0].id, patch.children[1].id)
     }
 }

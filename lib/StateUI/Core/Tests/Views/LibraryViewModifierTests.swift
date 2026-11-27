@@ -40,7 +40,7 @@ final class LibraryViewModifierTests: XCTestCase {
                                  (dots, VisualElementContract.opacity.token)] {
             XCTAssertNotNil(made[0].props[property], "written on the placeholder")
             XCTAssertEqual(made[0].props, made[1].props, "the same, whichever came first")
-            XCTAssertNotNil(made[0].stateful, "a placeholder for the body")
+            XCTAssertNotNil(made[0].composed, "a placeholder for the body")
         }
     }
 

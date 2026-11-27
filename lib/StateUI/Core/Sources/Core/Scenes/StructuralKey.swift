@@ -4,7 +4,7 @@
 /// The keys StateUI makes for what it keys itself - a scene, a window - apart from any an author writes by the
 /// record separator, which no author's description holds; a repeated id's variant keeps the group separator.
 /// Design: docs/design/core/scenes.md#the-scene-tree
-enum OwnKey {
+enum StructuralKey {
     /// The separator no author's identity holds.
     static let separator = "\u{1E}"
 
@@ -28,16 +28,16 @@ enum OwnKey {
 @_spi(Host) extension ElementID {
     /// The key of the scene numbered `number`.
     public static func scene(_ number: String) -> ElementID {
-        .manual(OwnKey.scene(number))
+        .named(StructuralKey.scene(number))
     }
 
     /// The key of the window numbered `serial` in its scene, of `kind` - nil for the group with no name.
     public static func window(_ serial: Int, kind: String? = nil) -> ElementID {
-        .manual(OwnKey.window(kind: kind, serial: serial))
+        .named(StructuralKey.window(kind: kind, serial: serial))
     }
 
     /// The number of the scene this key is the key of; nil for any other key.
     public var sceneNumber: String? {
-        if case .manual(let name) = self { OwnKey.sceneNumber(of: name) } else { nil }
+        if case .named(let name) = self { StructuralKey.sceneNumber(of: name) } else { nil }
     }
 }

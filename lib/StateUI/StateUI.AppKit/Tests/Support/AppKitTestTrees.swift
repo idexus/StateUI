@@ -13,26 +13,26 @@ import XCTest
 /// scene, one window, one content page. Tests hand it to the renderer so the
 /// content mounts where an application mounts it.
 func tree(_ content: HostPatch) -> HostPatch {
-    var page = HostPatch(id: .manual("page"), type: .page)
+    var page = HostPatch(id: .named("page"), type: .page)
     page.children = .arranged([content])
-    var window = HostPatch(id: .manual("window"), type: .window)
+    var window = HostPatch(id: .named("window"), type: .window)
     window.children = .arranged([page])
-    var scene = HostPatch(id: .manual("scene"), type: .scene)
+    var scene = HostPatch(id: .named("scene"), type: .scene)
     scene.children = .arranged([window])
-    var application = HostPatch(id: .manual("application"), type: .application)
+    var application = HostPatch(id: .named("application"), type: .application)
     application.children = .arranged([scene])
     return application
 }
 
 /// A later patch of the same application in which only `content` changed.
 func changedTree(_ content: HostPatch) -> HostPatch {
-    var page = HostPatch(id: .manual("page"), type: .page)
+    var page = HostPatch(id: .named("page"), type: .page)
     page.children = .changed([content])
-    var window = HostPatch(id: .manual("window"), type: .window)
+    var window = HostPatch(id: .named("window"), type: .window)
     window.children = .changed([page])
-    var scene = HostPatch(id: .manual("scene"), type: .scene)
+    var scene = HostPatch(id: .named("scene"), type: .scene)
     scene.children = .changed([window])
-    var application = HostPatch(id: .manual("application"), type: .application)
+    var application = HostPatch(id: .named("application"), type: .application)
     application.children = .changed([scene])
     return application
 }

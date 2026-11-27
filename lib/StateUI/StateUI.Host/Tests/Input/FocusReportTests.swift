@@ -13,14 +13,14 @@ final class FocusReportTests: XCTestCase {
     /// finding it where it was tells nothing; one following nothing is not asked.
     func testTheFocusIsToldOnceWhereItMoved() throws {
         let runtime = HostRuntime.still()
-        var name = HostPatch(id: .manual("name"), type: .text)
+        var name = HostPatch(id: .named("name"), type: .text)
         name.events = .replace([.isFocusedChanged: 7])
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        stack.children = .arranged([name, HostPatch(id: .manual("note"), type: .text)])
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        stack.children = .arranged([name, HostPatch(id: .named("note"), type: .text)])
         runtime.tree.apply(stack, complete: true)
         let root = try XCTUnwrap(runtime.tree.root)
-        let following = try XCTUnwrap(root.first(id: .manual("name")))
-        var holder: ElementID? = .manual("name")
+        let following = try XCTUnwrap(root.first(id: .named("name")))
+        var holder: ElementID? = .named("name")
         var asked: [ElementID] = []
         let pass = {
             root.reportFocus(in: runtime) { element in
@@ -36,6 +36,6 @@ final class FocusReportTests: XCTestCase {
         holder = nil
         pass()
         XCTAssertFalse(following.reportedFocus, "told it went")
-        XCTAssertEqual(Set(asked), [.manual("name")], "what follows nothing is not asked")
+        XCTAssertEqual(Set(asked), [.named("name")], "what follows nothing is not asked")
     }
 }

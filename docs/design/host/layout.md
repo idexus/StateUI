@@ -493,7 +493,7 @@ lane: the bounds' place and size, the transform's five drawn numbers apart
 shade; the drawing order is the place's at once. A body (`LayoutBodies`)
 is a shift and how fast each lane goes, pulled onto nought on its spring.
 
-- A child is the body it says itself (`HostLayoutView.body`), else its
+- A child is the body it says itself (`HostLayoutChild.body`), else its
   layout's for every child (`LayoutContract.layoutBodies`, read off the
   element), else a spring answering a change.
 - A change the element has not set out yet (`ProgramChange.number`) sets
@@ -858,7 +858,7 @@ A motion layout's run is written left to right and stands as written, unless
 the layout mirrors (`MotionLayoutContract.mirrorsRightToLeft`): then, laid out
 right to left, its run stands turned by the same rule - each place about the
 room's middle, its move along and its turn the other way
-(`HostPlacementRun.place(of:in:)`, `drawing(of:)`, the run carrying its
+(`HostPlacements.place(of:in:)`, `drawing(of:)`, the run carrying its
 direction) - and the hand over it is told as the arithmetic reads it: its
 moves and speeds the other way along, a view's point about the room's width,
 two fingers' turn the other way round (`MountedElement.runDirection`).

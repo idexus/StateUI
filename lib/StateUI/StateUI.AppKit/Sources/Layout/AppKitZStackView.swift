@@ -11,14 +11,14 @@ import AppKit
 final class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     AppKitMeasurementCaching {
     let measurements = MeasurementCache()
-    var placement: HostPlacementRun? {
+    var placements: HostPlacements? {
         didSet { if !takingRun { needsLayout = true } }
     }
 
     /// The run a motion layout's program stands its children by in a room, asked in the pass that lays out a child
     /// it has shown no place for (`MountedElement.placementInRoom`).
     /// Design: docs/design/host/layout.md#placed-from-the-first-pass
-    var placementInRoom: (@MainActor (LayoutSize) -> HostPlacementRun?)?
+    var placementInRoom: (@MainActor (LayoutSize) -> HostPlacements?)?
     private var takingRun = false
 
     /// The room inside the ZStack's own edge.
@@ -60,7 +60,7 @@ final class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasu
     /// last. Turned in place, a child taken out and put back leaves the window, and a gesture under way on it is
     /// cancelled: the order is stood again only where it moved. Design: docs/design/platforms/appkit/views.md#a-child-turned-in-place
     override func orderChildren() {
-        standInDrawingOrder(of: items, placedBy: placement?.placements ?? [])
+        standInDrawingOrder(of: items, placedBy: placements?.places ?? [])
     }
 
     override var intrinsicContentSize: NSSize {
@@ -82,12 +82,12 @@ final class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasu
         super.layout()
         defer { onLaidOut?() }
 
-        if let asked = placementInRoom?(LayoutSize(bounds.size)), asked != placement {
+        if let asked = placementInRoom?(LayoutSize(bounds.size)), asked != placements {
             takingRun = true
-            placement = asked
+            placements = asked
             takingRun = false
         }
-        if let run = placement, !run.placements.isEmpty {
+        if let run = placements, !run.places.isEmpty {
             apply(run)
             return
         }
@@ -101,17 +101,17 @@ final class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasu
         }
     }
 
-    private func apply(_ run: HostPlacementRun) {
-        let placements = run.placements
-        let count = min(items.count, placements.count)
+    private func apply(_ placements: HostPlacements) {
+        let places = placements.places
+        let count = min(items.count, places.count)
         orderChildren()
 
         for index in 0..<count {
-            let placement = placements[index]
+            let placement = places[index]
             let item = items[index]
-            item.view.frame = NSRect(placed: run.place(of: index, in: bounds.placed))
+            item.view.frame = NSRect(placed: placements.place(of: index, in: bounds.placed))
             (item.view as? AppKitGridView)?.setShadeOpacity(placement.drawnShade)
-            item.drawing?.placement = run.drawing(of: index)
+            item.drawing?.placement = placements.drawing(of: index)
             item.drawing?.placedOpacity = placement.drawnOpacity
         }
         for item in items[count...] { drawUnplaced(item) }

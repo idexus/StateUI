@@ -98,8 +98,8 @@ final class EnvironmentFactsTests: XCTestCase {
     @MainActor
     func testAChangedEnvironmentIsToldFollowedAndRendered() throws {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("root"), type: .vStack)
-        root.children = .arranged([HostPatch(id: .manual("label"), type: .text)])
+        var root = HostPatch(id: .named("root"), type: .vStack)
+        root.children = .arranged([HostPatch(id: .named("label"), type: .text)])
         runtime.tree.apply(root, complete: true)
         let rightToLeft = try XCTUnwrap(HostLocaleInfo(words: ["he-IL", "Asia/Jerusalem", "1", "0", "1", "1"]))
         let leftToRight = try XCTUnwrap(HostLocaleInfo(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))

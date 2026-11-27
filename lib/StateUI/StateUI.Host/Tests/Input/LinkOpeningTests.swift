@@ -22,16 +22,16 @@ final class LinkOpeningTests: XCTestCase {
     func testAChosenLinkOpensItsAddress() throws {
         let (runtime, presenter) = (HostRuntime.still(), Opening())
         runtime.presenter = presenter
-        var root = HostPatch(id: .manual("root"), type: .vStack)
-        var link = HostPatch(id: .manual("link"), type: .link)
+        var root = HostPatch(id: .named("root"), type: .vStack)
+        var link = HostPatch(id: .named("link"), type: .link)
         link.properties = [.address: .string("https://www.swift.org"), .text: .string("Swift")]
-        var button = HostPatch(id: .manual("button"), type: .button)
+        var button = HostPatch(id: .named("button"), type: .button)
         button.properties = [.text: .string("Swift")]
         root.children = .arranged([link, button])
         runtime.tree.apply(root, complete: true)
 
-        try XCTUnwrap(runtime.tree.root?.first(id: .manual("link"))).send(.clicked, [], in: runtime)
-        try XCTUnwrap(runtime.tree.root?.first(id: .manual("button"))).send(.clicked, [], in: runtime)
+        try XCTUnwrap(runtime.tree.root?.first(id: .named("link"))).send(.clicked, [], in: runtime)
+        try XCTUnwrap(runtime.tree.root?.first(id: .named("button"))).send(.clicked, [], in: runtime)
 
         XCTAssertEqual(presenter.opened, ["https://www.swift.org"], "the link's address, and nothing for the button")
     }

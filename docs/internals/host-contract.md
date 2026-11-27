@@ -34,7 +34,7 @@ struct HostPatch {
     var replace = false
     var properties: [Prop: HostValue] = [:]
     var clearedProperties: [Prop] = []
-    var transitions: [Prop: HostTransition] = [:]
+    var transitions: [Prop: HostDescribedMotion] = [:]
     var driven: HostDrivenUpdate?
     var followed: HostConsumedUpdate?
     var layout: HostLayoutUpdate?
@@ -73,7 +73,7 @@ struct HostStateAttachment {
     let laneKind: LaneKind?
 }
 
-struct HostTransition {
+struct HostDescribedMotion {
     let motion: MotionLaw
 }
 

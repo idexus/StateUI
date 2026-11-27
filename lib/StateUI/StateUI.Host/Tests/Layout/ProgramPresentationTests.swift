@@ -21,8 +21,8 @@ final class ProgramPresentationTests: XCTestCase {
     }
 
     /// An answer of the children `views` names.
-    private func answer(_ views: [HostLayoutView]) -> HostLayoutAnswer {
-        HostLayoutAnswer(views: views)
+    private func answer(_ children: [HostLayoutChild]) -> HostLayoutAnswer {
+        HostLayoutAnswer(children: children)
     }
 
     /// The change numbered `number`, which measures the way of each child it moves to `places`, by key.
@@ -36,7 +36,7 @@ final class ProgramPresentationTests: XCTestCase {
         var shown = ProgramPresentation()
 
         let placed = shown.take(
-            answer([HostLayoutView(key: 1, target: place(0), body: spring)]), change: change(7, [1: place(50)]),
+            answer([HostLayoutChild(key: 1, target: place(0), body: spring)]), change: change(7, [1: place(50)]),
             at: 0, reducesMotion: false)
 
         XCTAssertEqual(placed, [place(0)])
@@ -47,9 +47,9 @@ final class ProgramPresentationTests: XCTestCase {
     /// its place on its body's spring, and is a body no more once there.
     func testAChangeSetsAChildOutFromWhereItWasShown() {
         var shown = ProgramPresentation()
-        _ = shown.take(answer([HostLayoutView(key: 1, target: place(100), body: spring)]), at: 0, reducesMotion: false)
+        _ = shown.take(answer([HostLayoutChild(key: 1, target: place(100), body: spring)]), at: 0, reducesMotion: false)
 
-        let changed = answer([HostLayoutView(key: 1, target: place(0), body: spring)])
+        let changed = answer([HostLayoutChild(key: 1, target: place(0), body: spring)])
         let placed = shown.take(changed, change: change(1, [1: place(0)]), at: 16, reducesMotion: false)
         XCTAssertEqual(placed[0].bounds.x, 100, accuracy: 0.001)
         XCTAssertTrue(shown.moves)
@@ -70,8 +70,8 @@ final class ProgramPresentationTests: XCTestCase {
     /// A CHANGE READ AGAIN SETS OUT ONCE: the same answer taken a second time moves nothing anew.
     func testAChangeReadTwiceSetsOutOnce() {
         var shown = ProgramPresentation()
-        _ = shown.take(answer([HostLayoutView(key: 1, target: place(100), body: spring)]), at: 0, reducesMotion: false)
-        let changed = answer([HostLayoutView(key: 1, target: place(0), body: spring)])
+        _ = shown.take(answer([HostLayoutChild(key: 1, target: place(100), body: spring)]), at: 0, reducesMotion: false)
+        let changed = answer([HostLayoutChild(key: 1, target: place(0), body: spring)])
         _ = shown.take(changed, change: change(1, [1: place(0)]), at: 16, reducesMotion: false)
         let going = shown.step(to: 96)[0].bounds.x
 
@@ -83,11 +83,11 @@ final class ProgramPresentationTests: XCTestCase {
     /// A CHILD NEVER SHOWN JOINS FROM NOTHING: at its place, its opacity from nought.
     func testAChildJoiningFadesIn() {
         var shown = ProgramPresentation()
-        _ = shown.take(answer([HostLayoutView(key: 1, target: place(0), body: spring)]), at: 0, reducesMotion: false)
+        _ = shown.take(answer([HostLayoutChild(key: 1, target: place(0), body: spring)]), at: 0, reducesMotion: false)
 
         let joined = answer([
-            HostLayoutView(key: 1, target: place(0), body: spring),
-            HostLayoutView(key: 2, target: place(100, opacity: 0.8), body: spring),
+            HostLayoutChild(key: 1, target: place(0), body: spring),
+            HostLayoutChild(key: 2, target: place(100, opacity: 0.8), body: spring),
         ])
         let placed = shown.take(
             joined, change: change(1, [2: place(100, opacity: 0.8)]), at: 16, reducesMotion: false)
@@ -104,9 +104,9 @@ final class ProgramPresentationTests: XCTestCase {
             var shown = ProgramPresentation()
             let bodies = layout ?? .onChange()
             _ = shown.take(
-                answer([HostLayoutView(key: 1, target: place(100), body: own)]), layoutBodies: bodies, at: 0,
+                answer([HostLayoutChild(key: 1, target: place(100), body: own)]), layoutBodies: bodies, at: 0,
                 reducesMotion: false)
-            let changed = answer([HostLayoutView(key: 1, target: place(0), body: own)])
+            let changed = answer([HostLayoutChild(key: 1, target: place(0), body: own)])
             return shown.take(
                 changed, change: change(1, [1: place(0)]), layoutBodies: bodies, at: 16, reducesMotion: false)[0].bounds.x
         }
@@ -121,14 +121,14 @@ final class ProgramPresentationTests: XCTestCase {
     func testNoBodyAndLessMotionLand() {
         var shown = ProgramPresentation()
         let none = LayoutBody.none
-        _ = shown.take(answer([HostLayoutView(key: 1, target: place(100), body: none)]), at: 0, reducesMotion: false)
-        let bare = answer([HostLayoutView(key: 1, target: place(0), body: none)])
+        _ = shown.take(answer([HostLayoutChild(key: 1, target: place(100), body: none)]), at: 0, reducesMotion: false)
+        let bare = answer([HostLayoutChild(key: 1, target: place(0), body: none)])
         XCTAssertEqual(
             shown.take(bare, change: change(1, [1: place(0)]), at: 16, reducesMotion: false), [place(0)], "no body")
 
         var reduced = ProgramPresentation()
-        _ = reduced.take(answer([HostLayoutView(key: 1, target: place(100), body: spring)]), at: 0, reducesMotion: false)
-        let changed = answer([HostLayoutView(key: 1, target: place(0), body: spring)])
+        _ = reduced.take(answer([HostLayoutChild(key: 1, target: place(100), body: spring)]), at: 0, reducesMotion: false)
+        let changed = answer([HostLayoutChild(key: 1, target: place(0), body: spring)])
         let moved = change(1, [1: place(0)])
         _ = reduced.take(changed, change: moved, at: 16, reducesMotion: false)
         XCTAssertTrue(reduced.moves)
@@ -143,13 +143,13 @@ final class ProgramPresentationTests: XCTestCase {
         var shown = ProgramPresentation()
         _ = shown.take(
             answer([
-                HostLayoutView(key: 1, target: place(0), body: follower), HostLayoutView(key: 2, target: place(0), body: spring),
+                HostLayoutChild(key: 1, target: place(0), body: follower), HostLayoutChild(key: 2, target: place(0), body: spring),
             ]), at: 0, reducesMotion: false)
 
         let moved = shown.take(
             answer([
-                HostLayoutView(key: 1, target: place(100), body: follower),
-                HostLayoutView(key: 2, target: place(100), body: spring),
+                HostLayoutChild(key: 1, target: place(100), body: follower),
+                HostLayoutChild(key: 2, target: place(100), body: spring),
             ]), at: 16, reducesMotion: false)
 
         XCTAssertLessThan(moved[0].bounds.x, 50, "behind its place as it leaps")
@@ -161,8 +161,8 @@ final class ProgramPresentationTests: XCTestCase {
     func testALighterDampedFollowerPassesItsPlaceAndSettles() {
         let swaying = LayoutBody.followsLayout(response: .milliseconds(400), damping: 0.5)
         var shown = ProgramPresentation()
-        _ = shown.take(answer([HostLayoutView(key: 1, target: place(0), body: swaying)]), at: 0, reducesMotion: false)
-        _ = shown.take(answer([HostLayoutView(key: 1, target: place(100), body: swaying)]), at: 16, reducesMotion: false)
+        _ = shown.take(answer([HostLayoutChild(key: 1, target: place(0), body: swaying)]), at: 0, reducesMotion: false)
+        _ = shown.take(answer([HostLayoutChild(key: 1, target: place(100), body: swaying)]), at: 16, reducesMotion: false)
 
         var (farthest, last) = (0.0, 0.0)
         for frame in 2...400 {
@@ -180,7 +180,7 @@ final class ProgramPresentationTests: XCTestCase {
     /// there, whatever its body.
     func testAChildLetGoSetsOutAtTheHandsSpeed() {
         var shown = ProgramPresentation()
-        _ = shown.take(answer([HostLayoutView(key: 1, target: place(0), body: spring)]), at: 0, reducesMotion: false)
+        _ = shown.take(answer([HostLayoutChild(key: 1, target: place(0), body: spring)]), at: 0, reducesMotion: false)
         var hand = LocalPresentation()
         hand.held = Point(x: 60, y: 0)
         XCTAssertEqual(shown.step(to: 16, locals: [hand]).map(\.bounds.x), [60], "where the hand holds it")
@@ -199,8 +199,8 @@ final class ProgramPresentationTests: XCTestCase {
         func ranked(_ x: Double, _ rank: Int) -> HostPlacement { place(x).ranked(rank) }
         var shown = ProgramPresentation()
         let layout = answer([
-            HostLayoutView(key: 1, target: ranked(0, .max)), HostLayoutView(key: 2, target: ranked(50, .max)),
-            HostLayoutView(key: 3, target: ranked(200, .max - 1)),
+            HostLayoutChild(key: 1, target: ranked(0, .max)), HostLayoutChild(key: 2, target: ranked(50, .max)),
+            HostLayoutChild(key: 3, target: ranked(200, .max - 1)),
         ])
         _ = shown.take(layout, at: 0, reducesMotion: false)
         var hand = LocalPresentation()
@@ -220,12 +220,12 @@ final class ProgramPresentationTests: XCTestCase {
                 scaleX: scale, scaleY: scale, opacity: 1, zIndex: 0, shade: HostPlacement.unshaded)
         }
         var shown = ProgramPresentation()
-        _ = shown.take(answer([HostLayoutView(key: 1, target: lifted(1))]), at: 0, reducesMotion: false)
+        _ = shown.take(answer([HostLayoutChild(key: 1, target: lifted(1))]), at: 0, reducesMotion: false)
         var hand = LocalPresentation()
         hand.held = Point(x: 30, y: 40)
         _ = shown.step(to: 16, locals: [hand])
 
-        let held = shown.take(answer([HostLayoutView(key: 1, target: lifted(1.2))]), locals: [hand], at: 32, reducesMotion: false)
+        let held = shown.take(answer([HostLayoutChild(key: 1, target: lifted(1.2))]), locals: [hand], at: 32, reducesMotion: false)
 
         XCTAssertEqual(held[0].scaleX, 1.2, "lifted as its place says")
         XCTAssertEqual(held[0].bounds, Rect(x: 80, y: 40, width: 100, height: 100), "under the hand")
@@ -234,11 +234,11 @@ final class ProgramPresentationTests: XCTestCase {
     /// A CHILD GONE FROM THE ANSWER IS FORGOTTEN: come again, it joins from nothing.
     func testAChildGoneIsForgotten() {
         var shown = ProgramPresentation()
-        _ = shown.take(answer([HostLayoutView(key: 1, target: place(0), body: spring)]), at: 0, reducesMotion: false)
+        _ = shown.take(answer([HostLayoutChild(key: 1, target: place(0), body: spring)]), at: 0, reducesMotion: false)
         _ = shown.take(answer([]), change: change(1), at: 16, reducesMotion: false)
 
         let back = shown.take(
-            answer([HostLayoutView(key: 1, target: place(0), body: spring)]), change: change(2, [1: place(0)]),
+            answer([HostLayoutChild(key: 1, target: place(0), body: spring)]), change: change(2, [1: place(0)]),
             at: 32, reducesMotion: false)
 
         XCTAssertEqual(back[0].opacity, 0, accuracy: 0.001)

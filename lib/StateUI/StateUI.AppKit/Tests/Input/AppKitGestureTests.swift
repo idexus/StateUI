@@ -15,15 +15,15 @@ final class AppKitGestureTests: XCTestCase {
     func testRemovingPointerEventsDetachesTheNativeRecognizer() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var box = HostPatch(id: .manual("box"), type: .rectangle)
+        var box = HostPatch(id: .named("box"), type: .rectangle)
         box.events = .replace([.pointerEntered: 20])
         renderer.applyForTesting(tree(box))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("box")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
         XCTAssertEqual(
             native.gestureRecognizers.compactMap { $0 as? AppKitPointerRecognizer }.count,
             1)
 
-        var changed = HostPatch(id: .manual("box"), type: .rectangle)
+        var changed = HostPatch(id: .named("box"), type: .rectangle)
         changed.events = .replace([:])
         renderer.applyForTesting(changedTree(changed))
 

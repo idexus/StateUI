@@ -17,8 +17,8 @@ final class WindowRosterTests: XCTestCase {
         }
         let runtime = HostRuntime.still()
         func scene(_ windows: [String]) {
-            var scene = HostPatch(id: .manual("scene"), type: .scene)
-            scene.children = .arranged(windows.map { HostPatch(id: .manual($0), type: .window) })
+            var scene = HostPatch(id: .named("scene"), type: .scene)
+            scene.children = .arranged(windows.map { HostPatch(id: .named($0), type: .window) })
             runtime.tree.apply(scene, complete: false)
         }
         let roster = WindowRoster<Controller>()
@@ -28,7 +28,7 @@ final class WindowRosterTests: XCTestCase {
             roster.update(
                 root: runtime.tree.root,
                 make: { element in
-                    guard case .manual(let name) = element.id else { return Controller("?") }
+                    guard case .named(let name) = element.id else { return Controller("?") }
                     made.append(name)
                     return Controller(name)
                 },
@@ -38,7 +38,7 @@ final class WindowRosterTests: XCTestCase {
         scene(["main", "note"])
         XCTAssertTrue(update(), "the first window came")
         XCTAssertEqual(roster.controllers.map(\.name), ["main", "note"])
-        let note = try XCTUnwrap(runtime.tree.root?.first(id: .manual("note")))
+        let note = try XCTUnwrap(runtime.tree.root?.first(id: .named("note")))
         XCTAssertEqual(roster.controller(of: note)?.name, "note")
 
         scene(["main", "note"])
@@ -62,7 +62,7 @@ final class WindowRosterTests: XCTestCase {
     /// the toolkit's.
     func testAWindowsTraitsAreSaidWhereTheyChange() throws {
         let runtime = HostRuntime.still()
-        var window = HostPatch(id: .manual("window"), type: .window)
+        var window = HostPatch(id: .named("window"), type: .window)
         window.properties = [.isMinimizable: .bool(false), .floatsOnTop: .bool(true)]
         runtime.tree.apply(window, complete: true)
         let presentation = WindowPresentation()

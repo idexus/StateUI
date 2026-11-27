@@ -41,16 +41,16 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var on = HostPatch(id: .manual("toggle"), type: .switch)
+        var on = HostPatch(id: .named("toggle"), type: .switch)
         on.properties[.isOn] = .bool(true)
         on.properties[.isEnabled] = .bool(false)
         renderer.applyForTesting(tree(on))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("toggle")) as? AppKitSwitchView)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("toggle")) as? AppKitSwitchView)
         XCTAssertEqual(native.state, .on)
         XCTAssertFalse(native.control.isEnabled)
 
-        var off = HostPatch(id: .manual("toggle"), type: .switch)
+        var off = HostPatch(id: .named("toggle"), type: .switch)
         off.properties[.isOn] = .bool(false)
         off.properties[.isEnabled] = .bool(true)
         renderer.applyForTesting(changedTree(off))
@@ -171,12 +171,12 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var checked = HostPatch(id: .manual("box"), type: .checkBox)
+        var checked = HostPatch(id: .named("box"), type: .checkBox)
         checked.properties[.isOn] = .bool(true)
         checked.properties[.tint] = .color(red: 51, green: 102, blue: 153, alpha: 255)
         renderer.applyForTesting(tree(checked))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("box")) as? AppKitCheckBoxView)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("box")) as? AppKitCheckBoxView)
         let tint = try XCTUnwrap(native.contentTintColor?.usingColorSpace(.sRGB))
 
         XCTAssertEqual(native.state, .on)
@@ -215,22 +215,22 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var off = HostPatch(id: .manual("toggle"), type: .switch)
+        var off = HostPatch(id: .named("toggle"), type: .switch)
         off.properties[.isOn] = .bool(false)
         renderer.applyForTesting(tree(off))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("toggle")) as? AppKitSwitchView)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("toggle")) as? AppKitSwitchView)
         native.toggleForTesting()
 
         XCTAssertEqual(native.state, .on, "nothing carries the value, so nothing answers the user")
 
-        var moved = HostPatch(id: .manual("toggle"), type: .switch)
+        var moved = HostPatch(id: .named("toggle"), type: .switch)
         moved.properties[.margin] = .numbers([4, 4, 4, 4])
         renderer.applyForTesting(changedTree(moved))
 
         XCTAssertEqual(native.state, .on, "another member changing does not put the old value back")
 
-        var described = HostPatch(id: .manual("toggle"), type: .switch)
+        var described = HostPatch(id: .named("toggle"), type: .switch)
         described.properties[.isOn] = .bool(false)
         renderer.applyForTesting(changedTree(described))
 

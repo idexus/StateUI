@@ -7,7 +7,7 @@
 ///
 ///     static let look = PropertyList(FontElementContract.fontSize, TextColorElementContract.textColor)
 ///     registration.applies(TextElementContract.text, look) { view, values in … }
-@_spi(Host) public struct PropertyList: AppliedProperties, Sendable {
+@_spi(Host) public struct PropertyList: PropertyListing, Sendable {
     /// The properties, in their order.
     let properties: [any RegisteredProperty]
 

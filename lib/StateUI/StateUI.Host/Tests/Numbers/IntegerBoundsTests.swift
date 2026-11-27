@@ -40,7 +40,7 @@ final class IntegerBoundsTests: XCTestCase {
             let actions = ChromeActions(children.prefix(2).map {
                 ChromeActions.Declared($0, depth: 0, declarersPart: .detail)
             }, part: nil, sidebarShown: true)
-            XCTAssertEqual(actions.primary.map(\.id), [.manual("one"), .manual("two")])
+            XCTAssertEqual(actions.primary.map(\.id), [.named("one"), .named("two")])
             let menus = ChromeMenus(children.suffix(2).map { (element: $0, level: 0) })
             XCTAssertEqual(menus.menus.map(\.title), ["One", "Two"])
             withExtendedLifetime(runtime) {}
@@ -53,7 +53,7 @@ final class IntegerBoundsTests: XCTestCase {
             runtime.tree.apply(node("tabs", .tabView, [.selectedTab: .number(number)], children: [
                 node("first", .page), node("second", .page),
             ]), complete: true)
-            XCTAssertEqual(try XCTUnwrap(runtime.tree.root).selectedTab?.id, .manual("first"))
+            XCTAssertEqual(try XCTUnwrap(runtime.tree.root).selectedTab?.id, .named("first"))
             withExtendedLifetime(runtime) {}
         }
     }
@@ -113,7 +113,7 @@ final class IntegerBoundsTests: XCTestCase {
     private func node(
         _ id: String, _ type: NodeType, _ properties: [Prop: HostValue] = [:], children: [HostPatch] = []
     ) -> HostPatch {
-        var patch = HostPatch(id: .manual(id), type: type)
+        var patch = HostPatch(id: .named(id), type: type)
         patch.properties = properties
         patch.children = .arranged(children)
         return patch

@@ -138,7 +138,7 @@ Each coming view enters by its own transition, a change waiting on it hears
 (`Complaints.sayRepeatedTransitionID`, [complaints](../core/diagnostics.md#complaints)).
 
 An id and a scope are any `Hashable`, and a host compares none. The modifier
-asks the core for the number the pair crosses as (`SharedIdentities`, a
+asks the core for the number the pair crosses as (`TransitionNumbers`, a
 `SharedKey`): the same number while an element wears it - so the view a walk
 drops and the view the same walk makes, of equal ids in equal scopes, cross
 under one number - and forgotten once a walk ends with nobody wearing it, so a

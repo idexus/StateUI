@@ -20,7 +20,7 @@ final class PagePointerTests: XCTestCase {
         runtime.pump.turn()
         // The window shown, as its host shows it: its pages are on the screen.
         _ = WindowPresentation().show(try XCTUnwrap(runtime.tree.root?.windows.first), in: runtime.lifecycle)
-        let element = { (id: String) in try XCTUnwrap(runtime.tree.root?.first(id: .manual(id))) }
+        let element = { (id: String) in try XCTUnwrap(runtime.tree.root?.first(id: .named(id))) }
         let (row, left) = (try element("row"), try element("left"))
         row.hear(.pointer(.pointerEntered, Point(x: 1, y: 1)), in: runtime)
         left.hear(.pointer(.pointerEntered, Point(x: 1, y: 1)), in: runtime)
@@ -41,8 +41,8 @@ final class PagePointerTests: XCTestCase {
 /// A native half that keeps nothing.
 @MainActor
 private final class StillView: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     let id: ElementID
     let presentsView = true

@@ -11,7 +11,7 @@ extension Node {
         if content.isArrangement == true { return content }
 
         let shown = content.type == .anchor ? content.children[0] : content
-        var kind = PathNumber().appending(shown.stateful?.viewType.number ?? shown.type.key.number)
+        var kind = PathNumber().appending(shown.composed?.viewType.number ?? shown.type.key.number)
         if let identity = content.identity { kind = kind.appending(UInt64(bitPattern: Int64(identity.number))) }
         if let key = content.key { kind = kind.appending(key.number) }
 

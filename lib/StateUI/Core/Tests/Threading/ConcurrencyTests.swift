@@ -52,7 +52,7 @@ final class ConcurrencyTests: XCTestCase {
     private func drainEverything() async {
         let deadline = Date().addingTimeInterval(5)
 
-        while RunSlot.underWay > 0 || UIThreadExecutor.shared.pendingCount > 0 || Renderer.shared.resumesPending > 0,
+        while GateRuns.underWay > 0 || UIThreadExecutor.shared.pendingCount > 0 || Renderer.shared.resumesPending > 0,
               Date() < deadline {
             for completion in completionIds(in: drainedActs()) {
                 ReplyBuffer.current = .finished([.bool(true)])
@@ -63,7 +63,7 @@ final class ConcurrencyTests: XCTestCase {
             try? await Task.sleep(nanoseconds: 100_000)
         }
 
-        XCTAssertEqual(RunSlot.underWay, 0, "a handler is still under way")
+        XCTAssertEqual(GateRuns.underWay, 0, "a handler is still under way")
     }
 
     /// Every completion id in a batch of act calls, in order.

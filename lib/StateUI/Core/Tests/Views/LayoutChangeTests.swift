@@ -67,8 +67,8 @@ final class LayoutChangeTests: XCTestCase {
         items.wrappedValue = [1, 2]
         let changed = try described(renders, tree).answer
 
-        XCTAssertEqual(changed.views.map(\.key), Array(stood.views.map(\.key).dropFirst()), "the others, as they were")
-        XCTAssertEqual(changed.views.map(\.target.bounds.x), [0, 100])
+        XCTAssertEqual(changed.children.map(\.key), Array(stood.children.map(\.key).dropFirst()), "the others, as they were")
+        XCTAssertEqual(changed.children.map(\.target.bounds.x), [0, 100])
     }
 
     /// A VIEW JOINING IS ANSWERED ITS PLACE under a key of its own, the others as they were.
@@ -82,9 +82,9 @@ final class LayoutChangeTests: XCTestCase {
         items.wrappedValue = [0, 1, 2]
         let changed = try described(renders, tree).answer
 
-        XCTAssertEqual(Array(changed.views.prefix(2)), stood.views, "the others stand")
-        XCTAssertEqual(changed.views[2].target.bounds.x, 200, "where it goes")
-        XCTAssertFalse(stood.views.map(\.key).contains(changed.views[2].key), "a view of its own")
+        XCTAssertEqual(Array(changed.children.prefix(2)), stood.children, "the others stand")
+        XCTAssertEqual(changed.children[2].target.bounds.x, 200, "where it goes")
+        XCTAssertFalse(stood.children.map(\.key).contains(changed.children[2].key), "a view of its own")
     }
 
     /// A NEW ORDER BUILDS NO VIEW AGAIN: each item's view of its own, built with the same inputs under the same
@@ -132,13 +132,13 @@ final class LayoutChangeTests: XCTestCase {
         let renders = Renders()
         func tree() -> Node { row(items) }
         _ = bench.laid(renders, tree)
-        let keys = bench.answer.views.map(\.key)
+        let keys = bench.answer.children.map(\.key)
 
         items.wrappedValue = [2, 1, 0]
         let changed = try described(renders, tree).answer
 
-        XCTAssertEqual(changed.views.map(\.key), keys.reversed(), "each item's own key, in the new order")
-        XCTAssertEqual(changed.views.map(\.target.bounds.x), [0, 100, 200], "each at the place its new order gives")
+        XCTAssertEqual(changed.children.map(\.key), keys.reversed(), "each item's own key, in the new order")
+        XCTAssertEqual(changed.children.map(\.target.bounds.x), [0, 100, 200], "each at the place its new order gives")
     }
 
     /// A VALUE READ IN THE BODY IS ANOTHER DESCRIPTION: another program, which answers the new places.
@@ -148,15 +148,15 @@ final class LayoutChangeTests: XCTestCase {
         let renders = Renders()
         func tree() -> Node { row(items, gap: gap) }
         _ = bench.laid(renders, tree)
-        let (stood, keys) = (try XCTUnwrap(bench.program), bench.answer.views.map(\.key))
+        let (stood, keys) = (try XCTUnwrap(bench.program), bench.answer.children.map(\.key))
 
         gap.wrappedValue = 50
         let changed = try described(renders, tree)
 
         XCTAssertEqual(changed.program.slot, stood.slot, "the same layout")
         XCTAssertNotEqual(changed.program.revision, stood.revision, "described anew")
-        XCTAssertEqual(changed.answer.views.map(\.key), keys, "the same views")
-        XCTAssertEqual(changed.answer.views.map(\.target.bounds.x), [0, 50, 100])
+        XCTAssertEqual(changed.answer.children.map(\.key), keys, "the same views")
+        XCTAssertEqual(changed.answer.children.map(\.target.bounds.x), [0, 50, 100])
     }
 
     /// A RENDER THAT CHANGES NOTHING MOVES NOTHING: the same arithmetic described again answers the same views at

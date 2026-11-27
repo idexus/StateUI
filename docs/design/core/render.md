@@ -114,10 +114,10 @@ suspend. There are three ways in, one path each:
 ```text
   start(registration)  an event the host dispatched: the payload is read NOW,
                        each of the event's handlers handed to its gate's
-                       RunSlot, which starts a run as the gate says (runs.md)
+                       GateRuns, which starts a run as the gate says (runs.md)
   run(fired)           a handler a render's walk found, started in a settle
                        pass through its gate, under an owner its element's
-                       RunSlots keep; a farewell (.onDestroying) through
+                       ElementRuns keep; a farewell (.onDestroying) through
                        begin, a plain Task.immediate with no run
   queue(fired)         a handler found with no settle pass left: libraryTask,
                        a later turn of the UI thread

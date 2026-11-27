@@ -6,7 +6,7 @@
 /// again, and nothing else.
 /// Design: docs/design/views/styles.md#what-the-user-does
 @MainActor
-final class ControlInput {
+final class ControlActivity {
     // Written by the element's handlers and read by the walk, both on the UI thread.
     private var pressed = false
     private var hovered = false

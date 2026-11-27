@@ -12,17 +12,17 @@ final class ButtonMenuTests: XCTestCase {
     private func button(
         menu: Bool, clicks: Bool, kind: ButtonMenuKind? = nil, arrow: Bool? = nil, type: NodeType = .button
     ) -> HostPatch {
-        var button = HostPatch(id: .manual("button"), type: type)
+        var button = HostPatch(id: .named("button"), type: type)
         button.properties[.text] = .string("Save")
         if clicks { button.events = .replace([.clicked: 1]) }
         if let kind { button.properties[.menuKind] = kind.propValue }
         if let arrow { button.properties[.showsMenuArrow] = .bool(arrow) }
         if menu {
-            var slot = HostPatch(id: .manual("menu"), type: .buttonMenu)
+            var slot = HostPatch(id: .named("menu"), type: .buttonMenu)
             slot.children = .arranged([
-                HostPatch(id: .manual("mail"), type: .menuItem),
-                HostPatch(id: .manual("line"), type: .menuSeparator),
-                HostPatch(id: .manual("link"), type: .menuItem),
+                HostPatch(id: .named("mail"), type: .menuItem),
+                HostPatch(id: .named("line"), type: .menuSeparator),
+                HostPatch(id: .named("link"), type: .menuItem),
             ])
             button.children = .arranged([slot])
         }

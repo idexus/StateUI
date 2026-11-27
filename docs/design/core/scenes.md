@@ -27,7 +27,7 @@ never the platform's, which keeps the patch the same on every run; it is the
 scene's name in an act and in what a host keeps. A window's key is its kind
 and a number of its own in its scene, in the order its windows opened, which
 keeps it the same window when the value it stands for changes. In the tree
-both stand behind the record separator (`OwnKey`, RS above): `scene<RS>1`,
+both stand behind the record separator (`StructuralKey`, RS above): `scene<RS>1`,
 `window<RS>1`, `fonts<RS>2` - keys no author's `.id()` equals, so a view
 named `1` beside scene 1 is found as itself by whoever searches from the
 root, and the differ reads a scene's number out of its key (`record(key:)`).
@@ -108,7 +108,7 @@ it the values of its scene's `@State(sceneKey:)`. What comes back at launch is
 what the system restores; nothing of the library's decides it.
 
 A window's value is any `Codable` the author chose, and the platform keeps text,
-so `ValueText` writes a value as JSON and reads it back - by hand, with no
+so `JSONText` writes a value as JSON and reads it back - by hand, with no
 Foundation, and with an object's members by their keys, so one value is one text
 on every run: a dictionary hands its members over in its hash's order. A set,
 and a dictionary keyed by other than words or whole numbers - which writes its

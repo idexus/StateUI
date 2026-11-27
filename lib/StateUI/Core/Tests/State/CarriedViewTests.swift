@@ -540,7 +540,7 @@ final class CarriedViewTests: XCTestCase {
         XCTAssertEqual(builds.count, 2, "swapping two rows builds neither")
         XCTAssertTrue(patch.arranged)
         XCTAssertEqual(
-            patch.children.map(\.id), [.manual("b"), .manual("a")],
+            patch.children.map(\.id), [.named("b"), .named("a")],
             "the list itself says they swapped")
     }
 

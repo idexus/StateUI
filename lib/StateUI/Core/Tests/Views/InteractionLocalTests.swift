@@ -16,7 +16,7 @@ final class InteractionLocalTests: XCTestCase {
     }
 
     /// The program the host was handed for the element `type` of `patch`.
-    private func program(_ patch: HostPatch, _ type: NodeType = .rectangle) -> HostInteractionProgram? {
+    private func program(_ patch: HostPatch, _ type: NodeType = .rectangle) -> HostInteraction? {
         guard case .replace(let program)? = (patch.type == type ? patch : patch.first(type))?.interaction else {
             return nil
         }

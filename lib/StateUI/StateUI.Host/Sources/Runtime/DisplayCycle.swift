@@ -228,7 +228,7 @@ extension FramePresenter {
     private static let mostRounds = 8
 
     /// Hands the channels what a cycle published, and tells the core what they answered at once.
-    private func take(_ cycle: HostCycle, now: Double, reducesMotion: Bool) {
+    private func take(_ cycle: HostCycleResult, now: Double, reducesMotion: Bool) {
         for slot in cycle.stirred where !pending.stirred.contains(slot) { pending.stirred.append(slot) }
         pending.finished += cycle.finished
         for change in cycle.changes {

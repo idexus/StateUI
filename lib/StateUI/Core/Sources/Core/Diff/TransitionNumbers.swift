@@ -6,7 +6,7 @@
 /// walk ends is forgotten, and the same value written later gets another.
 /// Design: docs/design/views/transitions.md#a-shared-presentation
 @MainActor
-final class SharedIdentities {
+final class TransitionNumbers {
     private var numbers: [AnyHashable: Int] = [:]
     private var worn: [Int: (value: AnyHashable, count: Int)] = [:]
     private var next = 1

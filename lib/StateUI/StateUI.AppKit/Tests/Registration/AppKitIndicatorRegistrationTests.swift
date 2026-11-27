@@ -32,14 +32,14 @@ final class AppKitIndicatorRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var bar = HostPatch(id: .manual("bar"), type: .progressBar)
+        var bar = HostPatch(id: .named("bar"), type: .progressBar)
         bar.properties[.progress] = .number(0.4)
         renderer.applyForTesting(tree(bar))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("bar")) as? AppKitProgressView)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("bar")) as? AppKitProgressView)
         XCTAssertEqual(native.doubleValue, 0.4, accuracy: 1e-9)
 
-        var cleared = HostPatch(id: .manual("bar"), type: .progressBar)
+        var cleared = HostPatch(id: .named("bar"), type: .progressBar)
         cleared.clearedProperties = [.progress]
         renderer.applyForTesting(changedTree(cleared))
 
@@ -53,15 +53,15 @@ final class AppKitIndicatorRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var running = HostPatch(id: .manual("activity"), type: .spinner)
+        var running = HostPatch(id: .named("activity"), type: .spinner)
         running.properties[SpinnerContract.isAnimating.token] = .bool(true)
         renderer.applyForTesting(tree(running))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("activity")) as? AppKitSpinnerView)
+            renderer.viewForTesting(id: .named("activity")) as? AppKitSpinnerView)
         XCTAssertTrue(native.isSpinning)
 
-        var stopped = HostPatch(id: .manual("activity"), type: .spinner)
+        var stopped = HostPatch(id: .named("activity"), type: .spinner)
         stopped.properties[SpinnerContract.isAnimating.token] = .bool(false)
         renderer.applyForTesting(changedTree(stopped))
 
@@ -77,19 +77,19 @@ final class AppKitIndicatorRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        renderer.applyForTesting(tree(HostPatch(id: .manual("activity"), type: .spinner)))
+        renderer.applyForTesting(tree(HostPatch(id: .named("activity"), type: .spinner)))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("activity")) as? AppKitSpinnerView)
+            renderer.viewForTesting(id: .named("activity")) as? AppKitSpinnerView)
         XCTAssertFalse(native.isSpinning, "nothing described, nothing spinning")
 
-        var checking = HostPatch(id: .manual("activity"), type: .spinner)
+        var checking = HostPatch(id: .named("activity"), type: .spinner)
         checking.properties[SpinnerContract.isAnimating.token] = .bool(true)
         renderer.applyForTesting(changedTree(checking))
 
         XCTAssertTrue(native.isSpinning)
 
-        var done = HostPatch(id: .manual("activity"), type: .spinner)
+        var done = HostPatch(id: .named("activity"), type: .spinner)
         done.properties[SpinnerContract.isAnimating.token] = .bool(false)
         renderer.applyForTesting(changedTree(done))
 

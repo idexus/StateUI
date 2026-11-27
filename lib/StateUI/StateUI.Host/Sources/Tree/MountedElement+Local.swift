@@ -8,7 +8,7 @@
 /// Design: docs/design/host/interaction.md#a-views-own-press-and-drag
 extension MountedElement {
     /// How the hand takes the view by itself, where it does.
-    public var handDrag: HostDrag? { interactionProgram?.drag }
+    public var handDrag: HostDrag? { interaction?.drag }
 
     /// The layout program that places the view, by the element running it, and the view's place among its
     /// children: the element's own parent - or, the element standing first in a holder that lets input through,
@@ -49,7 +49,7 @@ extension MountedElement {
     /// The view's own press at `phase`, standing at `point` of a view `size` large: kept for the next frame, which
     /// asks its effect.
     func pressedLocally(_ phase: GesturePhase, at point: Point, size: LayoutSize, in runtime: HostRuntime) {
-        guard interactionProgram?.press != nil || pressReading.isDown else { return }
+        guard interaction?.press != nil || pressReading.isDown else { return }
 
         // A layout program moves the view it holds by its place, which moves no point of the view itself.
         var drawn = local
@@ -67,8 +67,8 @@ extension MountedElement {
         let now = runtime.clock.now()
         if let press = pressReading.taken() {
             let ends = press.phase == .ended || press.phase == .cancelled
-            let answered = interactionProgram?.press.flatMap { ends ? nil : $0.effect.offset(press).kept($0.values) }
-            let spring = runtime.reducesMotion() ? nil : interactionProgram?.press?.spring
+            let answered = interaction?.press.flatMap { ends ? nil : $0.effect.offset(press).kept($0.values) }
+            let spring = runtime.reducesMotion() ? nil : interaction?.press?.spring
             localFollow.aim(at: answered ?? .identity, on: spring, now: now)
         }
         present(pressed: localFollow.step(to: now), in: runtime)
@@ -88,7 +88,7 @@ extension MountedElement {
     func draggedLocally(_ report: HandReading.Report, in runtime: HostRuntime) {
         // Let go, the element is told so - once: a drag that left it under the hand told it then.
         if report.phase == .ended || report.phase == .cancelled { tellHeld(false, in: runtime.tree) }
-        guard let drag = interactionProgram?.drag else { return }
+        guard let drag = interaction?.drag else { return }
 
         // A layout program places its views as its run wrote them: laid out right to left and mirrored, across
         // is the other way there.
@@ -164,7 +164,7 @@ extension MountedElement {
 
         // The layout is told the hand as the view's drag takes it: along its axes alone, so what the layout makes
         // of it - what the view is over, a dismissal, a flight - goes the way the view went.
-        let axes = interactionProgram?.drag?.axes ?? .both
+        let axes = interaction?.drag?.axes ?? .both
         func along(_ move: Point) -> Point {
             Point(x: axes == .vertical ? 0 : move.x, y: axes == .horizontal ? 0 : move.y)
         }
@@ -186,11 +186,11 @@ extension MountedElement {
     /// The element no longer answers a press or is no longer taken by the hand: what either laid over it goes.
     func localInteractionChanged(in tree: MountedTree) {
         var kept = local
-        if interactionProgram?.press == nil, interactionProgram?.drag == nil {
+        if interaction?.press == nil, interaction?.drag == nil {
             localFollow.stop()
             kept.pressed = .identity
         }
-        if interactionProgram?.drag == nil {
+        if interaction?.drag == nil {
             kept.held = nil
             flight = nil
             dismissing = nil

@@ -5,7 +5,7 @@
 
 /// What the user's hand moves on an element, as the host meets it: plain values, one a number moved, compared as
 /// they are - a program described again alike is the same program.
-@_spi(Host) public struct HostInteractionProgram: Equatable, Sendable {
+@_spi(Host) public struct HostInteraction: Equatable, Sendable {
     /// The numbers moved, in written order.
     public var values: [HostInteractionValue]
 
@@ -199,7 +199,7 @@
 /// How a patch changes what the hand moves on an element.
 @_spi(Host) public enum HostInteractionUpdate: Equatable, Sendable {
     /// The program the element answers the hand by from now on.
-    case replace(HostInteractionProgram)
+    case replace(HostInteraction)
 
     /// The hand moves nothing on the element.
     case clear

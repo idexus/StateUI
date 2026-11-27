@@ -6,21 +6,21 @@
 
 /// An element's key, stable for as long as the element lives.
 ///
-/// `.manual` keeps a literal string name, including structural names StateUI
+/// `.named` keeps a literal string name, including structural names StateUI
 /// assigns; `.auto` numbers every other element. Both survive while the element
 /// matches by its authored value, builder path or position. The representation
 /// does not decide how an element matches, and the two namespaces never collide.
 @_spi(Host) public enum ElementID: Hashable, Sendable {
     /// Assigned by the differ, from a counter, never reused. Written as a
     /// number.
-    case auto(Int)
+    case numbered(Int)
 
     /// A literal name, written as text in its own namespace.
-    case manual(String)
+    case named(String)
 
     /// Whether this key carries a literal name rather than a number.
-    @_spi(Host) public var isManual: Bool {
-        if case .manual = self { return true }
+    @_spi(Host) public var isNamed: Bool {
+        if case .named = self { return true }
 
         return false
     }
@@ -70,7 +70,7 @@ final class RenderedNode {
     var key: PathNumber?
 
     /// The value the element was written as (`Node.identity`), a repeat's variant included.
-    var identity: ElementIdentity?
+    var identity: AuthoredIdentity?
 
     var menuKey: MenuKeys.Key?
 
@@ -132,10 +132,10 @@ final class RenderedNode {
     var destroying: [EventHandler] = []
 
     /// What it hears of the application's events, as its last build wrote it (HostEventRelay.swift).
-    var hostEvents: [HostEventListen] = []
+    var hostEvents: [HostEventDeclaration] = []
 
     /// The runs of what its walks found to run, kept while it is the same element.
-    var runs = RunSlots()
+    var runs = ElementRuns()
 
     /// The numbers its engines are registered under, in written order; the closures
     /// live on the board.
@@ -160,7 +160,7 @@ final class RenderedNode {
     var layout: (slot: UInt64, revision: UInt64)?
 
     /// What the host was told the hand moves on it; nil for nothing.
-    var interaction: HostInteractionProgram?
+    var interaction: HostInteraction?
 
     /// What answers its press, one object while it stands: each description hands it its own effect.
     var pressEffect: HostPressEffect?
@@ -184,7 +184,7 @@ final class RenderedNode {
 
     /// What the user is doing to it that its control states follow, and the state it is in; nil for an element that
     /// declares none.
-    var controlInput: ControlInput?
+    var activity: ControlActivity?
     var controlState: KeyName?
 
     /// The driven properties the states it is in set, which the host shows as set while they hold.
@@ -261,7 +261,7 @@ extension HostPatch {
     var isEmpty: Bool {
         !replace
             && menuKey == nil
-            && motion == nil
+            && layoutMotion == nil
             && properties.isEmpty
             && clearedProperties.isEmpty
             && layout == nil
@@ -286,13 +286,13 @@ extension HostPatch {
         // cleared.
         for (prop, value) in later.properties {
             merged.properties[prop] = value
-            merged.transitions[prop] = fresh ? nil : later.transitions[prop]
+            merged.describedMotions[prop] = fresh ? nil : later.describedMotions[prop]
             merged.clearedProperties.removeAll { $0 == prop }
         }
 
         for prop in later.clearedProperties {
             merged.properties[prop] = nil
-            merged.transitions[prop] = nil
+            merged.describedMotions[prop] = nil
 
             if !fresh, !merged.clearedProperties.contains(prop) {
                 merged.clearedProperties.append(prop)
@@ -301,7 +301,7 @@ extension HostPatch {
 
         merged.clearedProperties.sort()
 
-        merged.motion = later.motion ?? motion
+        merged.layoutMotion = later.layoutMotion ?? layoutMotion
         merged.menuKey = later.menuKey ?? menuKey
         merged.driven = HostDrivenUpdate.merging(driven, with: later.driven)
         merged.consumed = later.consumed ?? consumed

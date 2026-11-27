@@ -59,7 +59,7 @@ extension MountedElement {
         // One view left wearing the id this one wears: the two are drawn from one presentation, onto this one's place.
         // Design: docs/design/host/motion.md#a-shared-presentation-drawn-by-both
         if !isRemade, let tree, let pair = tree.shared.source(for: self, in: tree) {
-            return tree.shared.present(pair, coming: self, on: view, under: tree.layoutMotion.law(of: motion), in: tree)
+            return tree.shared.present(pair, coming: self, on: view, under: tree.layoutMotion.law(of: layoutMotion), in: tree)
         }
         guard let transition = transition?.host else {
             if case .joining(let law) = entry, law.animates, presentsOpacity, driven[.opacity] == nil,
@@ -90,7 +90,7 @@ extension MountedElement {
     public func crossVisibility<View: FadingView>(_ view: View, closingIn places: TravelingPlaces?) {
         guard let tree else { return }
 
-        let law = tree.layoutMotion.law(of: motion)
+        let law = tree.layoutMotion.law(of: layoutMotion)
         let opacity = resolvedValue(.opacity) ?? .number(1)
         if value(.isVisible)?.bool == false {
             guard view.isShown, !isFadingOut, let law else { return }

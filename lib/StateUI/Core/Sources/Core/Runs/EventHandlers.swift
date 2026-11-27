@@ -5,17 +5,17 @@
 /// event's id while the element handles it.
 /// Design: docs/design/core/runs.md#the-runs-of-a-handler
 @MainActor
-final class EventRegistration {
-    private(set) var handlers: [Handler]
+final class EventHandlers {
+    private(set) var handlers: [GatedHandler]
     private var owners: [RunOwner]
 
-    init(_ handlers: [Handler]) {
+    init(_ handlers: [GatedHandler]) {
         self.handlers = handlers
         owners = handlers.map { _ in RunOwner() }
     }
 
     /// Takes the handlers a new render wrote; a handler no longer written has its runs superseded.
-    func replace(_ written: [Handler]) {
+    func replace(_ written: [GatedHandler]) {
         keep(written.count)
         handlers = written
     }
@@ -42,7 +42,7 @@ final class EventRegistration {
     /// through the owner kept at its place now, those `chosen` picks. Called after the frame, it starts nothing for a
     /// handler whose owner the registration no longer keeps by then: no longer written, or the view gone.
     /// Design: docs/design/core/runs.md#the-runs-of-a-handler
-    func starting(_ written: [Handler], chosen: @escaping (Int) -> Bool = { _ in true }) -> @MainActor () -> Void {
+    func starting(_ written: [GatedHandler], chosen: @escaping (Int) -> Bool = { _ in true }) -> @MainActor () -> Void {
         let kept = Array(zip(written, owners).enumerated().filter { chosen($0.offset) }.map(\.element))
         return { [weak self] in
             for (handler, owner) in kept {
@@ -55,7 +55,7 @@ final class EventRegistration {
 
     /// Starts `written` now - a composed view's handlers, given the values of an event - each through the owner
     /// kept at its place: the runs' tasks, each ended once its run has.
-    func started(_ written: [Handler]) -> [Task<Void, Never>] {
+    func started(_ written: [GatedHandler]) -> [Task<Void, Never>] {
         zip(written, owners).map { handler, owner in
             handler.gate.runs(for: owner).start(handler.run, handler.gate.policy, payload: nil, owner: owner)
         }

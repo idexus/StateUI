@@ -44,7 +44,7 @@ extension MountedElement {
     /// at once.
     func exit(from parent: MountedElement) -> Bool {
         guard lifecycle == .active, let tree, !tree.remakes, let effect = transition?.host.exit, !effect.isIdentity,
-              let law = tree.layoutMotion.law(of: motion)
+              let law = tree.layoutMotion.law(of: layoutMotion)
         else { return false }
         // An exit declared and not drawn is said to whoever waits for what the patch started.
         // Design: docs/design/host/motion.md#a-change-and-what-it-started

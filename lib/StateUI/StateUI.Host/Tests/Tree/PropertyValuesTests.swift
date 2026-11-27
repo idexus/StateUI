@@ -20,7 +20,7 @@ final class PropertyValuesTests: XCTestCase {
         ]
         var bindings = plain.mapValues { HostStateAttachment(state: $0.0, direction: .out, door: .plain, laneKind: $0.1) }
         bindings[.tint] = HostStateAttachment(state: 817, direction: .out, door: .animated, laneKind: .color)
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.driven = .replace(bindings)
         runtime.tree.apply(label, complete: true)
         let tint = HostChannelLanes(
@@ -52,14 +52,14 @@ final class PropertyValuesTests: XCTestCase {
     func testAPropertyFirstAnimatedStartsAtItsNeutralValue() throws {
         let runtime = HostRuntime(
             clock: StillClock(), reducesMotion: { false }, makeNative: { _ in AnimatingView() }, log: { _ in })
-        runtime.tree.apply(HostPatch(id: .manual("box"), type: .rectangle), complete: true)
+        runtime.tree.apply(HostPatch(id: .named("box"), type: .rectangle), complete: true)
         let targets: [Prop: HostValue] = [
             .margin: .numbers([8, 8, 8, 8]), .rotation: .number(90), .scale: .number(3),
             .cornerRadius: .numbers([4, 4, 4, 4]),
         ]
-        var moved = HostPatch(id: .manual("box"), type: .rectangle)
+        var moved = HostPatch(id: .named("box"), type: .rectangle)
         moved.properties = targets
-        moved.transitions = targets.mapValues { _ in HostTransition(law: .eased(.milliseconds(200), curve: .linear)) }
+        moved.describedMotions = targets.mapValues { _ in HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear)) }
 
         runtime.tree.apply(moved, complete: false)
 
@@ -79,15 +79,15 @@ final class PropertyValuesTests: XCTestCase {
     func testATransformTakenAwayTravelsBackToItsRest() throws {
         let runtime = HostRuntime(
             clock: StillClock(), reducesMotion: { false }, makeNative: { _ in AnimatingView() }, log: { _ in })
-        runtime.tree.apply(HostPatch(id: .manual("box"), type: .rectangle), complete: true)
+        runtime.tree.apply(HostPatch(id: .named("box"), type: .rectangle), complete: true)
         let turned: [Prop: HostValue] = [.scale: .number(1.5), .rotation: .number(90), .translationX: .number(10)]
-        var standing = HostPatch(id: .manual("box"), type: .rectangle)
+        var standing = HostPatch(id: .named("box"), type: .rectangle)
         standing.properties = turned
         runtime.tree.apply(standing, complete: false)
 
-        var takenAway = HostPatch(id: .manual("box"), type: .rectangle)
+        var takenAway = HostPatch(id: .named("box"), type: .rectangle)
         takenAway.clearedProperties = turned.keys.sorted()
-        takenAway.transitions = turned.mapValues { _ in HostTransition(law: .eased(.milliseconds(200), curve: .linear)) }
+        takenAway.describedMotions = turned.mapValues { _ in HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear)) }
         runtime.tree.apply(takenAway, complete: false)
 
         let box = try XCTUnwrap(runtime.tree.root)
@@ -104,8 +104,8 @@ final class PropertyValuesTests: XCTestCase {
 /// A native half that animates every property and reads none off a control.
 @MainActor
 private final class AnimatingView: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     let presentsView = true
     func standingValue(_ property: Prop) -> HostValue? { nil }

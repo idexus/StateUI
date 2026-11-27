@@ -41,7 +41,7 @@ final class PresentationChangeTests: XCTestCase {
         XCTAssertTrue(ran, "before the call returns")
         XCTAssertTrue(Renderer.shared.needsRender, "a change with no write a view reads still asks for its render")
         let carried = Renderer.shared.takeChanges()
-        XCTAssertEqual(carried.map(\.place), [[.manual("panel")]])
+        XCTAssertEqual(carried.map(\.place), [[.named("panel")]])
         XCTAssertNotEqual(carried.first?.applied, carried.first?.settled)
         XCTAssertTrue(Renderer.shared.takeChanges().isEmpty, "a render later carries it no more")
     }

@@ -56,21 +56,21 @@ extension Differ {
     /// and themed values, its engines, whether it is replaced, and the patch of its properties, motion, watches,
     /// events and driven states - everything but its children.
     @inline(never)
-    func prepare(_ pass: ElementPass) {
-        if let identity = pass.identity, [.menu, .menuItem, .menuToggle].contains(pass.node.type) {
-            pass.menuKey = menuKeys.key(for: identity)
+    func prepare(_ work: ElementWork) {
+        if let identity = work.identity, [.menu, .menuItem, .menuToggle].contains(work.node.type) {
+            work.menuKey = menuKeys.key(for: identity)
         }
-        let (id, rendered) = (pass.id, pass.rendered)
-        var node = pass.node
-        defer { pass.node = node }
+        let (id, rendered) = (work.id, work.rendered)
+        var node = work.node
+        defer { work.node = node }
 
         // An aim on the root of a composed view's content is the same element.
-        if let inner = node.aim, inner !== pass.written {
+        if let inner = node.aim, inner !== work.written {
             inner.attach(standing, walk: walkStamp)
         }
-        if let declaration = node.declaration {
-            pass.written?.declaration = declaration
-            node.aim?.declaration = declaration
+        if let declaration = node.contract {
+            work.written?.contract = declaration
+            node.aim?.contract = declaration
         }
 
         // What the element reads of a state it was handed - a picker's place, a tab, a stack's pages - read here, so
@@ -80,15 +80,15 @@ extension Differ {
             let reads = node.describedReads
             node.describedReads = []
             // What the read makes - the source of a field it was handed - the element holds, as a body's is held.
-            ReadScope.collect(into: &pass.ownReads) {
-                DerivationScope.collect(into: &pass.derived) {
+            ReadScope.collect(into: &work.ownReads) {
+                DerivationScope.collect(into: &work.derived) {
                     for read in reads { read.run(&node) }
                 }
             }
-            pass.reads.formUnion(pass.ownReads)
+            work.reads.formUnion(work.ownReads)
 
-            if pass.placeholder == nil {
-                pass.placeholder = pass.authored
+            if work.placeholder == nil {
+                work.placeholder = work.authored
             }
         }
 
@@ -102,20 +102,20 @@ extension Differ {
         // views of other kinds, a button opening its menu otherwise; what else remakes it is known only once its
         // states are resolved.
         let sameKind = rendered.map {
-            $0.type == node.type && Self.sameKinds($0.views, pass.views) && $0.buttonMenuOpening == node.buttonMenuOpening
+            $0.type == node.type && Self.sameKinds($0.views, work.views) && $0.buttonMenuOpening == node.buttonMenuOpening
         } ?? false
         let controlInput = node.declaredStates.isEmpty ? nil
-            : ((sameKind ? rendered?.controlInput : nil) ?? ControlInput())
+            : ((sameKind ? rendered?.activity : nil) ?? ControlActivity())
         var heard: [(index: Int, listener: ControlStateListener)] = []
-        pass.controlInput = controlInput
+        work.activity = controlInput
 
         if let controlInput {
-            (pass.controlState, heard, pass.covered) = resolveControlStates(
-                &node, input: controlInput, previous: rendered?.controlState, reads: &pass.reads)
-            if pass.expanded == nil { pass.expanded = pass.madeByViews }
+            (work.controlState, heard, work.covered) = resolveControlStates(
+                &node, activity: controlInput, previous: rendered?.controlState, reads: &work.reads)
+            if work.expanded == nil { work.expanded = work.madeByViews }
 
-            if pass.placeholder == nil {
-                pass.placeholder = pass.authored
+            if work.placeholder == nil {
+                work.placeholder = work.authored
             }
         }
 
@@ -123,12 +123,12 @@ extension Differ {
         // Design: docs/design/core/identity-and-diffing.md#themes
         if node.props.values.contains(where: \.isThemed) {
             let props = node.props
-            node.props = ReadScope.collect(into: &pass.reads) {
+            node.props = ReadScope.collect(into: &work.reads) {
                 props.mapValues { $0.isThemed ? $0.resolvingTheme() : $0 }
             }
 
-            if pass.placeholder == nil {
-                pass.placeholder = pass.authored
+            if work.placeholder == nil {
+                work.placeholder = work.authored
             }
         }
 
@@ -162,29 +162,29 @@ extension Differ {
         // another kind of control makes (Node+ButtonMenu.swift), and another value a host makes its control by.
         // Design: docs/design/core/identity-and-diffing.md#another-kind-of-view
         let replace = rendered != nil
-            && (rendered!.type != node.type || !Self.sameKinds(rendered!.views, pass.views)
+            && (rendered!.type != node.type || !Self.sameKinds(rendered!.views, work.views)
                 || lost.contains { !$0.facts.cleared } || rendered!.buttonMenuOpening != node.buttonMenuOpening
                 || LibraryContracts.remaking.contains { rendered!.props[$0] != node.props[$0] })
 
         // Nothing to build on: the element is new, or cannot become what is described.
         let previous = replace ? nil : rendered
-        pass.previous = previous
+        work.previous = previous
 
         // The runs of what this element's walks find, kept while it is the same element.
-        let kept = replace ? RunSlots() : rendered?.runs ?? RunSlots()
-        pass.kept = kept
+        let kept = replace ? ElementRuns() : rendered?.runs ?? ElementRuns()
+        work.kept = kept
         let watchKeys = node.watches.enumerated().map {
-            RunSlots.Key.watch($0.offset, ObjectIdentifier(type(of: $0.element.value)))
+            ElementRuns.Key.watch($0.offset, ObjectIdentifier(type(of: $0.element.value)))
         }
         let stateKeys = node.controlStateListeners.enumerated().map {
-            RunSlots.Key.controlState($0.offset, $0.element.states)
+            ElementRuns.Key.controlState($0.offset, $0.element.states)
         }
         kept.keep(Set(watchKeys + stateKeys + node.created.indices.map { .created($0) }))
 
         // A state entered is heard after this render; an element made again arrives in its state, unheard.
-        if !replace, let state = pass.controlState {
+        if !replace, let state = work.controlState {
             for (index, listener) in heard {
-                fired.append(Fired(
+                found.append(FoundHandler(
                     run: { try await listener.handler.run(state) }, gate: listener.handler.gate,
                     owner: kept.owner(.controlState(index, listener.states))))
             }
@@ -195,12 +195,12 @@ extension Differ {
         }
 
         // Armed once the old element is let go: a replaced one starts its engines over under fresh numbers.
-        pass.engines = arm(node.engines, previous: previous?.engines, at: "the \(node.type) `\(id)`")
+        work.engines = arm(node.engines, previous: previous?.engines, at: "the \(node.type) `\(id)`")
 
         // The laws it declares for bindings, and the engines it declares their animators, stand while it does,
         // weighed once the walk is done.
         // Design: docs/design/core/channels.md#a-law-for-a-binding
-        let animators = zip(pass.engines, node.engines).compactMap { engine, declared -> MotionDeclarations.Declaration? in
+        let animators = zip(work.engines, node.engines).compactMap { engine, declared -> MotionDeclarations.Declaration? in
             guard let animator = declared.animates, animator.refused == nil else { return nil }
 
             return MotionDeclarations.Declaration(key: animator.key, mover: .animator(engine), owner: animator.owner)
@@ -212,7 +212,7 @@ extension Differ {
         let graph = Renderer.shared.board.conversions
         converting.forEach(graph.wear)
         previous?.conversions.forEach(graph.unwear)
-        pass.conversions = converting
+        work.conversions = converting
 
         // The channels its engines and readings follow with no property: each a consumer of its state's channel,
         // carried walked from here on, one entry a state.
@@ -259,7 +259,7 @@ extension Differ {
         for old in previous?.consumed ?? [] where followedStates[old.state] == nil {
             untie(old.state, from: id)
         }
-        pass.consumed = followed
+        work.consumed = followed
 
         var patch = HostPatch(id: id, type: node.type)
         patch.replace = replace
@@ -299,7 +299,7 @@ extension Differ {
             let stood = describeAll ? MotionLanes.all : (previous?.lanes ?? .all)
 
             if was != mine || stood != lanes {
-                patch.motion = HostLayoutMotion(law: mine, lanes: lanes)
+                patch.layoutMotion = HostLayoutMotion(law: mine, lanes: lanes)
             }
         }
 
@@ -319,7 +319,7 @@ extension Differ {
             // Nil: the stored value is of another type, and the slot starts over.
             if watch.matches(old) == false {
                 let new = watch.value
-                fired.append(Fired(
+                found.append(FoundHandler(
                     run: { try await watch.run(old, new) }, gate: watch.gate,
                     owner: kept.owner(.watch(index, ObjectIdentifier(type(of: watch.value))))))
             }
@@ -332,7 +332,7 @@ extension Differ {
         // Design: docs/design/core/identity-and-diffing.md#created-and-destroying
         if previous == nil {
             for (index, created) in node.created.enumerated() {
-                fired.append(Fired(run: created, owner: kept.owner(.created(index))))
+                found.append(FoundHandler(run: created, owner: kept.owner(.created(index))))
             }
 
             // A node type the host does not realize is said once, with near misses.
@@ -365,12 +365,12 @@ extension Differ {
             let taken = patch.clearedProperties.compactMap { property in rendered?.props[property].map { (property, $0) } }
             for (property, value) in patch.properties.map({ ($0.key, $0.value) }) + taken
             where value.moves && property.facts.travels
-                && patch.transitions[property] == nil {
+                && patch.describedMotions[property] == nil {
                 let moves = travel(value.kind.union(property.facts.moves))
 
                 if moves.kind == .none { continue }
 
-                patch.transitions[property] = HostTransition(law: moves)
+                patch.describedMotions[property] = HostDescribedMotion(law: moves)
             }
         }
 
@@ -407,7 +407,7 @@ extension Differ {
         if eventsChanged {
             patch.events = .replace(events.mapValues { Int32($0) })
         }
-        pass.events = events
+        work.events = events
 
         // The properties driven to a state, numbered in walk and name order; the set is
         // sent whenever it changed, an emptied one included.
@@ -447,9 +447,9 @@ extension Differ {
         // Which ties a state the control is in covers goes with them, or alone where the ties stand.
         // Design: docs/design/views/styles.md#a-state-over-a-binding
         if tiesChanged {
-            patch.driven = .replace(driven, covered: pass.covered)
-        } else if describeAll || previous == nil ? !pass.covered.isEmpty : pass.covered != previous!.covered {
-            patch.driven = .cover(pass.covered)
+            patch.driven = .replace(driven, covered: work.covered)
+        } else if describeAll || previous == nil ? !work.covered.isEmpty : work.covered != previous!.covered {
+            patch.driven = .cover(work.covered)
         }
         if describeAll || previous == nil ? !followed.isEmpty : followed != previous!.consumed {
             patch.consumed = .replace(followed)
@@ -460,7 +460,7 @@ extension Differ {
             if describeAll || told?.slot != program.slot || told?.revision != program.revision {
                 patch.layout = .replace(program)
             }
-            pass.layout = (program.slot, program.revision)
+            work.layout = (program.slot, program.revision)
         } else if previous?.layout != nil, !describeAll {
             patch.layout = .clear
         }
@@ -475,12 +475,12 @@ extension Differ {
         let handed = hand?.program(pressedBy: effect) { Renderer.shared.number(for: $0) }
         if let handed, !handed.isEmpty {
             if describeAll || previous?.interaction != handed { patch.interaction = .replace(handed) }
-            pass.interaction = handed
-            pass.pressEffect = effect
+            work.interaction = handed
+            work.pressEffect = effect
         } else if previous?.interaction != nil, !describeAll {
             patch.interaction = .clear
         }
-        pass.driven = driven
-        pass.patch = patch
+        work.driven = driven
+        work.patch = patch
     }
 }

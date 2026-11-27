@@ -205,8 +205,8 @@
     }
 
     /// A run's places as a host draws them.
-    static func placements(of run: PlacedRun) -> [HostPlacement] {
-        run.placements.map(placement(of:))
+    static func placements(of placements: Placements) -> [HostPlacement] {
+        placements.places.map(placement(of:))
     }
 
     /// One placement as the host is handed it.
@@ -344,7 +344,7 @@
     /// frame the last cycle worked out, at that frame's instant: what the cycle's own writes made the host say
     /// may stir an engine, and only what was asked runs - an engine going on of its own waits for the next frame.
     /// Design: docs/design/core/cycle.md#a-frame-settles
-    public static func cycle(now: Double, reducesMotion: Bool, settling: Bool = false) -> HostCycle {
+    public static func cycle(now: Double, reducesMotion: Bool, settling: Bool = false) -> HostCycleResult {
         Renderer.shared.hostCycle(now: now, reducesMotion: reducesMotion, settling: settling)
     }
 
@@ -393,14 +393,14 @@
 
     /// How many runs under way or waiting their turn descend from one begun after `mark`, a count `runsBegun` gave:
     /// the handlers an act after the mark raised and what they began; what a run begun before began is left out.
-    public static func runsUnderWay(since mark: Int) -> Int { RunSlot.underWay(since: mark) }
+    public static func runsUnderWay(since mark: Int) -> Int { GateRuns.underWay(since: mark) }
 
     /// What this process's renders came to, for a host that prints the tally.
     public static var tally: HostTally {
         let renderer = Renderer.shared
         return HostTally(
             renders: renderer.renders, empty: renderer.emptyRenders,
-            refused: renderer.refusedWrites, alive: renderer.liveNodes, runs: RunSlot.underWay,
+            refused: renderer.refusedWrites, alive: renderer.liveNodes, runs: GateRuns.underWay,
             built: renderer.built, walks: renderer.walks, texts: renderer.texts)
     }
 
@@ -541,7 +541,7 @@
     /// Takes the act calls queued since the previous host pump, in the order
     /// the application made them.
     public static func takeActCalls() -> [HostActCall] {
-        Renderer.shared.takeActCalls().map(HostActCall.init)
+        Renderer.shared.takeActCalls()
     }
 
     /// Answers a performed act call with the values it came to.

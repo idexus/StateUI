@@ -6,9 +6,9 @@
 
 /// What each element's contract takes: the members of the contracts it wears, each listed among its contract's
 /// members. A member handed to an element otherwise is said once and reaches no host.
-@_spi(Host) @MainActor public enum Wearing {
+@_spi(Host) @MainActor public enum WornMembers {
     /// Each element's declaration by its node type, as its first node was made.
-    private static var declarations: [NodeType: any ElementContract.Type] = [:]
+    private static var contracts: [NodeType: any ElementContract.Type] = [:]
 
     /// The members judged so far, and whether the element takes each.
     private static var judged: [Judged: Bool] = [:]
@@ -23,12 +23,12 @@
     /// Whether the element of node type `type` wears `owner`; nil where no node of that type was made through
     /// its contract.
     public static func element(_ type: NodeType, wears owner: any Contract.Type) -> Bool? {
-        declarations[type].map { $0.wears(owner) }
+        contracts[type].map { $0.wears(owner) }
     }
 
     /// Notes the declaration a node was made through.
     static func declare(_ declaration: any ElementContract.Type) {
-        if declarations[declaration.nodeType] == nil { declarations[declaration.nodeType] = declaration }
+        if contracts[declaration.nodeType] == nil { contracts[declaration.nodeType] = declaration }
     }
 
     /// Whether `element` takes `member`: a contract it wears declares it among its members. Said once where it

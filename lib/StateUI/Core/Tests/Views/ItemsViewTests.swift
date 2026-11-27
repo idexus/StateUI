@@ -81,11 +81,11 @@ final class ItemsViewTests: XCTestCase {
         let ids = try itemIdentities(in: list)
 
         let held = try self.list(in: hold([ids[4], ids[3]], in: renders, list: list))
-        XCTAssertEqual(held.children.map(\.id), [.manual(ids[3]), .manual(ids[4])], "in the order they show")
+        XCTAssertEqual(held.children.map(\.id), [.named(ids[3]), .named(ids[4])], "in the order they show")
         XCTAssertEqual(held.child(ids[3])?.props[.text], .string("3"))
 
         let letGo = try self.list(in: hold([ids[4]], in: renders, list: list))
-        XCTAssertEqual(letGo.arrangement, [.manual(ids[4])], "letting an entry go arranges the children again")
+        XCTAssertEqual(letGo.arrangement, [.named(ids[4])], "letting an entry go arranges the children again")
     }
 
     /// While only the cells move, an entry already built is carried whole; the
@@ -137,7 +137,7 @@ final class ItemsViewTests: XCTestCase {
         numbers.wrappedValue = [99] + Array(0..<99)
         let moved = try self.list(in: renders.revisit(changed: Renderer.shared.pendingChanges))
 
-        XCTAssertEqual(moved.arrangement, [.manual(ids[99]), .manual(ids[0]), .manual(ids[1]), .manual(ids[2])])
+        XCTAssertEqual(moved.arrangement, [.named(ids[99]), .named(ids[0]), .named(ids[1]), .named(ids[2])])
     }
 
     /// The parent building the list again builds every entry held again, as a

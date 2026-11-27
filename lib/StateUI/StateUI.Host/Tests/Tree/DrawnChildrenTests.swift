@@ -29,13 +29,13 @@ final class DrawnChildrenTests: XCTestCase {
         runtime.tree.apply(Self.shelf(["a", "b"]), complete: true)
         let first = try XCTUnwrap(shelf.handed.last)
 
-        var own = HostPatch(id: .manual("shelf"), type: ShelfContract.nodeType)
+        var own = HostPatch(id: .named("shelf"), type: ShelfContract.nodeType)
         own.properties[ShelfContract.caption.token] = .string("Books")
         runtime.tree.apply(own, complete: false)
         XCTAssertEqual(shelf.handed.count, 1, "its own value changed, its children did not")
 
-        var renamed = HostPatch(id: .manual("shelf"), type: ShelfContract.nodeType)
-        var book = HostPatch(id: .manual("b"), type: BookContract.nodeType)
+        var renamed = HostPatch(id: .named("shelf"), type: ShelfContract.nodeType)
+        var book = HostPatch(id: .named("b"), type: BookContract.nodeType)
         book.properties[BookContract.title.token] = .string("b, again")
         renamed.children = .changed([book])
         runtime.tree.apply(renamed, complete: false)
@@ -74,13 +74,13 @@ final class DrawnChildrenTests: XCTestCase {
 
     /// A shelf holding a book for each title, and a label after them where `extra` says.
     private static func shelf(_ titles: [String], extra: Bool = false) -> HostPatch {
-        var shelf = HostPatch(id: .manual("shelf"), type: ShelfContract.nodeType)
+        var shelf = HostPatch(id: .named("shelf"), type: ShelfContract.nodeType)
         var children = titles.map { title in
-            var book = HostPatch(id: .manual(title), type: BookContract.nodeType)
+            var book = HostPatch(id: .named(title), type: BookContract.nodeType)
             book.properties[BookContract.title.token] = .string(title)
             return book
         }
-        if extra { children.append(HostPatch(id: .manual("label"), type: .text)) }
+        if extra { children.append(HostPatch(id: .named("label"), type: .text)) }
         shelf.children = .arranged(children)
         return shelf
     }
@@ -95,8 +95,8 @@ final class ShelfView {
 /// A native half handing its view the children it draws, as every host's does.
 @MainActor
 private final class Drawing: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     unowned let element: MountedElement
     let view: ShelfView?

@@ -4,7 +4,7 @@ What the user's hand does to a number of a state is the host layer's, once
 for every host: the hold, the move under the hand, the rest it is bound
 for, the throw. A view says what the hand moves
 ([views/interaction.md](../views/interaction.md)); the core hands that to
-the host as plain values (`HostInteractionProgram`); the host's toolkit
+the host as plain values (`HostInteraction`); the host's toolkit
 tells the hand; and the sessions (`InteractionSessions`) write the state's
 channel. The core runs none of it.
 

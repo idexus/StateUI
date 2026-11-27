@@ -50,10 +50,10 @@ extension MotionLayout.Run {
     }
 
     /// Where the layout puts its views as its parameters stand, its motion setting out there: none before a room.
-    func standing() -> PlacedRun {
+    func standing() -> Placements {
         let room = states.room.wrappedValue
-        guard room.width > 0, room.height > 0 else { return PlacedRun() }
-        return PlacedRun(pose(in: room, at: live(), from: live()))
+        guard room.width > 0, room.height > 0 else { return Placements() }
+        return Placements(pose(in: room, at: live(), from: live()))
     }
 
     /// What the host is answered at `parameters` in `room`, the motion having set out from `from`: every view's
@@ -67,9 +67,9 @@ extension MotionLayout.Run {
 
         let poses = pose(in: room, at: parameters, from: from)
         let views = slots.enumerated().map { index, slot in
-            HostLayoutView(key: slot.identity, target: HostBoundary.placement(of: poses[index]), body: body(index))
+            HostLayoutChild(key: slot.identity, target: HostBoundary.placement(of: poses[index]), body: body(index))
         }
-        return HostLayoutAnswer(views: views)
+        return HostLayoutAnswer(children: views)
     }
 }
 

@@ -65,20 +65,20 @@ final class AppKitLayoutRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        let bare = HostPatch(id: .manual("bare"), type: .scrollView)
+        let bare = HostPatch(id: .named("bare"), type: .scrollView)
         renderer.applyForTesting(tree(bare))
 
-        let resting = try XCTUnwrap(renderer.viewForTesting(id: .manual("bare")) as? AppKitScrollView)
+        let resting = try XCTUnwrap(renderer.viewForTesting(id: .named("bare")) as? AppKitScrollView)
         XCTAssertEqual(resting.axes, .vertical, "the contract scrolls vertically unless told otherwise")
         XCTAssertTrue(resting.hasVerticalScroller, "which is a vertical scroller, described or not")
 
-        var scroll = HostPatch(id: .manual("scroll"), type: .scrollView)
+        var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
         scroll.properties[.axes] = .enumeration(ScrollAxes.horizontal.rawValue)
         scroll.properties[.padding] = .numbers([4, 8, 12, 16])
         scroll.properties[.verticalScrollIndicator] = .enumeration(ScrollIndicatorVisibility.never.rawValue)
         renderer.applyForTesting(tree(scroll))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("scroll")) as? AppKitScrollView)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
         XCTAssertEqual(native.axes, .horizontal)
         XCTAssertEqual(native.padding.start, 4)
         XCTAssertEqual(native.padding.top, 8)
@@ -94,19 +94,19 @@ final class AppKitLayoutRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.properties[StackContract.spacing.token] = .number(12)
         stack.properties[.padding] = .numbers([4, 8, 12, 16])
         renderer.applyForTesting(tree(stack))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")) as? AppKitStackView)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")) as? AppKitStackView)
         XCTAssertEqual(native.spacing, 12)
         XCTAssertEqual(native.padding.start, 4)
         XCTAssertEqual(native.padding.top, 8)
         XCTAssertEqual(native.padding.end, 12)
         XCTAssertEqual(native.padding.bottom, 16)
 
-        var closer = HostPatch(id: .manual("stack"), type: .vStack)
+        var closer = HostPatch(id: .named("stack"), type: .vStack)
         closer.properties[StackContract.spacing.token] = .number(2)
         renderer.applyForTesting(changedTree(closer))
 
@@ -120,7 +120,7 @@ final class AppKitLayoutRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var grid = HostPatch(id: .manual("grid"), type: .grid)
+        var grid = HostPatch(id: .named("grid"), type: .grid)
         // An auto length carries a 1 rather than nothing, so every length
         // crosses as the same two parts - a kind and a number (`GridLength`).
         grid.properties[.rows] = .values([
@@ -134,7 +134,7 @@ final class AppKitLayoutRegistrationTests: XCTestCase {
         grid.properties[.columnSpacing] = .number(9)
         renderer.applyForTesting(tree(grid))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("grid")) as? AppKitGridView)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("grid")) as? AppKitGridView)
 
         XCTAssertEqual(native.rows, [.fixed(40), .automatic])
         XCTAssertEqual(native.columns, [.proportional(1)])

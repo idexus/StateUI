@@ -4,59 +4,59 @@
 extension Differ {
     /// The element as it now stands, its children walked.
     @inline(never)
-    func finish(_ pass: ElementPass, children: [RenderedNode]) -> (node: RenderedNode, patch: HostPatch) {
-        let node = pass.node
+    func finish(_ work: ElementWork, children: [RenderedNode]) -> (node: RenderedNode, patch: HostPatch) {
+        let node = work.node
         let result = RenderedNode(
-            id: pass.id,
+            id: work.id,
             type: node.type,
             props: node.props,
-            events: pass.events,
-            law: pass.patch.motion?.law ?? pass.previous?.law ?? .inherited,
-            lanes: pass.patch.motion?.lanes ?? pass.previous?.lanes ?? .all,
-            key: pass.key,
-            views: pass.views,
-            placeholder: pass.placeholder,
-            view: pass.within?.view,
-            reads: pass.reads,
-            builds: pass.builds,
-            provided: Array(scope.suffix(pass.pushed)),
-            seen: pass.seen,
+            events: work.events,
+            law: work.patch.layoutMotion?.law ?? work.previous?.law ?? .inherited,
+            lanes: work.patch.layoutMotion?.lanes ?? work.previous?.lanes ?? .all,
+            key: work.key,
+            views: work.views,
+            placeholder: work.placeholder,
+            view: work.within?.view,
+            reads: work.reads,
+            builds: work.builds,
+            provided: Array(scope.suffix(work.pushed)),
+            seen: work.seen,
             watched: node.watches.map(\.value),
-            engines: pass.engines,
-            driven: pass.driven,
-            derived: pass.derived,
+            engines: work.engines,
+            driven: work.driven,
+            derived: work.derived,
             children: children
         )
-        result.consumed = pass.consumed
-        result.layout = pass.layout
-        result.interaction = pass.interaction
-        result.pressEffect = pass.pressEffect
+        result.consumed = work.consumed
+        result.layout = work.layout
+        result.interaction = work.interaction
+        result.pressEffect = work.pressEffect
         result.shown = ShownReading.settled(
-            node.shownReadings, kept: pass.previous?.shown ?? [], driving: node.driven.mapValues(\.driving), on: node.type)
-        if result.shown.map(\.property) != (pass.previous?.shown ?? []).map(\.property) { readsChanged = true }
-        result.conversions = pass.conversions
+            node.shownReadings, kept: work.previous?.shown ?? [], driving: node.driven.mapValues(\.driving), on: node.type)
+        if result.shown.map(\.property) != (work.previous?.shown ?? []).map(\.property) { readsChanged = true }
+        result.conversions = work.conversions
         result.contentAim = node.aim
-        result.identity = pass.identity
-        result.menuKey = pass.menuKey
-        if pass.patch.fresh || pass.patch.replace { pass.patch.menuKey = pass.menuKey?.host }
-        result.expanded = pass.expanded
-        result.refused = pass.refused
-        result.enablement = pass.enablement
-        result.branch = pass.branch
-        result.ownReads = pass.ownReads
-        result.pagePlacer = pass.pagePlacer
-        result.controlInput = pass.controlInput
-        result.runs = pass.kept
-        result.controlState = pass.controlState
-        result.covered = pass.covered
+        result.identity = work.identity
+        result.menuKey = work.menuKey
+        if work.patch.fresh || work.patch.replace { work.patch.menuKey = work.menuKey?.host }
+        result.expanded = work.expanded
+        result.refused = work.refused
+        result.enablement = work.enablement
+        result.branch = work.branch
+        result.ownReads = work.ownReads
+        result.pagePlacer = work.pagePlacer
+        result.activity = work.activity
+        result.runs = work.kept
+        result.controlState = work.controlState
+        result.covered = work.covered
 
         // What it says of the page it is the view of.
-        result.pageValues = !pass.atPageRoot ? nil : node.type == .anchor ? children.first?.pageValues : pass.pageValues
+        result.pageValues = !work.atPageRoot ? nil : node.type == .anchor ? children.first?.pageValues : work.pageValues
 
         // What it runs as it leaves: this build's closures, the newest; and what it hears.
         result.destroying = node.destroying
         result.hostEvents = node.hostEvents
 
-        return (result, pass.patch)
+        return (result, work.patch)
     }
 }

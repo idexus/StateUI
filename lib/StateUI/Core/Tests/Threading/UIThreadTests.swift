@@ -215,7 +215,7 @@ final class UIThreadTests: XCTestCase {
         _ = drainedActs()
         stateUIRunJobs()
 
-        let record = SceneRecord(id: "1", declaration: 0)
+        let record = OpenScene(id: "1", declaration: 0)
 
         XCTAssertEqual(asked { record.record(SceneKey<Double>("shade").key, .number(0.5)) }, 1)
         XCTAssertEqual(record.pending, 1)

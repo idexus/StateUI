@@ -145,14 +145,14 @@ final class AppKitScrollViewTests: XCTestCase {
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
-        var scroll = HostPatch(id: .manual("scroll"), type: .scrollView)
+        var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
         scroll.properties = [
             .axes: .enumeration(ScrollAxes.horizontal.rawValue),
         ]
         renderer.applyForTesting(tree(scroll))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("scroll")) as? AppKitScrollView)
+            renderer.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
 
         XCTAssertEqual(native.axes, .horizontal)
         XCTAssertTrue(native.hasHorizontalScroller)

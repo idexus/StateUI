@@ -6,7 +6,7 @@
 // Design: docs/design/core/cycle.md#the-board
 
 /// What one cycle did, which is what the trace and the tests read.
-struct CycleReport: Equatable {
+struct CycleCounts: Equatable {
     /// How many states were latched in.
     var latched = 0
 
@@ -381,8 +381,8 @@ final class CycleBoard {
     /// its own waits for the next frame.
     /// Design: docs/design/core/cycle.md#a-frame-settles
     @discardableResult
-    func cycle(now instant: Double, reducesMotion: Bool, settling: Bool = false) -> CycleReport {
-        var report = CycleReport()
+    func cycle(now instant: Double, reducesMotion: Bool, settling: Bool = false) -> CycleCounts {
+        var report = CycleCounts()
         // One clock: the cycle's instant is the latest frame's this side heard of, a report's or its own.
         frame(at: max(last, instant))
         let now = frameTime

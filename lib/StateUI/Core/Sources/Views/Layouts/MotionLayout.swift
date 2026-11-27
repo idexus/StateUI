@@ -55,13 +55,13 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     @State private var numbers = LayoutSlotNumbers()
 
     /// The runs of what `onItemDismissed` asked for, each handler's its own, ended with the layout.
-    @State private var dismissalRuns = EventRegistration([])
+    @State private var dismissalRuns = EventHandlers([])
 
     /// The runs of the handlers told the run came to rest, each its own.
-    @State private var settledRuns = EventRegistration([])
+    @State private var settledRuns = EventHandlers([])
 
     /// The runs of the handlers told the hand moves a view, each its own.
-    @State private var dragRuns = EventRegistration([])
+    @State private var dragRuns = EventHandlers([])
 
     /// The items, their views and the arithmetic, behind a class so the state walk stops before them.
     /// Design: docs/design/views/composition.md#items-held-behind-a-class
@@ -183,15 +183,15 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     private var mask: Node?
 
     /// What runs when the user taps a view, through its gate.
-    private var activated: [ValueHandler<ID>] = []
+    private var activated: [GatedValueHandler<ID>] = []
 
     /// How the hand takes one view by itself, what it is told as it moves it, and which way letting it go far enough
     /// dismisses it.
-    private var dragged: [ValueHandler<ItemDrag<ID>>] = []
-    private var dismissals: [ValueHandler<ID>] = []
+    private var dragged: [GatedValueHandler<ItemDrag<ID>>] = []
+    private var dismissals: [GatedValueHandler<ID>] = []
 
     /// What is told once the run comes to rest.
-    private var settled: [ValueHandler<Parameters>] = []
+    private var settled: [GatedValueHandler<Parameters>] = []
 
     /// The layout's own size, where it says one (`measure(_:)`); nil for a layout taking the room it is given.
     private var sized: (@MainActor (LayoutMeasurementContext<ID>, Parameters) -> LayoutSize)?
@@ -480,21 +480,21 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// - Returns: the layout, answering an activation.
     public func onItemActivated(_ handler: @escaping @MainActor (ID) throws -> Void) -> Self {
         var copy = self
-        copy.activated.append(ValueHandler(step: handler))
+        copy.activated.append(GatedValueHandler(step: handler))
         return copy
     }
 
     /// The same, with a handler that awaits: its `policy` says what an activation does while a run is under way.
     public func onItemActivated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> Self {
         var copy = self
-        copy.activated.append(ValueHandler(run: handler, gate: .own(policy)))
+        copy.activated.append(GatedValueHandler(run: handler, gate: .own(policy)))
         return copy
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onItemActivated(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> Self {
         var copy = self
-        copy.activated.append(ValueHandler(run: handler, gate: .shared(gate)))
+        copy.activated.append(GatedValueHandler(run: handler, gate: .shared(gate)))
         return copy
     }
 
@@ -506,7 +506,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         _ handler: @escaping @MainActor (Parameters) throws -> Void
     ) -> Self where Parameters: LayoutParameters {
         var copy = self
-        copy.settled.append(ValueHandler(step: handler))
+        copy.settled.append(GatedValueHandler(step: handler))
         return copy
     }
 
@@ -515,7 +515,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         policy: GatePolicy, _ handler: @escaping ValueEventHandler<Parameters>
     ) -> Self where Parameters: LayoutParameters {
         var copy = self
-        copy.settled.append(ValueHandler(run: handler, gate: .own(policy)))
+        copy.settled.append(GatedValueHandler(run: handler, gate: .own(policy)))
         return copy
     }
 
@@ -524,7 +524,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         gate: Gate, _ handler: @escaping ValueEventHandler<Parameters>
     ) -> Self where Parameters: LayoutParameters {
         var copy = self
-        copy.settled.append(ValueHandler(run: handler, gate: .shared(gate)))
+        copy.settled.append(GatedValueHandler(run: handler, gate: .shared(gate)))
         return copy
     }
 
@@ -542,21 +542,21 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// - Returns: the layout, telling the drag.
     public func onItemDragged(_ handler: @escaping @MainActor (ItemDrag<ID>) throws -> Void) -> Self {
         var copy = self
-        copy.dragged.append(ValueHandler(step: handler))
+        copy.dragged.append(GatedValueHandler(step: handler))
         return copy
     }
 
     /// The same, with a handler that awaits: its `policy` says what a move of the hand does while a run is under way.
     public func onItemDragged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDrag<ID>>) -> Self {
         var copy = self
-        copy.dragged.append(ValueHandler(run: handler, gate: .own(policy)))
+        copy.dragged.append(GatedValueHandler(run: handler, gate: .own(policy)))
         return copy
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onItemDragged(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDrag<ID>>) -> Self {
         var copy = self
-        copy.dragged.append(ValueHandler(run: handler, gate: .shared(gate)))
+        copy.dragged.append(GatedValueHandler(run: handler, gate: .shared(gate)))
         return copy
     }
 
@@ -571,7 +571,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// - Returns: the layout, telling of the views thrown away.
     public func onItemDismissed(_ handler: @escaping @MainActor (ID) throws -> Void) -> Self {
         var copy = self
-        copy.dismissals.append(ValueHandler(step: handler))
+        copy.dismissals.append(GatedValueHandler(step: handler))
         return copy
     }
 
@@ -581,14 +581,14 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     ///     .onItemDismissed(policy: .cancelPrevious) { id in try await archive(id) }
     public func onItemDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> Self {
         var copy = self
-        copy.dismissals.append(ValueHandler(run: handler, gate: .own(policy)))
+        copy.dismissals.append(GatedValueHandler(run: handler, gate: .own(policy)))
         return copy
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onItemDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> Self {
         var copy = self
-        copy.dismissals.append(ValueHandler(run: handler, gate: .shared(gate)))
+        copy.dismissals.append(GatedValueHandler(run: handler, gate: .shared(gate)))
         return copy
     }
 
@@ -807,9 +807,9 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         let room: State<Rect>
         let lastNamed: State<Parameters?>
         let item: State<LayoutItemHand?>
-        let dismissals: EventRegistration
-        let settles: EventRegistration
-        let drags: EventRegistration
+        let dismissals: EventHandlers
+        let settles: EventHandlers
+        let drags: EventHandlers
     }
 }
 

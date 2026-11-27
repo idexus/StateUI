@@ -79,7 +79,7 @@ public struct TestElement {
         _ member: ElementProperty<Owner, Value>
     ) throws -> Value? {
         let element = try mounted()
-        if Wearing.element(element.type, wears: Owner.self) == false {
+        if WornMembers.element(element.type, wears: Owner.self) == false {
             throw TestFailure(description: "\(self) wears no \(Owner.name): it holds no `\(Owner.name).\(member.name)`")
         }
         do {

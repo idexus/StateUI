@@ -16,7 +16,7 @@
     /// An action as the bar says it: its id, else its words - "!" before one that cannot be chosen.
     public static func word(_ element: MountedElement, enabled: Bool) -> String {
         let name: String
-        if case .manual(let id) = element.id { name = id } else { name = element.value(.text)?.string ?? "" }
+        if case .named(let id) = element.id { name = id } else { name = element.value(.text)?.string ?? "" }
         return enabled ? name : "!" + name
     }
 }

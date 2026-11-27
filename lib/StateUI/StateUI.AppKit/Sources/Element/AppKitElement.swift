@@ -83,7 +83,7 @@ final class AppKitElement: NSObject, NativeElement {
     var children: [AppKitElement] { element.children.map(\.appKit) }
     var events: [Event: Int32] { element.events }
     var driven: [Prop: HostStateAttachment] { element.driven }
-    var motion: HostLayoutMotion? { element.motion }
+    var layoutMotion: HostLayoutMotion? { element.layoutMotion }
     func value(_ property: Prop) -> HostValue? { element.value(property) }
     func resolvedValue(_ property: Prop) -> HostValue? { element.resolvedValue(property) }
     func string(_ property: Prop) -> String? { element.string(property) }
@@ -218,7 +218,7 @@ final class AppKitElement: NSObject, NativeElement {
     func configureLayoutMotion() {
         guard let layout = view as? AppKitTravelingLayout else { return }
         layout.places.layoutMotion = host?.runtime.layoutMotion
-        layout.places.motion = motion
+        layout.places.motion = layoutMotion
         layout.places.patchArrived()
     }
 

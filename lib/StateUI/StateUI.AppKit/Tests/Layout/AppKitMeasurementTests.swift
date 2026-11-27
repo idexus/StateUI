@@ -26,17 +26,17 @@ final class AppKitMeasurementTests: XCTestCase {
 
         renderer.applyForTesting(samplePage())
         let scroll = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("page")) as? AppKitScrollView)
+            renderer.viewForTesting(id: .named("page")) as? AppKitScrollView)
         let code = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("code")) as? AppKitTextView)
-        let box = try XCTUnwrap(renderer.viewForTesting(id: .manual("box")))
+            renderer.viewForTesting(id: .named("code")) as? AppKitTextView)
+        let box = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
         scroll.frame = NSRect(x: 0, y: 0, width: 800, height: 600)
         scroll.layoutSubtreeIfNeeded()
         let measuredBeforeMotion = code.nativeMeasurementCountForTesting
 
-        var growing = HostPatch(id: .manual("box"), type: .rectangle)
+        var growing = HostPatch(id: .named("box"), type: .rectangle)
         growing.properties[VisualElementContract.width.token] = .number(300)
-        growing.transitions[VisualElementContract.width.token] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
+        growing.describedMotions[VisualElementContract.width.token] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(path(to: growing))
         scroll.layoutSubtreeIfNeeded()
 
@@ -53,27 +53,27 @@ final class AppKitMeasurementTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var card = HostPatch(id: .manual("card"), type: .rectangle)
+        var card = HostPatch(id: .named("card"), type: .rectangle)
         card.properties[VisualElementContract.width.token] = .number(120)
         card.properties[VisualElementContract.height.token] = .number(60)
         card.driven = .replace([
             .translationX: HostStateAttachment(state: handMadeState(91), direction: .inOut, door: .animated, laneKind: .number),
         ])
-        var caption = HostPatch(id: .manual("caption"), type: .text)
+        var caption = HostPatch(id: .named("caption"), type: .text)
         caption.properties[.text] = .string("A card that slides sideways")
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([card, caption])
-        var outer = HostPatch(id: .manual("outer"), type: .vStack)
+        var outer = HostPatch(id: .named("outer"), type: .vStack)
         outer.children = .arranged([stack])
         renderer.applyForTesting(outer)
 
         let nativeOuter = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("outer")) as? AppKitStackView)
+            renderer.viewForTesting(id: .named("outer")) as? AppKitStackView)
         let nativeStack = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("stack")) as? AppKitStackView)
+            renderer.viewForTesting(id: .named("stack")) as? AppKitStackView)
         let nativeCaption = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("caption")) as? AppKitTextView)
-        let nativeCard = try XCTUnwrap(renderer.viewForTesting(id: .manual("card")))
+            renderer.viewForTesting(id: .named("caption")) as? AppKitTextView)
+        let nativeCard = try XCTUnwrap(renderer.viewForTesting(id: .named("card")))
         nativeOuter.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
         nativeOuter.layoutSubtreeIfNeeded()
         let stackArrangements = nativeStack.arrangementCountForTesting
@@ -103,14 +103,14 @@ final class AppKitMeasurementTests: XCTestCase {
 
         renderer.applyForTesting(samplePage())
         let scroll = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("page")) as? AppKitScrollView)
-        let frame = try XCTUnwrap(renderer.viewForTesting(id: .manual("frame")))
-        let notes = try XCTUnwrap(renderer.viewForTesting(id: .manual("notes")))
+            renderer.viewForTesting(id: .named("page")) as? AppKitScrollView)
+        let frame = try XCTUnwrap(renderer.viewForTesting(id: .named("frame")))
+        let notes = try XCTUnwrap(renderer.viewForTesting(id: .named("notes")))
         scroll.frame = NSRect(x: 0, y: 0, width: 800, height: 600)
         scroll.layoutSubtreeIfNeeded()
         let shortHeight = frame.frame.height
 
-        var longer = HostPatch(id: .manual("notes"), type: .text)
+        var longer = HostPatch(id: .named("notes"), type: .text)
         longer.properties[.text] = .string(
             String(repeating: "Press Size and watch the panel grow smoothly. ", count: 30))
         renderer.applyForTesting(path(to: longer, through: Array(route.dropLast())))
@@ -131,26 +131,26 @@ final class AppKitMeasurementTests: XCTestCase {
             reducesMotion: { false })
         defer { renderer.finish() }
 
-        var span = HostPatch(id: .manual("span"), type: .textSpan)
+        var span = HostPatch(id: .named("span"), type: .textSpan)
         span.properties[.text] = .string("Sold out")
         span.properties[.textColor] = .color(red: 0, green: 0, blue: 0, alpha: 255)
-        var formatted = HostPatch(id: .manual("formatted"), type: .textSpans)
+        var formatted = HostPatch(id: .named("formatted"), type: .textSpans)
         formatted.children = .arranged([span])
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.children = .arranged([formatted])
         renderer.applyForTesting(label)
 
-        var red = HostPatch(id: .manual("span"), type: .textSpan)
+        var red = HostPatch(id: .named("span"), type: .textSpan)
         red.properties[.textColor] = .color(red: 255, green: 0, blue: 0, alpha: 255)
-        red.transitions[.textColor] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
-        var formattedPath = HostPatch(id: .manual("formatted"), type: .textSpans)
+        red.describedMotions[.textColor] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
+        var formattedPath = HostPatch(id: .named("formatted"), type: .textSpans)
         formattedPath.children = .changed([red])
-        var labelPath = HostPatch(id: .manual("label"), type: .text)
+        var labelPath = HostPatch(id: .named("label"), type: .text)
         labelPath.children = .changed([formattedPath])
         renderer.applyForTesting(labelPath)
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("label")) as? AppKitTextView)
+            renderer.viewForTesting(id: .named("label")) as? AppKitTextView)
         func redComponent() throws -> CGFloat {
             let color = try XCTUnwrap(native.attributedStringValue.attribute(
                 .foregroundColor, at: 0, effectiveRange: nil) as? NSColor)
@@ -173,14 +173,14 @@ final class AppKitMeasurementTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: TestPictures.directory, presentsWindows: false)
         defer { renderer.finish() }
 
-        var image = HostPatch(id: .manual("image"), type: .image)
+        var image = HostPatch(id: .named("image"), type: .image)
         image.properties[ImageContract.source.token] = .string("picture.png")
         renderer.applyForTesting(image)
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("image")) as? AppKitImageView)
+            renderer.viewForTesting(id: .named("image")) as? AppKitImageView)
         let shown = try XCTUnwrap(native.image)
 
-        var faded = HostPatch(id: .manual("image"), type: .image)
+        var faded = HostPatch(id: .named("image"), type: .image)
         faded.properties[.opacity] = .number(0.5)
         renderer.applyForTesting(faded)
 
@@ -197,27 +197,27 @@ final class AppKitMeasurementTests: XCTestCase {
             reducesMotion: { false })
         defer { renderer.finish() }
 
-        var card = HostPatch(id: .manual("card"), type: .rectangle)
+        var card = HostPatch(id: .named("card"), type: .rectangle)
         card.properties[.opacity] = .number(1)
-        var layout = HostPatch(id: .manual("layout"), type: .zStack)
+        var layout = HostPatch(id: .named("layout"), type: .zStack)
         layout.layout = AppKitRenderer.programForTesting(slot: 95) {
-            PlacedRun([Placement(Rect(x: 0, y: 0, width: 100, height: 60), transform: .rotate(30))])
+            Placements([Placement(Rect(x: 0, y: 0, width: 100, height: 60), transform: .rotate(30))])
         }
         layout.children = .arranged([card])
         renderer.applyForTesting(layout)
         renderer.presentLayoutForTesting(95)
 
-        let nativeLayout = try XCTUnwrap(renderer.viewForTesting(id: .manual("layout")))
-        let nativeCard = try XCTUnwrap(renderer.viewForTesting(id: .manual("card")))
+        let nativeLayout = try XCTUnwrap(renderer.viewForTesting(id: .named("layout")))
+        let nativeCard = try XCTUnwrap(renderer.viewForTesting(id: .named("card")))
         nativeLayout.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         nativeLayout.layoutSubtreeIfNeeded()
         let placed = try XCTUnwrap(nativeCard.layer).affineTransform()
         XCTAssertEqual(placed.b, sin(30 * .pi / 180), accuracy: 0.001)
 
-        var fading = HostPatch(id: .manual("card"), type: .rectangle)
+        var fading = HostPatch(id: .named("card"), type: .rectangle)
         fading.properties[.opacity] = .number(0.4)
-        fading.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
-        var path = HostPatch(id: .manual("layout"), type: .zStack)
+        fading.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
+        var path = HostPatch(id: .named("layout"), type: .zStack)
         path.children = .changed([fading])
         renderer.applyForTesting(path)
         nativeLayout.layoutSubtreeIfNeeded()
@@ -239,31 +239,31 @@ final class AppKitMeasurementTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var card = HostPatch(id: .manual("card"), type: .rectangle)
+        var card = HostPatch(id: .named("card"), type: .rectangle)
         card.properties[.opacity] = .number(1)
-        var layout = HostPatch(id: .manual("layout"), type: .zStack)
+        var layout = HostPatch(id: .named("layout"), type: .zStack)
         layout.properties[VisualElementContract.height.token] = .number(120)
-        let held = HeldRun(PlacedRun([Placement(Rect(x: 0, y: 0, width: 100, height: 60))]))
-        layout.layout = AppKitRenderer.programForTesting(slot: 96) { held.run }
+        let held = HeldRun(Placements([Placement(Rect(x: 0, y: 0, width: 100, height: 60))]))
+        layout.layout = AppKitRenderer.programForTesting(slot: 96) { held.placements }
         layout.children = .arranged([card])
-        var caption = HostPatch(id: .manual("caption"), type: .text)
+        var caption = HostPatch(id: .named("caption"), type: .text)
         caption.properties[.text] = .string("The card in front")
-        var outer = HostPatch(id: .manual("outer"), type: .vStack)
+        var outer = HostPatch(id: .named("outer"), type: .vStack)
         outer.children = .arranged([layout, caption])
         renderer.applyForTesting(outer)
         renderer.presentLayoutForTesting(96)
 
         let nativeOuter = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("outer")) as? AppKitStackView)
+            renderer.viewForTesting(id: .named("outer")) as? AppKitStackView)
         let nativeCaption = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("caption")) as? AppKitTextView)
-        let nativeCard = try XCTUnwrap(renderer.viewForTesting(id: .manual("card")))
+            renderer.viewForTesting(id: .named("caption")) as? AppKitTextView)
+        let nativeCard = try XCTUnwrap(renderer.viewForTesting(id: .named("card")))
         nativeOuter.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
         nativeOuter.layoutSubtreeIfNeeded()
         let arrangements = nativeOuter.arrangementCountForTesting
         let measurements = nativeCaption.nativeMeasurementCountForTesting
 
-        held.run = PlacedRun([Placement(Rect(x: 80, y: 20, width: 100, height: 60))])
+        held.placements = Placements([Placement(Rect(x: 80, y: 20, width: 100, height: 60))])
         renderer.presentLayoutForTesting(96)
         nativeOuter.layoutSubtreeIfNeeded()
 
@@ -291,7 +291,7 @@ final class AppKitMeasurementTests: XCTestCase {
         through ancestors: [(String, NodeType)]? = nil
     ) -> HostPatch {
         (ancestors ?? route).reversed().reduce(leaf) { child, ancestor in
-            var parent = HostPatch(id: .manual(ancestor.0), type: ancestor.1)
+            var parent = HostPatch(id: .named(ancestor.0), type: ancestor.1)
             parent.children = .changed([child])
             return parent
         }
@@ -411,7 +411,7 @@ final class AppKitMeasurementTests: XCTestCase {
         let picture = try XCTUnwrap(renderer.nativeViews(AppKitImageView.self).first)
         let layout = try XCTUnwrap(renderer.runtime.tree.root?.first(type: .motionLayout))
         // Where the layout's program puts the words: after the picture, as wide as it measured.
-        let words = { layout.placement?.placements.last?.bounds.x ?? 0 }
+        let words = { layout.placements?.places.last?.bounds.x ?? 0 }
         func settle(until done: () -> Bool) {
             for _ in 0..<150 {
                 guard !done() else { break }
@@ -498,7 +498,7 @@ final class AppKitMeasurementTests: XCTestCase {
     /// its notes, and a long code listing in a horizontal scroller below it.
     private func samplePage() -> HostPatch {
         func label(_ id: String, _ text: String) -> HostPatch {
-            var label = HostPatch(id: .manual(id), type: .text)
+            var label = HostPatch(id: .named(id), type: .text)
             label.properties[.text] = .string(text)
             label.properties[.fontSize] = .number(13)
             return label
@@ -510,17 +510,17 @@ final class AppKitMeasurementTests: XCTestCase {
             _ properties: [Prop: HostValue] = [:],
             _ children: [HostPatch]
         ) -> HostPatch {
-            var node = HostPatch(id: .manual(id), type: type)
+            var node = HostPatch(id: .named(id), type: type)
             node.properties = properties
             node.children = .arranged(children)
             return node
         }
 
-        var box = HostPatch(id: .manual("box"), type: .rectangle)
+        var box = HostPatch(id: .named("box"), type: .rectangle)
         box.properties[VisualElementContract.width.token] = .number(120)
         box.properties[VisualElementContract.height.token] = .number(56)
         box.properties[.horizontalAlignment] = .enumeration(Alignment.start.rawValue)
-        var button = HostPatch(id: .manual("size"), type: .button)
+        var button = HostPatch(id: .named("size"), type: .button)
         button.properties[.text] = .string("Size")
 
         let listing = (1...80)
@@ -567,7 +567,7 @@ final class AppKitMeasurementTests: XCTestCase {
 /// The run a layout program written by hand answers, which a test replaces between two frames.
 @MainActor
 private final class HeldRun {
-    var run: PlacedRun
-    init(_ run: PlacedRun) { self.run = run }
+    var placements: Placements
+    init(_ placements: Placements) { self.placements = placements }
 }
 #endif

@@ -141,8 +141,8 @@ final class LayoutHandSetOutTests: XCTestCase {
         bench.hand(.changed, moved: Point(x: -120, y: 0))
         bench.cycle()
 
-        let view = bench.answer.views[0]
-        XCTAssertEqual(stood.views[0].target.bounds.x, 100, accuracy: 0.001, "where it stood")
+        let view = bench.answer.children[0]
+        XCTAssertEqual(stood.children[0].target.bounds.x, 100, accuracy: 0.001, "where it stood")
         XCTAssertEqual(view.target.bounds.x, 200, accuracy: 0.001, "where it sets out from now")
         XCTAssertEqual(try XCTUnwrap(bench.change.places[view.key]).bounds.x, 200, accuracy: 0.001)
         XCTAssertNotEqual(bench.change.number, before.number)

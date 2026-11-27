@@ -96,12 +96,12 @@ final class AppKitCanvasViewTests: XCTestCase {
             Draw.fillColor(.blue)
             Draw.fillEllipse(x: 0, y: 0, width: 20, height: 20)
         }
-        var canvas = HostPatch(id: .manual("canvas"), type: .canvas)
+        var canvas = HostPatch(id: .named("canvas"), type: .canvas)
         canvas.properties[.drawing] = try XCTUnwrap(element.node.props[.drawing])
 
         renderer.applyForTesting(tree(canvas))
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("canvas")) as? AppKitCanvasView)
+            renderer.viewForTesting(id: .named("canvas")) as? AppKitCanvasView)
         XCTAssertEqual(native.instructionsForTesting.count, 2)
         XCTAssertEqual(native.instructionsForTesting.last, .fillEllipse(Rect(x: 0, y: 0, width: 20, height: 20)))
     }

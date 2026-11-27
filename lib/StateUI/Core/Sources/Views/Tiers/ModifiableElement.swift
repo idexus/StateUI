@@ -56,7 +56,7 @@ extension ModifiableElement {
     /// Adds a handler beside any already there, by token - on this tier, so
     /// nothing reachable from a `Style` can put one in a bag of values.
     /// Design: docs/design/views/modifiers.md#a-handler-runs-beside-the-one-before
-    func addHandler(_ event: Event, gate: Gating, _ handler: @escaping EventHandler) -> Modified {
+    func addHandler(_ event: Event, gate: HandlerGate, _ handler: @escaping EventHandler) -> Modified {
         modified { $0.addHandler(event, gate: gate, handler) }
     }
 }

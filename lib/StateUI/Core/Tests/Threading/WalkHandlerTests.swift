@@ -63,7 +63,7 @@ final class WalkHandlerTests: XCTestCase {
     func testARetiredOwnerCannotStartQueuedWork() {
         let owner = RunOwner()
         var ran = false
-        let fired = Fired(run: { ran = true }, owner: owner)
+        let fired = FoundHandler(run: { ran = true }, owner: owner)
         owner.orphan()
 
         Renderer.shared.run(fired)

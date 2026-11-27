@@ -13,7 +13,7 @@
     /// `strings`, a path's count of curves.
     public private(set) var ints: [Int32] = []
 
-    /// Each instruction's numbers in order, a path's curves among them as `HostCurveCommand.numbers` lays them.
+    /// Each instruction's numbers in order, a path's curves among them as `HostArclessCommand.numbers` lays them.
     public private(set) var numbers: [Double] = []
 
     /// What the instructions write.
@@ -86,9 +86,9 @@
         ints += [kind.rawValue, Int32(bitPattern: argb)]
     }
 
-    private mutating func path(_ kind: Kind, _ curves: [HostCurveCommand]) {
-        ints += [kind.rawValue, Int32(curves.count)]
-        numbers += curves.flatMap(\.numbers)
+    private mutating func path(_ kind: Kind, _ commands: [HostArclessCommand]) {
+        ints += [kind.rawValue, Int32(commands.count)]
+        numbers += commands.flatMap(\.numbers)
     }
 
     private static func numbers(_ rect: Rect) -> [Double] {

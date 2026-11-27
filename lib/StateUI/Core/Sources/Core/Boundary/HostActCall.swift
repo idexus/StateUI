@@ -18,11 +18,3 @@
     /// The negative id the answer quotes back, or nil when nobody waits.
     public let completion: Int?
 }
-
-extension HostActCall {
-    init(_ call: ActCall) {
-        act = call.act
-        arguments = call.arguments
-        completion = call.completion
-    }
-}

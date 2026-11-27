@@ -67,7 +67,7 @@ may shorten or remove an animation, but never changes its destination.
 ## Described property motion
 
 A property that depends on ordinary state rebuilds its reader once and places
-the final value in `HostPatch`. A matching `HostTransition` tells the host how
+the final value in `HostPatch`. A matching `HostDescribedMotion` tells the host how
 to reach it:
 
 ```swift

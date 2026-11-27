@@ -378,7 +378,7 @@ final class EngineMotionTests: XCTestCase {
         cycle(at: 0)
 
         XCTAssertEqual(ran.first + ran.second, 0, "an animator ran while two stood")
-        XCTAssertTrue(Said.shared.said("Views disagree on what moves"))
+        XCTAssertTrue(SaidOnce.shared.said("Views disagree on what moves"))
         XCTAssertEqual(try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 40).resultSoFar, .notStarted(.conflictingMotion))
         XCTAssertEqual(ball.wrappedValue, 0, "a refused movement wrote")
 
@@ -439,7 +439,7 @@ final class EngineMotionTests: XCTestCase {
         cycle(at: 0)
 
         XCTAssertEqual(ran, 0, "the animator ran beside a law")
-        XCTAssertTrue(Said.shared.said("Views disagree on what moves"))
+        XCTAssertTrue(SaidOnce.shared.said("Views disagree on what moves"))
         XCTAssertEqual(try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 40).resultSoFar, .notStarted(.conflictingMotion))
         _ = renders
     }
@@ -618,7 +618,7 @@ final class EngineMotionTests: XCTestCase {
         cycle(at: 0)
 
         XCTAssertEqual(ran, 0)
-        XCTAssertTrue(Said.shared.said("animates a whole state"))
+        XCTAssertTrue(SaidOnce.shared.said("animates a whole state"))
         _ = renders
     }
 

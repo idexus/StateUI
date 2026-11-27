@@ -77,7 +77,7 @@ final class GestureSpeedTests: XCTestCase {
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.connectWindow()
         runtime.pump.turn()
-        return (runtime, try XCTUnwrap(runtime.tree.root?.first(id: .manual("box"))), clock)
+        return (runtime, try XCTUnwrap(runtime.tree.root?.first(id: .named("box"))), clock)
     }
 }
 

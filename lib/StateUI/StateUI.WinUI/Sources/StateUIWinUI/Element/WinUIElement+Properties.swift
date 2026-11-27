@@ -88,7 +88,7 @@ extension WinUIElement {
             view.setAccessibility(element.accessibilityWords)
         }
         if let layers = view as? WinUIZStackView {
-            layers.placement = element.placement
+            layers.placements = element.placements
             layers.programSize = element.programSize
             if layers.onLaidOut == nil, element.type == .motionLayout {
                 layers.placementInRoom = element.placementInRoom

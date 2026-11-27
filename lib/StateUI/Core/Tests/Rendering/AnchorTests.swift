@@ -164,7 +164,7 @@ final class AnchorTests: XCTestCase {
     /// state without taking another's setters.
     func testAStateWrittenOnAViewStandsAsItsChainSays() {
         let (dim, bright) = (state(0.3, extra: true), state(0.7))
-        let hears = ControlStateListener(states: [ControlStateName.pressed], handler: ValueHandler(step: { _ in }))
+        let hears = ControlStateListener(states: [ControlStateName.pressed], handler: GatedValueHandler(step: { _ in }))
 
         for road in [Road.root, .anchor] {
             let later = landed([dim], [], over: road, writing: [bright], [])
@@ -218,9 +218,9 @@ final class AnchorTests: XCTestCase {
         let anchor = try XCTUnwrap(built.children.first)
 
         XCTAssertEqual(anchor.type, .anchor)
-        XCTAssertEqual(anchor.children.first?.identity, ElementIdentity("anchored"))
+        XCTAssertEqual(anchor.children.first?.identity, AuthoredIdentity("anchored"))
         XCTAssertNotNil(anchor.identity, "the anchor is matched by the view's identity")
-        XCTAssertNotEqual(anchor.identity, ElementIdentity("anchored"))
+        XCTAssertNotEqual(anchor.identity, AuthoredIdentity("anchored"))
         XCTAssertNil(anchor.props[.opacity])
         XCTAssertNotNil(anchor.children.first?.props[.opacity])
     }
@@ -236,9 +236,9 @@ final class AnchorTests: XCTestCase {
 
             XCTAssertEqual(anchor.type, .anchor)
             XCTAssertEqual(anchor.children.first?.type, .itemsView)
-            XCTAssertEqual(anchor.children.first?.identity, ElementIdentity("list"))
+            XCTAssertEqual(anchor.children.first?.identity, AuthoredIdentity("list"))
             XCTAssertNotNil(anchor.identity)
-            XCTAssertNotEqual(anchor.identity, ElementIdentity("list"))
+            XCTAssertNotEqual(anchor.identity, AuthoredIdentity("list"))
         }
     }
 
@@ -316,8 +316,8 @@ final class AnchorTests: XCTestCase {
         let anchor = try XCTUnwrap(built.children.first)
 
         XCTAssertEqual(anchor.type, .anchor)
-        XCTAssertEqual(anchor.children.first?.identity, ElementIdentity("held"))
-        XCTAssertEqual(anchor.identity, ElementIdentity(AnyHashable(AnchorIdentity(held: ElementIdentity("held")))))
+        XCTAssertEqual(anchor.children.first?.identity, AuthoredIdentity("held"))
+        XCTAssertEqual(anchor.identity, AuthoredIdentity(AnyHashable(AnchorIdentity(held: AuthoredIdentity("held")))))
     }
 
     /// `.onCreated` and `.onDestroying` written on a composed view are the view's: its branch flipping runs

@@ -155,7 +155,7 @@ final class ObservedPartTests: XCTestCase {
 
     /// The element `id` anywhere in a patch.
     private func find(_ id: String, in patch: HostPatch) -> HostPatch? {
-        if patch.id == .manual(id) { return patch }
+        if patch.id == .named(id) { return patch }
 
         for child in patch.children {
             if let found = find(id, in: child) { return found }

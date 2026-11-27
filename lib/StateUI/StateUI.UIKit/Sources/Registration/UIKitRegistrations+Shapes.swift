@@ -87,9 +87,9 @@ extension UIKitRegistrations {
 
     /// A geometry of the shape's own, placed by its aspect and moved by its transform.
     private static func authored<Realized: ElementContract>(
-        _ curves: [HostCurveCommand], evenOdd: Bool, _ values: ElementValues<Realized>
+        _ commands: [HostArclessCommand], evenOdd: Bool, _ values: ElementValues<Realized>
     ) -> UIKitShapeView.Geometry {
-        .authored(curves, evenOdd: evenOdd, aspect: values[ContentModeElementContract.contentMode] ?? .fit, transform: transform(values))
+        .authored(commands, evenOdd: evenOdd, aspect: values[ContentModeElementContract.contentMode] ?? .fit, transform: transform(values))
     }
 
     /// The shape's own transform's six numbers, where it has one that is all numbers.

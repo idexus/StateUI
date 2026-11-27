@@ -41,7 +41,7 @@ final class ComplaintsTests: XCTestCase {
     /// that is said once, and nothing more.
     func testWhatIsSaidStopsAtItsCap() {
         let heard = Mutex<[String]>([])
-        let said = Said(cap: 2)
+        let said = SaidOnce(cap: 2)
         said.route { words in heard.withLock { $0.append(words) } }
 
         for index in 0..<5 { said.say("complaint \(index)") }

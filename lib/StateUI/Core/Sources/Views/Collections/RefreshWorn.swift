@@ -5,7 +5,7 @@
 /// its empty view stands in.
 enum RefreshWorn {
     case requested(@MainActor () throws -> Void)
-    case awaited(Gating, EventHandler)
+    case awaited(HandlerGate, EventHandler)
     case refreshing(Binding<Bool>)
     case enabled(Bool)
     case enabledBy(Binding<Bool>)

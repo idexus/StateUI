@@ -5,7 +5,7 @@
 /// key its element keeps from one render to the next.
 /// Design: docs/design/core/runs.md#what-a-walk-runs
 @MainActor
-final class RunSlots {
+final class ElementRuns {
     enum Key: Hashable {
         case watch(Int, ObjectIdentifier)
         case controlState(Int, Set<KeyName>?)
@@ -34,8 +34,8 @@ final class RunSlots {
 
     /// Hears `listens` while the element stands: each place's event subscribed once, as the element is made or
     /// the place first names it, its handler this render's; a place no longer written is cancelled.
-    func listen(to listens: [HostEventListen]) {
-        for (place, listen) in listens.enumerated() {
+    func listen(to declarations: [HostEventDeclaration]) {
+        for (place, listen) in declarations.enumerated() {
             if place < relays.count, relays[place].event == listen.event {
                 relays[place].handler = listen.handler
             } else if place < relays.count {
@@ -45,7 +45,7 @@ final class RunSlots {
                 relays.append(HostEventRelay(listen))
             }
         }
-        while relays.count > listens.count { relays.removeLast().cancel() }
+        while relays.count > declarations.count { relays.removeLast().cancel() }
     }
 
     /// The element left: every run of it is superseded, in the order its key was first asked for, and every event

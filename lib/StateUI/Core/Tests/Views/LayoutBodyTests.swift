@@ -70,10 +70,10 @@ final class LayoutBodyTests: XCTestCase {
         let own = LayoutBody.followsLayout(response: .milliseconds(420), damping: 0.6)
 
         _ = bench.laid(Renders(), { self.row(items, phase: phase, bodies: .onChange(response: self.quick), own: own) })
-        XCTAssertEqual(bench.answer.views.map(\.body), [own, nil, nil])
+        XCTAssertEqual(bench.answer.children.map(\.body), [own, nil, nil])
 
         _ = bench.laid(Renders(), { self.row(items, phase: phase, bodies: .onChange(response: self.quick), own: LayoutBody.none) })
-        XCTAssertEqual(bench.answer.views.map(\.body), [LayoutBody.none, nil, nil], "a view saying none says so")
+        XCTAssertEqual(bench.answer.children.map(\.body), [LayoutBody.none, nil, nil], "a view saying none says so")
     }
 
     /// WHAT A LAYOUT SAYS FOR EVERY VIEW IS A MEMBER OF ITS CONTRACT, written on its element as any layout's.

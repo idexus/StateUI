@@ -128,7 +128,7 @@ final class ObservedRoadTests: XCTestCase {
     }
 
     private func find(_ id: String, in patch: HostPatch) -> HostPatch? {
-        if patch.id == .manual(id) { return patch }
+        if patch.id == .named(id) { return patch }
 
         return patch.children.lazy.compactMap { self.find(id, in: $0) }.first
     }

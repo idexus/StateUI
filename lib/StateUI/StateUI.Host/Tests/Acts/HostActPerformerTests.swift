@@ -66,10 +66,10 @@ private final class Toolkit: ActToolkit {
     }
 
     func focus(_ element: MountedElement) -> Bool? {
-        element.id == .manual("label") ? nil : focusable.contains(element.id)
+        element.id == .named("label") ? nil : focusable.contains(element.id)
     }
 
-    func unfocus(_ element: MountedElement) -> Bool { element.id != .manual("label") }
+    func unfocus(_ element: MountedElement) -> Bool { element.id != .named("label") }
 
     func keep(_ call: HostActCall) -> Bool {
         guard call.act == .persistValue else { return false }
@@ -125,9 +125,9 @@ final class HostActPerformerTests: XCTestCase {
     /// Two windows of one tree, which the tests' questions ask in.
     private static let windows: (runtime: HostRuntime, first: MountedElement, second: MountedElement) = {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .vStack)
         root.children = .arranged([
-            HostPatch(id: .manual("notes"), type: .window), HostPatch(id: .manual("drafts"), type: .window),
+            HostPatch(id: .named("notes"), type: .window), HostPatch(id: .named("drafts"), type: .window),
         ])
         runtime.tree.apply(root, complete: true)
         let windows = runtime.tree.root?.windows ?? []
@@ -292,7 +292,7 @@ final class HostActPerformerTests: XCTestCase {
     /// closed nothing holds it.
     func testAQuestionAsksOverTheWindowItNames() throws {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("application"), type: .application)
+        var root = HostPatch(id: .named("application"), type: .application)
         root.children = .arranged(["1", "2"].map { name in
             var scene = HostPatch(id: .scene(name), type: .scene)
             scene.children = .arranged([HostPatch(id: .window(1), type: .window)])
@@ -304,7 +304,7 @@ final class HostActPerformerTests: XCTestCase {
         let acts = performer(toolkit, answers, tree: runtime.tree)
 
         acts.perform(HostActCall(
-            act: .confirm, arguments: HostActCall.window(OwnKey.window(kind: nil, serial: 1), of: "2") + [.string("Delete?")], completion: 1))
+            act: .confirm, arguments: HostActCall.window(StructuralKey.window(kind: nil, serial: 1), of: "2") + [.string("Delete?")], completion: 1))
         acts.perform(HostActCall(act: .alert, arguments: HostActCall.usersWindow + [.string("Done")], completion: 2))
         acts.perform(HostActCall(
             act: .alert, arguments: HostActCall.window("window 7", of: "1") + [.string("Gone")], completion: 3))
@@ -319,7 +319,7 @@ final class HostActPerformerTests: XCTestCase {
         XCTAssertEqual(toolkit.shown.map(\.question.title), ["Delete?", "Done", "Last"], "and the next shows")
 
         acts.perform(HostActCall(
-            act: .hideOnScreenKeyboard, arguments: HostActCall.window(OwnKey.window(kind: nil, serial: 1), of: "2"), completion: 5))
+            act: .hideOnScreenKeyboard, arguments: HostActCall.window(StructuralKey.window(kind: nil, serial: 1), of: "2"), completion: 5))
         acts.perform(HostActCall(
             act: .hideOnScreenKeyboard, arguments: HostActCall.window("window 7", of: "2"), completion: 6))
         XCTAssertTrue(try XCTUnwrap(toolkit.keyboards.first) === second)
@@ -347,13 +347,13 @@ final class HostActPerformerTests: XCTestCase {
     /// one not on screen, fails.
     func testTheFocusGoesWhereTheActAimsIt() {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .vStack)
         root.children = .arranged([
-            HostPatch(id: .manual("field"), type: .textField), HostPatch(id: .manual("label"), type: .text),
+            HostPatch(id: .named("field"), type: .textField), HostPatch(id: .named("label"), type: .text),
         ])
         runtime.tree.apply(root, complete: true)
         let (toolkit, answers) = (Toolkit(), Answers())
-        toolkit.focusable = [.manual("field")]
+        toolkit.focusable = [.named("field")]
         let acts = performer(toolkit, answers, tree: runtime.tree)
 
         acts.perform(HostActCall(act: .focus, arguments: [.string("field")], completion: 1))
@@ -372,10 +372,10 @@ final class HostActPerformerTests: XCTestCase {
     /// left, fail.
     func testWhereAViewStandsIsAnsweredAsItIsDrawn() throws {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("root"), type: .vStack)
-        var panel = HostPatch(id: .manual("panel"), type: .rectangle)
+        var root = HostPatch(id: .named("root"), type: .vStack)
+        var panel = HostPatch(id: .named("panel"), type: .rectangle)
         panel.properties = [.translationX: .number(10), .scale: .number(2), .opacity: .number(0.5)]
-        root.children = .arranged([panel, HostPatch(id: .manual("unplaced"), type: .text)])
+        root.children = .arranged([panel, HostPatch(id: .named("unplaced"), type: .text)])
         runtime.tree.apply(root, complete: true)
         let placed = runtime.tree.root!.children[0]
         (placed.native as? NoView)?.frame = [20, 30, 100, 40, 20, 30, 20, 30]

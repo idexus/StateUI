@@ -52,7 +52,7 @@ The core's sources stand in one folder per topic, one element to a file, and
   |                                                                        |
   |   act queue, completions        UIThreadExecutor (MainActor), doorbell |
   +------------------------------------------------------------------------+
-        |  typed: HostRender, HostCycle, HostActCall (HostBoundary)
+        |  typed: HostRender, HostCycleResult, HostActCall (HostBoundary)
         v
   a Swift host in this process
 ```
@@ -68,7 +68,7 @@ Every host is Swift in the application's process. On a native platform it
 links the core's dynamic library; a Web build is one WebAssembly module holding
 the application, the core and its host. It calls `HostBoundary`, behind
 `@_spi(Host)`: `render(baseline:)` answers a typed `HostRender` holding the
-sparse `HostPatch`, `cycle` a `HostCycle`, `takeActCalls` typed
+sparse `HostPatch`, `cycle` a `HostCycleResult`, `takeActCalls` typed
 `HostActCall`s, and the reports come back the same way - `dispatch`, `report`,
 `reply`, `raise`, one setter per standard provider. One process holds one copy of StateUI's types, and nothing
 serializes the patch between the core and a host. Code in a platform's own
@@ -132,7 +132,7 @@ relay beneath the Swift host and never calls the core.
                   followed write, or awake after answering .again
      3  publish   image -> published; dirty lanes collected
      |
-     v                                    HostCycle.changes
+     v                                    HostCycleResult.changes
   the host writes each moved value onto every control bound to that state
      |
      |  a state some body read asks for a render; a channel's frame asks no
@@ -148,7 +148,7 @@ relay beneath the Swift host and never calls the core.
   -----------------------------------------    ----------------------------------
   event   HostBoundary.dispatch(id, payload)    a Task.detached or a group's child
           Renderer.dispatch -> each handler      posts to a @State ($x.post):
-          through its gate (RunSlot.start):      one job booked on MainActor
+          through its gate (GateRuns.start):      one job booked on MainActor
           Task.immediate on MainActor                |  its enqueue posts, outside
           -> it runs to its first await              |  the executor's lock
              inside the event, unless its            v

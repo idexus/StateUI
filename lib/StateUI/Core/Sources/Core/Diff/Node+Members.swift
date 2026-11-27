@@ -36,7 +36,7 @@ extension Node {
         _ property: ElementProperty<Owner, Value>,
         _ value: Value
     ) {
-        Wearing.takes(declaration, property)
+        WornMembers.takes(contract, property)
         props.write(property, value)
     }
 
@@ -58,7 +58,7 @@ extension Node {
     mutating func setProgram<Owner: WornContract, Definition>(
         _ member: ElementProgram<Owner, Definition>, definition: Definition?
     ) {
-        guard Wearing.takes(declaration, member) else { return }
+        guard WornMembers.takes(contract, member) else { return }
         programs[member.key] = definition
     }
 

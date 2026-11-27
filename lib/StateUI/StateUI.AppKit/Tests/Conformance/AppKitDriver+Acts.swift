@@ -33,7 +33,7 @@ extension AppKitDriver {
             web.navigationDelegate?.webViewWebContentProcessDidTerminate?(web)
         case (.activate, _) where element.parent?.type == .itemsView:
             guard let items = (element.parent?.native as? AppKitElement)?.view as? AppKitItemsView,
-                  case .manual(let identity) = element.id
+                  case .named(let identity) = element.id
             else { throw DriverCannot(act, on: element) }
             items.activateForTesting(identity)
         case (.choose(let place), let items as AppKitItemsView): items.chooseForTesting(place)
@@ -379,7 +379,7 @@ extension AppKitDriver {
               let drops = (root as? AppKitWindowContentView)?.drops
         else { throw DriverCannot(act, on: element) }
         func middle(_ id: String) throws -> NSPoint {
-            guard let view = (renderer?.runtime.tree.root?.first(id: .manual(id))?.native as? AppKitElement)?.view else {
+            guard let view = (renderer?.runtime.tree.root?.first(id: .named(id))?.native as? AppKitElement)?.view else {
                 throw DriverCannot(act, on: element)
             }
             return view.convert(NSPoint(x: view.bounds.midX, y: view.bounds.midY), to: nil)

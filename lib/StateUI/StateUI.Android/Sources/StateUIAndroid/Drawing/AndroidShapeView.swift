@@ -148,7 +148,7 @@ final class AndroidShapeView: AndroidView {
         case .rectangle: (AndroidShapeKind.rectangle.rawValue, [], false)
         case .ellipse: (AndroidShapeKind.ellipse.rawValue, [], false)
         case .line(let from, let to):
-            (drawn, pixels(([HostCurveCommand.move(from), .line(to)]).flatMap(\.numbers), density), false)
+            (drawn, pixels(([HostArclessCommand.move(from), .line(to)]).flatMap(\.numbers), density), false)
         case .points(let points, let closed, let evenOdd):
             (drawn, pixels(ShapeArithmetic.curves(through: points, closed: closed).flatMap(\.numbers), density), evenOdd)
         case .path(let data):
@@ -162,7 +162,7 @@ final class AndroidShapeView: AndroidView {
         var index = 0
         while index < commands.count {
             let command = commands[index]
-            let coordinates = HostCurveCommand.Kind(rawValue: Int32(command))?.coordinates ?? 0
+            let coordinates = HostArclessCommand.Kind(rawValue: Int32(command))?.coordinates ?? 0
             drawn.append(Float(command))
             drawn += commands.dropFirst(index + 1).prefix(coordinates).map { Float($0 * density) }
             index += 1 + coordinates

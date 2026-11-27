@@ -17,7 +17,7 @@ final class GateSourceTests: XCTestCase {
             found += Self.gatesWithNoAwait(in: text).map { "\(path):\($0)" }
         }
 
-        XCTAssertEqual(found, [], "a step is kept with no gate - Handler(step:), ValueHandler(step:), a step overload")
+        XCTAssertEqual(found, [], "a step is kept with no gate - GatedHandler(step:), GatedValueHandler(step:), a step overload")
     }
 
     /// The reading finds a step forwarded through a gate - the policy alone or after the event's arguments - and

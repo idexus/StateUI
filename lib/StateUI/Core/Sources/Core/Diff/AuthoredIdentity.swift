@@ -4,7 +4,7 @@
 /// Who an element is as its author wrote it: the value, compared as that value, its hash worked out once as it is
 /// written - so siblings are looked up by a number, and two values compared only where their numbers meet.
 /// Design: docs/design/core/identity-and-diffing.md#keys
-struct ElementIdentity: Hashable {
+struct AuthoredIdentity: Hashable {
     let value: AnyHashable
     let number: Int
 
@@ -13,7 +13,7 @@ struct ElementIdentity: Hashable {
         number = value.hashValue
     }
 
-    static func == (lhs: ElementIdentity, rhs: ElementIdentity) -> Bool {
+    static func == (lhs: AuthoredIdentity, rhs: AuthoredIdentity) -> Bool {
         lhs.number == rhs.number && lhs.value == rhs.value
     }
 

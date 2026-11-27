@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// The result of advancing one native-host clock.
-@_spi(Host) public struct HostCycle: Equatable, Sendable {
+@_spi(Host) public struct HostCycleResult: Equatable, Sendable {
     /// Complete values for the state channels changed by this cycle.
     public let changes: [HostStateChange]
 

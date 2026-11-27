@@ -91,7 +91,7 @@ final class WebHandTests: XCTestCase {
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
         }
-        let chip = try XCTUnwrap(host.runtime.tree.root?.first(id: .manual("chip")))
+        let chip = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("chip")))
         let view = try XCTUnwrap((chip.native as? WebElement)?.view)
         host.settle { (try? WebBrowser.number("e.getBoundingClientRect().width", on: view.node)) == 20 }
         let (driver, box) = (WebDriver(), try WebDriver().box(of: view.node))
@@ -151,7 +151,7 @@ final class WebHandTests: XCTestCase {
                 .contextMenu { MenuItem("Copy") }
                 .id("shape")
         }
-        let shape = try XCTUnwrap((host.runtime.tree.root?.first(id: .manual("shape"))?.native as? WebElement)?.view)
+        let shape = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("shape"))?.native as? WebElement)?.view)
         host.settle { (try? WebBrowser.number("e.getBoundingClientRect().width", on: shape.node)) == 200 }
         let open = "[...document.querySelectorAll('.stateui-menu')].some((m) => m.matches(':popover-open'))"
         let rang = "window.heldAsLong === true"

@@ -40,7 +40,7 @@ final class ShownReadingTests: XCTestCase {
     private func place(_ id: String) throws -> [ElementID] {
         func find(_ node: RenderedNode, _ above: [ElementID]) -> [ElementID]? {
             let here = above + [node.id]
-            return node.id == .manual(id) ? here : node.children.lazy.compactMap { find($0, here) }.first
+            return node.id == .named(id) ? here : node.children.lazy.compactMap { find($0, here) }.first
         }
         return try XCTUnwrap(Renderer.shared.rendered.flatMap { find($0, []) }, "nothing stands under \(id)")
     }

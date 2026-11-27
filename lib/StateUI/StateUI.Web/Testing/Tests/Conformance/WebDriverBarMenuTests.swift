@@ -35,7 +35,7 @@ final class WebDriverBarMenuTests: XCTestCase {
         }
         defer { driver.renderer?.finish() }
         for _ in 0..<5 { driver.step() }
-        let element = { (id: String) in try XCTUnwrap(tree.root?.first(id: .manual(id)), id) }
+        let element = { (id: String) in try XCTUnwrap(tree.root?.first(id: .named(id)), id) }
         let shown = "!e.hidden && !e.closest('[hidden]')"
         let mores = driver.footToolbars(in: tree.root).map(\.more.node)
         XCTAssertEqual(try mores.filter { try WebBrowser.truth(shown, on: $0) }.count, 2, "both pages show their More")
@@ -66,7 +66,7 @@ final class WebDriverBarMenuTests: XCTestCase {
             }
         }
         defer { driver.renderer?.finish() }
-        let element = { (id: String) in try XCTUnwrap(tree.root?.first(id: .manual(id)), id) }
+        let element = { (id: String) in try XCTUnwrap(tree.root?.first(id: .named(id)), id) }
         for (pushed, feet) in [([1], 2), ([], 1)] {
             path.wrappedValue = pushed
             for _ in 0..<8 { driver.step() }

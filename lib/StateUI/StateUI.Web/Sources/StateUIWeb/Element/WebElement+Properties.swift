@@ -71,7 +71,7 @@ extension WebElement {
             if layers.placementInRoom == nil, element.type == .motionLayout {
                 layers.placementInRoom = element.placementInRoom
             }
-            layers.setPlacement(element.placement)
+            layers.setPlacement(element.placements)
             writeProgramSize()
         }
     }

@@ -12,7 +12,7 @@ final class AnchorsTests: XCTestCase {
     private func node(
         _ id: String, _ type: NodeType, _ children: [HostPatch] = [], _ properties: [Prop: HostValue] = [:]
     ) -> HostPatch {
-        var patch = HostPatch(id: .manual(id), type: type)
+        var patch = HostPatch(id: .named(id), type: type)
         patch.properties = properties
         patch.children = .arranged(children)
         return patch
@@ -33,11 +33,11 @@ final class AnchorsTests: XCTestCase {
                 node("after", .text),
             ]),
         ])]))
-        let stack = try XCTUnwrap(window.first(id: .manual("stack")))
+        let stack = try XCTUnwrap(window.first(id: .named("stack")))
 
-        XCTAssertEqual(stack.arrangedChildren.map(\.id), [.manual("before"), .manual("shown"), .manual("after")])
-        XCTAssertTrue(try XCTUnwrap(window.first(id: .manual("anchor"))).isViewless)
-        XCTAssertEqual(try XCTUnwrap(window.first(id: .manual("shown"))).placingParent?.id, .manual("stack"))
+        XCTAssertEqual(stack.arrangedChildren.map(\.id), [.named("before"), .named("shown"), .named("after")])
+        XCTAssertTrue(try XCTUnwrap(window.first(id: .named("anchor"))).isViewless)
+        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("shown"))).placingParent?.id, .named("stack"))
     }
 
     /// An arrangement an anchor holds is the window's: the window shows it, and its chrome is the arrangement's.
@@ -49,10 +49,10 @@ final class AnchorsTests: XCTestCase {
         ]))
 
         let shown = WindowPresentation().show(window, in: runtime.lifecycle)
-        XCTAssertEqual(shown.arrangement?.shown?.id, .manual("split"))
+        XCTAssertEqual(shown.arrangement?.shown?.id, .named("split"))
         let chrome = WindowChrome(window: window, arrangement: shown.arrangement?.shown)
         XCTAssertEqual(chrome.title, "Inbox")
-        XCTAssertEqual(chrome.splitView?.id, .manual("split"))
+        XCTAssertEqual(chrome.splitView?.id, .named("split"))
         XCTAssertTrue(chrome.showsSidebarToggle)
     }
 
@@ -64,10 +64,10 @@ final class AnchorsTests: XCTestCase {
                 node("other", .page),
             ]),
         ]))
-        let tabs = try XCTUnwrap(window.first(id: .manual("tabs")))
+        let tabs = try XCTUnwrap(window.first(id: .named("tabs")))
 
-        XCTAssertEqual(tabs.selectedTab?.id, .manual("stack"))
-        XCTAssertEqual(tabs.visiblePage?.id, .manual("root"))
+        XCTAssertEqual(tabs.selectedTab?.id, .named("stack"))
+        XCTAssertEqual(tabs.visiblePage?.id, .named("root"))
     }
 
     /// Tabs an anchor holds are among the tabs an arrangement shows.
@@ -78,7 +78,7 @@ final class AnchorsTests: XCTestCase {
             ]),
         ]))
 
-        XCTAssertEqual(try XCTUnwrap(window.first(id: .manual("split"))).tabViewsShown.map(\.id), [.manual("tabs")])
+        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("split"))).tabViewsShown.map(\.id), [.named("tabs")])
     }
 
     /// A sidebar an anchor holds is the sidebar: its bar is the sidebar's part.
@@ -87,8 +87,8 @@ final class AnchorsTests: XCTestCase {
             node("split", .splitView, [node("anchor", .anchor, [node("sidebar", .page)]), node("detail", .page)]),
         ]))
 
-        XCTAssertEqual(try XCTUnwrap(window.first(id: .manual("sidebar"))).splitBarPart?.part, .sidebar)
-        XCTAssertEqual(try XCTUnwrap(window.first(id: .manual("detail"))).splitBarPart?.part, .detail)
+        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("sidebar"))).splitBarPart?.part, .sidebar)
+        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("detail"))).splitBarPart?.part, .detail)
     }
 
     /// What stands on a chosen tab an anchor holds stands in sight: its shortcut acts.
@@ -98,9 +98,9 @@ final class AnchorsTests: XCTestCase {
             node("tabs", .tabView, [node("anchor", .anchor, [node("first", .page, [save])]), node("second", .page)]),
         ]))
 
-        XCTAssertTrue(try XCTUnwrap(window.first(id: .manual("save"))).standsInSight)
+        XCTAssertTrue(try XCTUnwrap(window.first(id: .named("save"))).standsInSight)
         XCTAssertEqual(
-            KeyboardShortcuts.target(of: KeyboardShortcut("s", modifiers: [.primary]), under: window)?.id, .manual("save"))
+            KeyboardShortcuts.target(of: KeyboardShortcut("s", modifiers: [.primary]), under: window)?.id, .named("save"))
     }
 
     /// A stack's page an anchor holds names the way back from the page above it with its own words.
@@ -116,7 +116,7 @@ final class AnchorsTests: XCTestCase {
 
         let shown = WindowPresentation().show(window, in: runtime.lifecycle)
         let chrome = WindowChrome(window: window, arrangement: shown.arrangement?.shown)
-        XCTAssertEqual(chrome.back?.stack.id, .manual("stack"))
+        XCTAssertEqual(chrome.back?.stack.id, .named("stack"))
         XCTAssertEqual(chrome.back?.title, "Inbox")
     }
 
@@ -133,14 +133,14 @@ final class AnchorsTests: XCTestCase {
 
         runtime.tree.apply(tree("wide"), complete: true)
 
-        let popover = try XCTUnwrap(window.first(id: .manual("popover")))
+        let popover = try XCTUnwrap(window.first(id: .named("popover")))
         XCTAssertTrue(popover.isMoving, "on its way to the new view")
         popover.reportDismissed(in: runtime)
         XCTAssertTrue(popover.asksToShow, "its old view's closing heard by nobody")
 
-        XCTAssertEqual(runtime.tree.takeWaitingPopovers().map(\.id), [.manual("popover")])
+        XCTAssertEqual(runtime.tree.takeWaitingPopovers().map(\.id), [.named("popover")])
         XCTAssertFalse(popover.isMoving, "taken again to stand by the new view")
-        XCTAssertEqual(popover.presenter?.id, .manual("wide"))
+        XCTAssertEqual(popover.presenter?.id, .named("wide"))
     }
 
     /// A popover an anchor holds, asking to show as it is made, is tried again after the render: its view stood
@@ -150,8 +150,8 @@ final class AnchorsTests: XCTestCase {
             node("anchor", .anchor, [node("button", .button), node("popover", .popover, [], [.isPresented: .bool(true)])]),
         ])]))
 
-        XCTAssertEqual(runtime.tree.takeWaitingPopovers().map(\.id), [.manual("popover")])
-        XCTAssertEqual(try XCTUnwrap(window.first(id: .manual("popover"))).presenter?.id, .manual("button"))
+        XCTAssertEqual(runtime.tree.takeWaitingPopovers().map(\.id), [.named("popover")])
+        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("popover"))).presenter?.id, .named("button"))
     }
 
     /// A popover written on a composed view stands by the view the view's anchor shows.
@@ -160,6 +160,6 @@ final class AnchorsTests: XCTestCase {
             node("anchor", .anchor, [node("button", .button), node("popover", .popover)]),
         ])]))
 
-        XCTAssertEqual(try XCTUnwrap(window.first(id: .manual("popover"))).presenter?.id, .manual("button"))
+        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("popover"))).presenter?.id, .named("button"))
     }
 }

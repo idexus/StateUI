@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class KeyPressesTests: XCTestCase {
     private func element(_ id: String, _ type: NodeType, takes keys: [Key], enabled: Bool = true) -> HostPatch {
-        var element = HostPatch(id: .manual(id), type: type)
+        var element = HostPatch(id: .named(id), type: type)
         if !keys.isEmpty { element.properties[.keysTaken] = keys.propValue }
         if !enabled { element.properties[.isEnabled] = .bool(false) }
         return element
@@ -33,7 +33,7 @@ final class KeyPressesTests: XCTestCase {
     }
 
     private func named(_ id: String, in root: MountedElement) -> MountedElement? {
-        root.id == .manual(id) ? root : root.children.lazy.compactMap { self.named(id, in: $0) }.first
+        root.id == .named(id) ? root : root.children.lazy.compactMap { self.named(id, in: $0) }.first
     }
 
     /// A navigation stack in a window: a page in it, and a sheet over it holding a page with a field taking the up
@@ -55,10 +55,10 @@ final class KeyPressesTests: XCTestCase {
         window.children = .arranged([stack])
         let runtime = HostRuntime.still()
         runtime.tree.apply(window, complete: true)
-        let mounted = try XCTUnwrap(runtime.tree.root?.first(id: .manual("stack")))
+        let mounted = try XCTUnwrap(runtime.tree.root?.first(id: .named("stack")))
         return (
-            runtime, mounted, try XCTUnwrap(mounted.first(id: .manual("field"))),
-            try XCTUnwrap(mounted.first(id: .manual("presented"))))
+            runtime, mounted, try XCTUnwrap(mounted.first(id: .named("field"))),
+            try XCTUnwrap(mounted.first(id: .named("presented"))))
     }
 
     /// The view holding the keyboard is found among everything an arrangement holds - the sheet it keeps apart from
@@ -82,11 +82,11 @@ final class KeyPressesTests: XCTestCase {
     func testAKeyReachesTheNearestViewTakingItOutFromTheKeyboard() throws {
         let (_, page) = try page()
         let field = named("field", in: page)
-        XCTAssertEqual(KeyPresses.target(of: .upArrow, modifiers: [], focused: field, front: page)?.id, .manual("field"))
-        XCTAssertEqual(KeyPresses.target(of: .escape, modifiers: [], focused: field, front: page)?.id, .manual("list"),
+        XCTAssertEqual(KeyPresses.target(of: .upArrow, modifiers: [], focused: field, front: page)?.id, .named("field"))
+        XCTAssertEqual(KeyPresses.target(of: .escape, modifiers: [], focused: field, front: page)?.id, .named("list"),
                        "the view holding the field")
         XCTAssertEqual(KeyPresses.target(of: .upArrow, modifiers: [.shift], focused: field, front: page)?.id,
-                       .manual("field"), "Shift is the key's")
+                       .named("field"), "Shift is the key's")
         XCTAssertNil(KeyPresses.target(of: "x", modifiers: [], focused: field, front: page), "a view beside it hears none")
         XCTAssertNil(KeyPresses.target(of: .upArrow, modifiers: [.primary], focused: field, front: page),
                      "held with the platform's own key, a shortcut's")
@@ -95,7 +95,7 @@ final class KeyPressesTests: XCTestCase {
 
     func testWithNothingHoldingTheKeyboardThePagesContentHears() throws {
         let (_, page) = try page()
-        XCTAssertEqual(KeyPresses.target(of: .escape, modifiers: [], focused: nil, front: page)?.id, .manual("list"))
+        XCTAssertEqual(KeyPresses.target(of: .escape, modifiers: [], focused: nil, front: page)?.id, .named("list"))
         XCTAssertNil(KeyPresses.target(of: .upArrow, modifiers: [], focused: nil, front: page), "the field holds nothing")
     }
 
@@ -110,7 +110,7 @@ final class KeyPressesTests: XCTestCase {
         runtime.tree.apply(page, complete: true)
         let front = try XCTUnwrap(runtime.tree.root)
 
-        XCTAssertEqual(KeyPresses.target(of: .escape, modifiers: [], focused: nil, front: front)?.id, .manual("board"))
+        XCTAssertEqual(KeyPresses.target(of: .escape, modifiers: [], focused: nil, front: front)?.id, .named("board"))
         XCTAssertEqual(KeyPresses.taken(focused: nil, front: front), [.escape])
     }
 
@@ -123,9 +123,9 @@ final class KeyPressesTests: XCTestCase {
     /// those of every view out from it.
     func testTheHolderIsTheDeepestAndTheKeysTakenAreItsAndAroundIt() throws {
         let (_, page) = try page()
-        let holds: Set<ElementID> = [.manual("page"), .manual("list"), .manual("field")]
+        let holds: Set<ElementID> = [.named("page"), .named("list"), .named("field")]
         let holder = KeyPresses.holder(under: page) { holds.contains($0.id) }
-        XCTAssertEqual(holder?.id, .manual("field"))
+        XCTAssertEqual(holder?.id, .named("field"))
         XCTAssertEqual(KeyPresses.taken(focused: holder, front: page), [.escape, .upArrow, .downArrow])
         XCTAssertEqual(KeyPresses.taken(focused: nil, front: page), [.escape], "the page's content alone")
         XCTAssertNil(KeyPresses.holder(under: page) { _ in false })

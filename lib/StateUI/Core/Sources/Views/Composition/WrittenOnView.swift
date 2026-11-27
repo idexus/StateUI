@@ -9,9 +9,9 @@ struct WrittenOnView {
 
     /// The placeholder `view`'s body is built under, with everything written on it.
     func node<Shown: View>(of view: Shown) -> Node {
-        let made = Node.composed(view, type: typeKey(of: Shown.self), shown: Shown.self) { view.body.node }.stateful
+        let made = Node.composed(view, type: typeKey(of: Shown.self), shown: Shown.self) { view.body.node }.composed
         var node = written
-        if node.type == .anchor { node.children[0].stateful = made } else { node.stateful = made }
+        if node.type == .anchor { node.children[0].composed = made } else { node.composed = made }
         return node
     }
 

@@ -141,10 +141,10 @@ final class IdentityTests: XCTestCase {
         }
 
         let fields = renders.render(page()).subtree.filter { $0.type == .textField }.map(\.id)
-        XCTAssertEqual(fields, [.manual("editor"), .manual("editor")], "each keyed by its name")
+        XCTAssertEqual(fields, [.named("editor"), .named("editor")], "each keyed by its name")
         let (one, other) = (try XCTUnwrap(left.place), try XCTUnwrap(right.place))
-        XCTAssertEqual(one.last, .manual("editor"))
-        XCTAssertEqual(other.last, .manual("editor"))
+        XCTAssertEqual(one.last, .named("editor"))
+        XCTAssertEqual(other.last, .named("editor"))
         XCTAssertEqual(one.count, 3, "the stack, the column, the field")
         XCTAssertNotEqual(one, other, "apart at the columns")
         XCTAssertEqual(one.dropLast(2), other.dropLast(2), "under one stack")
@@ -164,7 +164,7 @@ final class IdentityTests: XCTestCase {
         let tree = Renders().render(OpenScenes.shared.tree(of: try XCTUnwrap(Renderer.shared.madeApplication())))
 
         XCTAssertEqual(tree.children.first?.id, .scene("1"), "the scene, behind its own separator")
-        XCTAssertTrue(tree.subtree.contains { $0.type == .text && $0.id == .manual("1") }, "the view named 1 too")
+        XCTAssertTrue(tree.subtree.contains { $0.type == .text && $0.id == .named("1") }, "the view named 1 too")
     }
 
     /// A marker written with an id stays itself when another is put before it: matched by its id, not by its place

@@ -136,7 +136,7 @@ extension AppKitElement {
         }
 
         if let layers = view as? AppKitZStackView {
-            layers.placement = element.placement
+            layers.placements = element.placements
             layers.padding = element.insets(.padding)
         }
 

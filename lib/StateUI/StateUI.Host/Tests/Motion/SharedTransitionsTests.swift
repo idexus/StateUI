@@ -127,7 +127,7 @@ final class SharedTransitionsTests: XCTestCase {
         /// A text of `id` wearing `key` - in the scope numbered `scope`, where one is - leaving by a fade where
         /// `fades`.
         static func keyed(_ id: String, _ key: Int, scope: Int? = nil, fades: Bool = false) -> HostPatch {
-            var patch = HostPatch(id: .manual(id), type: .text)
+            var patch = HostPatch(id: .named(id), type: .text)
             patch.properties = [.transitionID: .number(Double(key))]
             if let scope { patch.properties[.transitionScope] = .number(Double(scope)) }
             if fades { patch.properties[.transition] = Transition(enter: .identity, exit: .opacity).propValue }
@@ -136,20 +136,20 @@ final class SharedTransitionsTests: XCTestCase {
 
         /// A stack of `id` holding `children`.
         static func holder(_ id: String, _ children: [HostPatch]) -> HostPatch {
-            var patch = HostPatch(id: .manual(id), type: .vStack)
+            var patch = HostPatch(id: .named(id), type: .vStack)
             patch.children = .arranged(children)
             return patch
         }
 
         /// Says the scope's children, whole the first time.
         func show(_ children: [HostPatch], complete: Bool = false) {
-            var root = HostPatch(id: .manual("root"), type: .vStack)
+            var root = HostPatch(id: .named("root"), type: .vStack)
             root.children = .arranged(children)
             tree.apply(root, complete: complete)
             (self.root.native as? NoView)?.frame = [0, 0, 300, 400, 10, 20, 10, 20]
         }
 
-        func element(_ id: String) -> MountedElement? { root.first(id: .manual(id)) }
+        func element(_ id: String) -> MountedElement? { root.first(id: .named(id)) }
 
         /// Says the toolkit holds the view of `id` at `corner` in the window, `size` large.
         func stands(_ id: String, at corner: Point, size: LayoutSize) {
@@ -267,7 +267,7 @@ final class SharedTransitionsTests: XCTestCase {
 
     /// A rectangle of `id` wearing `key`, rounded by `corner`.
     private static func rounded(_ id: String, _ key: Int, corner: Double) -> HostPatch {
-        var patch = HostPatch(id: .manual(id), type: .rectangle)
+        var patch = HostPatch(id: .named(id), type: .rectangle)
         patch.properties = [.transitionID: .number(Double(key)), .cornerRadius: .number(corner)]
         return patch
     }
@@ -376,7 +376,7 @@ final class SharedTransitionsTests: XCTestCase {
     /// the detail's place, each frame drawing it there; the list goes as the thumbnail lands.
     func testWhatElseTheKeptViewHoldsStandsWhereItIsDrawn() throws {
         let bench = Bench(keeps: true)
-        let words = HostPatch(id: .manual("caption"), type: .text)
+        let words = HostPatch(id: .named("caption"), type: .text)
         let list = try standingList(bench, thumbnails: [Bench.keyed("thumbnail", 5), words])
         bench.stands("caption", at: Point(x: 50, y: 110), size: LayoutSize(width: 40, height: 20))
         let thumbnail = try XCTUnwrap(bench.element("thumbnail"))
@@ -733,8 +733,8 @@ final class SharedTransitionsTests: XCTestCase {
     func testWhatCameWithItKeepsItsLayers() throws {
         let bench = Bench()
         listed(bench)
-        var layers = HostPatch(id: .manual("page"), type: .zStack)
-        var words = HostPatch(id: .manual("words"), type: .text)
+        var layers = HostPatch(id: .named("page"), type: .zStack)
+        var words = HostPatch(id: .named("words"), type: .text)
         words.properties = [.text: .string("words")]
         layers.children = .arranged([Bench.keyed("detail", 5), words])
         paged(bench, holder: layers)
@@ -755,7 +755,7 @@ final class SharedTransitionsTests: XCTestCase {
         let twice = Bench()
         listed(twice, thumbnails: [Bench.keyed("thumbnail", 5), Bench.keyed("other", 5)])
         twice.stands("other", at: Point(x: 100, y: 60), size: LayoutSize(width: 40, height: 40))
-        let change = Renderer.shared.change(aimedAt: [.manual("root")])
+        let change = Renderer.shared.change(aimedAt: [.named("root")])
         twice.tree.changes.begin(Renderer.shared.takeChanges(), in: twice.tree)
         paged(twice)
         twice.tree.changes.close()
@@ -828,7 +828,7 @@ final class SharedTransitionsTests: XCTestCase {
     /// own transition, and a change waiting for the patch settles; the same two on one page are one.
     func testAViewMadeOnAnotherPageIsItsOwn() {
         func page(_ id: String, _ children: [HostPatch]) -> HostPatch {
-            var patch = HostPatch(id: .manual(id), type: .page)
+            var patch = HostPatch(id: .named(id), type: .page)
             patch.children = .arranged(children)
             return patch
         }
@@ -836,7 +836,7 @@ final class SharedTransitionsTests: XCTestCase {
         let across = Bench()
         across.show([page("list", [Bench.keyed("thumbnail", 5)])], complete: true)
         across.stands("thumbnail", at: Point(x: 50, y: 60), size: LayoutSize(width: 40, height: 40))
-        let change = Renderer.shared.change(aimedAt: [.manual("root")])
+        let change = Renderer.shared.change(aimedAt: [.named("root")])
         across.tree.changes.begin(Renderer.shared.takeChanges(), in: across.tree)
         across.show([page("shown", [Bench.keyed("detail", 5)])])
         across.stands("shown", at: Point(x: 10, y: 120), size: LayoutSize(width: 300, height: 200))
@@ -942,14 +942,14 @@ final class SharedTransitionsTests: XCTestCase {
         XCTAssertEqual(deck.type, .motionLayout)
         deck.reportFrame([0, 0, 300, 200, 10, 20, 10, 20], in: runtime)
         frames(runtime, from: 16, to: 64)
-        let shown = try XCTUnwrap(deck.placement)
-        XCTAssertEqual(shown.placements.count, 2)
+        let shown = try XCTUnwrap(deck.placements)
+        XCTAssertEqual(shown.places.count, 2)
         XCTAssertEqual(holder.drawnTransform.scaleX, 0.5, accuracy: 0.001)
 
         fadingDeckShown.wrappedValue = false
         runtime.pump.turn()
         XCTAssertEqual(deck.lifecycle, .exiting, "kept as it fades")
-        XCTAssertEqual(deck.placement, shown, "its run stands")
+        XCTAssertEqual(deck.placements, shown, "its run stands")
         XCTAssertEqual(holder.drawnTransform.scaleX, 0.5, accuracy: 0.001, "the second card drawn at half its size still")
 
         detailShown.wrappedValue = false
@@ -959,13 +959,13 @@ final class SharedTransitionsTests: XCTestCase {
         let cards = try XCTUnwrap(card.parent?.parent)
         cards.reportFrame([0, 0, 300, 200, 10, 20, 10, 20], in: board.runtime)
         frames(board.runtime, from: 16, to: 64)
-        let stood = try XCTUnwrap(cards.placement)
+        let stood = try XCTUnwrap(cards.placements)
         (card.native as? NoView)?.frame = [0, 0, 40, 40, 50, 60, 50, 60]
 
         detailShown.wrappedValue = true
         board.runtime.pump.turn()
         XCTAssertEqual(cards.lifecycle, .exiting, "kept for the detail")
-        XCTAssertEqual(cards.placement, stood, "its run stands")
+        XCTAssertEqual(cards.placements, stood, "its run stands")
     }
 
     /// The board showing its detail at (30, 50) in the window, two hundred by a hundred, told to show its deck again:
@@ -974,7 +974,7 @@ final class SharedTransitionsTests: XCTestCase {
     /// places in that room as every host does.
     private func boardBack(height: Double) throws -> (
         runtime: HostRuntime, change: PresentationChange, card: MountedElement, holder: MountedElement,
-        deck: MountedElement, run: HostPlacementRun?
+        deck: MountedElement, placements: HostPlacements?
     ) {
         detailShown.wrappedValue = true
         CardBoardApplication.register()
@@ -1015,7 +1015,7 @@ final class SharedTransitionsTests: XCTestCase {
     /// the detail was drawn; the change waiting for it settles.
     func testAViewMadeWithALayoutSetsOutTowardThePlaceItsProgramGives() throws {
         let (runtime, change, card, holder, deck, run) = try boardBack(height: 200)
-        XCTAssertEqual(run?.placements.map(\.bounds), [
+        XCTAssertEqual(run?.places.map(\.bounds), [
             Rect(x: 40, y: 40, width: 40, height: 40), Rect(x: 90, y: 40, width: 40, height: 40),
         ], "asked in the pass that lays the deck out")
         XCTAssertTrue(deck.hasPlaced(holder))
@@ -1036,7 +1036,7 @@ final class SharedTransitionsTests: XCTestCase {
     /// the card coming back draws no way - a change waiting for it hears `.unsupported`.
     func testAViewMadeWithALayoutWhoseProgramShowsNoPlaceSetsOutTowardNone() throws {
         let (runtime, change, card, holder, deck, run) = try boardBack(height: 0)
-        XCTAssertEqual(run?.placements ?? [], [], "a room of nothing places nothing")
+        XCTAssertEqual(run?.places ?? [], [], "a room of nothing places nothing")
         XCTAssertFalse(deck.hasPlaced(holder))
         (holder.native as? NoView)?.frame = [0, 0, 300, 0, 10, 20, 10, 20]
         cardPlaced(card, size: LayoutSize(width: 300, height: 0), in: runtime)
@@ -1057,12 +1057,12 @@ final class SharedTransitionsTests: XCTestCase {
         deck.reportFrame([0, 0, 300, 200, 10, 20, 10, 20], in: runtime)
         frames(runtime, from: 16, to: 64)
         let room = LayoutSize(width: 300, height: 200)
-        XCTAssertEqual(deck.placementInRoom(room)?.placements.count, 1)
+        XCTAssertEqual(deck.placementInRoom(room)?.places.count, 1)
 
         growingDeckCards.wrappedValue = [1, 2]
         runtime.pump.turn()
         let second = try XCTUnwrap(find("card 2")?.parent)
-        XCTAssertEqual(deck.placementInRoom(room)?.placements.map(\.bounds.x), [0, 100])
+        XCTAssertEqual(deck.placementInRoom(room)?.places.map(\.bounds.x), [0, 100])
         XCTAssertTrue(deck.hasPlaced(second))
     }
 

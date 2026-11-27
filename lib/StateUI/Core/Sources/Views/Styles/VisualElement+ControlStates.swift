@@ -60,7 +60,7 @@ extension StyleTarget {
         _ states: [ControlState<Self>] = [],
         _ handler: @escaping @MainActor (ControlState<Self>) throws -> Void
     ) -> Modified {
-        listening(states, ValueHandler(step: { try handler(ControlState<Self>($0)) }))
+        listening(states, GatedValueHandler(step: { try handler(ControlState<Self>($0)) }))
     }
 
     /// The same, with a handler that awaits: its `policy` says what entering a
@@ -75,7 +75,7 @@ extension StyleTarget {
         policy: GatePolicy,
         _ handler: @escaping ValueEventHandler<ControlState<Self>>
     ) -> Modified {
-        listening(states, ValueHandler(run: { try await handler(ControlState<Self>($0)) }, gate: .own(policy)))
+        listening(states, GatedValueHandler(run: { try await handler(ControlState<Self>($0)) }, gate: .own(policy)))
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
@@ -84,11 +84,11 @@ extension StyleTarget {
         gate: Gate,
         _ handler: @escaping ValueEventHandler<ControlState<Self>>
     ) -> Modified {
-        listening(states, ValueHandler(run: { try await handler(ControlState<Self>($0)) }, gate: .shared(gate)))
+        listening(states, GatedValueHandler(run: { try await handler(ControlState<Self>($0)) }, gate: .shared(gate)))
     }
 
     /// Hears the control entering `states`, which the listener's naming declares.
-    private func listening(_ states: [ControlState<Self>], _ handler: ValueHandler<KeyName>) -> Modified {
+    private func listening(_ states: [ControlState<Self>], _ handler: GatedValueHandler<KeyName>) -> Modified {
         modified { node in
             node.controlStateListeners.append(ControlStateListener(
                 states: states.isEmpty ? nil : Set(states.map { $0.key }), handler: handler))

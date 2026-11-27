@@ -58,7 +58,7 @@ extension Differ {
             matching.identitiesSeen[identity] = occurrence + 1
 
             if occurrence > 0 {
-                childNode.identity = ElementIdentity(AnyHashable(RepeatedIdentity(identity: identity, occurrence: occurrence)))
+                childNode.identity = AuthoredIdentity(AnyHashable(RepeatedIdentity(identity: identity, occurrence: occurrence)))
                 Self.sayRepeated(identity)
             }
         }
@@ -83,12 +83,12 @@ extension Differ {
 
         // A backstop for a variant that still collided, which it should not.
         if matching.used.contains(id) {
-            id = .auto(allocateElementId())
+            id = .numbered(allocateElementId())
         }
 
         matching.used.insert(id)
         // One of an authored identity that is no name is born: it may come back as one that left this holder.
-        if match == nil, let identity = childNode.identity, case .auto = id {
+        if match == nil, let identity = childNode.identity, case .numbered = id {
             departures.born(id, of: identity, under: holder)
         }
         return (id, match, childNode)
@@ -101,7 +101,7 @@ extension Differ {
         _ children: [RenderedNode], _ patches: [HostPatch], after matching: ChildMatching, into patch: inout HostPatch
     ) {
         for child in matching.rendered where !matching.claimed.contains(child.id) {
-            if let identity = child.identity, case .auto = child.id, child.props[.transition] != nil {
+            if let identity = child.identity, case .numbered = child.id, child.props[.transition] != nil {
                 departures.left(child.id, of: identity, from: patch.id)
             }
             forget(child)
@@ -122,7 +122,7 @@ extension Differ {
         _ node: Node,
         at index: Int,
         rendered: [RenderedNode],
-        byIdentity: [ElementIdentity: RenderedNode],
+        byIdentity: [AuthoredIdentity: RenderedNode],
         byKey: [PathNumber: RenderedNode],
         claimed: Set<ElementID>
     ) -> RenderedNode? {
@@ -142,7 +142,7 @@ extension Differ {
 
         let candidate = rendered[index]
 
-        guard candidate.identity == nil, case .auto = candidate.id, !claimed.contains(candidate.id) else {
+        guard candidate.identity == nil, case .numbered = candidate.id, !claimed.contains(candidate.id) else {
             return nil
         }
 
@@ -151,7 +151,7 @@ extension Differ {
 
     /// Says a repeated identity once: one value written twice among siblings.
     /// Design: docs/design/core/identity-and-diffing.md#repeated-ids
-    static func sayRepeated(_ identity: ElementIdentity) {
+    static func sayRepeated(_ identity: AuthoredIdentity) {
         complain("two siblings share the identity \"\(Node.described(identity))\": the second is told apart by where "
             + "it stands, not by what it is; give each its own (`id:`).")
     }
@@ -163,7 +163,7 @@ extension Differ {
 @MainActor
 final class ChildMatching {
     let rendered: [RenderedNode]
-    var byIdentity: [ElementIdentity: RenderedNode] = [:]
+    var byIdentity: [AuthoredIdentity: RenderedNode] = [:]
     var byKey: [PathNumber: RenderedNode] = [:]
 
     /// Nodes put in by hand, matched by position among themselves.
@@ -172,7 +172,7 @@ final class ChildMatching {
     var claimed: Set<ElementID> = []
     var used: Set<ElementID> = []
     var unkeyedSoFar = 0
-    var identitiesSeen: [ElementIdentity: Int] = [:]
+    var identitiesSeen: [AuthoredIdentity: Int] = [:]
 
     init(_ rendered: [RenderedNode]) {
         self.rendered = rendered
@@ -194,7 +194,7 @@ final class ChildMatching {
 /// a value an author writes.
 /// Design: docs/design/core/identity-and-diffing.md#repeated-ids
 struct RepeatedIdentity: Hashable, CustomStringConvertible {
-    let identity: ElementIdentity
+    let identity: AuthoredIdentity
     let occurrence: Int
 
     var description: String { "\(String(describing: identity.value.base))\u{1D}\(occurrence)" }

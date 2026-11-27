@@ -28,10 +28,10 @@ final class ProgramAskingTests: XCTestCase {
             slot: 1, revision: revision, layOut: { _, _ in }, answered: { HostLayoutAnswer() }, frontItemUnit: nil,
             place: { lanes, from, width, _ in
                 asked?.at.append((lanes[0], width))
-                return HostLayoutAnswer(views: keys.enumerated().map { index, key in
+                return HostLayoutAnswer(children: keys.enumerated().map { index, key in
                     let across = fills && index == keys.count - 1
                         ? width - 10 : (Double(index) - lanes[0]) * gap + from[0] * leap
-                    return HostLayoutView(key: key, target: Self.place(across))
+                    return HostLayoutChild(key: key, target: Self.place(across))
                 })
             },
             axes: [], measuredBy: { _ in }, measure: nil, run: nil)
@@ -51,7 +51,7 @@ final class ProgramAskingTests: XCTestCase {
 
         let answer = try XCTUnwrap(asking.ask(program(1), at: [0], from: [0], in: room))
 
-        XCTAssertEqual(answer.views.map(\.target.bounds.x), [0, 100, 200])
+        XCTAssertEqual(answer.children.map(\.target.bounds.x), [0, 100, 200])
         XCTAssertEqual(asking.change, ProgramChange())
     }
 
@@ -74,7 +74,7 @@ final class ProgramAskingTests: XCTestCase {
 
         XCTAssertEqual(asking.change.number, 1)
         XCTAssertEqual(asking.change.places.mapValues(\.bounds.x), [1: -25, 2: 25, 3: 75], "at 0.5, the new gap")
-        XCTAssertEqual(answer.views.map(\.target.bounds.x), [-50, 0, 50], "the frame's own places, at 1")
+        XCTAssertEqual(answer.children.map(\.target.bounds.x), [-50, 0, 50], "the frame's own places, at 1")
         XCTAssertEqual(asked.at.map(\.lane), [0.5, 1], "where the parameters stand, last")
     }
 
@@ -122,7 +122,7 @@ final class ProgramAskingTests: XCTestCase {
         _ = asking.ask(filling, at: [1], from: [0], in: room)
         let wider = try XCTUnwrap(asking.ask(filling, at: [1], from: [0], in: LayoutSize(width: 500, height: 200)))
 
-        XCTAssertEqual(wider.views.map(\.target.bounds.x), [-100, 0, 490])
+        XCTAssertEqual(wider.children.map(\.target.bounds.x), [-100, 0, 490])
         XCTAssertEqual(asking.change, ProgramChange())
         XCTAssertEqual(asked.at.count, 3, "once a frame")
     }

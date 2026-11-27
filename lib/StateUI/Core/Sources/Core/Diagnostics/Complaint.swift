@@ -14,24 +14,24 @@ public enum Complaints {
     /// Routes every complaint from now on to `hear`, called on the thread that complains; nil sends them to the
     /// standard output again.
     public static func route(to hear: (@Sendable (String) -> Void)?) {
-        Said.shared.route(hear)
+        SaidOnce.shared.route(hear)
     }
 }
 
 /// Says, once per process, that a value an application handed this library was
 /// not one it could use; the caller carries on with what it used instead.
 func complain(_ message: String) {
-    Said.shared.say(message)
+    SaidOnce.shared.say(message)
 }
 
 /// Whether anything said so far holds `words` - what a test asks.
 func hasComplained(_ words: String) -> Bool {
-    Said.shared.said(words)
+    SaidOnce.shared.said(words)
 }
 
 /// What has been said already, so nothing is said twice - from any thread, up to `cap` things.
-final class Said: Sendable {
-    static let shared = Said(cap: 1000)
+final class SaidOnce: Sendable {
+    static let shared = SaidOnce(cap: 1000)
 
     private struct Held {
         var said: Set<String> = []
@@ -68,9 +68,9 @@ final class Said: Sendable {
     var everySaid: [String] { held.withLock { $0.order } }
 
     func say(_ message: String) {
-        typealias Said = (words: String, hear: (@Sendable (String) -> Void)?, told: (@Sendable () -> Void)?)
+        typealias Saying = (words: String, hear: (@Sendable (String) -> Void)?, told: (@Sendable () -> Void)?)
         typealias Hear = @Sendable (String) -> Void
-        let said: Said? = held.withLock { held in
+        let said: Saying? = held.withLock { held in
             guard !held.said.contains(message) else { return nil }
             let words: String
             if held.said.count < cap {
@@ -105,7 +105,7 @@ final class Said: Sendable {
     /// output; nil sends them there again.
     /// Design: docs/design/core/diagnostics.md#complaints
     public static func routeByDefault(to log: (@Sendable (String) -> Void)?) {
-        Said.shared.routeByDefault(log)
+        SaidOnce.shared.routeByDefault(log)
     }
 
     /// Says `message` once a process, as the library says what an application handed it that it cannot use: what a

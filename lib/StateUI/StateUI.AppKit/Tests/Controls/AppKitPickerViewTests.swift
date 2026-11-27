@@ -225,14 +225,14 @@ final class AppKitPickerViewTests: XCTestCase {
     func testAPickersTextAlignmentComesThroughTheHost() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var picker = HostPatch(id: .manual("picker"), type: .picker)
+        var picker = HostPatch(id: .named("picker"), type: .picker)
         picker.properties = [
             .options: .strings(["One", "Two"]),
             .horizontalTextAlignment: .enumeration(TextAlignment.center.rawValue),
         ]
         renderer.applyForTesting(tree(picker))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("picker")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("picker")))
         let button = try XCTUnwrap(native.subviews.compactMap { $0 as? NSPopUpButton }.first)
         XCTAssertEqual(button.alignment, .center)
         XCTAssertEqual(

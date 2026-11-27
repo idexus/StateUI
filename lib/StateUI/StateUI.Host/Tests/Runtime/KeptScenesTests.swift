@@ -58,7 +58,7 @@ final class KeptScenesTests: XCTestCase {
     /// The scenes a tree holds, each with the values kept for it and every window of it, by its kind and its value.
     func testTheScenesATreeHoldsAreKeptWithTheirWindows() {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("application"), type: .application)
+        var root = HostPatch(id: .named("application"), type: .application)
         var scene = HostPatch(id: .scene("1"), type: .scene)
         var note = HostPatch(id: .window(2, kind: "note"), type: .window)
         note.properties = [.windowKind: .name("note"), .windowValue: .string("7")]

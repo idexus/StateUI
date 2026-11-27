@@ -16,7 +16,7 @@ extension WebElement {
         guard layout.travels else { return }
         layout.placing = host.placements
         host.placements.follow(layout)
-        layout.places.motion = element.motion
+        layout.places.motion = element.layoutMotion
         layout.places.patchArrived()
     }
 

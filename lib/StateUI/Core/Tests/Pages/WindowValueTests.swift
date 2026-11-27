@@ -62,9 +62,9 @@ final class WindowValueTests: XCTestCase {
     private var application: ApplicationSession { StandardEnvironment.application }
 
     /// The windows of `kind` open, in the order opened, each with the scene it is in - a serial counts within one.
-    private func windows<Value>(_ kind: WindowKind<Value>) -> [(record: SceneRecord, window: OpenedWindow)] {
+    private func windows<Value>(_ kind: WindowKind<Value>) -> [(scene: OpenScene, window: OpenWindow)] {
         OpenScenes.shared.list.flatMap { record in
-            record.windows.filter { $0.type?.name == kind.name }.map { (record, $0) }
+            record.windows.filter { $0.kind?.name == kind.name }.map { (record, $0) }
         }
     }
 
@@ -118,7 +118,7 @@ final class WindowValueTests: XCTestCase {
         XCTAssertEqual(first.wrappedValue, 1)
         XCTAssertTrue(hasComplained("is open for the value 2.0 already"))
         XCTAssertEqual(about(.gauge).values, [AnyHashable(1.0), AnyHashable(2.0)])
-        XCTAssertEqual(about(.gauge).texts, [try ValueText.write(1.0), try ValueText.write(2.0)])
+        XCTAssertEqual(about(.gauge).texts, [try JSONText.write(1.0), try JSONText.write(2.0)])
         guard case .lanes(let lanes)? = handed(channel) else { return XCTFail("the host is handed the value put back") }
         XCTAssertEqual(Array(lanes.prefix(2)), [1, 1], "value and destination, where the window's value stands")
     }
@@ -131,7 +131,7 @@ final class WindowValueTests: XCTestCase {
 
         XCTAssertEqual(first.wrappedValue, 3)
         XCTAssertEqual(about(.gauge).values, [AnyHashable(3.0), AnyHashable(2.0)])
-        XCTAssertEqual(about(.gauge).texts, [try ValueText.write(3.0), try ValueText.write(2.0)])
+        XCTAssertEqual(about(.gauge).texts, [try JSONText.write(3.0), try JSONText.write(2.0)])
     }
 
     /// The host reporting the first label's field typed to "b" - the second's value - is refused, and the field is
@@ -148,7 +148,7 @@ final class WindowValueTests: XCTestCase {
 
         XCTAssertEqual(first.wrappedValue, "a")
         XCTAssertEqual(about(.label).values, [AnyHashable("a"), AnyHashable("b")])
-        XCTAssertEqual(about(.label).texts, [try ValueText.write("a"), try ValueText.write("b")])
+        XCTAssertEqual(about(.label).texts, [try JSONText.write("a"), try JSONText.write("b")])
         guard case .string(let put)? = handed(channel) else { return XCTFail("the host is handed the text put back") }
         XCTAssertEqual(put, "a")
     }
@@ -178,7 +178,7 @@ final class WindowValueTests: XCTestCase {
 
         XCTAssertEqual(first.wrappedValue, 3)
         XCTAssertEqual(about(.gauge).values, [AnyHashable(3.0), AnyHashable(2.0)])
-        XCTAssertEqual(about(.gauge).texts, [try ValueText.write(3.0), try ValueText.write(2.0)])
+        XCTAssertEqual(about(.gauge).texts, [try JSONText.write(3.0), try JSONText.write(2.0)])
     }
 
     /// A post lands as a write does, in a job of the UI thread's: at 2 refused, at 3 retargeting the window.

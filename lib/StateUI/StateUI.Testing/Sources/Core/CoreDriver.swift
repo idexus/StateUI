@@ -91,10 +91,10 @@ final class CoreDriver: HostDriver {
             guard element.hear(.tap(run: 1), in: runtime) else { throw DriverCannot(act, on: element) }
         case .tap(let count):
             for run in 1...max(count, 1) { element.hear(.tap(run: run), in: runtime) }
-        case .toggle where Wearing.element(element.type, wears: ToggleElementContract.self) != false:
+        case .toggle where WornMembers.element(element.type, wears: ToggleElementContract.self) != false:
             let on = element.value(.isOn)?.bool ?? false
             element.reportUserChange(.isOn, .toggled, .bool(!on), in: runtime)
-        case .type(let words) where Wearing.element(element.type, wears: TextInputContract.self) != false:
+        case .type(let words) where WornMembers.element(element.type, wears: TextInputContract.self) != false:
             guard element.value(.isReadOnly)?.bool != true else {
                 throw DriverCannot("\(act) on \(element.type.name)", because: "it is read-only")
             }
@@ -102,7 +102,7 @@ final class CoreDriver: HostDriver {
                 words, in: element.value(.textCase)?.enumeration.flatMap(TextCase.init(rawValue:)),
                 toBound: element.whole(.maximumLength), composing: false)
             element.reportUserChange(.text, .textChanged, .string(held ?? words), in: runtime)
-        case .submit where Wearing.element(element.type, wears: SubmitElementContract.self) != false:
+        case .submit where WornMembers.element(element.type, wears: SubmitElementContract.self) != false:
             element.send(.submitted, [], in: runtime)
         case .slide(let value) where element.type == .slider:
             try slide(to: value, on: element, in: runtime)
@@ -127,7 +127,7 @@ final class CoreDriver: HostDriver {
                 color.propValue.fractions ?? (0, 0, 0, 1),
                 choosesOpacity: element.bool(ColorPickerContract.choosesOpacity.token) ?? false)
             element.reportUserChange(.color, .colorChanged, chosen.propValue, in: runtime)
-        case .focus where Wearing.element(element.type, wears: FocusElementContract.self) != false:
+        case .focus where WornMembers.element(element.type, wears: FocusElementContract.self) != false:
             moveFocus(to: element, in: runtime)
         case .performAccessibilityAction(let name):
             guard element.hear(.accessibilityAction(name), in: runtime) else { throw DriverCannot(act, on: element) }
@@ -225,8 +225,8 @@ private final class CoreClock: FrameClock {
 /// A view's native half with nothing behind it: the tree holds what it shows.
 @MainActor
 private final class CoreView: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     let presentsView = true
     func standingValue(_ property: Prop) -> HostValue? { nil }

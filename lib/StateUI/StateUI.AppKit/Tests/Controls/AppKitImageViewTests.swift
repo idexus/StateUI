@@ -283,7 +283,7 @@ final class AppKitImageViewTests: XCTestCase {
 
         let renderer = testRenderer(resourceDirectory: directory, presentsWindows: false)
         defer { renderer.finish() }
-        var picture = HostPatch(id: .manual("picture"), type: .image)
+        var picture = HostPatch(id: .named("picture"), type: .image)
         picture.properties = [
             ImageContract.source.token: .string("picture.png"),
             .contentMode: .enumeration(ContentMode.fill.rawValue),
@@ -293,7 +293,7 @@ final class AppKitImageViewTests: XCTestCase {
         renderer.applyForTesting(tree(picture))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("picture")) as? AppKitImageView)
+            renderer.viewForTesting(id: .named("picture")) as? AppKitImageView)
         XCTAssertNotNil(native.image)
         XCTAssertEqual(native.aspect, .fill)
         XCTAssertTrue(native.animationPlaying)

@@ -38,7 +38,7 @@ final class FrameReadingCycleTests: XCTestCase {
         runtime.presenter = presenter
         runtime.connectWindow()
         runtime.pump.turn()
-        return (runtime, model, try XCTUnwrap(runtime.tree.root?.first(id: .manual("measured"))))
+        return (runtime, model, try XCTUnwrap(runtime.tree.root?.first(id: .named("measured"))))
     }
 
     private func frame(_ runtime: HostRuntime, _ milliseconds: Double = 16) {
@@ -214,13 +214,13 @@ final class FrameReadingCycleTests: XCTestCase {
     func testAViewMadeAnewIsStillRead() throws {
         let (runtime, model, _) = try mounted()
         frame(runtime)
-        let before = try XCTUnwrap(runtime.tree.root?.first(id: .manual("words")))
+        let before = try XCTUnwrap(runtime.tree.root?.first(id: .named("words")))
         XCTAssertEqual(model.words, [100])
         let followed = runtime.frames.entries
 
         model.selectable = true
         runtime.pump.turn()
-        let after = try XCTUnwrap(runtime.tree.root?.first(id: .manual("words")))
+        let after = try XCTUnwrap(runtime.tree.root?.first(id: .named("words")))
         XCTAssertFalse(after === before, "the element was made anew")
         XCTAssertTrue(after.readsOwnFrame, "the one that took its place is read")
         XCTAssertEqual(runtime.frames.entries, followed, "and followed, the one that left let go")
@@ -240,7 +240,7 @@ final class FrameReadingCycleTests: XCTestCase {
 
         model.gone = true
         runtime.pump.turn()
-        XCTAssertNil(runtime.tree.root?.first(id: .manual("measured")))
+        XCTAssertNil(runtime.tree.root?.first(id: .named("measured")))
         XCTAssertNotEqual(kept.lifecycle, .active)
         XCTAssertEqual(runtime.frames.entries, followed - 1, "the view that left is followed no more")
     }
@@ -286,7 +286,7 @@ private final class StandingView: NativeElement, FrameReporter {
         self.room = room
     }
 
-    func measured(width: Double?, height: Double?) -> HostChildMeasured { HostChildMeasured(size: .zero, firstBaseline: nil) }
+    func measured(width: Double?, height: Double?) -> HostChildSize { HostChildSize(size: .zero, firstBaseline: nil) }
     func standingValue(_ property: Prop) -> HostValue? { nil }
     func animates(_ property: Prop) -> Bool { true }
     func applied(changed: Set<Prop>, wasDescribed: Bool) { frameReadersChanged() }

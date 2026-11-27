@@ -31,7 +31,7 @@
     /// start where it says so.
     case strokeArc(Rect, start: Double, end: Double, clockwise: Bool, closed: Bool)
     /// Outlines a path.
-    case strokePath([HostCurveCommand])
+    case strokePath([HostArclessCommand])
     /// Fills a rectangle.
     case fillRectangle(Rect)
     /// Fills a rectangle with its corners rounded by the radius, read between nothing and half its shorter side.
@@ -41,7 +41,7 @@
     /// Fills the slice of the ellipse a rectangle holds between two angles in degrees.
     case fillArc(Rect, start: Double, end: Double, clockwise: Bool)
     /// Fills a path.
-    case fillPath([HostCurveCommand])
+    case fillPath([HostArclessCommand])
     /// Writes text in a rectangle, placed across and down it as the alignments say.
     case text(String, in: Rect, horizontal: TextAlignment, vertical: TextAlignment)
     /// Moves what is drawn from here by a distance.
@@ -71,7 +71,7 @@
         }
         func rect() -> Rect? { numbers(4).map { Rect(x: $0[0], y: $0[1], width: $0[2], height: $0[3]) } }
         func flag(_ index: Int) -> Bool? { values.indices.contains(index) ? values[index].bool : nil }
-        func curves() -> [HostCurveCommand]? { values.first?.string.flatMap { HostPath(svg: $0)?.arcsAsCubics } }
+        func curves() -> [HostArclessCommand]? { values.first?.string.flatMap { HostPath(svg: $0)?.arcsAsCubics } }
         func radius(_ r: Rect, _ n: [Double]) -> Double {
             BoxArithmetic.fitted(max(0, n[4]), width: abs(r.width), height: abs(r.height))
         }

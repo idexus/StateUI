@@ -41,18 +41,18 @@ final class AppKitValueRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var slider = HostPatch(id: .manual("slider"), type: .slider)
+        var slider = HostPatch(id: .named("slider"), type: .slider)
         slider.properties[RangeElementContract.minimum.token] = .number(0)
         slider.properties[RangeElementContract.maximum.token] = .number(10)
         slider.properties[.value] = .number(2.5)
         renderer.applyForTesting(tree(slider))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("slider")) as? AppKitSliderView)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("slider")) as? AppKitSliderView)
         XCTAssertEqual(native.minValue, 0)
         XCTAssertEqual(native.maxValue, 10)
         XCTAssertEqual(native.doubleValue, 2.5, accuracy: 1e-9)
 
-        var moved = HostPatch(id: .manual("slider"), type: .slider)
+        var moved = HostPatch(id: .named("slider"), type: .slider)
         moved.properties[.value] = .number(7.5)
         renderer.applyForTesting(changedTree(moved))
 
@@ -67,16 +67,16 @@ final class AppKitValueRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var slider = HostPatch(id: .manual("slider"), type: .slider)
+        var slider = HostPatch(id: .named("slider"), type: .slider)
         slider.properties[RangeElementContract.minimum.token] = .number(0)
         slider.properties[RangeElementContract.maximum.token] = .number(1)
         slider.properties[.value] = .number(0.25)
         renderer.applyForTesting(tree(slider))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("slider")) as? AppKitSliderView)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("slider")) as? AppKitSliderView)
         native.doubleValue = 0.8
 
-        var elsewhere = HostPatch(id: .manual("slider"), type: .slider)
+        var elsewhere = HostPatch(id: .named("slider"), type: .slider)
         elsewhere.properties[.isEnabled] = .bool(true)
         renderer.applyForTesting(changedTree(elsewhere))
 

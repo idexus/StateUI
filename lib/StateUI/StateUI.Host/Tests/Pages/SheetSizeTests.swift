@@ -15,7 +15,7 @@ final class SheetSizeTests: XCTestCase {
         most: LayoutSize(width: 900, height: 700))
 
     private func node(_ id: String, _ type: NodeType, _ children: [HostPatch] = []) -> HostPatch {
-        var patch = HostPatch(id: .manual(id), type: type)
+        var patch = HostPatch(id: .named(id), type: type)
         patch.children = .arranged(children)
         return patch
     }
@@ -27,7 +27,7 @@ final class SheetSizeTests: XCTestCase {
         let runtime = HostRuntime.still()
         runtime.tree.apply(node("window", .window, [node("beneath", .page, [sheet])]), complete: true)
         let window = try XCTUnwrap(runtime.tree.root)
-        return try XCTUnwrap(window.first(id: .manual("sheet"))?.children.first)
+        return try XCTUnwrap(window.first(id: .named("sheet"))?.children.first)
     }
 
     func testAPageStandsAsLargeAsItAsksWithinTheRoom() throws {

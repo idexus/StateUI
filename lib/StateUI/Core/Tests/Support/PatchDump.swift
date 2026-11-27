@@ -47,7 +47,7 @@ enum PatchDump {
 
         var head = indent + patch.type.name + " " + spelled(patch.id)
         if patch.replace { head += " replace" }
-        if let placement = patch.motion { head += moving(placement) }
+        if let placement = patch.layoutMotion { head += moving(placement) }
         if case .arranged(let children) = patch.children { head += " arranged(\(children.count))" }
         out += head + "\n"
 
@@ -57,8 +57,8 @@ enum PatchDump {
             out += indent + "  \(key.name): \(line(for: patch.properties[key]!, under: key.name, in: patch.type))\n"
         }
 
-        for key in patch.transitions.keys.sorted() {
-            out += indent + "  \(key.name) \(traveling(patch.transitions[key]!.law))\n"
+        for key in patch.describedMotions.keys.sorted() {
+            out += indent + "  \(key.name) \(traveling(patch.describedMotions[key]!.law))\n"
         }
 
         if case .replace(let driven, _)? = patch.driven {
@@ -93,8 +93,8 @@ enum PatchDump {
 
     private static func spelled(_ id: ElementID) -> String {
         switch id {
-        case .auto(let value): String(value)
-        case .manual(let value): "\"\(value)\""
+        case .numbered(let value): String(value)
+        case .named(let value): "\"\(value)\""
         }
     }
 

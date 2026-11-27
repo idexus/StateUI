@@ -328,14 +328,14 @@ final class AppKitButtonViewTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         func button(_ id: String, _ properties: [Prop: HostValue]) -> HostPatch {
-            var button = HostPatch(id: .manual(id), type: .button)
+            var button = HostPatch(id: .named(id), type: .button)
             button.properties = properties
             return button
         }
         func icon(_ aspect: ContentMode) -> [Prop: HostValue] {
             [.icon: .string("save.png"), .contentMode: .enumeration(aspect.rawValue)]
         }
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([
             button("padded", [
                 .text: .string("Save"),
@@ -350,7 +350,7 @@ final class AppKitButtonViewTests: XCTestCase {
         ])
         renderer.applyForTesting(tree(stack))
 
-        let padded = try XCTUnwrap(renderer.viewForTesting(id: .manual("padded")) as? NSButton)
+        let padded = try XCTUnwrap(renderer.viewForTesting(id: .named("padded")) as? NSButton)
         // A corner rounds no more than half the side it rounds: the button's sides are known once it is laid out.
         padded.frame.size = padded.fittingSize
         padded.layoutSubtreeIfNeeded()
@@ -363,7 +363,7 @@ final class AppKitButtonViewTests: XCTestCase {
         XCTAssertEqual(outline.cornerRadius, 6)
 
         func scaling(_ id: String) -> NSImageScaling? {
-            (renderer.viewForTesting(id: .manual(id)) as? NSButton)?.imageScaling
+            (renderer.viewForTesting(id: .named(id)) as? NSButton)?.imageScaling
         }
         XCTAssertEqual(scaling("stretched"), .scaleAxesIndependently)
         XCTAssertEqual(scaling("centered"), .scaleNone)

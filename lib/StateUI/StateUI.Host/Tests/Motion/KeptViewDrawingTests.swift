@@ -48,7 +48,7 @@ private final class DrawingView: NativeElement {
 
     init(_ element: MountedElement) { self.element = element }
 
-    func measured(width: Double?, height: Double?) -> HostChildMeasured { HostChildMeasured(size: .zero, firstBaseline: nil) }
+    func measured(width: Double?, height: Double?) -> HostChildSize { HostChildSize(size: .zero, firstBaseline: nil) }
     func standingValue(_ property: Prop) -> HostValue? { nil }
     func animates(_ property: Prop) -> Bool { true }
     func applied(changed: Set<Prop>, wasDescribed: Bool) { draw(changed) }

@@ -19,14 +19,14 @@ extension MountedElement {
         if drags, (number(.panTouchCount) ?? 1) == 1 { hearing.insert(.drags) }
         // What the hand moves by the element's program is heard as the program says: two fingers spreading or
         // turning, a hand one way or every way.
-        let moved = interactionProgram?.values.map(\.input) ?? []
+        let moved = interaction?.values.map(\.input) ?? []
         let rotates = moved.contains { if case .rotation = $0 { true } else { false } }
         if handler(.pinchUpdated) != nil || moved.contains(.magnification) { hearing.insert(.pinches) }
         if handler(.rotationUpdated) != nil || rotates { hearing.insert(.rotations) }
-        if !handWays.isEmpty || interactionProgram?.drag != nil { hearing.insert(.hand) }
+        if !handWays.isEmpty || interaction?.drag != nil { hearing.insert(.hand) }
         // A view's own press is watched, never taken: heard by the press of its taps where it hears them, so no
         // host tells a press twice.
-        if interactionProgram?.press != nil, !hearing.contains(.taps) { hearing.insert(.presses) }
+        if interaction?.press != nil, !hearing.contains(.taps) { hearing.insert(.presses) }
         return hearing
     }
 
@@ -244,12 +244,12 @@ extension MountedElement {
 
     /// Whether two fingers spreading or turning move the layout this element is.
     private var hearsFingers: Bool {
-        interactionProgram?.values.contains { if case .translation = $0.input { false } else { true } } == true
+        interaction?.values.contains { if case .translation = $0.input { false } else { true } } == true
     }
 
     /// The ways a hand moves the numbers of the element's interaction program.
     private var handWays: Set<Orientation> {
-        Set(interactionProgram?.values.compactMap { value -> Orientation? in
+        Set(interaction?.values.compactMap { value -> Orientation? in
             if case .translation(let way, _, _) = value.input { return way }
             return nil
         } ?? [])

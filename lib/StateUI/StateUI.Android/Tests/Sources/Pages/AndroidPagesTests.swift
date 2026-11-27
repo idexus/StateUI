@@ -541,7 +541,7 @@ final class AndroidPagesTests: XCTestCase {
             host.layOut(width: width, height: height)
             TestWindow.run(for: 300)
             let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
-            let detail = try XCTUnwrap(host.view(id: .manual("detail")) as? AndroidNavigationView)
+            let detail = try XCTUnwrap(host.view(id: .named("detail")) as? AndroidNavigationView)
             let beside = detail.frame.width
             let column = Float(split.drawer.frame.width)
             XCTAssertLessThan(beside, width, "the detail beside the sidebar")
@@ -1134,7 +1134,7 @@ extension AndroidPagesTests {
             }
             host.insetsChanged(left: 0, top: 48, right: 0, bottom: 96, keyboard: 0)
             host.layOut()
-            let content = try XCTUnwrap(host.view(id: .manual("content")))
+            let content = try XCTUnwrap(host.view(id: .named("content")))
             XCTAssertEqual([content.frame.y, content.frame.height], [48, 1920 - 48 - 96], "clear of both bars")
 
             under.wrappedValue = true
@@ -1159,7 +1159,7 @@ extension AndroidPagesTests {
             let bar = stack.bar
             XCTAssertEqual(bar.frame.y, 0, "from the screen's top")
             XCTAssertEqual(Java.callInt(bar.reference, TestJava.getPaddingTop), 48, "its words clear of the status bar")
-            let content = try XCTUnwrap(host.view(id: .manual("content")))
+            let content = try XCTUnwrap(host.view(id: .named("content")))
             XCTAssertEqual(content.frame.y, 0, "the page right below the bar, in its own place")
             XCTAssertEqual(content.frame.height, 1920 - bar.frame.height - 96, "clear of the navigation bar")
         }
@@ -1225,14 +1225,14 @@ extension AndroidPagesTests {
                     .sheet(isPresented: presented.projectedValue) { Text("Sheet").id("sheet") }
             }
             host.layOut()
-            let sheet = try XCTUnwrap(host.view(id: .manual("sheet")))
+            let sheet = try XCTUnwrap(host.view(id: .named("sheet")))
             XCTAssertEqual(Java.callInt(host.root.reference, TestJava.getChildCount), 2, "the page and the sheet")
 
             swapped.wrappedValue = true
             host.runtime.pump.turn()
             host.layOut()
-            XCTAssertNotNil(host.view(id: .manual("after")), "the new arrangement")
-            XCTAssertTrue(host.view(id: .manual("sheet")) === sheet, "the same sheet")
+            XCTAssertNotNil(host.view(id: .named("after")), "the new arrangement")
+            XCTAssertTrue(host.view(id: .named("sheet")) === sheet, "the same sheet")
             XCTAssertEqual(Java.callInt(host.root.reference, TestJava.getChildCount), 2, "the new page and the sheet")
             XCTAssertTrue(Self.standsIn(host.root.reference, sheet.outermost), "the sheet still stands in the window")
         }
@@ -1248,15 +1248,15 @@ extension AndroidPagesTests {
                     .sheet(isPresented: presented.projectedValue) { Text("Sheet").id("sheet") }
             }
             host.layOut()
-            let sheet = try XCTUnwrap(host.view(id: .manual("sheet")))
+            let sheet = try XCTUnwrap(host.view(id: .named("sheet")))
             XCTAssertTrue(Self.standsIn(host.root.reference, sheet.outermost), "the sheet stands in the window")
 
             stacked.wrappedValue = true
             host.runtime.pump.turn()
             host.layOut()
-            let stack = try XCTUnwrap(host.view(id: .manual("stacked")), "the stack")
+            let stack = try XCTUnwrap(host.view(id: .named("stacked")), "the stack")
             XCTAssertTrue(Self.standsIn(host.root.reference, stack.outermost), "the stack stands in the window")
-            let shown = try XCTUnwrap(host.view(id: .manual("sheet")), "the sheet")
+            let shown = try XCTUnwrap(host.view(id: .named("sheet")), "the sheet")
             XCTAssertTrue(shown === sheet, "the same sheet")
             XCTAssertTrue(Self.standsIn(host.root.reference, shown.outermost), "the sheet still stands in the window")
         }

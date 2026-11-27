@@ -11,7 +11,7 @@ struct DeclaredWindows {
     let valueType: Any.Type?
 
     /// The page of one window: the one opened, in the scene that has it open.
-    let page: (_ opened: OpenedWindow?, _ record: SceneRecord?) -> Node
+    let page: (_ opened: OpenWindow?, _ scene: OpenScene?) -> Node
 
     var restore: (_ text: String) -> AnyHashable? = { _ in nil }
 

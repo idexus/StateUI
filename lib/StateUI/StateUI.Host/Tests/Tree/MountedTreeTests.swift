@@ -17,7 +17,7 @@ final class MountedTreeTests: XCTestCase {
         let (tree, log) = Self.tree()
         tree.apply(Self.stack("stack", ["a", "b", "c"]), complete: true)
 
-        XCTAssertEqual(tree.root?.children.map(\.id), [.manual("a"), .manual("b"), .manual("c")])
+        XCTAssertEqual(tree.root?.children.map(\.id), [.named("a"), .named("b"), .named("c")])
         XCTAssertEqual(log.applied.filter { $0 == "a" }.count, 1)
         XCTAssertEqual(log.applied.last, "stack", "a parent is presented after its children")
     }
@@ -27,9 +27,9 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testAPageMadeUnderAGroundPresentsItsBackground() {
         let (tree, log) = Self.tree()
-        var plain = HostPatch(id: .manual("plain"), type: .page)
+        var plain = HostPatch(id: .named("plain"), type: .page)
         plain.children = .arranged([])
-        var stack = HostPatch(id: .manual("stack"), type: .navigationStack)
+        var stack = HostPatch(id: .named("stack"), type: .navigationStack)
         stack.properties[.background] = .string("stack")
         stack.children = .arranged([plain])
         tree.apply(stack, complete: true)
@@ -43,11 +43,11 @@ final class MountedTreeTests: XCTestCase {
         let (tree, _) = Self.tree()
         tree.apply(Self.stack("stack", ["a"]), complete: true)
 
-        var sparse = HostPatch(id: .manual("stack"), type: .vStack)
-        sparse.children = .changed([HostPatch(id: .manual("stranger"), type: .text)])
+        var sparse = HostPatch(id: .named("stack"), type: .vStack)
+        sparse.children = .changed([HostPatch(id: .named("stranger"), type: .text)])
         tree.intake.take(sparse, generation: 2) { tree.apply($0, complete: false) }
 
-        XCTAssertEqual(tree.root?.children.map(\.id), [.manual("a")])
+        XCTAssertEqual(tree.root?.children.map(\.id), [.named("a")])
         XCTAssertTrue(tree.intake.lastDrift?.contains("stranger") ?? false)
         XCTAssertEqual(tree.intake.baseline, 0, "a drifted message claims no generation")
     }
@@ -59,13 +59,13 @@ final class MountedTreeTests: XCTestCase {
         tree.apply(Self.stack("stack", ["a"]), complete: true)
         let first = tree.root?.children.first
 
-        var sparse = HostPatch(id: .manual("stack"), type: .vStack)
-        sparse.children = .changed([HostPatch(id: .manual("a"), type: .button)])
+        var sparse = HostPatch(id: .named("stack"), type: .vStack)
+        sparse.children = .changed([HostPatch(id: .named("a"), type: .button)])
         tree.intake.take(sparse, generation: 2) { tree.apply($0, complete: false) }
         XCTAssertTrue(tree.root?.children.first === first)
         XCTAssertNotNil(tree.intake.lastDrift)
 
-        var replacing = HostPatch(id: .manual("a"), type: .button)
+        var replacing = HostPatch(id: .named("a"), type: .button)
         replacing.replace = true
         sparse.children = .changed([replacing])
         tree.intake.take(sparse, generation: 3) { tree.apply($0, complete: false) }
@@ -79,20 +79,20 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testACompleteMessageTakesAwayWhatItDoesNotName() {
         let (tree, log) = Self.tree()
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [.zIndex: .number(1), .background: .string("left over")]
         label.events = .replace([.clicked: 5])
         label.driven = .replace([.value: HostStateAttachment(state: 700, direction: .inOut, door: .animated, laneKind: .number)])
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        stack.motion = HostLayoutMotion(law: .none, lanes: .all)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        stack.layoutMotion = HostLayoutMotion(law: .none, lanes: .all)
         stack.children = .arranged([label])
         tree.apply(stack, complete: true)
         let kept = tree.root?.children.first
         log.changed = [:]
 
-        var named = HostPatch(id: .manual("label"), type: .text)
+        var named = HostPatch(id: .named("label"), type: .text)
         named.properties = [.zIndex: .number(1)]
-        var again = HostPatch(id: .manual("stack"), type: .vStack)
+        var again = HostPatch(id: .named("stack"), type: .vStack)
         again.children = .arranged([named])
         tree.apply(again, complete: true)
 
@@ -100,7 +100,7 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual(kept?.properties, [.zIndex: .number(1)])
         XCTAssertEqual(kept?.events, [:])
         XCTAssertEqual(kept?.driven.isEmpty, true)
-        XCTAssertNil(tree.root?.motion, "the inherited motion")
+        XCTAssertNil(tree.root?.layoutMotion, "the inherited motion")
         XCTAssertEqual(log.changed["label"]?.contains(.background), true, "its native half hears the value go")
     }
 
@@ -112,10 +112,10 @@ final class MountedTreeTests: XCTestCase {
         let (tree, log) = Self.tree()
         let attachment = HostStateAttachment(state: 700, direction: .inOut, door: .animated, laneKind: .number)
         func stack(_ text: String) -> HostPatch {
-            var label = HostPatch(id: .manual("label"), type: .text)
+            var label = HostPatch(id: .named("label"), type: .text)
             label.properties = [.zIndex: .number(1), .text: .string(text)]
             label.driven = .replace([.value: attachment])
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .vStack)
             stack.children = .arranged([label])
             return stack
         }
@@ -134,9 +134,9 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testASparseMessageKeepsWhatItDoesNotName() {
         let (tree, _) = Self.tree()
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [.zIndex: .number(1), .background: .string("kept")]
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([label])
         tree.apply(stack, complete: true)
 
@@ -151,11 +151,11 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testALeavingElementDetachesItsSubtree() {
         let (tree, log) = Self.tree()
-        var row = HostPatch(id: .manual("row"), type: .hStack)
-        var bound = HostPatch(id: .manual("bound"), type: .slider)
+        var row = HostPatch(id: .named("row"), type: .hStack)
+        var bound = HostPatch(id: .named("bound"), type: .slider)
         bound.driven = .replace([.value: HostStateAttachment(state: 700, direction: .inOut, door: .animated, laneKind: .number)])
         row.children = .arranged([bound])
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([row])
         tree.apply(stack, complete: true)
         let standing = HostChannelLanes(value: [0], destination: [0], velocity: [0], law: .none, completion: nil, stopped: 0)
@@ -178,8 +178,8 @@ final class MountedTreeTests: XCTestCase {
     func testARowArrivingAfterOneOfItsKindLeftIsMountedAnew() {
         let (tree, log) = Self.tree()
         func layers(_ rows: [String]) -> HostPatch {
-            var layers = HostPatch(id: .manual("layers"), type: .zStack)
-            layers.children = .arranged(rows.map { HostPatch(id: .manual($0), type: .text) })
+            var layers = HostPatch(id: .named("layers"), type: .zStack)
+            layers.children = .arranged(rows.map { HostPatch(id: .named($0), type: .text) })
             return layers
         }
         tree.apply(layers(["a"]), complete: true)
@@ -190,7 +190,7 @@ final class MountedTreeTests: XCTestCase {
 
         tree.apply(layers(["b"]), complete: false)
         XCTAssertFalse(tree.root?.children.first === first)
-        XCTAssertEqual(tree.root?.children.first?.id, .manual("b"))
+        XCTAssertEqual(tree.root?.children.first?.id, .named("b"))
     }
 
     /// While an inspector records, a message applied tells it the host's half on the pass of its generation:
@@ -211,7 +211,7 @@ final class MountedTreeTests: XCTestCase {
         }
 
         func patch(_ id: String, _ type: NodeType, _ children: HostChildrenUpdate = .unchanged) -> HostPatch {
-            var patch = HostPatch(id: .manual(id), type: type)
+            var patch = HostPatch(id: .named(id), type: type)
             patch.children = children
             return patch
         }
@@ -231,7 +231,7 @@ final class MountedTreeTests: XCTestCase {
         tree.intake.take(secondScene([]), generation: 2) { tree.apply($0, complete: false) }
         tree.intake.take(secondScene(["r2"]), generation: 3) { tree.apply($0, complete: false) }
 
-        let hosts = try Inspection.passes.map { try XCTUnwrap($0.host, "no host half for #\($0.generation)") }
+        let hosts = try Inspection.passes.map { try XCTUnwrap($0.applied, "no host half for #\($0.generation)") }
         XCTAssertEqual(
             hosts.map { [$0.nodes, $0.made, $0.kept] }, [[6, 6, 0], [3, 0, 3], [4, 1, 3]])
         XCTAssertTrue(hosts.allSatisfy { $0.apply > 0 })
@@ -245,12 +245,12 @@ final class MountedTreeTests: XCTestCase {
         let (tree, log) = Self.tree()
         var own = Self.stack("own", ["b"])
         own.properties = [.layoutDirection: .enumeration(LayoutDirection.leftToRight.rawValue)]
-        var outer = HostPatch(id: .manual("outer"), type: .vStack)
+        var outer = HostPatch(id: .named("outer"), type: .vStack)
         outer.children = .arranged([Self.stack("inner", ["a"]), own])
         tree.apply(outer, complete: true)
         log.arranged.removeAll()
 
-        var turned = HostPatch(id: .manual("outer"), type: .vStack)
+        var turned = HostPatch(id: .named("outer"), type: .vStack)
         turned.properties = [.layoutDirection: .enumeration(LayoutDirection.rightToLeft.rawValue)]
         tree.apply(turned, complete: false)
 
@@ -266,13 +266,13 @@ final class MountedTreeTests: XCTestCase {
         let (tree, log) = Self.tree()
         var own = Self.stack("own", ["b"])
         own.properties = [.layoutDirection: .enumeration(LayoutDirection.leftToRight.rawValue)]
-        var outer = HostPatch(id: .manual("outer"), type: .vStack)
+        var outer = HostPatch(id: .named("outer"), type: .vStack)
         outer.children = .arranged([Self.stack("inner", ["a"]), own])
         tree.apply(outer, complete: true)
         XCTAssertEqual(Set(log.turned), ["outer", "inner", "a", "own", "b"], "each as it is made")
         log.turned.removeAll()
 
-        var turned = HostPatch(id: .manual("outer"), type: .vStack)
+        var turned = HostPatch(id: .named("outer"), type: .vStack)
         turned.properties = [.layoutDirection: .enumeration(LayoutDirection.rightToLeft.rawValue)]
         tree.apply(turned, complete: false)
 
@@ -349,7 +349,7 @@ final class MountedTreeTests: XCTestCase {
 
         held = try XCTUnwrap(tree.root?.children.first)
         XCTAssertEqual(MountedElement.liveCount, standing - 1, "let go")
-        XCTAssertEqual(held.id, .manual("a"))
+        XCTAssertEqual(held.id, .named("a"))
     }
 
     /// With the passes asked for, the tree starts the inspector's recording, and each message applied writes
@@ -389,11 +389,11 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testAFrameArrangesTheParentThatPlacesAChangedChild() {
         let (tree, log) = Self.tree(viewless: ["bare"])
-        var child = HostPatch(id: .manual("child"), type: .text)
+        var child = HostPatch(id: .named("child"), type: .text)
         child.properties = [VisualElementContract.width.token: .number(10)]
-        var bare = HostPatch(id: .manual("bare"), type: .zStack)
+        var bare = HostPatch(id: .named("bare"), type: .zStack)
         bare.children = .arranged([child])
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([bare])
         tree.apply(stack, complete: true)
         log.arranged.removeAll()
@@ -410,14 +410,14 @@ final class MountedTreeTests: XCTestCase {
     func testAChildsBodyIsItsOwnElseItsLayouts() {
         let (tree, _) = Self.tree(viewless: [])
         let (own, layouts) = (LayoutBody.followsLayout(damping: 0.6), LayoutBody.onChange())
-        var saying = HostPatch(id: .manual("saying"), type: .text)
+        var saying = HostPatch(id: .named("saying"), type: .text)
         saying.properties[ViewContract.layoutBody.token] = own.propValue
-        var bodied = HostPatch(id: .manual("bodied"), type: .vStack)
+        var bodied = HostPatch(id: .named("bodied"), type: .vStack)
         bodied.properties[LayoutContract.layoutBodies.token] = layouts.propValue
-        bodied.children = .arranged([saying, HostPatch(id: .manual("silent"), type: .text)])
-        var plain = HostPatch(id: .manual("plain"), type: .vStack)
-        plain.children = .arranged([HostPatch(id: .manual("left"), type: .text)])
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        bodied.children = .arranged([saying, HostPatch(id: .named("silent"), type: .text)])
+        var plain = HostPatch(id: .named("plain"), type: .vStack)
+        plain.children = .arranged([HostPatch(id: .named("left"), type: .text)])
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([bodied, plain])
         tree.apply(stack, complete: true)
 
@@ -433,11 +433,11 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testAMotionLayoutsViewIsNoBodyInItsHolder() {
         let (tree, _) = Self.tree(viewless: [])
-        var view = HostPatch(id: .manual("view"), type: .text)
+        var view = HostPatch(id: .named("view"), type: .text)
         view.properties[ViewContract.layoutBody.token] = LayoutBody.followsLayout().propValue
-        var holder = HostPatch(id: .manual("holder"), type: .grid)
+        var holder = HostPatch(id: .named("holder"), type: .grid)
         holder.children = .arranged([view])
-        var layout = HostPatch(id: .manual("layout"), type: .motionLayout)
+        var layout = HostPatch(id: .named("layout"), type: .motionLayout)
         layout.children = .arranged([holder])
         tree.apply(layout, complete: true)
 
@@ -456,11 +456,11 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testALayoutsRunMovedArrangesNothingAgain() {
         let (tree, log) = Self.tree(viewless: [])
-        var layout = HostPatch(id: .manual("layout"), type: .zStack)
+        var layout = HostPatch(id: .named("layout"), type: .zStack)
         let held = HeldPlaces([HostPlacement](repeating: Self.place(x: 0), count: 2))
         layout.layout = .replace(HostLayoutProgram(slot: 900, revision: 1, layOut: { _, _ in }, placed: { held.places }))
-        layout.children = .arranged([HostPatch(id: .manual("a"), type: .text), HostPatch(id: .manual("b"), type: .text)])
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        layout.children = .arranged([HostPatch(id: .named("a"), type: .text), HostPatch(id: .named("b"), type: .text)])
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([layout])
         tree.apply(stack, complete: true)
         let layoutMount = tree.root!.children[0].mount
@@ -484,14 +484,14 @@ final class MountedTreeTests: XCTestCase {
         let locale = StandardEnvironment.locale
         defer { locale.writingDirection = .leftToRight }
         func layout(_ name: String, mirrors: Bool) -> HostPatch {
-            var layout = HostPatch(id: .manual(name), type: .motionLayout)
+            var layout = HostPatch(id: .named(name), type: .motionLayout)
             layout.layout = .replace(HostLayoutProgram(
                 slot: name == "mirrored" ? 901 : 902, revision: 1, layOut: { _, _ in }, placed: { [] }))
             if mirrors { layout.properties[.mirrorsRightToLeft] = .bool(true) }
-            layout.children = .arranged([HostPatch(id: .manual("\(name).a"), type: .text)])
+            layout.children = .arranged([HostPatch(id: .named("\(name).a"), type: .text)])
             return layout
         }
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([layout("mirrored", mirrors: true), layout("written", mirrors: false)])
         tree.apply(stack, complete: true)
         let (mirrored, written) = (tree.root!.children[0], tree.root!.children[1])
@@ -515,9 +515,9 @@ final class MountedTreeTests: XCTestCase {
         let program = try XCTUnwrap(Differ().reconcile(nil, with: Rectangle().interaction(.drag(.both)).node).patch.interaction)
 
         for update in [program, .clear] {
-            var dragged = HostPatch(id: .manual("a"), type: .text)
+            var dragged = HostPatch(id: .named("a"), type: .text)
             dragged.interaction = update
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .vStack)
             stack.children = .changed([dragged])
             tree.apply(stack, complete: false)
         }
@@ -546,9 +546,9 @@ final class MountedTreeTests: XCTestCase {
         let (tree, _) = Self.tree(viewless: [])
         var asked = 0
         tree.onAnimation = { asked += 1 }
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [.text: .string("7"), VisualElementContract.width.token: .number(90), .opacity: .number(0.5)]
-        var row = HostPatch(id: .manual("row"), type: .hStack)
+        var row = HostPatch(id: .named("row"), type: .hStack)
         row.properties = [StackContract.spacing.token: .number(12)]
         row.children = .arranged([label])
 
@@ -562,9 +562,9 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testWhatIsDrawnOverAnElementMovedArrangesNothingAgain() {
         let (tree, log) = Self.tree(viewless: [])
-        var row = HostPatch(id: .manual("row"), type: .hStack)
-        row.children = .arranged([HostPatch(id: .manual("a"), type: .text), HostPatch(id: .manual("b"), type: .text)])
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var row = HostPatch(id: .named("row"), type: .hStack)
+        row.children = .arranged([HostPatch(id: .named("a"), type: .text), HostPatch(id: .named("b"), type: .text)])
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([row])
         tree.apply(stack, complete: true)
         let (rowMount, textMount) = (tree.root!.children[0].mount, tree.root!.children[0].children[0].mount)
@@ -579,21 +579,21 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testARowSaysWhatItHoldsInReadingOrder() throws {
         func label(_ id: String, _ words: String) -> HostPatch {
-            var patch = HostPatch(id: .manual(id), type: .text)
+            var patch = HostPatch(id: .named(id), type: .text)
             patch.properties = [.text: .string(words)]
             return patch
         }
         var hidden = label("hidden", "gone")
         hidden.properties[.isVisible] = .bool(false)
-        var first = HostPatch(id: .manual("first"), type: .textSpan)
+        var first = HostPatch(id: .named("first"), type: .textSpan)
         first.properties = [.text: .string("Big ")]
-        var second = HostPatch(id: .manual("second"), type: .textSpan)
+        var second = HostPatch(id: .named("second"), type: .textSpan)
         second.properties = [.text: .string("news")]
-        var spans = HostPatch(id: .manual("spans"), type: .textSpans)
+        var spans = HostPatch(id: .named("spans"), type: .textSpans)
         spans.children = .arranged([first, second])
         var runs = label("runs", "")
         runs.children = .arranged([spans])
-        var row = HostPatch(id: .manual("row"), type: .hStack)
+        var row = HostPatch(id: .named("row"), type: .hStack)
         row.children = .arranged([label("number", "5"), hidden, label("square", "25"), runs])
         let (tree, _) = Self.tree(viewless: [])
         tree.apply(row, complete: true)
@@ -601,7 +601,7 @@ final class MountedTreeTests: XCTestCase {
 
         XCTAssertEqual(element.spokenWords, "5, 25, Big news")
 
-        var named = HostPatch(id: .manual("row"), type: .hStack)
+        var named = HostPatch(id: .named("row"), type: .hStack)
         named.properties = [.accessibilityLabel: .string("Row five")]
         tree.apply(named, complete: false)
         XCTAssertEqual(element.spokenWords, "Row five", "its own label stands for all it holds")
@@ -611,9 +611,9 @@ final class MountedTreeTests: XCTestCase {
     /// what it holds still speaks; one hidden with all it holds says nothing at all.
     @MainActor
     func testAHiddenElementSaysNothingOfItsOwnWhileWhatItHoldsSpeaks() throws {
-        var child = HostPatch(id: .manual("child"), type: .text)
+        var child = HostPatch(id: .named("child"), type: .text)
         child.properties = [.text: .string("Shown")]
-        var row = HostPatch(id: .manual("row"), type: .vStack)
+        var row = HostPatch(id: .named("row"), type: .vStack)
         row.properties = [
             .accessibilityLabel: .string("Private"), .text: .string("Own"), .accessibilityPresence: AccessibilityPresence.hidden.propValue,
         ]
@@ -624,7 +624,7 @@ final class MountedTreeTests: XCTestCase {
 
         XCTAssertEqual(element.spokenWords, "Shown", "neither the label nor the words of the hidden element")
 
-        var whole = HostPatch(id: .manual("row"), type: .vStack)
+        var whole = HostPatch(id: .named("row"), type: .vStack)
         whole.properties = [.accessibilityPresence: AccessibilityPresence.hiddenWithContents.propValue]
         tree.apply(whole, complete: false)
         XCTAssertEqual(element.spokenWords, "", "hidden with all it holds")
@@ -635,7 +635,7 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testFourSidesAreReadAsTheTreeGivesThem() throws {
         let (tree, _) = Self.tree(viewless: [])
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.properties = [.padding: .numbers([1, 2, 3, 4]), .margin: .numbers([5, 6])]
         tree.apply(stack, complete: true)
         let element = try XCTUnwrap(tree.root)
@@ -650,10 +650,10 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testWhatAFrameAsksFollowsWhatMoved() {
         let (tree, log) = Self.tree(viewless: [])
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [VisualElementContract.width.token: .number(10)]
-        let bars = HostPatch(id: .manual("bars"), type: .navigationStack)
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        let bars = HostPatch(id: .named("bars"), type: .navigationStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([label, bars])
         tree.apply(stack, complete: true)
         let (labelMount, barsMount) = (tree.root!.children[0].mount, tree.root!.children[1].mount)
@@ -676,9 +676,9 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testAPagesWordsOnItsBarMovedComposeTheChrome() {
         let (tree, _) = Self.tree(viewless: [])
-        var page = HostPatch(id: .manual("page"), type: .page)
+        var page = HostPatch(id: .named("page"), type: .page)
         page.properties = [PageElementContract.title.token: .string("Notes")]
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([page])
         tree.apply(stack, complete: true)
         let pageMount = tree.root!.children[0].mount
@@ -694,7 +694,7 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testALayeredLayoutsChildrenStandInTheOrderTheyAreDrawn() {
         func layered(_ type: NodeType, _ children: [HostPatch]) -> HostPatch {
-            var layout = HostPatch(id: .manual("layout"), type: type)
+            var layout = HostPatch(id: .named("layout"), type: type)
             layout.children = .arranged(children)
             return layout
         }
@@ -705,7 +705,7 @@ final class MountedTreeTests: XCTestCase {
             tree.apply(layered(type, children), complete: true)
             XCTAssertEqual(Self.names(tree.root?.children), ["a", "d", "c", "b"], "\(type): ties in the order written")
 
-            var sparse = HostPatch(id: .manual("layout"), type: type)
+            var sparse = HostPatch(id: .named("layout"), type: type)
             sparse.children = .changed([Self.layer("b", -1)])
             tree.apply(sparse, complete: false)
             XCTAssertEqual(Self.names(tree.root?.children), ["b", "a", "d", "c"], "\(type)")
@@ -721,11 +721,11 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testASpaceGrowsAlongItsStackAndAFillDoesNot() {
         let (tree, _) = Self.tree()
-        var column = HostPatch(id: .manual("column"), type: .vStack)
+        var column = HostPatch(id: .named("column"), type: .vStack)
         column.children = .arranged([
-            HostPatch(id: .manual("fill"), type: .fill),
-            HostPatch(id: .manual("space"), type: .space),
-            HostPatch(id: .manual("layers"), type: .zStack),
+            HostPatch(id: .named("fill"), type: .fill),
+            HostPatch(id: .named("space"), type: .space),
+            HostPatch(id: .named("layers"), type: .zStack),
         ])
         tree.apply(column, complete: true)
 
@@ -737,11 +737,11 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testALinkStandsAtItsWordsUnlessTold() {
         let (tree, _) = Self.tree()
-        var centered = HostPatch(id: .manual("centered"), type: .link)
+        var centered = HostPatch(id: .named("centered"), type: .link)
         centered.properties[.horizontalAlignment] = .enumeration(Alignment.center.rawValue)
-        var column = HostPatch(id: .manual("column"), type: .vStack)
+        var column = HostPatch(id: .named("column"), type: .vStack)
         column.children = .arranged([
-            HostPatch(id: .manual("link"), type: .link), centered, HostPatch(id: .manual("words"), type: .text),
+            HostPatch(id: .named("link"), type: .link), centered, HostPatch(id: .named("words"), type: .text),
         ])
         tree.apply(column, complete: true)
 
@@ -753,10 +753,10 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testAChildsAreaReachesItsLayout() {
         let (tree, _) = Self.tree()
-        var half = HostPatch(id: .manual("half"), type: .text)
+        var half = HostPatch(id: .named("half"), type: .text)
         half.properties[.area] = Area.proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)).propValue
-        var layers = HostPatch(id: .manual("layers"), type: .zStack)
-        layers.children = .arranged([half, HostPatch(id: .manual("whole"), type: .text)])
+        var layers = HostPatch(id: .named("layers"), type: .zStack)
+        layers.children = .arranged([half, HostPatch(id: .named("whole"), type: .text)])
         tree.apply(layers, complete: true)
 
         XCTAssertEqual(tree.root?.children.first?.layoutValues.area, .proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)))
@@ -768,11 +768,11 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testAFrameVisitsOnlyWhatItTouches() {
         let (tree, log) = Self.tree()
-        var card = HostPatch(id: .manual("card"), type: .text)
+        var card = HostPatch(id: .named("card"), type: .text)
         card.driven = .replace([.opacity: HostStateAttachment(state: 800, direction: .out, door: .plain, laneKind: .number)])
-        var others = HostPatch(id: .manual("others"), type: .vStack)
-        others.children = .arranged((0..<100).map { HostPatch(id: .manual("other \($0)"), type: .text) })
-        var page = HostPatch(id: .manual("page"), type: .vStack)
+        var others = HostPatch(id: .named("others"), type: .vStack)
+        others.children = .arranged((0..<100).map { HostPatch(id: .named("other \($0)"), type: .text) })
+        var page = HostPatch(id: .named("page"), type: .vStack)
         page.children = .arranged([card, others])
         tree.apply(page, complete: true)
         log.arranged.removeAll()
@@ -789,9 +789,9 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testABoundZIndexRestacksItsLayoutInAFrame() {
         let (tree, log) = Self.tree()
-        var raised = HostPatch(id: .manual("raised"), type: .text)
+        var raised = HostPatch(id: .named("raised"), type: .text)
         raised.driven = .replace([.zIndex: HostStateAttachment(state: 700, direction: .out, door: .plain, laneKind: .number)])
-        var grid = HostPatch(id: .manual("grid"), type: .grid)
+        var grid = HostPatch(id: .named("grid"), type: .grid)
         grid.children = .arranged([raised, Self.layer("still", 1)])
         tree.apply(grid, complete: true)
         log.arranged.removeAll()
@@ -809,13 +809,13 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testCreatedHandlersAreTakenOnceInTreeOrder() {
         let (tree, _) = Self.tree()
-        var first = HostPatch(id: .manual("first"), type: .text)
+        var first = HostPatch(id: .named("first"), type: .text)
         first.events = .replace([.created: 11])
-        var window = HostPatch(id: .manual("window"), type: .window)
+        var window = HostPatch(id: .named("window"), type: .window)
         window.events = .replace([.created: 12])
-        var second = HostPatch(id: .manual("second"), type: .text)
+        var second = HostPatch(id: .named("second"), type: .text)
         second.events = .replace([.created: 13])
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([first, window, second])
         tree.apply(stack, complete: true)
 
@@ -840,11 +840,11 @@ final class MountedTreeTests: XCTestCase {
     func testAnElementsAccessibilityWordsAreItsOwn() {
         let (tree, _) = Self.tree()
         func label(_ id: String, _ properties: [Prop: HostValue]) -> HostPatch {
-            var label = HostPatch(id: .manual(id), type: .text)
+            var label = HostPatch(id: .named(id), type: .text)
             label.properties = properties
             return label
         }
-        var root = HostPatch(id: .manual("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .vStack)
         root.children = .arranged([
             label("said", [
                 .accessibilityIdentifier: .string("greeting"), .accessibilityLabel: .string("Hello"),
@@ -861,7 +861,7 @@ final class MountedTreeTests: XCTestCase {
             label("silent", [:]),
         ])
         tree.apply(root, complete: true)
-        func words(_ id: String) -> AccessibilityWords? { tree.root?.first(id: .manual(id))?.accessibilityWords }
+        func words(_ id: String) -> AccessibilityWords? { tree.root?.first(id: .named(id))?.accessibilityWords }
 
         XCTAssertEqual(words("said"), AccessibilityWords(
             identifier: "greeting", label: "Hello", hint: "Says hello", headingLevel: 2, presence: .element))
@@ -881,13 +881,13 @@ final class MountedTreeTests: XCTestCase {
     func testAnElementWithWordsOfItsOwnIsMet() {
         let (tree, _) = Self.tree()
         func stack(_ id: String, _ properties: [Prop: HostValue], tapped: Bool = false) -> HostPatch {
-            var stack = HostPatch(id: .manual(id), type: .vStack)
+            var stack = HostPatch(id: .named(id), type: .vStack)
             stack.properties = properties
             if tapped { stack.events = .replace([.tapped: 7]) }
-            stack.children = .arranged([HostPatch(id: .manual(id + ".text"), type: .text)])
+            stack.children = .arranged([HostPatch(id: .named(id + ".text"), type: .text)])
             return stack
         }
-        var root = HostPatch(id: .manual("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .vStack)
         root.children = .arranged([
             stack("labeled", [.accessibilityLabel: .string("Card")]),
             stack("hinted", [.accessibilityHint: .string("Opens it")]),
@@ -898,7 +898,7 @@ final class MountedTreeTests: XCTestCase {
         ])
         tree.apply(root, complete: true)
         func presence(_ id: String) -> AccessibilityPresence? {
-            tree.root?.first(id: .manual(id))?.accessibilityWords.presence
+            tree.root?.first(id: .named(id))?.accessibilityWords.presence
         }
 
         XCTAssertEqual(
@@ -913,11 +913,11 @@ final class MountedTreeTests: XCTestCase {
     func testWordsOutOfSightNameTheButton() throws {
         let (tree, _) = Self.tree()
         func button(_ id: String, _ properties: [Prop: HostValue]) -> HostPatch {
-            var button = HostPatch(id: .manual(id), type: .button)
+            var button = HostPatch(id: .named(id), type: .button)
             button.properties = properties
             return button
         }
-        var root = HostPatch(id: .manual("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .vStack)
         root.children = .arranged([
             button("alone", [.text: .string("Delete"), .icon: .string("trash.png"), .showsText: .bool(false)]),
             button("named", [
@@ -928,7 +928,7 @@ final class MountedTreeTests: XCTestCase {
             button("bare", [.text: .string("Delete"), .showsText: .bool(false)]),
         ])
         tree.apply(root, complete: true)
-        func element(_ id: String) throws -> MountedElement { try XCTUnwrap(tree.root?.first(id: .manual(id))) }
+        func element(_ id: String) throws -> MountedElement { try XCTUnwrap(tree.root?.first(id: .named(id))) }
 
         XCTAssertEqual(try element("alone").accessibilityWords.label, "Delete")
         XCTAssertEqual(try element("named").accessibilityWords.label, "Bin", "the author's words first")
@@ -957,19 +957,19 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testAnElementIsDrawnOverItsPlaceAsItSays() {
         let (tree, _) = Self.tree()
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [.scale: .number(2), .scaleX: .number(1.5), .translationY: .number(8), .rotation: .number(30)]
-        var root = HostPatch(id: .manual("root"), type: .vStack)
-        root.children = .arranged([label, HostPatch(id: .manual("plain"), type: .text)])
+        var root = HostPatch(id: .named("root"), type: .vStack)
+        root.children = .arranged([label, HostPatch(id: .named("plain"), type: .text)])
         tree.apply(root, complete: true)
 
-        let drawn = tree.root?.first(id: .manual("label"))?.drawingTransform
+        let drawn = tree.root?.first(id: .named("label"))?.drawingTransform
         XCTAssertEqual(drawn?.scaleX, 3)
         XCTAssertEqual(drawn?.scaleY, 2)
         XCTAssertEqual(drawn?.translationY, 8)
         XCTAssertEqual(drawn?.rotation, 30)
         XCTAssertEqual(drawn?.pivotX, 0.5)
-        XCTAssertEqual(tree.root?.first(id: .manual("plain"))?.drawingTransform, .identity)
+        XCTAssertEqual(tree.root?.first(id: .named("plain"))?.drawingTransform, .identity)
     }
 
     /// A label's spans are runs of its words, each in its own case else the label's, with its own look; a label
@@ -978,30 +978,30 @@ final class MountedTreeTests: XCTestCase {
     func testATextsSpansAreRunsOfItsWords() {
         let (tree, _) = Self.tree()
         func span(_ id: String, _ properties: [Prop: HostValue]) -> HostPatch {
-            var span = HostPatch(id: .manual(id), type: .textSpan)
+            var span = HostPatch(id: .named(id), type: .textSpan)
             span.properties = properties
             return span
         }
-        var spans = HostPatch(id: .manual("spans"), type: .textSpans)
+        var spans = HostPatch(id: .named("spans"), type: .textSpans)
         spans.children = .arranged([
             span("one", [
                 .text: .string("Big "), .fontSize: .number(20), .fontFamily: .name("Menlo"), .lineHeight: .number(1.5),
             ]),
             span("two", [.text: .string("Small"), .textCase: .enumeration(TextCase.lowercase.rawValue)]),
         ])
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [.textCase: .enumeration(TextCase.uppercase.rawValue)]
         label.children = .arranged([spans])
-        var root = HostPatch(id: .manual("root"), type: .vStack)
-        root.children = .arranged([label, HostPatch(id: .manual("plain"), type: .text)])
+        var root = HostPatch(id: .named("root"), type: .vStack)
+        root.children = .arranged([label, HostPatch(id: .named("plain"), type: .text)])
         tree.apply(root, complete: true)
 
-        let runs = tree.root?.first(id: .manual("label"))?.textRuns
+        let runs = tree.root?.first(id: .named("label"))?.textRuns
         XCTAssertEqual(runs?.map(\.text), ["BIG ", "small"], "each in its own case, else the label's")
         XCTAssertEqual(runs?.first?.look.size, 20)
         XCTAssertEqual(runs?.first?.look.family, "Menlo", "a span's own family")
         XCTAssertEqual(runs?.first?.look.lineHeight, 1.5, "a span's own line height")
-        XCTAssertNil(tree.root?.first(id: .manual("plain"))?.textRuns)
+        XCTAssertNil(tree.root?.first(id: .named("plain"))?.textRuns)
     }
 
     /// An element's own look is read from its own values: its font, its color, its letters' spacing, its lines'
@@ -1009,7 +1009,7 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testAnElementsLookIsItsOwnValues() {
         let (tree, _) = Self.tree()
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
             .fontSize: .number(15), .fontFamily: .name("Menlo"), .tracking: .number(2),
             .lineHeight: .number(1.2), .textDecorations: .enumeration(TextDecorations.underline.rawValue),
@@ -1050,11 +1050,11 @@ final class MountedTreeTests: XCTestCase {
         let (tree, _) = Self.tree()
         var outer = Self.stack("outer", [])
         outer.properties[.layoutDirection] = LayoutDirection.rightToLeft.propValue
-        var stated = HostPatch(id: .manual("stated"), type: .hStack)
+        var stated = HostPatch(id: .named("stated"), type: .hStack)
         stated.properties[.layoutDirection] = LayoutDirection.leftToRight.propValue
-        outer.children = .arranged([HostPatch(id: .manual("inheriting"), type: .text), stated])
-        var root = HostPatch(id: .manual("root"), type: .vStack)
-        root.children = .arranged([outer, HostPatch(id: .manual("plain"), type: .text)])
+        outer.children = .arranged([HostPatch(id: .named("inheriting"), type: .text), stated])
+        var root = HostPatch(id: .named("root"), type: .vStack)
+        root.children = .arranged([outer, HostPatch(id: .named("plain"), type: .text)])
         tree.apply(root, complete: true)
 
         let rootElement = tree.root
@@ -1115,9 +1115,9 @@ final class MountedTreeTests: XCTestCase {
             HostStateAttachment(state: Renderer.shared.number(for: $0), direction: .out, door: .animated, laneKind: .number)
         }
 
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged(bindings.enumerated().map { index, binding in
-            var slider = HostPatch(id: .manual("slider \(index)"), type: .slider)
+            var slider = HostPatch(id: .named("slider \(index)"), type: .slider)
             slider.driven = .replace([.value: binding])
             return slider
         })
@@ -1146,9 +1146,9 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertTrue(stack.childrenNeedArranging, "a new arrangement")
 
         func changed(_ id: String, _ change: (inout HostPatch) -> Void) -> Bool {
-            var child = HostPatch(id: .manual(id), type: .text)
+            var child = HostPatch(id: .named(id), type: .text)
             change(&child)
-            var sparse = HostPatch(id: .manual("stack"), type: .vStack)
+            var sparse = HostPatch(id: .named("stack"), type: .vStack)
             sparse.children = .changed([child])
             tree.apply(sparse, complete: false)
             return stack.childrenNeedArranging
@@ -1161,14 +1161,14 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertTrue(changed("drawn") { $0.properties[.text] = .string("words") }, "a child the element draws")
         XCTAssertTrue(changed("a") { $0.replace = true }, "a child made anew")
 
-        var pages = HostPatch(id: .manual("pages"), type: .tabView)
-        pages.children = .arranged([HostPatch(id: .manual("page"), type: .page)])
+        var pages = HostPatch(id: .named("pages"), type: .tabView)
+        pages.children = .arranged([HostPatch(id: .named("page"), type: .page)])
         tree.apply(pages, complete: true)
         let holder = try XCTUnwrap(tree.root)
         func paged(_ change: (inout HostPatch) -> Void) -> Bool {
-            var page = HostPatch(id: .manual("page"), type: .page)
+            var page = HostPatch(id: .named("page"), type: .page)
             change(&page)
-            var sparse = HostPatch(id: .manual("pages"), type: .tabView)
+            var sparse = HostPatch(id: .named("pages"), type: .tabView)
             sparse.children = .changed([page])
             tree.apply(sparse, complete: false)
             return holder.childrenNeedArranging
@@ -1201,8 +1201,8 @@ final class MountedTreeTests: XCTestCase {
     }
 
     private static func stack(_ id: String, _ children: [String]) -> HostPatch {
-        var stack = HostPatch(id: .manual(id), type: .vStack)
-        stack.children = .arranged(children.map { HostPatch(id: .manual($0), type: .text) })
+        var stack = HostPatch(id: .named(id), type: .vStack)
+        stack.children = .arranged(children.map { HostPatch(id: .named($0), type: .text) })
         return stack
     }
 
@@ -1216,7 +1216,7 @@ final class MountedTreeTests: XCTestCase {
     }
 
     private static func layer(_ id: String, _ zIndex: Double) -> HostPatch {
-        var label = HostPatch(id: .manual(id), type: .text)
+        var label = HostPatch(id: .named(id), type: .text)
         label.properties[.zIndex] = .number(zIndex)
         return label
     }
@@ -1224,7 +1224,7 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     private static func names(_ elements: [MountedElement]?) -> [String] {
         (elements ?? []).map { element in
-            if case .manual(let name) = element.id { return name }
+            if case .named(let name) = element.id { return name }
             return "\(element.id)"
         }
     }
@@ -1246,8 +1246,8 @@ private final class NativeLog {
 /// A native half that records what the tree asks of it.
 @MainActor
 private final class RecordingNative: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     unowned let element: MountedElement
     let log: NativeLog
@@ -1262,7 +1262,7 @@ private final class RecordingNative: NativeElement {
     private var name: String { Self.name(element.id) }
 
     private static func name(_ id: ElementID) -> String {
-        if case .manual(let name) = id { return name }
+        if case .named(let name) = id { return name }
         return "\(id)"
     }
 
@@ -1271,7 +1271,7 @@ private final class RecordingNative: NativeElement {
     func applied(changed: Set<Prop>, wasDescribed: Bool) {
         log.applied.append(name)
         log.changed[name, default: []].formUnion(changed)
-        log.interactions[name, default: []].append(element.interactionProgram != nil)
+        log.interactions[name, default: []].append(element.interaction != nil)
     }
     func presentFrame(_ changed: Set<Prop>) {
         log.presentedWriting.append(ProgramWrite.isWriting)
@@ -1287,8 +1287,8 @@ private final class RecordingNative: NativeElement {
 
 /// A native half that reads each value it is handed as it is applied, as a host's does.
 private final class ReadingNative: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     unowned let element: MountedElement
 

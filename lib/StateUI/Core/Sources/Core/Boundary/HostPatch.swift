@@ -55,7 +55,7 @@
     /// A moved property is ordinary in every other respect: its target is in
     /// `properties`, the differ compares it normally, and a host that ignores
     /// this field simply snaps to that target.
-    public var transitions: [Prop: HostTransition] = [:]
+    public var describedMotions: [Prop: HostDescribedMotion] = [:]
 
     /// The properties driven to a state, sent whole whenever the set changed.
     ///
@@ -88,14 +88,14 @@
     /// How this element's children animate when it puts them somewhere new, sent when
     /// it changed - by the application, a layout placing children, or a `.motionLaw(_:)`.
     /// Nil means unchanged - the inherited motion, in a complete message.
-    public var motion: HostLayoutMotion?
+    public var layoutMotion: HostLayoutMotion?
 
     /// The sparse or complete change to this element's children.
     public var children: HostChildrenUpdate = .unchanged
 }
 
 /// A property transition accompanying its target value.
-@_spi(Host) public struct HostTransition: Equatable, Sendable {
+@_spi(Host) public struct HostDescribedMotion: Equatable, Sendable {
     /// How the property moves to its target.
     public let law: MotionLaw
 

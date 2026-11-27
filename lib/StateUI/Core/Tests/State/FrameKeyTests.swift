@@ -35,7 +35,7 @@ final class FrameKeyTests: XCTestCase {
     private func box() throws -> [ElementID] {
         func find(_ node: RenderedNode, _ above: [ElementID]) -> [ElementID]? {
             let here = above + [node.id]
-            return node.id == .manual("box") ? here : node.children.lazy.compactMap { find($0, here) }.first
+            return node.id == .named("box") ? here : node.children.lazy.compactMap { find($0, here) }.first
         }
         return try XCTUnwrap(Renderer.shared.rendered.flatMap { find($0, []) }, "no box stands")
     }

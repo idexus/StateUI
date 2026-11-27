@@ -137,7 +137,7 @@ enum Input {
 extension Node {
     /// A subtree nobody has built yet, and what it takes to build it right.
     @MainActor
-    struct Stateful {
+    struct Composed {
         /// The key of the composed view's module-qualified type, which decides whose state it keeps.
         let viewType: KeyName
 
@@ -161,8 +161,8 @@ extension Node {
         /// Builds the subtree - after the boxes have adopted their predecessors' storage.
         let build: () -> Node
 
-        /// The scene this view is, where it is one (SceneRecord.swift).
-        let scene: SceneRecord?
+        /// The scene this view is, where it is one (OpenScene.swift).
+        let scene: OpenScene?
 
         /// Fills every slot with the nearest provided object of its type, or with nothing: a slot nobody provides
         /// for keeps no provider from an earlier walk, and its read reports it.
@@ -200,7 +200,7 @@ extension Node {
         scope.append(contentsOf: node.environments)
 
         while true {
-            if let stateful = node.stateful {
+            if let stateful = node.composed {
                 stateful.resolve(from: scope)
                 node = stateful.expand(over: node)
                 scope.append(contentsOf: node.environments)
@@ -228,11 +228,11 @@ extension Node {
         _ view: Any,
         type: KeyName,
         shown: (any View.Type)? = nil,
-        scene: SceneRecord? = nil,
+        scene: OpenScene? = nil,
         build: @escaping () -> Node
     ) -> Node {
         var node = Node(type: .composed)
-        node.stateful = Stateful(viewType: type, shown: shown, walk: ViewWalk(view), build: build, scene: scene)
+        node.composed = Composed(viewType: type, shown: shown, walk: ViewWalk(view), build: build, scene: scene)
         return node
     }
 }

@@ -19,7 +19,7 @@ final class AppKitViewDrawingTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.applyForTesting(tree(stack(box(rotation: 30))))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("box")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
 
         for step in 1...3 {
             native.frame = NSRect(x: CGFloat(step * 7), y: 0, width: 100 + CGFloat(step), height: 60)
@@ -35,8 +35,8 @@ final class AppKitViewDrawingTests: XCTestCase {
         cornered.properties[.pivotX] = .number(0)
         cornered.properties[.pivotY] = .number(0)
         renderer.applyForTesting(tree(stack(box(rotation: 90), cornered)))
-        let centered = try XCTUnwrap(renderer.viewForTesting(id: .manual("box")))
-        let turned = try XCTUnwrap(renderer.viewForTesting(id: .manual("cornered")))
+        let centered = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
+        let turned = try XCTUnwrap(renderer.viewForTesting(id: .named("cornered")))
         centered.frame = NSRect(x: 0, y: 0, width: 100, height: 60)
         turned.frame = NSRect(x: 0, y: 0, width: 100, height: 60)
 
@@ -51,15 +51,15 @@ final class AppKitViewDrawingTests: XCTestCase {
         defer { renderer.finish() }
         var own = box(rotation: 10)
         own.properties[.opacity] = .number(0.5)
-        var layout = HostPatch(id: .manual("layout"), type: .zStack)
-        let run = PlacedRun([Placement(Rect(x: 0, y: 0, width: 100, height: 60), transform: .rotate(30), opacity: 0.5)])
+        var layout = HostPatch(id: .named("layout"), type: .zStack)
+        let run = Placements([Placement(Rect(x: 0, y: 0, width: 100, height: 60), transform: .rotate(30), opacity: 0.5)])
         layout.layout = AppKitRenderer.programForTesting(slot: 95) { run }
         layout.children = .arranged([own])
         renderer.applyForTesting(tree(layout))
         renderer.presentLayoutForTesting(95)
 
-        let nativeLayout = try XCTUnwrap(renderer.viewForTesting(id: .manual("layout")))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("box")))
+        let nativeLayout = try XCTUnwrap(renderer.viewForTesting(id: .named("layout")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
         nativeLayout.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         nativeLayout.layoutSubtreeIfNeeded()
 
@@ -85,10 +85,10 @@ final class AppKitViewDrawingTests: XCTestCase {
 
         for node in drawn {
             let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-            var control = HostPatch(id: .manual("control"), type: node)
+            var control = HostPatch(id: .named("control"), type: node)
             control.properties[.rotation] = .number(30)
             renderer.applyForTesting(pages.contains(node) ? windowTree(page: control) : tree(control))
-            if let view = renderer.viewForTesting(id: .manual("control")) {
+            if let view = renderer.viewForTesting(id: .named("control")) {
                 view.wantsLayer = true
                 let layer = try XCTUnwrap(view.layer, node.name)
                 XCTAssertEqual(String(describing: type(of: layer)), appKitLayer, node.name)
@@ -109,7 +109,7 @@ final class AppKitViewDrawingTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         func drawnBox(_ id: String, _ properties: [Prop: HostValue]) -> HostPatch {
-            var box = HostPatch(id: .manual(id), type: .rectangle)
+            var box = HostPatch(id: .named(id), type: .rectangle)
             box.properties = properties.merging([VisualElementContract.width.token: .number(100), VisualElementContract.height.token: .number(60)]) { $1 }
             return box
         }
@@ -121,7 +121,7 @@ final class AppKitViewDrawingTests: XCTestCase {
             drawnBox("tilted", [.rotationX: .number(180)]),
             drawnBox("faded", [.opacity: .number(0.4)]))))
         func native(_ id: String) throws -> NSView {
-            let view = try XCTUnwrap(renderer.viewForTesting(id: .manual(id)), id)
+            let view = try XCTUnwrap(renderer.viewForTesting(id: .named(id)), id)
             view.frame = NSRect(x: 0, y: 0, width: 100, height: 60)
             return view
         }
@@ -144,17 +144,17 @@ final class AppKitViewDrawingTests: XCTestCase {
     // MARK: - Helpers
 
     private func windowTree(page: HostPatch) -> HostPatch {
-        var window = HostPatch(id: .manual("window"), type: .window)
+        var window = HostPatch(id: .named("window"), type: .window)
         window.children = .arranged([page])
-        var scene = HostPatch(id: .manual("scene"), type: .scene)
+        var scene = HostPatch(id: .named("scene"), type: .scene)
         scene.children = .arranged([window])
-        var application = HostPatch(id: .manual("application"), type: .application)
+        var application = HostPatch(id: .named("application"), type: .application)
         application.children = .arranged([scene])
         return application
     }
 
     private func box(id: String = "box", rotation: Double) -> HostPatch {
-        var box = HostPatch(id: .manual(id), type: .rectangle)
+        var box = HostPatch(id: .named(id), type: .rectangle)
         box.properties[.rotation] = .number(rotation)
         box.properties[VisualElementContract.width.token] = .number(100)
         box.properties[VisualElementContract.height.token] = .number(60)
@@ -162,7 +162,7 @@ final class AppKitViewDrawingTests: XCTestCase {
     }
 
     private func stack(_ children: HostPatch...) -> HostPatch {
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged(children)
         return stack
     }

@@ -107,7 +107,7 @@ final class MenuIdentityTests: XCTestCase {
         let rendered = Differ().reconcile(nil, with: window)
         let runtime = HostRuntime.still()
         runtime.tree.apply(rendered.patch, complete: true)
-        let standing = try XCTUnwrap(runtime.tree.root?.first(id: .manual("page")))
+        let standing = try XCTUnwrap(runtime.tree.root?.first(id: .named("page")))
         try check(standing.chromeMenus.menus)
         withExtendedLifetime(rendered.node) {}
     }

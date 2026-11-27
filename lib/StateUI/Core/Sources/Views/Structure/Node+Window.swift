@@ -11,7 +11,7 @@ extension Node {
         inspector: (() -> DebugInspector.Place?)? = nil
     ) -> Node {
         var window = composed(Shown(docks: inspector != nil), type: windowType) {
-            let overlay = Node.overlay(inspector: inspector?(), of: session.record?.id)
+            let overlay = Node.overlay(inspector: inspector?(), of: session.scene?.id)
 
             // Its page, then the library's overlay: one order.
             // Design: docs/design/views/pages.md#the-children-of-a-window

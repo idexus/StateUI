@@ -81,10 +81,10 @@ enum Look {
     }
 
     /// How long one scene's part of the host's apply took, where it said.
-    static func scene(_ host: InspectedHost?, at index: Int?) -> Double? {
-        guard let host, let index, index < host.scenes.count else { return nil }
+    static func scene(_ applied: InspectedApply?, at index: Int?) -> Double? {
+        guard let applied, let index, index < applied.scenes.count else { return nil }
 
-        return host.scenes[index]
+        return applied.scenes[index]
     }
 
     /// Microseconds, whole and grouped by thousands.

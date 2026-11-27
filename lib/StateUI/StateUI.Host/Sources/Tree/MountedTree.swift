@@ -70,7 +70,7 @@
     /// its stated sizes and bounds applied, and how far below its top its first line of words rests: what a layout's
     /// program asks of a child. An element with no view of its own answers nought.
     /// Design: docs/design/host/layout.md#a-layout-program
-    func measured(width: Double?, height: Double?) -> HostChildMeasured
+    func measured(width: Double?, height: Double?) -> HostChildSize
 
     /// Hands the element's layout what its children travel under, and tells it a change reached it: its next
     /// arrangement moves them as a patch's does.
@@ -152,7 +152,7 @@
     var left: (UInt64) -> Void = { _ in }
 
     /// What an element whose interaction program changed tells, with the program it had.
-    var interactionChanged: (MountedElement, HostInteractionProgram?) -> Void = { _, _ in }
+    var interactionChanged: (MountedElement, HostInteraction?) -> Void = { _, _ in }
 
     /// The runtime's line to the core.
     public let core: CoreLink

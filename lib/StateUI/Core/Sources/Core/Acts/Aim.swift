@@ -92,7 +92,7 @@ public final class Aim<Target>: @MainActor CustomStringConvertible {
         _ arguments: repeat each Argument
     ) async throws -> (repeat each Answer) {
         let aimed = try target
-        Wearing.takes(box.declaration, act)
+        WornMembers.takes(box.contract, act)
         let reply = try await Renderer.shared.call(
             act.token, [aimed] + MemberValues.encode(repeat each arguments))
         return try MemberValues.answer(reply, of: act.token.name, as: repeat (each Answer).self)
@@ -128,7 +128,7 @@ extension Aim: AnyAim {}
 @MainActor
 final class AimBox: Hashable {
     /// The contract of the element it was last put on, which says what acts it takes.
-    var declaration: (any ElementContract.Type)?
+    var contract: (any ElementContract.Type)?
 
     /// Where the element this was last put on stands: the keys from the root down to it.
     private var standing: [ElementID]?
@@ -165,8 +165,8 @@ final class AimBox: Hashable {
             guard let standing else { throw StateUIError.aimOnNoView }
             return .values(standing.map { key in
                 switch key {
-                case .auto(let number): .number(Double(number))
-                case .manual(let name): .string(name)
+                case .numbered(let number): .number(Double(number))
+                case .named(let name): .string(name)
                 }
             })
         }
@@ -180,8 +180,8 @@ final class AimBox: Hashable {
         if conflicted { return "two views" }
 
         switch standing?.last {
-        case .auto(let number)?: return "#\(number)"
-        case .manual(let name)?: return name
+        case .numbered(let number)?: return "#\(number)"
+        case .named(let name)?: return name
         case nil: return "nowhere"
         }
     }

@@ -129,7 +129,7 @@ final class WebLookTests: XCTestCase {
         let host = WebRenderer.running {
             ZStack {}.ignoresSafeArea(under.wrappedValue ? .all : []).id("content")
         }
-        let content = { (host.runtime.tree.root?.first(id: .manual("content"))?.native as? WebElement)?.view?.node }
+        let content = { (host.runtime.tree.root?.first(id: .named("content"))?.native as? WebElement)?.view?.node }
         host.settle { content() != nil }
         let node = try XCTUnwrap(content())
         let bottom: () throws -> Double? = { try WebBrowser.number("e.getBoundingClientRect().bottom", on: node) }
@@ -152,7 +152,7 @@ final class WebLookTests: XCTestCase {
             Grid { ScrollView { Text("rows").height(2000) }.id("rows") }
                 .ignoresSafeArea(under.wrappedValue ? .all : [])
         }
-        let rows = { (host.runtime.tree.root?.first(id: .manual("rows"))?.native as? WebElement)?.view?.node }
+        let rows = { (host.runtime.tree.root?.first(id: .named("rows"))?.native as? WebElement)?.view?.node }
         host.settle { rows() != nil }
         let node = try XCTUnwrap(rows())
         let bar = try XCTUnwrap(WebBrowser.number(
@@ -506,7 +506,7 @@ final class WebLookTests: XCTestCase {
             .barBackground(clear.wrappedValue ? .transparent : .white)
         }
         let bar = ".stateui-window > .stateui-bar"
-        let rows = { (host.runtime.tree.root?.first(id: .manual("rows"))?.native as? WebElement)?.view?.node }
+        let rows = { (host.runtime.tree.root?.first(id: .named("rows"))?.native as? WebElement)?.view?.node }
         host.settle { rows() != nil }
         let node = try XCTUnwrap(rows())
         let under = { try WebBrowser.truth("document.querySelector('\(bar)').hasAttribute('data-under')", on: 0) }
@@ -542,7 +542,7 @@ final class WebLookTests: XCTestCase {
             .barBackground(.transparent)
             .barScrollEdge(edge.wrappedValue)
         }
-        let rows = { (host.runtime.tree.root?.first(id: .manual("rows"))?.native as? WebElement)?.view?.node }
+        let rows = { (host.runtime.tree.root?.first(id: .named("rows"))?.native as? WebElement)?.view?.node }
         host.settle { rows() != nil }
         let before = { (property: String) in
             try WebBrowser.evaluate(
@@ -571,7 +571,7 @@ final class WebLookTests: XCTestCase {
                 .barBackground(.transparent)
             }
         }
-        let rows = { (host.runtime.tree.root?.first(id: .manual("rows"))?.native as? WebElement)?.view?.node }
+        let rows = { (host.runtime.tree.root?.first(id: .named("rows"))?.native as? WebElement)?.view?.node }
         host.settle { rows() != nil }
         let node = try XCTUnwrap(rows())
         let sheetBar = "document.querySelector('dialog.stateui-sheet[open] > .stateui-bar')"
@@ -598,7 +598,7 @@ final class WebLookTests: XCTestCase {
                 TextEditor(State(wrappedValue: "").projectedValue).background(Color.transparent).id("grounded")
             }
         }
-        let editor = { (id: String) in (host.runtime.tree.root?.first(id: .manual(id))?.native as? WebElement)?.view?.node }
+        let editor = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
         host.settle { editor("plain") != nil && editor("grounded") != nil }
         let frame = { (id: String) in
             try WebBrowser.evaluate("getComputedStyle(e).borderTopColor", on: try XCTUnwrap(editor(id)))

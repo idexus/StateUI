@@ -31,7 +31,7 @@ extension WinUIRegistrations {
             shape.applies(ShapeMembers.members, LineContract.from, LineContract.to) { view, values in
                 paint(view, values)
                 let from = values[LineContract.from] ?? .zero, to = values[LineContract.to] ?? .zero
-                view.draw(authored(HostCurveCommand.move(from).numbers + HostCurveCommand.line(to).numbers, evenOdd: false, values))
+                view.draw(authored(HostArclessCommand.move(from).numbers + HostArclessCommand.line(to).numbers, evenOdd: false, values))
             }
         }
         registry.add(PathContract.self, create: { _ in WinUIPathView() }) { shape in

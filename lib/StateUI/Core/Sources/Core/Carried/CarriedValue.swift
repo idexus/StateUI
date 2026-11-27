@@ -193,7 +193,7 @@ extension String: CarriedValue {
     public static var lanes: Int { 0 }
 }
 
-extension Color: ThemeWearing {
+extension Color: ThemedValue {
     /// A pair, or the accent.
     var wearsTheTheme: Bool { dark != nil || !accentHalves.isEmpty }
 

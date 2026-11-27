@@ -18,7 +18,7 @@ extension HostPatch {
         if case .arranged = children { return true }
         return false
     }
-    var lanes: MotionLanes { motion?.lanes ?? .all }
+    var lanes: MotionLanes { layoutMotion?.lanes ?? .all }
 
     /// The patch at a path of identities below this one, or nil where the
     /// message says nothing about one of them.
@@ -349,7 +349,7 @@ extension Differ {
 @MainActor
 func named<Target>(_ name: String, _ type: Target.Type) -> Aim<Target> {
     let aim = Aim(type)
-    aim.box.attach([.manual(name)], walk: 1)
+    aim.box.attach([.named(name)], walk: 1)
     return aim
 }
 
@@ -948,7 +948,7 @@ extension HostPatch {
         children.first { $0.id == id }
     }
 
-    func child(_ id: String) -> HostPatch? { child(.manual(id)) }
+    func child(_ id: String) -> HostPatch? { child(.named(id)) }
 
     var propNames: [Prop] { props.keys.sorted() }
 }
@@ -956,8 +956,8 @@ extension HostPatch {
 extension ElementID: CustomStringConvertible {
     public var description: String {
         switch self {
-        case .auto(let value): return "\(value)"
-        case .manual(let value): return "\"\(value)\""
+        case .numbered(let value): return "\(value)"
+        case .named(let value): return "\"\(value)\""
         }
     }
 }

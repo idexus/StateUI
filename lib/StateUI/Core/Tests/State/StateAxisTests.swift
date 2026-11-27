@@ -84,7 +84,7 @@ final class StateAxisTests: XCTestCase {
 extension StateAxisTests {
     /// The binding the host is told ties `id`'s value in `patch`.
     private func tie(of id: String, in patch: HostPatch) -> HostStateAttachment? {
-        if patch.id == .manual(id) { return patch.driven?.attachments[.value] }
+        if patch.id == .named(id) { return patch.driven?.attachments[.value] }
 
         return patch.children.lazy.compactMap { self.tie(of: id, in: $0) }.first
     }
@@ -181,7 +181,7 @@ extension StateAxisTests {
 
     /// The element `id` anywhere in a patch.
     private func find(_ id: String, in patch: HostPatch) -> HostPatch? {
-        if patch.id == .manual(id) { return patch }
+        if patch.id == .named(id) { return patch }
 
         return patch.children.lazy.compactMap { self.find(id, in: $0) }.first
     }

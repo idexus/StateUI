@@ -234,27 +234,27 @@ public struct Node {
     public internal(set) var type: NodeType
 
     /// The contract the node was made through, which says what members it takes; nil for one made by type.
-    var declaration: (any ElementContract.Type)?
+    var contract: (any ElementContract.Type)?
 
     /// The authored identity described for diagnostics, or nil where none was given. The renderer compares the
     /// original value and assigns its host key separately; this description is not a host lookup key.
     public internal(set) var id: String? {
         get { identity.map(Self.described) }
-        set { identity = newValue.map { ElementIdentity(AnyHashable($0)) } }
+        set { identity = newValue.map { AuthoredIdentity(AnyHashable($0)) } }
     }
 
     /// The value the element is written as, compared as that value: what matches it with the element it continues.
     /// Design: docs/design/core/identity-and-diffing.md#keys
-    var identity: ElementIdentity?
+    var identity: AuthoredIdentity?
 
     /// Writes `value` as who this element is.
     mutating func identify(_ value: some Hashable) {
-        identity = ElementIdentity(AnyHashable(value))
+        identity = AuthoredIdentity(AnyHashable(value))
     }
 
     /// An authored identity described for diagnostics; never used to allocate or match a host key.
     /// Design: docs/design/core/identity-and-diffing.md#keys
-    static func described(_ identity: ElementIdentity) -> String {
+    static func described(_ identity: AuthoredIdentity) -> String {
         if let text = identity.value.base as? String { return text }
         Renderer.shared.texts += 1
         return String(describing: identity.value.base)
@@ -333,7 +333,7 @@ public struct Node {
 
     /// Each event's handlers in written order, each with the gate it passes through; the ids belong to the element,
     /// assigned by the differ.
-    var events: [Event: [Handler]]
+    var events: [Event: [GatedHandler]]
 
     /// The properties driven by a state and how each crosses - what `.opacity($fade)`
     /// records instead of a value (StateAttachment.swift).
@@ -357,7 +357,7 @@ public struct Node {
 
     /// The events of the application's `.onHostEvent` hears while the element stands, in written order
     /// (HostEventRelay.swift).
-    var hostEvents: [HostEventListen] = []
+    var hostEvents: [HostEventDeclaration] = []
 
     /// The engines this element runs, in written order; the differ registers them
     /// under numbers the element keeps (Engine.swift).
@@ -368,25 +368,25 @@ public struct Node {
 
     /// Set on a placeholder for a composed view whose body is not built yet
     /// (Stateful.swift).
-    var stateful: Stateful?
+    var composed: Composed?
 
     /// What the view says of the page it stands on, apart from its own values (PageValues.swift).
     var pageValues: PageValues?
 
     /// Adds a handler beside any the event already has, never instead of it; it starts runs as an owner of its own.
     /// Design: docs/design/core/identity-and-diffing.md#handlers-and-their-ids
-    mutating func addHandler(_ event: Event, gate: Gating, _ handler: @escaping EventHandler) {
-        events[event, default: []].append(Handler(run: handler, gate: gate))
+    mutating func addHandler(_ event: Event, gate: HandlerGate, _ handler: @escaping EventHandler) {
+        events[event, default: []].append(GatedHandler(run: handler, gate: gate))
     }
 
     /// The same, for a step - a handler that does not await, which passes no gate.
     mutating func addHandler(_ event: Event, _ handler: @escaping @MainActor () throws -> Void) {
-        events[event, default: []].append(Handler(step: handler))
+        events[event, default: []].append(GatedHandler(step: handler))
     }
 
     /// Takes `handlers` for `event` after any it already has - what is written on a composed view, moved onto
     /// its body.
-    mutating func addHandlers(_ event: Event, _ handlers: [Handler]) {
+    mutating func addHandlers(_ event: Event, _ handlers: [GatedHandler]) {
         events[event, default: []] += handlers
     }
 
@@ -400,10 +400,10 @@ public struct Node {
         events: [Event: @MainActor () throws -> Void] = [:]
     ) {
         self.type = type
-        self.identity = id.map { ElementIdentity(AnyHashable($0)) }
+        self.identity = id.map { AuthoredIdentity(AnyHashable($0)) }
         self.props = props
         self.children = children
-        self.events = events.mapValues { [Handler(step: $0)] }
+        self.events = events.mapValues { [GatedHandler(step: $0)] }
     }
 
     /// A node of an element's own type: how every element's view begins.
@@ -429,8 +429,8 @@ public struct Node {
     /// Design: docs/design/platforms/web/runtime.md#the-modules-size
     private init(declaration: any ElementContract.Type, id: String?, children: [Node]) {
         self.init(type: declaration.nodeType, id: id, children: children)
-        self.declaration = declaration
-        Wearing.declare(declaration)
+        self.contract = declaration
+        WornMembers.declare(declaration)
     }
 }
 

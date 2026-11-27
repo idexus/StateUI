@@ -3,11 +3,11 @@
 
 /// One handler written for an event, and the gate it passes through.
 /// Design: docs/design/core/runs.md#the-runs-of-a-handler
-struct Handler {
+struct GatedHandler {
     let run: EventHandler
-    let gate: Gating
+    let gate: HandlerGate
 
-    init(run: @escaping EventHandler, gate: Gating) {
+    init(run: @escaping EventHandler, gate: HandlerGate) {
         self.run = run
         self.gate = gate
     }
@@ -20,12 +20,12 @@ struct Handler {
 }
 
 /// A handler a walk found, with its gate and who starts it; no owner for a farewell.
-struct Fired {
+struct FoundHandler {
     let run: EventHandler
-    let gate: Gating
+    let gate: HandlerGate
     let owner: RunOwner?
 
-    init(run: @escaping EventHandler, gate: Gating, owner: RunOwner?) {
+    init(run: @escaping EventHandler, gate: HandlerGate, owner: RunOwner?) {
         self.run = run
         self.gate = gate
         self.owner = owner

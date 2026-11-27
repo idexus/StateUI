@@ -14,7 +14,7 @@ final class LayoutMeasuring {
         let proposal: LayoutProposal
     }
 
-    private var answered: [Asked: HostChildMeasured] = [:]
+    private var answered: [Asked: HostChildSize] = [:]
 
     /// A new working-out - the arithmetic asked where its views stand: what was measured before is asked again.
     func begin() {
@@ -28,13 +28,13 @@ final class LayoutMeasuring {
     }
 
     /// The view at `index` in the room `proposal` offers: an answer that is no size is nought, said once.
-    func measured(_ index: Int, _ proposal: LayoutProposal) -> HostChildMeasured {
+    func measured(_ index: Int, _ proposal: LayoutProposal) -> HostChildSize {
         let asked = Asked(index: index, proposal: proposal)
         if let known = answered[asked] { return known }
-        var size = measure?(index, proposal.width, proposal.height) ?? HostChildMeasured(size: .zero, firstBaseline: nil)
+        var size = measure?(index, proposal.width, proposal.height) ?? HostChildSize(size: .zero, firstBaseline: nil)
         if !size.size.width.isFinite || !size.size.height.isFinite || size.size.width < 0 || size.size.height < 0 {
             complain("A view measured for a layout answered a size that is none: it stands at nought.")
-            size = HostChildMeasured(size: .zero, firstBaseline: nil)
+            size = HostChildSize(size: .zero, firstBaseline: nil)
         }
         answered[asked] = size
         return size

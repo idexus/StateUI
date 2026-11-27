@@ -124,7 +124,7 @@ final class FrameOrderCycleTests: XCTestCase {
     /// engine's result is presented, and the reading of that result comes last. Nothing is left for a frame.
     func testAReadingOfTheHandsChangeIsAnInputOfItsTurn() throws {
         let (runtime, model) = mounted()
-        let own = try XCTUnwrap(runtime.tree.root?.first(id: .manual("own")))
+        let own = try XCTUnwrap(runtime.tree.root?.first(id: .named("own")))
         model.said.removeAll()
 
         hand.value = 0.7
@@ -202,7 +202,7 @@ extension FrameOrderCycleTests {
     /// runs once in the display's callback, the user's report worked out in the frame's own cycle.
     func testAUsersScrollOnAFrameRunsAnEngineGoingOnOnce() throws {
         let (runtime, model) = mounted(with: .scrolled)
-        let strip = try XCTUnwrap(runtime.tree.root?.first(id: .manual("strip")))
+        let strip = try XCTUnwrap(runtime.tree.root?.first(id: .named("strip")))
         let scroller = MovingScroller(strip, in: runtime)
         defer { withExtendedLifetime(scroller) {} }
         runtime.frames.serve(scroller, order: 1)
@@ -370,9 +370,9 @@ private final class SayingView: NativeElement {
         self.hand = hand
     }
 
-    func measured(width: Double?, height: Double?) -> HostChildMeasured { HostChildMeasured(size: .zero, firstBaseline: nil) }
+    func measured(width: Double?, height: Double?) -> HostChildSize { HostChildSize(size: .zero, firstBaseline: nil) }
     func standingValue(_ property: Prop) -> HostValue? {
-        guard property == .value, element?.id == .manual("own"), let moved = hand.value else { return nil }
+        guard property == .value, element?.id == .named("own"), let moved = hand.value else { return nil }
         return .number(moved)
     }
     func animates(_ property: Prop) -> Bool { false }
@@ -385,16 +385,16 @@ private final class SayingView: NativeElement {
 
     func presentFrame(_ changed: Set<Prop>) {
         guard let element, let model else { return }
-        if element.id == .manual("thumb"), changed.contains(.value), let level = element.number(.value) {
+        if element.id == .named("thumb"), changed.contains(.value), let level = element.number(.value) {
             model.said.append(Said(what: .presentedLevel, value: level))
         }
-        if element.id == .manual("shade"), changed.contains(.opacity), let shade = element.number(.opacity) {
+        if element.id == .named("shade"), changed.contains(.opacity), let shade = element.number(.opacity) {
             model.said.append(Said(what: .presentedShade, value: shade))
         }
-        if element.id == .manual("tint"), changed.contains(.opacity), let tint = element.number(.opacity) {
+        if element.id == .named("tint"), changed.contains(.opacity), let tint = element.number(.opacity) {
             model.said.append(Said(what: .presentedTint, value: tint))
         }
-        if element.id == .manual("echo"), changed.contains(.opacity), let echo = element.number(.opacity) {
+        if element.id == .named("echo"), changed.contains(.opacity), let echo = element.number(.opacity) {
             model.said.append(Said(what: .presentedEcho, value: echo))
         }
     }

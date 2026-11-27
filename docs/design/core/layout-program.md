@@ -63,7 +63,7 @@ state, and every state named in `following(_:)` - what an engine sampling a
 state on its way wrote, where the arithmetic needs where it stands
 ([an engine's samples](channels.md#an-engines-samples)). A run of the entry tells a named target
 ([a target named](../views/motion-layout.md#a-target-named)) and names the
-slot in the cycle's answer (`HostCycle.stirred`); it never answers
+slot in the cycle's answer (`HostCycleResult.stirred`); it never answers
 `.again`.
 
 ```text

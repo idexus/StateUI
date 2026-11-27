@@ -115,7 +115,7 @@ struct InspectorView: View {
 
                 Look.action(model.paused ? "Record" : "Pause") { model.pause() }
                 Look.action("Clear") { model.clear() }
-                Look.action(model.showingComplaints ? "Renders" : "Complaints · \(Said.shared.everySaid.count)") {
+                Look.action(model.showingComplaints ? "Renders" : "Complaints · \(SaidOnce.shared.everySaid.count)") {
                     model.showingComplaints.toggle()
                 }
 
@@ -180,7 +180,7 @@ struct InspectorView: View {
         let renders = passes.count == 1 ? "1 render" : "\(passes.count) renders"
         let others = all > passes.count ? " (\(all) in all)" : ""
         let swift = Look.micros(last.describe)
-        let host = last.host.map { Look.micros($0.apply) } ?? "…"
+        let host = last.applied.map { Look.micros($0.apply) } ?? "…"
 
         return "\(paused)\(renders) here\(others) · the last: Swift \(swift) + host \(host)"
     }
@@ -205,7 +205,7 @@ struct InspectorView: View {
 
     /// What the library complained of, newest first: a value it could not use, a write it refused.
     private func complaints() -> some View {
-        let said = Said.shared.everySaid
+        let said = SaidOnce.shared.everySaid
 
         return ScrollView {
             VStack {
@@ -253,10 +253,10 @@ struct InspectorView: View {
                     Look.line(
                         "Swift  describe \(Look.micros(pass.describe))"
                             + (pass.own > 0 ? " · the inspector's own \(Look.micros(pass.own)), left out" : ""))
-                    Look.line(host(pass.host))
+                    Look.line(host(pass.applied))
                     Look.line(
                         "this scene  Swift \(whole.map { Look.micros($0.micros) } ?? "nothing built")"
-                            + (Look.scene(pass.host, at: index).map { " · host \(Look.micros($0))" } ?? ""))
+                            + (Look.scene(pass.applied, at: index).map { " · host \(Look.micros($0))" } ?? ""))
 
                     if pass.truncated {
                         Look.line("only the first \(Inspection.most) views are listed")
@@ -285,10 +285,10 @@ struct InspectorView: View {
     }
 
     /// The host's half, in one line.
-    private func host(_ host: InspectedHost?) -> String {
-        guard let host else { return "Host  not reported yet" }
+    private func host(_ applied: InspectedApply?) -> String {
+        guard let applied else { return "Host  not reported yet" }
 
-        return "Host  apply \(Look.micros(host.apply)) · \(host.nodes) nodes · \(host.made) made · \(host.kept) kept"
+        return "Host  apply \(Look.micros(applied.apply)) · \(applied.nodes) nodes · \(applied.made) made · \(applied.kept) kept"
     }
 }
 

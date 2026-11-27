@@ -42,10 +42,10 @@ final class AndroidLayoutMotionTests: XCTestCase {
 
     /// A vertical stack of 100 x 40 labels in `order`, traveling on a 200 ms linear law; `hidden` fade out in 100 ms.
     private static func stack(_ order: [String], hidden: Set<String> = []) -> HostPatch {
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         stack.children = .arranged(order.map { name in
-            var row = HostPatch(id: .manual(name), type: .text)
+            var row = HostPatch(id: .named(name), type: .text)
             row.properties = [
                 .text: .string(name), VisualElementContract.width.token: .number(100),
                 VisualElementContract.height.token: .number(40),
@@ -66,10 +66,10 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let host = AndroidRenderer.bare(clock: clock)
             let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
             func rows(_ order: [String]) -> HostPatch {
-                var stack = HostPatch(id: .manual("stack"), type: .vStack)
+                var stack = HostPatch(id: .named("stack"), type: .vStack)
                 stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
                 stack.children = .arranged(order.map { name in
-                    var row = HostPatch(id: .manual(name), type: .text)
+                    var row = HostPatch(id: .named(name), type: .text)
                     row.properties = [
                         .text: .string(name), VisualElementContract.width.token: .number(100),
                         VisualElementContract.height.token: .number(40),
@@ -81,10 +81,10 @@ final class AndroidLayoutMotionTests: XCTestCase {
                 return stack
             }
             host.apply(rows(["a", "b", "c"]))
-            let layout = try XCTUnwrap(host.view(id: .manual("stack")) as? AndroidLayoutView)
+            let layout = try XCTUnwrap(host.view(id: .named("stack")) as? AndroidLayoutView)
             layout.layOut(width: 600, height: 400)
-            let gone = try XCTUnwrap(host.view(id: .manual("b")))
-            let below = try XCTUnwrap(host.view(id: .manual("c")))
+            let gone = try XCTUnwrap(host.view(id: .named("b")))
+            let below = try XCTUnwrap(host.view(id: .named("c")))
             let (stood, start) = (gone.frame, below.frame.y)
 
             host.apply(rows(["a", "c"]))
@@ -113,9 +113,9 @@ final class AndroidLayoutMotionTests: XCTestCase {
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         try onMainActor {
             func caption(_ text: String) -> HostPatch {
-                var stack = HostPatch(id: .manual("stack"), type: .vStack)
+                var stack = HostPatch(id: .named("stack"), type: .vStack)
                 stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-                var label = HostPatch(id: .manual("caption"), type: .text)
+                var label = HostPatch(id: .named("caption"), type: .text)
                 label.properties = [.text: .string(text), .horizontalAlignment: .enumeration(Alignment.start.rawValue)]
                 stack.children = .arranged([label])
                 return stack
@@ -123,8 +123,8 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let clock = TestClock()
             let host = AndroidRenderer.bare(clock: clock)
             host.apply(caption("Text"))
-            let layout = try XCTUnwrap(host.view(id: .manual("stack")))
-            let label = try XCTUnwrap(host.view(id: .manual("caption")))
+            let layout = try XCTUnwrap(host.view(id: .named("stack")))
+            let label = try XCTUnwrap(host.view(id: .named("caption")))
             layout.layOut(width: 600, height: 400)
             let start = label.frame.width
 
@@ -146,9 +146,9 @@ final class AndroidLayoutMotionTests: XCTestCase {
     func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
         try onMainActor {
             func row(_ words: String) -> HostPatch {
-                var stack = HostPatch(id: .manual("stack"), type: .vStack)
+                var stack = HostPatch(id: .named("stack"), type: .vStack)
                 stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-                var button = HostPatch(id: .manual("toggle"), type: .button)
+                var button = HostPatch(id: .named("toggle"), type: .button)
                 button.properties = [
                     .text: .string(words), .horizontalAlignment: .enumeration(Alignment.center.rawValue),
                 ]
@@ -158,8 +158,8 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let clock = TestClock()
             let host = AndroidRenderer.bare(clock: clock)
             host.apply(row("On"))
-            let layout = try XCTUnwrap(host.view(id: .manual("stack")))
-            let button = try XCTUnwrap(host.view(id: .manual("toggle")) as? AndroidButtonView)
+            let layout = try XCTUnwrap(host.view(id: .named("stack")))
+            let button = try XCTUnwrap(host.view(id: .named("toggle")) as? AndroidButtonView)
             layout.layOut(width: 600, height: 400)
             let start = button.frame.width
 
@@ -187,8 +187,8 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let open = State(wrappedValue: true)
             let host = AndroidRenderer.running(clock: clock) { SaidPage(open: open) }
             host.layOut()
-            let said = try XCTUnwrap(host.view(id: .manual("said")))
-            let stack = try XCTUnwrap(host.view(id: .manual("stack")))
+            let said = try XCTUnwrap(host.view(id: .named("said")))
+            let stack = try XCTUnwrap(host.view(id: .named("stack")))
             let line = said.frame.height
 
             open.wrappedValue = false
@@ -214,8 +214,8 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let clock = TestClock()
             let host = AndroidRenderer.bare(clock: clock)
             host.apply(Self.stack(["a", "b"]))
-            let layout = try XCTUnwrap(host.view(id: .manual("stack")))
-            let moved = try XCTUnwrap(host.view(id: .manual("b")))
+            let layout = try XCTUnwrap(host.view(id: .named("stack")))
+            let moved = try XCTUnwrap(host.view(id: .named("b")))
             layout.layOut(width: 600, height: 400)
             XCTAssertEqual(moved.frame.y, 80, "the first arrangement is an arrival")
 
@@ -239,12 +239,12 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let clock = TestClock()
             let host = AndroidRenderer.bare(clock: clock)
             host.apply(Self.stack(["a"]))
-            let layout = try XCTUnwrap(host.view(id: .manual("stack")))
+            let layout = try XCTUnwrap(host.view(id: .named("stack")))
             layout.layOut(width: 600, height: 400)
 
             host.apply(Self.stack(["a", "b"]))
             layout.layOut(width: 600, height: 400)
-            let joined = try XCTUnwrap(host.view(id: .manual("b")))
+            let joined = try XCTUnwrap(host.view(id: .named("b")))
             XCTAssertEqual(joined.opacity, 0, accuracy: 1e-6)
 
             clock.now = 100
@@ -261,13 +261,13 @@ final class AndroidLayoutMotionTests: XCTestCase {
         try onMainActor {
             let host = AndroidRenderer.bare(clock: TestClock(), reducesMotion: true)
             host.apply(Self.stack(["a", "b"]))
-            let layout = try XCTUnwrap(host.view(id: .manual("stack")))
+            let layout = try XCTUnwrap(host.view(id: .named("stack")))
             layout.layOut(width: 600, height: 400)
 
             host.apply(Self.stack(["b", "a"]))
             layout.layOut(width: 600, height: 400)
 
-            XCTAssertEqual(try XCTUnwrap(host.view(id: .manual("b"))).frame.y, 0)
+            XCTAssertEqual(try XCTUnwrap(host.view(id: .named("b"))).frame.y, 0)
             XCTAssertFalse(host.runtime.animator.isMoving)
         }
     }
@@ -278,9 +278,9 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let clock = TestClock()
             let host = AndroidRenderer.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
-            let layout = try XCTUnwrap(host.view(id: .manual("stack")))
-            let first = try XCTUnwrap(host.view(id: .manual("first")))
-            let second = try XCTUnwrap(host.view(id: .manual("second")))
+            let layout = try XCTUnwrap(host.view(id: .named("stack")))
+            let first = try XCTUnwrap(host.view(id: .named("first")))
+            let second = try XCTUnwrap(host.view(id: .named("second")))
             layout.layOut(width: 600, height: 400)
             XCTAssertEqual(second.frame.y, 80)
 
@@ -315,8 +315,8 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let clock = TestClock()
             let host = AndroidRenderer.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
-            let layout = try XCTUnwrap(host.view(id: .manual("stack")))
-            let first = try XCTUnwrap(host.view(id: .manual("first")))
+            let layout = try XCTUnwrap(host.view(id: .named("stack")))
+            let first = try XCTUnwrap(host.view(id: .named("first")))
             layout.layOut(width: 600, height: 400)
 
             host.apply(Self.stack(["first", "second"], hidden: ["first"]))

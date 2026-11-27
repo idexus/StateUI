@@ -123,7 +123,7 @@ final class WinUIMeasurementTests: XCTestCase {
             let picture = try XCTUnwrap(host.views(WinUIImageView.self).first)
             let layout = try XCTUnwrap(host.runtime.tree.root?.first(type: .motionLayout))
             // Where the layout's program puts the words: after the picture, as wide as it measured.
-            let words = { layout.placement?.placements.last?.bounds.x ?? -1 }
+            let words = { layout.placements?.places.last?.bounds.x ?? -1 }
             host.settle { words() == 0 }
             XCTAssertEqual(words(), 0, "no picture yet: the words stand where the row begins")
 

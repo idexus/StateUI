@@ -271,7 +271,7 @@ final class AppKitShapeView: AppKitHitTestView {
     }
 
     /// Draws `commands` onto `path`.
-    private static func append(_ commands: [HostCurveCommand], to path: CGMutablePath) {
+    private static func append(_ commands: [HostArclessCommand], to path: CGMutablePath) {
         for command in commands {
             switch command {
             case .move(let point):

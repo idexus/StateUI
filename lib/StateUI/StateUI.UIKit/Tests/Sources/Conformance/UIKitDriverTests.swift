@@ -32,7 +32,7 @@ final class UIKitDriverTests: XCTestCase {
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
         }
-        let after = try XCTUnwrap(tree.root?.first(id: .manual("after")))
+        let after = try XCTUnwrap(tree.root?.first(id: .named("after")))
         let start = try driver.place(of: after).x
 
         width.wrappedValue = 100

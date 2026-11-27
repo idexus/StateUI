@@ -147,9 +147,9 @@ final class GTKCanvasView: GTKPanelView {
     }
 
     /// The path the host layer's curves draw.
-    private static func path(of curves: [HostCurveCommand]) -> OpaquePointer {
+    private static func path(of commands: [HostArclessCommand]) -> OpaquePointer {
         let builder = gsk_path_builder_new()!
-        for curve in curves {
+        for curve in commands {
             switch curve {
             case .move(let to): gsk_path_builder_move_to(builder, Float(to.x), Float(to.y))
             case .line(let to): gsk_path_builder_line_to(builder, Float(to.x), Float(to.y))

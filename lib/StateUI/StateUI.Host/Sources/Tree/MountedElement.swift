@@ -49,13 +49,13 @@
 
     /// What the user's hand moves on the element: the numbers of states it holds, moves and lets go.
     /// Design: docs/design/host/interaction.md#the-hold
-    public private(set) var interactionProgram: HostInteractionProgram?
+    public private(set) var interaction: HostInteraction?
 
     /// The handlers of the events the tree listens to, by event.
     public private(set) var events: [Event: Int32] = [:]
 
     /// How this element's children animate, as its patches said; nil while it says nothing.
-    public private(set) var motion: HostLayoutMotion?
+    public private(set) var layoutMotion: HostLayoutMotion?
 
     /// Whether this page tree is shown, as its phases last told.
     public internal(set) var isPagePresented = false
@@ -100,7 +100,7 @@
     /// as written, measured by its native half - nought for a place no child stands at.
     private lazy var childMeasure: HostChildMeasure = { [weak self] place, width, height in
         guard let self, let child = children.first(where: { self.writingOrder[$0.id] == place }) else {
-            return HostChildMeasured(size: .zero, firstBaseline: nil)
+            return HostChildSize(size: .zero, firstBaseline: nil)
         }
         let answered = child.native.measured(width: width, height: height)
         programMeasured[place] = (width, height, answered)
@@ -108,7 +108,7 @@
     }
 
     /// What each child last answered the layout program, by its place, in the room it was offered.
-    private var programMeasured: [Int: (width: Double?, height: Double?, answered: HostChildMeasured)] = [:]
+    private var programMeasured: [Int: (width: Double?, height: Double?, answered: HostChildSize)] = [:]
 
     /// Tells the layout program how its children are measured - and, told again, that one may measure otherwise.
     /// Design: docs/design/host/layout.md#a-layout-program
@@ -232,14 +232,14 @@
     /// own frame, which every level of the tree stacks.
     @inline(never)
     func dismissingChanged() {
-        holdsDismissing = children.contains { $0.interactionProgram?.drag?.dismissal != nil }
+        holdsDismissing = children.contains { $0.interaction?.drag?.dismissal != nil }
     }
 
     /// The element's program came after `before`: where it says a dismissal it did not, or says one no more, what
     /// holds the element is told.
     @inline(never)
-    private func dismissalDeclared(after before: HostInteractionProgram?) {
-        if (before?.drag?.dismissal != nil) != (interactionProgram?.drag?.dismissal != nil) {
+    private func dismissalDeclared(after before: HostInteraction?) {
+        if (before?.drag?.dismissal != nil) != (interaction?.drag?.dismissal != nil) {
             parent?.dismissingChanged()
         }
     }
@@ -450,7 +450,7 @@
         if patch.driven == nil, !driven.isEmpty { whole.driven = .replace([:]) }
         if patch.consumed == nil, !consumed.isEmpty { whole.consumed = .replace([]) }
         if patch.layout == nil, layoutProgram != nil { whole.layout = .clear }
-        if patch.interaction == nil, interactionProgram != nil { whole.interaction = .clear }
+        if patch.interaction == nil, interaction != nil { whole.interaction = .clear }
         return whole
     }
 
@@ -509,7 +509,7 @@
         // whose channel its first reading opens.
         var bound: Set<Prop> = []
         if case .replace(let driven, _) = patch.driven { bound = Set(driven.keys) }
-        let received = described ? changed : changed.filter { patch.transitions[$0] != nil || bound.contains($0) }
+        let received = described ? changed : changed.filter { patch.describedMotions[$0] != nil || bound.contains($0) }
         let standing = Dictionary(uniqueKeysWithValues: received.compactMap { property in
             standingValue(property, target: patch.properties[property]).map { (property, $0) }
         })
@@ -570,8 +570,8 @@
             break
         }
         if let update = patch.interaction {
-            let before = interactionProgram
-            if case .replace(let program) = update { interactionProgram = program } else { interactionProgram = nil }
+            let before = interaction
+            if case .replace(let program) = update { interaction = program } else { interaction = nil }
             tree.interactionChanged(self, before)
             localInteractionChanged(in: tree)
             dismissalDeclared(after: before)
@@ -592,13 +592,13 @@
         // What hears the pull changed: the offer its view is given follows (`offeredRefresh`).
         if hearsPull != heardPull { changed.insert(.isRefreshEnabled) }
 
-        if let motion = patch.motion {
-            self.motion = motion
+        if let motion = patch.layoutMotion {
+            self.layoutMotion = motion
             // The application says its motion once; every layout that says none animates under it.
             if type == .application { tree.layoutMotion.applicationMotion = motion.law }
         } else if tree.appliesCompleteMessage {
             // A complete message that says no motion says the inherited one.
-            self.motion = nil
+            self.layoutMotion = nil
         }
 
         if case .unchanged = patch.children { childrenChanged = false } else { childrenChanged = true }
@@ -606,7 +606,7 @@
 
         // A child a new arrangement names for its order alone: nothing of it changed - the hand's program included,
         // which the native half takes as it is applied.
-        let untouched = described && changed.isEmpty && !eventsReplaced && patch.motion == nil && !childrenChanged
+        let untouched = described && changed.isEmpty && !eventsReplaced && patch.layoutMotion == nil && !childrenChanged
             && patch.interaction == nil
         return Applying(
             sceneBegan: sceneBegan, previouslyShown: previouslyShown, changed: changed, received: received,
@@ -639,7 +639,7 @@
     /// Whether `childPatch` asks this element to arrange its children again (`childrenNeedArranging`).
     private func asksArranging(_ childPatch: HostPatch) -> Bool {
         let ownValues = !childPatch.properties.isEmpty || !childPatch.clearedProperties.isEmpty
-        if childPatch.replace || childPatch.driven != nil || childPatch.motion != nil
+        if childPatch.replace || childPatch.driven != nil || childPatch.layoutMotion != nil
             || NodeType.pageTypes.contains(childPatch.type) && ownValues {
             return true
         }
@@ -692,7 +692,7 @@
                 target: resolvedValue(property) ?? identity(of: property),
                 law: hasDrivenPresentation || !native.animates(property)
                     ? nil
-                    : patch.transitions[property]?.law)
+                    : patch.describedMotions[property]?.law)
         }
 
         if restack(), described { reorderedByRender() }
@@ -898,7 +898,7 @@
         }
         lowerEntry()
         layoutProgram = nil
-        interactionProgram = nil
+        interaction = nil
         flight = nil
         wornStates = []
         presentedStates = []

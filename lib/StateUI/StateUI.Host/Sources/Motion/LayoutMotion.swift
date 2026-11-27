@@ -110,10 +110,10 @@ extension PlacedView {
     /// How an arrangement places a layout's children: `said` when a patch reached the layout, `resized` when its
     /// own width changed. Whether a frame is read changes nothing: a reader of the layout stage is told the
     /// destination, one of the presentation stage each place on the way.
-    public func arrangement(said: Bool, resized: Bool, motion: HostLayoutMotion?) -> Arrangement {
-        let lanes = motion?.lanes ?? .all
+    public func arrangement(said: Bool, resized: Bool, layoutMotion: HostLayoutMotion?) -> Arrangement {
+        let lanes = layoutMotion?.lanes ?? .all
 
-        guard said, !lanes.isEmpty, let law = law(of: motion) else { return Arrangement(joins: said) }
+        guard said, !lanes.isEmpty, let law = law(of: layoutMotion) else { return Arrangement(joins: said) }
 
         return Arrangement(law: law, lanes: resized ? [] : lanes, joins: true)
     }
@@ -140,8 +140,8 @@ extension PlacedView {
     var ended: ((UInt64, PresentationChanges.End) -> Void)?
 
     /// The timing `motion` resolves to, or nil where nothing animates.
-    public func law(of motion: HostLayoutMotion?) -> MotionLaw? {
-        let law = motion.map { $0.law.kind == .inherited ? applicationMotion : $0.law } ?? applicationMotion
+    public func law(of layoutMotion: HostLayoutMotion?) -> MotionLaw? {
+        let law = layoutMotion.map { $0.law.kind == .inherited ? applicationMotion : $0.law } ?? applicationMotion
         return law.animates && !reducesMotion() ? law : nil
     }
 

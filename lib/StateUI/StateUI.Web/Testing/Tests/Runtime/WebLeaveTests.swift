@@ -66,7 +66,7 @@ final class WebLeaveTests: XCTestCase {
         WebRenderer.shared?.finish()
         let host = WebRenderer.running { VStack { Text("Section") }.accessibilityHeading(.h2).id("heading") }
         host.step()
-        let heading = try XCTUnwrap((host.runtime.tree.root?.first(id: .manual("heading"))?.native as? WebElement)?.view)
+        let heading = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("heading"))?.native as? WebElement)?.view)
         let role = { try WebBrowser.evaluate("e.getAttribute('role') ?? ''", on: heading.node) ?? "" }
         XCTAssertEqual(try role(), "heading")
 
@@ -114,7 +114,7 @@ final class WebLeaveTests: XCTestCase {
             .padding(horizontal: 30, vertical: 20)
         }
         func node(_ name: String) throws -> Int32 {
-            try XCTUnwrap((host.runtime.tree.root?.first(id: .manual(name))?.native as? WebElement)?.view?.node, name)
+            try XCTUnwrap((host.runtime.tree.root?.first(id: .named(name))?.native as? WebElement)?.view?.node, name)
         }
         host.settle { (try? node("below")) != nil }
         for _ in 0..<3 { host.step() }

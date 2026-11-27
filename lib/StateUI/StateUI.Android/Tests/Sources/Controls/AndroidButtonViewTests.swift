@@ -488,7 +488,7 @@ final class AndroidButtonViewTests: XCTestCase {
                 }
                 host.layOut()
                 @MainActor func words(_ id: String) throws -> Int32? {
-                    let button = try XCTUnwrap(host.view(id: .manual(id)) as? AndroidButtonView)
+                    let button = try XCTUnwrap(host.view(id: .named(id)) as? AndroidButtonView)
                     return Java.frame {
                         Java.callObject(button.reference, JavaAPI.getTextColors).map { Java.callInt($0, TestJava.getDefaultColor) }
                     }
@@ -525,7 +525,7 @@ final class AndroidButtonViewTests: XCTestCase {
                 host.layOut()
             }
             @MainActor func padding(_ id: String) throws -> [Int32] {
-                let button = try XCTUnwrap(host.view(id: .manual(id)))
+                let button = try XCTUnwrap(host.view(id: .named(id)))
                 return [JavaAPI.getPaddingLeft, JavaAPI.getPaddingTop, JavaAPI.getPaddingRight, JavaAPI.getPaddingBottom]
                     .map { Java.callInt(button.reference, $0) }
             }

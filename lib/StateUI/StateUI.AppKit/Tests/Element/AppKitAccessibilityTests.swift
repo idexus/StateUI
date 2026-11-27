@@ -14,7 +14,7 @@ final class AppKitAccessibilityTests: XCTestCase {
     func testAuthoredIdentityWordsAndHeadingReachTheNativeElement() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var label = HostPatch(id: .manual("heading"), type: .text)
+        var label = HostPatch(id: .named("heading"), type: .text)
         label.properties = [
             .text: .string("Visible title"),
             .accessibilityIdentifier: .string("semantics.heading"),
@@ -25,7 +25,7 @@ final class AppKitAccessibilityTests: XCTestCase {
 
         renderer.applyForTesting(tree(label))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("heading")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("heading")))
         XCTAssertEqual(native.accessibilityIdentifier(), "semantics.heading")
         XCTAssertEqual(native.accessibilityLabel(), "Accessible title")
         XCTAssertEqual(native.accessibilityHelp(), "Opens the section")
@@ -45,7 +45,7 @@ final class AppKitAccessibilityTests: XCTestCase {
         let originalElement = untouched.isAccessibilityElement()
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var box = HostPatch(id: .manual("box"), type: .rectangle)
+        var box = HostPatch(id: .named("box"), type: .rectangle)
         box.properties = [
             .accessibilityIdentifier: .string("decoration"),
             .accessibilityLabel: .string("Temporary"),
@@ -54,9 +54,9 @@ final class AppKitAccessibilityTests: XCTestCase {
             .accessibilityPresence: AccessibilityPresence.element.propValue,
         ]
         renderer.applyForTesting(tree(box))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("box")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
 
-        var cleared = HostPatch(id: .manual("box"), type: .rectangle)
+        var cleared = HostPatch(id: .named("box"), type: .rectangle)
         cleared.clearedProperties = [
             .accessibilityIdentifier,
             .accessibilityLabel,
@@ -77,9 +77,9 @@ final class AppKitAccessibilityTests: XCTestCase {
     func testExplicitExclusionWinsOverWordsAndCanHideAWholeNativeSubtree() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var child = HostPatch(id: .manual("child"), type: .text)
+        var child = HostPatch(id: .named("child"), type: .text)
         child.properties[.text] = .string("Skipped child")
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.properties = [
             .accessibilityLabel: .string("Skipped panel"),
             .accessibilityPresence: AccessibilityPresence.hiddenWithContents.propValue,
@@ -88,7 +88,7 @@ final class AppKitAccessibilityTests: XCTestCase {
 
         renderer.applyForTesting(tree(stack))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
         XCTAssertFalse(native.isAccessibilityElement())
         XCTAssertEqual(native.accessibilityChildren()?.count, 0)
     }
@@ -99,24 +99,24 @@ final class AppKitAccessibilityTests: XCTestCase {
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
-        var caption = HostPatch(id: .manual("caption"), type: .text)
+        var caption = HostPatch(id: .named("caption"), type: .text)
         caption.properties[.text] = .string("Motion")
         caption.events = .replace([.tapped: 301])
-        var card = HostPatch(id: .manual("card"), type: .vStack)
+        var card = HostPatch(id: .named("card"), type: .vStack)
         card.properties[.accessibilityLabel] = .string("Motion sample")
         card.events = .replace([.tapped: 300])
         card.children = .arranged([caption])
 
         renderer.applyForTesting(tree(card))
 
-        let nativeCard = try XCTUnwrap(renderer.viewForTesting(id: .manual("card")))
-        let nativeCaption = try XCTUnwrap(renderer.viewForTesting(id: .manual("caption")))
+        let nativeCard = try XCTUnwrap(renderer.viewForTesting(id: .named("card")))
+        let nativeCaption = try XCTUnwrap(renderer.viewForTesting(id: .named("caption")))
         XCTAssertTrue(nativeCard.isAccessibilityElement())
         XCTAssertEqual(nativeCard.accessibilityRole(), .button)
         XCTAssertTrue(nativeCard.accessibilityPerformPress())
         XCTAssertTrue(nativeCaption.accessibilityPerformPress())
 
-        var plain = HostPatch(id: .manual("card"), type: .vStack)
+        var plain = HostPatch(id: .named("card"), type: .vStack)
         plain.events = .replace([:])
         renderer.applyForTesting(changedTree(plain))
 
@@ -128,25 +128,25 @@ final class AppKitAccessibilityTests: XCTestCase {
     func testAButtonIsAButtonToAssistiveTechnologyWithOrWithoutAuthoredWords() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var captioned = HostPatch(id: .manual("captioned"), type: .button)
+        var captioned = HostPatch(id: .named("captioned"), type: .button)
         captioned.properties = [
             .text: .string("Save"),
             .accessibilityIdentifier: .string("save"),
         ]
-        var described = HostPatch(id: .manual("described"), type: .button)
+        var described = HostPatch(id: .named("described"), type: .button)
         described.properties = [
             .icon: .string("favorite.png"),
             .accessibilityIdentifier: .string("semantics.described"),
             .accessibilityLabel: .string("Add to favorites"),
         ]
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([captioned, described])
 
         renderer.applyForTesting(tree(stack))
 
         // What assistive technology meets is what AppKit presents under the
         // stack - for a button, its cell - not whichever view the host made.
-        let stackView = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
+        let stackView = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
         let save = try XCTUnwrap(presented("save", under: stackView))
         XCTAssertEqual(save.role, .button)
         let favorite = try XCTUnwrap(presented("semantics.described", under: stackView))
@@ -159,14 +159,14 @@ final class AppKitAccessibilityTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         func described(_ identifier: String, _ type: NodeType, _ words: String) -> HostPatch {
-            var patch = HostPatch(id: .manual(identifier), type: type)
+            var patch = HostPatch(id: .named(identifier), type: type)
             patch.properties = [
                 .accessibilityIdentifier: .string(identifier),
                 .accessibilityLabel: .string(words),
             ]
             return patch
         }
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([
             described("picker.size", .picker, "Size"),
             described("entry.name", .textField, "Name"),
@@ -175,7 +175,7 @@ final class AppKitAccessibilityTests: XCTestCase {
 
         renderer.applyForTesting(tree(stack))
 
-        let stackView = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
+        let stackView = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
         let expected: [(identifier: String, role: NSAccessibility.Role, words: String)] = [
             ("picker.size", .popUpButton, "Size"),
             ("entry.name", .textField, "Name"),
@@ -193,7 +193,7 @@ final class AppKitAccessibilityTests: XCTestCase {
     func testAPasswordFieldKeepsItsWordsWhenItsNativeFieldIsReplaced() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var entry = HostPatch(id: .manual("entry"), type: .textField)
+        var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties = [
             .text: .string(""),
             .accessibilityIdentifier: .string("entry.password"),
@@ -201,11 +201,11 @@ final class AppKitAccessibilityTests: XCTestCase {
         ]
         renderer.applyForTesting(tree(entry))
 
-        var secure = HostPatch(id: .manual("entry"), type: .textField)
+        var secure = HostPatch(id: .named("entry"), type: .textField)
         secure.properties[.isPassword] = .bool(true)
         renderer.applyForTesting(changedTree(secure))
 
-        let field = try XCTUnwrap(renderer.viewForTesting(id: .manual("entry")))
+        let field = try XCTUnwrap(renderer.viewForTesting(id: .named("entry")))
         let element = try XCTUnwrap(presented("entry.password", under: field))
         XCTAssertEqual(element.role, .textField)
         XCTAssertEqual(element.label, "Password")
@@ -215,23 +215,23 @@ final class AppKitAccessibilityTests: XCTestCase {
     func testAHiddenViewIsNoElementAndAnUnhiddenContainerIsOne() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var hidden = HostPatch(id: .manual("hidden"), type: .rectangle)
+        var hidden = HostPatch(id: .named("hidden"), type: .rectangle)
         hidden.properties = [
             .accessibilityLabel: .string("Decoration"),
             .accessibilityPresence: AccessibilityPresence.hidden.propValue,
         ]
-        var shown = HostPatch(id: .manual("shown"), type: .vStack)
+        var shown = HostPatch(id: .named("shown"), type: .vStack)
         shown.properties[.accessibilityPresence] = AccessibilityPresence.element.propValue
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([hidden, shown])
 
         renderer.applyForTesting(tree(stack))
 
         // Words would make the box an element; hiding it wins.
-        let hiddenView = try XCTUnwrap(renderer.viewForTesting(id: .manual("hidden")))
+        let hiddenView = try XCTUnwrap(renderer.viewForTesting(id: .named("hidden")))
         XCTAssertFalse(hiddenView.isAccessibilityElement())
         // A plain container is none by itself; saying it is not hidden brings it in.
-        let shownView = try XCTUnwrap(renderer.viewForTesting(id: .manual("shown")))
+        let shownView = try XCTUnwrap(renderer.viewForTesting(id: .named("shown")))
         XCTAssertTrue(shownView.isAccessibilityElement())
     }
 

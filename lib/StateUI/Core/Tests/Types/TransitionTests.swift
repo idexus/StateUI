@@ -83,8 +83,8 @@ final class TransitionTests: XCTestCase {
             Text("stands").id("stands")
         }.node)
 
-        let comes = try XCTUnwrap(patch.subtree.first { $0.id == .manual("comes") })
-        let stands = try XCTUnwrap(patch.subtree.first { $0.id == .manual("stands") })
+        let comes = try XCTUnwrap(patch.subtree.first { $0.id == .named("comes") })
+        let stands = try XCTUnwrap(patch.subtree.first { $0.id == .named("stands") })
         XCTAssertEqual(comes.properties[.transition].flatMap(Transition.init(propValue:))?.host.enter, transition.host.enter)
         XCTAssertNil(stands.properties[.transition])
     }

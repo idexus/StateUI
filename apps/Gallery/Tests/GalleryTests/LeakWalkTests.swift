@@ -36,7 +36,7 @@ final class LeakWalkTests: XCTestCase {
             XCTAssertFalse(base.held.holdsClock, "\(group.route) never came to rest")
 
             for sample in group.samples {
-                let said = Said.shared.everySaid.count
+                let said = SaidOnce.shared.everySaid.count
                 try walk.tap(handle("row", sample.title))
                 await walk.settle()
                 if walk.alive.elements <= base.elements { unopened.append("\(group.route)/\(sample.id)") }
@@ -45,7 +45,7 @@ final class LeakWalkTests: XCTestCase {
                 visited += 1
                 let after = walk.alive
                 if after != base { outlived.append("\(group.route)/\(sample.id): \(base) -> \(after)") }
-                let heard = Said.shared.everySaid.dropFirst(said)
+                let heard = SaidOnce.shared.everySaid.dropFirst(said)
                 if !heard.isEmpty { complained.append("\(group.route)/\(sample.id): \(heard.joined(separator: " / "))") }
             }
         }
@@ -147,8 +147,8 @@ private final class Walk: HostPresenter {
 /// A native half with nothing behind it, counted while it stands.
 @MainActor
 private final class WalkedHalf: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     private unowned let walk: Walk
     let presentsView = true

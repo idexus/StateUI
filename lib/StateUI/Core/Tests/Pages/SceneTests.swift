@@ -295,7 +295,7 @@ final class SceneTests: XCTestCase {
     private var application: ApplicationSession { StandardEnvironment.application }
 
     /// The scene of number `id`.
-    private func scene(_ id: String) throws -> SceneRecord {
+    private func scene(_ id: String) throws -> OpenScene {
         try XCTUnwrap(OpenScenes.shared.list.first { $0.id == id })
     }
 
@@ -441,8 +441,8 @@ final class SceneTests: XCTestCase {
 
         XCTAssertEqual(again, .alreadyOpen)
         XCTAssertEqual(OpenScenes.shared.list.map(\.id), ["1", "2"])
-        XCTAssertEqual(try scene("1").windows.map(\.key), [OwnKey.window(kind: nil, serial: 1), OwnKey.window(kind: "fonts", serial: 2), OwnKey.window(kind: "note", serial: 3)])
-        XCTAssertEqual(try scene("2").windows.map(\.key), [OwnKey.window(kind: "about", serial: 1)])
+        XCTAssertEqual(try scene("1").windows.map(\.key), [StructuralKey.window(kind: nil, serial: 1), StructuralKey.window(kind: "fonts", serial: 2), StructuralKey.window(kind: "note", serial: 3)])
+        XCTAssertEqual(try scene("2").windows.map(\.key), [StructuralKey.window(kind: "about", serial: 1)])
     }
 
     // MARK: - What the application opens
@@ -467,7 +467,7 @@ final class SceneTests: XCTestCase {
         XCTAssertEqual(documentAgain, .alreadyOpen)
         XCTAssertEqual(
             try scene("1").windows.map(\.key),
-            [OwnKey.window(kind: nil, serial: 1), OwnKey.window(kind: "fonts", serial: 2), OwnKey.window(kind: "document", serial: 3), OwnKey.window(kind: "document", serial: 4), OwnKey.window(kind: "note", serial: 5), OwnKey.window(kind: "note", serial: 6), OwnKey.window(kind: nil, serial: 7)])
+            [StructuralKey.window(kind: nil, serial: 1), StructuralKey.window(kind: "fonts", serial: 2), StructuralKey.window(kind: "document", serial: 3), StructuralKey.window(kind: "document", serial: 4), StructuralKey.window(kind: "note", serial: 5), StructuralKey.window(kind: "note", serial: 6), StructuralKey.window(kind: nil, serial: 7)])
     }
 
     /// What cannot open is said BY NAME: a kind no scene declares, a kind of a name the scene declares for another
@@ -523,7 +523,7 @@ final class SceneTests: XCTestCase {
         try await application.closeWindow(.fonts)
         XCTAssertEqual(OpenScenes.shared.list.map(\.id), ["1"], "a window left: the scene stands")
 
-        try await scene("1").windowSession(OwnKey.window(kind: nil, serial: 1)).close()
+        try await scene("1").windowSession(StructuralKey.window(kind: nil, serial: 1)).close()
         XCTAssertTrue(OpenScenes.shared.list.isEmpty)
 
         try await application.openWindow()
@@ -539,7 +539,7 @@ final class SceneTests: XCTestCase {
         try await application.openWindow(.fonts)
 
         let ending = try scene("1")
-        let fonts = ending.windowSession(OwnKey.window(kind: "fonts", serial: 2))
+        let fonts = ending.windowSession(StructuralKey.window(kind: "fonts", serial: 2))
         try await ending.session.close()
 
         XCTAssertTrue(OpenScenes.shared.list.isEmpty)
@@ -561,8 +561,8 @@ final class SceneTests: XCTestCase {
         let first = try scene("1")
         XCTAssertEqual(application.scenes.map(\.id), ["1", "2"])
         XCTAssertTrue(application.scenes.first === first.session)
-        XCTAssertEqual(first.session.windows.map(\.key), [OwnKey.window(kind: nil, serial: 1), OwnKey.window(kind: nil, serial: 2)])
-        XCTAssertTrue(first.session.windows.last === first.windowSession(OwnKey.window(kind: nil, serial: 2)))
+        XCTAssertEqual(first.session.windows.map(\.key), [StructuralKey.window(kind: nil, serial: 1), StructuralKey.window(kind: nil, serial: 2)])
+        XCTAssertTrue(first.session.windows.last === first.windowSession(StructuralKey.window(kind: nil, serial: 2)))
 
         let ending = try scene("2").session
         try await ending.close()
@@ -577,12 +577,12 @@ final class SceneTests: XCTestCase {
     func testAViewShowingTheListsIsBuiltAgainAsTheyMove() async throws {
         start(ListingApp())
         let renders = Renders()
-        XCTAssertEqual(texts(in: renders.render(tree())), ["1 scenes", OwnKey.window(kind: nil, serial: 1)])
+        XCTAssertEqual(texts(in: renders.render(tree())), ["1 scenes", StructuralKey.window(kind: nil, serial: 1)])
 
         try await application.openWindow()
         let opened = renders.render(tree(), changed: Renderer.shared.pendingChanges)
         let standing = try XCTUnwrap(opened.at(.scene("1"), .window(1)))
-        XCTAssertEqual(texts(in: standing), [OwnKey.window(kind: nil, serial: 1) + ", " + OwnKey.window(kind: nil, serial: 2)], "the label that changed, in the window that stood")
+        XCTAssertEqual(texts(in: standing), [StructuralKey.window(kind: nil, serial: 1) + ", " + StructuralKey.window(kind: nil, serial: 2)], "the label that changed, in the window that stood")
 
         try await application.openWindow(.about)
         let another = renders.render(tree(), changed: Renderer.shared.pendingChanges)
@@ -617,7 +617,7 @@ final class SceneTests: XCTestCase {
     func testAWindowsPhaseFollowsItsPlatformWindow() throws {
         let renders = Renders()
         let window = try XCTUnwrap(renders.render(tree()).children.first?.children.first)
-        let session = try scene("1").windowSession(OwnKey.window(kind: nil, serial: 1))
+        let session = try scene("1").windowSession(StructuralKey.window(kind: nil, serial: 1))
 
         XCTAssertEqual(session.phase, .background, "before the platform made it")
 
@@ -637,10 +637,10 @@ final class SceneTests: XCTestCase {
         try await application.openWindow(.fonts)
 
         let studio = try scene("1")
-        try await studio.windowSession(OwnKey.window(kind: "fonts", serial: 2)).close()
-        XCTAssertEqual(studio.windows.map(\.key), [OwnKey.window(kind: nil, serial: 1)])
+        try await studio.windowSession(StructuralKey.window(kind: "fonts", serial: 2)).close()
+        XCTAssertEqual(studio.windows.map(\.key), [StructuralKey.window(kind: nil, serial: 1)])
 
-        let again = await refusal { try await studio.windowSession(OwnKey.window(kind: "fonts", serial: 2)).close() }
+        let again = await refusal { try await studio.windowSession(StructuralKey.window(kind: "fonts", serial: 2)).close() }
         XCTAssertEqual(again, .notOpen)
     }
 
@@ -650,10 +650,10 @@ final class SceneTests: XCTestCase {
         Renders().render(tree())
         try await application.openWindow(.fonts)
         let studio = try scene("1")
-        let fonts = studio.windowSession(OwnKey.window(kind: "fonts", serial: 2))
+        let fonts = studio.windowSession(StructuralKey.window(kind: "fonts", serial: 2))
 
         XCTAssertEqual(try fonts.address.scene, Name("1"))
-        XCTAssertEqual(try fonts.address.window, Name(OwnKey.window(kind: "fonts", serial: 2)))
+        XCTAssertEqual(try fonts.address.window, Name(StructuralKey.window(kind: "fonts", serial: 2)))
         XCTAssertEqual(try WindowSession().address.window, Name(""))
 
         try await fonts.close()
@@ -673,8 +673,8 @@ final class SceneTests: XCTestCase {
         renders.render(tree(), changed: Renderer.shared.pendingChanges)
 
         let windows = WindowsRead.sessions.map { (try? $0.address.window) ?? Name("none") }
-        XCTAssertTrue(windows.contains(Name(OwnKey.window(kind: nil, serial: 1))), "\(windows)")
-        XCTAssertTrue(windows.contains(Name(OwnKey.window(kind: "fonts", serial: 1))), "\(windows)")
+        XCTAssertTrue(windows.contains(Name(StructuralKey.window(kind: nil, serial: 1))), "\(windows)")
+        XCTAssertTrue(windows.contains(Name(StructuralKey.window(kind: "fonts", serial: 1))), "\(windows)")
         XCTAssertFalse(windows.contains(Name("")), "no page reads the window the user is in: \(windows)")
     }
 
@@ -687,14 +687,14 @@ final class SceneTests: XCTestCase {
         try await application.openWindow(.fonts)
         renders.render(tree(), changed: Renderer.shared.pendingChanges)
 
-        let open = studio.windowSession(OwnKey.window(kind: "fonts", serial: 2))
+        let open = studio.windowSession(StructuralKey.window(kind: "fonts", serial: 2))
         renders.render(tree())
-        XCTAssertTrue(studio.windowSession(OwnKey.window(kind: "fonts", serial: 2)) === open)
+        XCTAssertTrue(studio.windowSession(StructuralKey.window(kind: "fonts", serial: 2)) === open)
 
         try await application.closeWindow(.fonts)
         renders.render(tree(), changed: Renderer.shared.pendingChanges)
 
-        XCTAssertFalse(studio.windowSession(OwnKey.window(kind: "fonts", serial: 2)) === open)
+        XCTAssertFalse(studio.windowSession(StructuralKey.window(kind: "fonts", serial: 2)) === open)
     }
 
     /// No application says what its session holds. One declared with a style sheet of its own compiles - a property
@@ -881,7 +881,7 @@ final class SceneTests: XCTestCase {
         start(Alone())
         let renders = Renders()
         renders.render(tree())
-        weak var ended: SceneRecord?
+        weak var ended: OpenScene?
         let window: WindowSession
         do {
             let record = try scene("1")
@@ -911,7 +911,7 @@ final class SceneTests: XCTestCase {
         XCTAssertNil(opened)
         XCTAssertNil(closed)
         XCTAssertEqual(again, .notOpen)
-        XCTAssertEqual(try scene("1").windows.map(\.key), [OwnKey.window(kind: nil, serial: 1)])
+        XCTAssertEqual(try scene("1").windows.map(\.key), [StructuralKey.window(kind: nil, serial: 1)])
     }
 
     /// Whether a window hides while another scene is in front, and whether it floats on top, rides it.
@@ -937,13 +937,13 @@ final class SceneTests: XCTestCase {
         let closed = try XCTUnwrap(first.children[0].events?[.windowClosed])
 
         XCTAssertTrue(renders.fire(try XCTUnwrap(button("fonts", in: first))))
-        XCTAssertEqual(try scene("1").windows.map(\.key), [OwnKey.window(kind: nil, serial: 1), OwnKey.window(kind: "fonts", serial: 2)])
+        XCTAssertEqual(try scene("1").windows.map(\.key), [StructuralKey.window(kind: nil, serial: 1), StructuralKey.window(kind: "fonts", serial: 2)])
 
-        XCTAssertTrue(renders.fire(closed, with: [.string(OwnKey.window(kind: "fonts", serial: 2))]))
-        XCTAssertTrue(renders.fire(closed, with: [.string(OwnKey.window(kind: "fonts", serial: 2))]))
-        XCTAssertEqual(try scene("1").windows.map(\.key), [OwnKey.window(kind: nil, serial: 1)])
+        XCTAssertTrue(renders.fire(closed, with: [.string(StructuralKey.window(kind: "fonts", serial: 2))]))
+        XCTAssertTrue(renders.fire(closed, with: [.string(StructuralKey.window(kind: "fonts", serial: 2))]))
+        XCTAssertEqual(try scene("1").windows.map(\.key), [StructuralKey.window(kind: nil, serial: 1)])
 
-        XCTAssertTrue(renders.fire(closed, with: [.string(OwnKey.window(kind: nil, serial: 1))]))
+        XCTAssertTrue(renders.fire(closed, with: [.string(StructuralKey.window(kind: nil, serial: 1))]))
         XCTAssertTrue(OpenScenes.shared.list.isEmpty)
     }
 
@@ -1083,9 +1083,9 @@ final class SceneTests: XCTestCase {
         try await application.openWindow(.fonts)
         try await application.openWindow(.about)
 
-        try scene("1").windowSession(OwnKey.window(kind: nil, serial: 1)).title = "Studio"
-        try scene("1").windowSession(OwnKey.window(kind: "fonts", serial: 2)).title = "Fonts"
-        try scene("2").windowSession(OwnKey.window(kind: "about", serial: 1)).title = "About"
+        try scene("1").windowSession(StructuralKey.window(kind: nil, serial: 1)).title = "Studio"
+        try scene("1").windowSession(StructuralKey.window(kind: "fonts", serial: 2)).title = "Fonts"
+        try scene("2").windowSession(StructuralKey.window(kind: "about", serial: 1)).title = "About"
 
         let differ = Differ()
 

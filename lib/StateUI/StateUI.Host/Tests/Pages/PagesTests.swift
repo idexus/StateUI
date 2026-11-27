@@ -13,7 +13,7 @@ final class PagesTests: XCTestCase {
         _ id: String, _ type: NodeType, _ properties: [Prop: HostValue] = [:], events: [Event: Int32] = [:],
         children: [HostPatch] = []
     ) -> HostPatch {
-        var patch = HostPatch(id: .manual(id), type: type)
+        var patch = HostPatch(id: .named(id), type: type)
         patch.properties = properties
         patch.events = .replace(events)
         patch.children = .arranged(children)
@@ -28,7 +28,7 @@ final class PagesTests: XCTestCase {
         ])
         runtime.tree.apply(node("window", .window, children: [stack]), complete: true)
 
-        XCTAssertEqual(try XCTUnwrap(runtime.tree.root).pages.map(\.id), [.manual("root"), .manual("pushed")])
+        XCTAssertEqual(try XCTUnwrap(runtime.tree.root).pages.map(\.id), [.named("root"), .named("pushed")])
     }
 
     /// The bars' scroll edge is the nearest declared on the visible page's path - a stack inside tabs saying its own over the
@@ -39,11 +39,11 @@ final class PagesTests: XCTestCase {
         let tabs = node("tabs", .tabView, [.barScrollEdge: ScrollEdge.hard.propValue], children: [inner, node("b", .page)])
         runtime.tree.apply(node("window", .window, children: [tabs]), complete: true)
         let window = try XCTUnwrap(runtime.tree.root)
-        let arrangement = try XCTUnwrap(window.first(id: .manual("tabs")))
+        let arrangement = try XCTUnwrap(window.first(id: .named("tabs")))
 
         XCTAssertEqual(WindowChrome(window: window, arrangement: arrangement).barScrollEdge, ScrollEdge.none, "the stack's own")
         XCTAssertEqual(WindowChrome(window: window, arrangement: nil).barScrollEdge, .automatic, "none declared")
-        XCTAssertEqual(try XCTUnwrap(window.first(id: .manual("b"))).barScrollEdge, .hard, "the tabs' on the other page")
+        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("b"))).barScrollEdge, .hard, "the tabs' on the other page")
     }
 
     /// A sheet has no bar of its own: a stack on its visible path brings one, where its top page keeps it.
@@ -58,7 +58,7 @@ final class PagesTests: XCTestCase {
             ]),
         ]), complete: true)
         let root = try XCTUnwrap(runtime.tree.root)
-        func brings(_ id: String) throws -> Bool { try XCTUnwrap(root.first(id: .manual(id))).bringsABar }
+        func brings(_ id: String) throws -> Bool { try XCTUnwrap(root.first(id: .named(id))).bringsABar }
 
         XCTAssertFalse(try brings("page"), "a page alone")
         XCTAssertTrue(try brings("stack"))
@@ -79,7 +79,7 @@ final class PagesTests: XCTestCase {
             ])]),
         ]), complete: true)
         let root = try XCTUnwrap(runtime.tree.root)
-        func element(_ id: String) throws -> MountedElement { try XCTUnwrap(root.first(id: .manual(id))) }
+        func element(_ id: String) throws -> MountedElement { try XCTUnwrap(root.first(id: .named(id))) }
 
         XCTAssertFalse(try element("page").offersClose, "no bar, no button")
         XCTAssertTrue(try element("stack").offersClose)
@@ -159,16 +159,16 @@ final class PagesTests: XCTestCase {
             ]),
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let stands = { (id: String) in root.first(id: .manual(id))?.tabsStandInWindow }
+        let stands = { (id: String) in root.first(id: .named(id))?.tabsStandInWindow }
 
         XCTAssertEqual(stands("detail"), true, "down a split view's detail and a stack")
-        XCTAssertTrue(root.first(id: .manual("split"))?.visibleTabView === root.first(id: .manual("detail")))
+        XCTAssertTrue(root.first(id: .named("split"))?.visibleTabView === root.first(id: .named("detail")))
         XCTAssertEqual(stands("sidebar"), false, "a sidebar keeps its own row")
         XCTAssertEqual(stands("inner"), false, "a tab of another keeps its own row")
         XCTAssertEqual(stands("sheet"), false, "a sheet keeps its own row")
 
         let bare = self.runtime(node("window", .window, children: [tabs("root")])) { _ in }
-        XCTAssertEqual(bare.tree.root?.first(id: .manual("root"))?.tabsStandInWindow, true, "the window's page")
+        XCTAssertEqual(bare.tree.root?.first(id: .named("root"))?.tabsStandInWindow, true, "the window's page")
     }
 
     /// Every tabbed view an arrangement of pages shows - through its pages and the arrangements in them - is what the
@@ -183,10 +183,10 @@ final class PagesTests: XCTestCase {
                 ])]),
             ]),
         ])) { _ in }
-        let split = try XCTUnwrap(runtime.tree.root?.first(id: .manual("split")))
+        let split = try XCTUnwrap(runtime.tree.root?.first(id: .named("split")))
 
-        XCTAssertEqual(split.tabViewsShown.map(\.id), [.manual("sidebar"), .manual("detail"), .manual("inner")])
-        XCTAssertEqual(try XCTUnwrap(split.first(id: .manual("sheet"))).tabViewsShown.map(\.id), [.manual("sheet")])
+        XCTAssertEqual(split.tabViewsShown.map(\.id), [.named("sidebar"), .named("detail"), .named("inner")])
+        XCTAssertEqual(try XCTUnwrap(split.first(id: .named("sheet"))).tabViewsShown.map(\.id), [.named("sheet")])
     }
 
     /// A page's bar says its title; a sidebar's page that says none - itself, or the root of a stack there - shows the
@@ -200,7 +200,7 @@ final class PagesTests: XCTestCase {
             ]),
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let title = { (id: String) in root.first(id: .manual(id))?.barTitle(applicationName: "Notes") }
+        let title = { (id: String) in root.first(id: .named(id))?.barTitle(applicationName: "Notes") }
 
         XCTAssertEqual(title("sidebar"), "Notes", "an untitled sidebar")
         XCTAssertEqual(title("detail"), "", "an untitled detail")
@@ -208,7 +208,7 @@ final class PagesTests: XCTestCase {
         let named = self.runtime(node("window", .window, children: [
             node("split", .splitView, children: [node("sidebar", .page, titled), node("detail", .page)]),
         ])) { _ in }
-        XCTAssertEqual(named.tree.root?.first(id: .manual("sidebar"))?.barTitle(applicationName: "Notes"), "Folders")
+        XCTAssertEqual(named.tree.root?.first(id: .named("sidebar"))?.barTitle(applicationName: "Notes"), "Folders")
     }
 
     /// A stack shows its bar over a page that keeps one, and over tabs only where the chosen tab stands in no stack of
@@ -222,7 +222,7 @@ final class PagesTests: XCTestCase {
             node("stacks", .tabView, children: [node("inner", .navigationStack, children: [node("top", .page)])]),
         ])])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let shows = { (id: String) in root.first(id: .manual(id))?.showsTheStacksBar }
+        let shows = { (id: String) in root.first(id: .named(id))?.showsTheStacksBar }
 
         XCTAssertEqual(shows("page"), true)
         XCTAssertEqual(shows("bare"), false, "a page hiding its bar")
@@ -256,7 +256,7 @@ final class PagesTests: XCTestCase {
         ])]), complete: true)
         _ = WindowPresentation().show(try XCTUnwrap(runtime.tree.root), in: runtime.lifecycle)
 
-        let tabs = try XCTUnwrap(runtime.tree.root?.first(id: .manual("tabs")))
+        let tabs = try XCTUnwrap(runtime.tree.root?.first(id: .named("tabs")))
         runtime.tabChosen(tabs, from: 0, to: 1)
 
         XCTAssertFalse(runtime.pump.handlers.hasQueued, "the pages' phases wait for a turn nothing takes")
@@ -273,7 +273,7 @@ final class PagesTests: XCTestCase {
         let presented = Presented()
         runtime.presenter = presented
 
-        runtime.tabChosen(try XCTUnwrap(runtime.tree.root?.first(id: .manual("tabs"))), from: 0, to: 1)
+        runtime.tabChosen(try XCTUnwrap(runtime.tree.root?.first(id: .named("tabs"))), from: 0, to: 1)
 
         XCTAssertEqual(presented.chrome, [true])
     }
@@ -428,7 +428,7 @@ final class PagesTests: XCTestCase {
         defer { runtime.core.setLocaleInfo(english) }
 
         runtime.core.setLocaleInfo(polish)
-        let chrome = WindowChrome(window: root, arrangement: root.first(id: .manual("stack")))
+        let chrome = WindowChrome(window: root, arrangement: root.first(id: .named("stack")))
 
         XCTAssertEqual(chrome.back?.1, "Wstecz")
     }
@@ -442,7 +442,7 @@ final class PagesTests: XCTestCase {
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
 
-        let chrome = WindowChrome(window: root, arrangement: root.first(id: .manual("stack")))
+        let chrome = WindowChrome(window: root, arrangement: root.first(id: .named("stack")))
         XCTAssertEqual(chrome.title, "Home", "the window's name")
         XCTAssertFalse(chrome.showsTitle)
         XCTAssertTrue(WindowChrome.pageValues.contains(.showsTitle), "the chrome follows it")
@@ -463,12 +463,12 @@ final class PagesTests: XCTestCase {
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
 
-        let chrome = WindowChrome(window: root, arrangement: root.first(id: .manual("stack")))
+        let chrome = WindowChrome(window: root, arrangement: root.first(id: .named("stack")))
         XCTAssertEqual(chrome.title, "Detail")
         XCTAssertEqual(chrome.back?.title, "Home")
-        XCTAssertEqual(chrome.actions.primary.map(\.id), [.manual("first"), .manual("next")])
-        XCTAssertEqual(chrome.actions.overflowSections.map { $0.map(\.id) }, [[.manual("more")]])
-        XCTAssertEqual(chrome.center?.id, .manual("words"), "the page's title view")
+        XCTAssertEqual(chrome.actions.primary.map(\.id), [.named("first"), .named("next")])
+        XCTAssertEqual(chrome.actions.overflowSections.map { $0.map(\.id) }, [[.named("more")]])
+        XCTAssertEqual(chrome.center?.id, .named("words"), "the page's title view")
         XCTAssertEqual(chrome.background, .string("stack"))
         XCTAssertNil(chrome.splitView)
         XCTAssertFalse(chrome.showsSidebarToggle)
@@ -485,8 +485,8 @@ final class PagesTests: XCTestCase {
             ])) { _ in }
             let root = try XCTUnwrap(runtime.tree.root)
 
-            let chrome = WindowChrome(window: root, arrangement: root.first(id: .manual("split")))
-            XCTAssertEqual(chrome.splitView?.id, .manual("split"), "\(said as Any)")
+            let chrome = WindowChrome(window: root, arrangement: root.first(id: .named("split")))
+            XCTAssertEqual(chrome.splitView?.id, .named("split"), "\(said as Any)")
             XCTAssertEqual(chrome.showsSidebarToggle, offered, "\(said as Any)")
             XCTAssertEqual(chrome.splitView?.offersSidebarToggle, offered, "a host drawing its own bars asks it alike")
         }
@@ -545,7 +545,7 @@ final class PagesTests: XCTestCase {
 
     /// The ids of what the page `id` shows: each group at the start, "|", at the end, "|", the overflow's sections.
     private func bar(_ id: String, in runtime: HostRuntime) -> String {
-        guard let actions = runtime.tree.root?.first(id: .manual(id))?.chromeActions else { return "none" }
+        guard let actions = runtime.tree.root?.first(id: .named(id))?.chromeActions else { return "none" }
         return said(actions)
     }
 
@@ -559,7 +559,7 @@ final class PagesTests: XCTestCase {
 
     /// An id as a test wrote it.
     private static func said(_ id: ElementID) -> String {
-        if case .manual(let words) = id { return words }
+        if case .named(let words) = id { return words }
         return "?"
     }
 
@@ -578,9 +578,9 @@ final class PagesTests: XCTestCase {
             ])) { _ in }
 
         XCTAssertEqual(bar("detail", in: runtime), "[compose] [filter]|[save add] [inspector home] [share]|")
-        let page = try XCTUnwrap(runtime.tree.root?.first(id: .manual("detail")))
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
         XCTAssertEqual(page.chromeActions.primary.map(\.id), [
-            .manual("save"), .manual("add"), .manual("inspector"), .manual("home"), .manual("share"),
+            .named("save"), .named("add"), .named("inspector"), .named("home"), .named("share"),
         ])
     }
 
@@ -594,7 +594,7 @@ final class PagesTests: XCTestCase {
                 toolbarGroup("foot", [toolbarAction("clear")], at: .start, bar: .bottom),
             ],
             stacked: [toolbarGroup("stacked", [toolbarAction("refresh")], bar: .bottom)])) { _ in }
-        let page = try XCTUnwrap(runtime.tree.root?.first(id: .manual("detail")))
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
 
         XCTAssertEqual(bar("detail", in: runtime), "|[save]|", "the top bar keeps its own")
         XCTAssertEqual(said(page.chromeBottomActions), "[clear]|[count] [refresh]|", "the foot's, by the same rules")
@@ -607,7 +607,7 @@ final class PagesTests: XCTestCase {
             toolbarGroup("status", [node("count", .toolbarLabel, [.text: .string("3 items")]), toolbarAction("save")]),
             toolbarGroup("more", [node("saved", .toolbarLabel, [.text: .string("Saved")])], at: .overflow),
         ])) { _ in }
-        let page = try XCTUnwrap(runtime.tree.root?.first(id: .manual("detail")))
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
 
         XCTAssertEqual(bar("detail", in: runtime), "|[count save]|[saved]")
         let entry = MenuEntry.entry(of: try XCTUnwrap(page.chromeActions.overflowSections.first?.first))
@@ -679,14 +679,14 @@ final class PagesTests: XCTestCase {
             self.pageWindow(split: [self.toolbarGroup("pin.group", [self.toolbarAction("pin")], part: part)])
         }
         let runtime = runtime(window(.sidebar)) { _ in }
-        let pin = try XCTUnwrap(runtime.tree.root?.first(id: .manual("pin")))
+        let pin = try XCTUnwrap(runtime.tree.root?.first(id: .named("pin")))
         XCTAssertEqual(bar("menu", in: runtime), "|[pin]|")
         XCTAssertEqual(bar("detail", in: runtime), "||")
 
         runtime.tree.apply(window(.detail), complete: false)
         XCTAssertEqual(bar("menu", in: runtime), "||")
         XCTAssertEqual(bar("detail", in: runtime), "|[pin]|")
-        XCTAssertTrue(runtime.tree.root?.first(id: .manual("pin")) === pin, "one element moving")
+        XCTAssertTrue(runtime.tree.root?.first(id: .named("pin")) === pin, "one element moving")
     }
 
     /// A window's one chrome shows both parts of its split view's bar: the sidebar's from the sidebar's page while the
@@ -701,7 +701,7 @@ final class PagesTests: XCTestCase {
         }
         let runtime = runtime(window(true)) { _ in }
         let chrome = {
-            WindowChrome(window: try XCTUnwrap(runtime.tree.root), arrangement: runtime.tree.root?.first(id: .manual("split")))
+            WindowChrome(window: try XCTUnwrap(runtime.tree.root), arrangement: runtime.tree.root?.first(id: .named("split")))
         }
         XCTAssertEqual(said(try chrome().sidebarActions), "|[folder] [add]|")
         XCTAssertEqual(said(try chrome().actions), "|[more]|")
@@ -749,23 +749,23 @@ final class PagesTests: XCTestCase {
     func testAPushedPagesActionsComeAndGoWithIt() throws {
         let runtime = runtime(stackWindow(pages: [("first", [toolbarAction("add")])])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let top = { WindowChrome(window: root, arrangement: root.first(id: .manual("stack"))).actions.primary.map(\.id) }
-        XCTAssertEqual(top(), [.manual("add")])
+        let top = { WindowChrome(window: root, arrangement: root.first(id: .named("stack"))).actions.primary.map(\.id) }
+        XCTAssertEqual(top(), [.named("add")])
 
         runtime.tree.apply(stackWindow(pages: [
             ("first", [toolbarAction("add")]), ("second", [toolbarAction("share")]),
         ]), complete: false)
-        XCTAssertEqual(top(), [.manual("share")], "the pushed page's own alone")
+        XCTAssertEqual(top(), [.named("share")], "the pushed page's own alone")
 
         runtime.tree.apply(stackWindow(pages: [("first", [toolbarAction("add")])]), complete: false)
-        XCTAssertEqual(top(), [.manual("add")], "as it was before the push")
-        XCTAssertNil(root.first(id: .manual("share")), "the popped page's action left the tree")
+        XCTAssertEqual(top(), [.named("add")], "as it was before the push")
+        XCTAssertNil(root.first(id: .named("share")), "the popped page's action left the tree")
     }
 
     /// An action changed, added or removed and a group taken away are composed again from what stands.
     func testAChangedAddedOrRemovedActionIsComposedAgain() throws {
         let runtime = runtime(stackWindow(pages: [("page", [toolbarAction("add", "Add")])])) { _ in }
-        let page = try XCTUnwrap(runtime.tree.root?.first(id: .manual("page")))
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("page")))
         let words = { page.chromeActions.primary.map { $0.value(.text)?.string ?? "" } }
         XCTAssertEqual(words(), ["Add"])
 
@@ -791,19 +791,19 @@ final class PagesTests: XCTestCase {
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
 
-        var window = HostPatch(id: .manual("window"), type: .window)
-        var stack = HostPatch(id: .manual("stack"), type: .navigationStack)
-        var title = HostPatch(id: .manual("title"), type: .titleView)
-        var words = HostPatch(id: .manual("words"), type: .text)
+        var window = HostPatch(id: .named("window"), type: .window)
+        var stack = HostPatch(id: .named("stack"), type: .navigationStack)
+        var title = HostPatch(id: .named("title"), type: .titleView)
+        var words = HostPatch(id: .named("words"), type: .text)
         words.properties = [.text: .string("Start")]
         title.children = .changed([words])
         stack.children = .changed([title])
         window.children = .changed([stack])
         runtime.tree.apply(window, complete: false)
 
-        let page = try XCTUnwrap(root.first(id: .manual("page")))
+        let page = try XCTUnwrap(root.first(id: .named("page")))
         XCTAssertEqual(page.chromeTitleView?.value(.text)?.string, "Start")
-        XCTAssertEqual(try XCTUnwrap(root.first(id: .manual("stack"))).children.map(\.id), [.manual("page")])
+        XCTAssertEqual(try XCTUnwrap(root.first(id: .named("stack"))).children.map(\.id), [.named("page")])
     }
 
     /// Tabs: the chosen tab's page shows its own actions, and choosing another tab composes the chrome from it.
@@ -818,11 +818,11 @@ final class PagesTests: XCTestCase {
         }
         let runtime = runtime(tabs(0)) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let shown = { WindowChrome(window: root, arrangement: root.first(id: .manual("tabs"))).actions.primary.map(\.id) }
-        XCTAssertEqual(shown(), [.manual("first")])
+        let shown = { WindowChrome(window: root, arrangement: root.first(id: .named("tabs"))).actions.primary.map(\.id) }
+        XCTAssertEqual(shown(), [.named("first")])
 
         runtime.tree.apply(tabs(1), complete: false)
-        XCTAssertEqual(shown(), [.manual("second")])
+        XCTAssertEqual(shown(), [.named("second")])
     }
 
     /// A split view's sidebar stands on its flyout's material over the detail and on its own beside it; one it does
@@ -832,7 +832,7 @@ final class PagesTests: XCTestCase {
         let runtime = runtime(node("window", .window, children: [
             node("split", .splitView, [.sidebarOverlayBackground: flyout], children: [node("menu", .page), node("home", .page)]),
         ])) { _ in }
-        let split = try XCTUnwrap(runtime.tree.root?.first(id: .manual("split")))
+        let split = try XCTUnwrap(runtime.tree.root?.first(id: .named("split")))
 
         XCTAssertEqual(split.sidebarMaterial(over: true).paint, flyout)
         XCTAssertTrue(split.sidebarMaterial(over: false).isEmpty, "beside the detail, the platform's own")
@@ -852,7 +852,7 @@ final class PagesTests: XCTestCase {
             ]),
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let page = { (id: String) in try XCTUnwrap(root.first(id: .manual(id))) }
+        let page = { (id: String) in try XCTUnwrap(root.first(id: .named(id))) }
 
         XCTAssertEqual(try page("plain").pageBackground, .string("stack"), "the nearest arrangement's")
         XCTAssertEqual(try page("own").pageBackground, .string("own"), "its own first")
@@ -878,7 +878,7 @@ final class PagesTests: XCTestCase {
         }
         let runtime = runtime(window(violet)) { _ in }
         func element(_ id: String) throws -> MountedElement {
-            try XCTUnwrap(runtime.tree.root?.first(id: .manual(id)))
+            try XCTUnwrap(runtime.tree.root?.first(id: .named(id)))
         }
 
         XCTAssertEqual(try element("sheet").overlaidGround.paint, violet, "a sheet's page")
@@ -903,8 +903,8 @@ final class PagesTests: XCTestCase {
             node("own", .splitView, children: [node("c", .page), node("d", .page)]),
         ])) { _ in }
 
-        XCTAssertTrue(try XCTUnwrap(runtime.tree.root?.first(id: .manual("painted"))).paintsSidebar)
-        XCTAssertFalse(try XCTUnwrap(runtime.tree.root?.first(id: .manual("own"))).paintsSidebar)
+        XCTAssertTrue(try XCTUnwrap(runtime.tree.root?.first(id: .named("painted"))).paintsSidebar)
+        XCTAssertFalse(try XCTUnwrap(runtime.tree.root?.first(id: .named("own"))).paintsSidebar)
     }
 
     /// The title view declared innermost on a page's path stands in its title's place: the page's own, else the one
@@ -921,8 +921,8 @@ final class PagesTests: XCTestCase {
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
 
-        XCTAssertEqual(root.first(id: .manual("detail"))?.chromeTitleView?.id, .manual("own"))
-        XCTAssertEqual(root.first(id: .manual("home"))?.chromeTitleView?.id, .manual("shared"))
+        XCTAssertEqual(root.first(id: .named("detail"))?.chromeTitleView?.id, .named("own"))
+        XCTAssertEqual(root.first(id: .named("home"))?.chromeTitleView?.id, .named("shared"))
     }
 
     /// The bottom bar declared innermost on a page's path stands at its foot: the page's own, else its stack's - on
@@ -946,9 +946,9 @@ final class PagesTests: XCTestCase {
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
 
-        XCTAssertEqual(root.first(id: .manual("detail"))?.chromeBottomBar?.id, .manual("own"), "the page's own")
-        XCTAssertNil(root.first(id: .manual("home"))?.chromeBottomBar, "a page under the top")
-        XCTAssertNil(root.first(id: .manual("top"))?.chromeBottomBar, "the top of a tab not chosen")
+        XCTAssertEqual(root.first(id: .named("detail"))?.chromeBottomBar?.id, .named("own"), "the page's own")
+        XCTAssertNil(root.first(id: .named("home"))?.chromeBottomBar, "a page under the top")
+        XCTAssertNil(root.first(id: .named("top"))?.chromeBottomBar, "the top of a tab not chosen")
     }
 
     /// A split view shows both its pages, each with its own bottom bar - the sidebar's while it shows - and a stack in
@@ -966,13 +966,13 @@ final class PagesTests: XCTestCase {
             ])
         }
         let shown = try XCTUnwrap(runtime(tree(true)) { _ in }.tree.root)
-        XCTAssertEqual(shown.first(id: .manual("sidebar"))?.chromeBottomBar?.id, .manual("side"), "the sidebar's own")
-        XCTAssertEqual(shown.first(id: .manual("detail"))?.chromeBottomBar?.id, .manual("main"), "the detail's own")
-        XCTAssertNil(shown.first(id: .manual("under"))?.chromeBottomBar, "a page under the top")
+        XCTAssertEqual(shown.first(id: .named("sidebar"))?.chromeBottomBar?.id, .named("side"), "the sidebar's own")
+        XCTAssertEqual(shown.first(id: .named("detail"))?.chromeBottomBar?.id, .named("main"), "the detail's own")
+        XCTAssertNil(shown.first(id: .named("under"))?.chromeBottomBar, "a page under the top")
 
         let hidden = try XCTUnwrap(runtime(tree(false)) { _ in }.tree.root)
-        XCTAssertNil(hidden.first(id: .manual("sidebar"))?.chromeBottomBar, "a sidebar not shown")
-        XCTAssertEqual(hidden.first(id: .manual("detail"))?.chromeBottomBar?.id, .manual("main"))
+        XCTAssertNil(hidden.first(id: .named("sidebar"))?.chromeBottomBar, "a sidebar not shown")
+        XCTAssertEqual(hidden.first(id: .named("detail"))?.chromeBottomBar?.id, .named("main"))
     }
 
     /// The bar's look a path declares is its nearest arrangement's, one value at a time: a stack further in paints
@@ -994,19 +994,19 @@ final class PagesTests: XCTestCase {
             ]),
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let chrome = WindowChrome(window: root, arrangement: root.first(id: .manual("outer")))
+        let chrome = WindowChrome(window: root, arrangement: root.first(id: .named("outer")))
 
         XCTAssertEqual(chrome.title, "Detail", "the page still names the window")
         XCTAssertEqual(chrome.background, .string("stack"))
         XCTAssertEqual(chrome.foreground, .string("split"))
         XCTAssertEqual(chrome.toolbarStyle, .rounded, "the buttons' look is the window's page's")
 
-        let menu = try XCTUnwrap(root.first(id: .manual("menu")))
+        let menu = try XCTUnwrap(root.first(id: .named("menu")))
         XCTAssertEqual(menu.barColors.foreground, .string("split"), "the sidebar wears its split view's bar")
         XCTAssertNil(menu.barColors.background, "and nothing from around the split view")
         XCTAssertEqual(menu.toolbarStyle, .automatic, "nor the buttons' look")
 
-        let sheet = try XCTUnwrap(root.first(id: .manual("sheet")))
+        let sheet = try XCTUnwrap(root.first(id: .named("sheet")))
         XCTAssertEqual(sheet.barColors.background, .string("stack"), "a sheet wears the presenting view's look")
         XCTAssertEqual(sheet.barColors.foreground, .string("split"))
         XCTAssertEqual(sheet.toolbarStyle, .rounded, "its buttons' look too")
@@ -1025,11 +1025,11 @@ final class PagesTests: XCTestCase {
             ]),
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let chrome = WindowChrome(window: root, arrangement: root.first(id: .manual("split")))
+        let chrome = WindowChrome(window: root, arrangement: root.first(id: .named("split")))
 
         XCTAssertEqual(chrome.title, "Detail")
         XCTAssertEqual(chrome.titleArea?.icon, HostPicture(.string("mark.png")), "the sidebar's page names the application")
-        let menu = try XCTUnwrap(root.first(id: .manual("menu")))
+        let menu = try XCTUnwrap(root.first(id: .named("menu")))
         XCTAssertEqual(
             menu.titleArea(applicationName: "Notes"),
             WindowChrome.TitleArea(title: "Notes", icon: HostPicture(.string("mark.png"))),
@@ -1039,7 +1039,7 @@ final class PagesTests: XCTestCase {
             node("page", .page, [PageElementContract.title.token: .string("Page")]),
         ])) { _ in }
         let bareRoot = try XCTUnwrap(bare.tree.root)
-        let alone = WindowChrome(window: bareRoot, arrangement: bareRoot.first(id: .manual("page")))
+        let alone = WindowChrome(window: bareRoot, arrangement: bareRoot.first(id: .named("page")))
         XCTAssertNil(alone.titleArea, "no split view, no application named")
     }
 
@@ -1060,7 +1060,7 @@ final class PagesTests: XCTestCase {
             ]),
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let title = { (id: String) in WindowChrome(window: root, arrangement: root.first(id: .manual(id))).title }
+        let title = { (id: String) in WindowChrome(window: root, arrangement: root.first(id: .named(id))).title }
 
         XCTAssertEqual(title("stack"), "Items and Cards", "the page the tabs were pushed onto")
         XCTAssertEqual(title("alone"), "Tab", "the chosen tab, where nothing lies beneath")
@@ -1085,7 +1085,7 @@ final class PagesTests: XCTestCase {
             ]),
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let title = { (id: String) in WindowChrome(window: root, arrangement: root.first(id: .manual(id))).title }
+        let title = { (id: String) in WindowChrome(window: root, arrangement: root.first(id: .named(id))).title }
 
         XCTAssertEqual(title("stack"), "ItemsView", "the pushed tabs' own title")
         XCTAssertEqual(title("alone"), "Tab", "a window's own tabs: the chosen tab")
@@ -1152,8 +1152,8 @@ final class PagesTests: XCTestCase {
         let runtime = runtime(pathWindow(
             outer: [menuBar("window", [menu("file", "File", [menuItem("new", "New"), menuItem("close", "Close")])])],
             inner: [])) { _ in }
-        let file = try XCTUnwrap(runtime.tree.root?.first(id: .manual("file")))
-        let new = try XCTUnwrap(runtime.tree.root?.first(id: .manual("new")))
+        let file = try XCTUnwrap(runtime.tree.root?.first(id: .named("file")))
+        let new = try XCTUnwrap(runtime.tree.root?.first(id: .named("new")))
 
         let submenu = MenuEntry.entry(of: file)
         XCTAssertEqual(submenu.kind, .submenu)
@@ -1174,10 +1174,10 @@ final class PagesTests: XCTestCase {
                 menu("file", "Datei", [menuItem("export", "Export…")]),
                 menu("format", "Format", [menuItem("bold", "Bold")]),
             ])])) { _ in }
-        let page = try XCTUnwrap(runtime.tree.root?.first(id: .manual("detail")))
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
 
         XCTAssertEqual(said(page.chromeMenus.menus), "File[New;Close;-;Export…] Go[Back] Format[Bold]")
-        XCTAssertEqual(said(try XCTUnwrap(runtime.tree.root?.first(id: .manual("home"))).chromeMenus.menus),
+        XCTAssertEqual(said(try XCTUnwrap(runtime.tree.root?.first(id: .named("home"))).chromeMenus.menus),
                        "File[New;Close] Go[Back]", "a page declaring none shows the window's alone")
     }
 
@@ -1189,11 +1189,11 @@ final class PagesTests: XCTestCase {
                 menu("file", "File", [menuItem("new", "New"), menuItem("save", "Save", enabled: false)]),
             ])],
             inner: [menuBar("page", [menu("file", "File", [menuItem("save", "Save this page")])])])) { _ in }
-        let page = try XCTUnwrap(runtime.tree.root?.first(id: .manual("detail")))
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
 
         let menus = page.chromeMenus.menus
         XCTAssertEqual(said(menus), "File[New;Save this page]")
-        XCTAssertTrue(menus.first?.entries.last?.element === page.first(id: .manual("save")), "the page's own entry")
+        XCTAssertTrue(menus.first?.entries.last?.element === page.first(id: .named("save")), "the page's own entry")
     }
 
     /// A declaration's order moves its menus among the others and its section inside a menu it joins.
@@ -1204,7 +1204,7 @@ final class PagesTests: XCTestCase {
                 menu("file", "File", [menuItem("open", "Open")]),
                 menu("format", "Format", [menuItem("bold", "Bold")]),
             ], order: -1)])) { _ in }
-        let page = try XCTUnwrap(runtime.tree.root?.first(id: .manual("detail")))
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
 
         XCTAssertEqual(said(page.chromeMenus.menus), "Format[Bold] File[Open;-;New]",
                        "the page's menu before the window's, its section first in the menu it joins")
@@ -1252,12 +1252,12 @@ final class PagesTests: XCTestCase {
             node("items", .toolbarGroup, children: [node("save", .toolbarButton)]),
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let stack = try XCTUnwrap(root.first(id: .manual("stack")))
+        let stack = try XCTUnwrap(root.first(id: .named("stack")))
 
-        XCTAssertEqual(stack.children.map(\.id), [.manual("a"), .manual("b")])
-        XCTAssertEqual(stack.slots.map(\.id), [.manual("items")])
-        XCTAssertEqual(stack.visiblePage?.id, .manual("b"))
-        XCTAssertNotNil(root.first(id: .manual("save")))
+        XCTAssertEqual(stack.children.map(\.id), [.named("a"), .named("b")])
+        XCTAssertEqual(stack.slots.map(\.id), [.named("items")])
+        XCTAssertEqual(stack.visiblePage?.id, .named("b"))
+        XCTAssertNotNil(root.first(id: .named("save")))
     }
 
     /// A declaration furnishes the chrome and stands in no room: a page, a stack or any element it is declared on
@@ -1271,7 +1271,7 @@ final class PagesTests: XCTestCase {
             ])) { _ in }
             let declarer = try XCTUnwrap(runtime.tree.root)
 
-            XCTAssertEqual(declarer.arrangedChildren.map(\.id), [.manual("words")], "\(type)")
+            XCTAssertEqual(declarer.arrangedChildren.map(\.id), [.named("words")], "\(type)")
         }
     }
 
@@ -1284,7 +1284,7 @@ final class PagesTests: XCTestCase {
         _ = presentation.show(try XCTUnwrap(runtime.tree.root), in: runtime.lifecycle)
 
         guard case .pop(let main) = presentation.wayBack else { return XCTFail("the arrangement's stack") }
-        XCTAssertEqual(main.id, .manual("main"))
+        XCTAssertEqual(main.id, .named("main"))
     }
 
     /// A button presenting `page` in its sheet.
@@ -1296,8 +1296,8 @@ final class PagesTests: XCTestCase {
 /// A native half that says, as each tabbed view is applied, whether its tabs stand in the window.
 @MainActor
 private final class TabsReading: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     unowned let element: MountedElement
     let read: (String, Bool) -> Void
@@ -1309,7 +1309,7 @@ private final class TabsReading: NativeElement {
     }
 
     func applied(changed: Set<Prop>, wasDescribed: Bool) {
-        guard element.type == .tabView, case .manual(let id) = element.id else { return }
+        guard element.type == .tabView, case .named(let id) = element.id else { return }
         read(id, element.tabsStandInWindow)
     }
 

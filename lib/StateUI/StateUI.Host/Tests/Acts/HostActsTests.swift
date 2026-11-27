@@ -70,7 +70,7 @@ final class HostActsTests: XCTestCase {
         }
 
         let runtime = HostRuntime.still()
-        runtime.tree.apply(HostPatch(id: .manual("root"), type: .vStack), complete: true)
+        runtime.tree.apply(HostPatch(id: .named("root"), type: .vStack), complete: true)
         var said: [String] = []
         let gone = HostActCall(act: InteropWheelContract.shake.token, arguments: [.string("gone")], completion: nil)
         XCTAssertTrue(acts.perform(gone, in: runtime.tree, core: runtime.core, view: { _ in "wheel" }, log: { said.append($0) }))
@@ -84,7 +84,7 @@ final class HostActsTests: XCTestCase {
     /// fails with that rather than reach it; one whose control stands as it begins is handed the control.
     func testAQueuedAimedActBeginsOnlyWhereItsControlStillStands() async throws {
         let runtime = HostRuntime.still()
-        runtime.tree.apply(HostPatch(id: .manual("wheel"), type: .vStack), complete: true)
+        runtime.tree.apply(HostPatch(id: .named("wheel"), type: .vStack), complete: true)
         let acts = InteropActs<Wheel>()
         var spun = 0
         acts.add(InteropWheelContract.shake, control: { $0 }) { _ in spun += 1; return "spun" }
@@ -94,7 +94,7 @@ final class HostActsTests: XCTestCase {
         let call = HostActCall(act: InteropWheelContract.shake.token, arguments: [.string("wheel")], completion: nil)
 
         XCTAssertTrue(acts.perform(call, in: runtime.tree, core: runtime.core, view: { _ in wheel }, log: { said.append($0) }))
-        runtime.tree.apply(HostPatch(id: .manual("empty"), type: .vStack), complete: true)
+        runtime.tree.apply(HostPatch(id: .named("empty"), type: .vStack), complete: true)
         wheel = nil
         XCTAssertNil(dropped, "the queue holds no control the tree dropped")
         for _ in 0..<100 { await Task.yield() }
@@ -102,7 +102,7 @@ final class HostActsTests: XCTestCase {
         XCTAssertEqual(said.count, 1)
         XCTAssertTrue(said.first?.contains("left before") == true, "\(said)")
 
-        runtime.tree.apply(HostPatch(id: .manual("wheel"), type: .vStack), complete: true)
+        runtime.tree.apply(HostPatch(id: .named("wheel"), type: .vStack), complete: true)
         wheel = Wheel()
         XCTAssertTrue(acts.perform(call, in: runtime.tree, core: runtime.core, view: { _ in wheel }, log: { said.append($0) }))
         for _ in 0..<100 { await Task.yield() }

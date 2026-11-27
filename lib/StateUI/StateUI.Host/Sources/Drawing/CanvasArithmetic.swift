@@ -12,7 +12,7 @@ import StateUIFoundation
     /// the ellipse whole - as curves: a wedge from the middle, or closed across, or open.
     public static func arc(
         in rect: Rect, start: Double, end: Double, clockwise: Bool, closed: Bool, wedge: Bool
-    ) -> [HostCurveCommand] {
+    ) -> [HostArclessCommand] {
         guard start.isFinite, end.isFinite else { return [] }
         let middle = Point(x: rect.x + rect.width / 2, y: rect.y + rect.height / 2)
         let (radiusX, radiusY) = (abs(rect.width) / 2, abs(rect.height) / 2)
@@ -31,13 +31,13 @@ import StateUIFoundation
         // An arc of a whole turn begins where it ends: it runs as two halves.
         let halfway = (from + to) / 2
         let steps = whole ? [(from, halfway), (halfway, to)] : [(from, to)]
-        var curves: [HostCurveCommand] = wedge ? [.move(middle), .line(point(from))] : [.move(point(from))]
+        var commands: [HostArclessCommand] = wedge ? [.move(middle), .line(point(from))] : [.move(point(from))]
         for (a, b) in steps {
-            curves += HostPath.arc(
+            commands += HostPath.arc(
                 from: point(a), to: point(b), radiusX: radiusX, radiusY: radiusY, rotation: 0,
                 largeArc: abs(b - a) > .pi, sweep: clockwise)
         }
-        if closed || wedge { curves.append(.close) }
-        return curves
+        if closed || wedge { commands.append(.close) }
+        return commands
     }
 }

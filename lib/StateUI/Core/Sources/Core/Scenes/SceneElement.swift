@@ -9,7 +9,7 @@
 /// of its own, paired under its number.
 struct SceneElement: Element {
     /// Which scene.
-    let record: SceneRecord
+    let openScene: OpenScene
 
     /// What the application says a scene is.
     let scene: any Scene
@@ -18,35 +18,35 @@ struct SceneElement: Element {
         let authored = SceneElement.unwrapped(scene)
 
         var node = Node.composed(
-            self, type: typeKey(of: type(of: authored)), scene: record
-        ) { [record, scene] in
-            SceneElement.build(record, scene)
+            self, type: typeKey(of: type(of: authored)), scene: openScene
+        ) { [openScene, scene] in
+            SceneElement.build(openScene, scene)
         }
 
-        node.id = record.key
+        node.id = openScene.key
 
         // What the application offered its scenes, and the scene's own session.
         node.environments = SceneElement.offered(by: scene)
-            + [(key: ObjectIdentifier(SceneSession.self), object: record.session)]
+            + [(key: ObjectIdentifier(SceneSession.self), object: openScene.session)]
 
         return node
     }
 
     /// The scene's node: its windows, in the order they opened, and the reports the host makes about them.
-    static func build(_ record: SceneRecord, _ scene: any Scene) -> Node {
+    static func build(_ openScene: OpenScene, _ scene: any Scene) -> Node {
         let windows = scene.declaredWindows
 
         // Read here, so this scene is what builds again when a window of it opens or closes.
         var children: [Node] = []
-        for opened in record.windows {
-            guard let declaration = windows.declaration(of: opened.type) else { continue }
+        for opened in openScene.windows {
+            guard let declaration = windows.declaration(of: opened.kind) else { continue }
 
-            var window = window(declaration, opened: opened, record)
+            var window = window(declaration, opened: opened, openScene)
             window.id = opened.key
 
             // Written either way, so none of them is ever cleared off a window.
             // Design: docs/design/core/scenes.md#opening-windows
-            if let type = opened.type { window.write(WindowContract.windowKind, Name(type.name)) }
+            if let type = opened.kind { window.write(WindowContract.windowKind, Name(type.name)) }
             window.describe(WindowContract.windowValue, opened.text)
             window.write(WindowContract.hidesWhenInactive, declaration.hides)
             window.write(WindowContract.floatsOnTop, declaration.floats)
@@ -55,31 +55,31 @@ struct SceneElement: Element {
         }
 
         // A window that closed takes its session with it.
-        record.keepWindowSessions()
+        openScene.keepWindowSessions()
 
         var node = Node(contract: SceneContract.self, children: children)
 
         // The user closed a window of the scene - its key is the payload; the scene ends with its last.
         node.addHandler(SceneContract.windowClosed.token) {
             if let key = EventBuffer.current.value()?.string {
-                record.closed(key: key)
+                openScene.closed(key: key)
             }
         }
 
         // Where the scene stands, as the host sees it.
-        node.addHandler(SessionElementContract.activated.token) { record.session.phase = .active }
-        node.addHandler(SessionElementContract.deactivated.token) { record.session.phase = .inactive }
-        node.addHandler(SessionElementContract.stopped.token) { record.session.phase = .background }
+        node.addHandler(SessionElementContract.activated.token) { openScene.session.phase = .active }
+        node.addHandler(SessionElementContract.deactivated.token) { openScene.session.phase = .inactive }
+        node.addHandler(SessionElementContract.stopped.token) { openScene.session.phase = .background }
 
         return node
     }
 
     /// One window the scene has open, with what was offered it - and the scene's inspector, where it docks in it.
     /// Design: docs/design/views/inspector.md#where-it-docks
-    private static func window(_ declared: DeclaredWindows, opened: OpenedWindow, _ record: SceneRecord) -> Node {
+    private static func window(_ declared: DeclaredWindows, opened: OpenWindow, _ openScene: OpenScene) -> Node {
         var node = Node.window(
-            showing: { declared.page(opened, record) },
-            session: record.windowSession(opened.key), inspector: { Inspector.docked(in: record, window: opened.key) })
+            showing: { declared.page(opened, openScene) },
+            session: openScene.windowSession(opened.key), inspector: { Inspector.docked(in: openScene, window: opened.key) })
         node.environments.insert(contentsOf: declared.environments, at: 0)
         node.sayLanguage(of: declared.environments)
         return node

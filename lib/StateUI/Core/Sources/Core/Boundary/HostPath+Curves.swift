@@ -5,7 +5,7 @@
 import StateUIFoundation
 
 /// One command of a path drawn without arcs: what a toolkit with no SVG arc draws.
-@_spi(Host) public enum HostCurveCommand: Equatable, Sendable {
+@_spi(Host) public enum HostArclessCommand: Equatable, Sendable {
     /// Moves the current point without drawing.
     case move(Point)
     /// Draws a straight segment to the point.
@@ -39,7 +39,7 @@ import StateUIFoundation
     }
 }
 
-extension HostCurveCommand.Kind {
+extension HostArclessCommand.Kind {
     /// How many numbers - two a point - follow the kind.
     public var coordinates: Int {
         switch self {
@@ -54,8 +54,8 @@ extension HostCurveCommand.Kind {
 extension HostPath {
     /// The path with every elliptical arc drawn as cubic Bézier segments, and every other command as it is.
     /// Design: docs/design/views/controls.md#canvas-and-path
-    public var arcsAsCubics: [HostCurveCommand] {
-        var drawn: [HostCurveCommand] = []
+    public var arcsAsCubics: [HostArclessCommand] {
+        var drawn: [HostArclessCommand] = []
         var current = Point(x: 0, y: 0)
         var start = Point(x: 0, y: 0)
 
@@ -92,7 +92,7 @@ extension HostPath {
     public static func arc(
         from start: Point, to end: Point, radiusX: Double, radiusY: Double, rotation: Double,
         largeArc: Bool, sweep: Bool
-    ) -> [HostCurveCommand] {
+    ) -> [HostArclessCommand] {
         guard start != end, radiusX != 0, radiusY != 0 else { return [.line(end)] }
 
         let angle = rotation * .pi / 180
@@ -154,7 +154,7 @@ extension HostPath {
         let step = delta / Double(count)
         let reachOut = 4 / 3 * tan(step / 4)
         guard delta.isFinite, center.x.isFinite, center.y.isFinite else { return [.line(end)] }
-        var segments: [HostCurveCommand] = []
+        var segments: [HostArclessCommand] = []
         for index in 0..<count {
             let to = from + step
             let a = point(from)

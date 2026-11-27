@@ -61,8 +61,8 @@ extension MountedTree {
     /// The key `value` names: an author's name as text, a number; nil for anything else.
     private static func key(_ value: HostValue) -> ElementID? {
         switch value {
-        case .string(let name): .manual(name)
-        case .number: Int(propValue: value).map(ElementID.auto)
+        case .string(let name): .named(name)
+        case .number: Int(propValue: value).map(ElementID.numbered)
         default: nil
         }
     }

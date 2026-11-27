@@ -270,7 +270,7 @@ extension Interaction {
     /// The interaction as the host is handed it, each state by the number `numbered` gives its image: a value whose
     /// state the host does not walk, or that is no number of its state, moves nothing.
     /// Design: docs/design/views/interaction.md#what-the-host-is-handed
-    func program(pressedBy effect: HostPressEffect? = nil, numbered: (CarriedImage) -> Int32) -> HostInteractionProgram {
+    func program(pressedBy effect: HostPressEffect? = nil, numbered: (CarriedImage) -> Int32) -> HostInteraction {
         let press = press.flatMap { press in
             effect.map { effect in
                 HostPress(values: press.values, effect: effect, spring: press.spring.map {
@@ -279,7 +279,7 @@ extension Interaction {
             }
         }
         let drag = drag.map { HostDrag(axes: $0.axes, begins: $0.begins, dismissal: $0.dismissal) }
-        return HostInteractionProgram(press: press, drag: drag, values: leaves.compactMap { leaf in
+        return HostInteraction(press: press, drag: drag, values: leaves.compactMap { leaf in
             guard let lane = leaf.lane, let image = leaf.image() else { return nil }
 
             let input: HostInteractionInput

@@ -39,7 +39,7 @@ final class PointerHoverTests: XCTestCase {
         let runtime = HostRuntime.still()
         runtime.connectWindow()
         runtime.pump.turn()
-        return (runtime, try XCTUnwrap(runtime.tree.root?.first(id: .manual("view"))))
+        return (runtime, try XCTUnwrap(runtime.tree.root?.first(id: .named("view"))))
     }
 }
 

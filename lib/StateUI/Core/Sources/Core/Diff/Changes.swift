@@ -22,10 +22,10 @@ struct ChangeWatch {
     let run: ErasedChangeHandler
 
     /// What a change does while a run is under way.
-    let gate: Gating
+    let gate: HandlerGate
 
     /// A watch on one value. Written by `.onChanged`, never by hand.
-    init<Value: Equatable>(_ value: Value, gate: Gating, run: @escaping ErasedChangeHandler) {
+    init<Value: Equatable>(_ value: Value, gate: HandlerGate, run: @escaping ErasedChangeHandler) {
         self.value = value
         self.matches = { stored in (stored as? Value).map { $0 == value } }
         self.gate = gate

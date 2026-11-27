@@ -156,7 +156,7 @@ final class AppKitShapeViewTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var line = HostPatch(id: .manual("line"), type: .line)
+        var line = HostPatch(id: .named("line"), type: .line)
         line.properties[.from] = .numbers([1, 2])
         line.properties[.to] = .numbers([41, 22])
         line.properties[ShapeContract.stroke.token] = brush(.black)
@@ -166,7 +166,7 @@ final class AppKitShapeViewTests: XCTestCase {
         renderer.applyForTesting(tree(line))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("line")) as? AppKitShapeView)
+            renderer.viewForTesting(id: .named("line")) as? AppKitShapeView)
         let path = native.pathForTesting(in: NSRect(x: 0, y: 0, width: 42, height: 24))
 
         XCTAssertEqual(path.element(at: 0).points.first, NSPoint(x: 1, y: 2))
@@ -179,7 +179,7 @@ final class AppKitShapeViewTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var line = HostPatch(id: .manual("line"), type: .line)
+        var line = HostPatch(id: .named("line"), type: .line)
         line.properties[.from] = .numbers([1, 2])
         line.properties[.to] = .numbers([21, 12])
         line.properties[.contentMode] = .enumeration(ContentMode.center.rawValue)
@@ -190,7 +190,7 @@ final class AppKitShapeViewTests: XCTestCase {
         renderer.applyForTesting(tree(line))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("line")) as? AppKitShapeView)
+            renderer.viewForTesting(id: .named("line")) as? AppKitShapeView)
         let path = native.pathForTesting(in: NSRect(x: 0, y: 0, width: 22, height: 14))
 
         XCTAssertEqual(path.element(at: 0).points.first, NSPoint(x: 11, y: 22))
@@ -205,7 +205,7 @@ final class AppKitShapeViewTests: XCTestCase {
         for (type, geometry) in Self.shapes {
             let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
-            var shape = HostPatch(id: .manual("shape"), type: type)
+            var shape = HostPatch(id: .named("shape"), type: type)
             shape.properties = geometry.merging([
                 ShapeContract.stroke.token: brush(.black),
                 ShapeContract.lineWidth.token: .number(2),
@@ -218,7 +218,7 @@ final class AppKitShapeViewTests: XCTestCase {
             renderer.applyForTesting(tree(shape))
 
             let native = try XCTUnwrap(
-                renderer.viewForTesting(id: .manual("shape")) as? AppKitShapeView, type.name)
+                renderer.viewForTesting(id: .named("shape")) as? AppKitShapeView, type.name)
             let path = native.pathForTesting(in: NSRect(x: 0, y: 0, width: 40, height: 20))
             XCTAssertEqual(path.lineWidth, 2, type.name)
             XCTAssertEqual(path.lineCapStyle, .square, type.name)
@@ -236,7 +236,7 @@ final class AppKitShapeViewTests: XCTestCase {
         for (type, geometry) in Self.shapes {
             let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
-            var shape = HostPatch(id: .manual("shape"), type: type)
+            var shape = HostPatch(id: .named("shape"), type: type)
             shape.properties = geometry.merging([
                 .fill: brush(.red),
                 ShapeContract.stroke.token: brush(.blue),
@@ -244,7 +244,7 @@ final class AppKitShapeViewTests: XCTestCase {
             ]) { $1 }
             renderer.applyForTesting(tree(shape))
 
-            let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("shape")), type.name)
+            let native = try XCTUnwrap(renderer.viewForTesting(id: .named("shape")), type.name)
             native.frame = NSRect(x: 0, y: 0, width: 40, height: 20)
             let drawn = try bitmap(of: native)
             let filled = pixels(in: drawn) { $0.redComponent > 0.8 && $0.blueComponent < 0.3 }
@@ -281,9 +281,9 @@ final class AppKitShapeViewTests: XCTestCase {
         for (type, geometry) in authored {
             let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
-            var fitted = HostPatch(id: .manual("fitted"), type: type)
+            var fitted = HostPatch(id: .named("fitted"), type: type)
             fitted.properties = geometry.merging([.contentMode: .enumeration(ContentMode.fit.rawValue)]) { $1 }
-            var moved = HostPatch(id: .manual("moved"), type: type)
+            var moved = HostPatch(id: .named("moved"), type: type)
             moved.properties = geometry.merging([
                 .contentMode: .enumeration(ContentMode.stretch.rawValue),
                 .geometryTransform: .values([
@@ -291,14 +291,14 @@ final class AppKitShapeViewTests: XCTestCase {
                     .number(1), .number(10), .number(20),
                 ]),
             ]) { $1 }
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .vStack)
             stack.children = .arranged([fitted, moved])
             renderer.applyForTesting(tree(stack))
 
             let nativeFitted = try XCTUnwrap(
-                renderer.viewForTesting(id: .manual("fitted")) as? AppKitShapeView, type.name)
+                renderer.viewForTesting(id: .named("fitted")) as? AppKitShapeView, type.name)
             let nativeMoved = try XCTUnwrap(
-                renderer.viewForTesting(id: .manual("moved")) as? AppKitShapeView, type.name)
+                renderer.viewForTesting(id: .named("moved")) as? AppKitShapeView, type.name)
             let fittedPath = nativeFitted.pathForTesting(in: room)
             XCTAssertEqual(fittedPath.bounds, NSRect(x: 0, y: 50, width: 200, height: 100), type.name)
             XCTAssertEqual(
@@ -317,16 +317,16 @@ final class AppKitShapeViewTests: XCTestCase {
     func testARectanglesCornerRadiusRoundsItsOutline() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var rounded = HostPatch(id: .manual("rounded"), type: .rectangle)
+        var rounded = HostPatch(id: .named("rounded"), type: .rectangle)
         rounded.properties[.cornerRadius] = .number(8)
-        let square = HostPatch(id: .manual("square"), type: .rectangle)
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        let square = HostPatch(id: .named("square"), type: .rectangle)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([rounded, square])
         renderer.applyForTesting(tree(stack))
 
         func curves(_ id: String) throws -> Int {
             let native = try XCTUnwrap(
-                renderer.viewForTesting(id: .manual(id)) as? AppKitShapeView, id)
+                renderer.viewForTesting(id: .named(id)) as? AppKitShapeView, id)
             let path = native.pathForTesting(in: NSRect(x: 0, y: 0, width: 60, height: 40))
             return (0..<path.elementCount).filter { path.element(at: $0).type == .cubicCurveTo }.count
         }

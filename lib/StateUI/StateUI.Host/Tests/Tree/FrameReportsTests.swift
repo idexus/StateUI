@@ -54,7 +54,7 @@ final class FrameReportsTests: XCTestCase {
         let runtime = HostRuntime.still()
         runtime.connectWindow()
         runtime.pump.turn()
-        let view = try XCTUnwrap(runtime.tree.root?.first(id: .manual("measured")))
+        let view = try XCTUnwrap(runtime.tree.root?.first(id: .named("measured")))
         stands(view, in: runtime)
         XCTAssertEqual(Measuring.first.wrappedValue, Rect(x: 10, y: 20, width: 100, height: 60))
         return (runtime, view)
@@ -66,7 +66,7 @@ final class FrameReportsTests: XCTestCase {
         let (runtime, view) = try measured()
         Measuring.way.wrappedValue = 1
         runtime.pump.turn()
-        XCTAssertTrue(runtime.tree.root?.first(id: .manual("measured")) === view, "the same element")
+        XCTAssertTrue(runtime.tree.root?.first(id: .named("measured")) === view, "the same element")
         XCTAssertEqual(Measuring.second.wrappedValue, Rect(x: 10, y: 20, width: 100, height: 60))
     }
 

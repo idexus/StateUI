@@ -75,10 +75,10 @@ final class PresentationChangesTests: XCTestCase {
 
         /// A text of `id` at `opacity`, moving there in `milliseconds` where given.
         private static func text(_ id: String, _ opacity: Double?, in milliseconds: Int?) -> HostPatch {
-            var patch = HostPatch(id: .manual(id), type: .text)
+            var patch = HostPatch(id: .named(id), type: .text)
             if let opacity { patch.properties = [.opacity: .number(opacity)] }
             if let milliseconds {
-                patch.transitions = [.opacity: HostTransition(law: .eased(.milliseconds(milliseconds), curve: .linear))]
+                patch.describedMotions = [.opacity: HostDescribedMotion(law: .eased(.milliseconds(milliseconds), curve: .linear))]
             }
             return patch
         }
@@ -89,15 +89,15 @@ final class PresentationChangesTests: XCTestCase {
             panel: Double?, over panelTime: Int? = nil, beside: Double?, besideOver besideTime: Int? = nil,
             lines: [String]? = nil, complete: Bool = false
         ) {
-            var root = HostPatch(id: .manual("root"), type: .vStack)
-            var panelPatch = HostPatch(id: .manual("panel"), type: .vStack)
+            var root = HostPatch(id: .named("root"), type: .vStack)
+            var panelPatch = HostPatch(id: .named("panel"), type: .vStack)
             if let panel { panelPatch.properties = [.opacity: .number(panel)] }
             if let panelTime {
-                panelPatch.transitions = [.opacity: HostTransition(law: .eased(.milliseconds(panelTime), curve: .linear))]
+                panelPatch.describedMotions = [.opacity: HostDescribedMotion(law: .eased(.milliseconds(panelTime), curve: .linear))]
             }
             if let lines {
                 panelPatch.children = .arranged(lines.map { name in
-                    var line = HostPatch(id: .manual(name), type: .text)
+                    var line = HostPatch(id: .named(name), type: .text)
                     // A line named "going" leaves by fading.
                     if name == "going" { line.properties = [.transition: Self.fades.propValue] }
                     return line
@@ -116,7 +116,7 @@ final class PresentationChangesTests: XCTestCase {
 
         /// The panel's layout pass: stands its line `name` at `y`, as an arrangement placing what a patch said.
         func place(_ name: String, at y: Double, entering: Bool = false) {
-            guard let line = panel.children.first(where: { $0.id == .manual(name) }) else { return }
+            guard let line = panel.children.first(where: { $0.id == .named(name) }) else { return }
 
             let view = views[name, default: Placed()]
             views[name] = view
@@ -130,7 +130,7 @@ final class PresentationChangesTests: XCTestCase {
 
         /// A change aimed at the panel - or at a view that stands nowhere - whose render `apply` applies.
         func change(aimedAt name: String = "panel", applying apply: () -> Void) -> PresentationChange {
-            let change = Renderer.shared.change(aimedAt: [.manual("root"), .manual(name)])
+            let change = Renderer.shared.change(aimedAt: [.named("root"), .named(name)])
             tree.changes.begin(Renderer.shared.takeChanges(), in: tree)
             apply()
             tree.changes.close()
@@ -185,12 +185,12 @@ final class PresentationChangesTests: XCTestCase {
         let comes = Transition(enter: .opacity, exit: .identity)
 
         let change = bench.change {
-            var root = HostPatch(id: .manual("root"), type: .vStack)
-            var panel = HostPatch(id: .manual("panel"), type: .vStack)
-            var coming = HostPatch(id: .manual("coming"), type: .text)
+            var root = HostPatch(id: .named("root"), type: .vStack)
+            var panel = HostPatch(id: .named("panel"), type: .vStack)
+            var coming = HostPatch(id: .named("coming"), type: .text)
             coming.properties = [.transition: comes.propValue]
-            panel.children = .arranged([HostPatch(id: .manual("line"), type: .text), coming])
-            root.children = .arranged([panel, HostPatch(id: .manual("beside"), type: .text)])
+            panel.children = .arranged([HostPatch(id: .named("line"), type: .text), coming])
+            root.children = .arranged([panel, HostPatch(id: .named("beside"), type: .text)])
             bench.tree.apply(root, complete: false)
         }
         bench.place("coming", at: 20, entering: true)
@@ -471,8 +471,8 @@ final class PresentationChangesTests: XCTestCase {
         let change = bench.change { bench.show(panel: 0, over: 200, beside: nil) }
         bench.frame(at: 100)
 
-        var root = HostPatch(id: .manual("root"), type: .vStack)
-        root.children = .arranged([HostPatch(id: .manual("beside"), type: .text)])
+        var root = HostPatch(id: .named("root"), type: .vStack)
+        root.children = .arranged([HostPatch(id: .named("beside"), type: .text)])
         bench.tree.apply(root, complete: false)
         bench.frame(at: 116)
 

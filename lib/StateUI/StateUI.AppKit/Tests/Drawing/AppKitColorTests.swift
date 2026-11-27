@@ -16,12 +16,12 @@ final class AppKitColorTests: XCTestCase {
     func testAnAuthoredColorReachesAppKitInSRGB() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var box = HostPatch(id: .manual("box"), type: .rectangle)
+        var box = HostPatch(id: .named("box"), type: .rectangle)
         box.properties[.fill] = .color(red: 128, green: 64, blue: 32, alpha: 255)
         renderer.applyForTesting(tree(box))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("box")) as? AppKitShapeView)
+            renderer.viewForTesting(id: .named("box")) as? AppKitShapeView)
         assertSRGB(try XCTUnwrap(native.fillForTesting.color), red: 128, green: 64, blue: 32)
     }
 

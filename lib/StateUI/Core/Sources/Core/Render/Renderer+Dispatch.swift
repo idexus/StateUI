@@ -29,8 +29,8 @@ extension Renderer {
     /// Starts a dispatched event's handlers and says `ended` once every run it started has: one that awaits when
     /// it does, one its gate let go at once.
     /// Design: docs/design/core/runs.md#an-event-that-says-when-its-runs-ended
-    func start(_ registration: EventRegistration, ended: (@MainActor () -> Void)?) {
-        let runs = start(registration)
+    func start(_ handlers: EventHandlers, ended: (@MainActor () -> Void)?) {
+        let runs = start(handlers)
         guard let ended else { return }
 
         Task { @MainActor in
@@ -43,24 +43,24 @@ extension Renderer {
     /// every run: whatever task the host reported it from, its runs descend from none.
     /// Design: docs/design/core/runs.md#the-runs-of-a-handler
     @discardableResult
-    func start(_ registration: EventRegistration) -> [Task<Void, Never>] {
+    func start(_ handlers: EventHandlers) -> [Task<Void, Never>] {
         // Read now: a handler that suspends keeps the payload it started with.
         let payload = EventBuffer.current
         return HostTeardown.$current.withValue(nil) {
-            HandlerRun.$current.withValue(nil) { registration.start(payload: payload) }
+            HandlerRun.$current.withValue(nil) { handlers.start(payload: payload) }
         }
     }
 
     /// Runs a handler a render's walk found, with no payload, through its gate, outside every run, as an event's.
     /// Design: docs/design/core/runs.md#what-a-walk-runs
-    func run(_ fired: Fired, teardown: HostTeardown? = nil) {
-        guard fired.owner?.isCurrent != false else { return }
+    func run(_ found: FoundHandler, teardown: HostTeardown? = nil) {
+        guard found.owner?.isCurrent != false else { return }
         HostTeardown.$current.withValue(teardown) {
             HandlerRun.$current.withValue(nil) {
-                if let owner = fired.owner {
-                    fired.gate.runs(for: owner).start(fired.run, fired.gate.policy, payload: nil, owner: owner)
+                if let owner = found.owner {
+                    found.gate.runs(for: owner).start(found.run, found.gate.policy, payload: nil, owner: owner)
                 } else {
-                    begin(fired.run, payload: nil)
+                    begin(found.run, payload: nil)
                 }
             }
         }
@@ -86,9 +86,9 @@ extension Renderer {
     }
 
     /// Starts what a render found with no settle pass left, in a later turn of `MainActor`.
-    func queue(_ fired: Fired) {
+    func queue(_ found: FoundHandler) {
         libraryTask {
-            Renderer.shared.run(fired)
+            Renderer.shared.run(found)
         }
     }
 }

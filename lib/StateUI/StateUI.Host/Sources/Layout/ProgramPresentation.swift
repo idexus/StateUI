@@ -54,7 +54,7 @@ struct ProgramPresentation {
         self.reducesMotion = reducesMotion
 
         var bodied = Set<Int>()
-        for view in answer.views {
+        for view in answer.children {
             guard let body = (view.body ?? layoutBodies).host, !reducesMotion else { continue }
 
             bodied.insert(view.key)
@@ -79,7 +79,7 @@ struct ProgramPresentation {
 
     /// Where the child at `index` of the answer is shown and where its layout puts it, while the two differ.
     func travel(at index: Int) -> (standing: Rect, destination: Rect)? {
-        guard answer.views.indices.contains(index), let child = stood[answer.views[index].key],
+        guard answer.children.indices.contains(index), let child = stood[answer.children[index].key],
               child.shown.bounds != child.target.bounds
         else { return nil }
         return (child.shown.bounds, child.target.bounds)
@@ -91,11 +91,11 @@ struct ProgramPresentation {
         func local(at index: Int) -> LocalPresentation {
             locals.indices.contains(index) ? locals[index] : LocalPresentation()
         }
-        func body(of view: HostLayoutView) -> HostLayoutBody? {
-            reducesMotion ? nil : (view.body ?? layoutBodies).host
+        func body(of child: HostLayoutChild) -> HostLayoutBody? {
+            reducesMotion ? nil : (child.body ?? layoutBodies).host
         }
         // A press moves its view's place: a body following its layout is carried by that move as by any other.
-        for (index, view) in answer.views.enumerated() {
+        for (index, view) in answer.children.enumerated() {
             let (offset, before) = (local(at: index).pressed, offsets[view.key] ?? .identity)
             guard offset != before else { continue }
 
@@ -107,7 +107,7 @@ struct ProgramPresentation {
         }
         // A view the hand let go sets out from where it was shown, at the hand's speed - one of no body is at
         // its place at once.
-        for (index, view) in answer.views.enumerated() where taken[view.key] != nil && local(at: index).held == nil {
+        for (index, view) in answer.children.enumerated() where taken[view.key] != nil && local(at: index).held == nil {
             taken[view.key] = nil
             guard let body = body(of: view), let shown = stood[view.key]?.shown else { continue }
 
@@ -120,9 +120,9 @@ struct ProgramPresentation {
         bodies.step(to: now)
 
         var standing: [Int: Stood] = [:]
-        standing.reserveCapacity(answer.views.count)
+        standing.reserveCapacity(answer.children.count)
         var held: [Int] = []
-        var shown = answer.views.enumerated().map { index, view -> HostPlacement in
+        var shown = answer.children.enumerated().map { index, view -> HostPlacement in
             let target = local(at: index).pressed.applied(to: view.target)
             var placement = bodies[view.key].map { LayoutShift(lanes: $0.lanes).applied(to: target) } ?? target
             if let moved = local(at: index).held {

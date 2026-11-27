@@ -23,7 +23,7 @@ final class AppKitSessionTests: XCTestCase {
         XCTAssertEqual(renderer.sceneCountForTesting, 2)
         XCTAssertEqual(renderer.windowsForTesting.count, 3)
         XCTAssertEqual(renderer.windowsForTesting.compactMap { $0.element?.enclosing(type: .scene)?.id }, [
-            .manual("1"), .manual("1"), .manual("2"),
+            .named("1"), .named("1"), .named("2"),
         ])
         XCTAssertTrue(renderer.windowsForTesting.compactMap(\.window).allSatisfy(NSApp.windows.contains))
     }
@@ -141,7 +141,7 @@ final class AppKitSessionTests: XCTestCase {
         native.setContentSize(NSSize(width: 700, height: 550))
         native.setFrameOrigin(NSPoint(x: 137, y: 211))
 
-        var width = HostPatch(id: .manual("window 1"), type: .window)
+        var width = HostPatch(id: .named("window 1"), type: .window)
         width.properties[WindowContract.width.token] = .number(820)
         renderer.applyForTesting(tree(scene("1", windows: [width])))
 
@@ -150,7 +150,7 @@ final class AppKitSessionTests: XCTestCase {
         XCTAssertEqual(contentSize.height, 550, accuracy: 0.001)
         XCTAssertEqual(native.frame.minX, 137, accuracy: 0.001)
 
-        var relinquishedWidth = HostPatch(id: .manual("window 1"), type: .window)
+        var relinquishedWidth = HostPatch(id: .named("window 1"), type: .window)
         relinquishedWidth.clearedProperties = [WindowContract.width.token]
         native.setContentSize(NSSize(width: 910, height: 610))
         renderer.applyForTesting(tree(scene("1", windows: [relinquishedWidth])))
@@ -161,7 +161,7 @@ final class AppKitSessionTests: XCTestCase {
 
         let x = native.frame.minX
         let screen = try XCTUnwrap(native.screen ?? NSScreen.main)
-        var y = HostPatch(id: .manual("window 1"), type: .window)
+        var y = HostPatch(id: .named("window 1"), type: .window)
         y.properties[.y] = .number(73)
         renderer.applyForTesting(tree(scene("1", windows: [y])))
 
@@ -213,7 +213,7 @@ final class AppKitSessionTests: XCTestCase {
             native.delegate?.windowShouldZoom?(native, toFrame: native.frame) ?? true)
 
         let standingFrame = native.frame
-        var cleared = HostPatch(id: .manual("window 1"), type: .window)
+        var cleared = HostPatch(id: .named("window 1"), type: .window)
         cleared.clearedProperties = [
             WindowContract.title.token, .x, .y, WindowContract.width.token, WindowContract.height.token,
             WindowContract.minimumWidth.token, WindowContract.minimumHeight.token, WindowContract.maximumWidth.token,
@@ -270,7 +270,7 @@ final class AppKitSessionTests: XCTestCase {
         XCTAssertEqual(controller.restorationRecordForTesting.value, "selection-7")
         XCTAssertEqual(native.level, .floating)
 
-        var cleared = HostPatch(id: .manual("tool"), type: .window)
+        var cleared = HostPatch(id: .named("tool"), type: .window)
         cleared.clearedProperties = [.windowValue, .hidesWhenInactive, .floatsOnTop]
         renderer.applyForTesting(tree(
             scene("1", windows: [window("window 1"), cleared]),
@@ -512,7 +512,7 @@ final class AppKitSessionTests: XCTestCase {
 
     @MainActor
     private func tree(_ scenes: HostPatch...) -> HostPatch {
-        var application = HostPatch(id: .manual("application"), type: .application)
+        var application = HostPatch(id: .named("application"), type: .application)
         application.children = .arranged(scenes)
         return application
     }
@@ -523,7 +523,7 @@ final class AppKitSessionTests: XCTestCase {
         windows: [HostPatch],
         eventBase: Int32? = nil
     ) -> HostPatch {
-        var scene = HostPatch(id: .manual(id), type: .scene)
+        var scene = HostPatch(id: .named(id), type: .scene)
         if let eventBase {
             scene.events = .replace([
                 .activated: eventBase,
@@ -542,13 +542,13 @@ final class AppKitSessionTests: XCTestCase {
         kind: String? = nil,
         eventBase: Int32? = nil
     ) -> HostPatch {
-        var label = HostPatch(id: .manual("label-\(id)"), type: .text)
+        var label = HostPatch(id: .named("label-\(id)"), type: .text)
         label.properties[.text] = .string(id)
 
-        var page = HostPatch(id: .manual("page-\(id)"), type: .page)
+        var page = HostPatch(id: .named("page-\(id)"), type: .page)
         page.children = .arranged([label])
 
-        var window = HostPatch(id: .manual(id), type: .window)
+        var window = HostPatch(id: .named(id), type: .window)
         window.properties[WindowContract.title.token] = .string(id)
         if let kind { window.properties[.windowKind] = .name(kind) }
         if let eventBase {

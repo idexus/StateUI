@@ -39,7 +39,7 @@ final class RestoredWindowsTests: XCTestCase {
     func testARecordIsWhatTheTreeSaysOfItsWindow() throws {
         let runtime = HostRuntime.still()
         var scene = HostPatch(id: .scene("1"), type: .scene)
-        var note = HostPatch(id: .manual("restored.note 2"), type: .window)
+        var note = HostPatch(id: .named("restored.note 2"), type: .window)
         note.properties = [.windowKind: .name("restored.note"), .windowValue: .string("7")]
         scene.children = .arranged([HostPatch(id: .window(1), type: .window), note])
         runtime.tree.apply(scene, complete: true)

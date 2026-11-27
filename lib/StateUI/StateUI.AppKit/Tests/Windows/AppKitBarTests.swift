@@ -125,7 +125,7 @@ final class AppKitBarTests: XCTestCase {
         renderer.applyForTesting(tree([:]))
         let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let navigation = try XCTUnwrap(renderer.viewForTesting(id: .manual("navigation")) as? AppKitNavigationView)
+        let navigation = try XCTUnwrap(renderer.viewForTesting(id: .named("navigation")) as? AppKitNavigationView)
         content.layoutSubtreeIfNeeded()
         XCTAssertGreaterThan(content.safeAreaInsets.top, 0)
         XCTAssertEqual(navigation.frame, content.safeAreaRect)
@@ -150,7 +150,7 @@ final class AppKitBarTests: XCTestCase {
         defer { renderer.finish() }
         let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let page = try XCTUnwrap(renderer.viewForTesting(id: .manual("content")))
+        let page = try XCTUnwrap(renderer.viewForTesting(id: .named("content")))
         content.layoutSubtreeIfNeeded()
         XCTAssertGreaterThan(content.safeAreaRect.minY, 0, "a toolbar over the page")
         XCTAssertEqual(content.convert(page.bounds, from: page).minY, content.safeAreaRect.minY, "clear of it")
@@ -177,7 +177,7 @@ final class AppKitBarTests: XCTestCase {
         defer { renderer.finish() }
         let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let scroll = try XCTUnwrap(renderer.viewForTesting(id: .manual("scroll")) as? AppKitScrollView)
+        let scroll = try XCTUnwrap(renderer.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
         content.layoutSubtreeIfNeeded()
         scroll.layoutSubtreeIfNeeded()
         let top = content.safeAreaRect.minY
@@ -249,8 +249,8 @@ final class AppKitBarTests: XCTestCase {
 
         let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let flyout = try XCTUnwrap(renderer.viewForTesting(id: .manual("flyout")) as? AppKitSplitView)
-        let scroll = try XCTUnwrap(renderer.viewForTesting(id: .manual("scroll")) as? AppKitScrollView)
+        let flyout = try XCTUnwrap(renderer.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+        let scroll = try XCTUnwrap(renderer.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
         content.layoutSubtreeIfNeeded()
 
         XCTAssertEqual(flyout.frame, content.bounds)
@@ -270,18 +270,18 @@ final class AppKitBarTests: XCTestCase {
 private extension AppKitBarTests {
     /// A window whose page is a stack declaring `bar` over a page titled "Page".
     func tree(_ bar: [Prop: HostValue]) -> HostPatch {
-        var label = HostPatch(id: .manual("page-label"), type: .text)
+        var label = HostPatch(id: .named("page-label"), type: .text)
         label.properties[.text] = .string("Page")
 
-        var page = HostPatch(id: .manual("page"), type: .page)
+        var page = HostPatch(id: .named("page"), type: .page)
         page.properties[PageElementContract.title.token] = .string("Page")
         page.children = .arranged([label])
 
-        var navigation = HostPatch(id: .manual("navigation"), type: .navigationStack)
+        var navigation = HostPatch(id: .named("navigation"), type: .navigationStack)
         navigation.properties = bar
         navigation.children = .arranged([page])
 
-        var window = HostPatch(id: .manual("window"), type: .window)
+        var window = HostPatch(id: .named("window"), type: .window)
         window.children = .arranged([navigation])
         return application(window)
     }
@@ -310,41 +310,41 @@ private extension AppKitBarTests {
     /// scrolling page.
     func flyoutTree(_ bar: [Prop: HostValue], menu said: [Prop: HostValue] = [:]) -> HostPatch {
         let rows = (0..<30).map { index -> HostPatch in
-            var row = HostPatch(id: .manual("row-\(index)"), type: .text)
+            var row = HostPatch(id: .named("row-\(index)"), type: .text)
             row.properties[.text] = .string("Row \(index)")
             return row
         }
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.properties[StackContract.spacing.token] = .number(12)
         stack.children = .arranged(rows)
-        var scroll = HostPatch(id: .manual("scroll"), type: .scrollView)
+        var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
         scroll.children = .arranged([stack])
-        var page = HostPatch(id: .manual("page"), type: .page)
+        var page = HostPatch(id: .named("page"), type: .page)
         page.properties[PageElementContract.title.token] = .string("Page")
         page.children = .arranged([scroll])
-        var navigation = HostPatch(id: .manual("navigation"), type: .navigationStack)
+        var navigation = HostPatch(id: .named("navigation"), type: .navigationStack)
         navigation.children = .arranged([page])
 
-        var menuLabel = HostPatch(id: .manual("menu-label"), type: .text)
+        var menuLabel = HostPatch(id: .named("menu-label"), type: .text)
         menuLabel.properties[.text] = .string("Menu")
-        var menu = HostPatch(id: .manual("menu"), type: .page)
+        var menu = HostPatch(id: .named("menu"), type: .page)
         menu.properties = said
         menu.children = .arranged([menuLabel])
 
-        var flyout = HostPatch(id: .manual("flyout"), type: .splitView)
+        var flyout = HostPatch(id: .named("flyout"), type: .splitView)
         flyout.properties = bar
         flyout.children = .arranged([menu, navigation])
 
-        var window = HostPatch(id: .manual("window"), type: .window)
+        var window = HostPatch(id: .named("window"), type: .window)
         window.children = .arranged([flyout])
         return application(window)
     }
 
     /// `window`, alone in a scene of an application.
     func application(_ window: HostPatch) -> HostPatch {
-        var scene = HostPatch(id: .manual("scene"), type: .scene)
+        var scene = HostPatch(id: .named("scene"), type: .scene)
         scene.children = .arranged([window])
-        var application = HostPatch(id: .manual("application"), type: .application)
+        var application = HostPatch(id: .named("application"), type: .application)
         application.children = .arranged([scene])
         return application
     }

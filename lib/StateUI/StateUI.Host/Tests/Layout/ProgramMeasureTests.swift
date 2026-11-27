@@ -22,7 +22,7 @@ final class ProgramMeasureTests: XCTestCase {
         let bench = MeasuringBench(RowPage())
         let layout = try bench.laidOut(300, 100)
 
-        XCTAssertEqual(layout.placement?.placements.map(\.bounds), [
+        XCTAssertEqual(layout.placements?.places.map(\.bounds), [
             Rect(x: 0, y: 0, width: 10, height: 20), Rect(x: 18, y: 0, width: 30, height: 20), Rect(x: 56, y: 0, width: 20, height: 20),
         ])
     }
@@ -47,7 +47,7 @@ final class ProgramMeasureTests: XCTestCase {
 
         try bench.click("Longer")
 
-        XCTAssertEqual(layout.placement?.placements.map(\.bounds), [
+        XCTAssertEqual(layout.placements?.places.map(\.bounds), [
             Rect(x: 0, y: 0, width: 40, height: 20), Rect(x: 48, y: 0, width: 30, height: 20), Rect(x: 86, y: 0, width: 20, height: 20),
         ])
     }
@@ -70,11 +70,11 @@ final class ProgramMeasureTests: XCTestCase {
 
         first.arrived = 30
         bench.settle()
-        XCTAssertEqual(layout.placement?.placements.map(\.bounds.x), [0, 18, 56], "nobody told the layout")
+        XCTAssertEqual(layout.placements?.places.map(\.bounds.x), [0, 18, 56], "nobody told the layout")
 
         first.element.viewsSizedAnew(in: bench.runtime)
         bench.settle()
-        XCTAssertEqual(layout.placement?.placements.map(\.bounds), [
+        XCTAssertEqual(layout.placements?.places.map(\.bounds), [
             Rect(x: 0, y: 0, width: 40, height: 20), Rect(x: 48, y: 0, width: 30, height: 20), Rect(x: 86, y: 0, width: 20, height: 20),
         ])
         XCTAssertFalse(bench.runtime.clock.held, "placed, and at rest")
@@ -123,8 +123,8 @@ final class ProgramMeasureTests: XCTestCase {
         let bench = MeasuringBench(RowPage(offers: 15))
         let layout = try bench.laidOut(300, 100)
 
-        XCTAssertEqual(layout.placement?.placements.map(\.bounds.width), [10, 15, 15])
-        XCTAssertEqual(layout.placement?.placements.map(\.bounds.height), [20, 40, 40])
+        XCTAssertEqual(layout.placements?.places.map(\.bounds.width), [10, 15, 15])
+        XCTAssertEqual(layout.placements?.places.map(\.bounds.height), [20, 40, 40])
     }
 
     /// A ROW THAT BECOMES A COLUMN KEEPS ITS VIEWS: the room narrowed past what the views take side by side, the
@@ -134,7 +134,7 @@ final class ProgramMeasureTests: XCTestCase {
         let bench = MeasuringBench(RowPage(wraps: true))
         let layout = try bench.laidOut(300, 100)
         let mounted = layout.children.map(\.mount)
-        XCTAssertEqual(layout.placement?.placements.map(\.bounds), [
+        XCTAssertEqual(layout.placements?.places.map(\.bounds), [
             Rect(x: 0, y: 0, width: 10, height: 20), Rect(x: 18, y: 0, width: 30, height: 20), Rect(x: 56, y: 0, width: 20, height: 20),
         ])
 
@@ -142,7 +142,7 @@ final class ProgramMeasureTests: XCTestCase {
         layout.layoutProgram?.layOut(50, 100)
         bench.settle()
 
-        XCTAssertEqual(layout.placement?.placements.map(\.bounds), [
+        XCTAssertEqual(layout.placements?.places.map(\.bounds), [
             Rect(x: 0, y: 0, width: 10, height: 20), Rect(x: 0, y: 28, width: 30, height: 20), Rect(x: 0, y: 56, width: 20, height: 20),
         ])
         XCTAssertEqual(layout.children.map(\.mount), mounted, "no view was made again")
@@ -305,14 +305,14 @@ private final class WordsView: NativeElement {
         self.element = element
     }
 
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
+    func measured(width: Double?, height: Double?) -> HostChildSize {
         Self.asked += 1
         let words = element.type == .text ? element : element.first(type: .text)
         let natural = Double(words?.value(.text)?.string?.count ?? 0) * 10 + arrived
         guard let width, width > 0, width < natural else {
-            return HostChildMeasured(size: LayoutSize(width: natural, height: 20), firstBaseline: 15)
+            return HostChildSize(size: LayoutSize(width: natural, height: 20), firstBaseline: 15)
         }
-        return HostChildMeasured(
+        return HostChildSize(
             size: LayoutSize(width: width, height: 20 * (natural / width).rounded(.up)), firstBaseline: 15)
     }
 

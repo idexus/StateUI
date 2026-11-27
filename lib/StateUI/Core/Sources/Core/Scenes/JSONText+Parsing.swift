@@ -4,7 +4,7 @@
 // JSON read off its bytes into a tree of the values it says.
 // Design: docs/design/core/scenes.md#what-the-platform-keeps
 
-extension ValueText {
+extension JSONText {
     /// A value as the text said it.
     indirect enum Tree {
         case null

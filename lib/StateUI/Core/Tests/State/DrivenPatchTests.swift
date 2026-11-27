@@ -30,10 +30,10 @@ final class DrivenPatchTests: XCTestCase {
         var launched = Node(type: "Window", children: [
             Node(type: "Page", children: [content]),
         ])
-        launched.id = OwnKey.window(kind: nil, serial: 1)
+        launched.id = StructuralKey.window(kind: nil, serial: 1)
 
         var scene = Node(type: "Scene", children: [launched])
-        scene.id = OwnKey.scene("1")
+        scene.id = StructuralKey.scene("1")
 
         return Node(type: "Application", children: [scene])
     }
@@ -42,7 +42,7 @@ final class DrivenPatchTests: XCTestCase {
     /// content, `.auto(3)` first.
     private func page(_ content: Node) throws -> HostPatch {
         try XCTUnwrap(Differ().reconcile(nil, with: rooted(content)).patch
-            .at(.scene("1"), .window(1), .auto(2)))
+            .at(.scene("1"), .window(1), .numbered(2)))
     }
 
     /// The registrations of the element at `path` below `page`.
@@ -87,17 +87,17 @@ final class DrivenPatchTests: XCTestCase {
                     .isEnabled(enabled)
                     .controlState(.disabled) { $0.opacity(0.1) }
                     .node)
-            return (page, try XCTUnwrap(page.at(.auto(3))))
+            return (page, try XCTUnwrap(page.at(.numbered(3))))
         }
 
         let enabled = try card(enabled: true)
         XCTAssertEqual(enabled.card.props["opacity"], .number(0.5), "the stated value crosses as a value")
-        XCTAssertEqual(ties(enabled.patch, .auto(3)), tied(["opacity"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(ties(enabled.patch, .numbered(3)), tied(["opacity"], to: 1, .inOut, .animated, .number))
         XCTAssertEqual(covered(enabled.card), [], "a stated value covers nothing: the state's value shows")
 
         let disabled = try card(enabled: false)
         XCTAssertEqual(disabled.card.props["opacity"], .number(0.1), "and the state's in its place")
-        XCTAssertEqual(ties(disabled.patch, .auto(3)), tied(["opacity"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(ties(disabled.patch, .numbered(3)), tied(["opacity"], to: 1, .inOut, .animated, .number))
         XCTAssertEqual(covered(disabled.card), ["opacity"], "a control state's setter covers the tie")
     }
 
@@ -110,7 +110,7 @@ final class DrivenPatchTests: XCTestCase {
                 .opacity(fade.projectedValue)
                 .controlState(.normal) { $0.opacity(0.9) }
                 .node)
-        let card = try XCTUnwrap(page.at(.auto(3)))
+        let card = try XCTUnwrap(page.at(.numbered(3)))
 
         XCTAssertEqual(card.props["opacity"], .number(0.9), "Normal's setter is laid")
         XCTAssertEqual(covered(card), ["opacity"], "and covers the tie it sets")
@@ -144,12 +144,12 @@ final class DrivenPatchTests: XCTestCase {
 
         // Numbered in the walk, and within one element in the names' order.
         XCTAssertEqual(
-            ties(page, .auto(3), .auto(4)),
+            ties(page, .numbered(3), .numbered(4)),
             tied(["fontSize"], to: 1, .inOut, .animated, .number)
                 .merging(tied(["horizontalAlignment"], to: 2, .out, .plain, .choice)) { $1 }
                 .merging(tied(["isVisible"], to: 3, .out, .plain, .bool)) { $1 })
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["placeholder"], to: 4, .out, .text, nil))
-        XCTAssertEqual(ties(page, .auto(3), .auto(6)), tied(["isOn"], to: 5, .inOut, .plain, .bool))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["placeholder"], to: 4, .out, .text, nil))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(6)), tied(["isOn"], to: 5, .inOut, .plain, .bool))
     }
 
     /// Every one of the thirty twins, on one element each of the tiers they
@@ -207,9 +207,9 @@ final class DrivenPatchTests: XCTestCase {
         let page = try page(VStack { card; shape; button; entry; box }.spacing(number.projectedValue).node)
 
         // The number is state 1, the color 2 and the insets 3, in the walk.
-        XCTAssertEqual(ties(page, .auto(3)), tied(["Stack.spacing"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(ties(page, .numbered(3)), tied(["Stack.spacing"], to: 1, .inOut, .animated, .number))
         XCTAssertEqual(
-            ties(page, .auto(3), .auto(4)),
+            ties(page, .numbered(3), .numbered(4)),
             tied([
                 "VisualElement.height", "VisualElement.maximumHeight", "VisualElement.maximumWidth",
                 "VisualElement.minimumHeight", "VisualElement.minimumWidth", "opacity",
@@ -219,17 +219,17 @@ final class DrivenPatchTests: XCTestCase {
                 .merging(tied(["background"], to: 2, .inOut, .animated, .color)) { $1 }
                 .merging(tied(["margin", "padding"], to: 3, .inOut, .animated, .number)) { $1 })
         XCTAssertEqual(
-            ties(page, .auto(3), .auto(4), .auto(5)),
+            ties(page, .numbered(3), .numbered(4), .numbered(5)),
             tied(["tracking", "fontSize"], to: 1, .inOut, .animated, .number)
                 .merging(tied(["textColor"], to: 2, .inOut, .animated, .color)) { $1 })
         XCTAssertEqual(
-            ties(page, .auto(3), .auto(6)),
+            ties(page, .numbered(3), .numbered(6)),
             tied(["dashPhase", "miterLimit", "Shape.lineWidth"], to: 1, .inOut, .animated, .number))
         XCTAssertEqual(
-            ties(page, .auto(3), .auto(7)),
+            ties(page, .numbered(3), .numbered(7)),
             tied(["BorderElement.lineWidth"], to: 1, .inOut, .animated, .number))
-        XCTAssertEqual(ties(page, .auto(3), .auto(8)), tied(["placeholderColor"], to: 2, .inOut, .animated, .color))
-        XCTAssertEqual(ties(page, .auto(3), .auto(9)), tied(["fill"], to: 2, .inOut, .animated, .color))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(8)), tied(["placeholderColor"], to: 2, .inOut, .animated, .color))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(9)), tied(["fill"], to: 2, .inOut, .animated, .color))
     }
 
     /// Text, which has no lanes and no channel: it is written when it changes
@@ -239,9 +239,9 @@ final class DrivenPatchTests: XCTestCase {
 
         let page = try page(VStack { Text(caption.projectedValue); Button(caption.projectedValue) }.node)
 
-        XCTAssertEqual(ties(page, .auto(3), .auto(4)), tied(["text"], to: 1, .out, .text, nil))
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["text"], to: 1, .out, .text, nil))
-        XCTAssertNil(page.at(.auto(3), .auto(4))?.props["text"], "and no value beside it")
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["text"], to: 1, .out, .text, nil))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["text"], to: 1, .out, .text, nil))
+        XCTAssertNil(page.at(.numbered(3), .numbered(4))?.props["text"], "and no value beside it")
     }
 
     /// A field the user types into: the same text door, both ways.
@@ -256,10 +256,10 @@ final class DrivenPatchTests: XCTestCase {
             SearchField(name.projectedValue)
         }.node)
 
-        for field in [ElementID.auto(4), .auto(5), .auto(6)] {
-            XCTAssertEqual(ties(page, .auto(3), field), tied(["text"], to: 1, .inOut, .text, nil))
+        for field in [ElementID.numbered(4), .numbered(5), .numbered(6)] {
+            XCTAssertEqual(ties(page, .numbered(3), field), tied(["text"], to: 1, .inOut, .text, nil))
         }
-        XCTAssertEqual(page.at(.auto(3), .auto(4))?.eventNames, ["textChanged"])
+        XCTAssertEqual(page.at(.numbered(3), .numbered(4))?.eventNames, ["textChanged"])
     }
 
     /// A day and a time the user picks: three lanes each, plain, both ways.
@@ -272,9 +272,9 @@ final class DrivenPatchTests: XCTestCase {
             TimePicker(alarm.projectedValue)
         }.node)
 
-        XCTAssertEqual(ties(page, .auto(3), .auto(4)), tied(["date"], to: 1, .inOut, .plain, .number))
-        XCTAssertEqual(page.at(.auto(3), .auto(4))?.eventNames, ["dateChanged"])
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["time"], to: 2, .inOut, .plain, .number))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["date"], to: 1, .inOut, .plain, .number))
+        XCTAssertEqual(page.at(.numbered(3), .numbered(4))?.eventNames, ["dateChanged"])
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["time"], to: 2, .inOut, .plain, .number))
     }
 
     /// The two-way inputs, whose value the user can move as well.
@@ -287,8 +287,8 @@ final class DrivenPatchTests: XCTestCase {
             Stepper(steps.projectedValue)
         }.node)
 
-        XCTAssertEqual(ties(page, .auto(3), .auto(4)), tied(["value"], to: 1, .inOut, .animated, .number))
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["value"], to: 2, .inOut, .animated, .number))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["value"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["value"], to: 2, .inOut, .animated, .number))
     }
 
     /// ONE STATE, TWO SINKS: a value the user drags and a size that rides the
@@ -305,8 +305,8 @@ final class DrivenPatchTests: XCTestCase {
             Rectangle().width(level.projectedValue)
         }.node)
 
-        XCTAssertEqual(ties(page, .auto(3), .auto(4)), tied(["value"], to: 1, .inOut, .animated, .number))
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["VisualElement.width"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["value"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["VisualElement.width"], to: 1, .inOut, .animated, .number))
     }
 
     /// A LAYOUT PLACED BY DRIVEN STATE, which says where its views go and nothing
@@ -537,9 +537,9 @@ final class DrivenPatchTests: XCTestCase {
             CheckBox(caption.projectedValue, isOn: false)
         }.node)
 
-        XCTAssertEqual(ties(page, .auto(3), .auto(4)), tied(["text"], to: 1, .out, .text, nil))
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["text"], to: 1, .out, .text, nil))
-        XCTAssertNil(page.at(.auto(3), .auto(4))?.props["text"], "and no value beside it")
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["text"], to: 1, .out, .text, nil))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["text"], to: 1, .out, .text, nil))
+        XCTAssertNil(page.at(.numbered(3), .numbered(4))?.props["text"], "and no value beside it")
     }
 
     /// A PROPERTY CROSSING AS IT IS TAKES A STATE: a map's settings, a picker's range and form, a bar's look and an

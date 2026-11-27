@@ -85,8 +85,8 @@ final class HostPathTests: XCTestCase {
     /// Radii of any size draw an arc of numbers ending where the arc does: radii too small to reach are scaled up
     /// as any are - a millionth or a 1e-300 draws the same half circle - and radii vastly past the chord draw it.
     func testArcsOfAnyRadiiDrawNumbers() throws {
-        func numbers(_ curves: [HostCurveCommand]) -> [Double] {
-            curves.flatMap { command -> [Double] in
+        func numbers(_ commands: [HostArclessCommand]) -> [Double] {
+            commands.flatMap { command -> [Double] in
                 switch command {
                 case .cubic(let a, let b, let c): [a.x, a.y, b.x, b.y, c.x, c.y]
                 case .line(let p), .move(let p): [p.x, p.y]
@@ -95,7 +95,7 @@ final class HostPathTests: XCTestCase {
             }
         }
         func drawn(_ radius: Double, to end: Point, rotation: Double = 0, large: Bool = false, sweep: Bool = true)
-            -> [HostCurveCommand] {
+            -> [HostArclessCommand] {
             HostPath.arc(from: .zero, to: end, radiusX: radius, radiusY: radius / 2, rotation: rotation,
                          largeArc: large, sweep: sweep)
         }
@@ -125,9 +125,9 @@ final class HostPathTests: XCTestCase {
     /// An arc whose radii stand far past its chord is the chord the short way round and the whole ellipse less the
     /// chord the long way: fitted to a room by its frame, as a host fits a shape, the long one is the ellipse.
     func testALargeArcOfRadiiFarPastItsChordIsTheWholeEllipse() throws {
-        func sampled(_ curves: [HostCurveCommand]) -> [Point] {
+        func sampled(_ commands: [HostArclessCommand]) -> [Point] {
             var (at, points) = (Point.zero, [Point.zero])
-            for curve in curves {
+            for curve in commands {
                 switch curve {
                 case .cubic(let a, let b, let end):
                     for step in 1...16 {
@@ -177,7 +177,7 @@ final class HostPathTests: XCTestCase {
         let drawn = path.arcsAsCubics
 
         XCTAssertEqual(drawn.count, 4)
-        XCTAssertEqual(drawn.first, HostCurveCommand.move(Point(x: 0, y: 0)))
+        XCTAssertEqual(drawn.first, HostArclessCommand.move(Point(x: 0, y: 0)))
         guard case .cubic(_, _, let middle) = drawn[1], case .cubic(_, _, let end) = drawn[2] else {
             return XCTFail("\(drawn)")
         }

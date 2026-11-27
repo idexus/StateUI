@@ -17,7 +17,7 @@ extension ModifiableElement {
         on state: Binding<Value>,
         as passage: StatePassage<Value>
     ) -> Modified {
-        Wearing.takes(node.declaration, property)
+        WornMembers.takes(node.contract, property)
         return setValue(property.token, on: state, direction: passage.direction, door: passage.door)
     }
 
@@ -34,7 +34,7 @@ extension ModifiableElement {
         on state: Binding<String>,
         as passage: StatePassage<String>
     ) -> Modified {
-        Wearing.takes(node.declaration, property)
+        WornMembers.takes(node.contract, property)
         return setValue(property.token, on: state, direction: passage.direction)
     }
 
@@ -57,7 +57,7 @@ extension ModifiableElement {
         on state: Binding<Value>,
         as passage: StatePassage<Value>
     ) -> Modified {
-        Wearing.takes(node.declaration, property)
+        WornMembers.takes(node.contract, property)
         return setValue(property.token, on: state, direction: passage.direction, door: passage.door)
     }
 }

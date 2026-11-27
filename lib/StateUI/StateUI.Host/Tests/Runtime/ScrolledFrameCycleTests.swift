@@ -42,7 +42,7 @@ final class ScrolledFrameCycleTests: XCTestCase {
         runtime.connectWindow()
         frame(runtime)
         guard saying != .drags else { return (runtime, model) }
-        let strip = try XCTUnwrap(runtime.tree.root?.first(id: .manual("strip")))
+        let strip = try XCTUnwrap(runtime.tree.root?.first(id: .named("strip")))
         let scroller = Scrolling(strip, in: runtime, saying: saying)
         runtime.frames.serve(scroller, order: 1)
         self.scroller = scroller
@@ -127,7 +127,7 @@ final class ScrolledFrameCycleTests: XCTestCase {
     /// A PRESS LIT AS THE FRAME PACES THE HAND joins the inputs of its single cycle.
     func testAPressLitInsideAFrameCostsItNoSecondCycle() throws {
         let (runtime, model) = try mounted(.moves)
-        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .manual("pad")))
+        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .named("pad")))
 
         frame(runtime)
         _ = pad.buttonPress.step(.began, over: true, waits: true, at: clock.time - 1000)
@@ -180,7 +180,7 @@ extension ScrolledFrameCycleTests {
     /// A layout pass the render triggers reports its width, which the application reads after presentation.
     func testAScrollAndTheWriterItMountsPresentOneFrame() throws {
         let (runtime, model) = try mounted(.readsMotion)
-        let measured = try XCTUnwrap(runtime.tree.root?.first(id: .manual("measured")))
+        let measured = try XCTUnwrap(runtime.tree.root?.first(id: .named("measured")))
         presenter.report = {
             guard let width = measured.number(VisualElementContract.width.token) else { return XCTFail("no declared width") }
             measured.reportFrame([0, 0, width, 40, 0, 0, 0, 0], in: runtime)
@@ -232,7 +232,7 @@ extension ScrolledFrameCycleTests {
     /// copies the offset on every frame.
     func testAPressAndAScrollShareTheEnginesResultWithTheChangeHandler() throws {
         let (runtime, model) = try mounted(.movesWithPress)
-        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .manual("pad")))
+        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .named("pad")))
         _ = pad.buttonPress.step(.began, over: true, waits: true, at: clock.time - 1000)
         runtime.handPace.opened(pad)
 
@@ -261,7 +261,7 @@ extension ScrolledFrameCycleTests {
     /// AN ACT AN INPUT HANDLER AWAITS AFTER WRITING A VIEW'S STATE reads the presentation of that write.
     func testAnActRequestedWhileTheFrameHearsReadsTheHandlersChange() throws {
         let (runtime, model) = try mounted(.samplesAtRest)
-        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .manual("pad")))
+        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .named("pad")))
         (pad.native as? NoView)?.frame = [0, 0, 100, 40, 0, 0, 0, 0]
         var answered: [Double] = []
         presenter.onAct = { call in
@@ -284,8 +284,8 @@ extension ScrolledFrameCycleTests {
     /// is shown with the act's own turn, so the act is performed though the display never ticks again.
     func testAnActIssuedBetweenFramesWaitsForNoTick() throws {
         let (runtime, _) = try mounted(.samplesAtRest)
-        let ask = try XCTUnwrap(runtime.tree.root?.first(id: .manual("ask")))
-        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .manual("pad")))
+        let ask = try XCTUnwrap(runtime.tree.root?.first(id: .named("ask")))
+        let pad = try XCTUnwrap(runtime.tree.root?.first(id: .named("pad")))
         (pad.native as? NoView)?.frame = [0, 0, 100, 40, 0, 0, 0, 0]
         var answered = 0
         presenter.onAct = { call in

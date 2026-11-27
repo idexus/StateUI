@@ -107,12 +107,12 @@ final class ShownReadingCycleTests: XCTestCase {
     /// what it shows, and its reading begins as any does - handed that, then what changes.
     func testAViewMadeAnewIsStillRead() throws {
         let (runtime, model) = mounted(frames: false)
-        let before = try XCTUnwrap(runtime.tree.root?.first(id: .manual("remade")))
+        let before = try XCTUnwrap(runtime.tree.root?.first(id: .named("remade")))
         XCTAssertEqual(model.sizes, [12])
 
         model.selectable = true
         runtime.pump.turn()
-        XCTAssertFalse(runtime.tree.root?.first(id: .manual("remade")) === before, "the element was made anew")
+        XCTAssertFalse(runtime.tree.root?.first(id: .named("remade")) === before, "the element was made anew")
         XCTAssertEqual(model.sizes, [12, 12], "a new element's reading begins with what it shows")
 
         model.big = true
@@ -124,7 +124,7 @@ final class ShownReadingCycleTests: XCTestCase {
     /// shown, with no frame of the display between - and the frames after it repeat nothing.
     func testAUsersMoveBetweenFramesIsReadOnce() throws {
         let (runtime, model) = mounted()
-        let thumb = try XCTUnwrap(runtime.tree.root?.first(id: .manual("thumb")))
+        let thumb = try XCTUnwrap(runtime.tree.root?.first(id: .named("thumb")))
         XCTAssertEqual(model.read, [0.2])
 
         thumb.reportUserChange(.value, .valueChanged, .number(0.6), in: runtime)
@@ -140,7 +140,7 @@ final class ShownReadingCycleTests: XCTestCase {
     /// said, so the handler of the rest - said after it in the same transaction - reads where the scroller stopped.
     func testAScrollersRestFindsItsLastReadingTaken() throws {
         let (runtime, model) = mounted(frames: false)
-        let free = try XCTUnwrap(runtime.tree.root?.first(id: .manual("free")))
+        let free = try XCTUnwrap(runtime.tree.root?.first(id: .named("free")))
         XCTAssertEqual(model.free, [Point(x: 0, y: 0)], "the first reading: where the scroller stands")
 
         hand.offset = Point(x: 0, y: 200)
@@ -156,7 +156,7 @@ final class ShownReadingCycleTests: XCTestCase {
     /// is reported and no frame comes - the reading is told as the user's change is said.
     func testAUsersChangeOfAControlWithNoStateIsRead() throws {
         let (runtime, model) = mounted(frames: false)
-        let own = try XCTUnwrap(runtime.tree.root?.first(id: .manual("own")))
+        let own = try XCTUnwrap(runtime.tree.root?.first(id: .named("own")))
         XCTAssertEqual(model.own, [0.4], "the first reading: what the description says")
 
         hand.value = 0.7
@@ -218,10 +218,10 @@ private final class ReachingView: NativeElement {
         self.hand = hand
     }
 
-    func measured(width: Double?, height: Double?) -> HostChildMeasured { HostChildMeasured(size: .zero, firstBaseline: nil) }
+    func measured(width: Double?, height: Double?) -> HostChildSize { HostChildSize(size: .zero, firstBaseline: nil) }
     func standingValue(_ property: Prop) -> HostValue? {
-        if property == .value, element?.id == .manual("own"), let moved = hand.value { return .number(moved) }
-        if property == .scrollOffset, element?.id == .manual("free") { return hand.offset.propValue }
+        if property == .value, element?.id == .named("own"), let moved = hand.value { return .number(moved) }
+        if property == .scrollOffset, element?.id == .named("free") { return hand.offset.propValue }
         guard property == .scrollOffset, let reach, element?.type == .scrollView,
               let sent = element?.resolvedValue(.scrollOffset).flatMap(Point.init(propValue:))
         else { return nil }

@@ -62,13 +62,13 @@ final class LayoutProgramTests: XCTestCase {
         let place = try XCTUnwrap(bench.program?.place)
         let answered = bench.answer
 
-        XCTAssertEqual(place([0], [0], 300, 200).views.map(\.target), answered.views.map(\.target), "where it stands")
-        XCTAssertEqual(place([0], [0], 300, 200).views.map(\.key), answered.views.map(\.key), "the same views")
-        XCTAssertEqual(place([1.5], [0], 300, 200).views.map(\.target.bounds.x), [-150, -50, 50], "and anywhere else")
-        XCTAssertEqual(place([1.5], [0], 0, 0).views.count, 0, "no room, no place")
+        XCTAssertEqual(place([0], [0], 300, 200).children.map(\.target), answered.children.map(\.target), "where it stands")
+        XCTAssertEqual(place([0], [0], 300, 200).children.map(\.key), answered.children.map(\.key), "the same views")
+        XCTAssertEqual(place([1.5], [0], 300, 200).children.map(\.target.bounds.x), [-150, -50, 50], "and anywhere else")
+        XCTAssertEqual(place([1.5], [0], 0, 0).children.count, 0, "no room, no place")
 
         XCTAssertEqual(turn.wrappedValue, 0, "no state of the layout moved")
-        XCTAssertEqual(bench.answer.views.map(\.target), answered.views.map(\.target), "what the run answered stands")
+        XCTAssertEqual(bench.answer.children.map(\.target), answered.children.map(\.target), "what the run answered stands")
     }
 
     /// THE ARITHMETIC IS HANDED WHERE THE MOTION SET OUT AS THE HOST SAYS IT, and - asked at no parameters -
@@ -85,9 +85,9 @@ final class LayoutProgramTests: XCTestCase {
         _ = bench.laid(renders, tree)
         let place = try XCTUnwrap(bench.program?.place)
 
-        XCTAssertEqual(bench.answer.views[0].target.bounds, Rect(x: 200, y: 20, width: 10, height: 10), "at rest: there")
+        XCTAssertEqual(bench.answer.children[0].target.bounds, Rect(x: 200, y: 20, width: 10, height: 10), "at rest: there")
         XCTAssertEqual(
-            place([2.5], [1], 300, 200).views[0].target.bounds, Rect(x: 100, y: 25, width: 10, height: 10),
+            place([2.5], [1], 300, 200).children[0].target.bounds, Rect(x: 100, y: 25, width: 10, height: 10),
             "on its way: from where the host says")
     }
 
@@ -135,12 +135,12 @@ final class LayoutProgramTests: XCTestCase {
         let renders = Renders()
         let program = try XCTUnwrap(bench.takes(renders.render(layout(runs))))
         bench.cycle()
-        XCTAssertEqual(program.answered().views.count, 0, "no room, no places")
+        XCTAssertEqual(program.answered().children.count, 0, "no room, no places")
 
         program.layOut(300, 200)
         bench.cycle()
         XCTAssertEqual(runs.rooms.last, Rect(x: 0, y: 0, width: 300, height: 200))
-        XCTAssertEqual(program.answered().views.count, 2)
+        XCTAssertEqual(program.answered().children.count, 2)
 
         let ran = runs.count
         program.layOut(300, 200)
@@ -163,13 +163,13 @@ final class LayoutProgramTests: XCTestCase {
             let ran = runs.count
 
             program.measuredBy { place, _, _ in
-                HostChildMeasured(size: LayoutSize(width: Double(place + 1) * 30, height: 10), firstBaseline: nil)
+                HostChildSize(size: LayoutSize(width: Double(place + 1) * 30, height: 10), firstBaseline: nil)
             }
             bench.cycle()
 
             if measures {
                 XCTAssertEqual(runs.count, ran + 1, "its views may measure otherwise")
-                XCTAssertEqual(program.answered().views.map(\.target.bounds.width), [30, 60])
+                XCTAssertEqual(program.answered().children.map(\.target.bounds.width), [30, 60])
             } else {
                 XCTAssertEqual(runs.count, ran, "it reads no view's size")
             }

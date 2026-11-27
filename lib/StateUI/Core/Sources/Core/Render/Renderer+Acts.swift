@@ -45,7 +45,7 @@ extension Renderer {
     /// caller waits for one.
     @discardableResult
     func send(_ act: Act, _ arguments: [PropValue], completion: ((Reply) -> Void)?) -> Int? {
-        enqueue({ ActCall(act: act, arguments: arguments, completion: $0) }, completion)
+        enqueue({ HostActCall(act: act, arguments: arguments, completion: $0) }, completion)
     }
 
     /// Queues a library act nobody waits on, its arguments as its member declares.
@@ -58,7 +58,7 @@ extension Renderer {
 
     /// Queues an act: the id its answer comes under, where a caller waits for one.
     @discardableResult
-    private func enqueue(_ make: (Int?) -> ActCall, _ completion: ((Reply) -> Void)?) -> Int? {
+    private func enqueue(_ make: (Int?) -> HostActCall, _ completion: ((Reply) -> Void)?) -> Int? {
         guard HandlerRun.admits("an act") else { return nil }
         // A conversion's arithmetic asks the host for nothing: it may be worked out again at any time.
         guard !ConversionScope.running else {
@@ -153,7 +153,7 @@ extension Renderer {
     func abandon(_ id: Int?) {
         guard let id, let completion = completions.removeValue(forKey: id) else { return }
         completion(.cancelled)
-        actCalls.append(ActCall(ApplicationContract.cancelCall, id))
+        actCalls.append(HostActCall(ApplicationContract.cancelCall, id))
         UIThreadExecutor.shared.askForTurn()
     }
 
@@ -164,11 +164,11 @@ extension Renderer {
     }
 
     /// Hands the queued acts over typed; a Swift host answers each by its id.
-    func takeActCalls() -> [ActCall] {
+    func takeActCalls() -> [HostActCall] {
         // Saves become acts here, one per key per take with the last value.
         // Design: docs/design/core/state.md#kept-state
         let saves = PersistentStore.shared.takeWaiting().map {
-            ActCall(ApplicationContract.persistValue, Name($0.name), $0.value)
+            HostActCall(ApplicationContract.persistValue, Name($0.name), $0.value)
         }
 
         let queued = actCalls

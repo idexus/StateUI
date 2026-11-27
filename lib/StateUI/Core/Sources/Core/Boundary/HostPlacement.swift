@@ -50,17 +50,17 @@
     }
 }
 
-/// A complete engine-authored arrangement for one native layout.
-@_spi(Host) public struct HostPlacementRun: Equatable, Sendable {
-    /// One placement for each child, in child order, as the run wrote them.
-    public let placements: [HostPlacement]
+/// The places a layout program gives its children, one a child in child order, and the direction they stand in.
+@_spi(Host) public struct HostPlacements: Equatable, Sendable {
+    /// One place for each child, in child order.
+    public let places: [HostPlacement]
 
-    /// The direction the run stands in: right to left only where its layout mirrors and lays out right to left.
+    /// The direction the places stand in: right to left only where its layout mirrors and lays out right to left.
     public let direction: LayoutDirection
 
-    /// `placements` standing in `direction`.
-    public init(placements: [HostPlacement], direction: LayoutDirection) {
-        self.placements = placements
+    /// `places` standing in `direction`.
+    public init(places: [HostPlacement], direction: LayoutDirection) {
+        self.places = places
         self.direction = direction
     }
 }

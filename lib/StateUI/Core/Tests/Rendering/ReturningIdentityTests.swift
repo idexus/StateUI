@@ -86,7 +86,7 @@ final class ReturningIdentityTests: XCTestCase {
         renders.render(Self.page(named: true, plain: true))
         renders.render(Self.page())
         let back = renders.render(Self.page(named: true, plain: true))
-        XCTAssertEqual(try patch("named", in: back).id, .manual("named"))
+        XCTAssertEqual(try patch("named", in: back).id, .named("named"))
         XCTAssertNil(try returnsAs("named", in: back, of: renders), "its name says it")
         XCTAssertNil(try returnsAs("plain", in: back, of: renders), "nothing keeps a view of no transition")
 

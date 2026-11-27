@@ -81,13 +81,13 @@ final class WindowCornerTests: XCTestCase {
     /// which moves with the drawing; one under no transform stands at the toolkit's own.
     func testACornerTakesNoTransform() {
         let tree = Self.tree()
-        var moved = HostPatch(id: .manual("moved"), type: .rectangle)
+        var moved = HostPatch(id: .named("moved"), type: .rectangle)
         moved.properties[.translationX] = .number(50)
-        var held = HostPatch(id: .manual("held"), type: .vStack)
+        var held = HostPatch(id: .named("held"), type: .vStack)
         held.properties[.scale] = .number(2)
-        held.children = .arranged([HostPatch(id: .manual("inner"), type: .rectangle)])
-        var root = HostPatch(id: .manual("root"), type: .vStack)
-        root.children = .arranged([moved, held, HostPatch(id: .manual("plain"), type: .rectangle)])
+        held.children = .arranged([HostPatch(id: .named("inner"), type: .rectangle)])
+        var root = HostPatch(id: .named("root"), type: .vStack)
+        root.children = .arranged([moved, held, HostPatch(id: .named("plain"), type: .rectangle)])
         tree.apply(root, complete: true)
 
         // What a toolkit says: each corner with the drawing's moves in it.
@@ -96,7 +96,7 @@ final class WindowCornerTests: XCTestCase {
         let place = ["root": Point(x: 0, y: 0), "moved": Point(x: 0, y: 0), "held": Point(x: 0, y: 20),
                      "inner": Point(x: 0, y: 0), "plain": Point(x: 0, y: 40)]
         func corner(_ name: String, rootScrolled: Point = Point(x: 0, y: 0)) -> Point? {
-            tree.root?.first(id: .manual(name))?.cornerInWindow(
+            tree.root?.first(id: .named(name))?.cornerInWindow(
                 toolkit: { toolkit[Self.name($0)] }, place: { place[Self.name($0)] },
                 scrolled: { Self.name($0) == "root" ? rootScrolled : Point(x: 0, y: 0) })
         }
@@ -123,7 +123,7 @@ final class WindowCornerTests: XCTestCase {
     }
 
     private static func name(_ element: MountedElement) -> String {
-        if case .manual(let name) = element.id { return name }
+        if case .named(let name) = element.id { return name }
         return "\(element.id)"
     }
 }
@@ -131,8 +131,8 @@ final class WindowCornerTests: XCTestCase {
 /// A view that does nothing of its own.
 @MainActor
 private final class PlainView: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     unowned let element: MountedElement
     let presentsView = true

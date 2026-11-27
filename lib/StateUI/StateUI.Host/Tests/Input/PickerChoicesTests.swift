@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class PickerChoicesTests: XCTestCase {
     func testAPickerIsAMenuUnlessItSaysOtherwise() {
-        var patch = HostPatch(id: .manual("p"), type: .picker)
+        var patch = HostPatch(id: .named("p"), type: .picker)
         XCTAssertEqual(PickerChoices.presentation(made: patch), .menu, "nothing said")
         XCTAssertEqual(PickerChoices.presentation(made: nil), .menu, "no patch")
 

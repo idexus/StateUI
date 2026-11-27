@@ -24,7 +24,7 @@ final class WebWordsOnTheWayTests: XCTestCase {
             .id("stack")
         }
         let node = { (id: String) in
-            (host.runtime.tree.root?.first(id: .manual(id))?.native as? WebElement)?.view?.node
+            (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node
         }
         host.settle { node("box") != nil && node("stack") != nil }
         let pair = (try XCTUnwrap(node("stack")), try XCTUnwrap(node("box")))
@@ -57,7 +57,7 @@ final class WebWordsOnTheWayTests: XCTestCase {
             .width(240)
         }
         let nodes = { names.indices.compactMap { index in
-            (host.runtime.tree.root?.first(id: .manual("words\(index)"))?.native as? WebElement)?.view?.node
+            (host.runtime.tree.root?.first(id: .named("words\(index)"))?.native as? WebElement)?.view?.node
         } }
         host.settle { nodes().count == names.count }
         let lines = """

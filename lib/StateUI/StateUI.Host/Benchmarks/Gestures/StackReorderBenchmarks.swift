@@ -13,7 +13,7 @@ final class StackReorderBenchmarks: XCTestCase {
     /// stack once.
     func testTwoHundredRowsTurnedOver() throws {
         let bench = Bench(StackApplication())
-        let turn = try XCTUnwrap(bench.runtime.tree.root?.first(id: .manual("turn"))?.handler(.clicked))
+        let turn = try XCTUnwrap(bench.runtime.tree.root?.first(id: .named("turn"))?.handler(.clicked))
 
         let work = bench.measure("stack, two hundred rows turned one over", steps: 20) { _ in
             bench.runtime.dispatch(turn)

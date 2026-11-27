@@ -151,7 +151,7 @@ pass unseen. A handler commands a channel (`FrameArithmeticTests`). The mark
 is the arithmetic's own run, not whatever happens to be on the stack under
 it: a handler begun meanwhile - an event a view raises as it is measured, an
 `onCreated` a render finds there - is begun outside it, at the one place
-every handler's run begins (`RunSlot.start`, `FrameArithmetic.outside`). A
+every handler's run begins (`GateRuns.start`, `FrameArithmetic.outside`). A
 layout's curve between its keyframes is its arithmetic too, and is asked
 under the mark - how far it reads (`reach`) and each number between the
 keyframes: a curve of the application's that reaches the UI thread's state is
@@ -581,7 +581,7 @@ way, and the movements handed to it.
 with the seat. A newer destination ends it `.superseded`, a stop `.stopped`,
 the animator or the last consumer leaving `.detached`. A finished movement is
 answered by the host once it has shown the frame: the cycle hands the ids over
-in `HostCycle.finished`. A `.none` move is booked with the seat and answered
+in `HostCycleResult.finished`. A `.none` move is booked with the seat and answered
 the same way, so a newer destination before that frame - a second put in the
 turn - takes it back from the list and ends it `.superseded`, and the last
 receiver leaving ends it `.detached`, while the answer still waits on the

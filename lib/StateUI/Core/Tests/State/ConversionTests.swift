@@ -699,7 +699,7 @@ final class ConversionTests: XCTestCase {
     /// conversions of them.
     func testAReportTwoSourcesRefuseTogetherLandsOnNeither() throws {
         for converted in [false, true] {
-            let record = SceneRecord(id: converted ? "converted" : "direct", declaration: 0)
+            let record = OpenScene(id: converted ? "converted" : "direct", declaration: 0)
             let kind = KeyName("conversion.document")
             record.open(kind, value: AnyHashable(1.0), text: "1")
             record.open(kind, value: AnyHashable(2.0), text: "2")
@@ -731,7 +731,7 @@ final class ConversionTests: XCTestCase {
     /// A report that does not land leaves a source it never wrote as it stands - a movement on its way keeps its law
     /// and its way - and puts a source it wrote back whole, the movement it was on included.
     func testAReportNotLandingLeavesEachChannelAsItStood() throws {
-        let record = SceneRecord(id: "channels", declaration: 0)
+        let record = OpenScene(id: "channels", declaration: 0)
         let kind = KeyName("conversion.channel")
         record.open(kind, value: AnyHashable(1.0), text: "1")
         record.open(kind, value: AnyHashable(2.0), text: "2")
@@ -770,7 +770,7 @@ final class ConversionTests: XCTestCase {
     func testARefusedReportLeavesWhatWaitedBeforeItToBePublished() throws {
         var published: [UInt64?] = []
         for refused in [false, true] {
-            let record = SceneRecord(id: "waiting \(refused)", declaration: 0)
+            let record = OpenScene(id: "waiting \(refused)", declaration: 0)
             let kind = KeyName("conversion.waiting")
             record.open(kind, value: AnyHashable(1.0), text: "1")
             record.open(kind, value: AnyHashable(2.0), text: "2")

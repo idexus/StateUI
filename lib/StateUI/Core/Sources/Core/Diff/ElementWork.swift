@@ -4,7 +4,7 @@
 /// One element's work handed between the walk's bounded steps.
 /// Design: docs/design/core/identity-and-diffing.md#the-walks-stack
 @MainActor
-final class ElementPass {
+final class ElementWork {
     let id: ElementID
     let rendered: RenderedNode?
     let forced: Bool
@@ -14,11 +14,11 @@ final class ElementPass {
 
     let atPageRoot: Bool
     let pagePlacer: NodeType?
-    let outerScene: SceneRecord?
+    let outerScene: OpenScene?
 
     let builds: Int
     let key: PathNumber?
-    let identity: ElementIdentity?
+    let identity: AuthoredIdentity?
     let written: AimBox?
 
     let authored: Node
@@ -59,17 +59,17 @@ final class ElementPass {
     var pageValues: PageValues?
     var described: (children: [RenderedNode], patch: HostPatch)?
 
-    var controlInput: ControlInput?
+    var activity: ControlActivity?
     var controlState: KeyName?
     var covered: [Prop] = []
     var engines: [Int] = []
     var previous: RenderedNode?
-    var kept = RunSlots()
+    var kept = ElementRuns()
     var events: [Event: Int] = [:]
     var driven: [Prop: HostStateAttachment] = [:]
     var consumed: [HostStateAttachment] = []
     var layout: (slot: UInt64, revision: UInt64)?
-    var interaction: HostInteractionProgram?
+    var interaction: HostInteraction?
     var pressEffect: HostPressEffect?
 
     var conversions: [Conversion] = []
@@ -78,7 +78,7 @@ final class ElementPass {
 
     init(
         id: ElementID, rendered: RenderedNode?, node: Node, forced: Bool, atPageRoot: Bool,
-        pagePlacer: NodeType?, outerScene: SceneRecord?, start: Int
+        pagePlacer: NodeType?, outerScene: OpenScene?, start: Int
     ) {
         self.id = id
         self.rendered = rendered
@@ -94,7 +94,7 @@ final class ElementPass {
         written = node.aim
         authored = node
         self.node = node
-        placeholder = node.stateful != nil || node.producer != nil ? node : nil
+        placeholder = node.composed != nil || node.producer != nil ? node : nil
         patch = HostPatch(id: id, type: node.type)
     }
 }

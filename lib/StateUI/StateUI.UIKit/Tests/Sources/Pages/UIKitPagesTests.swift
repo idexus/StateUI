@@ -162,7 +162,7 @@ final class UIKitPagesTests: XCTestCase {
             } destination: { _ in Text("Pushed") }
         }
         defer { host.finish() }
-        let field = { (host.runtime.tree.root?.first(id: .manual("query"))?.native as? UIKitElement)?.view as? UITextField }
+        let field = { (host.runtime.tree.root?.first(id: .named("query"))?.native as? UIKitElement)?.view as? UITextField }
         host.settle { field()?.window != nil }
         let search = try XCTUnwrap(field())
         let width = search.bounds.width

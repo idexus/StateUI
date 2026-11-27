@@ -78,12 +78,12 @@ final class AppKitWindowContentTests: XCTestCase {
 
         let nativeWindow = try XCTUnwrap(renderer.windowsForTesting.first?.window)
         let content = try XCTUnwrap(nativeWindow.contentView as? AppKitWindowContentView)
-        let page = try XCTUnwrap(renderer.viewForTesting(id: .manual("page")))
-        let panel = try XCTUnwrap(renderer.viewForTesting(id: .manual("panel")))
+        let page = try XCTUnwrap(renderer.viewForTesting(id: .named("page")))
+        let panel = try XCTUnwrap(renderer.viewForTesting(id: .named("panel")))
 
         XCTAssertTrue(page.superview === content)
         XCTAssertTrue(panel.isDescendant(of: content))
-        XCTAssertNil(renderer.viewForTesting(id: .manual("overlay")), "the window places the overlay's child itself")
+        XCTAssertNil(renderer.viewForTesting(id: .named("overlay")), "the window places the overlay's child itself")
 
         renderer.applyForTesting(tree(withOverlay: false))
 
@@ -96,7 +96,7 @@ final class AppKitWindowContentTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var action = HostPatch(id: .manual("action"), type: .button)
+        var action = HostPatch(id: .named("action"), type: .button)
         action.properties = [
             .text: .string("Inspector action"),
             VisualElementContract.width.token: .number(120),
@@ -104,22 +104,22 @@ final class AppKitWindowContentTests: XCTestCase {
             .horizontalAlignment: .enumeration(2),
             .verticalAlignment: .enumeration(2),
         ]
-        var panel = HostPatch(id: .manual("panel"), type: .grid)
+        var panel = HostPatch(id: .named("panel"), type: .grid)
         panel.properties = [
             .letsInputThrough: .bool(true),
         ]
         panel.children = .arranged([action])
-        var overlay = HostPatch(id: .manual("overlay"), type: .overlay)
+        var overlay = HostPatch(id: .named("overlay"), type: .overlay)
         overlay.children = .arranged([panel])
 
         renderer.applyForTesting(tree(overlay: overlay))
 
         let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let body = try XCTUnwrap(renderer.viewForTesting(id: .manual("body")))
-        let panelView = try XCTUnwrap(renderer.viewForTesting(id: .manual("panel")))
+        let body = try XCTUnwrap(renderer.viewForTesting(id: .named("body")))
+        let panelView = try XCTUnwrap(renderer.viewForTesting(id: .named("panel")))
         let panelLayout = try XCTUnwrap(panelView as? AppKitGridView)
-        let button = try XCTUnwrap(renderer.viewForTesting(id: .manual("action")))
+        let button = try XCTUnwrap(renderer.viewForTesting(id: .named("action")))
         window.setContentSize(NSSize(width: 300, height: 180))
         content.layoutSubtreeIfNeeded()
 
@@ -141,38 +141,38 @@ final class AppKitWindowContentTests: XCTestCase {
     }
 
     private func tree(withOverlay: Bool) -> HostPatch {
-        let body = HostPatch(id: .manual("body"), type: .rectangle)
-        var page = HostPatch(id: .manual("page"), type: .page)
+        let body = HostPatch(id: .named("body"), type: .rectangle)
+        var page = HostPatch(id: .named("page"), type: .page)
         page.children = .arranged([body])
 
-        var window = HostPatch(id: .manual("window"), type: .window)
+        var window = HostPatch(id: .named("window"), type: .window)
         if withOverlay {
-            var panel = HostPatch(id: .manual("panel"), type: .rectangle)
+            var panel = HostPatch(id: .named("panel"), type: .rectangle)
             panel.properties[VisualElementContract.width.token] = .number(60)
             panel.properties[.horizontalAlignment] = .enumeration(2)
-            var overlay = HostPatch(id: .manual("overlay"), type: .overlay)
+            var overlay = HostPatch(id: .named("overlay"), type: .overlay)
             overlay.children = .arranged([panel])
             window.children = .arranged([page, overlay])
         } else {
             window.children = .arranged([page])
         }
 
-        var scene = HostPatch(id: .manual("scene"), type: .scene)
+        var scene = HostPatch(id: .named("scene"), type: .scene)
         scene.children = .arranged([window])
-        var application = HostPatch(id: .manual("application"), type: .application)
+        var application = HostPatch(id: .named("application"), type: .application)
         application.children = .arranged([scene])
         return application
     }
 
     private func tree(overlay: HostPatch) -> HostPatch {
-        let body = HostPatch(id: .manual("body"), type: .rectangle)
-        var page = HostPatch(id: .manual("page"), type: .page)
+        let body = HostPatch(id: .named("body"), type: .rectangle)
+        var page = HostPatch(id: .named("page"), type: .page)
         page.children = .arranged([body])
-        var window = HostPatch(id: .manual("window"), type: .window)
+        var window = HostPatch(id: .named("window"), type: .window)
         window.children = .arranged([page, overlay])
-        var scene = HostPatch(id: .manual("scene"), type: .scene)
+        var scene = HostPatch(id: .named("scene"), type: .scene)
         scene.children = .arranged([window])
-        var application = HostPatch(id: .manual("application"), type: .application)
+        var application = HostPatch(id: .named("application"), type: .application)
         application.children = .arranged([scene])
         return application
     }

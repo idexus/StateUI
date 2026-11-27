@@ -6,16 +6,16 @@
 /// What a layout's program answers its host: where the layout puts each child, and how the child comes there.
 @_spi(Host) public struct HostLayoutAnswer: Equatable, Sendable {
     /// One view a child, in the children's order.
-    public var views: [HostLayoutView]
+    public var children: [HostLayoutChild]
 
     /// An answer of `views`.
-    public init(views: [HostLayoutView] = []) {
-        self.views = views
+    public init(children: [HostLayoutChild] = []) {
+        self.children = children
     }
 }
 
 /// One child in a layout program's answer.
-@_spi(Host) public struct HostLayoutView: Equatable, Sendable {
+@_spi(Host) public struct HostLayoutChild: Equatable, Sendable {
     /// The layout's own number for the child's item: the same while the item stands, whatever its place among the
     /// children.
     public var key: Int

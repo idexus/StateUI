@@ -55,8 +55,8 @@ extension MountedElement {
 
     /// The transform its layout's program places the view with, over its own; nil where no program places it.
     var placingTransform: HostDrawingTransform? {
-        guard let parent, let run = parent.placement, let index = parent.children.firstIndex(where: { $0 === self }),
-              run.placements.indices.contains(index)
+        guard let parent, let run = parent.placements, let index = parent.children.firstIndex(where: { $0 === self }),
+              run.places.indices.contains(index)
         else { return nil }
         return run.drawing(of: index)
     }
@@ -70,9 +70,9 @@ extension MountedElement {
     /// The places the layout program gives the element's children, one each, standing in the run's direction - kept
     /// as it leaves, the places it last showed; nil where the element runs none.
     /// Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
-    public var placement: HostPlacementRun? {
+    public var placements: HostPlacements? {
         guard layoutProgram != nil || (staysDrawn && !programPlaces.isEmpty) else { return nil }
-        return HostPlacementRun(placements: programPlaces, direction: runDirection)
+        return HostPlacements(places: programPlaces, direction: runDirection)
     }
 
     /// The direction a motion layout's run and the hand over it stand in: right to left only where the layout mirrors

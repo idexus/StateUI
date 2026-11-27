@@ -18,13 +18,13 @@ final class AppKitTextFieldViewTests: XCTestCase {
     func testReapplyingTheTypedTextKeepsTheUsersCaret() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        var entry = HostPatch(id: .manual("entry"), type: .textField)
+        var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties[.text] = .string("")
         entry.properties[.cursorPosition] = .number(0)
         renderer.applyForTesting(tree(entry))
 
         let view = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("entry")) as? AppKitTextFieldView)
+            renderer.viewForTesting(id: .named("entry")) as? AppKitTextFieldView)
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 80),
             styleMask: .titled,
@@ -36,7 +36,7 @@ final class AppKitTextFieldViewTests: XCTestCase {
         let editor = try XCTUnwrap(view.textField.currentEditor() as? NSTextView)
         editor.insertText("abc", replacementRange: editor.selectedRange())
 
-        var typed = HostPatch(id: .manual("entry"), type: .textField)
+        var typed = HostPatch(id: .named("entry"), type: .textField)
         typed.properties[.text] = .string("abc")
         renderer.applyForTesting(changedTree(typed))
 

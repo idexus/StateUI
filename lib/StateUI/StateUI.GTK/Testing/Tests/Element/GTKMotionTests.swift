@@ -27,16 +27,16 @@ final class GTKMotionTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let host = GTKRenderer.bare(clock: clock)
-            var initial = HostPatch(id: .manual("label"), type: .text)
+            var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
 
-            var changed = HostPatch(id: .manual("label"), type: .text)
+            var changed = HostPatch(id: .named("label"), type: .text)
             changed.properties[.opacity] = .number(0.75)
-            changed.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
+            changed.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
 
-            let label = try XCTUnwrap(host.view(id: .manual("label")))
+            let label = try XCTUnwrap(host.view(id: .named("label")))
             XCTAssertEqual(label.drawnOpacity, 0.25, accuracy: GTKView.opacityStep)
 
             clock.now = 100
@@ -56,14 +56,14 @@ final class GTKMotionTests: XCTestCase {
         onUIThread {
             let clock = TestClock()
             let host = GTKRenderer.bare(clock: clock)
-            var initial = HostPatch(id: .manual("picture"), type: .image)
+            var initial = HostPatch(id: .named("picture"), type: .image)
             initial.properties[.background] = Color(red: 255, green: 0, blue: 0).propValue
             host.apply(initial)
             let rules = GTKStyleSheet.ruleCount
 
-            var changed = HostPatch(id: .manual("picture"), type: .image)
+            var changed = HostPatch(id: .named("picture"), type: .image)
             changed.properties[.background] = Color(red: 0, green: 0, blue: 255).propValue
-            changed.transitions[.background] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
+            changed.describedMotions[.background] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
             for now in stride(from: 16.0, through: 240, by: 16) {
                 clock.now = now
@@ -141,16 +141,16 @@ final class GTKMotionTests: XCTestCase {
     func testLessMotionPutsThePropertyAtItsValueAtOnce() throws {
         try onUIThread {
             let host = GTKRenderer.bare(clock: TestClock(), reducesMotion: true)
-            var initial = HostPatch(id: .manual("label"), type: .text)
+            var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
 
-            var changed = HostPatch(id: .manual("label"), type: .text)
+            var changed = HostPatch(id: .named("label"), type: .text)
             changed.properties[.opacity] = .number(0.75)
-            changed.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
+            changed.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
 
-            XCTAssertEqual(try XCTUnwrap(host.view(id: .manual("label"))).drawnOpacity, 0.75, accuracy: GTKView.opacityStep)
+            XCTAssertEqual(try XCTUnwrap(host.view(id: .named("label"))).drawnOpacity, 0.75, accuracy: GTKView.opacityStep)
             XCTAssertFalse(host.runtime.animator.isMoving)
         }
     }
@@ -305,7 +305,7 @@ final class GTKMotionTests: XCTestCase {
                 }.horizontalAlignment(.start).verticalAlignment(.start)
             }
             host.layOut()
-            let room = try XCTUnwrap(host.view(id: .manual("room")))
+            let room = try XCTUnwrap(host.view(id: .named("room")))
 
             XCTAssertEqual(room.pixels(at: [(40, 40)]), [0xFFFF_0000], "moved")
             XCTAssertEqual(room.pixels(at: [(70, 10)]), [0xFF00_00FF], "moved and turned")

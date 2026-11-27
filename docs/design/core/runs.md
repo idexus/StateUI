@@ -9,18 +9,18 @@ nothing else may change once a run is no longer wanted.
 ## The runs of a handler
 
 An event's handlers keep their runs under the event's id in an
-`EventRegistration`, each handler its `RunOwner`: who started a run. The id
+`EventHandlers`, each handler its `RunOwner`: who started a run. The id
 survives renders, so a run started by one render's closure is still its
 owner's when the next render writes the closure again. A run is started in a
-`RunSlot` - a shared gate's, or the owner's own where the handler was given
+`GateRuns` - a shared gate's, or the owner's own where the handler was given
 a policy alone - which holds the runs under way and waiting, and decides, by
 the policy, what an event that comes while one is under way does.
-`RunSlot.start` makes every run's task at once - one that starts, waits in the
+`GateRuns.start` makes every run's task at once - one that starts, waits in the
 slot for its turn, or is let go - so a run that never starts still ends and
 nothing keeps its handler.
 
 A composed view's own event - a motion layout's rest and dismissal, a
-gallery's position and activation - keeps an `EventRegistration` of its own in
+gallery's position and activation - keeps an `EventHandlers` of its own in
 a state, so
 each of its handlers given a policy alone has a gate of its own too, as an
 element's do: one held under `.ignoreWhileRunning` keeps no other from
@@ -98,7 +98,7 @@ neither meets only the step, and does not compile. `.onCreated` and `.onDestroyi
 gate, as each comes once. The compiler asks the question where there is one, and only
 there.
 
-`RunSlot.underWay` counts the runs of every slot from the moment a slot takes
+`GateRuns.underWay` counts the runs of every slot from the moment a slot takes
 one - started, or waiting its turn - to its end: what a test waits on for the
 handlers' work to end, rather than a length of time, and the tally's `runs`
 (diagnostics.md).
@@ -109,13 +109,13 @@ A policy or a gate is written only where a body awaits, in the library as in
 an application (`GateSourceTests` reads `.runConcurrently` given before a
 body). A step is written with none and kept with
 none: a modifier's step overload goes down by step roads to the handler's
-storage - `Handler(step:)`, `ValueHandler(step:)`, a watch's own - and never
+storage - `Handler(step:)`, `GatedValueHandler(step:)`, a watch's own - and never
 through its gated twin with `.runConcurrently`. The overloads mirror each
 other, each naming the event it hears, which is where the matrix's pages read
 a modifier's name from; what they would share beyond a line or two stands
 once beside them - `.onKeyPressed`'s keys, `.onControlStateChanged`'s states, a
 frame's last answer. A composed control keeps the author's handler as a
-`ValueHandler` until an element it makes hears the event.
+`GatedValueHandler` until an element it makes hears the event.
 
 The step initializers are where a step meets its runtime: it runs through a
 `.runConcurrently` gate of its own and never suspends. It takes no road of its own at
@@ -128,7 +128,7 @@ Work a model starts from its own code - an autosave, a refresh a timer asks
 for - passes a shared gate through `Task(gate:)`, as a handler written with
 that gate would: the policy holds for it, it makes the gate busy, and it holds
 back, or is held back by, the events through the same gate. The task it
-returns is the run's own, the one `RunSlot.start` makes for every run:
+returns is the run's own, the one `GateRuns.start` makes for every run:
 awaiting its `value` waits for the work's end, cancelling it supersedes the
 run as a later event would - a run still waiting its turn leaves the queue at
 once, through a job on the UI thread - and a task the gate lets go ends at
@@ -148,7 +148,7 @@ its task ends. Its task
 is cancelled, so `Task.sleep` and whatever else checks cancellation ends it,
 and a superseded run ending in `CancellationError` is not reported; another
 error it ends in is refused, as the rest of what it asks of the host is. A run
-superseded in its first step - before `RunSlot.start` has its task in hand: a
+superseded in its first step - before `GateRuns.start` has its task in hand: a
 task started through the same `.cancelPrevious` gate inside it, or its own
 render taking its element out - is cancelled as the task comes to hand. An element
 leaving cancels in one order every time - its events' runs by the events'
@@ -202,7 +202,7 @@ where the run stopped.
 ## What a walk runs
 
 `.onChanged`, `.onControlStateChanged` and `.onCreated` run what a render's walk
-found. Each starts its runs under an owner the element's `RunSlots` keep by
+found. Each starts its runs under an owner the element's `ElementRuns` keep by
 registration: a watch's place and value type, a listener's place and state
 filter, or a created handler's place. Every render keeps only the registrations
 still written, so removing one or changing a watch's type supersedes its runs
@@ -220,7 +220,7 @@ own, through the author's gate.
 ## An element hears the host
 
 `.onHostEvent` is a subscription that belongs to its element. Each one a
-render writes is kept by the element's `RunSlots` at its place among them: the
+render writes is kept by the element's `ElementRuns` at its place among them: the
 first render that writes a place subscribes once (`HostEventRelay`), and each
 later render hands the relay its new handler, so a raise runs with what the
 last render captured, never a closure a build ago - through the gate and the

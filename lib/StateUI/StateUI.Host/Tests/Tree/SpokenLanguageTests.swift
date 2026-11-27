@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class SpokenLanguageTests: XCTestCase {
     private func node(_ id: String, _ type: NodeType, language: String? = nil, children: [HostPatch] = []) -> HostPatch {
-        var patch = HostPatch(id: .manual(id), type: type)
+        var patch = HostPatch(id: .named(id), type: type)
         if let language { patch.properties = [LanguageElementContract.language.token: LocaleTag(language).propValue] }
         patch.children = .arranged(children)
         return patch
@@ -27,13 +27,13 @@ final class SpokenLanguageTests: XCTestCase {
             node("beside", .text),
         ]), complete: true)
         let root = try XCTUnwrap(runtime.tree.root)
-        func element(_ id: String) throws -> MountedElement { try XCTUnwrap(root.first(id: .manual(id))) }
+        func element(_ id: String) throws -> MountedElement { try XCTUnwrap(root.first(id: .named(id))) }
 
         XCTAssertEqual(try element("title").spokenLanguage, "pl")
         XCTAssertEqual(try element("letter").spokenLanguage, "en-GB")
         XCTAssertNil(try element("beside").spokenLanguage, "the platform's own")
         XCTAssertNil(try element("title").ownLanguage)
-        XCTAssertEqual(try element("interface").followingLanguage.map(\.id), [.manual("interface"), .manual("title")])
+        XCTAssertEqual(try element("interface").followingLanguage.map(\.id), [.named("interface"), .named("title")])
     }
 
     /// Where the toolkit hands a view's language to the views in it, a view says its own; the first views under an
@@ -51,7 +51,7 @@ final class SpokenLanguageTests: XCTestCase {
             ]),
         ]), complete: true)
         let root = try XCTUnwrap(runtime.tree.root)
-        func element(_ id: String) throws -> MountedElement { try XCTUnwrap(root.first(id: .manual(id))) }
+        func element(_ id: String) throws -> MountedElement { try XCTUnwrap(root.first(id: .named(id))) }
 
         XCTAssertEqual(try element("page").languageOnItsView, "pl", "the window's, which has no view")
         XCTAssertNil(try element("title").languageOnItsView, "its view parent's")

@@ -32,8 +32,8 @@ final class BarFitTests: XCTestCase {
     /// Behind More stand the items of each group that left the bar, then of each placed there, each group apart.
     func testTheGroupsThatLeftStandBehindMoreAheadOfThosePlacedThere() throws {
         let runtime = HostRuntime.still()
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        stack.children = .arranged(["a", "b", "c", "d"].map { HostPatch(id: .manual($0), type: .toolbarButton) })
+        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        stack.children = .arranged(["a", "b", "c", "d"].map { HostPatch(id: .named($0), type: .toolbarButton) })
         runtime.tree.apply(stack, complete: true)
         let items = try XCTUnwrap(runtime.tree.root).children
         let said = { (entries: [MenuEntry]) in entries.map { $0.kind == .separator ? "-" : $0.element.map { "\($0.id)" } ?? "?" } }

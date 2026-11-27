@@ -13,8 +13,8 @@ final class WindowClosingTests: XCTestCase {
     func testClosingAWindowTellsItThenItsSceneTheKey() throws {
         let runtime = scene()
 
-        for (key, handler) in [(OwnKey.window(kind: nil, serial: 1), Int32(3)), (OwnKey.window(kind: "note", serial: 2), Int32(4))] {
-            let told = HostRuntime.toldOnClosing(try XCTUnwrap(runtime.tree.root?.first(id: .manual(key))))
+        for (key, handler) in [(StructuralKey.window(kind: nil, serial: 1), Int32(3)), (StructuralKey.window(kind: "note", serial: 2), Int32(4))] {
+            let told = HostRuntime.toldOnClosing(try XCTUnwrap(runtime.tree.root?.first(id: .named(key))))
 
             XCTAssertEqual(told.map { $0.handler }, [handler, 2])
             XCTAssertEqual(told.map { $0.payload }, [[], [.string(key)]])
@@ -24,7 +24,7 @@ final class WindowClosingTests: XCTestCase {
     /// A scene holding a window of the group with no name and a note's window.
     private func scene() -> HostRuntime {
         let runtime = HostRuntime.still()
-        var scene = HostPatch(id: .manual("scene"), type: .scene)
+        var scene = HostPatch(id: .named("scene"), type: .scene)
         scene.events = .replace([.windowClosed: 2])
         var window = HostPatch(id: .window(1), type: .window)
         window.events = .replace([.destroying: 3])

@@ -23,7 +23,7 @@ final class UIKitShapeView: UIView, UIKitSteppable {
     enum Geometry: Equatable {
         case rectangle([Double], transform: [Double]?)
         case ellipse(transform: [Double]?)
-        case authored([HostCurveCommand], evenOdd: Bool, aspect: StateUI.ContentMode, transform: [Double]?)
+        case authored([HostArclessCommand], evenOdd: Bool, aspect: StateUI.ContentMode, transform: [Double]?)
     }
 
     /// How the outline is drawn: its width, its dashes and gaps with their offset in widths, its ends and joins.
@@ -213,10 +213,10 @@ final class UIKitShapeView: UIView, UIKitSteppable {
     }
 
     /// The path the commands draw.
-    static func path(_ curves: [HostCurveCommand]) -> CGPath {
+    static func path(_ commands: [HostArclessCommand]) -> CGPath {
         let path = CGMutablePath()
         func point(_ point: Point) -> CGPoint { CGPoint(x: point.x, y: point.y) }
-        for curve in curves {
+        for curve in commands {
             switch curve {
             case .move(let to): path.move(to: point(to))
             case .line(let to): path.addLine(to: point(to))

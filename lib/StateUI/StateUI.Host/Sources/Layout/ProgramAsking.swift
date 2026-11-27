@@ -44,13 +44,13 @@ struct ProgramAsking: Equatable {
         if let last, last.revision != program.revision || last.from != from {
             let before = place(last.samples, from, last.room.width, last.room.height)
             var places: [Int: HostPlacement] = [:]
-            for view in before.views where last.targets[view.key] != view.target { places[view.key] = view.target }
+            for view in before.children where last.targets[view.key] != view.target { places[view.key] = view.target }
             if !places.isEmpty { change = ProgramChange(number: change.number &+ 1, places: places) }
         }
         let answer = place(samples, from, room.width, room.height)
         last = Asked(
             revision: program.revision, samples: samples, from: from, room: room,
-            targets: Dictionary(answer.views.map { ($0.key, $0.target) }, uniquingKeysWith: { first, _ in first }))
+            targets: Dictionary(answer.children.map { ($0.key, $0.target) }, uniquingKeysWith: { first, _ in first }))
         return answer
     }
 }

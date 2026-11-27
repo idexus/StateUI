@@ -53,7 +53,7 @@ final class WebPointerTests: XCTestCase {
             .horizontalAlignment(.start)
         }
         host.step()
-        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .manual("row"))?.native as? WebElement)?.view)
+        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("row"))?.native as? WebElement)?.view)
 
         func press(_ path: [Double], _ pointer: String, click: Bool = true) throws {
             let moves = path.dropFirst().dropLast().map { "e.dispatchEvent(new PointerEvent('pointermove', at(\($0))));" }
@@ -118,7 +118,7 @@ final class WebPointerTests: XCTestCase {
             }
         }
         host.step()
-        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .manual("row"))?.native as? WebElement)?.view)
+        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("row"))?.native as? WebElement)?.view)
 
         try WebBrowser.run("""
             const box = e.getBoundingClientRect();
@@ -183,7 +183,7 @@ final class WebPointerTests: XCTestCase {
         }
         host.step()
         func node(_ id: String) throws -> Int32 {
-            try XCTUnwrap((host.runtime.tree.root?.first(id: .manual(id))?.native as? WebElement)?.view).node
+            try XCTUnwrap((host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view).node
         }
         func styled(_ id: String) throws -> String {
             try WebBrowser.evaluate("((s) => s.touchAction + '|' + s.userSelect)(getComputedStyle(e))", on: node(id)) ?? ""
@@ -209,7 +209,7 @@ final class WebPointerTests: XCTestCase {
             }
         }
         host.step()
-        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .manual("row"))?.native as? WebElement)?.view)
+        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("row"))?.native as? WebElement)?.view)
         // The page's scroll listeners, counted as they are hung and taken off.
         try WebBrowser.run("""
             const [add, remove] = [document.addEventListener, document.removeEventListener];
@@ -239,7 +239,7 @@ final class WebPointerTests: XCTestCase {
         shown.wrappedValue = false
         for _ in 0..<3 { host.step() }
 
-        XCTAssertNil(host.runtime.tree.root?.first(id: .manual("row")), "the view went")
+        XCTAssertNil(host.runtime.tree.root?.first(id: .named("row")), "the view went")
         XCTAssertEqual(try WebBrowser.number("stateuiCounted.scrolls", on: 0), 0, "nothing waits on the page")
         host.finish()
     }

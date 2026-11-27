@@ -71,21 +71,21 @@ struct WebCanvasStroke {
         }
     }
 
-    private mutating func stroke(_ curves: [HostCurveCommand], _ pen: CanvasPen) {
+    private mutating func stroke(_ commands: [HostArclessCommand], _ pen: CanvasPen) {
         guard pen.lineWidth > 0, let color = Self.color(pen.stroke, pen) else { return }
-        path(curves)
+        path(commands)
         numbers += [Self.code(.stroke)] + color + [pen.lineWidth]
     }
 
-    private mutating func fill(_ curves: [HostCurveCommand], _ pen: CanvasPen) {
+    private mutating func fill(_ commands: [HostArclessCommand], _ pen: CanvasPen) {
         guard let color = Self.color(pen.fill, pen) else { return }
-        path(curves)
+        path(commands)
         numbers += [Self.code(.fill)] + color
     }
 
-    private mutating func path(_ curves: [HostCurveCommand]) {
+    private mutating func path(_ commands: [HostArclessCommand]) {
         numbers.append(Self.code(.beginPath))
-        for curve in curves {
+        for curve in commands {
             switch curve {
             case .move(let to): numbers += [Self.code(.move), to.x, to.y]
             case .line(let to): numbers += [Self.code(.line), to.x, to.y]
@@ -110,17 +110,17 @@ struct WebCanvasStroke {
     }
 
     /// A rectangle, its corners rounded by `radius` - kept within its sides as the instruction is read.
-    static func rounded(_ room: Rect, radius: Double) -> [HostCurveCommand] {
+    static func rounded(_ room: Rect, radius: Double) -> [HostArclessCommand] {
         outline(room, corner: (radius, radius))
     }
 
     /// The ellipse a rectangle holds.
-    static func oval(_ room: Rect) -> [HostCurveCommand] {
+    static func oval(_ room: Rect) -> [HostArclessCommand] {
         outline(room, corner: (room.width / 2, room.height / 2))
     }
 
     /// A rectangle with its four corners quarters of an ellipse `corner` across and down, each a cubic.
-    private static func outline(_ room: Rect, corner: (width: Double, height: Double)) -> [HostCurveCommand] {
+    private static func outline(_ room: Rect, corner: (width: Double, height: Double)) -> [HostArclessCommand] {
         let (x, y, right, bottom) = (room.x, room.y, room.x + room.width, room.y + room.height)
         let (rx, ry) = (corner.width, corner.height)
         // How far a quarter's control points stand from its ends, as a share of its radius.

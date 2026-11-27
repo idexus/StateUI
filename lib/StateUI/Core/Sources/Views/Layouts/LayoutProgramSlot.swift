@@ -36,7 +36,7 @@ final class LayoutProgramSlot: EngineWatch {
         measure: (@MainActor (Double?, Double?) -> LayoutSize)?,
         frontItemUnit: (@MainActor (Int, Double, Bool, [Double]?) -> Double?)? = nil,
         answered: @escaping @MainActor () -> HostLayoutAnswer = { HostLayoutAnswer() },
-        run: (@MainActor () -> PlacedRun)? = nil,
+        run: (@MainActor () -> Placements)? = nil,
         place: (@MainActor ([Double], [Double], Double, Double) -> HostLayoutAnswer)? = nil,
         axes: [HostLayoutAxis] = [], keep: @escaping @MainActor (Double, Double) -> Void
     ) -> HostLayoutProgram {

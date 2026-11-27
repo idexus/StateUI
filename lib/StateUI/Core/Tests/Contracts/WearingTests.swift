@@ -67,9 +67,9 @@ final class WearingTests: XCTestCase {
     func testATestReadsWhetherAnElementWearsAContract() {
         _ = Beacon()
 
-        XCTAssertEqual(Wearing.element(BeaconContract.nodeType, wears: ViewContract.self), true)
-        XCTAssertEqual(Wearing.element(BeaconContract.nodeType, wears: SliderContract.self), false)
-        XCTAssertNil(Wearing.element("Test.NeverMade", wears: ViewContract.self))
+        XCTAssertEqual(WornMembers.element(BeaconContract.nodeType, wears: ViewContract.self), true)
+        XCTAssertEqual(WornMembers.element(BeaconContract.nodeType, wears: SliderContract.self), false)
+        XCTAssertNil(WornMembers.element("Test.NeverMade", wears: ViewContract.self))
     }
 }
 

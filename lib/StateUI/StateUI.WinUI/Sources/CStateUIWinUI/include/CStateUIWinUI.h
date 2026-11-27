@@ -185,7 +185,7 @@ typedef enum STATEUI_CLOSED_ENUM {
 } StateUIMenuEntry;
 
 /// A path's command, ahead of its points: move, line, cubic, quadratic, close.
-// Swift: HostCurveCommand.Kind
+// Swift: HostArclessCommand.Kind
 typedef enum {
     StateUICurveMove,
     StateUICurveLine,

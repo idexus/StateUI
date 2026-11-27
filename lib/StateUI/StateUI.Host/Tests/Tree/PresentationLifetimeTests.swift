@@ -23,15 +23,15 @@ final class PresentationLifetimeTests: XCTestCase {
 
     /// A stack of a link, a field whose return hands the keyboard on, and the field after it.
     private func mounted(_ runtime: HostRuntime) -> (link: MountedElement, field: MountedElement) {
-        var root = HostPatch(id: .manual("root"), type: .vStack)
-        var link = HostPatch(id: .manual("link"), type: .link)
+        var root = HostPatch(id: .named("root"), type: .vStack)
+        var link = HostPatch(id: .named("link"), type: .link)
         link.properties = [.address: .string("https://www.swift.org"), .text: .string("Swift")]
-        var first = HostPatch(id: .manual("first"), type: .textField)
+        var first = HostPatch(id: .named("first"), type: .textField)
         first.properties = [.submitLabel: SubmitLabel.next.propValue]
-        let second = HostPatch(id: .manual("second"), type: .textField)
+        let second = HostPatch(id: .named("second"), type: .textField)
         root.children = .arranged([link, first, second])
         runtime.tree.apply(root, complete: true)
-        return (runtime.tree.root!.first(id: .manual("link"))!, runtime.tree.root!.first(id: .manual("first"))!)
+        return (runtime.tree.root!.first(id: .named("link"))!, runtime.tree.root!.first(id: .named("first"))!)
     }
 
     /// A VIEW THAT LEFT OPENS NO LINK AND MOVES NO FOCUS, though its toolkit tells it a click or a return late: the
@@ -44,7 +44,7 @@ final class PresentationLifetimeTests: XCTestCase {
         link.send(.clicked, [], in: runtime)
         field.send(.submitted, [], in: runtime)
         XCTAssertEqual(presenter.opened, ["https://www.swift.org"], "active: its address opens")
-        XCTAssertEqual(presenter.focused, [.manual("second")], "and its return hands the keyboard on")
+        XCTAssertEqual(presenter.focused, [.named("second")], "and its return hands the keyboard on")
 
         runtime.tree.root?.leave()
         link.send(.clicked, [], in: runtime)
@@ -97,8 +97,8 @@ final class PresentationLifetimeTests: XCTestCase {
         let runtime = HostRuntime.still()
         let (link, field) = mounted(runtime)
 
-        var root = HostPatch(id: .manual("root"), type: .vStack)
-        root.children = .arranged([HostPatch(id: .manual("first"), type: .textField)])
+        var root = HostPatch(id: .named("root"), type: .vStack)
+        root.children = .arranged([HostPatch(id: .named("first"), type: .textField)])
         runtime.tree.apply(root, complete: false)
 
         XCTAssertEqual(link.lifecycle, .released, "dropped: its life over")

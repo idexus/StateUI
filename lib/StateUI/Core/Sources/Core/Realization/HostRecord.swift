@@ -13,7 +13,7 @@
         /// Not planned for the host's family, which meets the contract there; why.
         case notPlanned(reason: String)
         /// Not realized on this element, though a tier's record reaches it; why.
-        case unrealized(why: String)
+        case unrealized(reason: String)
 
         /// Left to the application, which registers its own control for the element with the host.
         case byApplication
@@ -60,6 +60,6 @@
     public static func unrealized<Member: ContractMember>(
         _ member: Member, on element: any ElementContract.Type, why: String
     ) -> HostRecord {
-        HostRecord(owner: element.name, member: member.name, judgment: .unrealized(why: why))
+        HostRecord(owner: element.name, member: member.name, judgment: .unrealized(reason: why))
     }
 }

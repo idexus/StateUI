@@ -35,7 +35,7 @@
     func inspected(_ tally: RenderTally, generation: Int32) {
         var scenes: [String: Double] = [:]
         for (scene, spent) in tally.scenes {
-            if case .manual(let name) = scene { scenes[name] = RenderTally.micros(spent) }
+            if case .named(let name) = scene { scenes[name] = RenderTally.micros(spent) }
         }
         HostBoundary.inspected(
             generation: generation, scenes: scenes, apply: RenderTally.micros(ContinuousClock.now - tally.began),
@@ -72,7 +72,7 @@
 
     /// Runs the display's cycle at `now` and returns what it published; a `settling` one is a round of the frame
     /// the last cycle worked out, in which only what was asked runs.
-    public func cycle(now: Double, reducesMotion: Bool, settling: Bool = false) -> HostCycle {
+    public func cycle(now: Double, reducesMotion: Bool, settling: Bool = false) -> HostCycleResult {
         HostBoundary.cycle(now: now, reducesMotion: reducesMotion, settling: settling)
     }
 

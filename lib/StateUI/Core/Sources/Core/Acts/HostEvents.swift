@@ -29,7 +29,7 @@ public final class HostEventSubscription {
     }
 
     /// Hears the raises to come with `handler`, through its gate; the runs under way go on.
-    func hand(_ handler: ValueHandler<[PropValue]>) {
+    func hand(_ handler: GatedValueHandler<[PropValue]>) {
         HostEvents.replace(event, id, with: handler)
     }
 }
@@ -60,7 +60,7 @@ public final class HostEventSubscription {
 public enum HostEvents {
     /// The subscriptions in the order made, which is the order handlers run in.
     private static var subscriptions:
-        [Event: [(id: Int, owner: RunOwner, handler: ValueHandler<[PropValue]>)]] = [:]
+        [Event: [(id: Int, owner: RunOwner, handler: GatedValueHandler<[PropValue]>)]] = [:]
 
     /// The next subscription's number - never reused.
     private static var nextId = 1
@@ -69,7 +69,7 @@ public enum HostEvents {
     /// as they crossed; an event the host says it does not raise is said once.
     static func subscribe(
         _ event: Event,
-        _ handler: ValueHandler<[PropValue]>
+        _ handler: GatedValueHandler<[PropValue]>
     ) -> HostEventSubscription {
         if let unraised = HostRealizations.unraised(event.key) {
             complain(unraised)
@@ -130,8 +130,8 @@ public enum HostEvents {
     static func heard<Owner: ApplicationTier, each Value: HostRepresentable>(
         _ event: ElementEvent<Owner, (repeat each Value)>,
         _ handler: @escaping @MainActor (repeat each Value) throws -> Void
-    ) -> ValueHandler<[PropValue]> {
-        ValueHandler(step: { payload in
+    ) -> GatedValueHandler<[PropValue]> {
+        GatedValueHandler(step: { payload in
             guard let values = MemberValues.carried(payload, by: event.name, as: repeat (each Value).self)
             else { return }
 
@@ -142,10 +142,10 @@ public enum HostEvents {
     /// The same, for a handler that awaits, through `gate`.
     static func heard<Owner: ApplicationTier, each Value: HostRepresentable>(
         _ event: ElementEvent<Owner, (repeat each Value)>,
-        gate: Gating,
+        gate: HandlerGate,
         _ handler: @escaping ValueEventHandler<repeat each Value>
-    ) -> ValueHandler<[PropValue]> {
-        ValueHandler(run: { payload in
+    ) -> GatedValueHandler<[PropValue]> {
+        GatedValueHandler(run: { payload in
             guard let values = MemberValues.carried(payload, by: event.name, as: repeat (each Value).self)
             else { return }
 
@@ -154,7 +154,7 @@ public enum HostEvents {
     }
 
     /// Hands one subscription `handler`, its gate included, for the raises to come; its runs under way go on.
-    static func replace(_ event: Event, _ id: Int, with handler: ValueHandler<[PropValue]>) {
+    static func replace(_ event: Event, _ id: Int, with handler: GatedValueHandler<[PropValue]>) {
         guard let place = subscriptions[event]?.firstIndex(where: { $0.id == id }) else { return }
         subscriptions[event]?[place].handler = handler
     }

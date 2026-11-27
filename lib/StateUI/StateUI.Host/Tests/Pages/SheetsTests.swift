@@ -38,7 +38,7 @@ final class SheetsTests: XCTestCase {
 
     /// The page of the last sheet holding the view `id`.
     private func page(holding id: String, in runtime: HostRuntime) throws -> MountedElement {
-        try XCTUnwrap(try shown(runtime).last { $0.first(id: .manual(id)) != nil })
+        try XCTUnwrap(try shown(runtime).last { $0.first(id: .named(id)) != nil })
     }
 
     /// The window's sheets stand in the order they showed: one presented in a sheet over it, one presented beside
@@ -125,8 +125,8 @@ final class SheetsTests: XCTestCase {
         let edit = { runtime.tree.root?.first(type: .button) }
 
         XCTAssertEqual(edit()?.standsInSight, false, "under the sheets")
-        XCTAssertEqual(try page(holding: "note", in: runtime).first(id: .manual("note"))?.standsInSight, true, "the top one")
-        XCTAssertEqual(try page(holding: "picker", in: runtime).first(id: .manual("picker"))?.standsInSight, false)
+        XCTAssertEqual(try page(holding: "note", in: runtime).first(id: .named("note"))?.standsInSight, true, "the top one")
+        XCTAssertEqual(try page(holding: "picker", in: runtime).first(id: .named("picker"))?.standsInSight, false)
 
         Sheets.note.wrappedValue = nil
         Sheets.editing.wrappedValue = false
@@ -162,7 +162,7 @@ final class SheetsTests: XCTestCase {
         XCTAssertEqual(try window(runtime).first(type: .sheet)?.children.first?.type, .anchor, "the sheet holds an anchor")
         XCTAssertEqual(try shown(runtime).map(\.type), [.navigationStack], "its page is the arrangement the anchor holds")
         let front = try XCTUnwrap(presentation.frontPage, "a page in front")
-        XCTAssertNotNil(front.first(id: .manual("flow")))
+        XCTAssertNotNil(front.first(id: .named("flow")))
         XCTAssertTrue(front.isPagePresented, "told it appears")
         guard case .dismissSheets = presentation.wayBack else { return XCTFail("back closes the sheet") }
     }

@@ -498,7 +498,7 @@ final class WinUIPagesTests: XCTestCase {
                     } destination: { _ in Text("Pushed") }
                 }
             }
-            let page = try XCTUnwrap(host.runtime.tree.root?.first(id: .manual("draft")))
+            let page = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("draft")))
             let sheet = try XCTUnwrap(host.controller(of: page)?.sheetForTesting(presenting: try XCTUnwrap(
                 page.enclosing(type: .sheet)?.children.first)))
             host.settle { Self.words(sheet, "actions") == "Undo|Save;Add;Pin|Delete" }

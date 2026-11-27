@@ -32,9 +32,9 @@ extension Node {
     /// for, or by what it holds as an anchor; nil where that type cannot tell.
     var isArrangement: Bool? {
         if type == .anchor { return children.first?.isArrangement }
-        guard let stateful else { return NodeType.arrangements.contains(type) }
+        guard let composed else { return NodeType.arrangements.contains(type) }
 
-        return stateful.shown.flatMap { Node.isArrangement($0) }
+        return composed.shown.flatMap { Node.isArrangement($0) }
     }
 }
 

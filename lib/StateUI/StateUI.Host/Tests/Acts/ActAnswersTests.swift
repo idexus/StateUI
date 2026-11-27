@@ -157,12 +157,12 @@ final class ActAnswersTests: XCTestCase {
     /// the reason.
     func testAnActIsAimedAtTheElementItNames() {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("root"), type: .vStack)
-        root.children = .arranged([HostPatch(id: .manual("field"), type: .textField)])
+        var root = HostPatch(id: .named("root"), type: .vStack)
+        root.children = .arranged([HostPatch(id: .named("field"), type: .textField)])
         runtime.tree.apply(root, complete: true)
 
         XCTAssertEqual(try? runtime.tree.aimed(HostActCall(act: .focus, arguments: [.string("field")], completion: 1)).id,
-                       .manual("field"))
+                       .named("field"))
         XCTAssertThrowsError(try runtime.tree.aimed(HostActCall(act: .focus, arguments: [], completion: 1)))
         XCTAssertThrowsError(try runtime.tree.aimed(HostActCall(act: .focus, arguments: [.string("gone")], completion: 1)))
     }

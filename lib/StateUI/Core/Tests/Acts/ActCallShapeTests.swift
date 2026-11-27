@@ -74,11 +74,11 @@ final class ActCallShapeTests: XCTestCase {
     }
 
     /// An act on a control carries where the control stands - the keys from the root down, a NUMBER for an element
-    /// the author never named, `ElementID.auto`, a name's text for `.manual` - as its first argument. The box is
+    /// the author never named, `ElementID.numbered`, a name's text for `.named` - as its first argument. The box is
     /// filled by hand here because the differ's half is AimTests' business; what this pins is the act.
     func testAnActByElementNumberCrossesWithItsArgumentsInPlace() async throws {
         let field = Aim(TextField.self)
-        field.box.attach([.manual("window"), .auto(7)], walk: 1)
+        field.box.attach([.named("window"), .numbered(7)], walk: 1)
 
         try await check("focus", [.values([.string("window"), .number(7)])]) {
             _ = try await field.focus()
@@ -556,9 +556,9 @@ final class ActCallShapeTests: XCTestCase {
     /// the act `OpenScenes.takeSaves` queues, which SceneTests reads off a live
     /// scene.
     func testASceneValueCrossesWithItsArgumentsInPlace() throws {
-        let call = ActCall(ApplicationContract.persistSceneValue, Name("2"), Name("shade"), PropValue.string("dusk"))
+        let call = HostActCall(ApplicationContract.persistSceneValue, Name("2"), Name("shade"), PropValue.string("dusk"))
 
-        taken([HostActCall(call)], "persistSceneValue", [.name("2"), .name("shade"), .string("dusk")], awaited: false)
+        taken([call], "persistSceneValue", [.name("2"), .name("shade"), .string("dusk")], awaited: false)
     }
 
     /// EVERY ACT OF EVERY CONTRACT IS CHECKED HERE: a test of this file names

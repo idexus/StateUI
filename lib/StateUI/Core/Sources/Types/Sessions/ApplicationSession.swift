@@ -154,7 +154,7 @@ public final class ApplicationSession {
         _ kind: WindowKind<Value>,
         value: Value
     ) async throws {
-        try OpenScenes.shared.open(kind.key, value: AnyHashable(value), text: try ValueText.write(value), of: Value.self)
+        try OpenScenes.shared.open(kind.key, value: AnyHashable(value), text: try JSONText.write(value), of: Value.self)
     }
 
     /// Closes the window of `kind` - every window of a `WindowGroup(kind)` -

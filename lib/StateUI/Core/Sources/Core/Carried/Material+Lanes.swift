@@ -114,7 +114,7 @@ extension Material: LaneValue {
     }
 }
 
-extension Material: ThemeWearing {
+extension Material: ThemedValue {
     /// Whether any part of it turns with the theme or the accent: a pair, a
     /// color that does, or a blur or glass - whose stand-in is the theme's.
     var wearsTheTheme: Bool {

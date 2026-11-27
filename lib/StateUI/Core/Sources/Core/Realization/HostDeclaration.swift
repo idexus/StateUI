@@ -9,7 +9,7 @@
 /// owner is never written by hand.
 @_spi(Host) public struct HostDeclaration: Equatable, Sendable {
     /// What one element's registration takes and raises.
-    public struct Element: Equatable, Sendable {
+    public struct DeclaredElement: Equatable, Sendable {
         /// The members its view takes.
         public var members: Set<String>
 
@@ -28,12 +28,12 @@
     }
 
     /// Each element, by node type name.
-    public var elements: [String: Element]
+    public var elements: [String: DeclaredElement]
 
     /// What the host's shared machinery realizes on every element wearing the
     /// contract declaring it - margins, opacity, the gestures, the focus and frame
     /// reports - rather than one registration.
-    public var shared: Element
+    public var shared: DeclaredElement
 
     /// The acts this host performs, whichever element they are aimed at; each reaches
     /// whatever wears the contract declaring it.
@@ -46,8 +46,8 @@
     ///   - shared: what the shared machinery realizes on every wearer.
     ///   - acts: the acts the host performs.
     public init(
-        elements: [String: Element] = [:],
-        shared: Element = Element(),
+        elements: [String: DeclaredElement] = [:],
+        shared: DeclaredElement = DeclaredElement(),
         acts: Set<String> = []
     ) {
         self.elements = elements
@@ -76,7 +76,7 @@
             byElement[member.element.name, default: []].insert(member.name)
         }
 
-        var elements: [String: Element] = [:]
+        var elements: [String: DeclaredElement] = [:]
         for (element, members) in byElement {
             elements[element] = HostDeclaration.split(members.subtracting(shared))
         }
@@ -86,14 +86,14 @@
     /// The export as a review reads it in the diff: one line per element, its members
     /// and then its events under it, an event told by the parentheses a handler is called with.
     public var text: String {
-        func under(_ element: Element) -> [String] {
+        func under(_ element: DeclaredElement) -> [String] {
             element.members.sorted().map { "  \($0)" } + element.events.sorted().map { "  \($0)()" }
         }
 
         var lines: [String] = []
         for element in elements.keys.sorted() {
             lines.append(element)
-            lines += under(elements[element] ?? Element())
+            lines += under(elements[element] ?? DeclaredElement())
         }
         lines.append("(every element)")
         lines += under(shared)
@@ -111,8 +111,8 @@
     public init?(text: String) {
         enum Section: Equatable { case element(String), shared, acts }
 
-        var elements: [String: Element] = [:]
-        var shared: Element?
+        var elements: [String: DeclaredElement] = [:]
+        var shared: DeclaredElement?
         var acts: Set<String>?
         var section: Section?
 
@@ -122,13 +122,13 @@
             guard line.hasPrefix("  ") else {
                 switch String(line) {
                 case "(every element)" where shared == nil:
-                    shared = Element()
+                    shared = DeclaredElement()
                     section = .shared
                 case "(acts)" where shared != nil && acts == nil:
                     acts = []
                     section = .acts
                 case let name where shared == nil && elements[name] == nil && !name.contains(" "):
-                    elements[name] = Element()
+                    elements[name] = DeclaredElement()
                     section = .element(name)
                 default:
                     return nil
@@ -160,8 +160,8 @@
 
     /// Names split into what a view takes and what it raises, as the contracts declare each; a name no
     /// contract knows stays a member, where `undeclared` names it.
-    private static func split(_ names: Set<String>) -> Element {
-        Element(
+    private static func split(_ names: Set<String>) -> DeclaredElement {
+        DeclaredElement(
             members: names.filter { !events.contains($0) },
             events: names.filter { events.contains($0) })
     }

@@ -69,7 +69,7 @@ final class SplitViewTests: XCTestCase {
         let patch = Renders().settled(flyout(menu.projectedValue, section.projectedValue).node)
 
         XCTAssertEqual(patch.type, "SplitView")
-        XCTAssertEqual(patch.children.map { $0.id }, [.manual("sidebar"), .manual("detail")])
+        XCTAssertEqual(patch.children.map { $0.id }, [.named("sidebar"), .named("detail")])
         XCTAssertEqual(patch.children.map { $0.props["PageElement.title"] },
                        [.string("Sections"), .string("today")])
     }
@@ -154,7 +154,7 @@ final class SplitViewTests: XCTestCase {
 
         XCTAssertEqual(split.props, ["showsSidebar": .bool(true)])
         XCTAssertEqual(split.eventNames, ["showsSidebarChanged"])
-        XCTAssertEqual(split.arrangement, [.manual("sidebar"), .manual("detail")])
+        XCTAssertEqual(split.arrangement, [.named("sidebar"), .named("detail")])
 
         let pane = try XCTUnwrap(split.child("sidebar"))
         XCTAssertEqual(pane.props["PageElement.title"], .string("Sections"))
@@ -164,7 +164,7 @@ final class SplitViewTests: XCTestCase {
         let detail = try XCTUnwrap(split.child("detail"))
         XCTAssertEqual(detail.type, .navigationStack)
         XCTAssertEqual(detail.props["PageElement.title"], .string("Diary"))
-        XCTAssertEqual(detail.children.first?.id, .manual("root"))
+        XCTAssertEqual(detail.children.first?.id, .named("root"))
         XCTAssertEqual(Set(detail.children.map(\.id)).count, 2)
         XCTAssertNotNil(detail.arrangement)
         XCTAssertEqual(detail.children.map { $0.props["PageElement.title"] }, [.string("today"), .string("level 1")])

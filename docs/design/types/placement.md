@@ -1,7 +1,7 @@
 # Placement
 
 A `MotionLayout` puts each of its views where an application's arithmetic
-says. A `Placement` is that answer for one view, and a `PlacedRun` the
+says. A `Placement` is that answer for one view, and a `Placements` the
 answer for the whole run, which the host is handed typed.
 
 ## Where one view goes

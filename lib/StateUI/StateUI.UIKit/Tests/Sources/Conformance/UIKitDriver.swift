@@ -184,7 +184,7 @@ final class UIKitDriver: HostDriver {
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
         let act = UserAct.dragAndDrop(onto: target, across: across)
         func interactions(_ id: String) throws -> UIKitDragAndDrop {
-            let found = renderer?.runtime.tree.root?.first(id: .manual(id))?.native as? UIKitElement
+            let found = renderer?.runtime.tree.root?.first(id: .named(id))?.native as? UIKitElement
             guard let dragAndDrop = found?.dragAndDrop, dragAndDrop.offered.takesWords else {
                 throw DriverCannot(act, on: element)
             }
@@ -270,7 +270,7 @@ final class UIKitDriver: HostDriver {
             map.tapped(at: CGPoint(x: map.bounds.midX, y: map.bounds.midY))
         case (.activate, _) where element.parent?.type == .itemsView:
             guard let items = (element.parent?.native as? UIKitElement)?.view as? UIKitItemsView,
-                  case .manual(let identity) = element.id
+                  case .named(let identity) = element.id
             else { throw DriverCannot(act, on: element) }
             items.activateForTesting(identity)
         case (.choose(let place), let items as UIKitItemsView): items.chooseForTesting(place)

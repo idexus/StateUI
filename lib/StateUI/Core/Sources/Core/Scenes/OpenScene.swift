@@ -4,18 +4,18 @@
 /// One scene standing: the windows it has open, what the platform kept for it, and the sessions it hands the views
 /// under it.
 @MainActor
-final class SceneRecord {
+final class OpenScene {
     /// Its number - "1" for the first scene - its name in an act and in what is kept.
     let id: String
 
     /// Its key in the tree: its number behind StateUI's own separator.
-    var key: String { OwnKey.scene(id) }
+    var key: String { StructuralKey.scene(id) }
 
     /// Where its scene stands among those the application's body declares.
     var declaration: Int
 
     /// Its windows, in the order they opened.
-    @State var windows: [OpenedWindow]
+    @State var windows: [OpenWindow]
 
     /// Where the scene's inspector is docked - its place, and the window - nil where it is not.
     @State var dockedInspector: Inspector.Docking?
@@ -39,14 +39,14 @@ final class SceneRecord {
     private var waiting: [KeyName: PropValue] = [:]
 
     /// A scene, by its number, of declaration `declaration`, with `windows` open.
-    init(id: String, declaration: Int, windows: [OpenedWindow] = []) {
+    init(id: String, declaration: Int, windows: [OpenWindow] = []) {
         self.id = id
         self.declaration = declaration
         _windows = State(wrappedValue: windows)
         _dockedInspector = State(wrappedValue: nil)
         serial = windows.map(\.serial).max() ?? 0
         session = SceneSession(id: id)
-        session.record = self
+        session.scene = self
     }
 
     // MARK: - Its windows
@@ -54,7 +54,7 @@ final class SceneRecord {
     /// Opens a window of `type` - nil for the group with no name - for `value`, written `text`.
     func open(_ type: KeyName?, value: AnyHashable?, text: String?) {
         serial += 1
-        windows.append(OpenedWindow(type: type, serial: serial, value: value, text: text))
+        windows.append(OpenWindow(kind: type, serial: serial, value: value, text: text))
     }
 
     /// Whether it holds the window `declaration` opens for `value` - a `Window` once, a group's window per value
@@ -62,13 +62,13 @@ final class SceneRecord {
     func holds(_ declaration: DeclaredWindows, value: AnyHashable?) -> Bool {
         guard declaration.single || value != nil else { return false }
 
-        return windows.contains { $0.type == declaration.type && $0.value == value }
+        return windows.contains { $0.kind == declaration.type && $0.value == value }
     }
 
     /// Closes the window of `type` for `value` - every window of a group of no value - the scene ending with its
     /// last.
     func close(_ type: KeyName, value: AnyHashable?) throws {
-        let closing = windows.filter { $0.type == type && $0.value == value }.map(\.key)
+        let closing = windows.filter { $0.kind == type && $0.value == value }.map(\.key)
         guard !closing.isEmpty else { throw WindowError.notOpen }
 
         for key in closing { remove(key, ending: true) }
@@ -97,7 +97,7 @@ final class SceneRecord {
     }
 
     /// Makes the window launch opens `window`, before anything has read the scene.
-    func settle(_ window: OpenedWindow) {
+    func settle(_ window: OpenWindow) {
         _windows.storage.value = [window]
         serial = window.serial
     }
@@ -107,7 +107,7 @@ final class SceneRecord {
         guard let index = windows.firstIndex(where: { $0.serial == serial }) else { return }
 
         windows[index].value = AnyHashable(value)
-        windows[index].text = try? ValueText.write(value)
+        windows[index].text = try? JSONText.write(value)
     }
 
     /// Why one of its windows may not be made about `value`: another window of its kind is open for it - one
@@ -119,7 +119,7 @@ final class SceneRecord {
         // What a window of the kind is proposed in the same write is what it holds, for this asking.
         // Design: docs/design/core/channels.md#the-way-back
         let taken = windows.contains { other in
-            guard other.serial != serial, other.type == window.type else { return false }
+            guard other.serial != serial, other.kind == window.kind else { return false }
 
             let proposed = (windowSessions[other.key]?.value as? State<Value>)
                 .flatMap { BackProposalScope.value(for: $0.storage) as? Value }
@@ -136,7 +136,7 @@ final class SceneRecord {
     /// retargets the window, which is also what the platform restores it for, and a value another window of the
     /// kind is open for is refused.
     /// Design: docs/design/core/scenes.md#a-window-for-a-value
-    func windowValue<Value: Codable & Hashable>(_ opened: OpenedWindow, as _: Value.Type) -> State<Value> {
+    func windowValue<Value: Codable & Hashable>(_ opened: OpenWindow, as _: Value.Type) -> State<Value> {
         let session = windowSession(opened.key)
         if let standing = session.value as? State<Value> {
             return standing
@@ -160,7 +160,7 @@ final class SceneRecord {
             return standing
         }
 
-        let made = WindowSession(key: key, record: self)
+        let made = WindowSession(key: key, scene: self)
         windowSessions[key] = made
         return made
     }
@@ -214,9 +214,9 @@ final class SceneRecord {
 }
 
 /// A window a scene has open.
-struct OpenedWindow: Equatable {
+struct OpenWindow: Equatable {
     /// Its kind; nil for a window of the group with no name.
-    let type: KeyName?
+    let kind: KeyName?
 
     /// Its number in its scene, in opening order - what keeps it the same window when
     /// its value changes.
@@ -229,7 +229,7 @@ struct OpenedWindow: Equatable {
     var text: String?
 
     /// Its key in the tree: its kind - "window" for the group with no name - and its number, behind StateUI's own separator.
-    var key: String { OwnKey.window(kind: type?.name, serial: serial) }
+    var key: String { StructuralKey.window(kind: kind?.name, serial: serial) }
 }
 
 /// A state box a scene may keep - one declared with a `SceneKey`, which the
@@ -238,5 +238,5 @@ struct OpenedWindow: Equatable {
 protocol SceneClaiming: AnyObject {
     /// Pairs the box with the scene it is in: the storage the scene keeps
     /// under its key, and where its writes are kept.
-    func claimScene(_ record: SceneRecord)
+    func claimScene(_ scene: OpenScene)
 }

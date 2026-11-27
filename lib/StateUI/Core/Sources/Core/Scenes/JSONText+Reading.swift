@@ -9,7 +9,7 @@ private func mismatch(_ type: Any.Type, _ path: [CodingKey]) -> DecodingError {
     .typeMismatch(type, .init(codingPath: path, debugDescription: "not a \(type)"))
 }
 
-extension ValueText {
+extension JSONText {
     struct Reading: Decoder {
         let tree: Tree
         let codingPath: [CodingKey]

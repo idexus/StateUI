@@ -19,7 +19,7 @@ extension MountedElement {
     /// declares times the factor. A number a state owns, or one already on its way, is left to it; where nothing
     /// moves, the element stands as declared.
     func enter(by effect: HostTransitionEffect, on view: some FadingView) {
-        guard let tree, let law = tree.layoutMotion.law(of: motion) else { return }
+        guard let tree, let law = tree.layoutMotion.law(of: layoutMotion) else { return }
 
         let sight = effect.outside == nil ? nil : placeInWhatShowsIt()
         let moved = effect.move(of: sight?.place, in: sight?.room)
@@ -50,7 +50,7 @@ extension MountedElement {
     func comeBack(as returned: Returned, on view: some FadingView) {
         guard let tree else { return }
 
-        let law = tree.layoutMotion.law(of: motion)
+        let law = tree.layoutMotion.law(of: layoutMotion)
         let place = tree.layoutMotion.placed(mount)?.place
         let across = returned.place.flatMap { old in place.map { old.x - $0.x } } ?? 0
         let down = returned.place.flatMap { old in place.map { old.y - $0.y } } ?? 0

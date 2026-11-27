@@ -7,7 +7,7 @@
 @MainActor
 enum FrameArithmetic {
     /// What works a frame out.
-    enum Place {
+    enum Worker {
         case engine, layout
 
         /// How a complaint names it.
@@ -20,7 +20,7 @@ enum FrameArithmetic {
     }
 
     /// What runs now; nil outside any.
-    private(set) static var running: Place?
+    private(set) static var running: Worker?
 
     /// The engine whose run it is, by its number: what a write of a host-walked state is that engine's by.
     private(set) static var engine: Int?
@@ -32,7 +32,7 @@ enum FrameArithmetic {
     }
 
     /// Runs `arithmetic` as `place`'s.
-    static func run<T>(as place: Place, _ arithmetic: () -> T) -> T {
+    static func run<T>(as place: Worker, _ arithmetic: () -> T) -> T {
         mark(place, engine: nil, arithmetic)
     }
 
@@ -41,7 +41,7 @@ enum FrameArithmetic {
         mark(.engine, engine: id, arithmetic)
     }
 
-    private static func mark<T>(_ place: Place?, engine id: Int?, _ body: () -> T) -> T {
+    private static func mark<T>(_ place: Worker?, engine id: Int?, _ body: () -> T) -> T {
         let outer = (running, engine)
         (running, engine) = (place, id)
         defer { (running, engine) = outer }

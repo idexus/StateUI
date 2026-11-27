@@ -71,7 +71,7 @@ final class LayoutFollowerTests: XCTestCase {
         let worn = try XCTUnwrap(layout.driven?[.parameters]?.state)
         // Read off the answer as the host does, no tree described again: a new description would read the bodies
         // anew.
-        func body() -> LayoutBody? { bench.answer.views.first?.body }
+        func body() -> LayoutBody? { bench.answer.children.first?.body }
         moved(worn, to: [1, 1, 0], mask: 0b111)
         bench.cycle()
         XCTAssertNil(body(), "no body of its own yet (shaded \(shaded))")
@@ -92,7 +92,7 @@ final class LayoutFollowerTests: XCTestCase {
         let phase = State(wrappedValue: 0.0)
         _ = bench.laid(Renders(), { self.tree(phase) })
 
-        XCTAssertEqual(bench.answer.views.map(\.body), [
+        XCTAssertEqual(bench.answer.children.map(\.body), [
             .followsLayout(response: .milliseconds(400), damping: 0.5), nil,
         ])
     }

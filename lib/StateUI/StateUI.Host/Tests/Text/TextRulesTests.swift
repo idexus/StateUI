@@ -64,15 +64,15 @@ final class TextRulesTests: XCTestCase {
     /// nothing takes its label's. Read as a host reads them, off the tree.
     func testARunGivenNoSpacingOrLinesStandsSoInALabelThatGivesThem() throws {
         let runtime = HostRuntime.still()
-        var span = HostPatch(id: .manual("span"), type: .textSpan)
+        var span = HostPatch(id: .named("span"), type: .textSpan)
         span.properties[.text] = .string("plain")
         span.properties[.tracking] = .number(0)
         span.properties[.textDecorations] = .enumeration(0)
-        var said = HostPatch(id: .manual("said"), type: .textSpan)
+        var said = HostPatch(id: .named("said"), type: .textSpan)
         said.properties[.text] = .string("as the label")
-        var spans = HostPatch(id: .manual("spans"), type: .textSpans)
+        var spans = HostPatch(id: .named("spans"), type: .textSpans)
         spans.children = .arranged([span, said])
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties[.tracking] = .number(4)
         label.properties[.textDecorations] = .enumeration(TextDecorations.underline.rawValue)
         label.children = .arranged([spans])
@@ -154,7 +154,7 @@ final class TextRulesTests: XCTestCase {
     /// size, no line height and no space between its letters, which a toolkit's whole units cannot hold.
     func testANumberThatIsNoneIsNoValueOfAnElement() throws {
         let runtime = HostRuntime.still()
-        var text = HostPatch(id: .manual("text"), type: .text)
+        var text = HostPatch(id: .named("text"), type: .text)
         text.properties = [
             .tracking: .number(.nan), .fontSize: .number(.infinity), .lineHeight: .number(-.infinity),
             .opacity: .number(.nan),

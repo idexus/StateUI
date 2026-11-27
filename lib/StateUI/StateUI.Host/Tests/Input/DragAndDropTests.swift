@@ -31,7 +31,7 @@ final class DragAndDropTests: XCTestCase {
         XCTAssertEqual(try element("source", in: runtime).dragAndDrop, DragAndDrop(words: "Alpha", takesWords: false))
         XCTAssertEqual(try element("basket", in: runtime).dragAndDrop, DragAndDrop(words: nil, takesWords: true))
         XCTAssertEqual(try element("still", in: runtime).dragAndDrop, .none)
-        XCTAssertEqual(runtime.tree.root?.takingDrops.first?.id, .manual("basket"), "the views a window's drag finds")
+        XCTAssertEqual(runtime.tree.root?.takingDrops.first?.id, .named("basket"), "the views a window's drag finds")
     }
 
     func testADragOverAViewIsToldAsTheContractSays() throws {
@@ -71,7 +71,7 @@ final class DragAndDropTests: XCTestCase {
         for _ in 0..<5 { runtime.pump.turn() }
 
         XCTAssertEqual(said, ["files note.txt"], "a file of its kind, none of another")
-        XCTAssertEqual(runtime.tree.root?.takingDrops.map(\.id), [.manual("basket"), .manual("shelf")])
+        XCTAssertEqual(runtime.tree.root?.takingDrops.map(\.id), [.named("basket"), .named("shelf")])
     }
 
     private func running() -> HostRuntime {
@@ -84,7 +84,7 @@ final class DragAndDropTests: XCTestCase {
     }
 
     private func element(_ id: String, in runtime: HostRuntime) throws -> MountedElement {
-        try XCTUnwrap(runtime.tree.root?.first(id: .manual(id)))
+        try XCTUnwrap(runtime.tree.root?.first(id: .named(id)))
     }
 }
 

@@ -18,7 +18,7 @@ struct ThemeInForce: Sendable, Equatable {
 }
 
 /// A value whose carried form follows the theme or accent.
-protocol ThemeWearing {
+protocol ThemedValue {
     var wearsTheTheme: Bool { get }
 
     /// The value's lanes in `theme`.
@@ -28,6 +28,6 @@ protocol ThemeWearing {
 extension CarriedValue {
     /// The value's lanes in `theme`: its own, unless it turns with the theme.
     func carried(in theme: ThemeInForce) -> CarriedForm {
-        (self as? any ThemeWearing)?.carried(wearing: theme) ?? carried
+        (self as? any ThemedValue)?.carried(wearing: theme) ?? carried
     }
 }

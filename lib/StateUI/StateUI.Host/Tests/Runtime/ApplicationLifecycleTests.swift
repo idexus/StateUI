@@ -225,7 +225,7 @@ final class ApplicationLifecycleTests: XCTestCase {
         runtime.connectWindow()
         runtime.pump.turn()
         defer { HostBoundary.setApplicationPhase(.active) }
-        let window = try XCTUnwrap(OpenScenes.shared.list.first).windowSession(OwnKey.window(kind: nil, serial: 1))
+        let window = try XCTUnwrap(OpenScenes.shared.list.first).windowSession(StructuralKey.window(kind: nil, serial: 1))
         let element = try XCTUnwrap(runtime.tree.root?.windows.first)
 
         runtime.windowStateChanged(element, minimized: true, activated: false)
@@ -275,7 +275,7 @@ final class ApplicationLifecycleTests: XCTestCase {
         runtime.connectWindow()
         runtime.pump.turn()
         defer { HostBoundary.setApplicationPhase(.active) }
-        let window = try XCTUnwrap(OpenScenes.shared.list.first).windowSession(OwnKey.window(kind: nil, serial: 1))
+        let window = try XCTUnwrap(OpenScenes.shared.list.first).windowSession(StructuralKey.window(kind: nil, serial: 1))
         let element = try XCTUnwrap(runtime.tree.root?.windows.first)
         runtime.windowStateChanged(element, minimized: false, activated: true)
         runtime.settlePhases()
@@ -292,9 +292,9 @@ final class ApplicationLifecycleTests: XCTestCase {
     /// An application of `scenes`, each its windows, and the lifecycle a runtime holds for it.
     private static func application(_ scenes: [(String, [HostPatch])]) -> (HostRuntime, ApplicationLifecycle) {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("application"), type: .application)
+        var root = HostPatch(id: .named("application"), type: .application)
         root.children = .arranged(scenes.map { name, windows in
-            var scene = HostPatch(id: .manual(name), type: .scene)
+            var scene = HostPatch(id: .named(name), type: .scene)
             scene.children = .arranged(windows)
             return scene
         })
@@ -304,7 +304,7 @@ final class ApplicationLifecycleTests: XCTestCase {
 
     /// A window element named `name`, of `kind` where it is not of the group with no name, saying `properties`.
     private static func window(_ name: String, kind: String? = nil, _ properties: [Prop: HostValue] = [:]) -> HostPatch {
-        var window = HostPatch(id: .manual(name), type: .window)
+        var window = HostPatch(id: .named(name), type: .window)
         window.properties = properties
         if let kind { window.properties[.windowKind] = .name(kind) }
         return window
@@ -312,14 +312,14 @@ final class ApplicationLifecycleTests: XCTestCase {
 
     /// The window `name` of scene `scene`.
     private static func window(_ name: String, in scene: String, of runtime: HostRuntime) throws -> MountedElement {
-        try XCTUnwrap(runtime.tree.root?.first(id: .manual(scene))?.first(id: .manual(name)))
+        try XCTUnwrap(runtime.tree.root?.first(id: .named(scene))?.first(id: .named(name)))
     }
 
     /// What was told, as "scene event" and "scene/window event", each event by its own name.
     private static func names(_ told: [ApplicationLifecycle.Told]) -> [String] {
         told.map { each in
             let name = { (element: MountedElement?) in
-                guard case .manual(let name)? = element?.id else { return "?" }
+                guard case .named(let name)? = element?.id else { return "?" }
                 return name
             }
             let scene = each.element.enclosing(type: .scene)

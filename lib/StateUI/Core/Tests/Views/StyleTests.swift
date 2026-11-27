@@ -329,14 +329,14 @@ final class StyleTests: XCTestCase {
         let written = Text("Hi").textColor(Color(light: .black, dark: .white)).node
         let renders = Renders()
         let first = renders.render(stack([written], id: "root"))
-        XCTAssertEqual(first.child(.auto(1))?.props["textColor"], Color.black.propValue)
+        XCTAssertEqual(first.child(.numbered(1))?.props["textColor"], Color.black.propValue)
 
         Renderer.shared.clearInvalidation()
         app.colorScheme = .dark
         let flipped = renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(
-            flipped.child(.auto(1))?.props["textColor"], Color.white.propValue,
+            flipped.child(.numbered(1))?.props["textColor"], Color.white.propValue,
             "the label is the theme's reader, and was built again for it")
     }
 
@@ -360,7 +360,7 @@ final class StyleTests: XCTestCase {
 
         XCTAssertEqual(runs.count, 1, "the closure that wrote the label read nothing")
         XCTAssertEqual(
-            flipped.child(.auto(1))?.child(.auto(2))?.props["textColor"], Color.white.propValue,
+            flipped.child(.numbered(1))?.child(.numbered(2))?.props["textColor"], Color.white.propValue,
             "and the label was built again from what it wrote")
     }
 
@@ -458,13 +458,13 @@ final class StyleTests: XCTestCase {
         do {
             let renders = Renders()
             let first = renders.render(stack([Themed().node], id: "root"))
-            XCTAssertEqual(first.child(.auto(1))?.props["textColor"], Color.black.propValue)
+            XCTAssertEqual(first.child(.numbered(1))?.props["textColor"], Color.black.propValue)
 
             Renderer.shared.clearInvalidation()
             app.colorScheme = .dark
             let flipped = renders.revisit(changed: Renderer.shared.pendingChanges)
 
-            XCTAssertEqual(flipped.child(.auto(1))?.props["textColor"], Color.white.propValue,
+            XCTAssertEqual(flipped.child(.numbered(1))?.props["textColor"], Color.white.propValue,
                            "a themed color depends on the theme, and the theme found it")
         }
 
@@ -869,39 +869,39 @@ final class StyleTests: XCTestCase {
                 .node,
             ]),
         ])
-        launched.id = OwnKey.window(kind: nil, serial: 1)
+        launched.id = StructuralKey.window(kind: nil, serial: 1)
 
         var scene = Node(type: "Scene", children: [launched])
-        scene.id = OwnKey.scene("1")
+        scene.id = StructuralKey.scene("1")
 
         let tree = Node(type: "Application", children: [scene])
 
         let stack = try XCTUnwrap(differ.reconcile(nil, with: tree, styles: sheet).patch
-            .at(.scene("1"), .window(1), .auto(2), .auto(3)))
+            .at(.scene("1"), .window(1), .numbered(2), .numbered(3)))
         let ink = Color(hex: 0x212121).propValue
 
         // The headline's style, based on the body's - and standing in place of
         // the default label's, whose color it does not take.
-        XCTAssertEqual(stack.at(.auto(4))?.props, [
+        XCTAssertEqual(stack.at(.numbered(4))?.props, [
             "text": .string("Welcome"), "fontSize": .number(32),
             "fontWeight": FontWeight.bold.propValue,
             "horizontalTextAlignment": TextAlignment.center.propValue,
         ])
-        XCTAssertEqual(stack.at(.auto(5))?.props, [
+        XCTAssertEqual(stack.at(.numbered(5))?.props, [
             "text": .string("Body text"), "fontSize": .number(14), "textColor": ink,
         ])
 
         // The button in the state its style declared for a disabled one, that
         // state's values the half of the theme in force; no state crosses.
-        let button = try XCTUnwrap(stack.at(.auto(6)))
+        let button = try XCTUnwrap(stack.at(.numbered(6)))
         XCTAssertEqual(button.props["background"], Color(hex: 0xC8C8C8).propValue)
         XCTAssertEqual(button.props["textColor"], Color(hex: 0x141414).propValue)
         XCTAssertEqual(button.props["isEnabled"], .bool(false))
         XCTAssertTrue(button.children.isEmpty)
 
         // A card's style, and the default label's inside it.
-        XCTAssertEqual(stack.at(.auto(7))?.props["BorderElement.lineWidth"], .number(1))
-        XCTAssertEqual(stack.at(.auto(7), .auto(8))?.props["fontSize"], .number(14))
+        XCTAssertEqual(stack.at(.numbered(7))?.props["BorderElement.lineWidth"], .number(1))
+        XCTAssertEqual(stack.at(.numbered(7), .numbered(8))?.props["fontSize"], .number(14))
 
         XCTAssertFalse(
             stack.subtree.contains { $0.props.keys.contains("style") },

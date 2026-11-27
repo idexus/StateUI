@@ -34,9 +34,9 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
     private var footerView: (any View)?
     private var empty: (any View)?
     private var choice: Choice?
-    private var selected: [Handler] = []
-    private var activated: [ValueHandler<ID>] = []
-    private var endReached: (within: Int, handlers: [Handler])?
+    private var selected: [GatedHandler] = []
+    private var activated: [GatedValueHandler<ID>] = []
+    private var endReached: (within: Int, handlers: [GatedHandler])?
     private var aimed: Aim<Self>?
 
     /// What the list wears of the pull to refresh, in the order written.
@@ -210,7 +210,7 @@ extension ItemsView {
     /// reports nothing.
     public func onSelectionChanged(_ handler: @escaping @MainActor () throws -> Void) -> Self {
         var copy = self
-        copy.selected.append(Handler(step: handler))
+        copy.selected.append(GatedHandler(step: handler))
         return copy
     }
 
@@ -218,14 +218,14 @@ extension ItemsView {
     /// choice does while a run is under way.
     public func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self {
         var copy = self
-        copy.selected.append(Handler(run: handler, gate: .own(policy)))
+        copy.selected.append(GatedHandler(run: handler, gate: .own(policy)))
         return copy
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> Self {
         var copy = self
-        copy.selected.append(Handler(run: handler, gate: .shared(gate)))
+        copy.selected.append(GatedHandler(run: handler, gate: .shared(gate)))
         return copy
     }
 
@@ -233,7 +233,7 @@ extension ItemsView {
     /// on a desktop - handed its identity.
     public func onItemActivated(_ handler: @escaping @MainActor (ID) throws -> Void) -> Self {
         var copy = self
-        copy.activated.append(ValueHandler(step: handler))
+        copy.activated.append(GatedValueHandler(step: handler))
         return copy
     }
 
@@ -241,14 +241,14 @@ extension ItemsView {
     /// says what opening another item does while a run is under way.
     public func onItemActivated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> Self {
         var copy = self
-        copy.activated.append(ValueHandler(run: handler, gate: .own(policy)))
+        copy.activated.append(GatedValueHandler(run: handler, gate: .own(policy)))
         return copy
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onItemActivated(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> Self {
         var copy = self
-        copy.activated.append(ValueHandler(run: handler, gate: .shared(gate)))
+        copy.activated.append(GatedValueHandler(run: handler, gate: .shared(gate)))
         return copy
     }
 
@@ -257,7 +257,7 @@ extension ItemsView {
     /// distance any of them names.
     public func onEndReached(within: Int = 0, _ handler: @escaping @MainActor () throws -> Void) -> Self {
         var copy = self
-        copy.endReached = copy.reaching(within, Handler(step: handler))
+        copy.endReached = copy.reaching(within, GatedHandler(step: handler))
         return copy
     }
 
@@ -269,19 +269,19 @@ extension ItemsView {
     ///         .onEndReached(within: 5, policy: .ignoreWhileRunning) { rows += try await nextPage() }
     public func onEndReached(within: Int = 0, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self {
         var copy = self
-        copy.endReached = copy.reaching(within, Handler(run: handler, gate: .own(policy)))
+        copy.endReached = copy.reaching(within, GatedHandler(run: handler, gate: .own(policy)))
         return copy
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onEndReached(within: Int = 0, gate: Gate, _ handler: @escaping EventHandler) -> Self {
         var copy = self
-        copy.endReached = copy.reaching(within, Handler(run: handler, gate: .shared(gate)))
+        copy.endReached = copy.reaching(within, GatedHandler(run: handler, gate: .shared(gate)))
         return copy
     }
 
     /// The end heard with `handler` after any written before it, within the farthest distance any of them names.
-    private func reaching(_ within: Int, _ handler: Handler) -> (within: Int, handlers: [Handler]) {
+    private func reaching(_ within: Int, _ handler: GatedHandler) -> (within: Int, handlers: [GatedHandler]) {
         (max(within, endReached?.within ?? 0, 0), (endReached?.handlers ?? []) + [handler])
     }
 

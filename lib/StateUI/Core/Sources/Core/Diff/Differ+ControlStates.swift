@@ -16,30 +16,30 @@ extension Differ {
     /// Design: docs/design/views/styles.md#which-state-a-control-is-in
     func resolveControlStates(
         _ node: inout Node,
-        input: ControlInput,
+        activity: ControlActivity,
         previous: KeyName?,
         reads: inout Set<ObjectIdentifier>
     ) -> (state: KeyName, heard: [(index: Int, listener: ControlStateListener)], covered: [Prop]) {
         let declared = node.declaredStates
-        input.forget(but: declared)
+        activity.forget(but: declared)
 
         // Only what a declared state follows is heard.
         if declared.contains(ControlStateName.pressed) {
-            node.addHandler(.pressed) { input.hold(true) }
-            node.addHandler(.released) { input.hold(false) }
+            node.addHandler(.pressed) { activity.hold(true) }
+            node.addHandler(.released) { activity.hold(false) }
         }
         if declared.contains(ControlStateName.hovered) {
-            node.addHandler(.pointerEntered) { input.hover(true) }
-            node.addHandler(.pointerExited) { input.hover(false) }
+            node.addHandler(.pointerEntered) { activity.hover(true) }
+            node.addHandler(.pointerExited) { activity.hover(false) }
         }
         if declared.contains(ControlStateName.dragging) {
             node.addHandler(.heldChanged) {
-                if let held = EventBuffer.current.first?.bool { input.hold(byDrag: held) }
+                if let held = EventBuffer.current.first?.bool { activity.hold(byDrag: held) }
             }
         }
         if declared.contains(ControlStateName.focused) {
             node.addHandler(.isFocusedChanged) {
-                if let focused = EventBuffer.current.first?.bool { input.focus(focused) }
+                if let focused = EventBuffer.current.first?.bool { activity.focus(focused) }
             }
         }
 
@@ -49,7 +49,7 @@ extension Differ {
             enablement: declared.contains(ControlStateName.disabled),
             isOn: declared.contains(ControlStateName.on) || declared.contains(ControlStateName.off))
         let facts = ReadScope.collect(into: &reads) { [node, enablements] () -> ControlStateRules.Facts in
-            let doing = input.read()
+            let doing = activity.read()
             let disabled = follows.enablement
                 && (Enablement(node)?.isEnabled() == false || enablements.contains { !$0.isEnabled() })
             // A view whose drag is gone is held by no drag, whatever the host has still to say.

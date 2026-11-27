@@ -73,7 +73,7 @@
     /// - Parameters:
     ///   - properties: the properties it reads, written with their contracts.
     ///   - apply: puts the element's values on the view.
-    public func applies<each Applied: AppliedProperties>(
+    public func applies<each Applied: PropertyListing>(
         _ properties: repeat each Applied,
         apply: @escaping @MainActor (Made, ElementValues<Realized>) -> Void
     ) {

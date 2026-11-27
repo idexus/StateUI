@@ -104,8 +104,8 @@ public final class Renderer {
     /// Design: docs/design/core/render.md#handlers-in-the-message
     static let settleLimit = 3
 
-    /// Acts waiting for the host to take them (ActCall.swift).
-    var actCalls: [ActCall] = []
+    /// Acts waiting for the host to take them (HostActCall.swift).
+    var actCalls: [HostActCall] = []
 
     /// Continuations waiting for an act or an animation to finish, by negative id.
     /// Design: docs/design/core/acts.md#completion-ids
@@ -126,7 +126,7 @@ public final class Renderer {
     let board = CycleBoard()
 
     /// The numbers the identities of shared transitions cross as.
-    let sharedIdentities = SharedIdentities()
+    let sharedIdentities = TransitionNumbers()
 
     /// The laws views declare for how a state's destinations travel (MotionDeclarations.swift).
     let motionLaws = MotionDeclarations()
@@ -510,8 +510,8 @@ public final class Renderer {
         label.write(TextElementContract.text, "StateUI: no application registered")
 
         let page = Node(contract: PageContract.self, children: [label])
-        let window = Node(contract: WindowContract.self, id: OwnKey.window(kind: nil, serial: 1), children: [page])
-        let scene = Node(contract: SceneContract.self, id: OwnKey.scene("1"), children: [window])
+        let window = Node(contract: WindowContract.self, id: StructuralKey.window(kind: nil, serial: 1), children: [page])
+        let scene = Node(contract: SceneContract.self, id: StructuralKey.scene("1"), children: [window])
 
         return Node(contract: ApplicationContract.self, children: [scene])
     }

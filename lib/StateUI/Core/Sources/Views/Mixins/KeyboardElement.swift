@@ -18,7 +18,7 @@ extension KeyboardElement {
     public func onKeyPressed(
         _ keys: [Key], _ handler: @escaping @MainActor (KeyPress) throws -> Void
     ) -> Modified {
-        taking(keys, ValueHandler(step: handler))
+        taking(keys, GatedValueHandler(step: handler))
     }
 
     /// The same, with a handler that awaits: its `policy` says what a key does when it comes again while a run is
@@ -27,17 +27,17 @@ extension KeyboardElement {
     ///     VStack { … }.onKeyPressed([.escape], policy: .ignoreWhileRunning) { _ in try await close() }
     public func onKeyPressed(_ keys: [Key], policy: GatePolicy, _ handler: @escaping ValueEventHandler<KeyPress>)
         -> Modified {
-        taking(keys, ValueHandler(run: handler, gate: .own(policy)))
+        taking(keys, GatedValueHandler(run: handler, gate: .own(policy)))
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onKeyPressed(_ keys: [Key], gate: Gate, _ handler: @escaping ValueEventHandler<KeyPress>)
         -> Modified {
-        taking(keys, ValueHandler(run: handler, gate: .shared(gate)))
+        taking(keys, GatedValueHandler(run: handler, gate: .shared(gate)))
     }
 
     /// The element taking `keys` beside those it takes already, `handler` hearing those alone.
-    private func taking(_ keys: [Key], _ handler: ValueHandler<KeyPress>) -> Modified {
+    private func taking(_ keys: [Key], _ handler: GatedValueHandler<KeyPress>) -> Modified {
         // One `modified`: chaining would return `Modified.Modified`.
         modified {
             let taken = $0.props[KeyboardElementContract.keysTaken.token].flatMap([Key].init(propValue:)) ?? []

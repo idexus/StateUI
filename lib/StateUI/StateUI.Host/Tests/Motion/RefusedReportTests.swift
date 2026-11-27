@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class RefusedReportTests: XCTestCase {
     func testARefusedReportLeavesTheHostsRunOnItsWay() throws {
-        let record = SceneRecord(id: "refused", declaration: 0)
+        let record = OpenScene(id: "refused", declaration: 0)
         let kind = KeyName("refused.document")
         record.open(kind, value: AnyHashable(1.0), text: "1")
         record.open(kind, value: AnyHashable(2.0), text: "2")

@@ -9,7 +9,7 @@ import XCTest
 final class GeometryBoundsTests: XCTestCase {
     func testNonfiniteInsetsContributeNoDistanceToEveryHost() throws {
         let runtime = HostRuntime.still()
-        var patch = HostPatch(id: .manual("item"), type: .button)
+        var patch = HostPatch(id: .named("item"), type: .button)
         patch.properties = [
             .padding: .numbers([.nan, 8, .infinity, -4]),
             .margin: .numbers([-12, -.infinity, .nan, 6]),
@@ -26,7 +26,7 @@ final class GeometryBoundsTests: XCTestCase {
 
     func testFiniteSignedInsetsKeepTheirValuesWithoutAToolkitLimit() throws {
         let runtime = HostRuntime.still()
-        var patch = HostPatch(id: .manual("item"), type: .button)
+        var patch = HostPatch(id: .named("item"), type: .button)
         let insets = Insets(start: -16, top: 0.25, end: 1e100, bottom: -1e100)
         patch.properties = [.padding: insets.propValue, .margin: insets.propValue]
         runtime.tree.apply(patch, complete: true)
@@ -38,7 +38,7 @@ final class GeometryBoundsTests: XCTestCase {
 
     func testPlainCarriedInsetsUseTheSameDistanceRule() throws {
         let runtime = HostRuntime.still()
-        var patch = HostPatch(id: .manual("item"), type: .button)
+        var patch = HostPatch(id: .named("item"), type: .button)
         patch.driven = .replace([
             .padding: HostStateAttachment(state: 900, direction: .inOut, door: .plain, laneKind: .number),
         ])
@@ -52,7 +52,7 @@ final class GeometryBoundsTests: XCTestCase {
 
     func testMalformedChannelLanesKeepTheDescribedFallback() throws {
         let runtime = HostRuntime.still()
-        var patch = HostPatch(id: .manual("item"), type: .button)
+        var patch = HostPatch(id: .named("item"), type: .button)
         patch.properties = [.padding: .numbers([2, 4, 6, 8])]
         patch.driven = .replace([
             .padding: HostStateAttachment(state: 900, direction: .inOut, door: .animated, laneKind: .number),
@@ -72,7 +72,7 @@ final class GeometryBoundsTests: XCTestCase {
 
     func testValidChannelLanesKeepTheirSignedDistancesAndDestination() throws {
         let runtime = HostRuntime.still()
-        var patch = HostPatch(id: .manual("item"), type: .button)
+        var patch = HostPatch(id: .named("item"), type: .button)
         patch.driven = .replace([
             .padding: HostStateAttachment(state: 900, direction: .inOut, door: .animated, laneKind: .number),
         ])

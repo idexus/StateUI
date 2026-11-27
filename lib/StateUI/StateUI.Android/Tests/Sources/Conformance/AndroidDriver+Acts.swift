@@ -20,7 +20,7 @@ extension AndroidDriver {
         case (.activate, _) where element.parent?.type == .itemsView:
             // A tap on the cell showing the item: its click, as the recycler's cell takes it.
             guard let items = (element.parent?.native as? AndroidElement)?.view as? AndroidItemsView,
-                  case .manual(let identity) = element.id, let cell = items.cellForTesting(identity)
+                  case .named(let identity) = element.id, let cell = items.cellForTesting(identity)
             else { throw DriverCannot(act, on: element) }
             _ = Java.callBool(cell.reference, JavaAPI.performClick)
         case (.choose(let place), let items as AndroidItemsView):
@@ -287,7 +287,7 @@ extension AndroidDriver {
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
         let act = UserAct.dragAndDrop(onto: target, across: across)
         func taking(_ id: String) throws -> AndroidView {
-            let found = (renderer?.runtime.tree.root?.first(id: .manual(id))?.native as? AndroidElement)?.view
+            let found = (renderer?.runtime.tree.root?.first(id: .named(id))?.native as? AndroidElement)?.view
             guard let found, found.offered.takesWords else { throw DriverCannot(act, on: element) }
             return found
         }

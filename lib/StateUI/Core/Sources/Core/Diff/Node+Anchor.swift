@@ -52,10 +52,10 @@ extension Node {
     /// holds, and stands the anchor under one made from it: an id finds the view it is written on, and the anchor
     /// is matched among its siblings by it.
     /// Design: docs/design/core/identity-and-diffing.md#a-views-anchor
-    mutating func identifyHeld(_ identity: ElementIdentity) {
+    mutating func identifyHeld(_ identity: AuthoredIdentity) {
         let held = (identity.value.base as? AnchorIdentity)?.held ?? identity
         children[0].identity = held
-        self.identity = ElementIdentity(AnyHashable(AnchorIdentity(held: held)))
+        self.identity = AuthoredIdentity(AnyHashable(AnchorIdentity(held: held)))
     }
 
     /// Takes from `node` what an anchor keeps: what outlives a branch, and the environments provided on the view.
@@ -183,7 +183,7 @@ extension AnyView: Flipping {
 /// The identity an anchor stands under, made from the identity of the view it holds. The group separator keeps it
 /// apart from any identity an author writes as text.
 struct AnchorIdentity: Hashable, CustomStringConvertible {
-    let held: ElementIdentity
+    let held: AuthoredIdentity
 
     var description: String { "\(String(describing: held.value.base))\u{1D}anchor" }
 }

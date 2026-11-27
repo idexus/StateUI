@@ -37,12 +37,12 @@ extension MountedElement {
     /// sidebar's place drives (`reportSidebarOverlays(_:in:)`), said with it once laid out.
     public var readsOwnFrame: Bool {
         frameReaders != nil || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength
-            || holdsDismissing || interactionProgram?.drag?.dismissal != nil
+            || holdsDismissing || interaction?.drag?.dismissal != nil
     }
 
     /// Whether the hand moves a value by the element's own length: the unit is read off where it stands.
     private var movesByItsLength: Bool {
-        interactionProgram?.values.contains { value in
+        interaction?.values.contains { value in
             if case .translation(_, .containerLength, _) = value.input { return true }
             return false
         } == true

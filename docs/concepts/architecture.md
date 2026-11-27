@@ -317,7 +317,7 @@ struct ResizingPanel: View {
 ```
 
 The write rebuilds the body once. The sparse patch carries the final property
-values with `HostTransition` entries. No intermediate description tree crosses
+values with `HostDescribedMotion` entries. No intermediate description tree crosses
 the boundary.
 
 There are three movement laws:

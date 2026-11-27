@@ -5,7 +5,7 @@
 // which then appends itself as JSON.
 // Design: docs/design/core/scenes.md#what-the-platform-keeps
 
-extension ValueText {
+extension JSONText {
     /// One value on its way to text - a reference, so that a container handed out
     /// early can still fill in what it stands for.
     final class Written {
@@ -146,7 +146,7 @@ extension ValueText {
         /// Every value goes through here, primitives included - which is how a
         /// primitive reaches the single-value container that knows its spelling.
         private func put<T: Encodable>(_ value: T, _ key: Key) throws {
-            try ValueText.put(value, into: into.member(key.stringValue), codingPath: codingPath + [key])
+            try JSONText.put(value, into: into.member(key.stringValue), codingPath: codingPath + [key])
         }
 
         mutating func encodeNil(forKey key: Key) throws { into.member(key.stringValue).kind = .null }
@@ -194,7 +194,7 @@ extension ValueText {
 
         private func put<T: Encodable>(_ value: T) throws {
             let key = PlaceKey(intValue: count)
-            try ValueText.put(value, into: into.next(), codingPath: codingPath + [key])
+            try JSONText.put(value, into: into.next(), codingPath: codingPath + [key])
         }
 
         mutating func encodeNil() throws { into.next().kind = .null }
@@ -253,7 +253,7 @@ extension ValueText {
         mutating func encode(_ value: UInt64) throws { into.kind = .number(String(value)) }
 
         mutating func encode<T: Encodable>(_ value: T) throws {
-            try ValueText.put(value, into: into, codingPath: codingPath)
+            try JSONText.put(value, into: into, codingPath: codingPath)
         }
 
         /// A number as JSON can say it - Swift's own description, which reads
@@ -269,12 +269,12 @@ extension ValueText {
     }
 }
 
-extension ValueText {
+extension JSONText {
     /// Writes one value: one whose own `encode(to:)` hands its elements over in its hash's order is written in the
     /// order of their text, so equal values are one text.
     /// Design: docs/design/core/scenes.md#what-the-platform-keeps
     static func put<T: Encodable>(_ value: T, into written: Written, codingPath: [CodingKey]) throws {
-        if let unordered = value as? any WrittenInOrder {
+        if let unordered = value as? any HashOrdered {
             try unordered.write(into: written, codingPath: codingPath)
         } else {
             try value.encode(to: Writing(into: written, codingPath: codingPath))
@@ -292,30 +292,30 @@ extension ValueText {
 }
 
 /// A value whose own `encode(to:)` writes its elements in its hash's order.
-protocol WrittenInOrder {
-    func write(into written: ValueText.Written, codingPath: [CodingKey]) throws
+protocol HashOrdered {
+    func write(into written: JSONText.Written, codingPath: [CodingKey]) throws
 }
 
-extension Set: WrittenInOrder where Element: Encodable {
-    func write(into written: ValueText.Written, codingPath: [CodingKey]) throws {
+extension Set: HashOrdered where Element: Encodable {
+    func write(into written: JSONText.Written, codingPath: [CodingKey]) throws {
         let items = try enumerated().map { index, element in
-            try ValueText.apart(element, codingPath: codingPath + [ValueText.PlaceKey(intValue: index)])
+            try JSONText.apart(element, codingPath: codingPath + [JSONText.PlaceKey(intValue: index)])
         }
         written.kind = .array(items.sorted { $0.text < $1.text }.map(\.value))
     }
 }
 
-extension Dictionary: WrittenInOrder where Key: Encodable, Value: Encodable {
+extension Dictionary: HashOrdered where Key: Encodable, Value: Encodable {
     /// Words, whole numbers and a key that says itself as one (`CodingKeyRepresentable`) key an object, written sorted
     /// by its keys - as a dictionary reads them back; any other key, the pairs, sorted by the key's text.
-    func write(into written: ValueText.Written, codingPath: [CodingKey]) throws {
+    func write(into written: JSONText.Written, codingPath: [CodingKey]) throws {
         if Key.self == String.self || Key.self == Int.self || Key.self is any CodingKeyRepresentable.Type {
-            try encode(to: ValueText.Writing(into: written, codingPath: codingPath))
+            try encode(to: JSONText.Writing(into: written, codingPath: codingPath))
             return
         }
 
         let pairs = try map { key, value in
-            (key: try ValueText.apart(key, codingPath: codingPath), value: try ValueText.apart(value, codingPath: codingPath))
+            (key: try JSONText.apart(key, codingPath: codingPath), value: try JSONText.apart(value, codingPath: codingPath))
         }
         written.kind = .array(pairs.sorted { $0.key.text < $1.key.text }.flatMap { [$0.key.value, $0.value.value] })
     }

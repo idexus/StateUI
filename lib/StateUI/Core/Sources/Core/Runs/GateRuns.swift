@@ -4,7 +4,7 @@
 /// The runs under way through one gate: what an event that comes while one is under way does, by the gate's policy.
 /// Design: docs/design/core/runs.md#a-gate
 @MainActor
-final class RunSlot {
+final class GateRuns {
     /// One run the slot took: under way, or waiting for its turn while `turn` is set.
     @MainActor private final class Entry {
         let run = HandlerRun()
@@ -130,7 +130,7 @@ final class RunSlot {
 
     private func take(_ entry: Entry) {
         entries.append(entry)
-        RunSlot.standing[entry.run.number] = entry.run.origin
+        GateRuns.standing[entry.run.number] = entry.run.origin
         busy = true
     }
 
@@ -138,7 +138,7 @@ final class RunSlot {
     private func dropWaiting(where chosen: (Entry) -> Bool) {
         let dropped = entries.filter { $0.turn != nil && chosen($0) }
         entries.removeAll { entry in dropped.contains { $0 === entry } }
-        for entry in dropped { RunSlot.standing.removeValue(forKey: entry.run.number) }
+        for entry in dropped { GateRuns.standing.removeValue(forKey: entry.run.number) }
         for entry in dropped {
             let turn = entry.turn
             entry.turn = nil
@@ -156,7 +156,7 @@ final class RunSlot {
 
     private func finished(_ entry: Entry) {
         entries.removeAll { $0 === entry }
-        RunSlot.standing.removeValue(forKey: entry.run.number)
+        GateRuns.standing.removeValue(forKey: entry.run.number)
 
         if !entries.contains(where: { $0.turn == nil }), let next = entries.first {
             let turn = next.turn
@@ -173,15 +173,15 @@ final class RunSlot {
 /// Design: docs/design/core/runs.md#a-gate
 @MainActor
 final class RunOwner {
-    private var slots: [RunSlot] = []
+    private var slots: [GateRuns] = []
 
     private(set) var isCurrent = true
 
     /// The runs of a handler whose gate is a policy alone, each handler its own.
-    private(set) lazy var ownRuns = RunSlot()
+    private(set) lazy var ownRuns = GateRuns()
 
     /// A run of this owner started in `slot`.
-    func started(in slot: RunSlot) {
+    func started(in slot: GateRuns) {
         if !slots.contains(where: { $0 === slot }) { slots.append(slot) }
     }
 

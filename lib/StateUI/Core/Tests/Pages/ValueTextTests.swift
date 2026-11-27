@@ -17,12 +17,12 @@ final class ValueTextTests: XCTestCase {
             present: 7, list: [1, 2, 3], nested: [[], [Inner(tag: "a")]], map: ["one": 1, "two": 2],
             choice: .second, inner: Inner(tag: "deep"))
 
-        XCTAssertEqual(ValueText.read(Shapes.self, from: try ValueText.write(value)), value)
-        XCTAssertEqual(ValueText.read([Int].self, from: try ValueText.write([Int]())), [], "an empty list")
-        XCTAssertEqual(ValueText.read(Double.self, from: try ValueText.write(-1.5e-7)), -1.5e-7)
+        XCTAssertEqual(JSONText.read(Shapes.self, from: try JSONText.write(value)), value)
+        XCTAssertEqual(JSONText.read([Int].self, from: try JSONText.write([Int]())), [], "an empty list")
+        XCTAssertEqual(JSONText.read(Double.self, from: try JSONText.write(-1.5e-7)), -1.5e-7)
 
         let subclass = Derived(base: 4, extra: "more")
-        let back = try XCTUnwrap(ValueText.read(Derived.self, from: try ValueText.write(subclass)))
+        let back = try XCTUnwrap(JSONText.read(Derived.self, from: try JSONText.write(subclass)))
         XCTAssertEqual(back.base, 4, "the superclass's member, under its own key")
         XCTAssertEqual(back.extra, "more")
     }
@@ -31,11 +31,11 @@ final class ValueTextTests: XCTestCase {
     /// anything else, as its pairs.
     func testAMapComesBackWhateverItsKeys() throws {
         let named: [Side: Int] = [.left: 1, .right: 2]
-        XCTAssertEqual(ValueText.read([Side: Int].self, from: try ValueText.write(named)), named)
-        XCTAssertEqual(try ValueText.write(named), #"{"left":1,"right":2}"#)
+        XCTAssertEqual(JSONText.read([Side: Int].self, from: try JSONText.write(named)), named)
+        XCTAssertEqual(try JSONText.write(named), #"{"left":1,"right":2}"#)
 
         let paired: [Inner: Int] = [Inner(tag: "a"): 1, Inner(tag: "b"): 2]
-        XCTAssertEqual(ValueText.read([Inner: Int].self, from: try ValueText.write(paired)), paired)
+        XCTAssertEqual(JSONText.read([Inner: Int].self, from: try JSONText.write(paired)), paired)
     }
 
     /// Equal values are written as one text: an object's members by their keys, whatever order its own
@@ -49,8 +49,8 @@ final class ValueTextTests: XCTestCase {
         }
 
         XCTAssertEqual(few, many)
-        XCTAssertEqual(try ValueText.write(few), try ValueText.write(many))
-        XCTAssertEqual(try ValueText.write(["b": 1, "a": 2]), #"{"a":2,"b":1}"#)
+        XCTAssertEqual(try JSONText.write(few), try JSONText.write(many))
+        XCTAssertEqual(try JSONText.write(["b": 1, "a": 2]), #"{"a":2,"b":1}"#)
     }
 
     /// A set and a map keyed by other than words are written in their own order - their hash's - by their own
@@ -67,51 +67,51 @@ final class ValueTextTests: XCTestCase {
             manyMap[Double(19 - index) / 2] = "\(19 - index)"
         }
 
-        XCTAssertEqual(try ValueText.write(few), try ValueText.write(many))
-        XCTAssertEqual(try ValueText.write(fewMap), try ValueText.write(manyMap))
-        XCTAssertEqual(ValueText.read(Set<Int>.self, from: try ValueText.write(few)), few)
-        XCTAssertEqual(ValueText.read([Double: String].self, from: try ValueText.write(fewMap)), fewMap)
+        XCTAssertEqual(try JSONText.write(few), try JSONText.write(many))
+        XCTAssertEqual(try JSONText.write(fewMap), try JSONText.write(manyMap))
+        XCTAssertEqual(JSONText.read(Set<Int>.self, from: try JSONText.write(few)), few)
+        XCTAssertEqual(JSONText.read([Double: String].self, from: try JSONText.write(fewMap)), fewMap)
     }
 
     /// Words come back whole: a quote, a backslash, a line's end, a tab, a control with no letter, a letter past the
     /// first plane; and a pair of halves written by another hand reads as the one letter it stands for.
     func testEscapedWordsComeBackWhole() throws {
         for words in ["say \"hi\"", "a\\b", "one\ntwo\r", "a\tb", "bell \u{07}", "zażółć 😀", "", "/"] {
-            XCTAssertEqual(ValueText.read(String.self, from: try ValueText.write(words)), words, words)
+            XCTAssertEqual(JSONText.read(String.self, from: try JSONText.write(words)), words, words)
         }
-        XCTAssertEqual(ValueText.read(String.self, from: "\"\\ud83d\\ude00 \\u0041\\/\""), "😀 A/")
+        XCTAssertEqual(JSONText.read(String.self, from: "\"\\ud83d\\ude00 \\u0041\\/\""), "😀 A/")
     }
 
     /// Text that is no JSON, or no value of the type asked, reads as nothing - never as a value half read; and a
     /// number JSON cannot say is refused as it is written.
     func testTextThatIsNoJSONReadsAsNothing() {
         for text in ["", "{", "[1,", "\"open", "\"\\x\"", "\"\\ud83d\"", "\"\\u12\"", "1 2", "1-2", "tru", "{\"a\" 1}"] {
-            XCTAssertNil(ValueText.read(Int.self, from: text) as Int?, text)
-            XCTAssertNil(ValueText.read(String.self, from: text) as String?, text)
+            XCTAssertNil(JSONText.read(Int.self, from: text) as Int?, text)
+            XCTAssertNil(JSONText.read(String.self, from: text) as String?, text)
         }
-        XCTAssertNil(ValueText.read(Int.self, from: "\"7\""), "words are no number")
-        XCTAssertNil(ValueText.read(Inner.self, from: "{}"), "a member missing")
-        XCTAssertThrowsError(try ValueText.write(Double.infinity))
-        XCTAssertThrowsError(try ValueText.write([Double.nan]))
+        XCTAssertNil(JSONText.read(Int.self, from: "\"7\""), "words are no number")
+        XCTAssertNil(JSONText.read(Inner.self, from: "{}"), "a member missing")
+        XCTAssertThrowsError(try JSONText.write(Double.infinity))
+        XCTAssertThrowsError(try JSONText.write([Double.nan]))
     }
 
     /// A number is read as JSON writes it - a sign only before, no nought leading, digits on both sides of a point -
     /// and one its type cannot hold reads as nothing, as `write` would refuse it; words hold no raw control.
     func testWhatJSONWouldNotWriteReadsAsNothing() {
         for text in ["+1", "01", "-01", ".5", "1.", "-", "1e", "1e+", "--1", "0x1"] {
-            XCTAssertNil(ValueText.read(Double.self, from: text), text)
-            XCTAssertNil(ValueText.read(Int.self, from: text), text)
+            XCTAssertNil(JSONText.read(Double.self, from: text), text)
+            XCTAssertNil(JSONText.read(Int.self, from: text), text)
         }
         for (text, value) in [("0", 0.0), ("-0", 0.0), ("0.5", 0.5), ("-1.25e-3", -0.00125), ("1E5", 1e5), ("2e+2", 200)] {
-            XCTAssertEqual(ValueText.read(Double.self, from: text), value, text)
+            XCTAssertEqual(JSONText.read(Double.self, from: text), value, text)
         }
-        XCTAssertNil(ValueText.read(Double.self, from: "1e999"), "past what a Double holds")
-        XCTAssertNil(ValueText.read(Float.self, from: "1e100"), "past what a Float holds")
-        XCTAssertNil(ValueText.read(String.self, from: "\"a\nb\""), "a raw line feed")
-        XCTAssertNil(ValueText.read(String.self, from: "\"a\u{01}b\""), "a raw control")
-        XCTAssertNil(ValueText.read(String.self, from: #""\u+041""#), "four hex digits after a \\u")
-        XCTAssertNil(ValueText.read(String.self, from: #""\u-041""#))
-        XCTAssertEqual(ValueText.read(String.self, from: #""\u0041""#), "A")
+        XCTAssertNil(JSONText.read(Double.self, from: "1e999"), "past what a Double holds")
+        XCTAssertNil(JSONText.read(Float.self, from: "1e100"), "past what a Float holds")
+        XCTAssertNil(JSONText.read(String.self, from: "\"a\nb\""), "a raw line feed")
+        XCTAssertNil(JSONText.read(String.self, from: "\"a\u{01}b\""), "a raw control")
+        XCTAssertNil(JSONText.read(String.self, from: #""\u+041""#), "four hex digits after a \\u")
+        XCTAssertNil(JSONText.read(String.self, from: #""\u-041""#))
+        XCTAssertEqual(JSONText.read(String.self, from: #""\u0041""#), "A")
     }
 }
 

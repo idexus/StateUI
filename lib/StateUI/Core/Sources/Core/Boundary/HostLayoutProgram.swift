@@ -50,7 +50,7 @@
 
     /// Where the layout puts its children as its parameters stand, as the layout's own values: what the core's own
     /// tests read.
-    let run: (@MainActor () -> PlacedRun)?
+    let run: (@MainActor () -> Placements)?
 
     /// A program of the layout `slot` names, made by its description numbered `revision`, which puts each child
     /// where `placed` says - the children by their order, none of them a body.
@@ -61,7 +61,7 @@
         self.init(
             slot: slot, revision: revision, layOut: layOut,
             answered: {
-                HostLayoutAnswer(views: placed().enumerated().map { HostLayoutView(key: $0.offset, target: $0.element) })
+                HostLayoutAnswer(children: placed().enumerated().map { HostLayoutChild(key: $0.offset, target: $0.element) })
             },
             frontItemUnit: nil, place: nil, axes: [], measuredBy: { _ in }, measure: nil, run: nil)
     }
@@ -73,7 +73,7 @@
         frontItemUnit: (@MainActor (Int, Double, Bool, [Double]?) -> Double?)?,
         place: (@MainActor ([Double], [Double], Double, Double) -> HostLayoutAnswer)?, axes: [HostLayoutAxis],
         measuredBy: @escaping @MainActor (@escaping HostChildMeasure) -> Void,
-        measure: (@MainActor (Double?, Double?) -> LayoutSize)?, run: (@MainActor () -> PlacedRun)?
+        measure: (@MainActor (Double?, Double?) -> LayoutSize)?, run: (@MainActor () -> Placements)?
     ) {
         self.slot = slot
         self.revision = revision
@@ -91,10 +91,10 @@
 /// How a host measures one child of a layout: its place among the children, the width and the height offered - nil
 /// for none - and the child's answer.
 @_spi(Host) public typealias HostChildMeasure = @MainActor (_ child: Int, _ width: Double?, _ height: Double?)
-    -> HostChildMeasured
+    -> HostChildSize
 
 /// A child's answer to a room offered: its size, and where its first line of words rests.
-@_spi(Host) public struct HostChildMeasured: Equatable, Sendable {
+@_spi(Host) public struct HostChildSize: Equatable, Sendable {
     /// The child's size, its stated sizes and bounds applied and its margin left out.
     public var size: LayoutSize
 

@@ -76,7 +76,7 @@
     /// The element the page gave the id `id`.
     /// - Throws: where the page holds none.
     public func element(_ id: String) throws -> MountedElement {
-        let key = ElementID.manual(id)
+        let key = ElementID.named(id)
         guard let element = tree?.root?.first(id: key) else { throw Missing(id: id) }
         return element
     }
@@ -99,7 +99,7 @@
     /// The entry of `identity` in the ItemsView `list`, built for a cell the platform holds.
     /// - Throws: where the platform holds no cell of it.
     public func item(_ identity: String, of list: MountedElement) throws -> MountedElement {
-        guard let item = list.children.first(where: { $0.id == .manual(identity) }) else {
+        guard let item = list.children.first(where: { $0.id == .named(identity) }) else {
             throw Missing(id: "\(identity) of \(list.type.name)")
         }
         return item

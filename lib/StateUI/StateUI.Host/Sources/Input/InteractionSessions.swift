@@ -189,7 +189,7 @@ import StateUIFoundation
     /// application's animates, which no hand moves - said once.
     /// Design: docs/design/host/interaction.md#a-state-an-engine-animates
     private func axes(of element: MountedElement, where moved: (HostInteractionInput) -> Bool) -> [InteractionAxis] {
-        guard let values = element.interactionProgram?.values else { return [] }
+        guard let values = element.interaction?.values else { return [] }
 
         var axes: [InteractionAxis] = []
         for value in values where moved(value.input) {
@@ -354,8 +354,8 @@ import StateUIFoundation
     /// `element`'s program changed from `old`: a number its hand holds that the program moves no longer, or by
     /// another input, is let go as a hand taken away - the others stay under the hand, whatever else of them changed.
     /// Design: docs/design/host/interaction.md#a-program-described-again
-    public func programChanged(on element: MountedElement, from old: HostInteractionProgram?) {
-        let moved = element.interactionProgram?.values ?? []
+    public func programChanged(on element: MountedElement, from old: HostInteraction?) {
+        let moved = element.interaction?.values ?? []
         let gone = held.filter { lane, hold in
             guard hold.mount == element.mount else { return false }
 

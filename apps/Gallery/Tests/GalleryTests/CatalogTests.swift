@@ -208,8 +208,8 @@ private func rowTitles(in node: Node) -> [String] {
 
 /// The tap on the row that says `title`.
 @MainActor
-private func rowHandler(_ title: String, in node: Node) -> [Handler]? {
-    func walk(_ node: Node) -> [Handler]? {
+private func rowHandler(_ title: String, in node: Node) -> [GatedHandler]? {
+    func walk(_ node: Node) -> [GatedHandler]? {
         let node = node.built
 
         if let tap = node.events["tapped"],
@@ -243,12 +243,12 @@ private func rowHandler(_ title: String, in node: Node) -> [Handler]? {
 
 @MainActor
 private func settle(
-    _ handlers: [Handler],
+    _ handlers: [GatedHandler],
     rendering renders: Renders? = nil,
     _ tree: (() -> Node)? = nil
 ) async {
     _ = HostBoundary.takeActCalls()
-    Renderer.shared.start(EventRegistration(handlers))
+    Renderer.shared.start(EventHandlers(handlers))
 
     // Bounded rather than "until nothing is asked": a handler that asks for
     // ever should fail this test, not hang the suite.
@@ -299,8 +299,8 @@ private func settle(
 }
 
 @MainActor
-private func clicked(_ title: String, in node: Node) -> [Handler]? {
-    func walk(_ node: Node) -> [Handler]? {
+private func clicked(_ title: String, in node: Node) -> [GatedHandler]? {
+    func walk(_ node: Node) -> [GatedHandler]? {
         let node = node.built
 
         if node.props["text"]?.string == title, let click = node.events["clicked"] {
@@ -425,12 +425,12 @@ private final class Renders {
     /// the render filled. A closure walked off a freshly built tree is a
     /// different one: every build makes new values, and an aim is
     /// filled where the tree was rendered.
-    func handler(_ id: Int) -> EventRegistration? {
+    func handler(_ id: Int) -> EventHandlers? {
         differ.handler(id)
     }
 
     /// Resolves a handler id carried by the typed host contract.
-    func handler(_ id: Int32) -> EventRegistration? {
+    func handler(_ id: Int32) -> EventHandlers? {
         handler(Int(id))
     }
 
@@ -1020,7 +1020,7 @@ final class CatalogTests: XCTestCase {
 
         XCTAssertEqual(SamplePage.shown(held, nav: Place().nav).node.type, .tabView)
         XCTAssertEqual(
-            SamplePage.shown(scrolling, nav: Place().nav).node.stateful?.viewType.name,
+            SamplePage.shown(scrolling, nav: Place().nav).node.composed?.viewType.name,
             String(reflecting: SamplePage.self))
         XCTAssertEqual(held.tabs, [.example(0), .code])
         XCTAssertEqual(held.tabs.map(held.caption(of:)), ["Example", "In Code"])
@@ -1039,7 +1039,7 @@ final class CatalogTests: XCTestCase {
         let place = Place()
 
         XCTAssertEqual(place.section.wrappedValue, .home)
-        XCTAssertEqual(mainPage(place.nav).root().node.stateful?.viewType.name, String(reflecting: HomePage.self))
+        XCTAssertEqual(mainPage(place.nav).root().node.composed?.viewType.name, String(reflecting: HomePage.self))
     }
 
     /// The gallery is a menu over a stack, and both halves are pages.
@@ -1157,7 +1157,7 @@ final class CatalogTests: XCTestCase {
         let shown = State(wrappedValue: true)
         let close = try XCTUnwrap(clicked("Close", in: ModalPage(shown: shown.projectedValue, depth: 1).node))
 
-        Renderer.shared.start(EventRegistration(close))
+        Renderer.shared.start(EventHandlers(close))
 
         XCTAssertFalse(shown.wrappedValue)
     }
@@ -1173,7 +1173,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(windows.map(\.type), [nil, fonts, colors, inspector, WindowKind.swatch.key])
         XCTAssertEqual(windows.filter(\.single).compactMap(\.type), [fonts, colors, inspector])
         XCTAssertEqual(windows.filter { $0.valueType != nil }.compactMap(\.type), [WindowKind.swatch.key])
-        XCTAssertEqual(windows.first?.page(nil, nil).stateful?.viewType.name, String(reflecting: GalleryWindow.self))
+        XCTAssertEqual(windows.first?.page(nil, nil).composed?.viewType.name, String(reflecting: GalleryWindow.self))
     }
 
     /// The application's scenes: the galleries, which launch opens; the
@@ -1235,7 +1235,7 @@ final class CatalogTests: XCTestCase {
         let menu = MenuPage(catalog: catalog(place.nav), nav: place.nav,
                             log: WindowLog(), listsHiddenRow: false)
 
-        Renderer.shared.start(EventRegistration(try XCTUnwrap(rowHandler("Layout", in: menu.node))))
+        Renderer.shared.start(EventHandlers(try XCTUnwrap(rowHandler("Layout", in: menu.node))))
 
         XCTAssertEqual(place.section.wrappedValue, .home, "a group stands ON home")
         XCTAssertEqual(
@@ -1254,7 +1254,7 @@ final class CatalogTests: XCTestCase {
         let menu = MenuPage(catalog: catalog(place.nav), nav: place.nav,
                             log: WindowLog(), listsHiddenRow: false)
 
-        Renderer.shared.start(EventRegistration(try XCTUnwrap(rowHandler("Layout", in: menu.node))))
+        Renderer.shared.start(EventHandlers(try XCTUnwrap(rowHandler("Layout", in: menu.node))))
 
         XCTAssertEqual(place.path.wrappedValue, [.group("layout")])
         XCTAssertTrue(place.menu.wrappedValue, "the menu beside the page stayed open")
@@ -1308,7 +1308,7 @@ final class CatalogTests: XCTestCase {
         place.path.wrappedValue = [.group("layout"), .sample("grid"), .level(1)]
 
         let home = try XCTUnwrap(ToolbarButton.home(place.nav).node.events["clicked"])
-        Renderer.shared.start(EventRegistration(home))
+        Renderer.shared.start(EventHandlers(home))
 
         XCTAssertEqual(place.section.wrappedValue, .home)
         XCTAssertEqual(place.path.wrappedValue, [])
@@ -1409,7 +1409,7 @@ final class CatalogTests: XCTestCase {
         let stack = try XCTUnwrap(detail.children.first)
         let root = try XCTUnwrap(stack.children.first).built
 
-        Renderer.shared.start(EventRegistration(try XCTUnwrap(clicked("Push a page onto this tab", in: root))))
+        Renderer.shared.start(EventHandlers(try XCTUnwrap(clicked("Push a page onto this tab", in: root))))
 
         XCTAssertEqual(tabsPath.wrappedValue, [.level(1)])
         XCTAssertEqual(place.path.wrappedValue, [], "the tab pushed onto the gallery's stack")
@@ -1436,7 +1436,7 @@ final class CatalogTests: XCTestCase {
                 clicked("Back to the Navigation samples", in: page),
                 "tab \(index) has no way back")
 
-            Renderer.shared.start(EventRegistration(back))
+            Renderer.shared.start(EventHandlers(back))
 
             XCTAssertEqual(place.section.wrappedValue, .home)
             XCTAssertEqual(place.path.wrappedValue, [.group("navigation")])

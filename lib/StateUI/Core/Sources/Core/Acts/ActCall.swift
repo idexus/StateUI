@@ -5,22 +5,10 @@
 // queued for the host with the id of whoever waits for it.
 // Design: docs/design/core/acts.md#an-act-is-a-member
 
-/// One act for the host to perform.
-struct ActCall {
-    /// The act's token, which a host reads by its name.
-    let act: Act
-
-    /// Its arguments, in the order the act takes them.
-    let arguments: [PropValue]
-
-    /// The id of the continuation waiting for it - negative, apart from handler ids.
-    let completion: Int?
-
+extension HostActCall {
     /// The act's name - what a host and the diagnostics read.
     var name: String { act.name }
-}
 
-extension ActCall {
     /// An act the library sends with nobody waiting, its arguments as its member
     /// declares.
     init<Owner: Contract, each Argument: HostRepresentable, Answer>(

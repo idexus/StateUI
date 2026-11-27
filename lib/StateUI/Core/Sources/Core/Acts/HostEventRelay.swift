@@ -5,9 +5,9 @@
 // Design: docs/design/core/runs.md#an-element-hears-the-host
 
 /// One `.onHostEvent` as a render wrote it.
-struct HostEventListen {
+struct HostEventDeclaration {
     let event: Event
-    let handler: ValueHandler<[PropValue]>
+    let handler: GatedValueHandler<[PropValue]>
 }
 
 /// An element's subscription to one event, subscribed once and handing each raise to the last render's handler,
@@ -15,20 +15,20 @@ struct HostEventListen {
 @MainActor
 final class HostEventRelay {
     let event: Event
-    var handler: ValueHandler<[PropValue]> {
+    var handler: GatedValueHandler<[PropValue]> {
         didSet { subscription?.hand(relayed(through: handler.gate)) }
     }
     private var subscription: HostEventSubscription?
 
-    init(_ listen: HostEventListen) {
-        event = listen.event
-        handler = listen.handler
-        subscription = HostEvents.subscribe(listen.event, relayed(through: listen.handler.gate))
+    init(_ declaration: HostEventDeclaration) {
+        event = declaration.event
+        handler = declaration.handler
+        subscription = HostEvents.subscribe(declaration.event, relayed(through: declaration.handler.gate))
     }
 
     /// What the subscription runs: the last render's handler, through `gate`.
-    private func relayed(through gate: Gating) -> ValueHandler<[PropValue]> {
-        ValueHandler(run: { [weak self] payload in try await self?.handler.run(payload) }, gate: gate)
+    private func relayed(through gate: HandlerGate) -> GatedValueHandler<[PropValue]> {
+        GatedValueHandler(run: { [weak self] payload in try await self?.handler.run(payload) }, gate: gate)
     }
 
     /// Stops hearing, and supersedes the runs under way.

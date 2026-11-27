@@ -32,8 +32,8 @@ final class StillClock: FrameClock {
 /// A native half with nothing native behind it.
 @MainActor
 final class NoView: NativeElement {
-    func measured(width: Double?, height: Double?) -> HostChildMeasured {
-        HostChildMeasured(size: .zero, firstBaseline: nil)
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
     }
     let presentsView: Bool
 

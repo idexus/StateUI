@@ -215,7 +215,7 @@ told nothing and still answers by what it was last described with.
 ## What the host is handed
 
 The differ makes the declaration plain values (`Interaction.program`,
-`HostInteractionProgram`): each value its state's number - its channel - the
+`HostInteraction`): each value its state's number - its channel - the
 axis's place among the state's numbers, the input with its unit, the ends
 (an infinity for none), the snaps, whether it comes round, which way it
 grows, the release and what a write does under the hand. Snaps between the

@@ -13,7 +13,7 @@ extension AndroidElement {
         guard let layout = view as? AndroidTravelingLayout else { return }
 
         layout.places.layoutMotion = host?.runtime.layoutMotion
-        layout.places.motion = element.motion
+        layout.places.motion = element.layoutMotion
         layout.places.patchArrived()
     }
 

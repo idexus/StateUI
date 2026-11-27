@@ -83,10 +83,10 @@ final class AppKitCanvasView: AppKitHitTestView {
     }
 
     /// The path the host layer's curves draw.
-    private static func path(_ curves: [HostCurveCommand]) -> NSBezierPath {
+    private static func path(_ commands: [HostArclessCommand]) -> NSBezierPath {
         let path = NSBezierPath()
         func point(_ point: Point) -> NSPoint { NSPoint(x: point.x, y: point.y) }
-        for curve in curves {
+        for curve in commands {
             switch curve {
             case .move(let to): path.move(to: point(to))
             case .line(let to): path.line(to: point(to))

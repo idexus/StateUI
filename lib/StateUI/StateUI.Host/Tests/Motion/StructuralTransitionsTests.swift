@@ -39,14 +39,14 @@ final class StructuralTransitionsTests: XCTestCase {
 
         /// A text of `id`, exiting by `transition` where one is given.
         static func text(_ id: String, _ transition: Transition? = nil) -> HostPatch {
-            var patch = HostPatch(id: .manual(id), type: .text)
+            var patch = HostPatch(id: .named(id), type: .text)
             if let transition { patch.properties = [.transition: transition.propValue] }
             return patch
         }
 
         /// The root stack holding `children`, said whole or as a patch.
         func show(_ children: [HostPatch], complete: Bool = false) {
-            var root = HostPatch(id: .manual("root"), type: .vStack)
+            var root = HostPatch(id: .named("root"), type: .vStack)
             root.children = .arranged(children)
             runtime.tree.apply(root, complete: complete)
         }
@@ -122,7 +122,7 @@ final class StructuralTransitionsTests: XCTestCase {
     /// nothing of it is drawn any more, as the exit lands; a view gone at once says neither.
     func testAKeptViewStaysDrawnUntilItsPresentationIsReleased() {
         let bench = Bench()
-        var card = HostPatch(id: .manual("card"), type: .vStack)
+        var card = HostPatch(id: .named("card"), type: .vStack)
         card.properties = [.transition: Self.fading.propValue]
         card.children = .arranged([Bench.text("words")])
         bench.show([Bench.text("a"), card, Bench.text("plain")], complete: true)
@@ -249,7 +249,7 @@ final class StructuralTransitionsTests: XCTestCase {
         // A view of a number comes back as the one its render names - whichever life of that line is leaving - and
         // one it names nobody for, like one of another type under the same name, comes as any other.
         func row(_ number: Int) -> HostPatch {
-            var patch = HostPatch(id: .auto(number), type: .text)
+            var patch = HostPatch(id: .numbered(number), type: .text)
             patch.properties = [.transition: comes.propValue]
             return patch
         }
@@ -257,13 +257,13 @@ final class StructuralTransitionsTests: XCTestCase {
         numbered.show([Bench.text("a"), row(7)], complete: true)
         let first = numbered.root.children[1]
         numbered.show([Bench.text("a")])
-        numbered.runtime.tree.returnsAs = [.auto(9): .auto(7)]
+        numbered.runtime.tree.returnsAs = [.numbered(9): .numbered(7)]
         numbered.show([Bench.text("a"), row(9)])
         let second = numbered.root.children[1]
         XCTAssertEqual(first.lifecycle, .released, "the one its render names is over")
         XCTAssertNotNil(second.returned, "and it is handed how that one was drawn")
         numbered.show([Bench.text("a")])
-        numbered.runtime.tree.returnsAs = [.auto(10): .auto(7)]
+        numbered.runtime.tree.returnsAs = [.numbered(10): .numbered(7)]
         numbered.show([Bench.text("a"), row(10)])
         XCTAssertEqual(second.lifecycle, .released, "a later life leaving is known by the same id")
         XCTAssertNotNil(numbered.root.children[1].returned)
@@ -281,7 +281,7 @@ final class StructuralTransitionsTests: XCTestCase {
         typed.show([Bench.text("a"), Bench.text("b", comes)], complete: true)
         let text = typed.root.children[1]
         typed.show([Bench.text("a")])
-        var other = HostPatch(id: .manual("b"), type: .rectangle)
+        var other = HostPatch(id: .named("b"), type: .rectangle)
         other.properties = [.transition: comes.propValue]
         typed.show([Bench.text("a"), other])
         XCTAssertEqual(text.lifecycle, .exiting, "another type: an exit and an entry apart")
@@ -301,9 +301,9 @@ final class StructuralTransitionsTests: XCTestCase {
     func testASubtreeAnEngineRunsInIsNotKept() {
         for engine in [NodeType.webView, .map] {
             let bench = Bench()
-            var card = HostPatch(id: .manual("card"), type: .vStack)
+            var card = HostPatch(id: .named("card"), type: .vStack)
             card.properties = [.transition: Self.fading.propValue]
-            card.children = .arranged([Bench.text("words"), HostPatch(id: .manual("engine"), type: engine)])
+            card.children = .arranged([Bench.text("words"), HostPatch(id: .named("engine"), type: engine)])
             bench.show([Bench.text("a"), card], complete: true)
             let leaving = bench.root.children[1]
 
@@ -340,18 +340,18 @@ final class StructuralTransitionsTests: XCTestCase {
         bench.show([Bench.text("a", Self.fading), Bench.text("b", Self.fading), Bench.text("c")], complete: true)
 
         bench.show([Bench.text("a", Self.fading), Bench.text("c")])
-        XCTAssertEqual(bench.ids(bench.root.presentedChildren), ["a", "b", "c"].map { "\(ElementID.manual($0))" })
+        XCTAssertEqual(bench.ids(bench.root.presentedChildren), ["a", "b", "c"].map { "\(ElementID.named($0))" })
 
         bench.show([Bench.text("a", Self.fading), Bench.text("d"), Bench.text("c")])
         XCTAssertEqual(
-            bench.ids(bench.root.presentedChildren), ["a", "b", "d", "c"].map { "\(ElementID.manual($0))" },
+            bench.ids(bench.root.presentedChildren), ["a", "b", "d", "c"].map { "\(ElementID.named($0))" },
             "one that joins stands after the leaving one")
 
         bench.show([Bench.text("d"), Bench.text("c")])
         XCTAssertEqual(
-            bench.ids(bench.root.presentedChildren), ["a", "b", "d", "c"].map { "\(ElementID.manual($0))" },
+            bench.ids(bench.root.presentedChildren), ["a", "b", "d", "c"].map { "\(ElementID.named($0))" },
             "and a second leaving keeps the first after it")
-        XCTAssertEqual(bench.ids(bench.root.arrangedChildren), ["d", "c"].map { "\(ElementID.manual($0))" })
+        XCTAssertEqual(bench.ids(bench.root.arrangedChildren), ["d", "c"].map { "\(ElementID.named($0))" })
     }
 
     /// THE BUDGET ENDS THE OLDEST: a window keeps thirty-two views leaving at once, none longer than two seconds,
@@ -366,7 +366,7 @@ final class StructuralTransitionsTests: XCTestCase {
         XCTAssertEqual(bench.runtime.tree.exits.count, KeptExits.rootLimit)
         XCTAssertEqual(first.lifecycle, .released, "the oldest made room")
         XCTAssertEqual(bench.ended.map(\.result), [.limited])
-        XCTAssertEqual("\(bench.ended[0].id)", "\(ElementID.manual("v0"))")
+        XCTAssertEqual("\(bench.ended[0].id)", "\(ElementID.named("v0"))")
 
         bench.frame(at: KeptExits.timeLimit - 1)
         XCTAssertEqual(bench.runtime.tree.exits.count, KeptExits.rootLimit, "still within their time")
@@ -374,7 +374,7 @@ final class StructuralTransitionsTests: XCTestCase {
         XCTAssertEqual(bench.runtime.tree.exits.count, 0, "none is kept past it")
         XCTAssertEqual(Set(bench.ended.map(\.result)), [.limited])
 
-        var large = HostPatch(id: .manual("large"), type: .vStack)
+        var large = HostPatch(id: .named("large"), type: .vStack)
         large.properties = [.transition: Self.fading.propValue]
         large.children = .arranged((0..<KeptExits.mountLimit).map { Bench.text("leaf\($0)") })
         bench.show([large])
@@ -388,7 +388,7 @@ final class StructuralTransitionsTests: XCTestCase {
     /// as drawn, end none of their own, and are released with it.
     func testAnElementLeavingOwnsTheLeavingsUnderIt() {
         func box(_ transition: Transition?, _ children: [HostPatch]) -> HostPatch {
-            var patch = HostPatch(id: .manual("box"), type: .vStack)
+            var patch = HostPatch(id: .named("box"), type: .vStack)
             if let transition { patch.properties = [.transition: transition.propValue] }
             patch.children = .arranged(children)
             return patch

@@ -48,7 +48,7 @@ final class WinUIMotionTests: XCTestCase {
                         .id("box")
                 }
             }
-            let box = try XCTUnwrap(host.view(id: .manual("box")))
+            let box = try XCTUnwrap(host.view(id: .named("box")))
             XCTAssertEqual(box.laidOutFrame.width, 100, accuracy: 0.5)
 
             wide.wrappedValue = true
@@ -71,16 +71,16 @@ final class WinUIMotionTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let host = WinUIRenderer.bare(clock: clock)
-            var initial = HostPatch(id: .manual("label"), type: .text)
+            var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
 
-            var changed = HostPatch(id: .manual("label"), type: .text)
+            var changed = HostPatch(id: .named("label"), type: .text)
             changed.properties[.opacity] = .number(0.75)
-            changed.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
+            changed.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
 
-            let label = try XCTUnwrap(host.view(id: .manual("label")))
+            let label = try XCTUnwrap(host.view(id: .named("label")))
             XCTAssertEqual(label.drawnOpacity, 0.25, accuracy: 1e-6)
 
             clock.now = 100
@@ -97,16 +97,16 @@ final class WinUIMotionTests: XCTestCase {
     func testLessMotionPutsThePropertyAtItsValueAtOnce() throws {
         try onUIThread {
             let host = WinUIRenderer.bare(clock: TestClock(), reducesMotion: true)
-            var initial = HostPatch(id: .manual("label"), type: .text)
+            var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
 
-            var changed = HostPatch(id: .manual("label"), type: .text)
+            var changed = HostPatch(id: .named("label"), type: .text)
             changed.properties[.opacity] = .number(0.75)
-            changed.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
+            changed.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
 
-            XCTAssertEqual(try XCTUnwrap(host.view(id: .manual("label"))).drawnOpacity, 0.75, accuracy: 1e-6)
+            XCTAssertEqual(try XCTUnwrap(host.view(id: .named("label"))).drawnOpacity, 0.75, accuracy: 1e-6)
             XCTAssertFalse(host.runtime.animator.isMoving)
         }
     }

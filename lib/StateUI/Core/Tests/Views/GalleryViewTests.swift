@@ -180,7 +180,7 @@ final class GalleryViewTests: XCTestCase {
         _ = board.cycle(now: turned, reducesMotion: false)
         turned += 16
 
-        return run.run?().placements ?? []
+        return run.run?().places ?? []
     }
 
     /// Where one card was put.
@@ -507,7 +507,7 @@ final class GalleryViewTests: XCTestCase {
             let renders = Renders()
             func tree() -> Node { (body.map { gallery(5).itemBody($0) } ?? gallery(5)).node }
             _ = laid(renders, tree)
-            return try XCTUnwrap(program).answered().views.map(\.body)
+            return try XCTUnwrap(program).answered().children.map(\.body)
         }
         let plain = try bodies(nil)
         let following = try bodies(.followsLayout(response: .milliseconds(300), damping: 0.8))

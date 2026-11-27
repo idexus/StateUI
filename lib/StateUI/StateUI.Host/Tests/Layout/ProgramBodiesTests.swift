@@ -94,9 +94,9 @@ final class ProgramBodiesTests: XCTestCase {
         }
 
         /// Where the layout's views are shown now, across.
-        var shown: [Double] { layout.placement?.placements.map(\.bounds.x) ?? [] }
+        var shown: [Double] { layout.placements?.places.map(\.bounds.x) ?? [] }
 
-        var placements: [HostPlacement] { layout.placement?.placements ?? [] }
+        var placements: [HostPlacement] { layout.placements?.places ?? [] }
     }
 
     /// A VIEW LEAVING GOES AT ONCE, AND THE OTHERS CLOSE UP from where they stood, on the layout's bodies' spring.

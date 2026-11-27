@@ -179,10 +179,10 @@ extension State {
         /// Design: docs/design/core/state.md#themed-colors-on-a-carried-state
         @usableFromInline var themed: Value?
 
-        /// Whether a value turns with the theme or the accent (`ThemeWearing`).
+        /// Whether a value turns with the theme or the accent (`ThemedValue`).
         @usableFromInline
         static func wearsTheTheme(_ value: Value) -> Bool {
-            (value as? any ThemeWearing)?.wearsTheTheme == true
+            (value as? any ThemedValue)?.wearsTheTheme == true
         }
 
         /// Whether the image is the walked one rather than the value's own lanes.

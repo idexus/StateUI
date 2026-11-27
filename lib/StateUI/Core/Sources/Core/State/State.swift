@@ -24,8 +24,8 @@ public final class State<Value> {
     @usableFromInline private(set) var storage: Storage
 
     /// What pairs this state with the scene it is built in - a `SceneKey` state only
-    /// (SceneRecord.swift).
-    private var sceneClaim: ((SceneRecord) -> Void)?
+    /// (OpenScene.swift).
+    private var sceneClaim: ((OpenScene) -> Void)?
 
     /// The one initializer the others go through, and the only place a storage is
     /// made.
@@ -192,32 +192,32 @@ extension State where Value: Codable {
 
     /// Pairs this state with the scene it is built in: the scene's storage for the
     /// key, with what the platform kept landed, and the scene as where it is kept.
-    private func claim(_ key: SceneKey<Value>, in record: SceneRecord) {
+    private func claim(_ key: SceneKey<Value>, in scene: OpenScene) {
         let own = storage
 
-        if let kept = record.claim(
+        if let kept = scene.claim(
             key.key,
             orAdopt: own,
             landing: { held in
-                if let text = held.string, let value = ValueText.read(Value.self, from: text) {
+                if let text = held.string, let value = JSONText.read(Value.self, from: text) {
                     own.land(kept: value)
                 }
             }) as? Storage {
             storage = kept
         }
 
-        storage.keep = { [weak record] value in
-            guard let text = try? ValueText.write(value) else {
+        storage.keep = { [weak scene] value in
+            guard let text = try? JSONText.write(value) else {
                 return complain("'\(key.name)' holds a value its scene cannot write down: it is not kept")
             }
-            record?.record(key.key, .string(text))
+            scene?.record(key.key, .string(text))
         }
     }
 }
 
 extension State: SceneClaiming {
-    func claimScene(_ record: SceneRecord) {
-        sceneClaim?(record)
+    func claimScene(_ scene: OpenScene) {
+        sceneClaim?(scene)
     }
 }
 

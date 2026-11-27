@@ -80,7 +80,7 @@ extension AppKitRenderer {
 
     /// A layout program that answers what `run` answers, for a patch written by hand.
     static func programForTesting(
-        slot: UInt64, placing run: @escaping @MainActor () -> PlacedRun
+        slot: UInt64, placing run: @escaping @MainActor () -> Placements
     ) -> HostLayoutUpdate {
         .replace(HostLayoutProgram(
             slot: slot, revision: 1, layOut: { _, _ in }, placed: { HostBoundary.placements(of: run()) }))

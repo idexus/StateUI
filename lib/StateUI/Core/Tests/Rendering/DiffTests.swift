@@ -223,7 +223,7 @@ final class DiffTests: XCTestCase {
 
         XCTAssertTrue(patch.arranged)
         XCTAssertEqual(patch.children.map(\.id),
-                       [.manual("z"), .manual("a"), .manual("b")],
+                       [.named("z"), .named("a"), .named("b")],
                        "the list itself is the order")
         XCTAssertEqual(patch.child("z")?.props["text"], .string("z"), "the new one arrives complete")
         XCTAssertTrue(patch.child("a")!.props.isEmpty, "a row that only moved rides as a stub")
@@ -245,7 +245,7 @@ final class DiffTests: XCTestCase {
         ], id: "root"))
 
         XCTAssertTrue(patch.arranged)
-        XCTAssertEqual(patch.children.map(\.id), [.manual("a"), .manual("c")],
+        XCTAssertEqual(patch.children.map(\.id), [.named("a"), .named("c")],
                        "who left is whoever the complete list no longer names")
         XCTAssertNil(patch.child("b"))
         XCTAssertTrue(patch.child("a")!.props.isEmpty, "the ones that stayed are stubs")
@@ -517,7 +517,7 @@ extension DiffTests {
         let ids = patch.children.map { $0.id }
         XCTAssertEqual(ids.count, 2)
         XCTAssertNotEqual(ids[0], ids[1], "one identity is not given to two controls")
-        for case .manual(let name) in ids {
+        for case .named(let name) in ids {
             XCTAssertFalse(name.contains("\u{0}"), "\(name) ends early as a C string")
         }
     }

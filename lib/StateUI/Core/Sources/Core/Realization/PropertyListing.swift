@@ -6,18 +6,18 @@
 
 /// Properties a host's view takes together - one property of a contract, or
 /// a list of them hosts share. No type of an application's own is one.
-@_spi(Host) public protocol AppliedProperties {
+@_spi(Host) public protocol PropertyListing {
     /// The properties, in their order.
     @_spi(Host) var applied: PropertyList { get }
 }
 
-@_spi(Host) extension AppliedProperties {
+@_spi(Host) extension PropertyListing {
     /// What leaves a type of an application's own out.
     @available(*, unavailable, message: "a view takes the properties of a contract, one by one or in a list")
     @_spi(Host) public var applied: PropertyList { PropertyList() }
 }
 
-@_spi(Host) extension ElementProperty: AppliedProperties where Owner: WornContract {
+@_spi(Host) extension ElementProperty: PropertyListing where Owner: WornContract {
     /// The property, alone.
     @_spi(Host) public var applied: PropertyList { PropertyList(self) }
 }

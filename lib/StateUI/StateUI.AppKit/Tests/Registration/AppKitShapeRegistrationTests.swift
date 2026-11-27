@@ -64,13 +64,13 @@ final class AppKitShapeRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var capsule = HostPatch(id: .manual("capsule"), type: .capsule)
+        var capsule = HostPatch(id: .named("capsule"), type: .capsule)
         capsule.properties[.fill] = Material.blur(.thin).propValue
         capsule.properties[ShapeContract.stroke.token] = Brush.solidColor(Color(hex: 0xFFFFFF)).propValue
         capsule.properties[VisualElementContract.width.token] = .number(80)
         capsule.properties[VisualElementContract.height.token] = .number(30)
         renderer.applyForTesting(tree(capsule))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("capsule")) as? AppKitShapeView)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("capsule")) as? AppKitShapeView)
         native.setFrameSize(NSSize(width: 80, height: 30))
 
         let surface = try XCTUnwrap(native.surface as? AppKitMaterialView, "the blur is AppKit's own effect view")
@@ -90,7 +90,7 @@ final class AppKitShapeRegistrationTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
-        var ellipse = HostPatch(id: .manual("ellipse"), type: .ellipse)
+        var ellipse = HostPatch(id: .named("ellipse"), type: .ellipse)
         ellipse.properties[.fill] = Material.color(Color(red: 51, green: 102, blue: 153)).propValue
         ellipse.properties[ShapeContract.stroke.token] = Brush.solidColor(Color(hex: 0x000000)).propValue
         ellipse.properties[ShapeContract.lineWidth.token] = .number(3)
@@ -98,7 +98,7 @@ final class AppKitShapeRegistrationTests: XCTestCase {
         renderer.applyForTesting(tree(ellipse))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("ellipse")) as? AppKitShapeView)
+            renderer.viewForTesting(id: .named("ellipse")) as? AppKitShapeView)
 
         XCTAssertNotNil(native.fillForTesting.color, "the fill reaches the ellipse as the material its contract declares")
         XCTAssertEqual(native.dashPatternForTesting, [6, 3], "a dash is in stroke widths")
