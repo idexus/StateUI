@@ -240,7 +240,9 @@ said once (`InteractionSessions.axes`): the hand, the wheel and two fingers
 take the program's other states as ever. An engine taking a state over as
 its law crosses takes every lane a hand holds of it, under either policy, as
 a renewed value does (`StateChannels.receive`), and ends what the host
-walked of it where it stands; what the gesture says until it ends moves
+walked of it where it stands - a movement a waiting hand held back is
+answered `.superseded`, as a run the engine takes is
+(`StateChannel.yieldToTheEngine`); what the gesture says until it ends moves
 nothing of it.
 
 ## A hand taken away

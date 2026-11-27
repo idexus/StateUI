@@ -147,7 +147,7 @@
         if !taken.isEmpty {
             channel.sample(now: now, emit: emit)
             interrupts?(change.state, taken)
-            channel.drop(taken)
+            if !engineTakes { channel.drop(taken) }
         }
         if engineTakes { channel.yieldToTheEngine(now: now, emit: emit) }
 

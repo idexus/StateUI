@@ -351,6 +351,35 @@ final class InteractionSessionsTests: XCTestCase {
         }
     }
 
+    /// AN ANIMATOR COMING ANSWERS A MOVEMENT WAITING FOR THE HAND: sent to a number a waiting hand holds, it is
+    /// superseded as the engine takes the number.
+    func testAnAnimatorComingAnswersAMovementWaitingForTheHand() throws {
+        let orbit = State(wrappedValue: Orbit())
+        let animated = Switched()
+        bench.laid {
+            let moved = orbit.projectedValue
+            let layout = MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+                [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+            }
+            .interaction(
+                .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4)
+                    .snaps(.every(1)).programWrites(.deferLatest))
+            return (animated.on ? layout.engine(animating: moved) { _, _ in .wait } : layout).node
+        }
+
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: 140, y: 0))
+        let run = try XCTUnwrap(orbit.projectedValue.turn.motionChannel).move(to: 3, linear)
+        bench.frames(2)
+        XCTAssertNil(run.outcome, "waiting for the hand")
+
+        animated.on = true
+        bench.render()
+        bench.cycle()
+        bench.frames(2)
+        XCTAssertEqual(run.outcome, .superseded, "the engine's now")
+    }
+
     /// NO HAND MOVES A NUMBER OF A STATE AN ENGINE ANIMATES: the hand takes the program's other states, and it is
     /// said.
     func testNoHandMovesANumberOfAStateAnEngineAnimates() throws {
