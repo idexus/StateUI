@@ -76,6 +76,9 @@ final class MotionLaws {
         weak var storage: (any AnyStateStorage)?
     }
 
+    /// How many states it keeps for - what a test asks.
+    var knownStates: Int { owners.count }
+
     /// Forgets every law, for the tests.
     func clear() {
         (declaring, declared, touched, settled, owners) = ([:], [:], [], [:], [:])
@@ -144,6 +147,10 @@ final class MotionLaws {
             complain(disagreement(on: key))
             storage?.lawsDisagree(on: key.part)
         }
+
+        // A state nothing declares for any more, and nothing settled for, is forgotten.
+        let kept = Set(declared.keys.map(\.state)).union(settled.keys.map(\.state))
+        owners = owners.filter { kept.contains($0.key) }
     }
 
     /// What the laws for the part `part` of `state` - the whole state where nil - came to as the last render

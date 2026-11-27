@@ -204,6 +204,16 @@ final class MotionLawsTests: XCTestCase {
         XCTAssertNil(try zoom.move(to: 1).outcome, "the turn's disagreement is the turn's")
     }
 
+    /// A STATE NOTHING DECLARES FOR ANY MORE IS FORGOTTEN: what the laws keep of a state goes with its last law.
+    func testAStateNothingDeclaresForIsForgotten() {
+        let fade = State(wrappedValue: 1.0)
+        renders.render(page(fade, laws: [("law", slow)]))
+        XCTAssertEqual(Renderer.shared.motionLaws.knownStates, 1)
+
+        renders.render(page(fade, laws: []))
+        XCTAssertEqual(Renderer.shared.motionLaws.knownStates, 0, "kept for a state nothing declares for")
+    }
+
     /// A layout on `orbit`, which carries it, dressed by `declaring`.
     private func table(_ orbit: State<Orbit>, _ declaring: (VStack) -> VStack) -> Node {
         let layout = MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
