@@ -327,7 +327,9 @@ where it begins so; a press alone is not a drag - until the hand lifts it, the
 platform takes the hand away, it is thrown, or its drag leaves it. The hand's
 moves in between enter nothing, so `.onControlStateChanged` hears dragging once
 and normal once, and a card in a layout carries its own lifted look with no
-state of the page's.
+state of the page's. A state declared while what it follows already holds -
+pressed with the button down, hovered with the pointer over it - shows from
+the next press or hover.
 
 StateUI decides which state a control is in, the same way on every platform:
 the first that holds of disabled, dragging, pressed, hovered, focused, on,

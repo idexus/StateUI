@@ -150,7 +150,8 @@ does; that is the state `.onControlStateChanged` hears. What each follows:
   is lifted, taken away or thrown, or the drag leaves it; the host layer says
   so by `ViewContract.heldChanged` where something hears it - a declared state,
   or the author's own `.onEvent` - and to a view that comes to hear it
-  mid-drag, as it does.
+  mid-drag, as it does: not to one that heard it already
+  ([a fact that already holds](#what-the-user-does)).
 - Pressed: a button held down; Hovered: a pointer hovering over the control;
   Focused: the keyboard in it ([what the user does](#what-the-user-does)).
 - On, Off: `isOn`.
@@ -201,6 +202,15 @@ those a declared state follows. What they say is kept in the element's
 `ControlInput` across its builds and read as a state, so a press describes that
 element again from what its parent last wrote - the road a theme change takes
 - and nothing else.
+
+A state declared while its fact already holds follows it from the fact's
+next telling: Pressed declared with the button down, Hovered with the
+pointer over the control - nothing keeps a press or a hover to tell it
+again - and Dragging on a view that already hears `heldChanged`, an author's
+`.onEvent` of it or a Dragging taken off and declared again in one drag: the
+host layer tells the held view anew only as it comes to hear the event
+([host/interaction.md](../host/interaction.md#a-views-own-press-and-drag)).
+The next press, hover or drag shows it.
 
 ## Arranging states
 

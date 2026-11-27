@@ -358,7 +358,9 @@ where it begins so; `false` once as it is lifted, taken away or thrown, or as
 its drag leaves it under the hand, the lift then telling nothing more - only
 where it hears it, which a declared `.dragging` state does. A view that comes
 to hear it while the hand holds it - its Dragging declared mid-drag - is told
-`true` as the message that made it so applies. The hand's moves between tell
+`true` as the message that made it so applies; one that heard it already, by
+an author's `.onEvent`, sees no new listener and is told nothing until the
+next drag ([views/styles.md](../views/styles.md#what-the-user-does)). The hand's moves between tell
 nothing (`toldHeld`). What an element tells as a message applies waits for the
 message's end, as every handler raised then does (`MountedTree.raise`).
 A view disabled while held shows its Disabled state, which comes first, and
