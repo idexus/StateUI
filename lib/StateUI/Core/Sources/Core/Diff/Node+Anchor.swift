@@ -140,7 +140,7 @@ extension Node {
         for (key, fresh) in driven {
             guard let old = kept.driven[key], fresh.ties(alike: old) else { return false }
         }
-        return zip(laws, kept.laws).allSatisfy { $0.key == $1.key && $0.mover == $1.mover }
+        return zip(laws, kept.laws).allSatisfy { $0.key == $1.key && $0.mover == $1.mover && $0.owner === $1.owner }
             && zip(describedReads, kept.describedReads).allSatisfy { $0.source != nil && $0.source === $1.source }
             && zip(watches, kept.watches).allSatisfy { $0.matches($1.value) == true }
             && zip(environments, kept.environments).allSatisfy { $0.key == $1.key && $0.object === $1.object }

@@ -337,6 +337,23 @@ final class CarriedViewTests: XCTestCase {
         XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(quick))
     }
 
+    func testALawForAnotherStateAtAGoneOnesIdentityIsAnotherWriting() {
+        let law = MotionLaw.eased(.milliseconds(900))
+        let standing = State(wrappedValue: 1.0)
+        var gone: State<Double>? = State(wrappedValue: 0.0)
+        let reused = MotionLaws.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
+        let old = gone!.projectedValue.law(law)
+        var kept = Node(contract: TextContract.self)
+        kept.laws = [MotionLaws.Declaration(key: reused, mover: old.mover, owner: old.owner)]
+        gone = nil
+
+        var fresh = Node(contract: TextContract.self)
+        fresh.laws = [standing.projectedValue.law(law)]
+
+        XCTAssertFalse(fresh.sameWriting(as: kept), "a carry would keep the gone state's law")
+        _ = gone
+    }
+
     func testAnInteractionWrittenOnACarriedViewIsTheNewestOne() throws {
         let renders = Renders()
         let builds = Builds()
