@@ -368,7 +368,7 @@ final class DrivenPatchTests: XCTestCase {
     /// A walked twin for a property nothing declares, or over a value nothing
     /// interpolates, would compile and then do nothing at all - which is the
     /// one failure this library refuses to ship. Read off the source: every
-    /// `journey(.x, by:)` - or `twin(SomeContract.x, by:)` over a value the
+    /// `animated(.x, by:)` - or `twin(SomeContract.x, by:)` over a value the
     /// host walks - under a `public func x(_ state: Binding<T>)`.
     func testEveryWalkedModifierNamesACarriedPropertyOfTheSameName() throws {
         let sources = try SourceTree.allSources()
@@ -394,7 +394,7 @@ final class DrivenPatchTests: XCTestCase {
                 } else if let name = written.occurrences(between: "public func ", and: "(").first {
                     let type = written.occurrences(between: "Binding<", and: ">").first
                     signature = type.map { (name, $0) }
-                } else if let property = written.occurrences(between: "journey(", and: ",").first,
+                } else if let property = written.occurrences(between: "animated(", and: ",").first,
                           property.hasPrefix(".")
                             || property.split(separator: ".").first?.hasSuffix("Contract") == true,
                           let signature {
@@ -436,13 +436,13 @@ final class DrivenPatchTests: XCTestCase {
 
     /// A VALUE MODIFIER'S TWIN IS DECIDED BY ITS CONTRACT. Every twin goes through `twin(_:by:)` or
     /// `twin(_:carrying:)`, which walk the value where its member travels and set it as it stands where it does
-    /// not; a `journey(` or a `plain(` written straight would be a second owner of that choice, which is how a
+    /// not; an `animated(` or a `plain(` written straight would be a second owner of that choice, which is how a
     /// grid's spacing came to jump where a stack's glides. A control's own value, carried both ways (`mode:`), and
     /// the values the host walks by a key of their own stand apart.
     func testEveryTwinIsDecidedByItsContract() throws {
         let ownValues = [
-            "walked(.scrollOffset,", "walked(RangeElementContract.value.token,", "walked(RangeElementContract.value.token,",
-            "walked(ColorPickerContract.color.token,",
+            "animated(.scrollOffset,", "animated(RangeElementContract.value.token,", "animated(RangeElementContract.value.token,",
+            "animated(ColorPickerContract.color.token,",
         ]
         var bypassing: [String] = []
 
@@ -451,8 +451,8 @@ final class DrivenPatchTests: XCTestCase {
         where path.contains("Views") && !path.hasSuffix("PropertyContainer+Bindings.swift") {
             for line in text.split(whereSeparator: \.isNewline) {
                 let written = line.trimmingCharacters(in: .whitespaces)
-                guard written.hasPrefix("journey(") || written.hasPrefix("plain(") || written.hasPrefix(": plain(")
-                        || written.contains("$0.journey(") || written.contains("$0.plain("),
+                guard written.hasPrefix("animated(") || written.hasPrefix("plain(") || written.hasPrefix(": plain(")
+                        || written.contains("$0.animated(") || written.contains("$0.plain("),
                       !written.contains("mode:"),
                       !ownValues.contains(where: { written.contains($0) })
                 else { continue }
@@ -460,10 +460,10 @@ final class DrivenPatchTests: XCTestCase {
             }
         }
 
-        XCTAssertEqual(bypassing, [], "a twin decides journey or plain itself; go through twin(_:by:)")
+        XCTAssertEqual(bypassing, [], "a twin decides animated or plain itself; go through twin(_:by:)")
     }
 
-    /// ONE SPELLING PER ROAD, and `move(to:_:)` is the CHANNEL's - and the journey's, while that stands.
+    /// ONE SPELLING PER ROAD, and `move(to:_:)` is the CHANNEL's.
     ///
     /// A value the HOST walks is SENT - `try $fade.motionChannel?.move(to: …)`, awaited,
     /// because there is something walking it to answer when it arrives. A
