@@ -47,6 +47,37 @@ final class LayoutApproachTests: XCTestCase {
         }
     }
 
+    /// A WHEEL'S DIAGONAL NOTCH SENDS EACH AXIS UNDER ITS OWN LAW, whichever is declared first: the one under `.none`
+    /// is there at once, the other on its way.
+    func testADiagonalNotchSendsEachAxisUnderItsOwnLaw() throws {
+        for noneFirst in [true, false] {
+            let spread = State(wrappedValue: Spread(x: 1, y: 1))
+            let slow = MotionLaw.eased(.milliseconds(1000), curve: .linear)
+            func built() -> Node {
+                let layout = MotionLayout([1], parameters: spread.projectedValue) { Text("\($0)") } placements: { _, _ in
+                    [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+                }
+                .interaction(.simultaneous([
+                    .value(spread.projectedValue.x, input: .translation(.horizontal, unit: .points(100)))
+                        .range(0...2).snaps(.every(1)),
+                    .value(spread.projectedValue.y, input: .translation(.vertical, unit: .points(100)))
+                        .range(0...2).snaps(.every(1)),
+                ]))
+                return noneFirst
+                    ? layout.motionLaw(.none, for: spread.projectedValue.x).motionLaw(slow, for: spread.projectedValue.y).node
+                    : layout.motionLaw(slow, for: spread.projectedValue.y).motionLaw(.none, for: spread.projectedValue.x).node
+            }
+            bench.laid(built)
+
+            bench.step(Point(x: 1, y: 1))
+            let journey = try XCTUnwrap(bench.journey)
+            XCTAssertNotEqual(journey.destination[0], 1, "x was sent (\(noneFirst))")
+            XCTAssertEqual(journey.value[0], journey.destination[0], "x there at once under .none (\(noneFirst))")
+            XCTAssertNotEqual(journey.destination[1], 1, "y was sent (\(noneFirst))")
+            XCTAssertNotEqual(journey.value[1], journey.destination[1], "y on its way under its own (\(noneFirst))")
+        }
+    }
+
     /// LET GO STILL SHORT OF THE NEXT TARGET, THE RUN APPROACHES IT A UNIT A MOTION'S LENGTH: 0.4 left of a linear
     /// 320 ms is 128 ms, 0.05 a frame - not the whole 320 ms for the short way.
     func testLetGoStillTheRunApproachesTheNextTargetAUnitAMotionsLength() {
@@ -252,4 +283,12 @@ final class LayoutApproachTests: XCTestCase {
         bench.hand(.began)
         XCTAssertEqual(handed.phases.last ?? 0, shown, accuracy: 0.001)
     }
+}
+
+/// Two numbers a layout spreads its views by.
+private struct Spread: LayoutParameters {
+    var x = 0.0
+    var y = 0.0
+
+    static var axes: [WritableKeyPath<Spread, Double>] { [\.x, \.y] }
 }

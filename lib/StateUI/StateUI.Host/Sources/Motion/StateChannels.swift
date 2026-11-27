@@ -232,17 +232,23 @@
         return true
     }
 
-    /// The hand lets `lanes` of `state` go, on together as one run under `law` - where none is given, the law the
-    /// core says the first of them rests under, never a command's the channel last carried. Whether the state has
-    /// a channel.
+    /// The hand lets `lanes` of `state` go, on together as one run under `law` - where none is given, each number
+    /// under the law the core says it rests under, the numbers of one law on together, never a command's the
+    /// channel last carried. Whether the state has a channel.
     @discardableResult
     public func release(
         _ state: Int32, _ lanes: [ReleasedLane], under law: MotionLaw? = nil, now: Double, reducesMotion: Bool
     ) -> Bool {
         guard let channel = channels[state] else { return false }
 
-        let resting = law ?? lanes.first.flatMap { restingLaw(state, $0.lane) }
-        channel.release(lanes, under: resting, now: now, reducesMotion: reducesMotion, emit: emit)
+        var runs: [(law: MotionLaw?, lanes: [ReleasedLane])] = []
+        for lane in lanes {
+            let own = law ?? restingLaw(state, lane.lane)
+            if let at = runs.firstIndex(where: { $0.law == own }) { runs[at].lanes.append(lane) } else { runs.append((own, [lane])) }
+        }
+        for run in runs {
+            channel.release(run.lanes, under: run.law, now: now, reducesMotion: reducesMotion, emit: emit)
+        }
         return true
     }
 
