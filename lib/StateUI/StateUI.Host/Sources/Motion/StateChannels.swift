@@ -250,14 +250,9 @@
     ) -> Bool {
         guard let channel = channels[state] else { return false }
 
-        var runs: [(law: MotionLaw?, lanes: [ReleasedLane])] = []
-        for lane in lanes {
-            let own = law ?? restingLaw(state, lane.lane)
-            if let at = runs.firstIndex(where: { $0.law == own }) { runs[at].lanes.append(lane) } else { runs.append((own, [lane])) }
-        }
-        for run in runs {
-            channel.release(run.lanes, under: run.law, now: now, reducesMotion: reducesMotion, emit: emit)
-        }
+        channel.release(
+            lanes, under: law, resting: { [restingLaw] in restingLaw(state, $0) }, now: now, reducesMotion: reducesMotion,
+            emit: emit)
         return true
     }
 

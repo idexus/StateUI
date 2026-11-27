@@ -189,6 +189,41 @@ final class StateChannelHandTests: XCTestCase {
         XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -9, outcome: .animated)])
     }
 
+    /// ONE COMMAND THE HAND WAITED FOR ANSWERS ONCE, AS ITS LAST NUMBER ARRIVES: let go with numbers of different
+    /// resting laws, its numbers still go on as the one run it sent.
+    func testOneCommandAHandWaitedForAnswersOnceAsItsLastNumberArrives() throws {
+        let (channels, animator) = channels()
+        channels.restingLaw = { _, lane in lane == 0 ? MotionLaw.none : self.linear }
+
+        channels.hold(5, [HeldLane(lane: 0, value: 2, destination: 2), HeldLane(lane: 1, value: 0, destination: 0)],
+                      defers: true)
+        write(channels, to: [2, 2], lanes: [0, 1], completion: -9, at: 0)
+        channels.release(5, [
+            ReleasedLane(lane: 0, from: 2, destination: 2, velocity: 0),
+            ReleasedLane(lane: 1, from: 0, destination: 0, velocity: 0),
+        ], now: 0, reducesMotion: false)
+        XCTAssertEqual(channels.takeCompletions(), [], "answered before its last number arrived")
+
+        channels.follow(animator.advance(to: 200))
+        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -9, outcome: .animated)])
+    }
+
+    /// NUMBERS LET GO UNDER LAWS OF THEIR OWN ARE SAID ONCE, as they stand once all set out - no half-way value of
+    /// the state between.
+    func testNumbersLetGoUnderLawsOfTheirOwnAreSaidOnce() throws {
+        let (channels, _) = channels(value: [1, 1], destination: [1, 1])
+        channels.restingLaw = { _, lane in lane == 0 ? MotionLaw.none : self.linear }
+
+        channels.release(5, [
+            ReleasedLane(lane: 0, from: 1, destination: 2, velocity: 0),
+            ReleasedLane(lane: 1, from: 1, destination: 2, velocity: 0),
+        ], now: 0, reducesMotion: false)
+
+        let said = channels.takeOutputs()
+        XCTAssertEqual(said.count, 1, "said once")
+        XCTAssertEqual(said.first?.journey.destination, [2, 2])
+    }
+
     /// A STATE WITH NO CHANNEL HOLDS NOTHING: nothing shows it, so no hand has it.
     func testAStateWithNoChannelIsNotHeld() {
         let channels = StateChannels(animator: Animator())

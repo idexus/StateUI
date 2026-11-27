@@ -68,11 +68,13 @@ extension StateChannel {
     }
 
     /// The hand lets `lanes` go: each sets out from where it was left for its destination at its speed, together as
-    /// one run under `law` - the state's own where none is given. A lane the program wrote while held goes where
-    /// the program sent it instead, under that write's own motion, the lanes of one write together as one run
+    /// one run under `law` - where none is given, each number under the law `resting` says it rests under, the
+    /// numbers of one law together, said as they stand once all set out. A lane the program wrote while held goes
+    /// where the program sent it instead, under that write's own motion, the lanes of one write together as one run
     /// that answers its waiter.
     func release(
-        _ lanes: [ReleasedLane], under law: MotionLaw?, now: Double, reducesMotion: Bool, emit: StateChannelEmit
+        _ lanes: [ReleasedLane], under law: MotionLaw?, resting: (Int) -> MotionLaw? = { _ in nil }, now: Double,
+        reducesMotion: Bool, emit: StateChannelEmit
     ) {
         // A lane let go with no hold before it - a wheel's notch - leaves the run it travels in here.
         halt(lanes.map(\.lane), as: .superseded, emit: emit)
@@ -95,10 +97,15 @@ extension StateChannel {
             }
         }
 
-        if !thrown.isEmpty {
+        var runs: [(law: MotionLaw, lanes: [ReleasedLane])] = []
+        for each in thrown {
+            let own = law ?? resting(each.lane) ?? motion
+            if let at = runs.firstIndex(where: { $0.law == own }) { runs[at].lanes.append(each) } else { runs.append((own, [each])) }
+        }
+        for (index, run) in runs.enumerated() {
             send(
-                thrown.map(\.lane), at: thrown.map(\.velocity), under: law ?? motion, completion: nil, by: .user,
-                now: now, reducesMotion: reducesMotion, emit: emit)
+                run.lanes.map(\.lane), at: run.lanes.map(\.velocity), under: run.law, completion: nil, by: .user,
+                now: now, reducesMotion: reducesMotion, emit: index == runs.count - 1 ? emit : { _, _, _, _ in })
         }
         for write in waiting {
             send(
