@@ -54,13 +54,13 @@ extension Differ {
 
         let holding = ControlStateRules.holding(declared, facts: facts)
         let state = holding.first ?? ControlStateRules.normal
-        node.props = ControlStateRules.resolved(node.props, states: node.controlStates, holding: holding)
+        let laid = ControlStateRules.laid(node.controlStates, holding: holding)
+        node.props.merge(laid) { _, setter in setter }
 
-        // A state's setter over a property a binding carries covers it while the state holds: the host shows the
-        // setter, and the binding's channel goes on.
+        // A setter laid over a property a binding carries covers it - Normal's too: the host shows the setter, and
+        // the binding's channel goes on.
         // Design: docs/design/views/styles.md#a-state-over-a-binding
-        let set = Set(node.controlStates.filter { holding.contains($0.key) }.flatMap { $0.setters.keys })
-        let covered = node.driven.filter { set.contains($0.key) && $0.value.kind == .property }.keys.sorted()
+        let covered = node.driven.filter { laid[$0.key] != nil && $0.value.kind == .property }.keys.sorted()
 
         guard let previous, previous != state else { return (state, [], covered) }
 

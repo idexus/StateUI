@@ -101,6 +101,21 @@ final class DrivenPatchTests: XCTestCase {
         XCTAssertEqual(covered(disabled.card), ["opacity"], "a control state's setter covers the tie")
     }
 
+    /// NORMAL'S SETTER COVERS THE TIE IT SETS while nothing else holds: what a state lays is what it covers, Normal
+    /// included, so the setter shows rather than the binding.
+    func testANormalSetterCoversTheTieItSets() throws {
+        let fade = State(wrappedValue: 1.0)
+        let page = try page(
+            ZStack { Text("dimmed") }
+                .opacity(fade.projectedValue)
+                .controlState(.normal) { $0.opacity(0.9) }
+                .node)
+        let card = try XCTUnwrap(page.at(.auto(3)))
+
+        XCTAssertEqual(card.props["opacity"], .number(0.9), "Normal's setter is laid")
+        XCTAssertEqual(covered(card), ["opacity"], "and covers the tie it sets")
+    }
+
     /// THE FIVE SHAPES A BINDING TAKES ON A PROPERTY, as a host is handed them: a journey
     /// from a plain number (`fontSize($size)`), a plain flag the host sets
     /// (`isVisible($shown)`), words (`placeholder($hint)`), a plain choice the

@@ -45,17 +45,21 @@ enum ControlStateRules {
         precedence.filter { state in holds(state, facts) && declared.contains(state) }
     }
 
-    /// `props` with the setters of every state that holds laid over them, the first in precedence winning a value;
-    /// Normal's where none holds.
-    static func resolved(_ props: [Prop: PropValue], states: [DeclaredState], holding: [KeyName]) -> [Prop: PropValue] {
-        var result = props
-        let shown = holding.isEmpty ? [normal] : holding
+    /// The setters of every state that holds, the first in precedence winning a value; Normal's where none holds -
+    /// what is laid over a control's values, and what covers the ties under them.
+    static func laid(_ states: [DeclaredState], holding: [KeyName]) -> [Prop: PropValue] {
+        var result: [Prop: PropValue] = [:]
 
-        for key in shown.reversed() {
+        for key in (holding.isEmpty ? [normal] : holding).reversed() {
             guard let state = states.first(where: { $0.key == key }) else { continue }
             result.merge(state.setters) { _, setter in setter }
         }
 
         return result
+    }
+
+    /// `props` with `laid(_:holding:)` over them.
+    static func resolved(_ props: [Prop: PropValue], states: [DeclaredState], holding: [KeyName]) -> [Prop: PropValue] {
+        props.merging(laid(states, holding: holding)) { _, setter in setter }
     }
 }
