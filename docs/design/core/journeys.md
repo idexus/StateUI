@@ -287,7 +287,8 @@ field, arms no hearing of a model and opens no channel.
   a write, a move                        State.Storage.travelling(_:) -> (law, the lanes that land)
   a hand let go, a notch                 HostBoundary.restingLaw(of:lane:), asked per number
       a field's source     its own part's law, weighed with its whole state's
-      a state of several   the law of each lane changed: the whole state's with that axis's
+      a state of several   the law of each lane changed: the whole state's with that axis's;
+                           an axis's own move, that axis alone - sent where it is going too
 ```
 
 A lane goes by the one motion among the declarations on its whole state and on

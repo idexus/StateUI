@@ -20,8 +20,8 @@ struct Journey<Value: Walked> {
 
     /// Sends the value there under `motion`, or its law where none is given - a binding's channel's movement, which
     /// has admitted the command and found the channel standing. An engine's state takes no motion, and is put
-    /// there at once under `.none`. `axis` is the one number moved, where the movement is an axis's: sent where it
-    /// is going already, it alone begins again.
+    /// there at once under `.none`. `axis` is the one number moved, where the movement is an axis's: it alone is
+    /// weighed for its law, and sent where it is going already, it alone begins again.
     /// Design: docs/design/core/journeys.md#moving-and-waiting
     func send(
         to target: Value, under motion: MotionLaw?, axis: Int? = nil
@@ -40,7 +40,8 @@ struct Journey<Value: Walked> {
 
         // The laws views declare for it disagree: only a movement that does not animate goes through.
         let standing = storage.journeyLanes?.destination ?? state.wrappedValue
-        let ruled = storage.travelling(State<Value>.Storage.lanes(changedFrom: standing, to: target))
+        let moved = axis.map { [$0] } ?? State<Value>.Storage.lanes(changedFrom: standing, to: target)
+        let ruled = storage.travelling(moved)
         if !ruled.landing.isEmpty, motion?.kind != MotionLaw.Kind.none {
             return MotionRun(ended: .notStarted(.conflictingMotion))
         }

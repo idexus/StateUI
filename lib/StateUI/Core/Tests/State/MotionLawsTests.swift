@@ -186,6 +186,24 @@ final class MotionLawsTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(orbit.projectedValue.motionChannel).move(to: sent).outcome, .notStarted(.conflictingMotion))
     }
 
+    /// AN AXIS SENT WHERE IT IS GOING ALREADY IS WEIGHED ALONE: it begins again under its own law, never under the
+    /// law of a number beside it, and a disagreement on that other number refuses nothing of it.
+    func testAnAxisSentWhereItIsGoingIsWeighedAlone() throws {
+        let orbit = State(wrappedValue: Orbit())
+        renders.render(table(orbit) {
+            $0.motionLaw(slow, for: orbit.projectedValue.turn).motionLaw(quick, for: orbit.projectedValue.zoom)
+        })
+        let zoom = try XCTUnwrap(orbit.projectedValue.zoom.motionChannel)
+
+        XCTAssertNil(try zoom.move(to: 1).outcome)
+        XCTAssertEqual(orbit.projectedValue.storage.journeyLanes?.motion, quick, "the zoom's own law")
+
+        renders.render(table(orbit) {
+            $0.motionLaw(slow, for: orbit.projectedValue).motionLaw(quick, for: orbit.projectedValue.turn)
+        })
+        XCTAssertNil(try zoom.move(to: 1).outcome, "the turn's disagreement is the turn's")
+    }
+
     /// A layout on `orbit`, which carries it, dressed by `declaring`.
     private func table(_ orbit: State<Orbit>, _ declaring: (VStack) -> VStack) -> Node {
         let layout = MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
