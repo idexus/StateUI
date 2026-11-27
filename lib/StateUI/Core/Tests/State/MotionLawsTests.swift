@@ -288,6 +288,27 @@ final class MotionLawsTests: XCTestCase {
         XCTAssertEqual(Said.shared.everySaid.dropFirst(said).filter { $0.contains("One write") }, [])
     }
 
+    /// A LAW DECLARED AGAIN BY THE SAME PLACE FOR A NEW STATE AT A GONE ONE'S IDENTITY IS THE NEW STATE'S: the same
+    /// key and law, another owner, declare it anew - else the gone owner's is forgotten with it.
+    func testALawDeclaredAgainForANewStateAtAGoneOnesIdentityStands() {
+        let laws = MotionLaws()
+        let standing = State(wrappedValue: 1.0), elsewhere = State(wrappedValue: 2.0)
+        var gone: State<Double>? = State(wrappedValue: 0.0)
+        let reused = MotionLaws.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
+        let place = ObjectIdentifier(Said.shared)
+        let old = gone!.projectedValue.law(slow)
+        laws.declare([MotionLaws.Declaration(key: reused, mover: old.mover, owner: old.owner)], by: place, at: "a place")
+        laws.settle()
+        gone = nil
+
+        laws.declare([standing.projectedValue.law(slow)], by: place, at: "a place")
+        laws.declare([elsewhere.projectedValue.law(quick)], by: ObjectIdentifier(laws), at: "another place")
+        laws.settle()
+
+        XCTAssertEqual(laws.declared(for: reused.state, part: nil), .one(slow))
+        _ = gone
+    }
+
     /// A layout on `orbit`, which carries it, dressed by `declaring`.
     private func table(_ orbit: State<Orbit>, _ declaring: (VStack) -> VStack) -> Node {
         let layout = MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in

@@ -87,7 +87,9 @@ final class MotionLaws {
     /// The laws the element `element`, standing at `place`, declares now: what it declared before goes.
     func declare(_ laws: [Declaration], by element: ObjectIdentifier, at place: String) {
         let before = declaring[element]?.laws ?? []
-        guard before.count != laws.count || !zip(before, laws).allSatisfy({ $0.key == $1.key && $0.mover == $1.mover })
+        // The same laws for the same states are nothing new; one for another state at a gone one's identity is.
+        guard before.count != laws.count
+            || !zip(before, laws).allSatisfy({ $0.key == $1.key && $0.mover == $1.mover && $0.owner === $1.owner })
         else { return }
 
         retract(element)
