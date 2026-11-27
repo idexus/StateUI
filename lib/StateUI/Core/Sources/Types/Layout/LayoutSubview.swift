@@ -35,7 +35,7 @@ public struct LayoutSubview<ID: Hashable> {
     ///   - height: the height offered; none where left out. Below nought it is nought.
     /// - Returns: the size the view takes.
     @MainActor
-    public func sizeThatFits(width: Double? = nil, height: Double? = nil) -> LayoutSize {
+    public func sizeThatFits(width: Double? = nil, height: Double? = nil) -> Size {
         measuring?.measured(index, LayoutProposal(width: width, height: height)).size ?? .zero
     }
 

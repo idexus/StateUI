@@ -17,7 +17,7 @@ final class AppKitScrollViewTests: XCTestCase {
         scroll.setItems([AppKitLayoutChild(
             view: FixedScrollTestView(width: 500, height: 36))])
         scroll.apply(
-            axes: ScrollAxes.horizontal.rawValue,
+            axes: Orientations.horizontal.rawValue,
             padding: Insets(start: 5, top: 3, end: 11, bottom: 7),
             verticalBarVisibility: 2,
             horizontalBarVisibility: 2,
@@ -57,7 +57,7 @@ final class AppKitScrollViewTests: XCTestCase {
         scroll.onOffsetChanged = { changes.append(($0, $1)) }
 
         scroll.apply(
-            axes: ScrollAxes.vertical.rawValue,
+            axes: Orientations.vertical.rawValue,
             padding: Insets(0),
             verticalBarVisibility: 0,
             horizontalBarVisibility: 0,
@@ -84,7 +84,7 @@ final class AppKitScrollViewTests: XCTestCase {
             view: FixedScrollTestView(width: 80, height: 500))])
 
         scroll.apply(
-            axes: ScrollAxes.vertical.rawValue,
+            axes: Orientations.vertical.rawValue,
             padding: Insets(0),
             verticalBarVisibility: 0,
             horizontalBarVisibility: 0,
@@ -103,7 +103,7 @@ final class AppKitScrollViewTests: XCTestCase {
         scroll.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
         scroll.setItems([AppKitLayoutChild(view: FixedScrollTestView(width: 80, height: 500))])
         scroll.apply(
-            axes: ScrollAxes.vertical.rawValue, padding: Insets(0), verticalBarVisibility: 0,
+            axes: Orientations.vertical.rawValue, padding: Insets(0), verticalBarVisibility: 0,
             horizontalBarVisibility: 0, offset: nil)
         scroll.layoutSubtreeIfNeeded()
         let moves = scroll.programmaticMovesForTesting
@@ -126,7 +126,7 @@ final class AppKitScrollViewTests: XCTestCase {
     func testOrientationAndBarVisibilityMapToNativeScrolling() {
         let scroll = AppKitScrollView()
         scroll.apply(
-            axes: ScrollAxes.horizontal.rawValue,
+            axes: Orientations.horizontal.rawValue,
             padding: Insets(start: 3, top: 2, end: 5, bottom: 4),
             verticalBarVisibility: 1,
             horizontalBarVisibility: 2,
@@ -147,7 +147,7 @@ final class AppKitScrollViewTests: XCTestCase {
         defer { renderer.finish() }
         var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
         scroll.properties = [
-            .axes: .enumeration(ScrollAxes.horizontal.rawValue),
+            .axes: .enumeration(Orientations.horizontal.rawValue),
         ]
         renderer.applyForTesting(tree(scroll))
 
@@ -171,7 +171,7 @@ final class AppKitScrollViewTests: XCTestCase {
         inner.setItems([AppKitLayoutChild(
             view: FixedScrollTestView(width: 500, height: 36))])
         inner.apply(
-            axes: ScrollAxes.horizontal.rawValue,
+            axes: Orientations.horizontal.rawValue,
             padding: Insets(0),
             verticalBarVisibility: 2,
             horizontalBarVisibility: 0,
@@ -243,7 +243,7 @@ final class AppKitScrollViewTests: XCTestCase {
         inner.setItems([AppKitLayoutChild(
             view: FixedScrollTestView(width: 500, height: 36))])
         inner.apply(
-            axes: ScrollAxes.horizontal.rawValue,
+            axes: Orientations.horizontal.rawValue,
             padding: Insets(0),
             verticalBarVisibility: 2,
             horizontalBarVisibility: 0,
@@ -378,7 +378,7 @@ final class AppKitScrollViewTests: XCTestCase {
                 .fill(.red)
                 .width(200)
                 .height(100)
-                .interaction(.value(moved.projectedValue, input: .translation(.horizontal)).release(.stay))
+                .interaction(.value(moved.projectedValue, gesture: .translation(.horizontal)).release(.stay))
         }
         defer { renderer.finish() }
         let deadline = Date(timeIntervalSinceNow: 2)

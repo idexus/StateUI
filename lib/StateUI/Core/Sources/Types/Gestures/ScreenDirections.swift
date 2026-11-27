@@ -7,7 +7,7 @@
 /// Which ways a view listens for a swipe.
 ///
 ///     Text("Card").onSwiped(directions: [.left, .right]) { direction in … }
-public struct SwipeDirections: OptionSet, Sendable {
+public struct ScreenDirections: OptionSet, Sendable {
     /// The direction bits.
     public let rawValue: Int32
 
@@ -18,29 +18,29 @@ public struct SwipeDirections: OptionSet, Sendable {
     }
 
     /// The one way `direction` goes.
-    public init(_ direction: SwipeDirection) {
+    public init(_ direction: ScreenDirection) {
         self.init(rawValue: direction.rawValue)
     }
 
     /// A swipe towards the right edge.
-    public static let right = SwipeDirections(.right)
+    public static let right = ScreenDirections(.right)
 
     /// A swipe towards the left edge.
-    public static let left = SwipeDirections(.left)
+    public static let left = ScreenDirections(.left)
 
     /// A swipe towards the top edge.
-    public static let up = SwipeDirections(.up)
+    public static let up = ScreenDirections(.up)
 
     /// A swipe towards the bottom edge.
-    public static let down = SwipeDirections(.down)
+    public static let down = ScreenDirections(.down)
 
     /// Every direction - what a view listens for unless it says otherwise.
-    public static let all: SwipeDirections = [.left, .right, .up, .down]
+    public static let all: ScreenDirections = [.left, .right, .up, .down]
 
     /// Whether a swipe that went `direction` is one of these.
-    public func contains(_ direction: SwipeDirection) -> Bool {
-        contains(SwipeDirections(direction))
+    public func contains(_ direction: ScreenDirection) -> Bool {
+        contains(ScreenDirections(direction))
     }
 }
 
-extension SwipeDirections: HostRepresentable {}
+extension ScreenDirections: HostRepresentable {}

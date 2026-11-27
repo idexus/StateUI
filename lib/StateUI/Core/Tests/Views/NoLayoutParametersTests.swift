@@ -8,7 +8,7 @@ import XCTest
 /// no channel and follows nothing but its room and what its arithmetic names.
 /// Design: docs/design/views/motion-layout.md#placed-by-no-parameters
 @MainActor
-final class NoParametersLayoutTests: XCTestCase {
+final class NoLayoutParametersTests: XCTestCase {
     private let bench = LayoutBench()
 
     override func setUp() async throws {
@@ -22,7 +22,7 @@ final class NoParametersLayoutTests: XCTestCase {
     }
 
     /// Two views side by side while the room holds both, else one under the other.
-    private func fields(_ asked: Asked, gap: Binding<Double>? = nil) -> MotionLayout<[Int], Int, NoParameters> {
+    private func fields(_ asked: Asked, gap: Binding<Double>? = nil) -> MotionLayout<[Int], Int, NoLayoutParameters> {
         let layout = MotionLayout([0, 1]) { Text("\($0)") } placements: { context in
             asked.rooms.append(context.bounds.width)
             let stacked = context.bounds.width < 200
@@ -87,7 +87,7 @@ final class NoParametersLayoutTests: XCTestCase {
     /// ITS OWN SIZE IS WORKED OUT OF THE ROOM OFFERED AND ITS VIEWS.
     func testItMeasuresByTheRoomOffered() throws {
         let layout = fields(Asked()).measure { context in
-            LayoutSize(width: context.proposal.width ?? 0, height: (context.proposal.width ?? 0) < 200 ? 120 : 20)
+            Size(width: context.proposal.width ?? 0, height: (context.proposal.width ?? 0) < 200 ? 120 : 20)
         }
         let program = try XCTUnwrap(bench.takes(Renders().render(layout.node)))
         let measure = try XCTUnwrap(program.measure, "a layout that says a size has a measure")
@@ -102,7 +102,7 @@ final class NoParametersLayoutTests: XCTestCase {
         let pull = State(wrappedValue: 0.0)
         let patch = Renders().render(
             fields(Asked())
-                .interaction(.value(pull.projectedValue, input: .translation(.horizontal, unit: .frontItem)))
+                .interaction(.value(pull.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)))
                 .node)
 
         XCTAssertTrue(hasComplained("the layout its view runs does not move its views by"))
@@ -115,7 +115,7 @@ final class NoParametersLayoutTests: XCTestCase {
         let pull = State(wrappedValue: 0.0)
         let patch = Renders().render(
             AnyView(fields(Asked()))
-                .interaction(.value(pull.projectedValue, input: .translation(.horizontal, unit: .frontItem)))
+                .interaction(.value(pull.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)))
                 .node)
 
         XCTAssertEqual(patch.first(.motionLayout)?.moved.count, 0, "the host was handed a hand nothing measures")
@@ -129,8 +129,8 @@ final class NoParametersLayoutTests: XCTestCase {
             MotionLayout([0], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .axis(range: 0...3)
                 .interaction(.simultaneous([
-                    .value(turn.projectedValue, input: .translation(.horizontal, unit: .frontItem)),
-                    .value(other.projectedValue, input: .translation(.vertical, unit: .frontItem)),
+                    .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)),
+                    .value(other.projectedValue, gesture: .translation(.vertical, unit: .frontItem)),
                 ]))
                 .node)
         let layout = try XCTUnwrap(patch.first(.motionLayout))
@@ -149,7 +149,7 @@ final class NoParametersLayoutTests: XCTestCase {
                 MotionLayout([0], parameters: binding) { Text("\($0)") } placements: { context, number in
                     [Placement(Rect(x: number * 40, y: 0, width: 40, height: context.bounds.height))]
                 }
-                .interaction(.value(binding, input: .translation(.horizontal, unit: .frontItem)))
+                .interaction(.value(binding, gesture: .translation(.horizontal, unit: .frontItem)))
                 .node)
             let layout = try XCTUnwrap(patch.first(.motionLayout))
             let program = try XCTUnwrap(bench.takes(patch))
@@ -168,7 +168,7 @@ final class NoParametersLayoutTests: XCTestCase {
         let patch = Renders().render(
             MotionLayout([0], parameters: pair.projectedValue.zoom) { Text("\($0)") } placements: { _, _ in [] }
                 .axis(range: 0...3)
-                .interaction(.value(pair.projectedValue.turn, input: .translation(.horizontal, unit: .frontItem)))
+                .interaction(.value(pair.projectedValue.turn, gesture: .translation(.horizontal, unit: .frontItem)))
                 .node)
 
         XCTAssertEqual(patch.first(.motionLayout)?.moved.count, 0, "a sibling took the layout's hand")
@@ -182,7 +182,7 @@ final class NoParametersLayoutTests: XCTestCase {
                 MotionLayout([0], parameters: pair.projectedValue.sum) { Text("\($0)") } placements: { _, sum in
                     [Placement(Rect(x: sum, y: 0, width: 20, height: 20))]
                 }
-                .interaction(.value(hand, input: .translation(.horizontal, unit: .points(40))))
+                .interaction(.value(hand, gesture: .translation(.horizontal, unit: .points(40))))
                 .node)
             let layout = try XCTUnwrap(patch.first(.motionLayout))
             let program = try XCTUnwrap(layout.program)
@@ -201,7 +201,7 @@ final class NoParametersLayoutTests: XCTestCase {
         }
         .axis(range: 0...3, segments: .every(1))
         let patch = Renders().render(
-            AnyView(layout).interaction(.value(zoom, input: .translation(.vertical, unit: .frontItem))).node)
+            AnyView(layout).interaction(.value(zoom, gesture: .translation(.vertical, unit: .frontItem))).node)
         let described = try XCTUnwrap(patch.first(.motionLayout))
         let program = try XCTUnwrap(described.program)
 

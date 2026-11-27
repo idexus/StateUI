@@ -71,7 +71,7 @@ extension WinUIView {
     }
 }
 
-extension TextStyle {
+extension TextRole {
     /// The style's size on WinUI's type ramp, in DIPs: the TitleLarge, Title, Subtitle, BodyStrong, Body and Caption
     /// text block styles - the largest title WinUI's own pages head with, as the other platforms' largest is; its
     /// Display is twice that.

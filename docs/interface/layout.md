@@ -486,7 +486,7 @@ There are three readings of the same native measurement:
 | `GeometryReader` | local content rebuilt from its last measured rectangle |
 
 A view has two rectangles. A reading by key names the rectangle itself, and
-a handler names the one it wants with `stage:`, a `GeometryStage`:
+a handler names the one it wants with `stage:`, a `ViewFrameStage`:
 
 | The rectangle | Its key | A handler's stage |
 | --- | --- | --- |
@@ -821,7 +821,7 @@ writing it; say an `.interaction(_:)` of it and the hand moves it too - a
 finger or a pointer dragged, a trackpad's two fingers, a wheel - on its own,
 with no scroller under it, carrying the view in front with it across its
 range and coming to rest on the nearest of its snaps. An `Interaction` names
-the state it moves, the number of it, and the input; its methods say the
+the state it moves, the number of it, and the gesture; its methods say the
 rest:
 
 | Method | What it says |
@@ -857,7 +857,7 @@ struct Carousel: View {
                 }
             }
             .interaction(
-                .value($turn, input: .translation(.horizontal, unit: .frontItem))
+                .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
                     .reversed(true).range(0...Double(names.count - 1)).snaps(.every(1)))
             .height(200)
 
@@ -909,14 +909,14 @@ struct Drawer: View {
         }
         // Pulled up, it opens; let go, it is open or closed.
         .interaction(
-            .value($open, input: .translation(.vertical, unit: .points(200)))
+            .value($open, gesture: .translation(.vertical, unit: .points(200)))
                 .reversed(true).range(0...1).snaps(.endpoints))
         .height(300)
     }
 }
 ```
 
-An `InteractionInput` says what of the hand moves the value -
+An `InteractionGesture` says what of the hand moves the value -
 `.translation(_:unit:)`, `.swipe(_:unit:)`, `.magnification`,
 `.rotation(degreesPerUnit:)` - the way a hand moves it an `Orientation`,
 `.horizontal` or `.vertical`, and its `unit:` how far the hand travels for
@@ -972,7 +972,7 @@ struct TurningCards: View {
             }
         }
         .interaction(
-            .value($turn, input: .translation(.horizontal, unit: .frontItem))
+            .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
                 .reversed(true).range(0...Double(names.count - 1)).snaps(.every(1))
                 // The next card comes by itself, and waits for a hand that holds the cards.
                 .programWrites(.deferLatest))
@@ -1061,7 +1061,7 @@ struct Swaying: View {
             }
         }
         .interaction(
-            .value($turn, input: .translation(.horizontal, unit: .frontItem))
+            .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
                 .reversed(true).range(0...3).snaps(.every(1)))
         .onSettled { turn in print("at rest on \(turn)") }
         .height(160)
@@ -1104,7 +1104,7 @@ struct Pile: View {
         }
         .axis(range: 0...Double(names.count - 1), segments: .every(1))
         .interaction(
-            .value($turn, input: .swipe(.horizontal, unit: .frontItem))
+            .value($turn, gesture: .swipe(.horizontal, unit: .frontItem))
                 .reversed(true).range(0...Double(names.count - 1)).snaps(.every(1)))
         .height(220)
     }
@@ -1149,7 +1149,7 @@ struct Boards: View {
                 }
             }
             .interaction(
-                .value($board, input: .swipe(.horizontal, unit: .containerLength))
+                .value($board, gesture: .swipe(.horizontal, unit: .containerLength))
                     .reversed(true).range(0...1).snaps(.every(1)))
             .height(80)
 
@@ -1171,7 +1171,7 @@ struct Boards: View {
 ```
 
 The hand can also take one view by itself, where the view says so:
-`.interaction(.drag(.both, begins: .longPress))` on a view gives it to a
+`.interaction(.drag(.all, begins: .longPress))` on a view gives it to a
 press that stands still on it a long press's time - an icon lifted off a
 board - and `.interaction(.drag(.vertical, begins: .directional))` to a
 press whose first move goes up or down - a card pulled up out of a deck
@@ -1195,7 +1195,7 @@ struct Board: View {
 
     var body: some View {
         MotionLayout(names, parameters: $turn) { name in
-            Text(name).interaction(.drag(.both, begins: .longPress))
+            Text(name).interaction(.drag(.all, begins: .longPress))
         } placements: { context, _ in
             names.indices.map { index in
                 Placement(Rect(x: Double(index) * context.bounds.width / 4, y: 0, width: context.bounds.width / 4, height: context.bounds.height))
@@ -1249,7 +1249,7 @@ struct Ring: View {
             }
         }
         .interaction(
-            .value($turn, input: .translation(.horizontal, unit: .frontItem))
+            .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
                 .reversed(true).range(0...Double(names.count)).periodic(true).snaps(.every(1))
                 .release(.projected(.spring(response: .milliseconds(400), damping: 0.8))))
         .height(200)
@@ -1289,7 +1289,7 @@ struct Planets: View {
                 }
             }
             .interaction(
-                .value($orbit.turn, input: .translation(.horizontal, unit: .frontItem))
+                .value($orbit.turn, gesture: .translation(.horizontal, unit: .frontItem))
                     .reversed(true).range(0...Double(names.count - 1)).snaps(.every(1)))
             .height(160)
 
@@ -1300,15 +1300,15 @@ struct Planets: View {
 }
 ```
 
-`Interaction.value(_:input:)` takes one axis of the parameters as its
+`Interaction.value(_:gesture:)` takes one axis of the parameters as its
 field, `$orbit.turn`, and the hand moves that one alone, resting it on its
-own snaps whatever the others do. Several moved at once are `Interaction.simultaneous(_:)`: one input may
+own snaps whatever the others do. Several moved at once are `Interaction.simultaneous(_:)`: one gesture may
 move several axes, each by its own unit and range, resting its own way - a
 hand that turns the cards and, slower, the sky behind them - but no two move
 the same axis. One `.interaction(_:)` says the whole of it: said again, it
 takes the other's place, and an axis it names none goes on as the program
 sends it. `Double` parameters are one axis, which `.axis(range:)` and
-`.value(_:input:)` name by themselves.
+`.value(_:gesture:)` name by themselves.
 
 A control on a field is that axis too. `Slider($orbit.zoom)` beside the
 layout shows the zoom on every frame of its way - under *Nearer*, under a
@@ -1318,7 +1318,7 @@ as it was. A movement sent through the field's channel,
 declared with `.motionLaw(_:for: $orbit.zoom)`, and
 `try $orbit.zoom.motionChannel?.stop()` stops the zoom and nothing else.
 
-Two fingers are inputs of their own: `.magnification` multiplies an axis
+Two fingers are gestures of their own: `.magnification` multiplies an axis
 by how far they spread - on a touch screen, or a trackpad's pinch - and
 `.rotation(degreesPerUnit:)` moves one a unit every so many degrees they
 turn, clockwise on. Both move their axes at once; let go with speed, each
@@ -1358,9 +1358,9 @@ struct Compass: View {
             }
         }
         .interaction(.simultaneous([
-            .value($dial.turn, input: .rotation(degreesPerUnit: 90))
+            .value($dial.turn, gesture: .rotation(degreesPerUnit: 90))
                 .range(0...4).periodic(true).snaps(.every(1)),
-            .value($dial.size, input: .magnification)
+            .value($dial.size, gesture: .magnification)
                 .range(0.5...2).snaps([1]),
         ]))
         .height(240)
@@ -1413,11 +1413,11 @@ struct Contacts: View {
             }
         }
         .interaction(.simultaneous([
-            .value($sheet.x, input: .translation(.horizontal, unit: .frontItem))
+            .value($sheet.x, gesture: .translation(.horizontal, unit: .frontItem))
                 .reversed(true).range(0...1).snaps(.every(1)),
-            .value($sheet.y, input: .translation(.vertical, unit: .frontItem))
+            .value($sheet.y, gesture: .translation(.vertical, unit: .frontItem))
                 .reversed(true).range(0...1).snaps(.every(1)),
-            .value($sheet.zoom, input: .magnification)
+            .value($sheet.zoom, gesture: .magnification)
                 .range(0.5...1),
         ]))
         .height(300)
@@ -1448,7 +1448,7 @@ struct Arrangements: View {
         }
         .axis(range: 0...2, keyframes: .every(1))
         .interaction(
-            .value($arrangement, input: .translation(.horizontal, unit: .frontItem))
+            .value($arrangement, gesture: .translation(.horizontal, unit: .frontItem))
                 .reversed(true).range(0...2).snaps(.every(1)))
         .interpolation(.catmullRom)
         .height(300)
@@ -1544,7 +1544,7 @@ item's identity (`context.subviews[id: 1]`).
 `sizeThatFits()` offers nothing and answers the size the view takes by
 itself, `sizeThatFits(width: 200)` the size its words take wrapped to 200
 points. `firstBaseline(width:height:)` answers where its first line of words
-rests. The answer is a `LayoutSize` with the view's stated sizes and
+rests. The answer is a `Size` with the view's stated sizes and
 bounds in it; measuring writes nothing, and a placement's own bounds stay
 the size the view is drawn at.
 
@@ -1552,7 +1552,7 @@ the size the view is drawn at.
 closure is handed a `LayoutMeasurementContext` - the room offered as
 `context.proposal`, a `LayoutProposal`, and `context.subviews` - with the
 parameters where the layout has any, and
-answers a `LayoutSize`. Here two fields stand side by side while their own
+answers a `Size`. Here two fields stand side by side while their own
 widths fit, one under the other where they do not, and the layout is as
 tall as that makes it:
 
@@ -1575,7 +1575,7 @@ struct Fields: View {
     @MainActor
     static func plan(
         _ proposal: LayoutProposal, _ fields: LayoutSubviews<Int>
-    ) -> (size: LayoutSize, placements: [Placement]) {
+    ) -> (size: Size, placements: [Placement]) {
         let own = fields.map { $0.sizeThatFits() }
         let row = own.reduce(0) { $0 + $1.width } + 12 * Double(max(own.count - 1, 0))
         let width = proposal.width ?? row
@@ -1589,7 +1589,7 @@ struct Fields: View {
             height = max(height, down + size.height)
             if sideBySide { across += size.width + 12 } else { down += size.height + 12 }
         }
-        return (LayoutSize(width: width, height: height), placements)
+        return (Size(width: width, height: height), placements)
     }
 }
 ```
@@ -1597,7 +1597,7 @@ struct Fields: View {
 This layout is placed by no parameters: `MotionLayout(items) { … }
 placements: { context in … }` is lent none, and its arithmetic and its
 `measure` are handed the room and the views alone. Its type says so - a
-`MotionLayout<[Int], Int, NoParameters>` - where one placed by parameters
+`MotionLayout<[Int], Int, NoLayoutParameters>` - where one placed by parameters
 names their type, a `LayoutParameters`; both are `LayoutAxes`, what any
 motion layout is placed by. It has no state of its own
 - nothing the hand or the program moves, so no `\.parameters` to read and no

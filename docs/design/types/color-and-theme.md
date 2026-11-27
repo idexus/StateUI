@@ -64,7 +64,7 @@ name and value - but `transparent`, a white let through to nothing
 `Color(light:dark:)` is one value that goes wherever a color goes. It
 travels as both halves, `MemberValue.themed`, until the differ builds the
 element wearing it. The differ then picks the half the application's
-`info.colorScheme` says and records that read against the element.
+`info.theme` says and records that read against the element.
 
 ```text
   Color(light: .white, dark: .black)          written in a body, a style,
@@ -72,7 +72,7 @@ element wearing it. The differ then picks the half the application's
        |  .themed(light: .color(white), dark: .color(black))
        v
   the differ builds the element wearing it
-       |  resolvingTheme() reads application.info.colorScheme,
+       |  resolvingTheme() reads application.info.theme,
        |  and the element reads the theme from then on
        v
   .color(white) in the patch                  a theme change builds exactly

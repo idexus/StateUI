@@ -113,14 +113,14 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     // MARK: - Its room
 
     /// As wide as it is offered and as tall as nothing asks: its room is what its layout gives it.
-    override func contentSize(width: Double?) -> LayoutSize {
-        LayoutSize(width: width ?? 0, height: 0)
+    override func contentSize(width: Double?) -> Size {
+        Size(width: width ?? 0, height: 0)
     }
 
     /// Measures WinUI's list in the room it stands in, and not before it stands anywhere: its scroller's viewport is
     /// the room it is measured in, and a room of none would measure a cell no wider than nothing.
     /// Design: docs/design/platforms/winui/items.md#its-room
-    override func measure(width: Double, height: Double) -> LayoutSize {
+    override func measure(width: Double, height: Double) -> Size {
         if let placed = list.placed { _ = list.measure(width: placed.width, height: placed.height) }
         return super.measure(width: width, height: height)
     }
@@ -207,7 +207,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     // MARK: - Acts
 
     /// Brings the item of `identity` where `anchor` says.
-    func scroll(to identity: String, anchor: ScrollAnchor) {
+    func scroll(to identity: String, anchor: ScrollAlignment) {
         guard let place = holders.identities.firstIndex(of: identity) else { return }
         stateui_winui_items_scroll_to(
             list.handle, Int32(place), anchor.rawValue, ItemsScrollTarget.glides(reducingMotion: reducesMotion()))

@@ -512,7 +512,7 @@ final class MountedTreeTests: XCTestCase {
         let (tree, log) = Self.tree(viewless: [])
         tree.apply(Self.stack("stack", ["a"]), complete: true)
         log.interactions.removeAll()
-        let program = try XCTUnwrap(Differ().reconcile(nil, with: Rectangle().interaction(.drag(.both)).node).patch.interaction)
+        let program = try XCTUnwrap(Differ().reconcile(nil, with: Rectangle().interaction(.drag(.all)).node).patch.interaction)
 
         for update in [program, .clear] {
             var dragged = HostPatch(id: .named("a"), type: .text)

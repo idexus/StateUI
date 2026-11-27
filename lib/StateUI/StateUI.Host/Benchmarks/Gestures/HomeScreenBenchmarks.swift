@@ -53,7 +53,7 @@ private struct HomeBoard: View {
         }
         .axis(range: 0...2, keyframes: .every(1))
         .interaction(
-            .value($board, input: .swipe(.horizontal, unit: .containerLength)).reversed(true).range(0...2).snaps(.every(1))
+            .value($board, gesture: .swipe(.horizontal, unit: .containerLength)).reversed(true).range(0...2).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
         .onItemDragged { drag in
             guard drag.phase == .changed else { return }
@@ -115,6 +115,6 @@ private struct HomeTile: View {
         .controlState(.dragging) { $0.scale(1.18) }
         .motionLaw(.spring(response: .milliseconds(260), damping: 0.55), .transform)
         // Said in the tile's own body, so the board's holders are carried whole across its descriptions.
-        .interaction(.drag(.both, begins: .longPress))
+        .interaction(.drag(.all, begins: .longPress))
     }
 }

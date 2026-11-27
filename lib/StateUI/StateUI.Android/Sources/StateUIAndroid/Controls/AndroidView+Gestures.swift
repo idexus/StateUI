@@ -49,7 +49,7 @@ extension AndroidView {
         case .tapped: .tap(run: taps.tapped(at: point, time: .milliseconds(Int(phase))))
         case .buttonPress: GesturePhase(rawValue: phase).map { phase in
             let size = standingFrame
-            return .press(phase, at: point, size: LayoutSize(width: size.width, height: size.height), byFinger: z != 0)
+            return .press(phase, at: point, size: Size(width: size.width, height: size.height), byFinger: z != 0)
         }
         case .pinched: GesturePhase(rawValue: phase).map { phase in
             let size = standingFrame

@@ -46,7 +46,7 @@ extension View {
     ///   - handler: What to run with each frame.
     public func onFrameChanged(
         in space: CoordinateSpace = .parent,
-        stage: GeometryStage = .layout,
+        stage: ViewFrameStage = .layout,
         _ handler: @escaping @MainActor (Rect) throws -> Void
     ) -> Modified {
         // One report serves every space; each handler stays quiet while its
@@ -62,7 +62,7 @@ extension View {
     /// again while a run is under way.
     public func onFrameChanged(
         in space: CoordinateSpace = .parent,
-        stage: GeometryStage = .layout,
+        stage: ViewFrameStage = .layout,
         policy: GatePolicy,
         _ handler: @escaping ValueEventHandler<Rect>
     ) -> Modified {
@@ -76,7 +76,7 @@ extension View {
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onFrameChanged(
         in space: CoordinateSpace = .parent,
-        stage: GeometryStage = .layout,
+        stage: ViewFrameStage = .layout,
         gate: Gate,
         _ handler: @escaping ValueEventHandler<Rect>
     ) -> Modified {
@@ -88,7 +88,7 @@ extension View {
     }
 
     /// The event of a view's frame at `stage`.
-    static func frameEvent(of stage: GeometryStage) -> ElementEvent<ViewContract, [Double]> {
+    static func frameEvent(of stage: ViewFrameStage) -> ElementEvent<ViewContract, [Double]> {
         stage == .layout ? ViewContract.layoutFrameChanged : ViewContract.presentationFrameChanged
     }
 }

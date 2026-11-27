@@ -250,8 +250,8 @@ typedef enum STATEUI_CLOSED_ENUM {
 } StateUIItemsLayoutKind;
 
 /// A theme an element stands in: light or dark; 0, none, is the system's.
-// Swift: ColorScheme
-typedef enum { StateUIColorSchemeLight = 1, StateUIColorSchemeDark = 2 } StateUIColorScheme;
+// Swift: Theme
+typedef enum { StateUIThemeLight = 1, StateUIThemeDark = 2 } StateUITheme;
 
 /// What a question for the user is.
 typedef enum STATEUI_CLOSED_ENUM {
@@ -569,10 +569,10 @@ void stateui_winui_window_clear_detail(StateUIObjectRef window, bool clear);
 /// The color the window shows behind its pages, as ARGB; false where it shows WinUI's own.
 bool stateui_winui_window_background(StateUIObjectRef window, uint32_t *argb);
 
-/// Shows the window in a theme, a `StateUIColorScheme`.
-void stateui_winui_window_set_theme(StateUIObjectRef window, int32_t scheme);
+/// Shows the window in a theme, a `StateUITheme`.
+void stateui_winui_window_set_theme(StateUIObjectRef window, int32_t theme);
 
-/// The theme the window shows in now, light or dark, a `StateUIColorScheme`.
+/// The theme the window shows in now, light or dark, a `StateUITheme`.
 int32_t stateui_winui_window_actual_theme(StateUIObjectRef window);
 
 /// What a test reads of a window, into 13 values: x, y, width, height, the four limits in the order they are set,
@@ -849,7 +849,7 @@ void stateui_winui_sheet_set_action_menu(StateUIObjectRef sheet, int32_t place, 
                                          bool const *givesWay, int32_t count);
 /// Paints the head of a sheet's card as a bar: on its ground - WinUI's own, a color `argb`, or the in-app acrylic in
 /// it - or on `gradient` where it is a line's or a point's, its title, buttons and actions in `foreground` where
-/// `hasForeground`, in the theme `theme` - a `StateUIColorScheme` - its band asks for.
+/// `hasForeground`, in the theme `theme` - a `StateUITheme` - its band asks for.
 void stateui_winui_sheet_set_bar(StateUIObjectRef sheet, StateUIGround ground, uint32_t argb, float opacity,
                                  float tintOpacity, StateUIBrush gradient, bool hasForeground, uint32_t foreground,
                                  int32_t theme);
@@ -893,7 +893,7 @@ void stateui_winui_menu_bar_set(StateUIObjectRef bar, int64_t view, int32_t cons
                                 bool const *givesWay, int32_t count);
 
 /// Paints a menu bar as one of the window's bars: its background - a color or a gradient - its menus' words, the
-/// theme it stands in - a `StateUIColorScheme` - and the platform's own again where none is given.
+/// theme it stands in - a `StateUITheme` - and the platform's own again where none is given.
 void stateui_winui_menu_bar_set_colors(StateUIObjectRef bar, StateUIBrush background, bool hasForeground,
                                         uint32_t foreground, int32_t theme);
 
@@ -1264,7 +1264,7 @@ StateUIObjectRef stateui_winui_title_bar_make(int64_t view);
 /// The bar stands on its ground - WinUI's own, a color `argb`, or the in-app acrylic in it, its luminosity hiding
 /// `opacity` of what is behind it and its tint `tintOpacity` - or on `gradient` where it is a line's or a point's;
 /// `foreground` is the color of the words on a bar the tree paints, its title's and its actions' alike; the bar
-/// stands in `theme`, a `StateUIColorScheme` - dark for light words on a dark bar - its buttons and commands with it.
+/// stands in `theme`, a `StateUITheme` - dark for light words on a dark bar - its buttons and commands with it.
 void stateui_winui_title_bar_set(StateUIObjectRef bar, char const *title, char const *icon,
                                  bool back, bool paneToggle, StateUIGround ground, uint32_t argb, float opacity,
                                  float tintOpacity, StateUIBrush gradient, bool hasForeground, uint32_t foreground,
@@ -1302,7 +1302,7 @@ int32_t stateui_winui_title_bar_action_menu(StateUIObjectRef bar, int32_t place,
 /// Chooses the item at `index` of the menu of the title bar's action at `place`, as assistive technology does.
 void stateui_winui_title_bar_action_menu_choose(StateUIObjectRef bar, int32_t place, int32_t index);
 
-/// What a test reads: the theme a title bar stands in, a `StateUIColorScheme`.
+/// What a test reads: the theme a title bar stands in, a `StateUITheme`.
 int32_t stateui_winui_title_bar_theme(StateUIObjectRef bar);
 
 /// What a test reads: the room a title bar keeps at its trailing edge, and the room the window's own buttons there

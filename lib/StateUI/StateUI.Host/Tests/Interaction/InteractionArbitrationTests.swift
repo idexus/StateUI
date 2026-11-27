@@ -13,7 +13,7 @@ import XCTest
 @MainActor
 final class InteractionArbitrationTests: XCTestCase {
     private let bench = LayoutBench()
-    private let size = LayoutSize(width: 100, height: 40)
+    private let size = Size(width: 100, height: 40)
 
     /// What a view's handlers were told, in order.
     private final class Told {
@@ -39,7 +39,7 @@ final class InteractionArbitrationTests: XCTestCase {
             VStack {
                 Rectangle()
                     .width(100).height(40)
-                    .interaction(.drag(.both, begins: .longPress))
+                    .interaction(.drag(.all, begins: .longPress))
                     .onTapped { told.said.append("tapped") }
             }
             .node
@@ -100,7 +100,8 @@ final class InteractionArbitrationTests: XCTestCase {
             } placements: { _, at in
                 (0..<2).map { Placement(Rect(x: (Double($0) - at) * 120, y: 0, width: 100, height: 40)) }
             }
-            .interaction(.value(turn.projectedValue, input: .translation(.horizontal, unit: .points(120))).range(0...1))
+            .interaction(
+                .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(120))).range(0...1))
             .layoutBodies(LayoutBody.none)
             .node
         }
@@ -128,11 +129,12 @@ final class InteractionArbitrationTests: XCTestCase {
         let told = Told()
         bench.laid {
             MotionLayout([0, 1], parameters: turn.projectedValue) { _ in
-                Rectangle().interaction(.drag(.both, begins: .longPress))
+                Rectangle().interaction(.drag(.all, begins: .longPress))
             } placements: { _, at in
                 (0..<2).map { Placement(Rect(x: (Double($0) - at) * 120, y: 0, width: 100, height: 40)) }
             }
-            .interaction(.value(turn.projectedValue, input: .translation(.horizontal, unit: .points(120))).range(0...1))
+            .interaction(
+                .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(120))).range(0...1))
             .onItemDragged { drag in told.said.append("\(drag.phase)") }
             .layoutBodies(LayoutBody.none)
             .node
@@ -160,11 +162,12 @@ final class InteractionArbitrationTests: XCTestCase {
         let turn = State(wrappedValue: 0.0)
         bench.laid {
             MotionLayout([0, 1], parameters: turn.projectedValue) { _ in
-                Rectangle().interaction(.drag(.both, begins: .longPress))
+                Rectangle().interaction(.drag(.all, begins: .longPress))
             } placements: { _, at in
                 (0..<2).map { Placement(Rect(x: (Double($0) - at) * 120, y: 0, width: 100, height: 40)) }
             }
-            .interaction(.value(turn.projectedValue, input: .translation(.horizontal, unit: .points(120))).range(0...1))
+            .interaction(
+                .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(120))).range(0...1))
             .onItemDragged { _ in }
             .layoutBodies(LayoutBody.none)
             .node
@@ -189,7 +192,7 @@ final class InteractionArbitrationTests: XCTestCase {
             VStack {
                 Rectangle()
                     .width(100).height(40)
-                    .interaction(.simultaneous([Self.shrinking, .drag(.both)]))
+                    .interaction(.simultaneous([Self.shrinking, .drag(.all)]))
             }
             .node
         }

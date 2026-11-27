@@ -35,12 +35,12 @@
     }
 
     /// The room the arrangement under way lays out in.
-    private var room = LayoutSize(width: 0, height: 0)
+    private var room = Size(width: 0, height: 0)
 
     /// Starts an arrangement in a room `width` by `height`, deciding once for every child how it is placed: what a
     /// patch said travels, what a new width gave arrives.
     public func begin(width: Double, height: Double) {
-        room = LayoutSize(width: width, height: height)
+        room = Size(width: width, height: height)
         said = patched && arrangedWidth != nil
         resized = arrangedWidth.map { abs($0 - width) > 0.5 } ?? false
         patched = false
@@ -55,7 +55,7 @@
     /// as its place sets out - and `enter` brings it in as it is given its first place.
     public func place(
         _ view: any PlacedView, mount: UInt64, at place: Rect, values: LayoutValues,
-        natural: () -> LayoutSize, enter: ((LayoutEntry) -> Void)?
+        natural: () -> Size, enter: ((LayoutEntry) -> Void)?
     ) {
         guard let travelingLayouts else {
             view.placedFrame = place

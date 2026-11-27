@@ -24,7 +24,7 @@ struct AppearanceSample: SampleContent, ExampleContent {
 
     // listing: AppearanceSample
     /// The themes the application may hold, in the order they are offered.
-    private static let themes: [(name: String, scheme: ColorScheme?)] = [
+    private static let themes: [(name: String, theme: Theme?)] = [
         ("The system's", nil), ("Light", .light), ("Dark", .dark),
     ]
 
@@ -47,8 +47,8 @@ struct AppearanceSample: SampleContent, ExampleContent {
         return VStack {
             // The theme first: which of the two looks below the gallery wears.
             SectionTitle("The theme")
-            Picker(themes.map(\.scheme), selection: application.$colorScheme) { scheme in
-                themes.first { $0.scheme == scheme }?.name ?? ""
+            Picker(themes.map(\.theme), selection: application.$theme) { theme in
+                themes.first { $0.theme == theme }?.name ?? ""
             }
                 .accessibilityIdentifier("appearance.theme")
                 .accessibilityLabel("Theme")

@@ -22,8 +22,8 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         }
         .interaction(
             .simultaneous([
-                Interaction.value(moved.x, input: .translation(.horizontal, unit: .points(100))).range(0...4),
-                Interaction.value(moved.y, input: .translation(.vertical, unit: .points(100))).range(0...4),
+                Interaction.value(moved.x, gesture: .translation(.horizontal, unit: .points(100))).range(0...4),
+                Interaction.value(moved.y, gesture: .translation(.vertical, unit: .points(100))).range(0...4),
             ])
             .programWrites(.deferLatest))
         .motionLaw(linear(320), for: moved)

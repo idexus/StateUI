@@ -36,7 +36,7 @@ final class WinUIGridView: WinUITravelingLayout {
         items[1].view.setOpacity(opacity)
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         GridArithmetic.size(
             of: items, rows: rows, columns: columns,
             rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, width: width)

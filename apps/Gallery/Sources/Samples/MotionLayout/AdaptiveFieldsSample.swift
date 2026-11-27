@@ -11,7 +11,7 @@ struct AdaptiveFieldsSample: SampleContent, ExampleContent {
     // listing: AdaptiveFieldsSample
     /// Where the fields stand, and how large that makes the layout.
     struct Plan {
-        var size = LayoutSize.zero
+        var size = Size.zero
         var placements: [Placement] = []
     }
 

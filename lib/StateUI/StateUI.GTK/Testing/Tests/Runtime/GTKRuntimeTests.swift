@@ -141,7 +141,7 @@ final class GTKRuntimeTests: XCTestCase {
             _ = GTKRuntime.running { Text("styled") }
             let dark = adw_style_manager_get_dark(adw_style_manager_get_default()) != 0
 
-            XCTAssertEqual(StandardEnvironment.application.info.colorScheme, dark ? .dark : .light)
+            XCTAssertEqual(StandardEnvironment.application.info.theme, dark ? .dark : .light)
         }
     }
 

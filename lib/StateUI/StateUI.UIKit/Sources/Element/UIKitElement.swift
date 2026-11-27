@@ -174,7 +174,7 @@ extension UIKitElement: PlacedView {
         }
     }
 
-    var heldWords: LayoutSize? {
+    var heldWords: Size? {
         get { (view as? UIKitButtonView)?.heldWords }
         set { (view as? UIKitButtonView)?.heldWords = newValue }
     }

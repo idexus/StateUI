@@ -55,12 +55,12 @@ final class HandHoldsTests: XCTestCase {
     ) -> some View {
         let moved = orbit.projectedValue
         var values = [
-            Interaction.value(moved.turn, input: .translation(.horizontal, unit: .points(100)))
+            Interaction.value(moved.turn, gesture: .translation(.horizontal, unit: .points(100)))
                 .range(0...4).snaps(.every(1)),
         ]
         if tilts {
             values.append(
-                Interaction.value(moved.tilt, input: .translation(.vertical, unit: .points(100)))
+                Interaction.value(moved.tilt, gesture: .translation(.vertical, unit: .points(100)))
                     .range(0...4).snaps(.every(1)))
         }
         return MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
@@ -134,8 +134,8 @@ final class HandHoldsTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(.simultaneous([
-                .value(moved.turn, input: .magnification).range(0.5...4),
-                .value(moved.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
+                .value(moved.turn, gesture: .magnification).range(0.5...4),
+                .value(moved.tilt, gesture: .rotation(degreesPerUnit: 90)).range(0...4),
             ]).release(.nearest(self.linear)))
             .motionLaw(self.linear, for: moved)
             .node
@@ -169,8 +169,8 @@ final class HandHoldsTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(.simultaneous([
-                .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4),
-                .value(moved.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
+                .value(moved.turn, gesture: .translation(.horizontal, unit: .points(100))).range(0...4),
+                .value(moved.tilt, gesture: .rotation(degreesPerUnit: 90)).range(0...4),
             ]).release(.nearest(self.linear)))
             .motionLaw(self.linear, for: moved)
             .node
@@ -221,8 +221,8 @@ final class HandHoldsTests: XCTestCase {
             [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
         .interaction(.simultaneous([
-            .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4),
-            .value(moved.tilt, input: .rotation(degreesPerUnit: 90)).range(0...4),
+            .value(moved.turn, gesture: .translation(.horizontal, unit: .points(100))).range(0...4),
+            .value(moved.tilt, gesture: .rotation(degreesPerUnit: 90)).range(0...4),
         ]).release(.nearest(linear)))
         .motionLaw(linear, for: moved)
     }
@@ -326,7 +326,7 @@ final class HandHoldsTests: XCTestCase {
                     [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
                 }
                 .interaction(
-                    .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4)
+                    .value(moved.turn, gesture: .translation(.horizontal, unit: .points(100))).range(0...4)
                         .snaps(.every(1)).release(.nearest(self.linear)).programWrites(policy))
                 return (animated.on ? layout.engine(animating: moved) { _, _ in .wait } : layout).node
             }
@@ -362,7 +362,7 @@ final class HandHoldsTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(
-                .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4)
+                .value(moved.turn, gesture: .translation(.horizontal, unit: .points(100))).range(0...4)
                     .snaps(.every(1)).programWrites(.deferLatest))
             return (animated.on ? layout.engine(animating: moved) { _, _ in .wait } : layout).node
         }
@@ -392,8 +392,8 @@ final class HandHoldsTests: XCTestCase {
             }
             .translationY(lift.projectedValue)
             .interaction(.simultaneous([
-                .value(moved.turn, input: .translation(.horizontal, unit: .points(100))),
-                .value(lift.projectedValue, input: .translation(.vertical, unit: .points(1))),
+                .value(moved.turn, gesture: .translation(.horizontal, unit: .points(100))),
+                .value(lift.projectedValue, gesture: .translation(.vertical, unit: .points(1))),
             ]))
             .engine(animating: moved) { _, _ in .wait }
             .node
@@ -427,7 +427,7 @@ final class HandHoldsTests: XCTestCase {
             }
             .translationY(target.projectedValue)
             .translationX(y.projectedValue)
-            .interaction(.value(target.projectedValue, input: .translation(.vertical, unit: .points(1))))
+            .interaction(.value(target.projectedValue, gesture: .translation(.vertical, unit: .points(1))))
             .engine(animating: y.projectedValue) { cycle, motion in
                 let seconds = cycle.elapsedSeconds
                 let pull = (motion.destination - motion.value) * 180 - motion.velocity * 24
@@ -470,7 +470,8 @@ final class HandHoldsTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(
-                .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4).snaps(.every(1)))
+                .value(moved.turn, gesture: .translation(.horizontal, unit: .points(100)))
+                    .range(0...4).snaps(.every(1)))
             return (animated.on ? layout.engine(animating: moved) { _, _ in .wait } : layout).node
         }
         let (layout, runtime) = (try XCTUnwrap(bench.layout), try XCTUnwrap(bench.runtime))
@@ -552,7 +553,7 @@ final class HandHoldsTests: XCTestCase {
             .height(80)
             .translationX(offset.projectedValue)
             .interaction(
-                .value(offset.projectedValue, input: .translation(.horizontal))
+                .value(offset.projectedValue, gesture: .translation(.horizontal))
                     .range(0...240).snaps([120]).release(release))
             .motionLaw(law, for: offset.projectedValue)
             .node
@@ -593,7 +594,7 @@ final class HandHoldsTests: XCTestCase {
                 .height(80)
                 .translationX(deck.projectedValue.offset)
                 .interaction(
-                    .value(deck.projectedValue.offset, input: .translation(.horizontal))
+                    .value(deck.projectedValue.offset, gesture: .translation(.horizontal))
                         .range(0...240).snaps([120]).release(.nearest(self.linear)).programWrites(.deferLatest))
                 .node
         }
@@ -628,7 +629,7 @@ final class HandHoldsTests: XCTestCase {
                 .height(80)
                 .translationX(deck.projectedValue.offset)
                 .interaction(
-                    .value(deck.projectedValue.offset, input: .translation(.horizontal))
+                    .value(deck.projectedValue.offset, gesture: .translation(.horizontal))
                         .range(0...240).snaps([120]).release(.nearest(self.linear)).programWrites(.deferLatest))
                 .node
         }
@@ -685,7 +686,7 @@ final class HandHoldsTests: XCTestCase {
         let moved = State(wrappedValue: 10.0)
         bench.mounted {
             Rectangle()
-                .interaction(.value(moved.projectedValue, input: .translation(.horizontal)).release(.stay))
+                .interaction(.value(moved.projectedValue, gesture: .translation(.horizontal)).release(.stay))
                 .node
         }
         let pad = try XCTUnwrap(bench.element(.rectangle))
@@ -706,7 +707,7 @@ final class HandHoldsTests: XCTestCase {
         bench.mounted {
             Rectangle()
                 .interaction(
-                    .value(page.projectedValue, input: .translation(.horizontal, unit: .containerLength))
+                    .value(page.projectedValue, gesture: .translation(.horizontal, unit: .containerLength))
                         .reversed(true).range(0...3).release(.stay))
                 .node
         }

@@ -16,7 +16,7 @@ import XCTest
 final class GestureTests: XCTestCase {
     func testAGestureArrivesAlreadyTyped() {
         let renders = Renders()
-        var swipes: [SwipeDirection] = []
+        var swipes: [ScreenDirection] = []
         var pans: [PanUpdate] = []
         var pinches: [PinchUpdate] = []
         var turns: [RotationUpdate] = []
@@ -34,7 +34,7 @@ final class GestureTests: XCTestCase {
 
         let events = patch.events?.handlers ?? [:]
 
-        renders.fire(events["swiped"] ?? -1, with: [.enumeration(SwipeDirection.left.rawValue)])
+        renders.fire(events["swiped"] ?? -1, with: [.enumeration(ScreenDirection.left.rawValue)])
         renders.fire(events["panUpdated"] ?? -1, with: [
             .enumeration(GesturePhase.changed.rawValue), .numbers([12.5, -3]), .numbers([400, -80]), .numbers([62.5, 47]),
         ])
@@ -106,12 +106,12 @@ final class GestureTests: XCTestCase {
         let id = patch.events?["swiped"] ?? -1
 
         // A direction sent as a plain number, and a payload with nothing in it.
-        renders.fire(id, with: [.number(Double(SwipeDirection.left.rawValue))])
+        renders.fire(id, with: [.number(Double(ScreenDirection.left.rawValue))])
         renders.fire(id, with: [])
 
         XCTAssertEqual(swipes, 0)
 
-        renders.fire(id, with: [.enumeration(SwipeDirection.left.rawValue)])
+        renders.fire(id, with: [.enumeration(ScreenDirection.left.rawValue)])
         XCTAssertEqual(swipes, 1)
     }
 
@@ -126,18 +126,18 @@ final class GestureTests: XCTestCase {
     /// assembles a mask in the first place.
     func testASetOfDirectionsIsNotADirection() {
         let renders = Renders()
-        var swipes: [SwipeDirection] = []
+        var swipes: [ScreenDirection] = []
 
         let patch = renders.render(Rectangle().onSwiped { swipes.append($0) }.node)
         let id = patch.events?["swiped"] ?? -1
 
         // What the platform sent, and the same thing spelled tidily.
-        renders.fire(id, with: [.enumeration(SwipeDirections.all.rawValue)])
-        renders.fire(id, with: [.enumeration(SwipeDirections([.left, .right]).rawValue)])
+        renders.fire(id, with: [.enumeration(ScreenDirections.all.rawValue)])
+        renders.fire(id, with: [.enumeration(ScreenDirections([.left, .right]).rawValue)])
 
         XCTAssertEqual(swipes, [], "a set of directions does not answer 'which way'")
 
-        renders.fire(id, with: [.enumeration(SwipeDirection.up.rawValue)])
+        renders.fire(id, with: [.enumeration(ScreenDirection.up.rawValue)])
         XCTAssertEqual(swipes, [.up])
     }
 
@@ -152,10 +152,10 @@ final class GestureTests: XCTestCase {
             .node)
         let id = patch.events?["swiped"] ?? -1
 
-        XCTAssertEqual(patch.props["swipeDirections"], .enumeration(SwipeDirections([.left, .right]).rawValue))
+        XCTAssertEqual(patch.props["swipeDirections"], .enumeration(ScreenDirections([.left, .right]).rawValue))
 
-        renders.fire(id, with: [.enumeration(SwipeDirection.left.rawValue)])
-        renders.fire(id, with: [.enumeration(SwipeDirection.right.rawValue)])
+        renders.fire(id, with: [.enumeration(ScreenDirection.left.rawValue)])
+        renders.fire(id, with: [.enumeration(ScreenDirection.right.rawValue)])
 
         XCTAssertEqual(heard, ["next", "previous"])
     }

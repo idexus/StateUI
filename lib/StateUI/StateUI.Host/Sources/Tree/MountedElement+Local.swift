@@ -48,7 +48,7 @@ extension MountedElement {
 
     /// The view's own press at `phase`, standing at `point` of a view `size` large: kept for the next frame, which
     /// asks its effect.
-    func pressedLocally(_ phase: GesturePhase, at point: Point, size: LayoutSize, in runtime: HostRuntime) {
+    func pressedLocally(_ phase: GesturePhase, at point: Point, size: Size, in runtime: HostRuntime) {
         guard interaction?.press != nil || framedPress.isDown else { return }
 
         // A layout program moves the view it holds by its place, which moves no point of the view itself.
@@ -94,7 +94,7 @@ extension MountedElement {
         // is the other way there.
         let turn = programPlacing?.layout.runDirection == .rightToLeft ? -1.0 : 1.0
         func along(_ move: Point) -> Point {
-            Point(x: drag.axes == .vertical ? 0 : move.x * turn, y: drag.axes == .horizontal ? 0 : move.y)
+            Point(x: drag.axes.contains(.horizontal) ? move.x * turn : 0, y: drag.axes.contains(.vertical) ? move.y : 0)
         }
         var moved = local
         switch report.phase {
@@ -111,7 +111,7 @@ extension MountedElement {
         case .ended:
             // Along the drag's axes as the user sees them: what a dismissal is measured by, and told.
             func seen(_ move: Point) -> Point {
-                Point(x: drag.axes == .vertical ? 0 : move.x, y: drag.axes == .horizontal ? 0 : move.y)
+                Point(x: drag.axes.contains(.horizontal) ? move.x : 0, y: drag.axes.contains(.vertical) ? move.y : 0)
             }
             let gone = seen(Point(x: report.at.x - dragFrom.x, y: report.at.y - dragFrom.y))
             if let rule = drag.dismissal, let way = Self.dismissed(by: rule, gone: gone,
@@ -166,9 +166,9 @@ extension MountedElement {
 
         // The layout is told the hand as the view's drag takes it: along its axes alone, so what the layout makes
         // of it - what the view is over, a dismissal, a flight - goes the way the view went.
-        let axes = interaction?.drag?.axes ?? .both
+        let axes = interaction?.drag?.axes ?? .all
         func along(_ move: Point) -> Point {
-            Point(x: axes == .vertical ? 0 : move.x, y: axes == .horizontal ? 0 : move.y)
+            Point(x: axes.contains(.horizontal) ? move.x : 0, y: axes.contains(.vertical) ? move.y : 0)
         }
         let moved = along(Point(x: report.at.x - dragFrom.x, y: report.at.y - dragFrom.y))
         let at = Point(x: dragFrom.x + moved.x, y: dragFrom.y + moved.y)

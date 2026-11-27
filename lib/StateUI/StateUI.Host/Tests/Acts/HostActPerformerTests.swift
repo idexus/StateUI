@@ -21,7 +21,7 @@ private final class Toolkit: ActToolkit {
     var announced: [String] = []
     var clipboard: String?
     var shares: [(shared: HostShare, answered: (Result<Bool, ActFailure>) -> Void)] = []
-    var themes: [ColorScheme?] = []
+    var themes: [Theme?] = []
     var accents: [Color?] = []
     var takesAccent = true
     var focusable: Set<ElementID> = []
@@ -55,7 +55,7 @@ private final class Toolkit: ActToolkit {
         shares.append((shared, answered))
         return window ?? self.window
     }
-    func useColorScheme(_ theme: ColorScheme?) { themes.append(theme) }
+    func useColorScheme(_ theme: Theme?) { themes.append(theme) }
     func useAccentColor(_ accent: Color?) -> Bool {
         accents.append(accent)
         return takesAccent
@@ -438,19 +438,19 @@ final class HostActPerformerTests: XCTestCase {
         let (toolkit, answers) = (Toolkit(), Answers())
         let acts = performer(toolkit, answers)
         defer { acts.perform(HostActCall(act: .useColorScheme, arguments: [.nothing], completion: nil)) }
-        CoreLink().setColorScheme(.light)
+        CoreLink().setTheme(.light)
 
-        acts.perform(HostActCall(act: .useColorScheme, arguments: [ColorScheme.dark.memberValue], completion: 1))
+        acts.perform(HostActCall(act: .useColorScheme, arguments: [Theme.dark.memberValue], completion: 1))
         XCTAssertEqual(toolkit.themes, [.dark])
         XCTAssertEqual(answers.replies[1], [])
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .dark, "the application's, over the system's")
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .dark, "the application's, over the system's")
 
-        CoreLink().setColorScheme(.light)
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .dark, "a system report leaves it held")
+        CoreLink().setTheme(.light)
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .dark, "a system report leaves it held")
 
         acts.perform(HostActCall(act: .useColorScheme, arguments: [.nothing], completion: 2))
         XCTAssertEqual(toolkit.themes, [.dark, nil])
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .light, "the system's again")
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .light, "the system's again")
     }
 
     /// The application's accent stands where the toolkit takes it - a platform whose user chooses none - over the

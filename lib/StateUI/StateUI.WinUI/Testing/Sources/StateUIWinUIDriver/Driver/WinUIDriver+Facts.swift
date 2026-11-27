@@ -94,9 +94,9 @@ extension WinUIDriver {
     }
 
     /// The theme the user's window shows in now.
-    func theme() throws -> ColorScheme {
+    func theme() throws -> Theme {
         guard let window = renderer?.userWindow else { throw DriverCannot("read the theme: no window shows") }
-        return ColorScheme(rawValue: stateui_winui_window_actual_theme(window.handle)) ?? .light
+        return Theme(rawValue: stateui_winui_window_actual_theme(window.handle)) ?? .light
     }
 
     func announced() throws -> [String] {

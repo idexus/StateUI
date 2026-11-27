@@ -61,8 +61,8 @@ struct LayoutAxesSample: SampleContent, ExampleContent {
 
     // listing: LayoutAxesSample
     var body: some View {
-        // ONE INPUT: the hand dragged across, carrying the cards with it...
-        let hand = InteractionInput.translation(.horizontal, unit: .frontItem)
+        // ONE GESTURE: the hand dragged across, carrying the cards with it...
+        let hand = InteractionGesture.translation(.horizontal, unit: .frontItem)
 
         return Grid {
             MotionLayout(Self.parts, parameters: $strips) { part in
@@ -73,15 +73,15 @@ struct LayoutAxesSample: SampleContent, ExampleContent {
             .interaction(.simultaneous([
                 // ...MOVES FIVE STRIPS, each resting its own way: anywhere
                 // between its ends, coming back only from past one...
-                .value($strips.free, input: hand).reversed(true).range(0...3),
+                .value($strips.free, gesture: hand).reversed(true).range(0...3),
                 // ...on a card - 1 or 2 - or on an end...
-                .value($strips.snapping, input: hand).reversed(true).range(0...3).snaps([1, 2]),
+                .value($strips.snapping, gesture: hand).reversed(true).range(0...3).snaps([1, 2]),
                 // ...on an end alone: the first card or the last...
-                .value($strips.endpoints, input: hand).reversed(true).range(0...3).snaps(.endpoints),
+                .value($strips.endpoints, gesture: hand).reversed(true).range(0...3).snaps(.endpoints),
                 // ...round and round, anywhere - 4 is 0 a turn on...
-                .value($strips.round, input: hand).reversed(true).range(0...4).periodic(true),
+                .value($strips.round, gesture: hand).reversed(true).range(0...4).periodic(true),
                 // ...and round and round, a card at a time.
-                .value($strips.stepping, input: hand).reversed(true).range(0...4).periodic(true)
+                .value($strips.stepping, gesture: hand).reversed(true).range(0...4).periodic(true)
                     .snaps(.every(1)),
             ])
             // LET GO, the five go on together by one law.

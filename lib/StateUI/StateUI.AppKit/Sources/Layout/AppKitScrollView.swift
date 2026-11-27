@@ -20,7 +20,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     /// to say, and it says it only on a frame - see `frame(now:)`.
     var onFramesWanted: (() -> Void)?
 
-    private(set) var axes = ScrollAxes.vertical
+    private(set) var axes = Orientations.vertical
     private(set) var padding = Insets(0)
     private var verticalBarVisibility: Int32 = 0
     private var horizontalBarVisibility: Int32 = 0
@@ -108,7 +108,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
         // contract says a scroller scrolls vertically. Applied through the
         // same path, so the two can never drift apart.
         apply(
-            axes: ScrollAxes.vertical.rawValue,
+            axes: Orientations.vertical.rawValue,
             padding: Insets(0),
             verticalBarVisibility: 0,
             horizontalBarVisibility: 0,
@@ -158,7 +158,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
         horizontalBarVisibility: Int32,
         offset: NSPoint?
     ) {
-        self.axes = ScrollAxes(rawValue: axes)
+        self.axes = Orientations(rawValue: axes)
         self.padding = padding
         self.verticalBarVisibility = verticalBarVisibility
         self.horizontalBarVisibility = horizontalBarVisibility
@@ -441,7 +441,7 @@ private final class AppKitScrollDocumentView: NSView, AppKitMeasurementCaching {
     var padding = Insets(0) {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
-    var axes = ScrollAxes.vertical {
+    var axes = Orientations.vertical {
         didSet { if axes != oldValue { invalidateMeasurements() } }
     }
     var direction = LayoutDirection.leftToRight
@@ -467,7 +467,7 @@ private final class AppKitScrollDocumentView: NSView, AppKitMeasurementCaching {
         }
 
         let arranged = ScrollArithmetic.arrange(
-            item, padding: padding, axes: axes, in: LayoutSize(viewport), direction: direction)
+            item, padding: padding, axes: axes, in: Size(viewport), direction: direction)
         frame = NSRect(origin: .zero, size: NSSize(arranged.document))
         item.view.frame = NSRect(placed: arranged.place)
         item.view.needsLayout = true

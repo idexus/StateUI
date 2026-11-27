@@ -3,7 +3,7 @@
 
 /// When the hand takes a view it drags by itself, rather than whatever stands behind it.
 ///
-///     .interaction(.drag(.both, begins: .longPress))
+///     .interaction(.drag(.all, begins: .longPress))
 ///
 /// Design: docs/design/views/interaction.md#a-views-own-press-and-drag
 public enum DragStart: Equatable, Sendable {

@@ -58,7 +58,7 @@ final class LayoutHandAxisTests: XCTestCase {
     /// it: the state follows the hand as a slider's follows its thumb.
     func testAnAxisWithNoSnapsRestsWhereTheHandLeavesIt() {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
-        let built = tree(table, handed) { $0.interaction(.value(table.projectedValue.x, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).release(.projected(.eased(.milliseconds(400))))) }
+        let built = tree(table, handed) { $0.interaction(.value(table.projectedValue.x, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).release(.projected(.eased(.milliseconds(400))))) }
         bench.laid(built)
 
         bench.hand(.began)
@@ -84,7 +84,7 @@ final class LayoutHandAxisTests: XCTestCase {
             Renderer.shared.clearStates()
             let (table, handed) = (State(wrappedValue: Table()), Handed())
             let built = tree(table, handed, law: motion) {
-                $0.interaction(.value(table.projectedValue.x, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).release(.projected(.eased(.milliseconds(400)))))
+                $0.interaction(.value(table.projectedValue.x, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).release(.projected(.eased(.milliseconds(400)))))
             }
             bench.laid(built)
 
@@ -113,9 +113,9 @@ final class LayoutHandAxisTests: XCTestCase {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         let built = tree(table, handed, law: .spring(response: .milliseconds(420), damping: 0.82)) {
             $0.interaction(.simultaneous([
-                .value(table.projectedValue.x, input: .translation(.horizontal, unit: .points(100)))
+                .value(table.projectedValue.x, gesture: .translation(.horizontal, unit: .points(100)))
                     .reversed(true).range(0...3),
-                .value(table.projectedValue.turn, input: .translation(.vertical, unit: .points(100)))
+                .value(table.projectedValue.turn, gesture: .translation(.vertical, unit: .points(100)))
                     .reversed(true).range(0...3),
             ]).release(.projected(.eased(.milliseconds(400)))))
         }
@@ -141,7 +141,7 @@ final class LayoutHandAxisTests: XCTestCase {
     /// PAST ITS END THE AXIS GIVES LESS AND LESS, and let go it comes back onto the end.
     func testPastItsEndTheAxisComesBackOntoTheEnd() {
         let (table, handed) = (State(wrappedValue: Table(x: 3)), Handed())
-        let built = tree(table, handed) { $0.interaction(.value(table.projectedValue.x, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).release(.projected(.eased(.milliseconds(400))))) }
+        let built = tree(table, handed) { $0.interaction(.value(table.projectedValue.x, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).release(.projected(.eased(.milliseconds(400))))) }
         bench.laid(built)
 
         bench.hand(.began)
@@ -157,7 +157,7 @@ final class LayoutHandAxisTests: XCTestCase {
     /// A THROW GOES ON TO WHERE IT WOULD END, and no farther than the range's end.
     func testAThrowGoesOnToWhereItWouldEnd() {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
-        let built = tree(table, handed) { $0.interaction(.value(table.projectedValue.x, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).release(.projected(.eased(.milliseconds(400))))) }
+        let built = tree(table, handed) { $0.interaction(.value(table.projectedValue.x, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).release(.projected(.eased(.milliseconds(400))))) }
         bench.laid(built)
 
         bench.hand(.began)
@@ -177,7 +177,7 @@ final class LayoutHandAxisTests: XCTestCase {
     func testAnAxisSnappingToItsLimitsRestsOnTheNearerEnd() {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         let built = tree(table, handed) {
-            $0.interaction(.value(table.projectedValue.x, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).snaps(.endpoints).release(.projected(.eased(.milliseconds(400)))))
+            $0.interaction(.value(table.projectedValue.x, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).snaps(.endpoints).release(.projected(.eased(.milliseconds(400)))))
         }
         bench.laid(built)
 
@@ -201,7 +201,7 @@ final class LayoutHandAxisTests: XCTestCase {
     func testAnAxisThatComesRoundHasNoEnd() {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         let built = tree(table, handed) {
-            $0.interaction(.value(table.projectedValue.turn, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...1).periodic(true).release(.projected(.eased(.milliseconds(400)))))
+            $0.interaction(.value(table.projectedValue.turn, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...1).periodic(true).release(.projected(.eased(.milliseconds(400)))))
         }
         bench.laid(built)
 
@@ -219,7 +219,7 @@ final class LayoutHandAxisTests: XCTestCase {
     func testSnapsComeRoundATurnOn() {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         let built = tree(table, handed) {
-            $0.interaction(.value(table.projectedValue.turn, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...1).snaps(.every(0.25)).periodic(true).release(.projected(.eased(.milliseconds(400)))))
+            $0.interaction(.value(table.projectedValue.turn, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...1).snaps(.every(0.25)).periodic(true).release(.projected(.eased(.milliseconds(400)))))
         }
         bench.laid(built)
 
@@ -238,9 +238,9 @@ final class LayoutHandAxisTests: XCTestCase {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         let built = tree(table, handed) {
             $0.interaction(.simultaneous([
-                .value(table.projectedValue.x, input: .translation(.horizontal, unit: .points(100)))
+                .value(table.projectedValue.x, gesture: .translation(.horizontal, unit: .points(100)))
                     .reversed(true).range(0...3).snaps(.every(1)),
-                .value(table.projectedValue.sky, input: .translation(.horizontal, unit: .points(200)))
+                .value(table.projectedValue.sky, gesture: .translation(.horizontal, unit: .points(200)))
                     .reversed(true).range(0...3),
             ]).release(.projected(.eased(.milliseconds(400)))))
         }
@@ -261,7 +261,7 @@ final class LayoutHandAxisTests: XCTestCase {
     /// TWO FINGERS ON A MAGNIFICATION WITH NO SNAPS rest where they leave it, and past its end come back onto it.
     func testAMagnificationWithNoSnapsRestsWhereTheFingersLeaveIt() {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
-        let built = tree(table, handed) { $0.interaction(.value(table.projectedValue.zoom, input: .magnification).range(0.5...2).release(.projected(.eased(.milliseconds(400))))) }
+        let built = tree(table, handed) { $0.interaction(.value(table.projectedValue.zoom, gesture: .magnification).range(0.5...2).release(.projected(.eased(.milliseconds(400))))) }
         bench.laid(built)
 
         bench.pinch(.began)
@@ -284,7 +284,7 @@ final class LayoutHandAxisTests: XCTestCase {
     func testAValueGivenNoRangeHasNoEnd() {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         let built = tree(table, handed) {
-            $0.interaction(.value(table.projectedValue.x, input: .translation(.horizontal, unit: .points(100))).release(.stay))
+            $0.interaction(.value(table.projectedValue.x, gesture: .translation(.horizontal, unit: .points(100))).release(.stay))
         }
         bench.laid(built)
 

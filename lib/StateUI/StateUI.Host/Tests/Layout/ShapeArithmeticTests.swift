@@ -8,7 +8,7 @@ import XCTest
 @MainActor
 final class ShapeArithmeticTests: XCTestCase {
     private let square = Rect(x: 0, y: 0, width: 10, height: 10)
-    private let wide = LayoutSize(width: 80, height: 40)
+    private let wide = Size(width: 80, height: 40)
 
     /// Fitted, a geometry keeps its proportions, as large as the room allows, in the room's middle.
     func testAFittedGeometryKeepsItsProportionsInTheMiddle() {
@@ -28,10 +28,10 @@ final class ShapeArithmeticTests: XCTestCase {
         let line = Rect(x: 0, y: 0, width: 40, height: 0)
 
         XCTAssertEqual(
-            ShapeArithmetic.placement(of: line, in: LayoutSize(width: 80, height: 10), aspect: .fit, transform: nil),
+            ShapeArithmetic.placement(of: line, in: Size(width: 80, height: 10), aspect: .fit, transform: nil),
             [2, 0, 0, 2, 0, 5])
         XCTAssertEqual(
-            ShapeArithmetic.placement(of: line, in: LayoutSize(width: 80, height: 10), aspect: .stretch, transform: nil),
+            ShapeArithmetic.placement(of: line, in: Size(width: 80, height: 10), aspect: .stretch, transform: nil),
             [2, 0, 0, 1, 0, 5])
     }
 

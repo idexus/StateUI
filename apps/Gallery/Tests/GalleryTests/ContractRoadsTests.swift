@@ -73,7 +73,7 @@ final class ContractRoadsTests: XCTestCase {
             @State var name = ""
         }
 
-        extension NoParameters {
+        extension NoLayoutParameters {
             var reach: Double { get { 0 } set {} }
         }
         """
@@ -218,7 +218,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a dragging state on what the hand takes by no drag",
             closed: #"_ = Text("Notes").toolbar { ToolbarButton("Save").controlState(.dragging) { $0.opacity(0.5) } }"#,
-            open: #"_ = Rectangle().interaction(.drag(.both)).controlState(.dragging) { $0.scale(1.1) }"#),
+            open: #"_ = Rectangle().interaction(.drag(.all)).controlState(.dragging) { $0.scale(1.1) }"#),
         Road(
             name: "an action standing in a stack",
             closed: #"_ = VStack { ToolbarButton("Save") }"#,
@@ -711,17 +711,17 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "no parameters handed in a state",
             closed: """
-                @State var none = NoParameters()
+                @State var none = NoLayoutParameters()
                 _ = MotionLayout([0, 1], parameters: $none) { Text("\\($0)") } placements: { _, _ in [] }
                 """,
             open: """
                 _ = MotionLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
-                    .measure { context in LayoutSize(width: context.proposal.width ?? 0, height: 20) }
+                    .measure { context in Size(width: context.proposal.width ?? 0, height: 20) }
                 """),
         Road(
             name: "no parameters walked by a channel",
             closed: """
-                @State var none = NoParameters()
+                @State var none = NoLayoutParameters()
                 _ = $none.motionChannel
                 """,
             open: """

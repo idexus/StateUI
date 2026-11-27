@@ -116,7 +116,7 @@ final class AndroidShapeView: AndroidView {
     /// Design: docs/design/host/layout.md#a-shapes-own-geometry
     private func place() {
         guard let size = placedSize else { return }
-        let room = LayoutSize(width: Double(size.width) / density, height: Double(size.height) / density)
+        let room = Size(width: Double(size.width) / density, height: Double(size.height) / density)
         let numbers = drawsGeometry
             ? ShapeArithmetic.placement(of: geometryBounds, in: room, aspect: aspect, transform: transform)
             : transform

@@ -265,7 +265,7 @@ enum WinUICallbacks {
             layoutDidNotSettle: { Complaints.say(LayoutComplaint.didNotSettle(on: "Windows")) },
             pictureDrawn: { view, width, height, made in
                 MainActor.assumeIsolated {
-                    (WinUIView.find(view) as? WinUIImageView)?.drawn(LayoutSize(width: width, height: height), made: made)
+                    (WinUIView.find(view) as? WinUIImageView)?.drawn(Size(width: width, height: height), made: made)
                 }
             })
     }

@@ -9,7 +9,7 @@
 /// Design: docs/design/platforms/web/drawing.md#a-brush-on-a-box
 enum WebBrush {
     /// The brush as a CSS image, a color as one too, so it can stand in a layer of a background; nil for none.
-    static func image(_ value: MemberValue?, size: LayoutSize) -> String? {
+    static func image(_ value: MemberValue?, size: Size) -> String? {
         switch HostBrush(value) {
         case .none:
             return nil

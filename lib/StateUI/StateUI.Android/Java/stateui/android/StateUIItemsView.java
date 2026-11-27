@@ -38,7 +38,7 @@ final class StateUIItemsView extends RecyclerView {
     static final int NONE = 0, SINGLE = 1, MULTIPLE = 2;
 
     /** Where an item scrolled to stands, as StateUI numbers it. */
-    // Swift: ScrollAnchor
+    // Swift: ScrollAlignment
     private static final int START = 0, CENTER = 1, END = 2, NEAREST = 3;
 
     private final long view;

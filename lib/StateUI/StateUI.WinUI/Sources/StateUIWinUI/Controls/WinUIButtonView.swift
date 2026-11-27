@@ -102,7 +102,7 @@ final class WinUIButtonView: WinUIView {
     /// The picture beside the caption - the files it may stand in (`PictureArithmetic.files`), none for none -
     /// where it stands, how far from the words (nil for WinUI's own gap), how it fills the button alone, and whether
     /// the caption stands beside it.
-    func setIcon(_ icon: [String], position: IconPosition, spacing: Double?, aspect: ContentMode, showsText: Bool) {
+    func setIcon(_ icon: [String], position: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool) {
         showsWords = showsText
         look.icon = icon
         look.position = position
@@ -141,7 +141,7 @@ final class WinUIButtonView: WinUIView {
     /// grow to any room it is measured in. A caption that never wraps keeps its natural size, as a label's does.
     /// Design: docs/design/platforms/winui/controls.md#a-button
     /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         if let shown, !shown.hasWords, !shown.icon.isEmpty { return super.measure(width: nil, height: nil) }
         if shown?.lineBreak?.wraps == true { return super.measure(width: width, height: height) }
         return super.measure(width: nil, height: height)
@@ -161,7 +161,7 @@ final class WinUIButtonView: WinUIView {
     private struct Shown: Equatable {
         var hasWords = false
         var icon: [String] = []
-        var position = IconPosition.start
+        var position = IconSide.start
         var spacing: Double?
         var aspect = ContentMode.fit
         var lineBreak: LineBreak?

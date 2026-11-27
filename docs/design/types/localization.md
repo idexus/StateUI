@@ -33,7 +33,7 @@ never takes it.
 
 ## A catalog and its parts
 
-A catalog (`LocalizationCatalog`) is an application's languages - an enum
+A catalog (`LanguageCatalog`) is an application's languages - an enum
 whose raw values are tags - and the language that stands in where none of the
 user's matches. It holds nothing else, so it never grows with the application.
 
@@ -65,7 +65,7 @@ a part chooses a base typeface, and the system's scaling still applies to it.
 
 Each choice is optional: nil follows the host's facts and their changes, and
 a value holds whatever they say - the one spelling every request of StateUI
-gives the system's choice (`colorScheme`, a window's size). Each is a public
+gives the system's choice (`theme`, a window's size). Each is a public
 `@State`, so a picker takes it by its binding (`localization.$language`).
 
 ## One object in state

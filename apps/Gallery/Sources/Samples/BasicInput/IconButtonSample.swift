@@ -6,12 +6,12 @@ struct IconButtonSample: SampleContent, ExampleContent {
     // listing: IconButtonSample
     @State private var taps = 0
     @State private var pressed = false
-    @State private var side = IconPosition.start
+    @State private var side = IconSide.start
     @State private var gap = 8.0
     @State private var wide = false
     @State private var words = true
 
-    static let sides: [IconPosition] = [.start, .top, .end, .bottom]
+    static let sides: [IconSide] = [.start, .top, .end, .bottom]
     // listing: end
 
     static let id = "iconButton"

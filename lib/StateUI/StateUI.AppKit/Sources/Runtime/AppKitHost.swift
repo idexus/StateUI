@@ -38,7 +38,7 @@ public enum AppKitHost {
         }
         application.delegate = delegate
         // The menu bar speaks the user's language, so the core hears it first.
-        CoreLink().setLocaleInfo(SystemFacts.locale)
+        CoreLink().setUserLocale(SystemFacts.locale)
         configureMainMenu(application: application, delegate: delegate)
         application.run()
 

@@ -8,7 +8,7 @@
 /// Design: docs/design/host/tree.md#runs-of-words
 @_spi(Host) public struct TextLook: Equatable, Sendable {
     /// The step of the platform's type ramp the words are set in.
-    public var style: TextStyle?
+    public var style: TextRole?
 
     /// The font's size in points.
     public var size: Double?
@@ -110,7 +110,7 @@ extension MountedElement {
     /// lines' height and its decorations - each nil or empty where it says nothing.
     public var textLook: TextLook {
         var look = TextLook()
-        look.style = value(.textStyle)?.enumeration.flatMap(TextStyle.init(rawValue:))
+        look.style = value(.textStyle)?.enumeration.flatMap(TextRole.init(rawValue:))
         look.size = number(.fontSize)
         look.weight = value(.fontWeight)?.enumeration.flatMap(FontWeight.init(rawValue:))
         look.attributes = value(.fontAttributes)?.enumeration.map { FontAttributes(rawValue: $0) } ?? []

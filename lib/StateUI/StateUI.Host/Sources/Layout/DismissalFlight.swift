@@ -10,7 +10,7 @@
     /// What the operation does to the view.
     public enum Effect: Equatable, Sendable {
         /// The view leaves the room that holds it one way, wholly.
-        case outside(SwipeDirection)
+        case outside(ScreenDirection)
     }
 
     /// What it does.
@@ -29,7 +29,7 @@
     /// The operation `effect` begun at `now` on a view standing `offset` from its place, the hand letting it go at
     /// `velocity`: its way out is no slower than `room`'s length in `pace` milliseconds, so it ends.
     public init(
-        _ effect: Effect, from offset: Point, velocity: Point, pace: Double, room: LayoutSize, at now: Double
+        _ effect: Effect, from offset: Point, velocity: Point, pace: Double, room: Size, at now: Double
     ) {
         self.effect = effect
         self.offset = offset
@@ -49,7 +49,7 @@
 
     /// A frame at `now`: the view goes on. Whether its `frame` in `room`, as far from its place as it now stands,
     /// has left the room wholly - or the operation has run as long as it may.
-    public mutating func step(to now: Double, frame: Rect?, room: LayoutSize?) -> Bool {
+    public mutating func step(to now: Double, frame: Rect?, room: Size?) -> Bool {
         let seconds = max(now - stepped, 0) / 1_000
         stepped = now
         offset = Point(x: offset.x + velocity.x * seconds, y: offset.y + velocity.y * seconds)

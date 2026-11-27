@@ -344,7 +344,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     /// in view, the shorter way. The place is worked out from the item's frame as the layout holds it once the cells
     /// around it are measured - AppKit's own scroll to an item goes by the sizes it estimated.
     /// Design: docs/design/platforms/appkit/items.md#scrolling-to-an-item
-    func scroll(to identity: String, anchor: ScrollAnchor) {
+    func scroll(to identity: String, anchor: ScrollAlignment) {
         guard let indexPath = source.indexPath(for: identity) else { return }
         holders.scroll(to: identity, anchor: anchor)
         glides += 1
@@ -403,7 +403,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
 
     /// Where the clip view stands for the item at `indexPath` to stand where `anchor` says, within reach; nil where
     /// the item is nowhere, or where it stands wholly in view and the anchor is nearest.
-    private func target(of indexPath: IndexPath, anchor: ScrollAnchor) -> NSPoint? {
+    private func target(of indexPath: IndexPath, anchor: ScrollAlignment) -> NSPoint? {
         guard let item = collection.layoutAttributesForItem(at: indexPath)?.frame else { return nil }
         let visible = scroller.contentView.bounds
         let size = collection.frame.size

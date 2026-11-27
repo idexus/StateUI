@@ -24,7 +24,7 @@ final class LayoutHandSettleTests: XCTestCase {
             (0..<4).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
         }
         .interaction(
-            .value(moved, input: .translation(.horizontal, unit: .points(100)))
+            .value(moved, gesture: .translation(.horizontal, unit: .points(100)))
                 .reversed(true).range(0...3).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
         .layoutBodies(.none)

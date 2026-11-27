@@ -4,7 +4,7 @@
 /// The user's language, region, zone and calendar habits, as the host
 /// reports them. Read it with `@Environment(\.locale) private var locale`.
 @MainActor
-public final class LocaleInfo {
+public final class UserLocale {
     /// The user's language as a tag - the language, and its script and region where they are said: `"en-PL"`, its
     /// `language` "en" and its `region` "PL". Nil until the host has said.
     public internal(set) var language: LanguageTag? {

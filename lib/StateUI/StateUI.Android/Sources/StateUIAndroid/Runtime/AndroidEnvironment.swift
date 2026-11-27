@@ -16,7 +16,7 @@ enum AndroidEnvironment {
     static func report(to core: CoreLink, activity: jobject) {
         reportChanging(to: core, context: activity)
         guard Java.jni.IsInstanceOf(Java.env, activity, JavaAPI.androidActivity) != 0 else {
-            return core.setColorScheme(.light)
+            return core.setTheme(.light)
         }
 
         Java.frame {
@@ -35,7 +35,7 @@ enum AndroidEnvironment {
             core.setApplicationInfo(HostApplicationInfo(
                 name: application[0], packageName: application[1],
                 version: application[2], build: application[3]))
-            core.setColorScheme(display[6] == 1 ? .dark : .light)
+            core.setTheme(display[6] == 1 ? .dark : .light)
             let accent = UInt32(bitPattern: Java.callStaticInt(JavaAPI.environment, JavaAPI.accent, .object(activity)))
             core.setAccentColor(Color(argb: accent))
         }
@@ -51,7 +51,7 @@ enum AndroidEnvironment {
     static func reportChanging(to core: CoreLink, context: jobject) {
         Java.frame {
             let locale = Java.texts(Java.callStaticObject(JavaAPI.environment, JavaAPI.localeFacts, .object(context)))
-            if let locale = HostLocaleInfo(words: locale) { core.setLocaleInfo(locale) }
+            if let locale = HostUserLocale(words: locale) { core.setUserLocale(locale) }
 
             let battery = floats(Java.callStaticObject(JavaAPI.environment, JavaAPI.batteryFacts, .object(context)))
             if battery.count == 4 { core.setBatteryInfo(batteryInfo(battery)) }

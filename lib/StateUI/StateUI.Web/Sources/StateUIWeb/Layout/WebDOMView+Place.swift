@@ -34,7 +34,7 @@ extension WebDOMView: PlacedView {
         let width = sized ? traveling.width : slot.width
         let fromEnd = isRightToLeft && styled("position") != "absolute"
         travelOffset = (traveling.x - (fromEnd ? slot.x + slot.width - width : slot.x), traveling.y - slot.y)
-        writeTransform(size: sized ? LayoutSize(width: traveling.width, height: traveling.height) : nil)
+        writeTransform(size: sized ? Size(width: traveling.width, height: traveling.height) : nil)
     }
 
     /// Gives the view its own CSS back where a traveling place wrote over it.

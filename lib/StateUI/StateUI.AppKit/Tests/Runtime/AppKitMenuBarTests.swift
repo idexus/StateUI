@@ -23,7 +23,7 @@ final class AppKitMenuBarTests: XCTestCase {
 
     /// The locale the core hears: `language`, or none.
     private static func speak(_ language: String) {
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: language.isEmpty ? nil : LanguageTag(language), timeZone: nil, uses24HourClock: true,
             firstDayOfWeek: .monday, isMetric: true, writingDirection: .leftToRight))
     }

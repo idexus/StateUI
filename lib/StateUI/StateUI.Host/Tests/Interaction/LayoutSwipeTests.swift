@@ -29,7 +29,7 @@ final class LayoutSwipeTests: XCTestCase {
             return (0..<5).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
         }
         .interaction(
-            .value(phase.projectedValue, input: .swipe(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
+            .value(phase.projectedValue, gesture: .swipe(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
         .node
     }
@@ -119,7 +119,7 @@ final class LayoutSwipeTests: XCTestCase {
                 return (0..<3).map { _ in Placement(Rect(x: 0, y: 0, width: 10, height: 10)) }
             }
             .interaction(
-                .value(phase.projectedValue, input: .swipe(.horizontal, unit: .containerLength)).reversed(true).range(0...2).snaps(.every(1))
+                .value(phase.projectedValue, gesture: .swipe(.horizontal, unit: .containerLength)).reversed(true).range(0...2).snaps(.every(1))
                     .release(.projected(.eased(.milliseconds(400)))))
             .node
         }
@@ -147,7 +147,7 @@ final class LayoutSwipeTests: XCTestCase {
                 return [Placement(Rect(x: at > 1 ? -x : x, y: 0, width: 10, height: 10))]
             }
             .interaction(
-                .value(phase.projectedValue, input: .swipe(.horizontal, unit: .frontItem)).reversed(true).range(0...3).snaps(.every(1))
+                .value(phase.projectedValue, gesture: .swipe(.horizontal, unit: .frontItem)).reversed(true).range(0...3).snaps(.every(1))
                     .release(.projected(.eased(.milliseconds(400)))))
             .node
         }

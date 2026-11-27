@@ -35,7 +35,7 @@ final class InteractionDismissalTests: XCTestCase {
 
         let eased = Renders().render(
             Rectangle()
-                .interaction(.drag(.both).dismissal(
+                .interaction(.drag(.all).dismissal(
                     directions: [.left, .right], threshold: 80, motionLaw: .eased(.milliseconds(200))))
                 .id("card").node)
         XCTAssertEqual(drag(eased)?.dismissal, HostDismissal(
@@ -47,21 +47,21 @@ final class InteractionDismissalTests: XCTestCase {
         let offset = State(wrappedValue: 0.0)
         Renders().render(
             Rectangle()
-                .interaction(.value(offset.projectedValue, input: .translation(.horizontal))
+                .interaction(.value(offset.projectedValue, gesture: .translation(.horizontal))
                     .dismissal(directions: .up, threshold: 10))
                 .id("valued").node)
         XCTAssertTrue(hasComplained("A dismissal is said of a drag"))
 
         let none = Renders().render(
-            Rectangle().interaction(.drag(.both).dismissal(directions: [], threshold: 10)).id("none").node)
+            Rectangle().interaction(.drag(.all).dismissal(directions: [], threshold: 10)).id("none").node)
         XCTAssertTrue(hasComplained("at least one direction"))
-        XCTAssertEqual(drag(none), HostDrag(axes: .both, begins: .immediately), "the drag stands")
+        XCTAssertEqual(drag(none), HostDrag(axes: .all, begins: .immediately), "the drag stands")
 
         let flat = Renders().render(
-            Rectangle().interaction(.drag(.both).dismissal(directions: .up, threshold: 0)).id("flat").node)
+            Rectangle().interaction(.drag(.all).dismissal(directions: .up, threshold: 0)).id("flat").node)
         XCTAssertNil(drag(flat)?.dismissal)
         let endless = Renders().render(
-            Rectangle().interaction(.drag(.both).dismissal(directions: .up, threshold: .infinity)).id("endless").node)
+            Rectangle().interaction(.drag(.all).dismissal(directions: .up, threshold: .infinity)).id("endless").node)
         XCTAssertNil(drag(endless)?.dismissal)
     }
 
@@ -72,7 +72,7 @@ final class InteractionDismissalTests: XCTestCase {
         let patch = renders.render(Rectangle().onDismissed { told.append($0) }.node)
 
         renders.fire(
-            patch.events?["dismissed"] ?? -1, with: [SwipeDirection.up.memberValue, Point(x: 10, y: -900).memberValue])
+            patch.events?["dismissed"] ?? -1, with: [ScreenDirection.up.memberValue, Point(x: 10, y: -900).memberValue])
 
         XCTAssertEqual(told, [Dismissal(direction: .up, velocity: Point(x: 10, y: -900))])
     }
@@ -91,7 +91,7 @@ final class InteractionDismissalTests: XCTestCase {
                     said.append("awaited")
                 }
                 .node)
-        let payload = [SwipeDirection.up.memberValue, Point(x: 0, y: -500).memberValue]
+        let payload = [ScreenDirection.up.memberValue, Point(x: 0, y: -500).memberValue]
 
         XCTAssertTrue(renders.fire(patch.events?["dismissed"] ?? -1, with: payload) { said.append("ended") })
         for _ in 0..<20 { await Task.yield() }
@@ -117,7 +117,7 @@ final class InteractionDismissalTests: XCTestCase {
                     said.append("first")
                 }
                 .node)
-        let payload = [SwipeDirection.up.memberValue, Point(x: 0, y: -500).memberValue]
+        let payload = [ScreenDirection.up.memberValue, Point(x: 0, y: -500).memberValue]
         let event = patch.events?["dismissed"] ?? -1
 
         renders.fire(event, with: payload)

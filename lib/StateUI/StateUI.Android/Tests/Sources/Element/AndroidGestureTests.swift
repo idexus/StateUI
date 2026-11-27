@@ -307,7 +307,7 @@ final class AndroidGestureTests: XCTestCase {
                     (0..<4).map { Placement(Rect(x: (Double($0) - phase) * 100, y: 0, width: 100, height: 100)) }
                 }
                 .interaction(
-                    .value(turn.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).snaps(.every(1))
+                    .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).snaps(.every(1))
                         .release(.projected(.eased(.milliseconds(400)))))
                 .height(100)
                 .motionLaw(.none, for: turn.projectedValue)
@@ -378,7 +378,7 @@ final class AndroidGestureTests: XCTestCase {
                         .fill(.red)
                         .height(400)
                 }
-                .interaction(.value(offset.projectedValue, input: .translation(.horizontal)).range(0...200).release(.stay))
+                .interaction(.value(offset.projectedValue, gesture: .translation(.horizontal)).range(0...200).release(.stay))
                 .width(100)
                 .height(100)
                 .horizontalAlignment(.start)

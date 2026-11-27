@@ -34,8 +34,8 @@ final class GestureCancellationTests: XCTestCase {
                 Rectangle()
                     .width(200).height(40)
                     .interaction(
-                        .value(value.projectedValue, input: .translation(.horizontal, unit: .points(100))).range(0...3)
-                            .snaps(.every(1)).release(.projected(.eased(.milliseconds(400))))
+                        .value(value.projectedValue, gesture: .translation(.horizontal, unit: .points(100)))
+                            .range(0...3).snaps(.every(1)).release(.projected(.eased(.milliseconds(400))))
                             .programWrites(waits ? .deferLatest : .interrupt))
             }
             .motionLaw(.eased(.milliseconds(200)), for: value.projectedValue)
@@ -232,7 +232,7 @@ final class GestureCancellationTests: XCTestCase {
             .node
         }
         let view = try XCTUnwrap(bench.element(.rectangle))
-        let (at, size) = (Point(x: 10, y: 10), LayoutSize(width: 200, height: 40))
+        let (at, size) = (Point(x: 10, y: 10), Size(width: 200, height: 40))
 
         hear(.drag(.began, x: 0, y: 0, from: at), on: view)
         scale.wrappedValue = 0

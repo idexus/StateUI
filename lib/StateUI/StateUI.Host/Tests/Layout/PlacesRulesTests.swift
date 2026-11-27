@@ -22,14 +22,14 @@ final class PlacesRulesTests: XCTestCase {
     /// A picture fits in or covers its room with its proportions kept, stands at its own size, or is stretched -
     /// each but the last in the room's middle.
     func testAPictureStandsInItsRoomByItsAspect() {
-        let picture = LayoutSize(width: 40, height: 20)
-        let room = LayoutSize(width: 100, height: 100)
+        let picture = Size(width: 40, height: 20)
+        let room = Size(width: 100, height: 100)
         XCTAssertEqual(PictureArithmetic.place(picture, in: room, aspect: .fit), Rect(x: 0, y: 25, width: 100, height: 50))
         XCTAssertEqual(PictureArithmetic.place(picture, in: room, aspect: .fill), Rect(x: -50, y: 0, width: 200, height: 100))
         XCTAssertEqual(PictureArithmetic.place(picture, in: room, aspect: .center), Rect(x: 30, y: 40, width: 40, height: 20))
         XCTAssertEqual(PictureArithmetic.place(picture, in: room, aspect: .stretch), Rect(x: 0, y: 0, width: 100, height: 100))
         XCTAssertEqual(
-            PictureArithmetic.place(LayoutSize(width: 0, height: 0), in: room, aspect: .fit),
+            PictureArithmetic.place(Size(width: 0, height: 0), in: room, aspect: .fit),
             Rect(x: 50, y: 50, width: 0, height: 0))
     }
 
@@ -37,14 +37,14 @@ final class PlacesRulesTests: XCTestCase {
     /// stretched, sharp both ways - taken up to the next of four steps doubling its own size, then rounded up; at a
     /// step it is drawn at exactly that.
     func testAVectorPictureIsDrawnAtTheSizeItShowsAt() {
-        let picture = LayoutSize(width: 20, height: 10)
-        let room = LayoutSize(width: 30, height: 40)
+        let picture = Size(width: 20, height: 10)
+        let room = Size(width: 30, height: 40)
         XCTAssertEqual(PictureArithmetic.vectorPixels(picture, in: room, aspect: .stretch, scale: 2),
-                       LayoutSize(width: 68, height: 80), "each way its own step: 3.36 times across, 8 down")
+                       Size(width: 68, height: 80), "each way its own step: 3.36 times across, 8 down")
         XCTAssertEqual(PictureArithmetic.vectorPixels(picture, in: room, aspect: .fit, scale: 1.5),
-                       LayoutSize(width: 48, height: 24), "fitted, its proportions kept: 2.38 times either way")
-        XCTAssertEqual(PictureArithmetic.vectorPixels(picture, in: LayoutSize(width: 40, height: 20), aspect: .fit, scale: 1),
-                       LayoutSize(width: 40, height: 20), "twice its size is a step")
+                       Size(width: 48, height: 24), "fitted, its proportions kept: 2.38 times either way")
+        XCTAssertEqual(PictureArithmetic.vectorPixels(picture, in: Size(width: 40, height: 20), aspect: .fit, scale: 1),
+                       Size(width: 40, height: 20), "twice its size is a step")
         XCTAssertEqual(PictureArithmetic.vectorPixels(picture, in: room, aspect: .center, scale: 1), picture,
                        "at its own size, its own")
     }
@@ -53,11 +53,11 @@ final class PlacesRulesTests: XCTestCase {
     /// blank through each drawing, or drawing it on the UI thread, shows each one - and every drawing covers what it
     /// shows.
     func testAGrowingVectorPictureIsDrawnAFewTimes() {
-        let picture = LayoutSize(width: 30, height: 40)
+        let picture = Size(width: 30, height: 40)
         var rasters = PictureRasters()
         var made = 0
         for side in stride(from: 100.0, through: 400, by: 1) {
-            let room = LayoutSize(width: side, height: side)
+            let room = Size(width: side, height: side)
             if let pixels = rasters.asks(for: PictureArithmetic.vectorPixels(picture, in: room, aspect: .fit,
                 scale: 1)) {
                 XCTAssertTrue(rasters.landed(pixels))
@@ -75,22 +75,22 @@ final class PlacesRulesTests: XCTestCase {
     /// it is the one on its way, and one not made leaves the next asking free to draw again.
     func testAPictureShowsWhatItHoldsUntilTheDrawingOnItsWayLands() {
         var rasters = PictureRasters()
-        let small = LayoutSize(width: 40, height: 40), large = LayoutSize(width: 80, height: 80)
+        let small = Size(width: 40, height: 40), large = Size(width: 80, height: 80)
         XCTAssertEqual(rasters.asks(for: small), small, "the first drawing")
         XCTAssertNil(rasters.asks(for: small), "on its way already")
         XCTAssertTrue(rasters.landed(small))
-        XCTAssertNil(rasters.asks(for: LayoutSize(width: 30, height: 40)), "fewer pixels")
+        XCTAssertNil(rasters.asks(for: Size(width: 30, height: 40)), "fewer pixels")
 
-        XCTAssertEqual(rasters.asks(for: LayoutSize(width: 60, height: 60)), LayoutSize(width: 60, height: 60))
+        XCTAssertEqual(rasters.asks(for: Size(width: 60, height: 60)), Size(width: 60, height: 60))
         XCTAssertEqual(rasters.asks(for: large), large, "grown past the one on its way")
-        XCTAssertFalse(rasters.landed(LayoutSize(width: 60, height: 60)), "no longer the one on its way")
+        XCTAssertFalse(rasters.landed(Size(width: 60, height: 60)), "no longer the one on its way")
         XCTAssertEqual(rasters.shown, small, "what it held stays shown")
         XCTAssertTrue(rasters.landed(large))
         XCTAssertEqual(rasters.shown, large)
 
-        XCTAssertNotNil(rasters.asks(for: LayoutSize(width: 90, height: 90)))
-        rasters.lost(LayoutSize(width: 90, height: 90))
-        XCTAssertEqual(rasters.asks(for: LayoutSize(width: 90, height: 90)), LayoutSize(width: 90, height: 90),
+        XCTAssertNotNil(rasters.asks(for: Size(width: 90, height: 90)))
+        rasters.lost(Size(width: 90, height: 90))
+        XCTAssertEqual(rasters.asks(for: Size(width: 90, height: 90)), Size(width: 90, height: 90),
                        "asked again once the one on its way was not made")
     }
 
@@ -98,11 +98,11 @@ final class PlacesRulesTests: XCTestCase {
     /// it is drawn at; one of no height stays as it is.
     func testABarsPictureStandsAtTheIconsHeight() {
         XCTAssertEqual(
-            PictureArithmetic.glyph(LayoutSize(width: 96, height: 64), height: 24), LayoutSize(width: 36, height: 24))
+            PictureArithmetic.glyph(Size(width: 96, height: 64), height: 24), Size(width: 36, height: 24))
         XCTAssertEqual(
-            PictureArithmetic.glyph(LayoutSize(width: 10, height: 20), height: 24), LayoutSize(width: 12, height: 24))
+            PictureArithmetic.glyph(Size(width: 10, height: 20), height: 24), Size(width: 12, height: 24))
         XCTAssertEqual(
-            PictureArithmetic.glyph(LayoutSize(width: 5, height: 0), height: 24), LayoutSize(width: 5, height: 0))
+            PictureArithmetic.glyph(Size(width: 5, height: 0), height: 24), Size(width: 5, height: 0))
     }
 
     /// A layout with no motion places its children at once; its first arrangement places them at once too; the

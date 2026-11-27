@@ -49,7 +49,7 @@ public struct GalleryApp: Application {
         // On GNOME the gallery opens in the dark theme, the look it wears
         // best there; the Appearance sample turns it back.
         #if GTK
-        application.colorScheme = .dark
+        application.theme = .dark
         #endif
     }
 

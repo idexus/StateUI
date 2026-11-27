@@ -29,7 +29,7 @@ final class LocalPressTests: XCTestCase {
     /// A press at `phase` standing at `point` of a view 100 by 40, heard by `element`, and a frame after it.
     private func press(_ phase: GesturePhase, at point: Point, on element: MountedElement) {
         bench.cycle(on: element) { runtime, element in
-            element.hear(.press(phase, at: point, size: LayoutSize(width: 100, height: 40), byFinger: false), in: runtime)
+            element.hear(.press(phase, at: point, size: Size(width: 100, height: 40), byFinger: false), in: runtime)
         }
     }
 
@@ -97,7 +97,7 @@ final class LocalPressTests: XCTestCase {
             .node
         }
         let view = try XCTUnwrap(bench.element(.rectangle))
-        let size = LayoutSize(width: 100, height: 40)
+        let size = Size(width: 100, height: 40)
 
         press(.began, at: Point(x: 50, y: 20), on: view)
         bench.cycle(on: view) { runtime, view in

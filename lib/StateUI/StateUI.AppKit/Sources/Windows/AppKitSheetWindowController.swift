@@ -93,7 +93,7 @@ final class AppKitSheetWindowController: NSWindowController, NSWindowDelegate {
     }
 
     /// The size the sheet last stood at as its page asked: the user's resize stands until the page asks another.
-    private var asked: LayoutSize?
+    private var asked: Size?
 
     /// Stands the sheet as large as its page asks, within the room an AppKit sheet has - at least 320 x 180, 560 x 480
     /// for a page asking none, at most the window it hangs from less 24 points a side (`SheetSizeArithmetic`).
@@ -102,12 +102,12 @@ final class AppKitSheetWindowController: NSWindowController, NSWindowDelegate {
         guard let parent = window.sheetParent ?? stateUIOwner?.window else { return }
         let around = parent.contentLayoutRect.size
         let room = SheetRoom(
-            least: LayoutSize(width: 320, height: 180), standard: LayoutSize(width: 560, height: 480),
-            most: LayoutSize(width: Double(around.width) - 48, height: Double(around.height) - 48))
+            least: Size(width: 320, height: 180), standard: Size(width: 560, height: 480),
+            most: Size(width: Double(around.width) - 48, height: Double(around.height) - 48))
         let size = SheetSizeArithmetic.size(of: element, in: room) { node.layoutItem?.size(offered: $0) ?? room.least }
         // The content runs under the title bar and the toolbar: the page's room is what they leave of it.
         let over = content.frame.height - window.contentLayoutRect.height
-        let standing = LayoutSize(width: size.width, height: size.height + Double(over))
+        let standing = Size(width: size.width, height: size.height + Double(over))
         guard standing != asked else { return }
         asked = standing
         window.setContentSize(NSSize(width: standing.width, height: standing.height))

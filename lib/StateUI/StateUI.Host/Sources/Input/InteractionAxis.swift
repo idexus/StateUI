@@ -33,24 +33,24 @@ import StateUIFoundation
 
     /// Whether the hand moves it one snap at most.
     public var swipes: Bool {
-        if case .translation(_, _, true) = value.input { return true }
+        if case .translation(_, _, true) = value.gesture { return true }
         return false
     }
 
     /// Whether the hand moves it across, where a hand does.
     public var across: Bool {
-        if case .translation(.vertical, _, _) = value.input { return false }
+        if case .translation(.vertical, _, _) = value.gesture { return false }
         return true
     }
 
     /// How far the hand travels for a unit of it, where a hand moves it.
     public var unit: InteractionUnit? {
-        if case .translation(_, let unit, _) = value.input { return unit }
+        if case .translation(_, let unit, _) = value.gesture { return unit }
         return nil
     }
 
     /// Whether it is moved by its logarithm: a magnification, multiplied by the fingers.
-    public var multiplies: Bool { value.input == .magnification }
+    public var multiplies: Bool { value.gesture == .magnification }
 
     /// A value where the hand works on it: its logarithm for a magnification.
     public func toHand(_ value: Double) -> Double { multiplies ? log(max(value, .leastNormalMagnitude)) : value }

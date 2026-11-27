@@ -255,7 +255,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
         // between two - and comes round, a turn of the range bringing every
         // card back.
         .interaction(
-            .value($turn, input: .translation(.horizontal, unit: .frontItem))
+            .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
                 // A growing turn moves the cards left.
                 .reversed(true)
                 .range(0...Double(Self.cards.count))
@@ -454,7 +454,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
                 + "end: past the last card is the first again. `Back` and `Next` send it "
                 + "there without the hand - the parameters themselves travel, under the law declared "
                 + "for them, `.motionLaw(_:for:)`. The parameters, `parameters: $turn`, are the card at the front; "
-                + "`.interaction(.value($turn, input: .translation(…)).range(…).periodic(true)"
+                + "`.interaction(.value($turn, gesture: .translation(…)).range(…).periodic(true)"
                 + ".snaps(.every(1)))` gives it to the hand, resting on a card and coming round. The picker changes "
                 + "how a throw goes on - `.release(.projected(_:))` takes any motion: eased, its length says how far a "
                 + "throw carries and its curve how it slows; a spring settles as springs do. `Turns by itself` has "

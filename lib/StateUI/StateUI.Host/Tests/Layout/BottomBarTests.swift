@@ -37,12 +37,12 @@ final class BottomBarTests: XCTestCase {
     /// A SCROLLER KEEPING ITS SIDES CLEAR lays its content between them where it moves only down, its top and foot
     /// scrolled under; one moving only across lays it between its top and foot; one moving both ways in all of it.
     func testAScrollerLaysItsContentClearAcrossTheWaysItDoesNotMove() {
-        let bounds = LayoutSize(width: 400, height: 300)
+        let bounds = Size(width: 400, height: 300)
         let clearance = Clearance(top: 20, left: 40, bottom: 30, right: 30)
         XCTAssertEqual(ScrollArithmetic.viewport(bounds, keeping: clearance, axes: .vertical),
-                       LayoutSize(width: 330, height: 300))
+                       Size(width: 330, height: 300))
         XCTAssertEqual(ScrollArithmetic.viewport(bounds, keeping: clearance, axes: .horizontal),
-                       LayoutSize(width: 400, height: 250))
+                       Size(width: 400, height: 250))
         XCTAssertEqual(ScrollArithmetic.viewport(bounds, keeping: clearance, axes: [.horizontal, .vertical]), bounds)
     }
 

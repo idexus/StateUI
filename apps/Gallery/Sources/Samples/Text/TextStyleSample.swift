@@ -8,7 +8,7 @@ struct TextStyleSample: SampleContent, ExampleContent {
 
     // listing: TextStyleSample
     /// The step a line stands at, moved by the buttons and handed to the line as a state.
-    @State private var style = TextStyle.title
+    @State private var style = TextRole.title
 
     /// The seconds a countdown has left, and whether its digits are all as wide.
     @State private var seconds = 20
@@ -36,8 +36,8 @@ struct TextStyleSample: SampleContent, ExampleContent {
             Text("Stepped through the ramp").textStyle($style)
 
             HStack {
-                Button("Larger").onClicked { style = TextStyle(rawValue: style.rawValue - 1) ?? .display }
-                Button("Smaller").onClicked { style = TextStyle(rawValue: style.rawValue + 1) ?? .caption }
+                Button("Larger").onClicked { style = TextRole(rawValue: style.rawValue - 1) ?? .display }
+                Button("Smaller").onClicked { style = TextRole(rawValue: style.rawValue + 1) ?? .caption }
             }
             .spacing(8)
 

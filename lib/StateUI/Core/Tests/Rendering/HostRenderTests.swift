@@ -110,7 +110,7 @@ final class HostRenderTests: XCTestCase {
             "properties": { $0.properties[.text] = .string("Ready") },
             "clearedProperties": { $0.clearedProperties = [.text] },
             "driven": { $0.driven = .replace([:]) },
-            "followed": { $0.consumed = .replace([]) },
+            "consumed": { $0.consumed = .replace([]) },
             "layout": { $0.layout = .clear },
             "interaction": { $0.interaction = .clear },
             "events": { $0.events = .replace([:]) },
@@ -123,8 +123,8 @@ final class HostRenderTests: XCTestCase {
         }
 
         // Told too, with values a test cannot make bare; the rest name the element or ride with its properties.
-        let toldElsewhere: Set = ["menuKey", "motion"]
-        let naming: Set = ["id", "type", "fresh", "transitions"]
+        let toldElsewhere: Set = ["menuKey", "layoutMotion"]
+        let naming: Set = ["id", "type", "fresh", "describedMotions"]
         let fields = Set(Mirror(reflecting: HostPatch(id: .numbered(1), type: .button)).children.compactMap(\.label))
         XCTAssertEqual(fields, Set(saying.keys).union(toldElsewhere).union(naming))
     }

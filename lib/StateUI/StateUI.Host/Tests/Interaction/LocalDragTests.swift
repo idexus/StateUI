@@ -71,7 +71,7 @@ final class LocalDragTests: XCTestCase {
 
     /// A LONG PRESS TAKES THE VIEW ONCE IT HAS STOOD STILL ITS TIME, then any way; a move before it is not the view's.
     func testALongPressTakesTheViewOnceItStoodStill() throws {
-        bench.mounted(dragged(.drag(.both, begins: .longPress)))
+        bench.mounted(dragged(.drag(.all, begins: .longPress)))
         let view = try XCTUnwrap(bench.element(.rectangle))
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
@@ -93,7 +93,7 @@ final class LocalDragTests: XCTestCase {
             VStack {
                 Rectangle()
                     .width(100).height(40)
-                    .interaction(.drag(.both))
+                    .interaction(.drag(.all))
                     .layoutBody(.onChange(response: .milliseconds(300), damping: 1))
             }
             .node
@@ -133,7 +133,7 @@ final class LocalDragTests: XCTestCase {
     /// measure of the hand - a view in a stack is measured in the stack, a layout's view in the layout, which
     /// stands still whatever its program does with the holder the view stands in.
     func testTheHandIsMeasuredInASpaceItDoesNotMove() throws {
-        bench.mounted(dragged(.drag(.both)))
+        bench.mounted(dragged(.drag(.all)))
         let view = try XCTUnwrap(bench.element(.rectangle))
         XCTAssertTrue(view.handSpace === view.parent, "the stack it stands in")
 

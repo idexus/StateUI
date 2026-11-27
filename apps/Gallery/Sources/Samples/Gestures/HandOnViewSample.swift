@@ -51,7 +51,7 @@ struct HandOnViewSample: SampleContent, ExampleContent {
             .width(140)
             .height(44)
             .horizontalAlignment(.center)
-            .interaction(.drag(.both))
+            .interaction(.drag(.all))
             .layoutBody(.onChange(response: .milliseconds(320), damping: 0.7))
             .accessibilityIdentifier("dragged")
 
@@ -80,7 +80,7 @@ struct HandOnViewSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Press the card and move over it: it grows, leans toward the press and stretches the way it is "
             + "pulled. Drag the chip anywhere and let go: it comes back. Neither moves a state - "
-            + "`.interaction(.elasticPress())` and `.interaction(.drag(.both))` are the whole of it; the chip's "
+            + "`.interaction(.elasticPress())` and `.interaction(.drag(.all))` are the whole of it; the chip's "
             + "`.layoutBody` is the spring it comes back on. Throw the ticket up: past eighty points, or thrown "
             + "that far, it leaves the stack and is counted - and, removed by nobody, comes back.")
             .fontSize(12)

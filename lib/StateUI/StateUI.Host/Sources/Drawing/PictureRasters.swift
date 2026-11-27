@@ -9,31 +9,31 @@
 /// Design: docs/design/host/layout.md#a-picture
 @_spi(Host) public struct PictureRasters: Sendable, Equatable {
     /// The pixels of the drawing shown; nil before one landed.
-    public private(set) var shown: LayoutSize?
+    public private(set) var shown: Size?
 
     /// The pixels of the drawing on its way; nil while none is.
-    public private(set) var coming: LayoutSize?
+    public private(set) var coming: Size?
 
     /// Nothing drawn yet.
     public init() {}
 
     /// The pixels to draw for `wanted` (`PictureArithmetic.vectorPixels`), now on their way; nil where the drawing
     /// shown, or the one on its way, holds as many either way.
-    public mutating func asks(for wanted: LayoutSize) -> LayoutSize? {
+    public mutating func asks(for wanted: Size) -> Size? {
         if let held = coming ?? shown, wanted.width <= held.width, wanted.height <= held.height { return nil }
         coming = wanted
         return wanted
     }
 
     /// A drawing of `pixels` landed: whether it is the one on its way, which is shown from now on.
-    public mutating func landed(_ pixels: LayoutSize) -> Bool {
+    public mutating func landed(_ pixels: Size) -> Bool {
         guard coming == pixels else { return false }
         (shown, coming) = (pixels, nil)
         return true
     }
 
     /// The drawing of `pixels` on its way was not made: none is on its way, so the next asking draws again.
-    public mutating func lost(_ pixels: LayoutSize) {
+    public mutating func lost(_ pixels: Size) {
         if coming == pixels { coming = nil }
     }
 }

@@ -11,7 +11,7 @@
     /// and the words do not fill - what a control standing its picture at its edge adds to its padding. None where
     /// they fill the room, and none for a picture above or below the words, the two already in the middle together.
     public static func sideRoom(
-        _ room: Double, picture: Double, gap: Double, words: Double, position: IconPosition
+        _ room: Double, picture: Double, gap: Double, words: Double, position: IconSide
     ) -> Double {
         guard position == .start || position == .end else { return 0 }
         return max(0, (room - picture - gap - words) / 2)

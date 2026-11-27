@@ -13,7 +13,7 @@
 /// under a transform of its own: the layout's rectangle is at the destination at once, the presentation's follows
 /// what is drawn.
 /// Design: docs/design/host/runtime.md#two-rectangles
-public enum GeometryStage: Equatable, Sendable {
+public enum ViewFrameStage: Equatable, Sendable {
     /// Where the view's layout puts it: its destination, whether or not the view has come there, with no transform.
     case layout
 

@@ -43,7 +43,7 @@ final class WebItemCell: WebLayoutView, ItemHolder {
     }
 
     /// The room the cell took, read before the cells going with it changed anything.
-    private var measured: LayoutSize?
+    private var measured: Size?
 
     /// Reads the room the cell takes, which it keeps once it lets its entry go: read with every cell going in one
     /// frame before any lets go, no read waits for the browser to lay out another's change.
@@ -62,7 +62,7 @@ final class WebItemCell: WebLayoutView, ItemHolder {
     }
 
     /// The room the cell keeps while it holds nothing; nil for its entry's own.
-    private func keep(_ room: LayoutSize?) {
+    private func keep(_ room: Size?) {
         style(across ? "min-width" : "min-height", room.flatMap { WebCSS.pixels(across ? $0.width : $0.height) })
     }
 }

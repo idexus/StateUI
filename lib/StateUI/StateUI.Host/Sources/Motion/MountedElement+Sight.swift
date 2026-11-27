@@ -8,7 +8,7 @@
 extension MountedElement {
     /// The element's place and room in what shows its layout; its layout's where that cuts what it holds or the
     /// toolkit says no rectangle. Nil where no layout placed it.
-    func placeInWhatShowsIt() -> (place: Rect, room: LayoutSize)? {
+    func placeInWhatShowsIt() -> (place: Rect, room: Size)? {
         guard let placed = tree?.travelingLayouts.placed(mount), let room = placed.room else { return nil }
         guard let sight = layoutParent?.standingInWhatShowsIt() else { return (placed.place, room) }
 
@@ -19,13 +19,13 @@ extension MountedElement {
 
     /// This element's corner in the nearest view above that cuts what it holds, and that view's size; nil where
     /// this one cuts what it holds itself or the toolkit says no rectangle.
-    func standingInWhatShowsIt() -> (corner: Point, room: LayoutSize)? {
+    func standingInWhatShowsIt() -> (corner: Point, room: Size)? {
         guard !cutsWhatItHolds, let inner = native.frameNumbers(), inner.count >= 8 else { return nil }
 
         var above = parent
         while let view = above {
             if view.cutsWhatItHolds, let outer = view.native.frameNumbers(), outer.count >= 8 {
-                return (Point(x: inner[4] - outer[4], y: inner[5] - outer[5]), LayoutSize(width: outer[2], height: outer[3]))
+                return (Point(x: inner[4] - outer[4], y: inner[5] - outer[5]), Size(width: outer[2], height: outer[3]))
             }
             above = view.parent
         }

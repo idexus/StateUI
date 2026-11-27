@@ -137,7 +137,7 @@ import StateUIFoundation
 
     /// Two fingers over `element` at `phase`, a pinch and a rotation as one: since their last report they spread
     /// by `scale` and turned `degrees`; lifting, they go at `velocity` a second - the scale's logarithm across, the
-    /// degrees down. Each number they move goes by its own input, and let go they go on together.
+    /// degrees down. Each number they move goes by its own gesture, and let go they go on together.
     /// Design: docs/design/host/interaction.md#two-fingers
     public func fingers(
         _ phase: GesturePhase, scale: Double, degrees: Double, velocity: Point, on element: MountedElement
@@ -153,7 +153,7 @@ import StateUIFoundation
         for axis in axes {
             // How far the fingers moved the number, how fast in units a second, and how many of theirs a unit is.
             let (step, rate, per): (Double, Double, Double)
-            switch axis.value.input {
+            switch axis.value.gesture {
             case .magnification:
                 (step, rate, per) = (axis.sense * (scale > 0 ? log(scale) : 0), axis.sense * velocity.x, 100)
             case .rotation(let unit):
@@ -186,14 +186,14 @@ import StateUIFoundation
 
     // MARK: - The hold
 
-    /// The numbers of `element`'s program an input `moved` by answers for: none of a state an engine of the
+    /// The numbers of `element`'s program a gesture `moved` by answers for: none of a state an engine of the
     /// application's animates, which no hand moves - said once.
     /// Design: docs/design/host/interaction.md#a-state-an-engine-animates
-    private func axes(of element: MountedElement, where moved: (HostInteractionInput) -> Bool) -> [InteractionAxis] {
+    private func axes(of element: MountedElement, where moved: (HostInteractionGesture) -> Bool) -> [InteractionAxis] {
         guard let values = element.interaction?.values else { return [] }
 
         var axes: [InteractionAxis] = []
-        for value in values where moved(value.input) {
+        for value in values where moved(value.gesture) {
             guard !channels.engineAnimates(value.state) else {
                 Complaints.say("A hand moves no number of a state an engine animates: its interaction is refused.")
                 continue
@@ -264,7 +264,7 @@ import StateUIFoundation
         }
     }
 
-    /// How far the hand travels for one unit of `axis`'s number at `value`, in points: the input's points, the
+    /// How far the hand travels for one unit of `axis`'s number at `value`, in points: the gesture's points, the
     /// element's length along the hand's way, or as far as its layout's front view goes for a unit - a swipe's,
     /// as measured where it took the number. Nil where there is nothing to measure yet.
     /// Design: docs/design/host/interaction.md#the-unit
@@ -356,15 +356,15 @@ import StateUIFoundation
     }
 
     /// `element`'s program changed from `old`: a number its hand holds that the program moves no longer, or by
-    /// another input, is let go as a hand taken away - the others stay under the hand, whatever else of them changed.
+    /// another gesture, is let go as a hand taken away - the others stay under the hand, whatever else of them changed.
     /// Design: docs/design/host/interaction.md#a-program-described-again
     public func programChanged(on element: MountedElement, from old: HostInteraction?) {
         let moved = element.interaction?.values ?? []
         let gone = held.filter { lane, hold in
             guard hold.mount == element.mount else { return false }
 
-            let before = old?.values.first { $0.state == lane.state && $0.lane == lane.lane }?.input
-            return !moved.contains { $0.state == lane.state && $0.lane == lane.lane && $0.input == before }
+            let before = old?.values.first { $0.state == lane.state && $0.lane == lane.lane }?.gesture
+            return !moved.contains { $0.state == lane.state && $0.lane == lane.lane && $0.gesture == before }
         }.map(\.key)
         guard !gone.isEmpty else { return }
 

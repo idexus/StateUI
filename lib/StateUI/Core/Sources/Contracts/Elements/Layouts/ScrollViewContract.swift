@@ -20,7 +20,7 @@ public enum ScrollViewContract: ElementContract {
         "horizontalScrollIndicator", layer: .adaptive)
 
     /// Which ways it scrolls; down where it says none.
-    public static let axes = ElementProperty<Self, ScrollAxes>("axes", layer: .native)
+    public static let axes = ElementProperty<Self, Orientations>("axes", layer: .native)
 
     /// Where the scroller stands, in device units from the content's top-left
     /// corner: one point, so a diagonal scroll arrives on both axes together.

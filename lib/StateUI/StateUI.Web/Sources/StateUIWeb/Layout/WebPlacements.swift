@@ -76,7 +76,7 @@ final class WebPlacements {
         // each child's first place is the program's. Design: docs/design/host/layout.md#placed-from-the-first-pass
         let asking = layouts.filter { $0.placementInRoom != nil }
         for (layout, room) in zip(asking, WebRelay.places(asking.map { ($0.node, $0.node) })) {
-            guard let room, let run = layout.placementInRoom?(LayoutSize(width: room.width, height: room.height)),
+            guard let room, let run = layout.placementInRoom?(Size(width: room.width, height: room.height)),
                   !run.places.isEmpty
             else { continue }
             layout.setPlacement(run)

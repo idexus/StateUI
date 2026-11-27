@@ -128,11 +128,11 @@ final class FormattingTests: XCTestCase {
     }
 
     func testTheSystemsClockDecidesWhereTheFormatsAreTheSystems() {
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: "en-US", timeZone: "America/New_York", uses24HourClock: true,
             firstDayOfWeek: .sunday, isMetric: false, writingDirection: .leftToRight))
         defer {
-            HostBoundary.setLocaleInfo(HostLocaleInfo(
+            HostBoundary.setUserLocale(HostUserLocale(
                 language: nil, timeZone: nil, uses24HourClock: false, firstDayOfWeek: .sunday,
                 isMetric: true, writingDirection: .leftToRight))
         }

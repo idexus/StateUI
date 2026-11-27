@@ -100,7 +100,7 @@ numbers back as the types `ApplicationContract.currentTime` declares.
 | --- | --- | --- |
 | `.string` | text an author wrote | captions, placeholders, picture file names, path data, formats |
 | `.name` | a word from an open vocabulary | `Name`: font families, kept keys; a style key is resolved in the core |
-| `.enumeration` | a member's number, or a flag set's bits | every closed vocabulary, `FontAttributes`, `SwipeDirections`, `SafeAreaEdges` |
+| `.enumeration` | a member's number, or a flag set's bits | every closed vocabulary, `FontAttributes`, `ScreenDirections`, `SafeAreaEdges` |
 | `.number` | one number | `Double`, `Int`, a uniform `CornerRadius` |
 | `.bool` | true or false | `Bool` |
 | `.numbers` | a run of numbers in a stated order | `Insets`, `Rect`, `Point`, a list of points, `CalendarDate`, `ClockTime` |
@@ -149,7 +149,7 @@ writes them into one provider object each, and a view reads a provider with
        |
        |  HostBoundary.setDeviceInfo(...) and its kin, one per provider
        v
-  Device (info, display, battery, connectivity)  LocaleInfo  ApplicationSession (info, phase)
+  Device (info, display, battery, connectivity)  UserLocale  ApplicationSession (info, phase)
        |   each property a @State
        |
        v

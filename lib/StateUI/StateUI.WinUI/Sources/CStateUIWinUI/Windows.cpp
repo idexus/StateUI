@@ -509,28 +509,28 @@ extern "C" bool stateui_winui_window_background(StateUIObjectRef handle, uint32_
 }
 
 namespace stateui {
-    xaml::ElementTheme elementTheme(int32_t scheme) {
-        switch (scheme) {
-        case StateUIColorSchemeLight: return xaml::ElementTheme::Light;
-        case StateUIColorSchemeDark: return xaml::ElementTheme::Dark;
+    xaml::ElementTheme elementTheme(int32_t theme) {
+        switch (theme) {
+        case StateUIThemeLight: return xaml::ElementTheme::Light;
+        case StateUIThemeDark: return xaml::ElementTheme::Dark;
         default: return xaml::ElementTheme::Default;
         }
     }
 
-    int32_t colorScheme(xaml::ElementTheme theme) {
+    int32_t stateUITheme(xaml::ElementTheme theme) {
         switch (theme) {
-        case xaml::ElementTheme::Light: return StateUIColorSchemeLight;
-        case xaml::ElementTheme::Dark: return StateUIColorSchemeDark;
+        case xaml::ElementTheme::Light: return StateUIThemeLight;
+        case xaml::ElementTheme::Dark: return StateUIThemeDark;
         default: return 0;
         }
     }
 }
 
-extern "C" void stateui_winui_window_set_theme(StateUIObjectRef handle, int32_t scheme) {
+extern "C" void stateui_winui_window_set_theme(StateUIObjectRef handle, int32_t theme) {
     try {
         auto root = borrow<xaml::Window>(handle).Content().try_as<xaml::FrameworkElement>();
         if (!root) return;
-        root.RequestedTheme(elementTheme(scheme));
+        root.RequestedTheme(elementTheme(theme));
     } catch (...) {
         report("showing a window in a theme");
     }
@@ -539,10 +539,10 @@ extern "C" void stateui_winui_window_set_theme(StateUIObjectRef handle, int32_t 
 extern "C" int32_t stateui_winui_window_actual_theme(StateUIObjectRef handle) {
     try {
         auto root = borrow<xaml::Window>(handle).Content().try_as<xaml::FrameworkElement>();
-        return root && root.ActualTheme() == xaml::ElementTheme::Dark ? StateUIColorSchemeDark : StateUIColorSchemeLight;
+        return root && root.ActualTheme() == xaml::ElementTheme::Dark ? StateUIThemeDark : StateUIThemeLight;
     } catch (...) {
         report("reading a window's theme");
-        return StateUIColorSchemeLight;
+        return StateUIThemeLight;
     }
 }
 

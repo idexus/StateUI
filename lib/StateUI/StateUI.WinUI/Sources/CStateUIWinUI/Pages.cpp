@@ -505,7 +505,7 @@ extern "C" void stateui_winui_title_bar_caption_room(
 
 extern "C" int32_t stateui_winui_title_bar_theme(StateUIObjectRef handle) {
     try {
-        return colorScheme(borrow<controls::TitleBar>(handle).RequestedTheme());
+        return stateUITheme(borrow<controls::TitleBar>(handle).RequestedTheme());
     } catch (...) {
         report("reading a title bar's theme");
         return 0;

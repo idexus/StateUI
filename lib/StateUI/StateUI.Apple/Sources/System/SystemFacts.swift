@@ -13,12 +13,12 @@ import Network
 public enum SystemFacts {
     /// The user's locale as it stands: the language and region, the time zone, the clock, the week, the measures,
     /// the direction words read in, and the user's languages in order.
-    public static var locale: HostLocaleInfo {
+    public static var locale: HostUserLocale {
         let locale = Locale.current
         let hourCycle = locale.hourCycle
         let language = locale.identifier(.bcp47)
         let zone = TimeZone.current.identifier
-        return HostLocaleInfo(
+        return HostUserLocale(
             language: language.isEmpty ? nil : LanguageTag(language),
             timeZone: zone.isEmpty ? nil : TimeZoneName(zone),
             uses24HourClock: hourCycle == .zeroToTwentyThree || hourCycle == .oneToTwentyFour,

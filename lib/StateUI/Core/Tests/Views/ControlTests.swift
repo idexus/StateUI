@@ -362,7 +362,7 @@ final class ControlTests: XCTestCase {
                     [Placement(Rect(x: phase, y: 0, width: context.bounds.width / 2, height: context.bounds.height)), Placement(Rect(x: context.bounds.width / 2, y: 0, width: 10, height: 10))]
                 }
                 .interaction(
-                    .value(turn.projectedValue, input: .translation(.horizontal, unit: .points(90))).reversed(true).range(0...1).snaps(.every(1))
+                    .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(90))).reversed(true).range(0...1).snaps(.every(1))
                         .release(.projected(.eased(.milliseconds(400)))))
                 .following(chosen.projectedValue)
                 .shade {
@@ -384,10 +384,10 @@ final class ControlTests: XCTestCase {
                 }
                 .interaction(
                     .simultaneous([
-                        Interaction.value(dial.projectedValue.turn, input: .rotation(degreesPerUnit: 90)).range(0...1).snaps(.endpoints),
-                        Interaction.value(dial.projectedValue.size, input: .magnification).range(1...2).snaps(.endpoints),
-                        Interaction.value(dial.projectedValue.x, input: .translation(.horizontal, unit: .points(90))).reversed(true).range(0...1).snaps(.endpoints),
-                        Interaction.value(dial.projectedValue.y, input: .translation(.vertical, unit: .points(90))).reversed(true).range(0...1).snaps(.endpoints),
+                        Interaction.value(dial.projectedValue.turn, gesture: .rotation(degreesPerUnit: 90)).range(0...1).snaps(.endpoints),
+                        Interaction.value(dial.projectedValue.size, gesture: .magnification).range(1...2).snaps(.endpoints),
+                        Interaction.value(dial.projectedValue.x, gesture: .translation(.horizontal, unit: .points(90))).reversed(true).range(0...1).snaps(.endpoints),
+                        Interaction.value(dial.projectedValue.y, gesture: .translation(.vertical, unit: .points(90))).reversed(true).range(0...1).snaps(.endpoints),
                     ])
                         .release(.projected(.eased(.milliseconds(400)))))
                 .node.built),
@@ -928,12 +928,15 @@ final class ControlTests: XCTestCase {
     /// A member that makes its element anew takes no binding twin: a state the host carries past the tree never
     /// reaches the patch the element is made from, so later writes would change nothing on screen.
     func testNoRemakingMemberHasABindingTwin() throws {
-        let remaking = Set(LibraryContracts.remaking.map { $0.memberName })
+        // A key is its owner's: `Picker.kind` remakes a picker, and `Map.kind` is another key.
+        let remaking = Set(LibraryContracts.remaking.map(\.name))
+        let owners = Dictionary(uniqueKeysWithValues: LibraryContracts.all.map { (String(describing: $0), $0.name) })
         var twinned: [String] = []
 
         for (path, text) in try SourceTree.allSources() where path.contains("Views") {
-            for match in text.matches(of: /twin\(\w+Contract\.(\w+), by:/) where remaking.contains(String(match.1)) {
-                twinned.append("\(path): \(match.1)")
+            for match in text.matches(of: /twin\((\w+Contract)\.(\w+), by:/) {
+                let owner = try XCTUnwrap(owners[String(match.1)], "\(match.1) is no library contract")
+                if remaking.contains("\(owner).\(match.2)") { twinned.append("\(path): \(match.1).\(match.2)") }
             }
         }
 

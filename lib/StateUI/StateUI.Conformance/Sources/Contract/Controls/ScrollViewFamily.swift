@@ -248,7 +248,7 @@
             },
             MemberCases.holds(ScrollViewContract.verticalScrollIndicator, on: "ScrollView", .visible, then: .never),
             MemberCases.holds(ScrollViewContract.horizontalScrollIndicator, on: "ScrollView", .visible, then: .never,
-                          with: [Write(ScrollViewContract.axes, ScrollAxes.horizontal)]),
+                          with: [Write(ScrollViewContract.axes, Orientations.horizontal)]),
         ]
     }
 }

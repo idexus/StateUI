@@ -160,8 +160,8 @@ final class UIKitWindowController {
     private func askSize(of sheet: MountedElement) {
         guard let controller = sheet.uiKit.controller, let bounds = window?.bounds.size else { return }
         let room = SheetRoom(
-            least: Self.leastSheet, standard: LayoutSize(width: 0, height: 0),
-            most: LayoutSize(width: Double(bounds.width) - 64, height: Double(bounds.height) - 64))
+            least: Self.leastSheet, standard: Size(width: 0, height: 0),
+            most: Size(width: Double(bounds.width) - 64, height: Double(bounds.height) - 64))
         let size = SheetSizeArithmetic.asks(sheet)
             ? SheetSizeArithmetic.size(of: sheet, in: room) { sheet.uiKit.layoutItem?.size(offered: $0) ?? room.least }
             : room.standard
@@ -170,7 +170,7 @@ final class UIKitWindowController {
     }
 
     /// The least a sheet stands at on a wide screen.
-    private static let leastSheet = LayoutSize(width: 320, height: 180)
+    private static let leastSheet = Size(width: 320, height: 180)
 
     /// The element under `element` holding the keyboard: the deepest whose view holds the first responder.
     private static func keyboardHolder(under element: MountedElement) -> MountedElement? {

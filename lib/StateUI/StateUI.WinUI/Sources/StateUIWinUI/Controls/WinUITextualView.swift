@@ -29,13 +29,13 @@ class WinUITextualView: WinUIView {
     }
 
     /// The words' natural size, as WinUI last measured them at no width; nil once anything they stand in changed.
-    private var natural: LayoutSize?
+    private var natural: Size?
 
     /// A line that never wraps keeps its natural size; wrapped words take the room offered, and keep their natural
     /// size - the layout's own measure at no width - in a room at least that wide, WinUI not asked again there
     /// (`MeasurementCache.holds`).
     /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         guard breaks.wraps, let width else {
             let size = super.measure(width: nil, height: height)
             natural = size

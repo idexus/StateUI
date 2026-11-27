@@ -8,7 +8,7 @@
 ///         case polish = "pl"
 ///     }
 ///
-///     enum AppCatalog: LocalizationCatalog {
+///     enum AppCatalog: LanguageCatalog {
 ///         static let defaultLanguage = AppLanguage.english
 ///     }
 ///
@@ -16,7 +16,7 @@
 /// (`LocalizedResources`), beside the views that show them.
 ///
 /// Design: docs/design/types/localization.md#a-catalog-and-its-parts
-public protocol LocalizationCatalog {
+public protocol LanguageCatalog {
     /// The application's languages: an enum whose raw values are language tags.
     associatedtype CatalogLanguage: RawRepresentable<LanguageTag>, CaseIterable, Hashable, Sendable
 

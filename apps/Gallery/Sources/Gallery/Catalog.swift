@@ -467,7 +467,7 @@ final class Catalog {
                 Sample(EnvironmentSample()),
                 Sample(DeviceInfoSample()),
                 Sample(DeviceDisplaySample()),
-                Sample(LocaleInfoSample()),
+                Sample(UserLocaleSample()),
                 Sample(LocalizationSample()),
                 Sample(ConnectivitySample()),
                 Sample(HTTPRequestSample()),

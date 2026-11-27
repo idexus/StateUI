@@ -17,7 +17,7 @@ extension SampleKeys where Target: ScrollViewProperties & VisualElement {
 
 /// The key of a layout placed by parameters: the parameters themselves, in
 /// their own type, as the layout shows them.
-extension SampleKeys where Target: ParameterLayout & VisualElement {
+extension SampleKeys where Target: ParameterizedLayout & VisualElement {
     /// The parameters the layout places its views by.
     public var parameters: SampleKey<Target.Parameters> {
         SampleKey(MotionLayoutContract.parameters) { numbers in

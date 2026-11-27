@@ -13,11 +13,13 @@ final class InteractionAxisTests: XCTestCase {
     /// A number moved a point a unit by a hand across.
     private func axis(
         low: Double = -.infinity, high: Double = .infinity, snaps: HostInteractionSnaps? = nil,
-        periodic: Bool = false, input: HostInteractionInput = .translation(.horizontal, unit: .points(1), swipes: false),
+        periodic: Bool = false,
+        gesture: HostInteractionGesture = .translation(.horizontal, unit: .points(1), swipes: false),
         release: InteractionRelease = .projected(.eased(.milliseconds(400)))
     ) -> InteractionAxis {
         InteractionAxis(HostInteractionValue(
-            state: 1, lane: 0, input: input, low: low, high: high, snaps: snaps, periodic: periodic, release: release))
+            state: 1, lane: 0, gesture: gesture, low: low, high: high, snaps: snaps, periodic: periodic,
+            release: release))
     }
 
     /// EVERY MULTIPLE OF A STEP IS WORKED OUT, never listed: with no range the number rests on the multiple
@@ -63,7 +65,7 @@ final class InteractionAxisTests: XCTestCase {
 
     /// A MAGNIFICATION IS WORKED ON BY ITS LOGARITHM: of 1 and 4, 2 is as near either, and 2.1 nearer 4.
     func testAMagnificationIsNearestByItsLogarithm() {
-        let zoom = axis(low: 1, high: 4, snaps: .at([1, 4]), input: .magnification)
+        let zoom = axis(low: 1, high: 4, snaps: .at([1, 4]), gesture: .magnification)
 
         XCTAssertEqual(zoom.resting(at: 1.9), 1)
         XCTAssertEqual(zoom.resting(at: 2.1), 4)
@@ -74,7 +76,7 @@ final class InteractionAxisTests: XCTestCase {
     func testASwipeReachesOneSnapEitherSide() {
         let pages = axis(
             low: 0, high: 4, snaps: .at([0, 1, 2, 3, 4]),
-            input: .translation(.horizontal, unit: .points(1), swipes: true))
+            gesture: .translation(.horizontal, unit: .points(1), swipes: true))
 
         XCTAssertEqual(pages.reach(about: 2), 1...3)
         XCTAssertEqual(pages.reach(about: 0), 0...1, "held to the end")

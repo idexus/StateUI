@@ -22,7 +22,7 @@ enum HandLayouts {
                     (0..<3).map { Placement(Rect(x: (Double($0) - at) * 50 + 40, y: 0, width: 20, height: 20)) }
                 }
                 .interaction(
-                    .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...5).snaps(.every(1))
+                    .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...5).snaps(.every(1))
                         .release(.projected(.eased(.milliseconds(400)))))
                 .mirrorsRightToLeft(mirrored)
                 .width(100).height(40)
@@ -67,8 +67,8 @@ enum HandLayouts {
                 }
                 .interaction(
                     .simultaneous([
-                        Interaction.value(square.projectedValue.x, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1)),
-                        Interaction.value(square.projectedValue.y, input: .translation(.vertical, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1)),
+                        Interaction.value(square.projectedValue.x, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1)),
+                        Interaction.value(square.projectedValue.y, gesture: .translation(.vertical, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1)),
                     ])
                         .release(.projected(.eased(.milliseconds(400)))))
                 .width(200).height(160)
@@ -82,11 +82,11 @@ enum HandLayouts {
         return try s.element(ofType: .motionLayout)
     }
 
-    /// A layout of three views two fingers move as `input` says, resting on 0.5, 1 and 2 - room for two fingers on
+    /// A layout of three views two fingers move as `gesture` says, resting on 0.5, 1 and 2 - room for two fingers on
     /// every screen - its run on `clock`: the layout's element, once the room is told.
     @MainActor
     static func fingers(
-        _ s: CaseHarness, clock: DriverClock, phase: State<Double>, input: InteractionInput
+        _ s: CaseHarness, clock: DriverClock, phase: State<Double>, gesture: InteractionGesture
     ) throws -> MountedElement {
         s.start(clock: clock) {
             VStack {
@@ -97,7 +97,7 @@ enum HandLayouts {
                     (0..<3).map { Placement(Rect(x: Double($0) * 80 + 20, y: 60, width: 40 * at, height: 40)) }
                 }
                 .interaction(
-                    .value(phase.projectedValue, input: input).range(0.5...2).snaps([1])
+                    .value(phase.projectedValue, gesture: gesture).range(0.5...2).snaps([1])
                         .release(.projected(.eased(.milliseconds(400)))))
                 .width(300).height(240)
             }

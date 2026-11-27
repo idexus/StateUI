@@ -83,7 +83,7 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
     /// GTK's entry, at least twenty digits and its placeholder wide in its font, with what the entry draws around
     /// its words (`FieldWidthArithmetic`); no wider than offered nor narrower than GTK's least.
     /// Design: docs/design/host/layout.md#a-fields-own-width
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         let measured = super.measure(width: nil, height: height)
         var (least, natural): (Int32, Int32) = (0, 0)
         gtk_widget_measure(widget, GTK_ORIENTATION_HORIZONTAL, -1, &least, &natural, nil, nil)
@@ -99,7 +99,7 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
         let wide = FieldWidthArithmetic.width(own: Double(natural), measured: leastWords,
             chrome: Double(natural - wordsNatural))
         let across = width.map { max(Double(least), min(wide, $0.rounded(.down))) } ?? wide
-        return LayoutSize(width: across, height: measured.height)
+        return Size(width: across, height: measured.height)
     }
 
     /// The most characters the words take. GTK's own bound counts code points, so the host cuts what goes in.

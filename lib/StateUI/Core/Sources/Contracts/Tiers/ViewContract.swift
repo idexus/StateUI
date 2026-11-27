@@ -47,7 +47,7 @@ public enum ViewContract: Tier {
 
     /// The user threw the view away and it has left the room that holds it: the way it went, and how fast the
     /// hand let it go, in points a second.
-    public static let dismissed = ElementEvent<Self, (SwipeDirection, Point)>("dismissed", layer: .stateUI)
+    public static let dismissed = ElementEvent<Self, (ScreenDirection, Point)>("dismissed", layer: .stateUI)
 
     /// The hand took the view by its own drag - `true` - or let it go: lifted, taken away, thrown, or the drag
     /// gone from the view - `false`. What `ControlState.dragging` follows.
@@ -144,7 +144,7 @@ public enum ViewContract: Tier {
     public static let pointerReleased = ElementEvent<Self, Point?>("pointerReleased", layer: .native)
 
     /// Which ways a swipe on the view is listened for.
-    public static let swipeDirections = ElementProperty<Self, SwipeDirections>(
+    public static let swipeDirections = ElementProperty<Self, ScreenDirections>(
         "swipeDirections", layer: .structure, cleared: false)
 
     /// How far a swipe must travel to count, in device units.
@@ -152,7 +152,7 @@ public enum ViewContract: Tier {
         "swipeThreshold", layer: .structure, travels: false, cleared: false)
 
     /// The view was swiped, the one dominant direction it went.
-    public static let swiped = ElementEvent<Self, SwipeDirection>("swiped", layer: .native)
+    public static let swiped = ElementEvent<Self, ScreenDirection>("swiped", layer: .native)
 
     /// How many taps in a row a tap on the view takes.
     public static let tapCount = ElementProperty<Self, Int>(

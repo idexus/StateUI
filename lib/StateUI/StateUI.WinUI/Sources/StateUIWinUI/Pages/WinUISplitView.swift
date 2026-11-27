@@ -34,8 +34,8 @@ final class WinUISplitView: WinUILayoutView {
     private(set) weak var detailRow: WinUIView?
 
     /// The size WinUI's split view was last arranged at, which it is measured at too; and what it last asked.
-    private var arranged: LayoutSize?
-    private var asked = LayoutSize.zero
+    private var arranged: Size?
+    private var asked = Size.zero
     private var adaptation = SidebarAdaptation()
 
     /// The materials the split view says for its sidebar beside the detail and over it.
@@ -118,20 +118,20 @@ final class WinUISplitView: WinUILayoutView {
     }
 
     /// What WinUI's split view asked, never its pages' own sizes: WinUI measures them in the room it gives them.
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         asked
     }
 
     /// Measures WinUI's split view at the size it was last arranged at, the one its pages are laid out in.
     /// Design: docs/design/platforms/winui/pages.md#a-native-arrangement
-    override func measure(width: Double, height: Double) -> LayoutSize {
-        let size = arranged ?? LayoutSize(width: width.isFinite ? width : 0, height: height.isFinite ? height : 0)
+    override func measure(width: Double, height: Double) -> Size {
+        let size = arranged ?? Size(width: width.isFinite ? width : 0, height: height.isFinite ? height : 0)
         asked = sidebar.measure(width: size.width, height: size.height)
         return super.measure(width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {
-        let size = LayoutSize(width: bounds.width, height: bounds.height)
+        let size = Size(width: bounds.width, height: bounds.height)
         if size != arranged {
             if let arranged, arranged.height != size.height { sidebar.measurePaneAgain() }
             arranged = size

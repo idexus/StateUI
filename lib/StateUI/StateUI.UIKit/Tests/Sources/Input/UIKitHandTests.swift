@@ -68,7 +68,7 @@ final class UIKitHandTests: XCTestCase {
                     .fill(.red)
                     .width(40)
                     .height(40)
-                    .interaction(.drag(.both))
+                    .interaction(.drag(.all))
             }
         }
         defer { host.finish() }
@@ -94,12 +94,12 @@ final class UIKitHandTests: XCTestCase {
             MotionLayout([0, 1, 2], parameters: turn.projectedValue) { _ in
                 Rectangle()
                     .fill(.red)
-                    .interaction(.drag(.both, begins: .longPress))
+                    .interaction(.drag(.all, begins: .longPress))
             } placements: { _, at in
                 (0..<3).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 80, height: 80)) }
             }
             .interaction(
-                .value(turn.projectedValue, input: .translation(.horizontal, unit: .frontItem))
+                .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem))
                     .reversed(true).range(0...2).snaps(.every(1)))
             .onItemDragged { told.items.append($0.id) }
             .width(300)
@@ -130,12 +130,12 @@ final class UIKitHandTests: XCTestCase {
             MotionLayout([0, 1, 2], parameters: turn.projectedValue) { _ in
                 Rectangle()
                     .fill(.red)
-                    .interaction(.drag(.both, begins: .longPress))
+                    .interaction(.drag(.all, begins: .longPress))
             } placements: { _, at in
                 (0..<3).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 80, height: 80)) }
             }
             .interaction(
-                .value(turn.projectedValue, input: .translation(.horizontal, unit: .frontItem))
+                .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem))
                     .reversed(true).range(0...2).snaps(.every(1)))
             .onItemDragged { told.items.append($0.id) }
             .width(300)

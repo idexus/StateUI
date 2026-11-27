@@ -31,7 +31,7 @@ public final class ApplicationSession {
     @State private var _phase: SessionPhase = .active
 
     /// What the application is, as the host describes it: its name, identifier, version and build, and the theme
-    /// in force - the one `application.colorScheme` holds, else the one the system asks for - updated live.
+    /// in force - the one `application.theme` holds, else the one the system asks for - updated live.
     public let info = ApplicationInfo()
 
     /// The sessions of the scenes standing right now, in the order they
@@ -44,15 +44,15 @@ public final class ApplicationSession {
     /// The theme the application shows in: nil - the default - follows the
     /// user's setting, `.light` and `.dark` hold it whatever the system asks.
     ///
-    ///     application.colorScheme = .dark
-    ///     Picker([nil, .light, .dark], selection: application.$colorScheme) { $0.map { "\($0)" } ?? "As the system" }
+    ///     application.theme = .dark
+    ///     Picker([nil, .light, .dark], selection: application.$theme) { $0.map { "\($0)" } ?? "As the system" }
     ///
     /// The host shows every window in it, natively, and reports the theme in
-    /// force as `info.colorScheme`, which color pairs resolve against.
-    @State public var colorScheme: ColorScheme? = nil
+    /// force as `info.theme`, which color pairs resolve against.
+    @State public var theme: Theme? = nil
 
     /// The theme last handed to the host.
-    private var sentColorScheme: ColorScheme?
+    private var sentTheme: Theme?
 
     /// The application's own accent, which its controls and `Color.accent`
     /// take where the user chooses none for the system - the Web, iOS and
@@ -107,10 +107,10 @@ public final class ApplicationSession {
     public init() {
         // Whoever writes them - the application, a control the binding is handed to - the host is told.
         // Design: docs/design/core/state.md#bindings
-        _colorScheme.storage.keep = { [weak self] scheme in
-            guard let self, scheme != self.sentColorScheme else { return }
-            self.sentColorScheme = scheme
-            tellAct(ApplicationContract.useColorScheme, scheme)
+        _theme.storage.keep = { [weak self] theme in
+            guard let self, theme != self.sentTheme else { return }
+            self.sentTheme = theme
+            tellAct(ApplicationContract.useColorScheme, theme)
         }
         _accentColor.storage.keep = { [weak self] accent in
             guard let self, accent != self.sentAccentColor else { return }
@@ -189,7 +189,7 @@ public final class ApplicationSession {
     /// where the platform stands: a host told otherwise is told so.
     /// Design: docs/design/core/render.md#a-new-application
     func takeBackRequests() {
-        colorScheme = nil
+        theme = nil
         accentColor = nil
     }
 }

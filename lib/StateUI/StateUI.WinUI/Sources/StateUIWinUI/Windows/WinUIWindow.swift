@@ -111,7 +111,7 @@ final class WinUIWindow {
     }
 
     /// Shows the window in `theme`, the system's for nil.
-    func useTheme(_ theme: ColorScheme?) {
+    func useTheme(_ theme: Theme?) {
         // The relay takes the theme's number, 0 for the system's.
         stateui_winui_window_set_theme(handle, theme?.rawValue ?? 0)
     }

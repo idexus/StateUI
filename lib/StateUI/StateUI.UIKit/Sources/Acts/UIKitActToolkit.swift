@@ -86,7 +86,7 @@ final class UIKitActToolkit: ActToolkit {
     }
 
     /// Shows every window in `theme`: each window's own style, unspecified for the system's.
-    func useColorScheme(_ theme: ColorScheme?) {
+    func useColorScheme(_ theme: Theme?) {
         for (_, controller) in renderer.roster.windows {
             controller.window?.overrideUserInterfaceStyle = Self.style(theme)
         }
@@ -105,7 +105,7 @@ final class UIKitActToolkit: ActToolkit {
     }
 
     /// UIKit's style for `theme`.
-    static func style(_ theme: ColorScheme?) -> UIUserInterfaceStyle {
+    static func style(_ theme: Theme?) -> UIUserInterfaceStyle {
         switch theme {
         case .light?: .light
         case .dark?: .dark
@@ -164,7 +164,7 @@ final class UIKitActToolkit: ActToolkit {
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
+                anchor: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
             core.reply(call, [])
             return true
         }

@@ -159,7 +159,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
         // GRAB, THROW, GRAB AGAIN: the hand turns the deck, and a throw is
         // carried on and settles on a card. As a grid, the hand has nothing to turn.
         .interaction(grid ? nil :
-            .value($turn, input: .translation(.horizontal, unit: .frontItem))
+            .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
                 .reversed(true)
                 .range(0...Double(max(count - 1, 0)))
                 .snaps(.every(1))
@@ -337,7 +337,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
             // LIFTED WHILE THE HAND HOLDS IT: the card's own state.
             .controlState(.dragging) { $0.scale(1.1) }
             // THE HAND TAKES THE CARD ITSELF once a press has stood still on it.
-            .interaction(.drag(.both, begins: .longPress))
+            .interaction(.drag(.all, begins: .longPress))
             .onTapped { try open() }
             .accessibilityIdentifier("board.card.\(card.name)")
         }

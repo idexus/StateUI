@@ -426,11 +426,11 @@ final class PagesTests: XCTestCase {
             ]),
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
-        let english = try XCTUnwrap(HostLocaleInfo(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
-        let polish = try XCTUnwrap(HostLocaleInfo(words: ["pl-PL", "Europe/Warsaw", "1", "1", "1", "0"]))
-        defer { runtime.core.setLocaleInfo(english) }
+        let english = try XCTUnwrap(HostUserLocale(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
+        let polish = try XCTUnwrap(HostUserLocale(words: ["pl-PL", "Europe/Warsaw", "1", "1", "1", "0"]))
+        defer { runtime.core.setUserLocale(english) }
 
-        runtime.core.setLocaleInfo(polish)
+        runtime.core.setUserLocale(polish)
         let chrome = WindowChrome(window: root, arrangement: root.first(id: .named("stack")))
 
         XCTAssertEqual(chrome.back?.1, "Wstecz")

@@ -19,7 +19,7 @@ A page has no session: what it is, the view it shows says by modifier
 ([What a view says of its page](../views/pages.md#what-a-view-says-of-its-page)).
 
 Every value a session holds is a `@State` - `info` is the provider itself,
-and `scenes`, `windows` and `colorScheme` are worked out from what is held -
+and `scenes`, `windows` and `theme` are worked out from what is held -
 so a view that reads one builds again when it is written, and what a session
 is told stands until it is told otherwise.
 An optional property is nil until written, which leaves the host's own

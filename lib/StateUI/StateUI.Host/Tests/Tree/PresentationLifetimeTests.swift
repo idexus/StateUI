@@ -59,7 +59,7 @@ final class PresentationLifetimeTests: XCTestCase {
     func testAViewDeactivatedHearsAndReportsNothing() throws {
         let runtime = HostRuntime.still()
         let (link, _) = mounted(runtime)
-        let size = LayoutSize(width: 80, height: 20)
+        let size = Size(width: 80, height: 20)
 
         link.deactivate()
 

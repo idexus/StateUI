@@ -421,10 +421,10 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
 
         // The hand carries the card in front, however big the room draws it; a deck is swiped a card at a time.
         if swipes {
-            let input: InteractionInput = shape == .deck
+            let gesture: InteractionGesture = shape == .deck
                 ? .swipe(.horizontal, unit: .frontItem) : .translation(.horizontal, unit: .frontItem)
             layout = layout.interaction(
-                .value(turns.projectedValue, input: input)
+                .value(turns.projectedValue, gesture: gesture)
                     .reversed(true)
                     .range(cards)
                     .snaps(.every(1))

@@ -18,7 +18,7 @@ enum TestLanguage: LanguageTag, CaseIterable {
     case polish = "pl"
 }
 
-enum TestCatalog: LocalizationCatalog {
+enum TestCatalog: LanguageCatalog {
     static let defaultLanguage = TestLanguage.english
 }
 
@@ -57,7 +57,7 @@ enum Serbian: LanguageTag, CaseIterable {
     case latin = "sr-Latn"
 }
 
-enum SerbianCatalog: LocalizationCatalog {
+enum SerbianCatalog: LanguageCatalog {
     static let defaultLanguage = Serbian.cyrillic
 }
 
@@ -112,7 +112,7 @@ final class LocalizationTests: XCTestCase {
     }
 
     override func tearDown() async throws {
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: nil, timeZone: nil, uses24HourClock: false, firstDayOfWeek: .sunday,
             isMetric: true, writingDirection: .leftToRight))
         Renderer.shared.clearInvalidation()
@@ -122,7 +122,7 @@ final class LocalizationTests: XCTestCase {
 
     private func system(_ name: String, languages: [String] = []) {
         let tag = LanguageTag(name)
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: tag, timeZone: "Europe/Warsaw",
             uses24HourClock: true, firstDayOfWeek: .monday, isMetric: true, writingDirection: .leftToRight,
             languages: languages.map { LanguageTag($0) }))

@@ -63,7 +63,7 @@ final class TransitionTests: XCTestCase {
     /// where nobody said a room.
     func testAnEffectOutOfTheRoomMovesTheWholeViewPastItsEdge() {
         let place = Rect(x: 20, y: 30, width: 100, height: 40)
-        let room = LayoutSize(width: 300, height: 200)
+        let room = Size(width: 300, height: 200)
         XCTAssertEqual(TransitionEffect.outside(.left).host.move(of: place, in: room), Point(x: -120, y: 0))
         XCTAssertEqual(TransitionEffect.outside(.right).host.move(of: place, in: room), Point(x: 280, y: 0))
         XCTAssertEqual(TransitionEffect.outside(.up).host.move(of: place, in: room), Point(x: 0, y: -70))

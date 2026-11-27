@@ -634,7 +634,8 @@ extension ControlDictionary {
                 }
             }
             .interaction(
-                .value($turn, input: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).snaps(.every(1))
+                .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
+                    .reversed(true).range(0...2).snaps(.every(1))
                     .release(.projected(.eased(.milliseconds(400)))))
             .height(160)
             """#),
@@ -792,7 +793,7 @@ extension ControlDictionary {
                 case polish = "pl"
             }
 
-            enum Catalog: LocalizationCatalog {
+            enum Catalog: LanguageCatalog {
                 static let defaultLanguage = Language.english
             }
 

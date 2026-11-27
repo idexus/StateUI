@@ -22,8 +22,8 @@ enum WebEnvironment {
     /// Tells `core` what may change while the page is open: the appearance, dark or light, its accent, the locale,
     /// and less motion and more contrast - a page is told of no screen reader and no scale of the system's words.
     static func reportChanging(to core: CoreLink) {
-        if let locale = locale(WebRelay.localeWords) { core.setLocaleInfo(locale) }
-        core.setColorScheme(WebRelay.prefersDark ? .dark : .light)
+        if let locale = locale(WebRelay.localeWords) { core.setUserLocale(locale) }
+        core.setTheme(WebRelay.prefersDark ? .dark : .light)
         core.setAccentColor(Color(argb: WebRelay.accentColor))
         core.setAccessibilityInfo(HostAccessibilityInfo(
             reducesMotion: WebRelay.reducesMotion, prefersHigherContrast: WebRelay.prefersMoreContrast,
@@ -45,12 +45,12 @@ enum WebEnvironment {
     /// from 0, the week's first day where the browser knows it, metric measures but in the three countries of none,
     /// and the writing's direction; nil for words that say no language.
     /// Design: docs/design/platforms/web/runtime.md#the-environment
-    nonisolated static func locale(_ words: [String]) -> HostLocaleInfo? {
+    nonisolated static func locale(_ words: [String]) -> HostUserLocale? {
         guard words.count >= 6, !words[0].isEmpty else { return nil }
         let filled = words[1].split(separator: "-").map(String.init)
         let region = filled.dropFirst().first { $0.count == 2 && $0 == $0.uppercased() } ?? ""
         let firstDay = Int32(words[4]).map { Weekday(rawValue: $0 % 7) ?? .sunday } ?? .sunday
-        return HostLocaleInfo(
+        return HostUserLocale(
             language: LanguageTag(words[0]), timeZone: words[2].isEmpty ? nil : TimeZoneName(words[2]),
             uses24HourClock: words[3] == "h23" || words[3] == "h24", firstDayOfWeek: firstDay,
             isMetric: !["US", "LR", "MM"].contains(region),

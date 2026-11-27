@@ -290,7 +290,7 @@ final class GTKGesturesTests: XCTestCase {
                         .fill(.red)
                         .width(100)
                         .height(40)
-                        .interaction(.drag(.both))
+                        .interaction(.drag(.all))
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
@@ -323,7 +323,7 @@ final class GTKGesturesTests: XCTestCase {
                         .fill(.red)
                         .width(100)
                         .height(40)
-                        .interaction(.drag(.both))
+                        .interaction(.drag(.all))
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

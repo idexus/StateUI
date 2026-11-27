@@ -35,15 +35,15 @@ final class LayoutPinchTests: XCTestCase {
     /// twice its size.
     private func tree(_ dial: State<Dial>, _ handed: Handed, itemDrag: Bool = false) -> Node {
         let layout = MotionLayout([0, 1, 2, 3], parameters: dial.projectedValue) {
-            Text("\($0)").interaction(itemDrag ? .drag(.both, begins: .longPress) : nil)
+            Text("\($0)").interaction(itemDrag ? .drag(.all, begins: .longPress) : nil)
         } placements: { _, dial in
             handed.dials.append(dial)
             return (0..<4).map { _ in Placement(Rect(x: 0, y: 0, width: 40, height: 40)) }
         }
         .interaction(
             .simultaneous([
-                Interaction.value(dial.projectedValue.zoom, input: .magnification).range(0.5...2).snaps([1]),
-                Interaction.value(dial.projectedValue.turn, input: .rotation(degreesPerUnit: 90)).range(0...4).snaps(.every(1)).periodic(true),
+                Interaction.value(dial.projectedValue.zoom, gesture: .magnification).range(0.5...2).snaps([1]),
+                Interaction.value(dial.projectedValue.turn, gesture: .rotation(degreesPerUnit: 90)).range(0...4).snaps(.every(1)).periodic(true),
             ])
                 .release(.projected(.eased(.milliseconds(400)))))
         return layout.motionLaw(.eased(.milliseconds(160), curve: .linear), for: dial.projectedValue).node

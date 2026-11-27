@@ -97,8 +97,8 @@ final class AppKitImageView: AppKitPanelView, AppKitPictureResolving {
         case .fill:
             let size = image?.size ?? .zero
             imageView.frame = NSRect(placed: PictureArithmetic.place(
-                LayoutSize(width: Double(size.width), height: Double(size.height)),
-                in: LayoutSize(width: Double(bounds.width), height: Double(bounds.height)), aspect: .fill))
+                Size(width: Double(size.width), height: Double(size.height)),
+                in: Size(width: Double(bounds.width), height: Double(bounds.height)), aspect: .fill))
             imageView.imageScaling = .scaleAxesIndependently
         case .stretch:
             imageView.imageScaling = .scaleAxesIndependently
@@ -123,8 +123,8 @@ final class AppKitImageView: AppKitPanelView, AppKitPictureResolving {
         let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
         let room = imageView.frame.size
         let wanted = PictureArithmetic.vectorPixels(
-            LayoutSize(width: Double(image.size.width), height: Double(image.size.height)),
-            in: LayoutSize(width: Double(room.width), height: Double(room.height)), aspect: aspect, scale: Double(scale))
+            Size(width: Double(image.size.width), height: Double(image.size.height)),
+            in: Size(width: Double(room.width), height: Double(room.height)), aspect: aspect, scale: Double(scale))
         guard wanted.width >= 1, wanted.height >= 1, let pixels = rasters.asks(for: wanted) else { return }
 
         let size = NSSize(width: pixels.width / Double(scale), height: pixels.height / Double(scale))
@@ -137,7 +137,7 @@ final class AppKitImageView: AppKitPanelView, AppKitPictureResolving {
     }
 
     /// The pixels made for `image`, shown where they are still the ones on their way.
-    private func take(_ made: NSImage?, of image: NSImage?, pixels: LayoutSize) {
+    private func take(_ made: NSImage?, of image: NSImage?, pixels: Size) {
         guard image === self.image else { return }
         guard let made else { return rasters.lost(pixels) }
         guard rasters.landed(pixels) else { return }
@@ -145,7 +145,7 @@ final class AppKitImageView: AppKitPanelView, AppKitPictureResolving {
     }
 
     /// `image` drawn into `pixels` across and down, standing `size` big - on any thread.
-    nonisolated private static func pixels(of image: NSImage?, size: NSSize, pixels: LayoutSize) -> NSImage? {
+    nonisolated private static func pixels(of image: NSImage?, size: NSSize, pixels: Size) -> NSImage? {
         guard let image else { return nil }
         guard let bitmap = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: Int(pixels.width), pixelsHigh: Int(pixels.height),

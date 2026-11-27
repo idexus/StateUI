@@ -23,7 +23,7 @@ extension ButtonProperties {
     ///         .icon("nav_surprise.png")
     ///         .iconPosition(.start)
     ///         .iconSpacing(8)
-    public func iconPosition(_ value: IconPosition) -> Modified {
+    public func iconPosition(_ value: IconSide) -> Modified {
         setValue(ButtonContract.iconPosition, value)
     }
 
@@ -85,7 +85,7 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
 }
 
 /// Which side of a button's caption its picture is on.
-public enum IconPosition: Int32, Sendable, HostRepresentable {
+public enum IconSide: Int32, Sendable, HostRepresentable {
     /// Before the words, on the side a line starts from - the default.
     case start = 0
 
@@ -99,12 +99,12 @@ public enum IconPosition: Int32, Sendable, HostRepresentable {
     case bottom = 3
 }
 
-extension IconPosition: StateChoice {}
+extension IconSide: StateChoice {}
 
 extension Button {
     /// `iconPosition` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
-    public func iconPosition(_ state: Binding<IconPosition>) -> Modified {
+    public func iconPosition(_ state: Binding<IconSide>) -> Modified {
         twin(ButtonContract.iconPosition, by: state)
     }
 

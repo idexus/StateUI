@@ -18,7 +18,7 @@ final class WinUIImageView: WinUIView {
     private var aspect = ContentMode.fit
 
     /// The size an SVG declares, in DIPs; nil for a bitmap, whose size WinUI knows once it has read it.
-    private var declared: LayoutSize?
+    private var declared: Size?
 
     /// The drawings of an SVG by their DIPs: the one shown and the one on its way.
     private var rasters = PictureRasters()
@@ -38,7 +38,7 @@ final class WinUIImageView: WinUIView {
             stateui_winui_image_set(handle, names, Int32(lines.count), aspect.rawValue, &size)
         }
         if !found { WinUIRuntime.log.error("no picture \(picture?.identity ?? "") among the application's pictures") }
-        declared = size[0] > 0 && size[1] > 0 ? LayoutSize(width: size[0], height: size[1]) : nil
+        declared = size[0] > 0 && size[1] > 0 ? Size(width: size[0], height: size[1]) : nil
         rasters = PictureRasters()
         if let placed { draw(in: placed) }
         placingLayout?.invalidateMeasurements()
@@ -47,12 +47,12 @@ final class WinUIImageView: WinUIView {
     /// The picture's own size, whatever the room offered: an SVG's declared, a bitmap's once read. WinUI is asked
     /// for no room, so the picture is drawn in the place its layout gives it.
     /// Design: docs/design/platforms/winui/controls.md#pictures
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         _ = super.measure(width: 0, height: 0)
         if let declared { return declared }
         var size = [0.0, 0.0]
         stateui_winui_image_size(handle, &size)
-        return LayoutSize(width: size[0], height: size[1])
+        return Size(width: size[0], height: size[1])
     }
 
     override func layout(_ place: Rect) {
@@ -69,14 +69,14 @@ final class WinUIImageView: WinUIView {
         guard let declared, room.width > 0, room.height > 0 else { return }
 
         let wanted = PictureArithmetic.vectorPixels(
-            declared, in: LayoutSize(width: room.width, height: room.height), aspect: aspect, scale: 1)
+            declared, in: Size(width: room.width, height: room.height), aspect: aspect, scale: 1)
         guard wanted.width > 0, wanted.height > 0, let size = rasters.asks(for: wanted) else { return }
 
         if stateui_winui_image_draw(handle, number, size.width, size.height) { _ = rasters.landed(size) }
     }
 
     /// The drawing asked at `size` was `made`, or cannot be: shown where it is still the one on its way.
-    func drawn(_ size: LayoutSize, made: Bool) {
+    func drawn(_ size: Size, made: Bool) {
         guard made else { return rasters.lost(size) }
         if rasters.landed(size) { stateui_winui_image_take(handle) }
     }

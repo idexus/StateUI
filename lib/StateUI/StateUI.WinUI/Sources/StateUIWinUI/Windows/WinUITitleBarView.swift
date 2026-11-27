@@ -38,7 +38,7 @@ final class WinUITitleBarView: WinUIView {
         // and dark on a light one (`BandTextColor`).
         let foreground = BandTextColor.color(on: chrome.background, written: chrome.foreground)?.argb
         // The bar's own theme: dark for light words on a dark bar.
-        let theme: ColorScheme? = chrome.background.flatMap(BandTextColor.light(on:)).map { $0 ? .dark : .light }
+        let theme: Theme? = chrome.background.flatMap(BandTextColor.light(on:)).map { $0 ? .dark : .light }
         // A title area stands in the title's place, as an application names itself on WinUI's title bar; else the
         // page's title.
         let area = chrome.titleArea
@@ -46,7 +46,7 @@ final class WinUITitleBarView: WinUIView {
         let title = area?.title ?? (chrome.showsTitle ? chrome.title : "")
         // A gradient over the bar's box, in the ground's place.
         let gradient = HostBrush(chrome.background).isGradient ? WinUIBrush(chrome.background) : .none
-        gradient.withRelayBrush(over: LayoutSize(width: 0, height: 0)) { painted in
+        gradient.withRelayBrush(over: Size(width: 0, height: 0)) { painted in
             stateui_winui_title_bar_set(
                 handle, title, icon, chrome.back != nil, chrome.sidebarToggle != nil, ground.kind,
                 ground.argb, ground.opacity, ground.tintOpacity, painted, foreground != nil, foreground ?? 0,

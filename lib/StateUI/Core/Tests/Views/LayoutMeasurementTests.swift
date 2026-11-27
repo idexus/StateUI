@@ -20,14 +20,14 @@ final class LayoutMeasurementTests: XCTestCase {
     /// What a host's measure was asked, a class so the closure that writes it is not walked for state.
     private final class Asked {
         var rooms: [[Double?]] = []
-        var sizes: [LayoutSize] = []
+        var sizes: [Size] = []
     }
 
     /// A measure answering ten points a place across and twenty high, noting what it was asked.
     private func measure(noting asked: Asked) -> HostChildMeasure {
         { place, width, height in
             asked.rooms.append([Double(place), width, height])
-            return HostChildSize(size: LayoutSize(width: Double(place + 1) * 10, height: 20), firstBaseline: 15)
+            return HostChildSize(size: Size(width: Double(place + 1) * 10, height: 20), firstBaseline: 15)
         }
     }
 
@@ -116,7 +116,7 @@ final class LayoutMeasurementTests: XCTestCase {
     /// AN ANSWER THAT IS NO SIZE IS NOUGHT, and said.
     func testAMeasureThatIsNoSizeIsNought() {
         let measuring = LayoutMeasuring()
-        measuring.measure = { _, _, _ in HostChildSize(size: LayoutSize(width: .nan, height: -5), firstBaseline: 3) }
+        measuring.measure = { _, _, _ in HostChildSize(size: Size(width: .nan, height: -5), firstBaseline: 3) }
         measuring.begin()
 
         XCTAssertEqual(LayoutSubviews([1], measuring: measuring)[0].sizeThatFits(), .zero)
@@ -143,15 +143,15 @@ final class LayoutMeasurementTests: XCTestCase {
             MotionLayout(["a", "b"], parameters: dial.projectedValue) { Text($0) } placements: { _, _ in [] }
                 .measure { context, dial in
                     let widest = context.subviews.map { $0.sizeThatFits().width }.max() ?? 0
-                    return LayoutSize(width: context.proposal.width ?? widest, height: dial * 10)
+                    return Size(width: context.proposal.width ?? widest, height: dial * 10)
                 }
                 .node
         })
         let measure = try XCTUnwrap(bench.program?.measure)
         bench.program?.measuredBy(self.measure(noting: asked))
 
-        XCTAssertEqual(measure(nil, nil), LayoutSize(width: 20, height: 20), "the widest view, the parameters' height")
-        XCTAssertEqual(measure(90, nil), LayoutSize(width: 90, height: 20), "the width offered")
+        XCTAssertEqual(measure(nil, nil), Size(width: 20, height: 20), "the widest view, the parameters' height")
+        XCTAssertEqual(measure(90, nil), Size(width: 90, height: 20), "the width offered")
     }
 
     /// A SIZE MEASURED BEFORE ITS VIEWS COULD BE IS MEASURED ANEW ONCE THE HOST ASKS THE PLACES, WHATEVER THE
@@ -168,7 +168,7 @@ final class LayoutMeasurementTests: XCTestCase {
             .node)))
         let measure = try XCTUnwrap(program.measure)
         program.measuredBy { _, _, _ in
-            HostChildSize(size: LayoutSize(width: 40, height: sized.height), firstBaseline: nil)
+            HostChildSize(size: Size(width: 40, height: sized.height), firstBaseline: nil)
         }
         bench.cycle()
         XCTAssertEqual(measure(nil, nil).height, 0, "its view measures nought yet")
@@ -178,18 +178,18 @@ final class LayoutMeasurementTests: XCTestCase {
         program.layOut(300, 0)
         bench.cycle()
 
-        XCTAssertEqual(measure(nil, nil), LayoutSize(width: 40, height: 30), "measured anew, by the size that stands")
+        XCTAssertEqual(measure(nil, nil), Size(width: 40, height: 30), "measured anew, by the size that stands")
     }
 
     /// A SIZE THAT IS NONE IS NOUGHT ALONG THAT SIDE, and said.
     func testAMeasuredSizeThatIsNoneIsNought() throws {
         _ = bench.laid(Renders(), {
             MotionLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
-                .measure { _, _ in LayoutSize(width: -3, height: .infinity) }
+                .measure { _, _ in Size(width: -3, height: .infinity) }
                 .node
         })
 
-        XCTAssertEqual(try XCTUnwrap(bench.program?.measure)(nil, nil), LayoutSize(width: 0, height: 0))
+        XCTAssertEqual(try XCTUnwrap(bench.program?.measure)(nil, nil), Size(width: 0, height: 0))
         XCTAssertTrue(hasComplained("A MotionLayout's measure answered a size that is none"))
     }
 }

@@ -29,9 +29,9 @@ enum GTKEnvironment {
     /// locale, the power, the network and the accessibility settings.
     static func reportChanging(to core: CoreLink) {
         let style = adw_style_manager_get_default()
-        core.setColorScheme(adw_style_manager_get_dark(style) != 0 ? .dark : .light)
+        core.setTheme(adw_style_manager_get_dark(style) != 0 ? .dark : .light)
         core.setAccentColor(accent)
-        core.setLocaleInfo(locale)
+        core.setUserLocale(locale)
         core.setBatteryInfo(battery)
         core.setConnectivityInfo(connectivity)
         core.setAccessibilityInfo(HostAccessibilityInfo(

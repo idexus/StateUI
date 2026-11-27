@@ -83,8 +83,8 @@
 
     /// A child's size from what it measured: a stated width or height before the measured one, each within its
     /// bounds.
-    public func sized(_ measured: LayoutSize) -> LayoutSize {
-        LayoutSize(width: boundedWidth(width ?? measured.width), height: boundedHeight(height ?? measured.height))
+    public func sized(_ measured: Size) -> Size {
+        Size(width: boundedWidth(width ?? measured.width), height: boundedHeight(height ?? measured.height))
     }
 
     /// `proposed`, held within the child's least and most width and the room `available`.
@@ -108,7 +108,7 @@
 
     /// The child's own size for the width offered to it, its margin already taken out - the layout owns the
     /// margin, both ways; its stated sizes and bounds applied.
-    func size(offered width: Double?) -> LayoutSize
+    func size(offered width: Double?) -> Size
 
     /// How far below its top the child's first line of words rests, laid out `width` wide; nil for a child with no
     /// words, which rests its foot on a baseline.
@@ -154,7 +154,7 @@
 /// The sizes one view measured, by the width its parent offered, kept until something changes them.
 /// Design: docs/design/host/layout.md#measured-once
 @_spi(Host) @MainActor public final class MeasurementCache {
-    private var sizes: [(width: Double?, size: LayoutSize)] = []
+    private var sizes: [(width: Double?, size: Size)] = []
 
     /// Whether the size measured without a width holds for every width at least as wide: words that fit their
     /// natural lines stand the same in more room.
@@ -167,7 +167,7 @@
     }
 
     /// The size measured for `width`, measuring only when none is kept.
-    public func size(offering width: Double?, measure: () -> LayoutSize) -> LayoutSize {
+    public func size(offering width: Double?, measure: () -> Size) -> Size {
         if let kept = sizes.first(where: { $0.width == width }) { return kept.size }
         if holdsWhenWider, let width, let natural = sizes.first(where: { $0.width == nil })?.size,
            Self.holds(natural, in: width) {
@@ -183,7 +183,7 @@
     /// Whether words that took `natural` offered no width stand the same offered `width`: in a room at least that
     /// wide no line breaks earlier.
     /// Design: docs/design/host/layout.md#words-in-a-wider-room
-    public static func holds(_ natural: LayoutSize, in width: Double) -> Bool {
+    public static func holds(_ natural: Size, in width: Double) -> Bool {
         width >= natural.width
     }
 

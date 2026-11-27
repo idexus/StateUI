@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A closed vocabulary, each member numbered as its bit in `SwipeDirections`.
+// A closed vocabulary, each member numbered as its bit in `ScreenDirections`.
 // Design: docs/design/types/vocabularies.md#flag-sets-carry-bits
 
 /// Which way a swipe went - what `onSwiped` hears.
@@ -13,7 +13,7 @@
 ///         case .up, .down: break
 ///         }
 ///     }
-public enum SwipeDirection: Int32, Sendable, CaseIterable {
+public enum ScreenDirection: Int32, Sendable, CaseIterable {
     /// Its dominant movement went towards the right edge.
     case right = 1
 
@@ -27,4 +27,4 @@ public enum SwipeDirection: Int32, Sendable, CaseIterable {
     case down = 8
 }
 
-extension SwipeDirection: HostRepresentable {}
+extension ScreenDirection: HostRepresentable {}

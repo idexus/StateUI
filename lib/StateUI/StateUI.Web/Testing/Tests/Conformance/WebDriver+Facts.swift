@@ -157,7 +157,7 @@ extension WebDriver {
     }
 
     /// The color scheme the page's root stands in: the one it holds, else the system's.
-    func theme() throws -> ColorScheme {
+    func theme() throws -> Theme {
         let held = try WebBrowser.evaluate("getComputedStyle(document.documentElement).colorScheme", on: 0) ?? ""
         if held == "dark" { return .dark }
         if held == "light" { return .light }

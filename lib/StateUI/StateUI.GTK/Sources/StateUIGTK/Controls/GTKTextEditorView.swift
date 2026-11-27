@@ -178,7 +178,7 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
     /// line of them, whatever it holds - the room its layout gives it is the room it scrolls in. Never shorter than
     /// GTK's least for its scrolled window: its scrollbar's length where it shows one.
     /// Design: docs/design/platforms/gtk/controls.md#an-editor
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         let across = width?.rounded(.down) ?? super.measure(width: nil, height: nil).width
         // A width GTK cannot hold wraps no line: measured as at none.
         let pixels = GeometryArithmetic.pixels(across) ?? -1
@@ -188,7 +188,7 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
         // A line at the least: a text view not laid out yet tells less than one.
         let own = growsWithText ? max(words, lineHeight) : lineHeight
         gtk_widget_measure(widget, GTK_ORIENTATION_VERTICAL, pixels, &least, &words, nil, nil)
-        return LayoutSize(width: across, height: Double(max(own, least)))
+        return Size(width: across, height: Double(max(own, least)))
     }
 
     /// One line of words in the editor's font, with the room above and below them.

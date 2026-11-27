@@ -25,7 +25,7 @@
 @MainActor
 public protocol LocalizedResources {
     /// The catalog whose languages this part speaks.
-    associatedtype Catalog: LocalizationCatalog
+    associatedtype Catalog: LanguageCatalog
 
     /// The whole part in one language.
     static func resources(for language: Catalog.CatalogLanguage) -> Self

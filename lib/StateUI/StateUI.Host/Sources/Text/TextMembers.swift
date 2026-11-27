@@ -66,7 +66,7 @@
     /// realizes, a bar's item drawn by its host.
     public static func look(reading value: (PropertyKey) -> MemberValue?) -> TextLook {
         var look = TextLook()
-        look.style = value(.textStyle).flatMap(TextStyle.init(memberValue:))
+        look.style = value(.textStyle).flatMap(TextRole.init(memberValue:))
         look.size = value(.fontSize)?.number
         look.weight = value(.fontWeight).flatMap(FontWeight.init(memberValue:))
         look.attributes = value(.fontAttributes).flatMap(FontAttributes.init(memberValue:)) ?? []

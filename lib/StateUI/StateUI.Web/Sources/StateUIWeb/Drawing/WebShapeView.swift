@@ -94,7 +94,7 @@ final class WebShapeView: WebDOMView {
             path.attribute("d", drawn)
             rule = evenOdd ? "evenodd" : "nonzero"
             placed = ShapeArithmetic.placement(
-                of: WebRelay.shapeBounds(of: path.node), in: LayoutSize(width: width, height: height),
+                of: WebRelay.shapeBounds(of: path.node), in: Size(width: width, height: height),
                 aspect: aspect, transform: transform)
         }
         path.attribute("fill-rule", rule)
@@ -123,7 +123,7 @@ final class WebShapeView: WebDOMView {
             backdrop = shown
         }
         for (name, value) in WebBox(fill: material.paint, material: material).styles(
-            size: LayoutSize(width: width, height: height)) {
+            size: Size(width: width, height: height)) {
             shown.style(name, value)
         }
         let figure = "<svg xmlns='http://www.w3.org/2000/svg' width='\(WebCSS.number(width))' "

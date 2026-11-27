@@ -84,7 +84,7 @@ enum Listings {
         // Sources/Samples/MotionLayout/AdaptiveFieldsSample.swift
         /// Where the fields stand, and how large that makes the layout.
         struct Plan {
-            var size = LayoutSize.zero
+            var size = Size.zero
             var placements: [Placement] = []
         }
 
@@ -893,7 +893,7 @@ enum Listings {
                     // home turns its cards: a spring that carries the hand on
                     // and settles on a card.
                     .interaction(
-                        .value($turn, input: .translation(.horizontal, unit: .frontItem))
+                        .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
                             .reversed(true)
                             .range(0...Double(max(count - 1, 0)))
                             .snaps(.every(1))
@@ -1027,13 +1027,13 @@ enum Listings {
                 // closure.
                 DebugInfoLabel()
 
-                Text("\(app.info.colorScheme)")
+                Text("\(app.info.theme)")
                     .fontWeight(.bold)
 
                 // LOGIC on the theme - a different WORD, not a color.
                 // A color that differs by theme is Color(light:dark:),
                 // which follows by itself.
-                Text(app.info.colorScheme == .dark
+                Text(app.info.theme == .dark
                     ? "lights off - a view can choose calmer artwork"
                     : "lights on - a view can choose vivid artwork")
             }
@@ -1051,7 +1051,7 @@ enum Listings {
         @Environment(\.device) private var device
 
         /// The themes the application may hold, in the order they are offered.
-        private static let themes: [(name: String, scheme: ColorScheme?)] = [
+        private static let themes: [(name: String, theme: Theme?)] = [
             ("The system's", nil), ("Light", .light), ("Dark", .dark),
         ]
 
@@ -1074,8 +1074,8 @@ enum Listings {
             return VStack {
                 // The theme first: which of the two looks below the gallery wears.
                 SectionTitle("The theme")
-                Picker(themes.map(\.scheme), selection: application.$colorScheme) { scheme in
-                    themes.first { $0.scheme == scheme }?.name ?? ""
+                Picker(themes.map(\.theme), selection: application.$theme) { theme in
+                    themes.first { $0.theme == theme }?.name ?? ""
                 }
 
                 // The accent the platform draws its controls in, where the user
@@ -2210,7 +2210,8 @@ enum Listings {
             // The pile is swiped a card at a time, the fan moved through.
             .interaction(
                 .value(
-                    $turn, input: fanned ? .translation(.horizontal, unit: .frontItem) : .swipe(.horizontal, unit: .frontItem))
+                    $turn,
+                    gesture: fanned ? .translation(.horizontal, unit: .frontItem) : .swipe(.horizontal, unit: .frontItem))
                     .reversed(true)
                     .range(0...Double(max(count - 1, 0)))
                     .snaps(.every(1))
@@ -2522,7 +2523,7 @@ enum Listings {
             // GRAB, THROW, GRAB AGAIN: the hand turns the deck, and a throw is
             // carried on and settles on a card. As a grid, the hand has nothing to turn.
             .interaction(grid ? nil :
-                .value($turn, input: .translation(.horizontal, unit: .frontItem))
+                .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
                     .reversed(true)
                     .range(0...Double(max(count - 1, 0)))
                     .snaps(.every(1))
@@ -2692,7 +2693,7 @@ enum Listings {
                 // LIFTED WHILE THE HAND HOLDS IT: the card's own state.
                 .controlState(.dragging) { $0.scale(1.1) }
                 // THE HAND TAKES THE CARD ITSELF once a press has stood still on it.
-                .interaction(.drag(.both, begins: .longPress))
+                .interaction(.drag(.all, begins: .longPress))
                 .onTapped { try open() }
             }
         }
@@ -5024,7 +5025,7 @@ enum Listings {
                 // On GNOME the gallery opens in the dark theme, the look it wears
                 // best there; the Appearance sample turns it back.
                 #if GTK
-                application.colorScheme = .dark
+                application.theme = .dark
                 #endif
             }
 
@@ -5705,7 +5706,7 @@ enum Listings {
                         // WHAT GIVES IT TO THE HAND: dragged, the value follows the hand a point a point, less and
                         // less past an end; let go, it is thrown on to the place nearest where the throw would end.
                         .interaction(
-                            .value($offset, input: .translation(.horizontal))
+                            .value($offset, gesture: .translation(.horizontal))
                                 .range(0...240)
                                 .snaps([120])
                                 .release(.projected(.spring())))
@@ -5764,7 +5765,7 @@ enum Listings {
                 .width(140)
                 .height(44)
                 .horizontalAlignment(.center)
-                .interaction(.drag(.both))
+                .interaction(.drag(.all))
                 .layoutBody(.onChange(response: .milliseconds(320), damping: 0.7))
 
                 // THROWN UP FAR ENOUGH, THE TICKET FLIES ON OUT OF SIGHT, AND `onDismissed` IS TOLD ONCE IT IS OUT.
@@ -5900,7 +5901,7 @@ enum Listings {
                     // A PAGE A HAND: the room's width turns one board, the next
                     // at most, however far or fast the hand goes.
                     .interaction(
-                        .value($board, input: .swipe(.horizontal, unit: .containerLength))
+                        .value($board, gesture: .swipe(.horizontal, unit: .containerLength))
                             .reversed(true)
                             .range(0...Double(boards - 1))
                             .snaps(.every(1))
@@ -6183,7 +6184,7 @@ enum Listings {
                 // THE HAND TAKES THE ICON ITSELF once a press has stood still on
                 // it: said here, in the icon's own body, so a new order still
                 // builds no icon again.
-                .interaction(.drag(.both, begins: .longPress))
+                .interaction(.drag(.all, begins: .longPress))
                 // A PRESS THE HAND DID NOT TAKE OPENS THE ICON'S APP.
                 .onTapped { opened = icon.name }
             }
@@ -6285,12 +6286,12 @@ enum Listings {
         // Sources/Samples/BasicInput/IconButtonSample.swift
         @State private var taps = 0
         @State private var pressed = false
-        @State private var side = IconPosition.start
+        @State private var side = IconSide.start
         @State private var gap = 8.0
         @State private var wide = false
         @State private var words = true
 
-        static let sides: [IconPosition] = [.start, .top, .end, .bottom]
+        static let sides: [IconSide] = [.start, .top, .end, .bottom]
 
         var body: some View {
             VStack {
@@ -7042,8 +7043,8 @@ enum Listings {
         @State private var strips = Strips()
 
         var body: some View {
-            // ONE INPUT: the hand dragged across, carrying the cards with it...
-            let hand = InteractionInput.translation(.horizontal, unit: .frontItem)
+            // ONE GESTURE: the hand dragged across, carrying the cards with it...
+            let hand = InteractionGesture.translation(.horizontal, unit: .frontItem)
 
             return Grid {
                 MotionLayout(Self.parts, parameters: $strips) { part in
@@ -7054,15 +7055,15 @@ enum Listings {
                 .interaction(.simultaneous([
                     // ...MOVES FIVE STRIPS, each resting its own way: anywhere
                     // between its ends, coming back only from past one...
-                    .value($strips.free, input: hand).reversed(true).range(0...3),
+                    .value($strips.free, gesture: hand).reversed(true).range(0...3),
                     // ...on a card - 1 or 2 - or on an end...
-                    .value($strips.snapping, input: hand).reversed(true).range(0...3).snaps([1, 2]),
+                    .value($strips.snapping, gesture: hand).reversed(true).range(0...3).snaps([1, 2]),
                     // ...on an end alone: the first card or the last...
-                    .value($strips.endpoints, input: hand).reversed(true).range(0...3).snaps(.endpoints),
+                    .value($strips.endpoints, gesture: hand).reversed(true).range(0...3).snaps(.endpoints),
                     // ...round and round, anywhere - 4 is 0 a turn on...
-                    .value($strips.round, input: hand).reversed(true).range(0...4).periodic(true),
+                    .value($strips.round, gesture: hand).reversed(true).range(0...4).periodic(true),
                     // ...and round and round, a card at a time.
-                    .value($strips.stepping, input: hand).reversed(true).range(0...4).periodic(true)
+                    .value($strips.stepping, gesture: hand).reversed(true).range(0...4).periodic(true)
                         .snaps(.every(1)),
                 ])
                 // LET GO, the five go on together by one law.
@@ -7225,7 +7226,7 @@ enum Listings {
             // THE HAND MOVES THROUGH THE THREE, resting on each - or, with no
             // interaction, the buttons alone move it.
             .interaction(byHand
-                ? .value($arrangement, input: .translation(.horizontal, unit: .points(260)))
+                ? .value($arrangement, gesture: .translation(.horizontal, unit: .points(260)))
                     .reversed(true)
                     .range(0...2)
                     .snaps(.every(1))
@@ -7384,7 +7385,7 @@ enum Listings {
             // THE HAND MOVES THE TURN ALONE, ninety points a card, resting on a
             // card; the spread has no hand, so the interaction says nothing of it.
             .interaction(
-                .value($deal.turn, input: .translation(.horizontal, unit: .points(90)))
+                .value($deal.turn, gesture: .translation(.horizontal, unit: .points(90)))
                     .reversed(true)
                     .range(0...Double(Self.cards.count - 1))
                     .snaps(.every(1))
@@ -7618,17 +7619,17 @@ enum Listings {
                 // ONE FINGER OR TWO MOVE THE TABLE every way - one number moved
                 // across, one down - resting on a photo, or, not snapping,
                 // anywhere...
-                .value($table.x, input: .translation(.horizontal, unit: .frontItem))
+                .value($table.x, gesture: .translation(.horizontal, unit: .frontItem))
                     .reversed(true).range(0...2).snaps(snaps ? .every(1) : nil),
-                .value($table.y, input: .translation(.vertical, unit: .frontItem))
+                .value($table.y, gesture: .translation(.vertical, unit: .frontItem))
                     .reversed(true).range(0...2).snaps(snaps ? .every(1) : nil),
                 // ...while TWO SPREAD it anywhere from the whole table to one
                 // photo, coming back only from past either end...
-                .value($table.zoom, input: .magnification)
+                .value($table.zoom, gesture: .magnification)
                     .range(0.45...1),
                 // ...and TURN the photos a quarter at a time, or freely, round
                 // and round.
-                .value($table.turn, input: .rotation(degreesPerUnit: 360))
+                .value($table.turn, gesture: .rotation(degreesPerUnit: 360))
                     .range(0...1).periodic(true).snaps(snaps ? .every(0.25) : nil),
             ])
             // LET GO, every number goes on by one law.
@@ -7859,32 +7860,6 @@ enum Listings {
             .rows(.automatic, .fill)
         }
         """#,
-        "LocaleInfoSample": #"""
-        // Sources/Samples/Environment/LocaleInfoSample.swift
-        /// The locale, as the host reports it.
-        @Environment(\.locale) var locale
-
-        var body: some View {
-            VStack {
-                // The locale is read here, so a change to it builds this
-                // closure.
-                DebugInfoLabel()
-
-                Text(locale.language?.identifier ?? "the host has not said")
-                    .fontWeight(.bold)
-
-                Text("language · \(locale.language?.language ?? "not said")")
-                Text("region · \(locale.language?.region ?? "none")")
-                // The user's languages, most wanted first - what a
-                // localization following the system chooses from.
-                Text("languages · \(locale.languages.map(\.identifier).joined(separator: ", "))")
-                Text("zone · \(locale.timeZone?.identifier ?? "not said")")
-                Text("clock · \(locale.uses24HourClock ? "24-hour" : "12-hour")")
-                Text("week starts · \(locale.firstDayOfWeek)")
-                Text(locale.isMetric ? "metric" : "not metric")
-            }
-        }
-        """#,
         "LocalizationSample": #"""
         // Sources/Samples/Environment/Localization/LocalizationSample.swift
         @State private var localization = Localization(
@@ -7939,7 +7914,7 @@ enum Listings {
         }
 
         /// The report's languages, and the one it falls back to - nothing else, so it never grows.
-        enum ReportCatalog: LocalizationCatalog {
+        enum ReportCatalog: LanguageCatalog {
             static let defaultLanguage = ReportLanguage.english
         }
 
@@ -8389,8 +8364,7 @@ enum Listings {
                     Button("Old Town")
                         .onClicked(policy: .cancelPrevious) {
                             try await map.show(
-                                MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373),
-                                radiusMeters: 1500))
+                                MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
                         }
 
                     Button("Poland")
@@ -9177,7 +9151,7 @@ enum Listings {
             // between two - and comes round, a turn of the range bringing every
             // card back.
             .interaction(
-                .value($turn, input: .translation(.horizontal, unit: .frontItem))
+                .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
                     // A growing turn moves the cards left.
                     .reversed(true)
                     .range(0...Double(Self.cards.count))
@@ -9421,7 +9395,7 @@ enum Listings {
         /// A line in the scene's font and accent - what its two windows change.
         private var preview: some View {
             let line = Text("The quick brown fox jumps over the lazy dog.")
-                .textColor(style.look(dark: application.info.colorScheme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))
+                .textColor(style.look(dark: application.info.theme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))
 
             return style.font.isEmpty ? line : line.fontFamily(style.font)
         }
@@ -10343,12 +10317,12 @@ enum Listings {
         "PickerSample": #"""
         // Sources/Samples/BasicInput/PickerSample.swift
         /// The values on offer.
-        enum Size: CaseIterable, Equatable {
+        enum SizeChoice: CaseIterable, Equatable {
             case small, medium, large
         }
 
         /// The value chosen, nil while none is.
-        @State private var size: Size? = .medium
+        @State private var size: SizeChoice? = .medium
         @State private var opened = 0
         @State private var showing = false
 
@@ -10361,7 +10335,7 @@ enum Listings {
                 // closure - and a write of OURS raises no event at all.
                 DebugInfoLabel()
 
-                Picker(Size.allCases, selection: $size) { "\($0)".titled }
+                Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                     .placeholder("Size")
                     // Both ways, so a button elsewhere can open the list and the
                     // user's closing writes it back. The event answers the user
@@ -10377,10 +10351,10 @@ enum Listings {
                 }
 
                 // The same choice, offered as segments and as radio buttons.
-                Picker(Size.allCases, selection: $size) { "\($0)".titled }
+                Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                     .kind(.segmented)
 
-                Picker(Size.allCases, selection: $size) { "\($0)".titled }
+                Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                     .kind(.radio)
 
                 Text(size.map { "Chosen: \($0)" } ?? "Nothing chosen")
@@ -13127,7 +13101,7 @@ enum Listings {
             }
         }
 
-        private static func name(of direction: SwipeDirection) -> String {
+        private static func name(of direction: ScreenDirection) -> String {
             switch direction {
             case .left: return "left"
             case .right: return "right"
@@ -13656,7 +13630,7 @@ enum Listings {
         "TextStyleSample": #"""
         // Sources/Samples/Text/TextStyleSample.swift
         /// The step a line stands at, moved by the buttons and handed to the line as a state.
-        @State private var style = TextStyle.title
+        @State private var style = TextRole.title
 
         /// The seconds a countdown has left, and whether its digits are all as wide.
         @State private var seconds = 20
@@ -13683,8 +13657,8 @@ enum Listings {
                 Text("Stepped through the ramp").textStyle($style)
 
                 HStack {
-                    Button("Larger").onClicked { style = TextStyle(rawValue: style.rawValue - 1) ?? .display }
-                    Button("Smaller").onClicked { style = TextStyle(rawValue: style.rawValue + 1) ?? .caption }
+                    Button("Larger").onClicked { style = TextRole(rawValue: style.rawValue - 1) ?? .display }
+                    Button("Smaller").onClicked { style = TextRole(rawValue: style.rawValue + 1) ?? .caption }
                 }
 
                 // With digits of their own width, the words after the number move as it counts.
@@ -14544,9 +14518,9 @@ enum Listings {
                 // turn, round and round; SPREADING, they grow it from small to
                 // large, resting at either or at its own size - both at once.
                 .interaction(.simultaneous([
-                    .value($ring.turn, input: .rotation(degreesPerUnit: 360 / count))
+                    .value($ring.turn, gesture: .rotation(degreesPerUnit: 360 / count))
                         .range(0...count).periodic(true).snaps(.every(1)),
-                    .value($ring.size, input: .magnification)
+                    .value($ring.size, gesture: .magnification)
                         .range(0.6...1.5).snaps([1]),
                 ])
                 .release(.projected(.eased(.milliseconds(400)))))
@@ -14594,6 +14568,32 @@ enum Listings {
                 }
 
                 Text(uploads.isBusy ? "Uploading…" : "Sent: \(sent.isEmpty ? "nothing" : sent.joined(separator: ", "))")
+            }
+        }
+        """#,
+        "UserLocaleSample": #"""
+        // Sources/Samples/Environment/UserLocaleSample.swift
+        /// The locale, as the host reports it.
+        @Environment(\.locale) var locale
+
+        var body: some View {
+            VStack {
+                // The locale is read here, so a change to it builds this
+                // closure.
+                DebugInfoLabel()
+
+                Text(locale.language?.identifier ?? "the host has not said")
+                    .fontWeight(.bold)
+
+                Text("language · \(locale.language?.language ?? "not said")")
+                Text("region · \(locale.language?.region ?? "none")")
+                // The user's languages, most wanted first - what a
+                // localization following the system chooses from.
+                Text("languages · \(locale.languages.map(\.identifier).joined(separator: ", "))")
+                Text("zone · \(locale.timeZone?.identifier ?? "not said")")
+                Text("clock · \(locale.uses24HourClock ? "24-hour" : "12-hour")")
+                Text("week starts · \(locale.firstDayOfWeek)")
+                Text(locale.isMetric ? "metric" : "not metric")
             }
         }
         """#,

@@ -59,7 +59,7 @@ struct WebCanvasDrawing {
             guard let color = Self.color(settings.text, settings) else { return }
             words.append(text)
             // The size of body text until the drawing sets one; the edge and its point as the host layer places them.
-            let size = settings.fontSize ?? TextStyle.body.webSize
+            let size = settings.fontSize ?? TextRole.body.webSize
             let edge = CanvasArithmetic.wordsEdge(across)
             numbers += [Self.code(.text), Double(words.count - 1), room.x, room.y, room.width, room.height]
                 + [size, size * WebCSS.lineHeight] + color

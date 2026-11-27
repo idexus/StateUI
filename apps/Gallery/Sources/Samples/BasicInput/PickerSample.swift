@@ -5,12 +5,12 @@ import StateUI
 struct PickerSample: SampleContent, ExampleContent {
     // listing: PickerSample
     /// The values on offer.
-    enum Size: CaseIterable, Equatable {
+    enum SizeChoice: CaseIterable, Equatable {
         case small, medium, large
     }
 
     /// The value chosen, nil while none is.
-    @State private var size: Size? = .medium
+    @State private var size: SizeChoice? = .medium
     @State private var opened = 0
     @State private var showing = false
 
@@ -29,7 +29,7 @@ struct PickerSample: SampleContent, ExampleContent {
             // closure - and a write of OURS raises no event at all.
             DebugInfoLabel()
 
-            Picker(Size.allCases, selection: $size) { "\($0)".titled }
+            Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                 .accessibilityIdentifier("picker.size")
                 .accessibilityLabel("Size")
                 .placeholder("Size")
@@ -47,12 +47,12 @@ struct PickerSample: SampleContent, ExampleContent {
             }
 
             // The same choice, offered as segments and as radio buttons.
-            Picker(Size.allCases, selection: $size) { "\($0)".titled }
+            Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                 .accessibilityIdentifier("picker.segments")
                 .accessibilityLabel("Size as segments")
                 .kind(.segmented)
 
-            Picker(Size.allCases, selection: $size) { "\($0)".titled }
+            Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                 .accessibilityIdentifier("picker.radio")
                 .accessibilityLabel("Size as radio buttons")
                 .kind(.radio)

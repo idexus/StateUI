@@ -36,7 +36,7 @@ enum AndroidTypeRamp {
     }
 }
 
-extension TextStyle {
+extension TextRole {
     /// The style's size on the platform's Material type scale, in points: Display 1, Headline, Title, Body 2,
     /// Body 1 and Caption.
     var androidSize: Double {

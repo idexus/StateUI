@@ -86,7 +86,7 @@ final class UIKitTextView: UILabel, UIKitTextWordsView, UIKitSteppable {
         let width = size.width < .greatestFiniteMagnitude ? Double(size.width) : nil
         let measured = measurements.size(offering: width) {
             let words = self.fitted(size)
-            return LayoutSize(width: words.width, height: words.height)
+            return Size(width: words.width, height: words.height)
         }
         return CGSize(width: measured.width, height: measured.height)
     }

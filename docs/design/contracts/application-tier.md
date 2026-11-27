@@ -32,7 +32,7 @@ contract declares them.
   sendRequest            application.send           answers the server's status, headers and body
   persistValue           a kept state's write       a key's new value, to its store
   persistSceneValue      a scene state's write      a scene key's new value, to the platform's scene record
-  useColorScheme         application.colorScheme    the theme the application shows in
+  useColorScheme         application.theme    the theme the application shows in
   useAccentColor         application.accentColor    the accent its controls are drawn in where the user chose none
   cancelCall             a run's end                stops what the host performs for a call nobody waits for
   handlerFailed          the runtime                a handler's escaped error, told to the host

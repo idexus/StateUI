@@ -41,7 +41,7 @@ final class UIKitStackView: UIKitLayoutView {
             in: Rect(x: 0, y: 0, width: size.width, height: size.height))
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         StackArithmetic.size(of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding,
             width: width)
     }

@@ -236,7 +236,7 @@ final class AndroidButtonView: AndroidTextualView {
 
     /// The picture beside the words `spacing` points away - the platform's gap for nil - or alone where
     /// there are none, filling its room as `aspect` says.
-    func setIcon(_ source: HostPicture?, position: IconPosition, spacing: Double?, aspect: ContentMode, showsText: Bool) {
+    func setIcon(_ source: HostPicture?, position: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool) {
         if showsText != showsWords {
             showsWords = showsText
             showWords()
@@ -460,7 +460,7 @@ final class AndroidButtonView: AndroidTextualView {
     private struct Icon {
         var source: HostPicture?
         var size: (width: Int32, height: Int32)?
-        var position: IconPosition = .start
+        var position: IconSide = .start
         var spacing: Double?
         var aspect: ContentMode = .fit
         var held: AndroidPictures.Held?
@@ -471,7 +471,7 @@ final class AndroidButtonView: AndroidTextualView {
         /// What an icon shows as: its picture, where, and its size alone in pixels.
         struct Shown: Equatable {
             let source: HostPicture?
-            let position: IconPosition
+            let position: IconSide
             let spacing: Double?
             let words: Bool
             let width: Int32

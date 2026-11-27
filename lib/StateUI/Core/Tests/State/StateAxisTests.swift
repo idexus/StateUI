@@ -174,7 +174,7 @@ extension StateAxisTests {
         let built = try XCTUnwrap(VStack { Bar().width(orbit.projectedValue.zoom) }.node.built.children.first)
         let tie = try XCTUnwrap(built.driven[VisualElementContract.width.token])
 
-        let weighed: Set = ["state", "lane", "mode", "kind", "laneKind", "values", "conversion"]
+        let weighed: Set = ["state", "lane", "direction", "door", "laneKind", "values", "conversion"]
         let follows: Set = ["current", "driving"]
         XCTAssertEqual(Set(Mirror(reflecting: tie).children.compactMap(\.label)), weighed.union(follows))
     }

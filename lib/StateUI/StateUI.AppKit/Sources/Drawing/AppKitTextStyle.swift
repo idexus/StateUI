@@ -38,7 +38,7 @@ extension NSFont {
     }
 }
 
-extension TextStyle {
+extension TextRole {
     /// AppKit's step of its type ramp for the style.
     var appKit: NSFont.TextStyle {
         switch self {

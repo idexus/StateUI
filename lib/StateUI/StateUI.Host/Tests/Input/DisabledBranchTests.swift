@@ -98,7 +98,7 @@ final class DisabledBranchTests: XCTestCase {
             let pressed = byHand ? "tile" : "hold"
             let hold = try element(pressed, in: runtime)
             if byHand {
-                hold.hear(.press(.began, at: Point(x: 2, y: 2), size: LayoutSize(width: 40, height: 20), byFinger: false),
+                hold.hear(.press(.began, at: Point(x: 2, y: 2), size: Size(width: 40, height: 20), byFinger: false),
                           in: runtime)
             } else {
                 hold.send(.pressed, [], in: runtime)
@@ -109,7 +109,7 @@ final class DisabledBranchTests: XCTestCase {
             try element("turn", in: runtime).hear(.tap(run: 1), in: runtime)
             settle(runtime)
             if byHand {
-                hold.hear(.press(.changed, at: Point(x: 3, y: 2), size: LayoutSize(width: 40, height: 20), byFinger: false),
+                hold.hear(.press(.changed, at: Point(x: 3, y: 2), size: Size(width: 40, height: 20), byFinger: false),
                           in: runtime)
             } else {
                 hold.send(.released, [], in: runtime)

@@ -62,18 +62,18 @@ final class ItemsRulesTests: XCTestCase {
     /// An item stands at the start, the center or the end of the room; nearest moves it only where it is not wholly
     /// in view, the shorter way.
     func testAnAnchorPlacesTheItem() {
-        XCTAssertEqual(ScrollAnchor.start.place(of: 500, length: 40, in: 300, at: 0), 500)
-        XCTAssertEqual(ScrollAnchor.center.place(of: 500, length: 40, in: 300, at: 0), 370)
-        XCTAssertEqual(ScrollAnchor.end.place(of: 500, length: 40, in: 300, at: 0), 240)
-        XCTAssertNil(ScrollAnchor.nearest.place(of: 100, length: 40, in: 300, at: 0), "wholly in view")
-        XCTAssertEqual(ScrollAnchor.nearest.place(of: 500, length: 40, in: 300, at: 0), 240, "below: to the end")
-        XCTAssertEqual(ScrollAnchor.nearest.place(of: 100, length: 40, in: 300, at: 400), 100, "above: to the start")
+        XCTAssertEqual(ScrollAlignment.start.place(of: 500, length: 40, in: 300, at: 0), 500)
+        XCTAssertEqual(ScrollAlignment.center.place(of: 500, length: 40, in: 300, at: 0), 370)
+        XCTAssertEqual(ScrollAlignment.end.place(of: 500, length: 40, in: 300, at: 0), 240)
+        XCTAssertNil(ScrollAlignment.nearest.place(of: 100, length: 40, in: 300, at: 0), "wholly in view")
+        XCTAssertEqual(ScrollAlignment.nearest.place(of: 500, length: 40, in: 300, at: 0), 240, "below: to the end")
+        XCTAssertEqual(ScrollAlignment.nearest.place(of: 100, length: 40, in: 300, at: 400), 100, "above: to the start")
     }
 
     /// A scroller's offset for an item is the anchor's place, past the bar over it and held within its reach: no
     /// further back than the bar, no further on than its content's end and the bar under it.
     func testAScrollerTakesTheAnchorsPlaceWithinItsReach() {
-        let offset = { (anchor: ScrollAnchor, start: Double) in
+        let offset = { (anchor: ScrollAlignment, start: Double) in
             anchor.offset(of: start, length: 40, side: 300, content: 1_000, before: 20, after: 10, at: 0)
         }
         XCTAssertEqual(offset(.start, 500), 480, "the place, less the bar before it")

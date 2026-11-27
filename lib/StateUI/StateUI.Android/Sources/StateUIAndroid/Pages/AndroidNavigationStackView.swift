@@ -86,9 +86,9 @@ final class AndroidNavigationStackView: AndroidLayoutView {
         (showsBar ? [bar] : []) + (items.last.map { [$0.view] } ?? [])
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         let page = SingleChildArithmetic.size(of: items.last, width: width)
-        return LayoutSize(width: page.width, height: page.height + barHeight(width: width))
+        return Size(width: page.width, height: page.height + barHeight(width: width))
     }
 
     /// The bar along the top, reaching under what stands over it there, the top page below it with the rest

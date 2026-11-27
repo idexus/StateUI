@@ -143,11 +143,11 @@ extension Color: LaneValue {
     /// The color in `theme` - a pair's half in force, the accent in force - as four
     /// lanes.
     func standingLanes(in theme: ThemeInForce) -> [Double] {
-        let inDark = theme.scheme == .dark && dark != nil
+        let inDark = theme.isDark && dark != nil
         let chosen = inDark ? dark! : light
         let accent = theme.accent.opacity(Double(chosen.alpha) / 255)
         let half = accentHalves.contains(inDark ? .dark : .light)
-            ? (theme.scheme == .dark ? accent.dark : nil) ?? accent.light : chosen
+            ? (theme.isDark ? accent.dark : nil) ?? accent.light : chosen
 
         return [Double(half.red) / 255, Double(half.green) / 255, Double(half.blue) / 255, Double(half.alpha) / 255]
     }

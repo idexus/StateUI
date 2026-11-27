@@ -29,10 +29,10 @@ final class WebStepperViewTests: XCTestCase {
 
     /// Its buttons say the library's words to a screen reader, in the system's language.
     func testItsButtonsSayTheLibrarysWords() throws {
-        let polish = try XCTUnwrap(HostLocaleInfo(words: ["pl-PL", "Europe/Warsaw", "1", "1", "1", "0"]))
-        let english = try XCTUnwrap(HostLocaleInfo(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
-        defer { CoreLink().setLocaleInfo(english) }
-        CoreLink().setLocaleInfo(polish)
+        let polish = try XCTUnwrap(HostUserLocale(words: ["pl-PL", "Europe/Warsaw", "1", "1", "1", "0"]))
+        let english = try XCTUnwrap(HostUserLocale(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
+        defer { CoreLink().setUserLocale(english) }
+        CoreLink().setUserLocale(polish)
 
         let stepper = WebStepperView()
         defer { stepper.release() }

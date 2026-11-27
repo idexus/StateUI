@@ -3,18 +3,21 @@
 
 // Design: docs/design/core/state.md#themed-colors-on-a-carried-state
 
-/// The theme a value is laid for the host in: the color scheme and the accent.
+/// What a value is laid for the host in: the theme and the accent.
 struct ThemeInForce: Sendable, Equatable {
-    var scheme: ColorScheme
+    var theme: Theme
     var accent: Color
+
+    /// Whether the theme is the dark one.
+    var isDark: Bool { theme == .dark }
 
     /// The application's, as it stands - read without making anybody its reader.
     @MainActor static var current: ThemeInForce {
-        StandardEnvironment.application.info.theme
+        StandardEnvironment.application.info.themeInForce
     }
 
     /// Where none is handed: the light half, the application's first accent.
-    static let standard = ThemeInForce(scheme: .light, accent: ApplicationInfo.standardAccent)
+    static let standard = ThemeInForce(theme: .light, accent: ApplicationInfo.standardAccent)
 }
 
 /// A value whose carried form follows the theme or accent.

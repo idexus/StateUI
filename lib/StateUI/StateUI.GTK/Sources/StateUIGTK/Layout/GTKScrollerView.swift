@@ -55,7 +55,7 @@ final class GTKScrollerView: GTKView {
     /// The document it moves, the ways it scrolls, and its bars: the viewport gives the document its natural size
     /// along the ways it scrolls and the viewport's size across.
     func set(
-        content: GTKView, axes: ScrollAxes, verticalBar: ScrollIndicatorVisibility,
+        content: GTKView, axes: Orientations, verticalBar: ScrollIndicatorVisibility,
         horizontalBar: ScrollIndicatorVisibility
     ) {
         if content !== self.content {

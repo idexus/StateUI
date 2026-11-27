@@ -183,12 +183,13 @@ final class AnchorTests: XCTestCase {
     /// by `sameWriting(as:)`, or an anchor keeps it, or it is the element's own. A field none names fails here.
     func testEveryFieldOfANodeHasItsRoad() {
         let landed: Set = [
-            "props", "driven", "motion", "laws", "events", "programs", "watches", "created", "destroying",
-            "hostEvents", "engines", "reads", "describedReads", "controlStates", "controlStateListeners", "children",
+            "props", "driven", "motion", "motionDeclarations", "events", "programs", "watches", "created", "destroying",
+            "hostEvents", "engines", "shownReadings", "describedReads", "controlStates", "controlStateListeners",
+            "children",
             "pageValues",
         ]
         let kept: Set = ["environments"]
-        let own: Set = ["type", "declaration", "identity", "aim", "key", "branch", "producer", "stateful"]
+        let own: Set = ["type", "contract", "identity", "aim", "key", "branch", "producer", "composed"]
         let fields = Set(Mirror(reflecting: Node(contract: TextContract.self)).children.compactMap(\.label))
 
         XCTAssertEqual(fields, landed.union(kept).union(own))

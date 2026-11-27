@@ -384,7 +384,7 @@ final class CarriedViewTests: XCTestCase {
         let renders = Renders()
         let builds = Builds()
 
-        func tree(_ axes: DragAxes) -> Node {
+        func tree(_ axes: Orientations) -> Node {
             VStack { Caption(text: "fixed", builds: builds).interaction(.drag(axes)) }.node
         }
 

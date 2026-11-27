@@ -10,7 +10,7 @@ import XCTest
 /// when the room changes, with no state tied to its parameters and no channel.
 /// Design: docs/design/host/layout.md#a-layout-program
 @MainActor
-final class ProgramNoParametersTests: XCTestCase {
+final class ProgramNoLayoutParametersTests: XCTestCase {
     private let bench = LayoutBench()
 
     /// Two views side by side while the room holds both, else one under the other.

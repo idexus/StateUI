@@ -11,10 +11,10 @@ import CStateUIGTK
 @MainActor
 enum GTKTypeRamp {
     /// A label of each style's class.
-    private static var probes: [TextStyle: GTKWidget] = [:]
+    private static var probes: [TextRole: GTKWidget] = [:]
 
     /// The size of `style`, in StateUI's points, and its weight's number on libadwaita's type ramp.
-    static func step(_ style: TextStyle) -> (size: Double, weight: Int) {
+    static func step(_ style: TextRole) -> (size: Double, weight: Int) {
         let probe = probes[style] ?? {
             let label = gtk_label_new(nil)!
             g_object_ref_sink(label)
@@ -31,7 +31,7 @@ enum GTKTypeRamp {
     }
 }
 
-extension TextStyle {
+extension TextRole {
     /// libadwaita's style class for the style.
     var adwaitaClass: String {
         switch self {

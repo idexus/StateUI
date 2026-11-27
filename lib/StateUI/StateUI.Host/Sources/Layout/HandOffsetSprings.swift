@@ -20,7 +20,7 @@ struct HandOffsetSprings: Equatable, Sendable {
     /// turned about the view's middle by its press's offset, moved by it and by the hand that holds it. A toolkit
     /// tells a press in the view it draws; an effect is handed it here, so what it answers moves nothing it is
     /// handed.
-    func placed(_ point: Point, in size: LayoutSize) -> Point {
+    func placed(_ point: Point, in size: Size) -> Point {
         guard !isIdle else { return point }
 
         let (across, down) = ((point.x - size.width / 2) * pressed.scaleX, (point.y - size.height / 2) * pressed.scaleY)

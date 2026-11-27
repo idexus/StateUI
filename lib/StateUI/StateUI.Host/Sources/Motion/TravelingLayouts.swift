@@ -16,7 +16,7 @@
     /// The size of the new words a view laying out words in a box of its own holds back while its box grows to hold
     /// them, and nil once it shows them: meanwhile it shows the words it showed before, and is measured at this size.
     /// Set nil as it stands, it forgets its former words. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? { get set }
+    var heldWords: Size? { get set }
 }
 
 extension PlacedView {
@@ -24,7 +24,7 @@ extension PlacedView {
     public func travels(to destination: Rect?) {}
 
     /// A view laying out no words in a box holds none back.
-    public var heldWords: LayoutSize? {
+    public var heldWords: Size? {
         get { nil }
         set {}
     }
@@ -60,9 +60,9 @@ extension PlacedView {
         var destination = Rect(x: 0, y: 0, width: 0, height: 0)
         /// The place its layout last gave the child, and the room that layout laid out in.
         var placed = Rect(x: 0, y: 0, width: 0, height: 0)
-        var room: LayoutSize?
+        var room: Size?
         /// The natural size of the words a traveling child lays out; nil for one laying out none.
-        var words: LayoutSize?
+        var words: Size?
         /// Whether the child holds its new words back, its box growing with its former ones.
         var holds = false
 
@@ -153,10 +153,10 @@ extension PlacedView {
         at target: Rect,
         stated: MotionLanes,
         words: LaidOutWords,
-        natural: () -> LayoutSize,
+        natural: () -> Size,
         enter: ((LayoutEntry) -> Void)?,
         in arrangement: ArrangementMotion,
-        room: LayoutSize?
+        room: Size?
     ) {
         guard mount != 0 else {
             view.placedFrame = target
@@ -259,7 +259,7 @@ extension PlacedView {
 
     /// The place its layout last gave the child `mount`, and the room that layout laid out in; nil for a child no
     /// layout placed.
-    public func placed(_ mount: UInt64) -> (place: Rect, room: LayoutSize?)? {
+    public func placed(_ mount: UInt64) -> (place: Rect, room: Size?)? {
         seats[mount].map { ($0.placed, $0.room) }
     }
 
@@ -284,10 +284,10 @@ extension PlacedView {
     /// Where a child laying out words of the natural size `words` stands while its place passes `standing` on its
     /// way to `destination`: no narrower than its words need there - their natural size, or the destination's where
     /// they wrap in it. Design: docs/design/host/motion.md#words-on-the-way
-    nonisolated static func room(_ standing: Rect, destination: Rect, words: LayoutSize) -> Rect {
+    nonisolated static func room(_ standing: Rect, destination: Rect, words: Size) -> Rect {
         let needs = words.width > destination.width
-            ? LayoutSize(width: destination.width, height: destination.height)
-            : LayoutSize(width: words.width, height: min(words.height, destination.height))
+            ? Size(width: destination.width, height: destination.height)
+            : Size(width: words.width, height: min(words.height, destination.height))
         return Rect(
             x: standing.x, y: standing.y,
             width: max(standing.width, needs.width), height: max(standing.height, needs.height))

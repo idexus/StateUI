@@ -19,7 +19,7 @@ struct AppThemeSample: SampleContent, ExampleContent {
             // closure.
             DebugInfoLabel()
 
-            Text("\(app.info.colorScheme)")
+            Text("\(app.info.theme)")
                 .fontSize(34)
                 .fontWeight(.bold)
                 .horizontalTextAlignment(.center)
@@ -27,7 +27,7 @@ struct AppThemeSample: SampleContent, ExampleContent {
             // LOGIC on the theme - a different WORD, not a color.
             // A color that differs by theme is Color(light:dark:),
             // which follows by itself.
-            Text(app.info.colorScheme == .dark
+            Text(app.info.theme == .dark
                 ? "lights off - a view can choose calmer artwork"
                 : "lights on - a view can choose vivid artwork")
                 .fontSize(15)

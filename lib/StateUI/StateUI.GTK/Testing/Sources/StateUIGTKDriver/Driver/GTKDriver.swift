@@ -409,7 +409,7 @@ final class GTKDriver: HostDriver {
     }
 
     /// Where a button's picture stands by its words: across or down the box, first or last.
-    private static func position(in button: GTKButtonView) -> IconPosition? {
+    private static func position(in button: GTKButtonView) -> IconSide? {
         guard let box = button.pictureAndCaption, let picture = button.picture else { return nil }
         let first = gtk_widget_get_first_child(box) == picture.widget
         return gtk_orientable_get_orientation(box.opaque) == GTK_ORIENTATION_HORIZONTAL

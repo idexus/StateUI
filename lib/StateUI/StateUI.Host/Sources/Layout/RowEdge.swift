@@ -28,7 +28,7 @@
     }
 
     /// The size a page of `page` size takes with a row `height` tall beside it.
-    public static func size(page: LayoutSize, row height: Double) -> LayoutSize {
-        LayoutSize(width: page.width, height: page.height + max(height, 0))
+    public static func size(page: Size, row height: Double) -> Size {
+        Size(width: page.width, height: page.height + max(height, 0))
     }
 }

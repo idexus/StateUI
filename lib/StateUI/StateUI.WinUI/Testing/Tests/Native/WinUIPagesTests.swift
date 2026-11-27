@@ -319,7 +319,7 @@ final class WinUIPagesTests: XCTestCase {
 
     /// Words on a bar the tree paints stand light on a dark bar and dark on a light one, where the tree writes no color
     /// for them (`BandTextColor`) - the title, the way back and the actions alike: the bar stands in the dark theme or
-    /// the light one, said as a window's theme is (`ColorScheme`).
+    /// the light one, said as a window's theme is (`Theme`).
     func testWordsOnAPaintedBarFollowHowDarkItIs() throws {
         try onUIThread {
             let dark = State(wrappedValue: true)
@@ -331,12 +331,12 @@ final class WinUIPagesTests: XCTestCase {
                     .barBackground(dark.wrappedValue ? navy : yellow)
             }
             let bar = try XCTUnwrap(host.window).titleBar
-            XCTAssertEqual(ColorScheme(rawValue: stateui_winui_title_bar_theme(bar.handle)), .dark, "light on navy")
+            XCTAssertEqual(Theme(rawValue: stateui_winui_title_bar_theme(bar.handle)), .dark, "light on navy")
 
             dark.wrappedValue = false
-            host.settle { ColorScheme(rawValue: stateui_winui_title_bar_theme(bar.handle)) == .light }
+            host.settle { Theme(rawValue: stateui_winui_title_bar_theme(bar.handle)) == .light }
             XCTAssertEqual(
-                ColorScheme(rawValue: stateui_winui_title_bar_theme(bar.handle)), .light,
+                Theme(rawValue: stateui_winui_title_bar_theme(bar.handle)), .light,
                 "dark on yellow, once the color traveled")
         }
     }

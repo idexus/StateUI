@@ -98,7 +98,7 @@ final class GTKTabView: GTKLayoutView {
         gtk_stack_set_visible_child(stack.widget.opaque, tabs[index].widget)
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         stack.measure(width: width, height: nil)
     }
 

@@ -191,7 +191,7 @@ final class AppKitContainerTests: XCTestCase {
         var outerStack = HostPatch(id: .named("outer"), type: .vStack)
         outerStack.children = .arranged([frame])
         var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
-        scroll.properties[.axes] = .enumeration(ScrollAxes.vertical.rawValue)
+        scroll.properties[.axes] = .enumeration(Orientations.vertical.rawValue)
         scroll.children = .arranged([outerStack])
         renderer.applyForTesting(scroll)
 
@@ -859,7 +859,7 @@ final class AppKitContainerTests: XCTestCase {
     func testAScrollViewKeepsItsPaddingAroundWhatItHolds() throws {
         var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
         scroll.properties = [
-            .axes: .enumeration(ScrollAxes.horizontal.rawValue),
+            .axes: .enumeration(Orientations.horizontal.rawValue),
             .padding: .numbers([5, 3, 11, 7]),
         ]
         scroll.children = .arranged([box("wide", [VisualElementContract.width.token: .number(500), VisualElementContract.height.token: .number(36)])])

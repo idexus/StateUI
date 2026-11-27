@@ -46,7 +46,7 @@ private final class Seated: PlacedView {
 /// while it stands at its place with no transform, apart while it travels there or is drawn moved.
 /// Design: docs/design/host/runtime.md#two-rectangles
 @MainActor
-final class GeometryStageTests: XCTestCase {
+final class ViewFrameStageTests: XCTestCase {
     /// A view a hundred by sixty, ten and twenty into its parent, its corner at 110, 120 in the window.
     private let standing: [Double] = [10, 20, 100, 60, 110, 120, 110, 80]
 

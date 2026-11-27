@@ -164,7 +164,7 @@ final class WebItemsView: WebDOMView {
     /// it come and take their entries, while the host layer holds it. A scroll gliding there would build every entry
     /// it passed, each then keeping its own size, and the entry would stand elsewhere when it arrived.
     /// Design: docs/design/platforms/web/items.md#scrolling-to-an-item
-    func scroll(to identity: String, anchor: ScrollAnchor) {
+    func scroll(to identity: String, anchor: ScrollAlignment) {
         guard made[identity] != nil else { return }
         holders.scroll(to: identity, anchor: anchor)
         stand(holders.scrollTarget)

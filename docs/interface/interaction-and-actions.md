@@ -79,7 +79,7 @@ Style<ZStack>()
 
 Use `onTapped(count:_:)` for a double or higher tap, which keeps the
 platform's own run of taps. A swipe handler receives the one dominant
-`SwipeDirection`; the `SwipeDirections` on the modifier say which directions
+`ScreenDirection`; the `ScreenDirections` on the modifier say which directions
 are recognized.
 
 A view that answers a tap is a button to assistive technology. The platform's
@@ -207,7 +207,7 @@ struct Panel: View {
                 .height(80)
                 .translationX($offset)
                 .interaction(
-                    .value($offset, input: .translation(.horizontal))
+                    .value($offset, gesture: .translation(.horizontal))
                         .range(0...240)
                         .snaps([120])
                         .release(.projected(.spring())))
@@ -220,14 +220,14 @@ struct Panel: View {
 }
 ```
 
-An `Interaction` names the number and the input - for a state of several
-numbers the number is its field (`.value($table.zoom, input: .magnification)`);
+An `Interaction` names the number and the gesture - for a state of several
+numbers the number is its field (`.value($table.zoom, gesture: .magnification)`);
 `.range(_:)` says how far the hand may take it - less and less
 past an end - `.snaps(_:)` where it may rest, the ends of its range among
 them, and `.release(_:)` how it goes on let go: thrown on to the snap nearest
 where the throw would end (`.projected(_:)`), onto the nearest
 (`.nearest(_:)`), or left where the hand left it (`.stay`). A value grows as
-the hand moves right or down, a point a point unless the input's `unit:` says
+the hand moves right or down, a point a point unless the gesture's `unit:` says
 otherwise. Two fingers move a value by `.magnification` or
 `.rotation(degreesPerUnit:)`, and several values moved at once are
 `Interaction.simultaneous(_:)`. A write of the program to a value the hand
@@ -236,7 +236,7 @@ holds takes it from the hand, unless the interaction says
 takes the same declaration for its parameters, and measures the view in front
 for the hand's unit (`.frontItem`).
 
-The state need not be drawn: `.interaction(.value($turn, input:
+The state need not be drawn: `.interaction(.value($turn, gesture:
 .translation(.horizontal)).release(.stay))` moves a state an engine follows,
 left where the hand leaves it.
 
@@ -291,7 +291,7 @@ when it lifts. A view that is a body of its layout -
 of its place: it lags behind the finger and springs back.
 
 `.drag(_:begins:)` gives the view to the hand: it stays under the hand along
-its `DragAxes` - `.horizontal`, `.vertical` or `.both` - over what stands
+its `Orientations` - `.horizontal`, `.vertical` or `.all` - over what stands
 beside it, and goes back to its place let go: as a body where it is one
 (`.layoutBody(_:)`, or its layout's `.layoutBodies(_:)`), at once where it
 is none. `begins:` is a `DragStart`:

@@ -130,7 +130,7 @@ final class CarriedCostTests: XCTestCase {
     }
 
     func testAnEnvironmentReachesALazilyDescribedChild() {
-        final class Theme: @unchecked Sendable {
+        final class AppTheme: @unchecked Sendable {
             let name: String
             init(_ name: String) { self.name = name }
         }
@@ -139,12 +139,12 @@ final class CarriedCostTests: XCTestCase {
         // `node` - because that is what gives a view its placeholder, and the
         // placeholder is where `@Environment` is resolved.
         struct Deep: View {
-            @Environment var theme: Theme
+            @Environment var theme: AppTheme
             var body: some View { Text(theme.name) }
         }
 
         struct Above: View {
-            let theme: Theme
+            let theme: AppTheme
             var body: some View {
                 VStack {
                     Grid { Deep() }
@@ -154,7 +154,7 @@ final class CarriedCostTests: XCTestCase {
         }
 
         let renders = Renders()
-        let patch = renders.render(Above(theme: Theme("dark")).node)
+        let patch = renders.render(Above(theme: AppTheme("dark")).node)
         XCTAssertEqual(
             texts(in: patch).first, .string("dark"),
             "the provider above was in scope where the child was described")

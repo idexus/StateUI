@@ -121,7 +121,7 @@ extension ViewFamily {
                 VerdictSubject(ViewContract.interaction, on: MotionLayoutContract.self),
             ]) { s in
                 let (clock, phase) = (DriverClock(), State(wrappedValue: 1.0))
-                let layout = try HandLayouts.fingers(s, clock: clock, phase: phase, input: .magnification)
+                let layout = try HandLayouts.fingers(s, clock: clock, phase: phase, gesture: .magnification)
 
                 try s.perform(.pinch(scale: 2, at: Point(x: 0.5, y: 0.5)), on: layout)
                 s.frames(of: clock, until: clock.now + 1_000)
@@ -136,7 +136,7 @@ extension ViewFamily {
                 VerdictSubject(ViewContract.interaction, on: MotionLayoutContract.self),
             ]) { s in
                 let (clock, phase) = (DriverClock(), State(wrappedValue: 1.0))
-                let layout = try HandLayouts.fingers(s, clock: clock, phase: phase, input: .rotation(degreesPerUnit: 90))
+                let layout = try HandLayouts.fingers(s, clock: clock, phase: phase, gesture: .rotation(degreesPerUnit: 90))
 
                 try s.perform(.rotate(degrees: 90, at: Point(x: 0.5, y: 0.5)), on: layout)
                 s.frames(of: clock, until: clock.now + 1_000)

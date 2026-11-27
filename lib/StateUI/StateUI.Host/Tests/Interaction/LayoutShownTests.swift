@@ -31,7 +31,7 @@ final class LayoutShownTests: XCTestCase {
                 (0..<3).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             .interaction(
-                .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
+                .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
                     .release(.projected(.eased(.milliseconds(400)))))
             .motionLaw(.eased(.milliseconds(160), curve: .linear), for: phase.projectedValue)
 

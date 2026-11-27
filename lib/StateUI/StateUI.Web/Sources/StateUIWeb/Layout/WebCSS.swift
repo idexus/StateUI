@@ -214,7 +214,7 @@ enum WebCSS {
     }
 }
 
-extension TextStyle {
+extension TextRole {
     /// The style's size on the Web's type ramp, in CSS pixels at the browser's own text size: the body's is the
     /// page's.
     var webSize: Double {

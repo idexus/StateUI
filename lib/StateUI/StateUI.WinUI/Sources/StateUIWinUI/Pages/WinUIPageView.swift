@@ -98,7 +98,7 @@ final class WinUIPageView: WinUISingleChildView {
             + (toolbar?.measured(width: width).height ?? 0)
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         var size = super.contentSize(width: width)
         let foot = footHeight(width: width)
         if foot > 0 { size = RowEdge.size(page: size, row: foot) }

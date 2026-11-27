@@ -13,7 +13,7 @@ final class EnvironmentFactsTests: XCTestCase {
     /// one; the week's first day counts from Sunday's 0; fewer words are no locale.
     func testALocaleIsSixWordsAndTheUsersLanguages() throws {
         let words = ["ar-EG", "Africa/Cairo", "1", "6", "1", "1"]
-        let locale = try XCTUnwrap(HostLocaleInfo(words: words))
+        let locale = try XCTUnwrap(HostUserLocale(words: words))
         XCTAssertEqual(locale.language, "ar-EG")
         XCTAssertEqual(locale.timeZone, "Africa/Cairo")
         XCTAssertTrue(locale.uses24HourClock)
@@ -21,8 +21,8 @@ final class EnvironmentFactsTests: XCTestCase {
         XCTAssertTrue(locale.isMetric)
         XCTAssertEqual(locale.writingDirection, .rightToLeft)
         XCTAssertEqual(locale.languages, [])
-        XCTAssertEqual(HostLocaleInfo(words: words + ["ar-EG", "en-GB"])?.languages, ["ar-EG", "en-GB"])
-        XCTAssertNil(HostLocaleInfo(words: ["en", "US"]))
+        XCTAssertEqual(HostUserLocale(words: words + ["ar-EG", "en-GB"])?.languages, ["ar-EG", "en-GB"])
+        XCTAssertNil(HostUserLocale(words: ["en", "US"]))
     }
 
     /// A touch screen is a tablet from a smallest width of 600 points, a phone below it.
@@ -101,14 +101,14 @@ final class EnvironmentFactsTests: XCTestCase {
         var root = HostPatch(id: .named("root"), type: .vStack)
         root.children = .arranged([HostPatch(id: .named("label"), type: .text)])
         runtime.tree.apply(root, complete: true)
-        let rightToLeft = try XCTUnwrap(HostLocaleInfo(words: ["he-IL", "Asia/Jerusalem", "1", "0", "1", "1"]))
-        let leftToRight = try XCTUnwrap(HostLocaleInfo(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
-        defer { runtime.core.setLocaleInfo(leftToRight) }
+        let rightToLeft = try XCTUnwrap(HostUserLocale(words: ["he-IL", "Asia/Jerusalem", "1", "0", "1", "1"]))
+        let leftToRight = try XCTUnwrap(HostUserLocale(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
+        defer { runtime.core.setUserLocale(leftToRight) }
 
         var told = false
         runtime.environmentChanged {
             told = true
-            runtime.core.setLocaleInfo(rightToLeft)
+            runtime.core.setUserLocale(rightToLeft)
         }
 
         XCTAssertTrue(told)

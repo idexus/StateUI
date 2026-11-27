@@ -207,7 +207,7 @@ extension AppKitDriver {
     }
 
     /// The application's effective appearance, which its windows show.
-    func theme() throws -> ColorScheme {
+    func theme() throws -> Theme {
         NSApplication.shared.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? .dark : .light
     }
 

@@ -67,7 +67,7 @@ final class UIKitButtonView: UIButton {
 
     /// The size of new words the button holds back while its box grows to hold them, its former ones shown; nil
     /// shows the tree's and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? {
+    var heldWords: Size? {
         didSet {
             if heldWords == nil { formerWords = nil }
             showWords()
@@ -103,7 +103,7 @@ final class UIKitButtonView: UIButton {
     }
 
     /// The icon, where it stands beside the words, the room between them, and whether the words stand beside it.
-    func setIcon(_ icon: UIImage?, position: IconPosition, spacing: Double?, showsText: Bool) {
+    func setIcon(_ icon: UIImage?, position: IconSide, spacing: Double?, showsText: Bool) {
         configuration?.image = icon
         showsWords = showsText
         showWords()

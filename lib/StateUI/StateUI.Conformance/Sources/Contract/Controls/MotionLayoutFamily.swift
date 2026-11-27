@@ -282,7 +282,7 @@
                         // As large as its tallest view.
                         .measure { context, _ in
                             let sizes = context.subviews.map { $0.sizeThatFits() }
-                            return LayoutSize(
+                            return Size(
                                 width: sizes.map(\.width).max() ?? 0, height: sizes.map(\.height).max() ?? 0)
                         }
                         Rectangle()
@@ -571,7 +571,7 @@
                 VerdictSubject(MotionLayoutContract.itemDragUpdated),
             ], needs: [VerdictSubject(ViewContract.interaction, on: RectangleContract.self)]) { s in
                 let (clock, phase, told) = (DriverClock(), State(wrappedValue: 0.0), Received<String>())
-                let view = try itemLayout(s, clock: clock, phase: phase, drag: .drag(.both, begins: .longPress), told: told)
+                let view = try itemLayout(s, clock: clock, phase: phase, drag: .drag(.all, begins: .longPress), told: told)
 
                 // The middle view stands from 30 to 50 across and 10 to 30 down: a press at its middle held past
                 // a long press is its, and the layout is told where the hand is in its own room.
@@ -647,7 +647,7 @@ private func itemLayout(
                 (0..<3).map { Placement(Rect(x: (Double($0) - at) * 30, y: 10, width: 20, height: 20)) }
             }
             .interaction(
-                .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
+                .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
                     .release(.projected(.eased(.milliseconds(400)))))
             .onItemDragged { told.values.append("\($0.id) at \(Int($0.at.x)),\(Int($0.at.y))") }
             if dismissing {

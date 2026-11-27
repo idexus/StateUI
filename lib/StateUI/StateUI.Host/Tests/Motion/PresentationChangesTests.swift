@@ -123,7 +123,7 @@ final class PresentationChangesTests: XCTestCase {
             let law = MotionLaw.eased(.milliseconds(200), curve: .linear)
             runtime.travelingLayouts.place(
                 view, mount: line.mount, at: Rect(x: 0, y: y, width: 100, height: 20), stated: [], words: .none,
-                natural: { LayoutSize(width: 100, height: 20) },
+                natural: { Size(width: 100, height: 20) },
                 enter: entering ? { entry in line.enter(Shown(), as: entry, presentsOpacity: true) } : nil,
                 in: ArrangementMotion(law: law, lanes: .all, joins: true), room: nil)
         }
@@ -146,7 +146,7 @@ final class PresentationChangesTests: XCTestCase {
     /// A view a place is given to.
     private final class Placed: PlacedView {
         var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
-        var heldWords: LayoutSize?
+        var heldWords: Size?
     }
 
     /// A view an entry fades.

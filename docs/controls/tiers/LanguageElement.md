@@ -10,7 +10,7 @@ enum Language: LanguageTag, CaseIterable {
     case polish = "pl"
 }
 
-enum Catalog: LocalizationCatalog {
+enum Catalog: LanguageCatalog {
     static let defaultLanguage = Language.english
 }
 

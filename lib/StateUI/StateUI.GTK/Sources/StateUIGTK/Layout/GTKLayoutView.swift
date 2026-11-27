@@ -173,7 +173,7 @@ class GTKLayoutView: GTKPanelView {
     override func allocate(width: Double, height: Double) {
         GTKView.allocating += 1
         defer { GTKView.allocating -= 1 }
-        let room = arrangementRoom ?? LayoutSize(width: width, height: height)
+        let room = arrangementRoom ?? Size(width: width, height: height)
         arrange(in: Rect(x: 0, y: 0, width: room.width, height: room.height))
         // GTK draws only what a pass allocated: a view kept as it leaves is no item's, and stands where it stood.
         for view in leaving {
@@ -183,14 +183,14 @@ class GTKLayoutView: GTKPanelView {
 
     /// The size the layout is bound for while its place travels: its children stand there meanwhile, as they will
     /// once it lands, its own box traveling around them. Design: docs/design/host/motion.md#a-layout-bound-for-a-size
-    private(set) var arrangementRoom: LayoutSize?
+    private(set) var arrangementRoom: Size?
 
     override func travels(to destination: Rect?) {
-        arrangementRoom = destination.map { LayoutSize(width: $0.width, height: $0.height) }
+        arrangementRoom = destination.map { Size(width: $0.width, height: $0.height) }
     }
 
     /// The room the children take for the width offered.
-    func contentSize(width: Double?) -> LayoutSize {
+    func contentSize(width: Double?) -> Size {
         .zero
     }
 

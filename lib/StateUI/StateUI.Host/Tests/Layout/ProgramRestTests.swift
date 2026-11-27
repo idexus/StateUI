@@ -25,7 +25,7 @@ final class ProgramRestTests: XCTestCase {
         }
         .axis(range: 0...3, segments: .every(1))
         .interaction(
-            .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3)
+            .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3)
                 .snaps(.every(1)).release(.projected(.eased(.milliseconds(200)))))
         .onSettled { rests.at.append($0) }
         .motionLaw(law, for: phase.projectedValue)

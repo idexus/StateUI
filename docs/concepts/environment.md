@@ -111,7 +111,7 @@ Only that branch sees the override. The process-wide provider remains the
 answer everywhere else. A fact is the host's to write: the application reads
 it, and a fake states its facts as it is made. A fact exposes its value without
 a writable `$` projection. Settings the application owns, such as
-`application.colorScheme`, expose their bindings as usual.
+`application.theme`, expose their bindings as usual.
 
 ## What the library offers
 
@@ -126,7 +126,7 @@ public value subscribes to that fact rather than to the whole object.
 | `\.scene` | `SceneSession` | the scene the view stands in |
 | `\.window` | `WindowSession` | the window the view stands in |
 | `\.device` | `Device` | what the device is (`info`), its `display`, `battery`, `connectivity` and the user's `accessibility` settings |
-| `\.locale` | `LocaleInfo` | the user's language, region, zone and conventions |
+| `\.locale` | `UserLocale` | the user's language, region, zone and conventions |
 
 The facts the host reports, each group a typed value, are part of StateUI's
 contract:
@@ -138,8 +138,8 @@ contract:
 | `device.connectivity` - `Connectivity` | `networkAccess`, `connectionProfiles` | reachability and all active connection kinds; `.unknown` and `[]` until reported |
 | `device.display` - `DeviceDisplay` | `width`, `height`, `density`, `orientation`, `rotation`, `refreshRate` | main display pixels, pixels per layout point, orientation, rotation, and rate; numbers are nil and enums `.unknown` until reported, the rate nil where the platform does not say |
 | `device.info` - `DeviceInfo` | `formFactor`, `platform`, `architecture`, `model`, `manufacturer`, `name`, `platformVersion`, `isVirtual` | form factor, open platform name, the processor architecture the application was compiled for, hardware and system facts, and whether the device is an emulator, a simulator or a virtual machine; text starts empty, closed values `.unknown` and `isVirtual` nil, the architecture compiled in |
-| `locale` - `LocaleInfo` | `language`, `languages`, `timeZone`, `uses24HourClock`, `firstDayOfWeek`, `isMetric`, `writingDirection` | the user's language as a tag (`LanguageTag`: language, script, region) and their languages in order, IANA zone (`TimeZoneName`), clock and calendar conventions, and the way the language is written (a `WritingDirection`, left to right or right to left); the language and the zone are nil and the list empty until reported, the clock starts 12-hour, the week on Sunday, units metric, and the direction left to right |
-| `application.info` - `ApplicationInfo` | `name`, `packageName`, `version`, `build`, `libraryVersion`, `colorScheme`, `accentColor` | manifest identity, the StateUI release it runs on, the theme in force and the user's accent, live; text starts empty, theme `.light` and accent `#0A84FF` until reported, the release compiled in |
+| `locale` - `UserLocale` | `language`, `languages`, `timeZone`, `uses24HourClock`, `firstDayOfWeek`, `isMetric`, `writingDirection` | the user's language as a tag (`LanguageTag`: language, script, region) and their languages in order, IANA zone (`TimeZoneName`), clock and calendar conventions, and the way the language is written (a `WritingDirection`, left to right or right to left); the language and the zone are nil and the list empty until reported, the clock starts 12-hour, the week on Sunday, units metric, and the direction left to right |
+| `application.info` - `ApplicationInfo` | `name`, `packageName`, `version`, `build`, `libraryVersion`, `theme`, `accentColor` | manifest identity, the StateUI release it runs on, the theme in force and the user's accent, live; text starts empty, theme `.light` and accent `#0A84FF` until reported, the release compiled in |
 | `application.phase` - `SessionPhase` | | process-wide visibility state; it starts `.active`, and the host maps lifecycle to `.active`, `.inactive`, or `.background` |
 
 A host may be unable to observe a fact. The documented fallback remains
@@ -167,7 +167,7 @@ The closed vocabulary used by these fields is:
 | `Weekday` | `sunday` through `saturday` |
 | `WritingDirection` | `leftToRight`, `rightToLeft` |
 | `FormFactor` | `unknown`, `phone`, `tablet`, `desktop`, `tv`, `watch` |
-| `ColorScheme` | `light`, `dark` |
+| `Theme` | `light`, `dark` |
 | `SessionPhase` | `active`, `inactive`, `background` |
 
 No conformance case gives a verdict for the standard facts: each host's page
@@ -203,7 +203,7 @@ Use `device.info.formFactor` for a semantic form-factor decision, never for
 layout: a window can be smaller than its display, and resized. Lay out by the
 room a view is given - `.onFrameChanged` and `GeometryReader`
 ([layout](../interface/layout.md)) - and read display points (`pixels / density`) for the
-screen itself, whose numbers are nil before the first host report. Use `app.info.colorScheme` only when logic itself branches on the
+screen itself, whose numbers are nil before the first host report. Use `app.info.theme` only when logic itself branches on the
 theme; themed colors resolve through the style and color system directly.
 
 ### What the platform honors
@@ -363,7 +363,7 @@ let size = payload.count
 
 Keep portable interface decisions on StateUI's host-normalized boundary:
 
-- use `LocaleInfo` for the current language, region, clock convention, units,
+- use `UserLocale` for the current language, region, clock convention, units,
   and IANA zone;
 - use `Localization` for words, messages and formats in the user's language
   ([Localization](localization.md)), written in Swift on every platform;

@@ -248,7 +248,8 @@ StateUIControls.add(MapContract.self, create: { reports in GoogleMapElement(repo
     map.declares(MapContract.locationTapped)
     map.children(
         MapMarkerContract.self,
-        properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location, MapMarkerContract.kind,
+        properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location,
+        MapMarkerContract.kind,
         events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
     ) { control, markers in
         control.show(markers)

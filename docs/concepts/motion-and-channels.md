@@ -23,7 +23,7 @@ still apply the final destination, normally by snapping. Only checked rows in
 | Where does the shared value stand on this frame? | `.engine(sampling: $width) { cycle, sample in … }` | a `MotionSample` reads one frame - place, the destination taken, speed, time - and the engine works its result out for that same frame ([an engine that samples](#an-engine-that-samples)) |
 | What does this view actually show? | `.samples(\.width) { … }`, `.samples(\.width, into: $shown, .every(…))` | a reading taken once the frame is shown, the control's own style or limit in it; a view's geometry is `\.layoutFrame` and `\.presentationFrame` ([state and reactivity](state-and-reactivity.md#the-channel-and-sampled-readings)) |
 | Who works the next place out themselves? | `.engine(animating: $offset) { cycle, motion in … }` | `EngineMotion` lets one animator `update(value:velocity:)` and `finish()` for the length of one call ([an engine that animates](#an-engine-that-animates)) |
-| What does the user's hand move? | `.interaction(.value($x, input: …))`, `.release(…)` | the interaction names the number the hand takes; its release, where it comes to rest and how ([the hand moving a state](../interface/interaction-and-actions.md#the-hand-moving-a-state)) |
+| What does the user's hand move? | `.interaction(.value($x, gesture: …))`, `.release(…)` | the interaction names the number the hand takes; its release, where it comes to rest and how ([the hand moving a state](../interface/interaction-and-actions.md#the-hand-moving-a-state)) |
 
 A channel has no setter of a law, a place or a speed: a setting the user
 should keep is ordinary state, and a law that follows it is declared from it

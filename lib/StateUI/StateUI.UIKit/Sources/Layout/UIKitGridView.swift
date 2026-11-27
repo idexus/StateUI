@@ -43,7 +43,7 @@ final class UIKitGridView: UIKitLayoutView {
         setNeedsLayout()
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         GridArithmetic.size(
             of: items, rows: rows, columns: columns,
             rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, width: width)

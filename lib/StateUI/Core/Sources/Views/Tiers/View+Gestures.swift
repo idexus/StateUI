@@ -93,15 +93,15 @@ extension View {
     ///   - threshold: how far a swipe must travel to count, in device units.
     ///   - handler: what to run, given the direction the swipe went.
     public func onSwiped(
-        directions: SwipeDirections = .all,
+        directions: ScreenDirections = .all,
         threshold: Double? = nil,
-        _ handler: @escaping @MainActor (SwipeDirection) throws -> Void
+        _ handler: @escaping @MainActor (ScreenDirection) throws -> Void
     ) -> Modified {
         modified {
             $0.hearsSwipes(directions, threshold: threshold)
             $0.addHandler(ViewContract.swiped.token) {
                 // A payload that does not read leaves the handler alone, and so does a direction it did not ask for.
-                if let went = EventBuffer.current.value().flatMap(SwipeDirection.init(memberValue:)), directions.contains(went) {
+                if let went = EventBuffer.current.value().flatMap(ScreenDirection.init(memberValue:)), directions.contains(went) {
                     try handler(went)
                 }
             }
@@ -111,10 +111,10 @@ extension View {
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
     public func onSwiped(
-        directions: SwipeDirections = .all,
+        directions: ScreenDirections = .all,
         threshold: Double? = nil,
         policy: GatePolicy,
-        _ handler: @escaping ValueEventHandler<SwipeDirection>
+        _ handler: @escaping ValueEventHandler<ScreenDirection>
     ) -> Modified {
         modified {
             $0.hearsSwipes(directions, threshold: threshold)
@@ -124,10 +124,10 @@ extension View {
 
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onSwiped(
-        directions: SwipeDirections = .all,
+        directions: ScreenDirections = .all,
         threshold: Double? = nil,
         gate: Gate,
-        _ handler: @escaping ValueEventHandler<SwipeDirection>
+        _ handler: @escaping ValueEventHandler<ScreenDirection>
     ) -> Modified {
         modified {
             $0.hearsSwipes(directions, threshold: threshold)
@@ -145,7 +145,7 @@ extension View {
     ///     Rectangle()
     ///         .translationX($offset)
     ///         .interaction(
-    ///             .value($offset, input: .translation(.horizontal))
+    ///             .value($offset, gesture: .translation(.horizontal))
     ///                 .range(0...240)
     ///                 .snaps([0, 120, 240]))
     ///         .motionLaw(.spring(), for: $offset)
@@ -623,8 +623,8 @@ extension View {
 // Design: docs/design/views/modifiers.md#gestures
 extension Node {
     /// Listens for `directions` beside the directions it listens for already; a second threshold is said.
-    fileprivate mutating func hearsSwipes(_ directions: SwipeDirections, threshold: Double?) {
-        let heard = props[ViewContract.swipeDirections.token].flatMap(SwipeDirections.init(memberValue:)) ?? []
+    fileprivate mutating func hearsSwipes(_ directions: ScreenDirections, threshold: Double?) {
+        let heard = props[ViewContract.swipeDirections.token].flatMap(ScreenDirections.init(memberValue:)) ?? []
         write(ViewContract.swipeDirections, heard.union(directions))
 
         guard let threshold else { return }
@@ -689,10 +689,10 @@ extension ChosenFile {
 /// What an awaiting swipe's handler runs: `handler`, given the way the swipe went, where `directions` names it.
 @MainActor
 private func swiped(
-    _ directions: SwipeDirections, _ handler: @escaping ValueEventHandler<SwipeDirection>
+    _ directions: ScreenDirections, _ handler: @escaping ValueEventHandler<ScreenDirection>
 ) -> EventHandler {
     {
-        if let went = EventBuffer.current.value().flatMap(SwipeDirection.init(memberValue:)), directions.contains(went) {
+        if let went = EventBuffer.current.value().flatMap(ScreenDirection.init(memberValue:)), directions.contains(went) {
             try await handler(went)
         }
     }

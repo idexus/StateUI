@@ -322,9 +322,9 @@ final class StyleTests: XCTestCase {
     /// the element wearing it is the theme's reader, whoever wrote it.
     func testAThemedColorWrittenOutsideEveryBuildFollowsTheTheme() {
         let app = StandardEnvironment.application.info
-        let was = app.colorScheme
-        defer { app.colorScheme = was }
-        app.colorScheme = .light
+        let was = app.theme
+        defer { app.theme = was }
+        app.theme = .light
 
         let written = Text("Hi").textColor(Color(light: .black, dark: .white)).node
         let renders = Renders()
@@ -332,7 +332,7 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(first.child(.numbered(1))?.props["textColor"], Color.black.memberValue)
 
         Renderer.shared.clearInvalidation()
-        app.colorScheme = .dark
+        app.theme = .dark
         let flipped = renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(
@@ -345,9 +345,9 @@ final class StyleTests: XCTestCase {
     /// again.
     func testAThemeChangeBuildsTheElementWearingThePairAlone() {
         let app = StandardEnvironment.application.info
-        let was = app.colorScheme
-        defer { app.colorScheme = was }
-        app.colorScheme = .light
+        let was = app.theme
+        defer { app.theme = was }
+        app.theme = .light
 
         let runs = Runs()
         let renders = Renders()
@@ -355,7 +355,7 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(runs.count, 1)
 
         Renderer.shared.clearInvalidation()
-        app.colorScheme = .dark
+        app.theme = .dark
         let flipped = renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(runs.count, 1, "the closure that wrote the label read nothing")
@@ -381,9 +381,9 @@ final class StyleTests: XCTestCase {
     /// to the other half - the way a pair written on a node crosses.
     func testAColorPairTheHostCarriesFollowsTheTheme() {
         let app = StandardEnvironment.application.info
-        let was = app.colorScheme
-        defer { app.colorScheme = was }
-        app.colorScheme = .light
+        let was = app.theme
+        defer { app.theme = was }
+        app.theme = .light
 
         let tint = State(Color(light: .black, dark: .white))
         let renders = Renders()
@@ -392,7 +392,7 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(tint.storage.channelLanes?.destination, Color.black)
 
         Renderer.shared.clearInvalidation()
-        app.colorScheme = .dark
+        app.theme = .dark
         renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(
@@ -443,13 +443,13 @@ final class StyleTests: XCTestCase {
     /// The read is what makes the next theme change find this view: a color
     /// with two halves asks `ApplicationInfo` which one to use, and that read is
     /// recorded against whichever view is being built - against the THEME
-    /// property, so the change that finds it is a write to `colorScheme`
+    /// property, so the change that finds it is a write to `theme`
     /// and nothing else the app object says.
     func testWritingAThemedColorRecordsAReadOfTheTheme() {
         let app = StandardEnvironment.application.info
-        let was = app.colorScheme
-        defer { app.colorScheme = was }
-        app.colorScheme = .light
+        let was = app.theme
+        defer { app.theme = was }
+        app.theme = .light
 
         // Built by the differ, inside the view's own read scope - a node the
         // test builds eagerly as an argument is read by nobody. In a block of
@@ -461,7 +461,7 @@ final class StyleTests: XCTestCase {
             XCTAssertEqual(first.child(.numbered(1))?.props["textColor"], Color.black.memberValue)
 
             Renderer.shared.clearInvalidation()
-            app.colorScheme = .dark
+            app.theme = .dark
             let flipped = renders.revisit(changed: Renderer.shared.pendingChanges)
 
             XCTAssertEqual(flipped.child(.numbered(1))?.props["textColor"], Color.white.memberValue,
@@ -473,7 +473,7 @@ final class StyleTests: XCTestCase {
         let plain = Renders()
         plain.render(stack([Plain().node], id: "root"))
         Renderer.shared.clearInvalidation()
-        app.colorScheme = .light
+        app.theme = .light
 
         XCTAssertFalse(Renderer.shared.needsRender, "a color with one half asks nothing")
         _ = plain

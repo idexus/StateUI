@@ -180,7 +180,7 @@ class WinUILayoutView: WinUIView {
     /// Answers WinUI's measure, every child measured again: no room where a StateUI layout places this one, which
     /// reads its size from `naturalSize(width:)`, and otherwise the room the children take, within the room offered.
     /// Design: docs/design/platforms/winui/layout.md#no-room-asked
-    func measure(width: Double, height: Double) -> LayoutSize {
+    func measure(width: Double, height: Double) -> Size {
         Self.measuring += 1
         defer { Self.measuring -= 1 }
 
@@ -190,7 +190,7 @@ class WinUILayoutView: WinUIView {
         let size = naturalSize(width: offered)
         reportChange(of: size, offered: offered)
         guard placingLayout == nil else { return .zero }
-        return LayoutSize(width: min(size.width, width), height: min(size.height, height))
+        return Size(width: min(size.width, width), height: min(size.height, height))
     }
 
     /// How many StateUI layouts are measuring, one inside another.
@@ -200,12 +200,12 @@ class WinUILayoutView: WinUIView {
     var standsAt: Double?
 
     /// The natural size last measured, and the width it was offered.
-    private var measured: (offered: Double?, size: LayoutSize)?
+    private var measured: (offered: Double?, size: Size)?
 
     /// A natural size that changed outside the placing layout's own measure - a picture loaded, a word changed -
     /// asks that layout to measure again: WinUI hears no change from a layout that asks it for no room.
     /// Design: docs/design/platforms/winui/layout.md#a-change-told-upward
-    private func reportChange(of size: LayoutSize, offered: Double?) {
+    private func reportChange(of size: Size, offered: Double?) {
         defer { measured = (offered, size) }
         guard let placingLayout, Self.measuring == 1, let measured, measured.offered == offered, measured.size != size
         else { return }
@@ -214,7 +214,7 @@ class WinUILayoutView: WinUIView {
     }
 
     /// The room the children take for the width offered, in DIPs, kept until a change beneath marks the layout.
-    func naturalSize(width: Double?) -> LayoutSize {
+    func naturalSize(width: Double?) -> Size {
         measurements.size(offering: width) {
             Self.sizings += 1
             return contentSize(width: width)
@@ -231,16 +231,16 @@ class WinUILayoutView: WinUIView {
         defer { WinUIView.arranging -= 1 }
         boxView?.layout(Rect(x: 0, y: 0, width: width, height: height))
         writeCut(width: width, height: height)
-        let room = arrangementRoom ?? LayoutSize(width: width, height: height)
+        let room = arrangementRoom ?? Size(width: width, height: height)
         arrange(in: Rect(x: 0, y: 0, width: room.width, height: room.height))
     }
 
     /// The size the layout is bound for while its place travels: its children stand there meanwhile, as they will
     /// once it lands, its own box traveling around them. Design: docs/design/host/motion.md#a-layout-bound-for-a-size
-    private(set) var arrangementRoom: LayoutSize?
+    private(set) var arrangementRoom: Size?
 
     override func travels(to destination: Rect?) {
-        arrangementRoom = destination.map { LayoutSize(width: $0.width, height: $0.height) }
+        arrangementRoom = destination.map { Size(width: $0.width, height: $0.height) }
     }
 
     /// A layout skipped with its children hides from assistive technology all that stands in it; the kind and the
@@ -276,7 +276,7 @@ class WinUILayoutView: WinUIView {
     }
 
     /// The room the children take for the width offered, in DIPs.
-    func contentSize(width: Double?) -> LayoutSize {
+    func contentSize(width: Double?) -> Size {
         .zero
     }
 

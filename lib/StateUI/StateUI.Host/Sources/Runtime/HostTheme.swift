@@ -9,29 +9,29 @@
 /// Design: docs/design/host/runtime.md#the-theme-in-force
 @_spi(Host) @MainActor public enum HostTheme {
     /// The theme the system asks for, as the host last reported it.
-    private(set) static var system = ColorScheme.light
+    private(set) static var system = Theme.light
 
     /// The theme the application holds - nil while it follows the system.
-    public private(set) static var held: ColorScheme?
+    public private(set) static var held: Theme?
 
     /// The theme in force now.
-    public static var current: ColorScheme {
+    public static var current: Theme {
         inForce(held: held, system: system)
     }
 
     /// The theme in force where the application holds `held` and the system asks for `system`.
-    public static func inForce(held: ColorScheme?, system: ColorScheme) -> ColorScheme {
+    public static func inForce(held: Theme?, system: Theme) -> Theme {
         held ?? system
     }
 
     /// Takes the theme the host reports the system asking for; the theme in force now.
-    static func report(system theme: ColorScheme) -> ColorScheme {
+    static func report(system theme: Theme) -> Theme {
         system = theme
         return inForce(held: held, system: system)
     }
 
     /// Takes the theme the application holds; the theme in force now.
-    static func hold(_ theme: ColorScheme?) -> ColorScheme {
+    static func hold(_ theme: Theme?) -> Theme {
         held = theme
         return inForce(held: held, system: system)
     }

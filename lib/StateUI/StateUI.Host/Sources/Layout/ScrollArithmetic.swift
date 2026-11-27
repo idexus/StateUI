@@ -9,8 +9,8 @@
     /// The content's natural size for the width offered; a scroller along its width offers none.
     @MainActor
     public static func contentSize<Child: LayoutChild>(
-        of item: Child?, padding: Insets, axes: ScrollAxes, width offered: Double?
-    ) -> LayoutSize {
+        of item: Child?, padding: Insets, axes: Orientations, width offered: Double?
+    ) -> Size {
         guard let item else { return .zero }
 
         let values = item.values
@@ -19,21 +19,21 @@
         let natural = item.size(offered: constrained)
         let width = values.horizontal == 3 && values.width == nil ? (constrained ?? natural.width) : natural.width
 
-        return LayoutSize(width: max(0, width + across), height: max(0, natural.height + down))
+        return Size(width: max(0, width + across), height: max(0, natural.height + down))
     }
 
     /// The document's size in `viewport`, never smaller than it, and where the child stands in it laid out in
     /// `direction`.
     @MainActor
     public static func arrange<Child: LayoutChild>(
-        _ item: Child, padding: Insets, axes: ScrollAxes, in viewport: LayoutSize,
+        _ item: Child, padding: Insets, axes: Orientations, in viewport: Size,
         direction: LayoutDirection
-    ) -> (document: LayoutSize, place: Rect) {
+    ) -> (document: Size, place: Rect) {
         let values = item.values
         let margin = values.margin
         let (across, down) = insets(margin, padding)
         let natural = item.size(offered: fitsWidth(axes) ? max(0, viewport.width - across) : nil)
-        let document = LayoutSize(
+        let document = Size(
             width: axes.contains(.horizontal)
                 ? max(viewport.width, natural.width + across) : viewport.width,
             height: axes.contains(.vertical)
@@ -62,14 +62,14 @@
     /// ways it does not move - between its sides where it moves only down, between its top and foot where only
     /// across - while along the way it moves its content scrolls under the clearance.
     /// Design: docs/design/host/layout.md#the-safe-area
-    public static func viewport(_ bounds: LayoutSize, keeping clearance: Clearance, axes: ScrollAxes) -> LayoutSize {
-        LayoutSize(
+    public static func viewport(_ bounds: Size, keeping clearance: Clearance, axes: Orientations) -> Size {
+        Size(
             width: axes.contains(.horizontal) ? bounds.width : max(0, bounds.width - clearance.left - clearance.right),
             height: axes.contains(.vertical) ? bounds.height : max(0, bounds.height - clearance.top - clearance.bottom))
     }
 
     /// Whether the content is held to the scroller's width: it scrolls only down, or not at all.
-    private static func fitsWidth(_ axes: ScrollAxes) -> Bool {
+    private static func fitsWidth(_ axes: Orientations) -> Bool {
         !axes.contains(.horizontal)
     }
 

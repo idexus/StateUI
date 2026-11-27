@@ -202,7 +202,7 @@ final class BuilderTests: XCTestCase {
             for (number, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
                 let code = line.trimmingCharacters(in: .whitespaces)
                 guard !code.hasPrefix("//"), code.contains("public "), !code.contains("@_spi(Host)"),
-                      code.contains("any View") else { continue }
+                      code.contains(/any View\b/) else { continue }
 
                 found.append("\(path):\(number + 1)")
             }

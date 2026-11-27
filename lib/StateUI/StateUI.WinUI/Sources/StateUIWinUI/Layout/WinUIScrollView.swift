@@ -17,7 +17,7 @@ final class WinUIScrollView: WinUILayoutView {
     /// Asks for the display's frames: the scroller moves, or has something to say.
     var onFramesWanted: (() -> Void)?
 
-    private(set) var axes = ScrollAxes.vertical
+    private(set) var axes = Orientations.vertical
 
     /// Where the scroller stands, in DIPs, as it last said.
     var offset: Point { scrollerOffset.standing }
@@ -92,7 +92,7 @@ final class WinUIScrollView: WinUILayoutView {
 
     /// The scroller's axes, padding, bars, and an offset the tree moved it to.
     func apply(
-        axes: ScrollAxes, padding: Insets, verticalBar: ScrollIndicatorVisibility,
+        axes: Orientations, padding: Insets, verticalBar: ScrollIndicatorVisibility,
         horizontalBar: ScrollIndicatorVisibility, offset: Point?
     ) {
         if axes != self.axes || verticalBar != bars.vertical || horizontalBar != bars.horizontal {
@@ -108,14 +108,14 @@ final class WinUIScrollView: WinUILayoutView {
         }
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         document.contentSize(width: width)
     }
 
     /// Measures WinUI's scroller in every pass, as every child is, with no room the way it scrolls: it measures its
     /// document without bound there itself, and asking for none it stands exactly where it is placed.
     /// Design: docs/design/platforms/winui/layout.md#scrolling
-    override func measure(width: Double, height: Double) -> LayoutSize {
+    override func measure(width: Double, height: Double) -> Size {
         let across = axes.contains(.horizontal)
         let down = axes.contains(.vertical)
         _ = outermost.measure(

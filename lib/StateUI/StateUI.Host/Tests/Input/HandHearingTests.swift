@@ -153,7 +153,7 @@ final class HandHearingTests: XCTestCase {
         let (runtime, clock) = running(TappedHandApplication())
         let ring = try ring(in: runtime)
         let card = try XCTUnwrap(ring.first(type: .text))
-        let size = LayoutSize(width: 10, height: 10)
+        let size = Size(width: 10, height: 10)
 
         for pressed in [ring, card] { pressed.hear(.press(.began, at: Point(x: 5, y: 5), size: size, byFinger: true), in: runtime) }
         ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
@@ -171,7 +171,7 @@ final class HandHearingTests: XCTestCase {
         let (runtime, clock) = running(TappedHandApplication())
         let ring = try ring(in: runtime)
         let card = try XCTUnwrap(ring.first(type: .text))
-        let size = LayoutSize(width: 10, height: 10)
+        let size = Size(width: 10, height: 10)
 
         card.hear(.press(.began, at: Point(x: 5, y: 5), size: size, byFinger: true), in: runtime)
         ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
@@ -216,7 +216,7 @@ private struct HandPage: View {
             return (0..<5).map { _ in Placement(Rect(x: 0, y: 0, width: 10, height: 10)) }
         }
         .interaction(
-            .value($turn, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
+            .value($turn, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
         .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $turn)
     }
@@ -235,7 +235,7 @@ private struct TappedHandPage: View {
             (0..<5).map { _ in Placement(Rect(x: 0, y: 0, width: 10, height: 10)) }
         }
         .interaction(
-            .value($turn, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
+            .value($turn, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
         .onItemActivated { _ in tapped += 1 }
     }
@@ -258,7 +258,7 @@ private struct RightToLeftPage: View {
             return (0..<5).map { Placement(Rect(x: Double($0) * 20, y: 0, width: 10, height: 10)) }
         }
         .interaction(
-            .value($turn, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
+            .value($turn, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
         .mirrorsRightToLeft(mirrors)
         .onItemDragged { drag in dragged.append((drag.id, drag.at)) }

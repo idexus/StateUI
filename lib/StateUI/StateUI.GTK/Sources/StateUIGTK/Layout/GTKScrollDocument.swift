@@ -14,11 +14,11 @@ final class GTKScrollDocument: GTKLayoutView {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
 
-    var axes = ScrollAxes.vertical {
+    var axes = Orientations.vertical {
         didSet { if axes != oldValue { invalidateMeasurements() } }
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         ScrollArithmetic.contentSize(of: items.first, padding: padding, axes: axes, width: width)
     }
 
@@ -27,7 +27,7 @@ final class GTKScrollDocument: GTKLayoutView {
 
         let arranged = ScrollArithmetic.arrange(
             item, padding: padding, axes: axes,
-            in: LayoutSize(width: bounds.width, height: bounds.height), direction: direction)
+            in: Size(width: bounds.width, height: bounds.height), direction: direction)
         item.view.layout(arranged.place)
     }
 }

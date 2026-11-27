@@ -170,7 +170,7 @@ final class LayoutBench {
     /// hears it.
     @discardableResult
     func dismissed(
-        _ renders: Renders, _ tree: () -> Node, child: Int, direction: SwipeDirection = .up, velocity: Point = .zero,
+        _ renders: Renders, _ tree: () -> Node, child: Int, direction: ScreenDirection = .up, velocity: Point = .zero,
         ended: @escaping @MainActor () -> Void = {}
     ) -> Bool {
         let patch = renders.renderFromScratch(tree())

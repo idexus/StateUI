@@ -10,10 +10,10 @@
     public let identity: String
 
     /// Where in the list's room it stands.
-    public let anchor: ScrollAnchor
+    public let anchor: ScrollAlignment
 
     /// The item of `identity`, standing where `anchor` says.
-    public init(identity: String, anchor: ScrollAnchor) {
+    public init(identity: String, anchor: ScrollAlignment) {
         self.identity = identity
         self.anchor = anchor
     }

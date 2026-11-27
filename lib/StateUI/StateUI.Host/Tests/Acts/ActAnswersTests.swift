@@ -57,11 +57,11 @@ final class ActAnswersTests: XCTestCase {
     /// A caption the act leaves out is the library's own word in the system's language, as the platform's own
     /// buttons are - never one fixed English word.
     func testAQuestionsOwnCaptionsSpeakTheSystemsLanguage() throws {
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: "pl-PL", timeZone: nil, uses24HourClock: true, firstDayOfWeek: .monday,
             isMetric: true, writingDirection: .leftToRight))
         defer {
-            HostBoundary.setLocaleInfo(HostLocaleInfo(
+            HostBoundary.setUserLocale(HostUserLocale(
                 language: nil, timeZone: nil, uses24HourClock: false, firstDayOfWeek: .sunday,
                 isMetric: true, writingDirection: .leftToRight))
         }

@@ -77,7 +77,7 @@ enum ConformanceLanguage: LanguageTag, CaseIterable {
 }
 
 /// The catalog a case's localizations speak.
-enum ConformanceCatalog: LocalizationCatalog {
+enum ConformanceCatalog: LanguageCatalog {
     static let defaultLanguage = ConformanceLanguage.english
 }
 

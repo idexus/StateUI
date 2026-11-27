@@ -136,7 +136,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     }
 
     /// The size the children ask for, offered `width`.
-    func measuredSize(width: Double?) -> LayoutSize {
+    func measuredSize(width: Double?) -> Size {
         measurements.size(offering: width) { contentSize(width: width) }
     }
 
@@ -146,7 +146,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     }
 
     /// What this layout's arithmetic asks for, offered `width`.
-    func contentSize(width: Double?) -> LayoutSize {
+    func contentSize(width: Double?) -> Size {
         .zero
     }
 

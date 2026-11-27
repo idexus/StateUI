@@ -604,7 +604,7 @@ rests.
 ## Two rectangles
 
 A view has two rectangles, and a reader says which it reads
-(`GeometryStage`): where its layout puts it, and the rectangle around what
+(`ViewFrameStage`): where its layout puts it, and the rectangle around what
 is drawn. A view at rest under no transform has one. Each stage is a member
 of its own - a property read by its key (`VisualElementContract.layoutFrame`,
 `presentationFrame`) and an event (`ViewContract.layoutFrameChanged`,
@@ -983,7 +983,7 @@ told already hears nothing again.
 ## A swipe
 
 A host whose toolkit tells it a press and how far it has moved, and no swipe,
-tells a swipe by one rule (`SwipeDirection.swiped`): the press went the one
+tells a swipe by one rule (`ScreenDirection.swiped`): the press went the one
 way it moved most - across when it moved at least as far across as down - if
 that movement reaches the view's threshold and the view listens for that way.
 A way it does not listen for is no swipe, even where the press also moved far
@@ -1017,7 +1017,7 @@ the platform's own. A host that realizes it declares
 ## The environment
 
 What a host reads of the machine it stands on reaches the core in typed
-reports. `HostLocaleInfo` carries one optional `LanguageTag`, one optional
+reports. `HostUserLocale` carries one optional `LanguageTag`, one optional
 `TimeZoneName`, the clock, week, measures and writing direction, and the
 user's languages as `[LanguageTag]`, most wanted first. Native adapters read
 and normalize their platform's strings once; the core assigns these values
@@ -1026,7 +1026,7 @@ directly. An unavailable tag or zone is nil. An invalid tag remains a
 
 The Android and WinUI relays supply six words: the full tag, zone, a 24-hour
 clock, the week's first day from Sunday's 0, metric measures and a language
-written right to left, then the preferred languages. `HostLocaleInfo(words:)`
+written right to left, then the preferred languages. `HostUserLocale(words:)`
 decodes that report. Decimal weekday text is truncated toward zero; an
 unavailable, unrepresentable or unknown weekday is Sunday. Every adapter
 preserves its platform's preference order (Apple's preferred languages,
@@ -1051,7 +1051,7 @@ whatever moves once more.
 
 ## The theme in force
 
-An application may hold a theme of its own (`application.colorScheme`), and
+An application may hold a theme of its own (`application.theme`), and
 its act shows every window in it with the toolkit's own call. The theme the
 core resolves color pairs against is then the theme in force, the same on
 every host (`HostTheme`): the application's while it holds one, the

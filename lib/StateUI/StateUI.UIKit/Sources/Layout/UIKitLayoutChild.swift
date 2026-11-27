@@ -34,13 +34,13 @@ struct UIKitLayoutChild: LayoutChild {
 
     /// The view's size offered `width`, as the tree's values bound it: a layout's by its arithmetic, a control's
     /// as UIKit fits it.
-    func size(offered width: Double?) -> LayoutSize {
+    func size(offered width: Double?) -> Size {
         // A view holding new words back is measured at their size.
         if let held = placed?.heldWords { return held }
         let offer = values.offer(width)
         if let layout = view as? UIKitLayoutView { return values.sized(layout.measuredSize(width: offer)) }
         let fitted = view.sizeThatFits(CGSize(width: offer ?? .greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
-        return values.sized(LayoutSize(width: fitted.width, height: fitted.height))
+        return values.sized(Size(width: fitted.width, height: fitted.height))
     }
 
     func firstBaseline(offered width: Double?) -> Double? {

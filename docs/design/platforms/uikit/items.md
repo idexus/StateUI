@@ -95,7 +95,7 @@ gives it its entry back.
 ## Scrolling to an item
 
 `scrollTo` stands the item where its anchor says, by the host layer's rule
-(`ScrollAnchor.place`), from the item's frame as the layout holds it, within
+(`ScrollAlignment.place`), from the item's frame as the layout holds it, within
 the room the collection's insets leave and within its reach - gliding there
 unless the user asks for less motion; nearest scrolls only where the item is
 not wholly in view, the shorter way. Every size the layout holds of a cell not

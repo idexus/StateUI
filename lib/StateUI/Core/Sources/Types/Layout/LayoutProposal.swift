@@ -4,7 +4,7 @@
 /// The room a layout is offered as it measures itself: a width, a height, either or neither.
 ///
 ///     .measure { context, _ in
-///         LayoutSize(width: context.proposal.width ?? 320, height: 48)
+///         Size(width: context.proposal.width ?? 320, height: 48)
 ///     }
 ///
 /// A side left out offers nothing: what is measured answers the size it takes by itself along it.

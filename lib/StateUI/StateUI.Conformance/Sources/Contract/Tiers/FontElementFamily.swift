@@ -59,15 +59,15 @@
             VerdictSubject(FontElementContract.textStyle, on: element),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             // Each next style changes the size, so a step is seen to have landed.
-            let order: [TextStyle] = [.display, .title, .subtitle, .body, .caption, .headline]
+            let order: [TextRole] = [.display, .title, .subtitle, .body, .caption, .headline]
             let step = State(wrappedValue: 0)
             s.start {
                 Specimens.page(element, Words.on(element) + [Write(FontElementContract.textStyle, order[step.wrappedValue])],
                                beside: [Button("Next").onClicked { step.wrappedValue += 1 }.id("next")])
             }
             let specimen = try s.specimen(element)
-            var sizes: [TextStyle: Double] = [:]
-            var weights: [TextStyle: FontWeight] = [:]
+            var sizes: [TextRole: Double] = [:]
+            var weights: [TextRole: FontWeight] = [:]
             for (index, style) in order.enumerated() {
                 if index > 0 {
                     let before = sizes[order[index - 1]]
@@ -77,7 +77,7 @@
                 sizes[style] = try s.held(FontElementContract.fontSize, on: specimen)
                 weights[style] = try s.held(FontElementContract.fontWeight, on: specimen)
             }
-            let ramp = [TextStyle.display, .title, .subtitle, .body, .caption].map { sizes[$0] ?? .nan }
+            let ramp = [TextRole.display, .title, .subtitle, .body, .caption].map { sizes[$0] ?? .nan }
             s.expect(zip(ramp, ramp.dropFirst()).allSatisfy { $0 > $1 }, true,
                      "display, title, subtitle, body and caption from the largest down: \(ramp)")
             s.expect((weights[.headline]?.rawValue ?? -1) > (weights[.body]?.rawValue ?? 4), true,
@@ -93,7 +93,7 @@
         ], needs: [VerdictSubject(FontElementContract.fontSize, on: element), VerdictSubject(FontElementContract.fontWeight, on: element)]) { s in
             s.start {
                 Specimens.page(element, Words.on(element) + [
-                    Write(FontElementContract.textStyle, TextStyle.title), Write(FontElementContract.fontSize, 13.0),
+                    Write(FontElementContract.textStyle, TextRole.title), Write(FontElementContract.fontSize, 13.0),
                     Write(FontElementContract.fontWeight, FontWeight.medium),
                 ])
             }

@@ -32,12 +32,12 @@ enum WinUIEnvironment {
     /// settings, as they stand now.
     static func reportChanging(to core: CoreLink) {
         let theme = facts(.theme)
-        core.setColorScheme(theme.first == "1" ? .dark : .light)
+        core.setTheme(theme.first == "1" ? .dark : .light)
         if theme.count == 2, let accent = UInt32(theme[1]) {
             core.setAccentColor(Color(argb: accent))
         }
 
-        if let locale = HostLocaleInfo(words: facts(.locale)) { core.setLocaleInfo(locale) }
+        if let locale = HostUserLocale(words: facts(.locale)) { core.setUserLocale(locale) }
 
         let battery = facts(.battery)
         if battery.count == 5 {

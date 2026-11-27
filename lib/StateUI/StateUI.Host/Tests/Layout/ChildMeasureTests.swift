@@ -52,9 +52,9 @@ final class ChildMeasureTests: XCTestCase {
     func testAChildStatingNoWidthIsMeasuredAtTheWidthItIsPlacedAt() {
         var values = LayoutValues()
         /// Words filling whatever width they are offered, five hundred points of them in lines ten high.
-        func words(_ width: Double?) -> LayoutSize {
+        func words(_ width: Double?) -> Size {
             let wide = width ?? 500
-            return LayoutSize(width: wide, height: (500 / wide).rounded(.up) * 10)
+            return Size(width: wide, height: (500 / wide).rounded(.up) * 10)
         }
         for (minimum, maximum) in [(nil, 80.0), (60.0, 80.0), (100.0, 20.0), (100.0, nil)] as [(Double?, Double?)] {
             for room in [50.0, 300] {
@@ -73,7 +73,7 @@ final class ChildMeasureTests: XCTestCase {
         var values = LayoutValues()
         values.height = 40
         values.minimumWidth = 30
-        let size = values.sized(LayoutSize(width: 10, height: 99))
+        let size = values.sized(Size(width: 10, height: 99))
         XCTAssertEqual(size.width, 30)
         XCTAssertEqual(size.height, 40)
     }

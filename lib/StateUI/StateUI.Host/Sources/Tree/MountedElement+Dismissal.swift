@@ -13,23 +13,23 @@ extension MountedElement {
     /// The way letting the view go dismisses it, the hand having taken it `gone` and lifting at `velocity`, as the
     /// user sees both: the way its rule names that the view went furthest - where it stands, and what the rule's
     /// law carries a throw - past the threshold; nil where none is.
-    static func dismissed(by rule: HostDismissal, gone: Point, velocity: Point) -> SwipeDirection? {
-        let ways: [(SwipeDirection, Double, Double)] = [
+    static func dismissed(by rule: HostDismissal, gone: Point, velocity: Point) -> ScreenDirection? {
+        let ways: [(ScreenDirection, Double, Double)] = [
             (.up, -gone.y, -velocity.y), (.down, gone.y, velocity.y), (.left, -gone.x, -velocity.x), (.right, gone.x,
                 velocity.x),
         ]
-        let reached = ways.filter { rule.directions.contains(SwipeDirections(rawValue: $0.0.rawValue)) }
+        let reached = ways.filter { rule.directions.contains(ScreenDirections(rawValue: $0.0.rawValue)) }
             .map { ($0.0, $0.1 + max(MotionLawArithmetic.carried($0.2, under: rule.law), 0)) }
         return reached.filter { $0.1 > rule.threshold }.max { $0.1 < $1.1 }?.0
     }
 
     /// The view flies out `way` as the user sees it, from where the hand left it at `velocity` - the drag's own
     /// numbers, mirrored with its layout's run - and its handlers are told the hand's `told` speed once it is out.
-    func dismiss(_ way: SwipeDirection, from offset: Point, velocity: Point, told: Point, in runtime: HostRuntime) {
+    func dismiss(_ way: ScreenDirection, from offset: Point, velocity: Point, told: Point, in runtime: HostRuntime) {
         guard let rule = interaction?.drag?.dismissal else { return }
 
         let mirrored = programPlacing?.layout.runDirection == .rightToLeft
-        let flown: SwipeDirection = mirrored && way == .left ? .right : mirrored && way == .right ? .left : way
+        let flown: ScreenDirection = mirrored && way == .left ? .right : mirrored && way == .right ? .left : way
         // Where the view stands with no hand on it: a layout's view is shown where the hand left it, that far
         // from the place it is measured from.
         flownFrom = programPlacing.flatMap { layout, place in layout.programPlace(at: place)?.bounds }.map {
@@ -37,7 +37,7 @@ extension MountedElement {
         } ?? laidOutFrame
         flight = DismissalFlight(
             .outside(flown), from: offset, velocity: velocity, pace: Double(rule.law.milliseconds),
-            room: dismissalSight?.room ?? LayoutSize(width: 0, height: 0), at: runtime.clock.now())
+            room: dismissalSight?.room ?? Size(width: 0, height: 0), at: runtime.clock.now())
         dismissing = (way, told)
         runtime.framedHands.opened(self)
     }
@@ -69,10 +69,10 @@ extension MountedElement {
     /// The room the view leaves, and where it flies from in it: what holds it - its layout for a view a program
     /// places, else its parent - as the toolkit laid it out, or what shows that where it draws beyond its own room;
     /// nil before the toolkit laid it out.
-    private var dismissalSight: (from: Rect?, room: LayoutSize)? {
+    private var dismissalSight: (from: Rect?, room: Size)? {
         guard let holder = programPlacing?.layout ?? parent, let laid = holder.laidOutRoom else { return nil }
         guard let sight = holder.standingInWhatShowsIt() else {
-            return (flownFrom, LayoutSize(width: laid.width, height: laid.height))
+            return (flownFrom, Size(width: laid.width, height: laid.height))
         }
         let from = flownFrom.map {
             Rect(x: $0.x + sight.corner.x, y: $0.y + sight.corner.y, width: $0.width, height: $0.height)

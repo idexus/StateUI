@@ -238,7 +238,7 @@ extension AppKitElement: PlacedView {
         (view as? AppKitTravelingLayout)?.arrangementRoom = destination.map { NSSize(width: $0.width, height: $0.height) }
     }
 
-    var heldWords: LayoutSize? {
+    var heldWords: Size? {
         get { (view as? AppKitButtonView)?.heldWords }
         set { (view as? AppKitButtonView)?.heldWords = newValue }
     }

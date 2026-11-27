@@ -21,7 +21,7 @@ final class WinUIScrollerView: WinUIView {
 
     /// The document it moves, the ways it scrolls, and its bars.
     func set(
-        content: WinUIView, axes: ScrollAxes, verticalBar: ScrollIndicatorVisibility,
+        content: WinUIView, axes: Orientations, verticalBar: ScrollIndicatorVisibility,
         horizontalBar: ScrollIndicatorVisibility
     ) {
         stateui_winui_scroller_set(

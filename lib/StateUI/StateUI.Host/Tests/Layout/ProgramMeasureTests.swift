@@ -154,12 +154,12 @@ final class ProgramMeasureTests: XCTestCase {
         let bench = MeasuringBench(RowPage(saysItsSize: true))
         let layout = try bench.laidOut(300, 100)
 
-        XCTAssertEqual(layout.programSize(nil), LayoutSize(width: 76, height: 20), "the row's own size")
-        XCTAssertEqual(layout.programSize(40), LayoutSize(width: 40, height: 20), "no wider than it is offered")
+        XCTAssertEqual(layout.programSize(nil), Size(width: 76, height: 20), "the row's own size")
+        XCTAssertEqual(layout.programSize(40), Size(width: 40, height: 20), "no wider than it is offered")
         XCTAssertEqual(
             ZStackArithmetic.size(
                 of: [NoChild](), padding: Insets(2), width: nil, motionLayout: true, program: layout.programSize),
-            LayoutSize(width: 80, height: 24))
+            Size(width: 80, height: 24))
 
         let plain = MeasuringBench(RowPage())
         let filling = try plain.laidOut(300, 100)
@@ -167,7 +167,7 @@ final class ProgramMeasureTests: XCTestCase {
         XCTAssertEqual(
             ZStackArithmetic.size(
                 of: [NoChild](), padding: Insets(2), width: nil, motionLayout: true, program: filling.programSize),
-            LayoutSize(width: 4, height: 4))
+            Size(width: 4, height: 4))
     }
 
     /// THE TOOLKIT MEASURES THE LAYOUT AGAIN WHERE ITS OWN SIZE MOVED, and only there: a view's longer words make
@@ -178,7 +178,7 @@ final class ProgramMeasureTests: XCTestCase {
         let bench = MeasuringBench(RowPage(saysItsSize: true))
         let layout = try bench.laidOut(300, 100)
         let native = try XCTUnwrap(layout.native as? WordsView)
-        XCTAssertEqual(layout.programSize(nil), LayoutSize(width: 76, height: 20))
+        XCTAssertEqual(layout.programSize(nil), Size(width: 76, height: 20))
         native.measuredAgain = 0
 
         layout.laidOutRoom = (320, 100)
@@ -188,7 +188,7 @@ final class ProgramMeasureTests: XCTestCase {
 
         try bench.click("Longer")
         XCTAssertEqual(native.measuredAgain, 1)
-        XCTAssertEqual(layout.programSize(nil), LayoutSize(width: 106, height: 20))
+        XCTAssertEqual(layout.programSize(nil), Size(width: 106, height: 20))
     }
 }
 
@@ -240,10 +240,10 @@ private struct RowPage: View {
     }
 
     /// The row's own size: its views side by side, no wider than the room offered.
-    private static let rowSize: @MainActor (LayoutMeasurementContext<Int>, Double) -> LayoutSize = { context, _ in
+    private static let rowSize: @MainActor (LayoutMeasurementContext<Int>, Double) -> Size = { context, _ in
         let sizes = context.subviews.map { $0.sizeThatFits() }
         let width = sizes.reduce(0) { $0 + $1.width } + 8 * Double(max(0, sizes.count - 1))
-        return LayoutSize(
+        return Size(
             width: min(width, context.proposal.width ?? width), height: sizes.map(\.height).max() ?? 0)
     }
 }
@@ -310,10 +310,10 @@ private final class WordsView: NativeElement {
         let words = element.type == .text ? element : element.first(type: .text)
         let natural = Double(words?.value(.text)?.string?.count ?? 0) * 10 + arrived
         guard let width, width > 0, width < natural else {
-            return HostChildSize(size: LayoutSize(width: natural, height: 20), firstBaseline: 15)
+            return HostChildSize(size: Size(width: natural, height: 20), firstBaseline: 15)
         }
         return HostChildSize(
-            size: LayoutSize(width: width, height: 20 * (natural / width).rounded(.up)), firstBaseline: 15)
+            size: Size(width: width, height: 20 * (natural / width).rounded(.up)), firstBaseline: 15)
     }
 
     let presentsView = true
@@ -332,6 +332,6 @@ private final class WordsView: NativeElement {
 private struct NoChild: LayoutChild {
     var values = LayoutValues()
     var isShown: Bool { true }
-    func size(offered width: Double?) -> LayoutSize { .zero }
+    func size(offered width: Double?) -> Size { .zero }
     func firstBaseline(offered width: Double?) -> Double? { nil }
 }

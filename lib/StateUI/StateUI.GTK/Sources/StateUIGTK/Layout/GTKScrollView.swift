@@ -17,7 +17,7 @@ final class GTKScrollView: GTKLayoutView {
     /// Asks for the display's frames: the scroller moves, or has something to say.
     var onFramesWanted: (() -> Void)?
 
-    private(set) var axes = ScrollAxes.vertical
+    private(set) var axes = Orientations.vertical
 
     /// Where the scroller stands, as it last said.
     var offset: Point { scrollerOffset.standing }
@@ -80,7 +80,7 @@ final class GTKScrollView: GTKLayoutView {
 
     /// The scroller's axes, padding, bars, and an offset the tree moved it to.
     func apply(
-        axes: ScrollAxes, padding: Insets, verticalBar: ScrollIndicatorVisibility,
+        axes: Orientations, padding: Insets, verticalBar: ScrollIndicatorVisibility,
         horizontalBar: ScrollIndicatorVisibility, offset: Point?
     ) {
         if axes != self.axes || verticalBar != bars.vertical || horizontalBar != bars.horizontal {
@@ -96,7 +96,7 @@ final class GTKScrollView: GTKLayoutView {
         }
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         document.contentSize(width: width)
     }
 

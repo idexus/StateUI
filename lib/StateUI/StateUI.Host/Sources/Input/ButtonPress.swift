@@ -44,7 +44,7 @@
     public init() {}
 
     /// Whether a press at `point`, in points of a view `size`, stands over it.
-    public static func isOver(_ point: Point, in size: LayoutSize, byFinger: Bool) -> Bool {
+    public static func isOver(_ point: Point, in size: Size, byFinger: Bool) -> Bool {
         let beyond = byFinger ? fingerBreadth : 0
         return point.x >= -beyond && point.y >= -beyond
             && point.x <= size.width + beyond && point.y <= size.height + beyond

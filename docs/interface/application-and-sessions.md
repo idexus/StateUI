@@ -51,8 +51,8 @@ scene ([Scenes](#scenes)).
 | Member | Meaning |
 | --- | --- |
 | `phase` | active, inactive, or background |
-| `info` | what the host says the application is, an `ApplicationInfo`: `name`, `packageName`, `version`, `build`, `libraryVersion`, the StateUI release it runs on, `colorScheme`, the theme in force, and `accentColor`, the accent the user chose for the system, both kept current as the user switches them ([What the library offers](../concepts/environment.md#what-the-library-offers)) |
-| `colorScheme` | the theme the application holds: nil follows the user, `.light` and `.dark` hold it ([The application's theme](#the-applications-theme)) |
+| `info` | what the host says the application is, an `ApplicationInfo`: `name`, `packageName`, `version`, `build`, `libraryVersion`, the StateUI release it runs on, `theme`, the theme in force, and `accentColor`, the accent the user chose for the system, both kept current as the user switches them ([What the library offers](../concepts/environment.md#what-the-library-offers)) |
+| `theme` | the theme the application holds: nil follows the user, `.light` and `.dark` hold it ([The application's theme](#the-applications-theme)) |
 | `scenes` | the scenes standing, in opening order |
 | `styles` | the application's `StyleSheet` |
 | `motion` | default motion law |
@@ -63,18 +63,18 @@ scene ([Scenes](#scenes)).
 ### The application's theme
 
 An application follows the theme the user chose until it holds one of its
-own. `application.colorScheme` is nil until it is written; `.light` or
+own. `application.theme` is nil until it is written; `.light` or
 `.dark` shows every window in that theme with each platform's own call, and
 nil gives it back to the user's setting. It is a state, so a control takes it
-whole: `Picker([nil, .light, .dark], selection: application.$colorScheme)`.
-`info.colorScheme` reports the theme in force - always light or dark - which
+whole: `Picker([nil, .light, .dark], selection: application.$theme)`.
+`info.theme` reports the theme in force - always light or dark - which
 every `Color(light:dark:)` resolves against.
 
 ```swift
 @Environment(\.application) private var application
 
-Button("Dark").onClicked { application.colorScheme = .dark }
-Button("As the system").onClicked { application.colorScheme = nil }
+Button("Dark").onClicked { application.theme = .dark }
+Button("As the system").onClicked { application.theme = nil }
 ```
 
 `info.accentColor` is the accent the user chose for the system - on a

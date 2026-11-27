@@ -13,7 +13,7 @@ public struct TransitionEffect: Equatable, Sendable {
         case opacity
         case translation(x: Double, y: Double)
         case scale(Double)
-        case outside(SwipeDirection)
+        case outside(ScreenDirection)
     }
 
     /// The steps, in the order written.
@@ -56,7 +56,7 @@ public struct TransitionEffect: Equatable, Sendable {
     ///
     /// - Parameter direction: which way out.
     /// - Returns: the effect.
-    public static func outside(_ direction: SwipeDirection) -> TransitionEffect {
+    public static func outside(_ direction: ScreenDirection) -> TransitionEffect {
         TransitionEffect(steps: [.outside(direction)])
     }
 
@@ -83,7 +83,7 @@ public struct TransitionEffect: Equatable, Sendable {
     public var scale = 1.0
 
     /// The way the view stands wholly out of sight; nil where it stands in it.
-    public var outside: SwipeDirection?
+    public var outside: ScreenDirection?
 
     /// Whether the effect changes nothing.
     public var isIdentity: Bool { self == HostTransitionEffect() }
@@ -102,13 +102,13 @@ public struct TransitionEffect: Equatable, Sendable {
         opacity = numbers[0]
         translation = Point(x: numbers[1], y: numbers[2])
         scale = numbers[3]
-        outside = SwipeDirection(rawValue: Int32(numbers[4]))
+        outside = ScreenDirection(rawValue: Int32(numbers[4]))
     }
 
     /// How far the effect moves a view standing at `place` in a room of `room`: its own move, and - where it says
     /// a way out - as far that way as takes the whole view past the room's edge. A room nobody said moves none
     /// that way.
-    public func move(of place: Rect?, in room: LayoutSize?) -> Point {
+    public func move(of place: Rect?, in room: Size?) -> Point {
         var moved = translation
         guard let outside, let place, let room else { return moved }
         switch outside {

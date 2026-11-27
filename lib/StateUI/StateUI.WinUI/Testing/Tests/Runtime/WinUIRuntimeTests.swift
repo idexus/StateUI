@@ -231,7 +231,7 @@ private struct EnvironmentPage: View {
     var body: some View {
         VStack {
             Text("\(device.info.platform) \(device.info.formFactor)")
-            Text("\(app.info.colorScheme)")
+            Text("\(app.info.theme)")
             // The profile's first language may stand without its region - "pl" beside the locale's "pl-PL".
             Text(locale.languages.first?.language == locale.language?.language
                 ? "languages first" : "languages \(locale.languages)")

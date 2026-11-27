@@ -43,7 +43,7 @@ final class LayoutProgramRequestTests: XCTestCase {
             scaleY: 1, opacity: 1, zIndex: 0, shade: HostPlacement.unshaded)
     }
 
-    private let room = LayoutSize(width: 300, height: 200)
+    private let room = Size(width: 300, height: 200)
 
     /// THE FIRST ANSWER IS NO CHANGE: nothing stood for a view's way to be measured from.
     func testTheFirstAnswerIsNoChange() throws {
@@ -120,7 +120,7 @@ final class LayoutProgramRequestTests: XCTestCase {
         _ = request.ask(filling, at: [0], from: [0], in: room)
 
         _ = request.ask(filling, at: [1], from: [0], in: room)
-        let wider = try XCTUnwrap(request.ask(filling, at: [1], from: [0], in: LayoutSize(width: 500, height: 200)))
+        let wider = try XCTUnwrap(request.ask(filling, at: [1], from: [0], in: Size(width: 500, height: 200)))
 
         XCTAssertEqual(wider.children.map(\.target.bounds.x), [-100, 0, 490])
         XCTAssertEqual(request.change, LayoutProgramChange())
@@ -132,7 +132,7 @@ final class LayoutProgramRequestTests: XCTestCase {
         var request = LayoutProgramRequest()
         _ = request.ask(program(1, fills: true), at: [0], from: [0], in: room)
 
-        _ = request.ask(program(2, gap: 50, fills: true), at: [0], from: [0], in: LayoutSize(width: 500, height: 200))
+        _ = request.ask(program(2, gap: 50, fills: true), at: [0], from: [0], in: Size(width: 500, height: 200))
 
         XCTAssertEqual(request.change.places.mapValues(\.bounds.x), [2: 50], "the last, at its room's edge, stood")
     }

@@ -170,7 +170,7 @@ words, as GNOME's sidebars do, and WinUI's item container draws its own.
 
 ## Scrolling to an item
 
-`ScrollAnchor.place` says where the scroller stands for the item to stand at
+`ScrollAlignment.place` says where the scroller stands for the item to stand at
 the start of the room, its center or its end. Nearest leaves an item wholly
 in view where it is; otherwise it moves it the shorter way - to the start
 when it stands before the room, to the end when after it. The scroller keeps

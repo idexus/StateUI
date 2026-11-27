@@ -5,7 +5,7 @@
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
 /// Where an item scrolled to stands in the view.
-public enum ScrollAnchor: Int32, Sendable {
+public enum ScrollAlignment: Int32, Sendable {
     /// At the start: the top of a list, the leading edge of a row.
     case start = 0
 
@@ -19,4 +19,4 @@ public enum ScrollAnchor: Int32, Sendable {
     case nearest = 3
 }
 
-extension ScrollAnchor: HostRepresentable {}
+extension ScrollAlignment: HostRepresentable {}

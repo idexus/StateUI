@@ -78,7 +78,7 @@ struct SwipeSample: SampleContent, ExampleContent {
     }
 
     // listing: SwipeSample
-    private static func name(of direction: SwipeDirection) -> String {
+    private static func name(of direction: ScreenDirection) -> String {
         switch direction {
         case .left: return "left"
         case .right: return "right"

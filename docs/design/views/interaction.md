@@ -9,7 +9,7 @@ recognizes nothing, reserves nothing and starts no clock.
   Interaction ── leaves, in written order
    └── leaf ── state      whose number the hand moves (the identity of its storage)
                axis       which number of it (a key path)
-               input      what of the hand moves it        InteractionInput
+               gesture    what of the hand moves it        InteractionGesture
                range      how far the hand may take it     none: no end
                snaps      where it may rest                AxisValues, none: anywhere
                periodic   whether it comes round
@@ -37,9 +37,9 @@ declaration are two: how far the hand may take a value (the interaction's
 differ - the program writes a value anywhere, and a mapping covers what the
 program may write.
 
-## The input
+## The gesture
 
-`InteractionInput` names what of the hand moves the value:
+`InteractionGesture` names what of the hand moves the value:
 
 ```text
   .translation(way, unit:)   a finger or a pointer dragged, a trackpad's two fingers, a wheel
@@ -54,8 +54,8 @@ clockwise; `reversed(true)` turns it - the hand's move and its speed alike,
 and a wheel's notch with them. A row of cards whose growing number moves
 them left is reversed; a panel dragged by its edge is not.
 
-An input given points or degrees a unit that are not above nought is kept as
-a complaint in the input itself and said by the view that reads it: a value
+A gesture given points or degrees a unit that are not above nought is kept as
+a complaint in the gesture itself and said by the view that reads it: a value
 is a value, and has nowhere to speak from until it is worn.
 
 ## The unit
@@ -115,7 +115,7 @@ already wears the state as a property, which is its consumer - so a hand
 moves a state nothing draws, and an engine sampling it reads the hand's
 place frame by frame.
 
-The hand moves one number, `value(_:input:)`: a `Double` state, or a field of
+The hand moves one number, `value(_:gesture:)`: a `Double` state, or a field of
 a `LayoutParameters` state that its `axes` list - `$table.zoom` is then the
 zoom's lane of the table's own channel, the layout on the table following
 the hand frame for frame
@@ -216,7 +216,7 @@ told nothing and still answers by what it was last described with.
 
 The differ makes the declaration plain values (`Interaction.program`,
 `HostInteraction`): each value its state's number - its channel - the
-axis's place among the state's numbers, the input with its unit, the ends
+axis's place among the state's numbers, the gesture with its unit, the ends
 (an infinity for none), the snaps, whether it comes round, which way it
 grows, the release and what a write does under the hand. Snaps between the
 ends of a range are listed with the ends; with no range, a step is handed

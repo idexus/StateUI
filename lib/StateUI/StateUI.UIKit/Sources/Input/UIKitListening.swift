@@ -142,7 +142,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     /// Design: docs/design/platforms/uikit/input.md#a-press-as-a-button-takes-it
     func press(_ phase: GesturePhase, at point: CGPoint, byFinger: Bool = true) {
         guard let view else { return }
-        let size = LayoutSize(width: Double(view.bounds.width), height: Double(view.bounds.height))
+        let size = Size(width: Double(view.bounds.width), height: Double(view.bounds.height))
         tell(.press(phase, at: Point(x: Double(point.x), y: Double(point.y)), size: size, byFinger: byFinger))
     }
 

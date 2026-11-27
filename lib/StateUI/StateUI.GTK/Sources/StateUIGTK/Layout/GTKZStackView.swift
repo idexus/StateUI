@@ -32,7 +32,7 @@ final class GTKZStackView: GTKTravelingLayout {
     /// The run a motion layout's program stands its children by in a room, asked in the pass that lays out a child
     /// it has shown no place for (`MountedElement.placementInRoom`).
     /// Design: docs/design/host/layout.md#placed-from-the-first-pass
-    var placementInRoom: (@MainActor (LayoutSize) -> HostPlacements?)?
+    var placementInRoom: (@MainActor (Size) -> HostPlacements?)?
     private var takingRun = false
 
     /// The room inside the ZStack's own edge.
@@ -44,7 +44,7 @@ final class GTKZStackView: GTKTravelingLayout {
     var motionLayout = false
 
     /// The size a motion layout's program says for it in a width offered; nil where it says none.
-    var programSize: (@MainActor (Double?) -> LayoutSize?)?
+    var programSize: (@MainActor (Double?) -> Size?)?
 
     /// Told the toolkit laid the layout out: where a view in it was sized anew, a motion layout's program measures
     /// its views again.
@@ -54,13 +54,13 @@ final class GTKZStackView: GTKTravelingLayout {
     /// A ZStack's children are ranked by its run, where it runs one.
     override var rankedBy: [HostPlacement] { placements?.places ?? [] }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         ZStackArithmetic.size(of: items, padding: padding, width: width, motionLayout: motionLayout, program: programSize)
     }
 
     override func arrange(in bounds: Rect) {
         defer { onLaidOut?() }
-        if let asked = placementInRoom?(LayoutSize(width: bounds.width, height: bounds.height)), asked != placements {
+        if let asked = placementInRoom?(Size(width: bounds.width, height: bounds.height)), asked != placements {
             takingRun = true
             placements = asked
             takingRun = false

@@ -91,7 +91,7 @@ public enum MemberValue: Equatable, Sendable {
     func resolvingTheme() -> MemberValue {
         switch self {
         case .themed(let light, let dark):
-            (StandardEnvironment.application.info.colorScheme == .dark ? dark : light).resolvingTheme()
+            (StandardEnvironment.application.info.theme == .dark ? dark : light).resolvingTheme()
         case .systemColor(_, let alpha):
             StandardEnvironment.application.info.accentColor.opacity(Double(alpha) / 255).memberValue.resolvingTheme()
         case .values(let values):

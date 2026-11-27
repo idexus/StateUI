@@ -104,12 +104,12 @@ final class UIKitEnvironment {
 
     /// The theme a scene stands in: dark, else light.
     func reportTheme(_ style: UIUserInterfaceStyle) {
-        core.setColorScheme(style == .dark ? .dark : .light)
+        core.setTheme(style == .dark ? .dark : .light)
     }
 
     /// The user's locale as it stands.
     func reportLocale() {
-        core.setLocaleInfo(SystemFacts.locale)
+        core.setUserLocale(SystemFacts.locale)
     }
 
     /// The user's accessibility settings: less motion, darker colors for more contrast, VoiceOver, and the scale of

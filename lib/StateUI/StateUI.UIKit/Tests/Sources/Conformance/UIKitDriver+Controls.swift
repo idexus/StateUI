@@ -121,7 +121,7 @@ extension UIKitDriver {
             let radius = Double(box.cornerRadius)
             return (radius > 0 ? BoxShape.roundedRectangle(radius) : .rectangle).memberValue
         case .iconPosition:
-            let positions: [(NSDirectionalRectEdge, IconPosition)] = [
+            let positions: [(NSDirectionalRectEdge, IconSide)] = [
                 (.leading, .start), (.top, .top), (.trailing, .end), (.bottom, .bottom),
             ]
             return positions.first { $0.0 == configuration.imagePlacement }?.1.memberValue

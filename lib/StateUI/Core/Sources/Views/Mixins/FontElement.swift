@@ -29,7 +29,7 @@ extension FontElement {
     /// `fontSize` or `fontWeight` stands over the style's.
     ///
     ///     Text("Inbox").textStyle(.title)
-    public func textStyle(_ value: TextStyle) -> Modified { setValue(FontElementContract.textStyle, value) }
+    public func textStyle(_ value: TextRole) -> Modified { setValue(FontElementContract.textStyle, value) }
 
     /// Whether the text grows with the system's text-size setting. On by
     /// default.
@@ -51,7 +51,7 @@ extension FontElement where Self: VisualElement {
 
     /// `textStyle` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
-    public func textStyle(_ state: Binding<TextStyle>) -> Modified {
+    public func textStyle(_ state: Binding<TextRole>) -> Modified {
         twin(FontElementContract.textStyle, by: state)
     }
 

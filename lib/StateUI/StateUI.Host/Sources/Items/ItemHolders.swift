@@ -43,12 +43,12 @@
     /// before any - so a cell given another entry answers as the one before it did.
     /// Design: docs/design/host/items.md#a-cell-before-its-entry
     public func contentSize(
-        of holder: any ItemHolder, across: Bool, width: Double?, showing: Bool, measured: () -> LayoutSize
-    ) -> LayoutSize {
+        of holder: any ItemHolder, across: Bool, width: Double?, showing: Bool, measured: () -> Size
+    ) -> Size {
         guard showing else {
             let extent = itemsTook.flatMap { $0.across == across ? $0.extent : nil }
                 ?? Self.estimatedExtent(across: across)
-            return across ? LayoutSize(width: extent, height: 0) : LayoutSize(width: width ?? 0, height: extent)
+            return across ? Size(width: extent, height: 0) : Size(width: width ?? 0, height: extent)
         }
         let size = measured()
         let along = across ? size.width : size.height
@@ -129,7 +129,7 @@
 
     /// The program scrolls the list to the item of `identity`, to stand where `anchor` says - held while a cell
     /// waits for its entry.
-    public func scroll(to identity: String, anchor: ScrollAnchor) {
+    public func scroll(to identity: String, anchor: ScrollAlignment) {
         scrollTarget = ItemsScrollTarget(identity: identity, anchor: anchor)
         stood = nil
     }

@@ -184,7 +184,7 @@ final class AndroidActToolkit: ActToolkit {
 
     /// Shows the application in `theme` as its own night mode, which every activity takes: the system keeps it from
     /// Android 12, the host before.
-    func useColorScheme(_ theme: ColorScheme?) {
+    func useColorScheme(_ theme: Theme?) {
         // The relay takes the theme's number, 0 for the system's.
         Java.callStatic(JavaAPI.environment, JavaAPI.useNightMode, .object(AndroidRuntime.context), .int(theme?.rawValue ?? 0))
     }
@@ -236,7 +236,7 @@ final class AndroidActToolkit: ActToolkit {
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
+                anchor: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
             core.reply(call, [])
             return true
         }

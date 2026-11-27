@@ -144,12 +144,12 @@ final class AppKitEnvironment {
     /// The system's appearance: dark or light.
     func reportTheme() {
         let appearance = NSApplication.shared.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua])
-        core.setColorScheme(appearance == .darkAqua ? .dark : .light)
+        core.setTheme(appearance == .darkAqua ? .dark : .light)
     }
 
     /// The user's locale as it stands.
     func reportLocale() {
-        core.setLocaleInfo(SystemFacts.locale)
+        core.setUserLocale(SystemFacts.locale)
     }
 
     func reportBattery() {

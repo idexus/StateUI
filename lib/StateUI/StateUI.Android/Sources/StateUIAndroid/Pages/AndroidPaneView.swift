@@ -47,9 +47,9 @@ final class AndroidPaneView: AndroidLayoutView {
         (showsBar ? [bar] : []) + (items.first.map { [$0.view] } ?? []) + (showsEdge ? [edge] : [])
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         let page = SingleChildArithmetic.size(of: items.first, width: width)
-        return LayoutSize(width: page.width, height: page.height + (showsBar ? bar.height(width: width) : 0))
+        return Size(width: page.width, height: page.height + (showsBar ? bar.height(width: width) : 0))
     }
 
     /// The bar along the top, reaching under what stands over it there, the column's page below it with the rest

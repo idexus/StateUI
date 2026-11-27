@@ -475,7 +475,7 @@ extension AndroidRuntimeTests {
                 Java.texts(Java.callStaticObject(
                     JavaAPI.environment, JavaAPI.localeFacts, .object(TestContext.context.reference)))
             }
-            let locale = try XCTUnwrap(HostLocaleInfo(words: words), "\(words)")
+            let locale = try XCTUnwrap(HostUserLocale(words: words), "\(words)")
 
             XCTAssertEqual(host.views(AndroidTextView.self).map(\.text), ["week \(locale.firstDayOfWeek)"])
         }

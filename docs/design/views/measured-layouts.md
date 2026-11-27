@@ -19,7 +19,7 @@ views can follow a finger with no view built.
 because a frame is where a view sits in its parent's coordinates; bounds would
 say the view's own.
 
-A handler says which of the view's two rectangles it hears (`GeometryStage`):
+A handler says which of the view's two rectangles it hears (`ViewFrameStage`):
 where the layout puts the view, unless said, or the rectangle around what is
 drawn. Each is an event of its own, so a view is subscribed to the stage
 something reads and a handler of one hears nothing of the other; how a host's

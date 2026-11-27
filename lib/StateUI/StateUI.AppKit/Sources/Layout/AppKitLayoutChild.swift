@@ -40,8 +40,8 @@ struct AppKitLayoutChild: LayoutChild {
 
     var isShown: Bool { !view.isHidden }
 
-    func size(offered width: Double?) -> LayoutSize {
-        LayoutSize(fittingSize(width: width.map { CGFloat($0) }))
+    func size(offered width: Double?) -> Size {
+        Size(fittingSize(width: width.map { CGFloat($0) }))
     }
 
     func firstBaseline(offered width: Double?) -> Double? {
@@ -69,7 +69,7 @@ struct AppKitLayoutChild: LayoutChild {
             }
             measured = view.fittingSize
         }
-        let sized = values.sized(LayoutSize(width: Double(measured.width), height: Double(measured.height)))
+        let sized = values.sized(Size(width: Double(measured.width), height: Double(measured.height)))
         return NSSize(width: sized.width, height: sized.height)
     }
 

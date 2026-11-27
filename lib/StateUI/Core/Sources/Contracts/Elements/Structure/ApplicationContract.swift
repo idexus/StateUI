@@ -74,8 +74,8 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
     /// Shows the whole application in a theme - light, dark, or the system's,
     /// which follows the user's setting again.
     ///
-    /// See `ApplicationSession.colorScheme`.
-    @_spi(Host) public static let useColorScheme = ElementAct<Self, ColorScheme?, Void>("useColorScheme", layer: .native)
+    /// See `ApplicationSession.theme`.
+    @_spi(Host) public static let useColorScheme = ElementAct<Self, Theme?, Void>("useColorScheme", layer: .native)
 
     /// Draws the application's controls in its own accent where the user
     /// chooses none for the system; nil gives the platform's back.

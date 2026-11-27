@@ -74,7 +74,7 @@ final class GTKWindowController {
     func fitSheets() {
         for (page, sheet) in sheets {
             sheet.stand(at: SheetSizeArithmetic.size(of: page, in: GTKSheet.room(in: window)) { width in
-                page.gtk.layoutItem?.size(offered: width) ?? LayoutSize(width: 0, height: 0)
+                page.gtk.layoutItem?.size(offered: width) ?? Size(width: 0, height: 0)
             })
         }
     }

@@ -52,7 +52,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
 
     /// The size of new words the button holds back while its box grows to hold them, its former ones shown; nil
     /// shows the tree's and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? {
+    var heldWords: Size? {
         didSet {
             if heldWords == nil { formerWords = nil }
             showWords()

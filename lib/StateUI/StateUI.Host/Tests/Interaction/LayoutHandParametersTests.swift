@@ -165,7 +165,7 @@ final class LayoutHandParametersTests: XCTestCase {
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(
-                .value(orbit.projectedValue.turn, input: .translation(.horizontal, unit: .points(100)))
+                .value(orbit.projectedValue.turn, gesture: .translation(.horizontal, unit: .points(100)))
                     .reversed(true).range(range).snaps(snaps)
                     .release(.projected(.eased(.milliseconds(400)))))
             .motionLaw(.eased(.milliseconds(320), curve: .linear), for: orbit.projectedValue)

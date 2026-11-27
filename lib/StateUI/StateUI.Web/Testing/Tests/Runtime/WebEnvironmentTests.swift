@@ -91,7 +91,7 @@ final class WebEnvironmentTests: XCTestCase {
     }
 
     /// The locale the core holds once a host starts on a page whose user reads `languages` in `zone`.
-    private func locale(languages: String, zone: String) throws -> LocaleInfo {
+    private func locale(languages: String, zone: String) throws -> UserLocale {
         WebRuntime.shared?.finish()
         WebBrowser.ask([("languages", .words(languages)), ("zone", .words(zone))])
         let host = WebRuntime.running { Text("Shown") }

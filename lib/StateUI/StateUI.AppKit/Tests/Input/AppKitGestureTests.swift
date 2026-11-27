@@ -156,7 +156,7 @@ final class AppKitGestureTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 0, width: 10 * at, height: 10)), Placement(Rect(x: 20, y: 0, width: 10, height: 10))]
             }
             .interaction(
-                .value(zoom.projectedValue, input: .magnification).range(1...3).snaps([2])
+                .value(zoom.projectedValue, gesture: .magnification).range(1...3).snaps([2])
                     .release(.projected(.eased(.milliseconds(400)))))
         }
         defer { renderer.finish() }
@@ -216,7 +216,7 @@ final class AppKitGestureTests: XCTestCase {
                 } placements: { _, at in
                     (0..<2).map { Placement(Rect(x: (Double($0) - at) * 120, y: 0, width: 100, height: 40)) }
                 }
-                .interaction(.value(turn.projectedValue, input: .translation(.horizontal, unit: .points(120))).range(0...1))
+                .interaction(.value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(120))).range(0...1))
                 .height(60)
             }
         }

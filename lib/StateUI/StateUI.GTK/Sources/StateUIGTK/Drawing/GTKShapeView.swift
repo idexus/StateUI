@@ -125,7 +125,7 @@ final class GTKShapeView: GTKPanelView {
                 of: Rect(
                     x: Double(bounds.origin.x), y: Double(bounds.origin.y),
                     width: Double(bounds.size.width), height: Double(bounds.size.height)),
-                in: LayoutSize(width: width, height: height), aspect: aspect, transform: transform)
+                in: Size(width: width, height: height), aspect: aspect, transform: transform)
             return (Self.build(commands, moved: placement), evenOdd)
         }
     }

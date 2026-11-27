@@ -246,7 +246,7 @@ final class GTKListening {
         var box = graphene_rect_t()
         guard gtk_widget_compute_bounds(widget, widget, &box) != 0 else { return }
         let at = Point(x: point.x - Double(box.origin.x), y: point.y - Double(box.origin.y))
-        let size = LayoutSize(width: Double(box.size.width), height: Double(box.size.height))
+        let size = Size(width: Double(box.size.width), height: Double(box.size.height))
         _ = tell(.press(phase, at: at, size: size, byFinger: pressByFinger))
     }
 

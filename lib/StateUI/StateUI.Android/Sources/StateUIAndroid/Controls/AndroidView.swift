@@ -474,7 +474,7 @@ class AndroidView {
 
     /// The size of new words the view holds back while its box grows to hold them (`PlacedView`), its former ones
     /// shown; nil shows its own and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? {
+    var heldWords: Size? {
         didSet { holdWords(heldWords != nil) }
     }
 

@@ -40,10 +40,10 @@ enum WinUITestHost {
 
     /// The room a test's window stands in whatever the screen - Windows gives a window three quarters of it -
     /// as AppKit's and GTK's windows open.
-    static let room = LayoutSize(width: 560, height: 440)
+    static let room = Size(width: 560, height: 440)
 
     /// A room where a split view's sidebar stands beside its detail, which a screen of 1024 x 768 holds.
-    @MainActor static let wideRoom = LayoutSize(width: WinUISplitPaneView.expandsAt + 8, height: 700)
+    @MainActor static let wideRoom = Size(width: WinUISplitPaneView.expandsAt + 8, height: 700)
 
     /// The window a bare host's root stands in, made once.
     @MainActor static let window: WinUIWindow = {
@@ -65,7 +65,7 @@ extension XCTestCase {
 extension WinUIRuntime {
     /// A host showing `page` in a window of its own, laid out in `room`, on `clock` where one is given.
     static func running(
-        clock: DriverClock? = nil, reducesMotion: Bool = false, room: LayoutSize = WinUITestHost.room,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, room: Size = WinUITestHost.room,
         @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> WinUIRuntime {
         let application = OneWindowApplication(page: page)
@@ -78,7 +78,7 @@ extension WinUIRuntime {
     /// asks for itself, as a window opens at its host's size and then stands as it is asked - on `clock` where one
     /// is given.
     static func running(
-        clock: DriverClock? = nil, reducesMotion: Bool = false, room: LayoutSize = WinUITestHost.room,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, room: Size = WinUITestHost.room,
         application: @escaping @MainActor () -> any Application
     ) -> WinUIRuntime {
         Renderer.shared.setApplication(application())

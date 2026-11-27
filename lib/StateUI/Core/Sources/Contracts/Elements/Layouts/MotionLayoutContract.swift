@@ -26,7 +26,7 @@ public enum MotionLayoutContract: ElementContract {
 
     /// One of the layout's views was thrown away and has left the layout's room: which view - its place among
     /// the layout's views - the way it went, and how fast the hand let it go, in points a second.
-    public static let itemDismissed = ElementEvent<Self, (Int, SwipeDirection, Point)>(
+    public static let itemDismissed = ElementEvent<Self, (Int, ScreenDirection, Point)>(
         "itemDismissed", layer: .stateUI)
 
     /// The layout's arithmetic: the host says the room the element stands in, and reads where each child stands

@@ -83,7 +83,7 @@ final class WebActToolkit: ActToolkit {
         WebRelay.readClipboard(listener)
     }
 
-    func useColorScheme(_ theme: ColorScheme?) {
+    func useColorScheme(_ theme: Theme?) {
         WebRelay.useColorScheme(theme)
     }
 
@@ -142,7 +142,7 @@ final class WebActToolkit: ActToolkit {
             case (.scrollTo, let items as WebItemsView):
                 items.scroll(
                     to: call.arguments.value(1)?.string ?? "",
-                    anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
+                    anchor: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
             case (.goBack, let frame as WebIFrameView), (.goForward, let frame as WebIFrameView),
                  (.reload, let frame as WebIFrameView):
                 let step: WebNavigationKind = call.act == .goBack ? .back : call.act == .goForward ? .forward : .reload

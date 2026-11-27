@@ -989,10 +989,10 @@ func stack(_ children: [Node], id: String? = nil) -> Node {
 /// The provider is the one the host pushes into, which is exactly what a real
 /// theme change writes.
 @MainActor
-func withTheme(_ theme: ColorScheme, _ body: () -> Void) {
-    let held = StandardEnvironment.application.info.colorScheme
-    StandardEnvironment.application.info.colorScheme = theme
-    defer { StandardEnvironment.application.info.colorScheme = held }
+func withTheme(_ theme: Theme, _ body: () -> Void) {
+    let held = StandardEnvironment.application.info.theme
+    StandardEnvironment.application.info.theme = theme
+    defer { StandardEnvironment.application.info.theme = held }
 
     body()
 }

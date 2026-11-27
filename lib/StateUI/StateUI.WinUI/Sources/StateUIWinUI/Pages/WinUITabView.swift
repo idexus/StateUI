@@ -71,7 +71,7 @@ final class WinUITabView: WinUILayoutView {
         choice.shown(among: items.count).map { items[$0] }
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         let tabbed = RowEdge.size(
             page: SingleChildArithmetic.size(of: selectedItem, width: width),
             row: rowHeight(width: width))

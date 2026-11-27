@@ -15,7 +15,7 @@ final class WinUISearchFieldView: WinUITextInputView {
     private var alignment = TextAlignment.start
     private var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
 
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         measuredOnOneLine(width: width, height: height)
     }
 

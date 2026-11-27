@@ -3,8 +3,8 @@
 
 /// A width and a height, in points: what a view measures, and what a layout answers for its own size.
 ///
-///     .measure { context, _ in LayoutSize(width: 320, height: 180) }
-public struct LayoutSize: Equatable, Sendable {
+///     .measure { context, _ in Size(width: 320, height: 180) }
+public struct Size: Equatable, Sendable {
     /// How wide.
     public var width: Double
 
@@ -18,5 +18,5 @@ public struct LayoutSize: Equatable, Sendable {
     }
 
     /// No room at all.
-    public static let zero = LayoutSize(width: 0, height: 0)
+    public static let zero = Size(width: 0, height: 0)
 }

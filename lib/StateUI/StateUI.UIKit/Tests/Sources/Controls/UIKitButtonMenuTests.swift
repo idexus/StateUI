@@ -57,12 +57,12 @@ final class UIKitButtonMenuTests: XCTestCase {
     /// language.
     func testASplitButtonsArrowIsNamedInTheSystemsLanguage() throws {
         let locale = StandardEnvironment.locale
-        let before = HostLocaleInfo(
+        let before = HostUserLocale(
             language: locale.language, timeZone: locale.timeZone,
             uses24HourClock: locale.uses24HourClock, firstDayOfWeek: locale.firstDayOfWeek,
             isMetric: locale.isMetric, writingDirection: locale.writingDirection, languages: locale.languages)
-        defer { HostBoundary.setLocaleInfo(before) }
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        defer { HostBoundary.setUserLocale(before) }
+        HostBoundary.setUserLocale(HostUserLocale(
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
         let host = UIKitRuntime.running {

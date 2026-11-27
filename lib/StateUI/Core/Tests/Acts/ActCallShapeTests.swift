@@ -141,7 +141,7 @@ final class ActCallShapeTests: XCTestCase {
     /// The captions a dialog says by itself speak the system's language, as the platform's own buttons do - every
     /// question's buttons alike, its sentence empty where none is given.
     func testADialogsOwnCaptionsSpeakTheSystemsLanguage() async throws {
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: "pl-PL", timeZone: "Europe/Warsaw", uses24HourClock: true,
             firstDayOfWeek: .monday, isMetric: true, writingDirection: .leftToRight))
 
@@ -163,7 +163,7 @@ final class ActCallShapeTests: XCTestCase {
             _ = try await WindowSession().confirm("Usunąć szkic?")
         }
 
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: nil, timeZone: nil, uses24HourClock: false, firstDayOfWeek: .sunday,
             isMetric: true, writingDirection: .leftToRight))
     }
@@ -235,7 +235,7 @@ final class ActCallShapeTests: XCTestCase {
         let entries = try XCTUnwrap(patch.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         drain()
         try await check("scrollTo", [.values([.string("list")]), .string(entries.sections[0].items[500]),
-                                     .enumeration(ScrollAnchor.start.rawValue)]) {
+                                     .enumeration(ScrollAlignment.start.rawValue)]) {
             try await list.scroll(to: 500, anchor: .start)
         }
         withExtendedLifetime(renders) {}
@@ -327,17 +327,17 @@ final class ActCallShapeTests: XCTestCase {
     func testTheApplicationsThemeCrossesWithItsArgumentsInPlace() throws {
         drain()
         let application = ApplicationSession()
-        application.colorScheme = .dark
-        taken(drain(), "useColorScheme", [.enumeration(ColorScheme.dark.rawValue)], awaited: false)
+        application.theme = .dark
+        taken(drain(), "useColorScheme", [.enumeration(Theme.dark.rawValue)], awaited: false)
 
-        application.colorScheme = .dark
+        application.theme = .dark
         XCTAssertTrue(drain().isEmpty, "the theme it holds already is sent no more")
-        application.colorScheme = nil
+        application.theme = nil
         taken(drain(), "useColorScheme", [.nothing], awaited: false)
 
         // The theme is a state: written through its binding - a control's, a picker's - it crosses the same way.
-        application.$colorScheme.wrappedValue = .light
-        taken(drain(), "useColorScheme", [.enumeration(ColorScheme.light.rawValue)], awaited: false)
+        application.$theme.wrappedValue = .light
+        taken(drain(), "useColorScheme", [.enumeration(Theme.light.rawValue)], awaited: false)
     }
 
     /// A new application starts where the platform stands: the theme and the accent the one before it asked of the
@@ -346,22 +346,22 @@ final class ActCallShapeTests: XCTestCase {
     func testANewApplicationTakesBackWhatTheOneBeforeAsked() throws {
         drain()
         let application = StandardEnvironment.application
-        application.colorScheme = .dark
+        application.theme = .dark
         application.accentColor = .firebrick
         drain()
 
         Renderer.shared.setApplication(Asking())
         defer { OpenScenes.shared.reset() }
 
-        XCTAssertNil(application.colorScheme, "the theme the one before asked")
+        XCTAssertNil(application.theme, "the theme the one before asked")
         XCTAssertNil(application.accentColor, "the accent the one before asked")
         let told = drain()
         XCTAssertEqual(told.map(\.name).sorted(), ["Application.useAccentColor", "Application.useColorScheme"])
         XCTAssertEqual(told.map(\.arguments), [[.nothing], [.nothing]], "the platform's again")
 
-        application.colorScheme = .dark
-        taken(drain(), "useColorScheme", [.enumeration(ColorScheme.dark.rawValue)], awaited: false)
-        application.colorScheme = nil
+        application.theme = .dark
+        taken(drain(), "useColorScheme", [.enumeration(Theme.dark.rawValue)], awaited: false)
+        application.theme = nil
         drain()
     }
 
@@ -369,22 +369,22 @@ final class ActCallShapeTests: XCTestCase {
     /// theme turns - and none once it gives the platform's back.
     func testTheApplicationsAccentCrossesAsTheHalfInForce() throws {
         drain()
-        HostBoundary.setColorScheme(.light)
+        HostBoundary.setTheme(.light)
         let application = StandardEnvironment.application
         defer {
             application.accentColor = nil
-            HostBoundary.setColorScheme(.light)
+            HostBoundary.setTheme(.light)
             drain()
         }
         application.accentColor = Color(light: .firebrick, dark: .steelBlue)
         taken(drain(), "useAccentColor", [Color.firebrick.memberValue], awaited: false)
 
-        HostBoundary.setColorScheme(.dark)
+        HostBoundary.setTheme(.dark)
         taken(drain(), "useAccentColor", [Color.steelBlue.memberValue], awaited: false)
 
         application.accentColor = .firebrick
         taken(drain(), "useAccentColor", [Color.firebrick.memberValue], awaited: false)
-        HostBoundary.setColorScheme(.light)
+        HostBoundary.setTheme(.light)
         XCTAssertTrue(drain().isEmpty, "an accent of one color is not sent again as the theme turns")
 
         application.accentColor = nil

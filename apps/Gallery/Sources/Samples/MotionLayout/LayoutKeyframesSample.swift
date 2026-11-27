@@ -97,7 +97,7 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
         // THE HAND MOVES THROUGH THE THREE, resting on each - or, with no
         // interaction, the buttons alone move it.
         .interaction(byHand
-            ? .value($arrangement, input: .translation(.horizontal, unit: .points(260)))
+            ? .value($arrangement, gesture: .translation(.horizontal, unit: .points(260)))
                 .reversed(true)
                 .range(0...2)
                 .snaps(.every(1))
@@ -196,7 +196,7 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Drag across, or tap Ring, Grid or Pile: the arithmetic is asked at 0, 1 and 2 alone, and every card goes "
             + "from its place in one layout to its place in the next. Turn the hand off and the axis is keyframes "
-            + "alone - no input - so only the buttons move it.")
+            + "alone - no gesture - so only the buttons move it.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

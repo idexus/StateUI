@@ -284,10 +284,10 @@ final class AndroidPagesTests: XCTestCase {
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
-            let hebrew = try XCTUnwrap(HostLocaleInfo(words: ["he-IL", "Asia/Jerusalem", "1", "0", "1", "1"]))
-            let english = try XCTUnwrap(HostLocaleInfo(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
-            defer { host.runtime.environmentChanged { host.runtime.core.setLocaleInfo(english) } }
-            host.runtime.environmentChanged { host.runtime.core.setLocaleInfo(hebrew) }
+            let hebrew = try XCTUnwrap(HostUserLocale(words: ["he-IL", "Asia/Jerusalem", "1", "0", "1", "1"]))
+            let english = try XCTUnwrap(HostUserLocale(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
+            defer { host.runtime.environmentChanged { host.runtime.core.setUserLocale(english) } }
+            host.runtime.environmentChanged { host.runtime.core.setUserLocale(hebrew) }
             host.layOut()
             let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
             XCTAssertTrue(split.overlays, "a narrow window's sidebar is a drawer")
@@ -1038,7 +1038,7 @@ extension AndroidPagesTests {
             XCTAssertEqual(sheets.count, 2)
             let (note, stack) = (sheets[0], sheets[1])
             @MainActor func card(_ sheet: MountedElement, _ width: Double) -> [Int32] {
-                let card = AndroidSheets.card(for: sheet, in: LayoutSize(width: width, height: 800))
+                let card = AndroidSheets.card(for: sheet, in: Size(width: width, height: 800))
                 return [card.width, card.height]
             }
 

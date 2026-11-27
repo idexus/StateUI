@@ -32,7 +32,7 @@ private final class Session {
 /// A second context type: types are independent domains, and a write to one
 /// must never rebuild the other's readers.
 @MainActor
-private final class Theme {
+private final class AppTheme {
     @State var accent = "violet"
 }
 
@@ -56,7 +56,7 @@ private struct NameLabel: View {
 /// Reads the theme - the other domain's reader.
 private struct AccentLabel: View {
     let builds: Builds
-    @Environment var theme: Theme
+    @Environment var theme: AppTheme
 
     var body: some View {
         builds.count += 1
@@ -273,13 +273,13 @@ final class EnvironmentTests: XCTestCase {
     func testContextTypesAreIndependentDomains() {
         let renders = Renders()
         let names = Builds(), accents = Builds()
-        let session = Session(), theme = Theme()
+        let session = Session(), theme = AppTheme()
 
         struct Both: View {
             let names: Builds
             let accents: Builds
             let session: Session
-            let theme: Theme
+            let theme: AppTheme
 
             var body: some View {
                 VStack {
@@ -622,9 +622,9 @@ final class EnvironmentTests: XCTestCase {
     /// Read by its type, the library's object is said once with the name it is read by - and is the object that
     /// name reads: the program goes on.
     func testALibraryObjectReadByItsTypeIsSaidOnceAndRead() {
-        let byType = Environment<LocaleInfo>()
+        let byType = Environment<UserLocale>()
 
-        XCTAssertTrue(hasComplained("LocaleInfo is the library's: read it by its name, @Environment(\\.locale)"))
-        XCTAssertTrue(byType.wrappedValue === Environment<LocaleInfo>(\.locale).wrappedValue)
+        XCTAssertTrue(hasComplained("UserLocale is the library's: read it by its name, @Environment(\\.locale)"))
+        XCTAssertTrue(byType.wrappedValue === Environment<UserLocale>(\.locale).wrappedValue)
     }
 }

@@ -98,7 +98,7 @@ extension AppKitRegistrations {
     }
 
     /// Where an icon sits beside its caption.
-    private static func imagePosition(_ position: IconPosition) -> NSControl.ImagePosition {
+    private static func imagePosition(_ position: IconSide) -> NSControl.ImagePosition {
         switch position {
         case .top: .imageAbove
         case .end: .imageTrailing

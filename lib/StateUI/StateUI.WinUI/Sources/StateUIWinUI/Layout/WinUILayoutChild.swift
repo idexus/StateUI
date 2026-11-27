@@ -24,13 +24,13 @@ struct WinUILayoutChild: LayoutChild {
     var enter: ((LayoutEntry) -> Void)?
 
     /// The view's size for the width offered it, margin taken out (`LayoutValues.offer`, `sized`).
-    func size(offered width: Double?) -> LayoutSize {
+    func size(offered width: Double?) -> Size {
         // A view holding new words back is measured at their size.
         if let held = view.heldWords { return held }
         let offer = values.offer(width)
         // A layout of StateUI's is measured at the width it stands at; its size for any width is the arithmetic's.
         // Design: docs/design/platforms/winui/layout.md#measured-every-pass
-        let measured: LayoutSize
+        let measured: Size
         if let layout = view as? WinUILayoutView {
             if WinUIView.arranging == 0 { _ = view.measure(width: layout.standsAt ?? offer, height: nil) }
             measured = layout.naturalSize(width: offer)

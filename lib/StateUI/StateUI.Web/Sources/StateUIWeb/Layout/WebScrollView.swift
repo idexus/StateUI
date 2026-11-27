@@ -42,7 +42,7 @@ final class WebScrollView: WebLayoutView, FramedScroller {
 
     /// The ways the document scrolls, whether its bars show, and an offset the tree writes - down, with its bars, as
     /// it is made, before the tree says.
-    func apply(axes: ScrollAxes, bars: ScrollIndicatorVisibility, offset: Point?) {
+    func apply(axes: Orientations, bars: ScrollIndicatorVisibility, offset: Point?) {
         let across = axes.contains(.horizontal)
         let down = axes.contains(.vertical)
         scrolls = (across, down)

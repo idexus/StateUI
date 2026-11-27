@@ -282,7 +282,7 @@ final class DismissalTests: XCTestCase {
     /// THE WAY OUT ENDS, WHATEVER IT MEETS: its pace is the room's length in the law's time at the least, and a
     /// view whose room nothing laid out is out once that time has run twice.
     func testAnOperationOutOfARoomIsFinite() {
-        let room = LayoutSize(width: 300, height: 200)
+        let room = Size(width: 300, height: 200)
         var slow = DismissalFlight(
             .outside(.up), from: Point(x: 0, y: -40), velocity: .zero, pace: 300, room: room, at: 0)
         XCTAssertEqual(slow.velocity.y, -200 / 0.3, accuracy: 0.001, "no slower than the room in its law's time")

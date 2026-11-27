@@ -8,14 +8,14 @@
 @MainActor
 enum ViewDressing {
     /// `view`, its frame at `stage` read by its key into `room`.
-    static func framed<V: View>(_ view: V, into room: Binding<Rect>, stage: GeometryStage = .layout) -> some View {
+    static func framed<V: View>(_ view: V, into room: Binding<Rect>, stage: ViewFrameStage = .layout) -> some View {
         let key: KeyPath<SampleKeys<V>, SampleKey<Rect>> = stage == .layout ? \.layoutFrame : \.presentationFrame
         return view.samples(key, into: room)
     }
 
     /// `view`, the hand moving `x` across it a point a point, left where the hand leaves it.
     static func moved<V: View>(_ view: V, across x: Binding<Double>) -> some View {
-        view.interaction(.value(x, input: .translation(.horizontal)).release(.stay))
+        view.interaction(.value(x, gesture: .translation(.horizontal)).release(.stay))
     }
 
     /// `view`, drawn twelve points across while a press stands on it.
@@ -25,12 +25,12 @@ enum ViewDressing {
 
     /// `view`, taken by the hand any way as soon as the press moves.
     static func taken<V: View>(_ view: V) -> some View {
-        view.interaction(.drag(.both))
+        view.interaction(.drag(.all))
     }
 
     /// `view`, taken by the hand any way and dismissed thrown thirty points up.
     static func thrown<V: View>(_ view: V) -> some View {
-        view.interaction(.drag(.both).dismissal(directions: .up, threshold: 30))
+        view.interaction(.drag(.all).dismissal(directions: .up, threshold: 30))
     }
 
     /// `view`, aimed at by `focus`.

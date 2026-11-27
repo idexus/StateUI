@@ -314,10 +314,10 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     // MARK: - Acts
 
     /// Scrolls until the item of `identity` stands where `anchor` says, by the host layer's rule
-    /// (`ScrollAnchor.place`), within the room the collection's insets leave and within its reach - gliding there
+    /// (`ScrollAlignment.place`), within the room the collection's insets leave and within its reach - gliding there
     /// unless the user asks for less motion.
     /// Design: docs/design/platforms/uikit/items.md#scrolling-to-an-item
-    func scroll(to identity: String, anchor: ScrollAnchor) {
+    func scroll(to identity: String, anchor: ScrollAlignment) {
         holders.scroll(to: identity, anchor: anchor)
         gliding = false
         glideOwed = ItemsScrollTarget.glides(reducingMotion: reducesMotion())

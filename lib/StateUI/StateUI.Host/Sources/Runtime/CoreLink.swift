@@ -222,8 +222,8 @@
     // MARK: - The application, its scenes and its kept values
 
     /// Reports the theme the system asks for; themed values resolve against the theme in force (`HostTheme`).
-    public func setColorScheme(_ theme: ColorScheme) {
-        HostBoundary.setColorScheme(HostTheme.report(system: theme))
+    public func setTheme(_ theme: Theme) {
+        HostBoundary.setTheme(HostTheme.report(system: theme))
     }
 
     /// Reports the accent the platform draws in: the user's, or its own where the user chooses none.
@@ -233,8 +233,8 @@
     public func holdAccentColor(_ accent: Color?) { HostBoundary.setAccentColor(HostAccent.hold(accent)) }
 
     /// Takes the theme the application holds, nil for the system's; themed values resolve against the theme in force.
-    public func holdColorScheme(_ theme: ColorScheme?) {
-        HostBoundary.setColorScheme(HostTheme.hold(theme))
+    public func holdTheme(_ theme: Theme?) {
+        HostBoundary.setTheme(HostTheme.hold(theme))
     }
 
     /// Reports the device the application runs on.
@@ -266,7 +266,7 @@
     }
 
     /// Reports the user's locale.
-    public func setLocaleInfo(_ info: HostLocaleInfo) { HostBoundary.setLocaleInfo(info) }
+    public func setUserLocale(_ reported: HostUserLocale) { HostBoundary.setUserLocale(reported) }
 
     /// What a window's chrome says of its own controls, in the system's language.
     public var chromeWords: ChromeWords { HostBoundary.chromeWords }

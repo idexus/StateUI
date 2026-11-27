@@ -22,7 +22,7 @@ struct GTKLayoutChild: LayoutChild {
     var enter: ((LayoutEntry) -> Void)?
 
     /// The view's size for the width offered it, margin taken out (`LayoutValues.offer`, `sized`).
-    func size(offered width: Double?) -> LayoutSize {
+    func size(offered width: Double?) -> Size {
         // A view holding new words back is measured at their size.
         if let held = view.heldWords { return held }
         return values.sized(view.measure(width: values.offer(width), height: nil))

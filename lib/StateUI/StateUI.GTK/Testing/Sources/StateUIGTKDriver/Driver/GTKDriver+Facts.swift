@@ -121,7 +121,7 @@ extension GTKDriver {
     }
 
     /// Whether libadwaita shows the application dark now.
-    func theme() throws -> ColorScheme {
+    func theme() throws -> Theme {
         adw_style_manager_get_dark(adw_style_manager_get_default()) != 0 ? .dark : .light
     }
 

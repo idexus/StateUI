@@ -32,7 +32,7 @@ final class MotionLayoutTests: XCTestCase {
         let turn = State(wrappedValue: 0.0)
         let layout = MotionLayout([1, 2], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
             .interaction(
-                .value(turn.projectedValue, input: .translation(.horizontal, unit: .frontItem)).range(0...1))
+                .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).range(0...1))
 
         XCTAssertEqual(layout.walkedParts.map(\.label), Mirror(reflecting: layout).children.map { $0.label ?? "" })
     }
@@ -110,7 +110,7 @@ final class MotionLayoutTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10), zIndex: 5), Placement(Rect(x: 20, y: 0, width: 10, height: 10))]
             }
             .interaction(
-                .value(turn.projectedValue, input: .translation(.horizontal, unit: .points(100)))
+                .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(100)))
                     .reversed(true).range(0...1).snaps(.every(1)))
             .node
         })
@@ -125,12 +125,12 @@ final class MotionLayoutTests: XCTestCase {
         let patch = Renders().render(
             MotionLayout([1], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
                 .interaction(
-                    .value(turn.projectedValue, input: .translation(.vertical, unit: .points(100)))
+                    .value(turn.projectedValue, gesture: .translation(.vertical, unit: .points(100)))
                         .reversed(true).range(0...1).snaps(.every(1)))
                 .node)
         let layout = try XCTUnwrap(patch.first(.motionLayout))
 
-        XCTAssertEqual(layout.moved.map(\.input), [.translation(.vertical, unit: .points(100), swipes: false)])
+        XCTAssertEqual(layout.moved.map(\.gesture), [.translation(.vertical, unit: .points(100), swipes: false)])
         XCTAssertNil(patch.first(.scrollView), "nothing scrolls under the hand")
     }
 
@@ -239,7 +239,7 @@ final class MotionLayoutTests: XCTestCase {
             return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
         .interaction(
-            .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(range).snaps(snaps)
+            .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(range).snaps(snaps)
                 .release(.projected(.eased(.milliseconds(400)))))
         .node
     }
@@ -254,7 +254,7 @@ final class MotionLayoutTests: XCTestCase {
         let patch = renders.render(
             MotionLayout([7, 8], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .interaction(
-                    .value(turn.projectedValue, input: .translation(.horizontal, unit: .points(100)))
+                    .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(100)))
                         .reversed(true).range(0...1).snaps(.every(1)))
                 .onItemActivated { heard.append($0) }
                 .node)

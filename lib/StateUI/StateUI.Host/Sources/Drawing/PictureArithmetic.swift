@@ -31,9 +31,9 @@ import StateUIFoundation
 
     /// A picture `size` across as a bar or a tab shows it: `height` tall - the platform's icon size - and as wide as
     /// its shape makes it, whatever size it is drawn at elsewhere. A picture of no height stays as it is.
-    public static func glyph(_ size: LayoutSize, height: Double) -> LayoutSize {
+    public static func glyph(_ size: Size, height: Double) -> Size {
         guard size.height > 0 else { return size }
-        return LayoutSize(width: size.width * height / size.height, height: height)
+        return Size(width: size.width * height / size.height, height: height)
     }
 
     /// How many steps of a vector picture's drawing make it twice as large either way: four, each some fifth larger.
@@ -44,11 +44,11 @@ import StateUIFoundation
     /// way to the next of the `drawingSteps` steps that double its own size, and rounded up. A size in motion is
     /// drawn as it crosses a step, never in every frame (`PictureRasters`).
     /// Design: docs/design/host/layout.md#a-picture
-    public static func vectorPixels(_ size: LayoutSize, in room: LayoutSize, aspect: ContentMode, scale: Double)
-        -> LayoutSize {
+    public static func vectorPixels(_ size: Size, in room: Size, aspect: ContentMode, scale: Double)
+        -> Size {
         let shown = place(size, in: room, aspect: aspect)
         guard size.width > 0, size.height > 0 else {
-            return LayoutSize(width: (shown.width * scale).rounded(.up), height: (shown.height * scale).rounded(.up))
+            return Size(width: (shown.width * scale).rounded(.up), height: (shown.height * scale).rounded(.up))
         }
         func stepped(_ shown: Double, _ own: Double) -> Double {
             let factor = shown * scale / own
@@ -56,13 +56,13 @@ import StateUIFoundation
             let step = (log2(factor) * drawingSteps - 1e-9).rounded(.up)
             return (own * exp2(step / drawingSteps) - 1e-9).rounded(.up)
         }
-        return LayoutSize(width: stepped(shown.width, size.width), height: stepped(shown.height, size.height))
+        return Size(width: stepped(shown.width, size.width), height: stepped(shown.height, size.height))
     }
 
     /// Where a picture `size` across stands in a room at the origin, as `aspect` says: fitted in or covering it,
     /// its proportions kept, or at its own size, in its middle; stretched over the whole of it. A picture of no
     /// size stands nowhere.
-    public static func place(_ size: LayoutSize, in room: LayoutSize, aspect: ContentMode) -> Rect {
+    public static func place(_ size: Size, in room: Size, aspect: ContentMode) -> Rect {
         guard aspect != .stretch else { return Rect(x: 0, y: 0, width: room.width, height: room.height) }
         guard size.width > 0, size.height > 0 else {
             return Rect(x: room.width / 2, y: room.height / 2, width: 0, height: 0)

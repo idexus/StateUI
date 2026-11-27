@@ -153,7 +153,8 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
         // The pile is swiped a card at a time, the fan moved through.
         .interaction(
             .value(
-                $turn, input: fanned ? .translation(.horizontal, unit: .frontItem) : .swipe(.horizontal, unit: .frontItem))
+                $turn,
+                gesture: fanned ? .translation(.horizontal, unit: .frontItem) : .swipe(.horizontal, unit: .frontItem))
                 .reversed(true)
                 .range(0...Double(max(count - 1, 0)))
                 .snaps(.every(1))

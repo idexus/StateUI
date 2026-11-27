@@ -3,8 +3,8 @@ import StateUI
 /// The user's language, region, zone and calendar habits - the HOST's
 /// answer, which is the point: Swift's own `Locale.current` is a fallback
 /// `en_001` on Android, and a Windows app's Foundation has no zones at all.
-struct LocaleInfoSample: SampleContent, ExampleContent {
-    // listing: LocaleInfoSample
+struct UserLocaleSample: SampleContent, ExampleContent {
+    // listing: UserLocaleSample
     /// The locale, as the host reports it.
     @Environment(\.locale) var locale
     // listing: end
@@ -14,7 +14,7 @@ struct LocaleInfoSample: SampleContent, ExampleContent {
     static let summary = "Language, region, time zone and calendar habits - "
         + "the host's answer, on every platform."
 
-    // listing: LocaleInfoSample
+    // listing: UserLocaleSample
     var body: some View {
         VStack {
             // The locale is read here, so a change to it builds this

@@ -28,8 +28,8 @@ drag (`DragRecognition`).
 
 ## Swipe directions
 
-A view listens for `SwipeDirections`, a flag set, one bit per direction; a
-swipe reports one `SwipeDirection`, an enumeration whose members are
+A view listens for `ScreenDirections`, a flag set, one bit per direction; a
+swipe reports one `ScreenDirection`, an enumeration whose members are
 numbered as their bits. The type says the rule: a handler switches over four
 directions with no `default`, and a report carrying several bits, or none,
 reads as no direction and is not read as a swipe.

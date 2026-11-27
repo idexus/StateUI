@@ -65,7 +65,7 @@ class WebLayoutView: WebDOMView {
     /// The run a motion layout's program stands its children by in a room, asked as the browser first lays it out
     /// (`MountedElement.placementInRoom`).
     /// Design: docs/design/host/layout.md#placed-from-the-first-pass
-    var placementInRoom: (@MainActor (LayoutSize) -> HostPlacements?)?
+    var placementInRoom: (@MainActor (Size) -> HostPlacements?)?
 
     /// The ways the layout scrolls its child, which there is no larger than its room.
     var scrolls = (across: false, down: false) {
@@ -420,7 +420,7 @@ class WebLayoutView: WebDOMView {
         }
         view.style("opacity", placement.drawnOpacity >= 1 ? nil : WebCSS.number(placement.drawnOpacity))
         view.drawInRun(
-            placements.drawing(of: index), size: LayoutSize(width: place.width, height: place.height),
+            placements.drawing(of: index), size: Size(width: place.width, height: place.height),
             at: Point(x: fromRight ? -place.x : place.x, y: place.y))
         (view as? WebLayoutView)?.setShadeOpacity(placement.drawnShade)
     }

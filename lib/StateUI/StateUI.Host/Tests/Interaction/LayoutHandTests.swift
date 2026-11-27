@@ -66,7 +66,7 @@ final class LayoutHandTests: XCTestCase {
                 ]
             }
             .interaction(
-                .value(phase.projectedValue, input: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).snaps(.every(1))
+                .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).snaps(.every(1))
                     .release(.projected(.eased(.milliseconds(400)))))
             .node
         }
@@ -87,7 +87,7 @@ final class LayoutHandTests: XCTestCase {
                 (0..<3).map { Placement(Rect(x: (Double($0) - at) * context.bounds.width / 2, y: 0, width: 10, height: 10)) }
             }
             .interaction(
-                .value(phase.projectedValue, input: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).snaps(.every(1))
+                .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).snaps(.every(1))
                     .release(.projected(.eased(.milliseconds(400)))))
             .node
         }
@@ -184,7 +184,7 @@ final class LayoutHandTests: XCTestCase {
             func tree() -> Node {
                 MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
                     .interaction(
-                        .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...6).snaps(.every(1))
+                        .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...6).snaps(.every(1))
                             .release(.projected(throwing)))
                     .node
             }
@@ -258,7 +258,7 @@ final class LayoutHandTests: XCTestCase {
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(
-                .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...7).snaps(.every(1)).periodic(true)
+                .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...7).snaps(.every(1)).periodic(true)
                     .release(.projected(.eased(.milliseconds(400)))))
             .node
         }
@@ -284,7 +284,7 @@ final class LayoutHandTests: XCTestCase {
             return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
         .interaction(
-            .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(range).snaps(snaps)
+            .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(range).snaps(snaps)
                 .release(.projected(.eased(.milliseconds(400)))))
         .motionLaw(law, for: phase.projectedValue)
         .node
@@ -320,7 +320,7 @@ final class LayoutHandTests: XCTestCase {
         func tree() -> Node {
             MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
                 .interaction(
-                    .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1)).periodic(true)
+                    .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1)).periodic(true)
                         .release(.projected(.eased(.milliseconds(400)))))
                 .node
         }

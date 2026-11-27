@@ -129,7 +129,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                 // A PAGE A HAND: the room's width turns one board, the next
                 // at most, however far or fast the hand goes.
                 .interaction(
-                    .value($board, input: .swipe(.horizontal, unit: .containerLength))
+                    .value($board, gesture: .swipe(.horizontal, unit: .containerLength))
                         .reversed(true)
                         .range(0...Double(boards - 1))
                         .snaps(.every(1))
@@ -428,7 +428,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
             // THE HAND TAKES THE ICON ITSELF once a press has stood still on
             // it: said here, in the icon's own body, so a new order still
             // builds no icon again.
-            .interaction(.drag(.both, begins: .longPress))
+            .interaction(.drag(.all, begins: .longPress))
             // A PRESS THE HAND DID NOT TAKE OPENS THE ICON'S APP.
             .onTapped { opened = icon.name }
             .accessibilityIdentifier("home.icon.\(icon.name)")

@@ -86,7 +86,7 @@ extension MotionLayout {
         let settled: [GatedValueHandler<Parameters>]
 
         /// The layout's own size in a room offered, at given parameters, where it says one.
-        let sized: (@MainActor (Double?, Double?, Parameters) -> LayoutSize)?
+        let sized: (@MainActor (Double?, Double?, Parameters) -> Size)?
 
         /// The run working on `hand`'s axis.
         func on(_ hand: Hand) -> Run {

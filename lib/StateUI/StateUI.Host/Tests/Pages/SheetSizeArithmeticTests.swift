@@ -10,9 +10,9 @@ import XCTest
 @MainActor
 final class SheetSizeArithmeticTests: XCTestCase {
     private let room = SheetRoom(
-        least: LayoutSize(width: 320, height: 180),
-        standard: LayoutSize(width: 560, height: 480),
-        most: LayoutSize(width: 900, height: 700))
+        least: Size(width: 320, height: 180),
+        standard: Size(width: 560, height: 480),
+        most: Size(width: 900, height: 700))
 
     private func node(_ id: String, _ type: NodeType, _ children: [HostPatch] = []) -> HostPatch {
         var patch = HostPatch(id: .named(id), type: type)
@@ -36,22 +36,22 @@ final class SheetSizeArithmeticTests: XCTestCase {
 
         let size = SheetSizeArithmetic.size(of: page, in: room) { width in
             offered.append(width)
-            return LayoutSize(width: 400, height: 260)
+            return Size(width: 400, height: 260)
         }
 
-        XCTAssertEqual(size, LayoutSize(width: 400, height: 260))
+        XCTAssertEqual(size, Size(width: 400, height: 260))
         XCTAssertEqual(offered, [900], "measured at the most width")
-        XCTAssertEqual(SheetSizeArithmetic.size(of: page, in: room) { _ in LayoutSize(width: 80, height: 40) },
-                       LayoutSize(width: 320, height: 180), "no smaller than the least")
-        XCTAssertEqual(SheetSizeArithmetic.size(of: page, in: room) { _ in LayoutSize(width: 900, height: 2000) },
-                       LayoutSize(width: 900, height: 700), "no larger than the most: the page scrolls in it")
+        XCTAssertEqual(SheetSizeArithmetic.size(of: page, in: room) { _ in Size(width: 80, height: 40) },
+                       Size(width: 320, height: 180), "no smaller than the least")
+        XCTAssertEqual(SheetSizeArithmetic.size(of: page, in: room) { _ in Size(width: 900, height: 2000) },
+                       Size(width: 900, height: 700), "no larger than the most: the page scrolls in it")
     }
 
     func testAStackTabsAndASplitViewStandAtTheStandardSize() throws {
         for type in [NodeType.navigationStack, .tabView, .splitView] {
             let arrangement = try presented(node("arrangement", type, [node("page", .page)]))
             XCTAssertFalse(SheetSizeArithmetic.asks(arrangement), "\(type)")
-            XCTAssertEqual(SheetSizeArithmetic.size(of: arrangement, in: room) { _ in LayoutSize(width: 10,
+            XCTAssertEqual(SheetSizeArithmetic.size(of: arrangement, in: room) { _ in Size(width: 10,
                 height: 10) },
                            room.standard, "\(type)")
         }
@@ -74,7 +74,7 @@ final class SheetSizeArithmeticTests: XCTestCase {
     func testAWindowSmallerThanTheLeastHoldsASheetAtTheLeast() throws {
         let page = try presented(node("page", .page, [node("words", .text)]))
         let stack = try presented(node("stack", .navigationStack, [node("page", .page)]))
-        let unsized = SheetRoom(least: room.least, standard: room.standard, most: LayoutSize(width: -48, height: -48))
+        let unsized = SheetRoom(least: room.least, standard: room.standard, most: Size(width: -48, height: -48))
 
         XCTAssertEqual(SheetSizeArithmetic.size(of: page, in: unsized) { _ in .init(width: 400, height: 300) },
             room.least)
@@ -83,7 +83,7 @@ final class SheetSizeArithmeticTests: XCTestCase {
 
     func testTheStandardSizeStaysWithinTheMost() throws {
         let stack = try presented(node("stack", .navigationStack, [node("page", .page)]))
-        let small = SheetRoom(least: room.least, standard: room.standard, most: LayoutSize(width: 500, height: 400))
+        let small = SheetRoom(least: room.least, standard: room.standard, most: Size(width: 500, height: 400))
 
         XCTAssertEqual(SheetSizeArithmetic.size(of: stack, in: small) { _ in .init(width: 0, height: 0) }, small.most)
     }

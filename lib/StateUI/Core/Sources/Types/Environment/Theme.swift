@@ -5,9 +5,9 @@
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
 /// A theme: light or dark. The application holds one, or none to follow the
-/// system's (`application.colorScheme`); the one in force is always one of the
-/// two (`info.colorScheme`).
-public enum ColorScheme: Int32, Sendable {
+/// system's (`application.theme`); the one in force is always one of the
+/// two (`info.theme`).
+public enum Theme: Int32, Sendable {
     /// Light.
     case light = 1
 
@@ -15,4 +15,4 @@ public enum ColorScheme: Int32, Sendable {
     case dark = 2
 }
 
-extension ColorScheme: HostRepresentable {}
+extension Theme: HostRepresentable {}

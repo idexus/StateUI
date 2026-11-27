@@ -383,7 +383,7 @@ may use Foundation for networking, serialization, and domain models. At the UI
 boundary use StateUI's portable values and execution primitives:
 
 - `CalendarDate` and `ClockTime` for picker state;
-- `LocaleInfo` for host-normalized locale and zone facts, and `application.clock`
+- `UserLocale` for host-normalized locale and zone facts, and `application.clock`
   for the time;
 - `Task.sleep` and `Ticker` for timing;
 - `MainActor` for UI isolation.

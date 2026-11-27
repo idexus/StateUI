@@ -175,7 +175,7 @@
     /// Design: docs/design/host/interaction.md#a-view-thrown-away
     var flight: DismissalFlight?
     var flownFrom: Rect?
-    var dismissing: (way: SwipeDirection, velocity: Point)?
+    var dismissing: (way: ScreenDirection, velocity: Point)?
     var awaitedDismissals = 0
 
     /// How far from its place a press caught the view on its way out; nil once a hand moved it or let it go.
@@ -292,12 +292,12 @@
     }
 
     /// The width the program's own size was last asked in, and what it said; nil before any ask.
-    private var saidSize: (width: Double?, size: LayoutSize?)?
+    private var saidSize: (width: Double?, size: Size?)?
 
     /// The size the layout program says for the layout itself in the width offered, for the host's view to answer
     /// when it is measured; nil where the program says none and the layout takes the room it is given.
     /// Design: docs/design/host/layout.md#a-motion-layout
-    public private(set) lazy var programSize: @MainActor (_ width: Double?) -> LayoutSize? = { [weak self] width in
+    public private(set) lazy var programSize: @MainActor (_ width: Double?) -> Size? = { [weak self] width in
         guard let self else { return nil }
         let said = layoutProgram?.measure?(width, nil)
         saidSize = (width, said)

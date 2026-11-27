@@ -198,13 +198,13 @@ enum PatchDump {
         case PropertyKey.textCase.name:
             return spelled(member, as: TextCase.self)
         case PropertyKey.textStyle.name:
-            return spelled(member, as: TextStyle.self)
+            return spelled(member, as: TextRole.self)
         case PropertyKey.fontWeight.name:
             return spelled(member, as: FontWeight.self)
         case PropertyKey.contentMode.name:
             return spelled(member, as: ContentMode.self)
         case PropertyKey.iconPosition.name:
-            return spelled(member, as: IconPosition.self)
+            return spelled(member, as: IconSide.self)
         case MapContract.kind.token.name:
             return spelled(member, as: MapKind.self)
         case MapMarkerContract.kind.token.name:
@@ -223,7 +223,8 @@ enum PatchDump {
         // Scrolling, and the pages.
         case PropertyKey.axes.name:
             return spelled(member, asBitsOf: [
-                ("none", 0), ("horizontal", ScrollAxes.horizontal.rawValue), ("vertical", ScrollAxes.vertical.rawValue),
+                ("none", 0), ("horizontal", Orientations.horizontal.rawValue),
+                ("vertical", Orientations.vertical.rawValue),
             ])
         case PropertyKey.horizontalScrollIndicator.name, PropertyKey.verticalScrollIndicator.name:
             return spelled(member, as: ScrollIndicatorVisibility.self)
@@ -259,11 +260,11 @@ enum PatchDump {
             ])
         case PropertyKey.swipeDirections.name:
             return spelled(member, asBitsOf: [
-                ("right", SwipeDirection.right.rawValue),
-                ("left", SwipeDirection.left.rawValue),
-                ("up", SwipeDirection.up.rawValue),
-                ("down", SwipeDirection.down.rawValue),
-                ("all", SwipeDirections.all.rawValue),
+                ("right", ScreenDirection.right.rawValue),
+                ("left", ScreenDirection.left.rawValue),
+                ("up", ScreenDirection.up.rawValue),
+                ("down", ScreenDirection.down.rawValue),
+                ("all", ScreenDirections.all.rawValue),
             ])
         case PropertyKey.ignoresSafeArea.name:
             return spelled(member, asBitsOf: [

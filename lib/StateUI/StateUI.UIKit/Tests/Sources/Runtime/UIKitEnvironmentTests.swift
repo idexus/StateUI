@@ -38,12 +38,12 @@ final class UIKitEnvironmentTests: XCTestCase {
         }
 
         scene.traitOverrides.userInterfaceStyle = .dark
-        host.settle { StandardEnvironment.application.info.colorScheme == .dark }
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .dark)
+        host.settle { StandardEnvironment.application.info.theme == .dark }
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .dark)
 
         scene.traitOverrides.userInterfaceStyle = .light
-        host.settle { StandardEnvironment.application.info.colorScheme == .light }
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .light)
+        host.settle { StandardEnvironment.application.info.theme == .light }
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .light)
     }
 
     /// A window the user is not in stands inactive: iPadOS keeps every window on screen active and dims those behind
@@ -150,11 +150,11 @@ final class UIKitEnvironmentTests: XCTestCase {
     @MainActor
     func testTheLocaleReportedIsTheUsers() {
         let locale = StandardEnvironment.locale
-        let before = HostLocaleInfo(
+        let before = HostUserLocale(
             language: locale.language, timeZone: locale.timeZone,
             uses24HourClock: locale.uses24HourClock, firstDayOfWeek: locale.firstDayOfWeek,
             isMetric: locale.isMetric, writingDirection: locale.writingDirection, languages: locale.languages)
-        defer { HostBoundary.setLocaleInfo(before) }
+        defer { HostBoundary.setUserLocale(before) }
         locale.language = nil
         locale.writingDirection = .rightToLeft
 

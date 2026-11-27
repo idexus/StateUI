@@ -232,7 +232,7 @@ final class AndroidDriver: HostDriver {
     }
 
     /// The night mode the activity's configuration stands in: the application's where it holds one.
-    func theme() throws -> ColorScheme {
+    func theme() throws -> Theme {
         Java.callStaticBool(JavaAPI.environment, Self.night, .object(TestContext.window.reference)) ? .dark : .light
     }
 

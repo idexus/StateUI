@@ -15,7 +15,7 @@ public enum FontElementContract: Tier {
     public static let fontWeight = ElementProperty<Self, FontWeight>("fontWeight", layer: .native)
 
     /// The step of the platform's type ramp the text is set in: its size and weight, under any the text gives itself.
-    public static let textStyle = ElementProperty<Self, TextStyle>("textStyle", layer: .native)
+    public static let textStyle = ElementProperty<Self, TextRole>("textStyle", layer: .native)
 
     /// Whether the text follows the user's text-size setting.
     public static let isFontAutoScalingEnabled = ElementProperty<Self, Bool>(

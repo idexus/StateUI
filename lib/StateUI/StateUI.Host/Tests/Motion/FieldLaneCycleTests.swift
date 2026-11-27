@@ -29,7 +29,7 @@ final class FieldLaneCycleTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(
-                .value(orbit.projectedValue.turn, input: .translation(.horizontal, unit: .points(100)))
+                .value(orbit.projectedValue.turn, gesture: .translation(.horizontal, unit: .points(100)))
                     .reversed(true).range(0...4))
             let field = showsTurn?.wrappedValue == true ? \Orbit.turn : field
             let slider = Slider(orbit.projectedValue[dynamicMember: field]).minimum(0).maximum(4)

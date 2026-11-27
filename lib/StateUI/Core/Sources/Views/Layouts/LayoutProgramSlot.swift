@@ -33,7 +33,7 @@ final class LayoutProgramSlot: EngineWatch {
     /// a room that changed - or a measure said again to a layout that measured - asks for a cycle, and `measure`
     /// answers the layout's own size.
     func program(
-        measure: (@MainActor (Double?, Double?) -> LayoutSize)?,
+        measure: (@MainActor (Double?, Double?) -> Size)?,
         frontItemUnit: (@MainActor (Int, Double, Bool, [Double]?) -> Double?)? = nil,
         answered: @escaping @MainActor () -> HostLayoutAnswer = { HostLayoutAnswer() },
         run: (@MainActor () -> Placements)? = nil,

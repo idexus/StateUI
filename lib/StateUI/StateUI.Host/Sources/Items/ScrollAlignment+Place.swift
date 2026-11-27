@@ -3,7 +3,7 @@
 
 @_spi(Host) import StateUI
 
-extension ScrollAnchor {
+extension ScrollAlignment {
     /// Where a scroller over `room`, standing at `now`, stands for an item from `start`, `length` long, to stand
     /// where the anchor says; nil where the anchor is nearest and the item stands wholly in view already. The
     /// scroller keeps the place within its reach.

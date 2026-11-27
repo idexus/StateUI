@@ -73,7 +73,7 @@ final class AppKitLayoutRegistrationTests: XCTestCase {
         XCTAssertTrue(resting.hasVerticalScroller, "which is a vertical scroller, described or not")
 
         var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
-        scroll.properties[.axes] = .enumeration(ScrollAxes.horizontal.rawValue)
+        scroll.properties[.axes] = .enumeration(Orientations.horizontal.rawValue)
         scroll.properties[.padding] = .numbers([4, 8, 12, 16])
         scroll.properties[.verticalScrollIndicator] = .enumeration(ScrollIndicatorVisibility.never.rawValue)
         renderer.applyForTesting(tree(scroll))

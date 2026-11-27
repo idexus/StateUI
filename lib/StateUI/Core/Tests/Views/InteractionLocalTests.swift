@@ -50,8 +50,8 @@ final class InteractionLocalTests: XCTestCase {
 
         XCTAssertEqual(program(patch)?.drag, HostDrag(axes: .vertical, begins: .directional))
         XCTAssertEqual(
-            program(Renders().render(Rectangle().interaction(.drag(.both)).id("dragged").node))?.drag,
-            HostDrag(axes: .both, begins: .immediately), "any way, at once, unless said")
+            program(Renders().render(Rectangle().interaction(.drag(.all)).id("dragged").node))?.drag,
+            HostDrag(axes: .all, begins: .immediately), "any way, at once, unless said")
     }
 
     /// A PRESS, A DRAG AND A VALUE STAND TOGETHER: one view answers a press, is taken by the hand and has a state
@@ -63,7 +63,7 @@ final class InteractionLocalTests: XCTestCase {
                 .interaction(.simultaneous([
                     .elasticPress(),
                     .drag(.vertical, begins: .longPress),
-                    .value(across.projectedValue, input: .translation(.horizontal)),
+                    .value(across.projectedValue, gesture: .translation(.horizontal)),
                 ]))
                 .id("card")
                 .node)
@@ -82,7 +82,7 @@ final class InteractionLocalTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(.simultaneous([
-                .value(turn.projectedValue, input: .translation(.horizontal)), .elasticPress(), .drag(.vertical),
+                .value(turn.projectedValue, gesture: .translation(.horizontal)), .elasticPress(), .drag(.vertical),
             ]))
             .id("layout")
             .node)
@@ -170,7 +170,7 @@ final class InteractionLocalTests: XCTestCase {
     /// A DIRECTIONAL DRAG NAMES ONE AXIS: with both it could never tell its way from the other, so the hand takes
     /// the view no way and the author is told.
     func testADirectionalDragOfBothAxesIsRefused() throws {
-        let patch = Renders().render(Rectangle().interaction(.drag(.both, begins: .directional)).id("dragged").node)
+        let patch = Renders().render(Rectangle().interaction(.drag(.all, begins: .directional)).id("dragged").node)
 
         XCTAssertNil(program(patch))
         XCTAssertTrue(hasComplained("An interaction's directional drag was given both axes"))

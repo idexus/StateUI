@@ -15,7 +15,7 @@
 ///
 ///     MotionLayout(planets, id: \.name, parameters: $orbit) { … } placements: { context, orbit in … }
 ///         .interaction(
-///             .value($orbit.turn, input: .translation(.horizontal, unit: .points(240)))
+///             .value($orbit.turn, gesture: .translation(.horizontal, unit: .points(240)))
 ///                 .reversed(true).range(0...7).snaps(.every(1)))
 ///
 ///     orbit.zoom = 2                    // travels there, the turn going on as it was
@@ -29,7 +29,7 @@ public protocol LayoutParameters: LayoutAxes, ChannelValue {}
 /// What a motion layout's arithmetic is placed by: its axes, each a number.
 /// `LayoutParameters` are axes a state carries, which the user's hand and the
 /// program move; a layout worked out of its room and its views alone is placed
-/// by none, `NoParameters`. A type of the application's conforms to
+/// by none, `NoLayoutParameters`. A type of the application's conforms to
 /// `LayoutParameters`.
 public protocol LayoutAxes: Equatable, Sendable {
     /// The axes, each a number of the parameters, in the order the host walks them.
@@ -49,9 +49,9 @@ public protocol LayoutAxes: Equatable, Sendable {
 ///
 /// It is no `LayoutParameters`: such a layout has no `\.parameters` to read
 /// and no axis to map, and no state can carry one.
-public struct NoParameters: LayoutAxes {
+public struct NoLayoutParameters: LayoutAxes {
     /// None.
-    public static var axes: [WritableKeyPath<NoParameters, Double>] { [] }
+    public static var axes: [WritableKeyPath<NoLayoutParameters, Double>] { [] }
 
     /// The one value there is.
     public init() {}

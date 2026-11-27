@@ -33,7 +33,7 @@
     public static func size<Child: LayoutChild>(
         of items: [Child], orientation: Orientation, spacing: Double, lines: Lines = .one, padding: Insets,
         width offered: Double?
-    ) -> LayoutSize {
+    ) -> Size {
         let visible = items.filter(\.isShown)
         if orientation == .horizontal, case .wrapped(let lineSpacing, _) = lines, let offered {
             let room = max(0, offered - padding.start - padding.end)
@@ -41,7 +41,7 @@
                 size(of: line.map { visible[$0] }, orientation: .horizontal, spacing: spacing, padding: Insets(0),
                     width: room)
             }
-            return LayoutSize(
+            return Size(
                 width: padding.start + padding.end + (sizes.map(\.width).max() ?? 0),
                 height: padding.top + padding.bottom + sizes.reduce(0) { $0 + $1.height }
                     + lineSpacing * Double(max(sizes.count - 1, 0)))
@@ -59,12 +59,12 @@
                 along += size.height + margin.top + margin.bottom
                 across = max(across, size.width + margin.start + margin.end)
             }
-            return LayoutSize(
+            return Size(
                 width: padding.start + padding.end + across,
                 height: padding.top + padding.bottom + gaps + along)
 
         case .horizontal:
-            var naturals: [LayoutSize?] = visible.map { $0.size(offered: nil) }
+            var naturals: [Size?] = visible.map { $0.size(offered: nil) }
             for (item, natural) in zip(visible, naturals) {
                 along += (natural?.width ?? 0) + item.values.margin.start + item.values.margin.end
             }
@@ -85,7 +85,7 @@
                 below = max(below, size.height - baseline + margin.bottom)
             }
             across = max(across, above + below)
-            return LayoutSize(
+            return Size(
                 width: padding.start + padding.end + gaps + along,
                 height: padding.top + padding.bottom + across)
         }
@@ -147,7 +147,7 @@
     ) -> [Rect?] {
         let content = bounds.inset(padding)
         let cross = orientation == .vertical ? content.width : content.height
-        var naturals: [LayoutSize?] = items.map { item in
+        var naturals: [Size?] = items.map { item in
             guard item.isShown else { return nil }
             let margin = item.values.margin
             return item.size(offered: orientation == .vertical ? max(0, cross - margin.start - margin.end) : nil)
@@ -232,7 +232,7 @@
     /// Design: docs/design/host/layout.md#a-row-short-of-room
     @MainActor
     private static func rowWidths<Child: LayoutChild>(
-        of items: [Child], naturals: [LayoutSize?], spacing: Double, room: Double
+        of items: [Child], naturals: [Size?], spacing: Double, room: Double
     ) -> (widths: [Double?], yielded: Bool) {
         let widths: [Double?] = zip(items, naturals).map { item, natural in
             natural.map { item.values.grows(along: .horizontal) ? 0 : item.values.boundedWidth($0.width) }
@@ -277,8 +277,8 @@
     /// `naturals` with each child a row narrowed measured again at its width, so its words wrap to it.
     @MainActor
     private static func wrapped<Child: LayoutChild>(
-        _ items: [Child], _ naturals: [LayoutSize?], _ row: (widths: [Double?], yielded: Bool)
-    ) -> [LayoutSize?] {
+        _ items: [Child], _ naturals: [Size?], _ row: (widths: [Double?], yielded: Bool)
+    ) -> [Size?] {
         guard row.yielded else { return naturals }
         return zip(items, zip(naturals, row.widths)).map { item, pair in
             guard let natural = pair.0, let width = pair.1, item.values.yieldsInARow,
@@ -291,7 +291,7 @@
     /// spacing, split alike; none where nothing is left.
     @MainActor
     private static func growingShare<Child: LayoutChild>(
-        of items: [Child], naturals: [LayoutSize?], orientation: Orientation, spacing: Double, in content: Rect
+        of items: [Child], naturals: [Size?], orientation: Orientation, spacing: Double, in content: Rect
     ) -> Double {
         let shown = zip(items, naturals).compactMap { item, natural in natural.map { (item, $0) } }
         let growing = shown.filter { $0.0.values.grows(along: orientation) }.count

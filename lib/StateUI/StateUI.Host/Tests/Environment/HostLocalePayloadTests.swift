@@ -8,7 +8,7 @@ import XCTest
 @MainActor
 final class HostLocalePayloadTests: XCTestCase {
     func testOneFullTagAndZoneCarryTheLocaleAndItsOrderedPreferences() throws {
-        let locale = try XCTUnwrap(HostLocaleInfo(words: [
+        let locale = try XCTUnwrap(HostUserLocale(words: [
             "SR_latn_rs", "Europe/Belgrade", "1", "1.000000", "1", "0", "ES_419", "en-GB",
         ]))
 
@@ -25,17 +25,17 @@ final class HostLocalePayloadTests: XCTestCase {
     }
 
     func testUnavailableFieldsAreAbsentAndInvalidTagsRemainAvailable() throws {
-        let absent = try XCTUnwrap(HostLocaleInfo(words: ["", "", "0", "0", "1", "0"]))
+        let absent = try XCTUnwrap(HostUserLocale(words: ["", "", "0", "0", "1", "0"]))
         XCTAssertNil(absent.language)
         XCTAssertNil(absent.timeZone)
         XCTAssertEqual(absent.languages, [])
 
-        let invalid = try XCTUnwrap(HostLocaleInfo(words: ["not??", "", "0", "0", "1", "0", "not??", ""]))
+        let invalid = try XCTUnwrap(HostUserLocale(words: ["not??", "", "0", "0", "1", "0", "not??", ""]))
         XCTAssertEqual(invalid.language, "not??")
         XCTAssertEqual(invalid.language?.isValid, false)
         XCTAssertEqual(invalid.languages, ["not??"], "an empty entry is no language")
         XCTAssertNil(invalid.timeZone)
-        XCTAssertNil(HostLocaleInfo(words: ["en-GB", "Europe/London", "1", "1", "1"]))
+        XCTAssertNil(HostUserLocale(words: ["en-GB", "Europe/London", "1", "1", "1"]))
     }
 
     func testWeekdayTextKeepsDecimalTruncationAndDefaultsForUnavailableNumbers() throws {
@@ -44,24 +44,24 @@ final class HostLocalePayloadTests: XCTestCase {
             ("1e100", .sunday), ("not a number", .sunday), ("7", .sunday), ("-1", .sunday),
         ]
         for (text, expected) in cases {
-            let locale = try XCTUnwrap(HostLocaleInfo(words: ["es-419", "", "1", text, "1", "0"]))
+            let locale = try XCTUnwrap(HostUserLocale(words: ["es-419", "", "1", text, "1", "0"]))
             XCTAssertEqual(locale.firstDayOfWeek, expected, text)
         }
     }
 
     func testTypedValuesReachTheCoreWithoutReinterpretation() {
         let current = StandardEnvironment.locale
-        let before = HostLocaleInfo(
+        let before = HostUserLocale(
             language: current.language, timeZone: current.timeZone, uses24HourClock: current.uses24HourClock,
             firstDayOfWeek: current.firstDayOfWeek, isMetric: current.isMetric,
             writingDirection: current.writingDirection, languages: current.languages)
-        defer { HostBoundary.setLocaleInfo(before) }
+        defer { HostBoundary.setUserLocale(before) }
         let invalid = LanguageTag("not??")
-        let report = HostLocaleInfo(
+        let report = HostUserLocale(
             language: invalid, timeZone: nil, uses24HourClock: true, firstDayOfWeek: .saturday,
             isMetric: false, writingDirection: .rightToLeft, languages: ["sr-Latn-RS", invalid, ""])
 
-        HostBoundary.setLocaleInfo(report)
+        HostBoundary.setUserLocale(report)
 
         XCTAssertEqual(current.language, report.language)
         XCTAssertEqual(current.language?.isValid, false)

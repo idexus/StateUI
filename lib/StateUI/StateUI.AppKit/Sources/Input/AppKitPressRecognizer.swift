@@ -62,7 +62,7 @@ final class AppKitPressRecognizer: NSGestureRecognizer {
     /// The press at `phase`, at `point` in the view from its top left corner.
     func press(_ phase: GesturePhase, at point: Point) {
         guard let view else { return }
-        let size = LayoutSize(width: Double(view.bounds.width), height: Double(view.bounds.height))
+        let size = Size(width: Double(view.bounds.width), height: Double(view.bounds.height))
         onHeard?(.press(phase, at: point, size: size, byFinger: false))
     }
 

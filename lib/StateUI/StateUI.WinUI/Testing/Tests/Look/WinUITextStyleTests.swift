@@ -12,7 +12,7 @@ final class WinUITextStyleTests: XCTestCase {
     /// pages head with, in proportion to the other platforms' largest.
     func testEachStyleStandsAtItsStepOfTheRamp() {
         onUIThread {
-            let styles: [TextStyle] = [.display, .title, .subtitle, .headline, .body, .caption]
+            let styles: [TextRole] = [.display, .title, .subtitle, .headline, .body, .caption]
             let host = WinUIRuntime.running {
                 VStack { ForEach(Array(styles.enumerated()), id: \.offset) { Text("Words").textStyle($0.element) } }
             }

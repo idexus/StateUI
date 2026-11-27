@@ -131,7 +131,7 @@ final class GTKButtonView: GTKView {
     /// The picture beside the caption or in its place, where it stands, how far from the words, and how it fills its
     /// room; nil for none.
     private(set) var picture: GTKImageView?
-    private var position = IconPosition.start
+    private var position = IconSide.start
     private var spacing: Double?
 
     /// What the button shows: its caption's label, its picture, or the two in a box - asked of the widget its
@@ -274,7 +274,7 @@ final class GTKButtonView: GTKView {
     /// libadwaita's 6 where it is nil - or in its place where there are no words, filling the room as `aspect`
     /// says; none shows the caption alone.
     func setPicture(
-        _ source: HostPicture?, position: IconPosition, spacing: Double?, aspect: ContentMode, showsText: Bool = true
+        _ source: HostPicture?, position: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool = true
     ) {
         showsWords = showsText
         guard let source else {

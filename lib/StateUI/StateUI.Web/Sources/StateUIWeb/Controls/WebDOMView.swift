@@ -59,7 +59,7 @@ class WebDOMView {
 
     /// The size of new words the view holds back while its box grows to hold them (`PlacedView`), its former ones
     /// shown; nil shows its own and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? {
+    var heldWords: Size? {
         didSet { holdWords(heldWords != nil) }
     }
 
@@ -198,7 +198,7 @@ class WebDOMView {
     /// Follows a press on the element as a button takes it: `action` hears each phase, where the press stands, the
     /// element's size and whether a finger presses (`WebRelay.eventPress`).
     /// Design: docs/design/platforms/web/input.md#taps
-    func hearPress(_ action: @escaping @MainActor (GesturePhase, Point, LayoutSize, Bool) -> Void) {
+    func hearPress(_ action: @escaping @MainActor (GesturePhase, Point, Size, Bool) -> Void) {
         hear(.press) {
             let press = WebRelay.eventPress
             action(press.phase, press.at, press.size, press.byFinger)
@@ -344,14 +344,14 @@ class WebDOMView {
     /// How the layout placing the view by a run draws it, the size the run gives it and where its place stands
     /// in the layout; nil while it stands in its own place.
     private(set) var placedDrawing: HostDrawingTransform?
-    private(set) var placedSize: LayoutSize?
+    private(set) var placedSize: Size?
     private(set) var placedAt: Point?
 
     /// Draws the view as the run placing it says, at the size the run gives it and moved to where its place stands
     /// - written again whenever any of them changes, as the matrix turns and scales the view about a pivot of that
     /// size; nil for none.
     /// Design: docs/design/platforms/web/layout.md#a-placing-run
-    func drawInRun(_ drawing: HostDrawingTransform?, size: LayoutSize?, at origin: Point? = nil) {
+    func drawInRun(_ drawing: HostDrawingTransform?, size: Size?, at origin: Point? = nil) {
         guard drawing != placedDrawing || size != placedSize || origin != placedAt else { return }
         placedDrawing = drawing
         placedSize = size
@@ -369,7 +369,7 @@ class WebDOMView {
 
     /// The view's drawing: moved to where a run places it and where its place travels, then as its transform says,
     /// for its size as drawn.
-    func writeTransform(size drawn: LayoutSize? = nil) {
+    func writeTransform(size drawn: Size? = nil) {
         let transform = ownDrawing.under(placedDrawing)
         let shifts = [placedAt.map { ($0.x, $0.y) }, travelOffset.map { ($0.x, $0.y) }].compactMap { $0 }
         let moved = shifts.isEmpty ? nil : shifts.map {
@@ -495,12 +495,12 @@ class WebDOMView {
 
     private func writeBackground(_ name: String) {
         guard let box = backgrounds[name] else { return style(name, nil) }
-        let size = box.followsSize ? WebRelay.size(of: node) : LayoutSize(width: 0, height: 0)
+        let size = box.followsSize ? WebRelay.size(of: node) : Size(width: 0, height: 0)
         style(name, box.styles(size: size).first { $0.0 == "background" }?.1 ?? nil)
     }
 
     private func writeBox() {
-        let size = box.followsSize ? WebRelay.size(of: node) : LayoutSize(width: 0, height: 0)
+        let size = box.followsSize ? WebRelay.size(of: node) : Size(width: 0, height: 0)
         for (name, value) in box.styles(size: size) { style(name, value) }
     }
 

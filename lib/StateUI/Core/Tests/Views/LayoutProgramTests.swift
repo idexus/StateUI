@@ -163,7 +163,7 @@ final class LayoutProgramTests: XCTestCase {
             let ran = runs.count
 
             program.measuredBy { place, _, _ in
-                HostChildSize(size: LayoutSize(width: Double(place + 1) * 30, height: 10), firstBaseline: nil)
+                HostChildSize(size: Size(width: Double(place + 1) * 30, height: 10), firstBaseline: nil)
             }
             bench.cycle()
 

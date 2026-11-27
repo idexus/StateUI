@@ -16,12 +16,12 @@ every view the way an object an ancestor provides is, and read by its name.
                      battery       chargeLevel, state, powerSource, energySaverStatus
                      connectivity  networkAccess, connectionProfiles
                      accessibility reducesMotion, prefersHigherContrast, isScreenReaderOn, textScale
-  \.locale        LocaleInfo      language (a tag: its region too), languages, timeZone, uses24HourClock,
+  \.locale        UserLocale      language (a tag: its region too), languages, timeZone, uses24HourClock,
                                   firstDayOfWeek, isMetric, writingDirection
   \.application   ApplicationSession
-                     info          name, packageName, version, build, libraryVersion, colorScheme,
+                     info          name, packageName, version, build, libraryVersion, theme,
                                    accentColor
-                     phase, scenes, and what the application writes: color scheme, styles, motion, kept keys
+                     phase, scenes, and what the application writes: theme, styles, motion, kept keys
   \.scene, \.window   the sessions a view stands in
 ```
 
@@ -48,7 +48,7 @@ The host seeds every provider before the first render, so the first tree
 already knows its form factor and its locale, and writes again whenever the
 platform reports a change. A host writes through `HostBoundary`, one setter
 per provider - `setBatteryInfo`, `setConnectivityInfo`, `setAccessibilityInfo`, `setDisplayInfo`,
-`setLocaleInfo`, `setDeviceInfo`, `setApplicationInfo` with `setColorScheme` and `setAccentColor`, and
+`setUserLocale`, `setDeviceInfo`, `setApplicationInfo` with `setTheme` and `setAccentColor`, and
 `setApplicationPhase` - each with the whole report, typed.
 
 ## Exactly the readers rebuild

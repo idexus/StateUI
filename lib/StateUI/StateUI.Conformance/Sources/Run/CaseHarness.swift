@@ -260,7 +260,7 @@
     }
 
     /// The theme the platform shows the application in now.
-    public func theme() throws -> ColorScheme {
+    public func theme() throws -> Theme {
         note("read the theme the application shows in")
         return try driven { try driver.theme() }
     }

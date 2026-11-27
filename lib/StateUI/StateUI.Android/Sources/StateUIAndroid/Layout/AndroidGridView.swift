@@ -36,7 +36,7 @@ final class AndroidGridView: AndroidTravelingLayout {
         items[1].view.setOpacity(RangeArithmetic.clamped(opacity, lower: 0, upper: 1))
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         GridArithmetic.size(
             of: items, rows: rows, columns: columns,
             rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, width: width)

@@ -10,7 +10,7 @@ struct FramedPress: Sendable {
     /// Where the press went down, and where it last stood; nil while none stands.
     private var from: Point?
     private var last = Point.zero
-    private var size = LayoutSize(width: 0, height: 0)
+    private var size = Size(width: 0, height: 0)
 
     private var trail = GestureVelocity()
 
@@ -22,7 +22,7 @@ struct FramedPress: Sendable {
 
     /// A press at `phase` standing at `point` of a view `size` large, at `time`: what the effect is handed for it,
     /// kept for the next frame - nil for a step of a press that never went down.
-    mutating func told(_ phase: GesturePhase, at point: Point, size: LayoutSize, time: Double) {
+    mutating func told(_ phase: GesturePhase, at point: Point, size: Size, time: Double) {
         if phase == .began {
             (from, last, trail) = (point, point, GestureVelocity())
         }

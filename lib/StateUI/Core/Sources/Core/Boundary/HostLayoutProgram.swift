@@ -46,7 +46,7 @@
 
     /// The layout's own size in a room offered - a width, a height, either or neither; nil where the layout says
     /// none and takes the room it is given.
-    public let measure: (@MainActor (_ width: Double?, _ height: Double?) -> LayoutSize)?
+    public let measure: (@MainActor (_ width: Double?, _ height: Double?) -> Size)?
 
     /// Where the layout puts its children as its parameters stand, as the layout's own values: what the core's own
     /// tests read.
@@ -73,7 +73,7 @@
         frontItemUnit: (@MainActor (Int, Double, Bool, [Double]?) -> Double?)?,
         place: (@MainActor ([Double], [Double], Double, Double) -> HostLayoutAnswer)?, axes: [HostLayoutAxis],
         measuredBy: @escaping @MainActor (@escaping HostChildMeasure) -> Void,
-        measure: (@MainActor (Double?, Double?) -> LayoutSize)?, run: (@MainActor () -> Placements)?
+        measure: (@MainActor (Double?, Double?) -> Size)?, run: (@MainActor () -> Placements)?
     ) {
         self.slot = slot
         self.revision = revision
@@ -96,13 +96,13 @@
 /// A child's answer to a room offered: its size, and where its first line of words rests.
 @_spi(Host) public struct HostChildSize: Equatable, Sendable {
     /// The child's size, its stated sizes and bounds applied and its margin left out.
-    public var size: LayoutSize
+    public var size: Size
 
     /// How far below its top its first line of words rests; nil for a child with no words.
     public var firstBaseline: Double?
 
     /// A child `size` large, its words resting at `firstBaseline`.
-    public init(size: LayoutSize, firstBaseline: Double?) {
+    public init(size: Size, firstBaseline: Double?) {
         self.size = size
         self.firstBaseline = firstBaseline
     }

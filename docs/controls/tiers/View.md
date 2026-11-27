@@ -32,7 +32,7 @@ How each of them realizes these members is on its own page.
 | `onDropped` (`dropped`) | event | `String` | native |
 | `droppedFileTypes` | property | `[FileType]` | native |
 | `onDragEnded` (`dragEnded`) | event |  | native |
-| `onDismissed` (`dismissed`) | event | `(SwipeDirection, Point)` | stateUI |
+| `onDismissed` (`dismissed`) | event | `(ScreenDirection, Point)` | stateUI |
 | `onDropped` (`filesDropped`) | event | `[ChosenFile]` | native |
 | `heldChanged` | event | `Bool` | stateUI |
 | `layoutFrameChanged` | event | `[Double]` | native |
@@ -56,9 +56,9 @@ How each of them realizes these members is on its own page.
 | `onPointerReleased` (`pointerReleased`) | event | `Point?` | native |
 | `presentationSample` | act | `() -> PresentationSample` | stateUI |
 | `onRotationUpdated` (`rotationUpdated`) | event | `(GesturePhase, Double, Double)` | native |
-| `swipeDirections` | property | `SwipeDirections` | structure |
+| `swipeDirections` | property | `ScreenDirections` | structure |
 | `swipeThreshold` | property | `Double` | structure |
-| `onSwiped` (`swiped`) | event | `SwipeDirection` | native |
+| `onSwiped` (`swiped`) | event | `ScreenDirection` | native |
 | `tapCount` | property | `Int` | structure |
 | `onTapped` (`tapped`) | event |  | native |
 | `transition` | property | `Transition` | stateUI |

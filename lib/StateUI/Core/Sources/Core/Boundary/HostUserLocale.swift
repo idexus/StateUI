@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// Locale facts supplied by a native host, whenever the user's settings change.
-@_spi(Host) public struct HostLocaleInfo: Equatable, Sendable {
+@_spi(Host) public struct HostUserLocale: Equatable, Sendable {
     /// The full language tag, including its script and region where known; nil where the host has none.
     public let language: LanguageTag?
 

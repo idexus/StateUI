@@ -45,7 +45,7 @@ extension Material: LaneValue {
             return [4, Double(glass.clarity.rawValue), glass.isInteractive ? 1 : 0] + Self.lanes(tint: glass.tint, in: theme)
                 + glass.fallback.standIn.standingLanes(in: theme)
         case .pair(let light, let dark):
-            let half = theme.scheme == .dark ? dark : light
+            let half = theme.isDark ? dark : light
             return half?.standingLanes(in: theme) ?? [0]
         }
     }

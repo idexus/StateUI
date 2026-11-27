@@ -24,8 +24,8 @@ final class WinUISheetView: WinUIView {
     /// The room a card stands in, a dialog's (`SheetSizeArithmetic`): at least 320 x 184, 548 x 640 for a page asking
     /// none; at most the window less the card's 48 a side, which WinUI's layout holds it to.
     static let room = SheetRoom(
-        least: LayoutSize(width: 320, height: 184), standard: LayoutSize(width: 548, height: 640),
-        most: LayoutSize(width: 548, height: .infinity))
+        least: Size(width: 320, height: 184), standard: Size(width: 548, height: 640),
+        most: Size(width: 548, height: .infinity))
 
     /// Shows `page` under `title`, the way back where `back` is one, the page's actions at the head's edges and
     /// behind "more" (`leading`, `trailing`, `overflow`), and the close button where `close` is, each saying `words`,
@@ -46,9 +46,9 @@ final class WinUISheetView: WinUIView {
         let band = WinUIGround(material)
         let background = material.painted
         let written = BandTextColor.color(on: background, written: foreground)?.argb
-        let theme: ColorScheme? = background.flatMap(BandTextColor.light(on:)).map { $0 ? .dark : .light }
+        let theme: Theme? = background.flatMap(BandTextColor.light(on:)).map { $0 ? .dark : .light }
         let gradient = HostBrush(background).isGradient ? WinUIBrush(background) : .none
-        gradient.withRelayBrush(over: LayoutSize(width: 0, height: 0)) { painted in
+        gradient.withRelayBrush(over: Size(width: 0, height: 0)) { painted in
             stateui_winui_sheet_set_bar(
                 handle, band.kind, band.argb, band.opacity, band.tintOpacity, painted, written != nil, written ?? 0,
                 theme?.rawValue ?? 0)

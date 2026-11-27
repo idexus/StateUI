@@ -43,7 +43,7 @@ extension MountedElement {
     /// Whether the hand moves a value by the element's own length: the unit is read off where it stands.
     private var movesByItsLength: Bool {
         interaction?.values.contains { value in
-            if case .translation(_, .containerLength, _) = value.input { return true }
+            if case .translation(_, .containerLength, _) = value.gesture { return true }
             return false
         } == true
     }

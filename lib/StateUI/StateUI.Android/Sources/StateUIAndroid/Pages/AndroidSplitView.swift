@@ -115,7 +115,7 @@ final class AndroidSplitView: AndroidLayoutView {
             JavaAPI.transitionManager, JavaAPI.beginDelayedTransition, .object(reference), .object(transitions.reference))
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         framesDetail ? detailColumn.contentSize(width: width) : SingleChildArithmetic.size(of: items.dropFirst().first, width: width)
     }
 

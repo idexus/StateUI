@@ -42,15 +42,15 @@ public final class ApplicationInfo {
     /// The StateUI release the application runs on, as its tag names it - compiled in, never from a host.
     public let libraryVersion = "0.9.0"
 
-    /// The theme in force - the one `application.colorScheme` holds, else the
+    /// The theme in force - the one `application.theme` holds, else the
     /// one the system asks for - updated live. A `Color(light:dark:)` follows
     /// the theme by itself; read this for logic that branches on the theme.
-    public internal(set) var colorScheme: ColorScheme {
-        get { _colorScheme }
-        set { _colorScheme = newValue }
+    public internal(set) var theme: Theme {
+        get { _theme }
+        set { _theme = newValue }
     }
 
-    @State private var _colorScheme: ColorScheme = .light
+    @State private var _theme: Theme = .light
 
     /// The accent the user chose for the system - where the platform has
     /// none, the application's own (`application.accentColor`), else the
@@ -66,8 +66,8 @@ public final class ApplicationInfo {
     @State private var _accentColor = ApplicationInfo.standardAccent
 
     /// The theme as it stands, without subscribing the caller to either fact.
-    var theme: ThemeInForce {
-        ThemeInForce(scheme: $_colorScheme.standing, accent: $_accentColor.standing)
+    var themeInForce: ThemeInForce {
+        ThemeInForce(theme: $_theme.standing, accent: $_accentColor.standing)
     }
 
     /// The accent before the host says the system's.
@@ -76,13 +76,13 @@ public final class ApplicationInfo {
     /// An application as a test or a preview fakes it; what is not said starts as a headless host's does.
     public init(
         name: String = "", packageName: String = "", version: String = "", build: String = "",
-        colorScheme: ColorScheme = .light, accentColor: Color? = nil
+        theme: Theme = .light, accentColor: Color? = nil
     ) {
         self.name = name
         self.packageName = packageName
         self.version = version
         self.build = build
-        self.colorScheme = colorScheme
+        self.theme = theme
         self.accentColor = accentColor ?? ApplicationInfo.standardAccent
     }
 }

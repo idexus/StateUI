@@ -7,14 +7,14 @@
 /// none, and the most - the window's room left around it.
 @_spi(Host) public struct SheetRoom: Equatable, Sendable {
     /// The least a sheet stands at.
-    public var least: LayoutSize
+    public var least: Size
     /// The size a sheet takes for a page asking none.
-    public var standard: LayoutSize
+    public var standard: Size
     /// The most a sheet stands at.
-    public var most: LayoutSize
+    public var most: Size
 
     /// A room of these sizes.
-    public init(least: LayoutSize, standard: LayoutSize, most: LayoutSize) {
+    public init(least: Size, standard: Size, most: Size) {
         self.least = least
         self.standard = standard
         self.most = most
@@ -37,13 +37,13 @@
     /// The size a sheet presenting `page` stands at in `room`: the page's natural size for the room's most width
     /// (`natural`), held within the room; the standard size, no larger than the most, where it asks none. A window
     /// smaller than the least - one not laid out yet - holds a sheet at the least.
-    public static func size(of page: MountedElement, in room: SheetRoom, natural: (Double) -> LayoutSize) -> LayoutSize {
-        let most = LayoutSize(
+    public static func size(of page: MountedElement, in room: SheetRoom, natural: (Double) -> Size) -> Size {
+        let most = Size(
             width: max(room.most.width, room.least.width), height: max(room.most.height, room.least.height))
         let asking = asks(page)
         let asked = asking ? natural(most.width) : room.standard
-        let least = asking ? room.least : LayoutSize(width: 0, height: 0)
-        return LayoutSize(
+        let least = asking ? room.least : Size(width: 0, height: 0)
+        return Size(
             width: min(max(asked.width, least.width), most.width),
             height: min(max(asked.height, least.height), most.height))
     }

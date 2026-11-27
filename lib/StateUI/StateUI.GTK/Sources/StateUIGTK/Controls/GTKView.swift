@@ -214,7 +214,7 @@ class GTKView {
 
     /// The size of new words the view holds back while its box grows to hold them (`PlacedView`), its former ones
     /// shown; nil shows its own and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? {
+    var heldWords: Size? {
         didSet { holdWords(heldWords != nil) }
     }
 
@@ -224,7 +224,7 @@ class GTKView {
     /// The widget's size for the room offered, in logical pixels; nil offers any. Its natural width, no wider
     /// than offered nor narrower than its least, and its natural height for that width.
     /// Design: docs/design/platforms/gtk/layout.md#measuring-a-widget
-    func measure(width: Double?, height: Double?) -> LayoutSize {
+    func measure(width: Double?, height: Double?) -> Size {
         var least: Int32 = 0
         var natural: Int32 = 0
         gtk_widget_measure(widget, GTK_ORIENTATION_HORIZONTAL, -1, &least, &natural, nil, nil)
@@ -232,7 +232,7 @@ class GTKView {
         if let width { measuredWidth = max(Double(least), min(measuredWidth, width.rounded(.down))) }
 
         gtk_widget_measure(widget, GTK_ORIENTATION_VERTICAL, Int32(measuredWidth), &least, &natural, nil, nil)
-        return LayoutSize(width: measuredWidth, height: Double(natural))
+        return Size(width: measuredWidth, height: Double(natural))
     }
 
     /// How far below its top its first line of words rests, measured `width` wide, as GTK measures a widget's

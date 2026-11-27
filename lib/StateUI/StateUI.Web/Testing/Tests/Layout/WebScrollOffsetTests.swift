@@ -29,7 +29,7 @@ final class WebScrollOffsetTests: XCTestCase {
     }
 
     func testAScrollerThatScrollsNeitherWayStandsAtItsBeginning() throws {
-        let orientation = State(wrappedValue: ScrollAxes.vertical)
+        let orientation = State(wrappedValue: Orientations.vertical)
         let offset = State(wrappedValue: Point(x: 0, y: 100))
         let host = WebRuntime.running {
             ScrollView { VStack { ForEach(0..<40) { Text("Row \($0)").height(30) } } }

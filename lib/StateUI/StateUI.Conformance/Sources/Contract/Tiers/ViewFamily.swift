@@ -1392,7 +1392,7 @@
             VerdictSubject(ViewContract.swiped, on: element), VerdictSubject(ViewContract.swipeDirections, on: element),
             VerdictSubject(ViewContract.swipeThreshold, on: element),
         ]) { s in
-            let heard = Received<SwipeDirection>()
+            let heard = Received<ScreenDirection>()
             s.start(clock: DriverClock()) {
                 VStack {
                     Specimens.view(element, [

@@ -102,7 +102,7 @@
     func announced() throws -> [String]
 
     /// The theme the platform shows the application in now: light or dark.
-    func theme() throws -> ColorScheme
+    func theme() throws -> Theme
 
     /// The platform's bars over the window's edges, `top` and `bottom` points deep, as a phone's status bar and
     /// gesture bar stand - told to a host whose test window stands under none; a host whose window has its own, or
@@ -260,7 +260,7 @@ extension HostDriver {
     }
 
     /// None read: the driver has no path for it yet.
-    public func theme() throws -> ColorScheme {
+    public func theme() throws -> Theme {
         throw DriverCannot("read the theme the application shows in")
     }
 

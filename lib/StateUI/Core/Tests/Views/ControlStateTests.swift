@@ -416,7 +416,7 @@ final class ControlStateTests: XCTestCase {
         var heard: [String] = []
         let renders = Renders()
         let card = try XCTUnwrap(render(renders, Rectangle()
-            .interaction(.drag(.both, begins: .longPress))
+            .interaction(.drag(.all, begins: .longPress))
             .controlState(.dragging) { $0.scale(1.18) }
             .controlState(.pressed) { $0.opacity(0.9) }
             .onControlStateChanged { heard.append($0.name) }
@@ -442,7 +442,7 @@ final class ControlStateTests: XCTestCase {
         let renders = Renders()
         let card = try XCTUnwrap(render(renders, Rectangle()
             .isEnabled(enabled.projectedValue)
-            .interaction(.drag(.both))
+            .interaction(.drag(.all))
             .controlState(.dragging) { $0.scale(1.18) }
             .controlState(.disabled) { $0.scale(1) }
             .id("c").node))

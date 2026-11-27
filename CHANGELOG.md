@@ -135,11 +135,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   state where it should change. A hand let go short of a rest comes onto it under the same law.
 - **What the hand moves is one declaration, `.interaction(_:)`.** A motion layout's `.axis(_:input:range:keyframes:
   snaps:periodic:)` no longer says the hand: an `Interaction` names the state and the input - for parameters of
-  several axes, the axis too (`.value($orbit, axis: \.turn, input: ...)`) - and says the
-  rest - `.interaction(.value($turn, input: .translation(.horizontal, unit: .frontItem))
+  several axes, the axis too (`.value($orbit, axis: \.turn, gesture: ...)`) - and says the
+  rest - `.interaction(.value($turn, gesture: .translation(.horizontal, unit: .frontItem))
   .reversed(true).range(0...6).snaps(.every(1)))`. Several axes moved at once are `Interaction.simultaneous([...])`;
   an interaction said again takes the other's place, and two values moving one axis are refused together.
-  `LayoutInput` is `InteractionInput`: `.scroll(way)` is `.translation(way, unit: .frontItem)`, `lengthPerUnit: n`
+  `LayoutInput` is `InteractionGesture`: `.scroll(way)` is `.translation(way, unit: .frontItem)`, `lengthPerUnit: n`
   is `unit: .points(n)`, `.pages(way)` is `.swipe(way, unit: .containerLength)`; magnification and rotation keep
   their names. A unit is a point unless said - say `.frontItem` where the hand should carry the view in front.
 - **A value grows as the hand moves right or down.** It grew as the hand moved left or up. A row of cards whose
@@ -172,7 +172,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the program for every element (`everyElementRuns`), and a realization records `ViewContract.interaction` only
   where its toolkit tells less of the hand. `HostPatch.interaction` carries the program, and a layout program
   answers `frontItemUnit`.
-- **`panX(_:)` and `panY(_:)` are an interaction.** `.panX($x)` is `.interaction(.value($x, input:
+- **`panX(_:)` and `panY(_:)` are an interaction.** `.panX($x)` is `.interaction(.value($x, gesture:
   .translation(.horizontal)).release(.stay))`, and down alike with `.vertical`; both on one view are
   `Interaction.simultaneous([...])`. The state is carried on a channel now, so a write of the program travels on
   the same value. `ViewContract.panXChannel` and `panYChannel` are gone, with `HostRuntime.takeGestureValue`.
@@ -231,6 +231,18 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   segments or radio buttons - is its `PickerKind`, set by `.kind(_:)` and styled by `Style<Picker>(kind:)`, where it
   was its `PickerPresentation`, `.presentation(_:)` and `Style<Picker>(presentation:)`. The contracts' names follow,
   and with them the dictionary's pages and every host's marks.
+- **The ways on the screen, a theme and a size say what they are.** The ways a scroller scrolls and a dragged view
+  follows the hand are one `Orientations` - `.horizontal`, `.vertical`, `.all` or `[]` - where they were
+  `ScrollAxes` and `DragAxes`, and `.drag(.both)` is `.drag(.all)`. What of the hand moves a value is an
+  `InteractionGesture`, handed as `.value($x, gesture:)`, where it was an `InteractionInput` handed as `input:`. The
+  application's theme is a `Theme`: `application.theme` and `info.theme`, where they were `ColorScheme`,
+  `application.colorScheme` and `info.colorScheme`. A size is `Size`, beside `Point` and `Rect`, where it was
+  `LayoutSize`. `ScrollAnchor` is `ScrollAlignment`, `SwipeDirection` and `SwipeDirections` `ScreenDirection` and
+  `ScreenDirections`, `ParameterLayout` `ParameterizedLayout`, `LocaleInfo` `UserLocale`, `NoParameters`
+  `NoLayoutParameters`, `GeometryStage` `ViewFrameStage`, `LocalizationCatalog` `LanguageCatalog`, `IconPosition`
+  `IconSide` and `TextStyle` `TextRole`. For a host, `HostInteractionInput` is `HostInteractionGesture`,
+  `HostLocaleInfo` `HostUserLocale`, and `HostBoundary.setColorScheme(_:)` and `setLocaleInfo(_:)` are
+  `setTheme(_:)` and `setUserLocale(_:)`.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and
@@ -327,7 +339,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `HostPatch.layout` (`HostLayoutProgram`), and `HostCycleResult.stirred` names the layouts to ask again; the host layer
   says the room, asks the places and tells the program how a view is measured. A host's `NativeElement` answers
   `measured(width:height:)` - its view's own size and first baseline in a room offered - and its ZStack hands
-  `ZStackArithmetic.size(of:padding:width:motionLayout:program:)` the element's `programSize`. `LayoutSize` is
+  `ZStackArithmetic.size(of:padding:width:motionLayout:program:)` the element's `programSize`. `Size` is
   declared in `StateUI`: a source naming it imports `StateUI` beside `StateUIHost`. The program answers where the
   layout puts each child at the parameters the host names (`place`, a `HostLayoutAnswer`: a view's key, target and
   body) and writes nothing, so the host layer asks it in its own frame, at the sample its channel walked: a frame
@@ -346,7 +358,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the one spelling each has.
 - **A view the hand takes by itself says so itself.** `MotionLayout.itemDrag(begins:)` and `ItemDragStart` are gone:
   the view says `.interaction(.drag(_:begins:))`. `.itemDrag(begins: .longPress)` is
-  `.interaction(.drag(.both, begins: .longPress))` on each view, and `.itemDrag(begins: .perpendicular)` on a
+  `.interaction(.drag(.all, begins: .longPress))` on each view, and `.itemDrag(begins: .perpendicular)` on a
   layout that scrolls sideways is `.interaction(.drag(.vertical, begins: .directional))`; `.onItemDragged` and
   `.onItemDismissed` are told as before. Said inside the view's own body, the drag leaves the layout building no
   view again as its order changes.
@@ -397,13 +409,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   application.motionLaw = .none         // now
   ```
 - **The hand's number is named by its binding.** `Interaction.value(_:axis:input:)` is gone: an axis of a state of
-  several numbers is its field, and `value(_:input:)` takes it. The hand holds that axis of the state's own channel,
+  several numbers is its field, and `value(_:gesture:)` takes it. The hand holds that axis of the state's own channel,
   as before - the layout on the whole state follows it frame for frame, and a write of another field takes its own
   axis alone.
 
   ```swift
   .value($table, axis: \.zoom, input: .magnification)   // before
-  .value($table.zoom, input: .magnification)            // now
+  .value($table.zoom, gesture: .magnification)            // now
   ```
 - **A test window walks every movement.** In a `TestWindow` a property described anew under a `.motionLaw` used to
   be put at its new value at once; it travels now, on the window's clock, as a state's movement always did. A test
@@ -426,7 +438,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   layout worked out of its room and its views alone, with `.measure { context in … }` for a size of its own: no
   state is lent, none is made, and the host carries no channel for it. It is placed again when its room changes,
   a view measures otherwise or a state named in `.following(_:)` is written. A layout whose parameter never moved
-  - `parameters: $still` - is written so. Its parameters' type is `NoParameters`; `LayoutParameters` now refines
+  - `parameters: $still` - is written so. Its parameters' type is `NoLayoutParameters`; `LayoutParameters` now refines
   `LayoutAxes`, what any layout is placed by, and an application's own parameters change no line. What needs real
   parameters does not compile on such a layout: `.samples(\.parameters)`, `.axis(…)`, `.onSettled`.
 - **An engine samples a state.** `.engine(sampling: $x, $y) { cycle, x, y in … }` runs before a frame is shown and
@@ -576,15 +588,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   only the `PresentationValues` it names. `.elasticPress()` is the press most views want: the view grown a
   little, pulled toward the finger and stretched the way it is pulled, on a spring of its own. A press is
   watched, never taken.
-  `.interaction(.drag(_:begins:))` gives the view to the hand along its `DragAxes` - at once, after a long press,
+  `.interaction(.drag(_:begins:))` gives the view to the hand along its `Orientations` - at once, after a long press,
   or by a first move its one axis leads (`DragStart`) - over what stands beside it, and back onto its place let
   go. Neither moves a state.
 - **A layout measures its views.** Each of `context.subviews` answers how large its view is in a room offered:
   `view.sizeThatFits()` the size it takes by itself, `view.sizeThatFits(width: 200)` the size its words
-  take wrapped to 200 points, as a `LayoutSize`; `firstBaseline(width:height:)` where its first line rests. A view is found by
+  take wrapped to 200 points, as a `Size`; `firstBaseline(width:height:)` where its first line rests. A view is found by
   its place or by its item's identity (`context.subviews[id: item.id]`). A layout that measures is worked out again
   when a view of it is sized anew.
-- **A motion layout says its own size.** `.measure { context, parameters in ... }` answers the layout's `LayoutSize`
+- **A motion layout says its own size.** `.measure { context, parameters in ... }` answers the layout's `Size`
   from the room offered (`context.proposal`) and its views; without it the layout takes the room it is given, as
   before. A row that becomes a column where the room runs out is one layout of the same views, each keeping its
   state and the keyboard.
@@ -593,12 +605,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   layout, `.followsLayout(...)` also when the place moves on a frame, `.none` at once - and
   `.layoutBody(_:)` says it for one child, which wins. A layout that says neither moves its children under its
   `.motionLaw(_:)`, as before.
-- **An interaction of its own.** `Interaction`, `InteractionInput`, `InteractionUnit` and `InteractionRelease`
+- **An interaction of its own.** `Interaction`, `InteractionGesture`, `InteractionUnit` and `InteractionRelease`
   are values: nothing is recognized or timed until a view wearing one stands. A value given no `.range(_:)` has
   no end. `.release(.nearest(_:))` comes onto the nearest rest with no throw, and `.release(.stay)` leaves the
   value where the hand left it.
 - **The hand moves a state on any view.** `.interaction(_:)` is every view's: a rectangle moved by
-  `.translationX($offset)` and given `.interaction(.value($offset, input:
+  `.translationX($offset)` and given `.interaction(.value($offset, gesture:
   .translation(.horizontal)).range(0...240).snaps([120]))` is dragged between three places with no handler and no
   view built, and a button writing `offset` sends it on the same value. A state nothing draws is carried for the
   hand alone. `.containerLength` is the view's own length; `.frontItem` is a motion layout's, and is refused
@@ -610,7 +622,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   write of another number of the same state leaves the hand its own either way.
 - **Snaps with no range.** `.snaps(.every(1))` on a value given no range is every whole number, worked out and
   never listed, and a list stands as written; only `.endpoints` needs a range.
-- **A view's two rectangles.** `.onFrameChanged(in:stage:)` takes a `GeometryStage`: `.layout`, unless said, is
+- **A view's two rectangles.** `.onFrameChanged(in:stage:)` takes a `ViewFrameStage`: `.layout`, unless said, is
   where the view's layout puts it, and `.presentation` the rectangle around what is drawn of it - every step of
   its way to a new place, and its own `.scale`, `.rotation` and move. A reading names each by its key, so one view
   is read into two states: `.samples(\.layoutFrame, into: $placed).samples(\.presentationFrame, into: $drawn)`.

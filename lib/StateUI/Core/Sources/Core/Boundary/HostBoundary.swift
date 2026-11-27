@@ -11,9 +11,9 @@
     public static var needsRender: Bool { Renderer.shared.needsRender }
 
     /// Updates the appearance used to resolve themed values before rendering.
-    public static func setColorScheme(_ theme: ColorScheme) {
-        let turned = StandardEnvironment.application.info.colorScheme != theme
-        update(StandardEnvironment.application.info, \.colorScheme, theme)
+    public static func setTheme(_ theme: Theme) {
+        let turned = StandardEnvironment.application.info.theme != theme
+        update(StandardEnvironment.application.info, \.theme, theme)
         if turned { StandardEnvironment.application.themeTurned() }
     }
 
@@ -105,15 +105,15 @@
     public static var fileWords: FileWords { LibraryWords.inSystemLanguage.file }
 
     /// Replaces the standard locale report.
-    public static func setLocaleInfo(_ info: HostLocaleInfo) {
+    public static func setUserLocale(_ reported: HostUserLocale) {
         let locale = StandardEnvironment.locale
-        update(locale, \.language, info.language)
-        update(locale, \.timeZone, info.timeZone)
-        update(locale, \.uses24HourClock, info.uses24HourClock)
-        update(locale, \.firstDayOfWeek, info.firstDayOfWeek)
-        update(locale, \.isMetric, info.isMetric)
-        update(locale, \.writingDirection, info.writingDirection)
-        update(locale, \.languages, info.languages)
+        update(locale, \.language, reported.language)
+        update(locale, \.timeZone, reported.timeZone)
+        update(locale, \.uses24HourClock, reported.uses24HourClock)
+        update(locale, \.firstDayOfWeek, reported.firstDayOfWeek)
+        update(locale, \.isMetric, reported.isMetric)
+        update(locale, \.writingDirection, reported.writingDirection)
+        update(locale, \.languages, reported.languages)
     }
 
     /// The way the user's language is written, as the host last reported it.

@@ -18,7 +18,7 @@
 ///
 /// Design: docs/design/types/localization.md#one-object-in-state
 @MainActor
-public final class Localization<Catalog: LocalizationCatalog> {
+public final class Localization<Catalog: LanguageCatalog> {
     /// Which language the resources speak: one of the catalog's, or nil - the default - for the user's, as the
     /// system says it, changes included.
     ///
@@ -145,7 +145,7 @@ public final class Localization<Catalog: LocalizationCatalog> {
     }
 
     /// The user's languages, in order: the host's list, or its one language where it gives none.
-    static func preferences(of system: LocaleInfo) -> [LanguageTag] {
+    static func preferences(of system: UserLocale) -> [LanguageTag] {
         if !system.languages.isEmpty { return system.languages }
         return system.language.map { [$0] } ?? []
     }

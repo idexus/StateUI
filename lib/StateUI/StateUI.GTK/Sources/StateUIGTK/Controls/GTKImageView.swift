@@ -24,7 +24,7 @@ final class GTKImageView: GTKPanelView {
 
     /// The file read, its own size in logical pixels, and whether it is an SVG, drawn at the size it shows at.
     private var path: String?
-    private var size = LayoutSize(width: 0, height: 0)
+    private var size = Size(width: 0, height: 0)
     private var isVector = false
 
     /// The picture's pixels, and the drawings of an SVG by their device pixels.
@@ -60,7 +60,7 @@ final class GTKImageView: GTKPanelView {
         }
         found = picture == nil || width > 0
         if !found { GTKRuntime.log.error("no picture \(picture?.identity ?? "") among the application's pictures") }
-        size = LayoutSize(width: Double(max(width, 0)), height: Double(max(height, 0)))
+        size = Size(width: Double(max(width, 0)), height: Double(max(height, 0)))
         isVector = path?.lowercased().hasSuffix(".svg") == true
         placingLayout?.invalidateMeasurements()
         gtk_widget_queue_resize(widget)
@@ -73,7 +73,7 @@ final class GTKImageView: GTKPanelView {
     }
 
     override func allocate(width: Double, height: Double) {
-        read(for: LayoutSize(width: width, height: height))
+        read(for: Size(width: width, height: height))
     }
 
     /// Reads the picture's pixels for a room: a bitmap once, an SVG at the size it shows at in the room, at the
@@ -81,7 +81,7 @@ final class GTKImageView: GTKPanelView {
     /// its pixels, so a size in motion does not read it every frame (`PictureArithmetic.vectorPixels`,
     /// `PictureRasters`).
     /// Design: docs/design/platforms/gtk/controls.md#pictures
-    private func read(for room: LayoutSize) {
+    private func read(for room: Size) {
         guard let path, size.width > 0, size.height > 0, room.width > 0, room.height > 0 else { return }
         guard isVector else {
             if texture == nil { replaceTexture(with: gdk_texture_new_from_filename(path, nil)) }
@@ -109,18 +109,18 @@ final class GTKImageView: GTKPanelView {
     }
 
     /// Where the picture stands in a room at the origin, as the aspect says (`PictureArithmetic.place`).
-    private func place(in room: LayoutSize) -> Rect {
+    private func place(in room: Size) -> Rect {
         PictureArithmetic.place(size, in: room, aspect: aspect)
     }
 
     override func draw(_ snapshot: OpaquePointer, width: Double, height: Double) {
         if case .icon(let icon) = picture {
-            return drawIcon(icon, snapshot, in: place(in: LayoutSize(width: width, height: height)))
+            return drawIcon(icon, snapshot, in: place(in: Size(width: width, height: height)))
         }
-        read(for: LayoutSize(width: width, height: height))
+        read(for: Size(width: width, height: height))
         guard let texture else { return }
 
-        let place = place(in: LayoutSize(width: width, height: height))
+        let place = place(in: Size(width: width, height: height))
         var room = graphene_rect_t(
             origin: graphene_point_t(x: 0, y: 0), size: graphene_size_t(width: Float(width), height: Float(height)))
         var bounds = graphene_rect_t(

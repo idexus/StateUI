@@ -25,7 +25,7 @@
 ///         }
 ///     }
 ///     .interaction(
-///         .value($turn, input: .translation(.horizontal, unit: .frontItem))
+///         .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
 ///             .reversed(true).range(0...Double(planets.count - 1)).snaps(.every(1)))
 ///
 /// The parameters are a state of yours, two-way: written by the program, the run travels there; under the user's hand
@@ -166,7 +166,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// The axis at `index` as the run works on it: moved as `leaf` says, mapped as `mapping` does.
     private static func hand(at index: Int, moved leaf: Interaction.Leaf?, mapped mapping: Mapping?) -> Hand {
         var way: Orientation?
-        if case .hand(let moved, _, _)? = leaf?.input.gesture { way = moved }
+        if case .hand(let moved, _, _)? = leaf?.gesture.kind { way = moved }
         let span = mapping.map { Hand.Span(low: $0.range.lowerBound, high: $0.range.upperBound, period: $0.period) }
         return Hand(
             index: index, axis: Parameters.axes[index], way: way, release: leaf?.release ?? .standard,
@@ -194,7 +194,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     private var settled: [GatedValueHandler<Parameters>] = []
 
     /// The layout's own size, where it says one (`measure(_:)`); nil for a layout taking the room it is given.
-    private var sized: (@MainActor (LayoutMeasurementContext<ID>, Parameters) -> LayoutSize)?
+    private var sized: (@MainActor (LayoutMeasurementContext<ID>, Parameters) -> Size)?
 
     /// Whether the layout turns about its middle where it lays out right to left.
     private var mirrors = false
@@ -342,7 +342,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// What the user's hand and fingers move of the layout's parameters, and how.
     ///
     ///     .interaction(
-    ///         .value($turn, input: .swipe(.horizontal, unit: .frontItem))
+    ///         .value($turn, gesture: .swipe(.horizontal, unit: .frontItem))
     ///             .reversed(true)
     ///             .range(0...Double(cards.count - 1))
     ///             .snaps(.every(1)))
@@ -400,7 +400,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     ///
     ///     .measure { context, _ in
     ///         let tallest = context.subviews.map { $0.sizeThatFits().height }.max() ?? 0
-    ///         return LayoutSize(width: context.proposal.width ?? 0, height: tallest)
+    ///         return Size(width: context.proposal.width ?? 0, height: tallest)
     ///     }
     ///
     /// Without it the layout takes the room it is given. A stated `width` or `height` still bounds the answer. The
@@ -409,7 +409,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// - Parameter measure: the size, given the room offered, the views and the parameters.
     /// - Returns: the layout, with a size of its own.
     public func measure(
-        _ measure: @escaping @MainActor (LayoutMeasurementContext<ID>, Parameters) -> LayoutSize
+        _ measure: @escaping @MainActor (LayoutMeasurementContext<ID>, Parameters) -> Size
     ) -> Self where Parameters: LayoutParameters {
         var copy = self
         copy.sized = measure
@@ -534,7 +534,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// held view staying under the hand.
     ///
     ///     MotionLayout(icons, id: \.name, parameters: $board) { icon in
-    ///         IconView(icon).interaction(.drag(.both, begins: .longPress))
+    ///         IconView(icon).interaction(.drag(.all, begins: .longPress))
     ///     } placements: { context, board in … }
     ///     .onItemDragged { drag in move(drag.id, to: slot(at: drag.at, in: drag.room)) }
     ///
@@ -740,7 +740,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         let hands = worked.hands
         let identities = numbers.numbered(items.map { AnyHashable($0[keyPath: path]) })
         let subviews = LayoutSubviews(items.map { $0[keyPath: path] }, measuring: slot.measuring)
-        var sizing: (@MainActor (Double?, Double?, Parameters) -> LayoutSize)?
+        var sizing: (@MainActor (Double?, Double?, Parameters) -> Size)?
         if let sized {
             sizing = { width, height, parameters in
                 let context = LayoutMeasurementContext(
@@ -792,13 +792,13 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// A size the layout said for itself, held to a size: a side that is no number, or below nought, is nought,
     /// said once.
     /// Design: docs/design/views/motion-layout.md#a-size-of-its-own
-    private static func held(_ answered: LayoutSize) -> LayoutSize {
+    private static func held(_ answered: Size) -> Size {
         let side = { (side: Double) in side.isFinite ? max(0, side) : 0 }
         if !answered.width.isFinite || !answered.height.isFinite || answered.width < 0 || answered.height < 0 {
             complain("A MotionLayout's measure answered a size that is none - a side below nought, or no number: "
                 + "that side is nought.")
         }
-        return LayoutSize(width: side(answered.width), height: side(answered.height))
+        return Size(width: side(answered.width), height: side(answered.height))
     }
 
     /// The layout's states, handed on whole: what its engine and handlers read and write.
@@ -880,7 +880,7 @@ extension MotionLayout {
         id: KeyPath<Items.Element, ID>,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
         placements: @escaping @MainActor (LayoutContext<ID>) -> [Placement]
-    ) where Parameters == NoParameters {
+    ) where Parameters == NoLayoutParameters {
         parameters = nil
         source = Source(
             items: items, path: id, view: { content($0).node }, holder: { LayoutItemView(content: content($0)).node },
@@ -900,7 +900,7 @@ extension MotionLayout {
         _ items: Items,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
         placements: @escaping @MainActor (LayoutContext<ID>) -> [Placement]
-    ) where Items.Element: Hashable, ID == Items.Element, Parameters == NoParameters {
+    ) where Items.Element: Hashable, ID == Items.Element, Parameters == NoLayoutParameters {
         self.init(items, id: \.self, content: content, placements: placements)
     }
 
@@ -913,8 +913,8 @@ extension MotionLayout {
     /// - Parameter measure: the size, given the room offered and the views.
     /// - Returns: the layout, with a size of its own.
     public func measure(
-        _ measure: @escaping @MainActor (LayoutMeasurementContext<ID>) -> LayoutSize
-    ) -> Self where Parameters == NoParameters {
+        _ measure: @escaping @MainActor (LayoutMeasurementContext<ID>) -> Size
+    ) -> Self where Parameters == NoLayoutParameters {
         var copy = self
         copy.sized = { context, _ in measure(context) }
         return copy

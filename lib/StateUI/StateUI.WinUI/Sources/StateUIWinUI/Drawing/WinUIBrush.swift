@@ -50,7 +50,7 @@ struct WinUIBrush: Equatable {
     /// Runs `body` with the brush as the relay's struct for a box of `size`, its stops held for the call: a radial
     /// gradient's radius per axis, one circle's reach (`HostBrush.reach`) in fractions of each side.
     /// Design: docs/design/platforms/winui/drawing.md#a-box-and-its-brush
-    func withRelayBrush<Result>(over size: LayoutSize, _ body: (StateUIBrush) -> Result) -> Result {
+    func withRelayBrush<Result>(over size: Size, _ body: (StateUIBrush) -> Result) -> Result {
         colors.withUnsafeBufferPointer { colors in
             offsets.withUnsafeBufferPointer { offsets in
                 var g = geometry

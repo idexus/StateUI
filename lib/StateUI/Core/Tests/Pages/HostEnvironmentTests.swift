@@ -75,7 +75,7 @@ final class HostEnvironmentTests: XCTestCase {
     /// that reads as a fact - and so does a charge where no battery stands.
     func testWhatTheHostHasNotSaidIsNone() {
         XCTAssertNil(Battery().chargeLevel)
-        XCTAssertNil(LocaleInfo().language)
+        XCTAssertNil(UserLocale().language)
         let display = DeviceDisplay()
         XCTAssertEqual([display.width, display.height, display.density, display.refreshRate], [nil, nil, nil, nil])
 
@@ -105,7 +105,7 @@ final class HostEnvironmentTests: XCTestCase {
         StandardEnvironment.application.info.packageName = ""
         StandardEnvironment.application.info.version = ""
         StandardEnvironment.application.info.build = ""
-        StandardEnvironment.application.info.colorScheme = .light
+        StandardEnvironment.application.info.theme = .light
         StandardEnvironment.application.phase = .active
 
         // Display providers are process-wide. Restore every field so a later
@@ -167,18 +167,18 @@ final class HostEnvironmentTests: XCTestCase {
         renders.render(stack([BatteryLabel().node], id: "root"))
         let battery = HostBatteryInfo(chargeLevel: 0.5, state: .charging, powerSource: .usb, energySaverStatus: .off)
         let network = HostConnectivityInfo(networkAccess: .internet, connectionProfiles: [.wifi])
-        let locale = HostLocaleInfo(
+        let locale = HostUserLocale(
             language: "ar-EG", timeZone: "Africa/Cairo", uses24HourClock: false,
             firstDayOfWeek: .saturday, isMetric: true, writingDirection: .rightToLeft)
         HostBoundary.setBatteryInfo(battery)
         HostBoundary.setConnectivityInfo(network)
-        HostBoundary.setLocaleInfo(locale)
+        HostBoundary.setUserLocale(locale)
         renders.revisit(changed: changed)
         Renderer.shared.clearInvalidation()
 
         HostBoundary.setBatteryInfo(battery)
         HostBoundary.setConnectivityInfo(network)
-        HostBoundary.setLocaleInfo(locale)
+        HostBoundary.setUserLocale(locale)
 
         XCTAssertTrue(changed.isEmpty, "\(changed.count) states written with what they held")
         XCTAssertFalse(HostBoundary.needsRender)
@@ -277,7 +277,7 @@ final class HostEnvironmentTests: XCTestCase {
     func testSamplingTheThemeCreatesNoReader() {
         let (theme, reads) = ReadScope.collect { ThemeInForce.current }
         XCTAssertTrue(reads.isEmpty)
-        XCTAssertEqual(theme.scheme, StandardEnvironment.application.info.colorScheme)
+        XCTAssertEqual(theme.theme, StandardEnvironment.application.info.theme)
         XCTAssertEqual(theme.accent, StandardEnvironment.application.info.accentColor)
     }
 
@@ -319,14 +319,14 @@ final class HostEnvironmentTests: XCTestCase {
         XCTAssertEqual(StandardEnvironment.device.display.rotation, .half)
         XCTAssertEqual(StandardEnvironment.device.display.refreshRate, 120)
 
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: "pl-PL", timeZone: "Europe/Warsaw",
             uses24HourClock: true, firstDayOfWeek: .monday, isMetric: true, writingDirection: .rightToLeft))
         XCTAssertEqual(StandardEnvironment.locale.language, "pl-PL")
         XCTAssertEqual(StandardEnvironment.locale.language?.region, "PL")
         XCTAssertEqual(StandardEnvironment.locale.timeZone, "Europe/Warsaw")
 
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: "pl-PL", timeZone: nil,
             uses24HourClock: true, firstDayOfWeek: .monday, isMetric: true, writingDirection: .rightToLeft))
         XCTAssertNil(StandardEnvironment.locale.timeZone, "a zone the host has not said is none, never an empty name")
@@ -348,12 +348,12 @@ final class HostEnvironmentTests: XCTestCase {
 
         HostBoundary.setApplicationInfo(HostApplicationInfo(
             name: "Gallery", packageName: "com.example.gallery", version: "1.2", build: "34"))
-        HostBoundary.setColorScheme(.dark)
+        HostBoundary.setTheme(.dark)
         XCTAssertEqual(StandardEnvironment.application.info.name, "Gallery")
         XCTAssertEqual(StandardEnvironment.application.info.packageName, "com.example.gallery")
         XCTAssertEqual(StandardEnvironment.application.info.version, "1.2")
         XCTAssertEqual(StandardEnvironment.application.info.build, "34")
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .dark)
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .dark)
 
         HostBoundary.setApplicationPhase(.inactive)
         XCTAssertEqual(StandardEnvironment.application.phase, .inactive)

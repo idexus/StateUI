@@ -5,7 +5,7 @@
 
 /// What a host reads of the machine it stands on, turned into what the core is told the same way on every host.
 /// Design: docs/design/host/runtime.md#the-environment
-extension HostLocaleInfo {
+extension HostUserLocale {
     /// The locale as six words - its full language tag, its time zone, "1" for a 24-hour clock, the
     /// first day of the week as a number from Sunday's 0, "1" for metric measures and "1" for a language written
     /// right to left - and then the user's languages as tags, most wanted first; nil for fewer words.

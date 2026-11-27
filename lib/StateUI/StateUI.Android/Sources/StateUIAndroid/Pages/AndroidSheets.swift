@@ -125,9 +125,9 @@ final class AndroidSheets {
     }
 
     /// The window's size in points.
-    private var window: LayoutSize {
+    private var window: Size {
         let context = AndroidRuntime.context
-        return LayoutSize(
+        return Size(
             width: Double(Java.callStaticInt(JavaAPI.views, JavaAPI.windowDp, .object(context), .bool(true))),
             height: Double(Java.callStaticInt(JavaAPI.views, JavaAPI.windowDp, .object(context), .bool(false))))
     }
@@ -136,11 +136,11 @@ final class AndroidSheets {
     /// 280 x 180 points, 560 x 640 for a page asking none, at most a dialog's 560 wide and the window less 24 a side;
     /// none in a narrower one, where the sheet fills the window.
     /// Design: docs/design/platforms/android/pages.md#sheets
-    static func card(for element: MountedElement, in window: LayoutSize) -> (width: Int32, height: Int32) {
+    static func card(for element: MountedElement, in window: Size) -> (width: Int32, height: Int32) {
         guard window.width >= 600 else { return (0, 0) }
         let room = SheetRoom(
-            least: LayoutSize(width: 280, height: 180), standard: LayoutSize(width: 560, height: 640),
-            most: LayoutSize(width: min(560, window.width - 48), height: window.height - 48))
+            least: Size(width: 280, height: 180), standard: Size(width: 560, height: 640),
+            most: Size(width: min(560, window.width - 48), height: window.height - 48))
         let size = SheetSizeArithmetic.size(of: element,
             in: room) { element.android.layoutItem?.size(offered: $0) ?? room.least }
         let density = AndroidRuntime.density

@@ -4,7 +4,7 @@
 /// What the user's hand moves on a view, and how: a declaration the view reads where it is written.
 ///
 ///     .interaction(
-///         .value($turn, input: .translation(.horizontal, unit: .frontItem))
+///         .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
 ///             .reversed(true)
 ///             .range(0...6)
 ///             .snaps(.every(1))
@@ -16,7 +16,7 @@
 /// Design: docs/design/views/interaction.md#one-declaration
 @MainActor
 public struct Interaction {
-    /// One value an input moves: the state it is a number of - its identity, and the image the host carries it
+    /// One value a gesture moves: the state it is a number of - its identity, and the image the host carries it
     /// on - the number, by its key path and its place among the state's numbers, what moves it, how far the hand
     /// may take it, where it may rest, whether it comes round, which way it grows, how it goes on let go and what
     /// a write of the program does to it under the hand.
@@ -26,7 +26,7 @@ public struct Interaction {
         let consumed: ConsumedChannel
         let axis: AnyKeyPath
         let lane: Int?
-        let input: InteractionInput
+        let gesture: InteractionGesture
         var range: ClosedRange<Double>?
         var snaps: AxisValues?
         var periodic = false
@@ -62,27 +62,27 @@ public struct Interaction {
     /// once it lets go. The number is a state of its own, or a field of a state of several that is one of its
     /// axes - then the hand holds that axis, and the others go on as they were.
     ///
-    ///     .value($offset, input: .translation(.horizontal)).range(0...240)
-    ///     .value($table.zoom, input: .magnification).range(0.5...2)
+    ///     .value($offset, gesture: .translation(.horizontal)).range(0...240)
+    ///     .value($table.zoom, gesture: .magnification).range(0.5...2)
     ///
     /// - Parameters:
     ///   - state: the number moved.
-    ///   - input: what of the hand moves it.
+    ///   - gesture: what of the hand moves it.
     /// - Returns: the interaction.
-    public static func value(_ state: Binding<Double>, input: InteractionInput) -> Interaction {
+    public static func value(_ state: Binding<Double>, gesture: InteractionGesture) -> Interaction {
         let axis = state.axis
         let leaf = Leaf(
             state: axis.state, image: { axis.consumed.image() }, consumed: axis.consumed, axis: axis.keyPath,
-            lane: axis.lane, input: input)
-        return Interaction(leaves: [leaf], isSet: false, refused: input.complaint.map { [$0] } ?? [])
+            lane: axis.lane, gesture: gesture)
+        return Interaction(leaves: [leaf], isSet: false, refused: gesture.complaint.map { [$0] } ?? [])
     }
 
     /// Several values moved at once: one hand moving two numbers a pan, two fingers spreading and turning, each
-    /// number by its own input. No two of them move the same number.
+    /// number by its own gesture. No two of them move the same number.
     ///
     ///     .simultaneous([
-    ///         .value($table.x, input: .translation(.horizontal, unit: .frontItem)).range(0...2),
-    ///         .value($table.zoom, input: .magnification).range(0.45...1),
+    ///         .value($table.x, gesture: .translation(.horizontal, unit: .frontItem)).range(0...2),
+    ///         .value($table.zoom, gesture: .magnification).range(0.45...1),
     ///     ])
     ///
     /// - Parameter interactions: the interactions, each as it would stand alone.
@@ -211,7 +211,7 @@ extension Interaction {
 
     /// What is wrong with one value, if anything, as the author is told it.
     private static func complaint(of leaf: Leaf, front: (Leaf) -> String?) -> String? {
-        let magnifies = leaf.input.gesture == .magnification
+        let magnifies = leaf.gesture.kind == .magnification
         if let range = leaf.range {
             if !range.lowerBound.isFinite || !range.upperBound.isFinite {
                 return "An interaction was given a range with no end. The hand moves nothing of it."
@@ -229,7 +229,7 @@ extension Interaction {
             return "An interaction was told to come round with no range of some length to come round over. The hand "
                 + "moves nothing of it."
         }
-        if leaf.input.swipes, leaf.snaps == nil {
+        if leaf.gesture.swipes, leaf.snaps == nil {
             return "An interaction's swipe moves its value one snap a hand, and was given no snaps. The hand moves "
                 + "nothing of it."
         }
@@ -237,7 +237,7 @@ extension Interaction {
             return "An interaction was given the ends of a range, and no range, to rest at. The hand moves nothing "
                 + "of it."
         }
-        if case .hand(_, .front, _) = leaf.input.gesture { return front(leaf) }
+        if case .hand(_, .front, _) = leaf.gesture.kind { return front(leaf) }
         return nil
     }
 
@@ -282,25 +282,25 @@ extension Interaction {
         return HostInteraction(press: press, drag: drag, values: leaves.compactMap { leaf in
             guard let lane = leaf.lane, let image = leaf.image() else { return nil }
 
-            let input: HostInteractionInput
-            switch leaf.input.gesture {
+            let gesture: HostInteractionGesture
+            switch leaf.gesture.kind {
             case .hand(let way, let travel, let swipes):
                 let unit: InteractionUnit = switch travel {
                 case .length(let points): .points(points)
                 case .front: .frontItem
                 case .room: .containerLength
                 }
-                input = .translation(way, unit: unit, swipes: swipes)
+                gesture = .translation(way, unit: unit, swipes: swipes)
             case .magnification:
-                input = .magnification
+                gesture = .magnification
             case .rotation(let degrees):
-                input = .rotation(degreesPerUnit: degrees)
+                gesture = .rotation(degreesPerUnit: degrees)
             }
             let snaps: HostInteractionSnaps? = leaf.snaps.flatMap { snaps in
                 leaf.range.map { .at(snaps.values(in: $0, periodic: leaf.periodic)) } ?? snaps.unbounded
             }
             return HostInteractionValue(
-                state: numbered(image), lane: lane, input: input,
+                state: numbered(image), lane: lane, gesture: gesture,
                 low: leaf.range?.lowerBound ?? -.infinity, high: leaf.range?.upperBound ?? .infinity,
                 snaps: snaps, periodic: leaf.periodic, reversed: leaf.reversed, release: leaf.release,
                 programWrites: leaf.programWrites)

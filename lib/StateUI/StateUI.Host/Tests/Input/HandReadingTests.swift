@@ -315,7 +315,7 @@ final class HandReadingTests: XCTestCase {
         var hand = HandReading()
 
         _ = hand.hand(.began, moved: .zero, velocity: nil, at: 0, way: .horizontal, point: Point(x: 40, y: 40),
-            drag: HostDrag(axes: .both, begins: .longPress))
+            drag: HostDrag(axes: .all, begins: .longPress))
         XCTAssertTrue(hand.wantsFrames, "the frames find the long press")
         XCTAssertEqual(hand.paced(at: 480), [])
         XCTAssertEqual(hand.paced(at: 500), [.init(.began, holdsView: true, at: Point(x: 40, y: 40))])
@@ -325,7 +325,7 @@ final class HandReadingTests: XCTestCase {
 
         _ = hand.hand(.ended, moved: .zero, velocity: nil, at: 540, way: .horizontal)
         _ = hand.hand(.began, moved: .zero, velocity: nil, at: 600, way: .horizontal, point: Point(x: 40, y: 40),
-            drag: HostDrag(axes: .both, begins: .longPress))
+            drag: HostDrag(axes: .all, begins: .longPress))
         XCTAssertEqual(hand.hand(.changed, moved: Point(x: 20, y: 0), velocity: nil, at: 700, way: .horizontal).reports,
                        [.init(.began),
                            .init(.changed, moved: Point(x: 20, y: 0),
@@ -338,7 +338,7 @@ final class HandReadingTests: XCTestCase {
         var hand = HandReading()
 
         _ = hand.hand(.began, moved: .zero, velocity: nil, at: 0, way: .horizontal, point: Point(x: 40, y: 40),
-            drag: HostDrag(axes: .both, begins: .longPress))
+            drag: HostDrag(axes: .all, begins: .longPress))
         _ = hand.paced(at: 500)
         XCTAssertEqual(hand.paced(at: 900), [])
         XCTAssertEqual(hand.paced(at: 1_000), [.init(.changed, holdsView: true, at: Point(x: 40, y: 40), still: 500)])

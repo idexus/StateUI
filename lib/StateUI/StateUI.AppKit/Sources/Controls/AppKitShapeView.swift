@@ -211,7 +211,7 @@ final class AppKitShapeView: AppKitPanelView {
         let drawn = path.bounds
         let placed = ShapeArithmetic.placement(
             of: Rect(x: Double(drawn.minX), y: Double(drawn.minY), width: Double(drawn.width), height: Double(drawn.height)),
-            in: LayoutSize(width: Double(bounds.width), height: Double(bounds.height)), aspect: aspect,
+            in: Size(width: Double(bounds.width), height: Double(bounds.height)), aspect: aspect,
             transform: geometryTransform)
         return moved(path, by: placed)
     }

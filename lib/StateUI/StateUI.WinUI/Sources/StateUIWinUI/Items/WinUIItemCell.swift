@@ -49,15 +49,15 @@ final class WinUIItemCell: WinUISingleChildView, ItemHolder {
     }
 
     /// In a row a cell is as tall as the row: WinUI's stack stands each cell at the height it asks.
-    override func measure(width: Double, height: Double) -> LayoutSize {
+    override func measure(width: Double, height: Double) -> Size {
         let size = super.measure(width: width, height: height)
         guard across, height.isFinite else { return size }
-        return LayoutSize(width: size.width, height: height)
+        return Size(width: size.width, height: height)
     }
 
     /// A cell whose entry is still on its way keeps the room the list's items last took: measured of nothing, every
     /// cell would fit in view at once, and the list would ask for every entry (`ItemHolders.contentSize`).
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         guard let holders = owner?.holders else { return super.contentSize(width: width) }
         return holders.contentSize(of: self, across: across, width: width, showing: shown != nil && !items.isEmpty) {
             super.contentSize(width: width)

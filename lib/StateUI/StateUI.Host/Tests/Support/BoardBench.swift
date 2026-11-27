@@ -12,7 +12,7 @@ private struct BoardPage: View {
             Rectangle()
                 .translationX(BoardBench.lineShift.projectedValue)
                 .interaction(
-                    .value(BoardBench.lineShift.projectedValue, input: .translation(.horizontal))
+                    .value(BoardBench.lineShift.projectedValue, gesture: .translation(.horizontal))
                         .range(0...300).snaps([150]).release(.nearest(.eased(.milliseconds(160), curve: .linear))))
             if BoardBench.cardShown.wrappedValue {
                 Text("card")

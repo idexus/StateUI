@@ -206,10 +206,10 @@ enum WebRelay {
 
     /// The press being heard: its phase, where it stands from the element's top left corner, the element's size, and
     /// whether a finger presses.
-    static var eventPress: (phase: GesturePhase, at: Point, size: LayoutSize, byFinger: Bool) {
+    static var eventPress: (phase: GesturePhase, at: Point, size: Size, byFinger: Bool) {
         (GesturePhase(rawValue: Int32(stateui_web_event_number(0))) ?? .cancelled,
          Point(x: stateui_web_event_number(1), y: stateui_web_event_number(2)),
-         LayoutSize(width: stateui_web_event_number(3), height: stateui_web_event_number(4)),
+         Size(width: stateui_web_event_number(3), height: stateui_web_event_number(4)),
          stateui_web_event_number(5) != 0)
     }
 
@@ -240,8 +240,8 @@ enum WebRelay {
     static var eventComposing: Bool { stateui_web_event_number(21) != 0 }
 
     /// The size of the element hearing the event.
-    static var eventSize: LayoutSize {
-        LayoutSize(width: stateui_web_event_number(11), height: stateui_web_event_number(12))
+    static var eventSize: Size {
+        Size(width: stateui_web_event_number(11), height: stateui_web_event_number(12))
     }
 
     /// Whether the click being heard fell on a label beside its control, which the browser clicks next.
@@ -417,7 +417,7 @@ enum WebRelay {
         stateui_web_close_modal(element)
     }
 
-    /// Scrolls `element` into view, standing as `anchor` (`ScrollAnchor`'s number) says.
+    /// Scrolls `element` into view, standing as `anchor` (`ScrollAlignment`'s number) says.
     static func scrollIntoView(_ element: Int32, anchor: Int32) {
         stateui_web_scroll_into_view(element, anchor)
     }
@@ -472,21 +472,21 @@ enum WebRelay {
     }
 
     /// The element's size in its layout, before any transform.
-    static func size(of element: Int32) -> LayoutSize {
+    static func size(of element: Int32) -> Size {
         let read = numbers(2) { stateui_web_read_size(element, $0) }
-        return LayoutSize(width: read[0], height: read[1])
+        return Size(width: read[0], height: read[1])
     }
 
     /// The room the element's words take as they stand: their lines' extent, with its padding and border.
-    static func natural(of element: Int32) -> LayoutSize {
+    static func natural(of element: Int32) -> Size {
         let read = numbers(2) { stateui_web_read_natural(element, $0) }
-        return LayoutSize(width: read[0], height: read[1])
+        return Size(width: read[0], height: read[1])
     }
 
     /// The element's own size offered `width`, nil for all its content takes: what a layout's program asks of a view.
-    static func fitting(_ element: Int32, width: Double?) -> LayoutSize {
+    static func fitting(_ element: Int32, width: Double?) -> Size {
         let read = numbers(2) { stateui_web_read_fitting(element, width ?? .nan, $0) }
-        return LayoutSize(width: read[0], height: read[1])
+        return Size(width: read[0], height: read[1])
     }
 
     /// Where each child stands in its layout, before any transform, by `(layout, child)` pairs; nil for a child laid
@@ -558,7 +558,7 @@ enum WebRelay {
 
     /// Shows the page in `theme`: the root's color scheme, which the browser's controls and the host's colors
     /// follow; none for the system's.
-    static func useColorScheme(_ theme: ColorScheme?) {
+    static func useColorScheme(_ theme: Theme?) {
         // The relay takes the theme's number, 0 for the system's.
         stateui_web_use_color_scheme(theme?.rawValue ?? 0)
     }

@@ -26,12 +26,12 @@ protocol AppKitBaselineMeasuring: AnyObject {
 extension MeasurementCache {
     /// The size measured for `width`, in AppKit's units, measuring only when none is kept.
     func size(offering width: CGFloat?, measure: () -> NSSize) -> NSSize {
-        let size = size(offering: width.map(Double.init)) { LayoutSize(measure()) }
+        let size = size(offering: width.map(Double.init)) { Size(measure()) }
         return NSSize(width: size.width, height: size.height)
     }
 }
 
-extension LayoutSize {
+extension Size {
     /// A native size as the layout arithmetic's.
     init(_ size: NSSize) {
         self.init(width: Double(size.width), height: Double(size.height))
@@ -40,7 +40,7 @@ extension LayoutSize {
 
 extension NSSize {
     /// The layout arithmetic's size as a native one.
-    init(_ size: LayoutSize) {
+    init(_ size: Size) {
         self.init(width: size.width, height: size.height)
     }
 }

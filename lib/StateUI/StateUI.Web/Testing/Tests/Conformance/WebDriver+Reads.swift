@@ -497,7 +497,7 @@ extension WebDriver {
             return .some(try WebBrowser.evaluate("e.querySelector(':scope > img')?.dataset.source ?? null", on: e)
                 .map { .string($0) })
         case .iconPosition:
-            let positions: [String: IconPosition] = [
+            let positions: [String: IconSide] = [
                 "row": .start, "row-reverse": .end, "column": .top, "column-reverse": .bottom,
             ]
             return .some(positions[try WebBrowser.evaluate("getComputedStyle(e).flexDirection", on: e) ?? ""]?.memberValue)

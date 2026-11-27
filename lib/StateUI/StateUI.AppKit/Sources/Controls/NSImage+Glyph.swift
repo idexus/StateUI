@@ -17,7 +17,7 @@ extension NSImage {
     func glyph(tinted: Bool) -> NSImage {
         guard let copy = copy() as? NSImage else { return self }
         if tinted { copy.isTemplate = true }
-        let fitted = PictureArithmetic.glyph(LayoutSize(width: size.width, height: size.height), height: Self.glyphHeight)
+        let fitted = PictureArithmetic.glyph(Size(width: size.width, height: size.height), height: Self.glyphHeight)
         copy.size = NSSize(width: fitted.width, height: fitted.height)
         Self.sources.setObject(self, forKey: copy)
         return copy

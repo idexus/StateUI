@@ -44,7 +44,7 @@ final class UIKitBottomBarView: UIKitLayoutView {
         return scroller?.bottomEdgeEffect.shown
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         SingleChildArithmetic.size(of: items.first, width: width)
     }
 

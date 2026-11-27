@@ -21,7 +21,7 @@ size: each choice has its own source.
 
 Three types carry localization:
 
-- a **catalog** (`LocalizationCatalog`) names the application's languages and
+- a **catalog** (`LanguageCatalog`) names the application's languages and
   the one it falls back to - nothing else, so it never grows;
 - a **part** (`LocalizedResources`) is one screen's, feature's or document's
   resources, in every language of the catalog, beside the views that show it;
@@ -81,7 +81,7 @@ enum AppLanguage: LanguageTag, CaseIterable {
 }
 
 /// Files' languages, and the one it falls back to.
-enum AppCatalog: LocalizationCatalog {
+enum AppCatalog: LanguageCatalog {
     static let defaultLanguage = AppLanguage.english
 }
 
@@ -515,7 +515,7 @@ enum ShopLanguage: LanguageTag, CaseIterable {
     case polish = "pl"
 }
 
-enum ShopCatalog: LocalizationCatalog {
+enum ShopCatalog: LanguageCatalog {
     static let defaultLanguage = ShopLanguage.english
 }
 

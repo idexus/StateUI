@@ -33,7 +33,7 @@ final class LayoutApproachTests: XCTestCase {
             return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
         .interaction(
-            .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
+            .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
         .motionLaw(law, for: phase.projectedValue)
         .node
@@ -58,9 +58,9 @@ final class LayoutApproachTests: XCTestCase {
                     [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
                 }
                 .interaction(.simultaneous([
-                    .value(spread.projectedValue.x, input: .translation(.horizontal, unit: .points(100)))
+                    .value(spread.projectedValue.x, gesture: .translation(.horizontal, unit: .points(100)))
                         .range(0...2).snaps(.every(1)),
-                    .value(spread.projectedValue.y, input: .translation(.vertical, unit: .points(100)))
+                    .value(spread.projectedValue.y, gesture: .translation(.vertical, unit: .points(100)))
                         .range(0...2).snaps(.every(1)),
                 ]))
                 return noneFirst

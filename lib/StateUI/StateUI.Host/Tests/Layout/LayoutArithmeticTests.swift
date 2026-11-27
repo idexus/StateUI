@@ -27,7 +27,7 @@ final class LayoutArithmeticTests: XCTestCase {
         XCTAssertEqual(bottom.row, Rect(x: 0, y: 170, width: 300, height: 40))
         XCTAssertEqual(bottom.page, Rect(x: 0, y: 10, width: 300, height: 160))
         XCTAssertEqual(RowEdge.top.split(room, row: 500).page.height, 0)
-        XCTAssertEqual(RowEdge.size(page: LayoutSize(width: 100, height: 60), row: 40), LayoutSize(width: 100, height: 100))
+        XCTAssertEqual(RowEdge.size(page: Size(width: 100, height: 60), row: 40), Size(width: 100, height: 100))
     }
 
     /// A contradiction between a least and a most size is settled by the least; the room caps both.
@@ -50,7 +50,7 @@ final class LayoutArithmeticTests: XCTestCase {
             of: row, orientation: .horizontal, spacing: 5, padding: Insets(0),
             in: Rect(x: 0, y: 0, width: 200, height: 10),
             direction: .leftToRight)
-        XCTAssertEqual(size, LayoutSize(width: 60, height: 10))
+        XCTAssertEqual(size, Size(width: 60, height: 10))
         XCTAssertEqual(places[1], Rect(x: 25, y: 0, width: 140, height: 10), "the 200 less the boxes' 50 and the two spacings' 10")
         XCTAssertEqual(places[2], Rect(x: 170, y: 0, width: 30, height: 10), "the last box stands at the far end")
 
@@ -97,7 +97,7 @@ final class LayoutArithmeticTests: XCTestCase {
             in: Rect(x: 0, y: 0, width: 100, height: 50),
             direction: .leftToRight)
 
-        XCTAssertEqual(size, LayoutSize(width: 24, height: 29))
+        XCTAssertEqual(size, Size(width: 24, height: 29))
         XCTAssertEqual(places[0], Rect(x: 2, y: 2, width: 96, height: 10), "a filling child takes the slot's width")
         XCTAssertNil(places[1])
         XCTAssertEqual(places[2], Rect(x: 40, y: 17, width: 20, height: 10), "a centered child stands in the middle")
@@ -318,7 +318,7 @@ final class LayoutArithmeticTests: XCTestCase {
 
         let size = StackArithmetic.size(
             of: row, orientation: .horizontal, spacing: 10, lines: lines, padding: padding, width: 158)
-        XCTAssertEqual(size, LayoutSize(width: 138, height: 64), "lines of 130 and 110, 20 and 30 tall, 6 apart")
+        XCTAssertEqual(size, Size(width: 138, height: 64), "lines of 130 and 110, 20 and 30 tall, 6 apart")
         let bounds = Rect(x: 0, y: 0, width: 158, height: 64)
         let places = StackArithmetic.places(
             of: row, orientation: .horizontal, spacing: 10, lines: lines, padding: padding, in: bounds,
@@ -327,7 +327,7 @@ final class LayoutArithmeticTests: XCTestCase {
         XCTAssertEqual(
             StackArithmetic.size(of: row, orientation: .horizontal, spacing: 10, lines: lines, padding: padding,
             width: nil),
-            LayoutSize(width: 258, height: 38), "offered no width, on one line")
+            Size(width: 258, height: 38), "offered no width, on one line")
 
         let mirrored = StackArithmetic.places(
             of: row, orientation: .horizontal, spacing: 10, lines: lines, padding: padding, in: bounds,
@@ -403,7 +403,7 @@ final class LayoutArithmeticTests: XCTestCase {
 
         let size = StackArithmetic.size(of: measured, orientation: .horizontal, spacing: 10, padding: Insets(0),
             width: 300)
-        XCTAssertEqual(size, LayoutSize(width: 500, height: 40), "the title two lines at its 150")
+        XCTAssertEqual(size, Size(width: 500, height: 40), "the title two lines at its 150")
 
         for room in stride(from: 100.0, through: 700, by: 23) {
             _ = StackArithmetic.size(of: measured, orientation: .horizontal, spacing: 10, padding: Insets(0),
@@ -520,7 +520,7 @@ final class LayoutArithmeticTests: XCTestCase {
         let size = GridArithmetic.size(
             of: alone, rows: [], columns: [.fill, .fill], rowSpacing: 0, columnSpacing: 14, padding: Insets(0),
             width: 360)
-        XCTAssertEqual(size, LayoutSize(width: 100, height: 20), "one line, measured at its own width")
+        XCTAssertEqual(size, Size(width: 100, height: 20), "one line, measured at its own width")
     }
 
     /// A ZStack stands each child in its area - the room within the padding, a rectangle in points, or one
@@ -559,11 +559,11 @@ final class LayoutArithmeticTests: XCTestCase {
         var half = Child(width: 30, height: 20)
         half.values.area = .proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 0.5))
 
-        XCTAssertEqual(ZStackArithmetic.size(of: [margined], padding: Insets(2), width: nil), LayoutSize(width: 44, height: 14))
-        XCTAssertEqual(ZStackArithmetic.size(of: [badge], padding: Insets(0), width: nil), LayoutSize(width: 50, height: 35))
+        XCTAssertEqual(ZStackArithmetic.size(of: [margined], padding: Insets(2), width: nil), Size(width: 44, height: 14))
+        XCTAssertEqual(ZStackArithmetic.size(of: [badge], padding: Insets(0), width: nil), Size(width: 50, height: 35))
         XCTAssertEqual(
             ZStackArithmetic.size(of: [margined, badge, half], padding: Insets(0), width: nil),
-            LayoutSize(width: 60, height: 40), "half of the room holds the child only in twice its size")
+            Size(width: 60, height: 40), "half of the room holds the child only in twice its size")
     }
 
     /// A motion layout has no size of its own: whatever its views need, it takes only its padding and the room its
@@ -574,8 +574,8 @@ final class LayoutArithmeticTests: XCTestCase {
         badge.values.area = .absolute(Rect(x: 10, y: 5, width: 40, height: 30))
         let views = [Child(width: 30, height: 20), badge]
 
-        XCTAssertEqual(ZStackArithmetic.size(of: views, padding: Insets(0), width: 100, motionLayout: true), LayoutSize(width: 0, height: 0))
-        XCTAssertEqual(ZStackArithmetic.size(of: views, padding: Insets(2), width: nil, motionLayout: true), LayoutSize(width: 4, height: 4))
+        XCTAssertEqual(ZStackArithmetic.size(of: views, padding: Insets(0), width: 100, motionLayout: true), Size(width: 0, height: 0))
+        XCTAssertEqual(ZStackArithmetic.size(of: views, padding: Insets(2), width: nil, motionLayout: true), Size(width: 4, height: 4))
     }
 
     /// A child that fills both ways takes the room within its margin, whatever it would measure.
@@ -639,7 +639,7 @@ final class LayoutArithmeticTests: XCTestCase {
         child.values.horizontal = 0
         child.values.vertical = 0
         child.values.margin = Insets(start: 5, top: 0, end: 0, bottom: 0)
-        let viewport = LayoutSize(width: 100, height: 50)
+        let viewport = Size(width: 100, height: 50)
 
         XCTAssertEqual(ScrollArithmetic.arrange(
             child, padding: Insets(0), axes: .vertical, in: viewport, direction: .rightToLeft).place,
@@ -654,8 +654,8 @@ final class LayoutArithmeticTests: XCTestCase {
     func testAMeasurementIsKeptPerOfferedWidth() {
         let cache = MeasurementCache()
         var measured = 0
-        func size(_ width: Double?) -> LayoutSize {
-            cache.size(offering: width) { measured += 1; return LayoutSize(width: width ?? 1, height: 1) }
+        func size(_ width: Double?) -> Size {
+            cache.size(offering: width) { measured += 1; return Size(width: width ?? 1, height: 1) }
         }
 
         _ = size(10); _ = size(10); _ = size(nil)
@@ -671,22 +671,22 @@ final class LayoutArithmeticTests: XCTestCase {
     func testWordsMeasuredWithoutAWidthHoldInAnyWiderRoom() {
         let cache = MeasurementCache(holdsWhenWider: true)
         var measured = 0
-        func size(_ width: Double?) -> LayoutSize {
+        func size(_ width: Double?) -> Size {
             cache.size(offering: width) {
                 measured += 1
-                return LayoutSize(width: min(width ?? 537, 537), height: width.map { $0 < 537 ? 40 : 20 } ?? 20)
+                return Size(width: min(width ?? 537, 537), height: width.map { $0 < 537 ? 40 : 20 } ?? 20)
             }
         }
 
-        XCTAssertEqual(size(nil), LayoutSize(width: 537, height: 20))
-        XCTAssertEqual(size(756), LayoutSize(width: 537, height: 20))
-        XCTAssertEqual(size(1024), LayoutSize(width: 537, height: 20))
-        XCTAssertEqual(size(537), LayoutSize(width: 537, height: 20))
+        XCTAssertEqual(size(nil), Size(width: 537, height: 20))
+        XCTAssertEqual(size(756), Size(width: 537, height: 20))
+        XCTAssertEqual(size(1024), Size(width: 537, height: 20))
+        XCTAssertEqual(size(537), Size(width: 537, height: 20))
         XCTAssertEqual(measured, 1, "measured once, without a width")
-        XCTAssertEqual(size(400), LayoutSize(width: 400, height: 40), "a narrower room breaks the words")
+        XCTAssertEqual(size(400), Size(width: 400, height: 40), "a narrower room breaks the words")
         XCTAssertEqual(measured, 2)
         XCTAssertEqual(
-            MeasurementCache().size(offering: 756) { LayoutSize(width: 756, height: 1) }.width, 756,
+            MeasurementCache().size(offering: 756) { Size(width: 756, height: 1) }.width, 756,
             "a layout's size is its own at every width")
     }
 }
@@ -695,7 +695,7 @@ final class LayoutArithmeticTests: XCTestCase {
 /// time it has to break to fit a narrower width.
 private struct Child: LayoutChild {
     var values = LayoutValues()
-    let natural: LayoutSize
+    let natural: Size
     let isShown: Bool
     var wraps = false
 
@@ -703,7 +703,7 @@ private struct Child: LayoutChild {
     var offers: Offers?
 
     init(width: Double, height: Double, shown: Bool = true) {
-        natural = LayoutSize(width: width, height: height)
+        natural = Size(width: width, height: height)
         isShown = shown
     }
 
@@ -712,12 +712,12 @@ private struct Child: LayoutChild {
 
     func firstBaseline(offered width: Double?) -> Double? { baseline }
 
-    func size(offered width: Double?) -> LayoutSize {
+    func size(offered width: Double?) -> Size {
         offers?.widths.append(width)
         if wraps, let width, width > 0, width < natural.width {
-            return LayoutSize(width: width, height: natural.height * (natural.width / width).rounded(.up))
+            return Size(width: width, height: natural.height * (natural.width / width).rounded(.up))
         }
-        return LayoutSize(
+        return Size(
             width: values.boundedWidth(values.width ?? natural.width),
             height: values.boundedHeight(values.height ?? natural.height))
     }

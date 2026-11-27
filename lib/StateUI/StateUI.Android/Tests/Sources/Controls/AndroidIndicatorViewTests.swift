@@ -79,10 +79,10 @@ final class AndroidIndicatorViewTests: XCTestCase {
                     if shown.wrappedValue { Stepper(State(wrappedValue: 5.0).projectedValue) }
                 }
             }
-            let polish = try XCTUnwrap(HostLocaleInfo(words: ["pl-PL", "Europe/Warsaw", "1", "1", "1", "0"]))
-            let english = try XCTUnwrap(HostLocaleInfo(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
-            defer { host.runtime.environmentChanged { host.runtime.core.setLocaleInfo(english) } }
-            host.runtime.environmentChanged { host.runtime.core.setLocaleInfo(polish) }
+            let polish = try XCTUnwrap(HostUserLocale(words: ["pl-PL", "Europe/Warsaw", "1", "1", "1", "0"]))
+            let english = try XCTUnwrap(HostUserLocale(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
+            defer { host.runtime.environmentChanged { host.runtime.core.setUserLocale(english) } }
+            host.runtime.environmentChanged { host.runtime.core.setUserLocale(polish) }
             try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
             let buttons = try XCTUnwrap(host.views(AndroidStepperView.self).first).buttons
 

@@ -7,21 +7,21 @@ import XCTest
 final class APIAccessTests: XCTestCase {
     private static let facts: [(make: String, names: [String])] = [
         ("AccessibilitySettings()", ["reducesMotion", "prefersHigherContrast", "isScreenReaderOn", "textScale"]),
-        ("ApplicationInfo()", ["name", "packageName", "version", "build", "colorScheme", "accentColor"]),
+        ("ApplicationInfo()", ["name", "packageName", "version", "build", "theme", "accentColor"]),
         ("ApplicationSession()", ["phase"]),
         ("Battery()", ["chargeLevel", "state", "powerSource", "energySaverStatus"]),
         ("Connectivity()", ["networkAccess", "connectionProfiles"]),
         ("DeviceDisplay()", ["width", "height", "density", "orientation", "rotation", "refreshRate"]),
         ("DeviceInfo()", ["formFactor", "platform", "model", "manufacturer", "name", "platformVersion", "isVirtual"]),
         ("Gate(.ignoreWhileRunning)", ["isBusy"]),
-        ("LocaleInfo()", ["language", "languages", "timeZone", "uses24HourClock", "firstDayOfWeek", "isMetric", "writingDirection"]),
+        ("UserLocale()", ["language", "languages", "timeZone", "uses24HourClock", "firstDayOfWeek", "isMetric", "writingDirection"]),
         ("SceneSession()", ["phase"]),
         ("Ticker(every: .seconds(1))", ["ticks", "isRunning"]),
         ("WindowSession()", ["phase"]),
     ]
 
     private static let settings: [(make: String, names: [String])] = [
-        ("ApplicationSession()", ["colorScheme", "accentColor", "styles", "motionLaw"]),
+        ("ApplicationSession()", ["theme", "accentColor", "styles", "motionLaw"]),
         ("Ticker(every: .seconds(1))", ["limit"]),
         ("WindowSession()", ["title", "x", "y", "width", "height", "minimumWidth", "minimumHeight", "maximumWidth",
                              "maximumHeight", "isMaximizable", "isMinimizable", "background"]),

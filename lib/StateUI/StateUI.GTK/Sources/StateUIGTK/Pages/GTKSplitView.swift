@@ -186,7 +186,7 @@ final class GTKSplitView: GTKLayoutView {
         collapsesAt * GTKEnvironment.textScale
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         split.measure(width: width, height: nil)
     }
 

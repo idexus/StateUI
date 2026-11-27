@@ -210,7 +210,7 @@ The differ resolves the theme variant for the element wearing it. A system
 theme change invalidates those resolved uses. The host therefore receives one
 concrete color or resource name and needs no parallel theme binding model.
 
-Read `app.info.colorScheme`, with `@Environment(\.application) private var
+Read `app.info.theme`, with `@Environment(\.application) private var
 app`, only when application logic needs the theme as a value. A themed color or image follows the theme without an
 application branch.
 
@@ -317,7 +317,7 @@ Rectangle()
     .fill(.indigo)
     .width(80)
     .height(80)
-    .interaction(.drag(.both, begins: .longPress))
+    .interaction(.drag(.all, begins: .longPress))
     .controlState(.dragging) { $0.scale(1.1) }
     .motionLaw(.spring(response: .milliseconds(260), damping: 0.55), .transform)
 ```

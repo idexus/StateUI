@@ -40,7 +40,7 @@ struct WebBox: Equatable {
     var followsSize: Bool { HostBrush(fill).isGradient || HostBrush(stroke).isGradient }
 
     /// The box's CSS for a box `size` across.
-    func styles(size: LayoutSize) -> [(String, String?)] {
+    func styles(size: Size) -> [(String, String?)] {
         let width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
         // A shape the tree states wins over the look's corners - square ones too; one unsaid leaves them.
         let corners = ("border-radius", shape == nil ? nil : WebCSS.corners(BoxArithmetic.outline(shape)) ?? "0")

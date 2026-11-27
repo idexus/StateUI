@@ -33,7 +33,7 @@ final class WinUIShapeView: WinUIView {
     /// How the figure is painted, and the size of the figure WinUI maps its brushes over.
     private var painting: (fill: WinUIBrush, stroke: WinUIBrush, dashes: [Double], dashOffset: Double,
                            cap: LineCap, join: LineJoin, miter: Double)?
-    private var figure = LayoutSize(width: 0, height: 0)
+    private var figure = Size(width: 0, height: 0)
 
     init() {
         super.init { number in stateui_winui_shape_make(number) }
@@ -66,7 +66,7 @@ final class WinUIShapeView: WinUIView {
     }
 
     /// The figure's box is `size` now: brushes that follow it are painted again.
-    private func standFigure(_ size: LayoutSize) {
+    private func standFigure(_ size: Size) {
         guard size != figure else { return }
         figure = size
         if let painting, painting.fill.followsSize || painting.stroke.followsSize { sendPainting() }
@@ -84,9 +84,9 @@ final class WinUIShapeView: WinUIView {
     }
 
     /// A shape has no size of its own: it takes the room its layout gives it, and asks WinUI for none.
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         _ = super.measure(width: 0, height: 0)
-        return LayoutSize(width: 0, height: 0)
+        return Size(width: 0, height: 0)
     }
 
     override func layout(_ place: Rect) {
@@ -108,7 +108,7 @@ final class WinUIShapeView: WinUIView {
            drawn.inset == inset { return }
 
         drawn = (geometry, room.width, room.height, inset)
-        let filled = LayoutSize(width: max(room.width - 2 * inset, 0), height: max(room.height - 2 * inset, 0))
+        let filled = Size(width: max(room.width - 2 * inset, 0), height: max(room.height - 2 * inset, 0))
         switch geometry {
         case .rectangle(let radii, let transform):
             Self.moving(by: transform) { moved in
@@ -122,11 +122,11 @@ final class WinUIShapeView: WinUIView {
             standFigure(filled)
         case .authored(let commands, let evenOdd, let aspect, let transform):
             let placement = ShapeArithmetic.placement(
-                of: bounds, in: LayoutSize(width: room.width, height: room.height), aspect: aspect,
+                of: bounds, in: Size(width: room.width, height: room.height), aspect: aspect,
                 transform: transform)
             stateui_winui_shape_draw(
                 handle, .authored, nil, commands, Int32(commands.count), evenOdd, placement, room.width, room.height, inset)
-            standFigure(LayoutSize(
+            standFigure(Size(
                 width: bounds.width * (placement[0] * placement[0] + placement[1] * placement[1]).squareRoot(),
                 height: bounds.height * (placement[2] * placement[2] + placement[3] * placement[3]).squareRoot()))
         }

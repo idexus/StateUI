@@ -177,21 +177,21 @@ final class ItemHoldersTests: XCTestCase {
         holders.takeEntries()
         let (cell, heading) = (Cell(), Cell())
         let header = try XCTUnwrap(holders.identities.first { !holders.isItem($0) })
-        func waiting(across: Bool = false) -> LayoutSize {
-            holders.contentSize(of: Cell(), across: across, width: 300, showing: false) { LayoutSize(width: 1,
+        func waiting(across: Bool = false) -> Size {
+            holders.contentSize(of: Cell(), across: across, width: 300, showing: false) { Size(width: 1,
                 height: 1) }
         }
-        func shows(_ holder: Cell, _ identity: String, _ size: LayoutSize) {
+        func shows(_ holder: Cell, _ identity: String, _ size: Size) {
             holder.hold(identity, nil)
             XCTAssertEqual(holders.contentSize(of: holder, across: false, width: 300, showing: true) { size }, size)
         }
 
-        XCTAssertEqual(waiting(), LayoutSize(width: 300, height: 44), "the estimate before any item")
-        shows(cell, token(3, in: holders), LayoutSize(width: 300, height: 43.2))
-        XCTAssertEqual(waiting(), LayoutSize(width: 300, height: 43.2), "the room the items last took")
-        shows(heading, header, LayoutSize(width: 300, height: 120))
-        XCTAssertEqual(waiting(), LayoutSize(width: 300, height: 43.2), "a header's room is not an item's")
-        XCTAssertEqual(waiting(across: true), LayoutSize(width: 100, height: 0), "across, its own estimate")
+        XCTAssertEqual(waiting(), Size(width: 300, height: 44), "the estimate before any item")
+        shows(cell, token(3, in: holders), Size(width: 300, height: 43.2))
+        XCTAssertEqual(waiting(), Size(width: 300, height: 43.2), "the room the items last took")
+        shows(heading, header, Size(width: 300, height: 120))
+        XCTAssertEqual(waiting(), Size(width: 300, height: 43.2), "a header's room is not an item's")
+        XCTAssertEqual(waiting(across: true), Size(width: 100, height: 0), "across, its own estimate")
     }
 
     /// A size changing inside an entry is measured again from there up to the entry, whose cell measures it - the

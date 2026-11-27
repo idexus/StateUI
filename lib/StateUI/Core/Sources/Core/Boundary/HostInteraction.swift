@@ -87,7 +87,7 @@
 /// A view's own drag as the host meets it: which ways the hand takes it, and when.
 @_spi(Host) public struct HostDrag: Equatable, Sendable {
     /// Which ways the hand takes the view.
-    public var axes: DragAxes
+    public var axes: Orientations
 
     /// When it takes it.
     public var begins: DragStart
@@ -96,7 +96,7 @@
     public var dismissal: HostDismissal?
 
     /// A drag along `axes` beginning as `begins` says, dismissing its view as `dismissal` says.
-    public init(axes: DragAxes, begins: DragStart, dismissal: HostDismissal? = nil) {
+    public init(axes: Orientations, begins: DragStart, dismissal: HostDismissal? = nil) {
         self.axes = axes
         self.begins = begins
         self.dismissal = dismissal
@@ -107,7 +107,7 @@
 /// the law that carries a throw and paces the way out.
 @_spi(Host) public struct HostDismissal: Equatable, Sendable {
     /// Which ways a throw dismisses the view.
-    public var directions: SwipeDirections
+    public var directions: ScreenDirections
 
     /// How far the view must go one of those ways, or be thrown, in points.
     public var threshold: Double
@@ -116,7 +116,7 @@
     public var law: MotionLaw
 
     /// A dismissal `directions`' ways past `threshold` under `motion`.
-    public init(directions: SwipeDirections, threshold: Double, law: MotionLaw) {
+    public init(directions: ScreenDirections, threshold: Double, law: MotionLaw) {
         self.directions = directions
         self.threshold = threshold
         self.law = law
@@ -132,7 +132,7 @@
     public var lane: Int
 
     /// What of the hand moves it.
-    public var input: HostInteractionInput
+    public var gesture: HostInteractionGesture
 
     /// How far down the hand may take it; minus infinity for no end that way.
     public var low: Double
@@ -155,15 +155,15 @@
     /// What a write of the program does to it while the hand holds it.
     public var programWrites: InteractionProgramWrites
 
-    /// The lane `lane` of `state`, moved by `input`.
+    /// The lane `lane` of `state`, moved by `gesture`.
     public init(
-        state: Int32, lane: Int, input: HostInteractionInput, low: Double = -.infinity, high: Double = .infinity,
+        state: Int32, lane: Int, gesture: HostInteractionGesture, low: Double = -.infinity, high: Double = .infinity,
         snaps: HostInteractionSnaps? = nil, periodic: Bool = false, reversed: Bool = false,
         release: InteractionRelease, programWrites: InteractionProgramWrites = .interrupt
     ) {
         self.state = state
         self.lane = lane
-        self.input = input
+        self.gesture = gesture
         self.low = low
         self.high = high
         self.snaps = snaps
@@ -175,7 +175,7 @@
 }
 
 /// What of the hand moves a number.
-@_spi(Host) public enum HostInteractionInput: Equatable, Sendable {
+@_spi(Host) public enum HostInteractionGesture: Equatable, Sendable {
     /// A hand one way - a finger or a pointer dragged, a trackpad's two fingers, a wheel - so far for a unit; one
     /// snap a hand where it `swipes`.
     case translation(Orientation, unit: InteractionUnit, swipes: Bool)

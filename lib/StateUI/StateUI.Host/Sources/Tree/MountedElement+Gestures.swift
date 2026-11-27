@@ -19,7 +19,7 @@ extension MountedElement {
         if drags, (number(.panTouchCount) ?? 1) == 1 { hearing.insert(.drags) }
         // What the hand moves by the element's program is heard as the program says: two fingers spreading or
         // turning, a hand one way or every way.
-        let moved = interaction?.values.map(\.input) ?? []
+        let moved = interaction?.values.map(\.gesture) ?? []
         let rotates = moved.contains { if case .rotation = $0 { true } else { false } }
         if handler(.pinchUpdated) != nil || moved.contains(.magnification) { hearing.insert(.pinches) }
         if handler(.rotationUpdated) != nil || rotates { hearing.insert(.rotations) }
@@ -244,13 +244,13 @@ extension MountedElement {
 
     /// Whether two fingers spreading or turning move the layout this element is.
     private var hearsFingers: Bool {
-        interaction?.values.contains { if case .translation = $0.input { false } else { true } } == true
+        interaction?.values.contains { if case .translation = $0.gesture { false } else { true } } == true
     }
 
     /// The ways a hand moves the numbers of the element's interaction program.
     private var handWays: Set<Orientation> {
         Set(interaction?.values.compactMap { value -> Orientation? in
-            if case .translation(let way, _, _) = value.input { return way }
+            if case .translation(let way, _, _) = value.gesture { return way }
             return nil
         } ?? [])
     }
@@ -492,8 +492,9 @@ extension MountedElement {
         }
 
         guard phase == .ended, handler(.swiped) != nil else { return }
-        let listening = SwipeDirections(rawValue: value(.swipeDirections)?.enumeration ?? SwipeDirections.all.rawValue)
-        if let direction = SwipeDirection.swiped(x: x, y: y, listening: listening, threshold: number(.swipeThreshold) ?? 40) {
+        let listening = ScreenDirections(
+            rawValue: value(.swipeDirections)?.enumeration ?? ScreenDirections.all.rawValue)
+        if let direction = ScreenDirection.swiped(x: x, y: y, listening: listening, threshold: number(.swipeThreshold) ?? 40) {
             send(.swiped, [.enumeration(direction.rawValue)], in: runtime)
         }
     }

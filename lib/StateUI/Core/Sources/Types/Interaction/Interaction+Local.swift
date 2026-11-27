@@ -16,7 +16,7 @@ extension Interaction {
 
     /// A view's own drag: which ways the hand takes it, and when.
     struct Drag: Equatable {
-        let axes: DragAxes
+        let axes: Orientations
         let begins: DragStart
         var dismissal: HostDismissal?
     }
@@ -93,7 +93,7 @@ extension Interaction {
     ///   - begins: when it takes it: `.immediately` unless said; `.longPress` after a press standing still;
     ///     `.directional` once the first move goes the drag's one axis.
     /// - Returns: the interaction.
-    public static func drag(_ axes: DragAxes, begins: DragStart = .immediately) -> Interaction {
+    public static func drag(_ axes: Orientations, begins: DragStart = .immediately) -> Interaction {
         Interaction(leaves: [], isSet: false, drag: Drag(axes: axes, begins: begins))
     }
 
@@ -112,7 +112,7 @@ extension Interaction {
     ///   - motionLaw: the law a throw is carried by, and the pace of the view's way out; a spring unless said.
     /// - Returns: the interaction; one saying no drag, no direction or no such threshold refuses the dismissal.
     public func dismissal(
-        directions: SwipeDirections, threshold: Double, motionLaw law: MotionLaw = .spring()
+        directions: ScreenDirections, threshold: Double, motionLaw law: MotionLaw = .spring()
     ) -> Interaction {
         var copy = self
         guard copy.drag != nil, leaves.isEmpty, press == nil else {
@@ -142,7 +142,7 @@ extension Interaction {
     /// The press and the drag that stand on a view, and what is wrong with the one that does not, as the author
     /// is told it.
     func standingLocal() -> (press: Press?, drag: Drag?, complaints: [String]) {
-        guard let drag, drag.begins == .directional, drag.axes == .both else { return (press, drag, []) }
+        guard let drag, drag.begins == .directional, drag.axes == .all else { return (press, drag, []) }
 
         return (press, nil, [
             "An interaction's directional drag was given both axes, and takes the view by the one its first move "

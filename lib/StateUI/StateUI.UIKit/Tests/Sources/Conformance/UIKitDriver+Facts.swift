@@ -189,7 +189,7 @@ extension UIKitDriver {
     }
 
     /// The style the user's window stands in.
-    func theme() throws -> ColorScheme {
+    func theme() throws -> Theme {
         guard let window = renderer?.userWindow else { throw DriverCannot("read the theme: no window shows") }
         return window.traitCollection.userInterfaceStyle == .dark ? .dark : .light
     }

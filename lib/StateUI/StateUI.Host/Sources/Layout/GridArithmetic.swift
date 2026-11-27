@@ -12,7 +12,7 @@
     public static func size<Child: LayoutChild>(
         of items: [Child], rows: [GridLength], columns: [GridLength],
         rowSpacing: Double, columnSpacing: Double, padding: Insets, width offered: Double? = nil
-    ) -> LayoutSize {
+    ) -> Size {
         let (rowCount, columnCount) = counts(items.map(\.values), rows: rows, columns: columns)
         let columnDefinitions = completed(columns, count: columnCount)
         var columnSizes = trackSizes(
@@ -30,7 +30,7 @@
             items, definitions: completed(rows, count: rowCount), count: rowCount,
             available: nil, spacing: rowSpacing, vertical: true, columns: (columnSizes, columnSpacing))
 
-        return LayoutSize(
+        return Size(
             width: width,
             height: padding.top + padding.bottom + rowSizes.reduce(0, +)
                 + rowSpacing * Double(max(rowCount - 1, 0)))

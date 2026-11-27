@@ -8,7 +8,7 @@ enum ReportLanguage: LanguageTag, CaseIterable {
 }
 
 /// The report's languages, and the one it falls back to - nothing else, so it never grows.
-enum ReportCatalog: LocalizationCatalog {
+enum ReportCatalog: LanguageCatalog {
     static let defaultLanguage = ReportLanguage.english
 }
 // listing: end

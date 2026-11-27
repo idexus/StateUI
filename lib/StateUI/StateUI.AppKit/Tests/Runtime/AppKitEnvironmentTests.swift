@@ -72,11 +72,11 @@ final class AppKitEnvironmentTests: XCTestCase {
     @MainActor
     func testTheLocaleReportedIsTheUsers() {
         let locale = StandardEnvironment.locale
-        let before = HostLocaleInfo(
+        let before = HostUserLocale(
             language: locale.language, timeZone: locale.timeZone,
             uses24HourClock: locale.uses24HourClock, firstDayOfWeek: locale.firstDayOfWeek,
             isMetric: locale.isMetric, writingDirection: locale.writingDirection, languages: locale.languages)
-        defer { HostBoundary.setLocaleInfo(before) }
+        defer { HostBoundary.setUserLocale(before) }
         locale.language = nil
         locale.writingDirection = .rightToLeft
 

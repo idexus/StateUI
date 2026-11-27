@@ -53,7 +53,7 @@ extension UIFont {
     }
 }
 
-extension TextStyle {
+extension TextRole {
     /// UIKit's step of its type ramp for the style.
     var uiKit: UIFont.TextStyle {
         switch self {

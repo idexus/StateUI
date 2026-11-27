@@ -198,7 +198,7 @@ final class UIKitShapeView: UIView, UIKitSteppable {
             let drawn = own.boundingBoxOfPath
             let placed = ShapeArithmetic.placement(
                 of: Rect(x: drawn.minX, y: drawn.minY, width: drawn.width, height: drawn.height),
-                in: LayoutSize(width: bounds.width, height: bounds.height), aspect: aspect, transform: transform)
+                in: Size(width: bounds.width, height: bounds.height), aspect: aspect, transform: transform)
             return (Self.moved(own, by: placed), evenOdd)
         }
     }

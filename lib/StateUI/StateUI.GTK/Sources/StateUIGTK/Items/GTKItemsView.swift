@@ -273,8 +273,8 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     // MARK: - Its room
 
     /// As wide as it is offered and as tall as nothing asks: its room is what its layout gives it.
-    override func contentSize(width: Double?) -> LayoutSize {
-        LayoutSize(width: width ?? 0, height: 0)
+    override func contentSize(width: Double?) -> Size {
+        Size(width: width ?? 0, height: 0)
     }
 
     /// Stands the scrolled window over the whole room; a grid's columns follow the width. As the room changes - a
@@ -417,10 +417,10 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     /// Scrolls until the item of `identity` stands where `anchor` says: one laid out already glides there, unless the
     /// user asks for less motion (`ItemsScrollTarget.glides`); else GTK brings it into view, and once it is laid
-    /// out the scrolled window stands where the anchor says (`ScrollAnchor.place`) - again on every frame its cells
+    /// out the scrolled window stands where the anchor says (`ScrollAlignment.place`) - again on every frame its cells
     /// are laid out, while the host layer holds it. A list not given its room yet brings it once it is.
     /// Design: docs/design/platforms/gtk/items.md#scrolling-to-an-item
-    func scroll(to identity: String, anchor: ScrollAnchor) {
+    func scroll(to identity: String, anchor: ScrollAlignment) {
         guard list != nil, holders.identities.contains(identity) else { return }
         stopGliding()
         holders.scroll(to: identity, anchor: anchor)
@@ -533,7 +533,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     }
 
     /// Stands the scrolled window for the laid-out item of `identity` where `anchor` says; whether it was laid out.
-    private func stand(_ identity: String, anchor: ScrollAnchor) -> Bool {
+    private func stand(_ identity: String, anchor: ScrollAlignment) -> Bool {
         guard let standing = standing(of: identity, anchor: anchor) else { return false }
         if let to = standing.to { gtk_adjustment_set_value(standing.adjustment, to) }
         return true
@@ -541,7 +541,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     /// The scrolled window's adjustment along the list, and where it stands for the laid-out item of `identity` as
     /// `anchor` says - nil where it stands there already; nil whole where the item is not laid out.
-    private func standing(of identity: String, anchor: ScrollAnchor)
+    private func standing(of identity: String, anchor: ScrollAlignment)
         -> (adjustment: UnsafeMutablePointer<GtkAdjustment>, to: Double?)? {
         guard let list, let cell = holders.holder(of: identity) as? GTKItemCell else { return nil }
         var bounds = graphene_rect_t()

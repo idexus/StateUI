@@ -44,12 +44,12 @@ final class GTKSheet {
         var (width, height) = (gtk_widget_get_width(window.widget), gtk_widget_get_height(window.widget))
         if width <= 0 || height <= 0 { gtk_window_get_default_size(window.widget.of(GtkWindow.self), &width, &height) }
         return SheetRoom(
-            least: LayoutSize(width: 320, height: 180), standard: LayoutSize(width: 560, height: 480),
-            most: LayoutSize(width: Double(width) - 48, height: Double(height) - 48))
+            least: Size(width: 320, height: 180), standard: Size(width: 560, height: 480),
+            most: Size(width: Double(width) - 48, height: Double(height) - 48))
     }
 
     /// Asks the dialog for `size`, written only where it differs.
-    func stand(at size: LayoutSize) {
+    func stand(at size: Size) {
         let (width, height) = (GTKPixels.size(size.width), GTKPixels.size(size.height))
         if adw_dialog_get_content_width(dialog) != width { adw_dialog_set_content_width(dialog, width) }
         if adw_dialog_get_content_height(dialog) != height { adw_dialog_set_content_height(dialog, height) }

@@ -10,7 +10,7 @@
 ///     Text("Inbox").textStyle(.title)
 ///
 /// A size or a weight the view gives itself stands over its style's.
-public enum TextStyle: Int32, Sendable, CaseIterable {
+public enum TextRole: Int32, Sendable, CaseIterable {
     /// The largest words on a screen, a figure or a hero's line.
     case display = 0
 
@@ -30,5 +30,5 @@ public enum TextStyle: Int32, Sendable, CaseIterable {
     case caption = 5
 }
 
-extension TextStyle: HostRepresentable {}
-extension TextStyle: StateChoice {}
+extension TextRole: HostRepresentable {}
+extension TextRole: StateChoice {}

@@ -73,7 +73,7 @@ final class AndroidTabView: AndroidLayoutView {
         choice.shown(among: items.count).map { items[$0] }
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         let page = SingleChildArithmetic.size(of: selectedItem, width: width)
         return RowEdge.size(page: page, row: rowHeight(width: width))
     }

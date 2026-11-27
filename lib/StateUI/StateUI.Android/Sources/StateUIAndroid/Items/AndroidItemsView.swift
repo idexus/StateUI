@@ -218,7 +218,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     /// How far the recycler moves an item from `start` to `end`, in the room from `boxStart` to `boxEnd`, to stand
     /// where `anchor` says - in pixels, the item's way.
     func distance(anchor: Int32, start: Int32, end: Int32, boxStart: Int32, boxEnd: Int32) -> Int32 {
-        guard let anchor = ScrollAnchor(rawValue: anchor),
+        guard let anchor = ScrollAlignment(rawValue: anchor),
               let place = anchor.place(
                 of: Double(start), length: Double(end - start), in: Double(boxEnd - boxStart), at: Double(boxStart))
         else { return 0 }
@@ -228,7 +228,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     // MARK: - Acts
 
     /// Scrolls until the item of `identity` stands where `anchor` says.
-    func scroll(to identity: String, anchor: ScrollAnchor) {
+    func scroll(to identity: String, anchor: ScrollAlignment) {
         Java.frame {
             Java.call(
                 reference, JavaAPI.scrollToItem, .object(Java.string(identity)), .int(anchor.rawValue),

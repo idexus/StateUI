@@ -96,9 +96,9 @@
                 }
             }
         case .useColorScheme:
-            let theme = call.arguments.first.flatMap(ColorScheme.init(memberValue:))
+            let theme = call.arguments.first.flatMap(Theme.init(memberValue:))
             toolkit.useColorScheme(theme)
-            CoreLink().holdColorScheme(theme)
+            CoreLink().holdTheme(theme)
             reply(call, [])
         case .useAccentColor:
             let accent = call.arguments.first.flatMap(Color.init(memberValue:))

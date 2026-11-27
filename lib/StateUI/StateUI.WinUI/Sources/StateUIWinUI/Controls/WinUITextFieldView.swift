@@ -16,7 +16,7 @@ final class WinUITextFieldView: WinUITextInputView {
         super.init { number in stateui_winui_field_make(number) }
     }
 
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         measuredOnOneLine(width: width, height: height)
     }
 

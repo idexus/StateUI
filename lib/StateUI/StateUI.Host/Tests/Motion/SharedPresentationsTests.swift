@@ -152,7 +152,7 @@ final class SharedPresentationsTests: XCTestCase {
         func element(_ id: String) -> MountedElement? { root.first(id: .named(id)) }
 
         /// Says the toolkit holds the view of `id` at `corner` in the window, `size` large.
-        func stands(_ id: String, at corner: Point, size: LayoutSize) {
+        func stands(_ id: String, at corner: Point, size: Size) {
             (element(id)?.native as? NoView)?.frame = [0, 0, size.width, size.height, corner.x, corner.y, corner.x, corner.y]
         }
 
@@ -164,7 +164,7 @@ final class SharedPresentationsTests: XCTestCase {
             views[element.mount] = view
             runtime.travelingLayouts.place(
                 view, mount: element.mount, at: rect, stated: [], words: .none,
-                natural: { LayoutSize(width: rect.width, height: rect.height) },
+                natural: { Size(width: rect.width, height: rect.height) },
                 enter: { entry in element.enter(Shown(), as: entry, presentsOpacity: true) },
                 in: ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all,
                     joins: true), room: nil)
@@ -183,7 +183,7 @@ final class SharedPresentationsTests: XCTestCase {
 
     private final class Placed: PlacedView {
         var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
-        var heldWords: LayoutSize?
+        var heldWords: Size?
     }
 
     private final class Shown: FadingView {
@@ -198,7 +198,7 @@ final class SharedPresentationsTests: XCTestCase {
     /// with its detail at (30, 150) in the window, two hundred by a hundred.
     private func listed(_ bench: Bench, thumbnails: [HostPatch] = [Bench.keyed("thumbnail", 5)]) {
         bench.show([Bench.holder("list", thumbnails)], complete: true)
-        bench.stands("thumbnail", at: Point(x: 50, y: 60), size: LayoutSize(width: 40, height: 40))
+        bench.stands("thumbnail", at: Point(x: 50, y: 60), size: Size(width: 40, height: 40))
     }
 
     private func paged(_ bench: Bench, details: [HostPatch] = [Bench.keyed("detail", 5)], holder: HostPatch? = nil) {
@@ -262,7 +262,7 @@ final class SharedPresentationsTests: XCTestCase {
     /// A list of a keyed view at (40, 50) in the window, a hundred square, its thumbnail where `listed` stands it.
     private func standingList(_ bench: Bench, thumbnails: [HostPatch] = [Bench.keyed("thumbnail", 5)]) throws -> MountedElement {
         listed(bench, thumbnails: thumbnails)
-        bench.stands("list", at: Point(x: 40, y: 50), size: LayoutSize(width: 100, height: 100))
+        bench.stands("list", at: Point(x: 40, y: 50), size: Size(width: 100, height: 100))
         return try XCTUnwrap(bench.element("list"))
     }
 
@@ -323,14 +323,14 @@ final class SharedPresentationsTests: XCTestCase {
     func testAViewClosedAsItOpensGoesBackAlong() throws {
         let bench = Bench(keeps: true)
         bench.show([Bench.holder("tile", [Bench.keyed("square", 5)])], complete: true)
-        bench.stands("tile", at: Point(x: 40, y: 50), size: LayoutSize(width: 100, height: 100))
-        bench.stands("square", at: Point(x: 50, y: 60), size: LayoutSize(width: 40, height: 40))
+        bench.stands("tile", at: Point(x: 40, y: 50), size: Size(width: 100, height: 100))
+        bench.stands("square", at: Point(x: 50, y: 60), size: Size(width: 40, height: 40))
         let first = try XCTUnwrap(bench.element("square"))
 
         bench.show([Bench.holder("tile", []), Bench.holder("app", [Bench.keyed("screen", 5)])])
         bench.place("app", at: Rect(x: 0, y: 100, width: 300, height: 200))
         bench.place("screen", at: Rect(x: 20, y: 30, width: 200, height: 100))
-        bench.stands("screen", at: Point(x: 30, y: 150), size: LayoutSize(width: 200, height: 100))
+        bench.stands("screen", at: Point(x: 30, y: 150), size: Size(width: 200, height: 100))
         let screen = try XCTUnwrap(bench.element("screen"))
         let app = try XCTUnwrap(bench.element("app"))
         let opening = try XCTUnwrap(screen.presentation, "the app grows out of the square")
@@ -364,7 +364,7 @@ final class SharedPresentationsTests: XCTestCase {
 
         bench.runtime.travelingLayouts.place(
             Placed(), mount: thumbnail.mount, at: Rect(x: 10, y: 10, width: 40, height: 40), stated: [], words: .none,
-            natural: { LayoutSize(width: 40, height: 40) },
+            natural: { Size(width: 40, height: 40) },
             enter: { entry in thumbnail.enter(Shown(), as: entry, presentsOpacity: true) },
             in: ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all, joins: true), room: nil)
 
@@ -379,7 +379,7 @@ final class SharedPresentationsTests: XCTestCase {
         let bench = Bench(keeps: true)
         let words = HostPatch(id: .named("caption"), type: .text)
         let list = try standingList(bench, thumbnails: [Bench.keyed("thumbnail", 5), words])
-        bench.stands("caption", at: Point(x: 50, y: 110), size: LayoutSize(width: 40, height: 20))
+        bench.stands("caption", at: Point(x: 50, y: 110), size: Size(width: 40, height: 20))
         let thumbnail = try XCTUnwrap(bench.element("thumbnail"))
         let caption = try XCTUnwrap(bench.element("caption"))
         paged(bench)
@@ -407,7 +407,7 @@ final class SharedPresentationsTests: XCTestCase {
     func testSeveralKeysInOneViewLeavingEachGoOntoTheirOwn() throws {
         let bench = Bench(keeps: true)
         let list = try standingList(bench, thumbnails: [Bench.keyed("thumbnail", 5), Bench.keyed("other", 6)])
-        bench.stands("other", at: Point(x: 100, y: 60), size: LayoutSize(width: 40, height: 40))
+        bench.stands("other", at: Point(x: 100, y: 60), size: Size(width: 40, height: 40))
         let thumbnails = try ["thumbnail", "other"].map { try XCTUnwrap(bench.element($0)) }
         bench.show([Bench.holder("page", [Bench.keyed("detail", 5), Bench.keyed("second", 6)])])
         bench.place("page", at: Rect(x: 0, y: 100, width: 300, height: 200))
@@ -433,13 +433,13 @@ final class SharedPresentationsTests: XCTestCase {
     func testAViewStillEnteringGoesBackAlong() throws {
         let bench = Bench(keeps: true)
         bench.show([Bench.holder("page", [Self.rounded("detail", 5, corner: 12)])], complete: true)
-        bench.stands("page", at: Point(x: 10, y: 120), size: LayoutSize(width: 300, height: 200))
-        bench.stands("detail", at: Point(x: 30, y: 150), size: LayoutSize(width: 200, height: 100))
+        bench.stands("page", at: Point(x: 10, y: 120), size: Size(width: 300, height: 200))
+        bench.stands("detail", at: Point(x: 30, y: 150), size: Size(width: 200, height: 100))
         bench.show([Bench.holder("list", [Self.rounded("thumbnail", 5, corner: 6)])])
         bench.place("list", at: Rect(x: 30, y: 30, width: 100, height: 100))
         bench.place("thumbnail", at: Rect(x: 10, y: 10, width: 40, height: 40))
-        bench.stands("list", at: Point(x: 40, y: 50), size: LayoutSize(width: 100, height: 100))
-        bench.stands("thumbnail", at: Point(x: 50, y: 60), size: LayoutSize(width: 40, height: 40))
+        bench.stands("list", at: Point(x: 40, y: 50), size: Size(width: 100, height: 100))
+        bench.stands("thumbnail", at: Point(x: 50, y: 60), size: Size(width: 40, height: 40))
         let thumbnail = try XCTUnwrap(bench.element("thumbnail"))
         XCTAssertNotNil(bench.drawn(.scaleX, of: "thumbnail"), "on its way in")
         bench.frame(at: 50)
@@ -462,7 +462,7 @@ final class SharedPresentationsTests: XCTestCase {
         let list = try standingList(bench)
         let thumbnail = try XCTUnwrap(bench.element("thumbnail"))
         paged(bench)
-        bench.stands("detail", at: Point(x: 30, y: 150), size: LayoutSize(width: 200, height: 100))
+        bench.stands("detail", at: Point(x: 30, y: 150), size: Size(width: 200, height: 100))
         bench.frame(at: 50)
         let detail = try XCTUnwrap(bench.element("detail"))
         assertAlike(
@@ -490,7 +490,7 @@ final class SharedPresentationsTests: XCTestCase {
         bench.runtime.travelingLayouts.applicationMotion = .spring(response: .milliseconds(300), damping: 1)
         _ = try standingList(bench)
         paged(bench)
-        bench.stands("detail", at: Point(x: 30, y: 150), size: LayoutSize(width: 200, height: 100))
+        bench.stands("detail", at: Point(x: 30, y: 150), size: Size(width: 200, height: 100))
         let detail = try XCTUnwrap(bench.element("detail"))
         let shared = try XCTUnwrap(detail.presentation)
         bench.frame(at: 50)
@@ -513,8 +513,8 @@ final class SharedPresentationsTests: XCTestCase {
         var list = Bench.holder("list", [Bench.keyed("thumbnail", 5)])
         list.properties = [.scale: .number(0.5)]
         bench.show([list], complete: true)
-        bench.stands("list", at: Point(x: 40, y: 50), size: LayoutSize(width: 100, height: 100))
-        bench.stands("thumbnail", at: Point(x: 50, y: 60), size: LayoutSize(width: 40, height: 40))
+        bench.stands("list", at: Point(x: 40, y: 50), size: Size(width: 100, height: 100))
+        bench.stands("thumbnail", at: Point(x: 50, y: 60), size: Size(width: 40, height: 40))
         let thumbnail = try XCTUnwrap(bench.element("thumbnail"))
         bench.tree.receiveProperty(
             mount: thumbnail.mount, property: .scaleX, standing: .number(1), target: .number(3),
@@ -608,7 +608,7 @@ final class SharedPresentationsTests: XCTestCase {
             law: .eased(.milliseconds(200), curve: .linear))
         bench.frame(at: 50)
         paged(bench)
-        bench.stands("detail", at: Point(x: 30, y: 150), size: LayoutSize(width: 200, height: 100))
+        bench.stands("detail", at: Point(x: 30, y: 150), size: Size(width: 200, height: 100))
         let detail = try XCTUnwrap(bench.element("detail"))
         let scope = bench.root.mount
         XCTAssertEqual(thumbnail.drawnVelocity(to: scope).x, 250, accuracy: 1, "50 points in 200 ms, on its way on")
@@ -624,8 +624,8 @@ final class SharedPresentationsTests: XCTestCase {
         var list = Bench.holder("list", [Bench.keyed("thumbnail", 5)])
         list.properties = [.scale: .number(0.5)]
         bench.show([list], complete: true)
-        bench.stands("list", at: Point(x: 40, y: 50), size: LayoutSize(width: 100, height: 100))
-        bench.stands("thumbnail", at: Point(x: 50, y: 60), size: LayoutSize(width: 40, height: 40))
+        bench.stands("list", at: Point(x: 40, y: 50), size: Size(width: 100, height: 100))
+        bench.stands("thumbnail", at: Point(x: 50, y: 60), size: Size(width: 40, height: 40))
 
         paged(bench)
         XCTAssertEqual(bench.drawn(.scaleX, of: "detail") ?? .nan, 0.1, accuracy: 0.001, "20 of 200: drawn at half")
@@ -644,7 +644,7 @@ final class SharedPresentationsTests: XCTestCase {
         var page = Bench.holder("page", [Self.rounded("detail", 5, corner: 12)])
         page.properties = [.scale: .number(0.5)]
         bench.show([page])
-        bench.stands("page", at: Point(x: 10, y: 120), size: LayoutSize(width: 300, height: 200))
+        bench.stands("page", at: Point(x: 10, y: 120), size: Size(width: 300, height: 200))
         bench.place("page", at: Rect(x: 0, y: 100, width: 300, height: 200))
         bench.place("detail", at: Rect(x: 20, y: 30, width: 200, height: 100))
         let detail = try XCTUnwrap(bench.element("detail"))
@@ -707,8 +707,8 @@ final class SharedPresentationsTests: XCTestCase {
         let bench = Bench(keeps: true)
         let thumbnail = Bench.keyed("thumbnail", 5)
         bench.show([Bench.holder("area", [Bench.holder("shelf", [Bench.holder("list", [thumbnail])])])], complete: true)
-        bench.stands("list", at: Point(x: 40, y: 50), size: LayoutSize(width: 100, height: 100))
-        bench.stands("thumbnail", at: Point(x: 50, y: 60), size: LayoutSize(width: 40, height: 40))
+        bench.stands("list", at: Point(x: 40, y: 50), size: Size(width: 100, height: 100))
+        bench.stands("thumbnail", at: Point(x: 50, y: 60), size: Size(width: 40, height: 40))
         let list = try XCTUnwrap(bench.element("list"))
         let thumbnailView = try XCTUnwrap(bench.element("thumbnail"))
         bench.show([Bench.holder("area", [Bench.holder("shelf", [])]), Bench.holder("page", [Bench.keyed("detail", 5)])])
@@ -756,7 +756,7 @@ final class SharedPresentationsTests: XCTestCase {
     func testAKeyThatMeetsNoSinglePartnerIsEachViewsOwn() {
         let twice = Bench()
         listed(twice, thumbnails: [Bench.keyed("thumbnail", 5), Bench.keyed("other", 5)])
-        twice.stands("other", at: Point(x: 100, y: 60), size: LayoutSize(width: 40, height: 40))
+        twice.stands("other", at: Point(x: 100, y: 60), size: Size(width: 40, height: 40))
         let change = Renderer.shared.change(aimedAt: [.named("root")])
         twice.tree.changes.begin(Renderer.shared.takeChanges(), in: twice.tree)
         paged(twice)
@@ -810,14 +810,14 @@ final class SharedPresentationsTests: XCTestCase {
 
         let twoDropped = Bench(), dropped = key("dropped twice")
         listed(twoDropped, thumbnails: [Bench.keyed("thumbnail", dropped), Bench.keyed("other", dropped)])
-        twoDropped.stands("other", at: Point(x: 100, y: 60), size: LayoutSize(width: 40, height: 40))
+        twoDropped.stands("other", at: Point(x: 100, y: 60), size: Size(width: 40, height: 40))
         paged(twoDropped, details: [Bench.keyed("detail", dropped)])
         XCTAssertNil(twoDropped.drawn(.translationX, of: "detail"), "two dropped: no rectangle is its own")
         XCTAssertTrue(said("dropped twice"), "\(heard.words)")
 
         let staying = Bench(), stays = key("worn by one that stays")
         staying.show([Bench.holder("list", [Bench.keyed("thumbnail", stays)]), Bench.keyed("stays", stays)], complete: true)
-        staying.stands("thumbnail", at: Point(x: 50, y: 60), size: LayoutSize(width: 40, height: 40))
+        staying.stands("thumbnail", at: Point(x: 50, y: 60), size: Size(width: 40, height: 40))
         staying.show([Bench.holder("page", [Bench.keyed("detail", stays)]), Bench.keyed("stays", stays)])
         staying.place("page", at: Rect(x: 0, y: 100, width: 300, height: 200))
         staying.place("detail", at: Rect(x: 20, y: 30, width: 200, height: 100))
@@ -837,11 +837,11 @@ final class SharedPresentationsTests: XCTestCase {
 
         let across = Bench()
         across.show([page("list", [Bench.keyed("thumbnail", 5)])], complete: true)
-        across.stands("thumbnail", at: Point(x: 50, y: 60), size: LayoutSize(width: 40, height: 40))
+        across.stands("thumbnail", at: Point(x: 50, y: 60), size: Size(width: 40, height: 40))
         let change = Renderer.shared.change(aimedAt: [.named("root")])
         across.tree.changes.begin(Renderer.shared.takeChanges(), in: across.tree)
         across.show([page("shown", [Bench.keyed("detail", 5)])])
-        across.stands("shown", at: Point(x: 10, y: 120), size: LayoutSize(width: 300, height: 200))
+        across.stands("shown", at: Point(x: 10, y: 120), size: Size(width: 300, height: 200))
         across.place("detail", at: Rect(x: 20, y: 30, width: 200, height: 100))
         across.tree.changes.close()
         XCTAssertNil(across.drawn(.translationX, of: "detail"), "another page: the rectangle is not its own")
@@ -852,9 +852,9 @@ final class SharedPresentationsTests: XCTestCase {
 
         let within = Bench()
         within.show([page("one", [Bench.holder("list", [Bench.keyed("thumbnail", 5)])])], complete: true)
-        within.stands("thumbnail", at: Point(x: 50, y: 60), size: LayoutSize(width: 40, height: 40))
+        within.stands("thumbnail", at: Point(x: 50, y: 60), size: Size(width: 40, height: 40))
         within.show([page("one", [Bench.holder("shown", [Bench.keyed("detail", 5)])])])
-        within.stands("shown", at: Point(x: 10, y: 120), size: LayoutSize(width: 300, height: 200))
+        within.stands("shown", at: Point(x: 10, y: 120), size: Size(width: 300, height: 200))
         within.place("detail", at: Rect(x: 20, y: 30, width: 200, height: 100))
         XCTAssertNotNil(within.drawn(.scaleX, of: "detail"), "one page: the two are one")
     }
@@ -889,7 +889,7 @@ final class SharedPresentationsTests: XCTestCase {
         let detail = try XCTUnwrap(element("detail"))
         runtime.travelingLayouts.place(
             Placed(), mount: detail.mount, at: Rect(x: 20, y: 30, width: 200, height: 100), stated: [], words: .none,
-            natural: { LayoutSize(width: 200, height: 100) },
+            natural: { Size(width: 200, height: 100) },
             enter: { entry in detail.enter(Shown(), as: entry, presentsOpacity: true) },
             in: ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all, joins: true), room: nil)
 
@@ -994,17 +994,17 @@ final class SharedPresentationsTests: XCTestCase {
         (deck.native as? NoView)?.frame = [0, 0, 300, height, 10, 20, 10, 20]
         runtime.travelingLayouts.place(
             Placed(), mount: deck.mount, at: Rect(x: 0, y: 0, width: 300, height: height), stated: [], words: .none,
-            natural: { LayoutSize(width: 300, height: height) },
+            natural: { Size(width: 300, height: height) },
             enter: { entry in deck.enter(Shown(), as: entry, presentsOpacity: true) },
             in: ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all, joins: true), room: nil)
         XCTAssertEqual(
             deck.value(.opacity)?.number ?? .nan, 0, accuracy: 0.001,
             "nothing in it known to set out before it is laid out: it fades in")
-        return (runtime, change, card, holder, deck, deck.placementInRoom(LayoutSize(width: 300, height: height)))
+        return (runtime, change, card, holder, deck, deck.placementInRoom(Size(width: 300, height: height)))
     }
 
     /// The card `card` given its first place in its holder, `size` large, as its holder's pass lays it out.
-    private func cardPlaced(_ card: MountedElement, size: LayoutSize, in runtime: HostRuntime) {
+    private func cardPlaced(_ card: MountedElement, size: Size, in runtime: HostRuntime) {
         runtime.travelingLayouts.place(
             Placed(), mount: card.mount, at: Rect(x: 0, y: 0, width: size.width, height: size.height), stated: [],
             words: .none, natural: { size }, enter: { entry in card.enter(Shown(), as: entry, presentsOpacity: true) },
@@ -1022,7 +1022,7 @@ final class SharedPresentationsTests: XCTestCase {
         ], "asked in the pass that lays the deck out")
         XCTAssertTrue(deck.hasPlaced(holder))
         (holder.native as? NoView)?.frame = [40, 40, 40, 40, 50, 60, 50, 60]
-        cardPlaced(card, size: LayoutSize(width: 40, height: 40), in: runtime)
+        cardPlaced(card, size: Size(width: 40, height: 40), in: runtime)
 
         let drawn = { (property: PropertyKey) in card.value(property)?.number }
         XCTAssertEqual(drawn(.scaleX) ?? .nan, 5, accuracy: 0.001, "200 of 40: it sets out as large as the detail")
@@ -1041,7 +1041,7 @@ final class SharedPresentationsTests: XCTestCase {
         XCTAssertEqual(run?.places ?? [], [], "a room of nothing places nothing")
         XCTAssertFalse(deck.hasPlaced(holder))
         (holder.native as? NoView)?.frame = [0, 0, 300, 0, 10, 20, 10, 20]
-        cardPlaced(card, size: LayoutSize(width: 300, height: 0), in: runtime)
+        cardPlaced(card, size: Size(width: 300, height: 0), in: runtime)
 
         XCTAssertNil(card.value(.scaleY), "no way to a place unknown")
         frames(runtime, from: 16, to: 400)
@@ -1058,7 +1058,7 @@ final class SharedPresentationsTests: XCTestCase {
         let deck = try XCTUnwrap(first.parent?.parent)
         deck.reportFrame([0, 0, 300, 200, 10, 20, 10, 20], in: runtime)
         frames(runtime, from: 16, to: 64)
-        let room = LayoutSize(width: 300, height: 200)
+        let room = Size(width: 300, height: 200)
         XCTAssertEqual(deck.placementInRoom(room)?.places.count, 1)
 
         growingDeckCards.wrappedValue = [1, 2]
@@ -1087,7 +1087,7 @@ final class SharedPresentationsTests: XCTestCase {
         // The toolkit arranged the holder across the layout's room first; the program moved it since.
         runtime.travelingLayouts.place(
             Placed(), mount: holder.mount, at: Rect(x: 0, y: 0, width: 300, height: 200), stated: [], words: .none,
-            natural: { LayoutSize(width: 300,
+            natural: { Size(width: 300,
                 height: 200) }, enter: nil, in: ArrangementMotion(joins: false), room: nil)
 
         itemDetailed.wrappedValue = true
@@ -1096,7 +1096,7 @@ final class SharedPresentationsTests: XCTestCase {
         XCTAssertTrue(large.parent === holder, "the item stands")
         runtime.travelingLayouts.place(
             Placed(), mount: large.mount, at: Rect(x: 0, y: 0, width: 100, height: 60), stated: [], words: .none,
-            natural: { LayoutSize(width: 100, height: 60) },
+            natural: { Size(width: 100, height: 60) },
             enter: { entry in large.enter(Shown(), as: entry, presentsOpacity: true) },
             in: ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all, joins: true), room: nil)
 
@@ -1112,7 +1112,7 @@ final class SharedPresentationsTests: XCTestCase {
         let bench = Bench(keeps: true)
         listed(bench)
         paged(bench)
-        bench.stands("detail", at: Point(x: 30, y: 150), size: LayoutSize(width: 200, height: 100))
+        bench.stands("detail", at: Point(x: 30, y: 150), size: Size(width: 200, height: 100))
         bench.frame(at: 100)
 
         // Half way in, the detail is drawn 120 by 70 with its middle at (100, 140).
@@ -1124,7 +1124,7 @@ final class SharedPresentationsTests: XCTestCase {
 
         let kept = Bench(keeps: true)
         kept.show([Bench.keyed("thumbnail", 5, fades: true)], complete: true)
-        kept.stands("thumbnail", at: Point(x: 50, y: 60), size: LayoutSize(width: 40, height: 40))
+        kept.stands("thumbnail", at: Point(x: 50, y: 60), size: Size(width: 40, height: 40))
         let leaving = kept.element("thumbnail")
         kept.show([Bench.keyed("detail", 5)])
         XCTAssertEqual(leaving?.lifecycle, .exiting, "kept, leaving by its own exit")

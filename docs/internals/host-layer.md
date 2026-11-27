@@ -345,7 +345,7 @@ toolkit's calls:
 in and the same rectangles out. A host calls them from its own layout pass and
 measures only its native views.
 
-- **`LayoutValues`**, **`LayoutChild`** and **`LayoutSize`** are what a layout
+- **`LayoutValues`**, **`LayoutChild`** and **`Size`** are what a layout
   reads of a child (`MountedElement.layoutValues`) and the child as the
   arithmetic sees it; `offer` and `sized` measure a child at its stated width
   within its bounds. The host's child measures its own view at the width
@@ -484,7 +484,7 @@ host.
   from its beginning to its end, and nothing more told once the host takes it
   away - to the platform's end, or the next beginning.
   ([A gesture taken away](../design/host/runtime.md#a-gesture-taken-away))
-- **`SwipeDirection.swiped`** tells a swipe from a press and how far it moved:
+- **`ScreenDirection.swiped`** tells a swipe from a press and how far it moved:
   the way it moved most, far enough, where the view listens for that way.
   ([A swipe](../design/host/runtime.md#a-swipe))
 - **`DragAndDropOffer`** and **`DragOver`** are a drag between views: what a view
@@ -592,7 +592,7 @@ and nothing more.
 
 ## Environment and kept values
 
-- **`HostLocaleInfo(words:)`**, **`HostDeviceInfo`**,
+- **`HostUserLocale(words:)`**, **`HostDeviceInfo`**,
   **`HostConnectivityInfo`**, **`HostBatteryInfo`** and **`HostDisplayInfo`**
   (`Environment/`) turn what a host reads of its machine into what the core is
   told: the locale as a typed language tag, zone, calendar habits and preferred

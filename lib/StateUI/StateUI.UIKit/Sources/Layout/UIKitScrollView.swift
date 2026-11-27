@@ -20,7 +20,7 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
     /// Asks for the display's frames: the scroller moves, or has something to say.
     var onFramesWanted: (() -> Void)?
 
-    private(set) var axes = ScrollAxes.vertical
+    private(set) var axes = Orientations.vertical
 
     /// Where the scroller stands, as it last said.
     var offset: Point { scrollerOffset.standing }
@@ -81,7 +81,7 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
 
     /// The scroller's axes, padding, bars, and an offset the tree moved it to.
     func apply(
-        axes: ScrollAxes, padding: Insets, verticalBar: ScrollIndicatorVisibility,
+        axes: Orientations, padding: Insets, verticalBar: ScrollIndicatorVisibility,
         horizontalBar: ScrollIndicatorVisibility, offset: Point?
     ) {
         if axes != self.axes {
@@ -97,7 +97,7 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
         }
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?) -> Size {
         document.contentSize(width: width)
     }
 
@@ -108,7 +108,7 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
         let frame = CGRect(x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height)
         if scroller.frame != frame { scroller.frame = frame }
         let viewport = ScrollArithmetic.viewport(
-            LayoutSize(width: bounds.width, height: bounds.height), keeping: kept.clearance, axes: axes)
+            Size(width: bounds.width, height: bounds.height), keeping: kept.clearance, axes: axes)
         let size = document.documentSize(in: viewport)
         let documentSize = CGSize(width: size.width, height: size.height)
         if document.frame.size != documentSize { document.frame = CGRect(origin: .zero, size: documentSize) }

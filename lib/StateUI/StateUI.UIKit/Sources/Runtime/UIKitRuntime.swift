@@ -408,7 +408,7 @@ final class UIKitRuntime {
             guard let image = image(picture) else { return nil }
             guard let pixels = image.cgImage, image.size.height > 0 else { return image }
             let size = PictureArithmetic.glyph(
-                LayoutSize(width: image.size.width, height: image.size.height), height: height)
+                Size(width: image.size.width, height: image.size.height), height: height)
             let glyph = UIImage(
                 cgImage: pixels, scale: image.scale * image.size.height / size.height, orientation: image.imageOrientation)
                 .withRenderingMode(image.renderingMode)

@@ -107,7 +107,7 @@ system's dark or light theme is read with them, and the activity is made in
 the matching one: a change of theme makes Android create the activity again,
 and the new one takes the scene over, its controls drawn in the new theme.
 
-The application's own theme (`application.colorScheme`) is its night mode.
+The application's own theme (`application.theme`) is its night mode.
 From Android 12 the system holds it (`UiModeManager.setApplicationNightMode`)
 and makes every activity again in it. Before 12 the host holds it as the
 system would: an activity is made with its configuration's night overridden

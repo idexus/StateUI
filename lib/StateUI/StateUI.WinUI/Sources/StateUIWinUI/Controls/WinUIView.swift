@@ -47,7 +47,7 @@ class WinUIView {
     private var writtenRightToLeft = false
 
     /// What the view paints with brushes that follow its size, by what they paint.
-    private var paintsBySize: [Painted: (LayoutSize) -> Void] = [:]
+    private var paintsBySize: [Painted: (Size) -> Void] = [:]
 
     /// What a view paints with brushes that may follow its size, in the order they are painted again.
     enum Painted: Comparable {
@@ -96,7 +96,7 @@ class WinUIView {
         writtenTip = nil
         writeTransform()
         let frame = placedFrame
-        for what in paintsBySize.keys.sorted() { paintsBySize[what]?(LayoutSize(width: frame.width, height: frame.height)) }
+        for what in paintsBySize.keys.sorted() { paintsBySize[what]?(Size(width: frame.width, height: frame.height)) }
         invalidateMeasure()
         placingLayout?.invalidateArrange()
     }
@@ -256,10 +256,10 @@ class WinUIView {
     /// The sizes the view measured at each width since its content last changed: an arrangement asks them again,
     /// as WinUI measuring a control again inside one marks its layout for another pass.
     /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
-    private var measuredAt: [(width: Double?, size: LayoutSize)] = []
+    private var measuredAt: [(width: Double?, size: Size)] = []
 
     /// The view's size at `width`: inside an arrangement the one a measure made there, else WinUI's measure, kept.
-    func measured(width: Double?) -> LayoutSize {
+    func measured(width: Double?) -> Size {
         if Self.arranging > 0, let kept = measuredAt.last(where: { $0.width == width }) { return kept.size }
         let size = measure(width: width, height: nil)
         guard Self.arranging == 0 else { return size }
@@ -283,10 +283,10 @@ class WinUIView {
 
     /// The element's size for the room offered, in DIPs; nil offers any.
     /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
-    func measure(width: Double?, height: Double?) -> LayoutSize {
+    func measure(width: Double?, height: Double?) -> Size {
         var size = [0.0, 0.0]
         stateui_winui_measure(handle, width ?? .infinity, height ?? .infinity, &size)
-        return LayoutSize(width: size[0], height: size[1])
+        return Size(width: size[0], height: size[1])
     }
 
     /// Places the element at `place`, in DIPs of its parent: at once inside a pass, and between passes by asking
@@ -311,7 +311,7 @@ class WinUIView {
         }
         if resized, transform != .identity || placedDrawing != nil { writeTransform() }
         if resized {
-            for what in paintsBySize.keys.sorted() { paintsBySize[what]?(LayoutSize(width: place.width, height: place.height)) }
+            for what in paintsBySize.keys.sorted() { paintsBySize[what]?(Size(width: place.width, height: place.height)) }
         }
     }
 
@@ -319,10 +319,10 @@ class WinUIView {
     /// size of what they paint (`WinUIBrush.followsSize`). `paint` reads the view's control as it runs, never one it
     /// captured: a password swapped in lets the control before it go (`replaceNative`).
     /// Design: docs/design/platforms/winui/drawing.md#a-box-and-its-brush
-    func paint(_ what: Painted, followsSize: Bool, _ paint: @escaping (LayoutSize) -> Void) {
+    func paint(_ what: Painted, followsSize: Bool, _ paint: @escaping (Size) -> Void) {
         paintsBySize[what] = followsSize ? paint : nil
         let frame = placedFrame
-        paint(LayoutSize(width: frame.width, height: frame.height))
+        paint(Size(width: frame.width, height: frame.height))
     }
 
     /// Nothing of the view's own follows where its place travels.
@@ -330,7 +330,7 @@ class WinUIView {
 
     /// The size of new words the view holds back while its box grows to hold them (`PlacedView`), its former ones
     /// shown; nil shows its own and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? {
+    var heldWords: Size? {
         didSet { holdWords(heldWords != nil) }
     }
 
@@ -517,7 +517,7 @@ class WinUIView {
     /// host layer's rule.
     /// Design: docs/design/platforms/winui/input.md#taps
     func heardButtonPress(_ phase: GesturePhase, at point: Point, byFinger: Bool) {
-        let size = placed.map { LayoutSize(width: $0.width, height: $0.height) } ?? measure(width: nil, height: nil)
+        let size = placed.map { Size(width: $0.width, height: $0.height) } ?? measure(width: nil, height: nil)
         heard(.press(phase, at: point, size: size, byFinger: byFinger))
     }
 

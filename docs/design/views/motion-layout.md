@@ -83,7 +83,7 @@ turn - where the arithmetic run on parameters keeps every view on its path.
 
 A room not yet measured places nothing: each child stands in the whole room
 until the host says one, never placed by arithmetic over a room of
-nothing - and a hand over it moves nothing where the input gives no unit, as
+nothing - and a hand over it moves nothing where the gesture gives no unit, as
 no view is drawn to carry.
 
 A value read in the body is a change of the description, the layout built
@@ -130,7 +130,7 @@ A test's window with no toolkit measures every view nought.
 
 `measure(_:)` gives the layout a size: its closure is handed the room
 offered and the views (`LayoutMeasurementContext`) and the parameters as
-they stand, and answers a `LayoutSize` - a row as wide as its views side by
+they stand, and answers a `Size` - a row as wide as its views side by
 side, a column as tall as them stacked. Without it the layout takes the
 room it is given, and its size is its padding alone. A stated `width` or
 `height` bounds the answer as it bounds any view's; a side that is no
@@ -372,7 +372,7 @@ An axis the hand moves is moved alone: the arithmetic is handed the parameters
 as their channel shows them, each axis a hand holds where it holds it, a snap
 passed is named on that axis, and another axis traveling under the program
 goes on beside the hand. `Double` parameters have one axis, `\.self`, which
-`axis(range:keyframes:segments:periodic:)` and `Interaction.value(_:input:)`
+`axis(range:keyframes:segments:periodic:)` and `Interaction.value(_:gesture:)`
 name by themselves: an author writes the key path for parameters of several.
 
 The type is inferred from the parameters lent, `parameters: $orbit`, which stands in
@@ -384,31 +384,31 @@ Parameters lent that name no axes are said.
 
 A layout worked out of its room and its views alone is lent nothing:
 `MotionLayout(items) { … } placements: { context in … }`, its `measure`
-handed the room offered and the views. Its parameters' type is `NoParameters`,
+handed the room offered and the views. Its parameters' type is `NoLayoutParameters`,
 which the initializer fixes.
 
 ```text
   LayoutAxes         what a layout is placed by: `axes`, `init()` - the struct's constraint
   LayoutParameters   axes a state carries: `LayoutAxes` and `ChannelValue`; an application's type
-  NoParameters       no axis, and no `ChannelValue`: no state carries one, so a binding of it has
+  NoLayoutParameters       no axis, and no `ChannelValue`: no state carries one, so a binding of it has
                      no walked image and no channel by its type
 ```
 
 With no parameters lent the layout holds no binding, and everything that
 reaches a state is absent, not empty: its element ties nothing to
 `MotionLayoutContract.parameters`, its entry on the cycle follows its slot and
-what `following(_:)` names, the arithmetic is handed `NoParameters()`, and no
+what `following(_:)` names, the arithmetic is handed `NoLayoutParameters()`, and no
 one is told where parameters are going. The host reads a layout no numbers
 move (`MountedElement.programSamples` is nil) and asks its program where it
 stands - when its room changes, a view measures otherwise, or a followed state
-is written (`NoParametersLayoutTests`, `ProgramNoParametersTests`).
+is written (`NoLayoutParametersTests`, `ProgramNoLayoutParametersTests`).
 
 What belongs to real parameters is closed by the type, each a road
-`ContractRoadsTests` holds shut: `\.parameters` (`ParameterLayout` is the
+`ContractRoadsTests` holds shut: `\.parameters` (`ParameterizedLayout` is the
 layout's only `where Parameters: LayoutParameters`), an axis mapped, the
 two-argument `measure`, `onSettled`, which hands the parameters at rest, and
-`parameters:` handed a `NoParameters`. An axis by key path asks
-`LayoutParameters` too, so a number an application adds to `NoParameters`
+`parameters:` handed a `NoLayoutParameters`. An axis by key path asks
+`LayoutParameters` too, so a number an application adds to `NoLayoutParameters`
 maps nothing. A hand measured by the view in front
 (`unit: .frontItem`) stands where the layout moves its views by the value:
 an axis its program works on, of the state it is placed by. That is weighed
@@ -454,7 +454,7 @@ nothing, and is said.
   out where the axis is periodic. NO SNAPS is an axis of its own kind: it
   rests wherever the hand or its throw leaves it, inside its range, and is
   going where the hand holds it meanwhile.
-- ONE INPUT MAY MOVE SEVERAL AXES: each is a value of its own in the
+- ONE GESTURE MAY MOVE SEVERAL AXES: each is a value of its own in the
   element's program - its hold, its throw and a swipe's grip kept by its lane
   - so a hand moving two axes moves each by its own unit, and let go, each
   rests its own way. Two axes the hand moves one across and one down are a

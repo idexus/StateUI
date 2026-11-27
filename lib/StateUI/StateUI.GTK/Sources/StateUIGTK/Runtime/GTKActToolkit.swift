@@ -78,7 +78,7 @@ final class GTKActToolkit: ActToolkit {
     }
 
     /// Shows the application in `theme`: libadwaita's color scheme, the system's own for the system's.
-    func useColorScheme(_ theme: ColorScheme?) {
+    func useColorScheme(_ theme: Theme?) {
         let scheme: AdwColorScheme = switch theme {
         case .light?: ADW_COLOR_SCHEME_FORCE_LIGHT
         case .dark?: ADW_COLOR_SCHEME_FORCE_DARK
@@ -158,7 +158,7 @@ final class GTKActToolkit: ActToolkit {
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
+                anchor: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
             core.reply(call, [])
         } catch {
             core.fail(call, error.reason, log: log)

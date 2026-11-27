@@ -58,7 +58,7 @@ final class HeldStateTests: XCTestCase {
     /// LIFTED: Dragging as the drag takes the card, larger while held, nothing told for the moves, Normal let go.
     func testACardLiftedIsDraggingWhileHeldAndNormalLetGo() throws {
         let card = Card()
-        bench.mounted(page(card, .drag(.both)))
+        bench.mounted(page(card, .drag(.all)))
         let view = try XCTUnwrap(bench.element(.rectangle))
 
         taken(view)
@@ -75,7 +75,7 @@ final class HeldStateTests: XCTestCase {
     /// TAKEN AWAY: the platform taking the hand ends Dragging once.
     func testACardTakenAwayFromTheHandIsNormalAgain() throws {
         let card = Card()
-        bench.mounted(page(card, .drag(.both)))
+        bench.mounted(page(card, .drag(.all)))
         let view = try XCTUnwrap(bench.element(.rectangle))
 
         taken(view)
@@ -98,7 +98,7 @@ final class HeldStateTests: XCTestCase {
     /// ITS DRAG GONE WHILE HELD: the card is Normal at once, and its lift tells nothing more.
     func testACardWhoseDragGoesWhileHeldIsNormal() throws {
         let card = Card()
-        bench.mounted(page(card, .drag(.both)))
+        bench.mounted(page(card, .drag(.all)))
         let view = try XCTUnwrap(bench.element(.rectangle))
 
         taken(view)
@@ -116,7 +116,7 @@ final class HeldStateTests: XCTestCase {
     func testACardWhoseDragGoesWhileHeldIsToldItIsLetGo() throws {
         let card = Card()
         card.hearsHeld = true
-        bench.mounted(page(card, .drag(.both)))
+        bench.mounted(page(card, .drag(.all)))
         let view = try XCTUnwrap(bench.element(.rectangle))
 
         taken(view)
@@ -135,7 +135,7 @@ final class HeldStateTests: XCTestCase {
     func testACardDisabledWhileHeldIsLetGoAtTheHandsNextStep() throws {
         let card = Card()
         card.hearsHeld = true
-        bench.mounted(page(card, .drag(.both)))
+        bench.mounted(page(card, .drag(.all)))
         let view = try XCTUnwrap(bench.element(.rectangle))
 
         taken(view)
@@ -160,7 +160,7 @@ final class HeldStateTests: XCTestCase {
     func testDraggingDeclaredWhileTheHandHoldsTheCardHolds() throws {
         let card = Card()
         card.declares = false
-        bench.mounted(page(card, .drag(.both)))
+        bench.mounted(page(card, .drag(.all)))
         let view = try XCTUnwrap(bench.element(.rectangle))
 
         taken(view)
@@ -175,7 +175,7 @@ final class HeldStateTests: XCTestCase {
     func testDraggingDeclaredAgainAfterAnUnheardLiftDoesNotHold() throws {
         let card = Card()
         card.keepsNormal = true
-        bench.mounted(page(card, .drag(.both)))
+        bench.mounted(page(card, .drag(.all)))
         let view = try XCTUnwrap(bench.element(.rectangle))
 
         taken(view)
@@ -195,7 +195,7 @@ final class HeldStateTests: XCTestCase {
     /// the drag takes it.
     func testACardTakenByALongPressIsDraggingOnlyOnceTaken() throws {
         let card = Card()
-        bench.mounted(page(card, .drag(.both, begins: .longPress)))
+        bench.mounted(page(card, .drag(.all, begins: .longPress)))
         let view = try XCTUnwrap(bench.element(.rectangle))
 
         hand(.began, point: Point(x: 10, y: 10), on: view)

@@ -148,6 +148,6 @@ enum LibraryLanguage: LanguageTag, CaseIterable {
 }
 
 /// StateUI's own languages, and the one it falls back to.
-enum LibraryCatalog: LocalizationCatalog {
+enum LibraryCatalog: LanguageCatalog {
     static let defaultLanguage = LibraryLanguage.english
 }

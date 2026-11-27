@@ -19,7 +19,7 @@ struct LayoutProgramRequest: Equatable {
         var revision: UInt64
         var samples: [Double]
         var from: [Double]
-        var room: LayoutSize
+        var room: Size
         var targets: [Int: HostPlacement]
     }
 
@@ -37,7 +37,7 @@ struct LayoutProgramRequest: Equatable {
     /// the parameters stand. Nil for a program that answers at no parameters.
     @MainActor
     mutating func ask(
-        _ program: HostLayoutProgram, at samples: [Double], from: [Double], in room: LayoutSize
+        _ program: HostLayoutProgram, at samples: [Double], from: [Double], in room: Size
     ) -> HostLayoutAnswer? {
         guard let place = program.place else { return nil }
 

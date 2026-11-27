@@ -9,7 +9,7 @@ import XCTest
 /// a tap where the press lets go over it, none where it lets go away or a long press takes it.
 @MainActor
 final class ButtonPressHearingTests: XCTestCase {
-    private let size = LayoutSize(width: 100, height: 40)
+    private let size = Size(width: 100, height: 40)
 
     func testAPressLetGoOverTheViewTapsAndLightsItWhileOver() throws {
         let (runtime, row) = try running()

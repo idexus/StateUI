@@ -357,7 +357,7 @@ final class AppKitMotionTests: XCTestCase {
         content.properties[VisualElementContract.width.token] = .number(100)
         content.properties[VisualElementContract.height.token] = .number(500)
         var initial = HostPatch(id: .named("scroll"), type: .scrollView)
-        initial.properties[.axes] = .enumeration(ScrollAxes.vertical.rawValue)
+        initial.properties[.axes] = .enumeration(Orientations.vertical.rawValue)
         initial.properties[.scrollOffset] = .numbers([0, 0])
         initial.properties[.opacity] = .number(0)
         initial.children = .arranged([content])

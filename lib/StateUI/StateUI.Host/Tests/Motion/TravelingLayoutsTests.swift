@@ -58,9 +58,9 @@ final class TravelingLayoutsTests: XCTestCase {
         let button = Placed()
         let caption = Placed()
         let wrapped = Placed()
-        let words: [UInt64: LayoutSize] = [
-            1: LayoutSize(width: 60, height: 28), 2: LayoutSize(width: 100, height: 21),
-            3: LayoutSize(width: 300, height: 21),
+        let words: [UInt64: Size] = [
+            1: Size(width: 60, height: 28), 2: Size(width: 100, height: 21),
+            3: Size(width: 300, height: 21),
         ]
         layout.arrange([
             (button, 1, Rect(x: 0, y: 0, width: 371, height: 28)),
@@ -92,9 +92,9 @@ final class TravelingLayoutsTests: XCTestCase {
         let fitted = Placed()
         let filling = Placed()
         let shrunk = Placed()
-        var words: [UInt64: LayoutSize] = [
-            1: LayoutSize(width: 60, height: 28), 2: LayoutSize(width: 60, height: 28),
-            3: LayoutSize(width: 60, height: 28),
+        var words: [UInt64: Size] = [
+            1: Size(width: 60, height: 28), 2: Size(width: 60, height: 28),
+            3: Size(width: 60, height: 28),
         ]
         func arrange(_ widths: [Double]) {
             layout.arrange(
@@ -106,17 +106,17 @@ final class TravelingLayoutsTests: XCTestCase {
         arrange([60, 60, 60])
 
         words = [
-            1: LayoutSize(width: 100, height: 28), 2: LayoutSize(width: 100, height: 28),
-            3: LayoutSize(width: 40, height: 28),
+            1: Size(width: 100, height: 28), 2: Size(width: 100, height: 28),
+            3: Size(width: 40, height: 28),
         ]
         arrange([100, 160, 40])
-        XCTAssertEqual(fitted.heldWords, LayoutSize(width: 100, height: 28), "former words, measured as the new ones")
+        XCTAssertEqual(fitted.heldWords, Size(width: 100, height: 28), "former words, measured as the new ones")
         XCTAssertEqual(fitted.placedFrame.width, 60, "its box starts where it stood")
         XCTAssertNil(shrunk.heldWords, "words that shrink show at once")
 
         layout.frame(at: 100)
         XCTAssertEqual(fitted.placedFrame.width, 80, accuracy: 1e-9, "its box grows with the former words")
-        XCTAssertEqual(fitted.heldWords, LayoutSize(width: 100, height: 28))
+        XCTAssertEqual(fitted.heldWords, Size(width: 100, height: 28))
         XCTAssertNil(filling.heldWords, "a box at 110 holds words of 100: the new ones show on the way")
 
         layout.frame(at: 200)
@@ -367,7 +367,7 @@ final class TravelingLayoutsTests: XCTestCase {
 @MainActor
 private final class Placed: PlacedView {
     var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
-    var heldWords: LayoutSize?
+    var heldWords: Size?
 
     /// Where its place travels, as it was last told.
     private(set) var bound: Rect?
@@ -408,7 +408,7 @@ private final class HandWoundLayout {
         patched: Bool = true,
         heights: [UInt64: Double] = [:],
         measured: Set<UInt64> = [],
-        words: [UInt64: LayoutSize] = [:],
+        words: [UInt64: Size] = [:],
         boxed: Set<UInt64> = [],
         bodies: [UInt64: LayoutBody] = [:]
     ) {

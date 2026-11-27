@@ -65,7 +65,7 @@ extension MountedElement {
     /// else - laid out before its program was asked in the display's frame, or holding a child a patch gave it since -
     /// its program asked now, so that every child's first place is the program's. Nil where it runs no program.
     /// Design: docs/design/host/layout.md#placed-from-the-first-pass
-    public var placementInRoom: @MainActor (_ room: LayoutSize) -> HostPlacements? {
+    public var placementInRoom: @MainActor (_ room: Size) -> HostPlacements? {
         { [weak self] room in
             guard let self else { return nil }
             guard lifecycle == .active, let program = layoutProgram, let tree, room.width > 0, room.height > 0,
@@ -96,6 +96,6 @@ extension MountedElement {
 
         let from = programSetOut(at: samples, axes: program.axes)
         return programRequest.ask(
-            program, at: samples, from: from, in: LayoutSize(width: room.width, height: room.height))
+            program, at: samples, from: from, in: Size(width: room.width, height: room.height))
     }
 }
