@@ -117,6 +117,24 @@ final class EngineMotionTests: XCTestCase {
         _ = renders
     }
 
+    /// A STOP AFTER A PUT IN ONE TURN STOPS NOTHING: the state stands where it was put, and the put is answered with
+    /// the frame that shows it there.
+    func testAStopAfterAPutInOneTurnStopsNothing() throws {
+        let handle = Handle()
+        let renders = Renders()
+        renders.render(stack([Dot(handle: handle).node], id: "root"))
+        let channel = try XCTUnwrap(handle.offset?.motionChannel)
+        cycle(at: 0)
+
+        let put = try channel.move(to: 10, .none)
+        try channel.stop()
+        XCTAssertNil(put.outcome, "the stop took the put back")
+
+        for finished in cycle(at: 16) { HostBoundary.complete(finished.completion, as: finished.outcome) }
+        XCTAssertEqual(put.outcome, .reached(.immediate(.motionDisabled)))
+        _ = renders
+    }
+
     /// A FINISHED MOVEMENT TAKES NO UPDATE IN ITS FRAME: what is answered reached is what the frame shows.
     func testAFinishedMovementTakesNoUpdateInItsFrame() throws {
         let handle = Handle()

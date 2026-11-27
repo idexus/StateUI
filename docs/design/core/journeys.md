@@ -501,7 +501,7 @@ kept is let go: the value stands at a color between two, which no pair names.
 A state with no channel is unaffected.
 
 A state an engine animates is one movement, the engine's: a number of it that
-moves stops it whole. The value the engine showed is the state's first, so one
+moves stops it whole, and one at rest - as a put leaves it - stops nothing. The value the engine showed is the state's first, so one
 it refuses throws as above; taken, the waiters hear `.stopped`, the state is
 put where it stood - value, destination and speed still - and the engine idles
 until the state is written again, as after a `.none` move
