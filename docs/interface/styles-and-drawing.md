@@ -346,7 +346,9 @@ Switch($isOn)
     .controlState(.on) { $0.background(.green) }
 ```
 
-Normal's values show only while no other state the control declares holds.
+Normal's values show only while no other state written for the control
+holds - with `.controlState` or in its style, values or none. A state only
+a listener names is heard and never changes the look.
 
 A state may set a property a binding carries. While it holds, the control
 shows the state's value and the binding goes on beneath it: a button scaled by

@@ -490,6 +490,44 @@ final class ControlStateTests: XCTestCase {
         XCTAssertEqual(heard, [], "Disabled stood throughout: no word")
     }
 
+    /// A STATE ONLY A LISTENER NAMES IS HEARD, NEVER SHOWN: whatever the user does, a control with the listener shows
+    /// what it shows without it - Normal's values while no state with values holds, Hovered's under a Pressed only
+    /// heard - and a state written with no values ends Normal's alike with the listener or without.
+    func testAStateOnlyAListenerNamesIsHeardNeverShown() throws {
+        let doing: [Event] = [.pointerEntered, .pressed, .released, .pointerExited, .pressed, .released]
+
+        /// What `control` shows before the user does anything and after each step, its handlers as first rendered.
+        func looks(_ control: Node) throws -> [[Prop: HostValue]] {
+            let renders = Renders()
+            let first = try XCTUnwrap(render(renders, control))
+            var shown = first.props
+            var seen = [shown]
+            for event in doing {
+                if let id = first.events?[event] {
+                    Renderer.shared.clearInvalidation()
+                    XCTAssertTrue(renders.fire(id))
+                    let next = renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
+                    for name in next?.cleared ?? [] { shown[name] = nil }
+                    shown.merge(next?.props ?? [:]) { _, new in new }
+                }
+                seen.append(shown)
+            }
+            return seen
+        }
+
+        var heard: [String] = []
+        let plain = Button("Save").controlState(.normal) { $0.opacity(0.9) }.controlState(.hovered) { $0.opacity(0.8) }
+        XCTAssertEqual(
+            try looks(plain.onControlStateChanged([.pressed]) { heard.append($0.name) }.id("c").node),
+            try looks(plain.id("c").node))
+        XCTAssertEqual(heard, ["Pressed", "Pressed"], "Pressed heard")
+
+        let quiet = Button("Save").controlState(.normal) { $0.opacity(0.9) }.controlState(.pressed) { $0 }
+        let bare = try looks(quiet.id("c").node)
+        XCTAssertEqual(try looks(quiet.onControlStateChanged([.pressed]) { _ in }.id("c").node), bare)
+        XCTAssertEqual(bare[2]["opacity"], nil, "a Pressed with no values ends Normal's")
+    }
+
     /// LET GO UNDER THE POINTER, A PRESSED BUTTON IS BACK IN HOVERED, and is heard so.
     func testAPressLetGoUnderThePointerIsHoveredAgain() throws {
         var heard: [String] = []

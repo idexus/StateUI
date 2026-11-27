@@ -120,7 +120,7 @@ it, a movement under way is neither cut nor detached, and `stop()` takes the
 channel's value into the model. The core names the covered properties with
 the ties (`HostDrivenUpdate`: `.replace` with the ties, `.cover` where they
 stand) - the setters laid over properties a binding carries as a journey,
-Normal's where no other state holds: what is laid and what is covered come
+Normal's where no other state written with values holds: what is laid and what is covered come
 from one list (`ControlStateRules.laid`), so a setter never shows without
 covering its tie. The update is boxed: a patch is copied on every level of a tree
 being mounted, and a field of its own would cost each level its bytes
@@ -172,7 +172,9 @@ tells it now, so a state declared again holds from its next telling.
 What the control shows lays the values of every state that holds over its
 own, the first in that order winning a value two set: a disabled switch that
 is on shows Disabled's values and On's where Disabled sets none. Normal's
-values show only where no other state holds. Leaving a state is its values
+values show only where no other state written with `.controlState` or a style
+holds - one with no values included; a state only a listener names is heard,
+never shown (`ControlStateRules.laid`). Leaving a state is its values
 stopping: the control's own come back, and a value only the state set is
 cleared to the platform's. The values are ordinary
 properties, so they cross under the control's motion: `.motionLaw(.none)`
