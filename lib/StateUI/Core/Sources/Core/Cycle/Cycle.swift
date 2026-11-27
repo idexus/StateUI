@@ -286,7 +286,10 @@ final class CycleBoard {
                 for crossing in storage.sealed {
                     answered.append((number, crossing.mask, storage.crossing(of: crossing.bytes)))
                 }
-                if storage.dirty != 0 { answered.append((number, storage.dirty, storage.crossing())) }
+                if storage.dirty != 0 {
+                    storage.settleLaw()
+                    answered.append((number, storage.dirty, storage.crossing()))
+                }
             }
 
             storage.sealed = []

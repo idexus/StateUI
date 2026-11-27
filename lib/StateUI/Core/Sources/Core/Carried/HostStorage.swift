@@ -98,6 +98,10 @@ final class HostStorage: NamedState {
     /// Design: docs/design/core/journeys.md#a-law-for-a-binding
     var restingLaw: ((_ lane: Int) -> MotionLaw?)?
 
+    /// The law the lanes a write sent travel under as they cross - the state's, set as the image is made.
+    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    var settledLaw: ((_ lanes: [Int]) -> MotionLaw)?
+
     /// What runs after the host wrote this value, handed the lanes it wrote.
     var told: ((UInt64, WriteOrigin) -> Void)?
 
@@ -210,6 +214,24 @@ final class HostStorage: NamedState {
         guard door == .property, let at = StateLaw.within(.property, lanes: published.count / 8) else { return false }
 
         return StateImage.lane(at, of: published) == StateLaw.custom
+    }
+
+    /// Lays on what a write sent, as it crosses, the law settled now: a law changed after the write and before its
+    /// crossing is the one it travels under; a command's crossing is sealed with its own.
+    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    func settleLaw() {
+        guard door == .property, let width = journeyWidth, let at = StateLaw.within(.property, lanes: image.count / 8)
+        else { return }
+
+        let sent = (0..<width).filter { dirty & Self.bit(of: width + $0) != 0 }
+        guard !sent.isEmpty, let law = settledLaw?(sent) else { return }
+
+        var bytes = image
+        StateImage.lay(StateLaw.lanes(of: law), at: at, into: &bytes)
+        guard bytes != image else { return }
+
+        (image, published) = (bytes, bytes)
+        dirty |= (at..<(at + StateLaw.lanes)).reduce(0) { $0 | Self.bit(of: $1) }
     }
 
     /// The published bytes as the host must read them: an inherited law resolved, and

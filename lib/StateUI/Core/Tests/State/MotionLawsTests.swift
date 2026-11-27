@@ -251,6 +251,43 @@ final class MotionLawsTests: XCTestCase {
         XCTAssertEqual(heard.count, 1, "\(heard)")
     }
 
+    /// A WRITE WAITING TO CROSS TAKES THE LAW SETTLED AS IT CROSSES: written, its law changed in the render before the
+    /// cycle, it reaches the host under the new one - a command alone keeps its own.
+    func testAWriteWaitingToCrossTakesTheLawSettledAsItCrosses() throws {
+        let fade = State(wrappedValue: 1.0)
+        func page(_ law: MotionLaw) -> Node {
+            stack([Rectangle().opacity(fade.projectedValue).motionLaw(law, for: fade.projectedValue).node], id: "page")
+        }
+        renders.render(page(.eased(.milliseconds(320))))
+        _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
+
+        fade.wrappedValue = 0
+        renders.render(page(.none))
+        _ = Renderer.shared.hostCycle(now: 16, reducesMotion: false)
+
+        let image = try XCTUnwrap(fade.projectedValue.storage.image)
+        let (_, handed) = try XCTUnwrap(HostAnimatorReport.standing(Renderer.shared.number(for: image)))
+        XCTAssertEqual(handed.destination, [0])
+        XCTAssertEqual(handed.motion, MotionLaw.none, "it crossed under the law settled as it crossed")
+    }
+
+    /// A STATE FIRST SHOWN UNDER DIFFERENT LAWS FOR ITS AXES IS WRITTEN BY NOBODY: its first image says nothing of
+    /// a write.
+    func testAStateFirstShownUnderLawsForItsAxesSaysNoWrite() {
+        let pair = State(wrappedValue: Pair())
+        func page(shown: Bool) -> Node {
+            let laws = VStack {}.motionLaw(slow, for: pair.projectedValue.a).motionLaw(quick, for: pair.projectedValue.b)
+            let layout = MotionLayout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            return stack(shown ? [laws.node, layout.node] : [laws.node], id: "page")
+        }
+        renders.render(page(shown: false))
+        let said = Said.shared.everySaid.count
+
+        renders.render(page(shown: true))
+
+        XCTAssertEqual(Said.shared.everySaid.dropFirst(said).filter { $0.contains("One write") }, [])
+    }
+
     /// A layout on `orbit`, which carries it, dressed by `declaring`.
     private func table(_ orbit: State<Orbit>, _ declaring: (VStack) -> VStack) -> Node {
         let layout = MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in

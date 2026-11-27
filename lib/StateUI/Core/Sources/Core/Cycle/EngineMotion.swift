@@ -231,7 +231,7 @@ extension State.Storage where Value: Walked {
             lanes.value = value
             lanes.velocity = shown.velocity
         }
-        lanes.motion = travelling().law
+        lanes.motion = settled(Array(0..<max(Value.lanes, 1)))
         lay([.value, .velocity, .motion], of: lanes, forcing: id == nil ? 0 : JourneyLanes<Value>.mask(of: .value))
         askForRender()
     }

@@ -28,6 +28,14 @@ extension State.Storage where Value: Walked {
         return (laws.first ?? .inherited, landing)
     }
 
+    /// The law `lanes` travel under as they cross now - the first any of them goes by; said nothing of, a write
+    /// having said what its lanes disagree on. An engine's state takes the engine's.
+    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    func settled(_ lanes: [Int]) -> MotionLaw {
+        guard !engineAnimates else { return .custom }
+        return lanes.lazy.compactMap { self.law(on: $0) }.first ?? .inherited
+    }
+
     /// The law the number on `lane` comes to rest under where nothing names one - a hand let go still, a wheel's
     /// notch: what views declare for it, `.none` where they disagree, else the application's; nil where an engine
     /// animates the state.

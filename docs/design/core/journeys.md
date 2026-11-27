@@ -299,9 +299,10 @@ element declares or lets go: two places that switch together - a setting both
 read - pass through no disagreement. A declaration whose state is gone weighs
 nothing and is forgotten: the identity it was keyed by may come to be another
 state's, and a tree no walk let go keeps its declarations. A law settled is
-laid on nothing: the next
-destination written travels under it, and a command sent in the turn the law
-changes keeps its own, its crossing closed with it (`Board.seal`). What moves
+laid on nothing at once: a write crosses under the law settled as it crosses
+(`HostStorage.settleLaw`, as the host reads it) - one written before a render
+that changed its law travels under the new one - and a command sent in the
+turn the law changes keeps its own, its crossing closed with it (`Board.seal`). What moves
 with no law handed to it - a hand let go still, a wheel's notch, a hand taken
 away - asks the core for the law of the number it moves
 (`HostBoundary.restingLaw`, through the host's `CoreLink`): the one views

@@ -473,7 +473,7 @@ extension State.Storage where Value: Walked {
             // The value's own image, where one stands, stays the value's: the journey has an image of its own.
             let beside = image
             let initial = beside.map { Self.lifted(from: $0) } ?? settled()
-            let start = JourneyLanes(initial, motion: travelling().law)
+            let start = JourneyLanes(initial, motion: settled(Array(0..<max(Value.lanes, 1))))
 
             themed = Self.wearsTheTheme(initial) ? initial : nil
             saysWhatItsLanesLose(initial)
@@ -549,6 +549,7 @@ extension State.Storage where Value: Walked {
                 Self.lay([.value, .velocity], of: journey, on: made)
             }
             made.restingLaw = { [weak self] lane in self?.restingLaw(lane: lane) }
+            made.settledLaw = { [weak self] lanes in self?.settled(lanes) ?? .inherited }
             hostSnap = { [weak self] landed in
                 var journey = Self.journey(on: made)
 
