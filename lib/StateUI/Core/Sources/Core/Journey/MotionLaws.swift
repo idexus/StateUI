@@ -135,6 +135,8 @@ final class MotionLaws {
         }
         touched = []
 
+        // An animator's disagreement is said once, on its whole state, whose words name every place.
+        var saidWhole: Set<ObjectIdentifier> = []
         for key in changed {
             let law = weighed(key)
             let before = settled[key] ?? .none
@@ -146,7 +148,8 @@ final class MotionLaws {
             }
             guard law == .conflict, before != .conflict else { continue }
 
-            complain(disagreement(on: key))
+            if key.part == nil, isAnimated(key) { saidWhole.insert(key.state) }
+            if key.part == nil || !saidWhole.contains(key.state) { complain(disagreement(on: key)) }
             storage?.lawsDisagree(on: key.part)
         }
 
@@ -214,9 +217,14 @@ final class MotionLaws {
 
     /// The disagreement on `key`, naming every place that declares for it and for its whole state - and, where an
     /// engine animates the state, for any part of it.
+    /// Whether an animator is declared for the whole state `key` belongs to.
+    private func isAnimated(_ key: Key) -> Bool {
+        declared[Key(state: key.state, part: nil)]?.values.joined().contains(where: \.isAnimator) == true
+    }
+
     private func disagreement(on key: Key) -> String {
         let whole = Key(state: key.state, part: nil)
-        let animated = declared[whole]?.values.joined().contains(where: \.isAnimator) == true
+        let animated = isAnimated(key)
         let keys = key.part != nil ? [key, whole] : animated ? declared.keys.filter { $0.state == key.state } : [key]
         let places = declaring.values
             .filter { place in place.laws.contains { keys.contains($0.key) } }

@@ -226,12 +226,29 @@ final class MotionLawsTests: XCTestCase {
         laws.declare([stale], by: ObjectIdentifier(Said.shared), at: "a tree set aside")
         gone = nil
 
+        let said = Said.shared.everySaid.count
         laws.declare([standing.projectedValue.law(quick)], by: ObjectIdentifier(laws), at: "the view that stands")
         laws.settle()
 
         XCTAssertEqual(laws.declared(for: reused.state, part: nil), .one(quick))
-        XCTAssertFalse(Said.shared.said("different motions"), "a state that is gone disagreed")
+        XCTAssertEqual(Said.shared.everySaid.dropFirst(said).filter { $0.contains("different motions") }, [],
+                       "a state that is gone disagreed")
         _ = gone
+    }
+
+    /// AN ANIMATOR BESIDE A LAW FOR A PART IS ONE DISAGREEMENT, said once - on the whole state, naming every place.
+    func testAnAnimatorBesideALawForAPartIsSaidOnce() {
+        let pair = State(wrappedValue: Pair())
+        let said = Said.shared.everySaid.count
+        renders.render(stack([
+            MotionLayout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+                .engine(animating: pair.projectedValue) { _, _ in .wait }
+                .motionLaw(slow, for: pair.projectedValue.a)
+                .node,
+        ], id: "page"))
+
+        let heard = Said.shared.everySaid.dropFirst(said).filter { $0.contains("disagree") }
+        XCTAssertEqual(heard.count, 1, "\(heard)")
     }
 
     /// A layout on `orbit`, which carries it, dressed by `declaring`.
