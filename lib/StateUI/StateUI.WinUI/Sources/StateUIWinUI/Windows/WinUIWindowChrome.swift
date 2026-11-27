@@ -22,9 +22,9 @@ struct WinUIWindowChrome {
     var trailing: [[WinUIToolbarAction]] = []
     /// The groups behind "more", each a section of its menu.
     var overflow: [[WinUIToolbarAction]] = []
-    var background: HostValue?
+    var background: MemberValue?
     var material = HostMaterial(nil)
-    var foreground: HostValue?
+    var foreground: MemberValue?
     var menuBar = WinUIMenu()
     var sheet: (back: () -> Void, dismiss: () -> Void)?
     var escape: (() -> Bool)?

@@ -5,10 +5,10 @@
 
 extension HostActCall {
     /// The address a window's act opens with where it names no window: the window the user is in.
-    static let usersWindow: [HostValue] = [Name("").propValue, Name("").propValue]
+    static let usersWindow: [MemberValue] = [Name("").memberValue, Name("").memberValue]
 
     /// The address of window `key` of scene `scene`, as a window's act opens with it.
-    static func window(_ key: String, of scene: String) -> [HostValue] {
-        [Name(scene).propValue, Name(key).propValue]
+    static func window(_ key: String, of scene: String) -> [MemberValue] {
+        [Name(scene).memberValue, Name(key).memberValue]
     }
 }

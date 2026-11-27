@@ -45,7 +45,7 @@ extension ModifiableElement {
     }
 
     /// The view hearing `event` through `handler` while it stands.
-    private func hearing(_ event: Event, _ handler: GatedValueHandler<[PropValue]>) -> Modified {
+    private func hearing(_ event: EventKey, _ handler: GatedValueHandler<[MemberValue]>) -> Modified {
         modified { $0.hostEvents.append(HostEventDeclaration(event: event, handler: handler)) }
     }
 }

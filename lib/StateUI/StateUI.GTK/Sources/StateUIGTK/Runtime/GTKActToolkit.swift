@@ -92,7 +92,7 @@ final class GTKActToolkit: ActToolkit {
     /// again.
     func useAccentColor(_ accent: Color?) -> Bool {
         guard !GTKEnvironment.userChoosesAccent else { return false }
-        GTKStyleSheet.accent(accent.flatMap { GTKBrush.rgba($0.propValue) }, variables: GTKEnvironment.offersAccent)
+        GTKStyleSheet.accent(accent.flatMap { GTKBrush.rgba($0.memberValue) }, variables: GTKEnvironment.offersAccent)
         CoreLink().setAccentColor(GTKEnvironment.accent)
         return true
     }
@@ -158,7 +158,7 @@ final class GTKActToolkit: ActToolkit {
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(propValue:)) ?? .nearest)
+                anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
             core.reply(call, [])
         } catch {
             core.fail(call, error.reason, log: log)

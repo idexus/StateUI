@@ -65,8 +65,8 @@ extension GTKRegistrations {
 
     private static func paint<Realized: ElementContract>(_ view: GTKShapeView, _ values: ElementValues<Realized>) {
         view.paint(
-            fill: GTKBrush(HostMaterial(values[FilledShapeContract.fill]?.propValue).painted),
-            stroke: GTKBrush(values[ShapeContract.stroke]?.propValue),
+            fill: GTKBrush(HostMaterial(values[FilledShapeContract.fill]?.memberValue).painted),
+            stroke: GTKBrush(values[ShapeContract.stroke]?.memberValue),
             width: values[ShapeContract.lineWidth] ?? 1,
             dashes: values[ShapeContract.dash] ?? [],
             dashOffset: values[ShapeContract.dashPhase] ?? 0,
@@ -84,7 +84,7 @@ extension GTKRegistrations {
 
     /// The shape's transform, as the six numbers of its matrix; nil for none, or numbers that are not six and finite.
     private static func moved<Realized: ElementContract>(_ values: ElementValues<Realized>) -> [Double]? {
-        let transform = values[ShapeContract.geometryTransform]?.propValue.values?.compactMap(\.number)
+        let transform = values[ShapeContract.geometryTransform]?.memberValue.values?.compactMap(\.number)
         return transform.flatMap { $0.count == 6 && $0.allSatisfy(\.isFinite) ? $0 : nil }
     }
 

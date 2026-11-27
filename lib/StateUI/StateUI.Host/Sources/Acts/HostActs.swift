@@ -36,17 +36,17 @@
 
     /// The answer to `currentTime`: the local day - its year, month and day - and the hour, the minute, the second
     /// and the millisecond of the local time.
-    public static func currentTime(_ now: LocalTime) -> [HostValue] {
-        [[now.year, now.month, now.day, now.hour, now.minute, now.second, now.millisecond].map(Double.init).propValue]
+    public static func currentTime(_ now: LocalTime) -> [MemberValue] {
+        [[now.year, now.month, now.day, now.hour, now.minute, now.second, now.millisecond].map(Double.init).memberValue]
     }
 
     /// What `utcOffset` asks of: a zone by its name - nil for the local one - on a day - nil for now.
     public static func utcOffsetQuestion(_ call: HostActCall) -> (zone: String?, day: CalendarDate?) {
-        (call.arguments.value(0)?.string, call.arguments.value(1).flatMap { CalendarDate(propValue: $0) })
+        (call.arguments.value(0)?.string, call.arguments.value(1).flatMap { CalendarDate(memberValue: $0) })
     }
 
     /// The answer to `utcOffset`: how far the zone is from UTC, in minutes.
-    public static func utcOffset(minutes: Int) -> [HostValue] {
+    public static func utcOffset(minutes: Int) -> [MemberValue] {
         [.number(Double(minutes))]
     }
 

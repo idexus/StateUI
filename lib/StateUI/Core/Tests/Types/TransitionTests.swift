@@ -44,18 +44,18 @@ final class TransitionTests: XCTestCase {
     func testATransitionCrossesAsItsNumbers() throws {
         let transition = Transition(
             enter: .opacity.combined(with: .translation(y: 12)), exit: .scale(0.8).combined(with: .outside(.up)))
-        XCTAssertEqual(transition.propValue, .numbers([0, 0, 12, 1, 0, 1, 0, 0, 0.8, 4, 0]))
+        XCTAssertEqual(transition.memberValue, .numbers([0, 0, 12, 1, 0, 1, 0, 0, 0.8, 4, 0]))
 
-        let back = try XCTUnwrap(Transition(propValue: transition.propValue))
+        let back = try XCTUnwrap(Transition(memberValue: transition.memberValue))
         XCTAssertEqual(back.host.enter, transition.host.enter)
         XCTAssertEqual(back.host.exit, transition.host.exit)
         XCTAssertFalse(back.host.entersInitially)
 
-        let initially = try XCTUnwrap(Transition(propValue: transition.initialAppearance(true).propValue))
+        let initially = try XCTUnwrap(Transition(memberValue: transition.initialAppearance(true).memberValue))
         XCTAssertTrue(initially.host.entersInitially)
         XCTAssertEqual(Transition.symmetric(.opacity).enter, Transition.symmetric(.opacity).exit)
-        XCTAssertNil(Transition(propValue: .numbers([0, 0, 12])), "another run of numbers is none")
-        XCTAssertNil(Transition(propValue: .numbers(Array(repeating: .nan, count: 11))))
+        XCTAssertNil(Transition(memberValue: .numbers([0, 0, 12])), "another run of numbers is none")
+        XCTAssertNil(Transition(memberValue: .numbers(Array(repeating: .nan, count: 11))))
     }
 
     /// AN EFFECT OUT OF THE ROOM MOVES THE WHOLE VIEW PAST THE ROOM'S EDGE THAT WAY: by its far edge to the left
@@ -85,7 +85,7 @@ final class TransitionTests: XCTestCase {
 
         let comes = try XCTUnwrap(patch.subtree.first { $0.id == .named("comes") })
         let stands = try XCTUnwrap(patch.subtree.first { $0.id == .named("stands") })
-        XCTAssertEqual(comes.properties[.transition].flatMap(Transition.init(propValue:))?.host.enter, transition.host.enter)
+        XCTAssertEqual(comes.properties[.transition].flatMap(Transition.init(memberValue:))?.host.enter, transition.host.enter)
         XCTAssertNil(stands.properties[.transition])
     }
 }

@@ -34,12 +34,12 @@ public struct Name: Hashable, Sendable, ExpressibleByStringLiteral, CustomString
     public var description: String { text }
 
     /// The name, as a name.
-    public var propValue: PropValue { .name(text) }
+    public var memberValue: MemberValue { .name(text) }
 
     /// The name back - nil for any other kind, text included.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .name(let text) = propValue else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .name(let text) = memberValue else { return nil }
 
         self.text = text
     }

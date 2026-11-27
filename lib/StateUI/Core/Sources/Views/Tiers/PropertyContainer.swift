@@ -26,7 +26,7 @@ public protocol PropertyContainer {
 extension PropertyContainer {
     /// Sets a property by its token - what the typed `setValue` is written
     /// over, and every modifier that writes a value it built itself.
-    func setValue(_ property: Prop, _ value: PropValue) -> Modified {
+    func setValue(_ property: PropertyKey, _ value: MemberValue) -> Modified {
         modified { $0.props[property] = value }
     }
 
@@ -46,7 +46,7 @@ extension PropertyContainer {
         _ value: Value
     ) -> Modified {
         WornMembers.takes(node.contract, property)
-        return setValue(property.token, value.propValue)
+        return setValue(property.token, value.memberValue)
     }
 }
 

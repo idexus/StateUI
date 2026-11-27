@@ -30,13 +30,13 @@ final class OpenScene {
     private var windowSessions: [String: WindowSession] = [:]
 
     /// What the platform kept for the scene's keys, by the name it keeps each under: a key claims its own by its name.
-    private var restored: [String: PropValue] = [:]
+    private var restored: [String: MemberValue] = [:]
 
     /// The storage standing for each key - one key, one piece of state.
-    private var keyed: [KeyName: AnyObject] = [:]
+    private var keyed: [InternedName: AnyObject] = [:]
 
     /// The keys written since the host last took them, each with its last value.
-    private var waiting: [KeyName: PropValue] = [:]
+    private var waiting: [InternedName: MemberValue] = [:]
 
     /// A scene, by its number, of declaration `declaration`, with `windows` open.
     init(id: String, declaration: Int, windows: [OpenWindow] = []) {
@@ -52,7 +52,7 @@ final class OpenScene {
     // MARK: - Its windows
 
     /// Opens a window of `type` - nil for the group with no name - for `value`, written `text`.
-    func open(_ type: KeyName?, value: AnyHashable?, text: String?) {
+    func open(_ type: InternedName?, value: AnyHashable?, text: String?) {
         serial += 1
         windows.append(OpenWindow(kind: type, serial: serial, value: value, text: text))
     }
@@ -67,7 +67,7 @@ final class OpenScene {
 
     /// Closes the window of `type` for `value` - every window of a group of no value - the scene ending with its
     /// last.
-    func close(_ type: KeyName, value: AnyHashable?) throws {
+    func close(_ type: InternedName, value: AnyHashable?) throws {
         let closing = windows.filter { $0.kind == type && $0.value == value }.map(\.key)
         guard !closing.isEmpty else { throw WindowError.notOpen }
 
@@ -176,13 +176,13 @@ final class OpenScene {
 
     /// Takes what the platform kept for the scene's keys - before its first
     /// build, which is where the states claiming them are built.
-    func restore(_ values: [String: PropValue]) {
+    func restore(_ values: [String: MemberValue]) {
         restored = values
     }
 
     /// The storage a key of this scene means: the one standing, or the offered one
     /// adopted, with what the platform kept landed in it.
-    func claim(_ key: KeyName, orAdopt storage: AnyObject, landing land: (PropValue) -> Void) -> AnyObject {
+    func claim(_ key: InternedName, orAdopt storage: AnyObject, landing land: (MemberValue) -> Void) -> AnyObject {
         if let standing = keyed[key] { return standing }
 
         keyed[key] = storage
@@ -197,7 +197,7 @@ final class OpenScene {
     /// Marks a key as needing to be kept, replacing whatever value was waiting, and asks the host for a turn to
     /// take it.
     /// Design: docs/design/core/state.md#kept-state
-    func record(_ key: KeyName, _ value: PropValue) {
+    func record(_ key: InternedName, _ value: MemberValue) {
         waiting[key] = value
         UIThreadExecutor.shared.askForTurn()
     }
@@ -206,7 +206,7 @@ final class OpenScene {
     var pending: Int { waiting.count }
 
     /// The keys waiting to be kept, sorted by name, taken.
-    func takeWaiting() -> [(name: String, value: PropValue)] {
+    func takeWaiting() -> [(name: String, value: MemberValue)] {
         let taken = waiting.sorted { $0.key < $1.key }
         waiting.removeAll(keepingCapacity: true)
         return taken.map { (name: $0.key.name, value: $0.value) }
@@ -216,7 +216,7 @@ final class OpenScene {
 /// A window a scene has open.
 struct OpenWindow: Equatable {
     /// Its kind; nil for a window of the group with no name.
-    let kind: KeyName?
+    let kind: InternedName?
 
     /// Its number in its scene, in opening order - what keeps it the same window when
     /// its value changes.

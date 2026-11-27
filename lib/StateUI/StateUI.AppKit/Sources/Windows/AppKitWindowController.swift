@@ -162,7 +162,7 @@ final class AppKitWindowController: NSWindowController {
         nil
     }
 
-    func standingValue(_ property: Prop) -> HostValue? {
+    func standingValue(_ property: PropertyKey) -> MemberValue? {
         guard let window else { return nil }
 
         switch property {

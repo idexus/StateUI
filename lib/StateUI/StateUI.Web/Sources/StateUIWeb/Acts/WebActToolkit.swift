@@ -90,7 +90,7 @@ final class WebActToolkit: ActToolkit {
     /// Draws the page's controls in `accent`, the host's own again where nil: a browser lets the user choose no
     /// accent for a page, so the application's stands. The accent the page draws in is reported again.
     func useAccentColor(_ accent: Color?) -> Bool {
-        WebRelay.useAccentColor(accent?.propValue.argb)
+        WebRelay.useAccentColor(accent?.memberValue.argb)
         CoreLink().setAccentColor(Color(argb: WebRelay.accentColor))
         return true
     }
@@ -129,7 +129,7 @@ final class WebActToolkit: ActToolkit {
     /// An ItemsView's scroll to an item, and a web view's steps and scripts - which a document of another site takes
     /// none of.
     func performOwn(_ call: HostActCall) -> Bool {
-        let owners: [Act: String] = [
+        let owners: [ActKey: String] = [
             .scrollTo: "an ItemsView",
             .goBack: "a web view", .goForward: "a web view", .reload: "a web view", .evaluateJavaScript: "a web view",
         ]
@@ -142,7 +142,7 @@ final class WebActToolkit: ActToolkit {
             case (.scrollTo, let items as WebItemsView):
                 items.scroll(
                     to: call.arguments.value(1)?.string ?? "",
-                    anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(propValue:)) ?? .nearest)
+                    anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
             case (.goBack, let frame as WebFrameView), (.goForward, let frame as WebFrameView),
                  (.reload, let frame as WebFrameView):
                 let step: WebNavigationKind = call.act == .goBack ? .back : call.act == .goForward ? .forward : .reload
@@ -156,7 +156,7 @@ final class WebActToolkit: ActToolkit {
                     core.fail(call, elsewhere, log: log)
                     return true
                 }
-                core.reply(call, [ran.answer.propValue])
+                core.reply(call, [ran.answer.memberValue])
                 return true
             default:
                 core.fail(call, "\(call.act.name) is an act of \(owner)", log: log)

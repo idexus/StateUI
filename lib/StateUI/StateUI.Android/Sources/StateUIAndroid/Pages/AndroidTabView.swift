@@ -18,9 +18,9 @@ final class AndroidTabView: AndroidLayoutView {
     /// The row's tabs and colors, as the tree says them.
     struct Row: Equatable {
         var tabs: [Tab] = []
-        var background: HostValue?
-        var color: HostValue?
-        var chosenColor: HostValue?
+        var background: MemberValue?
+        var color: MemberValue?
+        var chosenColor: MemberValue?
     }
 
     /// Which tab the view shows, by the host layer's rule.

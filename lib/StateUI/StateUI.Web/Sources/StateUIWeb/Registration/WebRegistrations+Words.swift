@@ -58,10 +58,10 @@ extension WebRegistrations {
                 BackgroundElementContract.background, BorderElementContract.shape, BorderElementContract.stroke,
                 BorderElementContract.lineWidth) { view, values in
                 view.setBox(
-                    fill: values[BackgroundElementContract.background]?.propValue,
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    fill: values[BackgroundElementContract.background]?.memberValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     lineWidth: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue)
+                    shape: values[BorderElementContract.shape]?.memberValue)
             }
             button.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             // The page holds a shortcut on no control - the one stated, else the role's: the window's keys reach it,

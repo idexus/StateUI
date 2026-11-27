@@ -183,7 +183,7 @@ public struct AnyStyle {
     let variant: StyleVariant?
 
     /// What it sets.
-    var props: [Prop: PropValue]
+    var props: [PropertyKey: MemberValue]
 
     /// The states it declares, in writing order.
     var states: [DeclaredState]

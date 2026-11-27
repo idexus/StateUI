@@ -25,14 +25,14 @@ public struct ElementAct<Owner: Contract, Arguments, Answer>: ContractMember {
     public init(_ name: String, layer: ElementLayer = .provider) {
         self.name = name
         self.layer = layer
-        token = Act("\(Owner.name).\(name)")
-        owner = KeyName(Owner.name)
+        token = ActKey("\(Owner.name).\(name)")
+        owner = InternedName(Owner.name)
         ContractNames.claim(Owner.self, named: owner)
     }
 
     /// The key the act crosses the boundary under, made once: its owner's name, a dot, and its own.
-    @_spi(Host) public let token: Act
+    @_spi(Host) public let token: ActKey
 
     /// The key of the contract declaring it, made once.
-    @_spi(Host) public let owner: KeyName
+    @_spi(Host) public let owner: InternedName
 }

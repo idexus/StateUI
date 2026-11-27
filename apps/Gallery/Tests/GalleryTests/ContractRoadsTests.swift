@@ -82,13 +82,13 @@ final class ContractRoadsTests: XCTestCase {
     private static let roads = [
         Road(
             name: "a property set by its token",
-            closed: #"_ = Text("Hi").setValue(Prop("fontSize"), .number(20))"#,
+            closed: #"_ = Text("Hi").setValue(PropertyKey("fontSize"), .number(20))"#,
             open: #"_ = Text("Hi").setValue(FontElementContract.fontSize, 20)"#),
         Road(
             name: "a property driven from a state by its token",
             closed: """
                 @State var level = 0.5
-                _ = Beacon().setValue(Prop("level"), on: $level, as: .animated)
+                _ = Beacon().setValue(PropertyKey("level"), on: $level, as: .animated)
                 """,
             open: """
                 @State var level = 0.5
@@ -126,19 +126,19 @@ final class ContractRoadsTests: XCTestCase {
                 """),
         Road(
             name: "an event heard by its token",
-            closed: #"_ = Beacon().onEvent(Event("tapped")) { payload in _ = payload }"#,
+            closed: #"_ = Beacon().onEvent(EventKey("tapped")) { payload in _ = payload }"#,
             open: "_ = Beacon().onEvent(BeaconContract.tapped) { index in _ = index }"),
         Road(
             name: "an act called by its token",
-            closed: #"_ = try await Environment(\.application).wrappedValue.call(Act("Notes.export"), [.string("draft")])"#,
+            closed: #"_ = try await Environment(\.application).wrappedValue.call(ActKey("Notes.export"), [.string("draft")])"#,
             open: #"_ = try await Environment(\.application).wrappedValue.call(NotesContract.export, "draft")"#),
         Road(
             name: "an act sent by its token",
-            closed: #"Environment(\.application).wrappedValue.tell(Act("Notes.log"), [.string("opened")])"#,
+            closed: #"Environment(\.application).wrappedValue.tell(ActKey("Notes.log"), [.string("opened")])"#,
             open: #"Environment(\.application).wrappedValue.tell(NotesContract.log, "opened")"#),
         Road(
             name: "an application's event heard by its token",
-            closed: #"_ = HostEvents.on(Event("Notes.changed")) { payload in _ = payload }"#,
+            closed: #"_ = HostEvents.on(EventKey("Notes.changed")) { payload in _ = payload }"#,
             open: "_ = HostEvents.on(NotesContract.changed) { online in _ = online }"),
         Road(
             name: "an aim's identity taken to aim by hand",
@@ -191,7 +191,7 @@ final class ContractRoadsTests: XCTestCase {
             name: "a property written into a node by its token",
             closed: """
                 var node = Node(contract: BeaconContract.self)
-                node.props[Prop("title")] = .string("Harbour")
+                node.props[PropertyKey("title")] = .string("Harbour")
                 _ = node
                 """,
             open: #"_ = Beacon().setValue(BeaconContract.title, "Harbour")"#),
@@ -207,7 +207,7 @@ final class ContractRoadsTests: XCTestCase {
             name: "a handler put into a node by its token",
             closed: """
                 var node = Node(contract: BeaconContract.self)
-                node.events[Event("tapped")] = {}
+                node.events[EventKey("tapped")] = {}
                 _ = node
                 """,
             open: "_ = Beacon().onEvent(BeaconContract.tapped) { _ in }"),
@@ -470,15 +470,15 @@ final class ContractRoadsTests: XCTestCase {
             host: true),
         Road(
             name: "a property's key made from its name",
-            closed: #"_ = Prop("fontSize")"#,
+            closed: #"_ = PropertyKey("fontSize")"#,
             open: "_ = FontElementContract.fontSize"),
         Road(
             name: "an event's key made from its name",
-            closed: #"_ = Event("tapped")"#,
+            closed: #"_ = EventKey("tapped")"#,
             open: "_ = BeaconContract.tapped"),
         Road(
             name: "an act's key made from its name",
-            closed: #"_ = Act("Notes.export")"#,
+            closed: #"_ = ActKey("Notes.export")"#,
             open: "_ = NotesContract.export"),
         Road(
             name: "a type of an application's own taken as properties",

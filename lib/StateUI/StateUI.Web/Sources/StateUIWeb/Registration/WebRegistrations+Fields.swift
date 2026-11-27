@@ -57,8 +57,8 @@ extension WebRegistrations {
 
     private static func applyOutline<Realized: ElementContract>(_ view: WebTextInputView, _ values: ElementValues<Realized>) {
         view.setOutline(
-            stroke: values[BorderElementContract.stroke]?.propValue, lineWidth: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue)
+            stroke: values[BorderElementContract.stroke]?.memberValue, lineWidth: values[BorderElementContract.lineWidth],
+            shape: values[BorderElementContract.shape]?.memberValue)
     }
 
     private static func hearInput<Realized: ElementContract>(_ view: WebTextInputView, _ reports: ControlReports<Realized>) {
@@ -96,7 +96,7 @@ extension WebRegistrations {
         if let traits = InputTraits.changed(values) { view.setTraits(traits) }
         if let look = TextMembers.look(values) { view.setLook(look) }
         if values.changed(TextInputContract.placeholderColor) {
-            view.setPlaceholderColor(values[TextInputContract.placeholderColor]?.propValue)
+            view.setPlaceholderColor(values[TextInputContract.placeholderColor]?.memberValue)
         }
         if values.changed(TextAlignmentElementContract.horizontalTextAlignment) {
             view.setAlignment(values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start)

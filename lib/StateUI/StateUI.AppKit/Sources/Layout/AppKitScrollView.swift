@@ -191,7 +191,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     /// The scroller's own box: its outline in a color and the shape it cuts what it shows to, on its layer - an
     /// oval's outline a shape over what it shows.
     /// Design: docs/design/platforms/appkit/views.md#a-layouts-own-box
-    func setBox(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setBox(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         boxShape = BoxArithmetic.outline(shape)
         let width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
         boxOutline = AppKitBrush(stroke).lineColor.flatMap { width > 0 ? ($0.cgColor, CGFloat(width)) : nil }

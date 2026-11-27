@@ -7,7 +7,7 @@
 /// Design: docs/design/host/layout.md#measured-once
 extension MountedElement {
     /// The properties a parent reads into its child's place: a change arranges the parent again.
-    public static let arrangedProperties: Set<Prop> = [
+    public static let arrangedProperties: Set<PropertyKey> = [
         .margin, .horizontalAlignment, .verticalAlignment,
         VisualElementContract.width.token, VisualElementContract.height.token,
         VisualElementContract.minimumWidth.token, VisualElementContract.minimumHeight.token,
@@ -18,7 +18,7 @@ extension MountedElement {
     ]
 
     /// The properties drawn without changing any measurement; any other one measures the element again.
-    public static let unmeasuredProperties = Set<Prop>([
+    public static let unmeasuredProperties = Set<PropertyKey>([
         .opacity, .background, .textColor, .placeholderColor, .tint, .isEnabled,
         .isOn, .value, RangeElementContract.minimum.token, RangeElementContract.maximum.token,
         DatePickerContract.minimum.token, DatePickerContract.maximum.token, .progress, .cursorPosition, .selectionLength,

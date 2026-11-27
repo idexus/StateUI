@@ -18,7 +18,7 @@ extension AppKitRegistrations {
                 view.apply(presented: visible ?? false)
             }
             split.property(SplitViewContract.sidebarBackground) { view, material in
-                view.setSidebarGround(material?.propValue)
+                view.setSidebarGround(material?.memberValue)
             }
         }
     }

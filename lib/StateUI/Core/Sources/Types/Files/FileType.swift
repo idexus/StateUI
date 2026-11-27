@@ -31,12 +31,12 @@ public struct FileType: Equatable, Hashable, Sendable, HostRepresentable {
     }
 
     /// The caption, then the extensions.
-    public var propValue: PropValue { .values([.string(caption), .strings(extensions)]) }
+    public var memberValue: MemberValue { .values([.string(caption), .strings(extensions)]) }
 
     /// The kind back from its caption and its extensions, or nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard let parts = propValue.values, parts.count == 2,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard let parts = memberValue.values, parts.count == 2,
               let caption = parts[0].string, let extensions = parts[1].strings
         else { return nil }
 

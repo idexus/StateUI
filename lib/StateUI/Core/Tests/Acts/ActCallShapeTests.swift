@@ -42,8 +42,8 @@ final class ActCallShapeTests: XCTestCase {
     /// finished. Takes Void so the compiler does not have to prove an
     /// arbitrary result Sendable; a call with a result wraps itself in `_ =`.
     private func check(
-        _ act: StateUI.Act,
-        _ arguments: [PropValue],
+        _ act: StateUI.ActKey,
+        _ arguments: [MemberValue],
         file: StaticString = #filePath,
         line: UInt = #line,
         _ body: sending @escaping Act<Void>
@@ -62,8 +62,8 @@ final class ActCallShapeTests: XCTestCase {
     /// with a completion id exactly when a caller waits for it.
     private func taken(
         _ batch: [HostActCall],
-        _ act: StateUI.Act,
-        _ arguments: [PropValue],
+        _ act: StateUI.ActKey,
+        _ arguments: [MemberValue],
         awaited: Bool,
         file: StaticString = #filePath,
         line: UInt = #line
@@ -129,7 +129,7 @@ final class ActCallShapeTests: XCTestCase {
     func testAPromptCrossesWithItsArgumentsInPlace() async throws {
         try await check("prompt", Self.usersWindow + [
             .string("Rename"), .string("A new name for the draft"), .string("OK"), .string("Cancel"),
-            .string("Name"), .number(40), InputPurpose.text.propValue, .string("Draft 1"),
+            .string("Name"), .number(40), InputPurpose.text.memberValue, .string("Draft 1"),
         ]) {
             _ = try await WindowSession().prompt(
                 "Rename", message: "A new name for the draft",
@@ -147,7 +147,7 @@ final class ActCallShapeTests: XCTestCase {
 
         try await check("prompt", Self.usersWindow + [
             .string("Rename"), .string(""), .string("OK"), .string("Anuluj"), .nothing, .nothing,
-            InputPurpose.automatic.propValue, .string(""),
+            InputPurpose.automatic.memberValue, .string(""),
         ]) {
             _ = try await WindowSession().prompt("Rename")
         }
@@ -196,7 +196,7 @@ final class ActCallShapeTests: XCTestCase {
     }
 
     /// The address a window's act opens with where its session stands in no scene: the window the user is in.
-    private static let usersWindow: [PropValue] = [.name(""), .name("")]
+    private static let usersWindow: [MemberValue] = [.name(""), .name("")]
 
     /// The three parameterless WebView acts share the Focus shape - the view
     /// at 0 and nothing else - and each is pinned by name, so a rename on one
@@ -232,7 +232,7 @@ final class ActCallShapeTests: XCTestCase {
         let list = Aim(ItemsView<Int>.self)
         let renders = Renders()
         let patch = renders.render(ItemsView(0..<1_000) { Text("\($0)") }.aim(list).id("list").node)
-        let entries = try XCTUnwrap(patch.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let entries = try XCTUnwrap(patch.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         drain()
         try await check("scrollTo", [.values([.string("list")]), .string(entries.sections[0].items[500]),
                                      .enumeration(ScrollAnchor.start.rawValue)]) {
@@ -377,13 +377,13 @@ final class ActCallShapeTests: XCTestCase {
             drain()
         }
         application.accentColor = Color(light: .firebrick, dark: .steelBlue)
-        taken(drain(), "useAccentColor", [Color.firebrick.propValue], awaited: false)
+        taken(drain(), "useAccentColor", [Color.firebrick.memberValue], awaited: false)
 
         HostBoundary.setColorScheme(.dark)
-        taken(drain(), "useAccentColor", [Color.steelBlue.propValue], awaited: false)
+        taken(drain(), "useAccentColor", [Color.steelBlue.memberValue], awaited: false)
 
         application.accentColor = .firebrick
-        taken(drain(), "useAccentColor", [Color.firebrick.propValue], awaited: false)
+        taken(drain(), "useAccentColor", [Color.firebrick.memberValue], awaited: false)
         HostBoundary.setColorScheme(.light)
         XCTAssertTrue(drain().isEmpty, "an accent of one color is not sent again as the theme turns")
 
@@ -392,7 +392,7 @@ final class ActCallShapeTests: XCTestCase {
 
         // The accent is a state: written through its binding - a color picker's - it crosses the same way.
         application.$accentColor.wrappedValue = .steelBlue
-        taken(drain(), "useAccentColor", [Color.steelBlue.propValue], awaited: false)
+        taken(drain(), "useAccentColor", [Color.steelBlue.memberValue], awaited: false)
     }
 
     func testAFailedHandlerCrossesWithItsArgumentsInPlace() throws {
@@ -437,7 +437,7 @@ final class ActCallShapeTests: XCTestCase {
     /// extensions, bare - then whether the dialog takes several: false for one,
     /// true for several.
     func testAFileToOpenCrossesWithItsArgumentsInPlace() async throws {
-        let page: PropValue = .values([.string("HTML page"), .strings(["html", "htm"])])
+        let page: MemberValue = .values([.string("HTML page"), .strings(["html", "htm"])])
         try await check("openFiles", Self.usersWindow + [.values([page]), .bool(false)]) {
             _ = try await WindowSession().openFile(types: [FileType("HTML page", extensions: [".html", "*.HTM"])])
         }
@@ -470,7 +470,7 @@ final class ActCallShapeTests: XCTestCase {
     /// takes - nothing for the whole file, none below nought.
     func testAChosenFileCrossesAsWhereItStandsAndItsName() async throws {
         let file = ChosenFile(address: "C:\\Reports\\Report.html", name: "Report.html")
-        let crossed: PropValue = .strings(["C:\\Reports\\Report.html", "Report.html"])
+        let crossed: MemberValue = .strings(["C:\\Reports\\Report.html", "Report.html"])
         try await check("readFile", [crossed, .nothing]) { _ = try await file.read() }
         try await check("readFile", [crossed, .number(1025)]) { _ = try await file.read(atMost: 1025) }
         try await check("readFile", [crossed, .number(0)]) { _ = try await file.read(atMost: -5) }
@@ -556,7 +556,7 @@ final class ActCallShapeTests: XCTestCase {
     /// the act `OpenScenes.takeSaves` queues, which SceneTests reads off a live
     /// scene.
     func testASceneValueCrossesWithItsArgumentsInPlace() throws {
-        let call = HostActCall(ApplicationContract.persistSceneValue, Name("2"), Name("shade"), PropValue.string("dusk"))
+        let call = HostActCall(ApplicationContract.persistSceneValue, Name("2"), Name("shade"), MemberValue.string("dusk"))
 
         taken([call], "persistSceneValue", [.name("2"), .name("shade"), .string("dusk")], awaited: false)
     }

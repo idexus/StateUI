@@ -74,8 +74,8 @@ extension UIKitRegistrations {
 
     private static func paint<Realized: ElementContract>(_ view: UIKitShapeView, _ values: ElementValues<Realized>) {
         view.paint(
-            fill: HostMaterial(values[FilledShapeContract.fill]?.propValue),
-            stroke: UIKitBrush(values[ShapeContract.stroke]?.propValue),
+            fill: HostMaterial(values[FilledShapeContract.fill]?.memberValue),
+            stroke: UIKitBrush(values[ShapeContract.stroke]?.memberValue),
             outline: UIKitShapeView.Outline(
                 width: values[ShapeContract.lineWidth] ?? 1,
                 dashes: values[ShapeContract.dash] ?? [],
@@ -94,7 +94,7 @@ extension UIKitRegistrations {
 
     /// The shape's own transform's six numbers, where it has one that is all numbers.
     private static func transform<Realized: ElementContract>(_ values: ElementValues<Realized>) -> [Double]? {
-        let numbers = values[ShapeContract.geometryTransform]?.propValue.values?.compactMap(\.number)
+        let numbers = values[ShapeContract.geometryTransform]?.memberValue.values?.compactMap(\.number)
         return numbers.flatMap { $0.count == 6 && $0.allSatisfy(\.isFinite) ? $0 : nil }
     }
 }

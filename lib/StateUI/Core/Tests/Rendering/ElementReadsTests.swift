@@ -83,7 +83,7 @@ final class ElementReadsTests: XCTestCase {
 
     /// The same, the element carrying its new value.
     private func assertTheElementReads(
-        _ name: String, type: NodeType, prop: Prop, becomes value: PropValue,
+        _ name: String, type: NodeType, prop: PropertyKey, becomes value: MemberValue,
         root: (Builds) -> some View, write: () -> Void
     ) {
         assertTheParentStands(name, root: root, write: write) { patch in
@@ -123,7 +123,7 @@ final class ElementReadsTests: XCTestCase {
             AnyView(ItemsView(0..<3) { Text("\($0)") }.selection(chosen.projectedValue))
         }))
         let list = try XCTUnwrap(first.subtree.first { $0.type == .itemsView })
-        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         let target = try XCTUnwrap(entries.sections.first?.items.dropFirst(2).first)
         XCTAssertEqual(builds.count, 1)
 

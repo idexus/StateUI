@@ -44,7 +44,7 @@ extension Renderer {
     /// Queues an act by its token, the library's or an application's: the id its answer comes under, where a
     /// caller waits for one.
     @discardableResult
-    func send(_ act: Act, _ arguments: [PropValue], completion: ((Reply) -> Void)?) -> Int? {
+    func send(_ act: ActKey, _ arguments: [MemberValue], completion: ((Reply) -> Void)?) -> Int? {
         enqueue({ HostActCall(act: act, arguments: arguments, completion: $0) }, completion)
     }
 
@@ -100,9 +100,9 @@ extension Renderer {
     /// the UI thread. Throws `StateUIError.notPerformed` with the host's reason.
     /// Design: docs/design/core/acts.md#awaiting-an-answer
     func call(
-        _ act: Act,
-        _ arguments: [PropValue] = []
-    ) async throws -> [PropValue] {
+        _ act: ActKey,
+        _ arguments: [MemberValue] = []
+    ) async throws -> [MemberValue] {
         try await answered(act.name) { self.send(act, arguments, completion: $0) }
     }
 
@@ -113,7 +113,7 @@ extension Renderer {
     func answered(
         _ act: String,
         _ send: (@escaping (Reply) -> Void) -> Int?
-    ) async throws -> [PropValue] {
+    ) async throws -> [MemberValue] {
         // A superseded run's act never leaves: it fails as the run's cancellation.
         guard HandlerRun.admits("an act") else { throw CancellationError() }
         guard HostTeardown.current == nil else {

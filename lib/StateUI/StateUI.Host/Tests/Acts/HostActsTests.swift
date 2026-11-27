@@ -16,7 +16,7 @@ final class HostActsTests: XCTestCase {
             HostActs.currentTime(LocalTime(year: 2026, month: 7, day: 1, hour: 9, minute: 5, second: 30, millisecond: 250)),
             [.numbers([2026, 7, 1, 9, 5, 30, 250])])
         let asked = HostActs.utcOffsetQuestion(HostActCall(
-            act: .utcOffset, arguments: [.string("Europe/Warsaw"), CalendarDate(year: 2026, month: 7, day: 1).propValue],
+            act: .utcOffset, arguments: [.string("Europe/Warsaw"), CalendarDate(year: 2026, month: 7, day: 1).memberValue],
             completion: 1))
         XCTAssertEqual(asked.zone, "Europe/Warsaw")
         XCTAssertEqual(asked.day, CalendarDate(year: 2026, month: 7, day: 1))

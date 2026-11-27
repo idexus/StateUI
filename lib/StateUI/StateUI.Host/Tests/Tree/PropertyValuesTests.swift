@@ -14,7 +14,7 @@ final class PropertyValuesTests: XCTestCase {
     /// as they are.
     func testABoundStatesLanesAreTheValueItsPropertyCarries() throws {
         let runtime = HostRuntime.still()
-        let plain: [Prop: (Int32, LaneKind)] = [
+        let plain: [PropertyKey: (Int32, LaneKind)] = [
             .background: (811, .color), .isEnabled: (812, .bool), .isVisible: (813, .bool),
             .horizontalAlignment: (814, .choice), .opacity: (815, .number), .margin: (816, .number),
         ]
@@ -53,7 +53,7 @@ final class PropertyValuesTests: XCTestCase {
         let runtime = HostRuntime(
             clock: StillClock(), reducesMotion: { false }, makeNative: { _ in AnimatingView() }, log: { _ in })
         runtime.tree.apply(HostPatch(id: .named("box"), type: .rectangle), complete: true)
-        let targets: [Prop: HostValue] = [
+        let targets: [PropertyKey: MemberValue] = [
             .margin: .numbers([8, 8, 8, 8]), .rotation: .number(90), .scale: .number(3),
             .cornerRadius: .numbers([4, 4, 4, 4]),
         ]
@@ -80,7 +80,7 @@ final class PropertyValuesTests: XCTestCase {
         let runtime = HostRuntime(
             clock: StillClock(), reducesMotion: { false }, makeNative: { _ in AnimatingView() }, log: { _ in })
         runtime.tree.apply(HostPatch(id: .named("box"), type: .rectangle), complete: true)
-        let turned: [Prop: HostValue] = [.scale: .number(1.5), .rotation: .number(90), .translationX: .number(10)]
+        let turned: [PropertyKey: MemberValue] = [.scale: .number(1.5), .rotation: .number(90), .translationX: .number(10)]
         var standing = HostPatch(id: .named("box"), type: .rectangle)
         standing.properties = turned
         runtime.tree.apply(standing, complete: false)
@@ -108,10 +108,10 @@ private final class AnimatingView: NativeElement {
         HostChildSize(size: .zero, firstBaseline: nil)
     }
     let presentsView = true
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { true }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {}
-    func presentFrame(_ changed: Set<Prop>) {}
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { true }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
     func orderChildren() {}
     func invalidateMeasurements() {}

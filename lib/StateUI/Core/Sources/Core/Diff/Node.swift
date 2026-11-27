@@ -8,7 +8,7 @@
 
 /// A value in StateUI's tree and at the host boundary. `.themed` stays in the
 /// renderer until it picks the half in force.
-public enum PropValue: Equatable, Sendable {
+public enum MemberValue: Equatable, Sendable {
     /// Text someone wrote - a label's words, a placeholder, a url, an SVG path. A
     /// closed vocabulary is `.enumeration`, a name is `.name`, and a value with
     /// parts is `.values`.
@@ -47,12 +47,12 @@ public enum PropValue: Equatable, Sendable {
 
     /// A list of values of any kind, for a value whose parts differ in shape - a
     /// brush (Brush.swift).
-    case values([PropValue])
+    case values([MemberValue])
 
     /// A value with a half for each theme, resolved by the differ as the element is
     /// built. Never handed to a host.
     /// Design: docs/design/core/identity-and-diffing.md#themes
-    indirect case themed(light: PropValue, dark: PropValue)
+    indirect case themed(light: MemberValue, dark: MemberValue)
 
     /// A color of the system's - 0, the accent in force - let through to
     /// `alpha`, resolved by the differ as the element is built. Never handed to
@@ -88,12 +88,12 @@ public enum PropValue: Equatable, Sendable {
 
     /// This value with the half in force picked - a read of the theme.
     @MainActor
-    func resolvingTheme() -> PropValue {
+    func resolvingTheme() -> MemberValue {
         switch self {
         case .themed(let light, let dark):
             (StandardEnvironment.application.info.colorScheme == .dark ? dark : light).resolvingTheme()
         case .systemColor(_, let alpha):
-            StandardEnvironment.application.info.accentColor.opacity(Double(alpha) / 255).propValue.resolvingTheme()
+            StandardEnvironment.application.info.accentColor.opacity(Double(alpha) / 255).memberValue.resolvingTheme()
         case .values(let values):
             .values(values.map { $0.resolvingTheme() })
         default:
@@ -174,24 +174,24 @@ public enum PropValue: Equatable, Sendable {
     }
 
     /// The values, when this value is a list of them - see `.values`.
-    public var values: [PropValue]? {
+    public var values: [MemberValue]? {
         if case .values(let value) = self { return value }
         return nil
     }
 }
 
-extension [PropValue] {
+extension [MemberValue] {
     /// The value at `index`, or nil when the list is shorter - how a value of an
     /// application's own reads the parts it crossed as:
     ///
-    ///     init?(propValue: PropValue) {
-    ///         guard let parts = propValue.values,
+    ///     init?(memberValue: MemberValue) {
+    ///         guard let parts = memberValue.values,
     ///               let latitude = parts.value(0)?.number,
     ///               let longitude = parts.value(1)?.number else { return nil }
     ///
     ///         self.init(latitude: latitude, longitude: longitude)
     ///     }
-    public func value(_ index: Int = 0) -> PropValue? {
+    public func value(_ index: Int = 0) -> MemberValue? {
         indices.contains(index) ? self[index] : nil
     }
 }
@@ -283,7 +283,7 @@ public struct Node {
     var branch: PathNumber?
 
     /// The element's properties, by token.
-    var props: [Prop: PropValue]
+    var props: [PropertyKey: MemberValue]
 
     /// Nested nodes: those it was made with and the slot children modifiers append;
     /// a container's own content waits in its producer until the differ describes it.
@@ -327,17 +327,17 @@ public struct Node {
 
     /// The control states the element follows: those it declares, and those its listeners name.
     /// Design: docs/design/views/styles.md#arranging-states
-    var declaredStates: Set<KeyName> {
+    var declaredStates: Set<InternedName> {
         Set(controlStates.map(\.key)).union(controlStateListeners.flatMap { $0.states ?? [] })
     }
 
     /// Each event's handlers in written order, each with the gate it passes through; the ids belong to the element,
     /// assigned by the differ.
-    var events: [Event: [GatedHandler]]
+    var events: [EventKey: [GatedHandler]]
 
     /// The properties driven by a state and how each crosses - what `.opacity($fade)`
     /// records instead of a value (StateAttachment.swift).
-    var driven: [Prop: StateAttachment] = [:]
+    var driven: [PropertyKey: StateAttachment] = [:]
 
     /// How this element's values animate - what `.motionLaw(_:)` wrote - or nil for the
     /// application's. Per node, never inherited (MotionPlan.swift).
@@ -364,7 +364,7 @@ public struct Node {
     var engines: [EngineDeclaration] = []
 
     /// The programs the element runs, by their members' keys (`setProgram`).
-    var programs: [KeyName: Any] = [:]
+    var programs: [InternedName: Any] = [:]
 
     /// Set on a placeholder for a composed view whose body is not built yet
     /// (Stateful.swift).
@@ -375,18 +375,18 @@ public struct Node {
 
     /// Adds a handler beside any the event already has, never instead of it; it starts runs as an owner of its own.
     /// Design: docs/design/core/identity-and-diffing.md#handlers-and-their-ids
-    mutating func addHandler(_ event: Event, gate: HandlerGate, _ handler: @escaping EventHandler) {
+    mutating func addHandler(_ event: EventKey, gate: HandlerGate, _ handler: @escaping EventHandler) {
         events[event, default: []].append(GatedHandler(run: handler, gate: gate))
     }
 
     /// The same, for a step - a handler that does not await, which passes no gate.
-    mutating func addHandler(_ event: Event, _ handler: @escaping @MainActor () throws -> Void) {
+    mutating func addHandler(_ event: EventKey, _ handler: @escaping @MainActor () throws -> Void) {
         events[event, default: []].append(GatedHandler(step: handler))
     }
 
     /// Takes `handlers` for `event` after any it already has - what is written on a composed view, moved onto
     /// its body.
-    mutating func addHandlers(_ event: Event, _ handlers: [GatedHandler]) {
+    mutating func addHandlers(_ event: EventKey, _ handlers: [GatedHandler]) {
         events[event, default: []] += handlers
     }
 
@@ -395,9 +395,9 @@ public struct Node {
     init(
         type: NodeType,
         id: String? = nil,
-        props: [Prop: PropValue] = [:],
+        props: [PropertyKey: MemberValue] = [:],
         children: [Node] = [],
-        events: [Event: @MainActor () throws -> Void] = [:]
+        events: [EventKey: @MainActor () throws -> Void] = [:]
     ) {
         self.type = type
         self.identity = id.map { AuthoredIdentity(AnyHashable($0)) }

@@ -92,10 +92,10 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
 
     /// A scene key's new value, on its way to the platform's record of that
     /// scene: the scene, the key, the value.
-    @_spi(Host) public static let persistSceneValue = ElementAct<Self, (Name, Name, PropValue), Void>("persistSceneValue", layer: .native)
+    @_spi(Host) public static let persistSceneValue = ElementAct<Self, (Name, Name, MemberValue), Void>("persistSceneValue", layer: .native)
 
     /// A kept key's new value, on its way to the store the host keeps it in.
-    @_spi(Host) public static let persistValue = ElementAct<Self, (Name, PropValue), Void>("persistValue", layer: .native)
+    @_spi(Host) public static let persistValue = ElementAct<Self, (Name, MemberValue), Void>("persistValue", layer: .native)
 
     /// Asks the user to type something over a window - the window, the title,
     /// the message, the captions that accept and cancel, the placeholder, the

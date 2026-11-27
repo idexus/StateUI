@@ -32,7 +32,7 @@ final class EventHandlers {
     /// Starts every handler for an event carrying `payload`, each through its gate: the runs' tasks, each ended
     /// once its run has - at once where its gate let the event go.
     @discardableResult
-    func start(payload: [PropValue]?) -> [Task<Void, Never>] {
+    func start(payload: [MemberValue]?) -> [Task<Void, Never>] {
         zip(handlers, owners).map { handler, owner in
             handler.gate.runs(for: owner).start(handler.run, handler.gate.policy, payload: payload, owner: owner)
         }

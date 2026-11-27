@@ -23,17 +23,17 @@ public enum Draw {
 
     /// The color the `fill…` instructions paint with.
     public static func fillColor(_ value: Color) -> DrawCommand {
-        DrawCommand(.fillColor, [value.propValue])
+        DrawCommand(.fillColor, [value.memberValue])
     }
 
     /// The color the `stroke…` instructions outline with.
     public static func strokeColor(_ value: Color) -> DrawCommand {
-        DrawCommand(.strokeColor, [value.propValue])
+        DrawCommand(.strokeColor, [value.memberValue])
     }
 
     /// The color `Draw.text` writes in.
     public static func textColor(_ value: Color) -> DrawCommand {
-        DrawCommand(.textColor, [value.propValue])
+        DrawCommand(.textColor, [value.memberValue])
     }
 
     /// How wide the `stroke…` outline is, in device units.

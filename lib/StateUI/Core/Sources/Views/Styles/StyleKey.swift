@@ -14,16 +14,16 @@ public struct StyleKey<Target: StyleTarget>: Hashable, Sendable {
     /// The name the style is kept under.
     public var name: String { key.name }
 
-    /// The name and the number the key is worked by (`KeyName`).
-    let key: KeyName
+    /// The name and the number the key is worked by (`InternedName`).
+    let key: InternedName
 
     /// A key named `name`, for styles of `Target`.
     public init(_ name: String) {
-        key = KeyName(name)
+        key = InternedName(name)
     }
 
     /// A key already made.
-    init(key: KeyName) {
+    init(key: InternedName) {
         self.key = key
     }
 }
@@ -37,5 +37,5 @@ extension StyleKey {
 }
 
 /// The name the platform's own look is asked for by: none, which no style is filed under.
-let platformStyle = KeyName("")
+let platformStyle = InternedName("")
 

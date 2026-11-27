@@ -84,7 +84,7 @@
 
     /// Raises a native event's handler, then a turn; one raised while a patch applies, or inside the user's
     /// transaction, waits for it.
-    public func dispatch(_ handler: Int32, payload: [HostValue] = [], ended: (@MainActor () -> Void)? = nil) {
+    public func dispatch(_ handler: Int32, payload: [MemberValue] = [], ended: (@MainActor () -> Void)? = nil) {
         if HostProbe.timed(.events, { handlers.raise(handler, payload: payload, ended: ended) }) { turn() }
     }
 

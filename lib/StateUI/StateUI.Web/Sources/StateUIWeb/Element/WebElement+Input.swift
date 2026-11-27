@@ -76,7 +76,7 @@ extension WebElement {
     }
 
     /// The DOM's pointer events, and what each says to the element.
-    private static let pointerEvents: [(String, Event)] = [
+    private static let pointerEvents: [(String, EventKey)] = [
         ("pointerenter", .pointerEntered), ("pointerleave", .pointerExited), ("pointermove", .pointerMoved),
         ("pointerdown", .pointerPressed), ("pointerup", .pointerReleased),
     ]

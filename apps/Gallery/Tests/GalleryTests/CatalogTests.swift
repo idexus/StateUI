@@ -22,17 +22,17 @@ import XCTest
 @testable import GalleryUI
 
 private extension HostPatch {
-    var props: [Prop: HostValue] { properties }
+    var props: [PropertyKey: MemberValue] { properties }
 }
 
 private extension HostEventUpdate {
-    var handlers: [Event: Int32] {
+    var handlers: [EventKey: Int32] {
         switch self {
         case .replace(let handlers): handlers
         }
     }
 
-    subscript(event: Event) -> Int32? { handlers[event] }
+    subscript(event: EventKey) -> Int32? { handlers[event] }
 }
 
 /// A gallery's navigation of a test's own, so a move can be read back.
@@ -436,7 +436,7 @@ private final class Renders {
 
     /// Runs the closure an id refers to, the way a dispatched event does.
     @discardableResult
-    func fire(_ id: Int, with payload: [PropValue] = []) -> Bool {
+    func fire(_ id: Int, with payload: [MemberValue] = []) -> Bool {
         guard let registration = differ.handler(id) else { return false }
 
         EventBuffer.current = payload
@@ -446,7 +446,7 @@ private final class Renders {
 
     /// Runs a handler id carried by the typed host contract.
     @discardableResult
-    func fire(_ id: Int32, with payload: [PropValue] = []) -> Bool {
+    func fire(_ id: Int32, with payload: [MemberValue] = []) -> Bool {
         fire(Int(id), with: payload)
     }
 }
@@ -544,7 +544,7 @@ final class CatalogTests: XCTestCase {
     }
 
     /// A property of a typed host patch.
-    private func prop(_ node: HostPatch, _ key: Prop) -> HostValue? {
+    private func prop(_ node: HostPatch, _ key: PropertyKey) -> MemberValue? {
         node.properties[key]
     }
 
@@ -1058,9 +1058,9 @@ final class CatalogTests: XCTestCase {
 
         XCTAssertEqual(split.type, "SplitView")
         XCTAssertEqual(split.props["showsSidebar"], .bool(false))
-        XCTAssertEqual(split.props["barBackground"], Color.transparent.propValue,
+        XCTAssertEqual(split.props["barBackground"], Color.transparent.memberValue,
                        "both panes' bars clear, what stands behind them showing")
-        XCTAssertEqual(split.props["barForegroundColor"], Palette.text.propValue)
+        XCTAssertEqual(split.props["barForegroundColor"], Palette.text.memberValue)
         XCTAssertNotNil(split.events["showsSidebarChanged"],
                         "a native presentation change would not reach the binding")
 
@@ -1297,7 +1297,7 @@ final class CatalogTests: XCTestCase {
     }
 
     /// The id a host patch gave an event, wherever in the tree it landed.
-    private func hostEventId(_ event: Event, in patch: HostPatch) -> Int32? {
+    private func hostEventId(_ event: EventKey, in patch: HostPatch) -> Int32? {
         if case .replace(let events)? = patch.events, let id = events[event] { return id }
         return patch.children.lazy.compactMap { self.hostEventId(event, in: $0) }.first
     }
@@ -1870,7 +1870,7 @@ final class CatalogTests: XCTestCase {
     }
 
     /// The state a patch drives a property with, wherever in the tree it landed.
-    private func driven(_ prop: Prop, in patch: HostPatch) -> HostStateAttachment? {
+    private func driven(_ prop: PropertyKey, in patch: HostPatch) -> HostStateAttachment? {
         if case .replace(let map, _)? = patch.driven, let binding = map[prop] { return binding }
 
         for child in patch.children {
@@ -1881,7 +1881,7 @@ final class CatalogTests: XCTestCase {
     }
 
     /// The id a patch assigned to an event, wherever in the tree it landed.
-    private func eventId(_ event: Event, in patch: HostPatch) -> Int32? {
+    private func eventId(_ event: EventKey, in patch: HostPatch) -> Int32? {
         if let id = patch.events?[event] { return id }
 
         for child in patch.children {
@@ -1892,7 +1892,7 @@ final class CatalogTests: XCTestCase {
     }
 
     /// The first value a patch carries for a property, wherever it landed.
-    private func number(_ prop: Prop, in patch: HostPatch) -> Double? {
+    private func number(_ prop: PropertyKey, in patch: HostPatch) -> Double? {
         if case .number(let value)? = patch.props[prop] { return value }
 
         for child in patch.children {

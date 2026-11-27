@@ -89,13 +89,13 @@ class GTKLayoutView: GTKPanelView {
     }
 
     /// What fills the box: a color or a brush; nil for nothing.
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         box.fill = GTKBrush(value)
         gtk_widget_queue_draw(widget)
     }
 
     /// The box's outline, its shape, and whether it cuts what the layout shows to that shape.
-    func setOutline(stroke: HostValue?, width: Double?, shape: HostValue?, clips: Bool) {
+    func setOutline(stroke: MemberValue?, width: Double?, shape: MemberValue?, clips: Bool) {
         box.stroke = GTKBrush(stroke)
         box.width = BoxArithmetic.outlineWidth(stroke: stroke, width: width)
         box.outline = BoxArithmetic.outline(shape)

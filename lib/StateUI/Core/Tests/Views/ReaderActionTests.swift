@@ -23,7 +23,7 @@ final class ReaderActionTests: XCTestCase {
                 .node)
         let performed = try XCTUnwrap(patch.events?["accessibilityActionPerformed"])
 
-        XCTAssertEqual(patch.props["accessibilityActions"], ["Archive", "Delete"].propValue)
+        XCTAssertEqual(patch.props["accessibilityActions"], ["Archive", "Delete"].memberValue)
         renders.fire(performed, with: [.string("Delete")])
         renders.fire(performed, with: [.string("Share")])
         renders.fire(performed, with: [.string("Archive")])
@@ -38,8 +38,8 @@ final class ReaderActionTests: XCTestCase {
         let patch = renders.render(HStack {}.accessibilityRole(.adjustable).onAccessibilityAdjusted { steps.append($0) }.node)
         let stepped = try XCTUnwrap(patch.events?["accessibilityAdjusted"])
 
-        renders.fire(stepped, with: [AccessibilityAdjustment.increment.propValue])
-        renders.fire(stepped, with: [AccessibilityAdjustment.decrement.propValue])
+        renders.fire(stepped, with: [AccessibilityAdjustment.increment.memberValue])
+        renders.fire(stepped, with: [AccessibilityAdjustment.decrement.memberValue])
 
         XCTAssertEqual(steps, [.increment, .decrement])
     }

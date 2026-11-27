@@ -17,11 +17,11 @@ final class BarOwnButtonsTests: XCTestCase {
         runtime.pump.turn()
 
         XCTAssertEqual(BarOwnButtons.look(pressed: false, hovered: false)[.background],
-                       Material.color(Color(hex: 0x008000)).propValue)
+                       Material.color(Color(hex: 0x008000)).memberValue)
         XCTAssertEqual(BarOwnButtons.look(pressed: false, hovered: true)[.background],
-                       Material.color(Color(hex: 0x0000FF)).propValue)
+                       Material.color(Color(hex: 0x0000FF)).memberValue)
         XCTAssertEqual(BarOwnButtons.look(pressed: false, hovered: false)[BorderElementContract.stroke.token],
-                       Brush.solidColor(Color(hex: 0x808080)).propValue, "the group's outline")
+                       Brush.solidColor(Color(hex: 0x808080)).memberValue, "the group's outline")
     }
 }
 

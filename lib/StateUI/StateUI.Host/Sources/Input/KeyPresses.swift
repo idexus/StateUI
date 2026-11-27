@@ -46,7 +46,7 @@
         var each = start(focused: focused, front: front)
         while let element = each {
             if element.standsInSight, element.isEffectivelyEnabled {
-                keys += element.value(.keysTaken).flatMap([Key].init(propValue:)) ?? []
+                keys += element.value(.keysTaken).flatMap([Key].init(memberValue:)) ?? []
             }
             each = element.parent
         }
@@ -60,7 +60,7 @@
         _ key: Key, modifiers: KeyModifiers, focused: MountedElement?, front: MountedElement?, in runtime: HostRuntime
     ) -> Bool {
         guard let target = target(of: key, modifiers: modifiers, focused: focused, front: front) else { return false }
-        target.send(.keyPressed, [key.propValue, modifiers.propValue], in: runtime)
+        target.send(.keyPressed, [key.memberValue, modifiers.memberValue], in: runtime)
         return true
     }
 }
@@ -68,6 +68,6 @@
 @_spi(Host) extension MountedElement {
     /// Whether the element takes `key` as it is pressed (`ViewContract.keysTaken`).
     public func takes(_ key: Key) -> Bool {
-        value(.keysTaken).flatMap([Key].init(propValue:))?.contains(key) == true
+        value(.keysTaken).flatMap([Key].init(memberValue:))?.contains(key) == true
     }
 }

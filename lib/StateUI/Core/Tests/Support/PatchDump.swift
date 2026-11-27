@@ -137,7 +137,7 @@ enum PatchDump {
     /// and a `name` of the same text are told apart. `key` is the property it
     /// was written under, the only thing that can say which vocabulary a
     /// member number belongs to.
-    static func line(for value: HostValue, under key: String? = nil, in element: NodeType? = nil) -> String {
+    static func line(for value: MemberValue, under key: String? = nil, in element: NodeType? = nil) -> String {
         switch value {
         case .bool(let flag):
             return flag ? "true" : "false"
@@ -183,81 +183,81 @@ enum PatchDump {
     /// key it was written under: `(4, "lineBreak")` is `tailTruncation` - and
     /// the element, for a name two elements give two vocabularies (a map's
     /// `type` and a marker's). The
-    /// keys are `Prop`'s own members, so a renamed property is a compile error
+    /// keys are `PropertyKey`'s own members, so a renamed property is a compile error
     /// here. Nil for a key not listed or a number the vocabulary lacks, both of
     /// which print the bare number.
     static func spelling(of member: Int32, under key: String, in element: NodeType? = nil) -> String? {
         switch key {
         // The view tiers and the text mixins.
-        case Prop.horizontalAlignment.name, Prop.verticalAlignment.name:
+        case PropertyKey.horizontalAlignment.name, PropertyKey.verticalAlignment.name:
             return spelled(member, as: Alignment.self)
-        case Prop.horizontalTextAlignment.name, Prop.verticalTextAlignment.name:
+        case PropertyKey.horizontalTextAlignment.name, PropertyKey.verticalTextAlignment.name:
             return spelled(member, as: TextAlignment.self)
-        case Prop.lineBreak.name:
+        case PropertyKey.lineBreak.name:
             return spelled(member, as: LineBreak.self)
-        case Prop.textCase.name:
+        case PropertyKey.textCase.name:
             return spelled(member, as: TextCase.self)
-        case Prop.textStyle.name:
+        case PropertyKey.textStyle.name:
             return spelled(member, as: TextStyle.self)
-        case Prop.fontWeight.name:
+        case PropertyKey.fontWeight.name:
             return spelled(member, as: FontWeight.self)
-        case Prop.contentMode.name:
+        case PropertyKey.contentMode.name:
             return spelled(member, as: ContentMode.self)
-        case Prop.iconPosition.name:
+        case PropertyKey.iconPosition.name:
             return spelled(member, as: IconPosition.self)
         case MapContract.kind.token.name:
             return spelled(member, as: MapKind.self)
         case MarkerContract.kind.token.name:
             return spelled(member, as: MarkerKind.self)
-        case Prop.layoutDirection.name:
+        case PropertyKey.layoutDirection.name:
             return spelled(member, as: LayoutDirection.self)
-        case Prop.accessibilityHeading.name:
+        case PropertyKey.accessibilityHeading.name:
             return spelled(member, as: AccessibilityHeadingLevel.self)
 
         // The inputs.
-        case Prop.inputPurpose.name:
+        case PropertyKey.inputPurpose.name:
             return spelled(member, as: InputPurpose.self)
-        case Prop.submitLabel.name:
+        case PropertyKey.submitLabel.name:
             return spelled(member, as: SubmitLabel.self)
 
         // Scrolling, and the pages.
-        case Prop.axes.name:
+        case PropertyKey.axes.name:
             return spelled(member, asBitsOf: [
                 ("none", 0), ("horizontal", ScrollAxes.horizontal.rawValue), ("vertical", ScrollAxes.vertical.rawValue),
             ])
-        case Prop.horizontalScrollIndicator.name, Prop.verticalScrollIndicator.name:
+        case PropertyKey.horizontalScrollIndicator.name, PropertyKey.verticalScrollIndicator.name:
             return spelled(member, as: ScrollIndicatorVisibility.self)
-        case Prop.scrollEdge.name:
+        case PropertyKey.scrollEdge.name:
             return spelled(member, as: ScrollEdge.self)
-        case Prop.position.name:
+        case PropertyKey.position.name:
             return spelled(member, as: ToolbarPosition.self)
-        case Prop.part.name:
+        case PropertyKey.part.name:
             return spelled(member, as: ToolbarPart.self)
-        case Prop.barEdge.name:
+        case PropertyKey.barEdge.name:
             return spelled(member, as: ToolbarEdge.self)
 
         // The shapes and the map.
-        case Prop.lineCap.name:
+        case PropertyKey.lineCap.name:
             return spelled(member, as: LineCap.self)
-        case Prop.lineJoin.name:
+        case PropertyKey.lineJoin.name:
             return spelled(member, as: LineJoin.self)
-        case Prop.fillRule.name:
+        case PropertyKey.fillRule.name:
             return spelled(member, as: FillRule.self)
 
         // The bit sets: an OptionSet's members are static properties nothing
         // can enumerate, so their names are written out here.
-        case Prop.fontAttributes.name:
+        case PropertyKey.fontAttributes.name:
             return spelled(member, asBitsOf: [
                 ("[]", 0),
                 ("italic", FontAttributes.italic.rawValue),
             ])
-        case Prop.textDecorations.name:
+        case PropertyKey.textDecorations.name:
             return spelled(member, asBitsOf: [
                 ("[]", 0),
                 ("underline", TextDecorations.underline.rawValue),
                 ("strikethrough", TextDecorations.strikethrough.rawValue),
             ])
-        case Prop.swipeDirections.name:
+        case PropertyKey.swipeDirections.name:
             return spelled(member, asBitsOf: [
                 ("right", SwipeDirection.right.rawValue),
                 ("left", SwipeDirection.left.rawValue),
@@ -265,7 +265,7 @@ enum PatchDump {
                 ("down", SwipeDirection.down.rawValue),
                 ("all", SwipeDirections.all.rawValue),
             ])
-        case Prop.ignoresSafeArea.name:
+        case PropertyKey.ignoresSafeArea.name:
             return spelled(member, asBitsOf: [
                 ("[]", 0),
                 ("start", SafeAreaEdges.start.rawValue),

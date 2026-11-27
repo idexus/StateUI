@@ -249,13 +249,13 @@ public struct Location: Equatable, Sendable, HostRepresentable {
     }
 
     /// The pair it crosses as - one `numbers` value, latitude then longitude.
-    public var propValue: PropValue { .numbers([latitude, longitude]) }
+    public var memberValue: MemberValue { .numbers([latitude, longitude]) }
 
     /// A place back from its pair - nil for anything else, so a report that
     /// will not read leaves the handler alone.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard let pair = propValue.numbers, pair.count == 2 else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard let pair = memberValue.numbers, pair.count == 2 else { return nil }
 
         self.latitude = pair[0]
         self.longitude = pair[1]
@@ -289,12 +289,12 @@ public struct MapRegion: Equatable, Sendable, HostRepresentable {
     }
 
     /// Its three numbers, in order.
-    public var propValue: PropValue { .numbers([center.latitude, center.longitude, radiusMeters]) }
+    public var memberValue: MemberValue { .numbers([center.latitude, center.longitude, radiusMeters]) }
 
     /// A region back from its three numbers - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard let numbers = propValue.numbers, numbers.count == 3 else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard let numbers = memberValue.numbers, numbers.count == 3 else { return nil }
 
         self.init(center: Location(latitude: numbers[0], longitude: numbers[1]), radiusMeters: numbers[2])
     }

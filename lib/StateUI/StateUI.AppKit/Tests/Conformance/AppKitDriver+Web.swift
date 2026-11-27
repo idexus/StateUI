@@ -13,10 +13,10 @@ import WebKit
 /// A web view as WebKit holds it: the agent it names itself by, and what it shows by the address WebKit gives back.
 extension AppKitDriver {
     /// What WebKit's view holds of `property`; nil for what is not the web view's.
-    func webHolds(_ property: Prop, _ web: WebKitView) -> HostValue? {
+    func webHolds(_ property: PropertyKey, _ web: WebKitView) -> MemberValue? {
         switch property {
-        case .userAgent: web.customUserAgent.propValue
-        case WebViewContract.source.token: Self.shown(by: web)?.propValue
+        case .userAgent: web.customUserAgent.memberValue
+        case WebViewContract.source.token: Self.shown(by: web)?.memberValue
         default: nil
         }
     }

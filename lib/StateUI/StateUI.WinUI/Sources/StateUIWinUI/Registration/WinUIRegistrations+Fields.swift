@@ -45,7 +45,7 @@ extension WinUIRegistrations {
             search.property(TextAlignmentElementContract.horizontalTextAlignment) { view, alignment in
                 view.setAlignment(alignment ?? .start)
             }
-            search.property(TextInputContract.placeholderColor) { view, color in view.setPlaceholderColor(color?.propValue) }
+            search.property(TextInputContract.placeholderColor) { view, color in view.setPlaceholderColor(color?.memberValue) }
             search.applies(
                 TextInputContract.isSpellCheckEnabled, TextInputContract.isTextPredictionEnabled,
                 TextInputContract.inputPurpose) { view, values in view.setTraits(InputTraits(values)) }
@@ -60,8 +60,8 @@ extension WinUIRegistrations {
 
     private static func applyOutline<Realized: ElementContract>(_ view: WinUITextInputView, _ values: ElementValues<Realized>) {
         view.setOutline(
-            stroke: values[BorderElementContract.stroke]?.propValue, lineWidth: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue)
+            stroke: values[BorderElementContract.stroke]?.memberValue, lineWidth: values[BorderElementContract.lineWidth],
+            shape: values[BorderElementContract.shape]?.memberValue)
     }
 
     private static func hearInput<Realized: ElementContract>(_ view: WinUITextInputView, _ reports: ControlReports<Realized>) {
@@ -100,7 +100,7 @@ extension WinUIRegistrations {
         view.setBehavior(readOnly: values[TextInputContract.isReadOnly] ?? false, traits: InputTraits(values))
         view.setLook(
             alignment: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start,
-            placeholderColor: values[TextInputContract.placeholderColor]?.propValue)
+            placeholderColor: values[TextInputContract.placeholderColor]?.memberValue)
         if values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength),
            let caret = values[TextInputContract.cursorPosition] {
             view.select(start: caret, length: values[TextInputContract.selectionLength] ?? 0)

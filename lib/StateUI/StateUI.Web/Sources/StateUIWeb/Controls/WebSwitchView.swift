@@ -46,7 +46,7 @@ final class WebSwitchView: WebDOMView {
     }
 
     /// The words it says beside it, and their color; empty words show none.
-    func setWords(_ words: String, color: HostValue?) {
+    func setWords(_ words: String, color: MemberValue?) {
         WebRelay.setText(caption.node, words)
         caption.style("color", WebCSS.color(color))
         attribute("data-words", words.isEmpty ? nil : "")
@@ -58,7 +58,7 @@ final class WebSwitchView: WebDOMView {
     }
 
     /// The color it shows when on; nil for the page's accent.
-    func setTint(_ tint: HostValue?) {
+    func setTint(_ tint: MemberValue?) {
         style("accent-color", WebCSS.color(tint))
         style("--stateui-on", WebCSS.color(tint))
     }

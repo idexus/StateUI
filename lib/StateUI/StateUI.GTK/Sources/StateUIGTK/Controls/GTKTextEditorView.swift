@@ -55,7 +55,7 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
 
     /// An editor given a ground of its own stands in it with no box of the theme's, as the platforms' editors draw none.
     /// Design: docs/design/platforms/gtk/controls.md#an-editor
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         super.setBackground(value)
         swapClass(&boxClass, to: value == nil ? GTKStyleSheet.editor : GTKStyleSheet.bareEditor)
     }

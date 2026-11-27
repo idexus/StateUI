@@ -49,9 +49,9 @@ public struct DrawCommand: Equatable, Sendable {
     let kind: Kind
 
     /// Its arguments, in the order the host reads them, each as the value it is.
-    let arguments: [PropValue]
+    let arguments: [MemberValue]
 
-    init(_ kind: Kind, _ arguments: [PropValue] = []) {
+    init(_ kind: Kind, _ arguments: [MemberValue] = []) {
         self.kind = kind
         self.arguments = arguments
     }
@@ -60,15 +60,15 @@ public struct DrawCommand: Equatable, Sendable {
 
 extension DrawCommand: HostRepresentable {
     /// The kind, then its arguments.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         .values([.enumeration(kind.rawValue)] + arguments)
     }
 
     /// The instruction a record names: its kind, then its arguments as they
     /// are - nil where the first value is no kind this library draws.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .values(let parts) = propValue, case .enumeration(let number)? = parts.first,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .values(let parts) = memberValue, case .enumeration(let number)? = parts.first,
               let kind = Kind(rawValue: number)
         else { return nil }
 

@@ -13,9 +13,9 @@ final class PickerChoicesTests: XCTestCase {
         XCTAssertEqual(PickerChoices.presentation(made: patch), .menu, "nothing said")
         XCTAssertEqual(PickerChoices.presentation(made: nil), .menu, "no patch")
 
-        patch.properties = [Prop.presentation: PickerPresentation.segmented.propValue]
+        patch.properties = [PropertyKey.presentation: PickerPresentation.segmented.memberValue]
         XCTAssertEqual(PickerChoices.presentation(made: patch), .segmented)
-        patch.properties = [Prop.presentation: PickerPresentation.radio.propValue]
+        patch.properties = [PropertyKey.presentation: PickerPresentation.radio.memberValue]
         XCTAssertEqual(PickerChoices.presentation(made: patch), .radio)
     }
 }

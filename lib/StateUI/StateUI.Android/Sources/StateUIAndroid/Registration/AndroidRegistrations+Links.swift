@@ -14,7 +14,7 @@ extension AndroidRegistrations {
         }, members: { link in
             link.applies(TextMembers.captionMembers) { view, values in
                 view.setText(TextMembers.caption(values))
-                view.setTextColor(values[TextColorElementContract.textColor]?.propValue)
+                view.setTextColor(values[TextColorElementContract.textColor]?.memberValue)
             }
             // The address is the host layer's to open as the link is chosen; the view holds nothing of it.
             link.property(LinkContract.address) { _, _ in }

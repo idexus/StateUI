@@ -115,11 +115,11 @@ extension MountedElement {
     /// The rectangle a key reads of the element - `.layoutFrame` or `.presentationFrame` - from what its host
     /// last said and what is presented of it now; nil until its host said where it stands.
     /// Design: docs/design/host/runtime.md#a-frame-read-by-key
-    func shownFrame(_ property: Prop) -> HostValue? {
+    func shownFrame(_ property: PropertyKey) -> MemberValue? {
         guard let numbers = standingNumbers, numbers.count >= 4 else { return nil }
 
         let frame = property == .layoutFrame ? layoutFrame(from: numbers).frame : presentationFrame(from: numbers)
-        return Rect(x: frame[0], y: frame[1], width: frame[2], height: frame[3]).propValue
+        return Rect(x: frame[0], y: frame[1], width: frame[2], height: frame[3]).memberValue
     }
 
     private func say(_ numbers: [Double], to reader: FrameReader, in runtime: HostRuntime) {
@@ -239,7 +239,7 @@ extension MountedElement {
     }
 
     /// The properties transforming what a view draws, each with the value that leaves it as it stands.
-    private static let transforms: [(property: Prop, none: Double)] = [
+    private static let transforms: [(property: PropertyKey, none: Double)] = [
         (.translationX, 0), (.translationY, 0), (.rotation, 0), (.rotationX, 0), (.rotationY, 0),
         (.scale, 1), (.scaleX, 1), (.scaleY, 1),
     ]

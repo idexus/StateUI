@@ -40,13 +40,13 @@ public protocol PersistentValue {
     static var persistentKind: PersistentKind { get }
 
     /// The value, as a host is handed it.
-    var persistentValue: PropValue { get }
+    var persistentValue: MemberValue { get }
 
     /// The value back from the host, or nil when the store held something
     /// else - an entry written by an older version of the application under
     /// the same name. The state then keeps its declared value.
     /// - Parameter persistentValue: what the host read out of the store.
-    init?(persistentValue: PropValue)
+    init?(persistentValue: MemberValue)
 }
 
 extension Bool: PersistentValue {
@@ -54,12 +54,12 @@ extension Bool: PersistentValue {
     public static var persistentKind: PersistentKind { .bool }
 
     /// The value, as a host is handed it.
-    public var persistentValue: PropValue { .bool(self) }
+    public var persistentValue: MemberValue { .bool(self) }
 
     /// The value back from the host, or nil for anything that is not a
     /// boolean.
     /// - Parameter persistentValue: what the host read out of the store.
-    public init?(persistentValue: PropValue) {
+    public init?(persistentValue: MemberValue) {
         guard case .bool(let value) = persistentValue else { return nil }
 
         self = value
@@ -72,11 +72,11 @@ extension Int: PersistentValue {
 
     /// The value, as a host is handed it - a Double, as everything numeric
     /// here does.
-    public var persistentValue: PropValue { .number(Double(self)) }
+    public var persistentValue: MemberValue { .number(Double(self)) }
 
     /// The value back from the host, or nil for anything that is not a number an `Int` holds.
     /// - Parameter persistentValue: what the host read out of the store.
-    public init?(persistentValue: PropValue) {
+    public init?(persistentValue: MemberValue) {
         guard case .number(let value) = persistentValue, let whole = Int(nearest: value) else { return nil }
 
         self = whole
@@ -88,11 +88,11 @@ extension Double: PersistentValue {
     public static var persistentKind: PersistentKind { .number }
 
     /// The value, as a host is handed it.
-    public var persistentValue: PropValue { .number(self) }
+    public var persistentValue: MemberValue { .number(self) }
 
     /// The value back from the host, or nil for anything that is not a number.
     /// - Parameter persistentValue: what the host read out of the store.
-    public init?(persistentValue: PropValue) {
+    public init?(persistentValue: MemberValue) {
         guard case .number(let value) = persistentValue else { return nil }
 
         self = value
@@ -104,11 +104,11 @@ extension String: PersistentValue {
     public static var persistentKind: PersistentKind { .string }
 
     /// The value, as a host is handed it.
-    public var persistentValue: PropValue { .string(self) }
+    public var persistentValue: MemberValue { .string(self) }
 
     /// The value back from the host, or nil for anything that is not text.
     /// - Parameter persistentValue: what the host read out of the store.
-    public init?(persistentValue: PropValue) {
+    public init?(persistentValue: MemberValue) {
         guard case .string(let value) = persistentValue else { return nil }
 
         self = value
@@ -121,13 +121,13 @@ extension PersistentValue where Self: RawRepresentable, Self.RawValue: Persisten
     public static var persistentKind: PersistentKind { RawValue.persistentKind }
 
     /// The raw value, as a host is handed it.
-    public var persistentValue: PropValue { rawValue.persistentValue }
+    public var persistentValue: MemberValue { rawValue.persistentValue }
 
     /// The case the stored raw value names, or nil when it names none - a case
     /// removed since the value was written, which is the ordinary way an
     /// application's vocabulary changes between releases.
     /// - Parameter persistentValue: what the host read out of the store.
-    public init?(persistentValue: PropValue) {
+    public init?(persistentValue: MemberValue) {
         guard let raw = RawValue(persistentValue: persistentValue) else { return nil }
 
         self.init(rawValue: raw)
@@ -149,12 +149,12 @@ public struct PersistentKey<Value: PersistentValue>: Hashable, Sendable, CustomS
     /// The name in the store - what the host reads and writes under.
     public var name: String { key.name }
 
-    /// The name and the number the key is worked by (`KeyName`).
-    let key: KeyName
+    /// The name and the number the key is worked by (`InternedName`).
+    let key: InternedName
 
     /// A key from its name in the platform's store, the application's own.
     public init(_ name: String) {
-        key = KeyName(name)
+        key = InternedName(name)
     }
 
     /// The name, so an interpolated diagnostic prints it plainly.
@@ -170,19 +170,19 @@ final class PersistentStore {
 
     /// What reads a key out of the platform's store as the host gave it - a key's name and kind to its value, nil
     /// where the store holds none; nil before the host gave one.
-    private var reader: (@MainActor (String, PersistentKind) -> PropValue?)?
+    private var reader: (@MainActor (String, PersistentKind) -> MemberValue?)?
 
     /// The storage standing for each key, the type it keeps, and the typed write that lands a read value in it - the
     /// first state to claim a key puts its own here.
-    private var storages: [KeyName: (storage: AnyObject, type: ObjectIdentifier, kind: PersistentKind,
-                                     land: @MainActor (PropValue) -> Void)] = [:]
+    private var storages: [InternedName: (storage: AnyObject, type: ObjectIdentifier, kind: PersistentKind,
+                                     land: @MainActor (MemberValue) -> Void)] = [:]
 
     /// The keys written since the last take, each with its last value.
-    private var waiting: [KeyName: PropValue] = [:]
+    private var waiting: [InternedName: MemberValue] = [:]
 
     /// The host's reader of its store came: each key claimed before it takes what the store holds now.
     /// Design: docs/design/core/state.md#kept-state
-    func reads(_ reader: @escaping @MainActor (String, PersistentKind) -> PropValue?) {
+    func reads(_ reader: @escaping @MainActor (String, PersistentKind) -> MemberValue?) {
         self.reader = reader
         for (key, standing) in storages.sorted(by: { $0.key < $1.key }) {
             if let held = reader(key.name, standing.kind) { standing.land(held) }
@@ -195,7 +195,7 @@ final class PersistentStore {
     func claim<Value>(
         _ key: PersistentKey<Value>,
         orAdopt storage: AnyObject,
-        landing land: @escaping @MainActor (PropValue) -> Void
+        landing land: @escaping @MainActor (MemberValue) -> Void
     ) -> AnyObject {
         if let standing = storages[key.key] {
             // Two keys of one name and two types would write each other's value.
@@ -216,7 +216,7 @@ final class PersistentStore {
 
     /// Marks a key for saving with its value and asks the host for a turn to take it.
     /// Design: docs/design/core/state.md#kept-state
-    func record<Value>(_ key: PersistentKey<Value>, _ value: PropValue) {
+    func record<Value>(_ key: PersistentKey<Value>, _ value: MemberValue) {
         waiting[key.key] = value
         UIThreadExecutor.shared.askForTurn()
     }
@@ -226,7 +226,7 @@ final class PersistentStore {
     var pending: Int { waiting.count }
 
     /// The keys waiting, sorted by name, taken.
-    func takeWaiting() -> [(name: String, value: PropValue)] {
+    func takeWaiting() -> [(name: String, value: MemberValue)] {
         let taken = waiting.sorted { $0.key < $1.key }
         waiting.removeAll(keepingCapacity: true)
         return taken.map { (name: $0.key.name, value: $0.value) }

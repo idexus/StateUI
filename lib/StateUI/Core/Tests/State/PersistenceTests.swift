@@ -70,10 +70,10 @@ private final class Settings {
 /// What the host's store holds, and what the core asked it, each key's name and kind in turn.
 @MainActor
 private final class Store {
-    var values: [String: PropValue]
+    var values: [String: MemberValue]
     var asked: [String] = []
 
-    init(_ values: [String: PropValue]) {
+    init(_ values: [String: MemberValue]) {
         self.values = values
     }
 

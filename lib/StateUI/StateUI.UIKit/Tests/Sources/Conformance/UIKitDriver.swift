@@ -434,7 +434,7 @@ final class UIKitDriver: HostDriver {
             picker.sendActions(for: .valueChanged)
         case (.pickColor(let color), let picker as UIKitColorPickerView):
             // What the system's picker does as the user chooses: the well takes the color, then says it changed.
-            picker.selectedColor = UIColor(stateUI: color.propValue)
+            picker.selectedColor = UIColor(stateUI: color.memberValue)
             picker.sendActions(for: .valueChanged)
         case (.performAccessibilityAction(let name), let view?):
             // The action VoiceOver offers on what it meets of the view, run as VoiceOver runs it.
@@ -482,12 +482,12 @@ final class UIKitDriver: HostDriver {
         return Rect(x: drawn.minX, y: drawn.minY, width: drawn.width, height: drawn.height)
     }
 
-    func held(_ property: Prop, on element: MountedElement) throws -> HostValue? {
+    func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if element.type == .window { return try windowHolds(property, element) }
         if property == .language, let view = (element.native as? UIKitElement)?.view {
             // The language VoiceOver speaks the view's words in.
             let target = (view as? UIKitAccessibilityPresenting)?.presentedControl ?? view
-            return target.accessibilityLanguage.map { LocaleTag($0).propValue }
+            return target.accessibilityLanguage.map { LocaleTag($0).memberValue }
         }
         if element.type == .sheet, property == .background {
             // A sheet shows its page, which stands on the ground it paints - the window's, where it says none.
@@ -495,11 +495,11 @@ final class UIKitDriver: HostDriver {
             guard let view = (page?.native as? UIKitElement)?.controller?.view else {
                 throw DriverCannot(reading: property, of: element)
             }
-            return view.backgroundColor.map { Material.color(Self.color($0)).propValue }
+            return view.backgroundColor.map { Material.color(Self.color($0)).memberValue }
         }
         if element.type == .popover, property == .isPresented {
             let controller = (element.native as? UIKitElement)?.shownPopover?.controller
-            return (controller?.presentingViewController != nil && controller?.isBeingDismissed == false).propValue
+            return (controller?.presentingViewController != nil && controller?.isBeingDismissed == false).memberValue
         }
         if element.type == .marker { return try markerHolds(property, element) }
         if element.type == .textSpan { return try spanHolds(property, on: element) }
@@ -513,92 +513,92 @@ final class UIKitDriver: HostDriver {
         let view = (element.native as? UIKitElement)?.view
         switch (property, view) {
         case (.selectedItems, let items as UIKitItemsView): return .strings(items.selectedForTesting)
-        case (.selectionMode, let items as UIKitItemsView): return items.modeForTesting.propValue
-        case (.text, let label as UIKitTextView): return (label.text ?? "").propValue
-        case (.text, let link as UIKitLinkView): return (link.configuration?.attributedTitle.map { String($0.characters) } ?? "").propValue
-        case (.text, let label as UIKitSelectableTextView): return (label.text ?? "").propValue
+        case (.selectionMode, let items as UIKitItemsView): return items.modeForTesting.memberValue
+        case (.text, let label as UIKitTextView): return (label.text ?? "").memberValue
+        case (.text, let link as UIKitLinkView): return (link.configuration?.attributedTitle.map { String($0.characters) } ?? "").memberValue
+        case (.text, let label as UIKitSelectableTextView): return (label.text ?? "").memberValue
         // A label selects nothing; selectable words stand in a text view.
-        case (.isSelectable, is UIKitTextView): return false.propValue
-        case (.isSelectable, let label as UIKitSelectableTextView): return label.isSelectable.propValue
-        case (.text, let field as any UIKitTextInputView): return field.words.propValue
+        case (.isSelectable, is UIKitTextView): return false.memberValue
+        case (.isSelectable, let label as UIKitSelectableTextView): return label.isSelectable.memberValue
+        case (.text, let field as any UIKitTextInputView): return field.words.memberValue
         // A field's outline as its layer draws it: its color, its width, and its corners - none for a rectangle.
         case (BorderElementContract.stroke.token, let field as any UIKitTextInputView):
             guard field.layer.borderWidth > 0 else { return nil }
-            return field.layer.borderColor.map { Brush.solidColor(Self.color(UIColor(cgColor: $0))).propValue }
-        case (BorderElementContract.lineWidth.token, let field as any UIKitTextInputView): return Double(field.layer.borderWidth).propValue
+            return field.layer.borderColor.map { Brush.solidColor(Self.color(UIColor(cgColor: $0))).memberValue }
+        case (BorderElementContract.lineWidth.token, let field as any UIKitTextInputView): return Double(field.layer.borderWidth).memberValue
         case (.shape, let field as any UIKitTextInputView):
             let radius = Double(field.layer.cornerRadius)
-            return (radius == 0 ? ContainerShape.rectangle : .roundedRectangle(radius)).propValue
-        case (.cursorPosition, let field as any UIKitTextInputView): return field.selection.start.propValue
-        case (.selectionLength, let field as any UIKitTextInputView): return field.selection.length.propValue
-        case (.placeholder, let field as UITextField): return field.attributedPlaceholder?.string.propValue
+            return (radius == 0 ? ContainerShape.rectangle : .roundedRectangle(radius)).memberValue
+        case (.cursorPosition, let field as any UIKitTextInputView): return field.selection.start.memberValue
+        case (.selectionLength, let field as any UIKitTextInputView): return field.selection.length.memberValue
+        case (.placeholder, let field as UITextField): return field.attributedPlaceholder?.string.memberValue
         case (.placeholderColor, let field as UITextField):
             guard let words = field.attributedPlaceholder, words.length > 0 else { return nil }
-            return (words.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor).map { Self.color($0).propValue }
-        case (.placeholder, let editor as UIKitTextEditorView): return editor.placeholder.propValue
-        case (.isSpellCheckEnabled, let field as UITextField): return (field.spellCheckingType != .no).propValue
-        case (.isSpellCheckEnabled, let editor as UITextView): return (editor.spellCheckingType != .no).propValue
-        case (.isTextPredictionEnabled, let field as UITextField): return (field.autocorrectionType != .no).propValue
-        case (.isTextPredictionEnabled, let editor as UITextView): return (editor.autocorrectionType != .no).propValue
-        case (.isReadOnly, let editor as UIKitTextEditorView): return (!editor.isEditable && editor.isSelectable).propValue
-        case (.isReadOnly, let field as any UIKitTextInputView): return field.typing.isReadOnly.propValue
-        case (.maximumLength, let field as any UIKitTextInputView): return field.typing.maximumLength.map(\.propValue)
-        case (.isPassword, let field as UITextField): return field.isSecureTextEntry.propValue
-        case (.text, let button as UIKitButtonView): return (button.configuration?.title ?? "").propValue
-        case (.isOn, let toggle as UIKitSwitchView): return toggle.isOn.propValue
-        case (.isOn, let check as UIKitCheckView): return check.isOn.propValue
-        case (.text, let check as UIKitCheckView): return (check.configuration?.title ?? "").propValue
-        case (.text, let toggle as UIKitSwitchView): return (toggle.caption.text ?? "").propValue
-        case (.value, let slider as UIKitSliderView): return Double(slider.value).propValue
-        case (RangeElementContract.minimum.token, let slider as UIKitSliderView): return Double(slider.minimumValue).propValue
-        case (RangeElementContract.maximum.token, let slider as UIKitSliderView): return Double(slider.maximumValue).propValue
-        case (.value, let stepper as UIKitStepperView): return stepper.value.propValue
-        case (RangeElementContract.minimum.token, let stepper as UIKitStepperView): return stepper.minimumValue.propValue
-        case (RangeElementContract.maximum.token, let stepper as UIKitStepperView): return stepper.maximumValue.propValue
-        case (.step, let stepper as UIKitStepperView): return stepper.stepValue.propValue
-        case (.progress, let bar as UIKitProgressBarView): return Double(bar.bar.progress).propValue
-        case (SpinnerContract.isAnimating.token, let spinner as UIKitSpinnerView): return spinner.isAnimating.propValue
-        case (.tint, let bar as UIKitProgressBarView): return bar.bar.progressTintColor.map { Self.color($0).propValue }
-        case (.tint, let spinner as UIKitSpinnerView): return spinner.color.map { Self.color($0).propValue }
-        case (.tint, let slider as UIKitSliderView): return slider.minimumTrackTintColor.map { Self.color($0).propValue }
-        case (.tint, let toggle as UIKitSwitchView): return toggle.control.onTintColor.map { Self.color($0).propValue }
-        case (.tint, let box as UIKitCheckView): return Self.color(box.tintColor).propValue
+            return (words.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor).map { Self.color($0).memberValue }
+        case (.placeholder, let editor as UIKitTextEditorView): return editor.placeholder.memberValue
+        case (.isSpellCheckEnabled, let field as UITextField): return (field.spellCheckingType != .no).memberValue
+        case (.isSpellCheckEnabled, let editor as UITextView): return (editor.spellCheckingType != .no).memberValue
+        case (.isTextPredictionEnabled, let field as UITextField): return (field.autocorrectionType != .no).memberValue
+        case (.isTextPredictionEnabled, let editor as UITextView): return (editor.autocorrectionType != .no).memberValue
+        case (.isReadOnly, let editor as UIKitTextEditorView): return (!editor.isEditable && editor.isSelectable).memberValue
+        case (.isReadOnly, let field as any UIKitTextInputView): return field.typing.isReadOnly.memberValue
+        case (.maximumLength, let field as any UIKitTextInputView): return field.typing.maximumLength.map(\.memberValue)
+        case (.isPassword, let field as UITextField): return field.isSecureTextEntry.memberValue
+        case (.text, let button as UIKitButtonView): return (button.configuration?.title ?? "").memberValue
+        case (.isOn, let toggle as UIKitSwitchView): return toggle.isOn.memberValue
+        case (.isOn, let check as UIKitCheckView): return check.isOn.memberValue
+        case (.text, let check as UIKitCheckView): return (check.configuration?.title ?? "").memberValue
+        case (.text, let toggle as UIKitSwitchView): return (toggle.caption.text ?? "").memberValue
+        case (.value, let slider as UIKitSliderView): return Double(slider.value).memberValue
+        case (RangeElementContract.minimum.token, let slider as UIKitSliderView): return Double(slider.minimumValue).memberValue
+        case (RangeElementContract.maximum.token, let slider as UIKitSliderView): return Double(slider.maximumValue).memberValue
+        case (.value, let stepper as UIKitStepperView): return stepper.value.memberValue
+        case (RangeElementContract.minimum.token, let stepper as UIKitStepperView): return stepper.minimumValue.memberValue
+        case (RangeElementContract.maximum.token, let stepper as UIKitStepperView): return stepper.maximumValue.memberValue
+        case (.step, let stepper as UIKitStepperView): return stepper.stepValue.memberValue
+        case (.progress, let bar as UIKitProgressBarView): return Double(bar.bar.progress).memberValue
+        case (SpinnerContract.isAnimating.token, let spinner as UIKitSpinnerView): return spinner.isAnimating.memberValue
+        case (.tint, let bar as UIKitProgressBarView): return bar.bar.progressTintColor.map { Self.color($0).memberValue }
+        case (.tint, let spinner as UIKitSpinnerView): return spinner.color.map { Self.color($0).memberValue }
+        case (.tint, let slider as UIKitSliderView): return slider.minimumTrackTintColor.map { Self.color($0).memberValue }
+        case (.tint, let toggle as UIKitSwitchView): return toggle.control.onTintColor.map { Self.color($0).memberValue }
+        case (.tint, let box as UIKitCheckView): return Self.color(box.tintColor).memberValue
         case (.horizontalTextAlignment, let picker as UIKitPickerView):
             let alignments: [(UIControl.ContentHorizontalAlignment, TextAlignment)] = [
                 (.leading, .start), (.center, .center), (.trailing, .end),
             ]
-            return alignments.first { $0.0 == picker.contentHorizontalAlignment }?.1.propValue
+            return alignments.first { $0.0 == picker.contentHorizontalAlignment }?.1.memberValue
         case (.tint, let picker as UIKitPickerView):
-            return picker.configuration?.indicatorColorTransformer.map { Self.color($0(.label)).propValue }
-        case (.selectedIndex, let picker as any UIKitChoosing): return (picker.chosen ?? -1).propValue
-        case (.options, let picker as any UIKitChoosing): return picker.choices.propValue
-        case (.placeholder, let picker as UIKitPickerView): return picker.title.propValue
-        case (.date, let picker as UIKitDatePickerView): return picker.day.propValue
-        case (.time, let picker as UIKitTimePickerView): return picker.time.propValue
-        case (.color, let picker as UIKitColorPickerView): return picker.selectedColor.map { Self.color($0).propValue }
-        case (.choosesOpacity, let picker as UIKitColorPickerView): return picker.supportsAlpha.propValue
-        case (DatePickerContract.minimum.token, let picker as UIKitDatePickerView): return picker.minimumDate.map(UIDatePicker.day(of:))?.propValue
-        case (DatePickerContract.maximum.token, let picker as UIKitDatePickerView): return picker.maximumDate.map(UIDatePicker.day(of:))?.propValue
+            return picker.configuration?.indicatorColorTransformer.map { Self.color($0(.label)).memberValue }
+        case (.selectedIndex, let picker as any UIKitChoosing): return (picker.chosen ?? -1).memberValue
+        case (.options, let picker as any UIKitChoosing): return picker.choices.memberValue
+        case (.placeholder, let picker as UIKitPickerView): return picker.title.memberValue
+        case (.date, let picker as UIKitDatePickerView): return picker.day.memberValue
+        case (.time, let picker as UIKitTimePickerView): return picker.time.memberValue
+        case (.color, let picker as UIKitColorPickerView): return picker.selectedColor.map { Self.color($0).memberValue }
+        case (.choosesOpacity, let picker as UIKitColorPickerView): return picker.supportsAlpha.memberValue
+        case (DatePickerContract.minimum.token, let picker as UIKitDatePickerView): return picker.minimumDate.map(UIDatePicker.day(of:))?.memberValue
+        case (DatePickerContract.maximum.token, let picker as UIKitDatePickerView): return picker.maximumDate.map(UIDatePicker.day(of:))?.memberValue
         case (.isRefreshEnabled, let pulled as any UIKitRefreshing):
-            return (pulled.refresh.scroller?.refreshControl != nil).propValue
+            return (pulled.refresh.scroller?.refreshControl != nil).memberValue
         case (.isRefreshing, let pulled as any UIKitRefreshing):
-            return (pulled.refresh.scroller?.refreshControl?.isRefreshing ?? false).propValue
+            return (pulled.refresh.scroller?.refreshControl?.isRefreshing ?? false).memberValue
         case (.scrollEdge, let shown?):
             let bar = sequence(first: shown, next: \.superview).lazy.compactMap { $0 as? UIKitBottomBarView }.first
-            return bar?.shownEdge?.propValue
+            return bar?.shownEdge?.memberValue
         case (.scrollOffset, let scroll as UIKitScrollView):
-            return scroll.toolkitStanding.propValue
-        case (.axes, let scroll as UIKitScrollView): return scroll.axes.propValue
+            return scroll.toolkitStanding.memberValue
+        case (.axes, let scroll as UIKitScrollView): return scroll.axes.memberValue
         case (ImageContract.source.token, let image as UIKitImageView): return image.image?.accessibilityIdentifier.map { .string($0) }
-        case (.userAgent, let web as WebKitView): return web.customUserAgent.propValue
-        case (WebViewContract.source.token, let web as WebKitView): return Self.shown(by: web)?.propValue
+        case (.userAgent, let web as WebKitView): return web.customUserAgent.memberValue
+        case (WebViewContract.source.token, let web as WebKitView): return Self.shown(by: web)?.memberValue
         // Shown: in a window, and neither it nor any view it stands in hidden.
         case (.isVisible, let view?):
-            return (view.window != nil && sequence(first: view, next: \.superview).allSatisfy { !$0.isHidden }).propValue
-        case (.opacity, let view?): return Double(view.alpha).propValue
-        case (.isEnabled, let control as UIControl): return control.isEnabled.propValue
+            return (view.window != nil && sequence(first: view, next: \.superview).allSatisfy { !$0.isHidden }).memberValue
+        case (.opacity, let view?): return Double(view.alpha).memberValue
+        case (.isEnabled, let control as UIControl): return control.isEnabled.memberValue
         // A switch stands beside its words: the switch itself takes the input.
-        case (.isEnabled, let toggle as UIKitSwitchView): return toggle.control.isEnabled.propValue
+        case (.isEnabled, let toggle as UIKitSwitchView): return toggle.control.isEnabled.memberValue
         case (.submitLabel, let field as UITextField):
             let key: SubmitLabel? = switch field.returnKeyType {
             case .go: .go
@@ -609,26 +609,26 @@ final class UIKitDriver: HostDriver {
             case .default: .automatic
             default: nil
             }
-            return key?.propValue
-        case (.showsClearButton, let field as UITextField): return (field.clearButtonMode != .never).propValue
+            return key?.memberValue
+        case (.showsClearButton, let field as UITextField): return (field.clearButtonMode != .never).memberValue
         // Ignoring input: UIKit passes over the view and all in it as it finds what a touch lands on.
-        case (.ignoresInput, let view?): return (!view.isUserInteractionEnabled).propValue
+        case (.ignoresInput, let view?): return (!view.isUserInteractionEnabled).memberValue
         case (.layoutDirection, let view?):
             return (view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? LayoutDirection.rightToLeft : .leftToRight)
-                .propValue
-        case (.isEnabled, let label as UILabel): return label.isEnabled.propValue
-        case (.isEnabled, let editor as UITextView): return (editor.isEditable || editor.isSelectable).propValue
+                .memberValue
+        case (.isEnabled, let label as UILabel): return label.isEnabled.memberValue
+        case (.isEnabled, let editor as UITextView): return (editor.isEditable || editor.isSelectable).memberValue
         // A view that is no control holds whether it answers as VoiceOver meets it.
-        case (.isEnabled, let view?): return (!view.accessibilityTraits.contains(.notEnabled)).propValue
+        case (.isEnabled, let view?): return (!view.accessibilityTraits.contains(.notEnabled)).memberValue
         case (.padding, let button as UIButton):
             guard let insets = button.configuration?.contentInsets else { return nil }
-            return Insets(start: insets.leading, top: insets.top, end: insets.trailing, bottom: insets.bottom).propValue
+            return Insets(start: insets.leading, top: insets.top, end: insets.trailing, bottom: insets.bottom).memberValue
         case (.padding, let label as UIKitTextView):
             let padding = label.padding
             let rightToLeft = label.effectiveUserInterfaceLayoutDirection == .rightToLeft
             return Insets(
                 start: rightToLeft ? padding.right : padding.left, top: padding.top,
-                end: rightToLeft ? padding.left : padding.right, bottom: padding.bottom).propValue
+                end: rightToLeft ? padding.left : padding.right, bottom: padding.bottom).memberValue
         case (_, let view?):
             if let held = try Self.viewHolds(property, view, element.native as? UIKitElement) { return held }
             throw DriverCannot(reading: property, of: element)

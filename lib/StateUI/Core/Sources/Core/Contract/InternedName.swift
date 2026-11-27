@@ -7,7 +7,7 @@ import Synchronization
 /// in every process on every platform. A name is made a key once, where the key is declared, and the work is the
 /// number's; keys order by name.
 /// Design: docs/design/core/contracts.md#a-key-is-a-number
-@_spi(Host) public struct KeyName: Hashable, Comparable, Sendable, CustomStringConvertible {
+@_spi(Host) public struct InternedName: Hashable, Comparable, Sendable, CustomStringConvertible {
     /// What defines the key.
     public let name: String
 
@@ -25,7 +25,7 @@ import Synchronization
     }
 
     /// Whether two keys are one: their numbers are.
-    public static func == (lhs: KeyName, rhs: KeyName) -> Bool {
+    public static func == (lhs: InternedName, rhs: InternedName) -> Bool {
         lhs.number == rhs.number
     }
 
@@ -36,7 +36,7 @@ import Synchronization
 
     /// The order of the names' bytes, so keys sorted read alike in every process, and two keys are ordered
     /// exactly where they are not equal - as their numbers are made from those bytes.
-    public static func < (lhs: KeyName, rhs: KeyName) -> Bool {
+    public static func < (lhs: InternedName, rhs: InternedName) -> Bool {
         lhs.name.utf8.lexicographicallyPrecedes(rhs.name.utf8)
     }
 

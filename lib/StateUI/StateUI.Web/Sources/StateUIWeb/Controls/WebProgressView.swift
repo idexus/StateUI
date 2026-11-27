@@ -26,7 +26,7 @@ final class WebProgressView: WebDOMView {
     }
 
     /// The color of the work done; nil for the page's accent.
-    func setTint(_ tint: HostValue?) {
+    func setTint(_ tint: MemberValue?) {
         style("accent-color", WebCSS.color(tint))
         style("--stateui-on", WebCSS.color(tint))
     }

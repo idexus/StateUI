@@ -161,7 +161,7 @@ public struct Color: Hashable, Sendable, HostRepresentable {
 
     /// Four bytes under the color kind, both halves as a themed pair, or the
     /// accent in force as the system's color the differ resolves.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         let lightHalf = accentHalves.contains(.light) ? .systemColor(0, alpha: light.alpha) : Color.tagged(light)
         guard let dark else { return lightHalf }
 
@@ -171,16 +171,16 @@ public struct Color: Hashable, Sendable, HostRepresentable {
 
     /// A color back: four channels, or a pair of them - nil for anything
     /// else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        switch propValue {
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        switch memberValue {
         case .systemColor(0, let alpha):
             self.init(accentAlpha: alpha)
         case .color(let red, let green, let blue, let alpha):
             self.init(Rgba(red: red, green: green, blue: blue, alpha: alpha))
 
         case .themed(let lightHalf, let darkHalf):
-            guard let light = Color(propValue: lightHalf), let dark = Color(propValue: darkHalf),
+            guard let light = Color(memberValue: lightHalf), let dark = Color(memberValue: darkHalf),
                   light.dark == nil, dark.dark == nil
             else { return nil }
 
@@ -192,7 +192,7 @@ public struct Color: Hashable, Sendable, HostRepresentable {
     }
 
     /// Four channels under the color tag.
-    private static func tagged(_ channels: Rgba) -> PropValue {
+    private static func tagged(_ channels: Rgba) -> MemberValue {
         .color(red: channels.red, green: channels.green, blue: channels.blue, alpha: channels.alpha)
     }
 

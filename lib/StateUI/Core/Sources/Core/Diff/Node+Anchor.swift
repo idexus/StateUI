@@ -117,7 +117,7 @@ extension Node {
     /// fact - refusing the carry wherever it is written at all.
     /// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
     func sameWriting(as kept: Node) -> Bool {
-        guard !events.keys.contains(where: Event.controlStateFacts.contains),
+        guard !events.keys.contains(where: EventKey.controlStateFacts.contains),
             props == kept.props,
             driven.count == kept.driven.count,
             motion == kept.motion,

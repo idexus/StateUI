@@ -70,7 +70,7 @@ public struct LayoutBody: Equatable, Sendable {
 extension LayoutBody: HostRepresentable {
     /// Which body it is - 0 none, 1 answering a change, 2 following its place - then its spring's response, in
     /// milliseconds, and damping.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         switch kind {
         case .none: .numbers([0])
         case .onChange(let spring): .numbers([1, spring.response, spring.damping])
@@ -79,9 +79,9 @@ extension LayoutBody: HostRepresentable {
     }
 
     /// The body back from its numbers, or nil for anything else.
-    /// - Parameter propValue: what crossed.
-    public init?(propValue: PropValue) {
-        guard case .numbers(let numbers) = propValue, let which = numbers.first else { return nil }
+    /// - Parameter memberValue: what crossed.
+    public init?(memberValue: MemberValue) {
+        guard case .numbers(let numbers) = memberValue, let which = numbers.first else { return nil }
 
         switch (which, numbers.count) {
         case (0, 1): kind = .none

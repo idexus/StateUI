@@ -28,11 +28,11 @@ final class WinUIColorPickerView: WinUIView {
     /// The color it shows where `write` says the tree changed it, and whether the picker offers opacity.
     func apply(color: Color, write: Bool, choosesOpacity: Bool) {
         stateui_winui_color_set_opacity(handle, choosesOpacity)
-        if write, let argb = color.propValue.argb { stateui_winui_color_set(handle, argb) }
+        if write, let argb = color.memberValue.argb { stateui_winui_color_set(handle, argb) }
     }
 
     override func colorChosen(_ argb: UInt32) {
-        guard let held = Color(argb: argb).propValue.fractions else { return }
+        guard let held = Color(argb: argb).memberValue.fractions else { return }
         onChosen?(ColorChoice.reported(held, choosesOpacity: choosesOpacity))
     }
 

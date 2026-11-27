@@ -129,8 +129,8 @@
     /// nil for none.
     public var keyboardShortcut: KeyboardShortcut? {
         KeyboardShortcuts.pressing(
-            stated: value(.keyboardShortcut).flatMap(KeyboardShortcut.init(propValue:)),
-            role: value(ButtonContract.role.token).flatMap(ButtonRole.init(propValue:)))
+            stated: value(.keyboardShortcut).flatMap(KeyboardShortcut.init(memberValue:)),
+            role: value(ButtonContract.role.token).flatMap(ButtonRole.init(memberValue:)))
     }
 
     /// Whether the element stands where the user meets it: it and everything holding it shown, on the page each

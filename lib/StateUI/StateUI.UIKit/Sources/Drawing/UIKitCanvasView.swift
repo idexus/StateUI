@@ -119,7 +119,7 @@ final class UIKitCanvasView: UIView, UIKitSteppable {
         context.restoreGState()
     }
 
-    private static func color(_ value: HostValue, _ pen: CanvasPen) -> UIColor? {
+    private static func color(_ value: MemberValue, _ pen: CanvasPen) -> UIColor? {
         guard let color = UIColor(stateUI: value) else { return nil }
         var alpha: CGFloat = 0
         color.getRed(nil, green: nil, blue: nil, alpha: &alpha)

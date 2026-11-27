@@ -15,7 +15,7 @@ extension MountedElement {
     /// The color this page's bottom bar tints its blur with (`BottomBarPlace.tint`): what the page stands on - its own
     /// background, its arrangement's, else its window's - its color, or its blur's tint; nil where it says nothing.
     /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    @MainActor public var bottomBarTint: HostValue? {
+    @MainActor public var bottomBarTint: MemberValue? {
         let ground = HostMaterial(pageBackground ?? enclosing(type: .window)?.value(.background))
         return ground.paint ?? ground.painted
     }
@@ -24,7 +24,7 @@ extension MountedElement {
     /// its pages - on past a sheet to the view presenting it; nil where none says one, and for a sidebar's page, which
     /// stands on its sidebar's material.
     /// Design: docs/design/host/pages.md#a-pages-ground
-    @MainActor public var pageBackground: HostValue? {
+    @MainActor public var pageBackground: MemberValue? {
         if let own = value(.background) { return own }
         var (child, each) = (self, parent)
         while let element = each, element.type != .window {
@@ -38,7 +38,7 @@ extension MountedElement {
     /// What a host draws behind this element: a page's background (`pageBackground`), none for an arrangement - its
     /// background is its pages' - and any other element's own.
     /// Design: docs/design/host/pages.md#a-pages-ground
-    @MainActor public var drawnBackground: HostValue? {
+    @MainActor public var drawnBackground: MemberValue? {
         if isArrangement { return nil }
         return type == .page ? pageBackground : value(.background)
     }
@@ -46,7 +46,7 @@ extension MountedElement {
     /// The pages a host draws the background of again as `changed` moves on this element: an arrangement's, whose
     /// background those that say none stand on; none for any other element.
     /// Design: docs/design/host/pages.md#a-pages-ground
-    @MainActor public func pagesGroundedAnew(by changed: Set<Prop>) -> [MountedElement] {
+    @MainActor public func pagesGroundedAnew(by changed: Set<PropertyKey>) -> [MountedElement] {
         isArrangement && changed.contains(.background) ? pages : []
     }
 

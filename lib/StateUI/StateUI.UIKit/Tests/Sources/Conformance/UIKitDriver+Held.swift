@@ -26,7 +26,7 @@ extension UIKitDriver {
         }
     }
 
-    static func viewHolds(_ property: Prop, _ view: UIView, _ native: UIKitElement?) throws -> HostValue? {
+    static func viewHolds(_ property: PropertyKey, _ view: UIView, _ native: UIKitElement?) throws -> MemberValue? {
         switch property {
         case .translationX, .translationY, .rotation, .rotationX, .rotationY, .scale, .scaleX, .scaleY, .pivotX,
              .pivotY:
@@ -34,25 +34,25 @@ extension UIKitDriver {
                 throw DriverCannot("read a transform: the view's layer holds another")
             }
             return transform(property, drawn)
-        case .accessibilityLabel: return met(view).accessibilityLabel.propValue
-        case .accessibilityHint: return met(view).accessibilityHint.propValue
+        case .accessibilityLabel: return met(view).accessibilityLabel.memberValue
+        case .accessibilityHint: return met(view).accessibilityHint.memberValue
         case .accessibilityRole:
             let traits = met(view).accessibilityTraits
             // A kind said stands alone among the traits saying a kind.
             let kinds = AccessibilityRole.allCases.filter { traits.contains(UIKitElement.accessibilityTrait($0)) }
-            return kinds.count == 1 ? kinds[0].propValue : nil
-        case .accessibilityValue: return met(view).accessibilityValue.propValue
-        case .accessibilityIdentifier: return met(view).accessibilityIdentifier.propValue
+            return kinds.count == 1 ? kinds[0].memberValue : nil
+        case .accessibilityValue: return met(view).accessibilityValue.memberValue
+        case .accessibilityIdentifier: return met(view).accessibilityIdentifier.memberValue
         case .accessibilityPresence:
             let alike = native?.element.children.isEmpty ?? true
             // UIKit makes a control holding nothing of the tree's - a date's or a time's picker - a container of its
             // parts under VoiceOver: met through them, it is met.
             let metInside = alike && !met(view).accessibilityElementsHidden && Self.meetsInside(met(view))
-            guard !met(view).isAccessibilityElement, !metInside else { return AccessibilityPresence.element.propValue }
-            guard met(view).accessibilityElementsHidden else { return AccessibilityPresence.hidden.propValue }
+            guard !met(view).isAccessibilityElement, !metInside else { return AccessibilityPresence.element.memberValue }
+            guard met(view).accessibilityElementsHidden else { return AccessibilityPresence.hidden.memberValue }
             // Holding nothing of the tree's, a view hidden alone hides its own parts too: the two read alike, as said.
             let alone = alike && native?.element.accessibilityWords.presence == .hidden
-            return (alone ? AccessibilityPresence.hidden : .hiddenWithContents).propValue
+            return (alone ? AccessibilityPresence.hidden : .hiddenWithContents).memberValue
         case .accessibilityHeading:
             throw DriverCannot("read a heading's level", because: "UIKit marks a heading, not its level")
         case .keyboardShortcut:
@@ -60,31 +60,31 @@ extension UIKitDriver {
             guard let native, let root = UIKitDriver.windowRoot(of: native.element) else { return nil }
             let window = native.element.enclosing(type: .window) ?? native.element
             return root.keyCommands?.compactMap { UIKitKeys.shortcut(of: $0) }
-                .first { KeyboardShortcuts.target(of: $0, under: window) === native.element }?.propValue
+                .first { KeyboardShortcuts.target(of: $0, under: window) === native.element }?.memberValue
         case .fontSize, .fontWeight, .fontAttributes, .fontFamily, .textColor, .tracking, .lineHeight, .textDecorations:
             return try words(property, view)
         case .isFontAutoScalingEnabled:
-            return try scales(view) { try words(.fontSize, view)?.number ?? 0 }.propValue
+            return try scales(view) { try words(.fontSize, view)?.number ?? 0 }.memberValue
         case .background:
             if let held = try controlHolds(property, view) { return held }
-            return view.backgroundColor.map { StandIns.material(painted: color($0)).propValue }
+            return view.backgroundColor.map { StandIns.material(painted: color($0)).memberValue }
         default:
             return try controlHolds(property, view)
         }
     }
 
-    private static func transform(_ property: Prop, _ drawn: HostDrawingTransform) -> HostValue? {
+    private static func transform(_ property: PropertyKey, _ drawn: HostDrawingTransform) -> MemberValue? {
         switch property {
-        case .translationX: drawn.translationX.propValue
-        case .translationY: drawn.translationY.propValue
-        case .rotation: drawn.rotation.propValue
-        case .rotationX: drawn.rotationX.propValue
-        case .rotationY: drawn.rotationY.propValue
-        case .scale: (drawn.scaleX == drawn.scaleY ? drawn.scaleX : 1).propValue
-        case .scaleX: drawn.scaleX.propValue
-        case .scaleY: drawn.scaleY.propValue
-        case .pivotX: drawn.pivotX.propValue
-        case .pivotY: drawn.pivotY.propValue
+        case .translationX: drawn.translationX.memberValue
+        case .translationY: drawn.translationY.memberValue
+        case .rotation: drawn.rotation.memberValue
+        case .rotationX: drawn.rotationX.memberValue
+        case .rotationY: drawn.rotationY.memberValue
+        case .scale: (drawn.scaleX == drawn.scaleY ? drawn.scaleX : 1).memberValue
+        case .scaleX: drawn.scaleX.memberValue
+        case .scaleY: drawn.scaleY.memberValue
+        case .pivotX: drawn.pivotX.memberValue
+        case .pivotY: drawn.pivotY.memberValue
         default: nil
         }
     }
@@ -100,7 +100,7 @@ extension UIKitDriver {
     }
 
     /// A control's words as UIKit draws them: their font's size, bold and italic, family, and their color.
-    private static func words(_ property: Prop, _ shown: UIView) throws -> HostValue? {
+    private static func words(_ property: PropertyKey, _ shown: UIView) throws -> MemberValue? {
         // A switch's words are its label's.
         let view = (shown as? UIKitSwitchView)?.caption ?? shown
         view.layoutIfNeeded()
@@ -117,24 +117,24 @@ extension UIKitDriver {
         }
         guard let font = drawn.font else { throw DriverCannot("read the words of a \(type(of: view))") }
         switch property {
-        case .fontSize: return Double(font.pointSize).propValue
-        case .fontFamily: return Name(font.familyName).propValue
-        case .fontWeight: return FontWeight(uiKit: font.weight).propValue
-        case .fontAttributes: return attributes(of: font).propValue
-        case .textColor: return drawn.color.map { color($0).propValue }
+        case .fontSize: return Double(font.pointSize).memberValue
+        case .fontFamily: return Name(font.familyName).memberValue
+        case .fontWeight: return FontWeight(uiKit: font.weight).memberValue
+        case .fontAttributes: return attributes(of: font).memberValue
+        case .textColor: return drawn.color.map { color($0).memberValue }
         case .tracking:
             guard written != nil else { throw DriverCannot("read the spacing of a \(type(of: view))") }
-            return ((first?[.kern] as? Double) ?? 0).propValue
+            return ((first?[.kern] as? Double) ?? 0).memberValue
         case .lineHeight:
             guard written != nil else { throw DriverCannot("read the lines of a \(type(of: view))") }
             let multiple = (first?[.paragraphStyle] as? NSParagraphStyle)?.lineHeightMultiple ?? 0
-            return multiple > 0 ? Double(multiple).propValue : nil
+            return multiple > 0 ? Double(multiple).memberValue : nil
         case .textDecorations:
             guard written != nil else { throw DriverCannot("read the lines of a \(type(of: view))") }
             var decorations: TextDecorations = []
             if first?[.underlineStyle] != nil { decorations.insert(.underline) }
             if first?[.strikethroughStyle] != nil { decorations.insert(.strikethrough) }
-            return decorations.propValue
+            return decorations.memberValue
         default: return nil
         }
     }

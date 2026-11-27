@@ -40,7 +40,7 @@ final class PlacedRunTests: XCTestCase {
         for wrapper in placed.children.prefix(2) {
             XCTAssertEqual(wrapper.type, .grid, "every face is wrapped, shaded or not")
 
-            for named in [Prop.area, .opacity, .zIndex, .rotation, .scale] {
+            for named in [PropertyKey.area, .opacity, .zIndex, .rotation, .scale] {
                 XCTAssertNil(wrapper.props[named], "\(named.name) is the number's to say")
             }
         }

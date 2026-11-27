@@ -12,7 +12,7 @@ import CStateUIAndroid
 /// over (`RunPlace`) and the spans Android holds there.
 /// Design: docs/design/platforms/android/conformance.md#what-the-driver-reads
 extension AndroidDriver {
-    func spanHolds(_ property: Prop, on span: MountedElement) throws -> HostValue? {
+    func spanHolds(_ property: PropertyKey, on span: MountedElement) throws -> MemberValue? {
         guard let place = RunPlace(of: span), let view = (place.text.native as? AndroidElement)?.view as? AndroidTextView
         else { throw DriverCannot(reading: property, of: span) }
         let (start, end) = (Int32(place.range.lowerBound), Int32(place.range.upperBound))
@@ -25,7 +25,7 @@ extension AndroidDriver {
             }
         case .fontSize:
             return Double(Java.callStaticFloat(Self.testSpans, Self.spanPoints, .object(reference), .int(start)))
-                .rounded().propValue
+                .rounded().memberValue
         case .isFontAutoScalingEnabled:
             return try Self.scales(Java.callStaticInt(Self.testSpans, Self.spanScales, .object(reference), .int(start)))
         case .fontAttributes:
@@ -34,22 +34,22 @@ extension AndroidDriver {
             if Java.callStaticBool(Self.testSpans, Self.spanDigits, .object(reference), .int(start)) {
                 attributes.insert(.monospacedDigits)
             }
-            return attributes.propValue
+            return attributes.memberValue
         case .fontWeight:
             let weight = Java.callStaticInt(Self.testSpans, Self.spanWeight, .object(reference), .int(start))
-            return FontWeight(nearest: Double(weight)).propValue
+            return FontWeight(nearest: Double(weight)).memberValue
         case .textColor:
             let argb = Java.callStaticInt(Self.testSpans, Self.spanColor, .object(reference), .int(start))
-            return Self.color(UInt32(bitPattern: argb)).propValue
+            return Self.color(UInt32(bitPattern: argb)).memberValue
         case .textDecorations:
             let lines = Java.callStaticInt(Self.testSpans, Self.spanLines, .object(reference), .int(start))
             var decorations: TextDecorations = []
             if lines & 1 != 0 { decorations.insert(.underline) }
             if lines & 2 != 0 { decorations.insert(.strikethrough) }
-            return decorations.propValue
+            return decorations.memberValue
         case .background:
             let argb = UInt32(bitPattern: Java.callStaticInt(Self.testSpans, Self.spanBackground, .object(reference), .int(start)))
-            return argb == 0 ? nil : Self.color(argb).propValue
+            return argb == 0 ? nil : Self.color(argb).memberValue
         case .fontFamily: throw DriverCannot("read a family", because: "Android's typeface keeps no family's name")
         default: throw DriverCannot(reading: property, of: span)
         }

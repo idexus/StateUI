@@ -99,7 +99,7 @@
 
     /// The picture `element` shows: a bar's setting its `on:` picture while it stands on, else its own.
     /// Design: docs/design/host/pages.md#a-checked-entry
-    static func picture(of element: MountedElement?) -> HostValue? {
+    static func picture(of element: MountedElement?) -> MemberValue? {
         guard let element else { return nil }
         if element.type == .toolbarToggle, element.value(.isOn)?.bool == true, let on = element.value(.onIcon) { return on }
         return element.value(.icon)
@@ -141,7 +141,7 @@
         title = element?.value(.text)?.string ?? ""
         icon = HostPicture(Self.picture(of: element))
         isEnabled = element.map { $0.type != .toolbarLabel && $0.isEffectivelyEnabled } ?? true
-        isDestructive = element?.value(ActionElementContract.role.token).flatMap(ActionRole.init(propValue:)) == .destructive
+        isDestructive = element?.value(ActionElementContract.role.token).flatMap(ActionRole.init(memberValue:)) == .destructive
         identifier = element?.value(.accessibilityIdentifier)?.string
         isOn = kind == .item ? element?.value(.isOn)?.bool : nil
         keyboardShortcut = kind == .item ? element?.keyboardShortcut : nil

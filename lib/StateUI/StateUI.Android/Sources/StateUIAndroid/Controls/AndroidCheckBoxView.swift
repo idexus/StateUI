@@ -15,7 +15,7 @@ final class AndroidCheckBoxView: AndroidToggleView {
     }
 
     /// The box's color; nil puts back the platform's.
-    func setTint(_ color: HostValue?) {
+    func setTint(_ color: MemberValue?) {
         if madeTint == nil {
             madeTint = .some(Java.callObject(reference, JavaAPI.getButtonTintList).map(JavaObject.init))
         }

@@ -11,21 +11,21 @@
     /// What answers one act, and what it needs to answer it.
     public enum Performer {
         /// An act of the application's, given the values it was called with.
-        case application(@MainActor ([HostValue]) async throws -> [HostValue])
+        case application(@MainActor ([MemberValue]) async throws -> [MemberValue])
 
         /// An act aimed at one element, given that element's view and the values after the identity the aim put
         /// in argument 0.
-        case aimed(@MainActor (View, [HostValue]) async throws -> [HostValue])
+        case aimed(@MainActor (View, [MemberValue]) async throws -> [MemberValue])
     }
 
     /// The performers, by the act.
-    public private(set) var performers: [Act: Performer] = [:]
+    public private(set) var performers: [ActKey: Performer] = [:]
 
     /// No act registered.
     public init() {}
 
     /// Forgets the performer of `act`: a test takes away what it registered and leaves the others standing.
-    public func forget(_ act: Act) {
+    public func forget(_ act: ActKey) {
         performers[act] = nil
     }
 
@@ -70,7 +70,7 @@
     }
 
     /// Says that `act` already has a performer, which the one registered now replaces.
-    private func sayTwice(_ act: Act) {
+    private func sayTwice(_ act: ActKey) {
         if performers[act] != nil {
             Complaints.say("`\(act)` was registered twice: the second performer replaces the first.")
         }
@@ -120,7 +120,7 @@
     }
 
     /// Why a call carrying other values than its act declares fails.
-    private static func miscalled(_ name: String, _ values: [HostValue], declaring declared: String) -> ActFailure {
+    private static func miscalled(_ name: String, _ values: [MemberValue], declaring declared: String) -> ActFailure {
         ActFailure("`\(name)` was called with \(values.count) value(s), and its contract declares " + declared)
     }
 }

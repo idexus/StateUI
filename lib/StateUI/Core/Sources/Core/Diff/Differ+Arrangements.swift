@@ -40,7 +40,7 @@ extension Differ {
     }
 
     /// The places a layout gives its children, by the layout giving them - made once, asked of every child.
-    private static let placements: [(layout: NodeType, members: [Prop])] = [
+    private static let placements: [(layout: NodeType, members: [PropertyKey])] = [
         (.grid, [.gridRow, .gridColumn, .gridRowSpan, .gridColumnSpan]),
         (.zStack, [.area]),
     ]
@@ -80,15 +80,15 @@ extension Node {
 
     /// The keys each element of the library's contract declares, its tiers' included - a property as a property
     /// and an event as an event, so neither keeps the other's name.
-    private static let declared: [NodeType: (props: Set<Prop>, events: Set<Event>)] = {
-        var declared: [NodeType: (props: Set<Prop>, events: Set<Event>)] = [:]
+    private static let declared: [NodeType: (props: Set<PropertyKey>, events: Set<EventKey>)] = {
+        var declared: [NodeType: (props: Set<PropertyKey>, events: Set<EventKey>)] = [:]
         for contract in LibraryContracts.elements {
-            var props: Set<Prop> = []
-            var events: Set<Event> = []
+            var props: Set<PropertyKey> = []
+            var events: Set<EventKey> = []
             for case let member as any DeclaredMember in contract.worn.flatMap({ $0.members }) {
                 switch member.facts.kind {
-                case .property: props.insert(Prop(key: member.memberKey))
-                case .event: events.insert(Event(key: member.memberKey))
+                case .property: props.insert(PropertyKey(key: member.memberKey))
+                case .event: events.insert(EventKey(key: member.memberKey))
                 case .act, .program: break
                 }
             }

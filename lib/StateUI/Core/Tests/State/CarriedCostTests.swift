@@ -191,8 +191,8 @@ final class CarriedCostTests: XCTestCase {
             "and what the reader now says reaches the patch")
     }
 
-    private func texts(in patch: HostPatch) -> [PropValue] {
-        var found: [PropValue] = []
+    private func texts(in patch: HostPatch) -> [MemberValue] {
+        var found: [MemberValue] = []
 
         func walk(_ patch: HostPatch) {
             if let text = patch.props[.text] { found.append(text) }

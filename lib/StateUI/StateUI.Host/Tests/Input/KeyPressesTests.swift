@@ -11,7 +11,7 @@ import XCTest
 final class KeyPressesTests: XCTestCase {
     private func element(_ id: String, _ type: NodeType, takes keys: [Key], enabled: Bool = true) -> HostPatch {
         var element = HostPatch(id: .named(id), type: type)
-        if !keys.isEmpty { element.properties[.keysTaken] = keys.propValue }
+        if !keys.isEmpty { element.properties[.keysTaken] = keys.memberValue }
         if !enabled { element.properties[.isEnabled] = .bool(false) }
         return element
     }

@@ -9,9 +9,9 @@ import XCTest
 
 @MainActor
 final class ControlStateTests: XCTestCase {
-    private let green = Color(hex: 0x008000).propValue
-    private let gray = Color(hex: 0x808080).propValue
-    private let blue = Color(hex: 0x0000FF).propValue
+    private let green = Color(hex: 0x008000).memberValue
+    private let gray = Color(hex: 0x808080).memberValue
+    private let blue = Color(hex: 0x0000FF).memberValue
 
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
@@ -23,7 +23,7 @@ final class ControlStateTests: XCTestCase {
     }
 
     /// Runs the handler the element answers `event` with, then walks what it wrote.
-    private func fire(_ renders: Renders, _ patch: HostPatch, _ event: Event, _ payload: [PropValue] = []) -> HostPatch? {
+    private func fire(_ renders: Renders, _ patch: HostPatch, _ event: EventKey, _ payload: [MemberValue] = []) -> HostPatch? {
         Renderer.shared.clearInvalidation()
         XCTAssertTrue(renders.fire(patch.events?[event] ?? -1, with: payload), "\(event) is heard")
         return renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
@@ -60,8 +60,8 @@ final class ControlStateTests: XCTestCase {
             with: sheet)
 
         XCTAssertEqual(node.controlStates, [
-            DeclaredState(key: KeyName("Disabled"), setters: ["opacity": .number(0.5), "background": blue]),
-            DeclaredState(key: KeyName("On"), setters: ["background": green]),
+            DeclaredState(key: InternedName("Disabled"), setters: ["opacity": .number(0.5), "background": blue]),
+            DeclaredState(key: InternedName("On"), setters: ["background": green]),
         ])
     }
 
@@ -293,7 +293,7 @@ final class ControlStateTests: XCTestCase {
     /// Naming states declares them without changing the look, and only they are heard - as the typed state.
     func testAListenerDeclaresTheStatesItNamesAndHearsOnlyThem() throws {
         let node = Button("Save").onControlStateChanged([.pressed]) { _ in }.node
-        XCTAssertEqual(node.declaredStates, [KeyName("Pressed")])
+        XCTAssertEqual(node.declaredStates, [InternedName("Pressed")])
 
         let renders = Renders()
         var heard: [String] = []
@@ -494,10 +494,10 @@ final class ControlStateTests: XCTestCase {
     /// what it shows without it - Normal's values while no state with values holds, Hovered's under a Pressed only
     /// heard - and a state written with no values changes nothing either.
     func testAStateOnlyAListenerNamesIsHeardNeverShown() throws {
-        let doing: [Event] = [.pointerEntered, .pressed, .released, .pointerExited, .pressed, .released]
+        let doing: [EventKey] = [.pointerEntered, .pressed, .released, .pointerExited, .pressed, .released]
 
         /// What `control` shows before the user does anything and after each step, its handlers as first rendered.
-        func looks(_ control: Node) throws -> [[Prop: HostValue]] {
+        func looks(_ control: Node) throws -> [[PropertyKey: MemberValue]] {
             let renders = Renders()
             let first = try XCTUnwrap(render(renders, control))
             var shown = first.props

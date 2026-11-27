@@ -81,7 +81,7 @@
         numbers += values
     }
 
-    private mutating func color(_ kind: Kind, _ color: HostValue) {
+    private mutating func color(_ kind: Kind, _ color: MemberValue) {
         guard let argb = color.argb else { return }
         ints += [kind.rawValue, Int32(bitPattern: argb)]
     }

@@ -137,14 +137,14 @@ final class AndroidButtonView: AndroidTextualView {
     // MARK: - Its look
 
     /// The button's fill: its look is drawn again with it.
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         look.fill = value
         drawLook()
     }
 
     /// The button's outline and shape, the width in points and one where none is said; no outline, a plain
     /// rectangle and no fill keep the theme's look.
-    func setOutline(stroke: HostValue?, width: Double?, shape: HostValue?) {
+    func setOutline(stroke: MemberValue?, width: Double?, shape: MemberValue?) {
         look.stroke = stroke
         look.lineWidth = width
         look.shape = AndroidShapeDrawable.Shape(container: shape)
@@ -198,7 +198,7 @@ final class AndroidButtonView: AndroidTextualView {
     override var plainWordColors: JavaObject { colored?.words ?? critical ?? super.plainWordColors }
 
     /// The words' color, which an icon is drawn in too.
-    override func setTextColor(_ color: HostValue?) {
+    override func setTextColor(_ color: MemberValue?) {
         super.setTextColor(color)
         shownIcon = nil
         showIcon(room: placedSize)
@@ -220,7 +220,7 @@ final class AndroidButtonView: AndroidTextualView {
         shape.setFill(look.fill)
         let mask = AndroidShapeDrawable()
         mask.setShape(corners, density: density)
-        mask.setFill(Color(hex: 0x000000).propValue)
+        mask.setFill(Color(hex: 0x000000).memberValue)
         drawn = (shape, mask)
         if let size = placedSize { sized(width: size.width, height: size.height) }
 
@@ -450,8 +450,8 @@ final class AndroidButtonView: AndroidTextualView {
 
     /// What a button draws itself with.
     private struct Look {
-        var fill: HostValue?
-        var stroke: HostValue?
+        var fill: MemberValue?
+        var stroke: MemberValue?
         var lineWidth: Double?
         var shape = AndroidShapeDrawable.Shape.rectangle
     }

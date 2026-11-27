@@ -37,7 +37,7 @@ extension UIKitRegistrations {
                     alignment: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start)
             }
             picker.property(TintElementContract.tint) { view, tint in
-                (view as! any UIKitChoosing).setTint(tint.flatMap { UIColor(stateUI: $0.propValue) })
+                (view as! any UIKitChoosing).setTint(tint.flatMap { UIColor(stateUI: $0.memberValue) })
             }
             picker.property(EnabledElementContract.isEnabled) { view, enabled in
                 (view as! any UIKitChoosing).isEnabled = enabled ?? true

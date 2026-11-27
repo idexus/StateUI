@@ -123,14 +123,14 @@ public struct Key: Hashable, Sendable, ExpressibleByExtendedGraphemeClusterLiter
 
 extension Key: HostRepresentable {
     /// The key as it crosses: a character as text, another key by its number.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         if let character { return .string(String(character)) }
         return .enumeration(named?.rawValue ?? 0)
     }
 
     /// The key back from what crossed.
-    public init?(propValue: PropValue) {
-        switch propValue {
+    public init?(memberValue: MemberValue) {
+        switch memberValue {
         case .string(let text) where text.count == 1: self.init(text.first!)
         case .enumeration(let number):
             guard let named = NamedKey(rawValue: number) else { return nil }

@@ -281,7 +281,7 @@ final class Differ {
     }
 
     /// Keeps the two phases of page `id` that tell whether it stands shown, under the ids its `events` hold them by.
-    func keepPhases(of id: ElementID, _ events: [Event: Int]) {
+    func keepPhases(of id: ElementID, _ events: [EventKey: Int]) {
         guard let appearing = events[.appearing], let disappearing = events[.disappearing] else { return }
         pagePhases[appearing] = (id, true)
         pagePhases[disappearing] = (id, false)

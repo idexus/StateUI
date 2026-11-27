@@ -13,8 +13,8 @@ extension StyleKey where Target == ToolbarButton {
 
 @MainActor
 final class BarItemStyleTests: XCTestCase {
-    private let green = Color(hex: 0x008000).propValue
-    private let blue = Color(hex: 0x0000FF).propValue
+    private let green = Color(hex: 0x008000).memberValue
+    private let blue = Color(hex: 0x0000FF).memberValue
 
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
@@ -26,7 +26,7 @@ final class BarItemStyleTests: XCTestCase {
     }
 
     /// Runs the handler the element answers `event` with, then walks what it wrote.
-    private func fire(_ renders: Renders, _ patch: HostPatch, _ event: Event) -> HostPatch? {
+    private func fire(_ renders: Renders, _ patch: HostPatch, _ event: EventKey) -> HostPatch? {
         Renderer.shared.clearInvalidation()
         XCTAssertTrue(renders.fire(patch.events?[event] ?? -1, with: []), "\(event) is heard")
         return renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
@@ -43,8 +43,8 @@ final class BarItemStyleTests: XCTestCase {
         let outlined = try XCTUnwrap(render(Renders(), ToolbarButton("Sign out").style(.outlined).id("c").node,
                                             styles: sheet))
 
-        XCTAssertEqual(plain.props["background"], Material.color(Color(hex: 0x008000)).propValue)
-        XCTAssertEqual(outlined.props["BorderElement.stroke"], Brush.solidColor(Color(hex: 0x0000FF)).propValue)
+        XCTAssertEqual(plain.props["background"], Material.color(Color(hex: 0x008000)).memberValue)
+        XCTAssertEqual(outlined.props["BorderElement.stroke"], Brush.solidColor(Color(hex: 0x0000FF)).memberValue)
         XCTAssertNil(outlined.props["background"], "a keyed style stands in place of the one every item wears")
     }
 
@@ -80,8 +80,8 @@ final class BarItemStyleTests: XCTestCase {
         group.identify("c")
         let shown = try XCTUnwrap(render(renders, group))
 
-        XCTAssertEqual(shown.props["BorderElement.stroke"], Brush.solidColor(Color(hex: 0x008000)).propValue)
-        XCTAssertEqual(fire(renders, shown, "pointerEntered")?.props["BorderElement.stroke"], Brush.solidColor(Color(hex: 0x0000FF)).propValue)
+        XCTAssertEqual(shown.props["BorderElement.stroke"], Brush.solidColor(Color(hex: 0x008000)).memberValue)
+        XCTAssertEqual(fire(renders, shown, "pointerEntered")?.props["BorderElement.stroke"], Brush.solidColor(Color(hex: 0x0000FF)).memberValue)
     }
 
     /// A setting wears its on look while it stands on.
@@ -100,9 +100,9 @@ final class BarItemStyleTests: XCTestCase {
         lone.identify("c")
 
         XCTAssertEqual(try XCTUnwrap(render(Renders(), declared, styles: sheet)).props["background"],
-                       Material.color(Color(hex: 0x008000)).propValue)
+                       Material.color(Color(hex: 0x008000)).memberValue)
         XCTAssertEqual(try XCTUnwrap(render(Renders(), lone, styles: sheet)).props["background"],
-                       Material.color(Color(hex: 0x008000)).propValue)
+                       Material.color(Color(hex: 0x008000)).memberValue)
     }
 
     /// A group's style says the room between its buttons and inside it, and a button's the room inside it.
@@ -117,7 +117,7 @@ final class BarItemStyleTests: XCTestCase {
         let shown = try XCTUnwrap(render(Renders(), group, styles: sheet))
         let button = try XCTUnwrap(render(Renders(), ToolbarButton("Save").id("c").node, styles: sheet))
         XCTAssertEqual(shown.props["ToolbarGroup.spacing"], .number(2))
-        XCTAssertEqual(shown.props["padding"], Insets(3).propValue)
-        XCTAssertEqual(button.props["padding"], Insets(horizontal: 12, vertical: 0).propValue)
+        XCTAssertEqual(shown.props["padding"], Insets(3).memberValue)
+        XCTAssertEqual(button.props["padding"], Insets(horizontal: 12, vertical: 0).memberValue)
     }
 }

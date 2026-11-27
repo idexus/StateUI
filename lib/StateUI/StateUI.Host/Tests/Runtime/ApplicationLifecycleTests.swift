@@ -303,7 +303,7 @@ final class ApplicationLifecycleTests: XCTestCase {
     }
 
     /// A window element named `name`, of `kind` where it is not of the group with no name, saying `properties`.
-    private static func window(_ name: String, kind: String? = nil, _ properties: [Prop: HostValue] = [:]) -> HostPatch {
+    private static func window(_ name: String, kind: String? = nil, _ properties: [PropertyKey: MemberValue] = [:]) -> HostPatch {
         var window = HostPatch(id: .named(name), type: .window)
         window.properties = properties
         if let kind { window.properties[.windowKind] = .name(kind) }

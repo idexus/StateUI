@@ -187,11 +187,11 @@ final class AppKitDriver: HostDriver {
     }
 
     /// The edge the band under the toolbar shows over `page`: the band of the room nearest the page's view.
-    static func bandEdge(over page: MountedElement?) -> HostValue? {
+    static func bandEdge(over page: MountedElement?) -> MemberValue? {
         var view = (page?.native as? AppKitElement)?.view
         while let standing = view {
             if let band = standing.superview?.subviews.lazy.compactMap({ $0 as? AppKitTopEdgeView }).first {
-                return band.edge.propValue
+                return band.edge.memberValue
             }
             view = standing.superview
         }
@@ -237,13 +237,13 @@ final class AppKitDriver: HostDriver {
             x: frame.minX, y: content.bounds.height - frame.maxY, width: frame.width, height: frame.height)
     }
 
-    func held(_ property: Prop, on element: MountedElement) throws -> HostValue? {
+    func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         layOutWindows()
         if property == .barScrollEdge { return Self.bandEdge(over: element.visiblePage) }
         if element.type == .window { return try windowHolds(property, element) }
         if element.type == .sheet, property == .background { return try sheetGround(element) }
         if element.type == .popover, property == .isPresented {
-            return ((element.native as? AppKitElement)?.shownPopover?.isShown ?? false).propValue
+            return ((element.native as? AppKitElement)?.shownPopover?.isShown ?? false).memberValue
         }
         if [.menuItem, .menuToggle, .toolbarButton, .toolbarToggle, .toolbarLabel].contains(element.type) {
             return try itemHolds(property, element)
@@ -252,9 +252,9 @@ final class AppKitDriver: HostDriver {
         if element.type == .textSpan { return try spanHolds(property, on: element) }
         if property == .fill, let shape = (element.native as? AppKitElement)?.view as? AppKitShapeView {
             // A figure made of a blur or glass shows AppKit's own view of it; a painted one, what it draws.
-            if let surface = shape.surface { return Self.material(surface)?.propValue }
+            if let surface = shape.surface { return Self.material(surface)?.memberValue }
             let middle = Point(x: Double(shape.bounds.midX), y: Double(shape.bounds.midY))
-            return try color(of: element, at: middle).map { Material.color($0).propValue }
+            return try color(of: element, at: middle).map { Material.color($0).memberValue }
         }
         if property == PageElementContract.title.token, let tabs = element.parent, tabs.type == .tabView { return try tabTitle(of: element, in: tabs) }
         if let map = (element.native as? AppKitElement)?.view as? AppKitMapView, let held = mapHolds(property, map) {
@@ -268,7 +268,7 @@ final class AppKitDriver: HostDriver {
         }
         if property == .language, let words = (element.native as? AppKitElement)?.view as? AppKitTextView {
             // The language a text says over its words for VoiceOver - none to say it over where it holds none.
-            return words.language.map { LocaleTag($0).propValue }
+            return words.language.map { LocaleTag($0).memberValue }
         }
         if property == .barBackground { return try barHolds(element) }
         if property == .barForegroundColor { return try barWordsColor(element) }
@@ -277,76 +277,76 @@ final class AppKitDriver: HostDriver {
         }
         // Whether a page shows its title: the window draws its name, which it keeps for the system either way.
         if property == .showsTitle, element.type == .page {
-            return (try controller(of: element).window?.titleVisibility == .visible).propValue
+            return (try controller(of: element).window?.titleVisibility == .visible).memberValue
         }
         // Whether a page offers the way back: the window's toolbar holds its back item while the page shows.
         if property == .showsBackButton, element.type == .page {
-            return (try controller(of: element).toolbarForTesting.itemForTesting(AppKitWindowToolbar.back) != nil).propValue
+            return (try controller(of: element).toolbarForTesting.itemForTesting(AppKitWindowToolbar.back) != nil).memberValue
         }
         // Whether a page offers the close button: the toolbar of the sheet its stack stands in holds it.
         if property == .showsCloseButton, element.type == .page {
-            return (try sheet(of: element).toolbarForTesting.itemForTesting(AppKitWindowToolbar.close) != nil).propValue
+            return (try sheet(of: element).toolbarForTesting.itemForTesting(AppKitWindowToolbar.close) != nil).memberValue
         }
         let view = (element.native as? AppKitElement)?.view
         switch (property, view) {
         case (.layoutDirection, let view?):
-            return (view.userInterfaceLayoutDirection == .rightToLeft ? LayoutDirection.rightToLeft : .leftToRight).propValue
+            return (view.userInterfaceLayoutDirection == .rightToLeft ? LayoutDirection.rightToLeft : .leftToRight).memberValue
         case (.selectedItems, let items as AppKitItemsView): return .strings(items.selectedForTesting)
-        case (.selectionMode, let items as AppKitItemsView): return items.modeForTesting.propValue
-        case (.isOn, let toggle as AppKitSwitchView): return (toggle.state == .on).propValue
-        case (.isOn, let check as AppKitCheckBoxView): return (check.state == .on).propValue
-        case (.value, let slider as AppKitSliderView): return slider.doubleValue.propValue
-        case (RangeElementContract.minimum.token, let slider as AppKitSliderView): return slider.minValue.propValue
-        case (RangeElementContract.maximum.token, let slider as AppKitSliderView): return slider.maxValue.propValue
-        case (.value, let stepper as AppKitStepperView): return stepper.doubleValue.propValue
-        case (RangeElementContract.minimum.token, let stepper as AppKitStepperView): return stepper.minValue.propValue
-        case (RangeElementContract.maximum.token, let stepper as AppKitStepperView): return stepper.maxValue.propValue
-        case (.step, let stepper as AppKitStepperView): return stepper.increment.propValue
-        case (.progress, let bar as AppKitProgressView): return bar.doubleValue.propValue
-        case (SpinnerContract.isAnimating.token, let spinner as AppKitSpinnerView): return spinner.isSpinning.propValue
-        case (.text, let label as AppKitTextView): return label.stringValue.propValue
-        case (.text, let field as AppKitTextFieldView): return field.textField.stringValue.propValue
-        case (.text, let search as AppKitSearchFieldView): return search.stringValue.propValue
-        case (.text, let editor as AppKitTextEditorView): return editor.textView.string.propValue
-        case (.text, let button as AppKitButtonView): return button.title.propValue
-        case (.text, let check as AppKitCheckBoxView): return check.title.propValue
-        case (.text, let toggle as AppKitSwitchView): return toggle.caption.stringValue.propValue
+        case (.selectionMode, let items as AppKitItemsView): return items.modeForTesting.memberValue
+        case (.isOn, let toggle as AppKitSwitchView): return (toggle.state == .on).memberValue
+        case (.isOn, let check as AppKitCheckBoxView): return (check.state == .on).memberValue
+        case (.value, let slider as AppKitSliderView): return slider.doubleValue.memberValue
+        case (RangeElementContract.minimum.token, let slider as AppKitSliderView): return slider.minValue.memberValue
+        case (RangeElementContract.maximum.token, let slider as AppKitSliderView): return slider.maxValue.memberValue
+        case (.value, let stepper as AppKitStepperView): return stepper.doubleValue.memberValue
+        case (RangeElementContract.minimum.token, let stepper as AppKitStepperView): return stepper.minValue.memberValue
+        case (RangeElementContract.maximum.token, let stepper as AppKitStepperView): return stepper.maxValue.memberValue
+        case (.step, let stepper as AppKitStepperView): return stepper.increment.memberValue
+        case (.progress, let bar as AppKitProgressView): return bar.doubleValue.memberValue
+        case (SpinnerContract.isAnimating.token, let spinner as AppKitSpinnerView): return spinner.isSpinning.memberValue
+        case (.text, let label as AppKitTextView): return label.stringValue.memberValue
+        case (.text, let field as AppKitTextFieldView): return field.textField.stringValue.memberValue
+        case (.text, let search as AppKitSearchFieldView): return search.stringValue.memberValue
+        case (.text, let editor as AppKitTextEditorView): return editor.textView.string.memberValue
+        case (.text, let button as AppKitButtonView): return button.title.memberValue
+        case (.text, let check as AppKitCheckBoxView): return check.title.memberValue
+        case (.text, let toggle as AppKitSwitchView): return toggle.caption.stringValue.memberValue
         case (.selectedIndex, let picker as any AppKitChoosing):
-            return picker.indexOfSelectedItem >= 0 ? picker.indexOfSelectedItem.propValue : nil
-        case (.options, let picker as any AppKitChoosing): return picker.itemTitles.propValue
-        case (.placeholder, let picker as AppKitPickerView): return picker.title.propValue
-        case (.tint, let picker as AppKitPickerView): return picker.contentTintForTesting.map { Self.color($0).propValue }
-        case (.tint, let check as AppKitCheckBoxView): return check.contentTintColor.map { Self.color($0).propValue }
-        case (.tint, let slider as AppKitSliderView): return slider.trackFillColor.map { Self.color($0).propValue }
-        case (.date, let picker as AppKitDatePickerView): return picker.date.propValue
-        case (DatePickerContract.minimum.token, let picker as AppKitDatePickerView): return picker.earliestForTesting?.propValue
-        case (DatePickerContract.maximum.token, let picker as AppKitDatePickerView): return picker.latestForTesting?.propValue
-        case (.time, let picker as AppKitTimePickerView): return picker.time.propValue
-        case (.color, let picker as AppKitColorPickerView): return Self.color(picker.color).propValue
-        case (.choosesOpacity, let picker as AppKitColorPickerView): return picker.supportsAlpha.propValue
-        case (.selectedTab, let tabs as AppKitTabView): return tabs.selectedIndexForTesting.propValue
-        case (.showsSidebar, let split as AppKitSplitView): return split.isEffectivelyPresentedForTesting.propValue
+            return picker.indexOfSelectedItem >= 0 ? picker.indexOfSelectedItem.memberValue : nil
+        case (.options, let picker as any AppKitChoosing): return picker.itemTitles.memberValue
+        case (.placeholder, let picker as AppKitPickerView): return picker.title.memberValue
+        case (.tint, let picker as AppKitPickerView): return picker.contentTintForTesting.map { Self.color($0).memberValue }
+        case (.tint, let check as AppKitCheckBoxView): return check.contentTintColor.map { Self.color($0).memberValue }
+        case (.tint, let slider as AppKitSliderView): return slider.trackFillColor.map { Self.color($0).memberValue }
+        case (.date, let picker as AppKitDatePickerView): return picker.date.memberValue
+        case (DatePickerContract.minimum.token, let picker as AppKitDatePickerView): return picker.earliestForTesting?.memberValue
+        case (DatePickerContract.maximum.token, let picker as AppKitDatePickerView): return picker.latestForTesting?.memberValue
+        case (.time, let picker as AppKitTimePickerView): return picker.time.memberValue
+        case (.color, let picker as AppKitColorPickerView): return Self.color(picker.color).memberValue
+        case (.choosesOpacity, let picker as AppKitColorPickerView): return picker.supportsAlpha.memberValue
+        case (.selectedTab, let tabs as AppKitTabView): return tabs.selectedIndexForTesting.memberValue
+        case (.showsSidebar, let split as AppKitSplitView): return split.isEffectivelyPresentedForTesting.memberValue
         case (.showsSidebarToggle, let split as AppKitSplitView):
-            return (split.window?.toolbar?.items.contains { $0.itemIdentifier == .toggleSidebar } == true).propValue
+            return (split.window?.toolbar?.items.contains { $0.itemIdentifier == .toggleSidebar } == true).memberValue
         case (.sidebarBackground, let split as AppKitSplitView): return Self.ground(of: split)
-        case (.sidebarOverlays, let split as AppKitSplitView): return split.sidebarOverlaysForTesting.propValue
+        case (.sidebarOverlays, let split as AppKitSplitView): return split.sidebarOverlaysForTesting.memberValue
         // Shown: in a window, and neither it nor any view it stands in hidden.
-        case (.isVisible, let view?): return (view.window != nil && !view.isHiddenOrHasHiddenAncestor).propValue
-        case (.opacity, let view?): return Double(view.alphaValue).propValue
-        case (.isEnabled, let field as AppKitTextFieldView): return field.textField.isEnabled.propValue
-        case (.isReadOnly, let field as AppKitTextFieldView): return (!field.textField.isEditable).propValue
-        case (.isReadOnly, let search as AppKitSearchFieldView): return (!search.isEditable).propValue
+        case (.isVisible, let view?): return (view.window != nil && !view.isHiddenOrHasHiddenAncestor).memberValue
+        case (.opacity, let view?): return Double(view.alphaValue).memberValue
+        case (.isEnabled, let field as AppKitTextFieldView): return field.textField.isEnabled.memberValue
+        case (.isReadOnly, let field as AppKitTextFieldView): return (!field.textField.isEditable).memberValue
+        case (.isReadOnly, let search as AppKitSearchFieldView): return (!search.isEditable).memberValue
         // A text view takes input while the user can edit or select it, and is read only while they can only select.
         case (.isEnabled, let editor as AppKitTextEditorView):
-            return (editor.textView.isEditable || editor.textView.isSelectable).propValue
+            return (editor.textView.isEditable || editor.textView.isSelectable).memberValue
         case (.isReadOnly, let editor as AppKitTextEditorView):
-            return (!editor.textView.isEditable && editor.textView.isSelectable).propValue
+            return (!editor.textView.isEditable && editor.textView.isSelectable).memberValue
         // A switch stands beside its words: the switch itself takes the input.
-        case (.isEnabled, let toggle as AppKitSwitchView): return toggle.control.isEnabled.propValue
-        case (.isEnabled, let control as NSControl): return control.isEnabled.propValue
-        case (.isEnabled, let picker as AppKitPickerView): return picker.isEnabled.propValue
+        case (.isEnabled, let toggle as AppKitSwitchView): return toggle.control.isEnabled.memberValue
+        case (.isEnabled, let control as NSControl): return control.isEnabled.memberValue
+        case (.isEnabled, let picker as AppKitPickerView): return picker.isEnabled.memberValue
         // A view that is no control holds whether it answers as assistive technology meets it.
-        case (.isEnabled, let view?): return view.isAccessibilityEnabled().propValue
+        case (.isEnabled, let view?): return view.isAccessibilityEnabled().memberValue
         case (_, let view?):
             if let held = try Self.viewHolds(property, view, element.native as? AppKitElement) { return held }
             throw DriverCannot(reading: property, of: element)

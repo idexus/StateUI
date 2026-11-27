@@ -12,27 +12,27 @@ import CStateUIAndroid
 /// shows, and the user's hand on that dialog - a tap opening it, Back closing it, a day or time set and its OK.
 /// Design: docs/design/platforms/android/conformance.md#what-the-driver-reads
 extension AndroidDriver {
-    static func dateFieldHolds(_ property: Prop, _ field: AndroidDateFieldView) throws -> HostValue?? {
+    static func dateFieldHolds(_ property: PropertyKey, _ field: AndroidDateFieldView) throws -> MemberValue?? {
         switch property {
         case .date:
             guard let day = shown(field, Self.fieldDay) else { throw DriverCannot("read a day in a form of its own") }
-            return .some(CalendarDate(year: Int(day[0]), month: Int(day[1]), day: Int(day[2])).propValue)
+            return .some(CalendarDate(year: Int(day[0]), month: Int(day[1]), day: Int(day[2])).memberValue)
         case .time:
             guard let time = shown(field, Self.fieldTime) else { throw DriverCannot("read a time in a form of its own") }
-            return .some(ClockTime(hour: Int(time[0]), minute: Int(time[1])).propValue)
+            return .some(ClockTime(hour: Int(time[0]), minute: Int(time[1])).memberValue)
         case DatePickerContract.minimum.token: return .some(bound(Self.earliest, of: field))
         case DatePickerContract.maximum.token: return .some(bound(Self.latest, of: field))
         case DatePickerContract.format.token where field.kind == .date:
             let format = Java.frame { objectField(field, Self.format).map { Java.text($0) } ?? "" }
             let style = [DateFormat.short, .medium, .long].first { AndroidDateFieldView.letter(of: $0) == format }
-            return .some(style?.propValue)
+            return .some(style?.memberValue)
         case TimePickerContract.format.token:
             let format = Java.frame { objectField(field, Self.format).map { Java.text($0) } ?? "" }
             let style = [TimeFormat.short, .medium].first { AndroidDateFieldView.letter(of: $0) == format }
-            return .some(style?.propValue)
+            return .some(style?.memberValue)
         case .isOpen:
             let showing = Java.frame { objectField(field, Self.dialog).map { Java.callBool($0, Self.isShowing) } }
-            return .some((showing ?? false).propValue)
+            return .some((showing ?? false).memberValue)
         default: return nil
         }
     }
@@ -83,9 +83,9 @@ extension AndroidDriver {
     }
 
     /// A bound the relay hands the calendar as it opens.
-    private static func bound(_ which: jfieldID, of field: AndroidDateFieldView) -> HostValue? {
+    private static func bound(_ which: jfieldID, of field: AndroidDateFieldView) -> MemberValue? {
         let day = Java.frame { objectField(field, which).map(Java.intsOf) } ?? []
-        return day.count == 3 ? CalendarDate(year: Int(day[0]), month: Int(day[1]), day: Int(day[2])).propValue : nil
+        return day.count == 3 ? CalendarDate(year: Int(day[0]), month: Int(day[1]), day: Int(day[2])).memberValue : nil
     }
 
     static let testDateField = Java.findClass("stateui/android/test/TestDateField")

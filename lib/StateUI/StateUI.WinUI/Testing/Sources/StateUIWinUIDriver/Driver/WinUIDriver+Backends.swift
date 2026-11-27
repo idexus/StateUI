@@ -14,7 +14,7 @@ struct WinUIBackendDriving {
     let contract: any ElementContract.Type
 
     /// What the view holds of a member; nil for a member this does not read.
-    let held: @MainActor (Prop, WinUIView) -> HostValue??
+    let held: @MainActor (PropertyKey, WinUIView) -> MemberValue??
 
     /// Performs an act on the view; false for an act it is not.
     let perform: @MainActor (UserAct, WinUIView) throws -> Bool
@@ -25,7 +25,7 @@ extension WinUIDriver {
     static var backends: [NodeType: WinUIBackendDriving] = [:]
 
     /// What a backend's driver reads of `property` on `element`; nil where no backend's driver reads it.
-    func backendHolds(_ property: Prop, on element: MountedElement) -> HostValue?? {
+    func backendHolds(_ property: PropertyKey, on element: MountedElement) -> MemberValue?? {
         guard let backend = Self.backends[element.type], let view = (element.native as? WinUIElement)?.view else {
             return nil
         }

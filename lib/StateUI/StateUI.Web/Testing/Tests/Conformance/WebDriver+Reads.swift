@@ -11,107 +11,107 @@
 /// Design: docs/design/host/conformance.md#the-driver
 extension WebDriver {
     /// What `view` holds of `property`; nil for a member this does not read.
-    func reads(_ property: Prop, on element: MountedElement, view: WebDOMView) throws -> HostValue?? {
+    func reads(_ property: PropertyKey, on element: MountedElement, view: WebDOMView) throws -> MemberValue?? {
         let e = view.node
         if MountedElement.transformProperties.contains(property) { return .some(Self.transform(property, of: view)) }
         if let assisted = try accessibilityHolds(property, view) { return assisted }
         switch (property, view) {
         case (.isVisible, _):
-            return try WebBrowser.truth("e.isConnected && e.checkVisibility({ visibilityProperty: true })", on: e).propValue
-        case (.opacity, _): return try WebBrowser.number("Number(getComputedStyle(e).opacity)", on: e)?.propValue
-        case (.tooltip, _): return try WebBrowser.evaluate("e.getAttribute('title')", on: e)?.propValue
-        case (.isPresented, is WebPopoverView): return try WebBrowser.truth("e.matches(':popover-open')", on: e).propValue
+            return try WebBrowser.truth("e.isConnected && e.checkVisibility({ visibilityProperty: true })", on: e).memberValue
+        case (.opacity, _): return try WebBrowser.number("Number(getComputedStyle(e).opacity)", on: e)?.memberValue
+        case (.tooltip, _): return try WebBrowser.evaluate("e.getAttribute('title')", on: e)?.memberValue
+        case (.isPresented, is WebPopoverView): return try WebBrowser.truth("e.matches(':popover-open')", on: e).memberValue
         case (.keyboardShortcut, _): return try shortcut(on: e)
         case (.showsMenuArrow, _):
-            return try WebBrowser.truth("e.dataset.menu === 'opens' && !e.hasAttribute('data-bare')", on: e).propValue
+            return try WebBrowser.truth("e.dataset.menu === 'opens' && !e.hasAttribute('data-bare')", on: e).memberValue
         case (.showsText, is WebButtonView):
             let shown = "((s) => !!s && getComputedStyle(s).display !== 'none')(e.querySelector(':scope > span'))"
-            return try WebBrowser.truth(shown, on: e).propValue
+            return try WebBrowser.truth(shown, on: e).memberValue
         case (ButtonContract.role.token, _):
             let roles: [String: ButtonRole] = ["primary": .primary, "cancel": .cancel, "destructive": .destructive]
-            return try WebBrowser.evaluate("e.dataset.role ?? null", on: e).flatMap { roles[$0] }?.propValue
+            return try WebBrowser.evaluate("e.dataset.role ?? null", on: e).flatMap { roles[$0] }?.memberValue
         case (.isEnabled, _):
             return try (!WebBrowser.truth("""
                 e.matches(":disabled") || e.getAttribute("aria-disabled") === "true" \
                 || (e.getAttribute("role") === "group" && !e.querySelector("input:enabled, button:enabled"))
-                """, on: e)).propValue
+                """, on: e)).memberValue
         case (LanguageElementContract.language.token, _):
-            return try WebBrowser.evaluate("e.closest('[lang]')?.getAttribute('lang') ?? null", on: e).map { LocaleTag($0).propValue }
+            return try WebBrowser.evaluate("e.closest('[lang]')?.getAttribute('lang') ?? null", on: e).map { LocaleTag($0).memberValue }
         case (.layoutDirection, _):
             let rightToLeft = try WebBrowser.truth("getComputedStyle(e).direction === 'rtl'", on: e)
-            return (rightToLeft ? LayoutDirection.rightToLeft : .leftToRight).propValue
-        case (.isOn, is WebSwitchView): return try WebBrowser.truth("e.querySelector('input').checked", on: e).propValue
-        case (.value, is WebSliderView): return try WebBrowser.number("Number(e.value)", on: e)?.propValue
-        case (RangeElementContract.minimum.token, is WebSliderView): return try WebBrowser.number("Number(e.min)", on: e)?.propValue
-        case (RangeElementContract.maximum.token, is WebSliderView): return try WebBrowser.number("Number(e.max)", on: e)?.propValue
-        case (.value, is WebStepperView): return try WebBrowser.number("Number(e.querySelector('input').value)", on: e)?.propValue
-        case (.step, let stepper as WebStepperView): return stepper.step.propValue
+            return (rightToLeft ? LayoutDirection.rightToLeft : .leftToRight).memberValue
+        case (.isOn, is WebSwitchView): return try WebBrowser.truth("e.querySelector('input').checked", on: e).memberValue
+        case (.value, is WebSliderView): return try WebBrowser.number("Number(e.value)", on: e)?.memberValue
+        case (RangeElementContract.minimum.token, is WebSliderView): return try WebBrowser.number("Number(e.min)", on: e)?.memberValue
+        case (RangeElementContract.maximum.token, is WebSliderView): return try WebBrowser.number("Number(e.max)", on: e)?.memberValue
+        case (.value, is WebStepperView): return try WebBrowser.number("Number(e.querySelector('input').value)", on: e)?.memberValue
+        case (.step, let stepper as WebStepperView): return stepper.step.memberValue
         case (RangeElementContract.minimum.token, is WebStepperView):
-            return try WebBrowser.number("Number(e.querySelector('input').getAttribute('aria-valuemin'))", on: e)?.propValue
+            return try WebBrowser.number("Number(e.querySelector('input').getAttribute('aria-valuemin'))", on: e)?.memberValue
         case (RangeElementContract.maximum.token, is WebStepperView):
-            return try WebBrowser.number("Number(e.querySelector('input').getAttribute('aria-valuemax'))", on: e)?.propValue
-        case (.date, is WebDatePickerView): return .some(try day("e.value", on: e)?.propValue)
+            return try WebBrowser.number("Number(e.querySelector('input').getAttribute('aria-valuemax'))", on: e)?.memberValue
+        case (.date, is WebDatePickerView): return .some(try day("e.value", on: e)?.memberValue)
         case (.color, is WebColorPickerView):
-            return .some(try WebBrowser.evaluate("e.value", on: e).flatMap { Color(parsing: $0) }?.propValue)
-        case (DatePickerContract.minimum.token, is WebDatePickerView): return .some(try day("e.min", on: e)?.propValue)
-        case (DatePickerContract.maximum.token, is WebDatePickerView): return .some(try day("e.max", on: e)?.propValue)
+            return .some(try WebBrowser.evaluate("e.value", on: e).flatMap { Color(parsing: $0) }?.memberValue)
+        case (DatePickerContract.minimum.token, is WebDatePickerView): return .some(try day("e.min", on: e)?.memberValue)
+        case (DatePickerContract.maximum.token, is WebDatePickerView): return .some(try day("e.max", on: e)?.memberValue)
         case (.time, is WebTimePickerView):
             let parts = (try WebBrowser.evaluate("e.value", on: e) ?? "").split(separator: ":").compactMap { Int($0) }
-            return .some(parts.count >= 2 ? ClockTime(hour: parts[0], minute: parts[1], second: parts.count > 2 ? parts[2] : 0).propValue : nil)
+            return .some(parts.count >= 2 ? ClockTime(hour: parts[0], minute: parts[1], second: parts.count > 2 ? parts[2] : 0).memberValue : nil)
         case (.tint, _):
             let painted = "((s) => s.getPropertyValue('--stateui-on').trim() || null)(getComputedStyle(e))"
-            return .some(try WebBrowser.evaluate(painted, on: e) == nil ? nil : try color(painted, on: e)?.propValue)
+            return .some(try WebBrowser.evaluate(painted, on: e) == nil ? nil : try color(painted, on: e)?.memberValue)
         case (.verticalScrollIndicator, is WebScrollView): return try bars("overflowY", on: e)
         case (.horizontalScrollIndicator, is WebScrollView): return try bars("overflowX", on: e)
         case (WebViewContract.source.token, let frame as WebFrameView): return .some(try source(of: frame))
         case (.selectedItems, let items as WebItemsView): return .strings(items.cells.selected)
         case (.progress, is WebProgressView):
             let bar = view.named.node
-            return .some(try WebBrowser.evaluate("e.hasAttribute('value') ? e.value : null", on: bar).flatMap(Double.init)?.propValue)
-        case (SpinnerContract.isAnimating.token, is WebActivityView): return try WebBrowser.truth("!!e.querySelector('[data-running]')", on: e).propValue
+            return .some(try WebBrowser.evaluate("e.hasAttribute('value') ? e.value : null", on: bar).flatMap(Double.init)?.memberValue)
+        case (SpinnerContract.isAnimating.token, is WebActivityView): return try WebBrowser.truth("!!e.querySelector('[data-running]')", on: e).memberValue
         // The title's option stands first: it is no choice.
         case (.selectedIndex, is WebPickerView):
-            return .some(try WebBrowser.number("e.selectedIndex - 1", on: e).flatMap { $0 < 0 ? nil : Int($0).propValue })
-        case (.options, is WebPickerView): return try words("[...e.options].slice(1).map((o) => o.text)", on: e).propValue
-        case (.options, is WebChoiceGroupView): return try words("[...e.children].map((c) => c.textContent)", on: e).propValue
+            return .some(try WebBrowser.number("e.selectedIndex - 1", on: e).flatMap { $0 < 0 ? nil : Int($0).memberValue })
+        case (.options, is WebPickerView): return try words("[...e.options].slice(1).map((o) => o.text)", on: e).memberValue
+        case (.options, is WebChoiceGroupView): return try words("[...e.children].map((c) => c.textContent)", on: e).memberValue
         case (.selectedIndex, is WebChoiceGroupView):
             let checked = "[...e.children].findIndex((c) => c.getAttribute('aria-checked') === 'true' || !!c.querySelector('input:checked'))"
-            return .some(try WebBrowser.number(checked, on: e).flatMap { $0 < 0 ? nil : Int($0).propValue })
-        case (.placeholder, is WebPickerView): return .some(try WebBrowser.evaluate("e.options[0].text || null", on: e)?.propValue)
+            return .some(try WebBrowser.number(checked, on: e).flatMap { $0 < 0 ? nil : Int($0).memberValue })
+        case (.placeholder, is WebPickerView): return .some(try WebBrowser.evaluate("e.options[0].text || null", on: e)?.memberValue)
         case (ImageContract.source.token, let image as WebImageView): return .some(try source(of: image))
         case (.contentMode, is WebImageView): return try contentMode(of: e)
         case (.icon, is WebButtonView), (.iconPosition, is WebButtonView), (.iconSpacing, is WebButtonView),
              (.contentMode, is WebButtonView), (.lineBreak, is WebButtonView):
             return try buttonHolds(property, e)
-        case (.showsSidebar, is WebSplitView): return try WebBrowser.truth("e.dataset.sidebar === 'shown'", on: e).propValue
+        case (.showsSidebar, is WebSplitView): return try WebBrowser.truth("e.dataset.sidebar === 'shown'", on: e).memberValue
         case (.showsSidebarToggle, is WebSplitView):
             // The bar's sidebar button, standing in no hidden part of it.
             let shown = "!!e.querySelector('button:has(> [data-glyph=sidebar]):not([hidden] *, [hidden])')"
-            return try WebBrowser.truth(shown, on: try bar(over: element)).propValue
+            return try WebBrowser.truth(shown, on: try bar(over: element)).memberValue
         case (.sidebarOverlays, is WebSplitView):
             // The sidebar out of the split's columns, over the detail, as the style sheet stands it.
             let over = "getComputedStyle(e.querySelector(':scope > .stateui-sidebar')).position === 'absolute'"
-            return try WebBrowser.truth(over, on: e).propValue
+            return try WebBrowser.truth(over, on: e).memberValue
         case (.sidebarBackground, is WebSplitView), (.sidebarOverlayBackground, is WebSplitView):
             // The variable the style sheet reads in that place.
             let place = property == .sidebarBackground ? "sidebar" : "sidebar-overlay"
             let painted = "getComputedStyle(e).getPropertyValue('--stateui-\(place)-ground').trim() || null"
             guard try WebBrowser.evaluate(painted, on: e) != nil else { return nil }
-            return try color(painted, on: e).map { Material.color($0).propValue }
+            return try color(painted, on: e).map { Material.color($0).memberValue }
         case (.selectedTab, is WebTabView):
             let chosen = try WebBrowser.number(
                 "[...e.querySelectorAll(':scope > .stateui-tab-strip > [role=tab]')].findIndex((t) => t.ariaSelected === 'true')",
                 on: e)
-            return .some(chosen.flatMap { $0 < 0 ? nil : Int($0).propValue })
+            return .some(chosen.flatMap { $0 < 0 ? nil : Int($0).memberValue })
         case (.selectionMode, is WebItemsView):
             let mode = try WebBrowser.evaluate("e.getAttribute('role') === 'list' ? 'none' : e.ariaMultiSelectable === 'true' ? 'multiple' : 'single'", on: e)
-            return (mode == "none" ? SelectionMode.none : mode == "multiple" ? .multiple : .single).propValue
+            return (mode == "none" ? SelectionMode.none : mode == "multiple" ? .multiple : .single).memberValue
         case (.scrollOffset, is WebScrollView):
             let offset = try numbers("[e.scrollLeft, e.scrollTop]", on: e)
-            return offset.count == 2 ? Point(x: offset[0], y: offset[1]).propValue : nil
+            return offset.count == 2 ? Point(x: offset[0], y: offset[1]).memberValue : nil
         case (.scrollEdge, _):
             let edge = try WebBrowser.evaluate("e.closest('.stateui-bottom-bar')?.dataset.edge ?? ''", on: e)
-            return (edge == "none" ? ScrollEdge.none : edge == "hard" ? .hard : .automatic).propValue
+            return (edge == "none" ? ScrollEdge.none : edge == "hard" ? .hard : .automatic).memberValue
         default: break
         }
         if let shape = view as? WebShapeView, let held = try shapeHolds(property, shape) { return held }
@@ -124,19 +124,19 @@ extension WebDriver {
 
     /// What `element` holds that no view of its own holds: a window's name, what its bar shows of it, a page's
     /// place on a tab.
-    func structureHolds(_ property: Prop, on element: MountedElement) throws -> HostValue?? {
+    func structureHolds(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue?? {
         switch (element.type, property) {
-        case (.window, WindowContract.title.token): return try WebBrowser.evaluate("document.title", on: 0)?.propValue
+        case (.window, WindowContract.title.token): return try WebBrowser.evaluate("document.title", on: 0)?.memberValue
         case (.window, .background):
             guard let frame = renderer?.roster.controllers.first?.window.frame else { return nil }
             return .some(try color("getComputedStyle(e).backgroundColor", on: frame.node, unlessClear: true)
-                .map { StandIns.material(painted: $0).propValue })
+                .map { StandIns.material(painted: $0).memberValue })
         case (.sheet, .background):
             let page = element.children.first
             guard let sheet = renderer?.roster.controllers.lazy.flatMap(\.sheets).first(where: { $0.element === page })
             else { return nil }
             return .some(try color("getComputedStyle(e).backgroundColor", on: sheet.sheet.dialogNode, unlessClear: true)
-                .map { Material.color($0).propValue })
+                .map { Material.color($0).memberValue })
         case (_, .longPressDuration):
             guard let view = (element.native as? WebElement)?.view else { return nil }
             return .some(try WebBrowser.evaluate("e.stateuiLongPress", on: view.node).flatMap(Double.init).map { .number($0) })
@@ -145,33 +145,33 @@ extension WebDriver {
             // The room between the groups at the bar's end.
             return .some(try WebBrowser.number(
                 "parseFloat(getComputedStyle(e.querySelector('.stateui-bar-actions')).columnGap)",
-                on: standingBar(over: element).node)?.propValue)
+                on: standingBar(over: element).node)?.memberValue)
         case (_, .toolbarStyle):
             // The bar's buttons on glass where it says no look of its own.
             let look = try WebBrowser.evaluate("e.dataset.toolbarStyle ?? ''", on: standingBar(over: element).node) ?? ""
             let style: ToolbarStyle = look == "plain" ? .plain : look == "rounded" ? .rounded : .glass
-            return .some(style.propValue)
+            return .some(style.memberValue)
         case (_, .barForegroundColor): return .some(try barColor("--stateui-bar-foreground", over: element))
         case (_, .barScrollEdge):
             let edge = try WebBrowser.evaluate("e.dataset.edge ?? ''", on: standingBar(over: element).node) ?? ""
-            return .some((edge == "none" ? ScrollEdge.none : edge == "hard" ? .hard : .automatic).propValue)
+            return .some((edge == "none" ? ScrollEdge.none : edge == "hard" ? .hard : .automatic).memberValue)
         case (.page, .showsNavigationBar):
             guard let bar = try? bar(over: element) else { return nil }
-            return try (!WebBrowser.truth("e.hidden", on: bar)).propValue
+            return try (!WebBrowser.truth("e.hidden", on: bar)).memberValue
         case (.page, .showsTitle):
             guard let bar = try? bar(over: element) else { return nil }
-            return try WebBrowser.truth("e.dataset.title !== 'none'", on: bar).propValue
+            return try WebBrowser.truth("e.dataset.title !== 'none'", on: bar).memberValue
         case (.page, .showsCloseButton):
             guard let bar = try? sheetBar(over: element) else { return nil }
             return try WebBrowser.truth(
-                "!e.hidden && !e.querySelector('button:has(> [data-glyph=close])').hidden", on: bar).propValue
+                "!e.hidden && !e.querySelector('button:has(> [data-glyph=close])').hidden", on: bar).memberValue
         case (.page, .showsBackButton):
             guard let bar = try? bar(over: element) else { return nil }
-            return try WebBrowser.truth("!e.hidden && !e.querySelector('button:has(> [data-glyph=back])').hidden", on: bar).propValue
+            return try WebBrowser.truth("!e.hidden && !e.querySelector('button:has(> [data-glyph=back])').hidden", on: bar).memberValue
         case (_, PageElementContract.title.token) where tab(of: element) != nil:
             guard let (tabs, place) = tab(of: element), let view = (tabs.native as? WebElement)?.view else { return nil }
             let strip = ":scope > .stateui-tab-strip > [role=tab]"
-            return .some(try WebBrowser.evaluate("e.querySelectorAll('\(strip)')[\(place)]?.textContent ?? null", on: view.node)?.propValue)
+            return .some(try WebBrowser.evaluate("e.querySelectorAll('\(strip)')[\(place)]?.textContent ?? null", on: view.node)?.memberValue)
         case (_, .icon) where tab(of: element) != nil:
             guard let (tabs, place) = tab(of: element), let view = (tabs.native as? WebElement)?.view else { return nil }
             let picture = ":scope > .stateui-tab-strip > [role=tab]"
@@ -183,9 +183,9 @@ extension WebDriver {
     }
 
     /// The words of `bar`'s part `part`; nil where it shows none.
-    private func barWords(_ part: String, in bar: WebWindowBar) throws -> HostValue? {
+    private func barWords(_ part: String, in bar: WebWindowBar) throws -> MemberValue? {
         try WebBrowser.evaluate("((p) => p && !p.hidden && p.textContent ? p.textContent : null)(e.querySelector('\(part)'))", on: bar.node)?
-            .propValue
+            .memberValue
     }
 
     /// The bar `element` stands under: the bar of the sheet it stands in, else the window's.
@@ -201,19 +201,19 @@ extension WebDriver {
 
     /// The color the bar `element` stands under is painted with by its variable `variable`; nil for the page's own.
     /// What the bar `element` stands under is made of: the blur its backdrop filter is, else its color.
-    private func barMaterial(over element: MountedElement) throws -> HostValue? {
+    private func barMaterial(over element: MountedElement) throws -> MemberValue? {
         let bar = try standingBar(over: element)
         let filter = "getComputedStyle(e).getPropertyValue('--stateui-bar-filter').trim()"
         let blur = try WebBrowser.number("parseFloat((\(filter).match(/blur\\(([0-9.]+)px\\)/) || [])[1])", on: bar.node)
         if let blur, let thickness = Blur.Thickness.allCases.first(where: { WebBox.blur($0) == blur }) {
-            return Material.blur(Blur(thickness)).propValue
+            return Material.blur(Blur(thickness)).memberValue
         }
         let painted = try WebBrowser.evaluate(
             "getComputedStyle(e).getPropertyValue('--stateui-bar-background').trim()", on: bar.node) ?? ""
         if painted.hasPrefix("linear-gradient(") {
             let size = try numbers("[e.offsetWidth, e.offsetHeight].join(',')", on: bar.node, separator: ",")
             guard size.count == 2 else { throw DriverCannot("read the size of the bar") }
-            return Self.gradient(painted, width: size[0], height: size[1])?.propValue
+            return Self.gradient(painted, width: size[0], height: size[1])?.memberValue
         }
         return try barColor("--stateui-bar-background", over: element)
     }
@@ -244,11 +244,11 @@ extension WebDriver {
         return StandIns.material(cssAngle: angle, stops: stops, width: width, height: height)
     }
 
-    private func barColor(_ variable: String, over element: MountedElement) throws -> HostValue? {
+    private func barColor(_ variable: String, over element: MountedElement) throws -> MemberValue? {
         let bar = try standingBar(over: element)
         let painted = "getComputedStyle(e).getPropertyValue('\(variable)').trim() || null"
         guard try WebBrowser.evaluate(painted, on: bar.node) != nil else { return nil }
-        return try color(painted, on: bar.node)?.propValue
+        return try color(painted, on: bar.node)?.memberValue
     }
 
     /// The tabbed view `element` stands on a tab of, and which tab.
@@ -265,24 +265,24 @@ extension WebDriver {
 
     /// What assistive technology meets of `view`: its name and what it does on the element it names it by - the
     /// browser's control a toggle stands around - the rest on its own.
-    private func accessibilityHolds(_ property: Prop, _ view: WebDOMView) throws -> HostValue?? {
+    private func accessibilityHolds(_ property: PropertyKey, _ view: WebDOMView) throws -> MemberValue?? {
         let (e, named) = (view.node, view.named.node)
         switch property {
-        case .accessibilityLabel: return .some(try WebBrowser.evaluate("e.getAttribute('aria-label')", on: named)?.propValue)
-        case .accessibilityHint: return .some(try WebBrowser.evaluate("e.getAttribute('aria-description')", on: named)?.propValue)
+        case .accessibilityLabel: return .some(try WebBrowser.evaluate("e.getAttribute('aria-label')", on: named)?.memberValue)
+        case .accessibilityHint: return .some(try WebBrowser.evaluate("e.getAttribute('aria-description')", on: named)?.memberValue)
         case .accessibilityRole:
             let role = try WebBrowser.evaluate("e.getAttribute('role') ?? ''", on: e) ?? ""
-            return AccessibilityRole.allCases.first { WebDOMView.role($0) == role }?.propValue
+            return AccessibilityRole.allCases.first { WebDOMView.role($0) == role }?.memberValue
         case .accessibilityValue:
-            return .some(try WebBrowser.evaluate("e.getAttribute('aria-valuetext')", on: e)?.propValue)
-        case .accessibilityIdentifier: return .some(try WebBrowser.evaluate("e.dataset.identifier", on: e)?.propValue)
+            return .some(try WebBrowser.evaluate("e.getAttribute('aria-valuetext')", on: e)?.memberValue)
+        case .accessibilityIdentifier: return .some(try WebBrowser.evaluate("e.dataset.identifier", on: e)?.memberValue)
         case .accessibilityHeading:
             let level = try WebBrowser.number("e.getAttribute('role') === 'heading' ? Number(e.ariaLevel) : 0", on: e) ?? 0
-            return AccessibilityHeadingLevel(rawValue: Int32(level))?.propValue ?? AccessibilityHeadingLevel.none.propValue
+            return AccessibilityHeadingLevel(rawValue: Int32(level))?.memberValue ?? AccessibilityHeadingLevel.none.memberValue
         case .accessibilityPresence:
-            if try WebBrowser.truth("e.ariaHidden === 'true'", on: e) { return AccessibilityPresence.hiddenWithContents.propValue }
+            if try WebBrowser.truth("e.ariaHidden === 'true'", on: e) { return AccessibilityPresence.hiddenWithContents.memberValue }
             let hidden = try WebBrowser.truth("e.getAttribute('role') === 'none'", on: e)
-            return (hidden ? AccessibilityPresence.hidden : .element).propValue
+            return (hidden ? AccessibilityPresence.hidden : .element).memberValue
         default: return nil
         }
     }
@@ -290,7 +290,7 @@ extension WebDriver {
     // MARK: - Words
 
     /// What a run of words of a text holds: its own `<span>` in the text's, in the tree's order, read as words are.
-    func spanHolds(_ property: Prop, on element: MountedElement) throws -> HostValue?? {
+    func spanHolds(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue?? {
         var text = element.parent
         while let each = text, (each.native as? WebElement)?.view == nil { text = each.parent }
         guard let text, let view = (text.native as? WebElement)?.view,
@@ -299,7 +299,7 @@ extension WebDriver {
         guard let span = try WebBrowser.number("((s) => s ? stateui.numberOf(s) : null)(e.children[\(place)])", on: view.node)
         else { return nil }
         if property == .background {
-            return .some(try color("getComputedStyle(e).backgroundColor", on: Int32(span), unlessClear: true)?.propValue)
+            return .some(try color("getComputedStyle(e).backgroundColor", on: Int32(span), unlessClear: true)?.memberValue)
         }
         return try wordsHolds(property, Int32(span))
     }
@@ -310,13 +310,13 @@ extension WebDriver {
     }
 
     /// The words of `e` and the look the browser's style resolves for them.
-    func wordsHolds(_ property: Prop, _ e: Int32) throws -> HostValue?? {
+    func wordsHolds(_ property: PropertyKey, _ e: Int32) throws -> MemberValue?? {
         let style = "getComputedStyle(e)"
         switch property {
-        case .text: return .some(try WebBrowser.evaluate("e.textContent", on: e)?.propValue)
-        case .isSelectable: return .some(try WebBrowser.truth("\(style).userSelect !== 'none'", on: e).propValue)
-        case .textColor: return .some(try color("\(style).color", on: e)?.propValue)
-        case .fontSize: return try WebBrowser.number("parseFloat(\(style).fontSize)", on: e)?.propValue
+        case .text: return .some(try WebBrowser.evaluate("e.textContent", on: e)?.memberValue)
+        case .isSelectable: return .some(try WebBrowser.truth("\(style).userSelect !== 'none'", on: e).memberValue)
+        case .textColor: return .some(try color("\(style).color", on: e)?.memberValue)
+        case .fontSize: return try WebBrowser.number("parseFloat(\(style).fontSize)", on: e)?.memberValue
         case .isFontAutoScalingEnabled:
             // Whether the words grow with the browser's text size: read with the page's root size doubled, then given back.
             return try WebBrowser.truth("""
@@ -327,28 +327,28 @@ extension WebDriver {
                   root.style.fontSize = kept;
                   return after > before + 0.5;
                 })(document.documentElement)
-                """, on: e).propValue
+                """, on: e).memberValue
         case .fontFamily:
             let family = try WebBrowser.evaluate("\(style).fontFamily.split(',')[0].trim().replace(/^[\"']|[\"']$/g, '')", on: e)
-            return .some(family.map { Name($0).propValue })
+            return .some(family.map { Name($0).memberValue })
         case .fontWeight:
-            return FontWeight(nearest: try WebBrowser.number("Number(\(style).fontWeight)", on: e) ?? 400).propValue
+            return FontWeight(nearest: try WebBrowser.number("Number(\(style).fontWeight)", on: e) ?? 400).memberValue
         case .fontAttributes:
             var attributes: FontAttributes = []
             if try WebBrowser.truth("\(style).fontStyle === 'italic'", on: e) { attributes.insert(.italic) }
             if try WebBrowser.truth("\(style).fontVariantNumeric.includes('tabular-nums')", on: e) {
                 attributes.insert(.monospacedDigits)
             }
-            return attributes.propValue
+            return attributes.memberValue
         case .textDecorations:
             var decorations: TextDecorations = []
             let lines = try WebBrowser.evaluate("\(style).textDecorationLine", on: e) ?? ""
             if lines.contains("underline") { decorations.insert(.underline) }
             if lines.contains("line-through") { decorations.insert(.strikethrough) }
-            return decorations.propValue
+            return decorations.memberValue
         case .tracking:
             return try WebBrowser.number("\(style).letterSpacing === 'normal' ? 0 : parseFloat(\(style).letterSpacing)", on: e)?
-                .propValue
+                .memberValue
         case .horizontalTextAlignment:
             let align = try WebBrowser.evaluate("\(style).textAlign", on: e) ?? "start"
             let rightToLeft = try WebBrowser.truth("\(style).direction === 'rtl'", on: e)
@@ -359,43 +359,43 @@ extension WebDriver {
             case "left": rightToLeft ? .end : .start
             default: .start
             }
-            return alignment.propValue
+            return alignment.memberValue
         case .lineBreak:
             let wraps = try WebBrowser.truth("\(style).whiteSpace.includes('wrap')", on: e)
             if wraps {
                 return (try WebBrowser.truth("\(style).wordBreak === 'break-all'", on: e) ? LineBreak.characterWrap : .wordWrap)
-                    .propValue
+                    .memberValue
             }
             return (try WebBrowser.truth("\(style).textOverflow === 'ellipsis'", on: e) ? LineBreak.tailTruncation : .noWrap)
-                .propValue
+                .memberValue
         case .lineHeight:
             return try WebBrowser.number(
                 "\(style).lineHeight === 'normal' ? null : parseFloat(\(style).lineHeight) / parseFloat(\(style).fontSize)", on: e)?
-                .propValue
+                .memberValue
         case .verticalTextAlignment:
             let align = try WebBrowser.evaluate("\(style).alignContent", on: e) ?? ""
-            return (align == "center" ? TextAlignment.center : align == "end" || align == "flex-end" ? .end : .start).propValue
+            return (align == "center" ? TextAlignment.center : align == "end" || align == "flex-end" ? .end : .start).memberValue
         case .maximumLines:
             let clamp = try WebBrowser.evaluate("\(style).webkitLineClamp", on: e) ?? "none"
-            return .some(Int(clamp).map(\.propValue))
+            return .some(Int(clamp).map(\.memberValue))
         case .padding:
             let sides = try numbers("['InlineStart', 'Top', 'InlineEnd', 'Bottom'].map((s) => parseFloat(\(style)['padding' + s]))", on: e)
-            return sides.count == 4 ? Insets(start: sides[0], top: sides[1], end: sides[2], bottom: sides[3]).propValue : nil
+            return sides.count == 4 ? Insets(start: sides[0], top: sides[1], end: sides[2], bottom: sides[3]).memberValue : nil
         default: return nil
         }
     }
 
     // MARK: - Fields
 
-    private func fieldHolds(_ property: Prop, _ field: WebTextInputView) throws -> HostValue?? {
+    private func fieldHolds(_ property: PropertyKey, _ field: WebTextInputView) throws -> MemberValue?? {
         let e = field.node
         switch property {
         case BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape:
             return try boxHolds(property, field)
-        case .text: return try WebBrowser.evaluate("e.value", on: e)?.propValue ?? "".propValue
-        case .placeholder: return .some(try WebBrowser.evaluate("e.placeholder || null", on: e)?.propValue)
-        case .isReadOnly: return try WebBrowser.truth("e.readOnly", on: e).propValue
-        case .isPassword: return try WebBrowser.truth("e.type === 'password'", on: e).propValue
+        case .text: return try WebBrowser.evaluate("e.value", on: e)?.memberValue ?? "".memberValue
+        case .placeholder: return .some(try WebBrowser.evaluate("e.placeholder || null", on: e)?.memberValue)
+        case .isReadOnly: return try WebBrowser.truth("e.readOnly", on: e).memberValue
+        case .isPassword: return try WebBrowser.truth("e.type === 'password'", on: e).memberValue
         // The browser counts in UTF-16 units; the characters they cover are read back.
         case .cursorPosition, .selectionLength:
             guard let start = try WebBrowser.number("e.selectionStart", on: e),
@@ -404,9 +404,9 @@ extension WebDriver {
             else { return nil }
             let caret = InputWords.characterSelection(utf16Start: Int(end), length: 0, in: words).start
             let selection = InputWords.characterSelection(utf16Start: Int(start), length: Int(end - start), in: words)
-            return (property == .cursorPosition ? caret : selection.length).propValue
-        case .isSpellCheckEnabled: return try WebBrowser.truth("e.spellcheck", on: e).propValue
-        case .isTextPredictionEnabled: return try WebBrowser.truth("e.autocomplete !== 'off'", on: e).propValue
+            return (property == .cursorPosition ? caret : selection.length).memberValue
+        case .isSpellCheckEnabled: return try WebBrowser.truth("e.spellcheck", on: e).memberValue
+        case .isTextPredictionEnabled: return try WebBrowser.truth("e.autocomplete !== 'off'", on: e).memberValue
         case .submitLabel:
             let hint = try WebBrowser.evaluate("e.enterKeyHint", on: e) ?? ""
             let label: SubmitLabel = switch hint {
@@ -417,12 +417,12 @@ extension WebDriver {
             case "send": .send
             default: .automatic
             }
-            return label.propValue
+            return label.memberValue
         case .inputPurpose:
             let filled: [String: InputPurpose] = [
                 "username": .username, "new-password": .newPassword, "one-time-code": .oneTimeCode,
             ]
-            if let purpose = filled[try WebBrowser.evaluate("e.autocomplete", on: e) ?? ""] { return purpose.propValue }
+            if let purpose = filled[try WebBrowser.evaluate("e.autocomplete", on: e) ?? ""] { return purpose.memberValue }
             let mode = try WebBrowser.evaluate("e.inputMode", on: e) ?? ""
             let purpose: InputPurpose = switch mode {
             case "email": .email
@@ -431,12 +431,12 @@ extension WebDriver {
             case "decimal", "numeric": .numeric
             default: .automatic
             }
-            return purpose.propValue
-        case .growsWithText: return try WebBrowser.truth("e.hasAttribute('data-grows')", on: e).propValue
+            return purpose.memberValue
+        case .growsWithText: return try WebBrowser.truth("e.hasAttribute('data-grows')", on: e).memberValue
         case .placeholderColor:
             // The browser resolves no style of `::placeholder`: the color is the variable the page paints it with.
             let painted = "((s) => s.getPropertyValue('--stateui-placeholder').trim() || s.getPropertyValue('--stateui-muted').trim())"
-            return .some(try color("\(painted)(getComputedStyle(e))", on: e)?.propValue)
+            return .some(try color("\(painted)(getComputedStyle(e))", on: e)?.memberValue)
         default: return nil
         }
     }
@@ -445,7 +445,7 @@ extension WebDriver {
 
     /// How a shape's path is painted, as its attributes say: its brushes' colors, its outline's width, ends,
     /// joins and dashes - the dashes measured in its width, as StateUI measures them.
-    private func shapeHolds(_ property: Prop, _ shape: WebShapeView) throws -> HostValue?? {
+    private func shapeHolds(_ property: PropertyKey, _ shape: WebShapeView) throws -> MemberValue?? {
         let path = "e.querySelector('path')"
         let attribute = { (name: String) in try WebBrowser.evaluate("\(path).getAttribute('\(name)')", on: shape.node) }
         let width = Double(try attribute("stroke-width") ?? "") ?? 1
@@ -456,27 +456,27 @@ extension WebDriver {
             let blur = try WebBrowser.number(
                 "parseFloat((\(behind).match(/blur\\(([\\d.]+)px\\)/) || [])[1]) || 0", on: shape.node) ?? 0
             if let thickness = Blur.Thickness.allCases.first(where: { WebBox.blur($0) == blur }) {
-                return .some(Material.blur(Blur(thickness)).propValue)
+                return .some(Material.blur(Blur(thickness)).memberValue)
             }
             let painted = try attribute("fill") ?? "none"
             guard !painted.hasPrefix("url(") else { throw DriverCannot("read a gradient a shape is painted with") }
-            return .some(try color("\(path).getAttribute('fill')", on: shape.node).map { Material.color($0).propValue })
+            return .some(try color("\(path).getAttribute('fill')", on: shape.node).map { Material.color($0).memberValue })
         case ShapeContract.stroke.token:
             let painted = try attribute("stroke") ?? "none"
             guard !painted.hasPrefix("url(") else { throw DriverCannot("read a gradient a shape is painted with") }
-            return .some(try color("\(path).getAttribute('stroke')", on: shape.node).map { Brush.solidColor($0).propValue })
-        case ShapeContract.lineWidth.token: return width.propValue
-        case .miterLimit: return (Double(try attribute("stroke-miterlimit") ?? "") ?? 4).propValue
+            return .some(try color("\(path).getAttribute('stroke')", on: shape.node).map { Brush.solidColor($0).memberValue })
+        case ShapeContract.lineWidth.token: return width.memberValue
+        case .miterLimit: return (Double(try attribute("stroke-miterlimit") ?? "") ?? 4).memberValue
         case .lineCap:
             let cap = try attribute("stroke-linecap")
-            return (cap == "round" ? LineCap.round : cap == "square" ? .square : .flat).propValue
+            return (cap == "round" ? LineCap.round : cap == "square" ? .square : .flat).memberValue
         case .lineJoin:
             let join = try attribute("stroke-linejoin")
-            return (join == "round" ? LineJoin.round : join == "bevel" ? .bevel : .miter).propValue
+            return (join == "round" ? LineJoin.round : join == "bevel" ? .bevel : .miter).memberValue
         case .dash:
             let lengths = (try attribute("stroke-dasharray") ?? "").split(separator: " ").compactMap { Double($0) }
-            return lengths.map { width > 0 ? $0 / width : 0 }.propValue
-        case .dashPhase: return ((Double(try attribute("stroke-dashoffset") ?? "") ?? 0) / max(width, .leastNonzeroMagnitude)).propValue
+            return lengths.map { width > 0 ? $0 / width : 0 }.memberValue
+        case .dashPhase: return ((Double(try attribute("stroke-dashoffset") ?? "") ?? 0) / max(width, .leastNonzeroMagnitude)).memberValue
         default: return nil
         }
     }
@@ -485,7 +485,7 @@ extension WebDriver {
 
     /// What a button holds of its picture and words: the picture's name and where it stands beside the words, how
     /// far from them, how it fills the button alone, and how the words break.
-    private func buttonHolds(_ property: Prop, _ e: Int32) throws -> HostValue?? {
+    private func buttonHolds(_ property: PropertyKey, _ e: Int32) throws -> MemberValue?? {
         func part(_ tag: String) throws -> Int32? {
             try WebBrowser.number("((p) => p ? stateui.numberOf(p) : null)(e.querySelector(':scope > \(tag)'))", on: e)
                 .map { Int32($0) }
@@ -498,8 +498,8 @@ extension WebDriver {
             let positions: [String: IconPosition] = [
                 "row": .start, "row-reverse": .end, "column": .top, "column-reverse": .bottom,
             ]
-            return .some(positions[try WebBrowser.evaluate("getComputedStyle(e).flexDirection", on: e) ?? ""]?.propValue)
-        case .iconSpacing: return .some(try WebBrowser.number("parseFloat(getComputedStyle(e).gap) || 0", on: e)?.propValue)
+            return .some(positions[try WebBrowser.evaluate("getComputedStyle(e).flexDirection", on: e) ?? ""]?.memberValue)
+        case .iconSpacing: return .some(try WebBrowser.number("parseFloat(getComputedStyle(e).gap) || 0", on: e)?.memberValue)
         case .contentMode:
             guard let picture = try part("img") else { return .some(nil) }
             return try contentMode(of: picture)
@@ -512,29 +512,29 @@ extension WebDriver {
     // MARK: - Boxes
 
     /// What a box StateUI draws holds: its fill, its outline and its shape, as the page draws them.
-    func boxHolds(_ property: Prop, _ view: WebDOMView) throws -> HostValue?? {
+    func boxHolds(_ property: PropertyKey, _ view: WebDOMView) throws -> MemberValue?? {
         let e = view.node
         let style = "getComputedStyle(e)"
         switch property {
-        case .clipsContent: return try WebBrowser.truth("\(style).overflow === 'hidden'", on: e).propValue
-        case .letsInputThrough: return try WebBrowser.truth("e.hasAttribute('data-lets-through')", on: e).propValue
+        case .clipsContent: return try WebBrowser.truth("\(style).overflow === 'hidden'", on: e).memberValue
+        case .letsInputThrough: return try WebBrowser.truth("e.hasAttribute('data-lets-through')", on: e).memberValue
         case .background:
             // A page has no glass: the filter's blur says the blur drawn; else the box's color.
             let blur = try WebBrowser.number(
                 "parseFloat((\(style).backdropFilter.match(/blur\\(([\\d.]+)px\\)/) || [])[1]) || 0", on: e) ?? 0
             if let thickness = Blur.Thickness.allCases.first(where: { WebBox.blur($0) == blur }) {
-                return .some(Material.blur(Blur(thickness)).propValue)
+                return .some(Material.blur(Blur(thickness)).memberValue)
             }
-            return .some(try color("\(style).backgroundColor", on: e, unlessClear: true).map { Material.color($0).propValue })
+            return .some(try color("\(style).backgroundColor", on: e, unlessClear: true).map { Material.color($0).memberValue })
         case BorderElementContract.stroke.token:
             let drawn = try WebBrowser.truth("\(style).borderTopStyle !== 'none' && parseFloat(\(style).borderTopWidth) > 0", on: e)
-            return .some(drawn ? try color("\(style).borderTopColor", on: e, unlessClear: true).map { Brush.solidColor($0).propValue } : nil)
+            return .some(drawn ? try color("\(style).borderTopColor", on: e, unlessClear: true).map { Brush.solidColor($0).memberValue } : nil)
         case BorderElementContract.lineWidth.token:
-            return try WebBrowser.number("\(style).borderTopStyle === 'none' ? 0 : parseFloat(\(style).borderTopWidth)", on: e)?.propValue
+            return try WebBrowser.number("\(style).borderTopStyle === 'none' ? 0 : parseFloat(\(style).borderTopWidth)", on: e)?.memberValue
         case .shape:
-            if try WebBrowser.truth("\(style).borderTopLeftRadius.endsWith('%')", on: e) { return ContainerShape.ellipse.propValue }
+            if try WebBrowser.truth("\(style).borderTopLeftRadius.endsWith('%')", on: e) { return ContainerShape.ellipse.memberValue }
             let radius = try WebBrowser.number("parseFloat(\(style).borderTopLeftRadius) || 0", on: e) ?? 0
-            return (radius == 0 ? ContainerShape.rectangle : .roundedRectangle(radius)).propValue
+            return (radius == 0 ? ContainerShape.rectangle : .roundedRectangle(radius)).memberValue
         default: return nil
         }
     }
@@ -542,7 +542,7 @@ extension WebDriver {
     // MARK: - Parts
 
     /// The part of the host's own transform `property` names.
-    static func transform(_ property: Prop, of view: WebDOMView) -> HostValue? {
+    static func transform(_ property: PropertyKey, of view: WebDOMView) -> MemberValue? {
         let transform = view.ownDrawing
         let value: Double? = switch property {
         case .translationX: transform.translationX
@@ -557,7 +557,7 @@ extension WebDriver {
         case .pivotY: transform.pivotY
         default: nil
         }
-        return value?.propValue
+        return value?.memberValue
     }
 
     /// The day `script` writes on `e` - the browser's "YYYY-MM-DD" - nil for none.
@@ -567,20 +567,20 @@ extension WebDriver {
     }
 
     /// Whether the scroller's bars stand along the way `overflow` names: always, never, or where it scrolls.
-    private func bars(_ overflow: String, on e: Int32) throws -> HostValue?? {
-        if try WebBrowser.truth("getComputedStyle(e).\(overflow) === 'scroll'", on: e) { return ScrollIndicatorVisibility.visible.propValue }
+    private func bars(_ overflow: String, on e: Int32) throws -> MemberValue?? {
+        if try WebBrowser.truth("getComputedStyle(e).\(overflow) === 'scroll'", on: e) { return ScrollIndicatorVisibility.visible.memberValue }
         let never = try WebBrowser.truth("e.dataset.bars === 'never'", on: e)
-        return (never ? ScrollIndicatorVisibility.never : .automatic).propValue
+        return (never ? ScrollIndicatorVisibility.never : .automatic).memberValue
     }
 
     /// The picture the `<img>` shows, by its name; nil for none.
-    private func source(of image: WebImageView) throws -> HostValue? {
+    private func source(of image: WebImageView) throws -> MemberValue? {
         try picture("e", on: image.node)
     }
 
     /// The picture the `<img>` `script` finds on `e` shows, by the name it was given where the file shown is one
     /// that name stands for - a PNG not found gives way to its SVG - else by the file; nil for none shown.
-    func picture(_ script: String, on e: Int32) throws -> HostValue? {
+    func picture(_ script: String, on e: Int32) throws -> MemberValue? {
         let said = try WebBrowser.evaluate(
             "((i) => i && !i.hidden && i.getAttribute('src') ? i.getAttribute('src') + '\\n' + (i.dataset.source ?? '') : null)(\(script))",
             on: e) ?? ""
@@ -590,10 +590,10 @@ extension WebDriver {
         let shown = String(address.dropFirst("Images/".count).prefix { $0 != "#" })
         let given = parts.count > 1 ? parts[1] : ""
         let name = !given.isEmpty && PictureArithmetic.files(for: given).contains(shown) ? given : shown
-        return ImageSource(name).propValue
+        return ImageSource(name).memberValue
     }
 
-    private func contentMode(of e: Int32) throws -> HostValue?? {
+    private func contentMode(of e: Int32) throws -> MemberValue?? {
         let fit = try WebBrowser.evaluate("getComputedStyle(e).objectFit", on: e)
         let mode: ContentMode? = switch fit {
         case "contain": .fit
@@ -602,7 +602,7 @@ extension WebDriver {
         case "none": .center
         default: nil
         }
-        return .some(mode?.propValue)
+        return .some(mode?.memberValue)
     }
 
     /// `script`'s color on `e`; nil for none - and, `unlessClear`, for one wholly clear.
@@ -627,13 +627,13 @@ extension WebDriver {
 extension WebDriver {
     /// What a web view shows, as its frame holds it: a document of the page's own read back from the address made
     /// for it, its links' base from the `<base>` written before it; else the address the frame was given.
-    func source(of frame: WebFrameView) throws -> HostValue? {
+    func source(of frame: WebFrameView) throws -> MemberValue? {
         let script = "((f) => { let a; try { a = f.contentWindow.location.href; } catch { return 'url ' + f.src; }"
             + " if (!a.startsWith('blob:')) return a === 'about:blank' ? null : 'url ' + a;"
             + " const x = new XMLHttpRequest(); x.open('GET', a, false); x.send(); return 'html ' + x.responseText; })"
             + "(e.querySelector('iframe'))"
         guard let said = try WebBrowser.evaluate(script, on: frame.node) else { return nil }
-        if said.hasPrefix("url ") { return WebViewSource.address(String(said.dropFirst(4))).propValue }
+        if said.hasPrefix("url ") { return WebViewSource.address(String(said.dropFirst(4))).memberValue }
         var document = Substring(said.dropFirst(5))
         var base: String?
         if document.hasPrefix("<base href=\""), let end = document.firstIndex(of: ">") {
@@ -641,14 +641,14 @@ extension WebDriver {
             base = String(written).replacingAll("&quot;", with: "\"")
             document = document[document.index(after: end)...]
         }
-        return WebViewSource.html(String(document), baseAddress: base).propValue
+        return WebViewSource.html(String(document), baseAddress: base).memberValue
     }
 
     /// The shortcut the element of `node` names to assistive technology (`aria-keyshortcuts`); nil for none.
-    func shortcut(on node: Int32) throws -> HostValue? {
+    func shortcut(on node: Int32) throws -> MemberValue? {
         let onApple = try WebBrowser.truth("/Mac|iPhone|iPad|iPod/.test(navigator.platform ?? '')", on: 0)
         return try WebBrowser.evaluate("e.getAttribute('aria-keyshortcuts')", on: node)
-            .flatMap { WebKeys.shortcut(spelled: $0, onApple: onApple) }?.propValue
+            .flatMap { WebKeys.shortcut(spelled: $0, onApple: onApple) }?.memberValue
     }
 }
 

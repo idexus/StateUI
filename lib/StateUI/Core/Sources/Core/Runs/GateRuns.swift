@@ -41,7 +41,7 @@ final class GateRuns {
     /// the policy lets it go.
     @discardableResult
     func start(
-        _ handler: @escaping EventHandler, _ policy: GatePolicy, payload: [PropValue]?, owner: RunOwner
+        _ handler: @escaping EventHandler, _ policy: GatePolicy, payload: [MemberValue]?, owner: RunOwner
     ) -> Task<Void, Never> {
         guard owner.isCurrent else { return Task.immediate {} }
         owner.started(in: self)

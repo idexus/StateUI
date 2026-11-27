@@ -49,7 +49,7 @@ extension AppKitRegistrations {
             shape.applies(
                 ShapeMembers.corneredMembers, PointsShapeContract.points, PointsShapeContract.fillRule) { view, values in
                 Self.draw(view, values, .points(
-                    values[PointsShapeContract.points]?.propValue.numbers ?? [],
+                    values[PointsShapeContract.points]?.memberValue.numbers ?? [],
                     fillRule: values[PointsShapeContract.fillRule]?.rawValue ?? 0))
             }
         }
@@ -58,7 +58,7 @@ extension AppKitRegistrations {
             shape.applies(
                 ShapeMembers.corneredMembers, PointsShapeContract.points, PointsShapeContract.fillRule) { view, values in
                 Self.draw(view, values, .points(
-                    values[PointsShapeContract.points]?.propValue.numbers ?? [],
+                    values[PointsShapeContract.points]?.memberValue.numbers ?? [],
                     fillRule: values[PointsShapeContract.fillRule]?.rawValue ?? 0))
             }
         }
@@ -75,8 +75,8 @@ extension AppKitRegistrations {
         _ geometry: AppKitShapeGeometry
     ) {
         view.apply(
-            fill: values[FilledShapeContract.fill]?.propValue,
-            stroke: values[ShapeContract.stroke]?.propValue,
+            fill: values[FilledShapeContract.fill]?.memberValue,
+            stroke: values[ShapeContract.stroke]?.memberValue,
             lineWidth: values[ShapeContract.lineWidth],
             dash: values[ShapeContract.dash] ?? [],
             dashOffset: values[ShapeContract.dashPhase] ?? 0,

@@ -31,7 +31,7 @@ struct MemberFacts: Equatable {
     var remakes = false
 
     /// The value the library writes itself where an author says nothing; nil where it writes none.
-    var unsaid: PropValue?
+    var unsaid: MemberValue?
 
     /// Whether StateUI alone writes it: no value of it is the application's description.
     var writtenByStateUI = false

@@ -4,10 +4,10 @@
 /// What `.onControlStateChanged` runs on entering a state: the states it hears by name, nil for every one.
 /// Design: docs/design/views/styles.md#hearing-a-state
 struct ControlStateListener {
-    let states: Set<KeyName>?
-    let handler: GatedValueHandler<KeyName>
+    let states: Set<InternedName>?
+    let handler: GatedValueHandler<InternedName>
 
-    func hears(_ state: KeyName) -> Bool {
+    func hears(_ state: InternedName) -> Bool {
         states?.contains(state) ?? true
     }
 }

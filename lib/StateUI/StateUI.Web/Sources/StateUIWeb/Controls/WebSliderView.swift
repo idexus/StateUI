@@ -51,7 +51,7 @@ final class WebSliderView: WebDOMView {
     }
 
     /// The color of the run behind the thumb; nil for the page's accent.
-    func setTint(_ tint: HostValue?) {
+    func setTint(_ tint: MemberValue?) {
         style("accent-color", WebCSS.color(tint))
         style("--stateui-on", WebCSS.color(tint))
     }

@@ -34,7 +34,7 @@ final class WinUISheetView: WinUIView {
     func show(
         title: String, page: WinUIView?, back: (() -> Void)?, leading: [[WinUIToolbarAction]] = [],
         trailing: [[WinUIToolbarAction]] = [], overflow: [[WinUIToolbarAction]] = [], close: (() -> Void)?,
-        material: HostMaterial = HostMaterial(nil), foreground: HostValue? = nil, words: ChromeWords, fits: Bool
+        material: HostMaterial = HostMaterial(nil), foreground: MemberValue? = nil, words: ChromeWords, fits: Bool
     ) {
         self.back = back
         self.close = close

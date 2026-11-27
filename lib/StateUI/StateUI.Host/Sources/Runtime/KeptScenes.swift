@@ -11,13 +11,13 @@
     /// One scene: its values by key, and its windows, in order.
     public struct Scene: Equatable, Sendable {
         /// Its kept values, by key.
-        public var values: [String: HostValue]
+        public var values: [String: MemberValue]
 
         /// Its windows, in order.
         public var windows: [Window]
 
         /// A scene keeping `values`, with `windows` open.
-        public init(values: [String: HostValue] = [:], windows: [Window] = []) {
+        public init(values: [String: MemberValue] = [:], windows: [Window] = []) {
             self.values = values
             self.windows = windows
         }

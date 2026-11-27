@@ -19,7 +19,7 @@ final class ContractPayloadTests: XCTestCase {
     /// types it declares - and the table is every event member.
     func testEveryEventMembersPayloadDecodesAsDeclared() {
         let frame: [Double] = [0, 0, 100, 40, 0, 0, 100, 40]
-        let address = PropValue.string("https://example.com")
+        let address = MemberValue.string("https://example.com")
 
         // What the tiers and mixins report.
         check(FocusElementContract.isFocusedChanged, [.bool(true)])
@@ -27,7 +27,7 @@ final class ContractPayloadTests: XCTestCase {
         check(ViewContract.dragEntered)
         check(ViewContract.dragStarting)
         check(ViewContract.dropped, [.string("dropped")])
-        check(ViewContract.filesDropped, [[ChosenFile(address: "/Reports/Report.txt", name: "Report.txt")].propValue])
+        check(ViewContract.filesDropped, [[ChosenFile(address: "/Reports/Report.txt", name: "Report.txt")].memberValue])
         check(ViewContract.dragEnded)
         check(ViewContract.layoutFrameChanged, [.numbers(frame)])
         check(ViewContract.presentationFrameChanged, [.numbers(frame)])
@@ -47,9 +47,9 @@ final class ContractPayloadTests: XCTestCase {
         check(ViewContract.heldChanged, [.bool(true)])
         check(MotionLayoutContract.itemDismissed, [.number(1), .enumeration(4), .numbers([0, -900])])
         check(MotionLayoutContract.settled, [.numbers([1.5, 0])])
-        check(KeyboardElementContract.keyPressed, [Key.escape.propValue, KeyModifiers.shift.propValue])
+        check(KeyboardElementContract.keyPressed, [Key.escape.memberValue, KeyModifiers.shift.memberValue])
         check(VisualElementContract.accessibilityActionPerformed, [.string("Clear")])
-        check(VisualElementContract.accessibilityAdjusted, [AccessibilityAdjustment.decrement.propValue])
+        check(VisualElementContract.accessibilityAdjusted, [AccessibilityAdjustment.decrement.memberValue])
         check(ViewContract.tapped)
         check(ViewContract.longPressed)
         check(OpenedLinkElementContract.linkOpened, [.string("notes://note/7")])
@@ -73,7 +73,7 @@ final class ContractPayloadTests: XCTestCase {
         check(ItemsViewContract.realizedChanged, [.strings(["3", "4"])])
         check(ItemsViewContract.selectedItemsChanged, [.strings(["7"])])
         check(ClickElementContract.clicked)
-        check(ColorPickerContract.colorChanged, [Color(hex: 0x512BD4).propValue])
+        check(ColorPickerContract.colorChanged, [Color(hex: 0x512BD4).memberValue])
         check(MapContract.locationTapped, [.numbers([52.25, 21.01])])
         check(NavigationStackContract.popped, [.number(1)])
         check(PageContract.appearing)
@@ -136,7 +136,7 @@ final class ContractPayloadTests: XCTestCase {
     /// An event that carries nothing, and the nothing it carries.
     private func check<Owner: Contract>(
         _ event: ElementEvent<Owner, Void>,
-        _ payload: [PropValue] = [],
+        _ payload: [MemberValue] = [],
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
@@ -147,7 +147,7 @@ final class ContractPayloadTests: XCTestCase {
     /// An event that carries one value.
     private func check<Owner: Contract, Value: HostRepresentable>(
         _ event: ElementEvent<Owner, Value>,
-        _ payload: [PropValue],
+        _ payload: [MemberValue],
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
@@ -160,7 +160,7 @@ final class ContractPayloadTests: XCTestCase {
     /// An event that carries two values.
     private func check<Owner: Contract, First: HostRepresentable, Second: HostRepresentable>(
         _ event: ElementEvent<Owner, (First, Second)>,
-        _ payload: [PropValue],
+        _ payload: [MemberValue],
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
@@ -173,7 +173,7 @@ final class ContractPayloadTests: XCTestCase {
     /// An event that carries three values.
     private func check<Owner: Contract, First: HostRepresentable, Second: HostRepresentable, Third: HostRepresentable>(
         _ event: ElementEvent<Owner, (First, Second, Third)>,
-        _ payload: [PropValue],
+        _ payload: [MemberValue],
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
@@ -188,7 +188,7 @@ final class ContractPayloadTests: XCTestCase {
         Fourth: HostRepresentable
     >(
         _ event: ElementEvent<Owner, (First, Second, Third, Fourth)>,
-        _ payload: [PropValue],
+        _ payload: [MemberValue],
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
@@ -203,7 +203,7 @@ final class ContractPayloadTests: XCTestCase {
         Fourth: HostRepresentable, Fifth: HostRepresentable
     >(
         _ event: ElementEvent<Owner, (First, Second, Third, Fourth, Fifth)>,
-        _ payload: [PropValue],
+        _ payload: [MemberValue],
         file: StaticString = #filePath,
         line: UInt = #line
     ) {

@@ -558,8 +558,8 @@ final class CarriedViewTests: XCTestCase {
         XCTAssertEqual(resync.child("a")?.props["text"], .string("a"))
     }
 
-    private func texts(in patch: HostPatch) -> [PropValue] {
-        var found: [PropValue] = []
+    private func texts(in patch: HostPatch) -> [MemberValue] {
+        var found: [MemberValue] = []
 
         func walk(_ patch: HostPatch) {
             if let text = patch.props[.text] { found.append(text) }

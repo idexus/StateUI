@@ -79,7 +79,7 @@ extension MountedElement {
         DragAndDrop(
             words: value(.isDraggable)?.bool == false ? nil : value(.dragText)?.string,
             takesWords: value(.allowsDrop)?.bool == true,
-            fileTypes: value(.droppedFileTypes).flatMap([FileType].init(propValue:)))
+            fileTypes: value(.droppedFileTypes).flatMap([FileType].init(memberValue:)))
     }
 
     /// Every element in this subtree whose view takes words or files dropped on it, in the tree's order: what a toolkit asks for under a

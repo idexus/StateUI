@@ -107,7 +107,7 @@ final class RefreshPullTests: XCTestCase {
     }
 
     /// The offer the view of the element `id` is given.
-    private func offer(of id: String, in root: MountedElement) throws -> HostValue? {
+    private func offer(of id: String, in root: MountedElement) throws -> MemberValue? {
         try XCTUnwrap(root.first(id: .named(id))).presented(.isRefreshEnabled)
     }
 }
@@ -132,11 +132,11 @@ private final class ChangedView: NativeElement {
         HostChildSize(size: .zero, firstBaseline: nil)
     }
     let presentsView = true
-    private(set) var changed: Set<Prop> = []
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { false }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) { self.changed = changed }
-    func presentFrame(_ changed: Set<Prop>) {}
+    private(set) var changed: Set<PropertyKey> = []
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) { self.changed = changed }
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func deactivate() {}
     func arrangeChildren() {}
     func orderChildren() {}

@@ -175,7 +175,7 @@ final class WinUIButtonView: WinUIView {
     /// What fills the button, its outline and its shape; nil for the platform's own. Its corners round as far as
     /// its size holds them (`BoxArithmetic.cornerRadius`), a capsule's by half its shorter side; an oval, which a
     /// button's corners cannot draw, is a brush holding the fill and the outline at its size.
-    func setLook(background: HostValue?, stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setLook(background: MemberValue?, stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         let outlined = shape.map(BoxArithmetic.outline)
         let (fill, outline) = (WinUIBrush(background), WinUIBrush(stroke))
         let width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)

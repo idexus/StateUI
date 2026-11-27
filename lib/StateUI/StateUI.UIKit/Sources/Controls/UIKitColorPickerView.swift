@@ -66,7 +66,7 @@ final class UIKitColorPickerView: UIColorWell, UIKitAccessibilityAuthoring {
     /// The color it shows where `write` says the tree changed it, and whether the picker offers opacity.
     func apply(color: Color, write: Bool, choosesOpacity: Bool) {
         supportsAlpha = choosesOpacity
-        if write { selectedColor = UIColor(stateUI: color.propValue) ?? .black }
+        if write { selectedColor = UIColor(stateUI: color.memberValue) ?? .black }
     }
 }
 #endif

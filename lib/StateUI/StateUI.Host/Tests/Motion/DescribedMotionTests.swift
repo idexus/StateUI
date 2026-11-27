@@ -14,13 +14,13 @@ final class DescribedMotionTests: XCTestCase {
         let animator = Animator()
         let described = DescribedMotion(animator: animator)
         let key = DescribedKey(mount: 1, property: .fill)
-        let source = HostValue.values([
+        let source = MemberValue.values([
             .enumeration(2),
             .numbers([0, 0, 1, 0]),
             .number(0), .color(red: 0, green: 0, blue: 0, alpha: 255),
             .number(1), .color(red: 255, green: 255, blue: 255, alpha: 255),
         ])
-        let target = HostValue.values([
+        let target = MemberValue.values([
             .enumeration(2),
             .numbers([0, 1, 1, 1]),
             .number(0.2), .color(red: 255, green: 0, blue: 0, alpha: 255),
@@ -50,12 +50,12 @@ final class DescribedMotionTests: XCTestCase {
         let animator = Animator()
         let described = DescribedMotion(animator: animator)
         let key = DescribedKey(mount: 1, property: .fill)
-        let linear = HostValue.values([
+        let linear = MemberValue.values([
             .enumeration(2),
             .numbers([0, 0, 1, 1]),
             .number(0), .color(red: 0, green: 0, blue: 0, alpha: 255),
         ])
-        let solid = HostValue.values([
+        let solid = MemberValue.values([
             .enumeration(1),
             .color(red: 255, green: 255, blue: 255, alpha: 255),
         ])
@@ -79,7 +79,7 @@ final class DescribedMotionTests: XCTestCase {
         let animator = Animator()
         let described = DescribedMotion(animator: animator)
         let color = DescribedKey(mount: 1, property: .background)
-        let black = HostValue.color(red: 0, green: 0, blue: 0, alpha: 255)
+        let black = MemberValue.color(red: 0, green: 0, blue: 0, alpha: 255)
 
         described.receive(
             key: color,
@@ -182,7 +182,7 @@ extension DescribedMotionTests {
         let described = DescribedMotion(animator: Animator())
         let key = DescribedKey(mount: 1, property: .opacity)
 
-        func starts(_ standing: HostValue?, _ target: HostValue?, _ law: MotionLaw?, reduces: Bool = false) -> Bool {
+        func starts(_ standing: MemberValue?, _ target: MemberValue?, _ law: MotionLaw?, reduces: Bool = false) -> Bool {
             described.receive(
                 key: key, standing: standing, target: target, law: law, now: 0, reducesMotion: reduces)
         }

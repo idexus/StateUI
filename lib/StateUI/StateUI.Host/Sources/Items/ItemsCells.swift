@@ -101,7 +101,7 @@
     /// Takes the entries the element carries now; the changes from the ones before, or nil where they stand.
     @discardableResult
     public func takeEntries() -> ItemsChanges? {
-        let now = element?.value(.items).flatMap(ItemsEntries.init(propValue:)) ?? ItemsEntries(sections: [])
+        let now = element?.value(.items).flatMap(ItemsEntries.init(memberValue:)) ?? ItemsEntries(sections: [])
         guard now != entries else { return nil }
         let old = identities
         let items = Set(itemPositions.keys)
@@ -159,12 +159,12 @@
 
     /// Down, across or in columns.
     public var layout: ItemsLayout {
-        element?.value(.itemsLayout).flatMap(ItemsLayout.init(propValue:)) ?? .list()
+        element?.value(.itemsLayout).flatMap(ItemsLayout.init(memberValue:)) ?? .list()
     }
 
     /// How many items the user can choose.
     public var selectionMode: SelectionMode {
-        element?.value(.selectionMode).flatMap(SelectionMode.init(propValue:)) ?? .none
+        element?.value(.selectionMode).flatMap(SelectionMode.init(memberValue:)) ?? .none
     }
 
     /// The chosen identities, in the order they show.

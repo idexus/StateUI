@@ -40,7 +40,7 @@ final class KeyGuardTests: XCTestCase {
     // MARK: - What is read
 
     private static let makesAKey =
-        #"\b(KeyName|Prop|Event|Act|NodeType|ControlState|SceneKey|WindowKind|PersistentKey|StyleKey)(\((?!\))|\.init\b)"#
+        #"\b(InternedName|PropertyKey|EventKey|ActKey|NodeType|ControlState|SceneKey|WindowKind|PersistentKey|StyleKey)(\((?!\))|\.init\b)"#
     /// A `static` declaration, or one at a file's top - unindented.
     private static let declaresOnce = #"\bstatic (let|var)\b|^(public |@_spi\(Host\) public )?let "#
     private static let looksUpAName = #"\.name\s*(==|!=)|\w\??\[[^\[\]]*\.name\]"#
@@ -98,7 +98,7 @@ final class KeyGuardTests: XCTestCase {
     private static let startUp = "made once, as a host's realization or register is read at start-up"
 
     private static let makingKeys: [String: String] = [
-        "Act.swift": keyType, "Event.swift": keyType, "NodeType.swift": keyType, "Prop.swift": keyType,
+        "ActKey.swift": keyType, "EventKey.swift": keyType, "NodeType.swift": keyType, "PropertyKey.swift": keyType,
         "SceneKey.swift": keyType, "WindowKind.swift": keyType, "StyleKey.swift": keyType,
         "Persistence.swift": keyType,
         "ElementAct.swift": member, "ElementEvent.swift": member, "ElementProgram.swift": member,

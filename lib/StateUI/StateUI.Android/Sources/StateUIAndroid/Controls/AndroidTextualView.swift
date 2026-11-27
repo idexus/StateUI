@@ -143,7 +143,7 @@ class AndroidTextualView: AndroidView {
     }
 
     /// The words' color; nil puts back the platform's (`plainWordColors`).
-    func setTextColor(_ color: HostValue?) {
+    func setTextColor(_ color: MemberValue?) {
         // The platform's colors are read before the first written over them - a role's included.
         _ = madeWith
         writtenTextColor = color
@@ -159,7 +159,7 @@ class AndroidTextualView: AndroidView {
     }
 
     /// The color the tree wrote for the words; nil for none.
-    private(set) var writtenTextColor: HostValue?
+    private(set) var writtenTextColor: MemberValue?
 
     /// The words' colors where none is written: the platform's, as the view was made.
     var plainWordColors: JavaObject { madeWith.colors }

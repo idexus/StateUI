@@ -49,7 +49,7 @@ public final class Aim<Target>: @MainActor CustomStringConvertible {
     /// The argument that tells the host which view an act is about: where the
     /// element stands, each key from the root down to it a number or the `.id()`
     /// name. Throws rather than guess where the aim is on no view or on two.
-    var target: PropValue {
+    var target: MemberValue {
         get throws { try box.target }
     }
 
@@ -157,7 +157,7 @@ final class AimBox: Hashable {
 
     /// The act argument this box aims with - each key from the root down, a number or the author's name as text,
     /// as an element's own manual id crosses - or why it cannot.
-    var target: PropValue {
+    var target: MemberValue {
         get throws {
             if conflicted {
                 throw StateUIError.aimOnTwoViews

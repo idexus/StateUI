@@ -81,22 +81,22 @@ final class AppKitElement: NSObject, NativeElement {
     var mount: UInt64 { element.mount }
     var parent: AppKitElement? { element.parent?.appKit }
     var children: [AppKitElement] { element.children.map(\.appKit) }
-    var events: [Event: Int32] { element.events }
-    var driven: [Prop: HostStateAttachment] { element.driven }
+    var events: [EventKey: Int32] { element.events }
+    var driven: [PropertyKey: HostStateAttachment] { element.driven }
     var layoutMotion: HostLayoutMotion? { element.layoutMotion }
-    func value(_ property: Prop) -> HostValue? { element.value(property) }
-    func resolvedValue(_ property: Prop) -> HostValue? { element.resolvedValue(property) }
-    func string(_ property: Prop) -> String? { element.string(property) }
-    func name(_ property: Prop) -> String? { element.name(property) }
-    func number(_ property: Prop) -> Double? { element.number(property) }
-    func bool(_ property: Prop) -> Bool? { element.bool(property) }
-    func handler(_ event: Event) -> Int32? { element.handler(event) }
+    func value(_ property: PropertyKey) -> MemberValue? { element.value(property) }
+    func resolvedValue(_ property: PropertyKey) -> MemberValue? { element.resolvedValue(property) }
+    func string(_ property: PropertyKey) -> String? { element.string(property) }
+    func name(_ property: PropertyKey) -> String? { element.name(property) }
+    func number(_ property: PropertyKey) -> Double? { element.number(property) }
+    func bool(_ property: PropertyKey) -> Bool? { element.bool(property) }
+    func handler(_ event: EventKey) -> Int32? { element.handler(event) }
 
     // MARK: - The native half's part in a patch
 
     var presentsView: Bool { view != nil }
 
-    func standingValue(_ property: Prop) -> HostValue? {
+    func standingValue(_ property: PropertyKey) -> MemberValue? {
         if type == .window, let value = host?.standingWindowValue(for: self, property: property) {
             return value
         }
@@ -109,7 +109,7 @@ final class AppKitElement: NSObject, NativeElement {
         case (.stepper, .value):
             return (view as? AppKitStepperView).map { .number($0.doubleValue) }
         case (_, .scrollOffset):
-            return (view as? AppKitScrollView).map { Point($0.offset).propValue }
+            return (view as? AppKitScrollView).map { Point($0.offset).memberValue }
         case (.progressBar, .progress):
             return (view as? AppKitProgressView).map { .number($0.doubleValue) }
         default:
@@ -117,11 +117,11 @@ final class AppKitElement: NSObject, NativeElement {
         }
     }
 
-    func animates(_ property: Prop) -> Bool {
+    func animates(_ property: PropertyKey) -> Bool {
         TransitionSurface.presents(property, on: type)
     }
 
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if wasDescribed, changed.contains(.isVisible) { crossVisibility() }
         // A page's content standing against the safe area otherwise: its window, and a split view's panes, lay their
         // pages again.
@@ -234,7 +234,7 @@ final class AppKitElement: NSObject, NativeElement {
     }
 
     /// Presents one display frame of this element's own changed properties.
-    func presentFrame(_ properties: Set<Prop>) {
+    func presentFrame(_ properties: Set<PropertyKey>) {
         applyProperties(changed: properties)
         if properties.contains(.isPresented) { configurePopover() }
     }

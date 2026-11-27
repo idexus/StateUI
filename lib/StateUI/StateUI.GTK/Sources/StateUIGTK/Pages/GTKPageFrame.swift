@@ -159,7 +159,7 @@ final class GTKPageFrame {
     /// light on a dark band and dark on a light one (`BandWords`) - as a class of the host's style sheet; nil keeps
     /// the platform's. A gradient is drawn for the header bar's size as it stands, again once it has one.
     /// Design: docs/design/platforms/gtk/pages.md#the-bars-look
-    private func paintBar(background: HostValue?, foreground: HostValue?) {
+    private func paintBar(background: MemberValue?, foreground: MemberValue?) {
         let size = (width: Double(gtk_widget_get_width(header)), height: Double(gtk_widget_get_height(header)))
         paintsAgainWhenSized = HostBrush(background).isGradient && (size.width <= 0 || size.height <= 0)
         let painted = GTKStyleSheet.bar(

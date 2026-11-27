@@ -5,8 +5,8 @@
 /// differ resolves, never crossing to a host.
 /// Design: docs/design/views/styles.md#control-states
 struct DeclaredState: Equatable {
-    let key: KeyName
-    var setters: [Prop: PropValue] = [:]
+    let key: InternedName
+    var setters: [PropertyKey: MemberValue] = [:]
 }
 
 /// `states` with `state` written into them: over one of the same name, where that one stood, else after them - the

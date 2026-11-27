@@ -12,7 +12,7 @@ import AppKit
 /// (`RunPlace`), and the attributes AppKit draws there.
 /// Design: docs/design/platforms/appkit/conformance.md#what-the-driver-reads
 extension AppKitDriver {
-    func spanHolds(_ property: Prop, on span: MountedElement) throws -> HostValue? {
+    func spanHolds(_ property: PropertyKey, on span: MountedElement) throws -> MemberValue? {
         guard let place = RunPlace(of: span), let label = (place.text.native as? AppKitElement)?.view as? AppKitTextView,
               place.range.upperBound <= label.attributedStringValue.length
         else { throw DriverCannot(reading: property, of: span) }
@@ -21,19 +21,19 @@ extension AppKitDriver {
         let attributes = range.length > 0 ? words.attributes(at: range.location, effectiveRange: nil) : [:]
         guard let font = attributes[.font] as? NSFont else { throw DriverCannot(reading: property, of: span) }
         switch property {
-        case .text: return (words.string as NSString).substring(with: range).propValue
-        case .fontSize: return Double(font.pointSize).propValue
-        case .fontFamily: return font.familyName.map { Name($0) }.propValue
-        case .fontWeight: return FontWeight(appKit: font.weight).propValue
-        case .fontAttributes: return Self.attributes(of: font).propValue
-        case .textColor: return (attributes[.foregroundColor] as? NSColor).map { Self.color($0).propValue }
-        case .background: return (attributes[.backgroundColor] as? NSColor).map { Self.color($0).propValue }
-        case .tracking: return Double((attributes[.kern] as? NSNumber)?.doubleValue ?? 0).propValue
+        case .text: return (words.string as NSString).substring(with: range).memberValue
+        case .fontSize: return Double(font.pointSize).memberValue
+        case .fontFamily: return font.familyName.map { Name($0) }.memberValue
+        case .fontWeight: return FontWeight(appKit: font.weight).memberValue
+        case .fontAttributes: return Self.attributes(of: font).memberValue
+        case .textColor: return (attributes[.foregroundColor] as? NSColor).map { Self.color($0).memberValue }
+        case .background: return (attributes[.backgroundColor] as? NSColor).map { Self.color($0).memberValue }
+        case .tracking: return Double((attributes[.kern] as? NSNumber)?.doubleValue ?? 0).memberValue
         case .textDecorations:
             var decorations: TextDecorations = []
             if (attributes[.underlineStyle] as? Int ?? 0) != 0 { decorations.insert(.underline) }
             if (attributes[.strikethroughStyle] as? Int ?? 0) != 0 { decorations.insert(.strikethrough) }
-            return decorations.propValue
+            return decorations.memberValue
         default: throw DriverCannot(reading: property, of: span)
         }
     }

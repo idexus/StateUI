@@ -271,7 +271,7 @@ extension ScrolledFrameCycleTests {
                 return
             }
             answered.append(sample.opacity)
-            runtime.core.reply(completion, with: [sample.propValue])
+            runtime.core.reply(completion, with: [sample.memberValue])
         }
 
         frame(runtime)
@@ -292,7 +292,7 @@ extension ScrolledFrameCycleTests {
             guard call.act == .presentationSample, let completion = call.completion else { return }
             answered += 1
             if let sample = try? runtime.tree.aimed(call).presentationSample {
-                runtime.core.reply(completion, with: [sample.propValue])
+                runtime.core.reply(completion, with: [sample.memberValue])
             }
             // The toolkit lays out once more after the frame's walk: its reading belongs to the next presentation.
             runtime.displayCycle.readLayoutWhenShown()

@@ -82,9 +82,9 @@ public struct ClockTime: Equatable, Hashable, Comparable, Sendable, HostRepresen
     /// The time back from the three numbers a picker reports - hour, minute,
     /// second, each the whole number nearest its number, and no millisecond. Nil for
     /// anything else, so a report that does not read leaves the handler alone.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard let numbers = propValue.numbers, numbers.count == 3,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard let numbers = memberValue.numbers, numbers.count == 3,
               let hour = Int(nearest: numbers[0]),
               let minute = Int(nearest: numbers[1]),
               let second = Int(nearest: numbers[2])
@@ -94,9 +94,9 @@ public struct ClockTime: Equatable, Hashable, Comparable, Sendable, HostRepresen
     }
 
     /// The same, for a payload's value that may be missing.
-    init?(_ value: PropValue?) {
+    init?(_ value: MemberValue?) {
         guard let value else { return nil }
-        self.init(propValue: value)
+        self.init(memberValue: value)
     }
 
     /// `09:30:00` - the time as a line of text, for putting one in a label:
@@ -111,7 +111,7 @@ public struct ClockTime: Equatable, Hashable, Comparable, Sendable, HostRepresen
 
     /// Hour, minute and second as three numbers, the order a picker reports
     /// them; the millisecond is not sent.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         .numbers([Double(hour), Double(minute), Double(second)])
     }
 

@@ -175,14 +175,14 @@ enum WebCSS {
     }
 
     /// A color as CSS's `rgb()`; nil for a value that is none.
-    static func color(_ value: HostValue?) -> String? {
+    static func color(_ value: MemberValue?) -> String? {
         guard let channels = value?.color else { return nil }
         let alpha = number((ColorComponent.fraction(channels.alpha) * 1000).rounded() / 1000)
         return "rgb(\(channels.red) \(channels.green) \(channels.blue) / \(alpha))"
     }
 
     /// What fills a box: a color, or a brush's first color.
-    static func fill(_ value: HostValue?) -> String? {
+    static func fill(_ value: MemberValue?) -> String? {
         switch HostBrush(value) {
         case .none: nil
         case .solid(let color): self.color(color)

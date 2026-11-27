@@ -45,15 +45,15 @@ extension UIKitRegistrations {
             button.applies(
                 BackgroundElementContract.background, BorderElementContract.stroke, BorderElementContract.lineWidth,
                 BorderElementContract.shape, ButtonContract.role, TextColorElementContract.textColor) { view, values in
-                let background = HostMaterial(values[BackgroundElementContract.background]?.propValue).painted
+                let background = HostMaterial(values[BackgroundElementContract.background]?.memberValue).painted
                 let look = ButtonRoleLook(
                     values[ButtonContract.role], fills: background != nil,
                     colorsWords: values[TextColorElementContract.textColor] != nil)
                 view.setBox(
                     background: background,
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     width: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue,
+                    shape: values[BorderElementContract.shape]?.memberValue,
                     accent: look.fillsInAccent)
                 view.setCriticalWords(look.wordsInCritical)
             }

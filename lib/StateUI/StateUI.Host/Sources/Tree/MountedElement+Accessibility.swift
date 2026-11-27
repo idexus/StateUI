@@ -57,7 +57,7 @@
 
 extension MountedElement {
     /// What assistive technology meets; a change to any of them puts the element's words on its view again.
-    public static let accessibilityProperties: Set<Prop> = [
+    public static let accessibilityProperties: Set<PropertyKey> = [
         .accessibilityIdentifier, .accessibilityLabel, .accessibilityHint, .accessibilityRole, .accessibilityValue,
         .accessibilityActions, .accessibilityHeading, .accessibilityPresence,
     ]
@@ -68,14 +68,14 @@ extension MountedElement {
     /// Design: docs/design/host/tree.md#what-assistive-technology-meets
     public var accessibilityWords: AccessibilityWords {
         let (label, hint) = (string(.accessibilityLabel) ?? wordsOutOfSight, string(.accessibilityHint))
-        let (role, said) = (value(.accessibilityRole).flatMap(AccessibilityRole.init(propValue:)), string(.accessibilityValue))
-        let actions = value(.accessibilityActions).flatMap([String].init(propValue:)) ?? []
+        let (role, said) = (value(.accessibilityRole).flatMap(AccessibilityRole.init(memberValue:)), string(.accessibilityValue))
+        let actions = value(.accessibilityActions).flatMap([String].init(memberValue:)) ?? []
         let headingLevel = max(0, value(.accessibilityHeading)?.enumeration ?? 0)
         let saysWords = label != nil || hint != nil || role != nil || said != nil || !actions.isEmpty || headingLevel > 0
             || events[.tapped] != nil
         // A view kept as it leaves is met no more, with everything in it.
         let presence = lifecycle == .exiting ? .hiddenWithContents
-            : value(.accessibilityPresence).flatMap(AccessibilityPresence.init(propValue:))
+            : value(.accessibilityPresence).flatMap(AccessibilityPresence.init(memberValue:))
                 ?? (saysWords ? .element : nil)
         return AccessibilityWords(
             identifier: string(.accessibilityIdentifier), label: label, hint: hint, role: role, value: said,
@@ -94,7 +94,7 @@ extension MountedElement {
     /// Whether a change to `changed` - everything that changed, what a registration took included - puts the
     /// element's words for assistive technology on its view again: to one of them, to whether its words show beside
     /// its picture, or - its words out of sight naming it - to its words or its picture.
-    public func changesAccessibility(_ changed: Set<Prop>) -> Bool {
+    public func changesAccessibility(_ changed: Set<PropertyKey>) -> Bool {
         !changed.isDisjoint(with: Self.accessibilityProperties) || changed.contains(.showsText)
             || (value(.showsText)?.bool == false && !changed.isDisjoint(with: [.text, .icon]))
     }

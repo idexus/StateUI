@@ -17,14 +17,14 @@ class AndroidLayoutView: AndroidView {
 
     /// What the layout paints its own box with once it has an outline, a shape or a cut; nil while it has none.
     private var box: AndroidShapeDrawable?
-    private var fill: HostValue?
+    private var fill: MemberValue?
     private var outline = Outline()
 
     /// The layout's outline, its shape, and whether it cuts what it holds to that shape.
     struct Outline: Equatable {
-        var stroke: HostValue?
+        var stroke: MemberValue?
         var width: Double?
-        var shape: HostValue?
+        var shape: MemberValue?
         var clips = false
     }
 
@@ -130,7 +130,7 @@ class AndroidLayoutView: AndroidView {
     }
 
     /// The background, painted on the layout's shape where it has one.
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         fill = value
         paintBox()
     }

@@ -28,7 +28,7 @@ final class UIKitBox {
     private var generation = 0
 
     /// Takes what the tree says of the box, by the host layer's reading of it (`BoxArithmetic`).
-    func set(background: HostValue?, stroke: HostValue?, width: Double?, shape: HostValue?, clips: Bool) {
+    func set(background: MemberValue?, stroke: MemberValue?, width: Double?, shape: MemberValue?, clips: Bool) {
         material = HostMaterial(background)
         fill = UIKitBrush(material.paint)
         self.stroke = UIKitBrush(stroke)

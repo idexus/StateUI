@@ -18,14 +18,14 @@
             false
         }
         let clicks = if case .replace(let events) = patch.events { events[.clicked] != nil } else { false }
-        let kind = patch.properties[.menuKind].flatMap(ButtonMenuKind.init(propValue:)) ?? .automatic
+        let kind = patch.properties[.menuKind].flatMap(ButtonMenuKind.init(memberValue:)) ?? .automatic
         return ButtonMenuOpening(holdsMenu: holdsMenu, clicks: clicks, kind: kind)
     }
 
     /// How `button` - a button or a bar's button - opens its menu as it stands.
     public static func opening(of button: MountedElement) -> ButtonMenuOpening {
         guard button.type == .button || button.type == .toolbarButton else { return .none }
-        let kind = button.value(.menuKind).flatMap(ButtonMenuKind.init(propValue:)) ?? .automatic
+        let kind = button.value(.menuKind).flatMap(ButtonMenuKind.init(memberValue:)) ?? .automatic
         return ButtonMenuOpening(holdsMenu: menu(of: button) != nil, clicks: button.handler(.clicked) != nil, kind: kind)
     }
 

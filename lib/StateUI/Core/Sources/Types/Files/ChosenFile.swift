@@ -27,12 +27,12 @@ public struct ChosenFile: Equatable, Hashable, Sendable, HostRepresentable {
     }
 
     /// Where it stands, then its name.
-    public var propValue: PropValue { .strings([address, name]) }
+    public var memberValue: MemberValue { .strings([address, name]) }
 
     /// The file back from where it stands and its name, or nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard let parts = propValue.strings, parts.count == 2 else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard let parts = memberValue.strings, parts.count == 2 else { return nil }
 
         self.init(address: parts[0], name: parts[1])
     }

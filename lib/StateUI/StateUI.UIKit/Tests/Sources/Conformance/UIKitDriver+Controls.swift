@@ -11,60 +11,60 @@ import UIKit
 /// configuration, a layout's box and a shape's paint on their layers, a picture's mode - each from UIKit itself.
 /// Design: docs/design/platforms/uikit/conformance.md#what-the-driver-reads
 extension UIKitDriver {
-    static func controlHolds(_ property: Prop, _ view: UIView) throws -> HostValue? {
+    static func controlHolds(_ property: PropertyKey, _ view: UIView) throws -> MemberValue? {
         view.layoutIfNeeded()
         if let shape = view as? UIKitShapeView { return try shapeHolds(property, shape) }
         if let layout = view as? UIKitLayoutView, let held = boxHolds(property, layout) { return held }
         if let button = view as? UIKitButtonView { return buttonHolds(property, button) }
         switch (property, view) {
-        case (.maximumLines, let label as UILabel): return label.numberOfLines.propValue
+        case (.maximumLines, let label as UILabel): return label.numberOfLines.memberValue
         case (.lineBreak, let label as UILabel):
-            return lineBreak(label.lineBreakMode).propValue
-        case (.horizontalTextAlignment, let label as UILabel): return alignment(label.textAlignment, in: label).propValue
+            return lineBreak(label.lineBreakMode).memberValue
+        case (.horizontalTextAlignment, let label as UILabel): return alignment(label.textAlignment, in: label).memberValue
         case (.horizontalTextAlignment, let field as UITextField):
-            return alignment(field.textAlignment, in: field).propValue
+            return alignment(field.textAlignment, in: field).memberValue
         case (.horizontalTextAlignment, let editor as UITextView):
-            return alignment(editor.textAlignment, in: editor).propValue
+            return alignment(editor.textAlignment, in: editor).memberValue
         case (.placeholderColor, let field as UITextField):
             guard let placeholder = field.attributedPlaceholder, placeholder.length > 0 else { return nil }
             return (placeholder.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor)
-                .map { color($0).propValue }
+                .map { color($0).memberValue }
         case (.placeholderColor, let editor as UIKitTextEditorView):
-            return editor.subviews.lazy.compactMap { $0 as? UILabel }.first?.textColor.map { color($0).propValue }
+            return editor.subviews.lazy.compactMap { $0 as? UILabel }.first?.textColor.map { color($0).memberValue }
         case (.inputPurpose, let field as UITextField):
             return purpose(field.keyboardType, spelling: field.spellCheckingType, content: field.textContentType)
-                .propValue
+                .memberValue
         case (.inputPurpose, let editor as UITextView):
             return purpose(editor.keyboardType, spelling: editor.spellCheckingType, content: editor.textContentType)
-                .propValue
+                .memberValue
         case (.contentMode, let image as UIImageView):
             let aspects: [UIView.ContentMode: StateUI.ContentMode] = [
                 .scaleAspectFit: .fit, .scaleAspectFill: .fill, .scaleToFill: .stretch, .center: .center,
             ]
-            return aspects[image.contentMode]?.propValue
+            return aspects[image.contentMode]?.memberValue
         default: return nil
         }
     }
 
     /// A layout's box: what clips it, the color its fill layer paints and the outline its stroke layer draws.
-    private static func boxHolds(_ property: Prop, _ layout: UIKitLayoutView) -> HostValue? {
+    private static func boxHolds(_ property: PropertyKey, _ layout: UIKitLayoutView) -> MemberValue? {
         let layers = layout.layer.sublayers ?? []
         let outline = layers.first { $0.zPosition == -1 } as? CAShapeLayer
         switch property {
-        case .clipsContent: return (layout.clipsToBounds || layout.layer.mask != nil).propValue
+        case .clipsContent: return (layout.clipsToBounds || layout.layer.mask != nil).memberValue
         case .background:
-            if let shown = layout.box.backdropView?.shown { return material(shown).propValue }
+            if let shown = layout.box.backdropView?.shown { return material(shown).memberValue }
             let fill = layers.first { $0.zPosition == -2 && !($0 is CAGradientLayer) }
-            return fill?.backgroundColor.map { Material.color(color(UIColor(cgColor: $0))).propValue }
-        case BorderElementContract.stroke.token: return outline?.strokeColor.map { Brush.solidColor(color(UIColor(cgColor: $0))).propValue }
-        case BorderElementContract.lineWidth.token: return Double(outline?.lineWidth ?? 0).propValue
+            return fill?.backgroundColor.map { Material.color(color(UIColor(cgColor: $0))).memberValue }
+        case BorderElementContract.stroke.token: return outline?.strokeColor.map { Brush.solidColor(color(UIColor(cgColor: $0))).memberValue }
+        case BorderElementContract.lineWidth.token: return Double(outline?.lineWidth ?? 0).memberValue
         default: return nil
         }
     }
 
     /// The material a layout's effect view was given: UIKit reads no blur's style back.
     private static func material(_ shown: HostMaterial) -> Material {
-        let tint = shown.paint.flatMap(Color.init(propValue:))
+        let tint = shown.paint.flatMap(Color.init(memberValue:))
         guard let glass = shown.glass else {
             let blur = Blur(shown.blur ?? .regular)
             return .blur(tint.map(blur.tint) ?? blur)
@@ -75,64 +75,64 @@ extension UIKitDriver {
     }
 
     /// A shape's paint: the color over its fill and its outline, and how its outline's mask draws the line.
-    private static func shapeHolds(_ property: Prop, _ shape: UIKitShapeView) throws -> HostValue? {
+    private static func shapeHolds(_ property: PropertyKey, _ shape: UIKitShapeView) throws -> MemberValue? {
         let painted = shape.layer.sublayers ?? []
         let fill = painted.first { ($0.mask as? CAShapeLayer)?.fillColor != nil }
         let stroke = painted.first { ($0.mask as? CAShapeLayer)?.strokeColor != nil }
         let line = stroke?.mask as? CAShapeLayer
-        let outlines: Set<Prop> = [
+        let outlines: Set<PropertyKey> = [
             ShapeContract.lineWidth.token, .dash, .dashPhase, .lineCap, .lineJoin, .miterLimit,
         ]
         if line == nil, outlines.contains(property) { throw DriverCannot("read the line of a shape drawing no outline") }
         let width = Double(line?.lineWidth ?? 0)
         switch property {
         case .fill:
-            if let shown = shape.backdropForTesting?.shown { return material(shown).propValue }
-            return fill?.backgroundColor.map { Material.color(color(UIColor(cgColor: $0))).propValue }
-        case ShapeContract.stroke.token: return stroke?.backgroundColor.map { Brush.solidColor(color(UIColor(cgColor: $0))).propValue }
-        case ShapeContract.lineWidth.token: return width.propValue
+            if let shown = shape.backdropForTesting?.shown { return material(shown).memberValue }
+            return fill?.backgroundColor.map { Material.color(color(UIColor(cgColor: $0))).memberValue }
+        case ShapeContract.stroke.token: return stroke?.backgroundColor.map { Brush.solidColor(color(UIColor(cgColor: $0))).memberValue }
+        case ShapeContract.lineWidth.token: return width.memberValue
         case .dash:
             // Lengths in points on UIKit: back in the outline's widths.
             let lengths = line?.lineDashPattern?.map(\.doubleValue) ?? []
-            return lengths.map { width > 0 ? $0 / width : 0 }.propValue
-        case .dashPhase: return (width > 0 ? Double(line?.lineDashPhase ?? 0) / width : 0).propValue
+            return lengths.map { width > 0 ? $0 / width : 0 }.memberValue
+        case .dashPhase: return (width > 0 ? Double(line?.lineDashPhase ?? 0) / width : 0).memberValue
         case .lineCap:
             let caps: [CAShapeLayerLineCap: LineCap] = [.butt: .flat, .round: .round, .square: .square]
-            return line.flatMap { caps[$0.lineCap] }?.propValue
+            return line.flatMap { caps[$0.lineCap] }?.memberValue
         case .lineJoin:
             let joins: [CAShapeLayerLineJoin: LineJoin] = [.miter: .miter, .round: .round, .bevel: .bevel]
-            return line.flatMap { joins[$0.lineJoin] }?.propValue
-        case .miterLimit: return line.map { Double($0.miterLimit).propValue }
+            return line.flatMap { joins[$0.lineJoin] }?.memberValue
+        case .miterLimit: return line.map { Double($0.miterLimit).memberValue }
         default: return nil
         }
     }
 
     /// A button's box, its icon's place and room, and how its caption breaks, as its configuration holds them.
-    private static func buttonHolds(_ property: Prop, _ button: UIKitButtonView) -> HostValue? {
+    private static func buttonHolds(_ property: PropertyKey, _ button: UIKitButtonView) -> MemberValue? {
         guard let configuration = button.configuration else { return nil }
         let box = configuration.background
         switch property {
-        case .background: return box.backgroundColor.map { Material.color(color($0)).propValue }
-        case BorderElementContract.stroke.token: return box.strokeColor.map { Brush.solidColor(color($0)).propValue }
-        case BorderElementContract.lineWidth.token: return Double(box.strokeWidth).propValue
+        case .background: return box.backgroundColor.map { Material.color(color($0)).memberValue }
+        case BorderElementContract.stroke.token: return box.strokeColor.map { Brush.solidColor(color($0)).memberValue }
+        case BorderElementContract.lineWidth.token: return Double(box.strokeWidth).memberValue
         case .shape:
-            if box.customView is UIKitOvalFace { return ContainerShape.ellipse.propValue }
-            if configuration.cornerStyle == .capsule { return ContainerShape.capsule.propValue }
+            if box.customView is UIKitOvalFace { return ContainerShape.ellipse.memberValue }
+            if configuration.cornerStyle == .capsule { return ContainerShape.capsule.memberValue }
             let radius = Double(box.cornerRadius)
-            return (radius > 0 ? ContainerShape.roundedRectangle(radius) : .rectangle).propValue
+            return (radius > 0 ? ContainerShape.roundedRectangle(radius) : .rectangle).memberValue
         case .iconPosition:
             let positions: [(NSDirectionalRectEdge, IconPosition)] = [
                 (.leading, .start), (.top, .top), (.trailing, .end), (.bottom, .bottom),
             ]
-            return positions.first { $0.0 == configuration.imagePlacement }?.1.propValue
-        case .iconSpacing: return Double(configuration.imagePadding).propValue
+            return positions.first { $0.0 == configuration.imagePlacement }?.1.memberValue
+        case .iconSpacing: return Double(configuration.imagePadding).memberValue
         case .icon: return configuration.image?.accessibilityIdentifier.map { .string($0) }
-        case .lineBreak: return lineBreak(configuration.titleLineBreakMode).propValue
-        case .showsMenuArrow: return button.showsMenuMark.propValue
-        case .showsText: return button.showsWordsForTesting.propValue
+        case .lineBreak: return lineBreak(configuration.titleLineBreakMode).memberValue
+        case .showsMenuArrow: return button.showsMenuMark.memberValue
+        case .showsText: return button.showsWordsForTesting.memberValue
         case ButtonContract.role.token:
             let roles: [UIButton.Role: ButtonRole] = [.primary: .primary, .cancel: .cancel, .destructive: .destructive]
-            return roles[button.role].map(\.propValue) ?? HostValue.nothing
+            return roles[button.role].map(\.memberValue) ?? MemberValue.nothing
         default: return nil
         }
     }

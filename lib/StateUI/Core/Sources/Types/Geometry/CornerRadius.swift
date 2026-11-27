@@ -14,7 +14,7 @@ public enum CornerRadius: Equatable, Sendable, HostRepresentable {
     case corners(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double)
 
     /// One number, or the four: top left, top right, bottom left, bottom right.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         switch self {
         case .uniform(let radius):
             .number(radius)
@@ -25,9 +25,9 @@ public enum CornerRadius: Equatable, Sendable, HostRepresentable {
 
     /// One radius back from a number, four from a run of four - nil for
     /// anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        switch propValue {
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        switch memberValue {
         case .number(let radius):
             self = .uniform(radius)
         case .numbers(let radii) where radii.count == 4:

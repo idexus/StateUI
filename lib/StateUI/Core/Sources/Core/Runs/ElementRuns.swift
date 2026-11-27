@@ -8,7 +8,7 @@
 final class ElementRuns {
     enum Key: Hashable {
         case watch(Int, ObjectIdentifier)
-        case controlState(Int, Set<KeyName>?)
+        case controlState(Int, Set<InternedName>?)
         case created(Int)
     }
 

@@ -38,7 +38,7 @@
     /// Keeps a scene's value as the act `persistSceneValue` carries it - the scene's key, the value's key, then the
     /// value; whether it was kept.
     @discardableResult
-    public func keep(_ arguments: [HostValue]) -> Bool {
+    public func keep(_ arguments: [MemberValue]) -> Bool {
         values.keep(arguments) != nil
     }
 

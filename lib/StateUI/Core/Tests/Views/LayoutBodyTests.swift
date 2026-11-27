@@ -45,12 +45,12 @@ final class LayoutBodyTests: XCTestCase {
     /// THE THREE BODIES CROSS TO THE HOST AND BACK AS THEY ARE; numbers that are no body are none.
     func testABodyCrossesAsItIs() throws {
         for body in [LayoutBody.none, .onChange(), .onChange(response: quick), .followsLayout(damping: 0.6)] {
-            XCTAssertEqual(try XCTUnwrap(LayoutBody(propValue: body.propValue)), body)
+            XCTAssertEqual(try XCTUnwrap(LayoutBody(memberValue: body.memberValue)), body)
         }
         XCTAssertNotEqual(LayoutBody.onChange(response: quick), .followsLayout(response: quick), "which body it is, not its spring alone")
-        XCTAssertNil(LayoutBody(propValue: .numbers([3, 300, 1])))
-        XCTAssertNil(LayoutBody(propValue: .numbers([1, 300])))
-        XCTAssertNil(LayoutBody(propValue: .numbers([])))
+        XCTAssertNil(LayoutBody(memberValue: .numbers([3, 300, 1])))
+        XCTAssertNil(LayoutBody(memberValue: .numbers([1, 300])))
+        XCTAssertNil(LayoutBody(memberValue: .numbers([])))
     }
 
     /// NO BODY HAS NO SPRING AND FOLLOWS NOTHING; a body answering a change follows nothing either.
@@ -84,11 +84,11 @@ final class LayoutBodyTests: XCTestCase {
         let said = renders.render(row(items, phase: phase, bodies: .onChange(response: quick)))
         let layout = try XCTUnwrap(said.first(.motionLayout))
         XCTAssertEqual(
-            layout.properties[LayoutContract.layoutBodies.token].flatMap(LayoutBody.init(propValue:)), .onChange(response: quick))
+            layout.properties[LayoutContract.layoutBodies.token].flatMap(LayoutBody.init(memberValue:)), .onChange(response: quick))
 
         let stack = renders.renderFromScratch(VStack { Text("row") }.layoutBodies(.none).node)
         XCTAssertEqual(
-            stack.first(.vStack)?.properties[LayoutContract.layoutBodies.token].flatMap(LayoutBody.init(propValue:)),
+            stack.first(.vStack)?.properties[LayoutContract.layoutBodies.token].flatMap(LayoutBody.init(memberValue:)),
             LayoutBody.none)
     }
 }

@@ -72,7 +72,7 @@ final class InteractionDismissalTests: XCTestCase {
         let patch = renders.render(Rectangle().onDismissed { told.append($0) }.node)
 
         renders.fire(
-            patch.events?["dismissed"] ?? -1, with: [SwipeDirection.up.propValue, Point(x: 10, y: -900).propValue])
+            patch.events?["dismissed"] ?? -1, with: [SwipeDirection.up.memberValue, Point(x: 10, y: -900).memberValue])
 
         XCTAssertEqual(told, [Dismissal(direction: .up, velocity: Point(x: 10, y: -900))])
     }
@@ -91,7 +91,7 @@ final class InteractionDismissalTests: XCTestCase {
                     said.append("awaited")
                 }
                 .node)
-        let payload = [SwipeDirection.up.propValue, Point(x: 0, y: -500).propValue]
+        let payload = [SwipeDirection.up.memberValue, Point(x: 0, y: -500).memberValue]
 
         XCTAssertTrue(renders.fire(patch.events?["dismissed"] ?? -1, with: payload) { said.append("ended") })
         for _ in 0..<20 { await Task.yield() }
@@ -117,7 +117,7 @@ final class InteractionDismissalTests: XCTestCase {
                     said.append("first")
                 }
                 .node)
-        let payload = [SwipeDirection.up.propValue, Point(x: 0, y: -500).propValue]
+        let payload = [SwipeDirection.up.memberValue, Point(x: 0, y: -500).memberValue]
         let event = patch.events?["dismissed"] ?? -1
 
         renders.fire(event, with: payload)

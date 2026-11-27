@@ -9,5 +9,5 @@
     public let place: [ElementID]
 
     /// The property read.
-    public let property: Prop
+    public let property: PropertyKey
 }

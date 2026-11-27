@@ -83,11 +83,11 @@ extension GTKRegistrations {
                 BackgroundElementContract.background, BorderElementContract.shape, BorderElementContract.stroke,
                 BorderElementContract.lineWidth) { view, values in
                 // A scroller cuts what it shows to its bounds; a shape cuts it to the shape.
-                view.setBackground(HostMaterial(values[BackgroundElementContract.background]?.propValue).painted)
+                view.setBackground(HostMaterial(values[BackgroundElementContract.background]?.memberValue).painted)
                 view.setOutline(
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     width: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue,
+                    shape: values[BorderElementContract.shape]?.memberValue,
                     clips: values[BorderElementContract.shape] != nil)
             }
             scroll.declares(ScrollViewContract.scrollStopped)
@@ -97,11 +97,11 @@ extension GTKRegistrations {
 
     private static func applyBox<Realized: ElementContract>(_ view: GTKLayoutView, _ values: ElementValues<Realized>) {
         // GTK blurs nothing behind a widget: the material's color stands in, under the fill.
-        view.setBackground(HostMaterial(values[BackgroundElementContract.background]?.propValue).painted)
+        view.setBackground(HostMaterial(values[BackgroundElementContract.background]?.memberValue).painted)
         view.setOutline(
-            stroke: values[BorderElementContract.stroke]?.propValue,
+            stroke: values[BorderElementContract.stroke]?.memberValue,
             width: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue,
+            shape: values[BorderElementContract.shape]?.memberValue,
             clips: values[LayoutContract.clipsContent] ?? false)
     }
 

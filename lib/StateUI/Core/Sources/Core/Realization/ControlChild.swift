@@ -28,7 +28,7 @@ public struct ControlChild<Child: ElementContract>: Hashable {
         }
 
         guard let value = source.read(property.token) else { return nil }
-        return Value(propValue: value)
+        return Value(memberValue: value)
     }
 
     /// What the child's events and the user's values on it leave through.

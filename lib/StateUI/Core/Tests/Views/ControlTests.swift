@@ -683,8 +683,8 @@ final class ControlTests: XCTestCase {
         let first = renders.render(Button("Save").role(.primary).id("save").node)
         let then = renders.render(Button("Save").role(.normal).id("save").node)
 
-        XCTAssertEqual(first.props["Button.role"], ButtonRole.primary.propValue)
-        XCTAssertEqual(then.props["Button.role"], ButtonRole.normal.propValue, "the same button, its role changed")
+        XCTAssertEqual(first.props["Button.role"], ButtonRole.primary.memberValue)
+        XCTAssertEqual(then.props["Button.role"], ButtonRole.normal.memberValue, "the same button, its role changed")
         XCTAssertFalse(then.replace, "no new button")
     }
 
@@ -1436,7 +1436,7 @@ final class ControlTests: XCTestCase {
 
     // MARK: - Support
 
-    private func handler(_ patch: HostPatch?, _ event: Event) -> Int {
+    private func handler(_ patch: HostPatch?, _ event: EventKey) -> Int {
         patch?.events?[event] ?? -1
     }
 

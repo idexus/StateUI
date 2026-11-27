@@ -70,7 +70,7 @@ final class AndroidSwitchViewTests: XCTestCase {
             XCTAssertEqual(try XCTUnwrap(host.views(AndroidSwitchView.self).first).text, "Wi-Fi")
             let box = try XCTUnwrap(host.views(AndroidCheckBoxView.self).first)
             XCTAssertEqual(box.text, "AGREE")
-            XCTAssertEqual(box.writtenTextColor, Color(hex: 0xFF0000).propValue)
+            XCTAssertEqual(box.writtenTextColor, Color(hex: 0xFF0000).memberValue)
         }
     }
 }

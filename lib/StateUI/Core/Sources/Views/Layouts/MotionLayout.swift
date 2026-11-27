@@ -750,7 +750,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         }
         let bodies = Bodies { [items, view = source.view] index in
             guard items.indices.contains(index) else { return nil }
-            return view(items[index]).props[ViewContract.layoutBody.token].flatMap(LayoutBody.init(propValue:))
+            return view(items[index]).props[ViewContract.layoutBody.token].flatMap(LayoutBody.init(memberValue:))
         }
 
         return Run(
@@ -782,7 +782,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
             hands: hands,
             focus: hands.first { $0.way != nil },
             field: field,
-            viewsBody: written.value(LayoutContract.layoutBodies.token).flatMap(LayoutBody.init(propValue:)) ?? .onChange(),
+            viewsBody: written.value(LayoutContract.layoutBodies.token).flatMap(LayoutBody.init(memberValue:)) ?? .onChange(),
             body: { [bodies] index in bodies(index) },
             rebuilt: { [bodies] index in bodies.rebuilt(index) },
             settled: settled,

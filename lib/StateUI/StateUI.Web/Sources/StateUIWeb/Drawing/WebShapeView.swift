@@ -29,8 +29,8 @@ final class WebShapeView: WebDOMView {
     private var material = HostMaterial(nil)
 
     private var geometry: Geometry?
-    private var fill: HostValue?
-    private var stroke: HostValue?
+    private var fill: MemberValue?
+    private var stroke: MemberValue?
     private var lineWidth = 1.0
 
     init() {
@@ -44,7 +44,7 @@ final class WebShapeView: WebDOMView {
 
     /// How the shape fills and outlines its path.
     func paint(
-        fill: HostValue?, stroke: HostValue?, width: Double, dashes: [Double], dashOffset: Double,
+        fill: MemberValue?, stroke: MemberValue?, width: Double, dashes: [Double], dashOffset: Double,
         cap: LineCap, join: LineJoin, miter: Double
     ) {
         material = HostMaterial(fill)
@@ -135,7 +135,7 @@ final class WebShapeView: WebDOMView {
     }
 
     /// A brush as SVG paints it over `painted`: a color, or a gradient of its own, its geometry in that room.
-    private func brush(_ value: HostValue?, _ role: String, over painted: Rect, undoing placed: String?) -> String {
+    private func brush(_ value: MemberValue?, _ role: String, over painted: Rect, undoing placed: String?) -> String {
         guard let gradient = WebVector.gradient(HostBrush(value), over: painted, id: "stateui-\(serial)-\(role)") else {
             return WebCSS.color(HostBrush(value).firstColor) ?? "none"
         }

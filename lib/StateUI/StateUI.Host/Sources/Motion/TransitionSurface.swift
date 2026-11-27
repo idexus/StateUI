@@ -9,7 +9,7 @@
 @_spi(Host) public enum TransitionSurface {
     /// Whether a host moves `property` of an element of `type` frame by frame; `atRest` names, element type by
     /// element type, what the host's toolkit paints only at rest, which arrives at once there.
-    public static func presents(_ property: Prop, on type: NodeType, atRest: [NodeType: Set<Prop>] = [:]) -> Bool {
+    public static func presents(_ property: PropertyKey, on type: NodeType, atRest: [NodeType: Set<PropertyKey>] = [:]) -> Bool {
         if atRest[type]?.contains(property) == true {
             return false
         }
@@ -102,7 +102,7 @@
         .ellipse, .line, .path, .polygon, .polyline, .rectangle,
     ]
 
-    private static let sharedViewProperties: Set<Prop> = [
+    private static let sharedViewProperties: Set<PropertyKey> = [
         .opacity, .background,
         VisualElementContract.width.token, VisualElementContract.height.token,
         VisualElementContract.minimumWidth.token, VisualElementContract.minimumHeight.token,
@@ -111,52 +111,52 @@
         .margin,
     ]
 
-    private static let contentPageProperties: Set<Prop> = [.background]
+    private static let contentPageProperties: Set<PropertyKey> = [.background]
 
-    private static let stackProperties: Set<Prop> = [.padding, StackContract.spacing.token]
+    private static let stackProperties: Set<PropertyKey> = [.padding, StackContract.spacing.token]
 
     /// What a layout, a space or a fill draws of its own box.
-    private static let layoutBoxProperties: Set<Prop> = [
+    private static let layoutBoxProperties: Set<PropertyKey> = [
         .background, BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape,
     ]
 
-    private static let gridProperties: Set<Prop> = [
+    private static let gridProperties: Set<PropertyKey> = [
         .padding, GridContract.rowSpacing.token, .columnSpacing, .rows, .columns,
     ]
 
-    private static let labelProperties: Set<Prop> = [
+    private static let labelProperties: Set<PropertyKey> = [
         .padding, .fontSize, .textColor, .tracking, .lineHeight,
     ]
 
-    private static let spanProperties: Set<Prop> = [
+    private static let spanProperties: Set<PropertyKey> = [
         .background, .fontSize, .textColor, .tracking, .lineHeight,
     ]
 
-    private static let textControlProperties: Set<Prop> = [.fontSize, .textColor]
+    private static let textControlProperties: Set<PropertyKey> = [.fontSize, .textColor]
 
-    private static let buttonProperties: Set<Prop> = [
+    private static let buttonProperties: Set<PropertyKey> = [
         .padding, .fontSize, .textColor, BorderElementContract.stroke.token, BorderElementContract.lineWidth.token,
         .shape,
     ]
 
 
-    private static let fieldProperties: Set<Prop> = [
+    private static let fieldProperties: Set<PropertyKey> = [
         .fontSize, .textColor, .placeholderColor,
     ]
 
 
-    private static let pickerProperties: Set<Prop> = [.fontSize, .textColor, .tint]
+    private static let pickerProperties: Set<PropertyKey> = [.fontSize, .textColor, .tint]
 
-    private static let sliderProperties: Set<Prop> = [.value, .tint]
+    private static let sliderProperties: Set<PropertyKey> = [.value, .tint]
 
-    private static let barProperties: Set<Prop> = [.barBackground, .barForegroundColor]
+    private static let barProperties: Set<PropertyKey> = [.barBackground, .barForegroundColor]
 
-    private static let shapeProperties: Set<Prop> = [
+    private static let shapeProperties: Set<PropertyKey> = [
         .fill, ShapeContract.stroke.token, ShapeContract.lineWidth.token, .dashPhase, .miterLimit,
         .geometryTransform,
     ]
 
-    private static let lineProperties: Set<Prop> = [.from, .to]
+    private static let lineProperties: Set<PropertyKey> = [.from, .to]
 
-    private static let windowProperties: Set<Prop> = [.x, .y, WindowContract.width.token, WindowContract.height.token]
+    private static let windowProperties: Set<PropertyKey> = [.x, .y, WindowContract.width.token, WindowContract.height.token]
 }

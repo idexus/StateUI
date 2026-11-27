@@ -10,19 +10,19 @@
 @MainActor
 enum GTKTransitionSurface {
     /// Whether the host moves `property` on an element of `type`.
-    static func presents(_ property: Prop, on type: NodeType) -> Bool {
+    static func presents(_ property: PropertyKey, on type: NodeType) -> Bool {
         !paintsOnlyAtRest(property, on: type) && TransitionSurface.presents(property, on: type)
     }
 
     /// Whether GTK paints `property` of an element of `type` only at rest - a class a value, or what the desktop
     /// keeps - which a state walked to it shows where the movement lands; any other member follows it.
-    static func paintsOnlyAtRest(_ property: Prop, on type: NodeType) -> Bool {
+    static func paintsOnlyAtRest(_ property: PropertyKey, on type: NodeType) -> Bool {
         (classPainted.contains(property) && !drawsItsOwnBox.contains(type)) || atRest[type]?.contains(property) == true
     }
 
     /// What a class of the host's style sheet paints on every widget but a layout's - its background, its room, its
     /// accent - a class a value, which a value on its way would add every frame.
-    static let classPainted: Set<Prop> = [.background, .padding, .tint]
+    static let classPainted: Set<PropertyKey> = [.background, .padding, .tint]
 
     /// What draws its own box in its snapshot - a layout's, a page arrangement's - which moves frame by frame.
     static let drawsItsOwnBox: Set<NodeType> = [
@@ -31,7 +31,7 @@ enum GTKTransitionSurface {
     ]
 
     /// What else a class paints on one kind of widget, and a window's place and size, which the desktop keeps.
-    static let atRest: [NodeType: Set<Prop>] = [
+    static let atRest: [NodeType: Set<PropertyKey>] = [
         .button: [BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape],
         .textField: [.fontSize, .textColor, .placeholderColor],
         .searchField: [.fontSize, .textColor, .placeholderColor],

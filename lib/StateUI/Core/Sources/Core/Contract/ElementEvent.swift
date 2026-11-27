@@ -26,14 +26,14 @@ public struct ElementEvent<Owner: Contract, Payload>: ContractMember {
     public init(_ name: String, layer: ElementLayer = .provider) {
         self.name = name
         self.layer = layer
-        token = Event("\(Owner.name).\(name)")
-        owner = KeyName(Owner.name)
+        token = EventKey("\(Owner.name).\(name)")
+        owner = InternedName(Owner.name)
         ContractNames.claim(Owner.self, named: owner)
     }
 
     /// The key the event crosses the boundary under, made once: its owner's name, a dot, and its own.
-    @_spi(Host) public let token: Event
+    @_spi(Host) public let token: EventKey
 
     /// The key of the contract declaring it, made once.
-    @_spi(Host) public let owner: KeyName
+    @_spi(Host) public let owner: InternedName
 }

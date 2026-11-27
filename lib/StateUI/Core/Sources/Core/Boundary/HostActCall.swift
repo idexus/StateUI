@@ -10,10 +10,10 @@
 /// `HostBoundary.fail(_:reason:)`.
 @_spi(Host) public struct HostActCall: Sendable {
     /// The act's token.
-    public let act: Act
+    public let act: ActKey
 
     /// Typed arguments, in the order the act declares them.
-    public let arguments: [HostValue]
+    public let arguments: [MemberValue]
 
     /// The negative id the answer quotes back, or nil when nobody waits.
     public let completion: Int?

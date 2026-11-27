@@ -9,7 +9,7 @@
 /// Design: docs/design/platforms/web/drawing.md#a-brush-on-a-box
 enum WebBrush {
     /// The brush as a CSS image, a color as one too, so it can stand in a layer of a background; nil for none.
-    static func image(_ value: HostValue?, size: LayoutSize) -> String? {
+    static func image(_ value: MemberValue?, size: LayoutSize) -> String? {
         switch HostBrush(value) {
         case .none:
             return nil
@@ -28,7 +28,7 @@ enum WebBrush {
     }
 
     /// The stops as CSS writes them, each a color at its place on the line.
-    private static func written(_ stops: [(color: HostValue, place: Double)]) -> String {
+    private static func written(_ stops: [(color: MemberValue, place: Double)]) -> String {
         stops.map { stop in
             (WebCSS.color(stop.color) ?? "transparent") + " " + WebCSS.number(stop.place * 100) + "%"
         }.joined(separator: ", ")

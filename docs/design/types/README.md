@@ -24,7 +24,7 @@ language.
 
 - [Closed vocabularies](vocabularies.md) - every enum and flag set crosses as
   a number StateUI owns.
-- [How a value crosses](values.md) - which kind of `PropValue` each value
+- [How a value crosses](values.md) - which kind of `MemberValue` each value
   becomes, and how it is read back.
 - [Color and theme](color-and-theme.md) - four channels, and a half for
   each theme picked as an element builds.
@@ -46,28 +46,28 @@ language.
 ## From a value to a host
 
 Every value a member holds is `HostRepresentable`: it turns itself into a
-`PropValue` and back. A modifier writes it into the element's node through
+`MemberValue` and back. A modifier writes it into the element's node through
 the member its contract declares, and the differ carries it to the host.
 
 ```text
   an application's value              Color(hex: 0x512BD4)   Insets(24)
                                       .tailTruncation    CalendarDate(year: 2026, month: 8, day: 2)
        |
-       |  value.propValue             the type says what it is
+       |  value.memberValue             the type says what it is
        v
-  PropValue                           .color(81, 43, 212, 255)   .numbers([24, 24, 24, 24])
+  MemberValue                           .color(81, 43, 212, 255)   .numbers([24, 24, 24, 24])
                                       .enumeration(4)            .numbers([2026, 8, 2])
        |
        |  setValue(LineBreakElementContract.lineBreak, .tailTruncation)
        |  a modifier writes through its member
        v
-  Node.props   [Prop: PropValue]      what the element says this render
+  Node.props   [PropertyKey: MemberValue]      what the element says this render
        |
        |  the differ: styles applied, each .themed value and the accent
        |  resolved to what is in force, the result compared with the last
        |  render
        v
-  HostPatch   (HostValue = PropValue)
+  HostPatch   (MemberValue = MemberValue)
        |
        v
   a host sets its native control
@@ -82,19 +82,19 @@ declares their types, and the payload is read as exactly those or refused.
   the user picks a day in a DatePicker
        |
        v
-  payload   [PropValue]               [.numbers([2026, 8, 2])]
+  payload   [MemberValue]               [.numbers([2026, 8, 2])]
        |
        |  MemberValues.decode as ElementEvent<DatePickerContract, CalendarDate>
        |  one value of another shape refuses the whole payload,
        |  and the handler does not run
        v
-  CalendarDate(propValue:)  ->  the handler's parameter
+  CalendarDate(memberValue:)  ->  the handler's parameter
 ```
 
 An act's answer takes the same road: `application.clock.now()` reads its
 numbers back as the types `ApplicationContract.currentTime` declares.
 
-## The kinds of PropValue
+## The kinds of MemberValue
 
 | Kind | What it carries | Used by |
 | --- | --- | --- |

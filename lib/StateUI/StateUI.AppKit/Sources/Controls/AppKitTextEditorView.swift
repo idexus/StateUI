@@ -113,7 +113,7 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
 
     /// Outlines and shapes the editor as the tree says.
     /// Design: docs/design/platforms/appkit/registrations.md#a-fields-outline
-    func setOutline(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setOutline(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         outline.set(stroke: stroke, lineWidth: lineWidth, shape: shape)
         needsLayout = true
     }

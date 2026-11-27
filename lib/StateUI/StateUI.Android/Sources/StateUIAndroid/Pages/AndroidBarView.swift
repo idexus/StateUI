@@ -28,8 +28,8 @@ final class AndroidBarView: AndroidView {
         /// The title; nil where the page shows none, which leaves the bar's place for it empty.
         var title: String? = ""
         var mark: HostPicture?
-        var background: HostValue?
-        var foreground: HostValue?
+        var background: MemberValue?
+        var foreground: MemberValue?
         var navigation = Navigation.none
         /// What the button after the navigation button does: none, or the way back where the sidebar's toggle
         /// takes the navigation button.
@@ -67,7 +67,7 @@ final class AndroidBarView: AndroidView {
         case platform = 0, light = 1, dark = 2
 
         /// The words a bar painted `background` takes.
-        init(on background: HostValue?) {
+        init(on background: MemberValue?) {
             self = background.flatMap(BandWords.light(on:)).map { $0 ? .light : .dark } ?? .platform
         }
     }

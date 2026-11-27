@@ -270,7 +270,7 @@ final class GTKDriver: HostDriver {
         case (.activate, let link as GTKLinkView): if gtk_widget_is_sensitive(link.widget) != 0 { GTKTestHost.click(link.widget) }
         // What the dialog does as the user chooses: the button takes the color.
         case (.pickColor(let color), let picker as GTKColorPickerView):
-            let held = color.propValue.fractions ?? (0, 0, 0, 1)
+            let held = color.memberValue.fractions ?? (0, 0, 0, 1)
             var native = GdkRGBA(red: Float(held.red), green: Float(held.green), blue: Float(held.blue), alpha: Float(held.alpha))
             gtk_color_dialog_button_set_rgba(picker.widget.opaque, &native)
         case (.toggle, let toggle as GTKSwitchView): toggle.toggle()
@@ -299,13 +299,13 @@ final class GTKDriver: HostDriver {
         }
     }
 
-    func held(_ property: Prop, on element: MountedElement) throws -> HostValue? {
+    func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if property == .scrollEdge,
            let page = (element.enclosing(type: .page)?.native as? GTKElement)?.view as? GTKSingleChildView {
-            return page.bottomBarEdge?.propValue
+            return page.bottomBarEdge?.memberValue
         }
         if property == .barScrollEdge {
-            return ((element.visiblePage?.native as? GTKElement)?.view as? GTKSingleChildView)?.barScrollEdge?.propValue
+            return ((element.visiblePage?.native as? GTKElement)?.view as? GTKSingleChildView)?.barScrollEdge?.memberValue
         }
         if element.type == .toolbarLabel, let held = labelHolds(property, element) { return held }
         if [.toolbarButton, .toolbarToggle, .toolbarLabel].contains(element.type) { return try actionHolds(property, element) }
@@ -314,7 +314,7 @@ final class GTKDriver: HostDriver {
             let page = element.children.first
             guard let sheet = renderer?.windows.lazy.flatMap(\.sheets).first(where: { $0.element === page })
             else { throw DriverCannot(reading: property, of: element) }
-            return Self.sheetGround(of: sheet.sheet.dialog.of(GtkWidget.self)).map { StandIns.material(painted: $0).propValue }
+            return Self.sheetGround(of: sheet.sheet.dialog.of(GtkWidget.self)).map { StandIns.material(painted: $0).memberValue }
         }
         if [.menuItem, .menuToggle].contains(element.type) { return try menuItemHolds(property, element) }
         if [.barBackground, .barForegroundColor].contains(property) {
@@ -334,63 +334,63 @@ final class GTKDriver: HostDriver {
                 let drawn = Color(
                     red: channel(Double(rgba.red)), green: channel(Double(rgba.green)), blue: channel(Double(rgba.blue)),
                     opacity: Double(rgba.alpha))
-                return StandIns.material(painted: drawn).propValue
+                return StandIns.material(painted: drawn).memberValue
             }
-        case (.isOn, let toggle as GTKToggleView): return toggle.isOn.propValue
+        case (.isOn, let toggle as GTKToggleView): return toggle.isOn.memberValue
         case (.color, let picker as GTKColorPickerView):
             let held = picker.rgba
-            return Color(fractions: (Double(held.red), Double(held.green), Double(held.blue), Double(held.alpha))).propValue
-        case (.choosesOpacity, let picker as GTKColorPickerView): return picker.choosesOpacity.propValue
-        case (.isPresented, let popover as GTKPopoverView): return popover.popoverShows.propValue
-        case (.value, let slider as GTKSliderView): return slider.value.propValue
+            return Color(fractions: (Double(held.red), Double(held.green), Double(held.blue), Double(held.alpha))).memberValue
+        case (.choosesOpacity, let picker as GTKColorPickerView): return picker.choosesOpacity.memberValue
+        case (.isPresented, let popover as GTKPopoverView): return popover.popoverShows.memberValue
+        case (.value, let slider as GTKSliderView): return slider.value.memberValue
         case (RangeElementContract.minimum.token, let slider as GTKSliderView):
-            return gtk_adjustment_get_lower(gtk_range_get_adjustment(slider.widget.of(GtkRange.self))).propValue
+            return gtk_adjustment_get_lower(gtk_range_get_adjustment(slider.widget.of(GtkRange.self))).memberValue
         case (RangeElementContract.maximum.token, let slider as GTKSliderView):
-            return gtk_adjustment_get_upper(gtk_range_get_adjustment(slider.widget.of(GtkRange.self))).propValue
-        case (.value, let stepper as GTKStepperView): return stepper.value.propValue
-        case (.progress, let bar as GTKProgressBarView): return bar.progress.propValue
-        case (SpinnerContract.isAnimating.token, let spinner as GTKSpinnerView): return spinner.isAnimating.propValue
-        case (.text, let label as GTKTextualView): return label.text.propValue
-        case (.text, let field as GTKTextFieldView): return field.text.propValue
-        case (.text, let editor as GTKTextEditorView): return editor.text.propValue
-        case (.text, let button as GTKButtonView): return button.text.propValue
-        case (.showsMenuArrow, let button as GTKButtonView): return button.showsArrow.propValue
-        case (.showsText, let button as GTKButtonView): return (button.captionLabel != nil).propValue
+            return gtk_adjustment_get_upper(gtk_range_get_adjustment(slider.widget.of(GtkRange.self))).memberValue
+        case (.value, let stepper as GTKStepperView): return stepper.value.memberValue
+        case (.progress, let bar as GTKProgressBarView): return bar.progress.memberValue
+        case (SpinnerContract.isAnimating.token, let spinner as GTKSpinnerView): return spinner.isAnimating.memberValue
+        case (.text, let label as GTKTextualView): return label.text.memberValue
+        case (.text, let field as GTKTextFieldView): return field.text.memberValue
+        case (.text, let editor as GTKTextEditorView): return editor.text.memberValue
+        case (.text, let button as GTKButtonView): return button.text.memberValue
+        case (.showsMenuArrow, let button as GTKButtonView): return button.showsArrow.memberValue
+        case (.showsText, let button as GTKButtonView): return (button.captionLabel != nil).memberValue
         case (.icon, let button as GTKButtonView), (ImageContract.source.token, let button as GTKButtonView):
             return button.picture.flatMap { $0.found ? $0.picture?.value : nil }
-        case (.iconPosition, let button as GTKButtonView): return Self.position(in: button)?.propValue
+        case (.iconPosition, let button as GTKButtonView): return Self.position(in: button)?.memberValue
         case (.iconSpacing, let button as GTKButtonView):
-            return button.pictureAndCaption.map { Double(gtk_box_get_spacing($0.of(GtkBox.self))).propValue }
-        case (.lineBreak, let button as GTKButtonView): return button.captionLabel.map { Self.lineBreak(of: $0).propValue }
-        case (.contentMode, let button as GTKButtonView): return button.picture?.aspect.propValue
-        case (.tint, let spinner as GTKSpinnerView): return Self.color(of: spinner.widget).propValue
-        case (.tint, let view?): return view.tint.map { Self.color($0).propValue }
+            return button.pictureAndCaption.map { Double(gtk_box_get_spacing($0.of(GtkBox.self))).memberValue }
+        case (.lineBreak, let button as GTKButtonView): return button.captionLabel.map { Self.lineBreak(of: $0).memberValue }
+        case (.contentMode, let button as GTKButtonView): return button.picture?.aspect.memberValue
+        case (.tint, let spinner as GTKSpinnerView): return Self.color(of: spinner.widget).memberValue
+        case (.tint, let view?): return view.tint.map { Self.color($0).memberValue }
         case (ImageContract.source.token, let image as GTKImageView): return image.found ? image.picture?.value : nil
-        case (.contentMode, let image as GTKImageView): return image.aspect.propValue
-        case (.text, let check as GTKCheckView): return check.text.propValue
-        case (.text, let link as GTKLinkView): return link.text.propValue
-        case (.text, let toggle as GTKSwitchView): return toggle.text.propValue
-        case (.showsSidebar, let split as GTKSplitView): return split.showsSidebar.propValue
+        case (.contentMode, let image as GTKImageView): return image.aspect.memberValue
+        case (.text, let check as GTKCheckView): return check.text.memberValue
+        case (.text, let link as GTKLinkView): return link.text.memberValue
+        case (.text, let toggle as GTKSwitchView): return toggle.text.memberValue
+        case (.showsSidebar, let split as GTKSplitView): return split.showsSidebar.memberValue
         // The toggle at the start of the bar over a detail standing in no stack of its own.
-        case (.showsSidebarToggle, let split as GTKSplitView): return (split.detailFrame?.sidebarToggle != nil).propValue
-        case (.sidebarOverlays, let split as GTKSplitView): return split.isCollapsed.propValue
+        case (.showsSidebarToggle, let split as GTKSplitView): return (split.detailFrame?.sidebarToggle != nil).memberValue
+        case (.sidebarOverlays, let split as GTKSplitView): return split.isCollapsed.memberValue
         case (.sidebarBackground, let split as GTKSplitView), (.sidebarOverlayBackground, let split as GTKSplitView):
             // The sidebar's class in the place it stands; the other place's color as the split keeps it.
             guard split.isCollapsed == (property == .sidebarOverlayBackground) else {
                 return (property == .sidebarOverlayBackground ? split.grounds.over : split.grounds.beside)
-                    .map { Material.color(Self.color($0)).propValue }
+                    .map { Material.color(Self.color($0)).memberValue }
             }
-            return split.sidebarWidgetForTesting.flatMap(Self.fill).map { Material.color($0).propValue }
-        case (.selectedIndex, let picker as any GTKChoosing): return picker.chosen.map(\.propValue)
-        case (.options, let picker as any GTKChoosing): return picker.offered.propValue
-        case (.selectionMode, let items as GTKItemsView): return items.choiceMode.map { $0.propValue }
-        case (.selectedItems, let items as GTKItemsView): return items.chosenIdentities.propValue
+            return split.sidebarWidgetForTesting.flatMap(Self.fill).map { Material.color($0).memberValue }
+        case (.selectedIndex, let picker as any GTKChoosing): return picker.chosen.map(\.memberValue)
+        case (.options, let picker as any GTKChoosing): return picker.offered.memberValue
+        case (.selectionMode, let items as GTKItemsView): return items.choiceMode.map { $0.memberValue }
+        case (.selectedItems, let items as GTKItemsView): return items.chosenIdentities.memberValue
         // Shown in its window: GTK maps a widget only while it and everything around it show there.
-        case (.isVisible, let view?): return (gtk_widget_get_mapped(view.widget) != 0).propValue
-        case (.opacity, let view?): return gtk_widget_get_opacity(view.widget).propValue
-        case (.isEnabled, let view?): return (gtk_widget_get_sensitive(view.widget) != 0).propValue
+        case (.isVisible, let view?): return (gtk_widget_get_mapped(view.widget) != 0).memberValue
+        case (.opacity, let view?): return gtk_widget_get_opacity(view.widget).memberValue
+        case (.isEnabled, let view?): return (gtk_widget_get_sensitive(view.widget) != 0).memberValue
         case (.layoutDirection, let view?):
-            return (gtk_widget_get_direction(view.widget) == GTK_TEXT_DIR_RTL ? LayoutDirection.rightToLeft : .leftToRight).propValue
+            return (gtk_widget_get_direction(view.widget) == GTK_TEXT_DIR_RTL ? LayoutDirection.rightToLeft : .leftToRight).memberValue
         default: throw DriverCannot(reading: property, of: element)
         }
     }

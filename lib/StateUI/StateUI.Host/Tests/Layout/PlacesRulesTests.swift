@@ -154,7 +154,7 @@ final class PlacesRulesTests: XCTestCase {
     /// What only paints, places a cursor, reports a value or is read by assistive technology never asks for a new
     /// measure, on any host; what changes a size always does.
     func testOnlyWhatChangesASizeIsMeasuredAgain() {
-        let drawn: Set<Prop> = [
+        let drawn: Set<PropertyKey> = [
             .opacity, .background, .textColor, .placeholderColor, .tint, .isEnabled,
             .isOn, .value, RangeElementContract.minimum.token, RangeElementContract.maximum.token,
             DatePickerContract.minimum.token, DatePickerContract.maximum.token, .progress, .cursorPosition, .selectionLength,

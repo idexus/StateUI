@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class AnchorsTests: XCTestCase {
     private func node(
-        _ id: String, _ type: NodeType, _ children: [HostPatch] = [], _ properties: [Prop: HostValue] = [:]
+        _ id: String, _ type: NodeType, _ children: [HostPatch] = [], _ properties: [PropertyKey: MemberValue] = [:]
     ) -> HostPatch {
         var patch = HostPatch(id: .named(id), type: type)
         patch.properties = properties
@@ -93,7 +93,7 @@ final class AnchorsTests: XCTestCase {
 
     /// What stands on a chosen tab an anchor holds stands in sight: its shortcut acts.
     func testWhatStandsOnAChosenTabAnAnchorHoldsIsInSight() throws {
-        let save = node("save", .button, [], [.keyboardShortcut: KeyboardShortcut("s", modifiers: [.primary]).propValue])
+        let save = node("save", .button, [], [.keyboardShortcut: KeyboardShortcut("s", modifiers: [.primary]).memberValue])
         let (_, window) = try mounted(node("window", .window, [
             node("tabs", .tabView, [node("anchor", .anchor, [node("first", .page, [save])]), node("second", .page)]),
         ]))

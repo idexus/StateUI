@@ -75,7 +75,7 @@ final class GTKRendererTests: XCTestCase {
             _ = GTKRenderer.running { Text("Accent") }
             try XCTSkipUnless(GTKEnvironment.offersAccent, "this libadwaita takes no accent of the application's")
             let own = GTKEnvironment.accent
-            let brick = try XCTUnwrap(GTKBrush.rgba(Color.firebrick.propValue))
+            let brick = try XCTUnwrap(GTKBrush.rgba(Color.firebrick.memberValue))
             GTKStyleSheet.accent(brick, variables: true)
             defer { GTKStyleSheet.accent(nil, variables: true) }
             XCTAssertEqual(GTKEnvironment.accent, .firebrick, "the application's")

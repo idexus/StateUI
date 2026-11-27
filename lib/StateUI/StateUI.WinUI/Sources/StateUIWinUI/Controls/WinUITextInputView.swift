@@ -37,7 +37,7 @@ class WinUITextInputView: WinUIView {
     /// The outline the tree gives the field - its color and width - and the shape its corners take, over the theme's
     /// frame in every state of the field's; the theme's where it gives none.
     /// Design: docs/design/platforms/winui/controls.md#a-fields-outline
-    func setOutline(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setOutline(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         let outlined = shape.map(BoxArithmetic.outline)
         let outline = WinUIBrush(stroke)
         let width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
@@ -92,7 +92,7 @@ class WinUITextInputView: WinUIView {
     }
 
     /// The words across the view, and the placeholder's color; nil for the platform's.
-    func setLook(alignment: TextAlignment, placeholderColor: HostValue?) {
+    func setLook(alignment: TextAlignment, placeholderColor: MemberValue?) {
         let argb = placeholderColor?.argb
         stateui_winui_field_set_look(handle, alignment.rawValue, argb ?? 0, argb != nil)
     }

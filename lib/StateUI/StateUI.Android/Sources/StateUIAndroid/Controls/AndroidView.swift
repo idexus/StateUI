@@ -225,7 +225,7 @@ class AndroidView {
     }
 
     /// The view's background: a color, or a brush drawn over its bounds; nil puts back the platform's.
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         guard let value else { return showBackground(nil) }
 
         if let argb = Self.argb(value) {
@@ -520,7 +520,7 @@ class AndroidView {
     }
 
     /// A color as Android's packed ARGB, the host layer's number as Java's `int`; nil for a value that is no color.
-    static func argb(_ value: HostValue) -> Int32? {
+    static func argb(_ value: MemberValue) -> Int32? {
         value.argb.map { Int32(bitPattern: $0) }
     }
 }

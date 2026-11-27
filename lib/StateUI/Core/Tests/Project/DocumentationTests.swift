@@ -121,7 +121,7 @@ final class DocumentationTests: XCTestCase {
 
                 // AT THE ENUM'S OWN DEPTH AND NOWHERE ELSE. A `case` one level
                 // deeper is a switch arm inside a computed property - the enum's
-                // own `propValue` is full of them - and reading those as
+                // own `memberValue` is full of them - and reading those as
                 // declarations asks for a doc comment on every branch.
                 if let inside = body, depth == inside, text.hasPrefix("case ") {
                     read += 1

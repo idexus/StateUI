@@ -32,7 +32,7 @@ public enum ItemsLayout: Equatable, Sendable, HostRepresentable {
     }
 
     /// The kind, its spacing, then its narrowest item: nought but in a grid - each a length every host reads.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         switch self {
         case .list(let spacing):
             return .values([.enumeration(Kind.list.rawValue), .number(Self.length(spacing)), .number(0)])
@@ -52,9 +52,9 @@ public enum ItemsLayout: Equatable, Sendable, HostRepresentable {
     }
 
     /// The layout a kind and its numbers name - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .values(let parts) = propValue, parts.count == 3,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .values(let parts) = memberValue, parts.count == 3,
               case .enumeration(let number) = parts[0], let kind = Kind(rawValue: number),
               case .number(let spacing) = parts[1], case .number(let width) = parts[2]
         else { return nil }

@@ -175,7 +175,7 @@ extension AppKitWindowController {
     /// What stands on a painted band: the color written for it, else white on
     /// a dark band and black on a light one (`BandWords`).
     /// Design: docs/design/host/layout.md#words-on-a-painted-band
-    private static func foreground(on band: HostValue, written: NSColor?) -> NSColor {
+    private static func foreground(on band: MemberValue, written: NSColor?) -> NSColor {
         if let written { return written }
         guard let light = BandWords.light(on: band) else { return .labelColor }
         return light ? .white : .black

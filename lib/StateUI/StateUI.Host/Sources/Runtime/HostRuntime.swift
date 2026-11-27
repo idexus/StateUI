@@ -141,7 +141,7 @@
 
     /// Reports a native event and runs its handler, then a turn; one raised while a patch applies, or inside a
     /// user's transaction, waits for it.
-    public func dispatch(_ handler: Int32, payload: [HostValue] = [], ended: (@MainActor () -> Void)? = nil) {
+    public func dispatch(_ handler: Int32, payload: [MemberValue] = [], ended: (@MainActor () -> Void)? = nil) {
         pump.dispatch(handler, payload: payload, ended: ended)
     }
 
@@ -217,7 +217,7 @@
     /// the number of the scene it opened in; nil where no scene declares it, for the host to close it.
     @discardableResult
     public func connectWindow(
-        kind: String? = nil, value: String? = nil, restoring values: [String: HostValue] = [:]
+        kind: String? = nil, value: String? = nil, restoring values: [String: MemberValue] = [:]
     ) -> String? {
         pump.waitsForFirstWindow = false
         return core.connectWindow(kind: kind, value: value, restoring: values)
@@ -310,8 +310,8 @@
     /// What the user closing `window` tells, in order: the window that it is going, then its scene that one of its
     /// windows closed, by the window's key.
     /// Design: docs/design/host/runtime.md#a-window-the-user-closes
-    public static func toldOnClosing(_ window: MountedElement) -> [(handler: Int32, payload: [HostValue])] {
-        let told: [(handler: Int32?, payload: [HostValue])] = [
+    public static func toldOnClosing(_ window: MountedElement) -> [(handler: Int32, payload: [MemberValue])] {
+        let told: [(handler: Int32?, payload: [MemberValue])] = [
             (window.handler(.destroying), []),
             (window.enclosing(type: .scene)?.handler(.windowClosed), [window.id.hostValue]),
         ]
@@ -353,7 +353,7 @@ extension HostRuntime: FramePresenter {
         frames.commit(now: now)
     }
 
-    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<Prop>]) {
+    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<PropertyKey>]) {
         guard let presenter else { return }
         presenter.presentFrame(movedChrome: tree.present(states: states, properties: properties).windowChrome)
     }

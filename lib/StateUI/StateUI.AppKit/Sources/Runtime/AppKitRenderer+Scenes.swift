@@ -227,7 +227,7 @@ extension AppKitRenderer {
         roster.controllers
     }
 
-    func standingWindowValue(for node: AppKitElement, property: Prop) -> HostValue? {
+    func standingWindowValue(for node: AppKitElement, property: PropertyKey) -> MemberValue? {
         roster.controller(of: node.element)?.standingValue(property)
     }
 }

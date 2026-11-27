@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class PagesTests: XCTestCase {
     private func node(
-        _ id: String, _ type: NodeType, _ properties: [Prop: HostValue] = [:], events: [Event: Int32] = [:],
+        _ id: String, _ type: NodeType, _ properties: [PropertyKey: MemberValue] = [:], events: [EventKey: Int32] = [:],
         children: [HostPatch] = []
     ) -> HostPatch {
         var patch = HostPatch(id: .named(id), type: type)
@@ -35,8 +35,8 @@ final class PagesTests: XCTestCase {
     /// tabs' - and `.automatic` where none is.
     func testTheBarsScrollEdgeIsTheNearestOnThePath() throws {
         let runtime = HostRuntime.still()
-        let inner = node("inner", .navigationStack, [.barScrollEdge: ScrollEdge.none.propValue], children: [node("page", .page)])
-        let tabs = node("tabs", .tabView, [.barScrollEdge: ScrollEdge.hard.propValue], children: [inner, node("b", .page)])
+        let inner = node("inner", .navigationStack, [.barScrollEdge: ScrollEdge.none.memberValue], children: [node("page", .page)])
+        let tabs = node("tabs", .tabView, [.barScrollEdge: ScrollEdge.hard.memberValue], children: [inner, node("b", .page)])
         runtime.tree.apply(node("window", .window, children: [tabs]), complete: true)
         let window = try XCTUnwrap(runtime.tree.root)
         let arrangement = try XCTUnwrap(window.first(id: .named("tabs")))
@@ -100,8 +100,8 @@ final class PagesTests: XCTestCase {
         node("window", .window, events: [.created: 1], children: [node("stack", .navigationStack, children: pages)])
     }
 
-    private let first = [Event.appearing: Int32(2), .navigatedTo: 3]
-    private let second = [Event.appearing: Int32(4), .navigatedTo: 5, .navigatingFrom: 6, .disappearing: 7,
+    private let first = [EventKey.appearing: Int32(2), .navigatedTo: 3]
+    private let second = [EventKey.appearing: Int32(4), .navigatedTo: 5, .navigatingFrom: 6, .disappearing: 7,
                           .navigatedFrom: 8]
 
     /// A window's visible page hears it is shown, navigated to as its stack's top, and then the window that it was
@@ -192,7 +192,7 @@ final class PagesTests: XCTestCase {
     /// A page's bar says its title; a sidebar's page that says none - itself, or the root of a stack there - shows the
     /// application's name, as a sidebar stands under it; any other page says none.
     func testAnUntitledSidebarShowsTheApplicationsName() throws {
-        let titled = [PageElementContract.title.token: HostValue.string("Folders")]
+        let titled = [PageElementContract.title.token: MemberValue.string("Folders")]
         let runtime = runtime(node("window", .window, children: [
             node("split", .splitView, children: [
                 node("menu", .navigationStack, children: [node("sidebar", .page)]),
@@ -214,7 +214,7 @@ final class PagesTests: XCTestCase {
     /// A stack shows its bar over a page that keeps one, and over tabs only where the chosen tab stands in no stack of
     /// its own, whose bar is the one.
     func testAStacksBarShowsOnlyWhereNoStackBelowHasOne() throws {
-        let hidden = [Prop.showsNavigationBar: HostValue.bool(false)]
+        let hidden = [PropertyKey.showsNavigationBar: MemberValue.bool(false)]
         let runtime = runtime(node("window", .window, children: [node("stack", .navigationStack, children: [
             node("page", .page),
             node("bare", .page, hidden),
@@ -477,7 +477,7 @@ final class PagesTests: XCTestCase {
     /// A split view the window shows stands under the chrome, and the chrome offers its sidebar's toggle unless the
     /// split view says it offers none.
     func testASplitViewOffersItsToggleUnlessItSaysNot() throws {
-        for (said, offered) in [(nil, true), (.bool(true), true), (.bool(false), false)] as [(HostValue?, Bool)] {
+        for (said, offered) in [(nil, true), (.bool(true), true), (.bool(false), false)] as [(MemberValue?, Bool)] {
             let runtime = runtime(node("window", .window, children: [
                 node("split", .splitView, said.map { [.showsSidebarToggle: $0] } ?? [:], children: [
                     node("sidebar", .page), node("detail", .page),
@@ -497,7 +497,7 @@ final class PagesTests: XCTestCase {
         _ id: String, _ items: [HostPatch], at position: ToolbarPosition = .end, order: Double = 0,
         part: ToolbarPart? = nil, hidesWithSidebar: Bool = false, bar: ToolbarEdge = .top
     ) -> HostPatch {
-        var properties: [Prop: HostValue] = [.position: .enumeration(position.rawValue), ToolbarGroupContract.order.token: .number(order)]
+        var properties: [PropertyKey: MemberValue] = [.position: .enumeration(position.rawValue), ToolbarGroupContract.order.token: .number(order)]
         if let part { properties[.part] = .enumeration(part.rawValue) }
         if bar != .top { properties[.barEdge] = .enumeration(bar.rawValue) }
         if hidesWithSidebar { properties[.hidesWithSidebar] = .bool(true) }
@@ -828,7 +828,7 @@ final class PagesTests: XCTestCase {
     /// A split view's sidebar stands on its flyout's material over the detail and on its own beside it; one it does
     /// not say is empty - the platform's own.
     func testASidebarStandsOnTheMaterialOfItsPlace() throws {
-        let flyout = Material.color(Color(hex: 0x512BD4)).propValue
+        let flyout = Material.color(Color(hex: 0x512BD4)).memberValue
         let runtime = runtime(node("window", .window, children: [
             node("split", .splitView, [.sidebarOverlayBackground: flyout], children: [node("menu", .page), node("home", .page)]),
         ])) { _ in }
@@ -866,9 +866,9 @@ final class PagesTests: XCTestCase {
     /// stands on its window's background, laid over the platform's own surface; a window saying none leaves that
     /// surface alone. Beside the detail the sidebar stays the platform's, and a flyout's own material wins.
     func testASurfaceOverThePageStandsOnTheWindowsBackground() throws {
-        let violet = Material.color(Color(hex: 0x2A2154)).propValue
-        let flyout = Material.color(Color(hex: 0x251E4C)).propValue
-        func window(_ background: PropValue?, flyout: PropValue? = nil) -> HostPatch {
+        let violet = Material.color(Color(hex: 0x2A2154)).memberValue
+        let flyout = Material.color(Color(hex: 0x251E4C)).memberValue
+        func window(_ background: MemberValue?, flyout: MemberValue? = nil) -> HostPatch {
             node("window", .window, [.background: background ?? .nothing], children: [
                 node("split", .splitView, [.sidebarOverlayBackground: flyout ?? .nothing], children: [
                     node("menu", .page),
@@ -897,7 +897,7 @@ final class PagesTests: XCTestCase {
     /// A split view saying a material for its sidebar, in either place, gives the sidebar to the application to
     /// paint; one saying none leaves it the platform's.
     func testASidebarWithAMaterialOfItsOwnIsTheApplicationsToPaint() throws {
-        let beside = Material.color(Color(hex: 0x251E4C)).propValue
+        let beside = Material.color(Color(hex: 0x251E4C)).memberValue
         let runtime = runtime(node("window", .window, children: [
             node("painted", .splitView, [.sidebarBackground: beside], children: [node("a", .page), node("b", .page)]),
             node("own", .splitView, children: [node("c", .page), node("d", .page)]),
@@ -981,7 +981,7 @@ final class PagesTests: XCTestCase {
     func testTheBarAPathDeclaresIsItsNearest() throws {
         let runtime = runtime(node("window", .window, children: [
             node("outer", .navigationStack, [
-                .barBackground: .string("window"), .toolbarStyle: ToolbarStyle.rounded.propValue,
+                .barBackground: .string("window"), .toolbarStyle: ToolbarStyle.rounded.memberValue,
             ], children: [
                 node("split", .splitView, [.barForegroundColor: .string("split")], children: [
                     node("menu", .page),
@@ -1100,7 +1100,7 @@ final class PagesTests: XCTestCase {
                 node("open", .menuItem, [.text: .string("Open"), .icon: .string("folder")]),
                 node("line", .menuSeparator),
                 node("erase", .menuItem, [
-                    .text: .string("Erase"), ActionElementContract.role.token: ActionRole.destructive.propValue, .icon: .string(""),
+                    .text: .string("Erase"), ActionElementContract.role.token: ActionRole.destructive.memberValue, .icon: .string(""),
                 ]),
                 node("recent", .menu, [.text: .string("Recent")], children: [
                     node("one", .menuItem, [.text: .string("One"), .isEnabled: .bool(false)]),
@@ -1308,14 +1308,14 @@ private final class TabsReading: NativeElement {
         self.read = read
     }
 
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         guard element.type == .tabView, case .named(let id) = element.id else { return }
         read(id, element.tabsStandInWindow)
     }
 
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { false }
-    func presentFrame(_ changed: Set<Prop>) {}
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
     func orderChildren() {}
     func invalidateMeasurements() {}

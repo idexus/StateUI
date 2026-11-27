@@ -148,7 +148,7 @@ final class GeneratedSequenceTests: XCTestCase {
         guard let holder = bench.holder else { return }
 
         for view in holder.presentedChildren {
-            for property in [Prop.opacity, .translationX, .translationY, .scaleX, .scaleY] {
+            for property in [PropertyKey.opacity, .translationX, .translationY, .scaleX, .scaleY] {
                 let number = runtime.tree.presentedPropertyValue(mount: view.mount, property: property)?.number
                 XCTAssertTrue(number?.isFinite ?? true, "\(did): \(property) of \(view.type.name) is no number")
             }
@@ -172,7 +172,7 @@ final class GeneratedSequenceTests: XCTestCase {
             words.append("line \(standing.value) to \(standing.destination) at \(standing.velocity)")
         }
         for view in bench.holder?.presentedChildren ?? [] {
-            let shown = [Prop.opacity, .translationX, .translationY, .scaleX, .scaleY].map { property in
+            let shown = [PropertyKey.opacity, .translationX, .translationY, .scaleX, .scaleY].map { property in
                 runtime.tree.presentedPropertyValue(mount: view.mount, property: property)?.number.map { "\($0)" }
                     ?? "-"
             }

@@ -264,7 +264,7 @@ final class AppKitShapeViewTests: XCTestCase {
     /// outline it applies to.
     @MainActor
     func testHostPatchPlacesAndMovesEveryAuthoredGeometry() throws {
-        let authored: [(NodeType, [Prop: HostValue])] = [
+        let authored: [(NodeType, [PropertyKey: MemberValue])] = [
             (.line, [.from: .numbers([0, 0]), .to: .numbers([100, 50])]),
             (.path, [.data: .string("M 0 0 L 100 50")]),
             (.polygon, [
@@ -335,7 +335,7 @@ final class AppKitShapeViewTests: XCTestCase {
     }
 
     /// One of each shape, with a geometry filling a room of 40 by 20.
-    private static let shapes: [(NodeType, [Prop: HostValue])] = [
+    private static let shapes: [(NodeType, [PropertyKey: MemberValue])] = [
         (.rectangle, [:]),
         (.ellipse, [:]),
         (.line, [.from: .numbers([0, 10]), .to: .numbers([40, 10])]),
@@ -358,8 +358,8 @@ final class AppKitShapeViewTests: XCTestCase {
         return count
     }
 
-    private func brush(_ color: Color) -> HostValue {
-        Brush.solidColor(color).propValue
+    private func brush(_ color: Color) -> MemberValue {
+        Brush.solidColor(color).memberValue
     }
 }
 

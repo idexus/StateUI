@@ -21,7 +21,7 @@ final class WinUITextView: WinUITextualView {
     }
 
     /// What the label is drawn over: a color, a gradient, or nothing.
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         let brush = WinUIBrush(value)
         paint(.background, followsSize: brush.followsSize) { [weak self] size in
             guard let handle = self?.handle else { return }

@@ -12,7 +12,7 @@ final class TransitionSurfaceTests: XCTestCase {
     /// window's place and an arrangement's bar colors do; a stepper's value, a map's opacity and a property no host
     /// knows arrive at once.
     func testTheSurfaceIsClosedAroundWhatAViewPresents() {
-        for property: Prop in [.fill, VisualElementContract.width.token, VisualElementContract.height.token, .cornerRadius] {
+        for property: PropertyKey in [.fill, VisualElementContract.width.token, VisualElementContract.height.token, .cornerRadius] {
             XCTAssertTrue(TransitionSurface.presents(property, on: .rectangle), "\(property)")
         }
         XCTAssertTrue(TransitionSurface.presents(.opacity, on: .text))
@@ -24,14 +24,14 @@ final class TransitionSurfaceTests: XCTestCase {
 
         XCTAssertFalse(TransitionSurface.presents(.value, on: .stepper))
         XCTAssertFalse(TransitionSurface.presents(.opacity, on: .map))
-        XCTAssertFalse(TransitionSurface.presents(Prop("custom"), on: .text))
+        XCTAssertFalse(TransitionSurface.presents(PropertyKey("custom"), on: .text))
     }
 
     /// A space's or a fill's box travels as a layout's does - what it is made of, its outline, its shape, its size -
     /// and it holds no padding to move.
     func testASpacesAndAFillsBoxTravelAsALayoutsDoes() {
         for type: NodeType in [.space, .fill] {
-            for property: Prop in [
+            for property: PropertyKey in [
                 .background, BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape, .opacity,
                 VisualElementContract.width.token, .rotation,
             ] {
@@ -55,7 +55,7 @@ final class TransitionSurfaceTests: XCTestCase {
 
     /// What a host's toolkit paints only at rest arrives at once on that host, and the rest of the surface travels.
     func testWhatAToolkitPaintsAtRestArrivesAtOnce() {
-        let atRest: [NodeType: Set<Prop>] = [.text: [.padding, .background]]
+        let atRest: [NodeType: Set<PropertyKey>] = [.text: [.padding, .background]]
 
         XCTAssertFalse(TransitionSurface.presents(.padding, on: .text, atRest: atRest))
         XCTAssertFalse(TransitionSurface.presents(.background, on: .text, atRest: atRest))

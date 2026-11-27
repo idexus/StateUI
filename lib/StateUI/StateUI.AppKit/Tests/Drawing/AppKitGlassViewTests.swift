@@ -19,7 +19,7 @@ final class AppKitGlassViewTests: XCTestCase {
         let glass = AppKitGlassView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
         window.contentView?.addSubview(glass)
         let violet = NSColor(srgbRed: 0.13, green: 0.10, blue: 0.26, alpha: 0.7)
-        glass.show(try XCTUnwrap(HostMaterial(Material.glass(.regular).propValue).glass), tint: violet)
+        glass.show(try XCTUnwrap(HostMaterial(Material.glass(.regular).memberValue).glass), tint: violet)
 
         XCTAssertFalse(window.isKeyWindow || window.isMainWindow, "a window never shown stands inactive")
         XCTAssertNil(glass.tintColor, "the glass, which an inactive window draws untinted, holds none")

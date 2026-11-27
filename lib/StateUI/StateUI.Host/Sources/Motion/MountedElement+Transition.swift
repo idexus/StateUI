@@ -10,7 +10,7 @@
 extension MountedElement {
     /// The transition the element declares; nil where it declares none.
     public var transition: Transition? {
-        value(ViewContract.transition.token).flatMap(Transition.init(propValue:))
+        value(ViewContract.transition.token).flatMap(Transition.init(memberValue:))
     }
 
     /// The element enters from `effect` on `view` under its own motion, else the application's: its opacity from
@@ -23,11 +23,11 @@ extension MountedElement {
 
         let sight = effect.outside == nil ? nil : placeInWhatShowsIt()
         let moved = effect.move(of: sight?.place, in: sight?.room)
-        let starts: [(Prop, Double, Double)] = [
+        let starts: [(PropertyKey, Double, Double)] = [
             (.opacity, 1, effect.opacity), (.translationX, 0, moved.x), (.translationY, 0, moved.y),
             (.scale, 1, effect.scale),
         ]
-        var started: Set<Prop> = []
+        var started: Set<PropertyKey> = []
         for (property, unsaid, part) in starts {
             let declared = resolvedValue(property)?.number ?? unsaid
             let standing = property == .opacity || property == .scale ? declared * part : declared + part
@@ -54,7 +54,7 @@ extension MountedElement {
         let place = tree.layoutMotion.placed(mount)?.place
         let across = returned.place.flatMap { old in place.map { old.x - $0.x } } ?? 0
         let down = returned.place.flatMap { old in place.map { old.y - $0.y } } ?? 0
-        var started: Set<Prop> = []
+        var started: Set<PropertyKey> = []
         for (property, unsaid) in Self.presenceProperties where driven[property] == nil {
             guard let drawn = returned.numbers[property] else { continue }
             let declared = resolvedValue(property)?.number ?? unsaid
@@ -72,7 +72,7 @@ extension MountedElement {
     /// first: its opacity on `view`, and every other number it `started` on the element's view, at once - not at
     /// the display's next frame, which comes after the toolkit has drawn this one.
     /// Design: docs/design/host/motion.md#a-view-that-enters
-    private func presentsFromItsFirstFrame(_ started: Set<Prop>, on view: some FadingView) {
+    private func presentsFromItsFirstFrame(_ started: Set<PropertyKey>, on view: some FadingView) {
         view.setOpacity(value(.opacity)?.number ?? 1)
         let drawn = started.subtracting([.opacity])
         if !drawn.isEmpty { native.presentFrame(drawn) }

@@ -88,7 +88,7 @@ extension StyleTarget {
     }
 
     /// Hears the control entering `states`, which the listener's naming declares.
-    private func listening(_ states: [ControlState<Self>], _ handler: GatedValueHandler<KeyName>) -> Modified {
+    private func listening(_ states: [ControlState<Self>], _ handler: GatedValueHandler<InternedName>) -> Modified {
         modified { node in
             node.controlStateListeners.append(ControlStateListener(
                 states: states.isEmpty ? nil : Set(states.map { $0.key }), handler: handler))

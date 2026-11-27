@@ -41,7 +41,7 @@ final class ItemsViewTests: XCTestCase {
     }
 
     private func itemIdentities(in list: HostPatch) throws -> [String] {
-        try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:))).sections.flatMap(\.items)
+        try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:))).sections.flatMap(\.items)
     }
 
     /// What a host says it holds in its cells.
@@ -62,7 +62,7 @@ final class ItemsViewTests: XCTestCase {
         }
         .header { Text("Numbers") }.node))
 
-        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertEqual(entries.header, "\u{1E}header")
         XCTAssertEqual(entries.sections.count, 1)
         XCTAssertEqual(entries.sections[0].items.count, 1_000)
@@ -170,7 +170,7 @@ final class ItemsViewTests: XCTestCase {
             .selection(chosen.projectedValue).node))
         let ids = try itemIdentities(in: list)
 
-        XCTAssertEqual(list.props[.selectionMode], SelectionMode.single.propValue)
+        XCTAssertEqual(list.props[.selectionMode], SelectionMode.single.memberValue)
         XCTAssertEqual(list.props[.selectedItems], .strings([ids[5]]))
 
         renders.fire(try XCTUnwrap(list.events?[.selectedItemsChanged]), with: [.strings([ids[7]])])
@@ -188,7 +188,7 @@ final class ItemsViewTests: XCTestCase {
             .selection(chosen.projectedValue).node))
         let ids = try itemIdentities(in: list)
 
-        XCTAssertEqual(list.props[.selectionMode], SelectionMode.multiple.propValue)
+        XCTAssertEqual(list.props[.selectionMode], SelectionMode.multiple.memberValue)
         XCTAssertEqual(list.props[.selectedItems], .strings([ids[2], ids[8]]))
 
         renders.fire(try XCTUnwrap(list.events?[.selectedItemsChanged]), with: [.strings([ids[1], ids[2], ids[8]])])
@@ -261,7 +261,7 @@ final class ItemsViewTests: XCTestCase {
             Section(["Plum"]) { Text($0) }.id("Stone").footer { Text("1 item") },
         ]).node))
 
-        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertEqual(entries.sections.map(\.identity), ["Fruit", "Stone"], "each section by its id")
         XCTAssertEqual(entries.sections.map(\.header), ["\u{1E}Fruit\u{1E}header", nil])
         XCTAssertEqual(entries.sections.map(\.footer), [nil, "\u{1E}Stone\u{1E}footer"])
@@ -277,11 +277,11 @@ final class ItemsViewTests: XCTestCase {
         let shelves = State(wrappedValue: [["Apple", "Pear"], ["Plum"]])
         let renders = Renders()
         let before = try XCTUnwrap(try list(in: renders.render(ShelvesList(shelves: shelves).node))
-            .props[.items].flatMap(ItemsEntries.init(propValue:)))
+            .props[.items].flatMap(ItemsEntries.init(memberValue:)))
 
         shelves.wrappedValue = [["Apple"], ["Pear", "Plum"]]
         let after = try XCTUnwrap(try list(in: renders.revisit(changed: Renderer.shared.pendingChanges))
-            .props[.items].flatMap(ItemsEntries.init(propValue:)))
+            .props[.items].flatMap(ItemsEntries.init(memberValue:)))
 
         XCTAssertEqual(before.sections.map(\.items), [["Apple", "Pear"], ["Plum"]])
         XCTAssertEqual(after.sections.map(\.items), [["Apple"], ["Pear", "Plum"]])
@@ -296,7 +296,7 @@ final class ItemsViewTests: XCTestCase {
             Section(["Quince"]) { Text($0) }.id("Jam"),
         ]).selection(chosen.projectedValue).node))
 
-        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertEqual(entries.sections.map(\.items), [["Quince"], ["Quince\u{1D}1"]])
         XCTAssertTrue(hasComplained("the same item twice, \"Quince\""))
         XCTAssertEqual(list.props[.selectedItems], .strings(["Quince"]), "one row for one item chosen")
@@ -308,11 +308,11 @@ final class ItemsViewTests: XCTestCase {
         let order = State(wrappedValue: [Alike(raw: 1), Alike(raw: 2)])
         let renders = Renders()
         let first = try XCTUnwrap(try list(in: renders.render(AlikeSections(order: order).node))
-            .props[.items].flatMap(ItemsEntries.init(propValue:))).sections.map(\.identity)
+            .props[.items].flatMap(ItemsEntries.init(memberValue:))).sections.map(\.identity)
 
         order.wrappedValue = [Alike(raw: 2), Alike(raw: 1)]
         let second = try XCTUnwrap(try list(in: renders.revisit(changed: Renderer.shared.pendingChanges))
-            .props[.items].flatMap(ItemsEntries.init(propValue:))).sections.map(\.identity)
+            .props[.items].flatMap(ItemsEntries.init(memberValue:))).sections.map(\.identity)
 
         XCTAssertEqual(Set(first).count, 2, "two ids, two names")
         XCTAssertEqual(second, [first[1], first[0]], "each section kept its name as the order changed")
@@ -327,7 +327,7 @@ final class ItemsViewTests: XCTestCase {
             Section(["a"]) { Text($0) }, Section(["b"]) { Text($0) }, Section(["c"]) { Text($0) }.id("1"),
         ]).node))
 
-        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertEqual(entries.sections.map(\.identity), ["0", "1", "1\u{1D}1"])
         XCTAssertFalse(hasComplained("share the id \"1\""))
     }
@@ -337,7 +337,7 @@ final class ItemsViewTests: XCTestCase {
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(["a", "b", "a"]) { Text($0) }.node))
 
-        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertEqual(entries.sections[0].items, ["a", "b", "a\u{1D}1"])
         XCTAssertTrue(hasComplained("the same item twice, \"a\""))
     }
@@ -348,11 +348,11 @@ final class ItemsViewTests: XCTestCase {
         let order = State(wrappedValue: [Alike(raw: 1), Alike(raw: 2)])
         let renders = Renders()
         let first = try XCTUnwrap(try list(in: renders.render(AlikeList(order: order).node))
-            .props[.items].flatMap(ItemsEntries.init(propValue:))).sections[0].items
+            .props[.items].flatMap(ItemsEntries.init(memberValue:))).sections[0].items
 
         order.wrappedValue = [Alike(raw: 2), Alike(raw: 1)]
         let patch = renders.revisit(changed: Renderer.shared.pendingChanges)
-        let second = try XCTUnwrap(try list(in: patch).props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let second = try XCTUnwrap(try list(in: patch).props[.items].flatMap(ItemsEntries.init(memberValue:)))
             .sections[0].items
 
         XCTAssertEqual(Set(first).count, 2, "two values, two identities")
@@ -367,7 +367,7 @@ final class ItemsViewTests: XCTestCase {
             Section(["a"]) { Text($0) }.id("Shelf"), Section(["b"]) { Text($0) }.id("Shelf"),
         ]).node))
 
-        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertEqual(entries.sections.map(\.identity), ["Shelf", "Shelf\u{1D}1"])
         XCTAssertTrue(hasComplained("two sections of an ItemsView share the id \"Shelf\""))
     }
@@ -384,7 +384,7 @@ final class ItemsViewTests: XCTestCase {
             Section([Twin(raw: 5)]) { Text("\($0.raw)") }.id("a\u{0}c"),
         ]).node))
 
-        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         for names in [entries.identities, entries.sections.map(\.identity)] {
             let crossed = names.map { $0.prefix { $0 != "\u{0}" } }
             XCTAssertEqual(Set(crossed).count, names.count, "\(names) are not each their own as C strings")
@@ -399,13 +399,13 @@ final class ItemsViewTests: XCTestCase {
             ItemsView(items) { CounterRow(name: "item \($0)") }.header { CounterRow(name: "header") }.node
         }
         let list = try list(in: renders.render(tree(["x"])))
-        let before = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let before = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         _ = try hold(before.identities, in: renders, list: list)
         renders.fire(try XCTUnwrap(click("header:0", in: renders.renderFromScratch(tree(["x"])))))
         renders.revisit(changed: Renderer.shared.pendingChanges)
 
         let added = try self.list(in: renders.render(tree(["x", "\u{1E}header"]), changed: Renderer.shared.pendingChanges))
-        let after = try XCTUnwrap(added.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let after = try XCTUnwrap(added.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertEqual(after.header, before.header, "the header keeps its name")
         _ = try hold(after.identities, in: renders, list: list)
         let captions = captions(in: renders.renderFromScratch(tree(["x", "\u{1E}header"])))
@@ -419,7 +419,7 @@ final class ItemsViewTests: XCTestCase {
             Section(["a"]) { Text($0) }.id("").header { Text("Section") },
         ]).header { Text("List") }.node))
 
-        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertEqual(entries.header, "\u{1E}header", "the list's own header is named as with no section")
         XCTAssertNotEqual(entries.sections[0].header, entries.header)
     }
@@ -430,7 +430,7 @@ final class ItemsViewTests: XCTestCase {
         let order = State(wrappedValue: [Twin(raw: 1)])
         let renders = Renders()
         let list = try list(in: renders.render(CountingTwins(order: order).node))
-        let before = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let before = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         _ = try hold(before.identities, in: renders, list: list)
         renders.fire(try XCTUnwrap(click("1:0", in: renders.renderFromScratch(CountingTwins(order: order).node))))
         renders.revisit(changed: Renderer.shared.pendingChanges)
@@ -438,7 +438,7 @@ final class ItemsViewTests: XCTestCase {
         order.wrappedValue = [Twin(raw: 2)]
         renders.revisit(changed: Renderer.shared.pendingChanges)
         let changed = try self.list(in: renders.renderFromScratch(CountingTwins(order: order).node))
-        let after = try XCTUnwrap(changed.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let after = try XCTUnwrap(changed.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertNotEqual(after.identities, before.identities, "another value, another name")
         _ = try hold(after.identities, in: renders, list: list)
         XCTAssertEqual(captions(in: renders.renderFromScratch(CountingTwins(order: order).node)), ["2:0"])
@@ -450,7 +450,7 @@ final class ItemsViewTests: XCTestCase {
         let which = State(wrappedValue: Twin(raw: 1))
         let renders = Renders()
         let list = try list(in: renders.render(CountingShelf(which: which).node))
-        let before = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let before = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         _ = try hold(before.identities, in: renders, list: list)
         let first = renders.renderFromScratch(CountingShelf(which: which).node)
         renders.fire(try XCTUnwrap(click("header:0", in: first)))
@@ -460,7 +460,7 @@ final class ItemsViewTests: XCTestCase {
         which.wrappedValue = Twin(raw: 2)
         renders.revisit(changed: Renderer.shared.pendingChanges)
         let changed = try self.list(in: renders.renderFromScratch(CountingShelf(which: which).node))
-        let after = try XCTUnwrap(changed.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let after = try XCTUnwrap(changed.props[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertNotEqual(after.sections[0].identity, before.sections[0].identity, "another section, another name")
         _ = try hold(after.identities, in: renders, list: list)
         XCTAssertEqual(
@@ -526,14 +526,14 @@ final class ItemsViewTests: XCTestCase {
         let entries = ItemsEntries(header: "h", footer: nil, sections: [
             ItemsEntries.Section("0", header: nil, footer: "f", items: ["1", "2"]),
         ])
-        XCTAssertEqual(ItemsEntries(propValue: entries.propValue), entries)
+        XCTAssertEqual(ItemsEntries(memberValue: entries.memberValue), entries)
         XCTAssertEqual(entries.identities, ["h", "1", "2", "f"])
-        XCTAssertNil(ItemsEntries(propValue: .string("nothing like it")))
+        XCTAssertNil(ItemsEntries(memberValue: .string("nothing like it")))
     }
 
     /// A spacing below nought, or not finite, crosses as nought, as a narrowest width does: every host reads it so.
     func testALayoutCrossesItsLengthsAsNoughtAtLeast() {
-        let crossed = { (layout: ItemsLayout) in ItemsLayout(propValue: layout.propValue) }
+        let crossed = { (layout: ItemsLayout) in ItemsLayout(memberValue: layout.memberValue) }
         XCTAssertEqual(crossed(.grid(minimumItemWidth: 100, spacing: -100)), .grid(minimumItemWidth: 100, spacing: 0))
         XCTAssertEqual(crossed(.grid(minimumItemWidth: .nan, spacing: 4)), .grid(minimumItemWidth: 0, spacing: 4))
         XCTAssertEqual(crossed(.list(spacing: .nan)), .list(spacing: 0))
@@ -543,7 +543,7 @@ final class ItemsViewTests: XCTestCase {
     /// Each layout crosses as its kind and numbers, and comes back.
     func testALayoutCrossesAndComesBack() {
         for layout: ItemsLayout in [.list(), .list(spacing: 4), .row(spacing: 8), .grid(minimumItemWidth: 120, spacing: 6)] {
-            XCTAssertEqual(ItemsLayout(propValue: layout.propValue), layout)
+            XCTAssertEqual(ItemsLayout(memberValue: layout.memberValue), layout)
         }
     }
 }

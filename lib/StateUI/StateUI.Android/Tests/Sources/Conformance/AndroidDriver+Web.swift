@@ -12,20 +12,20 @@ import CStateUIAndroid
 /// its web process ended as the platform ends it.
 /// Design: docs/design/platforms/android/conformance.md#what-the-driver-reads
 extension AndroidDriver {
-    static func webHolds(_ property: Prop, _ view: AndroidWebView) throws -> HostValue?? {
+    static func webHolds(_ property: PropertyKey, _ view: AndroidWebView) throws -> MemberValue?? {
         switch property {
         case .userAgent:
             return .some(Java.frame {
                 onWeb(view) { web in
                     Java.callObject(web, getSettings).flatMap { Java.callObject($0, getUserAgentString) }.map { Java.text($0) }
                 } ?? nil
-            }?.propValue)
+            }?.memberValue)
         case WebViewContract.source.token:
             // A document with no address of its own from the `data:` address holding it.
             let address = Java.frame { onWeb(view) { web in Java.callObject(web, getUrl).map { Java.text($0) } } ?? nil }
             guard let address else { return .some(nil) }
             let shown = WebDocument.document(at: address).map { WebViewSource.html($0, baseAddress: nil) } ?? .address(address)
-            return .some(shown.propValue)
+            return .some(shown.memberValue)
         default: return nil
         }
     }

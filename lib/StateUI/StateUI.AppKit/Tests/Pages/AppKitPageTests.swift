@@ -60,7 +60,7 @@ final class AppKitPageTests: XCTestCase {
         var delete = HostPatch(id: .named("delete"), type: .toolbarButton)
         delete.properties = [.text: .string("Delete")]
         var group = HostPatch(id: .named("later"), type: .toolbarGroup)
-        group.properties = [.position: ToolbarPosition.overflow.propValue]
+        group.properties = [.position: ToolbarPosition.overflow.memberValue]
         group.children = .arranged([delete])
         var details = page("details", title: "Details")
         details.children = .arranged(details.children.arrangedForTesting + [group])
@@ -216,7 +216,7 @@ final class AppKitPageTests: XCTestCase {
 
         var stack = navigation([page("home", title: "Home")])
         stack.properties[.barBackground] = Material.gradient(.linearGradient(
-            [GradientStop(.black, 0), GradientStop(.white, 1)], to: Point(x: 1, y: 0))).propValue
+            [GradientStop(.black, 0), GradientStop(.white, 1)], to: Point(x: 1, y: 0))).memberValue
         renderer.applyForTesting(tree(flyout(
             presented: true,
             menu: page("menu", title: "Menu"),
@@ -388,7 +388,7 @@ final class AppKitPageTests: XCTestCase {
 
         var stack = navigation([page("home", title: "Home")])
         stack.properties[.barBackground] = .color(red: 81, green: 43, blue: 212, alpha: 255)
-        let tint = HostValue.color(red: 81, green: 43, blue: 212, alpha: 38)
+        let tint = MemberValue.color(red: 81, green: 43, blue: 212, alpha: 38)
         renderer.applyForTesting(windowTree(flyout(
             presented: true,
             menu: page("menu", title: "Menu"),
@@ -464,7 +464,7 @@ final class AppKitPageTests: XCTestCase {
             let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             var column = HostPatch(id: .named("column"), type: .vStack)
-            column.properties[.ignoresSafeArea] = edges.propValue
+            column.properties[.ignoresSafeArea] = edges.memberValue
             var home = page("home", title: "Home")
             home.children = .arranged([column])
             renderer.applyForTesting(tree(flyout(
@@ -1038,7 +1038,7 @@ final class AppKitPageTests: XCTestCase {
             item.properties = [
                 .text: .string(title),
                 .isEnabled: .bool(enabled),
-                ActionElementContract.role.token: (destructive ? ActionRole.destructive : ActionRole.normal).propValue,
+                ActionElementContract.role.token: (destructive ? ActionRole.destructive : ActionRole.normal).memberValue,
             ]
             if let icon { item.properties[.icon] = .string(icon) }
             return item
@@ -1595,11 +1595,11 @@ private extension AppKitPageTests {
 
     /// One window holding `content`, asked - or, given nil, no longer asked -
     /// to let the desktop show through it.
-    func windowTree(_ content: HostPatch, translucent: Bool?, background: HostValue? = nil) -> HostPatch {
+    func windowTree(_ content: HostPatch, translucent: Bool?, background: MemberValue? = nil) -> HostPatch {
         var window = HostPatch(id: .named("window"), type: .window)
         // A translucent window shows the desktop through a thick blur, the background its tint.
-        let tint = background.flatMap(Color.init(propValue:))
-        let blur = Material.blur(tint.map { Blur.thick.tint($0) } ?? .thick).propValue.resolvingTheme()
+        let tint = background.flatMap(Color.init(memberValue:))
+        let blur = Material.blur(tint.map { Blur.thick.tint($0) } ?? .thick).memberValue.resolvingTheme()
         window.properties[.background] = translucent == true ? blur : (background ?? .nothing)
         window.children = .arranged([content])
 

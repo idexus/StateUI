@@ -10,7 +10,7 @@
 ///
 /// An act's name is its contract's and its own (`Gallery.batteryLevel`), so an
 /// application's act never meets the library's.
-@_spi(Host) public struct Act: Hashable, Sendable, CustomStringConvertible {
+@_spi(Host) public struct ActKey: Hashable, Sendable, CustomStringConvertible {
     /// The act's name - the library's own, or the application's registered
     /// one.
     public var name: String { key.name }
@@ -20,12 +20,12 @@
         key.name.lastIndex(of: ".").map { String(key.name[key.name.index(after: $0)...]) } ?? key.name
     }
 
-    /// The name and the number the key is worked by (`KeyName`).
-    @_spi(Host) public let key: KeyName
+    /// The name and the number the key is worked by (`InternedName`).
+    @_spi(Host) public let key: InternedName
 
     /// An act from its name - what a member's token is made from.
     @_spi(Host) public init(_ name: String) {
-        key = KeyName(name)
+        key = InternedName(name)
     }
 
     /// The name, so an interpolated diagnostic prints it plainly.

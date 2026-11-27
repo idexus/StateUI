@@ -19,7 +19,7 @@ extension AndroidElement {
     }
 
     /// Keeps an arrangement's own parts with the tree: a stack's bar, a tabbed view's row, a split view's sidebar.
-    func arrangePages(changed: Set<Prop>) {
+    func arrangePages(changed: Set<PropertyKey>) {
         switch type {
         case .navigationStack:
             refreshBar()
@@ -57,7 +57,7 @@ extension AndroidElement {
     }
 
     /// What an arrangement declares of the bars under it.
-    static let barValues: Set<Prop> = [.barBackground, .barForegroundColor]
+    static let barValues: Set<PropertyKey> = [.barBackground, .barForegroundColor]
 
     /// Shows on a tabbed view's row its tabs' titles and pictures, and the tab the tree chose.
     private func refreshTabs() {

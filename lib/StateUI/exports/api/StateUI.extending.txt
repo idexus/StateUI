@@ -588,6 +588,9 @@ swift.conformance MarkerKind: StateUI.HostRepresentable
 swift.conformance Material: StateUI.CarriedValue
 swift.conformance Material: StateUI.HostRepresentable
 swift.conformance Material: StateUI.LaneValue
+swift.conformance MemberValue: StateUI.HostRepresentable
+swift.conformance MemberValue: Swift.Equatable
+swift.conformance MemberValue: Swift.Sendable
 swift.conformance Menu: StateUI.Element
 swift.conformance MenuBarContract: StateUI.Contract
 swift.conformance MenuBarContract: StateUI.ElementContract
@@ -788,9 +791,6 @@ swift.conformance ProgressBar: StateUI.VisualElement
 swift.conformance ProgressBar: StateUI.VisualElementProperties
 swift.conformance ProgressBarContract: StateUI.Contract
 swift.conformance ProgressBarContract: StateUI.ElementContract
-swift.conformance PropValue: StateUI.HostRepresentable
-swift.conformance PropValue: Swift.Equatable
-swift.conformance PropValue: Swift.Sendable
 swift.conformance RangeElement: StateUI.PropertyContainer
 swift.conformance RangeElementContract: StateUI.Contract
 swift.conformance Rect: StateUI.CarriedValue
@@ -1436,8 +1436,8 @@ swift.enum CornerRadius: enum CornerRadius
 swift.enum ElementLayer: enum ElementLayer
 swift.enum HostEvents: @MainActor enum HostEvents
 swift.enum LaneKind: enum LaneKind
+swift.enum MemberValue: enum MemberValue
 swift.enum PersistentKind: enum PersistentKind
-swift.enum PropValue: enum PropValue
 swift.enum SelectionMode: enum SelectionMode
 swift.enum WebViewSource: enum WebViewSource
 swift.enum.case CarriedForm.lanes(_:): case lanes([Double])
@@ -1454,23 +1454,23 @@ swift.enum.case LaneKind.choice: case choice
 swift.enum.case LaneKind.color: case color
 swift.enum.case LaneKind.material: case material
 swift.enum.case LaneKind.number: case number
+swift.enum.case MemberValue.bool(_:): case bool(Bool)
+swift.enum.case MemberValue.bytes(_:): case bytes([UInt8])
+swift.enum.case MemberValue.color(red:green:blue:alpha:): case color(red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8)
+swift.enum.case MemberValue.enumeration(_:): case enumeration(Int32)
+swift.enum.case MemberValue.name(_:): case name(String)
+swift.enum.case MemberValue.nothing: case nothing
+swift.enum.case MemberValue.number(_:): case number(Double)
+swift.enum.case MemberValue.numbers(_:): case numbers([Double])
+swift.enum.case MemberValue.string(_:): case string(String)
+swift.enum.case MemberValue.strings(_:): case strings([String])
+swift.enum.case MemberValue.systemColor(_:alpha:): case systemColor(Int32, alpha: UInt8)
+swift.enum.case MemberValue.themed(light:dark:): indirect case themed(light: MemberValue, dark: MemberValue)
+swift.enum.case MemberValue.values(_:): case values([MemberValue])
 swift.enum.case PersistentKind.bool: case bool
 swift.enum.case PersistentKind.integer: case integer
 swift.enum.case PersistentKind.number: case number
 swift.enum.case PersistentKind.string: case string
-swift.enum.case PropValue.bool(_:): case bool(Bool)
-swift.enum.case PropValue.bytes(_:): case bytes([UInt8])
-swift.enum.case PropValue.color(red:green:blue:alpha:): case color(red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8)
-swift.enum.case PropValue.enumeration(_:): case enumeration(Int32)
-swift.enum.case PropValue.name(_:): case name(String)
-swift.enum.case PropValue.nothing: case nothing
-swift.enum.case PropValue.number(_:): case number(Double)
-swift.enum.case PropValue.numbers(_:): case numbers([Double])
-swift.enum.case PropValue.string(_:): case string(String)
-swift.enum.case PropValue.strings(_:): case strings([String])
-swift.enum.case PropValue.systemColor(_:alpha:): case systemColor(Int32, alpha: UInt8)
-swift.enum.case PropValue.themed(light:dark:): indirect case themed(light: PropValue, dark: PropValue)
-swift.enum.case PropValue.values(_:): case values([PropValue])
 swift.enum.case SelectionMode.multiple: case multiple
 swift.enum.case SelectionMode.none: case none
 swift.enum.case SelectionMode.single: case single
@@ -1478,219 +1478,219 @@ swift.enum.case WebViewSource.address(_:): case address(String)
 swift.enum.case WebViewSource.html(_:baseAddress:): case html(String, baseAddress: String?)
 swift.func.op ControlChild.==(_:_:): static func == (lhs: ControlChild<Child>, rhs: ControlChild<Child>) -> Bool
 swift.func.op NodeType.<(_:_:): static func < (lhs: NodeType, rhs: NodeType) -> Bool
-swift.init @SwiftArray.init(propValue:): init?(propValue: PropValue)
+swift.init @SwiftArray.init(memberValue:): init?(memberValue: MemberValue)
 swift.init @SwiftBool.init(carried:): init?(carried: CarriedForm)
-swift.init @SwiftBool.init(persistentValue:): init?(persistentValue: PropValue)
-swift.init @SwiftBool.init(propValue:): init?(propValue: PropValue)
+swift.init @SwiftBool.init(memberValue:): init?(memberValue: MemberValue)
+swift.init @SwiftBool.init(persistentValue:): init?(persistentValue: MemberValue)
 swift.init @SwiftDouble.init(carried:): init?(carried: CarriedForm)
-swift.init @SwiftDouble.init(persistentValue:): init?(persistentValue: PropValue)
-swift.init @SwiftDouble.init(propValue:): init?(propValue: PropValue)
+swift.init @SwiftDouble.init(memberValue:): init?(memberValue: MemberValue)
+swift.init @SwiftDouble.init(persistentValue:): init?(persistentValue: MemberValue)
 swift.init @SwiftInt.init(carried:): init?(carried: CarriedForm)
-swift.init @SwiftInt.init(persistentValue:): init?(persistentValue: PropValue)
-swift.init @SwiftInt.init(propValue:): init?(propValue: PropValue)
-swift.init @SwiftOptional.init(propValue:): init?(propValue: PropValue)
+swift.init @SwiftInt.init(memberValue:): init?(memberValue: MemberValue)
+swift.init @SwiftInt.init(persistentValue:): init?(persistentValue: MemberValue)
+swift.init @SwiftOptional.init(memberValue:): init?(memberValue: MemberValue)
 swift.init @SwiftString.init(carried:): init?(carried: CarriedForm)
-swift.init @SwiftString.init(persistentValue:): init?(persistentValue: PropValue)
-swift.init @SwiftString.init(propValue:): init?(propValue: PropValue)
-swift.init @SwiftUInt8.init(propValue:): init?(propValue: PropValue)
-swift.init AccessibilityAdjustment.init(propValue:): init?(propValue: PropValue)
+swift.init @SwiftString.init(memberValue:): init?(memberValue: MemberValue)
+swift.init @SwiftString.init(persistentValue:): init?(persistentValue: MemberValue)
+swift.init @SwiftUInt8.init(memberValue:): init?(memberValue: MemberValue)
+swift.init AccessibilityAdjustment.init(memberValue:): init?(memberValue: MemberValue)
 swift.init AccessibilityAdjustment.init(rawValue:): init?(rawValue: Int32)
 swift.init AccessibilityHeadingLevel.init(carried:): init?(carried: CarriedForm)
-swift.init AccessibilityHeadingLevel.init(propValue:): init?(propValue: PropValue)
+swift.init AccessibilityHeadingLevel.init(memberValue:): init?(memberValue: MemberValue)
 swift.init AccessibilityHeadingLevel.init(rawValue:): init?(rawValue: Int32)
 swift.init AccessibilityPresence.init(carried:): init?(carried: CarriedForm)
-swift.init AccessibilityPresence.init(propValue:): init?(propValue: PropValue)
+swift.init AccessibilityPresence.init(memberValue:): init?(memberValue: MemberValue)
 swift.init AccessibilityPresence.init(rawValue:): init?(rawValue: Int32)
 swift.init AccessibilityRole.init(carried:): init?(carried: CarriedForm)
-swift.init AccessibilityRole.init(propValue:): init?(propValue: PropValue)
+swift.init AccessibilityRole.init(memberValue:): init?(memberValue: MemberValue)
 swift.init AccessibilityRole.init(rawValue:): init?(rawValue: Int32)
-swift.init ActionRole.init(propValue:): init?(propValue: PropValue)
+swift.init ActionRole.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ActionRole.init(rawValue:): init?(rawValue: Int32)
 swift.init Alignment.init(carried:): init?(carried: CarriedForm)
-swift.init Alignment.init(propValue:): init?(propValue: PropValue)
+swift.init Alignment.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Alignment.init(rawValue:): init?(rawValue: Int32)
-swift.init Area.init(propValue:): init?(propValue: PropValue)
+swift.init Area.init(memberValue:): init?(memberValue: MemberValue)
 swift.init BatteryPowerSource.init(rawValue:): init?(rawValue: Int32)
 swift.init BatteryState.init(rawValue:): init?(rawValue: Int32)
-swift.init Blur.Thickness.init(propValue:): init?(propValue: PropValue)
+swift.init Blur.Thickness.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Blur.Thickness.init(rawValue:): init?(rawValue: Int32)
-swift.init Brush.init(propValue:): init?(propValue: PropValue)
-swift.init ButtonMenuKind.init(propValue:): init?(propValue: PropValue)
+swift.init Brush.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ButtonMenuKind.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ButtonMenuKind.init(rawValue:): init?(rawValue: Int32)
-swift.init ButtonRole.init(propValue:): init?(propValue: PropValue)
+swift.init ButtonRole.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ButtonRole.init(rawValue:): init?(rawValue: Int32)
 swift.init CalendarDate.init(carried:): init?(carried: CarriedForm)
-swift.init CalendarDate.init(propValue:): init?(propValue: PropValue)
+swift.init CalendarDate.init(memberValue:): init?(memberValue: MemberValue)
 swift.init CarriedValue.init(carried:): init?(carried: CarriedForm)
-swift.init ChosenFile.init(propValue:): init?(propValue: PropValue)
+swift.init ChosenFile.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ClockTime.init(carried:): init?(carried: CarriedForm)
-swift.init ClockTime.init(propValue:): init?(propValue: PropValue)
+swift.init ClockTime.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Color.init(carried:): init?(carried: CarriedForm)
-swift.init Color.init(propValue:): init?(propValue: PropValue)
-swift.init ColorScheme.init(propValue:): init?(propValue: PropValue)
+swift.init Color.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ColorScheme.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ColorScheme.init(rawValue:): init?(rawValue: Int32)
 swift.init ConnectionProfile.init(rawValue:): init?(rawValue: Int32)
-swift.init ContainerShape.init(propValue:): init?(propValue: PropValue)
+swift.init ContainerShape.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ContentMode.init(carried:): init?(carried: CarriedForm)
-swift.init ContentMode.init(propValue:): init?(propValue: PropValue)
+swift.init ContentMode.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ContentMode.init(rawValue:): init?(rawValue: Int32)
-swift.init CornerRadius.init(propValue:): init?(propValue: PropValue)
+swift.init CornerRadius.init(memberValue:): init?(memberValue: MemberValue)
 swift.init DateFormat.init(carried:): init?(carried: CarriedForm)
-swift.init DateFormat.init(propValue:): init?(propValue: PropValue)
+swift.init DateFormat.init(memberValue:): init?(memberValue: MemberValue)
 swift.init DateFormat.init(rawValue:): init?(rawValue: Int32)
 swift.init DisplayOrientation.init(rawValue:): init?(rawValue: Int32)
 swift.init DisplayRotation.init(rawValue:): init?(rawValue: Int32)
 swift.init DotShape.init(carried:): init?(carried: CarriedForm)
-swift.init DotShape.init(propValue:): init?(propValue: PropValue)
+swift.init DotShape.init(memberValue:): init?(memberValue: MemberValue)
 swift.init DotShape.init(rawValue:): init?(rawValue: Int32)
-swift.init DrawCommand.init(propValue:): init?(propValue: PropValue)
+swift.init DrawCommand.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Easing.init(rawValue:): init?(rawValue: Int32)
 swift.init ElementAct.init(_:layer:): init(_ name: String, layer: ElementLayer = .provider)
 swift.init ElementEvent.init(_:layer:): init(_ name: String, layer: ElementLayer = .provider)
 swift.init ElementProperty.init(_:layer:travels:cleared:moves:remakes:unsaid:): init(_ name: String, layer: ElementLayer = .provider, travels: Bool = true, cleared: Bool = true, moves: MotionValues = [], remakes: Bool = false, unsaid: Value? = nil)
 swift.init EnergySaverStatus.init(rawValue:): init?(rawValue: Int32)
-swift.init FileType.init(propValue:): init?(propValue: PropValue)
+swift.init FileType.init(memberValue:): init?(memberValue: MemberValue)
 swift.init FillRule.init(carried:): init?(carried: CarriedForm)
-swift.init FillRule.init(propValue:): init?(propValue: PropValue)
+swift.init FillRule.init(memberValue:): init?(memberValue: MemberValue)
 swift.init FillRule.init(rawValue:): init?(rawValue: Int32)
 swift.init FontAttributes.init(carried:): init?(carried: CarriedForm)
-swift.init FontAttributes.init(propValue:): init?(propValue: PropValue)
+swift.init FontAttributes.init(memberValue:): init?(memberValue: MemberValue)
 swift.init FontAttributes.init(rawValue:): init(rawValue: Int32)
 swift.init FontWeight.init(carried:): init?(carried: CarriedForm)
-swift.init FontWeight.init(propValue:): init?(propValue: PropValue)
+swift.init FontWeight.init(memberValue:): init?(memberValue: MemberValue)
 swift.init FontWeight.init(rawValue:): init?(rawValue: Int32)
 swift.init FormFactor.init(rawValue:): init?(rawValue: Int32)
-swift.init GesturePhase.init(propValue:): init?(propValue: PropValue)
+swift.init GesturePhase.init(memberValue:): init?(memberValue: MemberValue)
 swift.init GesturePhase.init(rawValue:): init?(rawValue: Int32)
-swift.init Glass.Clarity.init(propValue:): init?(propValue: PropValue)
+swift.init Glass.Clarity.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Glass.Clarity.init(rawValue:): init?(rawValue: Int32)
-swift.init GridLength.init(propValue:): init?(propValue: PropValue)
-swift.init HostRepresentable.init(propValue:): init?(propValue: PropValue)
-swift.init Icon.init(propValue:): init?(propValue: PropValue)
+swift.init GridLength.init(memberValue:): init?(memberValue: MemberValue)
+swift.init HostRepresentable.init(memberValue:): init?(memberValue: MemberValue)
+swift.init Icon.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Icon.init(rawValue:): init?(rawValue: Int32)
 swift.init IconPosition.init(carried:): init?(carried: CarriedForm)
-swift.init IconPosition.init(propValue:): init?(propValue: PropValue)
+swift.init IconPosition.init(memberValue:): init?(memberValue: MemberValue)
 swift.init IconPosition.init(rawValue:): init?(rawValue: Int32)
-swift.init ImageSource.init(propValue:): init?(propValue: PropValue)
+swift.init ImageSource.init(memberValue:): init?(memberValue: MemberValue)
 swift.init InputPurpose.init(carried:): init?(carried: CarriedForm)
-swift.init InputPurpose.init(propValue:): init?(propValue: PropValue)
+swift.init InputPurpose.init(memberValue:): init?(memberValue: MemberValue)
 swift.init InputPurpose.init(rawValue:): init?(rawValue: Int32)
 swift.init Insets.init(carried:): init?(carried: CarriedForm)
-swift.init Insets.init(propValue:): init?(propValue: PropValue)
+swift.init Insets.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ItemsEntries.Section.init(_:header:footer:items:): init(_ identity: String, header: String? = nil, footer: String? = nil, items: [String])
 swift.init ItemsEntries.init(header:footer:sections:): init(header: String? = nil, footer: String? = nil, sections: [ItemsEntries.Section])
-swift.init ItemsEntries.init(propValue:): init?(propValue: PropValue)
-swift.init ItemsLayout.init(propValue:): init?(propValue: PropValue)
-swift.init Key.init(propValue:): init?(propValue: PropValue)
-swift.init KeyModifiers.init(propValue:): init?(propValue: PropValue)
+swift.init ItemsEntries.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ItemsLayout.init(memberValue:): init?(memberValue: MemberValue)
+swift.init Key.init(memberValue:): init?(memberValue: MemberValue)
+swift.init KeyModifiers.init(memberValue:): init?(memberValue: MemberValue)
 swift.init KeyModifiers.init(rawValue:): init(rawValue: Int32)
 swift.init KeyboardShortcut.init(_:modifiers:): init(_ key: Key, modifiers: KeyModifiers = .primary)
-swift.init KeyboardShortcut.init(propValue:): init?(propValue: PropValue)
-swift.init LayoutBody.init(propValue:): init?(propValue: PropValue)
+swift.init KeyboardShortcut.init(memberValue:): init?(memberValue: MemberValue)
+swift.init LayoutBody.init(memberValue:): init?(memberValue: MemberValue)
 swift.init LayoutDirection.init(carried:): init?(carried: CarriedForm)
-swift.init LayoutDirection.init(propValue:): init?(propValue: PropValue)
+swift.init LayoutDirection.init(memberValue:): init?(memberValue: MemberValue)
 swift.init LayoutDirection.init(rawValue:): init?(rawValue: Int32)
 swift.init LayoutParameters.init(carried:): init?(carried: CarriedForm)
 swift.init LineBreak.init(carried:): init?(carried: CarriedForm)
-swift.init LineBreak.init(propValue:): init?(propValue: PropValue)
+swift.init LineBreak.init(memberValue:): init?(memberValue: MemberValue)
 swift.init LineBreak.init(rawValue:): init?(rawValue: Int32)
 swift.init LineCap.init(carried:): init?(carried: CarriedForm)
-swift.init LineCap.init(propValue:): init?(propValue: PropValue)
+swift.init LineCap.init(memberValue:): init?(memberValue: MemberValue)
 swift.init LineCap.init(rawValue:): init?(rawValue: Int32)
 swift.init LineJoin.init(carried:): init?(carried: CarriedForm)
-swift.init LineJoin.init(propValue:): init?(propValue: PropValue)
+swift.init LineJoin.init(memberValue:): init?(memberValue: MemberValue)
 swift.init LineJoin.init(rawValue:): init?(rawValue: Int32)
-swift.init LocaleTag.init(propValue:): init?(propValue: PropValue)
-swift.init Location.init(propValue:): init?(propValue: PropValue)
+swift.init LocaleTag.init(memberValue:): init?(memberValue: MemberValue)
+swift.init Location.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MapKind.init(carried:): init?(carried: CarriedForm)
-swift.init MapKind.init(propValue:): init?(propValue: PropValue)
+swift.init MapKind.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MapKind.init(rawValue:): init?(rawValue: Int32)
-swift.init MapRegion.init(propValue:): init?(propValue: PropValue)
-swift.init MarkerKind.init(propValue:): init?(propValue: PropValue)
+swift.init MapRegion.init(memberValue:): init?(memberValue: MemberValue)
+swift.init MarkerKind.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MarkerKind.init(rawValue:): init?(rawValue: Int32)
 swift.init Material.init(carried:): init?(carried: CarriedForm)
-swift.init Material.init(propValue:): init?(propValue: PropValue)
+swift.init Material.init(memberValue:): init?(memberValue: MemberValue)
+swift.init MemberValue.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MotionValues.init(rawValue:): init(rawValue: Int)
 swift.init Name.init(_:): init(_ text: String)
-swift.init Name.init(propValue:): init?(propValue: PropValue)
+swift.init Name.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Name.init(stringLiteral:): init(stringLiteral text: String)
 swift.init NetworkAccess.init(rawValue:): init?(rawValue: Int32)
 swift.init Node.init(contract:id:children:): @MainActor init<Declaration>(contract: Declaration.Type, id: String? = nil, children: [Node] = []) where Declaration : ElementContract
 swift.init NodeType.init(_:): init(_ name: String)
 swift.init NodeType.init(stringLiteral:): init(stringLiteral value: String)
-swift.init Orientation.init(propValue:): init?(propValue: PropValue)
+swift.init Orientation.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Orientation.init(rawValue:): init?(rawValue: Int32)
 swift.init PersistentKind.init(rawValue:): init?(rawValue: Int32)
-swift.init PersistentValue.init(persistentValue:): init?(persistentValue: PropValue)
-swift.init PickerPresentation.init(propValue:): init?(propValue: PropValue)
+swift.init PersistentValue.init(persistentValue:): init?(persistentValue: MemberValue)
+swift.init PickerPresentation.init(memberValue:): init?(memberValue: MemberValue)
 swift.init PickerPresentation.init(rawValue:): init?(rawValue: Int32)
 swift.init Point.init(carried:): init?(carried: CarriedForm)
-swift.init Point.init(propValue:): init?(propValue: PropValue)
-swift.init PresentationSample.init(propValue:): init?(propValue: PropValue)
+swift.init Point.init(memberValue:): init?(memberValue: MemberValue)
+swift.init PresentationSample.init(memberValue:): init?(memberValue: MemberValue)
 swift.init PresentationValues.init(rawValue:): init(rawValue: UInt8)
-swift.init PropValue.init(propValue:): init?(propValue: PropValue)
 swift.init Rect.init(carried:): init?(carried: CarriedForm)
-swift.init Rect.init(propValue:): init?(propValue: PropValue)
+swift.init Rect.init(memberValue:): init?(memberValue: MemberValue)
 swift.init SafeAreaEdges.init(carried:): init?(carried: CarriedForm)
-swift.init SafeAreaEdges.init(propValue:): init?(propValue: PropValue)
+swift.init SafeAreaEdges.init(memberValue:): init?(memberValue: MemberValue)
 swift.init SafeAreaEdges.init(rawValue:): init(rawValue: Int32)
-swift.init ScrollAnchor.init(propValue:): init?(propValue: PropValue)
+swift.init ScrollAnchor.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ScrollAnchor.init(rawValue:): init?(rawValue: Int32)
 swift.init ScrollAxes.init(carried:): init?(carried: CarriedForm)
-swift.init ScrollAxes.init(propValue:): init?(propValue: PropValue)
+swift.init ScrollAxes.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ScrollAxes.init(rawValue:): init(rawValue: Int32)
 swift.init ScrollEdge.init(carried:): init?(carried: CarriedForm)
-swift.init ScrollEdge.init(propValue:): init?(propValue: PropValue)
+swift.init ScrollEdge.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ScrollEdge.init(rawValue:): init?(rawValue: Int32)
 swift.init ScrollIndicatorVisibility.init(carried:): init?(carried: CarriedForm)
-swift.init ScrollIndicatorVisibility.init(propValue:): init?(propValue: PropValue)
+swift.init ScrollIndicatorVisibility.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ScrollIndicatorVisibility.init(rawValue:): init?(rawValue: Int32)
-swift.init SelectionMode.init(propValue:): init?(propValue: PropValue)
+swift.init SelectionMode.init(memberValue:): init?(memberValue: MemberValue)
 swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)
 swift.init SessionPhase.init(rawValue:): init?(rawValue: Int32)
 swift.init StateChoice.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(carried:): init?(carried: CarriedForm)
-swift.init SubmitLabel.init(propValue:): init?(propValue: PropValue)
+swift.init SubmitLabel.init(memberValue:): init?(memberValue: MemberValue)
 swift.init SubmitLabel.init(rawValue:): init?(rawValue: Int32)
-swift.init SwipeDirection.init(propValue:): init?(propValue: PropValue)
+swift.init SwipeDirection.init(memberValue:): init?(memberValue: MemberValue)
 swift.init SwipeDirection.init(rawValue:): init?(rawValue: Int32)
-swift.init SwipeDirections.init(propValue:): init?(propValue: PropValue)
+swift.init SwipeDirections.init(memberValue:): init?(memberValue: MemberValue)
 swift.init SwipeDirections.init(rawValue:): init(rawValue: Int32)
 swift.init TextAlignment.init(carried:): init?(carried: CarriedForm)
-swift.init TextAlignment.init(propValue:): init?(propValue: PropValue)
+swift.init TextAlignment.init(memberValue:): init?(memberValue: MemberValue)
 swift.init TextAlignment.init(rawValue:): init?(rawValue: Int32)
 swift.init TextCase.init(carried:): init?(carried: CarriedForm)
-swift.init TextCase.init(propValue:): init?(propValue: PropValue)
+swift.init TextCase.init(memberValue:): init?(memberValue: MemberValue)
 swift.init TextCase.init(rawValue:): init?(rawValue: Int32)
 swift.init TextDecorations.init(carried:): init?(carried: CarriedForm)
-swift.init TextDecorations.init(propValue:): init?(propValue: PropValue)
+swift.init TextDecorations.init(memberValue:): init?(memberValue: MemberValue)
 swift.init TextDecorations.init(rawValue:): init(rawValue: Int32)
 swift.init TextStyle.init(carried:): init?(carried: CarriedForm)
-swift.init TextStyle.init(propValue:): init?(propValue: PropValue)
+swift.init TextStyle.init(memberValue:): init?(memberValue: MemberValue)
 swift.init TextStyle.init(rawValue:): init?(rawValue: Int32)
 swift.init TimeFormat.init(carried:): init?(carried: CarriedForm)
-swift.init TimeFormat.init(propValue:): init?(propValue: PropValue)
+swift.init TimeFormat.init(memberValue:): init?(memberValue: MemberValue)
 swift.init TimeFormat.init(rawValue:): init?(rawValue: Int32)
-swift.init ToolbarEdge.init(propValue:): init?(propValue: PropValue)
+swift.init ToolbarEdge.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ToolbarEdge.init(rawValue:): init?(rawValue: Int32)
-swift.init ToolbarPart.init(propValue:): init?(propValue: PropValue)
+swift.init ToolbarPart.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ToolbarPart.init(rawValue:): init?(rawValue: Int32)
-swift.init ToolbarPosition.init(propValue:): init?(propValue: PropValue)
+swift.init ToolbarPosition.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ToolbarPosition.init(rawValue:): init?(rawValue: Int32)
 swift.init ToolbarStyle.init(carried:): init?(carried: CarriedForm)
-swift.init ToolbarStyle.init(propValue:): init?(propValue: PropValue)
+swift.init ToolbarStyle.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ToolbarStyle.init(rawValue:): init?(rawValue: Int32)
-swift.init Transition.init(propValue:): init?(propValue: PropValue)
-swift.init ViewTransform.init(propValue:): init?(propValue: PropValue)
-swift.init WebNavigationKind.init(propValue:): init?(propValue: PropValue)
+swift.init Transition.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ViewTransform.init(memberValue:): init?(memberValue: MemberValue)
+swift.init WebNavigationKind.init(memberValue:): init?(memberValue: MemberValue)
 swift.init WebNavigationKind.init(rawValue:): init?(rawValue: Int32)
-swift.init WebNavigationResult.init(propValue:): init?(propValue: PropValue)
+swift.init WebNavigationResult.init(memberValue:): init?(memberValue: MemberValue)
 swift.init WebNavigationResult.init(rawValue:): init?(rawValue: Int32)
-swift.init WebViewSource.init(propValue:): init?(propValue: PropValue)
+swift.init WebViewSource.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Weekday.init(rawValue:): init?(rawValue: Int32)
-swift.init WritingDirection.init(propValue:): init?(propValue: PropValue)
+swift.init WritingDirection.init(memberValue:): init?(memberValue: MemberValue)
 swift.init WritingDirection.init(rawValue:): init?(rawValue: Int32)
-swift.method @SwiftArray.value(_:): func value(_ index: Int = 0) -> PropValue?
+swift.method @SwiftArray.value(_:): func value(_ index: Int = 0) -> MemberValue?
 swift.method @SwiftNever.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Never
 swift.method @SwiftNever.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method @SwiftNever.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2280,45 +2280,45 @@ swift.method ZStack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_
 swift.method ZStack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method ZStack.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method ZStack.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.property @SwiftArray.propValue: var propValue: PropValue { get }
+swift.property @SwiftArray.memberValue: var memberValue: MemberValue { get }
 swift.property @SwiftBool.carried: var carried: CarriedForm { get }
-swift.property @SwiftBool.persistentValue: var persistentValue: PropValue { get }
-swift.property @SwiftBool.propValue: var propValue: PropValue { get }
+swift.property @SwiftBool.memberValue: var memberValue: MemberValue { get }
+swift.property @SwiftBool.persistentValue: var persistentValue: MemberValue { get }
 swift.property @SwiftDouble.carried: var carried: CarriedForm { get }
-swift.property @SwiftDouble.persistentValue: var persistentValue: PropValue { get }
-swift.property @SwiftDouble.propValue: var propValue: PropValue { get }
+swift.property @SwiftDouble.memberValue: var memberValue: MemberValue { get }
+swift.property @SwiftDouble.persistentValue: var persistentValue: MemberValue { get }
 swift.property @SwiftInt.carried: var carried: CarriedForm { get }
-swift.property @SwiftInt.persistentValue: var persistentValue: PropValue { get }
-swift.property @SwiftInt.propValue: var propValue: PropValue { get }
+swift.property @SwiftInt.memberValue: var memberValue: MemberValue { get }
+swift.property @SwiftInt.persistentValue: var persistentValue: MemberValue { get }
 swift.property @SwiftNever.node: @MainActor var node: Node { get set }
 swift.property @SwiftNever.nodes: @MainActor var nodes: [Node] { get }
+swift.property @SwiftOptional.memberValue: var memberValue: MemberValue { get }
 swift.property @SwiftOptional.nodes: @MainActor var nodes: [Node] { get }
-swift.property @SwiftOptional.propValue: var propValue: PropValue { get }
 swift.property @SwiftString.carried: var carried: CarriedForm { get }
-swift.property @SwiftString.persistentValue: var persistentValue: PropValue { get }
-swift.property @SwiftString.propValue: var propValue: PropValue { get }
-swift.property @SwiftUInt8.propValue: var propValue: PropValue { get }
-swift.property AccessibilityAdjustment.propValue: var propValue: PropValue { get }
+swift.property @SwiftString.memberValue: var memberValue: MemberValue { get }
+swift.property @SwiftString.persistentValue: var persistentValue: MemberValue { get }
+swift.property @SwiftUInt8.memberValue: var memberValue: MemberValue { get }
+swift.property AccessibilityAdjustment.memberValue: var memberValue: MemberValue { get }
 swift.property AccessibilityHeadingLevel.carried: var carried: CarriedForm { get }
-swift.property AccessibilityHeadingLevel.propValue: var propValue: PropValue { get }
+swift.property AccessibilityHeadingLevel.memberValue: var memberValue: MemberValue { get }
 swift.property AccessibilityPresence.carried: var carried: CarriedForm { get }
-swift.property AccessibilityPresence.propValue: var propValue: PropValue { get }
+swift.property AccessibilityPresence.memberValue: var memberValue: MemberValue { get }
 swift.property AccessibilityRole.carried: var carried: CarriedForm { get }
-swift.property AccessibilityRole.propValue: var propValue: PropValue { get }
-swift.property ActionRole.propValue: var propValue: PropValue { get }
+swift.property AccessibilityRole.memberValue: var memberValue: MemberValue { get }
+swift.property ActionRole.memberValue: var memberValue: MemberValue { get }
 swift.property Alignment.carried: var carried: CarriedForm { get }
-swift.property Alignment.propValue: var propValue: PropValue { get }
+swift.property Alignment.memberValue: var memberValue: MemberValue { get }
 swift.property AnyView.node: @MainActor var node: Node
 swift.property AnyView.nodes: @MainActor var nodes: [Node] { get }
-swift.property Area.propValue: var propValue: PropValue { get }
-swift.property Blur.Thickness.propValue: var propValue: PropValue { get }
-swift.property Brush.propValue: var propValue: PropValue { get }
+swift.property Area.memberValue: var memberValue: MemberValue { get }
+swift.property Blur.Thickness.memberValue: var memberValue: MemberValue { get }
+swift.property Brush.memberValue: var memberValue: MemberValue { get }
 swift.property Button.node: @MainActor var node: Node
 swift.property Button.nodes: @MainActor var nodes: [Node] { get }
-swift.property ButtonMenuKind.propValue: var propValue: PropValue { get }
-swift.property ButtonRole.propValue: var propValue: PropValue { get }
+swift.property ButtonMenuKind.memberValue: var memberValue: MemberValue { get }
+swift.property ButtonRole.memberValue: var memberValue: MemberValue { get }
 swift.property CalendarDate.carried: var carried: CarriedForm { get }
-swift.property CalendarDate.propValue: var propValue: PropValue { get }
+swift.property CalendarDate.memberValue: var memberValue: MemberValue { get }
 swift.property Canvas.node: @MainActor var node: Node
 swift.property Canvas.nodes: @MainActor var nodes: [Node] { get }
 swift.property Capsule.node: @MainActor var node: Node
@@ -2326,22 +2326,22 @@ swift.property Capsule.nodes: @MainActor var nodes: [Node] { get }
 swift.property CarriedValue.carried: var carried: CarriedForm { get }
 swift.property CheckBox.node: @MainActor var node: Node
 swift.property CheckBox.nodes: @MainActor var nodes: [Node] { get }
-swift.property ChosenFile.propValue: var propValue: PropValue { get }
+swift.property ChosenFile.memberValue: var memberValue: MemberValue { get }
 swift.property ClockTime.carried: var carried: CarriedForm { get }
-swift.property ClockTime.propValue: var propValue: PropValue { get }
+swift.property ClockTime.memberValue: var memberValue: MemberValue { get }
 swift.property Color.carried: var carried: CarriedForm { get }
-swift.property Color.propValue: var propValue: PropValue { get }
+swift.property Color.memberValue: var memberValue: MemberValue { get }
 swift.property ColorPicker.node: @MainActor var node: Node
 swift.property ColorPicker.nodes: @MainActor var nodes: [Node] { get }
-swift.property ColorScheme.propValue: var propValue: PropValue { get }
-swift.property ContainerShape.propValue: var propValue: PropValue { get }
+swift.property ColorScheme.memberValue: var memberValue: MemberValue { get }
+swift.property ContainerShape.memberValue: var memberValue: MemberValue { get }
 swift.property ContentMode.carried: var carried: CarriedForm { get }
-swift.property ContentMode.propValue: var propValue: PropValue { get }
+swift.property ContentMode.memberValue: var memberValue: MemberValue { get }
 swift.property ContractMember.name: var name: String { get }
 swift.property ControlChild.reports: @MainActor var reports: ControlReports<Child> { get }
-swift.property CornerRadius.propValue: var propValue: PropValue { get }
+swift.property CornerRadius.memberValue: var memberValue: MemberValue { get }
 swift.property DateFormat.carried: var carried: CarriedForm { get }
-swift.property DateFormat.propValue: var propValue: PropValue { get }
+swift.property DateFormat.memberValue: var memberValue: MemberValue { get }
 swift.property DatePicker.node: @MainActor var node: Node
 swift.property DatePicker.nodes: @MainActor var nodes: [Node] { get }
 swift.property DebugInspector.node: @MainActor var node: Node { get set }
@@ -2349,8 +2349,8 @@ swift.property DebugInspector.nodes: @MainActor var nodes: [Node] { get }
 swift.property DebugInspectorButton.node: @MainActor var node: Node { get set }
 swift.property DebugInspectorButton.nodes: @MainActor var nodes: [Node] { get }
 swift.property DotShape.carried: var carried: CarriedForm { get }
-swift.property DotShape.propValue: var propValue: PropValue { get }
-swift.property DrawCommand.propValue: var propValue: PropValue { get }
+swift.property DotShape.memberValue: var memberValue: MemberValue { get }
+swift.property DrawCommand.memberValue: var memberValue: MemberValue { get }
 swift.property Either.node: @MainActor var node: Node { get set }
 swift.property Either.nodes: @MainActor var nodes: [Node] { get }
 swift.property Element.node: @MainActor var node: Node { get }
@@ -2360,41 +2360,41 @@ swift.property ElementProgram.name: let name: String
 swift.property ElementProperty.name: let name: String
 swift.property Ellipse.node: @MainActor var node: Node
 swift.property Ellipse.nodes: @MainActor var nodes: [Node] { get }
-swift.property FileType.propValue: var propValue: PropValue { get }
+swift.property FileType.memberValue: var memberValue: MemberValue { get }
 swift.property Fill.node: @MainActor var node: Node
 swift.property Fill.nodes: @MainActor var nodes: [Node] { get }
 swift.property FillRule.carried: var carried: CarriedForm { get }
-swift.property FillRule.propValue: var propValue: PropValue { get }
+swift.property FillRule.memberValue: var memberValue: MemberValue { get }
 swift.property FontAttributes.carried: var carried: CarriedForm { get }
-swift.property FontAttributes.propValue: var propValue: PropValue { get }
+swift.property FontAttributes.memberValue: var memberValue: MemberValue { get }
 swift.property FontAttributes.rawValue: let rawValue: Int32
 swift.property FontWeight.carried: var carried: CarriedForm { get }
-swift.property FontWeight.propValue: var propValue: PropValue { get }
+swift.property FontWeight.memberValue: var memberValue: MemberValue { get }
 swift.property ForEach.nodes: @MainActor let nodes: [Node]
 swift.property GalleryView.node: @MainActor var node: Node { get set }
 swift.property GalleryView.nodes: @MainActor var nodes: [Node] { get }
 swift.property GeometryReader.node: @MainActor var node: Node { get set }
 swift.property GeometryReader.nodes: @MainActor var nodes: [Node] { get }
-swift.property GesturePhase.propValue: var propValue: PropValue { get }
-swift.property Glass.Clarity.propValue: var propValue: PropValue { get }
+swift.property GesturePhase.memberValue: var memberValue: MemberValue { get }
+swift.property Glass.Clarity.memberValue: var memberValue: MemberValue { get }
 swift.property Grid.node: @MainActor var node: Node
 swift.property Grid.nodes: @MainActor var nodes: [Node] { get }
-swift.property GridLength.propValue: var propValue: PropValue { get }
+swift.property GridLength.memberValue: var memberValue: MemberValue { get }
 swift.property Group.node: @MainActor var node: Node { get set }
 swift.property Group.nodes: @MainActor var nodes: [Node] { get }
 swift.property HStack.node: @MainActor var node: Node
 swift.property HStack.nodes: @MainActor var nodes: [Node] { get }
-swift.property HostRepresentable.propValue: var propValue: PropValue { get }
-swift.property Icon.propValue: var propValue: PropValue { get }
+swift.property HostRepresentable.memberValue: var memberValue: MemberValue { get }
+swift.property Icon.memberValue: var memberValue: MemberValue { get }
 swift.property IconPosition.carried: var carried: CarriedForm { get }
-swift.property IconPosition.propValue: var propValue: PropValue { get }
+swift.property IconPosition.memberValue: var memberValue: MemberValue { get }
 swift.property Image.node: @MainActor var node: Node
 swift.property Image.nodes: @MainActor var nodes: [Node] { get }
-swift.property ImageSource.propValue: var propValue: PropValue { get }
+swift.property ImageSource.memberValue: var memberValue: MemberValue { get }
 swift.property InputPurpose.carried: var carried: CarriedForm { get }
-swift.property InputPurpose.propValue: var propValue: PropValue { get }
+swift.property InputPurpose.memberValue: var memberValue: MemberValue { get }
 swift.property Insets.carried: var carried: CarriedForm { get }
-swift.property Insets.propValue: var propValue: PropValue { get }
+swift.property Insets.memberValue: var memberValue: MemberValue { get }
 swift.property ItemsEntries.Section.footer: let footer: String?
 swift.property ItemsEntries.Section.header: let header: String?
 swift.property ItemsEntries.Section.identity: let identity: String
@@ -2403,43 +2403,55 @@ swift.property ItemsEntries.footer: let footer: String?
 swift.property ItemsEntries.header: let header: String?
 swift.property ItemsEntries.identities: var identities: [String] { get }
 swift.property ItemsEntries.isEmpty: var isEmpty: Bool { get }
-swift.property ItemsEntries.propValue: var propValue: PropValue { get }
+swift.property ItemsEntries.memberValue: var memberValue: MemberValue { get }
 swift.property ItemsEntries.sections: let sections: [ItemsEntries.Section]
-swift.property ItemsLayout.propValue: var propValue: PropValue { get }
+swift.property ItemsLayout.memberValue: var memberValue: MemberValue { get }
 swift.property ItemsView.node: @MainActor var node: Node { get set }
 swift.property ItemsView.nodes: @MainActor var nodes: [Node] { get }
-swift.property Key.propValue: var propValue: PropValue { get }
-swift.property KeyModifiers.propValue: var propValue: PropValue { get }
+swift.property Key.memberValue: var memberValue: MemberValue { get }
+swift.property KeyModifiers.memberValue: var memberValue: MemberValue { get }
 swift.property KeyModifiers.rawValue: let rawValue: Int32
 swift.property KeyboardShortcut.description: var description: String { get }
 swift.property KeyboardShortcut.key: let key: Key
+swift.property KeyboardShortcut.memberValue: var memberValue: MemberValue { get }
 swift.property KeyboardShortcut.modifiers: let modifiers: KeyModifiers
-swift.property KeyboardShortcut.propValue: var propValue: PropValue { get }
-swift.property LayoutBody.propValue: var propValue: PropValue { get }
+swift.property LayoutBody.memberValue: var memberValue: MemberValue { get }
 swift.property LayoutDirection.carried: var carried: CarriedForm { get }
-swift.property LayoutDirection.propValue: var propValue: PropValue { get }
+swift.property LayoutDirection.memberValue: var memberValue: MemberValue { get }
 swift.property LayoutParameters.carried: var carried: CarriedForm { get }
 swift.property Line.node: @MainActor var node: Node
 swift.property Line.nodes: @MainActor var nodes: [Node] { get }
 swift.property LineBreak.carried: var carried: CarriedForm { get }
-swift.property LineBreak.propValue: var propValue: PropValue { get }
+swift.property LineBreak.memberValue: var memberValue: MemberValue { get }
 swift.property LineCap.carried: var carried: CarriedForm { get }
-swift.property LineCap.propValue: var propValue: PropValue { get }
+swift.property LineCap.memberValue: var memberValue: MemberValue { get }
 swift.property LineJoin.carried: var carried: CarriedForm { get }
-swift.property LineJoin.propValue: var propValue: PropValue { get }
+swift.property LineJoin.memberValue: var memberValue: MemberValue { get }
 swift.property Link.node: @MainActor var node: Node
 swift.property Link.nodes: @MainActor var nodes: [Node] { get }
-swift.property LocaleTag.propValue: var propValue: PropValue { get }
-swift.property Location.propValue: var propValue: PropValue { get }
+swift.property LocaleTag.memberValue: var memberValue: MemberValue { get }
+swift.property Location.memberValue: var memberValue: MemberValue { get }
 swift.property Map.node: @MainActor var node: Node
 swift.property Map.nodes: @MainActor var nodes: [Node] { get }
 swift.property MapKind.carried: var carried: CarriedForm { get }
-swift.property MapKind.propValue: var propValue: PropValue { get }
-swift.property MapRegion.propValue: var propValue: PropValue { get }
+swift.property MapKind.memberValue: var memberValue: MemberValue { get }
+swift.property MapRegion.memberValue: var memberValue: MemberValue { get }
 swift.property Marker.node: @MainActor var node: Node
-swift.property MarkerKind.propValue: var propValue: PropValue { get }
+swift.property MarkerKind.memberValue: var memberValue: MemberValue { get }
 swift.property Material.carried: var carried: CarriedForm { get }
-swift.property Material.propValue: var propValue: PropValue { get }
+swift.property Material.memberValue: var memberValue: MemberValue { get }
+swift.property MemberValue.bool: var bool: Bool? { get }
+swift.property MemberValue.bytes: var bytes: [UInt8]? { get }
+swift.property MemberValue.color: var color: (red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8)? { get }
+swift.property MemberValue.enumeration: var enumeration: Int32? { get }
+swift.property MemberValue.int: var int: Int? { get }
+swift.property MemberValue.memberValue: var memberValue: MemberValue { get }
+swift.property MemberValue.name: var name: String? { get }
+swift.property MemberValue.number: var number: Double? { get }
+swift.property MemberValue.numbers: var numbers: [Double]? { get }
+swift.property MemberValue.string: var string: String? { get }
+swift.property MemberValue.strings: var strings: [String]? { get }
+swift.property MemberValue.values: var values: [MemberValue]? { get }
 swift.property Menu.node: @MainActor var node: Node
 swift.property MenuItem.node: @MainActor var node: Node
 swift.property MenuSeparator.node: @MainActor var node: Node
@@ -2450,7 +2462,7 @@ swift.property MotionLayout.node: @MainActor var node: Node { get set }
 swift.property MotionLayout.nodes: @MainActor var nodes: [Node] { get }
 swift.property MotionValues.rawValue: let rawValue: Int
 swift.property Name.description: var description: String { get }
-swift.property Name.propValue: var propValue: PropValue { get }
+swift.property Name.memberValue: var memberValue: MemberValue { get }
 swift.property Name.text: let text: String
 swift.property NavigationStack.node: @MainActor var node: Node
 swift.property NavigationStack.nodes: @MainActor var nodes: [Node] { get }
@@ -2460,58 +2472,46 @@ swift.property Node.node: @MainActor var node: Node { get }
 swift.property Node.type: @MainActor var type: NodeType { get }
 swift.property NodeType.description: var description: String { get }
 swift.property NodeType.name: var name: String { get }
-swift.property Orientation.propValue: var propValue: PropValue { get }
+swift.property Orientation.memberValue: var memberValue: MemberValue { get }
 swift.property Path.node: @MainActor var node: Node
 swift.property Path.nodes: @MainActor var nodes: [Node] { get }
-swift.property PersistentValue.persistentValue: var persistentValue: PropValue { get }
+swift.property PersistentValue.persistentValue: var persistentValue: MemberValue { get }
 swift.property Picker.node: @MainActor var node: Node
 swift.property Picker.nodes: @MainActor var nodes: [Node] { get }
-swift.property PickerPresentation.propValue: var propValue: PropValue { get }
+swift.property PickerPresentation.memberValue: var memberValue: MemberValue { get }
 swift.property Point.carried: var carried: CarriedForm { get }
-swift.property Point.propValue: var propValue: PropValue { get }
+swift.property Point.memberValue: var memberValue: MemberValue { get }
 swift.property Polygon.node: @MainActor var node: Node
 swift.property Polygon.nodes: @MainActor var nodes: [Node] { get }
 swift.property Polyline.node: @MainActor var node: Node
 swift.property Polyline.nodes: @MainActor var nodes: [Node] { get }
 swift.property PositionDots.node: @MainActor var node: Node { get set }
 swift.property PositionDots.nodes: @MainActor var nodes: [Node] { get }
-swift.property PresentationSample.propValue: var propValue: PropValue { get }
+swift.property PresentationSample.memberValue: var memberValue: MemberValue { get }
 swift.property PresentationValues.rawValue: let rawValue: UInt8
 swift.property ProgressBar.node: @MainActor var node: Node
 swift.property ProgressBar.nodes: @MainActor var nodes: [Node] { get }
-swift.property PropValue.bool: var bool: Bool? { get }
-swift.property PropValue.bytes: var bytes: [UInt8]? { get }
-swift.property PropValue.color: var color: (red: UInt8, green: UInt8, blue: UInt8, alpha: UInt8)? { get }
-swift.property PropValue.enumeration: var enumeration: Int32? { get }
-swift.property PropValue.int: var int: Int? { get }
-swift.property PropValue.name: var name: String? { get }
-swift.property PropValue.number: var number: Double? { get }
-swift.property PropValue.numbers: var numbers: [Double]? { get }
-swift.property PropValue.propValue: var propValue: PropValue { get }
-swift.property PropValue.string: var string: String? { get }
-swift.property PropValue.strings: var strings: [String]? { get }
-swift.property PropValue.values: var values: [PropValue]? { get }
 swift.property PropertyContainer.node: @MainActor var node: Node { get set }
 swift.property Rect.carried: var carried: CarriedForm { get }
-swift.property Rect.propValue: var propValue: PropValue { get }
+swift.property Rect.memberValue: var memberValue: MemberValue { get }
 swift.property Rectangle.node: @MainActor var node: Node
 swift.property Rectangle.nodes: @MainActor var nodes: [Node] { get }
 swift.property SafeAreaEdges.carried: var carried: CarriedForm { get }
-swift.property SafeAreaEdges.propValue: var propValue: PropValue { get }
+swift.property SafeAreaEdges.memberValue: var memberValue: MemberValue { get }
 swift.property SafeAreaEdges.rawValue: let rawValue: Int32
-swift.property ScrollAnchor.propValue: var propValue: PropValue { get }
+swift.property ScrollAnchor.memberValue: var memberValue: MemberValue { get }
 swift.property ScrollAxes.carried: var carried: CarriedForm { get }
-swift.property ScrollAxes.propValue: var propValue: PropValue { get }
+swift.property ScrollAxes.memberValue: var memberValue: MemberValue { get }
 swift.property ScrollAxes.rawValue: let rawValue: Int32
 swift.property ScrollEdge.carried: var carried: CarriedForm { get }
-swift.property ScrollEdge.propValue: var propValue: PropValue { get }
+swift.property ScrollEdge.memberValue: var memberValue: MemberValue { get }
 swift.property ScrollIndicatorVisibility.carried: var carried: CarriedForm { get }
-swift.property ScrollIndicatorVisibility.propValue: var propValue: PropValue { get }
+swift.property ScrollIndicatorVisibility.memberValue: var memberValue: MemberValue { get }
 swift.property ScrollView.node: @MainActor var node: Node
 swift.property ScrollView.nodes: @MainActor var nodes: [Node] { get }
 swift.property SearchField.node: @MainActor var node: Node
 swift.property SearchField.nodes: @MainActor var nodes: [Node] { get }
-swift.property SelectionMode.propValue: var propValue: PropValue { get }
+swift.property SelectionMode.memberValue: var memberValue: MemberValue { get }
 swift.property Separator.node: @MainActor var node: Node
 swift.property Separator.nodes: @MainActor var nodes: [Node] { get }
 swift.property Slider.node: @MainActor var node: Node
@@ -2528,9 +2528,9 @@ swift.property Stepper.node: @MainActor var node: Node
 swift.property Stepper.nodes: @MainActor var nodes: [Node] { get }
 swift.property Styling.node: @MainActor var node: Node
 swift.property SubmitLabel.carried: var carried: CarriedForm { get }
-swift.property SubmitLabel.propValue: var propValue: PropValue { get }
-swift.property SwipeDirection.propValue: var propValue: PropValue { get }
-swift.property SwipeDirections.propValue: var propValue: PropValue { get }
+swift.property SubmitLabel.memberValue: var memberValue: MemberValue { get }
+swift.property SwipeDirection.memberValue: var memberValue: MemberValue { get }
+swift.property SwipeDirections.memberValue: var memberValue: MemberValue { get }
 swift.property SwipeDirections.rawValue: let rawValue: Int32
 swift.property Switch.node: @MainActor var node: Node
 swift.property Switch.nodes: @MainActor var nodes: [Node] { get }
@@ -2539,11 +2539,11 @@ swift.property TabView.nodes: @MainActor var nodes: [Node] { get }
 swift.property Text.node: @MainActor var node: Node
 swift.property Text.nodes: @MainActor var nodes: [Node] { get }
 swift.property TextAlignment.carried: var carried: CarriedForm { get }
-swift.property TextAlignment.propValue: var propValue: PropValue { get }
+swift.property TextAlignment.memberValue: var memberValue: MemberValue { get }
 swift.property TextCase.carried: var carried: CarriedForm { get }
-swift.property TextCase.propValue: var propValue: PropValue { get }
+swift.property TextCase.memberValue: var memberValue: MemberValue { get }
 swift.property TextDecorations.carried: var carried: CarriedForm { get }
-swift.property TextDecorations.propValue: var propValue: PropValue { get }
+swift.property TextDecorations.memberValue: var memberValue: MemberValue { get }
 swift.property TextDecorations.rawValue: let rawValue: Int32
 swift.property TextEditor.node: @MainActor var node: Node
 swift.property TextEditor.nodes: @MainActor var nodes: [Node] { get }
@@ -2551,33 +2551,33 @@ swift.property TextField.node: @MainActor var node: Node
 swift.property TextField.nodes: @MainActor var nodes: [Node] { get }
 swift.property TextSpan.node: @MainActor var node: Node
 swift.property TextStyle.carried: var carried: CarriedForm { get }
-swift.property TextStyle.propValue: var propValue: PropValue { get }
+swift.property TextStyle.memberValue: var memberValue: MemberValue { get }
 swift.property TimeFormat.carried: var carried: CarriedForm { get }
-swift.property TimeFormat.propValue: var propValue: PropValue { get }
+swift.property TimeFormat.memberValue: var memberValue: MemberValue { get }
 swift.property TimePicker.node: @MainActor var node: Node
 swift.property TimePicker.nodes: @MainActor var nodes: [Node] { get }
 swift.property ToolbarButton.node: @MainActor var node: Node
-swift.property ToolbarEdge.propValue: var propValue: PropValue { get }
+swift.property ToolbarEdge.memberValue: var memberValue: MemberValue { get }
 swift.property ToolbarGroup.node: @MainActor var node: Node
 swift.property ToolbarLabel.node: @MainActor var node: Node
-swift.property ToolbarPart.propValue: var propValue: PropValue { get }
-swift.property ToolbarPosition.propValue: var propValue: PropValue { get }
+swift.property ToolbarPart.memberValue: var memberValue: MemberValue { get }
+swift.property ToolbarPosition.memberValue: var memberValue: MemberValue { get }
 swift.property ToolbarStyle.carried: var carried: CarriedForm { get }
-swift.property ToolbarStyle.propValue: var propValue: PropValue { get }
+swift.property ToolbarStyle.memberValue: var memberValue: MemberValue { get }
 swift.property ToolbarToggle.node: @MainActor var node: Node
-swift.property Transition.propValue: var propValue: PropValue { get }
+swift.property Transition.memberValue: var memberValue: MemberValue { get }
 swift.property VStack.node: @MainActor var node: Node
 swift.property VStack.nodes: @MainActor var nodes: [Node] { get }
 swift.property View.node: @MainActor var node: Node { get set }
 swift.property View.nodes: @MainActor var nodes: [Node] { get }
-swift.property ViewTransform.propValue: var propValue: PropValue { get }
+swift.property ViewTransform.memberValue: var memberValue: MemberValue { get }
 swift.property Views.nodes: @MainActor var nodes: [Node] { get }
-swift.property WebNavigationKind.propValue: var propValue: PropValue { get }
-swift.property WebNavigationResult.propValue: var propValue: PropValue { get }
+swift.property WebNavigationKind.memberValue: var memberValue: MemberValue { get }
+swift.property WebNavigationResult.memberValue: var memberValue: MemberValue { get }
 swift.property WebView.node: @MainActor var node: Node
 swift.property WebView.nodes: @MainActor var nodes: [Node] { get }
-swift.property WebViewSource.propValue: var propValue: PropValue { get }
-swift.property WritingDirection.propValue: var propValue: PropValue { get }
+swift.property WebViewSource.memberValue: var memberValue: MemberValue { get }
+swift.property WritingDirection.memberValue: var memberValue: MemberValue { get }
 swift.property ZStack.node: @MainActor var node: Node
 swift.property ZStack.nodes: @MainActor var nodes: [Node] { get }
 swift.protocol ActionElement: @MainActor protocol ActionElement : AutomationElement, ClickElement
@@ -2666,209 +2666,209 @@ swift.struct Node: @MainActor struct Node
 swift.struct NodeType: struct NodeType
 swift.struct StatePassage: struct StatePassage<Value>
 swift.subscript ControlValues.subscript(_:): @MainActor subscript<Owner, Value>(member: ElementProperty<Owner, Value>) -> Value? where Owner : WornContract, Value : HostRepresentable { get }
-swift.type.method @SwiftArray.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method @SwiftArray.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method @SwiftBool.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method @SwiftBool.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method @SwiftDouble.list(from:): static func list(from value: PropValue) -> [Double]?
-swift.type.method @SwiftDouble.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method @SwiftDouble.propValue(of:): static func propValue(of list: [Double]) -> PropValue
-swift.type.method @SwiftDouble.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method @SwiftArray.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method @SwiftArray.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method @SwiftBool.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method @SwiftBool.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method @SwiftDouble.list(from:): static func list(from value: MemberValue) -> [Double]?
+swift.type.method @SwiftDouble.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method @SwiftDouble.memberValue(of:): static func memberValue(of list: [Double]) -> MemberValue
+swift.type.method @SwiftDouble.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method @SwiftDouble.velocity(lanes:): static func velocity(lanes: [Double]) -> Double
 swift.type.method @SwiftDouble.velocityLanes(_:): static func velocityLanes(_ velocity: Double) -> [Double]
-swift.type.method @SwiftInt.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method @SwiftInt.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method @SwiftOptional.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method @SwiftOptional.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method @SwiftString.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method @SwiftString.list(from:): static func list(from value: PropValue) -> [String]?
-swift.type.method @SwiftString.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method @SwiftString.propValue(of:): static func propValue(of list: [String]) -> PropValue
-swift.type.method @SwiftUInt8.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method @SwiftUInt8.list(from:): static func list(from value: PropValue) -> [UInt8]?
-swift.type.method @SwiftUInt8.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method @SwiftUInt8.propValue(of:): static func propValue(of list: [UInt8]) -> PropValue
-swift.type.method AccessibilityAdjustment.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method AccessibilityAdjustment.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method AccessibilityHeadingLevel.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method AccessibilityHeadingLevel.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method AccessibilityPresence.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method AccessibilityPresence.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method AccessibilityRole.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method AccessibilityRole.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ActionRole.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ActionRole.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Alignment.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Alignment.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Area.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Area.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Blur.Thickness.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Blur.Thickness.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Brush.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Brush.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ButtonMenuKind.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ButtonMenuKind.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ButtonRole.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ButtonRole.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method CalendarDate.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method CalendarDate.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method @SwiftInt.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method @SwiftInt.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method @SwiftOptional.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method @SwiftOptional.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method @SwiftString.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method @SwiftString.list(from:): static func list(from value: MemberValue) -> [String]?
+swift.type.method @SwiftString.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method @SwiftString.memberValue(of:): static func memberValue(of list: [String]) -> MemberValue
+swift.type.method @SwiftUInt8.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method @SwiftUInt8.list(from:): static func list(from value: MemberValue) -> [UInt8]?
+swift.type.method @SwiftUInt8.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method @SwiftUInt8.memberValue(of:): static func memberValue(of list: [UInt8]) -> MemberValue
+swift.type.method AccessibilityAdjustment.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method AccessibilityAdjustment.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method AccessibilityHeadingLevel.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method AccessibilityHeadingLevel.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method AccessibilityPresence.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method AccessibilityPresence.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method AccessibilityRole.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method AccessibilityRole.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ActionRole.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ActionRole.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Alignment.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Alignment.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Area.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Area.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Blur.Thickness.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Blur.Thickness.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Brush.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Brush.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ButtonMenuKind.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ButtonMenuKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ButtonRole.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ButtonRole.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method CalendarDate.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method CalendarDate.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ChannelValue.velocity(lanes:): static func velocity(lanes: [Double]) -> Self.Velocity
 swift.type.method ChannelValue.velocity(lanes:): static func velocity(lanes: [Double]) -> [Double]
 swift.type.method ChannelValue.velocityLanes(_:): static func velocityLanes(_ velocity: Self.Velocity) -> [Double]
 swift.type.method ChannelValue.velocityLanes(_:): static func velocityLanes(_ velocity: [Double]) -> [Double]
-swift.type.method ChosenFile.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ChosenFile.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ClockTime.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ClockTime.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Color.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Color.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method ChosenFile.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ChosenFile.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ClockTime.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ClockTime.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Color.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Color.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Color.velocity(lanes:): static func velocity(lanes: [Double]) -> [Double]
 swift.type.method Color.velocityLanes(_:): static func velocityLanes(_ velocity: [Double]) -> [Double]
-swift.type.method ColorScheme.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ColorScheme.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ContainerShape.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ContainerShape.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ContentMode.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ContentMode.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method CornerRadius.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method CornerRadius.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method DateFormat.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method DateFormat.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method DotShape.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method DotShape.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method DrawCommand.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method DrawCommand.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method FileType.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method FileType.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method FillRule.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method FillRule.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method FontAttributes.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method FontAttributes.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method FontWeight.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method FontWeight.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method GesturePhase.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method GesturePhase.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Glass.Clarity.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Glass.Clarity.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method GridLength.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method GridLength.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method ColorScheme.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ColorScheme.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ContainerShape.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ContainerShape.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ContentMode.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ContentMode.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method CornerRadius.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method CornerRadius.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method DateFormat.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method DateFormat.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method DotShape.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method DotShape.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method DrawCommand.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method DrawCommand.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method FileType.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method FileType.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method FillRule.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method FillRule.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method FontAttributes.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method FontAttributes.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method FontWeight.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method FontWeight.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method GesturePhase.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method GesturePhase.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Glass.Clarity.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Glass.Clarity.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method GridLength.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method GridLength.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method HostEvents.on(_:_:): @MainActor static func on<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> HostEventSubscription where Owner : ApplicationTier, repeat each Value : HostRepresentable
 swift.type.method HostEvents.on(_:gate:_:): @MainActor static func on<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> HostEventSubscription where Owner : ApplicationTier, repeat each Value : HostRepresentable
 swift.type.method HostEvents.on(_:policy:_:): @MainActor static func on<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> HostEventSubscription where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.type.method HostRepresentable.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method HostRepresentable.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Icon.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Icon.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method IconPosition.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method IconPosition.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ImageSource.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ImageSource.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method InputPurpose.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method InputPurpose.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Insets.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Insets.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method HostRepresentable.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method HostRepresentable.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Icon.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Icon.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method IconPosition.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method IconPosition.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ImageSource.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ImageSource.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method InputPurpose.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method InputPurpose.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Insets.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Insets.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Insets.velocity(lanes:): static func velocity(lanes: [Double]) -> Insets
 swift.type.method Insets.velocityLanes(_:): static func velocityLanes(_ velocity: Insets) -> [Double]
-swift.type.method ItemsEntries.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ItemsEntries.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ItemsLayout.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ItemsLayout.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Key.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Key.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method KeyModifiers.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method KeyModifiers.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method KeyboardShortcut.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method KeyboardShortcut.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method LayoutBody.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method LayoutBody.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method LayoutDirection.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method LayoutDirection.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method LineBreak.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method LineBreak.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method LineCap.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method LineCap.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method LineJoin.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method LineJoin.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method LocaleTag.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method LocaleTag.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Location.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Location.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method MapKind.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method MapKind.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method MapRegion.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method MapRegion.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method MarkerKind.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method MarkerKind.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Material.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Material.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Name.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Name.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Orientation.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Orientation.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method PickerPresentation.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method PickerPresentation.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Point.list(from:): static func list(from value: PropValue) -> [Point]?
-swift.type.method Point.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Point.propValue(of:): static func propValue(of list: [Point]) -> PropValue
-swift.type.method Point.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method ItemsEntries.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ItemsEntries.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ItemsLayout.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ItemsLayout.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Key.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Key.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method KeyModifiers.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method KeyModifiers.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method KeyboardShortcut.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method KeyboardShortcut.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method LayoutBody.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method LayoutBody.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method LayoutDirection.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method LayoutDirection.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method LineBreak.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method LineBreak.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method LineCap.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method LineCap.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method LineJoin.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method LineJoin.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method LocaleTag.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method LocaleTag.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Location.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Location.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method MapKind.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method MapKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method MapRegion.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method MapRegion.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method MarkerKind.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method MarkerKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Material.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Material.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method MemberValue.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method MemberValue.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Name.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Name.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Orientation.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Orientation.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method PickerPresentation.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method PickerPresentation.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Point.list(from:): static func list(from value: MemberValue) -> [Point]?
+swift.type.method Point.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Point.memberValue(of:): static func memberValue(of list: [Point]) -> MemberValue
+swift.type.method Point.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Point.velocity(lanes:): static func velocity(lanes: [Double]) -> Point
 swift.type.method Point.velocityLanes(_:): static func velocityLanes(_ velocity: Point) -> [Double]
-swift.type.method PresentationSample.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method PresentationSample.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method PropValue.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method PropValue.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Rect.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Rect.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method PresentationSample.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method PresentationSample.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Rect.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Rect.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Rect.velocity(lanes:): static func velocity(lanes: [Double]) -> Rect
 swift.type.method Rect.velocityLanes(_:): static func velocityLanes(_ velocity: Rect) -> [Double]
-swift.type.method SafeAreaEdges.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method SafeAreaEdges.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ScrollAnchor.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ScrollAnchor.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ScrollAxes.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ScrollAxes.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ScrollEdge.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ScrollEdge.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ScrollIndicatorVisibility.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ScrollIndicatorVisibility.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method SelectionMode.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method SelectionMode.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method SubmitLabel.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method SubmitLabel.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method SwipeDirection.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method SwipeDirection.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method SwipeDirections.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method SwipeDirections.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method TextAlignment.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method TextAlignment.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method TextCase.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method TextCase.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method TextDecorations.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method TextDecorations.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method TextStyle.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method TextStyle.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method TimeFormat.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method TimeFormat.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ToolbarEdge.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ToolbarEdge.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ToolbarPart.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ToolbarPart.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ToolbarPosition.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ToolbarPosition.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ToolbarStyle.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ToolbarStyle.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method Transition.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method Transition.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method ViewTransform.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method ViewTransform.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method WebNavigationKind.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method WebNavigationKind.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method WebNavigationResult.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method WebNavigationResult.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method WebViewSource.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method WebViewSource.propValue(of:): static func propValue(of list: [Self]) -> PropValue
-swift.type.method WritingDirection.list(from:): static func list(from value: PropValue) -> [Self]?
-swift.type.method WritingDirection.propValue(of:): static func propValue(of list: [Self]) -> PropValue
+swift.type.method SafeAreaEdges.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method SafeAreaEdges.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ScrollAnchor.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ScrollAnchor.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ScrollAxes.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ScrollAxes.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ScrollEdge.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ScrollEdge.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ScrollIndicatorVisibility.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ScrollIndicatorVisibility.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method SelectionMode.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method SelectionMode.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method SubmitLabel.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method SubmitLabel.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method SwipeDirection.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method SwipeDirection.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method SwipeDirections.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method SwipeDirections.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method TextAlignment.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method TextAlignment.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method TextCase.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method TextCase.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method TextDecorations.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method TextDecorations.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method TextStyle.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method TextStyle.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method TimeFormat.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method TimeFormat.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ToolbarEdge.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ToolbarEdge.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ToolbarPart.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ToolbarPart.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ToolbarPosition.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ToolbarPosition.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ToolbarStyle.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ToolbarStyle.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method Transition.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method Transition.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ViewTransform.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ViewTransform.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method WebNavigationKind.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method WebNavigationKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method WebNavigationResult.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method WebNavigationResult.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method WebViewSource.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method WebViewSource.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method WritingDirection.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method WritingDirection.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.property @SwiftBool.laneKind: static var laneKind: LaneKind { get }
 swift.type.property @SwiftBool.lanes: static var lanes: Int { get }
 swift.type.property @SwiftBool.moving: static var moving: MotionValues { get }

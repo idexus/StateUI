@@ -20,7 +20,7 @@
         return Int32(exactly: (points * density).rounded(rounding))
     }
 
-    static func value(_ value: HostValue?, for property: Prop) -> HostValue? {
+    static func value(_ value: MemberValue?, for property: PropertyKey) -> MemberValue? {
         guard property == .padding || property == .margin, let numbers = value?.numbers,
               !numbers.allSatisfy(\.isFinite)
         else { return value }

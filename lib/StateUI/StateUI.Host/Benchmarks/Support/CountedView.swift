@@ -25,11 +25,11 @@ final class CountedView: NativeElement, FrameReporter {
         bench.calls.made += 1
     }
 
-    func standingValue(_ property: Prop) -> HostValue? { nil }
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
 
-    func animates(_ property: Prop) -> Bool { false }
+    func animates(_ property: PropertyKey) -> Bool { false }
 
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         bench.calls.applied += 1
         if element.type == .itemsView {
             if cells == nil { cells = ItemsCells(element, in: bench.runtime) }
@@ -44,7 +44,7 @@ final class CountedView: NativeElement, FrameReporter {
         if element.readsOwnFrame { bench.runtime.frames.follow(self, of: element, reads: true) }
     }
 
-    func presentFrame(_ changed: Set<Prop>) {
+    func presentFrame(_ changed: Set<PropertyKey>) {
         bench.calls.presented += 1
         if !changed.isDisjoint(with: element.ownPlacementRun) { place() }
     }

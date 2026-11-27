@@ -91,7 +91,7 @@ extension AndroidDriver {
     }
 
     /// What a menu's entry or a bar's action holds, as Android's item holds it.
-    func itemHolds(_ property: Prop, _ element: MountedElement) throws -> HostValue? {
+    func itemHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         if property == .showsText {
             var root = element
             while let parent = root.parent { root = parent }
@@ -104,7 +104,7 @@ extension AndroidDriver {
                     "read an action's words beside its picture",
                     because: "Android shows them on a screen 480 points wide or more, and this one is narrower")
             }
-            return entry.words.propValue
+            return entry.words.memberValue
         }
         let (menu, id) = try nativeItem(element)
         let held = Java.frame {
@@ -116,13 +116,13 @@ extension AndroidDriver {
             throw DriverCannot(reading: property, of: element)
         }
         switch property {
-        case .text: return String(lines[0]).propValue
-        case .isEnabled: return (lines[1] == "1").propValue
-        case ActionElementContract.role.token: return (lines[2] == "1" ? ActionRole.destructive : .normal).propValue
-        case .isOn: return (lines[4] == "1").propValue
+        case .text: return String(lines[0]).memberValue
+        case .isEnabled: return (lines[1] == "1").memberValue
+        case ActionElementContract.role.token: return (lines[2] == "1" ? ActionRole.destructive : .normal).memberValue
+        case .isOn: return (lines[4] == "1").memberValue
         case .keyboardShortcut:
-            guard let key = Int32(lines[5]), key != 0, let meta = Int32(lines[6]) else { return HostValue.nothing }
-            return AndroidKeys.shortcut(code: 0, character: key, meta: meta)?.propValue
+            guard let key = Int32(lines[5]), key != 0, let meta = Int32(lines[6]) else { return MemberValue.nothing }
+            return AndroidKeys.shortcut(code: 0, character: key, meta: meta)?.memberValue
         case .icon:
             // The picture whose pixels the item shows, of those the cases give; nil for none of them.
             let shown = Self.pictures.first { name in

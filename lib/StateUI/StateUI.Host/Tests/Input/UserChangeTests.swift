@@ -18,7 +18,7 @@ final class UserChangeTests: XCTestCase {
         XCTAssertEqual(CarriedForm(carrying: .numbers([1, 2])), .lanes([1, 2]))
         XCTAssertEqual(CarriedForm(carrying: .enumeration(3)), .lanes([3]))
         XCTAssertEqual(CarriedForm(carrying: .color(red: 255, green: 0, blue: 51, alpha: 255)), .lanes([1, 0, 0.2, 1]))
-        XCTAssertEqual(CarriedForm(carrying: Color(hex: 0x336699, opacity: 0.4).propValue),
+        XCTAssertEqual(CarriedForm(carrying: Color(hex: 0x336699, opacity: 0.4).memberValue),
                        Color(hex: 0x336699, opacity: 0.4).carried)
         XCTAssertNil(CarriedForm(carrying: .nothing))
     }

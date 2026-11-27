@@ -6,16 +6,16 @@
 
 /// One `.onHostEvent` as a render wrote it.
 struct HostEventDeclaration {
-    let event: Event
-    let handler: GatedValueHandler<[PropValue]>
+    let event: EventKey
+    let handler: GatedValueHandler<[MemberValue]>
 }
 
 /// An element's subscription to one event, subscribed once and handing each raise to the last render's handler,
 /// through that handler's gate - as an element's own event does.
 @MainActor
 final class HostEventRelay {
-    let event: Event
-    var handler: GatedValueHandler<[PropValue]> {
+    let event: EventKey
+    var handler: GatedValueHandler<[MemberValue]> {
         didSet { subscription?.hand(relayed(through: handler.gate)) }
     }
     private var subscription: HostEventSubscription?
@@ -27,7 +27,7 @@ final class HostEventRelay {
     }
 
     /// What the subscription runs: the last render's handler, through `gate`.
-    private func relayed(through gate: HandlerGate) -> GatedValueHandler<[PropValue]> {
+    private func relayed(through gate: HandlerGate) -> GatedValueHandler<[MemberValue]> {
         GatedValueHandler(run: { [weak self] payload in try await self?.handler.run(payload) }, gate: gate)
     }
 

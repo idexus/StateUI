@@ -301,7 +301,7 @@ final class AndroidRenderer {
 
     /// Paints the activity's window behind its pages as the window's element says, and gives it the theme's own back
     /// once it says none - a window never painted keeps whatever it shows.
-    private func showBackground(_ background: HostValue?) {
+    private func showBackground(_ background: MemberValue?) {
         let argb = background.flatMap { HostBrush($0).firstColor }.flatMap(AndroidView.argb)
         guard argb != paintedBackground else { return }
         paintedBackground = argb

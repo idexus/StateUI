@@ -23,10 +23,10 @@ extension GTKRegistrations {
                 BackgroundElementContract.background, BorderElementContract.shape, BorderElementContract.stroke,
                 BorderElementContract.lineWidth) { view, values in
                 view.setBox(
-                    fill: HostMaterial(values[BackgroundElementContract.background]?.propValue).painted,
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    fill: HostMaterial(values[BackgroundElementContract.background]?.memberValue).painted,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     lineWidth: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue)
+                    shape: values[BorderElementContract.shape]?.memberValue)
             }
             button.applies(
                 IconElementContract.icon, ButtonContract.iconPosition, ButtonContract.iconSpacing,

@@ -83,7 +83,7 @@ public struct TestElement {
             throw TestFailure(description: "\(self) wears no \(Owner.name): it holds no `\(Owner.name).\(member.name)`")
         }
         do {
-            return try window.driver.held(member.token, on: element).flatMap { Value(propValue: $0) }
+            return try window.driver.held(member.token, on: element).flatMap { Value(memberValue: $0) }
         } catch let cannot as DriverCannot {
             throw TestFailure(description: "\(self) cannot read \(member.name): \(cannot.because ?? cannot.ability)")
         }

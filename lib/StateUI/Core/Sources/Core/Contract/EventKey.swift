@@ -6,7 +6,7 @@
 ///
 /// Comparable by name because the differ numbers a node's handlers in name
 /// order, so two runs of one tree number alike.
-@_spi(Host) public struct Event: Hashable, Comparable, Sendable, CustomStringConvertible {
+@_spi(Host) public struct EventKey: Hashable, Comparable, Sendable, CustomStringConvertible {
     /// The event's stable StateUI name.
     public var name: String { key.name }
 
@@ -15,16 +15,16 @@
         key.name.lastIndex(of: ".").map { String(key.name[key.name.index(after: $0)...]) } ?? key.name
     }
 
-    /// The name and the number the key is worked by (`KeyName`).
-    @_spi(Host) public let key: KeyName
+    /// The name and the number the key is worked by (`InternedName`).
+    @_spi(Host) public let key: InternedName
 
     /// An event from its name - what a member's token is made from.
     @_spi(Host) public init(_ name: String) {
-        key = KeyName(name)
+        key = InternedName(name)
     }
 
     /// The event key a member already holds, made again from nothing.
-    init(key: KeyName) {
+    init(key: InternedName) {
         self.key = key
     }
 
@@ -32,7 +32,7 @@
     public var description: String { name }
 
     /// Name order - the order the differ numbers handlers in.
-    public static func < (lhs: Event, rhs: Event) -> Bool {
+    public static func < (lhs: EventKey, rhs: EventKey) -> Bool {
         lhs.key < rhs.key
     }
 }

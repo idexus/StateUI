@@ -249,11 +249,11 @@ final class DeterminismTests: XCTestCase {
     /// backwards, and the patches have to match: it is what says the differ
     /// numbers the handlers in name order rather than being lucky.
     func testTheOrderAnAuthorWroteReachesNoHost() {
-        let props: [(Prop, PropValue)] = [
+        let props: [(PropertyKey, MemberValue)] = [
             (.text, .string("hello")),
             (.fontSize, .number(20)),
-            (.textColor, Color(hex: 0x512BD4).propValue),
-            (.background, Color.white.propValue),
+            (.textColor, Color(hex: 0x512BD4).memberValue),
+            (.background, Color.white.memberValue),
             (.opacity, .number(0.5)),
             (.margin, .numbers([1, 2, 3, 4])),
             (.padding, .numbers([4, 3, 2, 1])),
@@ -264,12 +264,12 @@ final class DeterminismTests: XCTestCase {
             (.zIndex, .number(2)),
         ]
 
-        let events: [Event] = [
+        let events: [EventKey] = [
             .tapped, .isFocusedChanged, .clicked, .pointerEntered, .layoutFrameChanged,
         ]
 
         // A button wears every one of them: a member its contract does not wear would be left out unordered.
-        func written(_ order: [(Prop, PropValue)], _ handlers: [Event]) -> String {
+        func written(_ order: [(PropertyKey, MemberValue)], _ handlers: [EventKey]) -> String {
             var node = Node(type: .button)
 
             for (key, value) in order {

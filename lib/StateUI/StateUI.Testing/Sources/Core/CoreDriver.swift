@@ -107,26 +107,26 @@ final class CoreDriver: HostDriver {
         case .slide(let value) where element.type == .slider:
             try slide(to: value, on: element, in: runtime)
         case .choose(let place):
-            element.reportUserChange(.selectedIndex, .selectedIndexChanged, place.propValue, in: runtime)
+            element.reportUserChange(.selectedIndex, .selectedIndexChanged, place.memberValue, in: runtime)
         case .step(let up) where element.type == .stepper:
             try step(up: up, on: element, in: runtime)
         case .pickDate(let day) where element.type == .datePicker:
             let range = (element.value(DatePickerContract.minimum.token), element.value(DatePickerContract.maximum.token))
-            guard CalendarArithmetic.held(day, earliest: range.0.flatMap(CalendarDate.init(propValue:)),
-                                          latest: range.1.flatMap(CalendarDate.init(propValue:))) == day else {
+            guard CalendarArithmetic.held(day, earliest: range.0.flatMap(CalendarDate.init(memberValue:)),
+                                          latest: range.1.flatMap(CalendarDate.init(memberValue:))) == day else {
                 throw DriverCannot("\(act) on \(element.type.name)", because: "its calendar offers no such day")
             }
-            element.reportUserChange(DatePickerContract.date.token, .dateChanged, day.propValue, in: runtime)
+            element.reportUserChange(DatePickerContract.date.token, .dateChanged, day.memberValue, in: runtime)
         case .pickTime(let time) where element.type == .timePicker:
             guard CalendarArithmetic.clock(time) == time else {
                 throw DriverCannot("\(act) on \(element.type.name)", because: "its clock shows no such time")
             }
-            element.reportUserChange(.time, .timeChanged, time.propValue, in: runtime)
+            element.reportUserChange(.time, .timeChanged, time.memberValue, in: runtime)
         case .pickColor(let color) where element.type == .colorPicker:
             let chosen = ColorChoice.reported(
-                color.propValue.fractions ?? (0, 0, 0, 1),
+                color.memberValue.fractions ?? (0, 0, 0, 1),
                 choosesOpacity: element.bool(ColorPickerContract.choosesOpacity.token) ?? false)
-            element.reportUserChange(.color, .colorChanged, chosen.propValue, in: runtime)
+            element.reportUserChange(.color, .colorChanged, chosen.memberValue, in: runtime)
         case .focus where WornMembers.element(element.type, wears: FocusElementContract.self) != false:
             moveFocus(to: element, in: runtime)
         case .performAccessibilityAction(let name):
@@ -138,7 +138,7 @@ final class CoreDriver: HostDriver {
         }
     }
 
-    func held(_ property: Prop, on element: MountedElement) throws -> HostValue? {
+    func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         element.presented(property)
     }
 
@@ -229,11 +229,11 @@ private final class CoreView: NativeElement {
         HostChildSize(size: .zero, firstBaseline: nil)
     }
     let presentsView = true
-    func standingValue(_ property: Prop) -> HostValue? { nil }
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
     // The host layer walks every property it can, on the window's clock: a movement stands where it has got to.
-    func animates(_ property: Prop) -> Bool { true }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {}
-    func presentFrame(_ changed: Set<Prop>) {}
+    func animates(_ property: PropertyKey) -> Bool { true }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
     func orderChildren() {}
     func invalidateMeasurements() {}

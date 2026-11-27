@@ -72,7 +72,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
 
     /// Outlines and shapes the field as the tree says, its bezel stepping aside while it is.
     /// Design: docs/design/platforms/appkit/registrations.md#a-fields-outline
-    func setOutline(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setOutline(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         outline.set(stroke: stroke, lineWidth: lineWidth, shape: shape)
         textField.isBordered = false
         textField.isBezeled = !boxed

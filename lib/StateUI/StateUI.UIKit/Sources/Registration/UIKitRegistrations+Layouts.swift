@@ -89,10 +89,10 @@ extension UIKitRegistrations {
                 BorderElementContract.lineWidth) { view, values in
                 // A scroller cuts what it shows to its bounds; a shape cuts it to the shape.
                 view.setBox(
-                    background: values[BackgroundElementContract.background]?.propValue,
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    background: values[BackgroundElementContract.background]?.memberValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     width: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue,
+                    shape: values[BorderElementContract.shape]?.memberValue,
                     clips: true)
             }
             scroll.declares(ScrollViewContract.scrollStopped)
@@ -106,10 +106,10 @@ extension UIKitRegistrations {
 
     private static func applyBox<Realized: ElementContract>(_ view: UIKitLayoutView, _ values: ElementValues<Realized>) {
         view.setBox(
-            background: values[BackgroundElementContract.background]?.propValue,
-            stroke: values[BorderElementContract.stroke]?.propValue,
+            background: values[BackgroundElementContract.background]?.memberValue,
+            stroke: values[BorderElementContract.stroke]?.memberValue,
             width: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue,
+            shape: values[BorderElementContract.shape]?.memberValue,
             clips: values[LayoutContract.clipsContent] ?? false)
     }
 

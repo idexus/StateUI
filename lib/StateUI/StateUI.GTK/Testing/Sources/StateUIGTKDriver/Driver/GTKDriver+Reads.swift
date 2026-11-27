@@ -14,25 +14,25 @@ import CStateUIGTK
 /// Design: docs/design/host/conformance.md#the-driver
 extension GTKDriver {
     /// What `element` holds of `property`, read from its widget; nil for a member this does not read.
-    func reads(_ property: Prop, on element: MountedElement, view: GTKView?) -> HostValue?? {
+    func reads(_ property: PropertyKey, on element: MountedElement, view: GTKView?) -> MemberValue?? {
         if property == .isFontAutoScalingEnabled { return scalesHolds(element, view) }
         if element.type == .textSpan { return spanHolds(property, element) }
         if let assisted = accessibilityHolds(property, element, view) { return assisted }
         if property == .keyboardShortcut, let shortcut = (view as? GTKButtonView)?.shortcutForTesting {
-            return .some(GTKKeys.shortcut(keyval: shortcut.keyval, modifiers: shortcut.modifiers)?.propValue)
+            return .some(GTKKeys.shortcut(keyval: shortcut.keyval, modifiers: shortcut.modifiers)?.memberValue)
         }
         if property == ButtonContract.role.token, let button = view as? GTKButtonView {
             // As the classes libadwaita draws a role by; the way out wears none, its Escape its only mark.
             let has = { (name: String) in gtk_widget_has_css_class(button.widget, name) != 0 }
-            if has("suggested-action") { return .some(ButtonRole.primary.propValue) }
-            if has("destructive-action") { return .some(ButtonRole.destructive.propValue) }
+            if has("suggested-action") { return .some(ButtonRole.primary.memberValue) }
+            if has("destructive-action") { return .some(ButtonRole.destructive.memberValue) }
             let shortcut = button.shortcutForTesting.flatMap { GTKKeys.shortcut(keyval: $0.keyval, modifiers: $0.modifiers) }
-            return .some(shortcut == KeyboardShortcut(.escape, modifiers: []) ? ButtonRole.cancel.propValue : HostValue.nothing)
+            return .some(shortcut == KeyboardShortcut(.escape, modifiers: []) ? ButtonRole.cancel.memberValue : MemberValue.nothing)
         }
         if property == .tooltip {
-            return .some(view.flatMap { gtk_widget_get_tooltip_text($0.widget) }.map { String(cString: $0) }?.propValue)
+            return .some(view.flatMap { gtk_widget_get_tooltip_text($0.widget) }.map { String(cString: $0) }?.memberValue)
         }
-        if property == PageElementContract.title.token, let tab = tabTitle(of: element) { return .some(tab.propValue) }
+        if property == PageElementContract.title.token, let tab = tabTitle(of: element) { return .some(tab.memberValue) }
         switch view {
         case let field as GTKTextFieldView: return fieldHolds(property, field)
         case let editor as GTKTextEditorView: return editorHolds(property, editor)
@@ -45,17 +45,17 @@ extension GTKDriver {
         case let picker as GTKPopoverPickerView: return wordsHolds(property, picker.label)
         case let stepper as GTKStepperView: return stepperHolds(property, stepper)
         case let scroll as GTKScrollView: return scrollHolds(property, scroll)
-        case let tabs as GTKTabView where property == .selectedTab: return Self.shownTab(of: tabs).map(\.propValue)
+        case let tabs as GTKTabView where property == .selectedTab: return Self.shownTab(of: tabs).map(\.memberValue)
         case _ where property == .showsNavigationBar && element.type == .page:
-            return (try? frame(of: element)).map { (adw_toolbar_view_get_reveal_top_bars($0.widget.opaque) != 0).propValue }
+            return (try? frame(of: element)).map { (adw_toolbar_view_get_reveal_top_bars($0.widget.opaque) != 0).memberValue }
         case _ where property == .showsTitle && element.type == .page:
-            return (try? frame(of: element)).map { (gtk_widget_get_visible($0.titleWidget) != 0).propValue }
+            return (try? frame(of: element)).map { (gtk_widget_get_visible($0.titleWidget) != 0).memberValue }
         case _ where property == .showsCloseButton && element.type == .page:
             return (try? frame(of: element)).map {
-                (adw_header_bar_get_show_end_title_buttons($0.header.opaque) != 0).propValue
+                (adw_header_bar_get_show_end_title_buttons($0.header.opaque) != 0).memberValue
             }
         case _ where property == .showsBackButton && element.type == .page:
-            return (try? frame(of: element)).map { (adw_header_bar_get_show_back_button($0.header.opaque) != 0).propValue }
+            return (try? frame(of: element)).map { (adw_header_bar_get_show_back_button($0.header.opaque) != 0).memberValue }
         case let layout as GTKLayoutView: return layoutHolds(property, layout)
         default: return nil
         }
@@ -63,11 +63,11 @@ extension GTKDriver {
 
     // MARK: - Fields
 
-    private func fieldHolds(_ property: Prop, _ field: GTKTextFieldView) -> HostValue?? {
+    private func fieldHolds(_ property: PropertyKey, _ field: GTKTextFieldView) -> MemberValue?? {
         let editable = field.widget.opaque
         let words = UnsafeMutablePointer<GtkText>(gtk_editable_get_delegate(editable))!
         switch property {
-        case .placeholder: return .some(gtk_text_get_placeholder_text(words).map { String(cString: $0).propValue })
+        case .placeholder: return .some(gtk_text_get_placeholder_text(words).map { String(cString: $0).memberValue })
         // GTK counts in Unicode scalars; the characters they cover are read back (`InputWords.characterSelection`).
         case .cursorPosition, .selectionLength:
             let words = gtk_editable_get_text(editable).map { String(cString: $0) } ?? ""
@@ -76,17 +76,17 @@ extension GTKDriver {
             let caret = InputWords.characterSelection(
                 scalarStart: Int(gtk_editable_get_position(editable)), length: 0, in: words).start
             let selection = InputWords.characterSelection(scalarStart: Int(start), length: Int(end - start), in: words)
-            return (property == .cursorPosition ? caret : selection.length).propValue
-        case .isReadOnly: return (gtk_editable_get_editable(editable) == 0).propValue
-        case .isPassword: return (gtk_text_get_visibility(words) == 0).propValue
-        case .horizontalTextAlignment: return Self.alignment(gtk_editable_get_alignment(editable)).propValue
+            return (property == .cursorPosition ? caret : selection.length).memberValue
+        case .isReadOnly: return (gtk_editable_get_editable(editable) == 0).memberValue
+        case .isPassword: return (gtk_text_get_visibility(words) == 0).memberValue
+        case .horizontalTextAlignment: return Self.alignment(gtk_editable_get_alignment(editable)).memberValue
         case .isSpellCheckEnabled, .isTextPredictionEnabled, .inputPurpose:
             return Self.traits(property, gtk_text_get_input_hints(words), gtk_text_get_input_purpose(words))
         default: return wordsHolds(property, field.widget)
         }
     }
 
-    private func editorHolds(_ property: Prop, _ editor: GTKTextEditorView) -> HostValue?? {
+    private func editorHolds(_ property: PropertyKey, _ editor: GTKTextEditorView) -> MemberValue?? {
         guard let found = GTKTestHost.descendants(of: editor.widget).first(where: {
             GTKTestHost.holds($0, gtk_text_view_get_type())
         }) else { return nil }
@@ -98,7 +98,7 @@ extension GTKDriver {
                 gtk_widget_has_css_class($0, GTKTextEditorView.placeholderClass) != 0
             }
             return .some(placeholder.map { String(cString: gtk_label_get_text($0.opaque)) }.flatMap {
-                $0.isEmpty ? nil : $0.propValue
+                $0.isEmpty ? nil : $0.memberValue
             })
         // GTK counts in Unicode scalars; the characters they cover are read back.
         case .cursorPosition, .selectionLength:
@@ -114,12 +114,12 @@ extension GTKDriver {
                 scalarStart: Int(gtk_text_iter_get_offset(&cursor)), length: 0, in: words).start
             let (from, to) = (Int(gtk_text_iter_get_offset(&start)), Int(gtk_text_iter_get_offset(&end)))
             let selection = InputWords.characterSelection(scalarStart: from, length: to - from, in: words)
-            return (property == .cursorPosition ? caret : selection.length).propValue
-        case .isReadOnly: return (gtk_text_view_get_editable(text) == 0).propValue
+            return (property == .cursorPosition ? caret : selection.length).memberValue
+        case .isReadOnly: return (gtk_text_view_get_editable(text) == 0).memberValue
         case .horizontalTextAlignment:
             let justified = gtk_text_view_get_justification(text)
             let alignment: TextAlignment = justified == GTK_JUSTIFY_CENTER ? .center : justified == GTK_JUSTIFY_RIGHT ? .end : .start
-            return alignment.propValue
+            return alignment.memberValue
         case .isSpellCheckEnabled, .isTextPredictionEnabled, .inputPurpose:
             return Self.traits(property, gtk_text_view_get_input_hints(text), gtk_text_view_get_input_purpose(text))
         default:
@@ -129,11 +129,11 @@ extension GTKDriver {
 
     /// What typing is given, as GTK tells the input method: spell checking and prediction, and the purpose they and
     /// the keys say together.
-    private static func traits(_ property: Prop, _ hints: GtkInputHints, _ purpose: GtkInputPurpose) -> HostValue? {
+    private static func traits(_ property: PropertyKey, _ hints: GtkInputHints, _ purpose: GtkInputPurpose) -> MemberValue? {
         let has = { (hint: GtkInputHints) in hints.rawValue & hint.rawValue != 0 }
         switch property {
-        case .isSpellCheckEnabled: return has(GTK_INPUT_HINT_SPELLCHECK).propValue
-        case .isTextPredictionEnabled: return has(GTK_INPUT_HINT_WORD_COMPLETION).propValue
+        case .isSpellCheckEnabled: return has(GTK_INPUT_HINT_SPELLCHECK).memberValue
+        case .isTextPredictionEnabled: return has(GTK_INPUT_HINT_WORD_COMPLETION).memberValue
         default:
             let read: InputPurpose = switch purpose {
             case GTK_INPUT_PURPOSE_EMAIL: .email
@@ -145,7 +145,7 @@ extension GTKDriver {
                     : has(GTK_INPUT_HINT_UPPERCASE_SENTENCES) ? .text
                     : has(GTK_INPUT_HINT_NO_SPELLCHECK) && !has(GTK_INPUT_HINT_WORD_COMPLETION) ? .plain : .automatic
             }
-            return read.propValue
+            return read.memberValue
         }
     }
 
@@ -153,14 +153,14 @@ extension GTKDriver {
 
     /// Whether `element`'s words grow with the desktop's text scale: how tall they stand where it is doubled, beside
     /// how tall they stand now - a span's run in its label, else the widget.
-    private func scalesHolds(_ element: MountedElement, _ view: GTKView?) -> HostValue?? {
+    private func scalesHolds(_ element: MountedElement, _ view: GTKView?) -> MemberValue?? {
         if element.type == .textSpan {
             guard let (label, start, _) = Self.run(of: element) else { return nil }
             return Self.grows(GTKWidget(label)) {
                 var place = PangoRectangle()
                 pango_layout_index_to_pos(gtk_label_get_layout(label), Int32(start), &place)
                 return Double(place.height) / Double(PANGO_SCALE)
-            }.propValue
+            }.memberValue
         }
         guard let widget = view?.widget else { return nil }
         // An editor's box keeps its height; its text view's words are measured.
@@ -171,7 +171,7 @@ extension GTKDriver {
             var natural: Int32 = 0
             gtk_widget_measure(words, GTK_ORIENTATION_VERTICAL, -1, nil, &natural, nil, nil)
             return Double(natural)
-        }.propValue
+        }.memberValue
     }
 
     /// Whether what `height` measures grows as the desktop's text scale doubles - its own given back after.
@@ -209,21 +209,21 @@ extension GTKDriver {
     // MARK: - Words
 
     /// The words' color and font GTK's style gives `widget`.
-    private func wordsHolds(_ property: Prop, _ widget: GTKWidget) -> HostValue?? {
+    private func wordsHolds(_ property: PropertyKey, _ widget: GTKWidget) -> MemberValue?? {
         guard let description = pango_context_get_font_description(gtk_widget_get_pango_context(widget)) else {
             return nil
         }
         switch property {
-        case .textColor: return Self.color(of: widget).propValue
-        case .fontSize: return (Double(pango_font_description_get_size(description)) / Double(PANGO_SCALE)).propValue
-        case .fontFamily: return .some(pango_font_description_get_family(description).map { Name(String(cString: $0)).propValue })
+        case .textColor: return Self.color(of: widget).memberValue
+        case .fontSize: return (Double(pango_font_description_get_size(description)) / Double(PANGO_SCALE)).memberValue
+        case .fontFamily: return .some(pango_font_description_get_family(description).map { Name(String(cString: $0)).memberValue })
         case .fontWeight:
-            return FontWeight(nearest: Double(pango_font_description_get_weight(description).rawValue)).propValue
+            return FontWeight(nearest: Double(pango_font_description_get_weight(description).rawValue)).memberValue
         case .fontAttributes:
             var attributes: FontAttributes = []
             if pango_font_description_get_style(description) == PANGO_STYLE_ITALIC { attributes.insert(.italic) }
             if Self.tabularDigits(widget) { attributes.insert(.monospacedDigits) }
-            return attributes.propValue
+            return attributes.memberValue
         default: return nil
         }
     }
@@ -258,17 +258,17 @@ extension GTKDriver {
     }
 
     /// What a label holds: its runs' look over all its words, its lines and where they stand.
-    private func labelHolds(_ property: Prop, _ label: OpaquePointer, _ widget: GTKWidget) -> HostValue?? {
+    private func labelHolds(_ property: PropertyKey, _ label: OpaquePointer, _ widget: GTKWidget) -> MemberValue?? {
         let run = PangoRun(gtk_label_get_attributes(label), at: 0)
         switch property {
-        case .lineBreak: return Self.lineBreak(of: label).propValue
+        case .lineBreak: return Self.lineBreak(of: label).memberValue
         case .maximumLines:
             let lines = gtk_label_get_lines(label)
-            return .some(gtk_label_get_wrap(label) != 0 && lines > 0 ? Int(lines).propValue : nil)
-        case .horizontalTextAlignment: return Self.alignment(gtk_label_get_xalign(label)).propValue
-        case .verticalTextAlignment: return Self.alignment(gtk_label_get_yalign(label)).propValue
-        case .isSelectable: return (gtk_label_get_selectable(label) != 0).propValue
-        case .tracking: return run.holds(property) ?? 0.0.propValue
+            return .some(gtk_label_get_wrap(label) != 0 && lines > 0 ? Int(lines).memberValue : nil)
+        case .horizontalTextAlignment: return Self.alignment(gtk_label_get_xalign(label)).memberValue
+        case .verticalTextAlignment: return Self.alignment(gtk_label_get_yalign(label)).memberValue
+        case .isSelectable: return (gtk_label_get_selectable(label) != 0).memberValue
+        case .tracking: return run.holds(property) ?? 0.0.memberValue
         case LanguageElementContract.language.token: return .some(run.holds(property))
         case .lineHeight, .textDecorations, .fontSize, .fontWeight, .fontAttributes, .fontFamily, .textColor:
             if let held = run.holds(property) { return held }
@@ -278,15 +278,15 @@ extension GTKDriver {
     }
 
     /// What a span of a label holds: its words, and the look its run of them wears.
-    private func spanHolds(_ property: Prop, _ span: MountedElement) -> HostValue?? {
+    private func spanHolds(_ property: PropertyKey, _ span: MountedElement) -> MemberValue?? {
         guard let (label, start, end) = Self.run(of: span) else { return nil }
         if property == .text {
             let words = Array(String(cString: gtk_label_get_text(label)).utf8)
             guard end <= words.count else { return nil }
-            return String(decoding: words[start..<end], as: UTF8.self).propValue
+            return String(decoding: words[start..<end], as: UTF8.self).memberValue
         }
         let run = PangoRun(gtk_label_get_attributes(label), at: UInt32(start))
-        if property == .tracking { return run.holds(property) ?? 0.0.propValue }
+        if property == .tracking { return run.holds(property) ?? 0.0.memberValue }
         return run.holds(property)
     }
 
@@ -313,19 +313,19 @@ extension GTKDriver {
 
     // MARK: - Values, scrollers and layouts
 
-    private func stepperHolds(_ property: Prop, _ stepper: GTKStepperView) -> HostValue?? {
+    private func stepperHolds(_ property: PropertyKey, _ stepper: GTKStepperView) -> MemberValue?? {
         var (low, high, step, page) = (0.0, 0.0, 0.0, 0.0)
         gtk_spin_button_get_range(stepper.widget.opaque, &low, &high)
         gtk_spin_button_get_increments(stepper.widget.opaque, &step, &page)
         switch property {
-        case RangeElementContract.minimum.token: return low.propValue
-        case RangeElementContract.maximum.token: return high.propValue
-        case .step: return step.propValue
+        case RangeElementContract.minimum.token: return low.memberValue
+        case RangeElementContract.maximum.token: return high.memberValue
+        case .step: return step.memberValue
         default: return nil
         }
     }
 
-    private func scrollHolds(_ property: Prop, _ scroll: GTKScrollView) -> HostValue?? {
+    private func scrollHolds(_ property: PropertyKey, _ scroll: GTKScrollView) -> MemberValue?? {
         guard let scrolled = GTKTestHost.descendants(of: scroll.widget).first(where: {
             GTKTestHost.holds($0, gtk_scrolled_window_get_type())
         })?.opaque else { return nil }
@@ -337,22 +337,22 @@ extension GTKDriver {
         switch property {
         case .scrollOffset:
             return [gtk_adjustment_get_value(gtk_scrolled_window_get_hadjustment(scrolled)),
-                    gtk_adjustment_get_value(gtk_scrolled_window_get_vadjustment(scrolled))].propValue
-        case .horizontalScrollIndicator: return visibility(policies.horizontal).propValue
-        case .verticalScrollIndicator: return visibility(policies.vertical).propValue
+                    gtk_adjustment_get_value(gtk_scrolled_window_get_vadjustment(scrolled))].memberValue
+        case .horizontalScrollIndicator: return visibility(policies.horizontal).memberValue
+        case .verticalScrollIndicator: return visibility(policies.vertical).memberValue
         default: return layoutHolds(property, scroll)
         }
     }
 
     /// Whether a layout cuts what stands past its edges, and whether a press beside its children goes through it -
     /// GTK's own overflow and its own reading of what the layout's box contains.
-    private func layoutHolds(_ property: Prop, _ layout: GTKLayoutView) -> HostValue?? {
+    private func layoutHolds(_ property: PropertyKey, _ layout: GTKLayoutView) -> MemberValue?? {
         renderer?.layOut()
         switch property {
-        case .clipsContent: return (gtk_widget_get_overflow(layout.widget) == GTK_OVERFLOW_HIDDEN).propValue
+        case .clipsContent: return (gtk_widget_get_overflow(layout.widget) == GTK_OVERFLOW_HIDDEN).memberValue
         case .letsInputThrough:
             let (width, height) = (Double(gtk_widget_get_width(layout.widget)), Double(gtk_widget_get_height(layout.widget)))
-            return (gtk_widget_contains(layout.widget, width / 2, height / 2) == 0).propValue
+            return (gtk_widget_contains(layout.widget, width / 2, height / 2) == 0).memberValue
         default: return nil
         }
     }
@@ -400,7 +400,7 @@ extension GTKDriver {
 
     /// What assistive technology meets of the view, as GTK holds it: GTK reads none back, so its own checks are asked
     /// whether it holds what the tree gave; another value, or none, reads as such.
-    private func accessibilityHolds(_ property: Prop, _ element: MountedElement, _ view: GTKView?) -> HostValue?? {
+    private func accessibilityHolds(_ property: PropertyKey, _ element: MountedElement, _ view: GTKView?) -> MemberValue?? {
         guard let view else { return nil }
         let accessible = view.presentedControl.opaque
         let differs = { (message: UnsafeMutablePointer<CChar>?) -> Bool in
@@ -415,15 +415,15 @@ extension GTKDriver {
             let words = element.accessibilityWords
             let given = (property == GTK_ACCESSIBLE_PROPERTY_LABEL ? words.label : words.hint) ?? ""
             return differs(stateui_test_accessible_property_is_words(UnsafeMutableRawPointer(accessible), Int32(property.rawValue), given))
-                ? "(GTK holds other words)".propValue : given.propValue
+                ? "(GTK holds other words)".memberValue : given.memberValue
         case .accessibilityHeading:
             guard gtk_accessible_get_accessible_role(accessible) == GTK_ACCESSIBLE_ROLE_HEADING,
                   gtk_test_accessible_has_property(accessible, GTK_ACCESSIBLE_PROPERTY_LEVEL) != 0
-            else { return AccessibilityHeadingLevel.none.propValue }
+            else { return AccessibilityHeadingLevel.none.memberValue }
             for level in (1...6).compactMap({ AccessibilityHeadingLevel(rawValue: $0) }) {
                 if !differs(stateui_test_accessible_property_is_number(
                     UnsafeMutableRawPointer(accessible), Int32(GTK_ACCESSIBLE_PROPERTY_LEVEL.rawValue), Int32(level.rawValue))) {
-                    return level.propValue
+                    return level.memberValue
                 }
             }
             return nil
@@ -432,11 +432,11 @@ extension GTKDriver {
             // register records it missing.
             let hidden = !differs(stateui_test_accessible_state_is(
                 UnsafeMutableRawPointer(accessible), Int32(GTK_ACCESSIBLE_STATE_HIDDEN.rawValue), 1))
-            guard hidden else { return AccessibilityPresence.element.propValue }
+            guard hidden else { return AccessibilityPresence.element.memberValue }
             let alone = element.accessibilityWords.presence == .hidden
                 && register.judgment(of: "accessibilityPresence", on: element.type.name, from: "VisualElement")
                     .map { if case .partial = $0 { true } else { false } } == true
-            return (alone ? AccessibilityPresence.hidden : .hiddenWithContents).propValue
+            return (alone ? AccessibilityPresence.hidden : .hiddenWithContents).memberValue
         default: return nil
         }
     }
@@ -478,7 +478,7 @@ final class PangoRun {
     }
 
     /// What the run holds of `property`; nil where no attribute of the run says it.
-    func holds(_ property: Prop) -> HostValue? {
+    func holds(_ property: PropertyKey) -> MemberValue? {
         switch property {
         case .fontSize:
             // Pixels where the words stand fixed; typographic points, back in StateUI's, where they scale.
@@ -487,31 +487,31 @@ final class PangoRun {
                     / Double(PANGO_SCALE)
             }
             return (first(PANGO_ATTR_ABSOLUTE_SIZE).map(size) ?? first(PANGO_ATTR_SIZE).map { size($0) * 96 / 72 })?
-                .propValue
+                .memberValue
         case .fontFamily:
             return first(PANGO_ATTR_FAMILY).map {
-                Name(String(cString: $0.withMemoryRebound(to: PangoAttrString.self, capacity: 1) { $0.pointee.value })).propValue
+                Name(String(cString: $0.withMemoryRebound(to: PangoAttrString.self, capacity: 1) { $0.pointee.value })).memberValue
             }
         case .fontWeight:
-            return first(PANGO_ATTR_WEIGHT).map { FontWeight(nearest: Double(Self.number($0))).propValue }
+            return first(PANGO_ATTR_WEIGHT).map { FontWeight(nearest: Double(Self.number($0))).memberValue }
         case .fontAttributes:
             guard first(PANGO_ATTR_STYLE) != nil || tabularDigits != nil else { return nil }
             var attributes: FontAttributes = []
             if first(PANGO_ATTR_STYLE).map(Self.number) == Int32(PANGO_STYLE_ITALIC.rawValue) { attributes.insert(.italic) }
             if tabularDigits == true { attributes.insert(.monospacedDigits) }
-            return attributes.propValue
-        case .textColor: return color(PANGO_ATTR_FOREGROUND, PANGO_ATTR_FOREGROUND_ALPHA)?.propValue
-        case .background: return color(PANGO_ATTR_BACKGROUND, PANGO_ATTR_BACKGROUND_ALPHA).map { Material.color($0).propValue }
+            return attributes.memberValue
+        case .textColor: return color(PANGO_ATTR_FOREGROUND, PANGO_ATTR_FOREGROUND_ALPHA)?.memberValue
+        case .background: return color(PANGO_ATTR_BACKGROUND, PANGO_ATTR_BACKGROUND_ALPHA).map { Material.color($0).memberValue }
         case LanguageElementContract.language.token:
             return first(PANGO_ATTR_LANGUAGE).map {
                 let language = $0.withMemoryRebound(to: PangoAttrLanguage.self, capacity: 1) { $0.pointee.value }
-                return LocaleTag(String(cString: pango_language_to_string(language))).propValue
+                return LocaleTag(String(cString: pango_language_to_string(language))).memberValue
             }
         case .tracking:
-            return first(PANGO_ATTR_LETTER_SPACING).map { (Double(Self.number($0)) / Double(PANGO_SCALE)).propValue }
+            return first(PANGO_ATTR_LETTER_SPACING).map { (Double(Self.number($0)) / Double(PANGO_SCALE)).memberValue }
         case .lineHeight:
             return first(PANGO_ATTR_LINE_HEIGHT).map {
-                $0.withMemoryRebound(to: PangoAttrFloat.self, capacity: 1) { $0.pointee.value }.propValue
+                $0.withMemoryRebound(to: PangoAttrFloat.self, capacity: 1) { $0.pointee.value }.memberValue
             }
         case .textDecorations:
             var decorations: TextDecorations = []
@@ -519,7 +519,7 @@ final class PangoRun {
                 decorations.insert(.underline)
             }
             if let struck = first(PANGO_ATTR_STRIKETHROUGH).map(Self.number), struck != 0 { decorations.insert(.strikethrough) }
-            return decorations.propValue
+            return decorations.memberValue
         default: return nil
         }
     }

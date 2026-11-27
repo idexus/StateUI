@@ -8,7 +8,7 @@
 /// Design: docs/design/host/runtime.md#a-users-change
 extension GTKElement {
     /// An event the view raised, with what it carries.
-    func send(_ event: Event, _ values: [HostValue]) {
+    func send(_ event: EventKey, _ values: [MemberValue]) {
         guard let host else { return }
         element.send(event, values, in: host.runtime)
     }
@@ -20,7 +20,7 @@ extension GTKElement {
     }
 
     /// A value the user changed in the view, by the host layer's rule (`reportUserChange`).
-    func report(_ property: Prop, _ event: Event, _ value: HostValue) {
+    func report(_ property: PropertyKey, _ event: EventKey, _ value: MemberValue) {
         guard let host else { return }
         element.reportUserChange(property, event, value, in: host.runtime)
     }

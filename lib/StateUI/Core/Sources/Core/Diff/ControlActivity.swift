@@ -43,7 +43,7 @@ final class ControlActivity {
     /// Forgets, saying nothing, each fact no state in `declared` follows: nothing tells it any more, so what it
     /// last held would stand stale until a state follows it again - and nothing reads it meanwhile.
     /// Design: docs/design/views/styles.md#which-state-a-control-is-in
-    func forget(but declared: Set<KeyName>) {
+    func forget(but declared: Set<InternedName>) {
         if !declared.contains(ControlStateName.pressed) { pressed = false }
         if !declared.contains(ControlStateName.hovered) { hovered = false }
         if !declared.contains(ControlStateName.focused) { focused = false }

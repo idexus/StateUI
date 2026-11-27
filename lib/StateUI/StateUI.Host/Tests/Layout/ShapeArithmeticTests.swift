@@ -51,10 +51,10 @@ final class ShapeArithmeticTests: XCTestCase {
     /// A shape's own transform is the six numbers of its matrix; any other count, or a number that is no number, is
     /// none.
     func testAShapesTransformIsSixFiniteNumbers() {
-        let six: HostValue = .values([1, 0, 0, 1, 10, 20].map { HostValue.number($0) })
+        let six: MemberValue = .values([1, 0, 0, 1, 10, 20].map { MemberValue.number($0) })
         XCTAssertEqual(ShapeArithmetic.transform(six), [1, 0, 0, 1, 10, 20])
-        XCTAssertNil(ShapeArithmetic.transform(.values([1, 0, 0, 1, 10].map { HostValue.number($0) })))
-        XCTAssertNil(ShapeArithmetic.transform(.values([1, 0, 0, Double.nan, 10, 20].map { HostValue.number($0) })))
+        XCTAssertNil(ShapeArithmetic.transform(.values([1, 0, 0, 1, 10].map { MemberValue.number($0) })))
+        XCTAssertNil(ShapeArithmetic.transform(.values([1, 0, 0, Double.nan, 10, 20].map { MemberValue.number($0) })))
         XCTAssertNil(ShapeArithmetic.transform(nil))
     }
 }

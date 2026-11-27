@@ -23,12 +23,12 @@ final class ColorComponentTests: XCTestCase {
 
     /// A color's channels as fractions of full, and back to the very same channels, for every channel there is.
     func testEveryChannelGoesToItsFractionAndBack() throws {
-        let fractions = try XCTUnwrap(PropValue.color(red: 255, green: 51, blue: 0, alpha: 128).fractions)
+        let fractions = try XCTUnwrap(MemberValue.color(red: 255, green: 51, blue: 0, alpha: 128).fractions)
         XCTAssertEqual(fractions.red, 1)
         XCTAssertEqual(fractions.green, 0.2, accuracy: 1e-12)
         XCTAssertEqual(fractions.blue, 0)
         XCTAssertEqual(fractions.alpha, 128 / 255.0, accuracy: 1e-12)
-        XCTAssertNil(PropValue.number(1).fractions, "no color")
+        XCTAssertNil(MemberValue.number(1).fractions, "no color")
 
         for channel in UInt8.min...UInt8.max {
             XCTAssertEqual(ColorComponent.nearest(ColorComponent.fraction(channel)), channel)

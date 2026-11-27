@@ -13,7 +13,7 @@ final class KeyboardShortcutsTests: XCTestCase {
 
     private func element(_ id: String, _ type: NodeType, _ shortcut: KeyboardShortcut?, enabled: Bool = true) -> HostPatch {
         var element = HostPatch(id: .named(id), type: type)
-        if let shortcut { element.properties[.keyboardShortcut] = shortcut.propValue }
+        if let shortcut { element.properties[.keyboardShortcut] = shortcut.memberValue }
         if !enabled { element.properties[.isEnabled] = .bool(false) }
         return element
     }
@@ -93,7 +93,7 @@ final class KeyboardShortcutsTests: XCTestCase {
     func testARolesKeyPressesTheButtonUnlessItStatesOne() throws {
         func button(_ id: String, _ role: ButtonRole, _ shortcut: KeyboardShortcut? = nil) -> HostPatch {
             var made = element(id, .button, shortcut)
-            made.properties[ButtonContract.role.token] = role.propValue
+            made.properties[ButtonContract.role.token] = role.memberValue
             return made
         }
         let returnKey = KeyboardShortcut(.return, modifiers: []), escape = KeyboardShortcut(.escape, modifiers: [])

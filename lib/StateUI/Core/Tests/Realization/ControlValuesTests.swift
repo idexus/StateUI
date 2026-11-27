@@ -14,7 +14,7 @@ final class ControlValuesTests: XCTestCase {
             reading: { key in
                 switch key {
                 case WebViewContract.userAgent.token: .string("Probe/1")
-                case WebViewContract.source.token: WebViewSource.address("https://example.com/").propValue
+                case WebViewContract.source.token: WebViewSource.address("https://example.com/").memberValue
                 default: nil
                 }
             }))

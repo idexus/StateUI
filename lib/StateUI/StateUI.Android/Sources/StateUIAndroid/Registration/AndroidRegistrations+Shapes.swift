@@ -54,11 +54,11 @@ extension AndroidRegistrations {
     private static func draw<Realized: ElementContract>(
         _ view: AndroidShapeView, _ values: ElementValues<Realized>, _ geometry: AndroidShapeView.Geometry
     ) {
-        let transform = values[ShapeContract.geometryTransform]?.propValue.values?.compactMap(\.number)
+        let transform = values[ShapeContract.geometryTransform]?.memberValue.values?.compactMap(\.number)
         view.draw(
             geometry,
-            fill: HostMaterial(values[FilledShapeContract.fill]?.propValue).painted,
-            stroke: values[ShapeContract.stroke]?.propValue,
+            fill: HostMaterial(values[FilledShapeContract.fill]?.memberValue).painted,
+            stroke: values[ShapeContract.stroke]?.memberValue,
             lineWidth: values[ShapeContract.lineWidth] ?? 1,
             dashes: values[ShapeContract.dash] ?? [],
             dashOffset: values[ShapeContract.dashPhase] ?? 0,

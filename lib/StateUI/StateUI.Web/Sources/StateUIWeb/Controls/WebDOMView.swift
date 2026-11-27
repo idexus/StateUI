@@ -286,7 +286,7 @@ class WebDOMView {
     /// What the element is drawn over, under its whole box: a color, or a brush's first color; nil for the
     /// browser's own. A field's box is its field, the picture the page's look draws in it kept.
     /// Design: docs/design/platforms/web/look.md#a-views-background
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         style("background-color", WebCSS.fill(HostMaterial(value).painted))
     }
 

@@ -28,7 +28,7 @@ extension AppKitWindowController: NSWindowDelegate {
         close()
     }
 
-    func keepSceneValues(_ values: [String: HostValue]) {
+    func keepSceneValues(_ values: [String: MemberValue]) {
         record.kept = values
         window?.invalidateRestorableState()
     }

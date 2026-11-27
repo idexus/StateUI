@@ -357,8 +357,8 @@ final class PageTests: XCTestCase {
             let page = Renders().render(Node.page(AnyView(view)))
 
             XCTAssertEqual(page.type, .page)
-            XCTAssertEqual(page.props[.background], Color.blue.propValue, "the page's own")
-            XCTAssertEqual(page.children.first?.props[.background], Color.red.propValue, "the view's own")
+            XCTAssertEqual(page.props[.background], Color.blue.memberValue, "the page's own")
+            XCTAssertEqual(page.children.first?.props[.background], Color.red.memberValue, "the view's own")
         }
     }
 
@@ -580,7 +580,7 @@ final class PageTests: XCTestCase {
     func testEveryPageValueHasAHostDefault() {
         for member in PageContract.members + PageElementContract.members {
             guard let key = keyName(of: member) else { continue }
-            XCTAssertTrue(Prop(key).facts.cleared, "\(key) has no host default")
+            XCTAssertTrue(PropertyKey(key).facts.cleared, "\(key) has no host default")
         }
     }
 
@@ -643,7 +643,7 @@ final class PageTests: XCTestCase {
         let page = Self.arrived(EveryPropertyPage())
 
         XCTAssertEqual(page.props["PageElement.title"], .string("Everything"))
-        XCTAssertEqual(page.props["background"], Color(hex: 0xF5F5F5).propValue)
+        XCTAssertEqual(page.props["background"], Color(hex: 0xF5F5F5).memberValue)
         XCTAssertNil(page.props["padding"], "a page keeps no room of its own: its view does")
     }
 
@@ -728,7 +728,7 @@ final class PageTests: XCTestCase {
         let page = Self.arrived(EveryPropertyPage())
 
         XCTAssertEqual(page.props, [
-            "backButtonTitle": .string("Back"), "background": Color(hex: 0xF5F5F5).propValue,
+            "backButtonTitle": .string("Back"), "background": Color(hex: 0xF5F5F5).memberValue,
             "showsBackButton": .bool(false), "showsNavigationBar": .bool(false), "icon": .string("tab.png"),
             "PageElement.title": .string("Everything"), "showsTitle": .bool(false),
             "showsCloseButton": .bool(false),
@@ -740,13 +740,13 @@ final class PageTests: XCTestCase {
 
         let group = content.children[1]
         XCTAssertEqual(group.props, [
-            "hidesWithSidebar": .bool(true), "ToolbarGroup.order": .number(2), "part": ToolbarPart.sidebar.propValue,
-            "position": ToolbarPosition.overflow.propValue, "standsAlone": .bool(true),
+            "hidesWithSidebar": .bool(true), "ToolbarGroup.order": .number(2), "part": ToolbarPart.sidebar.memberValue,
+            "position": ToolbarPosition.overflow.memberValue, "standsAlone": .bool(true),
         ])
         let item = try XCTUnwrap(group.children.first)
         XCTAssertEqual(item.props, [
             "accessibilityIdentifier": .string("bar.save"), "icon": .string("mark.png"),
-            "isEnabled": .bool(false), "ActionElement.role": ActionRole.destructive.propValue,
+            "isEnabled": .bool(false), "ActionElement.role": ActionRole.destructive.memberValue,
             "showsText": .bool(true), "text": .string("Save"),
         ])
         XCTAssertEqual(item.eventNames, ["clicked"])
@@ -762,7 +762,7 @@ final class PageTests: XCTestCase {
         let window = Renders().settled(everyPropertyWindow())
 
         XCTAssertEqual(window.props, [
-            "background": Material.blur(.thin.tint(Color(hex: 0x512BD4, opacity: 0.15))).propValue.resolvingTheme(),
+            "background": Material.blur(.thin.tint(Color(hex: 0x512BD4, opacity: 0.15))).memberValue.resolvingTheme(),
             "Window.height": .number(800), "isMaximizable": .bool(false), "isMinimizable": .bool(true),
             "Window.maximumHeight": .number(1200), "Window.maximumWidth": .number(1600),
             "Window.minimumHeight": .number(400), "Window.minimumWidth": .number(600), "Window.title": .string("Everything"),

@@ -11,7 +11,7 @@ import XCTest
 final class CanvasRulesTests: XCTestCase {
     /// Each instruction reads as what `Draw` wrote; a record that does not read whole is left out.
     func testAnInstructionReadsAsDrawWroteIt() throws {
-        let broken = try XCTUnwrap(DrawCommand(propValue: .values([.enumeration(6), .number(1)])))
+        let broken = try XCTUnwrap(DrawCommand(memberValue: .values([.enumeration(6), .number(1)])))
         let drawing = [
             Draw.fillColor(.red), Draw.lineWidth(3),
             Draw.fillRoundedRectangle(x: 1, y: 2, width: 30, height: 40, cornerRadius: 5),
@@ -21,7 +21,7 @@ final class CanvasRulesTests: XCTestCase {
         ]
 
         XCTAssertEqual(CanvasInstruction.instructions(drawing), [
-            .fillColor(Color.red.propValue), .lineWidth(3),
+            .fillColor(Color.red.memberValue), .lineWidth(3),
             .fillRoundedRectangle(Rect(x: 1, y: 2, width: 30, height: 40), radius: 5),
             .text("Go", in: Rect(x: 0, y: 0, width: 90, height: 30), horizontal: .center, vertical: .start),
             .strokeArc(Rect(x: 0, y: 0, width: 10, height: 10), start: 0, end: 90, clockwise: true, closed: false),
@@ -32,15 +32,15 @@ final class CanvasRulesTests: XCTestCase {
     /// A setting holds until the next of its kind; a saved state is put back whole.
     func testASettingHoldsTillChangedAndASavedStateComesBack() {
         var pen = CanvasPen()
-        XCTAssertTrue(pen.take(.fillColor(Color.red.propValue)))
+        XCTAssertTrue(pen.take(.fillColor(Color.red.memberValue)))
         XCTAssertTrue(pen.take(.lineWidth(-2)))
         XCTAssertEqual(pen.lineWidth, 0, "never below nothing")
         XCTAssertTrue(pen.take(.saveGraphics))
         XCTAssertTrue(pen.take(.opacity(2)))
-        XCTAssertTrue(pen.take(.fillColor(Color.blue.propValue)))
+        XCTAssertTrue(pen.take(.fillColor(Color.blue.memberValue)))
         XCTAssertEqual(pen.alpha, 1, "never past whole")
         XCTAssertTrue(pen.take(.restoreGraphics))
-        XCTAssertEqual(pen.fill, Color.red.propValue)
+        XCTAssertEqual(pen.fill, Color.red.memberValue)
         XCTAssertEqual(pen.savedDepth, 0)
         XCTAssertFalse(pen.take(.strokeEllipse(Rect(x: 0, y: 0, width: 1, height: 1))), "a drawing is no setting")
     }

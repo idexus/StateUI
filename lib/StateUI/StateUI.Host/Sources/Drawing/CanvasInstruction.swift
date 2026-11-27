@@ -8,11 +8,11 @@
 /// Design: docs/design/types/drawing.md#a-drawing-is-a-list-of-records
 @_spi(Host) public enum CanvasInstruction: Equatable, Sendable {
     /// The color fills are drawn in from here.
-    case fillColor(HostValue)
+    case fillColor(MemberValue)
     /// The color outlines are drawn in from here.
-    case strokeColor(HostValue)
+    case strokeColor(MemberValue)
     /// The color text is drawn in from here.
-    case textColor(HostValue)
+    case textColor(MemberValue)
     /// An outline's width from here.
     case lineWidth(Double)
     /// The text's size in points from here.
@@ -57,11 +57,11 @@
 
     /// The instructions of `drawing`, in order.
     public static func instructions(_ drawing: [DrawCommand]?) -> [CanvasInstruction] {
-        (drawing ?? []).compactMap { CanvasInstruction($0.propValue) }
+        (drawing ?? []).compactMap { CanvasInstruction($0.memberValue) }
     }
 
     /// The instruction a record says; nil for one that does not read whole.
-    init?(_ record: PropValue) {
+    init?(_ record: MemberValue) {
         guard let parts = record.values, let kind = parts.first?.enumeration else { return nil }
         let values = Array(parts.dropFirst())
         func numbers(_ count: Int) -> [Double]? {

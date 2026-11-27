@@ -29,10 +29,10 @@
     public let element: NodeType
 
     /// The contract declaring it.
-    public let owner: KeyName
+    public let owner: InternedName
 
     /// The member, by the key its token crosses under: its owner's name, a dot, and its own.
-    public let member: KeyName
+    public let member: InternedName
 
     /// The member's own name, without its owner's.
     public var name: String { String(member.name.dropFirst(owner.name.count + 1)) }
@@ -45,7 +45,7 @@
     ///   - member: its own name.
     public init(element: String, owner: String, member: String) {
         self.element = NodeType(element)
-        self.owner = KeyName(owner)
-        self.member = KeyName("\(owner).\(member)")
+        self.owner = InternedName(owner)
+        self.member = InternedName("\(owner).\(member)")
     }
 }

@@ -32,15 +32,15 @@ extension GTKDriver {
     }
 
     /// What a day or a time picker holds of `property`; nil for what it is not asked.
-    func held(_ property: Prop, on picker: GTKPopoverPickerView) -> HostValue?? {
+    func held(_ property: PropertyKey, on picker: GTKPopoverPickerView) -> MemberValue?? {
         switch (property, picker) {
-        case (.isOpen, _): picker.isOpen.propValue
-        case (.date, let dates as GTKDatePickerView): dates.date.propValue
-        case (DatePickerContract.minimum.token, let dates as GTKDatePickerView): .some(dates.range.earliest?.propValue)
-        case (DatePickerContract.maximum.token, let dates as GTKDatePickerView): .some(dates.range.latest?.propValue)
+        case (.isOpen, _): picker.isOpen.memberValue
+        case (.date, let dates as GTKDatePickerView): dates.date.memberValue
+        case (DatePickerContract.minimum.token, let dates as GTKDatePickerView): .some(dates.range.earliest?.memberValue)
+        case (DatePickerContract.maximum.token, let dates as GTKDatePickerView): .some(dates.range.latest?.memberValue)
         case (DatePickerContract.format.token, let dates as GTKDatePickerView):
-            (Self.words(of: dates) == Self.shortForm(of: dates) ? DateFormat.short : .long).propValue
-        case (.time, let times as GTKTimePickerView): times.time.propValue
+            (Self.words(of: dates) == Self.shortForm(of: dates) ? DateFormat.short : .long).memberValue
+        case (.time, let times as GTKTimePickerView): times.time.memberValue
         default: nil
         }
     }

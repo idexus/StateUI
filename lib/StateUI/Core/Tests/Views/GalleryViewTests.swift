@@ -34,7 +34,7 @@ final class GalleryViewTests: XCTestCase {
     }
 
     /// One frame report: eight numbers, of which these tests use the size.
-    private func frame(width: Double, height: Double) -> [PropValue] {
+    private func frame(width: Double, height: Double) -> [MemberValue] {
         [.numbers([0, 0, width, height, 0, 0, 0, 0])]
     }
 
@@ -184,7 +184,7 @@ final class GalleryViewTests: XCTestCase {
     }
 
     /// Where one card was put.
-    private func bounds(_ patch: HostPatch, _ index: Int) -> PropValue? {
+    private func bounds(_ patch: HostPatch, _ index: Int) -> MemberValue? {
         let run = placements(patch)
 
         guard index < run.count else { return nil }
@@ -690,7 +690,7 @@ final class GalleryViewTests: XCTestCase {
         // holding: a handler still part-way through is a job queued on this
         // library's executor, and the next test to count what a drain ran
         // would count this one's.
-        var back: PropValue?
+        var back: MemberValue?
         let deadline = Date().addingTimeInterval(2)
 
         while Date() < deadline, back == nil {
@@ -730,8 +730,8 @@ final class GalleryViewTests: XCTestCase {
 
     /// How big each card's FACE is drawn inside its placement - the press, and
     /// nothing else, since the placement itself is written a level above.
-    private func faces(in patch: HostPatch) -> [PropValue] {
-        var found: [PropValue] = []
+    private func faces(in patch: HostPatch) -> [MemberValue] {
+        var found: [MemberValue] = []
 
         func walk(_ node: HostPatch) {
             if node.type == .text, let scale = node.props[.scale] { found.append(scale) }

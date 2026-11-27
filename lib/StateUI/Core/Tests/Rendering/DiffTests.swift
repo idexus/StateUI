@@ -101,7 +101,7 @@ final class DiffTests: XCTestCase {
         let changed = try XCTUnwrap(runs.children.first)
         XCTAssertEqual(runs.children.count, 1, "only the run whose color moved")
         XCTAssertEqual(changed.type, "TextSpan")
-        XCTAssertEqual(changed.props, ["textColor": Color(hex: 0xB22222).propValue],
+        XCTAssertEqual(changed.props, ["textColor": Color(hex: 0xB22222).memberValue],
                        "the color alone - not the text it still shows")
     }
 
@@ -191,9 +191,9 @@ final class DiffTests: XCTestCase {
         }.node)
         Renders().render(Grid { Text("in a grid").gridColumn(1) }.node)
 
-        XCTAssertTrue(hasComplained("Text's \(Prop.gridRow) places it in a Grid, and it stands in a VStack"))
-        XCTAssertTrue(hasComplained("Text's \(Prop.area) places it in a ZStack, and it stands in a VStack"))
-        XCTAssertFalse(hasComplained("Text's \(Prop.gridColumn) places it in a Grid, and it stands in a Grid"))
+        XCTAssertTrue(hasComplained("Text's \(PropertyKey.gridRow) places it in a Grid, and it stands in a VStack"))
+        XCTAssertTrue(hasComplained("Text's \(PropertyKey.area) places it in a ZStack, and it stands in a VStack"))
+        XCTAssertFalse(hasComplained("Text's \(PropertyKey.gridColumn) places it in a Grid, and it stands in a Grid"))
     }
 
     func testAChangedTypeReplacesTheControl() {

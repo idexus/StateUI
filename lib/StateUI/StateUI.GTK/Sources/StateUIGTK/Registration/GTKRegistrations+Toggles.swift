@@ -15,7 +15,7 @@ extension GTKRegistrations {
         }, members: { toggle in
             toggle.property(ToggleElementContract.isOn) { view, on in view.setOn(on ?? false) }
             toggle.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
-            toggle.property(TintElementContract.tint) { view, tint in view.setTint(tint?.propValue) }
+            toggle.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
             toggle.applies(TextMembers.captionMembers) { view, values in
                 view.setCaption(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
@@ -28,7 +28,7 @@ extension GTKRegistrations {
         }, members: { box in
             box.property(ToggleElementContract.isOn) { view, on in view.setOn(on ?? false) }
             box.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
-            box.property(TintElementContract.tint) { view, tint in view.setTint(tint?.propValue) }
+            box.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
             box.applies(TextMembers.captionMembers) { view, values in
                 view.setCaption(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }

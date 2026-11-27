@@ -315,7 +315,7 @@ final class AppKitPointerRecognizer: NSGestureRecognizer {
     }
 
     /// The pointer did `event` at `point` of the view, from its top left.
-    func pointed(_ event: Event, at point: Point) {
+    func pointed(_ event: EventKey, at point: Point) {
         if event == .pointerEntered || event == .pointerExited { over = event == .pointerEntered }
         hearing?(.pointer(event, point))
     }
@@ -349,7 +349,7 @@ final class AppKitPointerRecognizer: NSGestureRecognizer {
 
     /// The pointer did `did` at `event`'s place in the view; where no point lands in the view, flattened by its
     /// drawing, the pointer is not over it: it is told to have left, once, and nothing else.
-    private func told(_ did: Event, _ event: NSEvent) {
+    private func told(_ did: EventKey, _ event: NSEvent) {
         if let at = point(in: event) {
             pointed(did, at: at)
         } else if over {

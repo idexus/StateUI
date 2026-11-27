@@ -18,7 +18,7 @@ enum RectPart: Equatable {
     }
 
     /// That number of the rectangle `held` is; nil where it is none.
-    func of(_ held: PropValue) -> PropValue? {
-        Rect(propValue: held).map { .number(number(of: $0)) }
+    func of(_ held: MemberValue) -> MemberValue? {
+        Rect(memberValue: held).map { .number(number(of: $0)) }
     }
 }

@@ -17,7 +17,7 @@ extension AppKitRegistrations {
             link.applies(EnabledElementContract.isEnabled, TextMembers.captionMembers) { view, values in
                 view.apply(
                     text: TextMembers.caption(values),
-                    color: values[TextColorElementContract.textColor].flatMap { nsColor($0.propValue) },
+                    color: values[TextColorElementContract.textColor].flatMap { nsColor($0.memberValue) },
                     enabled: values[EnabledElementContract.isEnabled] ?? true)
             }
             // The address is the host layer's to open as the link is chosen; the view holds nothing of it.

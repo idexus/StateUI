@@ -144,7 +144,7 @@ extension Differ {
 
         // A transition id's number, and its scope's, are worn while the element says them; a scope with no id
         // makes the view one with nothing, which is said.
-        for token in [Prop.transitionID, .transitionScope] {
+        for token in [PropertyKey.transitionID, .transitionScope] {
             let (said, was) = (node.props[token]?.int, rendered?.props[token]?.int)
             guard said != was else { continue }
             if let was { Renderer.shared.sharedIdentities.unwear(was) }
@@ -376,7 +376,7 @@ extension Differ {
 
         // Handler ids are kept per event, assigned in name order.
         // Design: docs/design/core/identity-and-diffing.md#handlers-and-their-ids
-        var events: [Event: Int] = [:]
+        var events: [EventKey: Int] = [:]
         for (name, written) in node.events.sorted(by: { $0.key < $1.key }) {
             let handlerId = previous?.events[name] ?? allocateHandlerId()
             events[name] = handlerId
@@ -412,7 +412,7 @@ extension Differ {
         // The properties driven to a state, numbered in walk and name order; the set is
         // sent whenever it changed, an emptied one included.
         // Design: docs/design/core/identity-and-diffing.md#driven-properties
-        var driven: [Prop: HostStateAttachment] = [:]
+        var driven: [PropertyKey: HostStateAttachment] = [:]
 
         for key in node.driven.keys.sorted() {
             let registration = node.driven[key]!

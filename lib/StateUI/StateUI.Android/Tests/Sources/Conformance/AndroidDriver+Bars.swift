@@ -12,7 +12,7 @@ import CStateUIAndroid
 /// color it is painted and the color its title is drawn in - and of a page's bar.
 extension AndroidDriver {
     /// `property` of the bar the page `element` shows stands under; nil where no stack gives that page a bar.
-    static func barHolds(_ property: Prop, of element: MountedElement) -> HostValue? {
+    static func barHolds(_ property: PropertyKey, of element: MountedElement) -> MemberValue? {
         var each = element.visiblePage
         while let found = each, found.type != .navigationStack { each = found.parent }
         guard let bar = ((each?.native as? AndroidElement)?.view as? AndroidNavigationView)?.bar else { return nil }
@@ -27,7 +27,7 @@ extension AndroidDriver {
                 red: Int(argb >> 16 & 0xFF), green: Int(argb >> 8 & 0xFF), blue: Int(argb & 0xFF),
                 opacity: Double(argb >> 24) / 255)
             // The bar's color, or the blur it stands in for: Android blurs nothing behind a bar.
-            return property == .barBackground ? StandIns.material(painted: painted).propValue : painted.propValue
+            return property == .barBackground ? StandIns.material(painted: painted).memberValue : painted.memberValue
         default:
             return nil
         }
@@ -36,7 +36,7 @@ extension AndroidDriver {
     /// The gradient the bar's background draws: `asked`, the line's gradient the tree asks of the bar, where the
     /// background drawn at the bar's size shows each of its stops' colors where the stop stands - the pixels decide,
     /// the tree's gradient says where to look; nil where they show another.
-    private static func gradient(on bar: AndroidBarView, asked: HostValue?) -> HostValue? {
+    private static func gradient(on bar: AndroidBarView, asked: MemberValue?) -> MemberValue? {
         guard case .linear(let from, let to, let stops) = HostBrush(asked) else { return nil }
         for stop in stops {
             guard let wanted = stop.color.color else { return nil }
@@ -52,25 +52,25 @@ extension AndroidDriver {
 
     /// Whether the stack a page stands on shows its bar over it, its title, and the way back there -
     /// Android's toolbar as it stands while that page is on top; nil where the page stands on no stack.
-    static func pageBarHolds(_ property: Prop, of page: MountedElement) -> HostValue? {
+    static func pageBarHolds(_ property: PropertyKey, of page: MountedElement) -> MemberValue? {
         guard let stack = page.parent, stack.type == .navigationStack,
               let bar = ((stack.native as? AndroidElement)?.view as? AndroidNavigationView)?.bar
         else { return nil }
         switch property {
         case .showsNavigationBar:
-            return Java.callStaticBool(testBars, barShown, .object(bar.reference)).propValue
+            return Java.callStaticBool(testBars, barShown, .object(bar.reference)).memberValue
         case .showsTitle:
-            return Java.callStaticBool(testBars, barTitled, .object(bar.reference)).propValue
+            return Java.callStaticBool(testBars, barTitled, .object(bar.reference)).memberValue
         case .showsBackButton:
             let words = Java.frame {
                 Java.callStaticObject(testBars, barNavigation, .object(bar.reference)).map { Java.text($0) }
             }
-            return (words == "Back").propValue
+            return (words == "Back").memberValue
         case .showsCloseButton:
             let words = Java.frame {
                 Java.callStaticObject(testBars, barNavigation, .object(bar.reference)).map { Java.text($0) }
             }
-            return (words == "Close").propValue
+            return (words == "Close").memberValue
         default:
             return nil
         }

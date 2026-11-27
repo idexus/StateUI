@@ -61,22 +61,22 @@ extension GTKDriver {
 
     /// What the menu showing the item `element` holds of it: its caption, whether it can be chosen, and whether it
     /// stands checked.
-    func menuItemHolds(_ property: Prop, _ element: MountedElement) throws -> HostValue? {
+    func menuItemHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         guard let (_, menu, name) = menuItem(element), let (holder, index) = Self.item(of: name, in: g_menu_model(menu.model))
         else { throw DriverCannot(reading: property, of: element) }
         switch property {
-        case .text: return Self.attribute(holder, index, "label").map { $0.propValue }
-        case .isEnabled: return (g_action_group_get_action_enabled(OpaquePointer(menu.actions), name) != 0).propValue
+        case .text: return Self.attribute(holder, index, "label").map { $0.memberValue }
+        case .isEnabled: return (g_action_group_get_action_enabled(OpaquePointer(menu.actions), name) != 0).memberValue
         case .keyboardShortcut:
-            guard let accelerator = Self.attribute(holder, index, "accel") else { return HostValue.nothing }
+            guard let accelerator = Self.attribute(holder, index, "accel") else { return MemberValue.nothing }
             var keyval: guint = 0
             var modifiers = GdkModifierType(rawValue: 0)
             guard gtk_accelerator_parse(accelerator, &keyval, &modifiers) != 0 else { return nil }
-            return GTKKeys.shortcut(keyval: keyval, modifiers: modifiers)?.propValue
+            return GTKKeys.shortcut(keyval: keyval, modifiers: modifiers)?.memberValue
         case .isOn:
-            guard let state = g_action_group_get_action_state(OpaquePointer(menu.actions), name) else { return false.propValue }
+            guard let state = g_action_group_get_action_state(OpaquePointer(menu.actions), name) else { return false.memberValue }
             defer { g_variant_unref(state) }
-            return (g_variant_get_boolean(state) != 0).propValue
+            return (g_variant_get_boolean(state) != 0).memberValue
         default: throw DriverCannot(reading: property, of: element)
         }
     }

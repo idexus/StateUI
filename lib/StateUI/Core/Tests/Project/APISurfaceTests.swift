@@ -38,7 +38,7 @@ final class APISurfaceTests: XCTestCase {
         "HostEventSubscription",
         "HostEvents", "HostRepresentable", "ItemsEntries", "LaneKind", "LaneValue", "Name", "Node",
         "NodeType",
-        "CarriedForm", "CarriedValue", "ChannelValue", "PropValue", "StateChoice", "StatePassage",
+        "CarriedForm", "CarriedValue", "ChannelValue", "MemberValue", "StateChoice", "StatePassage",
         // Values only a contract's member, a host or a kept value's store takes.
         "CornerRadius", "KeyboardShortcut", "LayoutProgramDefinition", "PersistentKind", "SelectionMode",
         "WebViewSource",
@@ -48,8 +48,8 @@ final class APISurfaceTests: XCTestCase {
     /// and handlers by contract member, a value's conversions and wire codes, what a kept value is handed to the
     /// store as, and what a contract declares of its element.
     static let extendingMembers: Set<String> = [
-        "carried", "init(carried:)", "init(propValue:)", "laneKind", "lanes", "list(from:)", "modified", "moving",
-        "node", "nodes", "onEvent", "onHostEvent", "propValue", "setValue",
+        "carried", "init(carried:)", "init(memberValue:)", "laneKind", "lanes", "list(from:)", "modified", "moving",
+        "node", "nodes", "onEvent", "onHostEvent", "memberValue", "setValue",
         "rawValue", "init(rawValue:)", "persistentKind", "persistentValue", "init(persistentValue:)",
         "nodeType", "layer", "tiers", "members", "velocity(lanes:)", "velocityLanes(_:)",
         "Aim.call", "ApplicationSession.call", "ApplicationSession.tell", "@SwiftArray.value",
@@ -76,7 +76,7 @@ final class APISurfaceTests: XCTestCase {
             let fields = line.split(separator: " ", maxSplits: 2)
             let kind = fields[0], path = fields[1].hasSuffix(":") ? fields[1].dropLast() : fields[1]
             let owner = String(path.prefix { $0 != "." }), member = path.dropFirst(owner.count).dropFirst()
-            // A nested type's member is named by its own last step: `Thickness.init(propValue:)` is `init(propValue:)`.
+            // A nested type's member is named by its own last step: `Thickness.init(memberValue:)` is `init(memberValue:)`.
             let call = member.prefix { $0 != "(" }
             let named = member.contains("(") ? member.dropFirst(call.lastIndex(of: ".").map { call.distance(
                 from: call.startIndex, to: $0) + 1 } ?? 0) : member.split(separator: ".").last ?? ""
@@ -145,7 +145,7 @@ final class APISurfaceTests: XCTestCase {
     func testTheApplicationSurfaceNamesNoHostValue() throws {
         let application = try String(contentsOf: Self.record, encoding: .utf8).split(separator: "\n")
         let offenders = application.filter { line in
-            line.contains("PropValue") || line.replacing(/any (Reference)?WritableKeyPath/, with: "").contains(" any ")
+            line.contains("MemberValue") || line.replacing(/any (Reference)?WritableKeyPath/, with: "").contains(" any ")
         }
 
         XCTAssertGreaterThan(application.count, 5_000, "the record holds almost nothing")

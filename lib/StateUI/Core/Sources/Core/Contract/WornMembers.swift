@@ -17,7 +17,7 @@
     private struct Judged: Hashable {
         let element: ObjectIdentifier
         let owner: ObjectIdentifier
-        let member: KeyName
+        let member: InternedName
     }
 
     /// Whether the element of node type `type` wears `owner`; nil where no node of that type was made through
@@ -64,20 +64,20 @@
 /// A member as the judgment reads it: by its key.
 protocol KeyedMember: ContractMember {
     /// The key it crosses under.
-    var memberKey: KeyName { get }
+    var memberKey: InternedName { get }
 }
 
 extension ElementProperty: KeyedMember {
     /// The key it crosses under.
-    var memberKey: KeyName { token.key }
+    var memberKey: InternedName { token.key }
 }
 
 extension ElementEvent: KeyedMember {
     /// The key it crosses under.
-    var memberKey: KeyName { token.key }
+    var memberKey: InternedName { token.key }
 }
 
 extension ElementAct: KeyedMember {
     /// The key it crosses under.
-    var memberKey: KeyName { token.key }
+    var memberKey: InternedName { token.key }
 }

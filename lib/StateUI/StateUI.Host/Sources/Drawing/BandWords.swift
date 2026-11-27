@@ -9,8 +9,8 @@
 @_spi(Host) public enum BandWords {
     /// Whether words on `band` are drawn light: its relative luminance, Rec. 709, below a half - a gradient's the
     /// mean of its stops'. Nil for a value that is neither a color nor a gradient.
-    public static func light(on band: HostValue) -> Bool? {
-        let colors: [HostValue] = switch HostBrush(band) {
+    public static func light(on band: MemberValue) -> Bool? {
+        let colors: [MemberValue] = switch HostBrush(band) {
         case .none: []
         case .solid(let color): [color]
         case .linear(_, _, let stops), .radial(_, _, let stops): stops.map(\.color)
@@ -22,7 +22,7 @@
 
     /// The color of words on `band`: the one the tree writes, `written`, else white on a dark band and black on a
     /// light one; nil where nothing is written and the band is no color.
-    public static func color(on band: HostValue?, written: HostValue?) -> HostValue? {
+    public static func color(on band: MemberValue?, written: MemberValue?) -> MemberValue? {
         if let written { return written }
         guard let light = band.flatMap(light(on:)) else { return nil }
         let shade: UInt8 = light ? 255 : 0

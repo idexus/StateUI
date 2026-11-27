@@ -28,7 +28,7 @@ extension AndroidRegistrations {
         }, members: { box in
             box.property(ToggleElementContract.isOn) { view, on in view.setOn(on ?? false) }
             box.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
-            box.property(TintElementContract.tint) { view, tint in view.setTint(tint?.propValue) }
+            box.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
             box.applies(TextMembers.captionMembers) { view, values in
                 view.setText(TextMembers.caption(values))
                 view.setLook(TextMembers.captionLook(values))

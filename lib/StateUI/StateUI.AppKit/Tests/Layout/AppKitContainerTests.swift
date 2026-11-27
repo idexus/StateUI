@@ -14,10 +14,10 @@ final class AppKitContainerTests: XCTestCase {
     /// oval mask would show only as slivers where the oval meets its bounds.
     func testAnOvalScrollerDrawsNoOutline() {
         let scroll = AppKitScrollView(frame: NSRect(x: 0, y: 0, width: 100, height: 60))
-        scroll.setBox(stroke: Color.red.propValue, lineWidth: 2, shape: ContainerShape.ellipse.propValue)
+        scroll.setBox(stroke: Color.red.memberValue, lineWidth: 2, shape: ContainerShape.ellipse.memberValue)
         XCTAssertEqual(scroll.layer?.borderWidth ?? 0, 0, "an oval draws its layer's rectangular border")
 
-        scroll.setBox(stroke: Color.red.propValue, lineWidth: 2, shape: ContainerShape.rectangle.propValue)
+        scroll.setBox(stroke: Color.red.memberValue, lineWidth: 2, shape: ContainerShape.rectangle.memberValue)
         XCTAssertEqual(scroll.layer?.borderWidth, 2, "a rectangle draws its outline")
     }
 
@@ -411,7 +411,7 @@ final class AppKitContainerTests: XCTestCase {
     /// between the children.
     @MainActor
     func testAStackPlacesChildrenByMarginAlignmentPaddingAndSpacing() throws {
-        func sized(_ width: Double, _ properties: [Prop: HostValue]) -> [Prop: HostValue] {
+        func sized(_ width: Double, _ properties: [PropertyKey: MemberValue]) -> [PropertyKey: MemberValue] {
             properties.merging([VisualElementContract.width.token: .number(width), VisualElementContract.height.token: .number(10)]) { $1 }
         }
         var column = HostPatch(id: .named("column"), type: .vStack)
@@ -539,7 +539,7 @@ final class AppKitContainerTests: XCTestCase {
         let children = [NSView(), NSView()]
         layers.setItems(children.map { AppKitLayoutItem(view: $0) })
         layers.decoration.apply(
-            background: Material.blur(.thick).propValue.resolvingTheme(), stroke: nil, lineWidth: nil,
+            background: Material.blur(.thick).memberValue.resolvingTheme(), stroke: nil, lineWidth: nil,
             shape: nil, clips: false, to: layers)
         let blur = layers.decoration.surface
 
@@ -628,7 +628,7 @@ final class AppKitContainerTests: XCTestCase {
     /// column and its spans name.
     @MainActor
     func testAGridStandsEachChildInTheCellsItNames() throws {
-        func track(_ kind: Int32, _ value: Double) -> HostValue {
+        func track(_ kind: Int32, _ value: Double) -> MemberValue {
             .values([.enumeration(kind), .number(value)])
         }
         func cell(_ id: String, row: Int, column: Int, rowSpan: Int = 1, columnSpan: Int = 1) -> HostPatch {
@@ -676,8 +676,8 @@ final class AppKitContainerTests: XCTestCase {
     func testAZStackStandsChildrenInTheirAreas() throws {
         var layout = HostPatch(id: .named("layout"), type: .zStack)
         layout.children = .arranged([
-            box("fixed", [.area: Area.absolute(Rect(x: 10, y: 20, width: 30, height: 40)).propValue]),
-            box("proportional", [.area: Area.proportional(Rect(x: 0.375, y: 0.5, width: 0.25, height: 0.5)).propValue]),
+            box("fixed", [.area: Area.absolute(Rect(x: 10, y: 20, width: 30, height: 40)).memberValue]),
+            box("proportional", [.area: Area.proportional(Rect(x: 0.375, y: 0.5, width: 0.25, height: 0.5)).memberValue]),
         ])
         let renderer = arranged(layout, in: NSSize(width: 200, height: 100))
         defer { renderer.finish() }
@@ -698,7 +698,7 @@ final class AppKitContainerTests: XCTestCase {
         layout.properties = [.padding: .numbers([10, 5, 20, 15])]
         layout.children = .arranged([
             box("whole", [:]),
-            box("fixed", [.area: Area.absolute(Rect(x: 10, y: 20, width: 30, height: 40)).propValue]),
+            box("fixed", [.area: Area.absolute(Rect(x: 10, y: 20, width: 30, height: 40)).memberValue]),
         ])
         let renderer = arranged(layout, in: NSSize(width: 200, height: 100))
         defer { renderer.finish() }
@@ -834,7 +834,7 @@ final class AppKitContainerTests: XCTestCase {
         layout.properties = [
             .padding: .numbers([4, 6, 8, 10]),
             .background: .color(red: 0, green: 0, blue: 255, alpha: 255),
-            BorderElementContract.stroke.token: Brush.solidColor(Color(hex: 0xFF0000)).propValue,
+            BorderElementContract.stroke.token: Brush.solidColor(Color(hex: 0xFF0000)).memberValue,
             BorderElementContract.lineWidth.token: .number(6),
         ]
         layout.children = .arranged([box("inside", [:])])
@@ -873,7 +873,7 @@ final class AppKitContainerTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func box(_ id: String, _ properties: [Prop: HostValue]) -> HostPatch {
+    private func box(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {
         var box = HostPatch(id: .named(id), type: .rectangle)
         box.properties = properties
         return box

@@ -87,12 +87,12 @@
     /// Every property's facts, by the key it crosses under - what the differ
     /// asks of a property it holds only a token for.
     /// Design: docs/design/contracts/member-facts.md#one-key-one-set-of-facts
-    static let facts: [Prop: MemberFacts] = {
-        var facts: [Prop: MemberFacts] = [:]
+    static let facts: [PropertyKey: MemberFacts] = {
+        var facts: [PropertyKey: MemberFacts] = [:]
 
         for contract in all {
             for case let member as any PropertyMember in contract.members {
-                facts[Prop(key: member.memberKey)] = member.facts
+                facts[PropertyKey(key: member.memberKey)] = member.facts
             }
         }
 
@@ -103,10 +103,10 @@
 extension LibraryContracts {
     /// The properties another value of which makes the element anew, in their names' order.
     /// Design: docs/design/core/identity-and-diffing.md#another-kind-of-view
-    static let remaking: [Prop] = facts.filter { $0.value.remakes }.keys.sorted()
+    static let remaking: [PropertyKey] = facts.filter { $0.value.remakes }.keys.sorted()
 }
 
-extension Prop {
+extension PropertyKey {
     /// What the members of this name say: whether a change animates, whether a
     /// lost value is cleared, which of a view's values it is. A name no library
     /// contract declares - an application's own - animates, is cleared, and

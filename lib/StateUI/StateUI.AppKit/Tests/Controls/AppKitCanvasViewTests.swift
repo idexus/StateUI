@@ -107,8 +107,8 @@ final class AppKitCanvasViewTests: XCTestCase {
     }
 
     /// A drawing as the tree holds it, as its contract declares it.
-    private static func drawing(_ value: HostValue) -> [DrawCommand] {
-        value.values?.compactMap(DrawCommand.init(propValue:)) ?? []
+    private static func drawing(_ value: MemberValue) -> [DrawCommand] {
+        value.values?.compactMap(DrawCommand.init(memberValue:)) ?? []
     }
 }
 

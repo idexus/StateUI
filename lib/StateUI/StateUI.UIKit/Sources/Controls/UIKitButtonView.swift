@@ -128,7 +128,7 @@ final class UIKitButtonView: UIButton {
     /// its shorter side, as everywhere: UIKit's own capsule makes a button showing a picture alone a circle, whatever
     /// its padding. What the tree leaves unsaid is the platform's own button's - filled in the tint where `accent`,
     /// plain else: an empty fill there is the tint's.
-    func setBox(background: HostValue?, stroke: HostValue?, width: Double?, shape: HostValue?, accent: Bool = false) {
+    func setBox(background: MemberValue?, stroke: MemberValue?, width: Double?, shape: MemberValue?, accent: Bool = false) {
         wear(filled: accent)
         let fill = background.flatMap(UIColor.init(stateUI:))
         let outline = BoxArithmetic.outlineWidth(stroke: stroke, width: width)

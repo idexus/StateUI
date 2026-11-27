@@ -32,9 +32,9 @@ struct HostPatch {
     var menuKey: HostMenuKey?
 
     var replace = false
-    var properties: [Prop: HostValue] = [:]
-    var clearedProperties: [Prop] = []
-    var transitions: [Prop: HostDescribedMotion] = [:]
+    var properties: [PropertyKey: MemberValue] = [:]
+    var clearedProperties: [PropertyKey] = []
+    var transitions: [PropertyKey: HostDescribedMotion] = [:]
     var driven: HostDrivenUpdate?
     var followed: HostConsumedUpdate?
     var layout: HostLayoutUpdate?
@@ -50,7 +50,7 @@ enum HostChildrenUpdate {
 }
 
 enum HostDrivenUpdate {
-    case replace([Prop: HostStateAttachment])
+    case replace([PropertyKey: HostStateAttachment])
 }
 
 enum HostConsumedUpdate {
@@ -63,7 +63,7 @@ enum HostLayoutUpdate {
 }
 
 enum HostEventUpdate {
-    case replace([Event: Int32])
+    case replace([EventKey: Int32])
 }
 
 struct HostStateAttachment {
@@ -227,7 +227,7 @@ of its members - an `ElementLayer`:
 - `structure` — it carries tree or protocol structure;
 - `provider` — an optional package owns the capability.
 
-`NodeType`, `Prop`, `Event`, and `Act` remain open at the value level. An
+`NodeType`, `PropertyKey`, `EventKey`, and `ActKey` remain open at the value level. An
 extension or provider that introduces one must also supply the host adapter,
 tests, Gallery coverage, and documentation that give it meaning. A host shows
 an unknown node as unsupported, and an unknown property has no effect. A token
@@ -291,7 +291,7 @@ finds its subtree mounted ([items](../design/host/items.md)).
 
 ## Values a host is handed
 
-Every carried value is one case of `HostValue`:
+Every carried value is one case of `MemberValue`:
 
 | Value | Meaning |
 | --- | --- |

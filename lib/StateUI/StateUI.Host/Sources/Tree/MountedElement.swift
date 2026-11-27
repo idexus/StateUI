@@ -31,13 +31,13 @@
     private(set) var writingOrder: [ElementID: Int] = [:]
 
     /// The properties the patches described.
-    public private(set) var properties: [Prop: HostValue] = [:]
+    public private(set) var properties: [PropertyKey: MemberValue] = [:]
 
     /// The semantic key a menu or entry composes by across page levels, separate from its scoped element id.
     public private(set) var menuKey: HostMenuKey?
 
     /// The properties bound to states, by property.
-    public private(set) var driven: [Prop: HostStateAttachment] = [:]
+    public private(set) var driven: [PropertyKey: HostStateAttachment] = [:]
 
     /// The states whose channel this element follows with no property showing them: each a consumer of its channel.
     /// Design: docs/design/host/motion.md#state-channels
@@ -52,7 +52,7 @@
     public private(set) var interaction: HostInteraction?
 
     /// The handlers of the events the tree listens to, by event.
-    public private(set) var events: [Event: Int32] = [:]
+    public private(set) var events: [EventKey: Int32] = [:]
 
     /// How this element's children animate, as its patches said; nil while it says nothing.
     public private(set) var layoutMotion: HostLayoutMotion?
@@ -200,7 +200,7 @@
     var isAbsorbed = false
 
     /// Where each number its exit moves ends: what the view is drawn with once that number landed, until its release.
-    var exitEnds: [Prop: Double] = [:]
+    var exitEnds: [PropertyKey: Double] = [:]
 
     /// Where its layout had placed it as it left, and - for a view come back as the one of its id was leaving -
     /// how that one was drawn then. Design: docs/design/host/tree.md#the-same-view-coming-back
@@ -209,7 +209,7 @@
 
     /// Where each number of its transform the patch being applied changes stood as its last frame drew it, until the
     /// patch sets it moving; nil outside one. Design: docs/design/host/motion.md#a-shared-presentation-drawn-by-both
-    var stoodAt: [Prop: Double]?
+    var stoodAt: [PropertyKey: Double]?
 
     /// What its shared entry draws in front until it lands, and how many of the entry's numbers are on their way.
     var raisedByEntry: [RaisedChild] = []
@@ -219,7 +219,7 @@
     /// speed, as it stopped being the application's.
     /// Design: docs/design/host/motion.md#a-shared-presentation-drawn-by-both
     var presentation: SharedPresentation?
-    var standsAt: [Prop: (value: Double, velocity: Double)] = [:]
+    var standsAt: [PropertyKey: (value: Double, velocity: Double)] = [:]
 
     /// The id a view of the element's authored identity is known by as it comes back: the one its render said it
     /// returns as, else its own - a name is the same in every life.
@@ -259,7 +259,7 @@
 
         // A view is the body it says itself, else the layout's for every child - a spring answering a change where
         // the layout says none.
-        let bodies = value(LayoutContract.layoutBodies.token).flatMap(LayoutBody.init(propValue:)) ?? .onChange()
+        let bodies = value(LayoutContract.layoutBodies.token).flatMap(LayoutBody.init(memberValue:)) ?? .onChange()
         childrenMovedLocally = false
         programPlacedChildren = children.map(\.mount)
         let answer = askProgram(program) ?? program.answered()
@@ -382,11 +382,11 @@
     private(set) weak var tree: MountedTree?
     private var wornStates: [Int32] = []
     private var presentedStates: [Int32] = []
-    private var drivenValues: [Prop: CarriedForm] = [:]
+    private var drivenValues: [PropertyKey: CarriedForm] = [:]
 
     /// The driven properties a state the control is in sets: shown as set, their channels going on beneath.
     /// Design: docs/design/views/styles.md#a-state-over-a-binding
-    private var covered: Set<Prop> = []
+    private var covered: Set<PropertyKey> = []
     private var created = false
     private var described = false
 
@@ -459,14 +459,14 @@
     private final class Applying {
         let sceneBegan: ContinuousClock.Instant?
         let previouslyShown: [MountedElement]
-        let changed: Set<Prop>
-        let received: Set<Prop>
-        let standing: [Prop: HostValue]
+        let changed: Set<PropertyKey>
+        let received: Set<PropertyKey>
+        let standing: [PropertyKey: MemberValue]
         let untouched: Bool
 
         init(
-            sceneBegan: ContinuousClock.Instant?, previouslyShown: [MountedElement], changed: Set<Prop>,
-            received: Set<Prop>, standing: [Prop: HostValue], untouched: Bool
+            sceneBegan: ContinuousClock.Instant?, previouslyShown: [MountedElement], changed: Set<PropertyKey>,
+            received: Set<PropertyKey>, standing: [PropertyKey: MemberValue], untouched: Bool
         ) {
             self.sceneBegan = sceneBegan
             self.previouslyShown = previouslyShown
@@ -507,7 +507,7 @@
 
         // Nothing of an element being made runs to be cut short: it receives what it animates and what a state drives,
         // whose channel its first reading opens.
-        var bound: Set<Prop> = []
+        var bound: Set<PropertyKey> = []
         if case .replace(let driven, _) = patch.driven { bound = Set(driven.keys) }
         let received = described ? changed : changed.filter { patch.describedMotions[$0] != nil || bound.contains($0) }
         let standing = Dictionary(uniqueKeysWithValues: received.compactMap { property in
@@ -718,7 +718,7 @@
     }
 
     /// Tells the element's handler of `event` as a phase, rendered in its turn before what comes after it.
-    func tellPhase(_ event: Event) {
+    func tellPhase(_ event: EventKey) {
         guard let handler = handler(event) else { return }
         tree?.tellPhase(handler)
     }
@@ -830,7 +830,7 @@
     }
 
     /// Ties this element to the channels of the states its properties wear and of those whose channel it follows.
-    private func wear(_ driven: [Prop: HostStateAttachment]) {
+    private func wear(_ driven: [PropertyKey: HostStateAttachment]) {
         let worn = (driven.values.filter { $0.door == .animated } + consumed).map(\.state).sorted()
         guard worn != wornStates, let tree else { return }
 
@@ -1015,7 +1015,7 @@
     static func presentFrame(
         _ touched: [MountedElement],
         states valuesByState: [Int32: CarriedForm],
-        properties propertiesByMount: [UInt64: Set<Prop>]
+        properties propertiesByMount: [UInt64: Set<PropertyKey>]
     ) -> FrameImpact {
         struct Waiting {
             let element: MountedElement
@@ -1094,7 +1094,7 @@
     /// by its parent's; the window's chrome where the chrome shows what moved. A motion layout's phase moves its
     /// children through its run's places alone.
     /// Design: docs/design/host/tree.md#a-frame-arranges-what-moved
-    private func presentFrame(_ changed: Set<Prop>) -> FrameImpact {
+    private func presentFrame(_ changed: Set<PropertyKey>) -> FrameImpact {
         native.presentFrame(changed)
         let moved = changed.subtracting(ownPlacementRun).subtracting([.parameters])
         return FrameImpact(
@@ -1106,7 +1106,7 @@
     /// The value `property` presents: a running animation's, else the described or bound one - none where it is a
     /// number that is none.
     /// Design: docs/design/core/contracts.md#a-number-that-is-none
-    public func value(_ property: Prop) -> HostValue? {
+    public func value(_ property: PropertyKey) -> MemberValue? {
         let shown = presentationValue(property) ?? plainValue(property)
         guard let value = GeometryArithmetic.value(shown, for: property), !value.holdsNonFiniteNumber else { return nil }
         return value
@@ -1115,7 +1115,7 @@
     /// Takes `named` as the covered properties; answers those that came or went. Apart from `apply`, whose frame
     /// every level of a tree being mounted stands on.
     @inline(never)
-    private func cover(_ named: [Prop]) -> Set<Prop> {
+    private func cover(_ named: [PropertyKey]) -> Set<PropertyKey> {
         let taken = Set(named)
         defer { covered = taken }
         return taken.symmetricDifference(covered)
@@ -1123,7 +1123,7 @@
 
     /// The value `property` presents with no way worked out over it: a bound one's while the element is the
     /// application's - else a running animation's, where it ended or stood as it left, else the described one.
-    func plainValue(_ property: Prop) -> HostValue? {
+    func plainValue(_ property: PropertyKey) -> MemberValue? {
         // A state's setter over a bound property: its value, as described or on its way there.
         if covered.contains(property) {
             return tree?.presentedPropertyValue(mount: mount, property: property) ?? properties[property]
@@ -1132,33 +1132,33 @@
             return resolvedValue(property)
         }
         return tree?.presentedPropertyValue(mount: mount, property: property)
-            ?? exitEnds[property].map(HostValue.number) ?? standsAt[property].map { .number($0.value) }
+            ?? exitEnds[property].map(MemberValue.number) ?? standsAt[property].map { .number($0.value) }
             ?? resolvedValue(property)
     }
 
     /// The text value of `property`.
-    public func string(_ property: Prop) -> String? { value(property)?.string }
+    public func string(_ property: PropertyKey) -> String? { value(property)?.string }
 
     /// The name value of `property`.
-    public func name(_ property: Prop) -> String? { value(property)?.name }
+    public func name(_ property: PropertyKey) -> String? { value(property)?.name }
 
     /// The number value of `property`.
-    public func number(_ property: Prop) -> Double? { value(property)?.number }
+    public func number(_ property: PropertyKey) -> Double? { value(property)?.number }
 
     /// The whole number a property presents, rounded as its contract says; nil for another kind or a number outside Int.
-    public func whole(_ property: Prop) -> Int? { value(property).flatMap(Int.init(propValue:)) }
+    public func whole(_ property: PropertyKey) -> Int? { value(property).flatMap(Int.init(memberValue:)) }
 
     /// The Boolean value of `property`.
-    public func bool(_ property: Prop) -> Bool? { value(property)?.bool }
+    public func bool(_ property: PropertyKey) -> Bool? { value(property)?.bool }
 
     /// The four sides `property` gives - leading, top, trailing, bottom - or nothing all round where it gives none.
-    public func insets(_ property: Prop) -> Insets {
+    public func insets(_ property: PropertyKey) -> Insets {
         guard let sides = value(property)?.numbers, sides.count >= 4 else { return Insets(0) }
         return Insets(start: sides[0], top: sides[1], end: sides[2], bottom: sides[3])
     }
 
     /// The handler of `event`, when the tree listens to it.
-    public func handler(_ event: Event) -> Int32? { events[event] }
+    public func handler(_ event: EventKey) -> Int32? { events[event] }
 
     /// The direction this element lays out in: its own, or where it inherits, its parent's - the
     /// language's at the root, as the host reported the locale.
@@ -1190,26 +1190,26 @@
         values.column = whole(.gridColumn) ?? 0
         values.rowSpan = max(whole(.gridRowSpan) ?? 1, 1)
         values.columnSpan = max(whole(.gridColumnSpan) ?? 1, 1)
-        values.area = value(.area).flatMap(Area.init(propValue:))
+        values.area = value(.area).flatMap(Area.init(memberValue:))
         values.grows = type == .space
         values.words = NodeType.laidOutWords[type] ?? .none
         // Its own body wins; else what its layout says for every child. A motion layout's view is a body of that
         // layout, whose program places its holder: in the holder it stands as the holder does.
         if parent?.parent?.type != .motionLayout {
-            values.body = value(ViewContract.layoutBody.token).flatMap(LayoutBody.init(propValue:))
-                ?? parent?.value(LayoutContract.layoutBodies.token).flatMap(LayoutBody.init(propValue:))
+            values.body = value(ViewContract.layoutBody.token).flatMap(LayoutBody.init(memberValue:))
+                ?? parent?.value(LayoutContract.layoutBodies.token).flatMap(LayoutBody.init(memberValue:))
         }
         return values
     }
 
     /// A size the element states for itself; a negative one asks to be measured.
-    private func stated(_ property: Prop) -> Double? {
+    private func stated(_ property: PropertyKey) -> Double? {
         guard let value = number(property), value.isFinite, value >= 0 else { return nil }
         return value
     }
 
     /// The bound state's value for `property`, as the last frame carried it or the core holds it.
-    public func carriedValue(_ property: Prop) -> CarriedForm? {
+    public func carriedValue(_ property: PropertyKey) -> CarriedForm? {
         guard let binding = driven[property] else { return nil }
         return drivenValues[property] ?? tree?.core.value(for: binding)
     }
@@ -1217,7 +1217,7 @@
     /// Where `property` is headed: the destination of the channel its state carries it on; nil where no state does,
     /// or a control state's setter covers it - what it settles at is then the setter, as described.
     /// Design: docs/design/views/styles.md#a-state-over-a-binding
-    public func destination(_ property: Prop) -> HostValue? {
+    public func destination(_ property: PropertyKey) -> MemberValue? {
         guard let binding = driven[property], binding.direction != .in, binding.door == .animated,
               !covered.contains(property),
               let carried = carriedValue(property),
@@ -1227,7 +1227,7 @@
     }
 
     /// The value `property` settles at: the bound state's, else the described one.
-    public func resolvedValue(_ property: Prop) -> HostValue? {
+    public func resolvedValue(_ property: PropertyKey) -> MemberValue? {
         guard let binding = driven[property], binding.direction != .in, !covered.contains(property) else {
             return properties[property]
         }
@@ -1257,7 +1257,7 @@
 
     /// Where `property` stands before a change animates it.
     /// Design: docs/design/host/tree.md#standing-values
-    private func standingValue(_ property: Prop, target: HostValue?) -> HostValue? {
+    private func standingValue(_ property: PropertyKey, target: MemberValue?) -> MemberValue? {
         if let presented = tree?.presentedPropertyValue(mount: mount, property: property) {
             return presented
         }
@@ -1295,7 +1295,7 @@
     /// What a transform the tree states none of stands at, on every host: no turn, no shift, a scale of one. A
     /// transform taken away travels back there, as it traveled out from there.
     /// Design: docs/design/host/tree.md#standing-values
-    private func identity(of property: Prop) -> HostValue? {
+    private func identity(of property: PropertyKey) -> MemberValue? {
         switch property {
         case .rotation, .translationX, .translationY:
             .number(0)
@@ -1315,20 +1315,20 @@
 
     /// A bound state's lanes as the value its type says they are, each type reading them as it laid them;
     /// nothing for text, which has no lanes.
-    static func value(of lanes: [Double], as kind: LaneKind?) -> HostValue? {
+    static func value(of lanes: [Double], as kind: LaneKind?) -> MemberValue? {
         guard !lanes.isEmpty, let kind else { return nil }
 
         switch kind {
         case .number:
             return lanes.count == 1 ? .number(lanes[0]) : .numbers(lanes)
         case .bool:
-            return Bool(carried: .lanes(lanes))?.propValue
+            return Bool(carried: .lanes(lanes))?.memberValue
         case .choice:
-            return Int32(exactly: lanes[0].rounded()).map(HostValue.enumeration)
+            return Int32(exactly: lanes[0].rounded()).map(MemberValue.enumeration)
         case .color:
-            return Color(carried: .lanes(lanes))?.propValue
+            return Color(carried: .lanes(lanes))?.memberValue
         case .material:
-            return Material.propValue(lanes: lanes)
+            return Material.memberValue(lanes: lanes)
         }
     }
 }

@@ -44,7 +44,7 @@ final class FrameKeyTests: XCTestCase {
     /// woken for.
     @discardableResult
     private func stands(_ frame: Rect, at time: Double) throws -> Double? {
-        XCTAssertTrue(HostBoundary.shown(frame.propValue, of: layoutFrame, at: try box()), "nothing reads it there")
+        XCTAssertTrue(HostBoundary.shown(frame.memberValue, of: layoutFrame, at: try box()), "nothing reads it there")
         return HostBoundary.frameApplied(at: time)
     }
 
@@ -57,7 +57,7 @@ final class FrameKeyTests: XCTestCase {
         XCTAssertEqual(keys.layoutFrame.property, layoutFrame)
         XCTAssertEqual(keys.presentationFrame.property, presentationFrame)
         XCTAssertNil(keys.layoutFrame.part, "the whole")
-        XCTAssertEqual(keys.layoutFrame.reading(standing.propValue), standing)
+        XCTAssertEqual(keys.layoutFrame.reading(standing.memberValue), standing)
 
         let numbers: [(SampleKey<Double>, RectPart, Double)] = [
             (keys.layoutFrame.x, .x, 10), (keys.layoutFrame.y, .y, 20),
@@ -65,8 +65,8 @@ final class FrameKeyTests: XCTestCase {
         ]
         for (key, part, number) in numbers {
             XCTAssertEqual(key.part, part)
-            XCTAssertEqual(key.reading(standing.propValue), number, "\(part)")
-            XCTAssertEqual(part.of(standing.propValue), .number(number), "\(part)")
+            XCTAssertEqual(key.reading(standing.memberValue), number, "\(part)")
+            XCTAssertEqual(part.of(standing.memberValue), .number(number), "\(part)")
         }
         XCTAssertEqual(keys.presentationFrame.height.property, presentationFrame)
         XCTAssertNil(keys.layoutFrame.width.reading(.number(3)), "what is no rectangle has no width")

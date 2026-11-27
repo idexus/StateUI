@@ -13,7 +13,7 @@ final class NextFieldTests: XCTestCase {
         _ children: [HostPatch] = []
     ) -> HostPatch {
         var element = HostPatch(id: .named(id), type: type)
-        if next { element.properties[.submitLabel] = SubmitLabel.next.propValue }
+        if next { element.properties[.submitLabel] = SubmitLabel.next.memberValue }
         if !enabled { element.properties[.isEnabled] = .bool(false) }
         if !shown { element.properties[.isVisible] = .bool(false) }
         if !children.isEmpty { element.children = .arranged(children) }

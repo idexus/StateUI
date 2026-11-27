@@ -104,7 +104,7 @@ final class AndroidActToolkit: ActToolkit {
             guard accepted else {
                 return core.fail(call, "the page went before the script answered", log: { AndroidRenderer.log.error($0) })
             }
-            return core.reply(call, [ScriptAnswer.text(json: words).propValue])
+            return core.reply(call, [ScriptAnswer.text(json: words).memberValue])
         }
         dialogs.take(ticket)?(.success(HostQuestion.Given(accepted: accepted, words: words)))
     }
@@ -236,7 +236,7 @@ final class AndroidActToolkit: ActToolkit {
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(propValue:)) ?? .nearest)
+                anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
             core.reply(call, [])
             return true
         }

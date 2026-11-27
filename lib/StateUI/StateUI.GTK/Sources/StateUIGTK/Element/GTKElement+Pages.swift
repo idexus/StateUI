@@ -127,7 +127,7 @@ extension GTKElement {
 
     /// Keeps an arrangement's own parts with the tree: a stack hears the user take its top page away, a tabbed view
     /// names its tabs and hears the user choose one, a split view shows its sidebar as the tree says.
-    func arrangePages(changed: Set<Prop>) {
+    func arrangePages(changed: Set<PropertyKey>) {
         switch type {
         case .navigationStack:
             (view as? GTKNavigationView)?.onPopped = { [weak self] remaining in self?.userPopped(remaining: remaining) }

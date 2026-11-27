@@ -12,36 +12,36 @@ import UIKit
 /// Design: docs/design/platforms/uikit/conformance.md#what-the-driver-reads
 extension UIKitDriver {
     /// A window's title, as its scene holds it, and its background.
-    func windowHolds(_ property: Prop, _ element: MountedElement) throws -> HostValue? {
+    func windowHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         guard let window = renderer?.roster.windows.first(where: { $0.0 === element })?.1.window else {
             throw DriverCannot(reading: property, of: element)
         }
         switch property {
-        case WindowContract.title.token: return (window.windowScene?.title ?? "").propValue
-        case .background: return window.backgroundColor.map { StandIns.material(painted: Self.color($0)).propValue }
+        case WindowContract.title.token: return (window.windowScene?.title ?? "").memberValue
+        case .background: return window.backgroundColor.map { StandIns.material(painted: Self.color($0)).memberValue }
         default: throw DriverCannot(reading: property, of: element)
         }
     }
 
     /// What a page or an arrangement of pages holds: its tab's title and picture where it stands on a tab, its bar,
     /// a tabbed view's tab and a split view's sidebar; nil for any other element.
-    func pageHolds(_ property: Prop, _ element: MountedElement) throws -> HostValue? {
+    func pageHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         if [.menuItem, .menuToggle].contains(element.type), let command = menuCommand(of: element) {
             switch property {
-            case .text: return command.title.propValue
+            case .text: return command.title.memberValue
             case .icon: return command.image?.accessibilityIdentifier.map { .string($0) }
-            case .isEnabled: return (!command.attributes.contains(.disabled)).propValue
-            case ActionElementContract.role.token: return (command.attributes.contains(.destructive) ? ActionRole.destructive : .normal).propValue
-            case .isOn: return (command.state == .on).propValue
+            case .isEnabled: return (!command.attributes.contains(.disabled)).memberValue
+            case ActionElementContract.role.token: return (command.attributes.contains(.destructive) ? ActionRole.destructive : .normal).memberValue
+            case .isOn: return (command.state == .on).memberValue
             case .accessibilityIdentifier: return command.accessibilityIdentifier.map { .string($0) }
-            case .keyboardShortcut: return UIKitKeys.shortcut(of: command)?.propValue
+            case .keyboardShortcut: return UIKitKeys.shortcut(of: command)?.memberValue
             default: break
             }
         }
         // Words on a bar: its label, its picture before it.
         if element.type == .toolbarLabel, let label = (element.native as? UIKitElement)?.barLabel {
             switch property {
-            case .text: return label.words.text?.propValue
+            case .text: return label.words.text?.memberValue
             case .icon: return label.picture.image?.accessibilityIdentifier.map { .string($0) }
             default: break
             }
@@ -53,19 +53,19 @@ extension UIKitDriver {
                 return element.value(.keyboardShortcut)
             // A setting on the bar stands selected; one behind the overflow, checked.
             case .isOn where element.type == .toolbarToggle:
-                return (barButton(answering: action)?.isSelected ?? (action.state == .on)).propValue
-            case .text: return action.title.propValue
+                return (barButton(answering: action)?.isSelected ?? (action.state == .on)).memberValue
+            case .text: return action.title.memberValue
             case .icon: return action.image?.accessibilityIdentifier.map { .string($0) }
-            case .isEnabled: return (!action.attributes.contains(.disabled)).propValue
-            case ActionElementContract.role.token: return (action.attributes.contains(.destructive) ? ActionRole.destructive : .normal).propValue
-            case .isOn: return (action.state == .on).propValue
+            case .isEnabled: return (!action.attributes.contains(.disabled)).memberValue
+            case ActionElementContract.role.token: return (action.attributes.contains(.destructive) ? ActionRole.destructive : .normal).memberValue
+            case .isOn: return (action.state == .on).memberValue
             case .accessibilityIdentifier: return action.accessibilityIdentifier.map { .string($0) }
             default: break
             }
         }
         if property == .barScrollEdge {
             // The edge the page the arrangement shows has its scroller draw under the bar at its top.
-            return ((element.visiblePage?.native as? UIKitElement)?.controller as? UIKitPageController)?.topEdge.propValue
+            return ((element.visiblePage?.native as? UIKitElement)?.controller as? UIKitPageController)?.topEdge.memberValue
         }
         if [.barBackground, .barForegroundColor].contains(property) {
             return Self.barHolds(property, of: element)
@@ -74,29 +74,29 @@ extension UIKitDriver {
         else { return nil }
         let onTab = controller.tabBarController != nil
         switch property {
-        case PageElementContract.title.token where onTab: return (controller.tabBarItem.title ?? "").propValue
+        case PageElementContract.title.token where onTab: return (controller.tabBarItem.title ?? "").memberValue
         case .icon where onTab: return controller.tabBarItem.image?.accessibilityIdentifier.map { .string($0) }
-        case PageElementContract.title.token: return (controller.navigationItem.title ?? "").propValue
-        case .showsBackButton: return (!controller.navigationItem.hidesBackButton).propValue
-        case .showsCloseButton: return (Self.closeAction(on: controller) != nil).propValue
+        case PageElementContract.title.token: return (controller.navigationItem.title ?? "").memberValue
+        case .showsBackButton: return (!controller.navigationItem.hidesBackButton).memberValue
+        case .showsCloseButton: return (Self.closeAction(on: controller) != nil).memberValue
         // The bar shows the title where it holds no view in its place.
-        case .showsTitle: return (controller.navigationItem.titleView == nil).propValue
-        case .backButtonTitle: return controller.navigationItem.backButtonTitle?.propValue
+        case .showsTitle: return (controller.navigationItem.titleView == nil).memberValue
+        case .backButtonTitle: return controller.navigationItem.backButtonTitle?.memberValue
         case .showsNavigationBar:
             guard let navigation = controller.navigationController else { return nil }
-            return (!navigation.isNavigationBarHidden).propValue
+            return (!navigation.isNavigationBarHidden).memberValue
         case .selectedTab:
             guard let tabs = controller as? UIKitTabBarController else { return nil }
-            return tabs.selectedIndex.propValue
+            return tabs.selectedIndex.memberValue
         case .showsSidebar:
             guard let split = controller as? UISplitViewController else { return nil }
-            return (split.displayMode != .secondaryOnly).propValue
+            return (split.displayMode != .secondaryOnly).memberValue
         case .showsSidebarToggle:
             guard let split = controller as? UISplitViewController else { return nil }
-            return (split.displayModeButtonVisibility != .never).propValue
+            return (split.displayModeButtonVisibility != .never).memberValue
         case .sidebarOverlays:
             guard let split = controller as? UISplitViewController else { return nil }
-            return (split.splitBehavior == .overlay).propValue
+            return (split.splitBehavior == .overlay).memberValue
         case .sidebarBackground, .sidebarOverlayBackground:
             // The sidebar page's view in the place it stands; the other place's material as the split view says it.
             guard let split = controller as? UIKitSplitViewController else { return nil }
@@ -104,7 +104,7 @@ extension UIKitDriver {
                 return element.sidebarMaterial(over: !split.overlays).paint
             }
             let sidebar = (element.children.first?.native as? UIKitElement)?.controller
-            return sidebar?.view.backgroundColor.map { Material.color(Self.color($0)).propValue }
+            return sidebar?.view.backgroundColor.map { Material.color(Self.color($0)).memberValue }
         default:
             return nil
         }
@@ -112,14 +112,14 @@ extension UIKitDriver {
 
     /// What the bar an arrangement declares stands on: a tabbed view's tab bar, else the bar of the page it shows -
     /// its material, the color of its title, and the line under a page's title.
-    private static func barHolds(_ property: Prop, of element: MountedElement) -> HostValue? {
+    private static func barHolds(_ property: PropertyKey, of element: MountedElement) -> MemberValue? {
         if let tabs = (element.native as? UIKitElement)?.controller as? UITabBarController {
             let appearance = tabs.tabBar.standardAppearance
             switch property {
             case .barBackground: return material(of: appearance, asked: element.barMaterial.painted)
             case .barForegroundColor:
                 let words = appearance.stackedLayoutAppearance.selected.titleTextAttributes[.foregroundColor]
-                return (words as? UIColor).map { color($0).propValue }
+                return (words as? UIColor).map { color($0).memberValue }
             default: break
             }
         }
@@ -128,27 +128,27 @@ extension UIKitDriver {
         case .barBackground:
             return item.standardAppearance.flatMap { material(of: $0, asked: element.barMaterial.painted) }
         case .barForegroundColor:
-            return (item.standardAppearance?.titleTextAttributes[.foregroundColor] as? UIColor).map { color($0).propValue }
+            return (item.standardAppearance?.titleTextAttributes[.foregroundColor] as? UIColor).map { color($0).memberValue }
         default: return nil
         }
     }
 
     /// What a bar's appearance stands on: the gradient its picture shows, UIKit's blur in one of its five thicknesses
     /// under its tint, else its color.
-    private static func material(of appearance: UIBarAppearance, asked: HostValue?) -> HostValue? {
+    private static func material(of appearance: UIBarAppearance, asked: MemberValue?) -> MemberValue? {
         if let image = appearance.backgroundImage { return gradient(in: image, asked: asked) }
         let tint = appearance.backgroundColor.map(color)
         guard let effect = appearance.backgroundEffect, let thickness = Blur.Thickness.allCases.first(where: {
             UIBlurEffect(style: UIKitBackdropView.style($0)).isEqual(effect)
-        }) else { return tint?.propValue }
+        }) else { return tint?.memberValue }
         let blur = Blur(thickness)
-        return Material.blur(tint.map(blur.tint) ?? blur).propValue
+        return Material.blur(tint.map(blur.tint) ?? blur).memberValue
     }
 
     /// The gradient a bar's picture shows: `asked`, the line's gradient the tree asks of the bar, where the picture's
     /// pixels show each of its stops' colors where the stop stands - the pixels decide, the tree's gradient says
     /// where to look; nil where they show another.
-    private static func gradient(in image: UIImage, asked: HostValue?) -> HostValue? {
+    private static func gradient(in image: UIImage, asked: MemberValue?) -> MemberValue? {
         guard case .linear(let from, let to, let stops) = HostBrush(asked), let picture = image.cgImage,
               let sRGB = CGColorSpace(name: CGColorSpace.sRGB)
         else { return nil }

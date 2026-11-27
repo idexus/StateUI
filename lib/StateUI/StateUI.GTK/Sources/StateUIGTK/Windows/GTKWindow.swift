@@ -26,7 +26,7 @@ final class GTKWindow {
     private var backgroundClass: String?
 
     /// Paints the window behind its pages in `value`'s color; libadwaita's own where it is nil.
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         let wanted = GTKBrush(value).firstColor.map(GTKStyleSheet.fill)
         guard wanted != backgroundClass else { return }
         if let backgroundClass { gtk_widget_remove_css_class(widget, backgroundClass) }

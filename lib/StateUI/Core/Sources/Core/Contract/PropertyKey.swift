@@ -6,7 +6,7 @@
 ///
 /// Comparable by name because the differ walks a node's driven and cleared
 /// properties in name order - that is what makes two renders of one tree alike.
-@_spi(Host) public struct Prop: Hashable, Comparable, Sendable, CustomStringConvertible {
+@_spi(Host) public struct PropertyKey: Hashable, Comparable, Sendable, CustomStringConvertible {
     /// The property's stable StateUI name.
     public var name: String { key.name }
 
@@ -15,16 +15,16 @@
         key.name.lastIndex(of: ".").map { String(key.name[key.name.index(after: $0)...]) } ?? key.name
     }
 
-    /// The name and the number the key is worked by (`KeyName`).
-    @_spi(Host) public let key: KeyName
+    /// The name and the number the key is worked by (`InternedName`).
+    @_spi(Host) public let key: InternedName
 
     /// A property key from its name - what a member's token is made from.
     @_spi(Host) public init(_ name: String) {
-        key = KeyName(name)
+        key = InternedName(name)
     }
 
     /// The property key a member already holds, made again from nothing.
-    init(key: KeyName) {
+    init(key: InternedName) {
         self.key = key
     }
 
@@ -32,7 +32,7 @@
     public var description: String { name }
 
     /// Name order - the order the differ walks properties in.
-    public static func < (lhs: Prop, rhs: Prop) -> Bool {
+    public static func < (lhs: PropertyKey, rhs: PropertyKey) -> Bool {
         lhs.key < rhs.key
     }
 }

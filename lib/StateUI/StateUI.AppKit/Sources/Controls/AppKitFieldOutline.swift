@@ -19,7 +19,7 @@ final class AppKitFieldOutline {
     var isDrawn: Bool { stroke != nil || shape != nil }
 
     /// Takes what the tree says of the outline, by the host layer's reading of it (`BoxArithmetic`).
-    func set(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func set(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         self.stroke = HostBrush(stroke).firstColor.flatMap(nsColor)
         width = CGFloat(BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth))
         self.shape = shape.map(BoxArithmetic.outline)

@@ -151,8 +151,8 @@ public final class WindowSession {
 
     /// The explicitly authored window properties. An absent value leaves that
     /// capability under native window management.
-    var props: [Prop: PropValue] {
-        var props: [Prop: PropValue] = [:]
+    var props: [PropertyKey: MemberValue] {
+        var props: [PropertyKey: MemberValue] = [:]
 
         props.describe(WindowContract.title, title)
         props.describe(WindowContract.x, x)

@@ -112,7 +112,7 @@ public struct TrafficLight: ElementView {
   writes, hears and is aimed with is a member of one, and the compiler
   refuses a member of an `ApplicationTier` there.
 - **`HostRepresentable`** is a value that crosses to a host:
-  `propValue` and `init?(propValue:)` turn it into a `PropValue` and back. A
+  `memberValue` and `init?(memberValue:)` turn it into a `MemberValue` and back. A
   closed vocabulary crosses as its case's number, an author-named one as a
   `Name`, text as text, and numbers as numbers.
 - **`ElementView`** is the view: its `node` is made from the contract with
@@ -412,8 +412,8 @@ public struct Temperature: ChannelValue {
 - **`StateChoice`** is an enum whose `Int32` raw value is its one lane, a
   closed vocabulary carried as its case's number.
 
-Every conversion reads alike: `carried` and `init?(carried:)`, `propValue`
-and `init?(propValue:)`, `persistentValue` and `init?(persistentValue:)`.
+Every conversion reads alike: `carried` and `init?(carried:)`, `memberValue`
+and `init?(memberValue:)`, `persistentValue` and `init?(persistentValue:)`.
 The design note [three protocols, three
 capabilities](../design/core/state.md#three-protocols-three-capabilities)
 says why a value has three protocols and not one.

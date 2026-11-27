@@ -240,7 +240,7 @@ final class WindowTests: XCTestCase {
         XCTAssertEqual(session.phase, .background)
 
         var phases: [SessionPhase] = []
-        let moments: [Event] = [.created, .activated, .deactivated, .stopped, .activated, .destroying]
+        let moments: [EventKey] = [.created, .activated, .deactivated, .stopped, .activated, .destroying]
         for moment in moments {
             XCTAssertTrue(renders.fire(try XCTUnwrap(events[moment])))
             phases.append(session.phase)

@@ -18,10 +18,10 @@
     public let value: String?
 
     /// The values its scene keeps, by key.
-    public var kept: [String: HostValue]
+    public var kept: [String: MemberValue]
 
     /// A window `identifier` of `kind`, for `value`, its scene keeping `kept`.
-    public init(identifier: String, kind: String? = nil, value: String? = nil, kept: [String: HostValue] = [:]) {
+    public init(identifier: String, kind: String? = nil, value: String? = nil, kept: [String: MemberValue] = [:]) {
         self.identifier = identifier
         self.kind = kind
         self.value = value
@@ -30,7 +30,7 @@
 
     /// The record of the window `element` is now: its identity as given, its kind and value as the tree says, its
     /// scene keeping `kept`.
-    @MainActor public init(of element: MountedElement, identifier: String, kept: [String: HostValue]) {
+    @MainActor public init(of element: MountedElement, identifier: String, kept: [String: MemberValue]) {
         self.init(
             identifier: identifier, kind: element.value(.windowKind)?.name,
             value: element.value(.windowValue)?.string, kept: kept)
@@ -52,7 +52,7 @@
         var identifier: String?
         var kind: String?
         var value: String?
-        var kept: [String: HostValue] = [:]
+        var kept: [String: MemberValue] = [:]
 
         for line in text.split(separator: "\n") {
             let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(KeptValuesText.unescaped)

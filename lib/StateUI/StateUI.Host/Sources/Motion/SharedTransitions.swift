@@ -322,7 +322,7 @@
 
     /// What `element`, drawn from `entry`, is drawn with: its move, scale and opacity, and its corner where one is
     /// carried.
-    static func drawn(by element: MountedElement, of entry: SharedPresentation) -> Set<Prop> {
+    static func drawn(by element: MountedElement, of entry: SharedPresentation) -> Set<PropertyKey> {
         var drawn = SharedPresentation.drawnProperties
         if entry.carriesACorner, let rounding = element.roundingProperty { drawn.insert(rounding) }
         return drawn

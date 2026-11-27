@@ -11,8 +11,8 @@ final class ShownReads {
     private struct Read {
         let place: [ElementID]
         weak var element: MountedElement?
-        let property: Prop
-        var told: HostValue?
+        let property: PropertyKey
+        var told: MemberValue?
     }
 
     private var reads: [Read] = []
@@ -21,7 +21,7 @@ final class ShownReads {
     var isEmpty: Bool { reads.isEmpty }
 
     /// Whether `property` of `element` is read.
-    func reads(_ property: Prop, of element: MountedElement) -> Bool {
+    func reads(_ property: PropertyKey, of element: MountedElement) -> Bool {
         reads.contains { $0.property == property && $0.element === element }
     }
 
@@ -82,7 +82,7 @@ extension MountedElement {
     /// own - a scroller's offset within its reach, a slider's value - else where a movement of the property has
     /// got to, else the state's value or the description.
     /// Design: docs/design/host/runtime.md#what-a-view-shows-read
-    func shownValue(_ property: Prop) -> HostValue? {
+    func shownValue(_ property: PropertyKey) -> MemberValue? {
         if property == .layoutFrame || property == .presentationFrame { return shownFrame(property) }
 
         return native.standingValue(property)

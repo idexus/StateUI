@@ -54,7 +54,7 @@ final class GTKSwitchView: GTKToggleView {
 
     /// None: GTK paints a switch's box as its track, which a color there would recolor - its register's
     /// `notPlanned`.
-    override func setBackground(_ value: HostValue?) {}
+    override func setBackground(_ value: MemberValue?) {}
 
     override func setOn(_ on: Bool) {
         gtk_switch_set_active(control.opaque, on ? 1 : 0)

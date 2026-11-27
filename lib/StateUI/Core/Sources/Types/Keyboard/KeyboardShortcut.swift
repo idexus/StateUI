@@ -22,14 +22,14 @@ public struct KeyboardShortcut: Hashable, Sendable, HostRepresentable, CustomStr
     }
 
     /// The shortcut as it crosses.
-    public var propValue: PropValue {
-        .values([key.propValue, .enumeration(modifiers.rawValue)])
+    public var memberValue: MemberValue {
+        .values([key.memberValue, .enumeration(modifiers.rawValue)])
     }
 
     /// The shortcut back from what crossed.
-    public init?(propValue: PropValue) {
-        guard case .values(let parts) = propValue, parts.count == 2, case .enumeration(let held) = parts[1],
-              let pressed = Key(propValue: parts[0])
+    public init?(memberValue: MemberValue) {
+        guard case .values(let parts) = memberValue, parts.count == 2, case .enumeration(let held) = parts[1],
+              let pressed = Key(memberValue: parts[0])
         else { return nil }
         key = pressed
         modifiers = KeyModifiers(rawValue: held)

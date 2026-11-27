@@ -8,11 +8,11 @@
 /// Design: docs/design/platforms/web/runtime.md#motion
 @MainActor
 enum WebTransitionSurface {
-    static func presents(_ property: Prop, on type: NodeType) -> Bool {
+    static func presents(_ property: PropertyKey, on type: NodeType) -> Bool {
         TransitionSurface.presents(property, on: type, atRest: atRest)
     }
 
-    static let atRest: [NodeType: Set<Prop>] = [
+    static let atRest: [NodeType: Set<PropertyKey>] = [
         .window: [.x, .y, WindowContract.width.token, WindowContract.height.token],
     ]
 }

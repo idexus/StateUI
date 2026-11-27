@@ -60,13 +60,13 @@ final class ElementWork {
     var described: (children: [RenderedNode], patch: HostPatch)?
 
     var activity: ControlActivity?
-    var controlState: KeyName?
-    var covered: [Prop] = []
+    var controlState: InternedName?
+    var covered: [PropertyKey] = []
     var engines: [Int] = []
     var previous: RenderedNode?
     var kept = ElementRuns()
-    var events: [Event: Int] = [:]
-    var driven: [Prop: HostStateAttachment] = [:]
+    var events: [EventKey: Int] = [:]
+    var driven: [PropertyKey: HostStateAttachment] = [:]
     var consumed: [HostStateAttachment] = []
     var layout: (slot: UInt64, revision: UInt64)?
     var interaction: HostInteraction?

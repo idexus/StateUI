@@ -18,7 +18,7 @@
 
     private struct Queued {
         let handler: Int32
-        let payload: [HostValue]
+        let payload: [MemberValue]
         let isPhase: Bool
         var ended: (@MainActor () -> Void)?
     }
@@ -41,7 +41,7 @@
     /// Raises `handler` with `payload` now, or queues it while held; whether it ran. `ended` is said once every
     /// run the handler started has ended.
     @discardableResult
-    public func raise(_ handler: Int32, payload: [HostValue] = [], ended: (@MainActor () -> Void)? = nil) -> Bool {
+    public func raise(_ handler: Int32, payload: [MemberValue] = [], ended: (@MainActor () -> Void)? = nil) -> Bool {
         guard !isHeld else {
             queued.append(Queued(handler: handler, payload: payload, isPhase: false, ended: ended))
             return false
@@ -53,7 +53,7 @@
 
     /// Queues a page's, a window's or a scene's phase, with `payload`: it runs in its turn, and is rendered before
     /// anything after it.
-    public func enqueuePhase(_ handler: Int32, payload: [HostValue] = []) {
+    public func enqueuePhase(_ handler: Int32, payload: [MemberValue] = []) {
         queued.append(Queued(handler: handler, payload: payload, isPhase: true))
     }
 

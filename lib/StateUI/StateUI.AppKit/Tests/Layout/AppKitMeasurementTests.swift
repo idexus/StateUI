@@ -507,7 +507,7 @@ final class AppKitMeasurementTests: XCTestCase {
         func node(
             _ id: String,
             _ type: NodeType,
-            _ properties: [Prop: HostValue] = [:],
+            _ properties: [PropertyKey: MemberValue] = [:],
             _ children: [HostPatch]
         ) -> HostPatch {
             var node = HostPatch(id: .named(id), type: type)

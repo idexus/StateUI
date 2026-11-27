@@ -75,16 +75,16 @@ extension Node {
 
     /// The keys the page tier's properties - a title, an icon, a ground - and its event - a link given - are written
     /// under, made once.
-    private static let pageProps = Set(declared(.property, in: PageElementContract.worn).map { Prop(key: $0) })
-    private static let pageEvents = Set(declared(.event, in: PageElementContract.worn).map { Event(key: $0) })
+    private static let pageProps = Set(declared(.property, in: PageElementContract.worn).map { PropertyKey(key: $0) })
+    private static let pageEvents = Set(declared(.event, in: PageElementContract.worn).map { EventKey(key: $0) })
 
     /// What of a page each arrangement takes - the page tier's keys its contract wears - and those said in words,
     /// made once.
-    private static let arrangementTakes: [NodeType: (props: Set<Prop>, events: Set<Event>, said: String)] = {
+    private static let arrangementTakes: [NodeType: (props: Set<PropertyKey>, events: Set<EventKey>, said: String)] = {
         let arrangements: [any ElementContract.Type] = [
             NavigationStackContract.self, TabViewContract.self, SplitViewContract.self,
         ]
-        let words: [(KeyName, String)] = [
+        let words: [(InternedName, String)] = [
             (PageElementContract.title.memberKey, "a title"), (IconElementContract.icon.memberKey, "an icon"),
             (BackgroundElementContract.background.memberKey, "the ground of its pages"),
             (OpenedLinkElementContract.linkOpened.memberKey, "the links its window is given"),
@@ -99,7 +99,7 @@ extension Node {
     }()
 
     /// The keys of `contracts`' members of `kind`.
-    private static func declared(_ kind: MemberFacts.Kind, in contracts: [any Contract.Type]) -> [KeyName] {
+    private static func declared(_ kind: MemberFacts.Kind, in contracts: [any Contract.Type]) -> [InternedName] {
         contracts.flatMap { $0.members }.compactMap { member in
             (member as? any DeclaredMember).flatMap { $0.facts.kind == kind ? $0.memberKey : nil }
         }

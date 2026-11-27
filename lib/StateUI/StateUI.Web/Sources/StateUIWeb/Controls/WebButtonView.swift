@@ -128,7 +128,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
 
     /// The box the application draws in place of the browser's: its fill, its outline and its shape; with none of
     /// them, the browser's own button.
-    func setBox(fill: HostValue?, stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setBox(fill: MemberValue?, stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         let box = WebBox(fill: fill, stroke: stroke, lineWidth: lineWidth, shape: shape, borderless: "none")
         setBox(box)
         if box.isDrawn, fill == nil { style("background", "transparent") }

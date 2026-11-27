@@ -33,7 +33,7 @@ extension Node {
     }
 
     /// One type for every window's placeholder, each told by its key.
-    private static let windowType = KeyName("StateUI.Window")
+    private static let windowType = InternedName("StateUI.Window")
 
     /// The scene's inspector docked at `place`, laid over every overlay a page declares; nil where none is.
     /// Design: docs/design/views/pages.md#the-children-of-a-window

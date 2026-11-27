@@ -32,7 +32,7 @@ public struct ElementProperty<Owner: Contract, Value: HostRepresentable>: Contra
     let remakes: Bool
 
     /// The value the library writes itself where an author says nothing; nil where it writes none.
-    let unsaid: PropValue?
+    let unsaid: MemberValue?
 
     /// Whether StateUI alone writes it - a mark it sets on what it builds, which no application says.
     let writtenByStateUI: Bool
@@ -82,16 +82,16 @@ public struct ElementProperty<Owner: Contract, Value: HostRepresentable>: Contra
         self.cleared = cleared
         self.moves = moves
         self.remakes = remakes
-        self.unsaid = unsaid?.propValue
+        self.unsaid = unsaid?.memberValue
         self.writtenByStateUI = writtenByStateUI
-        token = Prop("\(Owner.name).\(name)")
-        owner = KeyName(Owner.name)
+        token = PropertyKey("\(Owner.name).\(name)")
+        owner = InternedName(Owner.name)
         ContractNames.claim(Owner.self, named: owner)
     }
 
     /// The key the property crosses the boundary under, made once: its owner's name, a dot, and its own.
-    @_spi(Host) public let token: Prop
+    @_spi(Host) public let token: PropertyKey
 
     /// The key of the contract declaring it, made once.
-    @_spi(Host) public let owner: KeyName
+    @_spi(Host) public let owner: InternedName
 }

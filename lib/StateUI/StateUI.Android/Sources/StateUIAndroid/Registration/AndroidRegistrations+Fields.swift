@@ -61,8 +61,8 @@ extension AndroidRegistrations {
         _ view: AndroidTextFieldView, _ values: ElementValues<Realized>
     ) {
         view.setOutline(
-            stroke: values[BorderElementContract.stroke]?.propValue, width: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue)
+            stroke: values[BorderElementContract.stroke]?.memberValue, width: values[BorderElementContract.lineWidth],
+            shape: values[BorderElementContract.shape]?.memberValue)
     }
 
     /// What every field takes whole.
@@ -91,7 +91,7 @@ extension AndroidRegistrations {
             view.setPlaceholder(values[PlaceholderElementContract.placeholder])
         }
         if values.changed(TextInputContract.placeholderColor) {
-            view.setPlaceholderColor(values[TextInputContract.placeholderColor]?.propValue)
+            view.setPlaceholderColor(values[TextInputContract.placeholderColor]?.memberValue)
         }
         if values.changed(TextInputContract.inputPurpose) || values.changed(TextInputContract.isTextPredictionEnabled) {
             view.setTraits(InputTraits(

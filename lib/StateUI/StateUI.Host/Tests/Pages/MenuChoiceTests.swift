@@ -62,7 +62,7 @@ final class MenuChoiceTests: XCTestCase {
     func testAnEntryCarriesItsItemsShortcut() throws {
         let runtime = HostRuntime.still()
         var save = HostPatch(id: .named("save"), type: .menuItem)
-        save.properties = [.keyboardShortcut: KeyboardShortcut("s", modifiers: [.primary, .shift]).propValue]
+        save.properties = [.keyboardShortcut: KeyboardShortcut("s", modifiers: [.primary, .shift]).memberValue]
         var menu = HostPatch(id: .named("menu"), type: .contextMenu)
         menu.children = .arranged([
             save, HostPatch(id: .named("plain"), type: .menuItem),
@@ -82,7 +82,7 @@ final class MenuChoiceTests: XCTestCase {
     /// and with the element it answers, which an entry standing in another's place with the same words does not.
     func testWhatAnEntrySaysIsAllItShowsAndTheElementItAnswers() throws {
         let runtime = HostRuntime.still()
-        func tree(_ properties: [Prop: HostValue], id: String = "save") -> [MenuEntry.Said] {
+        func tree(_ properties: [PropertyKey: MemberValue], id: String = "save") -> [MenuEntry.Said] {
             var save = HostPatch(id: .named(id), type: .menuItem)
             save.properties = [.text: .string("Save")].merging(properties) { $1 }
             var menu = HostPatch(id: .named("menu"), type: .contextMenu)
@@ -96,7 +96,7 @@ final class MenuChoiceTests: XCTestCase {
 
         XCTAssertEqual(tree([:]), plain, "the same entry says the same")
         XCTAssertNotEqual(tree([.isOn: .bool(true)]), plain, "checked")
-        XCTAssertNotEqual(tree([ActionElementContract.role.token: ActionRole.destructive.propValue]), plain, "marked destructive")
+        XCTAssertNotEqual(tree([ActionElementContract.role.token: ActionRole.destructive.memberValue]), plain, "marked destructive")
         XCTAssertNotEqual(tree([.icon: .string("save.png")]), plain, "with a picture")
         XCTAssertNotEqual(tree([.text: .string("Keep")]), plain, "in other words")
         _ = tree([:])

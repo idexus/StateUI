@@ -28,7 +28,7 @@ extension AppKitRegistrations {
                         standing: view.doubleValue),
                     minimum: values.ends.minimum,
                     maximum: values.ends.maximum,
-                    tint: values[TintElementContract.tint].flatMap { nsColor($0.propValue) },
+                    tint: values[TintElementContract.tint].flatMap { nsColor($0.memberValue) },
                     enabled: values[EnabledElementContract.isEnabled] ?? true)
             }
             slider.declares(RangeElementContract.valueChanged)

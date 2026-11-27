@@ -11,9 +11,9 @@ extension Registry {
     @MainActor
     @discardableResult
     public func apply(
-        _ changed: Set<Prop>, to view: View, presenting element: MountedElement,
-        atRest: @escaping @MainActor (Prop) -> Bool = { _ in false }
-    ) -> Set<Prop> {
+        _ changed: Set<PropertyKey>, to view: View, presenting element: MountedElement,
+        atRest: @escaping @MainActor (PropertyKey) -> Bool = { _ in false }
+    ) -> Set<PropertyKey> {
         apply(
             changed, to: view, of: element.type,
             reading: { [weak element] property in

@@ -40,7 +40,7 @@ final class ValueArithmeticTests: XCTestCase {
     /// A control of a range is written the tree's value where the tree changed it or an end - a range widened over a
     /// value the control stood clamped at shows it - and otherwise keeps the one it shows.
     func testARangeThatMovesTakesTheTreesValue() {
-        func written(changed: Set<Prop>, tree: Double?) -> Double {
+        func written(changed: Set<PropertyKey>, tree: Double?) -> Double {
             let values = ElementValues<SliderContract>(changed: changed) { key in
                 key == RangeElementContract.value.token ? tree.map { .number($0) } : nil
             }

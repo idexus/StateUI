@@ -14,7 +14,7 @@ extension MountedElement {
 
     /// Whether the element offers the pull, as its view is given `isRefreshEnabled`: as the element says, else
     /// wherever it hears the pull.
-    var offeredRefresh: HostValue? {
+    var offeredRefresh: MemberValue? {
         value(.isRefreshEnabled) ?? (hearsPull ? .bool(true) : nil)
     }
 

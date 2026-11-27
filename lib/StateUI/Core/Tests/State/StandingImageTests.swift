@@ -36,7 +36,7 @@ final class StandingImageTests: XCTestCase {
     }
 
     /// The number of the state the view under `id` is tied to through `property`.
-    private func tie(_ id: String, _ property: Prop, in patch: HostPatch) throws -> Int32 {
+    private func tie(_ id: String, _ property: PropertyKey, in patch: HostPatch) throws -> Int32 {
         try XCTUnwrap(find(id, in: patch)?.driven?.attachments[property]?.state, "\(id) is tied to no state")
     }
 
@@ -186,7 +186,7 @@ final class StandingImageTests: XCTestCase {
 
     /// A rectangle fed `state` through `property`, by the road that knows the value only as one a host carries.
     private func fedByToken<Value: LaneValue>(
-        _ state: Binding<Value>, through property: Prop
+        _ state: Binding<Value>, through property: PropertyKey
     ) -> Rectangle.Modified {
         Rectangle().setValue(property, on: state, direction: .in, door: .feed)
     }

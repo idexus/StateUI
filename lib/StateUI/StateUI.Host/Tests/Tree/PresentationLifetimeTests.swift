@@ -27,7 +27,7 @@ final class PresentationLifetimeTests: XCTestCase {
         var link = HostPatch(id: .named("link"), type: .link)
         link.properties = [.address: .string("https://www.swift.org"), .text: .string("Swift")]
         var first = HostPatch(id: .named("first"), type: .textField)
-        first.properties = [.submitLabel: SubmitLabel.next.propValue]
+        first.properties = [.submitLabel: SubmitLabel.next.memberValue]
         let second = HostPatch(id: .named("second"), type: .textField)
         root.children = .arranged([link, first, second])
         runtime.tree.apply(root, complete: true)

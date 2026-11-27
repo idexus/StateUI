@@ -99,7 +99,7 @@ final class PresentationChangesTests: XCTestCase {
                 panelPatch.children = .arranged(lines.map { name in
                     var line = HostPatch(id: .named(name), type: .text)
                     // A line named "going" leaves by fading.
-                    if name == "going" { line.properties = [.transition: Self.fades.propValue] }
+                    if name == "going" { line.properties = [.transition: Self.fades.memberValue] }
                     return line
                 })
             }
@@ -188,7 +188,7 @@ final class PresentationChangesTests: XCTestCase {
             var root = HostPatch(id: .named("root"), type: .vStack)
             var panel = HostPatch(id: .named("panel"), type: .vStack)
             var coming = HostPatch(id: .named("coming"), type: .text)
-            coming.properties = [.transition: comes.propValue]
+            coming.properties = [.transition: comes.memberValue]
             panel.children = .arranged([HostPatch(id: .named("line"), type: .text), coming])
             root.children = .arranged([panel, HostPatch(id: .named("beside"), type: .text)])
             bench.tree.apply(root, complete: false)

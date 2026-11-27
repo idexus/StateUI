@@ -14,7 +14,7 @@ struct GTKBackendDriving {
     let contract: any ElementContract.Type
 
     /// What the view holds of a member; nil for a member this does not read.
-    let held: @MainActor (Prop, GTKView) -> HostValue??
+    let held: @MainActor (PropertyKey, GTKView) -> MemberValue??
 
     /// Performs an act on the view; false for an act it is not.
     let perform: @MainActor (UserAct, GTKView) throws -> Bool
@@ -28,7 +28,7 @@ extension GTKDriver {
     static var backends: [NodeType: GTKBackendDriving] = [:]
 
     /// What a backend's driver reads of `property` on `element`; nil where no backend's driver reads it.
-    func backendHolds(_ property: Prop, on element: MountedElement) -> HostValue?? {
+    func backendHolds(_ property: PropertyKey, on element: MountedElement) -> MemberValue?? {
         guard let backend = Self.backends[element.type], let view = (element.native as? GTKElement)?.view else {
             return nil
         }

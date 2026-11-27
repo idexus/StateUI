@@ -87,20 +87,20 @@ final class AndroidTextFieldView: AndroidTextualView {
 
     /// The field's ground and the outline and shape the tree gives it: drawn as a shape in place of the theme's
     /// underline where it outlines or shapes the field, else the ground alone over it.
-    private var box: (fill: HostValue?, stroke: HostValue?, width: Double?, shape: AndroidShapeDrawable.Shape) =
+    private var box: (fill: MemberValue?, stroke: MemberValue?, width: Double?, shape: AndroidShapeDrawable.Shape) =
         (nil, nil, nil, .rectangle)
 
     /// The shape its box is drawn in; nil while the theme's look or a plain ground shows.
     private var drawnBox: AndroidShapeDrawable?
 
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         box.fill = value
         drawBox()
     }
 
     /// The field's outline and shape, the width in points and one where none is said.
     /// Design: docs/design/platforms/android/controls.md#a-fields-outline
-    func setOutline(stroke: HostValue?, width: Double?, shape: HostValue?) {
+    func setOutline(stroke: MemberValue?, width: Double?, shape: MemberValue?) {
         (box.stroke, box.width, box.shape) = (stroke, width, AndroidShapeDrawable.Shape(container: shape))
         drawBox()
     }
@@ -124,7 +124,7 @@ final class AndroidTextFieldView: AndroidTextualView {
     }
 
     /// The outline and the shape its box is drawn with, while it draws one; nil while the theme's look shows.
-    var drawnOutline: (stroke: HostValue?, width: Double, shape: AndroidShapeDrawable.Shape)? {
+    var drawnOutline: (stroke: MemberValue?, width: Double, shape: AndroidShapeDrawable.Shape)? {
         drawnBox == nil ? nil : (box.stroke, BoxArithmetic.outlineWidth(stroke: box.stroke, width: box.width), box.shape)
     }
 
@@ -241,7 +241,7 @@ final class AndroidTextFieldView: AndroidTextualView {
     }
 
     /// The placeholder's color; nil puts back the platform's.
-    func setPlaceholderColor(_ color: HostValue?) {
+    func setPlaceholderColor(_ color: MemberValue?) {
         if madeHintColors == nil {
             madeHintColors = JavaObject(Java.callObject(reference, JavaAPI.getHintTextColors)!)
         }

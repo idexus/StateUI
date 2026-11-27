@@ -63,7 +63,7 @@ final class UIKitSelectableTextView: UITextView, UIKitLabel {
         setNeedsLayout()
     }
 
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         if case .solid(let color) = HostBrush(value) {
             backgroundColor = UIColor(stateUI: color)
             fill = UIKitBrush()

@@ -191,13 +191,13 @@ turns the nodes into the patch.
 
 `Types/` holds the values an application passes, and the providers and
 sessions whose properties are `@State`. A value that crosses is
-`HostRepresentable` - how it becomes a `PropValue` and comes back - or a
+`HostRepresentable` - how it becomes a `MemberValue` and comes back - or a
 `CarriedValue`, how it lies on a carried state's image, so no host parses or
 guesses anything. A closed vocabulary crosses as a number StateUI owns, an
 author's open vocabulary as a `Name`, and absence as `.nothing`.
 *Application*; a host is handed them as values.
 ([From a value to a host](../design/types/README.md#from-a-value-to-a-host),
-[the kinds of PropValue](../design/types/README.md#the-kinds-of-propvalue))
+[the kinds of MemberValue](../design/types/README.md#the-kinds-of-membervalue))
 
 | Folder | What it holds | Reasons |
 | --- | --- | --- |
@@ -379,10 +379,10 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 
 ### Diffing and identity
 
-- **`Node`**, **`Element`**, **`PropValue`** and **`ElementID`** are one
+- **`Node`**, **`Element`**, **`MemberValue`** and **`ElementID`** are one
   element as written this render, anything that describes itself as one, a
   value in the tree and at the boundary, and an element's key. *Application*;
-  a host reads `PropValue` as `HostValue` and `ElementID` in every patch.
+  a host reads `MemberValue` as `MemberValue` and `ElementID` in every patch.
   ([Keys](../design/core/identity-and-diffing.md#keys),
   [how a value crosses](../design/types/values.md))
 - **`Differ`** and **`RenderedNode`** walk the tree a render built against the
@@ -490,8 +490,8 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 - **`MemberFacts`** is what a member says of itself - whether it travels, is
   cleared, which group it moves with - read by name. *Internal.*
   ([Member facts](../design/core/contracts.md#member-facts))
-- **`NodeType`**, **`Prop`**, **`Event`** and **`Act`** are tokens, each a key
-  (`KeyName`): a name and its number, equal and hashed by the number and
+- **`NodeType`**, **`PropertyKey`**, **`EventKey`** and **`ActKey`** are tokens, each a key
+  (`InternedName`): a name and its number, equal and hashed by the number and
   ordered by the name; `KeyNumbers` stops a second name of one number. The
   types are public, since a contract spells its node type as one; the
   library's entries (`Tokens.swift`), made from its members, are the host's.
@@ -578,7 +578,7 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
   `HostRender` - its generation, whether it is complete, the root
   `HostPatch` - with `HostChildrenUpdate`, `HostDrivenUpdate`,
   `HostEventUpdate`, `HostDescribedMotion` and `HostLayoutMotion` inside and each
-  value a `HostValue`. ([Sparse patches](host-contract.md#sparse-patches),
+  value a `MemberValue`. ([Sparse patches](host-contract.md#sparse-patches),
   [generations and recovery](host-contract.md#generations-and-recovery))
 - **The display cycle.** `cycle(_:now:reducesMotion:)` advances one clock and
   answers a `HostCycleResult` of `HostStateChange`s in ascending state numbers;
@@ -626,7 +626,7 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
   [`Core/Realization/`](#realization).
 - **Drawing.** `HostPath` is a path's SVG text parsed once for every host -
   with `HostArclessCommand` for a toolkit with no arc - `HostDrawingTransform`
-  and `HostMatrix` how a view is drawn over its place, and `PropValue.argb` a
+  and `HostMatrix` how a view is drawn over its place, and `MemberValue.argb` a
   color as one number for a relay.
   ([canvas and path](../design/views/controls.md#canvas-and-path))
 - **Diagnostics.** `tally` is a `HostTally`; `inspecting`,

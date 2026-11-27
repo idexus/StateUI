@@ -335,7 +335,7 @@ final class AppKitDrawnInputTests: XCTestCase {
         for flattened in [true, false] {
             let stage = ViewToFlatten()
             defer { stage.window.orderOut(nil) }
-            var heard: [Event] = []
+            var heard: [EventKey] = []
             let pointer = AppKitPointerRecognizer { if case .pointer(let event, _, _) = $0 { heard.append(event) } }
             pointer.install(on: stage.view)
 

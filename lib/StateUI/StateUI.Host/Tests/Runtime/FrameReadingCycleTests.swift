@@ -68,7 +68,7 @@ final class FrameReadingCycleTests: XCTestCase {
         XCTAssertEqual(model.sides, [100])
         XCTAssertEqual(model.drawn, [standing])
         XCTAssertEqual(model.paced, [100], "the first of a paced reading comes at once")
-        XCTAssertEqual(view.shownValue(.layoutFrame).flatMap(Rect.init(propValue:)), standing)
+        XCTAssertEqual(view.shownValue(.layoutFrame).flatMap(Rect.init(memberValue:)), standing)
         XCTAssertFalse(clock.held, "nothing moves")
     }
 
@@ -201,7 +201,7 @@ final class FrameReadingCycleTests: XCTestCase {
         model.scale = 2
         for _ in 0..<14 {
             frame(runtime)
-            let shown = try XCTUnwrap(view.shownValue(.scale).flatMap(Double.init(propValue:)))
+            let shown = try XCTUnwrap(view.shownValue(.scale).flatMap(Double.init(memberValue:)))
             XCTAssertEqual(try XCTUnwrap(model.drawn.last).width, 100 * shown, accuracy: 0.001, "scale \(shown)")
         }
         XCTAssertEqual(model.drawn.last?.width, 200)
@@ -287,10 +287,10 @@ private final class StandingView: NativeElement, FrameReporter {
     }
 
     func measured(width: Double?, height: Double?) -> HostChildSize { HostChildSize(size: .zero, firstBaseline: nil) }
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { true }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) { frameReadersChanged() }
-    func presentFrame(_ changed: Set<Prop>) {}
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { true }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) { frameReadersChanged() }
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func deactivate() {}
     func arrangeChildren() {}
     func orderChildren() {}

@@ -135,7 +135,7 @@ extension UIKitElement {
 
     /// Keeps an arrangement's controller with the tree: a stack's pages, a tabbed view's tabs, a split view's two
     /// columns and its sidebar as the tree says.
-    func arrangePages(changed: Set<Prop>) {
+    func arrangePages(changed: Set<PropertyKey>) {
         switch type {
         case .navigationStack:
             guard let navigation = controller as? UIKitNavigationController else { return }

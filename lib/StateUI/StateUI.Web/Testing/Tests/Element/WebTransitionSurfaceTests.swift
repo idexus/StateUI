@@ -18,6 +18,6 @@ final class WebTransitionSurfaceTests: XCTestCase {
         XCTAssertTrue(WebTransitionSurface.presents(StackContract.spacing.token, on: .vStack))
         XCTAssertFalse(WebTransitionSurface.presents(.value, on: .text))
         XCTAssertFalse(WebTransitionSurface.presents(WindowContract.width.token, on: .window), "the browser keeps its window")
-        XCTAssertFalse(WebTransitionSurface.presents(Prop("custom"), on: .text))
+        XCTAssertFalse(WebTransitionSurface.presents(PropertyKey("custom"), on: .text))
     }
 }

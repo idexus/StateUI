@@ -47,7 +47,7 @@ final class WinUISearchFieldView: WinUITextInputView {
     }
 
     /// The placeholder's color; nil for the theme's.
-    func setPlaceholderColor(_ color: HostValue?) {
+    func setPlaceholderColor(_ color: MemberValue?) {
         let argb = color?.argb
         stateui_winui_search_set_placeholder_color(handle, argb ?? 0, argb != nil)
     }

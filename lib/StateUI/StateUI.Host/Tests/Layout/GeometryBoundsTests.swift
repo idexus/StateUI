@@ -28,7 +28,7 @@ final class GeometryBoundsTests: XCTestCase {
         let runtime = HostRuntime.still()
         var patch = HostPatch(id: .named("item"), type: .button)
         let insets = Insets(start: -16, top: 0.25, end: 1e100, bottom: -1e100)
-        patch.properties = [.padding: insets.propValue, .margin: insets.propValue]
+        patch.properties = [.padding: insets.memberValue, .margin: insets.memberValue]
         runtime.tree.apply(patch, complete: true)
         let element = try XCTUnwrap(runtime.tree.root)
         XCTAssertEqual(element.insets(.padding), insets)

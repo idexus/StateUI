@@ -374,7 +374,7 @@ private enum Road {
 
 /// A Pressed state laying `opacity`, and a background besides where `extra`.
 private func state(_ opacity: Double, extra: Bool = false) -> DeclaredState {
-    var setters: [Prop: PropValue] = [VisualElementContract.opacity.token: .number(opacity)]
+    var setters: [PropertyKey: MemberValue] = [VisualElementContract.opacity.token: .number(opacity)]
     if extra { setters[BackgroundElementContract.background.token] = .color(red: 0, green: 0, blue: 0, alpha: 255) }
     return DeclaredState(key: ControlStateName.pressed, setters: setters)
 }

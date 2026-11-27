@@ -22,10 +22,10 @@ class WinUILayoutView: WinUIView {
 
     /// The layout's own box: what fills it, its outline, its shape and whether it cuts what it shows.
     struct Box: Equatable {
-        var fill: HostValue?
-        var stroke: HostValue?
+        var fill: MemberValue?
+        var stroke: MemberValue?
         var width: Double?
-        var shape: HostValue?
+        var shape: MemberValue?
         var clips = false
     }
 
@@ -127,13 +127,13 @@ class WinUILayoutView: WinUIView {
     }
 
     /// What fills the box: a color or a brush; nil for nothing.
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         box.fill = value
         paintBox()
     }
 
     /// The box's outline, its shape, and whether it cuts what the layout shows to that shape.
-    func setOutline(stroke: HostValue?, width: Double?, shape: HostValue?, clips: Bool) {
+    func setOutline(stroke: MemberValue?, width: Double?, shape: MemberValue?, clips: Bool) {
         box.stroke = stroke
         box.width = width
         box.shape = shape

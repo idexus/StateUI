@@ -29,7 +29,7 @@
 
     /// What `window` asks for now: a place where it says a finite number, a size where it says one not negative.
     @MainActor public init(of window: MountedElement) {
-        let place = { (property: Prop) in window.value(property)?.number.flatMap { $0.isFinite ? $0 : nil } }
+        let place = { (property: PropertyKey) in window.value(property)?.number.flatMap { $0.isFinite ? $0 : nil } }
         self.init(
             x: place(.x), y: place(.y), width: Self.extent(WindowContract.width.token, of: window),
             height: Self.extent(WindowContract.height.token, of: window))
@@ -49,7 +49,7 @@
     }
 
     /// The size `window` says for `property`, where it is a finite number not negative.
-    @MainActor static func extent(_ property: Prop, of window: MountedElement) -> Double? {
+    @MainActor static func extent(_ property: PropertyKey, of window: MountedElement) -> Double? {
         window.value(property)?.number.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
     }
 }

@@ -700,7 +700,7 @@ final class ConversionTests: XCTestCase {
     func testAReportTwoSourcesRefuseTogetherLandsOnNeither() throws {
         for converted in [false, true] {
             let record = OpenScene(id: converted ? "converted" : "direct", declaration: 0)
-            let kind = KeyName("conversion.document")
+            let kind = InternedName("conversion.document")
             record.open(kind, value: AnyHashable(1.0), text: "1")
             record.open(kind, value: AnyHashable(2.0), text: "2")
             let (a, b) = (record.windowValue(record.windows[0], as: Double.self), record.windowValue(record.windows[1], as: Double.self))
@@ -732,7 +732,7 @@ final class ConversionTests: XCTestCase {
     /// and its way - and puts a source it wrote back whole, the movement it was on included.
     func testAReportNotLandingLeavesEachChannelAsItStood() throws {
         let record = OpenScene(id: "channels", declaration: 0)
-        let kind = KeyName("conversion.channel")
+        let kind = InternedName("conversion.channel")
         record.open(kind, value: AnyHashable(1.0), text: "1")
         record.open(kind, value: AnyHashable(2.0), text: "2")
         let (a, b) = (record.windowValue(record.windows[0], as: Double.self), record.windowValue(record.windows[1], as: Double.self))
@@ -771,7 +771,7 @@ final class ConversionTests: XCTestCase {
         var published: [UInt64?] = []
         for refused in [false, true] {
             let record = OpenScene(id: "waiting \(refused)", declaration: 0)
-            let kind = KeyName("conversion.waiting")
+            let kind = InternedName("conversion.waiting")
             record.open(kind, value: AnyHashable(1.0), text: "1")
             record.open(kind, value: AnyHashable(2.0), text: "2")
             let (a, b) = (record.windowValue(record.windows[0], as: Double.self), record.windowValue(record.windows[1], as: Double.self))

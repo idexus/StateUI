@@ -7,8 +7,8 @@ extension VisualElement {
     /// written back through `write`.
     /// Design: docs/design/views/bindings.md#two-way-controls
     func described(
-        _ property: Prop, read: @escaping @MainActor () -> Bool, write: @escaping @MainActor (Bool) -> Void,
-        on event: Event
+        _ property: PropertyKey, read: @escaping @MainActor () -> Bool, write: @escaping @MainActor (Bool) -> Void,
+        on event: EventKey
     ) -> Modified {
         modified {
             // Read as the element is described: the element is the reader, never the body that wrote it.
@@ -23,8 +23,8 @@ extension VisualElement {
 
     /// The same, for a whole number - a choice's place.
     func described(
-        _ property: Prop, read: @escaping @MainActor () -> Int, write: @escaping @MainActor (Int) -> Void,
-        on event: Event
+        _ property: PropertyKey, read: @escaping @MainActor () -> Int, write: @escaping @MainActor (Int) -> Void,
+        on event: EventKey
     ) -> Modified {
         modified {
             $0.readsWhenDescribed { $0.props[property] = .number(Double(read())) }

@@ -139,7 +139,7 @@ extension Node {
     @MainActor
     struct Composed {
         /// The key of the composed view's module-qualified type, which decides whose state it keeps.
-        let viewType: KeyName
+        let viewType: InternedName
 
         /// The view's type, where it is a `View`: what tells whether its body builds an arrangement.
         let shown: (any View.Type)?
@@ -226,7 +226,7 @@ extension Node {
     /// - Parameter scene: the scene this view is, where it is one.
     static func composed(
         _ view: Any,
-        type: KeyName,
+        type: InternedName,
         shown: (any View.Type)? = nil,
         scene: OpenScene? = nil,
         build: @escaping () -> Node

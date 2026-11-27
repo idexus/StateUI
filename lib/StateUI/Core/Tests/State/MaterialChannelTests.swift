@@ -26,7 +26,7 @@ final class MaterialChannelTests: XCTestCase {
         ]
         withTheme(.light) {
             for material in materials {
-                XCTAssertEqual(Material(carried: material.carried), material, "\(material.propValue)")
+                XCTAssertEqual(Material(carried: material.carried), material, "\(material.memberValue)")
             }
         }
     }
@@ -36,12 +36,12 @@ final class MaterialChannelTests: XCTestCase {
     func testAPairLiesAsTheHalfInForce() {
         let pair = Material(light: .color(Color(hex: 0x512BD4)), dark: nil)
         withTheme(.light) {
-            XCTAssertEqual(Material.propValue(lanes: lanes(of: pair)), Color(hex: 0x512BD4).propValue)
+            XCTAssertEqual(Material.memberValue(lanes: lanes(of: pair)), Color(hex: 0x512BD4).memberValue)
         }
         withTheme(.dark) {
-            XCTAssertEqual(Material.propValue(lanes: lanes(of: pair)), PropValue.nothing)
-            let standIn = Material.propValue(lanes: lanes(of: .blur(.thick)))?.values?.last
-            XCTAssertEqual(standIn, Color(hex: 0x1C1C1E).opacity(0.88).propValue, "the dark theme's stand-in")
+            XCTAssertEqual(Material.memberValue(lanes: lanes(of: pair)), MemberValue.nothing)
+            let standIn = Material.memberValue(lanes: lanes(of: .blur(.thick)))?.values?.last
+            XCTAssertEqual(standIn, Color(hex: 0x1C1C1E).opacity(0.88).memberValue, "the dark theme's stand-in")
         }
     }
 
@@ -80,7 +80,7 @@ final class MaterialChannelTests: XCTestCase {
             [4, .nan, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [4, -1e12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         ]
         for lanes in malformed {
-            XCTAssertNil(Material.propValue(lanes: lanes), "\(lanes)")
+            XCTAssertNil(Material.memberValue(lanes: lanes), "\(lanes)")
             XCTAssertNil(Material(carried: .lanes(lanes)), "\(lanes)")
         }
     }

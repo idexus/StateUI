@@ -8,18 +8,18 @@
 /// Design: docs/design/host/motion.md#a-shared-presentation-drawn-by-both
 extension MountedElement {
     /// The numbers a view kept for its partner is drawn with as it stops being the application's.
-    static let travelingProperties: [Prop] = [.opacity, .translationX, .translationY, .scale, .scaleX, .scaleY]
+    static let travelingProperties: [PropertyKey] = [.opacity, .translationX, .translationY, .scale, .scaleX, .scaleY]
 
     /// What the shared presentation the element is drawn from works out for `property` on this frame - its move and
     /// scale, its opacity as the two cross over, its corner; nil where it is drawn from none, and for anything else.
-    func presentationValue(_ property: Prop) -> HostValue? {
+    func presentationValue(_ property: PropertyKey) -> MemberValue? {
         presentation?.value(property, of: self)
     }
 
     /// The property the element's corner is rounded by: a rectangle's corner, else a rounded outline; nil for none.
-    var roundingProperty: Prop? {
+    var roundingProperty: PropertyKey? {
         if type == .rectangle { return .cornerRadius }
-        if case .roundedRectangle? = plainValue(.shape).flatMap(ContainerShape.init(propValue:)) { return .shape }
+        if case .roundedRectangle? = plainValue(.shape).flatMap(ContainerShape.init(memberValue:)) { return .shape }
         return nil
     }
 
@@ -28,7 +28,7 @@ extension MountedElement {
         switch roundingProperty {
         case .cornerRadius?: return plainValue(.cornerRadius)?.number
         case .shape?:
-            guard case .roundedRectangle(let radius)? = plainValue(.shape).flatMap(ContainerShape.init(propValue:))
+            guard case .roundedRectangle(let radius)? = plainValue(.shape).flatMap(ContainerShape.init(memberValue:))
             else { return nil }
             return radius
         default: return nil

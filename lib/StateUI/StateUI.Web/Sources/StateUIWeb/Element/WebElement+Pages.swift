@@ -45,7 +45,7 @@ extension WebElement {
 
     /// Keeps a tabbed view and a split view with the tree: the tabs named and the one the tree asks for shown, the
     /// sidebar as the tree says - at once the first time - and what the user chooses heard.
-    func followPages(changed: Set<Prop>, wasDescribed: Bool) {
+    func followPages(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if let tabs = view as? WebTabView {
             tabs.show(element.arrangedChildren.map { $0.value(PageElementContract.title.token)?.string ?? "" },
                       icons: element.arrangedChildren.map { HostPicture($0.value(.icon)) },

@@ -236,24 +236,24 @@ extension WebDriver {
     static let sidebarMore = ".stateui-bar-side button:has(> [data-glyph=more])"
 
     /// What the toolbar item `element` holds, as its button on the bar - or in the menu behind it - shows it.
-    func toolbarItemHolds(_ property: Prop, on element: MountedElement) throws -> HostValue?? {
+    func toolbarItemHolds(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue?? {
         if let button = try barButtons().first(where: { $0.item === element }) {
             let e = button.node
             switch property {
-            case .showsText: return try WebBrowser.truth("!e.querySelector('span').hidden", on: e).propValue
-            case .isOn: return try WebBrowser.truth("e.getAttribute('aria-pressed') === 'true'", on: e).propValue
+            case .showsText: return try WebBrowser.truth("!e.querySelector('span').hidden", on: e).memberValue
+            case .isOn: return try WebBrowser.truth("e.getAttribute('aria-pressed') === 'true'", on: e).memberValue
             case .showsMenuArrow:
                 let shows = "e.dataset.menu === 'opens' && !e.hasAttribute('data-bare')"
-                return try WebBrowser.truth(shows, on: e).propValue
+                return try WebBrowser.truth(shows, on: e).memberValue
             // An action names itself; words on the bar show theirs.
             case .text:
                 return try WebBrowser.evaluate("e.getAttribute('aria-label') ?? e.querySelector('span').textContent", on: e)?
-                    .propValue
-            case .isEnabled: return try (!WebBrowser.truth("e.disabled", on: e)).propValue
+                    .memberValue
+            case .isEnabled: return try (!WebBrowser.truth("e.disabled", on: e)).memberValue
             case ActionElementContract.role.token:
                 let destructive = try WebBrowser.truth("e.hasAttribute('data-destructive')", on: e)
-                return (destructive ? ActionRole.destructive : .normal).propValue
-            case .accessibilityIdentifier: return .some(try WebBrowser.evaluate("e.dataset.identifier ?? null", on: e)?.propValue)
+                return (destructive ? ActionRole.destructive : .normal).memberValue
+            case .accessibilityIdentifier: return .some(try WebBrowser.evaluate("e.dataset.identifier ?? null", on: e)?.memberValue)
             case .icon: return .some(try picture("e.querySelector('img')", on: e))
             case .keyboardShortcut: return .some(try shortcut(on: e))
             // The look the application gives it: its box, and its words.

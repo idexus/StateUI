@@ -7,16 +7,16 @@
 /// changed.
 @_spi(Host) public struct ElementValues<Realized: ElementContract> {
     /// The element's current value for a key, as the host presents it.
-    private let read: @MainActor (Prop) -> HostValue?
+    private let read: @MainActor (PropertyKey) -> MemberValue?
 
     /// Whether a key's value is carried IN - the host's to write.
-    private let carried: @MainActor (Prop) -> Bool
+    private let carried: @MainActor (PropertyKey) -> Bool
 
     /// Where a key's value is headed: the destination of the channel a state carries it on.
-    private let heading: @MainActor (Prop) -> HostValue?
+    private let heading: @MainActor (PropertyKey) -> MemberValue?
 
     /// The properties that changed.
-    private let changes: Set<Prop>
+    private let changes: Set<PropertyKey>
 
     /// The element's values: those that changed, each current value as `read`
     /// answers it, and whose each value is.
@@ -30,10 +30,10 @@
     ///   - heading: where a key's value is headed - the destination of the
     ///     channel a state carries it on, nil where none does.
     public init(
-        changed: Set<Prop>,
-        reading read: @escaping @MainActor (Prop) -> HostValue?,
-        carriedIn carried: @escaping @MainActor (Prop) -> Bool = { _ in false },
-        heading: @escaping @MainActor (Prop) -> HostValue? = { _ in nil }
+        changed: Set<PropertyKey>,
+        reading read: @escaping @MainActor (PropertyKey) -> MemberValue?,
+        carriedIn carried: @escaping @MainActor (PropertyKey) -> Bool = { _ in false },
+        heading: @escaping @MainActor (PropertyKey) -> MemberValue? = { _ in nil }
     ) {
         self.read = read
         self.carried = carried
@@ -51,7 +51,7 @@
         _ member: ElementProperty<Owner, Value>
     ) -> Value? {
         guard let value = heading(member.token) ?? read(member.token), Self.holdsNumbers(value, member) else { return nil }
-        return Value(propValue: value)
+        return Value(memberValue: value)
     }
 
     /// Whether this member's value is the HOST'S to write - a field fed from
@@ -80,7 +80,7 @@
     ) -> Value? {
         guard let value = read(member.token), Self.holdsNumbers(value, member) else { return nil }
 
-        guard let typed = Value(propValue: value) else {
+        guard let typed = Value(memberValue: value) else {
             complain("`\(member.name)` reached \(Realized.name) as \(MemberValues.describe([value])), "
                 + "and its contract declares \(Value.self): the view read no value for it.")
             return nil
@@ -93,7 +93,7 @@
     /// Design: docs/design/core/contracts.md#a-number-that-is-none
     @MainActor
     private static func holdsNumbers<Owner: WornContract, Value>(
-        _ value: HostValue, _ member: ElementProperty<Owner, Value>
+        _ value: MemberValue, _ member: ElementProperty<Owner, Value>
     ) -> Bool {
         guard value.holdsNonFiniteNumber else { return true }
         complain("`\(member.name)` reached \(Realized.name) as \(MemberValues.describe([value])), which is no number: "

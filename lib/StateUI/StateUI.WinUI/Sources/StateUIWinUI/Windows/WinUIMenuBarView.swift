@@ -14,7 +14,7 @@ final class WinUIMenuBarView: WinUIView {
     private(set) var shown = WinUIMenu()
 
     /// The bars' colors the bar was last painted in; nil before the first.
-    private var painted: (background: HostValue?, foreground: HostValue?)?
+    private var painted: (background: MemberValue?, foreground: MemberValue?)?
 
     init() {
         super.init { number in stateui_winui_menu_bar_make(number) }
@@ -31,7 +31,7 @@ final class WinUIMenuBarView: WinUIView {
 
     /// Paints the bar as one of the window's bars: in the bars' color, its menus' words in theirs - the color
     /// written, else light on a dark bar and dark on a light one (`BandWords`).
-    func paint(background: HostValue?, foreground: HostValue?) {
+    func paint(background: MemberValue?, foreground: MemberValue?) {
         guard painted.map({ $0 != background || $1 != foreground }) ?? true else { return }
 
         painted = (background, foreground)

@@ -104,7 +104,7 @@ final class UIKitTextView: UILabel, UIKitLabel, UIKitSteppable {
 
     /// What fills the label's box behind its words: a color as the view's own background, a brush painted before
     /// the words - they are the layer's own contents, which any layer added over it would cover.
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         let brush = HostBrush(value)
         if case .solid(let color) = brush {
             backgroundColor = UIColor(stateUI: color)

@@ -126,7 +126,7 @@ final class SharedPresentation {
     // MARK: - What it draws
 
     /// The numbers a view drawn from a presentation is drawn with.
-    static let drawnProperties: Set<Prop> = [.translationX, .translationY, .scaleX, .scaleY, .opacity]
+    static let drawnProperties: Set<PropertyKey> = [.translationX, .translationY, .scaleX, .scaleY, .opacity]
 
     /// The views drawn from it now, the one coming first.
     var wearers: [MountedElement] {
@@ -159,7 +159,7 @@ final class SharedPresentation {
 
     /// What `element`, one of its views, is drawn with for `property`: its move and scale onto the rectangle drawn,
     /// its opacity as the two cross over, its corner; nil for anything else.
-    func value(_ property: Prop, of element: MountedElement) -> HostValue? {
+    func value(_ property: PropertyKey, of element: MountedElement) -> MemberValue? {
         guard let wearer = ([coming].compactMap { $0 } + leaving).first(where: { $0.element === element }) else { return nil }
         switch property {
         case .translationX, .translationY, .scaleX, .scaleY:
@@ -169,7 +169,7 @@ final class SharedPresentation {
         case .cornerRadius, .shape:
             guard let corner, property == element.roundingProperty else { return nil }
             let radius = (corner.from + (corner.to - corner.from) * progress) / max(element.scaleInScope, 0.01)
-            return property == .cornerRadius ? .number(radius) : ContainerShape.roundedRectangle(radius).propValue
+            return property == .cornerRadius ? .number(radius) : ContainerShape.roundedRectangle(radius).memberValue
         default:
             return nil
         }
@@ -179,7 +179,7 @@ final class SharedPresentation {
     var carriesACorner: Bool { corner != nil }
 
     /// The numbers of `element`'s own transform that draw it in the rectangle drawn, as it stands in `wearer`.
-    private func transform(of wearer: Wearer, _ element: MountedElement) -> [(Prop, Double)] {
+    private func transform(of wearer: Wearer, _ element: MountedElement) -> [(PropertyKey, Double)] {
         let undone = wearer.above.reversed().reduce(drawn) { $1.transform.place(drawnAs: $0, within: $1.frame) }
         let local = wearer.placing?.place(drawnAs: undone, within: wearer.place) ?? undone
         let place = wearer.place

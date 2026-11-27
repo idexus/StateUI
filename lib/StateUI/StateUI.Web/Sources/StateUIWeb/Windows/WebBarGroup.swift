@@ -16,7 +16,7 @@ final class WebBarGroup: WebDOMView {
         super.init(tag: "div")
         attribute("class", "stateui-bar-group")
         attribute("role", "group")
-        for (said, event) in [("pointerenter", Event.pointerEntered), ("pointerleave", .pointerExited)] {
+        for (said, event) in [("pointerenter", EventKey.pointerEntered), ("pointerleave", .pointerExited)] {
             listen(said) { [weak self] in (self?.group?.native as? WebElement)?.hearOnBar(event) }
         }
     }

@@ -66,7 +66,7 @@ extension AppKitDriver {
         case (.pickTime(let time), let picker as AppKitTimePickerView): picker.chooseForTesting(time)
         case (.pickColor(let color), let picker as AppKitColorPickerView):
             // What the color panel does as the user chooses: the well takes the color, then sends its action.
-            picker.color = nsColor(color.propValue) ?? .black
+            picker.color = nsColor(color.memberValue) ?? .black
             picker.sendAction(picker.action, to: picker.target)
         case (.pressDown(let point), _) where native?.handReader != nil: native?.handReader?.dragging.pressed(at: point)
         case (.drag(let point), _) where native?.handReader != nil: native?.handReader?.dragging.moved(to: point)

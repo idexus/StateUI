@@ -18,12 +18,12 @@ extension UIKitRegistrations {
             toggle.property(ToggleElementContract.isOn) { view, on in view.setOn(on ?? false) }
             toggle.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             toggle.property(TintElementContract.tint) { view, tint in
-                view.control.onTintColor = tint.flatMap { UIColor(stateUI: $0.propValue) }
+                view.control.onTintColor = tint.flatMap { UIColor(stateUI: $0.memberValue) }
             }
             toggle.applies(TextMembers.captionMembers) { view, values in
                 view.setCaption(
                     TextMembers.caption(values),
-                    color: values[TextColorElementContract.textColor].flatMap { UIColor(stateUI: $0.propValue) })
+                    color: values[TextColorElementContract.textColor].flatMap { UIColor(stateUI: $0.memberValue) })
             }
             toggle.declares(ToggleElementContract.toggled)
         })
@@ -35,7 +35,7 @@ extension UIKitRegistrations {
             box.property(ToggleElementContract.isOn) { view, on in view.setOn(on ?? false) }
             box.property(EnabledElementContract.isEnabled) { view, enabled in view.isEnabled = enabled ?? true }
             box.property(TintElementContract.tint) { view, tint in
-                view.tintColor = tint.flatMap { UIColor(stateUI: $0.propValue) }
+                view.tintColor = tint.flatMap { UIColor(stateUI: $0.memberValue) }
             }
             box.applies(TextMembers.captionMembers) { view, values in
                 view.setText(TextMembers.caption(values))

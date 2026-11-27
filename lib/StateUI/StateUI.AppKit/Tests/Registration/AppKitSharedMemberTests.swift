@@ -16,7 +16,7 @@ final class AppKitSharedMemberTests: XCTestCase {
     /// enabled again by `isEnabled(true)`.
     @MainActor
     func testEveryOperableControlFollowsIsEnabled() throws {
-        let controls: [(NodeType, [Prop: HostValue], @MainActor (NSView) -> Bool?)] = [
+        let controls: [(NodeType, [PropertyKey: MemberValue], @MainActor (NSView) -> Bool?)] = [
             (.button, [.text: .string("Save")], { ($0 as? NSControl)?.isEnabled }),
             (.checkBox, [:], { ($0 as? NSControl)?.isEnabled }),
             (.switch, [:], { ($0 as? AppKitSwitchView)?.control.isEnabled }),
@@ -51,7 +51,7 @@ final class AppKitSharedMemberTests: XCTestCase {
     /// weight and slant that `fontSize`, `fontFamily`, `fontWeight` and `fontAttributes` say.
     @MainActor
     func testEveryTextControlSetsItsTextInTheWrittenFont() throws {
-        let controls: [(NodeType, [Prop: HostValue], @MainActor (NSView) -> NSFont?)] = [
+        let controls: [(NodeType, [PropertyKey: MemberValue], @MainActor (NSView) -> NSFont?)] = [
             (.text, [.text: .string("Text")], {
                 ($0 as? AppKitTextView)?.attributedStringValue
                     .attribute(.font, at: 0, effectiveRange: nil) as? NSFont
@@ -72,8 +72,8 @@ final class AppKitSharedMemberTests: XCTestCase {
             control.properties = properties.merging([
                 .fontSize: .number(21),
                 .fontFamily: .name("Menlo"),
-                .fontWeight: FontWeight.bold.propValue,
-                .fontAttributes: FontAttributes.italic.propValue,
+                .fontWeight: FontWeight.bold.memberValue,
+                .fontAttributes: FontAttributes.italic.memberValue,
             ]) { $1 }
             renderer.applyForTesting(tree(control))
 
@@ -93,7 +93,7 @@ final class AppKitSharedMemberTests: XCTestCase {
         func foreground(_ text: NSAttributedString?) -> NSColor? {
             text?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor
         }
-        let controls: [(NodeType, [Prop: HostValue], @MainActor (NSView) -> NSColor?)] = [
+        let controls: [(NodeType, [PropertyKey: MemberValue], @MainActor (NSView) -> NSColor?)] = [
             (.text, [.text: .string("Text")], {
                 foreground(($0 as? AppKitTextView)?.attributedStringValue)
             }),

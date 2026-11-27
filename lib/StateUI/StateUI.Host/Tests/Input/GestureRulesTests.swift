@@ -13,7 +13,7 @@ final class GestureRulesTests: XCTestCase {
     /// the time it says, or the platform's own.
     func testAViewListensForWhatItsHandlersAsk() throws {
         let runtime = HostRuntime.still()
-        func view(_ id: String, _ properties: [Prop: HostValue], _ events: [Event: Int32]) -> HostPatch {
+        func view(_ id: String, _ properties: [PropertyKey: MemberValue], _ events: [EventKey: Int32]) -> HostPatch {
             var view = HostPatch(id: .named(id), type: .vStack)
             view.properties = properties
             view.events = .replace(events)

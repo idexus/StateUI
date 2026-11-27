@@ -7,6 +7,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A member's value is a `MemberValue`.** `PropValue` - the value of a property, an event's payload, an act's
+  argument and a kept value alike - is `MemberValue`, and a type the host carries says it with `memberValue` and
+  `init?(memberValue:)`, where it said `propValue` and `init?(propValue:)`. Rename the two requirements.
 - **A value's protocols say what carries it.** `Walked` is `ChannelValue`, a value a channel can carry;
   `StateValue` is `CarriedValue` and `StateCarried` is `CarriedForm`, so a type of the application's own declares
   `extension Temperature: ChannelValue {}`. `Binding.multi` answers `ConversionSources`, where it answered a
@@ -229,6 +232,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `HostCurveCommand` `HostArclessCommand`. An `ElementID` is `.numbered` or `.named`, where it was `.auto` or
   `.manual` (`isNamed`); `HostDeclaration.Element` is `HostDeclaration.DeclaredElement`, and a record's
   `.unrealized` says its `reason:`. The host layer does all of it.
+- **For a host: a key says it is one.** `Prop`, `Event` and `Act` are `PropertyKey`, `EventKey` and `ActKey`, and
+  `KeyName` is `InternedName`; the alias `HostValue` is gone - its type is `MemberValue`. The host layer does all of it.
 - **For a host: a layout says its room.** `TravelingPlaces.begin(width:)` is `begin(width:height:)`: a view
   entering or leaving wholly out of its room is moved out of sight: past its layout's room where that clips its
   content, else past the nearest scroller or page above, read off the frames the host reports.

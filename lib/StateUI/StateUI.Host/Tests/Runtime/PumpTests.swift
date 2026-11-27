@@ -383,7 +383,7 @@ private final class TurnRuntime: TurnPresenter, FramePresenter, FrameClock {
 
     func commitUserReports(now: Double) {}
 
-    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<Prop>]) {
+    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<PropertyKey>]) {
         _ = tree.present(states: states, properties: properties)
     }
 
@@ -422,12 +422,12 @@ private final class HeldNative: NativeElement {
     }
 
     var presentsView: Bool { true }
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { false }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if element.type == .text { runtime.applied() }
     }
-    func presentFrame(_ changed: Set<Prop>) {}
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
     func orderChildren() {}
     func invalidateMeasurements() {}

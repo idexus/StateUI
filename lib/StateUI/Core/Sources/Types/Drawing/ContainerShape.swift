@@ -29,7 +29,7 @@ public enum ContainerShape: Equatable, Sendable, HostRepresentable {
     }
 
     /// The kind, then what that kind is made of.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         switch self {
         case .rectangle:
             return .values([.enumeration(Kind.rectangle.rawValue)])
@@ -43,9 +43,9 @@ public enum ContainerShape: Equatable, Sendable, HostRepresentable {
     }
 
     /// The shape a kind and its parts name - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .values(let parts) = propValue, case .enumeration(let number)? = parts.first,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .values(let parts) = memberValue, case .enumeration(let number)? = parts.first,
               let kind = Kind(rawValue: number)
         else { return nil }
 

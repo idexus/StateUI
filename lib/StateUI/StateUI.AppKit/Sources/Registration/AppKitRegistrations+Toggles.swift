@@ -23,7 +23,7 @@ extension AppKitRegistrations {
                     toggled: values[ToggleElementContract.isOn] ?? false,
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     text: TextMembers.caption(values),
-                    textColor: values[TextColorElementContract.textColor].flatMap { nsColor($0.propValue) })
+                    textColor: values[TextColorElementContract.textColor].flatMap { nsColor($0.memberValue) })
             }
             toggle.declares(ToggleElementContract.toggled)
         })
@@ -41,9 +41,9 @@ extension AppKitRegistrations {
                 view.apply(
                     checked: values[ToggleElementContract.isOn] ?? false,
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
-                    tint: values[TintElementContract.tint].flatMap { nsColor($0.propValue) },
+                    tint: values[TintElementContract.tint].flatMap { nsColor($0.memberValue) },
                     text: TextMembers.caption(values),
-                    textColor: values[TextColorElementContract.textColor].flatMap { nsColor($0.propValue) })
+                    textColor: values[TextColorElementContract.textColor].flatMap { nsColor($0.memberValue) })
             }
             box.declares(ToggleElementContract.toggled)
         })

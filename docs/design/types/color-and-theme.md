@@ -23,7 +23,7 @@ half way between two others is made of.
 A toolkit holds a color as one number, eight bits a channel with alpha
 highest, or as four fractions of full from 0 to 1. The host layer turns
 either into the four channels and back (`ColorComponent`, `Color(argb:)`,
-`Color(fractions:)`, `HostValue.fractions`): a fraction stands at its nearest
+`Color(fractions:)`, `MemberValue.fractions`): a fraction stands at its nearest
 channel, held to the range. The accent a host reports and the color it
 draws are converted by that one rule, so the same color stands at the same
 channels whichever toolkit reported it, and a channel taken to a fraction and
@@ -62,7 +62,7 @@ name and value - but `transparent`, a white let through to nothing
 ## A pair for each theme
 
 `Color(light:dark:)` is one value that goes wherever a color goes. It
-travels as both halves, `PropValue.themed`, until the differ builds the
+travels as both halves, `MemberValue.themed`, until the differ builds the
 element wearing it. The differ then picks the half the application's
 `info.colorScheme` says and records that read against the element.
 

@@ -371,19 +371,19 @@ private final class SayingView: NativeElement {
     }
 
     func measured(width: Double?, height: Double?) -> HostChildSize { HostChildSize(size: .zero, firstBaseline: nil) }
-    func standingValue(_ property: Prop) -> HostValue? {
+    func standingValue(_ property: PropertyKey) -> MemberValue? {
         guard property == .value, element?.id == .named("own"), let moved = hand.value else { return nil }
         return .number(moved)
     }
-    func animates(_ property: Prop) -> Bool { false }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {}
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
     func deactivate() {}
     func arrangeChildren() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
     func configureLayoutMotion() {}
 
-    func presentFrame(_ changed: Set<Prop>) {
+    func presentFrame(_ changed: Set<PropertyKey>) {
         guard let element, let model else { return }
         if element.id == .named("thumb"), changed.contains(.value), let level = element.number(.value) {
             model.said.append(Said(what: .presentedLevel, value: level))

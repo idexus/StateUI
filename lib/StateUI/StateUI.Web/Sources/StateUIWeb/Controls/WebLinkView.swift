@@ -54,7 +54,7 @@ final class WebLinkView: WebDOMView {
     }
 
     /// Its words' color; nil for the browser's link color.
-    func setColor(_ color: HostValue?) {
+    func setColor(_ color: MemberValue?) {
         style("color", WebCSS.color(color))
     }
 

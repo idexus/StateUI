@@ -16,11 +16,11 @@
 @MainActor
 public struct ControlReports<Realized: ElementContract> {
     /// Hands an event and its encoded values on - to the element's handler.
-    private let send: @MainActor (Event, [HostValue]) -> Void
+    private let send: @MainActor (EventKey, [MemberValue]) -> Void
 
     /// Hands a value the user changed on - to the state the element's value is carried
     /// in, and to the element's handler for the event.
-    private let carry: @MainActor (Prop, Event, HostValue) -> Void
+    private let carry: @MainActor (PropertyKey, EventKey, MemberValue) -> Void
 
     /// What the element is made from - its first patch, with the children and the handlers it begins with - where
     /// a toolkit makes another control of what the element holds, as a button holding a menu; nil where unknown.
@@ -35,8 +35,8 @@ public struct ControlReports<Realized: ElementContract> {
     ///   - carry: given the property's key, the event's key, and the value.
     ///   - made: the patch the element is made from.
     @_spi(Host) public init(
-        sending send: @escaping @MainActor (Event, [HostValue]) -> Void,
-        reporting carry: @escaping @MainActor (Prop, Event, HostValue) -> Void,
+        sending send: @escaping @MainActor (EventKey, [MemberValue]) -> Void,
+        reporting carry: @escaping @MainActor (PropertyKey, EventKey, MemberValue) -> Void,
         made: HostPatch? = nil
     ) {
         self.send = send
@@ -98,6 +98,6 @@ public struct ControlReports<Realized: ElementContract> {
                 + "nothing was reported.")
         }
 
-        carry(property.token, event.token, value.propValue)
+        carry(property.token, event.token, value.memberValue)
     }
 }

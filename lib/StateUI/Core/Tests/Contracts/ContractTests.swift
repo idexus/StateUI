@@ -85,29 +85,29 @@ final class ContractTests: XCTestCase {
     /// What comes back from a host is the declared kind or no value at all -
     /// never a guess, and never a trap on a number that is not one.
     func testAValueBackFromTheHostIsTheDeclaredKindOrNone() {
-        XCTAssertEqual(Int(propValue: .number(2.7)), 3)
-        XCTAssertNil(Int(propValue: .number(.nan)))
-        XCTAssertNil(Int(propValue: .number(.infinity)))
-        XCTAssertNil(Int(propValue: .string("2")))
-        XCTAssertEqual(LampSignal(propValue: .enumeration(1)), .caution)
-        XCTAssertNil(LampSignal(propValue: .enumeration(7)))
-        XCTAssertNil(LampSignal(propValue: .number(1)))
-        XCTAssertEqual(String?(propValue: .nothing), .some(nil))
-        XCTAssertTrue(String?(propValue: .number(1)) == nil, "a number is not text, nor nothing")
-        XCTAssertNil(Bool(propValue: .string("true")))
+        XCTAssertEqual(Int(memberValue: .number(2.7)), 3)
+        XCTAssertNil(Int(memberValue: .number(.nan)))
+        XCTAssertNil(Int(memberValue: .number(.infinity)))
+        XCTAssertNil(Int(memberValue: .string("2")))
+        XCTAssertEqual(LampSignal(memberValue: .enumeration(1)), .caution)
+        XCTAssertNil(LampSignal(memberValue: .enumeration(7)))
+        XCTAssertNil(LampSignal(memberValue: .number(1)))
+        XCTAssertEqual(String?(memberValue: .nothing), .some(nil))
+        XCTAssertTrue(String?(memberValue: .number(1)) == nil, "a number is not text, nor nothing")
+        XCTAssertNil(Bool(memberValue: .string("true")))
     }
 
     /// A list crosses in the form its values' type gives it: numbers as one
     /// run, text as one list, points as one flat run of pairs.
     func testAListCrossesInItsValuesForm() {
-        XCTAssertEqual([1.0, 2.5].propValue, .numbers([1, 2.5]))
-        XCTAssertEqual(["a", "b"].propValue, .strings(["a", "b"]))
-        XCTAssertEqual([Point(x: 1, y: 2), Point(x: 3, y: 4)].propValue, .numbers([1, 2, 3, 4]))
+        XCTAssertEqual([1.0, 2.5].memberValue, .numbers([1, 2.5]))
+        XCTAssertEqual(["a", "b"].memberValue, .strings(["a", "b"]))
+        XCTAssertEqual([Point(x: 1, y: 2), Point(x: 3, y: 4)].memberValue, .numbers([1, 2, 3, 4]))
 
-        XCTAssertEqual([Double](propValue: .numbers([1, 2])), [1, 2])
-        XCTAssertEqual([Point](propValue: .numbers([1, 2, 3, 4])), [Point(x: 1, y: 2), Point(x: 3, y: 4)])
-        XCTAssertNil([Point](propValue: .numbers([1, 2, 3])), "an odd run is not points")
-        XCTAssertNil([String](propValue: .numbers([1])))
+        XCTAssertEqual([Double](memberValue: .numbers([1, 2])), [1, 2])
+        XCTAssertEqual([Point](memberValue: .numbers([1, 2, 3, 4])), [Point(x: 1, y: 2), Point(x: 3, y: 4)])
+        XCTAssertNil([Point](memberValue: .numbers([1, 2, 3])), "an odd run is not points")
+        XCTAssertNil([String](memberValue: .numbers([1])))
     }
 
     /// A name crosses as a name, never as prose - the type decides: a style
@@ -116,55 +116,55 @@ final class ContractTests: XCTestCase {
         let lamp = Lamp().setValue(StyledElementContract.style, "Card")
 
         XCTAssertEqual(lamp.node.props["style"], .name("Card"))
-        XCTAssertEqual(Name("Menlo").propValue, .name("Menlo"))
-        XCTAssertEqual(Name(propValue: .name("Menlo")), "Menlo")
-        XCTAssertNil(Name(propValue: .string("Menlo")), "prose is not a name")
+        XCTAssertEqual(Name("Menlo").memberValue, .name("Menlo"))
+        XCTAssertEqual(Name(memberValue: .name("Menlo")), "Menlo")
+        XCTAssertNil(Name(memberValue: .string("Menlo")), "prose is not a name")
     }
 
     /// A shape, a grid's lengths, a web view's source and a drawing cross as
     /// their kind and then what that kind is made of; a kind without its
     /// parts, or one this library has none of, reads as no value.
     func testAKindCrossesInFrontOfItsParts() {
-        XCTAssertEqual(ContainerShape.roundedRectangle(12).propValue, .values([.enumeration(1), .number(12)]))
-        XCTAssertEqual(ContainerShape.ellipse.propValue, .values([.enumeration(2)]))
-        XCTAssertEqual(ContainerShape.capsule.propValue, .values([.enumeration(3)]))
+        XCTAssertEqual(ContainerShape.roundedRectangle(12).memberValue, .values([.enumeration(1), .number(12)]))
+        XCTAssertEqual(ContainerShape.ellipse.memberValue, .values([.enumeration(2)]))
+        XCTAssertEqual(ContainerShape.capsule.memberValue, .values([.enumeration(3)]))
         XCTAssertEqual(
-            [GridLength.automatic, .fixed(100)].propValue,
+            [GridLength.automatic, .fixed(100)].memberValue,
             .values([.values([.enumeration(2), .number(1)]), .values([.enumeration(0), .number(100)])]))
         XCTAssertEqual(
-            WebViewSource.address("https://example.com").propValue,
+            WebViewSource.address("https://example.com").memberValue,
             .values([.enumeration(0), .string("https://example.com")]))
         XCTAssertEqual(
-            WebViewSource.html("<p>Hi</p>", baseAddress: nil).propValue,
+            WebViewSource.html("<p>Hi</p>", baseAddress: nil).memberValue,
             .values([.enumeration(1), .string("<p>Hi</p>"), .nothing]))
         XCTAssertEqual(
-            [Draw.fillColor(.gold)].propValue,
-            .values([.values([.enumeration(0), Color.gold.propValue])]))
+            [Draw.fillColor(.gold)].memberValue,
+            .values([.values([.enumeration(0), Color.gold.memberValue])]))
 
-        XCTAssertNil(ContainerShape(propValue: .values([.enumeration(1)])), "a rounded rectangle without its radius")
-        XCTAssertNil(GridLength(propValue: .values([.enumeration(9), .number(1)])), "a kind with no member")
-        XCTAssertNil(WebViewSource(propValue: .values([.enumeration(1), .string("<p/>")])), "two places, not three")
+        XCTAssertNil(ContainerShape(memberValue: .values([.enumeration(1)])), "a rounded rectangle without its radius")
+        XCTAssertNil(GridLength(memberValue: .values([.enumeration(9), .number(1)])), "a kind with no member")
+        XCTAssertNil(WebViewSource(memberValue: .values([.enumeration(1), .string("<p/>")])), "two places, not three")
     }
 
     /// The unions cross exactly as their parts do, and read back.
     func testTheUnionsCrossAsTheirPartsDo() {
-        XCTAssertEqual(CornerRadius.uniform(8).propValue, .number(8))
+        XCTAssertEqual(CornerRadius.uniform(8).memberValue, .number(8))
         XCTAssertEqual(
-            CornerRadius.corners(topLeft: 1, topRight: 2, bottomLeft: 3, bottomRight: 4).propValue,
+            CornerRadius.corners(topLeft: 1, topRight: 2, bottomLeft: 3, bottomRight: 4).memberValue,
             .numbers([1, 2, 3, 4]))
-        XCTAssertEqual(MapRegion(center: Location(latitude: 52, longitude: 21), radiusMeters: 1500).propValue, .numbers([52, 21, 1500]))
+        XCTAssertEqual(MapRegion(center: Location(latitude: 52, longitude: 21), radiusMeters: 1500).memberValue, .numbers([52, 21, 1500]))
 
         let brush = Brush.linearGradient([GradientStop(.gold, 0), GradientStop(.tomato, 1)])
 
-        XCTAssertEqual(Material.color(.tomato).propValue, Color.tomato.propValue)
-        XCTAssertEqual(Material.gradient(brush).propValue, brush.propValue)
-        XCTAssertEqual(Material(propValue: Color.tomato.propValue), .color(.tomato))
-        XCTAssertEqual(Material(propValue: brush.propValue), .gradient(brush))
-        XCTAssertEqual(Brush(propValue: Color.tomato.propValue), .solidColor(.tomato), "a color state's fill")
+        XCTAssertEqual(Material.color(.tomato).memberValue, Color.tomato.memberValue)
+        XCTAssertEqual(Material.gradient(brush).memberValue, brush.memberValue)
+        XCTAssertEqual(Material(memberValue: Color.tomato.memberValue), .color(.tomato))
+        XCTAssertEqual(Material(memberValue: brush.memberValue), .gradient(brush))
+        XCTAssertEqual(Brush(memberValue: Color.tomato.memberValue), .solidColor(.tomato), "a color state's fill")
 
-        XCTAssertEqual(([] as SafeAreaEdges).propValue, .enumeration(0))
-        XCTAssertEqual(SafeAreaEdges([.start, .top]).propValue, .enumeration(3))
-        XCTAssertEqual(SafeAreaEdges(propValue: .enumeration(15)), .all)
+        XCTAssertEqual(([] as SafeAreaEdges).memberValue, .enumeration(0))
+        XCTAssertEqual(SafeAreaEdges([.start, .top]).memberValue, .enumeration(3))
+        XCTAssertEqual(SafeAreaEdges(memberValue: .enumeration(15)), .all)
     }
 
     /// Every value a member holds comes back from its host form as itself -
@@ -172,7 +172,7 @@ final class ContractTests: XCTestCase {
     /// property of a type with none fails.
     func testEveryValueAMemberHoldsComesBackAsItself() {
         func comesBack<Value: HostRepresentable & Equatable>(_ value: Value) -> Bool {
-            Value(propValue: value.propValue) == value
+            Value(memberValue: value.memberValue) == value
         }
 
         let samples: [any HostRepresentable & Equatable] = [
@@ -230,7 +230,7 @@ final class ContractTests: XCTestCase {
         ]
 
         for sample in samples {
-            XCTAssertTrue(comesBack(sample), "\(sample) does not come back from \(sample.propValue) as itself")
+            XCTAssertTrue(comesBack(sample), "\(sample) does not come back from \(sample.memberValue) as itself")
         }
 
         let held = Set(samples.map { ObjectIdentifier(type(of: $0)) })
@@ -250,9 +250,9 @@ final class ContractTests: XCTestCase {
     /// kind of file keeps each extension once, bare and in lowercase, however
     /// it was written.
     func testBytesCrossAsOneRunAndAKindOfFileKeepsBareExtensions() {
-        XCTAssertEqual(([0, 255] as [UInt8]).propValue, .bytes([0, 255]))
-        XCTAssertNil([UInt8](propValue: .values([.number(1)])))
-        XCTAssertNil(UInt8(propValue: .number(256)))
+        XCTAssertEqual(([0, 255] as [UInt8]).memberValue, .bytes([0, 255]))
+        XCTAssertNil([UInt8](memberValue: .values([.number(1)])))
+        XCTAssertNil(UInt8(memberValue: .number(256)))
         XCTAssertEqual(FileType("Page", extensions: [".HTML", "*.htm", "html", "", "*"]).extensions, ["html", "htm"])
     }
 

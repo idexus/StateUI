@@ -225,7 +225,7 @@ final class AndroidPagesTests: XCTestCase {
             host.layOut()
             let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
             let (start, end) = (
-                HostValue.color(red: 200, green: 0, blue: 0, alpha: 255), HostValue.color(red: 0, green: 0, blue: 200, alpha: 255))
+                MemberValue.color(red: 200, green: 0, blue: 0, alpha: 255), MemberValue.color(red: 0, green: 0, blue: 200, alpha: 255))
             XCTAssertEqual(navigation.bar.content.background, start)
 
             first.wrappedValue = false

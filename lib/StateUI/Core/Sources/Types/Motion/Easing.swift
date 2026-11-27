@@ -50,5 +50,5 @@ public enum Easing: Int32, Sendable {
     /// Overshoots the target and comes back to it.
     case backOut = 10
 
-    var propValue: PropValue { .enumeration(rawValue) }
+    var memberValue: MemberValue { .enumeration(rawValue) }
 }

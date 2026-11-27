@@ -25,7 +25,7 @@ struct WinUIBrush: Equatable {
     init() {}
 
     /// The brush the tree's `value` describes, read by the host layer's rule (`HostBrush`), in ARGB.
-    init(_ value: HostValue?) {
+    init(_ value: MemberValue?) {
         switch HostBrush(value) {
         case .none: self.init()
         case .solid(let color): self.init(kind: .solid, geometry: [0, 0, 0, 0], [(0, color.argb ?? 0)])

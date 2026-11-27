@@ -238,7 +238,7 @@
     @MainActor
     private static func identity(_ position: Int, in session: Session) throws -> String {
         let list = try session.element("list")
-        guard let entries = list.value(ItemsViewContract.items.token).flatMap(ItemsEntries.init(propValue:)) else {
+        guard let entries = list.value(ItemsViewContract.items.token).flatMap(ItemsEntries.init(memberValue:)) else {
             throw StateUIError.noItem("\(position)")
         }
         let items = entries.sections.flatMap(\.items)

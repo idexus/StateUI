@@ -428,7 +428,7 @@ as the parent wrote last time, counted on the kept placeholder, because the
 names are compared and the counts are not. What the element hears of a fact
 itself - a control state's press, hover, hold or focus - comes after what was
 written on it, so a handler the parent writes for one of those events
-(`Event.controlStateFacts`) refuses the carry, whoever declared the state: a
+(`EventKey.controlStateFacts`) refuses the carry, whoever declared the state: a
 count from the end would take the fact's handler in its place. A phase the
 view says of its page refuses the carry: the page takes its handlers from what
 its view built, which a carry builds nothing of. The placeholder is kept fresh for the same reason, so a

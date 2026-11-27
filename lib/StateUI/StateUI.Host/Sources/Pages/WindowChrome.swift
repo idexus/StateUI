@@ -36,13 +36,13 @@
 
     /// The bars' color - their material as a host that blurs nothing paints it: the nearest declared on the visible
     /// page's path.
-    public var background: HostValue?
+    public var background: MemberValue?
 
     /// What the bars are made of: the nearest declared on the visible page's path; empty for the platform's own.
     public var material = HostMaterial(nil)
 
     /// The color of what stands on the bars: the nearest declared on the visible page's path.
-    public var foreground: HostValue?
+    public var foreground: MemberValue?
 
     /// How the bars' buttons stand: the nearest declared on the visible page's path, `.automatic` where none is.
     public var toolbarStyle = ToolbarStyle.automatic
@@ -108,7 +108,7 @@
 
     /// Whether the chrome shows what an element of `type` moves on a frame in `changed`: a window's frame, an
     /// arrangement's bar colors, a page's words on its bar - the chrome is composed again as they move.
-    public static func follows(_ type: NodeType, changed: Set<Prop>) -> Bool {
+    public static func follows(_ type: NodeType, changed: Set<PropertyKey>) -> Bool {
         followed.contains(type) || type == .page && !changed.isDisjoint(with: pageValues)
     }
 
@@ -116,7 +116,7 @@
 
     /// What of a page the chrome shows - its title and its picture, its way back, its bar and the back button's
     /// words: a change to one shows the chrome again, from a state too.
-    public static let pageValues: Set<Prop> = [
+    public static let pageValues: Set<PropertyKey> = [
         PageElementContract.title.token, .icon, .showsBackButton, .showsCloseButton, .backButtonTitle,
         .showsNavigationBar, .showsTitle,
     ]

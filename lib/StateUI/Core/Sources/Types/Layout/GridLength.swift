@@ -33,7 +33,7 @@ public enum GridLength: Equatable, Sendable, HostRepresentable {
 
     /// The kind, then its number; `.automatic` carries 1, so every length has both
     /// parts.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         switch self {
         case .automatic:
             return .values([.enumeration(Kind.automatic.rawValue), .number(1)])
@@ -45,9 +45,9 @@ public enum GridLength: Equatable, Sendable, HostRepresentable {
     }
 
     /// The length a kind and its number name - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .values(let parts) = propValue, parts.count == 2,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .values(let parts) = memberValue, parts.count == 2,
               case .enumeration(let number) = parts[0], let kind = Kind(rawValue: number),
               case .number(let amount) = parts[1]
         else { return nil }

@@ -36,12 +36,12 @@ public struct Point: Equatable, Sendable {
 extension Point: HostRepresentable {
     /// Across, then down: one pair of numbers - what a pointer's position
     /// crosses as.
-    public var propValue: PropValue { .numbers([x, y]) }
+    public var memberValue: MemberValue { .numbers([x, y]) }
 
     /// A point back from its pair - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard let pair = propValue.numbers, pair.count == 2 else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard let pair = memberValue.numbers, pair.count == 2 else { return nil }
 
         self.init(x: pair[0], y: pair[1])
     }
@@ -49,14 +49,14 @@ extension Point: HostRepresentable {
     /// Points cross as one flat run of numbers, x then y for each point - a
     /// polygon's or a polyline's corners.
     /// - Parameter list: the points, in order.
-    public static func propValue(of list: [Point]) -> PropValue {
+    public static func memberValue(of list: [Point]) -> MemberValue {
         .numbers(list.flatMap { [$0.x, $0.y] })
     }
 
     /// The points back from their run of pairs - nil for an odd run or for
     /// anything else.
     /// - Parameter value: what the host sent.
-    public static func list(from value: PropValue) -> [Point]? {
+    public static func list(from value: MemberValue) -> [Point]? {
         guard let numbers = value.numbers, numbers.count.isMultiple(of: 2) else { return nil }
 
         return stride(from: 0, to: numbers.count, by: 2).map { Point(x: numbers[$0], y: numbers[$0 + 1]) }

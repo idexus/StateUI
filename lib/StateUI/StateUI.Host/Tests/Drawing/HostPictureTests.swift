@@ -9,18 +9,18 @@ import XCTest
 @MainActor
 final class HostPictureTests: XCTestCase {
     func testAPictureIsAFileAnIconOrBytes() {
-        XCTAssertEqual(HostPicture(ImageSource("dot.png").propValue), .file("dot.png"))
-        XCTAssertEqual(HostPicture(ImageSource.platform(.share).propValue), .icon(.share))
-        XCTAssertEqual(HostPicture(ImageSource(bytes: [137, 80, 78, 71]).propValue), .bytes([137, 80, 78, 71]))
+        XCTAssertEqual(HostPicture(ImageSource("dot.png").memberValue), .file("dot.png"))
+        XCTAssertEqual(HostPicture(ImageSource.platform(.share).memberValue), .icon(.share))
+        XCTAssertEqual(HostPicture(ImageSource(bytes: [137, 80, 78, 71]).memberValue), .bytes([137, 80, 78, 71]))
         for source in [ImageSource("dot.png"), .platform(.share), ImageSource(bytes: [1, 2])] {
-            XCTAssertEqual(HostPicture(source.propValue)?.value, source.propValue, "a picture names itself again")
+            XCTAssertEqual(HostPicture(source.memberValue)?.value, source.memberValue, "a picture names itself again")
         }
     }
 
     func testNothingToShowIsNoPicture() {
         XCTAssertNil(HostPicture(nil))
-        XCTAssertNil(HostPicture(ImageSource("").propValue))
-        XCTAssertNil(HostPicture(ImageSource(bytes: []).propValue))
+        XCTAssertNil(HostPicture(ImageSource("").memberValue))
+        XCTAssertNil(HostPicture(ImageSource(bytes: []).memberValue))
         XCTAssertNil(HostPicture(.enumeration(999)), "no icon of that number")
     }
 

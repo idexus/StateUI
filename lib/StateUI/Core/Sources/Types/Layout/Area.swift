@@ -25,7 +25,7 @@ public enum Area: Equatable, Sendable, HostRepresentable {
     }
 
     /// The kind, then the four numbers.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         switch self {
         case .absolute(let area):
             return .values([.enumeration(Kind.absolute.rawValue), .numbers([area.x, area.y, area.width, area.height])])
@@ -37,9 +37,9 @@ public enum Area: Equatable, Sendable, HostRepresentable {
     }
 
     /// The area a kind and its four numbers name - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .values(let parts) = propValue, parts.count == 2,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .values(let parts) = memberValue, parts.count == 2,
               case .enumeration(let number) = parts[0], let kind = Kind(rawValue: number),
               case .numbers(let numbers) = parts[1], numbers.count == 4
         else { return nil }

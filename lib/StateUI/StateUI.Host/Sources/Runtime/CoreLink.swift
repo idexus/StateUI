@@ -57,7 +57,7 @@
     public var tally: HostTally { HostBoundary.tally }
 
     /// A view shows `value` for a property the application reads of it.
-    public func shown(_ value: HostValue, of property: Prop, at place: [ElementID]) {
+    public func shown(_ value: MemberValue, of property: PropertyKey, at place: [ElementID]) {
         HostBoundary.shown(value, of: property, at: place)
     }
 
@@ -136,14 +136,14 @@
 
     /// Reports a native event and runs its handler.
     @discardableResult
-    public func dispatch(_ handler: Int32, payload: [HostValue] = []) -> Bool {
+    public func dispatch(_ handler: Int32, payload: [MemberValue] = []) -> Bool {
         HostBoundary.dispatch(handler, payload: payload)
     }
 
     /// Reports a native event and says `ended` once every run its handler started has - at once where nobody
     /// handles it.
     @discardableResult
-    public func dispatch(_ handler: Int32, payload: [HostValue], ended: (@MainActor () -> Void)?) -> Bool {
+    public func dispatch(_ handler: Int32, payload: [MemberValue], ended: (@MainActor () -> Void)?) -> Bool {
         guard let ended else { return dispatch(handler, payload: payload) }
 
         let known = HostBoundary.dispatch(handler, payload: payload, ended: ended)
@@ -175,7 +175,7 @@
 
     /// Answers a performed act call with the values it came to.
     @discardableResult
-    public func reply(_ completion: Int, with values: [HostValue]) -> Bool {
+    public func reply(_ completion: Int, with values: [MemberValue]) -> Bool {
         HostBoundary.reply(completion, with: values)
     }
 
@@ -294,13 +294,13 @@
     /// Hands a platform window to StateUI - through `HostRuntime.connectWindow`, which lets the turns held for it run.
     @discardableResult
     func connectWindow(
-        kind: String? = nil, value: String? = nil, restoring values: [String: HostValue] = [:]
+        kind: String? = nil, value: String? = nil, restoring values: [String: MemberValue] = [:]
     ) -> String? {
         HostBoundary.connectWindow(kind: kind, value: value, restoring: values)
     }
 
     /// Gives the core the reader of the platform's store: a kept key's name and kind to its value, nil for none.
-    public func readsKept(_ reader: @escaping @MainActor (_ name: String, _ kind: PersistentKind) -> HostValue?) {
+    public func readsKept(_ reader: @escaping @MainActor (_ name: String, _ kind: PersistentKind) -> MemberValue?) {
         HostBoundary.readsKept(reader)
     }
 }

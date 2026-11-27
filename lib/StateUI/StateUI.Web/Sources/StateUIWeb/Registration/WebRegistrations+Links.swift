@@ -14,7 +14,7 @@ extension WebRegistrations {
         }, members: { link in
             link.applies(TextMembers.captionMembers) { view, values in
                 view.setText(TextMembers.caption(values))
-                view.setColor(values[TextColorElementContract.textColor]?.propValue)
+                view.setColor(values[TextColorElementContract.textColor]?.memberValue)
             }
             link.property(LinkContract.address) { view, address in view.setDestination(address) }
             link.declares(ClickElementContract.clicked)

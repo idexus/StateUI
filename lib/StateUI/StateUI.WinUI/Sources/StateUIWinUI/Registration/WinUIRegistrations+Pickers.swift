@@ -29,7 +29,7 @@ extension WinUIRegistrations {
             picker.property(TextAlignmentElementContract.horizontalTextAlignment) { view, alignment in
                 view.setAlignment(alignment ?? .start)
             }
-            picker.property(TintElementContract.tint) { view, tint in view.setTint(tint?.propValue) }
+            picker.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
             picker.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             picker.declares(PickerContract.selectedIndexChanged)
             picker.declares(PopupElementContract.opened)

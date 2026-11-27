@@ -6,7 +6,7 @@
 extension MountedElement {
     /// A split view's two materials for its sidebar: a change of either stands the sidebar again, said by the tree
     /// or written into a state the host carries.
-    public static let sidebarMaterials: Set<Prop> = [.sidebarBackground, .sidebarOverlayBackground]
+    public static let sidebarMaterials: Set<PropertyKey> = [.sidebarBackground, .sidebarOverlayBackground]
 
     /// What this split view's sidebar stands on: its overlay material while it stands `over` the detail - else, as
     /// any surface over the page, its window's background (`overlaidGround`) - and its own beside it; empty where

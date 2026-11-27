@@ -168,9 +168,9 @@ public enum WebNavigationKind: Int32, Sendable, HostRepresentable {
 
     /// The member a number names, `.unknown` for one this side has no case for,
     /// and nil for anything that is not a member.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .enumeration(let member) = propValue else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .enumeration(let member) = memberValue else { return nil }
         self = WebNavigationKind(rawValue: member) ?? .unknown
     }
 }
@@ -195,9 +195,9 @@ public enum WebNavigationResult: Int32, Sendable, HostRepresentable {
 
     /// The member a number names, `.unknown` for one this side has no case for,
     /// and nil for anything that is not a member.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .enumeration(let member) = propValue else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .enumeration(let member) = memberValue else { return nil }
         self = WebNavigationResult(rawValue: member) ?? .unknown
     }
 }
@@ -245,22 +245,22 @@ public enum WebViewSource: Equatable, Sendable, HostRepresentable {
     }
 
     /// The kind, then what it is made of.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         switch self {
         case .address(let address):
             .values([.enumeration(Kind.address.rawValue), .string(address)])
         case .html(let document, let baseAddress):
             .values([
                 .enumeration(Kind.html.rawValue), .string(document),
-                baseAddress.map { PropValue.string($0) } ?? .nothing,
+                baseAddress.map { MemberValue.string($0) } ?? .nothing,
             ])
         }
     }
 
     /// The source a kind and its parts name - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .values(let parts) = propValue, case .enumeration(let number)? = parts.first,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .values(let parts) = memberValue, case .enumeration(let number)? = parts.first,
               let kind = Kind(rawValue: number)
         else { return nil }
 

@@ -88,7 +88,7 @@
         let words = VStack { Beside([Text("Page")] + after) }
         let member = written?.member
         func says<Value: HostRepresentable>(_ type: Value.Type) -> Value? {
-            written.flatMap { Value(propValue: $0.value) }
+            written.flatMap { Value(memberValue: $0.value) }
         }
         switch element {
         case "BottomBar" where member == nil || member == BottomBarContract.scrollEdge.name:
@@ -117,7 +117,7 @@ struct VocabularyCase: Sendable {
     let says: @MainActor @Sendable () -> String
     let owner: String
     let member: String
-    let value: PropValue
+    let value: MemberValue
     let worn: any Worn
 
     /// The words naming it.
@@ -133,16 +133,16 @@ protocol VocabularyMember {
 
 extension ElementProperty: VocabularyMember where Owner: WornContract {
     @MainActor var everyCase: [VocabularyCase] {
-        guard Value.self != PropValue.self, Value.self != PropValue?.self else { return [] }
+        guard Value.self != MemberValue.self, Value.self != MemberValue?.self else { return [] }
         func crossing(_ number: Int32) -> Value? {
-            Value(propValue: .enumeration(number)).flatMap { $0.propValue == .enumeration(number) ? $0 : nil }
+            Value(memberValue: .enumeration(number)).flatMap { $0.memberValue == .enumeration(number) ? $0 : nil }
         }
         let flags = crossing(255) != nil
         let numbers: [Int32] = flags ? [0] + (0..<8).map { 1 << $0 } + [255] : Array(0..<256)
         return numbers.filter { crossing($0) != nil }.map { number in
             VocabularyCase(
                 says: { [self] in
-                    "\(Owner.name).\(name) " + (Value(propValue: .enumeration(number)).map { "\($0)" } ?? "\(number)")
+                    "\(Owner.name).\(name) " + (Value(memberValue: .enumeration(number)).map { "\($0)" } ?? "\(number)")
                 },
                 owner: Owner.name, member: name, value: .enumeration(number),
                 worn: WrittenCase(member: self, value: .enumeration(number)))
@@ -155,13 +155,13 @@ struct WrittenCase<Owner: WornContract, Value: HostRepresentable>: Worn {
     let member: ElementProperty<Owner, Value>
 
     /// The case, as it crosses.
-    let value: PropValue
+    let value: MemberValue
 
     func worn<Element: ModifiableElement>(by element: Element) -> Element where Element.Modified == Element {
-        Value(propValue: value).map { element.setValue(member, $0) } ?? element
+        Value(memberValue: value).map { element.setValue(member, $0) } ?? element
     }
 
     func worn<Part: PropertyContainer>(byPart part: Part) -> Part where Part.Modified == Part {
-        Value(propValue: value).map { part.setValue(member, $0) } ?? part
+        Value(memberValue: value).map { part.setValue(member, $0) } ?? part
     }
 }

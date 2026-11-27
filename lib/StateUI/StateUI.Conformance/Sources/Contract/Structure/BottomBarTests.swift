@@ -231,7 +231,7 @@
     @MainActor
     private static func item(_ position: Int, in session: Session) throws -> MountedElement {
         let list = try session.element("list")
-        guard let entries = list.value(ItemsViewContract.items.token).flatMap(ItemsEntries.init(propValue:)) else {
+        guard let entries = list.value(ItemsViewContract.items.token).flatMap(ItemsEntries.init(memberValue:)) else {
             throw StateUIError.noItem("\(position)")
         }
         let items = entries.sections.flatMap(\.items)

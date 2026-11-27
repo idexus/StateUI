@@ -24,5 +24,5 @@ final class WinUIProgressBarView: WinUIView {
 
     /// None: WinUI paints a progress bar's Background as its track, which a color there would recolor - its
     /// register's `notPlanned`.
-    override func setBackground(_ value: HostValue?) {}
+    override func setBackground(_ value: MemberValue?) {}
 }

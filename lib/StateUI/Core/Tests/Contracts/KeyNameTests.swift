@@ -11,30 +11,30 @@ final class KeyNameTests: XCTestCase {
         XCTAssertEqual(KeyNumbers.number(of: ""), 0xcbf2_9ce4_8422_2325)
         XCTAssertEqual(KeyNumbers.number(of: "a"), 0xaf63_dc4c_8601_ec8c)
         XCTAssertEqual(KeyNumbers.number(of: "foobar"), 0x8594_4171_f739_67e8)
-        XCTAssertEqual(KeyName("text").number, 0xfa04_f4ef_1995_407e)
+        XCTAssertEqual(InternedName("text").number, 0xfa04_f4ef_1995_407e)
     }
 
     /// Keys of one name are one key, hashed alike; keys of two names are two.
     func testKeysOfOneNameAreOneKey() {
-        XCTAssertEqual(KeyName("opacity"), KeyName("opacity"))
-        XCTAssertEqual(KeyName("opacity").hashValue, KeyName("opacity").hashValue)
-        XCTAssertNotEqual(KeyName("opacity"), KeyName("margin"))
-        XCTAssertNotEqual(KeyName("text"), KeyName("Text"))
-        XCTAssertEqual(Set([KeyName("a"), KeyName("b"), KeyName("a")]).count, 2)
+        XCTAssertEqual(InternedName("opacity"), InternedName("opacity"))
+        XCTAssertEqual(InternedName("opacity").hashValue, InternedName("opacity").hashValue)
+        XCTAssertNotEqual(InternedName("opacity"), InternedName("margin"))
+        XCTAssertNotEqual(InternedName("text"), InternedName("Text"))
+        XCTAssertEqual(Set([InternedName("a"), InternedName("b"), InternedName("a")]).count, 2)
     }
 
     /// Keys order by name, whatever their numbers: a sorted list reads alike in every process.
     func testKeysOrderByName() {
         let names = ["b", "a", "foobar", "Text", "text", ""]
 
-        XCTAssertEqual(names.map(KeyName.init).sorted().map(\.name), names.sorted())
+        XCTAssertEqual(names.map(InternedName.init).sorted().map(\.name), names.sorted())
     }
 
     /// Two names that are the same text to `String` but other bytes - "é" composed and decomposed - are two keys,
     /// and one of them comes first: the order is the bytes', as the equality is.
     func testKeysOfTwoSpellingsOfOneTextAreOrdered() {
-        let composed = KeyName("caf\u{E9}")
-        let decomposed = KeyName("cafe\u{301}")
+        let composed = InternedName("caf\u{E9}")
+        let decomposed = InternedName("cafe\u{301}")
 
         XCTAssertNotEqual(composed, decomposed)
         XCTAssertTrue(composed < decomposed || decomposed < composed, "one of them comes first")

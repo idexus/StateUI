@@ -33,7 +33,7 @@ final class AppKitColorPickerView: NSColorWell {
     /// can be opened.
     func apply(color: Color, write: Bool, choosesOpacity: Bool, enabled: Bool) {
         supportsAlpha = choosesOpacity
-        if write { self.color = nsColor(color.propValue) ?? .black }
+        if write { self.color = nsColor(color.memberValue) ?? .black }
         isEnabled = enabled
     }
 

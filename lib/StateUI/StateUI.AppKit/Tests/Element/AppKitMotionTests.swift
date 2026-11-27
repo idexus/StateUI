@@ -874,7 +874,7 @@ final class AppKitMotionTests: XCTestCase {
             reducesMotion: { false })
         defer { renderer.finish() }
 
-        func transform(x: Double, y: Double) -> HostValue {
+        func transform(x: Double, y: Double) -> MemberValue {
             .values([
                 .number(1), .number(0), .number(0),
                 .number(1), .number(x), .number(y),
@@ -921,7 +921,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var initial = HostPatch(id: .named("line"), type: .line)
         initial.properties[.contentMode] = .enumeration(ContentMode.center.rawValue)
-        initial.properties[ShapeContract.stroke.token] = Brush.solidColor(Color(hex: 0x000000)).propValue
+        initial.properties[ShapeContract.stroke.token] = Brush.solidColor(Color(hex: 0x000000)).memberValue
         initial.properties[.dash] = .numbers([1, 1])
         renderer.applyForTesting(initial)
 
@@ -931,7 +931,7 @@ final class AppKitMotionTests: XCTestCase {
         changed.properties[.dashPhase] = .number(3)
         changed.properties[.miterLimit] = .number(4)
         for property in [
-            Prop.to, ShapeContract.lineWidth.token, .dashPhase, .miterLimit,
+            PropertyKey.to, ShapeContract.lineWidth.token, .dashPhase, .miterLimit,
         ] {
             changed.describedMotions[property] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
         }

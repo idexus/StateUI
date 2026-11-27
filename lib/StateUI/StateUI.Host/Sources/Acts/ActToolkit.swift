@@ -76,7 +76,7 @@
 /// Where a host's answers to acts go: the core, which hands each to the caller waiting on it.
 @_spi(Host) @MainActor public protocol ActAnswering {
     /// Answers `call` with `values`, where a caller waits on it.
-    func reply(_ call: HostActCall, _ values: [HostValue])
+    func reply(_ call: HostActCall, _ values: [MemberValue])
 
     /// Fails `call` with `reason`: a caller waiting on it throws the reason; one nobody waits on is told to `log`.
     func fail(_ call: HostActCall, _ reason: String, log: (String) -> Void)

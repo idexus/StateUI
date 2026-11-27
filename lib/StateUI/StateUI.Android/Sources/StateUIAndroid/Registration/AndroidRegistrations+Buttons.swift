@@ -30,9 +30,9 @@ extension AndroidRegistrations {
                 BorderElementContract.shape, BorderElementContract.stroke,
                 BorderElementContract.lineWidth) { view, values in
                 view.setOutline(
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     width: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue)
+                    shape: values[BorderElementContract.shape]?.memberValue)
             }
             button.property(LineBreakElementContract.lineBreak) { view, breaking in
                 view.setLines(breaking: breaking ?? .wordWrap, maximum: nil)

@@ -9,7 +9,7 @@
 @_spi(Host) public enum ShapeArithmetic {
     /// A shape's own transform as the six numbers of its matrix - `a, b, c, d, tx, ty`; nil for none, or numbers that
     /// are not six and finite.
-    public static func transform(_ value: HostValue?) -> [Double]? {
+    public static func transform(_ value: MemberValue?) -> [Double]? {
         let numbers = value?.values?.compactMap(\.number)
         return numbers.flatMap { $0.count == 6 && $0.allSatisfy(\.isFinite) ? $0 : nil }
     }

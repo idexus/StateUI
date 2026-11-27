@@ -7,7 +7,7 @@
 /// Design: docs/design/host/tree.md#drawn-over-its-place
 extension MountedElement {
     /// The properties that move, turn and scale the view where its layout put it.
-    public static let transformProperties: Set<Prop> = [
+    public static let transformProperties: Set<PropertyKey> = [
         .translationX, .translationY, .rotation, .rotationX, .rotationY, .scale, .scaleX, .scaleY, .pivotX, .pivotY,
     ]
 
@@ -44,7 +44,7 @@ extension MountedElement {
 
     /// The number of `property` the view is drawn with: a shared presentation's, else - while a patch changes it and
     /// has not set it moving - where it stood on the last frame, else its own.
-    private func drawn(_ property: Prop) -> Double? {
+    private func drawn(_ property: PropertyKey) -> Double? {
         presentationValue(property)?.number ?? stoodAt?[property] ?? number(property)
     }
 
@@ -63,7 +63,7 @@ extension MountedElement {
 
     /// The property a layout's own placing run is presented under, where the element runs a layout program: the
     /// run moves the children without changing what the layout measures.
-    public var ownPlacementRun: Set<Prop> {
+    public var ownPlacementRun: Set<PropertyKey> {
         layoutProgram != nil ? [.area] : []
     }
 

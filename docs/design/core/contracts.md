@@ -131,7 +131,7 @@ animates, is cleared, and says nothing of motion.
 `Bool`, `Int` (a `Double`, read back as the whole number nearest it - exact up to 2^53, and
 a whole number past it, which arrives rounded, said once; a carried `Int` lane
 alike), `Double`, `String`, `UInt8` (a byte), an
-optional of any of them (nil crosses as `.nothing`), `PropValue` itself, and an
+optional of any of them (nil crosses as `.nothing`), `MemberValue` itself, and an
 `Int32` enum (its member's number). A list of `Double` crosses as one run of
 numbers, a list of text as one list of text, a list of bytes - a file's
 contents - as one run of bytes (`.bytes`); any other list - of `Int` included -
@@ -148,7 +148,7 @@ platform does not know.
 ### A number that is none
 
 A view reads no value for a member whose number is none - NaN, or infinite,
-alone or among a run's (`ElementValues`, `PropValue.holdsNonFiniteNumber`),
+alone or among a run's (`ElementValues`, `MemberValue.holdsNonFiniteNumber`),
 and says so once: its own stands, as for a member not described. The host
 layer reads an element's values alike (`MountedElement.value`), past a
 padding's or a margin's sides, which stand at nought one by one. A toolkit takes no such number into its geometry -
@@ -157,7 +157,7 @@ infinite end places its thumb at NaN - and no value of a contract means one.
 
 ## Tokens
 
-`NodeType`, `Prop`, `Event` and `Act` are tokens: structs holding a key - a
+`NodeType`, `PropertyKey`, `EventKey` and `ActKey` are tokens: structs holding a key - a
 name and its number - with the library's entries as static members. A token is
 a key and only a key; a host reads it by its name. That is what makes the
 library's tokens and an application's the same thing.
@@ -186,7 +186,7 @@ other's keys.
 
 ## A key is a number
 
-A key is a name and the number its work is done by (`KeyName`): the name's
+A key is a name and the number its work is done by (`InternedName`): the name's
 64-bit FNV-1a hash, so one name has one number in every process on every
 platform, and no run depends on which key it met first. Two keys are equal
 where their numbers are, a key hashes its number, and keys order by their
@@ -206,7 +206,7 @@ type's key, made once a type as the walk first meets it (`typeKey(of:)`).
 Making one takes the process's table under a lock (`KeyNumbers`), which stops
 a second name of one number, so the library makes no key of a word it meets
 during work: a window's kind the platform kept is found among the kinds the
-scenes declare, and `Prop`, `Event` and `Act` have no literal form.
+scenes declare, and `PropertyKey`, `EventKey` and `ActKey` have no literal form.
 `KeyGuardTests` reads every library source for a key made - called or its
 initializer named - or a key's name compared or looked up, anywhere else. A name in a file - a kept value, a scene's - stays the file's
 word: a key claims its own by its name, and a file never makes a key. A

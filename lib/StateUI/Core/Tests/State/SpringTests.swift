@@ -62,7 +62,7 @@ final class SpringTests: XCTestCase {
 
         let body = LayoutBody.followsLayout(response: .milliseconds(420), damping: 0.6)
         XCTAssertEqual(body.spring, Spring(response: .milliseconds(420), damping: 0.6))
-        XCTAssertEqual(try XCTUnwrap(LayoutBody(propValue: body.propValue)), body)
+        XCTAssertEqual(try XCTUnwrap(LayoutBody(memberValue: body.memberValue)), body)
     }
 
     /// A SPRING BACK FROM NUMBERS IS HELD AS ONE WRITTEN: numbers that are none give the standard response and a

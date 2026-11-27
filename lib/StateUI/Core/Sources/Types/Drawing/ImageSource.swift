@@ -95,7 +95,7 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
     /// number in the vocabulary; bytes as bytes.
     ///
     /// Design: docs/design/types/values.md#text-and-names
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         switch kind {
         case .file(let file, nil): .string(file)
         case .file(let file, let dark?): .themed(light: .string(file), dark: .string(dark))
@@ -106,9 +106,9 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
 
     /// A picture back: one file's name, a pair of them, an icon or bytes - nil
     /// for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        switch propValue {
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        switch memberValue {
         case .string(let file):
             self.init(file)
         case .themed(light: .string(let light), dark: .string(let dark)):
@@ -125,8 +125,8 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
 
     /// A picture read from a property's value - the kind it was written as,
     /// anything else as one file's name, empty where there is none.
-    init(_ value: PropValue?) {
-        if let value, let read = ImageSource(propValue: value) {
+    init(_ value: MemberValue?) {
+        if let value, let read = ImageSource(memberValue: value) {
             self = read
         } else {
             self.init(value?.string ?? "")

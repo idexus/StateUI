@@ -336,7 +336,7 @@ final class GTKButtonView: GTKView {
     /// The button's box - its fill, its outline's color and width, and its shape - as a class of the host's style
     /// sheet; what is nil stays the platform's.
     /// Design: docs/design/platforms/gtk/controls.md#a-buttons-box
-    func setBox(fill: HostValue?, stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setBox(fill: MemberValue?, stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         let drawn = GTKStyleSheet.box(
             fill: fill.flatMap { GTKBrush($0).firstColor }, stroke: stroke.flatMap { GTKBrush($0).firstColor },
             lineWidth: stroke == nil ? nil : BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth),

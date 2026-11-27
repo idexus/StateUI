@@ -12,57 +12,57 @@ import AppKit
 /// an editor's, a box's outline on its layer, a scroller's and a picture's - each from the view AppKit holds.
 /// Design: docs/design/platforms/appkit/conformance.md#what-the-driver-reads
 extension AppKitDriver {
-    static func controlHolds(_ property: Prop, _ view: NSView) throws -> HostValue? {
+    static func controlHolds(_ property: PropertyKey, _ view: NSView) throws -> MemberValue? {
         if let label = view as? AppKitTextView, let held = labelHolds(property, label) { return held }
         if let held = fieldHolds(property, view) { return held }
         if let held = try boxHolds(property, view) { return held }
         if let button = view as? AppKitButtonView, let held = buttonHolds(property, button) { return held }
         switch (property, view) {
-        case (.clipsContent, _) where !(view is NSControl): return view.clipsToBounds.propValue
+        case (.clipsContent, _) where !(view is NSControl): return view.clipsToBounds.memberValue
         case (.scrollEdge, _):
             let bar = sequence(first: view, next: \.superview).lazy.compactMap { $0 as? AppKitBottomBarView }.first
-            return bar?.edge.propValue
+            return bar?.edge.memberValue
         case (.scrollOffset, let scroll as AppKitScrollView):
-            return Point(scroll.offset).propValue
+            return Point(scroll.offset).memberValue
         case (.scrollOffset, let scroll as NSScrollView):
             let origin = scroll.contentView.bounds.origin
-            return Point(x: Double(origin.x), y: Double(origin.y)).propValue
+            return Point(x: Double(origin.x), y: Double(origin.y)).memberValue
         case (.verticalScrollIndicator, let scroll as NSScrollView):
-            return bar(shown: scroll.hasVerticalScroller, hides: scroll.autohidesScrollers).propValue
+            return bar(shown: scroll.hasVerticalScroller, hides: scroll.autohidesScrollers).memberValue
         case (.horizontalScrollIndicator, let scroll as NSScrollView):
-            return bar(shown: scroll.hasHorizontalScroller, hides: scroll.autohidesScrollers).propValue
-        case (.text, let link as AppKitLinkView): return link.attributedTitle.string.propValue
-        case (ImageContract.isAnimating.token, let image as AppKitImageView): return image.animationPlaying.propValue
-        case (.contentMode, let image as AppKitImageView): return aspect(of: image).propValue
+            return bar(shown: scroll.hasHorizontalScroller, hides: scroll.autohidesScrollers).memberValue
+        case (.text, let link as AppKitLinkView): return link.attributedTitle.string.memberValue
+        case (ImageContract.isAnimating.token, let image as AppKitImageView): return image.animationPlaying.memberValue
+        case (.contentMode, let image as AppKitImageView): return aspect(of: image).memberValue
         case (.horizontalTextAlignment, let picker as AppKitPickerView):
-            return alignment(picker.presentedControl as? NSControl, in: picker).propValue
+            return alignment(picker.presentedControl as? NSControl, in: picker).memberValue
         default: return nil
         }
     }
 
     /// A label's words as its text field holds and places them.
-    private static func labelHolds(_ property: Prop, _ label: AppKitTextView) -> HostValue? {
+    private static func labelHolds(_ property: PropertyKey, _ label: AppKitTextView) -> MemberValue? {
         guard let field = label.subviews.lazy.compactMap({ $0 as? NSTextField }).first else { return nil }
         let words = field.attributedStringValue
         let attributes = words.length > 0 ? words.attributes(at: 0, effectiveRange: nil) : [:]
         switch property {
-        case .maximumLines: return field.maximumNumberOfLines.propValue
+        case .maximumLines: return field.maximumNumberOfLines.memberValue
         case .lineBreak:
             let wraps = field.cell?.wraps ?? true
             let all: [LineBreak] = [.noWrap, .wordWrap, .characterWrap, .headTruncation, .tailTruncation, .middleTruncation]
-            return all.first { NSLineBreakMode($0) == field.lineBreakMode && $0.wraps == wraps }?.propValue
-        case .horizontalTextAlignment: return alignment(field, in: label).propValue
-        case .tracking: return Double((attributes[.kern] as? NSNumber)?.doubleValue ?? 0).propValue
+            return all.first { NSLineBreakMode($0) == field.lineBreakMode && $0.wraps == wraps }?.memberValue
+        case .horizontalTextAlignment: return alignment(field, in: label).memberValue
+        case .tracking: return Double((attributes[.kern] as? NSNumber)?.doubleValue ?? 0).memberValue
         case .lineHeight:
             guard let font = attributes[.font] as? NSFont,
                   let paragraph = attributes[.paragraphStyle] as? NSParagraphStyle, paragraph.minimumLineHeight > 0
-            else { return 1.0.propValue }
-            return Double(paragraph.minimumLineHeight / font.boundingRectForFont.height).propValue
+            else { return 1.0.memberValue }
+            return Double(paragraph.minimumLineHeight / font.boundingRectForFont.height).memberValue
         case .textDecorations:
             var decorations: TextDecorations = []
             if (attributes[.underlineStyle] as? Int ?? 0) != 0 { decorations.insert(.underline) }
             if (attributes[.strikethroughStyle] as? Int ?? 0) != 0 { decorations.insert(.strikethrough) }
-            return decorations.propValue
+            return decorations.memberValue
         case .padding:
             // The words stand their padding in from the label's edges; a label is as tall as its words.
             let frame = field.frame
@@ -71,7 +71,7 @@ extension AppKitDriver {
             let rightToLeft = label.userInterfaceLayoutDirection == .rightToLeft
             return Insets(
                 start: rightToLeft ? right : left, top: Double(frame.minY - bounds.minY),
-                end: rightToLeft ? left : right, bottom: Double(bounds.maxY - frame.maxY)).propValue
+                end: rightToLeft ? left : right, bottom: Double(bounds.maxY - frame.maxY)).memberValue
         default: return nil
         }
     }
@@ -104,7 +104,7 @@ extension AppKitDriver {
 
     /// A field's and an editor's: its placeholder, whether it hides what is typed, how its words stand, and - on an
     /// editor, which keeps them itself - its spelling, its completion and its selection.
-    private static func fieldHolds(_ property: Prop, _ view: NSView) -> HostValue? {
+    private static func fieldHolds(_ property: PropertyKey, _ view: NSView) -> MemberValue? {
         // A field's outline as its layer draws it: its color, its width, and its corners - none for a rectangle.
         let outlined = (view as? AppKitTextEditorView)?.scrollView.layer ?? (view as? AppKitTextFieldView)?.layer
         if [BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape].contains(property),
@@ -112,89 +112,89 @@ extension AppKitDriver {
             switch property {
             case BorderElementContract.stroke.token:
                 guard layer.borderWidth > 0 else { return nil }
-                return layer.borderColor.flatMap(NSColor.init(cgColor:)).map { Brush.solidColor(color($0)).propValue }
-            case BorderElementContract.lineWidth.token: return Double(layer.borderWidth).propValue
+                return layer.borderColor.flatMap(NSColor.init(cgColor:)).map { Brush.solidColor(color($0)).memberValue }
+            case BorderElementContract.lineWidth.token: return Double(layer.borderWidth).memberValue
             default:
                 let radius = Double(layer.cornerRadius)
-                return (radius == 0 ? ContainerShape.rectangle : .roundedRectangle(radius)).propValue
+                return (radius == 0 ? ContainerShape.rectangle : .roundedRectangle(radius)).memberValue
             }
         }
         if let editor = view as? AppKitTextEditorView {
             let text = editor.textView
             let placeholder = editor.subviews.lazy.compactMap { $0 as? NSTextField }.first
             switch property {
-            case .placeholder: return placeholder?.stringValue.propValue
-            case .placeholderColor: return placeholder?.textColor.map { color($0).propValue }
-            case .horizontalTextAlignment: return alignment(text.alignment, in: editor.userInterfaceLayoutDirection).propValue
-            case .isSpellCheckEnabled: return text.isContinuousSpellCheckingEnabled.propValue
-            case .isTextPredictionEnabled: return text.isAutomaticTextCompletionEnabled.propValue
+            case .placeholder: return placeholder?.stringValue.memberValue
+            case .placeholderColor: return placeholder?.textColor.map { color($0).memberValue }
+            case .horizontalTextAlignment: return alignment(text.alignment, in: editor.userInterfaceLayoutDirection).memberValue
+            case .isSpellCheckEnabled: return text.isContinuousSpellCheckingEnabled.memberValue
+            case .isTextPredictionEnabled: return text.isAutomaticTextCompletionEnabled.memberValue
             // AppKit counts in UTF-16 units; the characters they cover are read back.
             case .cursorPosition, .selectionLength:
                 let range = text.selectedRange()
                 let selection = InputWords.characterSelection(utf16Start: range.location, length: range.length, in: text.string)
-                return (property == .cursorPosition ? selection.start : selection.length).propValue
-            case .inputPurpose: return (filled(text.contentType) ?? purpose(of: editor.traits)).propValue
+                return (property == .cursorPosition ? selection.start : selection.length).memberValue
+            case .inputPurpose: return (filled(text.contentType) ?? purpose(of: editor.traits)).memberValue
             default: return nil
             }
         }
         if property == .inputPurpose {
             let field = (view as? AppKitTextFieldView)?.textField ?? view as? AppKitSearchFieldView
-            if let filled = filled(field?.contentType) { return filled.propValue }
+            if let filled = filled(field?.contentType) { return filled.memberValue }
             let traits = ((view as? AppKitTextFieldView)?.textField as? AppKitWordsField)?.traits
                 ?? (view as? AppKitSearchFieldView)?.traits
-            return traits.map { purpose(of: $0).propValue }
+            return traits.map { purpose(of: $0).memberValue }
         }
         let field: NSTextField? = (view as? AppKitTextFieldView)?.textField ?? view as? AppKitSearchFieldView
         guard let field else { return nil }
         switch property {
         case .placeholder:
-            return (field.placeholderAttributedString?.string ?? field.placeholderString)?.propValue
+            return (field.placeholderAttributedString?.string ?? field.placeholderString)?.memberValue
         case .placeholderColor:
             guard let placeholder = field.placeholderAttributedString, placeholder.length > 0 else { return nil }
-            return (placeholder.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor).map { color($0).propValue }
-        case .isPassword: return (field is NSSecureTextField).propValue
-        case .isTextPredictionEnabled: return field.isAutomaticTextCompletionEnabled.propValue
-        case .horizontalTextAlignment: return alignment(field, in: view).propValue
+            return (placeholder.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor).map { color($0).memberValue }
+        case .isPassword: return (field is NSSecureTextField).memberValue
+        case .isTextPredictionEnabled: return field.isAutomaticTextCompletionEnabled.memberValue
+        case .horizontalTextAlignment: return alignment(field, in: view).memberValue
         default: return nil
         }
     }
 
     /// A button's icon, how its caption breaks and the room between its letters, as the button holds them.
-    private static func buttonHolds(_ property: Prop, _ button: AppKitButtonView) -> HostValue? {
+    private static func buttonHolds(_ property: PropertyKey, _ button: AppKitButtonView) -> MemberValue? {
         switch property {
         case .lineBreak:
             let all: [LineBreak] = [.noWrap, .wordWrap, .characterWrap, .headTruncation, .tailTruncation, .middleTruncation]
-            return all.first { NSLineBreakMode($0) == button.cell?.lineBreakMode }?.propValue
+            return all.first { NSLineBreakMode($0) == button.cell?.lineBreakMode }?.memberValue
         case .tracking:
             let title = button.attributedTitle
             let kern = title.length > 0 ? title.attribute(.kern, at: 0, effectiveRange: nil) as? NSNumber : nil
-            return (kern?.doubleValue ?? 0).propValue
+            return (kern?.doubleValue ?? 0).memberValue
         case .iconPosition:
             let positions: [NSControl.ImagePosition: IconPosition] = [
                 .imageAbove: .top, .imageTrailing: .end, .imageBelow: .bottom, .imageLeading: .start,
             ]
-            return positions[button.imagePosition]?.propValue
+            return positions[button.imagePosition]?.memberValue
         default: return nil
         }
     }
 
     /// A button's and a scroller's outline, as its layer draws it.
-    private static func boxHolds(_ property: Prop, _ view: NSView) throws -> HostValue? {
+    private static func boxHolds(_ property: PropertyKey, _ view: NSView) throws -> MemberValue? {
         guard view is AppKitButtonView || view is NSScrollView else { return nil }
         let layer = view.layer
         switch property {
         case BorderElementContract.stroke.token:
             guard let outline = layer?.borderColor, (layer?.borderWidth ?? 0) > 0, let color = NSColor(cgColor: outline)
             else { return nil }
-            return Brush.solidColor(Self.color(color)).propValue
-        case BorderElementContract.lineWidth.token: return Double(layer?.borderWidth ?? 0).propValue
+            return Brush.solidColor(Self.color(color)).memberValue
+        case BorderElementContract.lineWidth.token: return Double(layer?.borderWidth ?? 0).memberValue
         case .shape:
-            if layer?.mask != nil { return ContainerShape.ellipse.propValue }
+            if layer?.mask != nil { return ContainerShape.ellipse.memberValue }
             let radius = Double(layer?.cornerRadius ?? 0)
             if radius == Double(min(view.bounds.width, view.bounds.height)) / 2 {
                 throw DriverCannot("read shape of a box shorter than its radius")
             }
-            return (radius > 0 ? ContainerShape.roundedRectangle(radius) : .rectangle).propValue
+            return (radius > 0 ? ContainerShape.roundedRectangle(radius) : .rectangle).memberValue
         default: return nil
         }
     }

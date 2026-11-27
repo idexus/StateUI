@@ -177,7 +177,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
 
     /// The box's background, its outline's stroke, its shape, and whether it cuts what the layout shows to that
     /// shape.
-    func setBox(background: HostValue?, stroke: HostValue?, width: Double?, shape: HostValue?, clips: Bool) {
+    func setBox(background: MemberValue?, stroke: MemberValue?, width: Double?, shape: MemberValue?, clips: Bool) {
         box.set(background: background, stroke: stroke, width: width, shape: shape, clips: clips)
         box.paint(on: self)
         followChildrenHost()

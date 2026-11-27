@@ -10,7 +10,7 @@ extension Node {
         guard type == .button else { return .none }
         return ButtonMenuOpening(
             holdsMenu: children.contains { $0.type == .buttonMenu }, clicks: events[.clicked] != nil,
-            kind: props[.menuKind].flatMap(ButtonMenuKind.init(propValue:)) ?? .automatic)
+            kind: props[.menuKind].flatMap(ButtonMenuKind.init(memberValue:)) ?? .automatic)
     }
 }
 
@@ -20,6 +20,6 @@ extension RenderedNode {
         guard type == .button else { return .none }
         return ButtonMenuOpening(
             holdsMenu: children.contains { $0.type == .buttonMenu }, clicks: events[.clicked] != nil,
-            kind: props[.menuKind].flatMap(ButtonMenuKind.init(propValue:)) ?? .automatic)
+            kind: props[.menuKind].flatMap(ButtonMenuKind.init(memberValue:)) ?? .automatic)
     }
 }

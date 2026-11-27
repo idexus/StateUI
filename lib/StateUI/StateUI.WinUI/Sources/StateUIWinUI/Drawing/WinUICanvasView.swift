@@ -16,7 +16,7 @@ final class WinUICanvasView: WinUIView {
     /// What the canvas is filled with under its drawing: a color, or a brush's first color; nil for nothing. Its
     /// panel's own background is the surface its drawing is replayed on, so the ground is painted there.
     /// Design: docs/design/platforms/winui/drawing.md#a-views-background
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         stateui_winui_canvas_set_ground(handle, WinUIBrush(value).colors.first ?? 0)
     }
 

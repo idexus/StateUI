@@ -38,7 +38,7 @@ extension UIKitElement {
         return single
     }
 
-    func applyProperties(changed: Set<Prop>) {
+    func applyProperties(changed: Set<PropertyKey>) {
         // An arrangement's background is its pages': each that says none stands on it.
         for page in element.pagesGroundedAnew(by: changed) {
             (page.native as? UIKitElement)?.applyProperties(changed: [.background])
@@ -206,7 +206,7 @@ extension UIView {
 
 extension UIColor {
     /// A StateUI color: four sRGB channels, drawn in sRGB exactly; nil for a value that is no color.
-    convenience init?(stateUI value: HostValue) {
+    convenience init?(stateUI value: MemberValue) {
         guard let color = value.fractions else { return nil }
         self.init(red: color.red, green: color.green, blue: color.blue, alpha: color.alpha)
     }

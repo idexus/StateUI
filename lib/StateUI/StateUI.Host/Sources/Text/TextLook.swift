@@ -27,10 +27,10 @@
     public var family: String?
 
     /// The words' color, as the tree gives it.
-    public var color: HostValue?
+    public var color: MemberValue?
 
     /// What stands behind the words: the run's background as a host that blurs nothing paints it.
-    public var background: HostValue?
+    public var background: MemberValue?
 
     /// The space between the letters, in points.
     public var letterSpacing = 0.0

@@ -27,7 +27,7 @@ final class StructuralEntryTests: XCTestCase {
     /// A runtime on a clock wound by hand, the application moving by a linear 200 ms, holding one label in a stack
     /// with `properties`.
     private func label(
-        _ properties: [Prop: HostValue], driven: [Prop: HostStateAttachment] = [:]
+        _ properties: [PropertyKey: MemberValue], driven: [PropertyKey: HostStateAttachment] = [:]
     ) -> (HostRuntime, WoundClock, MountedElement) {
         let clock = WoundClock()
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
@@ -41,7 +41,7 @@ final class StructuralEntryTests: XCTestCase {
         return (runtime, clock, runtime.tree.root!.children[0])
     }
 
-    private func shown(_ property: Prop, of element: MountedElement, in runtime: HostRuntime) -> Double? {
+    private func shown(_ property: PropertyKey, of element: MountedElement, in runtime: HostRuntime) -> Double? {
         runtime.tree.presentedPropertyValue(mount: element.mount, property: property)?.number
     }
 
@@ -50,7 +50,7 @@ final class StructuralEntryTests: XCTestCase {
     /// whatever the layout it joins animates under.
     func testAChildJoiningEntersFromItsEffect() {
         let transition = Transition.symmetric(.opacity.combined(with: .translation(y: 12)).combined(with: .scale(0.5)))
-        let (runtime, clock, element) = label([.transition: transition.propValue, .translationY: .number(8)])
+        let (runtime, clock, element) = label([.transition: transition.memberValue, .translationY: .number(8)])
         let view = Joining()
         XCTAssertTrue(element.entersMoving(presentsOpacity: false), "a transition enters whatever the view presents")
 
@@ -97,11 +97,11 @@ final class StructuralEntryTests: XCTestCase {
     /// A CHILD APPEARING WITH ITS LAYOUT ENTERS ONLY WHERE ITS TRANSITION SAYS SO.
     func testAChildAppearingWithItsLayoutEntersWhereItsTransitionSaysSo() {
         let transition = Transition.symmetric(.translation(y: 12))
-        let (runtime, _, standing) = label([.transition: transition.propValue])
+        let (runtime, _, standing) = label([.transition: transition.memberValue])
         standing.enter(Joining(), as: .appearing, presentsOpacity: true)
         XCTAssertNil(shown(.translationY, of: standing, in: runtime), "unless said, a view enters only as it joins")
 
-        let (other, _, appearing) = label([.transition: transition.initialAppearance(true).propValue])
+        let (other, _, appearing) = label([.transition: transition.initialAppearance(true).memberValue])
         appearing.enter(Joining(), as: .appearing, presentsOpacity: true)
         XCTAssertEqual(shown(.translationY, of: appearing, in: other), 12)
     }
@@ -110,12 +110,12 @@ final class StructuralEntryTests: XCTestCase {
     /// root, or with another root - while one a patch adds, and the first message's, enter.
     func testAnElementAMessageMadeAgainEntersByNoTransition() {
         let transition = Transition.symmetric(.translation(y: 12)).initialAppearance(true)
-        let (runtime, _, first) = label([.transition: transition.propValue])
+        let (runtime, _, first) = label([.transition: transition.memberValue])
         XCTAssertFalse(first.isRemade, "the first message's")
 
         var root = HostPatch(id: .named("root"), type: .vStack)
         var added = HostPatch(id: .named("added"), type: .text)
-        added.properties = [.transition: transition.propValue]
+        added.properties = [.transition: transition.memberValue]
         root.children = .arranged([HostPatch(id: .named("label"), type: .text), added])
         runtime.tree.apply(root, complete: false)
         let joined = runtime.tree.root!.children[1]
@@ -125,9 +125,9 @@ final class StructuralEntryTests: XCTestCase {
 
         var whole = HostPatch(id: .named("root"), type: .vStack)
         var label = HostPatch(id: .named("label"), type: .text)
-        label.properties = [.transition: transition.propValue]
+        label.properties = [.transition: transition.memberValue]
         var again = HostPatch(id: .named("again"), type: .text)
-        again.properties = [.transition: transition.propValue]
+        again.properties = [.transition: transition.memberValue]
         whole.children = .arranged([label, again])
         runtime.tree.apply(whole, complete: true)
         let resynced = runtime.tree.root!.children[1]
@@ -154,11 +154,11 @@ final class StructuralEntryTests: XCTestCase {
     /// stands where no layout placed it.
     func testAnEffectOutOfItsRoomEntersFromOutsideTheRoomItWasPlacedIn() {
         let transition = Transition.symmetric(.outside(.right))
-        let (runtime, _, element) = label([.transition: transition.propValue])
+        let (runtime, _, element) = label([.transition: transition.memberValue])
         element.enter(Joining(), as: .joining(under: .none), presentsOpacity: true)
         XCTAssertNil(shown(.translationX, of: element, in: runtime), "no layout placed it: no room to stand out of")
 
-        let (placing, _, placed) = label([.transition: transition.propValue])
+        let (placing, _, placed) = label([.transition: transition.memberValue])
         let places = TravelingPlaces()
         places.layoutMotion = placing.layoutMotion
         places.begin(width: 300, height: 200)
@@ -178,7 +178,7 @@ final class StructuralEntryTests: XCTestCase {
         let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.layoutMotion.applicationMotion = .eased(.milliseconds(200), curve: .linear)
         var label = HostPatch(id: .named("label"), type: .text)
-        label.properties = [.transition: transition.propValue]
+        label.properties = [.transition: transition.memberValue]
         var stack = HostPatch(id: .named("stack"), type: .vStack)
         if clips { stack.properties = [.clipsContent: .bool(true)] }
         stack.children = .arranged([label])
@@ -244,7 +244,7 @@ final class StructuralEntryTests: XCTestCase {
     /// and a view of no motion of its own.
     func testWhereNothingMovesAChildStandsAtOnce() {
         let transition = Transition.symmetric(.opacity.combined(with: .translation(y: 12)))
-        let (runtime, _, element) = label([.transition: transition.propValue])
+        let (runtime, _, element) = label([.transition: transition.memberValue])
         runtime.layoutMotion.applicationMotion = .none
 
         element.enter(Joining(), as: .joining(under: .eased(.milliseconds(200), curve: .linear)), presentsOpacity: true)
@@ -257,7 +257,7 @@ final class StructuralEntryTests: XCTestCase {
     func testANumberAStateOwnsIsLeftToIt() {
         let transition = Transition.symmetric(.opacity.combined(with: .translation(y: 12)))
         let owned = HostStateAttachment(state: 7, direction: .in, door: .animated, laneKind: nil)
-        let (runtime, _, element) = label([.transition: transition.propValue], driven: [.opacity: owned])
+        let (runtime, _, element) = label([.transition: transition.memberValue], driven: [.opacity: owned])
         XCTAssertNotNil(element.transition)
 
         element.enter(Joining(), as: .joining(under: .none), presentsOpacity: true)

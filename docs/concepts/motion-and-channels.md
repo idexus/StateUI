@@ -7,7 +7,7 @@ therefore does not create another state system or a frame-by-frame description
 tree.
 
 This chapter defines the semantic motion contract, not blanket platform
-availability. An unverified host or unsupported `(NodeType, Prop)` pair must
+availability. An unverified host or unsupported `(NodeType, PropertyKey)` pair must
 still apply the final destination, normally by snapping. Only checked rows in
 [Platform contract](../platform-contract.md) authorize reliance on the channel.
 
@@ -88,7 +88,7 @@ struct MovingPanel: View {
 }
 ```
 
-The host interpolates only a semantic `(NodeType, Prop)` pair it implements and
+The host interpolates only a semantic `(NodeType, PropertyKey)` pair it implements and
 only between compatible value shapes. Unknown pairs, discrete properties, a
 first value with no representable native starting point, and incompatible
 compound values snap to their destination. The platform matrix records which

@@ -134,5 +134,5 @@ final class WinUIPathView: WinUIView {
 
     /// None: a figure paints no ground of its own, and its panel's would lie under the shape - its register's
     /// `notPlanned`.
-    override func setBackground(_ value: HostValue?) {}
+    override func setBackground(_ value: MemberValue?) {}
 }

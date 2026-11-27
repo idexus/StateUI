@@ -46,7 +46,7 @@ final class ShownReadingTests: XCTestCase {
     }
 
     /// The host shows `value` for `property` on the view `id`, and then the frame at `time`.
-    private func shown(_ value: PropValue, of property: Prop, on id: String, at time: Double) throws {
+    private func shown(_ value: MemberValue, of property: PropertyKey, on id: String, at time: Double) throws {
         XCTAssertTrue(HostBoundary.shown(value, of: property, at: try place(id)), "nothing reads it there")
         HostBoundary.frameApplied(at: time)
     }
@@ -207,7 +207,7 @@ final class ShownReadingTests: XCTestCase {
     /// A LAYOUT'S PARAMETERS ARE READ IN THEIR OWN TYPE: the numbers the host shows, an axis each, come back as
     /// the layout's parameters.
     func testALayoutsParametersAreReadInTheirOwnType() throws {
-        try shown([2.0, 0.5].propValue, of: MotionLayoutContract.parameters.token, on: "board", at: 16)
+        try shown([2.0, 0.5].memberValue, of: MotionLayoutContract.parameters.token, on: "board", at: 16)
 
         XCTAssertEqual(model.orbits, [Orbit(turn: 2, zoom: 0.5)])
     }

@@ -6,13 +6,13 @@
 @MainActor
 @_spi(Host) public final class HostChild {
     /// The child's current value for a key, as the host presents it.
-    let read: @MainActor (Prop) -> HostValue?
+    let read: @MainActor (PropertyKey) -> MemberValue?
 
     /// Given each event the child raises, and what it carries.
-    let send: @MainActor (Event, [HostValue]) -> Void
+    let send: @MainActor (EventKey, [MemberValue]) -> Void
 
     /// Given each value the user changed on the child: the property, the event to raise for it, and the value.
-    let carry: @MainActor (Prop, Event, HostValue) -> Void
+    let carry: @MainActor (PropertyKey, EventKey, MemberValue) -> Void
 
     /// A child, read and reported through the functions given.
     ///
@@ -21,9 +21,9 @@
     ///   - send: given each event the child raises.
     ///   - carry: given each value the user changed on the child.
     public init(
-        reading read: @escaping @MainActor (Prop) -> HostValue?,
-        sending send: @escaping @MainActor (Event, [HostValue]) -> Void,
-        reporting carry: @escaping @MainActor (Prop, Event, HostValue) -> Void
+        reading read: @escaping @MainActor (PropertyKey) -> MemberValue?,
+        sending send: @escaping @MainActor (EventKey, [MemberValue]) -> Void,
+        reporting carry: @escaping @MainActor (PropertyKey, EventKey, MemberValue) -> Void
     ) {
         self.read = read
         self.send = send

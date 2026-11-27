@@ -36,14 +36,14 @@ public struct Rect: Equatable, Sendable, HostRepresentable {
     public static let zero = Rect(x: 0, y: 0, width: 0, height: 0)
 
     /// As a host is handed it: an array, in the initializer's order.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         .numbers([x, y, width, height])
     }
 
     /// A rectangle back from its four numbers - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard let numbers = propValue.numbers, numbers.count == 4 else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard let numbers = memberValue.numbers, numbers.count == 4 else { return nil }
 
         self.init(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
     }

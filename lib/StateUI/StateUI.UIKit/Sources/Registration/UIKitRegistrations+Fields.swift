@@ -63,8 +63,8 @@ extension UIKitRegistrations {
         _ view: any UIKitTextInputView, _ values: ElementValues<Realized>
     ) {
         view.outline.set(
-            stroke: values[BorderElementContract.stroke]?.propValue, lineWidth: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue)
+            stroke: values[BorderElementContract.stroke]?.memberValue, lineWidth: values[BorderElementContract.lineWidth],
+            shape: values[BorderElementContract.shape]?.memberValue)
         view.setNeedsLayout()
     }
 
@@ -97,7 +97,7 @@ extension UIKitRegistrations {
         if values.changed(PlaceholderElementContract.placeholder) || values.changed(TextInputContract.placeholderColor) {
             view.setPlaceholder(
                 values[PlaceholderElementContract.placeholder],
-                color: values[TextInputContract.placeholderColor].flatMap { UIColor(stateUI: $0.propValue) })
+                color: values[TextInputContract.placeholderColor].flatMap { UIColor(stateUI: $0.memberValue) })
         }
         if values.changed(EnabledElementContract.isEnabled) || values.changed(TextInputContract.isReadOnly)
             || values.changed(TextInputContract.isSpellCheckEnabled)

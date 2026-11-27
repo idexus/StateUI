@@ -87,7 +87,7 @@ extension NodeType {
     static let zStack = ZStackContract.nodeType
 }
 
-@_spi(Host) public extension Prop {
+@_spi(Host) public extension PropertyKey {
     static let accessibilityActions = VisualElementContract.accessibilityActions.token
     static let accessibilityHeading = VisualElementContract.accessibilityHeading.token
     static let accessibilityHint = VisualElementContract.accessibilityHint.token
@@ -273,7 +273,7 @@ extension NodeType {
     static let zIndex = VisualElementContract.zIndex.token
 }
 
-@_spi(Host) public extension Event {
+@_spi(Host) public extension EventKey {
     static let accessibilityActionPerformed = VisualElementContract.accessibilityActionPerformed.token
     static let accessibilityAdjusted = VisualElementContract.accessibilityAdjusted.token
     static let activated = SessionElementContract.activated.token
@@ -347,7 +347,7 @@ extension NodeType {
     static let windowClosed = SceneContract.windowClosed.token
 }
 
-@_spi(Host) public extension Act {
+@_spi(Host) public extension ActKey {
     static let focus = FocusElementContract.focus.token
     static let presentationSample = ViewContract.presentationSample.token
     static let scrollTo = ItemsViewContract.scrollTo.token

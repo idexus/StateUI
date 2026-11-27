@@ -24,7 +24,7 @@ extension Node {
 
     /// What a page's placeholder is to the differ and the inspector: one kind for every page, each telling what it
     /// shows as its branch.
-    private static let pageType = KeyName("StateUI.Page")
+    private static let pageType = InternedName("StateUI.Page")
 }
 
 /// The view a page shows, held as a node so the view is compared on its own.

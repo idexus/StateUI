@@ -67,7 +67,7 @@ final class TabViewTests: XCTestCase {
 
         XCTAssertEqual(patch.children.first?.props["PageElement.title"], .string("home"))
         XCTAssertEqual(patch.children.first?.props["icon"],
-                       ImageSource("home.png").propValue)
+                       ImageSource("home.png").memberValue)
     }
 
     /// Which tab is showing is a POSITION in the arranged list beside it - the
@@ -174,7 +174,7 @@ final class TabViewTests: XCTestCase {
         XCTAssertEqual(stack.type, "NavigationStack")
         XCTAssertEqual(patch.children.count, 1, "one tab holds the whole stack")
         XCTAssertEqual(stack.props["PageElement.title"], .string("Home"))
-        XCTAssertEqual(stack.props["icon"], ImageSource("house.png").propValue)
+        XCTAssertEqual(stack.props["icon"], ImageSource("house.png").memberValue)
         XCTAssertEqual(stack.children.count, 2, "the root and the one route")
     }
 
@@ -190,7 +190,7 @@ final class TabViewTests: XCTestCase {
             .node
             .built
 
-        XCTAssertEqual(node.props["barBackground"], Color(hex: 0x512BD4).propValue)
+        XCTAssertEqual(node.props["barBackground"], Color(hex: 0x512BD4).memberValue)
         XCTAssertNil(node.children.first?.built.props["barBackground"],
                      "the page under the arrangement does not own its bar")
     }
@@ -259,7 +259,7 @@ final class TabViewTests: XCTestCase {
         let tabs = Renders().settled(tree)
 
         XCTAssertEqual(tabs.props, [
-            "barBackground": Color(hex: 0x512BD4).propValue, "selectedTab": .number(1),
+            "barBackground": Color(hex: 0x512BD4).memberValue, "selectedTab": .number(1),
         ])
         XCTAssertEqual(tabs.eventNames, ["selectedTabChanged"])
         XCTAssertNotNil(tabs.arrangement)

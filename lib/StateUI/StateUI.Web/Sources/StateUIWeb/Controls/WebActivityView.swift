@@ -28,7 +28,7 @@ final class WebActivityView: WebDOMView {
     }
 
     /// The ring's color; nil for the page's accent.
-    func setTint(_ tint: HostValue?) {
+    func setTint(_ tint: MemberValue?) {
         style("--stateui-on", WebCSS.color(tint))
     }
 

@@ -174,16 +174,16 @@ final class ReadingDeliveryCycleTests: XCTestCase {
 @MainActor
 private final class ShowingView: NativeElement {
     weak var element: MountedElement?
-    var drawn: [Prop: Double] = [:]
+    var drawn: [PropertyKey: Double] = [:]
     let presentsView = true
 
     init(_ element: MountedElement) { self.element = element }
 
     func measured(width: Double?, height: Double?) -> HostChildSize { HostChildSize(size: .zero, firstBaseline: nil) }
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { true }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) { draw(changed) }
-    func presentFrame(_ changed: Set<Prop>) { draw(changed) }
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { true }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) { draw(changed) }
+    func presentFrame(_ changed: Set<PropertyKey>) { draw(changed) }
     func deactivate() {}
     func releasePresentation() {}
     func frameNumbers() -> [Double]? { [0, 0, 300, 500, 0, 100, 0, 100] }
@@ -192,7 +192,7 @@ private final class ShowingView: NativeElement {
     func invalidateMeasurements() {}
     func configureLayoutMotion() {}
 
-    private func draw(_ changed: Set<Prop>) {
+    private func draw(_ changed: Set<PropertyKey>) {
         for property in changed { drawn[property] = element?.value(property)?.number }
     }
 }

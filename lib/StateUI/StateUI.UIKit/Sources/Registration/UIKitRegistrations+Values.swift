@@ -26,7 +26,7 @@ extension UIKitRegistrations {
                     maximum: values.ends.maximum)
             }
             slider.property(TintElementContract.tint) { view, tint in
-                view.minimumTrackTintColor = tint.flatMap { UIColor(stateUI: $0.propValue) }
+                view.minimumTrackTintColor = tint.flatMap { UIColor(stateUI: $0.memberValue) }
             }
             slider.property(EnabledElementContract.isEnabled) { view, enabled in view.isEnabled = enabled ?? true }
             slider.declares(RangeElementContract.valueChanged)

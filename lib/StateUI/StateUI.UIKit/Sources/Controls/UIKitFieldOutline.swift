@@ -11,7 +11,7 @@ import UIKit
 /// Design: docs/design/platforms/uikit/controls.md#a-fields-outline
 @MainActor
 final class UIKitFieldOutline {
-    private var stroke: HostValue?
+    private var stroke: MemberValue?
     private var width = 0.0
     private var shape: ContainerShape?
 
@@ -22,7 +22,7 @@ final class UIKitFieldOutline {
     var isDrawn: Bool { stroke != nil || shape != nil }
 
     /// Takes what the tree says of the outline, by the host layer's reading of it (`BoxArithmetic`).
-    func set(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func set(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         self.stroke = stroke
         width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
         self.shape = shape.map(BoxArithmetic.outline)

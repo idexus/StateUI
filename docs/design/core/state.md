@@ -437,8 +437,8 @@ what a channel (`motionChannel`), `samples` and `.motionLaw(_:for:)` take, so a
 text kind would leave a generic caller to choose the door at run time, by a
 value a type decides now. An application's own value conforms to `LaneValue`,
 or `ChannelValue` to move on a channel; text is `String`'s alone. Every conversion
-reads alike: `carried` and `init?(carried:)`, `propValue` and
-`init?(propValue:)`, `persistentValue` and `init?(persistentValue:)`.
+reads alike: `carried` and `init?(carried:)`, `memberValue` and
+`init?(memberValue:)`, `persistentValue` and `init?(persistentValue:)`.
 
 ## What the host writes back
 

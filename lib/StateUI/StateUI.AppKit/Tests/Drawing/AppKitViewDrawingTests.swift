@@ -108,7 +108,7 @@ final class AppKitViewDrawingTests: XCTestCase {
     func testEveryDrawingPropertyReachesTheViewsLayer() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        func drawnBox(_ id: String, _ properties: [Prop: HostValue]) -> HostPatch {
+        func drawnBox(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {
             var box = HostPatch(id: .named(id), type: .rectangle)
             box.properties = properties.merging([VisualElementContract.width.token: .number(100), VisualElementContract.height.token: .number(60)]) { $1 }
             return box

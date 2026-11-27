@@ -54,14 +54,14 @@ public struct Transition: Equatable, Sendable {
 
 extension Transition: HostRepresentable {
     /// The entry's five numbers, the exit's five, and 1 where the view enters as it first appears.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         .numbers(enter.host.numbers + exit.host.numbers + [entersInitially ? 1 : 0])
     }
 
     /// The transition back from its numbers, its effects' steps in one order; nil for anything else.
-    /// - Parameter propValue: what crossed.
-    public init?(propValue: PropValue) {
-        guard case .numbers(let numbers) = propValue, numbers.count == 11,
+    /// - Parameter memberValue: what crossed.
+    public init?(memberValue: MemberValue) {
+        guard case .numbers(let numbers) = memberValue, numbers.count == 11,
               let enter = HostTransitionEffect(numbers: numbers[0..<5]),
               let exit = HostTransitionEffect(numbers: numbers[5..<10])
         else { return nil }

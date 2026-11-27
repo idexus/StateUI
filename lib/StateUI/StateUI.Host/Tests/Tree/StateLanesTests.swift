@@ -31,7 +31,7 @@ final class StateLanesTests: XCTestCase {
         runtime.pump.turn()
 
         let picker = try XCTUnwrap(runtime.tree.root?.first(type: ColorPickerContract.nodeType))
-        XCTAssertEqual(picker.value(.color), Color(hex: 0x4682B4).propValue)
+        XCTAssertEqual(picker.value(.color), Color(hex: 0x4682B4).memberValue)
     }
 
     /// Every member of every library contract whose value lies as lanes arrives from a state as it arrives stated:
@@ -59,7 +59,7 @@ final class StateLanesTests: XCTestCase {
                   case .lanes(let lanes) = value.carried
             else { continue }
 
-            XCTAssertEqual(MountedElement.value(of: lanes, as: Value.laneKind), value.propValue, member)
+            XCTAssertEqual(MountedElement.value(of: lanes, as: Value.laneKind), value.memberValue, member)
             read = true
         }
 

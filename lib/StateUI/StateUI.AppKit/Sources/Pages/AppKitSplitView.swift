@@ -113,7 +113,7 @@ final class AppKitSplitView: AppKitHitTestView {
     /// Stands the sidebar on the material its split view says for it beside the detail; nil for the system's
     /// sidebar.
     /// Design: docs/design/host/pages.md#a-sidebars-material
-    func setSidebarGround(_ background: HostValue?) {
+    func setSidebarGround(_ background: MemberValue?) {
         sidebarSurface.showGround(background)
     }
 

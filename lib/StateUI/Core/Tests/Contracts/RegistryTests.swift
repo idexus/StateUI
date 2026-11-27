@@ -63,7 +63,7 @@ final class RegistryTests: XCTestCase {
         let other = PlatformView()
 
         let applied = registry.apply(
-            [LampContract.signal.token], to: other, of: LampContract.nodeType, reading: { _ in 2.propValue })
+            [LampContract.signal.token], to: other, of: LampContract.nodeType, reading: { _ in 2.memberValue })
 
         XCTAssertEqual(applied, [])
         XCTAssertTrue(hasComplained("takes a LampView"))
@@ -76,7 +76,7 @@ final class RegistryTests: XCTestCase {
         let view = try Self.lamp(registry)
         let signal = LampContract.signal.token
 
-        let applied = Self.apply([signal: 2.propValue], changed: [signal], to: view, in: registry)
+        let applied = Self.apply([signal: 2.memberValue], changed: [signal], to: view, in: registry)
 
         XCTAssertEqual(view.signal, 2)
         XCTAssertEqual(applied, [signal])
@@ -93,7 +93,7 @@ final class RegistryTests: XCTestCase {
         let view = try Self.lamp(registry)
         let signal = LampContract.signal.token
 
-        Self.apply([signal: 1.propValue], changed: [signal], to: view, in: registry)
+        Self.apply([signal: 1.memberValue], changed: [signal], to: view, in: registry)
         Self.apply([signal: .string("red")], changed: [signal], to: view, in: registry)
 
         XCTAssertEqual(view.signal, 1)
@@ -108,7 +108,7 @@ final class RegistryTests: XCTestCase {
         let signal = LampContract.signal.token
 
         let applied = Self.apply(
-            [visible: .bool(false), signal: 0.propValue], changed: [visible, signal], to: view, in: registry)
+            [visible: .bool(false), signal: 0.memberValue], changed: [visible, signal], to: view, in: registry)
 
         XCTAssertEqual(applied, [signal])
     }
@@ -137,7 +137,7 @@ final class RegistryTests: XCTestCase {
 
         view.tapped?(2)
 
-        XCTAssertEqual(told.events, ["Test.RegisteredLamp.lampTapped \([2.propValue])"])
+        XCTAssertEqual(told.events, ["Test.RegisteredLamp.lampTapped \([2.memberValue])"])
         XCTAssertTrue(told.values.isEmpty, "an event of its own carries no value of the element's")
     }
 
@@ -151,7 +151,7 @@ final class RegistryTests: XCTestCase {
 
         view.dialed?(3)
 
-        XCTAssertEqual(told.values, ["Test.RegisteredLamp.signal Test.RegisteredLamp.signalChanged \(3.propValue)"])
+        XCTAssertEqual(told.values, ["Test.RegisteredLamp.signal Test.RegisteredLamp.signalChanged \(3.memberValue)"])
         XCTAssertTrue(told.events.isEmpty, "a reported value raises its event through the report")
     }
 
@@ -165,7 +165,7 @@ final class RegistryTests: XCTestCase {
 
         view.tuned?(0.5)
 
-        XCTAssertEqual(told.values, ["TestDial.setting TestDial.settingChanged \(0.5.propValue)"])
+        XCTAssertEqual(told.values, ["TestDial.setting TestDial.settingChanged \(0.5.memberValue)"])
     }
 
     /// A member of a contract the element does not wear reports nothing at all,
@@ -212,7 +212,7 @@ final class RegistryTests: XCTestCase {
         let view = try Self.lamp(registry)
         let caption = LampContract.caption.token
         let emphasis = LampContract.emphasis.token
-        let current: [Prop: HostValue] = [caption: .string("go"), emphasis: .bool(true)]
+        let current: [PropertyKey: MemberValue] = [caption: .string("go"), emphasis: .bool(true)]
 
         let applied = Self.apply(current, changed: [caption, emphasis], to: view, in: registry)
 
@@ -231,7 +231,7 @@ final class RegistryTests: XCTestCase {
     func testTheValuesAWholeApplierReadsAreTypedByMember() {
         let caption = LampContract.caption.token
         let emphasis = LampContract.emphasis.token
-        let current: [Prop: HostValue] = [caption: .string("stop")]
+        let current: [PropertyKey: MemberValue] = [caption: .string("stop")]
         let values = ElementValues<LampContract>(changed: [caption], reading: { current[$0] })
 
         XCTAssertEqual(values[LampContract.caption], "stop")
@@ -239,7 +239,7 @@ final class RegistryTests: XCTestCase {
         XCTAssertTrue(values.changed(LampContract.caption))
         XCTAssertFalse(values.changed(LampContract.emphasis))
 
-        let crossing: [Prop: HostValue] = [emphasis: .string("yes")]
+        let crossing: [PropertyKey: MemberValue] = [emphasis: .string("yes")]
         let crossed = ElementValues<LampContract>(changed: [emphasis], reading: { crossing[$0] })
 
         XCTAssertNil(crossed[LampContract.emphasis], "a value of another kind is no value")
@@ -248,7 +248,7 @@ final class RegistryTests: XCTestCase {
     /// A number that is none - NaN, or infinite - is no value to a view: the view reads none, and its own stands,
     /// as an end of a range does.
     func testANumberThatIsNoneIsNoValue() {
-        let current: [Prop: HostValue] = [
+        let current: [PropertyKey: MemberValue] = [
             StackContract.spacing.token: .number(.nan),
             PaddingElementContract.padding.token: .numbers([4, .infinity, 4, 4]),
         ]
@@ -256,7 +256,7 @@ final class RegistryTests: XCTestCase {
         XCTAssertNil(stack[StackContract.spacing])
         XCTAssertNil(stack[PaddingElementContract.padding])
 
-        let ends: [Prop: HostValue] = [
+        let ends: [PropertyKey: MemberValue] = [
             RangeElementContract.minimum.token: .number(-.infinity), RangeElementContract.maximum.token: .number(.nan),
         ]
         let slider = ElementValues<SliderContract>(changed: [], reading: { ends[$0] }, heading: { ends[$0] })
@@ -326,7 +326,7 @@ final class RegistryTests: XCTestCase {
         let view = LampView()
         let signal = LampContract.signal.token
         let applied = registry.apply(
-            [signal], to: view, of: LampContract.nodeType, reading: { _ in 2.propValue })
+            [signal], to: view, of: LampContract.nodeType, reading: { _ in 2.memberValue })
 
         XCTAssertEqual(view.signal, 2, "the registration applies to the view the host made")
         XCTAssertEqual(applied, [signal])
@@ -468,8 +468,8 @@ final class RegistryTests: XCTestCase {
     /// being `values`.
     @discardableResult
     private static func apply(
-        _ values: [Prop: HostValue], changed: Set<Prop>, to view: LampView, in registry: Registry<PlatformView>
-    ) -> Set<Prop> {
+        _ values: [PropertyKey: MemberValue], changed: Set<PropertyKey>, to view: LampView, in registry: Registry<PlatformView>
+    ) -> Set<PropertyKey> {
         registry.apply(changed, to: view, of: LampContract.nodeType, reading: { values[$0] })
     }
 }

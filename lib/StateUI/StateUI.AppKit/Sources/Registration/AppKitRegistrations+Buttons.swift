@@ -38,7 +38,7 @@ extension AppKitRegistrations {
                 // checker will take.
                 let caption = (values[TextualElementContract.textCase] ?? .none)
                     .applied(to: values[TextElementContract.text] ?? "")
-                let source = values[IconElementContract.icon].flatMap { HostPicture($0.propValue) }
+                let source = values[IconElementContract.icon].flatMap { HostPicture($0.memberValue) }
                 let icon: NSImage? = source.flatMap { view.picture?($0) }
                 // Words left out of sight stay the title, which names the button to assistive technology.
                 let alone = caption.isEmpty || !TextAndIcon.showsText(
@@ -54,14 +54,14 @@ extension AppKitRegistrations {
                 } else {
                     .scaleProportionallyDown
                 }
-                let background = paintedColor(values[BackgroundElementContract.background]?.propValue)
+                let background = paintedColor(values[BackgroundElementContract.background]?.memberValue)
                 // A destructive action's words in the system's red where the tree colors them not.
                 let look = ButtonRoleLook(
                     values[ButtonContract.role], fills: background != nil,
                     colorsWords: values[TextColorElementContract.textColor] != nil)
                 let textColor: NSColor = values[TextColorElementContract.textColor]
-                    .flatMap { nsColor($0.propValue) } ?? (look.wordsInCritical ? .systemRed : .controlTextColor)
-                let stroke = values[BorderElementContract.stroke]?.propValue
+                    .flatMap { nsColor($0.memberValue) } ?? (look.wordsInCritical ? .systemRed : .controlTextColor)
+                let stroke = values[BorderElementContract.stroke]?.memberValue
                 let lineWidth = BoxArithmetic.outlineWidth(
                     stroke: stroke, width: values[BorderElementContract.lineWidth])
                 let strokeColor = lineWidth > 0 ? AppKitBrush(stroke).lineColor : nil
@@ -78,7 +78,7 @@ extension AppKitRegistrations {
                     backgroundColor: background,
                     strokeColor: strokeColor,
                     lineWidth: lineWidth,
-                    shape: BoxArithmetic.outline(values[BorderElementContract.shape]?.propValue),
+                    shape: BoxArithmetic.outline(values[BorderElementContract.shape]?.memberValue),
                     lineBreakMode: breaking,
                     wraps: values[LineBreakElementContract.lineBreak]?.wraps == true,
                     enabled: values[EnabledElementContract.isEnabled] ?? true)

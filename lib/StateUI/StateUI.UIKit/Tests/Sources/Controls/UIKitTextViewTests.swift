@@ -122,12 +122,12 @@ final class UIKitTextViewTests: XCTestCase {
         label.setText("Box")
         label.setPadding(Insets(12))
         label.frame = CGRect(x: 0, y: 0, width: 100, height: 60)
-        label.setBackground(Color(red: 255, green: 0, blue: 0).propValue)
+        label.setBackground(Color(red: 255, green: 0, blue: 0).memberValue)
         XCTAssertTrue(Self.draws(label, [255, 0, 0], at: CGPoint(x: 3, y: 3)), "a color, in the padding")
 
         label.setBackground(Brush.linearGradient([
             GradientStop(Color(red: 0, green: 0, blue: 255), 0), GradientStop(Color(red: 0, green: 0, blue: 255), 1),
-        ]).propValue)
+        ]).memberValue)
         // Core Animation renders a gradient a shade off its stops' color into a bitmap.
         let corner = CGPoint(x: 97, y: 57)
         XCTAssertTrue(Self.draws(label, [0, 0, 255], at: corner, tolerance: 60), "a brush, to its corner")

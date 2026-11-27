@@ -13,20 +13,20 @@ import CStateUIAndroid
 /// `TestRead`, in the units Android keeps and back in StateUI's.
 /// Design: docs/design/platforms/android/conformance.md#what-the-driver-reads
 extension AndroidDriver {
-    static func controlHolds(_ property: Prop, _ view: AndroidView) -> HostValue? {
+    static func controlHolds(_ property: PropertyKey, _ view: AndroidView) -> MemberValue? {
         // A field's outline as the box it draws in place of the theme's underline holds it: none while it draws none.
         if let field = view as? AndroidTextFieldView, [BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape].contains(property) {
             let drawn = field.drawnOutline
             switch property {
-            case BorderElementContract.stroke.token: return drawn?.stroke.flatMap { HostBrush($0).firstColor }.flatMap(Color.init(propValue:))
-                .map { Brush.solidColor($0).propValue }
-            case BorderElementContract.lineWidth.token: return (drawn?.width ?? 0).propValue
+            case BorderElementContract.stroke.token: return drawn?.stroke.flatMap { HostBrush($0).firstColor }.flatMap(Color.init(memberValue:))
+                .map { Brush.solidColor($0).memberValue }
+            case BorderElementContract.lineWidth.token: return (drawn?.width ?? 0).memberValue
             default:
                 switch drawn?.shape {
-                case .rounded(let radii)?: return ContainerShape.roundedRectangle(radii.first ?? 0).propValue
-                case .capsule?: return ContainerShape.capsule.propValue
-                case .ellipse?: return ContainerShape.ellipse.propValue
-                default: return ContainerShape.rectangle.propValue
+                case .rounded(let radii)?: return ContainerShape.roundedRectangle(radii.first ?? 0).memberValue
+                case .capsule?: return ContainerShape.capsule.memberValue
+                case .ellipse?: return ContainerShape.ellipse.memberValue
+                default: return ContainerShape.rectangle.memberValue
                 }
             }
         }
@@ -34,54 +34,54 @@ extension AndroidDriver {
         let read = { (what: String) in Self.read(reference, what) }
         let number = { (what: String) in read(what).flatMap(Double.init) }
         switch property {
-        case .maximumLines: return number("maxLines").map { Int($0).propValue }
+        case .maximumLines: return number("maxLines").map { Int($0).memberValue }
         case .lineBreak:
             switch read("ellipsize") {
-            case "START": return LineBreak.headTruncation.propValue
-            case "MIDDLE": return LineBreak.middleTruncation.propValue
-            case "END": return LineBreak.tailTruncation.propValue
+            case "START": return LineBreak.headTruncation.memberValue
+            case "MIDDLE": return LineBreak.middleTruncation.memberValue
+            case "END": return LineBreak.tailTruncation.memberValue
             case nil: return nil
-            default: return (read("scrollsAcross") == "1" ? LineBreak.noWrap : .wordWrap).propValue
+            default: return (read("scrollsAcross") == "1" ? LineBreak.noWrap : .wordWrap).memberValue
             }
         case .horizontalTextAlignment:
             // Gravity's horizontal bits: center 1, start or left 3, end or right 5.
             guard let gravity = number("gravity").map(Int.init) else { return nil }
-            return (gravity & 7 == 1 ? TextAlignment.center : gravity & 7 == 5 ? .end : .start).propValue
+            return (gravity & 7 == 1 ? TextAlignment.center : gravity & 7 == 5 ? .end : .start).memberValue
         case .verticalTextAlignment:
             // Gravity's vertical bits: center 0x10, top 0x30, bottom 0x50.
             guard let gravity = number("gravity").map(Int.init) else { return nil }
-            return (gravity & 0x70 == 0x10 ? TextAlignment.center : gravity & 0x70 == 0x50 ? .end : .start).propValue
+            return (gravity & 0x70 == 0x10 ? TextAlignment.center : gravity & 0x70 == 0x50 ? .end : .start).memberValue
         case .tracking:
             // Pixels, from ems of the size: back in points, to the tenth.
-            return number("letterSpacing").map { ($0 / view.density * 10).rounded() / 10 }?.propValue
-        case .lineHeight: return number("lineHeight")?.propValue
+            return number("letterSpacing").map { ($0 / view.density * 10).rounded() / 10 }?.memberValue
+        case .lineHeight: return number("lineHeight")?.memberValue
         case .textDecorations:
             guard let flags = number("paintFlags").map(Int.init) else { return nil }
             var decorations: TextDecorations = []
             if flags & 8 != 0 { decorations.insert(.underline) }
             if flags & 16 != 0 { decorations.insert(.strikethrough) }
-            return decorations.propValue
-        case .placeholder where view is AndroidTextFieldView: return read("hint")?.propValue
+            return decorations.memberValue
+        case .placeholder where view is AndroidTextFieldView: return read("hint")?.memberValue
         case .placeholderColor where view is AndroidTextFieldView:
-            return number("hintColor").map { color(UInt32(bitPattern: Int32(truncatingIfNeeded: Int($0)))).propValue }
+            return number("hintColor").map { color(UInt32(bitPattern: Int32(truncatingIfNeeded: Int($0)))).memberValue }
         // Android counts in UTF-16 units; the characters they cover are read back (`InputWords.characterSelection`).
         case .cursorPosition where view is AndroidTextFieldView, .selectionLength where view is AndroidTextFieldView:
             guard let start = number("selectionStart"), let end = number("selectionEnd"), let words = read("words")
             else { return nil }
             let selection = InputWords.characterSelection(utf16Start: Int(start), length: Int(end - start), in: words)
-            return (property == .cursorPosition ? selection.start : selection.length).propValue
+            return (property == .cursorPosition ? selection.start : selection.length).memberValue
         case .isPassword where view is AndroidTextFieldView:
-            return number("inputType").map { (Int($0) & 0x80 != 0).propValue }
+            return number("inputType").map { (Int($0) & 0x80 != 0).memberValue }
         case .inputPurpose where view is AndroidTextFieldView:
             let filled: [String: InputPurpose] = [
                 "username": .username, "newPassword": .newPassword, "smsOTPCode": .oneTimeCode,
             ]
             if let hint = read("autofillHints")?.split(separator: ",").lazy.compactMap({ filled[String($0)] }).first {
-                return hint.propValue
+                return hint.memberValue
             }
-            return number("inputType").map { purpose(of: Int($0)).propValue }
+            return number("inputType").map { purpose(of: Int($0)).memberValue }
         case .isTextPredictionEnabled where view is AndroidTextFieldView:
-            return number("inputType").map { (Int($0) & 0x80000 == 0).propValue }
+            return number("inputType").map { (Int($0) & 0x80000 == 0).memberValue }
         case .padding where !(view is AndroidLayoutView):
             // Whole pixels on Android: a fraction of a point off, back to the whole points the tree gives.
             let sides = read("padding")?.split(separator: ",").compactMap { Double($0) } ?? []
@@ -90,23 +90,23 @@ extension AndroidDriver {
             let rightToLeft = (view as? AndroidTextualView)?.direction == .rightToLeft
             return Insets(
                 start: points[rightToLeft ? 2 : 0], top: points[1], end: points[rightToLeft ? 0 : 2], bottom: points[3]
-            ).propValue
-        case .clipsContent where view is AndroidLayoutView: return (read("clipToOutline") == "1").propValue
+            ).memberValue
+        case .clipsContent where view is AndroidLayoutView: return (read("clipToOutline") == "1").memberValue
         case .letsInputThrough where view is AndroidLayoutView:
             // Whether a press in the middle of the layout, where it holds nothing, goes through it.
             let (width, height) = (Java.callInt(view.reference, JavaAPI.getWidth), Java.callInt(view.reference, JavaAPI.getHeight))
             return (!Java.callBool(view.reference, Self.landsAt, .float(Float(width) / 2), .float(Float(height) / 2)))
-                .propValue
+                .memberValue
         case .verticalScrollIndicator, .horizontalScrollIndicator:
             guard let scroller = (view as? AndroidScrollView)?.scrollers.first else { return nil }
             let bar = Self.read(scroller.reference, property == .verticalScrollIndicator ? "verticalBar" : "horizontalBar")
             let bars: [String: ScrollIndicatorVisibility] = ["never": .never, "always": .visible, "default": .automatic]
-            return bar.flatMap { bars[$0] }?.propValue
+            return bar.flatMap { bars[$0] }?.memberValue
         case .contentMode where view is AndroidImageView:
             let aspects: [String: ContentMode] = ["FIT_CENTER": .fit, "CENTER_CROP": .fill, "FIT_XY": .stretch, "CENTER": .center]
-            return read("scaleType").flatMap { aspects[$0] }?.propValue
+            return read("scaleType").flatMap { aspects[$0] }?.memberValue
         case .tint:
-            return number("tint").map { color(UInt32(bitPattern: Int32(truncatingIfNeeded: Int($0)))).propValue }
+            return number("tint").map { color(UInt32(bitPattern: Int32(truncatingIfNeeded: Int($0)))).memberValue }
         default: return nil
         }
     }

@@ -148,7 +148,7 @@ class WinUIView {
     /// What the view is drawn over, under its whole frame; nil for WinUI's own. A control paints it as its template
     /// paints its container, field or face; a view that paints no ground of its own takes none.
     /// Design: docs/design/platforms/winui/drawing.md#a-views-background
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         let brush = WinUIBrush(value)
         paint(.background, followsSize: brush.followsSize) { [weak self] size in
             guard let handle = self?.handle else { return }
@@ -359,7 +359,7 @@ class WinUIView {
 
     /// The control's one accent color; nil for the platform's.
     /// Design: docs/design/platforms/winui/controls.md#a-controls-accent
-    func setTint(_ tint: HostValue?) {
+    func setTint(_ tint: MemberValue?) {
         let argb = tint?.argb
         stateui_winui_set_tint(handle, argb ?? 0, argb != nil, PressedFill.underPointer, PressedFill.pressed)
     }

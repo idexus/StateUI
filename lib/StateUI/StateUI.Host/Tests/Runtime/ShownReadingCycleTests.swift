@@ -219,17 +219,17 @@ private final class ReachingView: NativeElement {
     }
 
     func measured(width: Double?, height: Double?) -> HostChildSize { HostChildSize(size: .zero, firstBaseline: nil) }
-    func standingValue(_ property: Prop) -> HostValue? {
+    func standingValue(_ property: PropertyKey) -> MemberValue? {
         if property == .value, element?.id == .named("own"), let moved = hand.value { return .number(moved) }
-        if property == .scrollOffset, element?.id == .named("free") { return hand.offset.propValue }
+        if property == .scrollOffset, element?.id == .named("free") { return hand.offset.memberValue }
         guard property == .scrollOffset, let reach, element?.type == .scrollView,
-              let sent = element?.resolvedValue(.scrollOffset).flatMap(Point.init(propValue:))
+              let sent = element?.resolvedValue(.scrollOffset).flatMap(Point.init(memberValue:))
         else { return nil }
-        return Point(x: sent.x, y: min(sent.y, reach)).propValue
+        return Point(x: sent.x, y: min(sent.y, reach)).memberValue
     }
-    func animates(_ property: Prop) -> Bool { true }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {}
-    func presentFrame(_ changed: Set<Prop>) {}
+    func animates(_ property: PropertyKey) -> Bool { true }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func deactivate() {}
     func releasePresentation() {}
     func frameNumbers() -> [Double]? { [0, 0, 300, 500, 0, 100, 0, 100] }

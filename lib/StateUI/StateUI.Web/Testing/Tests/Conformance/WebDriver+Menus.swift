@@ -71,7 +71,7 @@ extension WebDriver {
     }
 
     /// What an item of a menu holds, read from its button as the open menu shows it.
-    func menuItemHolds(_ property: Prop, on element: MountedElement) throws -> HostValue?? {
+    func menuItemHolds(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue?? {
         let path = captions(to: element)
         guard let (anchor, button) = menuAnchor(of: element), !path.isEmpty else { return nil }
         let behind = try open(menuOf: anchor, button: button)
@@ -79,14 +79,14 @@ extension WebDriver {
         for (depth, caption) in path.dropLast().enumerated() { try click(try openItem(caption, depth: behind + depth)) }
         let item = try openItem(path.last!, depth: behind + path.count - 1)
         switch property {
-        case .text: return try WebBrowser.evaluate("[...e.querySelectorAll('span')].pop()?.textContent ?? null", on: item)?.propValue
-        case .isEnabled: return try (!WebBrowser.truth("e.disabled", on: item)).propValue
+        case .text: return try WebBrowser.evaluate("[...e.querySelectorAll('span')].pop()?.textContent ?? null", on: item)?.memberValue
+        case .isEnabled: return try (!WebBrowser.truth("e.disabled", on: item)).memberValue
         case ActionElementContract.role.token:
             let destructive = try WebBrowser.truth("e.hasAttribute('data-destructive')", on: item)
-            return (destructive ? ActionRole.destructive : .normal).propValue
-        case .isOn: return try WebBrowser.truth("e.getAttribute('aria-checked') === 'true'", on: item).propValue
+            return (destructive ? ActionRole.destructive : .normal).memberValue
+        case .isOn: return try WebBrowser.truth("e.getAttribute('aria-checked') === 'true'", on: item).memberValue
         case .keyboardShortcut: return .some(try shortcut(on: item))
-        case .accessibilityIdentifier: return .some(try WebBrowser.evaluate("e.dataset.identifier ?? null", on: item)?.propValue)
+        case .accessibilityIdentifier: return .some(try WebBrowser.evaluate("e.dataset.identifier ?? null", on: item)?.memberValue)
         case .icon: return .some(try picture("e.querySelector('img')", on: item))
         default: return nil
         }

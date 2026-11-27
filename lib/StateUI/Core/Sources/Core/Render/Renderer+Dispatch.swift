@@ -68,7 +68,7 @@ extension Renderer {
 
     /// Runs a handler on `MainActor` here and now, up to its first suspension.
     /// Design: docs/design/core/render.md#starting-a-handler
-    private func begin(_ handler: @escaping EventHandler, payload: [PropValue]?) {
+    private func begin(_ handler: @escaping EventHandler, payload: [MemberValue]?) {
         let task = FrameArithmetic.outside {
             Task.immediate { @MainActor in
                 if let payload {
@@ -98,7 +98,7 @@ extension Renderer {
 @MainActor
 enum EventBuffer {
     // Written and read during one dispatch, on the UI thread.
-    static var current: [PropValue] = []
+    static var current: [MemberValue] = []
 }
 
 /// The outcome of the act being answered, read by the continuation it resumes.

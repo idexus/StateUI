@@ -14,8 +14,8 @@ final class BrushTests: XCTestCase {
     /// One color, and no geometry to speak of.
     func testASolidBrushIsItsKindAndItsColor() {
         XCTAssertEqual(
-            Brush.solidColor(.tomato).propValue,
-            .values([.enumeration(1), Color.tomato.propValue]))
+            Brush.solidColor(.tomato).memberValue,
+            .values([.enumeration(1), Color.tomato.memberValue]))
     }
 
     /// The two points, then the stops - an offset and a color, over and over.
@@ -25,11 +25,11 @@ final class BrushTests: XCTestCase {
             from: Point(x: 0, y: 0),
             to: Point(x: 1, y: 0.5))
 
-        XCTAssertEqual(brush.propValue, .values([
+        XCTAssertEqual(brush.memberValue, .values([
             .enumeration(2),
             .numbers([0, 0, 1, 0.5]),
-            .number(0), Color.gold.propValue,
-            .number(1), Color.tomato.propValue,
+            .number(0), Color.gold.memberValue,
+            .number(1), Color.tomato.memberValue,
         ]))
     }
 
@@ -54,8 +54,8 @@ final class BrushTests: XCTestCase {
         XCTAssertEqual(patch.props["fill"], .values([
             .enumeration(2),
             .numbers([0, 0, 1, 1]),
-            .number(0), Color.gold.propValue,
-            .number(1), Color.tomato.propValue,
+            .number(0), Color.gold.memberValue,
+            .number(1), Color.tomato.memberValue,
         ]))
     }
 
@@ -66,10 +66,10 @@ final class BrushTests: XCTestCase {
             center: Point(x: 0.3, y: 0.7),
             radius: 0.8)
 
-        XCTAssertEqual(brush.propValue, .values([
+        XCTAssertEqual(brush.memberValue, .values([
             .enumeration(3),
             .numbers([0.3, 0.7, 0.8]),
-            .number(0.25), Color.white.propValue,
+            .number(0.25), Color.white.memberValue,
         ]))
     }
 
@@ -78,14 +78,14 @@ final class BrushTests: XCTestCase {
     /// what crosses is one gradient, and a theme change builds that element
     /// again.
     func testAThemedStopPicksItsHalfLikeAnyOtherColor() {
-        let brush = Brush.solidColor(Color(light: .white, dark: .black)).propValue
+        let brush = Brush.solidColor(Color(light: .white, dark: .black)).memberValue
 
         XCTAssertEqual(brush, .values([
-            .enumeration(1), .themed(light: Color.white.propValue, dark: Color.black.propValue)]))
-        XCTAssertEqual(brush.resolvingTheme(), .values([.enumeration(1), Color.white.propValue]))
+            .enumeration(1), .themed(light: Color.white.memberValue, dark: Color.black.memberValue)]))
+        XCTAssertEqual(brush.resolvingTheme(), .values([.enumeration(1), Color.white.memberValue]))
 
         withTheme(.dark) {
-            XCTAssertEqual(brush.resolvingTheme(), .values([.enumeration(1), Color.black.propValue]))
+            XCTAssertEqual(brush.resolvingTheme(), .values([.enumeration(1), Color.black.memberValue]))
         }
     }
 }

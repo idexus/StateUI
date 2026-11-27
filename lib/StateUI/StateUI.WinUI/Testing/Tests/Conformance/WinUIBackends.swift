@@ -19,7 +19,7 @@ enum WinUIBackends {
             held: { property, view in
                 guard let web = (view as? WinUIHostedView<WinUIWebView>)?.control else { return nil }
                 switch property {
-                case WebViewContract.source.token: return .some(web.shownSource.propValue)
+                case WebViewContract.source.token: return .some(web.shownSource.memberValue)
                 case WebViewContract.userAgent.token: return .some(.string(web.read("agent")))
                 default: return nil
                 }

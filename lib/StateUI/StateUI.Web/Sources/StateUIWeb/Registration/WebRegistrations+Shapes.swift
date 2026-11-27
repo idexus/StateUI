@@ -65,8 +65,8 @@ extension WebRegistrations {
 
     private static func paint<Realized: ElementContract>(_ view: WebShapeView, _ values: ElementValues<Realized>) {
         view.paint(
-            fill: values[FilledShapeContract.fill]?.propValue,
-            stroke: values[ShapeContract.stroke]?.propValue,
+            fill: values[FilledShapeContract.fill]?.memberValue,
+            stroke: values[ShapeContract.stroke]?.memberValue,
             width: values[ShapeContract.lineWidth] ?? 1,
             dashes: values[ShapeContract.dash] ?? [],
             dashOffset: values[ShapeContract.dashPhase] ?? 0,
@@ -84,6 +84,6 @@ extension WebRegistrations {
 
     /// The shape's own transform, by the host layer's rule.
     private static func moved<Realized: ElementContract>(_ values: ElementValues<Realized>) -> [Double]? {
-        ShapeArithmetic.transform(values[ShapeContract.geometryTransform]?.propValue)
+        ShapeArithmetic.transform(values[ShapeContract.geometryTransform]?.memberValue)
     }
 }

@@ -15,7 +15,7 @@ extension WinUIRegistrations {
         }, members: { link in
             link.applies(TextMembers.captionMembers) { view, values in
                 view.setText(TextMembers.caption(values))
-                view.setForeground(values[TextColorElementContract.textColor]?.propValue)
+                view.setForeground(values[TextColorElementContract.textColor]?.memberValue)
             }
             link.property(EnabledElementContract.isEnabled) { view, enabled in
                 view.setEnabled(enabled ?? true)

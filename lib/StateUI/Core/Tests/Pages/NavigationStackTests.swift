@@ -171,8 +171,8 @@ final class NavigationStackTests: XCTestCase {
             .node
             .built
 
-        XCTAssertEqual(node.props["barBackground"], Color(hex: 0x512BD4).propValue)
-        XCTAssertEqual(node.props["barForegroundColor"], Color(hex: 0xFFFFFF).propValue)
+        XCTAssertEqual(node.props["barBackground"], Color(hex: 0x512BD4).memberValue)
+        XCTAssertEqual(node.props["barForegroundColor"], Color(hex: 0xFFFFFF).memberValue)
         XCTAssertNil(node.children.first?.built.props["barBackground"],
                      "and not on the page under it")
     }
@@ -236,7 +236,7 @@ final class NavigationStackTests: XCTestCase {
         let dressed = try XCTUnwrap(stack.children.last?.id)
 
         XCTAssertEqual(stack.props, [
-            "barBackground": Color(hex: 0x512BD4).propValue, "barForegroundColor": Color.white.propValue,
+            "barBackground": Color(hex: 0x512BD4).memberValue, "barForegroundColor": Color.white.memberValue,
         ])
         XCTAssertEqual(stack.eventNames, ["popped"])
         XCTAssertEqual(stack.children.first?.id, .named("root"))

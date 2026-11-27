@@ -99,7 +99,7 @@ extension NetworkToolkit {
 
     /// The answer as the act carries it: the status, lowercase header names and combined values sorted by name,
     /// and the body. Repeated names are joined in provider order; existing values stay intact.
-    public var answer: [HostValue] {
+    public var answer: [MemberValue] {
         var joined: [String: String] = [:]
         for header in headers {
             let name = header.name.lowercased()

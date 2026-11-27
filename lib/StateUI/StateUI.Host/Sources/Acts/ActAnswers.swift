@@ -8,7 +8,7 @@
 /// Design: docs/design/host/runtime.md#acts
 extension CoreLink {
     /// Answers `call` with `values`, where a caller waits on it.
-    public func reply(_ call: HostActCall, _ values: [HostValue]) {
+    public func reply(_ call: HostActCall, _ values: [MemberValue]) {
         if let completion = call.completion { reply(completion, with: values) }
     }
 
@@ -59,10 +59,10 @@ extension MountedTree {
     }
 
     /// The key `value` names: an author's name as text, a number; nil for anything else.
-    private static func key(_ value: HostValue) -> ElementID? {
+    private static func key(_ value: MemberValue) -> ElementID? {
         switch value {
         case .string(let name): .named(name)
-        case .number: Int(propValue: value).map(ElementID.numbered)
+        case .number: Int(memberValue: value).map(ElementID.numbered)
         default: nil
         }
     }

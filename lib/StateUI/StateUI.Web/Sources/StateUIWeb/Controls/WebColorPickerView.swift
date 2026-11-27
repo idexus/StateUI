@@ -24,7 +24,7 @@ final class WebColorPickerView: WebDOMView {
 
     /// The color the input shows, its six hex digits; the input holds no opacity.
     func setColor(_ color: Color) {
-        guard let (red, green, blue, _) = color.propValue.color else { return }
+        guard let (red, green, blue, _) = color.memberValue.color else { return }
         let digits = [red, green, blue].map { ($0 < 16 ? "0" : "") + String($0, radix: 16) }
         WebRelay.setValue(node, "#" + digits.joined())
     }
@@ -35,7 +35,7 @@ final class WebColorPickerView: WebDOMView {
 
     /// The color the input holds now, told.
     private func picked() {
-        guard let held = Color(parsing: WebRelay.value(of: node))?.propValue.fractions else { return }
+        guard let held = Color(parsing: WebRelay.value(of: node))?.memberValue.fractions else { return }
         onChosen(ColorChoice.reported(held, choosesOpacity: false))
     }
 }

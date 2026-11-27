@@ -66,7 +66,7 @@ extension PropertyContainer {
     /// Carries a property from a state by its token - what the typed
     /// `setValue(_:on:as:)` and every driven modifier are written over.
     func setValue<Value: LaneValue>(
-        _ property: Prop,
+        _ property: PropertyKey,
         on state: Binding<Value>,
         direction: AttachmentDirection,
         door: AttachmentDoor
@@ -75,14 +75,14 @@ extension PropertyContainer {
     }
 
     /// Carries a text property from a state by its token, through the host's one door for words.
-    func setValue(_ property: Prop, on state: Binding<String>, direction: AttachmentDirection) -> Modified {
+    func setValue(_ property: PropertyKey, on state: Binding<String>, direction: AttachmentDirection) -> Modified {
         register(property, on: state, direction: direction, door: .text, laneKind: nil)
     }
 
     /// The registration both are written over.
     /// Design: docs/design/views/bindings.md#the-image-never-the-value
     private func register<Value: CarriedValue>(
-        _ property: Prop,
+        _ property: PropertyKey,
         on state: Binding<Value>,
         direction: AttachmentDirection,
         door: AttachmentDoor,
@@ -114,7 +114,7 @@ extension PropertyContainer {
     /// The same for a value the host can animate, by its token: `.property`
     /// carries it walked, any other kind as itself.
     func setValue<Value: ChannelValue>(
-        _ property: Prop,
+        _ property: PropertyKey,
         on state: Binding<Value>,
         direction: AttachmentDirection,
         door: AttachmentDoor
@@ -151,7 +151,7 @@ extension PropertyContainer {
     /// The same registration over an image already made; `moving` says which
     /// lanes the value animates in - a channel's, for a carried `Double`.
     func setValue(
-        _ property: Prop,
+        _ property: PropertyKey,
         onImage image: CarriedImage,
         direction: AttachmentDirection,
         door: AttachmentDoor,
@@ -177,7 +177,7 @@ extension PropertyContainer {
     /// a channel of its own. Nil for any other state.
     /// Design: docs/design/core/state.md#a-field-that-is-an-axis
     private func onItsOwnersLane<Value: ChannelValue>(
-        _ property: Prop, _ state: Binding<Value>, direction: AttachmentDirection
+        _ property: PropertyKey, _ state: Binding<Value>, direction: AttachmentDirection
     ) -> Modified? {
         guard let field = state as? Binding<Double>, let axis = field.ownedAxis(), let lane = axis.lane,
               let image = axis.consumed.image()
@@ -199,7 +199,7 @@ extension PropertyContainer {
     /// an animatable value, a slider's thumb and a scroller's offset are
     /// written over.
     /// Design: docs/design/views/bindings.md#binding-twins
-    func animated<Value: ChannelValue>(_ property: Prop, by state: Binding<Value>) -> Modified {
+    func animated<Value: ChannelValue>(_ property: PropertyKey, by state: Binding<Value>) -> Modified {
         if let worn = onItsOwnersLane(property, state, direction: .inOut) { return worn }
 
         guard let image = state.storage.channelImage() else {
@@ -217,13 +217,13 @@ extension PropertyContainer {
 
     /// A property the host sets as the state's value stands, with no animation;
     /// `.inOut` where the control reports it back, as a switch does.
-    func plain<Value: LaneValue>(_ property: Prop, by state: Binding<Value>, direction: AttachmentDirection = .out) -> Modified {
+    func plain<Value: LaneValue>(_ property: PropertyKey, by state: Binding<Value>, direction: AttachmentDirection = .out) -> Modified {
         setValue(property, on: state, direction: direction, door: .plain)
     }
 
     /// Text the host writes into a property as the state changes; `.inOut`
     /// where the user types into it.
-    func words(_ property: Prop, by state: Binding<String>, direction: AttachmentDirection = .out) -> Modified {
+    func words(_ property: PropertyKey, by state: Binding<String>, direction: AttachmentDirection = .out) -> Modified {
         setValue(property, on: state, direction: direction)
     }
 

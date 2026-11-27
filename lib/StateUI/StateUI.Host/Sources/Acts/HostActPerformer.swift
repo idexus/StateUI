@@ -96,12 +96,12 @@
                 }
             }
         case .useColorScheme:
-            let theme = call.arguments.first.flatMap(ColorScheme.init(propValue:))
+            let theme = call.arguments.first.flatMap(ColorScheme.init(memberValue:))
             toolkit.useColorScheme(theme)
             CoreLink().holdColorScheme(theme)
             reply(call, [])
         case .useAccentColor:
-            let accent = call.arguments.first.flatMap(Color.init(propValue:))
+            let accent = call.arguments.first.flatMap(Color.init(memberValue:))
             CoreLink().holdAccentColor(toolkit.useAccentColor(accent) ? accent : nil)
             reply(call, [])
         case .hideOnScreenKeyboard:
@@ -230,7 +230,7 @@
     }
 
     /// What was asked under `ticket` was answered: its caller hears the answer, and the next shows.
-    private func answer(_ ticket: Int64, _ answer: Result<[HostValue], ActFailure>) {
+    private func answer(_ ticket: Int64, _ answer: Result<[MemberValue], ActFailure>) {
         forget(ticket)
         guard let (asked, next) = questions.answered(ticket) else { return }
         deliver(asked.call, answer)
@@ -238,7 +238,7 @@
     }
 
     /// Hands `call`'s caller its answer; the caller resumes in a job of its own, which asks for its turn.
-    private func deliver(_ call: HostActCall, _ answer: Result<[HostValue], ActFailure>) {
+    private func deliver(_ call: HostActCall, _ answer: Result<[MemberValue], ActFailure>) {
         switch answer {
         case .success(let values): reply(call, values)
         case .failure(let failure): fail(call, failure.reason)
@@ -251,15 +251,15 @@
     /// Design: docs/design/host/runtime.md#files
     private func perform(_ call: HostActCall, files: any FileToolkit) {
         if let dialog = HostFileDialog(call) { return ask(call, .files(dialog), in: AskedWindow(call)) }
-        let file = call.arguments.value(0).flatMap(ChosenFile.init(propValue:))
+        let file = call.arguments.value(0).flatMap(ChosenFile.init(memberValue:))
         let launched: (Bool) -> Void = { [weak self] took in self?.deliver(call, .success([.bool(took)])) }
         switch call.act {
         case .readFile:
             guard let file else { return fail(call, "the act names no file") }
             let maximum = call.arguments.value(1)?.number.map {
-                Int(propValue: .number(min(max($0, 0), 0x1p52))) ?? 0
+                Int(memberValue: .number(min(max($0, 0), 0x1p52))) ?? 0
             }
-            files.read(file, atMost: maximum) { [weak self] read in self?.deliver(call, read.map { [$0.propValue] }) }
+            files.read(file, atMost: maximum) { [weak self] read in self?.deliver(call, read.map { [$0.memberValue] }) }
         case .launchFile:
             guard let file else { return fail(call, "the act names no file") }
             files.launch(file, answered: launched)
@@ -301,7 +301,7 @@
     /// its turn leaves the queue unasked. A question showing stays for the user, its answer reaching no one.
     /// Design: docs/design/core/acts.md#a-call-ends-with-its-run
     private func stop(_ call: HostActCall) {
-        guard let id = call.arguments.value(0).flatMap(Int.init(propValue:)) else { return }
+        guard let id = call.arguments.value(0).flatMap(Int.init(memberValue:)) else { return }
         stops.removeValue(forKey: id)?()
         if let ticket = questions.ticket(where: { $0.call.completion == id }), ticket != showing?.ticket {
             _ = questions.answered(ticket)
@@ -336,13 +336,13 @@
             guard let sample = element.presentationSample else {
                 return fail(call, "\(element.id) stands nowhere on a page yet")
             }
-            reply(call, [sample.propValue])
+            reply(call, [sample.memberValue])
         } catch {
             fail(call, error.reason)
         }
     }
 
-    private func reply(_ call: HostActCall, _ values: [HostValue]) {
+    private func reply(_ call: HostActCall, _ values: [MemberValue]) {
         answers.reply(call, values)
     }
 

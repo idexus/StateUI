@@ -23,7 +23,7 @@ final class AndroidShapeDrawable {
         case ellipse
 
         /// A layout's or a button's outline as the tree's `value` asks for it.
-        init(container value: HostValue?) {
+        init(container value: MemberValue?) {
             switch BoxArithmetic.outline(value) {
             case .rectangle: self = .rectangle
             case .roundedRectangle(let radius): self = .rounded([radius, radius, radius, radius])
@@ -70,7 +70,7 @@ final class AndroidShapeDrawable {
     private var told: (kind: Int32, radii: [Float])?
 
     /// What fills the shape, as the tree gave it.
-    private var fill: HostValue?
+    private var fill: MemberValue?
 
     /// The shape, its radii in points turned into pixels at `density`.
     func setShape(_ shape: Shape, density: Double) {
@@ -99,7 +99,7 @@ final class AndroidShapeDrawable {
     }
 
     /// What fills the shape: a color, or a brush as it crosses; nil for nothing.
-    func setFill(_ value: HostValue?) {
+    func setFill(_ value: MemberValue?) {
         fill = value
         tellFill()
     }
@@ -121,7 +121,7 @@ final class AndroidShapeDrawable {
     /// `size` (`HostBrush.reach`), none before the size is known.
     /// Design: docs/design/types/brushes.md#as-a-host-is-handed-it
     static func brush(
-        _ value: HostValue?, over size: (width: Double, height: Double)?
+        _ value: MemberValue?, over size: (width: Double, height: Double)?
     ) -> (kind: Int32, colors: [Int32], offsets: [Float], geometry: [Float]) {
         func stops(_ stops: [HostBrush.Stop]) -> (colors: [Int32], offsets: [Float]) {
             let drawn = stops.compactMap { stop in AndroidView.argb(stop.color).map { ($0, Float(stop.offset)) } }
@@ -146,7 +146,7 @@ final class AndroidShapeDrawable {
 
     /// The outline: the brush's color, `width` points wide as the host layer reads it - one where none is said,
     /// none without a color - at `density`.
-    func setStroke(_ value: HostValue?, width: Double?, density: Double) {
+    func setStroke(_ value: MemberValue?, width: Double?, density: Double) {
         let argb = HostBrush(value).firstColor.flatMap(AndroidView.argb)
         lineWidth = argb == nil ? 0 : BoxArithmetic.outlineWidth(stroke: value, width: width) * density
         Java.call(reference, JavaAPI.setStroke, .int(argb ?? 0), .float(Float(lineWidth)))

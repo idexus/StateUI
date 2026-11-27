@@ -10,7 +10,7 @@
     /// The values the two styles say, each with its states that hold laid over its own - the button's over the
     /// group's box - each theme picked.
     @MainActor
-    public static func look(pressed: Bool, hovered: Bool) -> [Prop: HostValue] {
+    public static func look(pressed: Bool, hovered: Bool) -> [PropertyKey: MemberValue] {
         let facts = ControlStateRules.Facts(pressed: pressed, hovered: hovered)
         let box = [BorderElementContract.shape.token, BorderElementContract.stroke.token,
                    BorderElementContract.lineWidth.token, BackgroundElementContract.background.token]
@@ -20,7 +20,7 @@
 
     /// The values `node` takes from its style in the state `facts` say, each theme picked.
     @MainActor
-    private static func resolved(_ node: Node, _ facts: ControlStateRules.Facts) -> [Prop: HostValue] {
+    private static func resolved(_ node: Node, _ facts: ControlStateRules.Facts) -> [PropertyKey: MemberValue] {
         let node = styled(node, with: Renderer.shared.differ.styles)
         let holding = ControlStateRules.holding(node.declaredStates, facts: facts)
         return ControlStateRules.resolved(node.props, states: node.controlStates, holding: holding)

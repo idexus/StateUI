@@ -82,7 +82,7 @@ one does not.
 
 ## Standing values
 
-An integer member is read through its contract's `Int(propValue:)`, also
+An integer member is read through its contract's `Int(memberValue:)`, also
 offered by `MountedElement.whole`. A number outside `Int`, infinity or NaN
 reads as absent, so the member's ordinary fallback applies. A host does not
 repeat the cast: a finite `Double` can still be outside `Int`. The numeric

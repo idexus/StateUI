@@ -18,7 +18,7 @@
 
     /// The pointer over the view: the View tier's event, where it is, in points of the view, and whether a finger
     /// is the pointer - which presses and lets go, and hovers over nothing.
-    case pointer(Event, Point, byFinger: Bool = false)
+    case pointer(EventKey, Point, byFinger: Bool = false)
 
     /// A press dragged: its phase, how far it has moved since it began, and where it began, in the view's points.
     case drag(GesturePhase, x: Double, y: Double, from: Point)

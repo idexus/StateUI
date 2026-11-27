@@ -61,7 +61,7 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     /// the page's own frame; the page's where it gives none. Only the border and the corners: the background
     /// shorthand would clear the picture the page's look draws in a field.
     /// Design: docs/design/platforms/web/look.md#a-fields-outline
-    func setOutline(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setOutline(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         let width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
         let color = WebCSS.color(HostBrush(stroke).firstColor) ?? "currentColor"
         style("border", stroke == nil ? nil : width > 0 ? "\(WebCSS.pixels(width)!) solid \(color)" : "none")
@@ -71,7 +71,7 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     /// An editor given a ground of its own stands in it with no frame of the page's look, as the platforms' editors
     /// draw none.
     /// Design: docs/design/platforms/web/look.md#a-views-background
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         super.setBackground(value)
         if kind == .editor { attribute("data-ground", value == nil ? nil : "") }
     }
@@ -86,7 +86,7 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     private var placeholder = ""
 
     /// The color of the words shown while there are none; nil for the page's.
-    func setPlaceholderColor(_ color: HostValue?) {
+    func setPlaceholderColor(_ color: MemberValue?) {
         style("--stateui-placeholder", WebCSS.color(color))
     }
 

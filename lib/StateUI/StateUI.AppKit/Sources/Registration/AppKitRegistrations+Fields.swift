@@ -32,10 +32,10 @@ extension AppKitRegistrations {
                         && words != nil,
                     placeholder: values[PlaceholderElementContract.placeholder],
                     placeholderColor: values[TextInputContract.placeholderColor]
-                        .flatMap { nsColor($0.propValue) },
+                        .flatMap { nsColor($0.memberValue) },
                     foregroundColor: values[TextColorElementContract.textColor]
-                        .flatMap { nsColor($0.propValue) } ?? .controlTextColor,
-                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.propValue),
+                        .flatMap { nsColor($0.memberValue) } ?? .controlTextColor,
+                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.memberValue),
                     font: Self.font(values),
                     horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
@@ -49,9 +49,9 @@ extension AppKitRegistrations {
             }
             entry.applies(Self.outlineMembers) { view, values in
                 view.setOutline(
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     lineWidth: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue)
+                    shape: values[BorderElementContract.shape]?.memberValue)
             }
             entry.declares(TextInputContract.textChanged)
             entry.declares(SubmitElementContract.submitted)
@@ -74,10 +74,10 @@ extension AppKitRegistrations {
                         && words != nil,
                     placeholder: values[PlaceholderElementContract.placeholder],
                     placeholderColor: values[TextInputContract.placeholderColor]
-                        .flatMap { nsColor($0.propValue) },
+                        .flatMap { nsColor($0.memberValue) },
                     foregroundColor: values[TextColorElementContract.textColor]
-                        .flatMap { nsColor($0.propValue) } ?? .controlTextColor,
-                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.propValue),
+                        .flatMap { nsColor($0.memberValue) } ?? .controlTextColor,
+                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.memberValue),
                     font: Self.font(values),
                     horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
@@ -91,9 +91,9 @@ extension AppKitRegistrations {
             }
             editor.applies(Self.outlineMembers) { view, values in
                 view.setOutline(
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     lineWidth: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue)
+                    shape: values[BorderElementContract.shape]?.memberValue)
             }
             editor.declares(TextInputContract.textChanged)
         })
@@ -116,10 +116,10 @@ extension AppKitRegistrations {
                         && words != nil,
                     placeholder: values[PlaceholderElementContract.placeholder],
                     placeholderColor: values[TextInputContract.placeholderColor]
-                        .flatMap { nsColor($0.propValue) },
+                        .flatMap { nsColor($0.memberValue) },
                     foregroundColor: values[TextColorElementContract.textColor]
-                        .flatMap { nsColor($0.propValue) } ?? .controlTextColor,
-                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.propValue),
+                        .flatMap { nsColor($0.memberValue) } ?? .controlTextColor,
+                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.memberValue),
                     font: Self.font(values),
                     horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
                     enabled: values[EnabledElementContract.isEnabled] ?? true,

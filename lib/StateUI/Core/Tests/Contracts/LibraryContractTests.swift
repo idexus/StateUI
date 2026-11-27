@@ -17,7 +17,7 @@ final class LibraryContractTests: XCTestCase {
     private struct Declared {
         let contract: String
         let name: String
-        let key: KeyName?
+        let key: InternedName?
         let facts: MemberFacts
     }
 
@@ -45,7 +45,7 @@ final class LibraryContractTests: XCTestCase {
 
         for member in declared where member.facts.kind == .property {
             guard let key = member.key else { continue }
-            let read = Prop(key: key).facts
+            let read = PropertyKey(key: key).facts
             if (read.travels, read.cleared, read.moves)
                 != (member.facts.travels, member.facts.cleared, member.facts.moves) {
                 wrong.append("\(member.contract).\(member.name)")
@@ -53,7 +53,7 @@ final class LibraryContractTests: XCTestCase {
         }
 
         XCTAssertEqual(wrong, [])
-        XCTAssertEqual(Prop("Test.Unknown").facts, .undeclared)
+        XCTAssertEqual(PropertyKey("Test.Unknown").facts, .undeclared)
     }
 
     /// A library member says which layer realizes it, an act included: none is left an application's own but a
@@ -83,9 +83,9 @@ final class LibraryContractTests: XCTestCase {
     /// has none either: it crosses under no token, typed, by its member alone.
     func testEveryMemberIsATokenTheLibraryDeclares() throws {
         let tokens: [MemberFacts.Kind: Set<String>] = [
-            .property: try SourceTree.tokenNames(of: "Prop"),
-            .event: try SourceTree.tokenNames(of: "Event"),
-            .act: try SourceTree.tokenNames(of: "Act"),
+            .property: try SourceTree.tokenNames(of: "PropertyKey"),
+            .event: try SourceTree.tokenNames(of: "EventKey"),
+            .act: try SourceTree.tokenNames(of: "ActKey"),
         ]
 
         let shared = Set(Dictionary(grouping: declared.map(\.name)) { $0 }.filter { $1.count > 1 }.keys)

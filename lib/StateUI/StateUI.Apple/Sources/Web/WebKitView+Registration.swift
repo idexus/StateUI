@@ -47,7 +47,7 @@ extension WebKitView {
         case .goForward: step(.forward)
         case .reload: step(.reload)
         default:
-            return evaluate(call.arguments.value(1)?.string ?? "") { answer in core.reply(call, [answer.propValue]) }
+            return evaluate(call.arguments.value(1)?.string ?? "") { answer in core.reply(call, [answer.memberValue]) }
         }
         core.reply(call, [])
     }

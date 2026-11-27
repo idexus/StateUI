@@ -89,8 +89,8 @@ extension MountedElement {
     private func tellDismissed(in runtime: HostRuntime) {
         guard let dismissal = dismissing else { return }
 
-        let payload: [HostValue] = [.enumeration(dismissal.way.rawValue), .numbers([dismissal.speed.x, dismissal.speed.y])]
-        var told: [(Int32, [HostValue])] = []
+        let payload: [MemberValue] = [.enumeration(dismissal.way.rawValue), .numbers([dismissal.speed.x, dismissal.speed.y])]
+        var told: [(Int32, [MemberValue])] = []
         if let own = handler(.dismissed) { told.append((own, payload)) }
         if let (layout, place) = programPlacing, let layouts = layout.handler(.itemDismissed) {
             told.append((layouts, [.number(Double(place))] + payload))

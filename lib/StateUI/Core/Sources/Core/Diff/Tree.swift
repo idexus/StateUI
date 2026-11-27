@@ -35,7 +35,7 @@ typealias PlacedSlot = (slot: ObjectIdentifier, object: ObjectIdentifier?)
 /// node that held it, what its body read and the derived states it made.
 /// Design: docs/design/core/identity-and-diffing.md#the-clean-walk
 typealias BuiltView = (
-    type: KeyName,
+    type: InternedName,
     walk: ViewWalk,
     boxes: [(path: PathNumber, box: StateBox)],
     inputs: [(path: PathNumber, input: Input)],
@@ -60,11 +60,11 @@ final class RenderedNode {
     var contentAim: AimBox?
 
     /// Every property the host has been told about, as it was told.
-    var props: [Prop: PropValue]
+    var props: [PropertyKey: MemberValue]
 
     /// Event token to the handler id the host quotes back, kept for as long as the
     /// element handles that event.
-    var events: [Event: Int]
+    var events: [EventKey: Int]
 
     /// The builder path the element was written at (`Node.key`).
     var key: PathNumber?
@@ -149,7 +149,7 @@ final class RenderedNode {
     var pagePlacer: NodeType?
 
     /// The properties driven to a state, as the host was told them.
-    var driven: [Prop: HostStateAttachment] = [:]
+    var driven: [PropertyKey: HostStateAttachment] = [:]
 
     /// The states whose channel it follows with no property - its engines' and its readings' - as the host was
     /// told them, in the states' order.
@@ -185,10 +185,10 @@ final class RenderedNode {
     /// What the user is doing to it that its control states follow, and the state it is in; nil for an element that
     /// declares none.
     var activity: ControlActivity?
-    var controlState: KeyName?
+    var controlState: InternedName?
 
     /// The driven properties the states it is in set, which the host shows as set while they hold.
-    var covered: [Prop] = []
+    var covered: [PropertyKey] = []
 
     /// Its readings of what it shows, held while it stands.
     var shown: [ShownReading] = []
@@ -197,8 +197,8 @@ final class RenderedNode {
     init(
         id: ElementID,
         type: NodeType,
-        props: [Prop: PropValue],
-        events: [Event: Int],
+        props: [PropertyKey: MemberValue],
+        events: [EventKey: Int],
         law: MotionLaw? = nil,
         lanes: MotionLanes = .all,
         key: PathNumber? = nil,
@@ -211,7 +211,7 @@ final class RenderedNode {
         seen: [ObjectIdentifier: ObjectIdentifier] = [:],
         watched: [Any] = [],
         engines: [Int] = [],
-        driven: [Prop: HostStateAttachment] = [:],
+        driven: [PropertyKey: HostStateAttachment] = [:],
         derived: [AnyObject] = [],
         children: [RenderedNode]
     ) {

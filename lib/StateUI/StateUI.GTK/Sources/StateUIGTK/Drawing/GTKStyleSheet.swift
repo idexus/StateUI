@@ -61,7 +61,7 @@ enum GTKStyleSheet {
     /// across - what stands on it in `foreground`; nil where neither is given.
     /// Design: docs/design/platforms/gtk/pages.md#the-bars-look
     static func bar(
-        background: HostValue?, over size: (width: Double, height: Double), foreground: GdkRGBA?
+        background: MemberValue?, over size: (width: Double, height: Double), foreground: GdkRGBA?
     ) -> String? {
         let painted = paint(background, over: size)
         guard painted != nil || foreground != nil else { return nil }
@@ -83,7 +83,7 @@ enum GTKStyleSheet {
     /// line's gradient, `-gl`, its angle and each stop's color `at` its place on CSS's line (`CSSGradientLine`); a
     /// point's gradient, `-gr`, a circle as far as the host layer's reach; nil for nothing.
     private static func paint(
-        _ value: HostValue?, over size: (width: Double, height: Double)
+        _ value: MemberValue?, over size: (width: Double, height: Double)
     ) -> (name: String, css: String)? {
         func placed(_ stops: [HostBrush.Stop], at places: [Double]) -> [(color: GdkRGBA, percent: Double)] {
             zip(stops, places).compactMap { stop, place in

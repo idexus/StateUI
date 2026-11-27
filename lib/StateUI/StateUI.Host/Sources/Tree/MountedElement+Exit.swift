@@ -62,7 +62,7 @@ extension MountedElement {
         exitPlace = tree.layoutMotion.placed(mount)?.place
         let sight = effect.outside == nil ? nil : placeInWhatShowsIt()
         let moved = effect.move(of: sight?.place, in: sight?.room)
-        let ends: [(Prop, Double, Double)] = [
+        let ends: [(PropertyKey, Double, Double)] = [
             (.opacity, 1, effect.opacity), (.translationX, 0, moved.x), (.translationY, 0, moved.y),
             (.scale, 1, effect.scale),
         ].map { property, unsaid, part in
@@ -110,12 +110,12 @@ extension MountedElement {
     /// How a view was drawn as it left, for the one of its id that comes back: each number its exit moved, with
     /// its speed, and where its layout had placed it.
     struct Returned {
-        var numbers: [Prop: (value: Double, velocity: [Double])] = [:]
+        var numbers: [PropertyKey: (value: Double, velocity: [Double])] = [:]
         var place: Rect?
     }
 
     /// The numbers an entry and an exit move.
-    static let presenceProperties: [(property: Prop, unsaid: Double)] = [
+    static let presenceProperties: [(property: PropertyKey, unsaid: Double)] = [
         (.opacity, 1), (.translationX, 0), (.translationY, 0), (.scale, 1),
     ]
 

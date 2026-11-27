@@ -72,8 +72,8 @@ final class AppKitShapeView: AppKitHitTestView {
     override var intrinsicContentSize: NSSize { .zero }
 
     func apply(
-        fill: HostValue?,
-        stroke: HostValue?,
+        fill: MemberValue?,
+        stroke: MemberValue?,
         lineWidth: Double?,
         dash: [Double],
         dashOffset: Double,

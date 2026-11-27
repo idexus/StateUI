@@ -20,7 +20,7 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom {
     let ground = AppKitDecoration()
 
     /// Stands the pane on `background`, the split view's material; nil leaves the system's own.
-    func showGround(_ background: HostValue?) {
+    func showGround(_ background: MemberValue?) {
         ground.apply(background: background, stroke: nil, lineWidth: nil, shape: nil, clips: false, to: self)
     }
 

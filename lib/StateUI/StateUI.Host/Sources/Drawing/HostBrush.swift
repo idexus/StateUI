@@ -13,14 +13,14 @@
         public let offset: Double
 
         /// Its color, as the tree gives it.
-        public let color: HostValue
+        public let color: MemberValue
     }
 
     /// Nothing painted.
     case none
 
     /// One color.
-    case solid(HostValue)
+    case solid(MemberValue)
 
     /// Colors along the line from one point to another.
     case linear(from: Point, to: Point, stops: [Stop])
@@ -32,7 +32,7 @@
     /// and 1 in the order of their offsets - one at no number nowhere - its geometry what it gives - top to bottom,
     /// or from the middle to the edge, where it gives none; a gradient of one stop is its color, of none nothing.
     /// Design: docs/design/types/brushes.md#stops-in-order
-    public init(_ value: HostValue?) {
+    public init(_ value: MemberValue?) {
         if let value, value.color != nil {
             self = .solid(value)
             return
@@ -87,7 +87,7 @@
     }
 
     /// The brush's color, or its first stop's: what a line of one color draws with it.
-    public var firstColor: HostValue? {
+    public var firstColor: MemberValue? {
         switch self {
         case .none: nil
         case .solid(let color): color

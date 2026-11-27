@@ -70,7 +70,7 @@ the list is what the dictionary shows and what a host is held to.
       |                    onEvent(DatePickerContract.dateChanged) {...}  a handler hears it typed
       |                    Aim.call, application.call, HostEvents.on      acts and application events
       |
-      +--> the differ      Prop.facts, read by name from LibraryContracts:
+      +--> the differ      PropertyKey.facts, read by name from LibraryContracts:
       |                    whether a change animates, whether a lost value is
       |                    cleared, which group of values it is
       |

@@ -31,7 +31,7 @@ final class PatchShapeTests: XCTestCase {
     /// patch clearing some is among the renders. TWO of them, because a
     /// cleared list of one cannot show it is written in name order.
     private func counter(count: Int, sized: Bool) -> Node {
-        var props: [Prop: PropValue] = ["text": .string("Count: \(count)")]
+        var props: [PropertyKey: MemberValue] = ["text": .string("Count: \(count)")]
 
         if sized {
             props["fontSize"] = .number(20)

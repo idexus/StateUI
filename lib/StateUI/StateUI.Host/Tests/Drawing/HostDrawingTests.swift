@@ -56,8 +56,8 @@ final class HostDrawingTests: XCTestCase {
     /// An instruction whose values do not read whole - too few, not finite, not the kind asked - is left out, and
     /// the rest keep their places.
     func testAnInstructionThatDoesNotReadWholeIsLeftOut() throws {
-        let short = try XCTUnwrap(DrawCommand(propValue: .values([.enumeration(12), .number(1), .number(2)])))
-        let untold = try XCTUnwrap(DrawCommand(propValue: .values([.enumeration(0), .number(1)])))
+        let short = try XCTUnwrap(DrawCommand(memberValue: .values([.enumeration(12), .number(1), .number(2)])))
+        let untold = try XCTUnwrap(DrawCommand(memberValue: .values([.enumeration(0), .number(1)])))
         let drawing = HostDrawing([
             short,
             Draw.fillRectangle(x: .infinity, y: 0, width: 1, height: 1),

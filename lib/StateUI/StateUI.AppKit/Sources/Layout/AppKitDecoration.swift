@@ -40,7 +40,7 @@ final class AppKitDecoration {
     /// Takes the element's values - its background by the host layer's reading of it (`HostMaterial`), its outline
     /// by the host layer's rule (`BoxArithmetic`); the view draws again where they changed.
     func apply(
-        background: HostValue?, stroke: HostValue?, lineWidth: Double?, shape: HostValue?, clips: Bool,
+        background: MemberValue?, stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?, clips: Bool,
         to view: NSView
     ) {
         let material = HostMaterial(background)

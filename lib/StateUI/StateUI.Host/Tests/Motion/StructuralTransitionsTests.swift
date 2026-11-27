@@ -40,7 +40,7 @@ final class StructuralTransitionsTests: XCTestCase {
         /// A text of `id`, exiting by `transition` where one is given.
         static func text(_ id: String, _ transition: Transition? = nil) -> HostPatch {
             var patch = HostPatch(id: .named(id), type: .text)
-            if let transition { patch.properties = [.transition: transition.propValue] }
+            if let transition { patch.properties = [.transition: transition.memberValue] }
             return patch
         }
 
@@ -56,7 +56,7 @@ final class StructuralTransitionsTests: XCTestCase {
             runtime.displayCycle.frame(now: time)
         }
 
-        func shown(_ property: Prop, of element: MountedElement) -> Double? {
+        func shown(_ property: PropertyKey, of element: MountedElement) -> Double? {
             runtime.tree.presentedPropertyValue(mount: element.mount, property: property)?.number
         }
 
@@ -123,7 +123,7 @@ final class StructuralTransitionsTests: XCTestCase {
     func testAKeptViewStaysDrawnUntilItsPresentationIsReleased() {
         let bench = Bench()
         var card = HostPatch(id: .named("card"), type: .vStack)
-        card.properties = [.transition: Self.fading.propValue]
+        card.properties = [.transition: Self.fading.memberValue]
         card.children = .arranged([Bench.text("words")])
         bench.show([Bench.text("a"), card, Bench.text("plain")], complete: true)
         let (kept, plain) = (bench.root.children[1], bench.root.children[2])
@@ -250,7 +250,7 @@ final class StructuralTransitionsTests: XCTestCase {
         // one it names nobody for, like one of another type under the same name, comes as any other.
         func row(_ number: Int) -> HostPatch {
             var patch = HostPatch(id: .numbered(number), type: .text)
-            patch.properties = [.transition: comes.propValue]
+            patch.properties = [.transition: comes.memberValue]
             return patch
         }
         let numbered = Bench()
@@ -282,7 +282,7 @@ final class StructuralTransitionsTests: XCTestCase {
         let text = typed.root.children[1]
         typed.show([Bench.text("a")])
         var other = HostPatch(id: .named("b"), type: .rectangle)
-        other.properties = [.transition: comes.propValue]
+        other.properties = [.transition: comes.memberValue]
         typed.show([Bench.text("a"), other])
         XCTAssertEqual(text.lifecycle, .exiting, "another type: an exit and an entry apart")
         XCTAssertNil(typed.root.children[1].returned)
@@ -302,7 +302,7 @@ final class StructuralTransitionsTests: XCTestCase {
         for engine in [NodeType.webView, .map] {
             let bench = Bench()
             var card = HostPatch(id: .named("card"), type: .vStack)
-            card.properties = [.transition: Self.fading.propValue]
+            card.properties = [.transition: Self.fading.memberValue]
             card.children = .arranged([Bench.text("words"), HostPatch(id: .named("engine"), type: engine)])
             bench.show([Bench.text("a"), card], complete: true)
             let leaving = bench.root.children[1]
@@ -375,7 +375,7 @@ final class StructuralTransitionsTests: XCTestCase {
         XCTAssertEqual(Set(bench.ended.map(\.result)), [.limited])
 
         var large = HostPatch(id: .named("large"), type: .vStack)
-        large.properties = [.transition: Self.fading.propValue]
+        large.properties = [.transition: Self.fading.memberValue]
         large.children = .arranged((0..<KeptExits.mountLimit).map { Bench.text("leaf\($0)") })
         bench.show([large])
         let held = bench.root.children[0]
@@ -389,7 +389,7 @@ final class StructuralTransitionsTests: XCTestCase {
     func testAnElementLeavingOwnsTheLeavingsUnderIt() {
         func box(_ transition: Transition?, _ children: [HostPatch]) -> HostPatch {
             var patch = HostPatch(id: .named("box"), type: .vStack)
-            if let transition { patch.properties = [.transition: transition.propValue] }
+            if let transition { patch.properties = [.transition: transition.memberValue] }
             patch.children = .arranged(children)
             return patch
         }

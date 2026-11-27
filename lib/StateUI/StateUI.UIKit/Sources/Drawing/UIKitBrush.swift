@@ -14,7 +14,7 @@ struct UIKitBrush: Equatable {
     let brush: HostBrush
 
     /// The brush the tree's `value` describes: a color, a gradient, or nothing.
-    init(_ value: HostValue? = nil) {
+    init(_ value: MemberValue? = nil) {
         brush = HostBrush(value)
     }
 

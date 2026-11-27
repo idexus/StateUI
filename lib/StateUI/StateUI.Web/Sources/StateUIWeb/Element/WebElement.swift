@@ -57,18 +57,18 @@ final class WebElement: NativeElement {
     var presentsView: Bool { view != nil }
 
     /// A slider's or a stepper's value as it stands on the page, where an animation of it starts.
-    func standingValue(_ property: Prop) -> HostValue? {
-        if property == .scrollOffset { return (view as? WebScrollView).map { $0.offset.propValue } }
+    func standingValue(_ property: PropertyKey) -> MemberValue? {
+        if property == .scrollOffset { return (view as? WebScrollView).map { $0.offset.memberValue } }
         guard property == .value else { return nil }
         if let slider = view as? WebSliderView { return .number(slider.value) }
         return (view as? WebStepperView).map { .number($0.value) }
     }
 
-    func animates(_ property: Prop) -> Bool {
+    func animates(_ property: PropertyKey) -> Bool {
         WebTransitionSurface.presents(property, on: type)
     }
 
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         // Nothing of its own changed and no child moved - a change inside a child, which the child applies: nothing
         // of the element's own is placed, read or written again.
         // Design: docs/design/platforms/web/layout.md#a-change-inside-a-child
@@ -105,7 +105,7 @@ final class WebElement: NativeElement {
         }
     }
 
-    func presentFrame(_ changed: Set<Prop>) {
+    func presentFrame(_ changed: Set<PropertyKey>) {
         applyProperties(changed: changed)
         if changed.contains(.isPresented) { configurePopover() }
         if !changed.isDisjoint(with: MountedElement.sidebarMaterials), let split = view as? WebSplitView {
@@ -136,7 +136,7 @@ final class WebElement: NativeElement {
     var keepsExits: Bool { (view as? WebLayoutView)?.keepsLeaving ?? false }
 
     /// An event the view raised, with what it carries.
-    func send(_ event: Event, _ values: [HostValue]) {
+    func send(_ event: EventKey, _ values: [MemberValue]) {
         guard let host else { return }
         element.send(event, values, in: host.runtime)
     }
@@ -148,7 +148,7 @@ final class WebElement: NativeElement {
     }
 
     /// A value the user changed in the view, by the host layer's rule (`reportUserChange`).
-    func report(_ property: Prop, _ event: Event, _ value: HostValue) {
+    func report(_ property: PropertyKey, _ event: EventKey, _ value: MemberValue) {
         guard let host else { return }
         element.reportUserChange(property, event, value, in: host.runtime)
     }

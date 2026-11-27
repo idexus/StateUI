@@ -7,15 +7,15 @@
 @_spi(Host) @testable import StateUI
 import XCTest
 
-extension Prop: ExpressibleByStringLiteral {
+extension PropertyKey: ExpressibleByStringLiteral {
     public init(stringLiteral name: String) { self.init(LibraryNames.token(name, .property)) }
 }
 
-extension Event: ExpressibleByStringLiteral {
+extension EventKey: ExpressibleByStringLiteral {
     public init(stringLiteral name: String) { self.init(LibraryNames.token(name, .event)) }
 }
 
-extension Act: ExpressibleByStringLiteral {
+extension ActKey: ExpressibleByStringLiteral {
     public init(stringLiteral name: String) { self.init(LibraryNames.token(name, .act)) }
 }
 

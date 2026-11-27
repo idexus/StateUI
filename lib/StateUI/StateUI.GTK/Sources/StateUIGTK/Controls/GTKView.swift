@@ -118,7 +118,7 @@ class GTKView {
 
     /// What fills the view's box, under its whole frame: a color, or a brush's first color; nil for nothing.
     /// Design: docs/design/platforms/gtk/drawing.md#a-views-background
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         swapClass(&fillClass, to: GTKBrush(value).firstColor.map(GTKStyleSheet.fill))
     }
 
@@ -135,7 +135,7 @@ class GTKView {
 
     /// Draws the view's accent in `tint`; nil for the platform's.
     /// Design: docs/design/platforms/gtk/controls.md#a-controls-accent
-    func setTint(_ tint: HostValue?) {
+    func setTint(_ tint: MemberValue?) {
         self.tint = tint.flatMap(GTKBrush.rgba)
         swapClass(&tintClass, to: self.tint.map { GTKStyleSheet.tint($0, on: accent) })
     }

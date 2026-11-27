@@ -327,12 +327,12 @@ final class AppKitButtonViewTests: XCTestCase {
     func testAButtonsPaddingOutlineAndIconAspectComeThroughTheHost() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        func button(_ id: String, _ properties: [Prop: HostValue]) -> HostPatch {
+        func button(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {
             var button = HostPatch(id: .named(id), type: .button)
             button.properties = properties
             return button
         }
-        func icon(_ aspect: ContentMode) -> [Prop: HostValue] {
+        func icon(_ aspect: ContentMode) -> [PropertyKey: MemberValue] {
             [.icon: .string("save.png"), .contentMode: .enumeration(aspect.rawValue)]
         }
         var stack = HostPatch(id: .named("stack"), type: .vStack)
@@ -340,9 +340,9 @@ final class AppKitButtonViewTests: XCTestCase {
             button("padded", [
                 .text: .string("Save"),
                 .padding: .numbers([20, 10, 20, 10]),
-                BorderElementContract.stroke.token: Brush.solidColor(Color(hex: 0xFF0000)).propValue,
+                BorderElementContract.stroke.token: Brush.solidColor(Color(hex: 0xFF0000)).memberValue,
                 BorderElementContract.lineWidth.token: .number(2),
-                .shape: ContainerShape.roundedRectangle(6).propValue,
+                .shape: ContainerShape.roundedRectangle(6).memberValue,
             ]),
             button("stretched", icon(.stretch)),
             button("centered", icon(.center)),

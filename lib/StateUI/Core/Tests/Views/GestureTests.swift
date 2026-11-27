@@ -172,10 +172,10 @@ final class GestureTests: XCTestCase {
             .onDropped(files: [picture]) { files in heard += files.map { "picture " + $0.name } }
             .node)
 
-        XCTAssertEqual(patch.props["droppedFileTypes"], [text, picture].propValue)
+        XCTAssertEqual(patch.props["droppedFileTypes"], [text, picture].memberValue)
 
         renders.fire(patch.events?["filesDropped"] ?? -1, with: [
-            .values([ChosenFile(address: "a", name: "notes.txt").propValue, ChosenFile(address: "b", name: "cat.png").propValue]),
+            .values([ChosenFile(address: "a", name: "notes.txt").memberValue, ChosenFile(address: "b", name: "cat.png").memberValue]),
         ])
 
         XCTAssertEqual(heard, ["text notes.txt", "picture cat.png"])
@@ -271,10 +271,10 @@ final class GestureTests: XCTestCase {
 
         // The second is the first with its phase sent as a plain number, which
         // is the whole difference between a report and a refusal.
-        let readable: [PropValue] = [
+        let readable: [MemberValue] = [
             .enumeration(GesturePhase.changed.rawValue), .number(1.25), .numbers([0.5, 0.5]), .number(0),
         ]
-        let garbled: [PropValue] = [
+        let garbled: [MemberValue] = [
             .number(Double(GesturePhase.changed.rawValue)), .number(1.25), .numbers([0.5, 0.5]), .number(0),
         ]
 

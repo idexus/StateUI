@@ -36,27 +36,27 @@ final class AndroidElement: NativeElement {
     var children: [AndroidElement] { element.children.map(\.android) }
     /// The children it places, an anchor's in the anchor's place.
     var arranged: [AndroidElement] { element.arrangedChildren.map(\.android) }
-    func value(_ property: Prop) -> HostValue? { element.value(property) }
+    func value(_ property: PropertyKey) -> MemberValue? { element.value(property) }
 
     // MARK: - The native half's part in a patch
 
     var presentsView: Bool { view != nil }
 
-    func standingValue(_ property: Prop) -> HostValue? {
+    func standingValue(_ property: PropertyKey) -> MemberValue? {
         switch (type, property) {
         case (_, .opacity): view.map { .number($0.opacity) }
         case (.slider, .value): (view as? AndroidSliderView).map { .number($0.value) }
         case (.stepper, .value): (view as? AndroidStepperView).map { .number($0.value) }
-        case (_, .scrollOffset): (view as? AndroidScrollView).map { $0.offset.propValue }
+        case (_, .scrollOffset): (view as? AndroidScrollView).map { $0.offset.memberValue }
         default: nil
         }
     }
 
-    func animates(_ property: Prop) -> Bool {
+    func animates(_ property: PropertyKey) -> Bool {
         TransitionSurface.presents(property, on: type)
     }
 
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if wasDescribed, changed.contains(.isVisible) { crossVisibility() }
         if !wasDescribed, type == .page { paintBackground() }
         applyProperties(changed: changed)
@@ -75,7 +75,7 @@ final class AndroidElement: NativeElement {
         frameReadersChanged()
     }
 
-    func presentFrame(_ changed: Set<Prop>) {
+    func presentFrame(_ changed: Set<PropertyKey>) {
         applyProperties(changed: changed)
         if changed.contains(.isPresented) { configurePopover() }
         if !changed.isDisjoint(with: MountedElement.sidebarMaterials) { groundSidebar() }

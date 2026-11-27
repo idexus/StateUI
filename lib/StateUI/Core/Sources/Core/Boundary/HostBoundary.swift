@@ -133,7 +133,7 @@
     /// Design: docs/design/core/scenes.md#what-the-platform-hands-over
     @discardableResult
     public static func connectWindow(
-        kind: String? = nil, value: String? = nil, restoring values: [String: HostValue] = [:]
+        kind: String? = nil, value: String? = nil, restoring values: [String: MemberValue] = [:]
     ) -> String? {
         OpenScenes.shared.connected(kind: kind, text: value, restoring: values)
     }
@@ -161,7 +161,7 @@
     /// it, nil for none. A state kept under a key reads it as it is first made - every key claimed before the reader
     /// came reads it now - so a value is back at the launch it is first needed in.
     /// Design: docs/design/core/state.md#kept-state
-    public static func readsKept(_ reader: @escaping @MainActor (_ name: String, _ kind: PersistentKind) -> HostValue?) {
+    public static func readsKept(_ reader: @escaping @MainActor (_ name: String, _ kind: PersistentKind) -> MemberValue?) {
         PersistentStore.shared.reads(reader)
     }
 
@@ -365,7 +365,7 @@
     ///   - place: where the view stands, the keys from the root down.
     /// - Returns: whether anything reads that property there.
     @discardableResult
-    public static func shown(_ value: HostValue, of property: Prop, at place: [ElementID]) -> Bool {
+    public static func shown(_ value: MemberValue, of property: PropertyKey, at place: [ElementID]) -> Bool {
         Renderer.shared.shown(value, of: property, at: place)
     }
 
@@ -407,7 +407,7 @@
     /// Reports a native event: its handlers start at once on `MainActor`, each
     /// through its gate; false for an unknown id.
     @discardableResult
-    public static func dispatch(_ handler: Int32, payload: [HostValue] = []) -> Bool {
+    public static func dispatch(_ handler: Int32, payload: [MemberValue] = []) -> Bool {
         EventBuffer.current = payload
         return Renderer.shared.dispatch(Int(handler))
     }
@@ -418,7 +418,7 @@
     /// Design: docs/design/core/runs.md#an-event-that-says-when-its-runs-ended
     @discardableResult
     public static func dispatch(
-        _ handler: Int32, payload: [HostValue] = [], ended: @escaping @MainActor () -> Void
+        _ handler: Int32, payload: [MemberValue] = [], ended: @escaping @MainActor () -> Void
     ) -> Bool {
         EventBuffer.current = payload
         return Renderer.shared.dispatch(Int(handler), ended: ended)
@@ -554,7 +554,7 @@
     ///   - values: What the act came to, in the order it declares them.
     /// - Returns: Whether a caller still waited under that id.
     @discardableResult
-    public static func reply(_ completion: Int, with values: [HostValue]) -> Bool {
+    public static func reply(_ completion: Int, with values: [MemberValue]) -> Bool {
         guard completion < 0 else { return false }
         ReplyBuffer.current = .finished(values)
         return Renderer.shared.dispatch(completion)

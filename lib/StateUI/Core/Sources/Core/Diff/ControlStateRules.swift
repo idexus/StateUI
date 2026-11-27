@@ -27,7 +27,7 @@ enum ControlStateRules {
     static let normal = ControlStateName.normal
 
     /// Whether `state` holds for these facts; Normal is not asked.
-    static func holds(_ state: KeyName, _ facts: Facts) -> Bool {
+    static func holds(_ state: InternedName, _ facts: Facts) -> Bool {
         switch state {
         case ControlStateName.disabled: facts.disabled
         case ControlStateName.dragging: facts.dragging
@@ -41,15 +41,15 @@ enum ControlStateRules {
     }
 
     /// The states among `declared` that hold, in precedence order.
-    static func holding(_ declared: Set<KeyName>, facts: Facts) -> [KeyName] {
+    static func holding(_ declared: Set<InternedName>, facts: Facts) -> [InternedName] {
         precedence.filter { state in holds(state, facts) && declared.contains(state) }
     }
 
     /// The setters of every state with values that holds, the first in precedence winning a value; Normal's where
     /// none holds - a state that sets nothing, or only a listener names, is heard, never shown. What is laid over a
     /// control's values, and what covers the ties under them.
-    static func laid(_ states: [DeclaredState], holding: [KeyName]) -> [Prop: PropValue] {
-        var result: [Prop: PropValue] = [:]
+    static func laid(_ states: [DeclaredState], holding: [InternedName]) -> [PropertyKey: MemberValue] {
+        var result: [PropertyKey: MemberValue] = [:]
         let shown = holding.filter { key in states.contains { $0.key == key && !$0.setters.isEmpty } }
 
         for key in (shown.isEmpty ? [normal] : shown).reversed() {
@@ -61,7 +61,7 @@ enum ControlStateRules {
     }
 
     /// `props` with `laid(_:holding:)` over them.
-    static func resolved(_ props: [Prop: PropValue], states: [DeclaredState], holding: [KeyName]) -> [Prop: PropValue] {
+    static func resolved(_ props: [PropertyKey: MemberValue], states: [DeclaredState], holding: [InternedName]) -> [PropertyKey: MemberValue] {
         props.merging(laid(states, holding: holding)) { _, setter in setter }
     }
 }

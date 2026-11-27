@@ -9,10 +9,10 @@
     public let mount: UInt64
 
     /// The property.
-    public let property: Prop
+    public let property: PropertyKey
 
     /// The transition of `property` on the mounted element `mount`.
-    public init(mount: UInt64, property: Prop) {
+    public init(mount: UInt64, property: PropertyKey) {
         self.mount = mount
         self.property = property
     }
@@ -31,7 +31,7 @@
     public let key: DescribedKey
 
     /// The value drawn on this frame.
-    public let value: HostValue
+    public let value: MemberValue
 }
 
 /// The property animations a patch describes, keyed by element and property.
@@ -57,7 +57,7 @@
     var entries: Int { transitions.count + outputs.count }
 
     /// The value a transition under way draws for `key`.
-    public func presentedValue(for key: DescribedKey) -> HostValue? {
+    public func presentedValue(for key: DescribedKey) -> MemberValue? {
         transitions[key]?.presented
     }
 
@@ -66,8 +66,8 @@
     @discardableResult
     public func receive(
         key: DescribedKey,
-        standing: HostValue?,
-        target: HostValue?,
+        standing: MemberValue?,
+        target: MemberValue?,
         law: MotionLaw?,
         landed: (() -> Void)? = nil,
         velocity: [Double] = [],
@@ -119,7 +119,7 @@
     }
 
     /// Where the animation of `key` stands at `now` and how fast its lanes go; nil where none runs.
-    public func standing(of key: DescribedKey, now: Double) -> (value: HostValue, velocity: [Double])? {
+    public func standing(of key: DescribedKey, now: Double) -> (value: MemberValue, velocity: [Double])? {
         guard let running = transitions[key] else { return nil }
         if let animation = animator.animation(for: .described(key)) { _ = running.follow(animation.position(at: now)) }
         return (running.presented, running.velocity)
@@ -180,12 +180,12 @@ private final class DescribedTransition {
         self.landed = landed
     }
 
-    var presented: HostValue { plan.value(at: lanes) }
+    var presented: MemberValue { plan.value(at: lanes) }
 
     /// The value to draw at `position`, and whether it is over; a non-number lands.
     func follow(
         _ position: (value: [Double], velocity: [Double], rested: Bool)
-    ) -> (value: HostValue, rested: Bool) {
+    ) -> (value: MemberValue, rested: Bool) {
         guard !position.rested,
               position.value.allSatisfy(\.isFinite),
               position.velocity.allSatisfy(\.isFinite)
@@ -206,13 +206,13 @@ private final class DescribedTransition {
 private struct MotionValuePlan {
     let from: [Double]
     let destination: [Double]
-    let target: HostValue
+    let target: MemberValue
 
     init?(
-        from source: HostValue,
-        destination target: HostValue,
+        from source: MemberValue,
+        destination target: MemberValue,
         exactSource: [Double] = [],
-        property: Prop? = nil
+        property: PropertyKey? = nil
     ) {
         var from: [Double] = []
         var destination: [Double] = []
@@ -239,7 +239,7 @@ private struct MotionValuePlan {
         self.target = target
     }
 
-    func value(at lanes: [Double]) -> HostValue {
+    func value(at lanes: [Double]) -> MemberValue {
         guard lanes.count == destination.count, lanes.allSatisfy(\.isFinite) else {
             return target
         }
@@ -252,8 +252,8 @@ private struct MotionValuePlan {
     }
 
     private static func append(
-        source: HostValue,
-        target: HostValue,
+        source: MemberValue,
+        target: MemberValue,
         from: inout [Double],
         destination: inout [Double]
     ) -> Bool {
@@ -293,10 +293,10 @@ private struct MotionValuePlan {
     }
 
     private static func rebuild(
-        _ target: HostValue,
+        _ target: MemberValue,
         lanes: [Double],
         index: inout Int
-    ) -> HostValue? {
+    ) -> MemberValue? {
         switch target {
         case .number:
             guard index < lanes.count else { return nil }
@@ -319,7 +319,7 @@ private struct MotionValuePlan {
                 alpha: transitions[3])
 
         case .values(let target):
-            var values: [HostValue] = []
+            var values: [MemberValue] = []
             values.reserveCapacity(target.count)
             for part in target {
                 guard let value = rebuild(part, lanes: lanes, index: &index) else { return nil }
@@ -333,11 +333,11 @@ private struct MotionValuePlan {
     }
 
     /// Whether a brush property holds a color or a well-formed brush.
-    private static func isPaint(_ value: HostValue) -> Bool {
+    private static func isPaint(_ value: MemberValue) -> Bool {
         value.color != nil || isValidBrush(value)
     }
 
-    private static func isValidBrush(_ value: HostValue) -> Bool {
+    private static func isValidBrush(_ value: MemberValue) -> Bool {
         guard let parts = value.values,
               let kind = parts.first?.enumeration
         else { return false }
@@ -367,7 +367,7 @@ private struct MotionValuePlan {
         }
     }
 
-    private static let brushProperties: Set<Prop> = [
+    private static let brushProperties: Set<PropertyKey> = [
         .background, .fill, ShapeContract.stroke.token, BorderElementContract.stroke.token,
     ]
 }

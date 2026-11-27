@@ -109,13 +109,13 @@ private final class Drawing: NativeElement {
     }
 
     var presentsView: Bool { !element.isDrawnByParent(in: DrawnChildrenTests.registry) }
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { false }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         guard let view, let runtime = runtime() else { return }
         element.applyDrawnChildren(to: view, through: DrawnChildrenTests.registry, in: runtime)
     }
-    func presentFrame(_ changed: Set<Prop>) {}
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
     func orderChildren() {}
     func invalidateMeasurements() {}

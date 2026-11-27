@@ -100,10 +100,10 @@ final class ViewWalk {
 
 /// A type's key: its module-qualified name, made a key once a type.
 @MainActor
-func typeKey(of type: Any.Type) -> KeyName {
+func typeKey(of type: Any.Type) -> InternedName {
     if let key = StateParts.names[ObjectIdentifier(type)] { return key }
 
-    let key = KeyName(String(reflecting: type))
+    let key = InternedName(String(reflecting: type))
     StateParts.names[ObjectIdentifier(type)] = key
     return key
 }
@@ -151,7 +151,7 @@ private struct StateParts {
 
     /// What every type met is.
     static var kinds: [ObjectIdentifier: Learned] = [:]
-    static var names: [ObjectIdentifier: KeyName] = [:]
+    static var names: [ObjectIdentifier: InternedName] = [:]
 
     /// Adds what `value`, at `path`, holds - each part's name spelled under `name` where one is asked.
     mutating func walk(_ value: Any, at path: PathNumber, named name: String?, declared: Bool = false) {

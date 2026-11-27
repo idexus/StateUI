@@ -83,7 +83,7 @@ host names in one line each: `everyElementTakesItsPlace`,
 
 Where the toolkit speaks another language, a relay stands beneath the host -
 Java through JNI, C++ behind a C ABI. It receives native pointers, never
-ownership; the layer hands it a color as one ARGB number (`PropValue.argb`)
+ownership; the layer hands it a color as one ARGB number (`MemberValue.argb`)
 and a view by its number (`LiveViews`).
 
 ### Starting

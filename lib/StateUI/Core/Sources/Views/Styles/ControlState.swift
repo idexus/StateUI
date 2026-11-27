@@ -8,26 +8,26 @@ public struct ControlState<Target>: Equatable, Sendable {
     /// The state's name.
     public var name: String { key.name }
 
-    /// The name and the number the state is worked by (`KeyName`).
-    let key: KeyName
+    /// The name and the number the state is worked by (`InternedName`).
+    let key: InternedName
 
     /// A state by its key - only the states offered below, each of which
     /// StateUI enters.
-    init(_ key: KeyName) {
+    init(_ key: InternedName) {
         self.key = key
     }
 }
 
 /// The states StateUI enters, each made once: a state is worked by its number.
 enum ControlStateName {
-    static let normal = KeyName("Normal")
-    static let disabled = KeyName("Disabled")
-    static let hovered = KeyName("Hovered")
-    static let focused = KeyName("Focused")
-    static let pressed = KeyName("Pressed")
-    static let dragging = KeyName("Dragging")
-    static let on = KeyName("On")
-    static let off = KeyName("Off")
+    static let normal = InternedName("Normal")
+    static let disabled = InternedName("Disabled")
+    static let hovered = InternedName("Hovered")
+    static let focused = InternedName("Focused")
+    static let pressed = InternedName("Pressed")
+    static let dragging = InternedName("Dragging")
+    static let on = InternedName("On")
+    static let off = InternedName("Off")
 }
 
 /// The states every view has.

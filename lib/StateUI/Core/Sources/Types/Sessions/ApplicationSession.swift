@@ -71,12 +71,12 @@ public final class ApplicationSession {
     /// Hands the host the accent the application holds, its half in force where it is a pair: again as the theme
     /// turns.
     func sendAccentColor() {
-        tellAct(ApplicationContract.useAccentColor, sentAccentColor.flatMap { Color(propValue: $0.propValue.resolvingTheme()) })
+        tellAct(ApplicationContract.useAccentColor, sentAccentColor.flatMap { Color(memberValue: $0.memberValue.resolvingTheme()) })
     }
 
     /// The theme in force turned: an accent of two halves is handed on again.
     func themeTurned() {
-        if sentAccentColor?.propValue.isThemed == true { sendAccentColor() }
+        if sentAccentColor?.memberValue.isThemed == true { sendAccentColor() }
     }
 
     /// The styles every control in the application can be given.

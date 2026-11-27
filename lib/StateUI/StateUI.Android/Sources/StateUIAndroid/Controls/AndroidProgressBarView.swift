@@ -38,7 +38,7 @@ final class AndroidProgressBarView: AndroidView {
     }
 
     /// The color of the work done; nil puts back the platform's.
-    func setTint(_ color: HostValue?) {
+    func setTint(_ color: MemberValue?) {
         if madeTint == nil {
             madeTint = .some(Java.callObject(reference, JavaAPI.getProgressTintList).map(JavaObject.init))
         }

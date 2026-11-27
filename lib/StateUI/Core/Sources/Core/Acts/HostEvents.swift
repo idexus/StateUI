@@ -13,11 +13,11 @@
 @MainActor
 public final class HostEventSubscription {
     /// Which event, and which entry in its list.
-    private let event: Event
+    private let event: EventKey
     private let id: Int
 
     /// Made by `HostEvents.on` and nothing else.
-    init(event: Event, id: Int) {
+    init(event: EventKey, id: Int) {
         self.event = event
         self.id = id
     }
@@ -29,7 +29,7 @@ public final class HostEventSubscription {
     }
 
     /// Hears the raises to come with `handler`, through its gate; the runs under way go on.
-    func hand(_ handler: GatedValueHandler<[PropValue]>) {
+    func hand(_ handler: GatedValueHandler<[MemberValue]>) {
         HostEvents.replace(event, id, with: handler)
     }
 }
@@ -60,7 +60,7 @@ public final class HostEventSubscription {
 public enum HostEvents {
     /// The subscriptions in the order made, which is the order handlers run in.
     private static var subscriptions:
-        [Event: [(id: Int, owner: RunOwner, handler: GatedValueHandler<[PropValue]>)]] = [:]
+        [EventKey: [(id: Int, owner: RunOwner, handler: GatedValueHandler<[MemberValue]>)]] = [:]
 
     /// The next subscription's number - never reused.
     private static var nextId = 1
@@ -68,8 +68,8 @@ public enum HostEvents {
     /// Subscribes a handler to what the host raises under an event's name, the values
     /// as they crossed; an event the host says it does not raise is said once.
     static func subscribe(
-        _ event: Event,
-        _ handler: GatedValueHandler<[PropValue]>
+        _ event: EventKey,
+        _ handler: GatedValueHandler<[MemberValue]>
     ) -> HostEventSubscription {
         if let unraised = HostRealizations.unraised(event.key) {
             complain(unraised)
@@ -130,7 +130,7 @@ public enum HostEvents {
     static func heard<Owner: ApplicationTier, each Value: HostRepresentable>(
         _ event: ElementEvent<Owner, (repeat each Value)>,
         _ handler: @escaping @MainActor (repeat each Value) throws -> Void
-    ) -> GatedValueHandler<[PropValue]> {
+    ) -> GatedValueHandler<[MemberValue]> {
         GatedValueHandler(step: { payload in
             guard let values = MemberValues.carried(payload, by: event.name, as: repeat (each Value).self)
             else { return }
@@ -144,7 +144,7 @@ public enum HostEvents {
         _ event: ElementEvent<Owner, (repeat each Value)>,
         gate: HandlerGate,
         _ handler: @escaping ValueEventHandler<repeat each Value>
-    ) -> GatedValueHandler<[PropValue]> {
+    ) -> GatedValueHandler<[MemberValue]> {
         GatedValueHandler(run: { payload in
             guard let values = MemberValues.carried(payload, by: event.name, as: repeat (each Value).self)
             else { return }
@@ -154,13 +154,13 @@ public enum HostEvents {
     }
 
     /// Hands one subscription `handler`, its gate included, for the raises to come; its runs under way go on.
-    static func replace(_ event: Event, _ id: Int, with handler: GatedValueHandler<[PropValue]>) {
+    static func replace(_ event: EventKey, _ id: Int, with handler: GatedValueHandler<[MemberValue]>) {
         guard let place = subscriptions[event]?.firstIndex(where: { $0.id == id }) else { return }
         subscriptions[event]?[place].handler = handler
     }
 
     /// Takes one subscription out - `HostEventSubscription.cancel`'s half.
-    static func remove(_ event: Event, _ id: Int) {
+    static func remove(_ event: EventKey, _ id: Int) {
         subscriptions[event]?.first { $0.id == id }?.owner.orphan()
         subscriptions[event]?.removeAll { $0.id == id }
     }
@@ -168,7 +168,7 @@ public enum HostEvents {
     /// Runs every handler subscribed to an event, each through its gate, and answers how many - the list as
     /// it stands when the raise is delivered on the UI thread, which may be after it was raised.
     @discardableResult
-    static func dispatch(_ event: Event, _ payload: [PropValue]) -> Int {
+    static func dispatch(_ event: EventKey, _ payload: [MemberValue]) -> Int {
         let handlers = subscriptions[event] ?? []
 
         for entry in handlers {

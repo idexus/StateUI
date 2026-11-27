@@ -57,7 +57,7 @@ private final class LosingClicks: HostDriver {
     }
 
     func perform(_ act: UserAct, on element: MountedElement) throws {}
-    func held(_ property: Prop, on element: MountedElement) throws -> HostValue? { try driver.held(property, on: element) }
+    func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { try driver.held(property, on: element) }
     func step() { driver.step() }
     func close() { driver.close() }
     func turn() { driver.turn() }

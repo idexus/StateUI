@@ -14,7 +14,7 @@ extension Renderer {
         var reads: [HostShownReading] = []
         func walk(_ node: RenderedNode, _ place: [ElementID]) {
             let here = place + [node.id]
-            var said: Set<Prop> = []
+            var said: Set<PropertyKey> = []
             for reading in node.shown where said.insert(reading.property).inserted {
                 reads.append(HostShownReading(place: here, property: reading.property))
             }
@@ -26,7 +26,7 @@ extension Renderer {
 
     /// The host shows `value` for `property` on the view standing at `place`: its readings of it take the value
     /// once the frame is shown. Answers whether anything reads it there.
-    func shown(_ value: PropValue, of property: Prop, at place: [ElementID]) -> Bool {
+    func shown(_ value: MemberValue, of property: PropertyKey, at place: [ElementID]) -> Bool {
         guard let node = rendered?.chain(to: place)?.last else { return false }
 
         let readings = node.shown.filter { $0.property == property }

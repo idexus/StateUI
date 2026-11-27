@@ -65,7 +65,7 @@
 
     /// What the native control of `element` holds of `property`, as the contract writes it.
     /// - Throws: `DriverCannot` where this driver cannot read it - never a nil standing for "unknown".
-    func held(_ property: Prop, on element: MountedElement) throws -> HostValue?
+    func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue?
 
     /// The menu `element` offers as the user meets it - a view's context menu, a window's menu bar: each item by
     /// its caption, "!" before one that cannot be chosen, "-" a separator, a submenu's entries in brackets after its

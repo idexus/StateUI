@@ -47,7 +47,7 @@ public struct PresentationSample: Equatable, Sendable {
 
 extension PresentationSample: HostRepresentable {
     /// The two rectangles' four numbers each, the move's two, the two scales, the turn and the opacity.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         .numbers([
             layoutFrame.x, layoutFrame.y, layoutFrame.width, layoutFrame.height,
             frame.x, frame.y, frame.width, frame.height,
@@ -56,9 +56,9 @@ extension PresentationSample: HostRepresentable {
     }
 
     /// The sample back from its fourteen numbers; nil for anything else.
-    /// - Parameter propValue: what crossed.
-    public init?(propValue: PropValue) {
-        guard case .numbers(let numbers) = propValue, numbers.count == 14, numbers.allSatisfy(\.isFinite)
+    /// - Parameter memberValue: what crossed.
+    public init?(memberValue: MemberValue) {
+        guard case .numbers(let numbers) = memberValue, numbers.count == 14, numbers.allSatisfy(\.isFinite)
         else { return nil }
 
         self.init(

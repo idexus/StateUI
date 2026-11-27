@@ -90,7 +90,7 @@ out at sizes nobody chose.
 ## One key one set of facts
 
 The differ and the hosts hold a property as a token - a key, a name and its
-number - and read what it says by that key: `Prop.facts` looks it up in
+number - and read what it says by that key: `PropertyKey.facts` looks it up in
 `LibraryContracts.facts`. A key is its member's alone - its owner's name, a
 dot, and its own - so two members of one name, a window's width and a view's,
 are two keys, each with its own facts. A key no library contract declares,

@@ -40,15 +40,15 @@ final class NoView: NativeElement {
     init(presentsView: Bool = true) {
         self.presentsView = presentsView
     }
-    func standingValue(_ property: Prop) -> HostValue? { nil }
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
     /// Whether the view takes its properties' movements; a test that moves one says so.
     var animatesProperties = false
-    func animates(_ property: Prop) -> Bool { animatesProperties }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {}
+    func animates(_ property: PropertyKey) -> Bool { animatesProperties }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
 
     /// The properties the element was asked to present, a frame's or an entry's at a time.
-    var presented: [Set<Prop>] = []
-    func presentFrame(_ changed: Set<Prop>) { presented.append(changed) }
+    var presented: [Set<PropertyKey>] = []
+    func presentFrame(_ changed: Set<PropertyKey>) { presented.append(changed) }
 
     /// How many times the element was told it is the application's no more.
     var deactivated = 0

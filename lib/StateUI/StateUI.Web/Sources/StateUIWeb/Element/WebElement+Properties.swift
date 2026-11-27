@@ -44,7 +44,7 @@ extension WebElement {
 
     /// Puts the changed properties on the DOM element, its registration's first, then what every element takes.
     /// Design: docs/design/host/patches.md#program-write
-    func applyProperties(changed: Set<Prop>) {
+    func applyProperties(changed: Set<PropertyKey>) {
         // An arrangement's background is its pages': each that says none stands on it.
         for page in element.pagesGroundedAnew(by: changed) {
             (page.native as? WebElement)?.applyProperties(changed: [.background])

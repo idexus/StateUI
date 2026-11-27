@@ -93,7 +93,7 @@
 extension MountedElement {
     /// The edges this layout runs under what stands over its page on, as the tree says; none where it says nothing.
     public var ignoresSafeArea: SafeAreaEdges {
-        value(.ignoresSafeArea).flatMap(SafeAreaEdges.init(propValue:)) ?? []
+        value(.ignoresSafeArea).flatMap(SafeAreaEdges.init(memberValue:)) ?? []
     }
 
     /// The edges a room's content runs under the bars on - a page's, a popover's: its own content's, which is the

@@ -32,7 +32,7 @@ private final class SayingOnceEachStart: HostDriver {
 
     func logged() throws -> [String] { lines }
     func perform(_ act: UserAct, on element: MountedElement) throws { try driver.perform(act, on: element) }
-    func held(_ property: Prop, on element: MountedElement) throws -> HostValue? { try driver.held(property, on: element) }
+    func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { try driver.held(property, on: element) }
     func place(of element: MountedElement) throws -> Rect { try driver.place(of: element) }
     func close() { driver.close() }
     func turn() { driver.turn() }

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-extension Event {
+extension EventKey {
     /// What a control's declared states follow of the user: the events the element hears for them.
-    static let controlStateFacts: Set<Event> = [
+    static let controlStateFacts: Set<EventKey> = [
         .pressed, .released, .pointerEntered, .pointerExited, .heldChanged, .isFocusedChanged,
     ]
 }
@@ -17,9 +17,9 @@ extension Differ {
     func resolveControlStates(
         _ node: inout Node,
         activity: ControlActivity,
-        previous: KeyName?,
+        previous: InternedName?,
         reads: inout Set<ObjectIdentifier>
-    ) -> (state: KeyName, heard: [(index: Int, listener: ControlStateListener)], covered: [Prop]) {
+    ) -> (state: InternedName, heard: [(index: Int, listener: ControlStateListener)], covered: [PropertyKey]) {
         let declared = node.declaredStates
         activity.forget(but: declared)
 
@@ -114,7 +114,7 @@ struct Enablement {
 
     /// `property` of `node` as the host shows it: the bound state's value while it is carried both ways, else the
     /// stated one.
-    static func shown(_ property: Prop, of node: Node) -> Bool? {
+    static func shown(_ property: PropertyKey, of node: Node) -> Bool? {
         if let binding = node.driven[property], binding.direction != .in,
            let value = binding.current.flatMap({ Bool(carried: $0()) }) {
             return value

@@ -22,7 +22,7 @@ final class HostRealizationTests: XCTestCase {
     /// it realizes until it says otherwise.
     func testNothingIsSaidUntilTheHostSaysWhatItRealizes() {
         XCTAssertNil(HostRealizations.unrealized(ButtonContract.nodeType))
-        XCTAssertNil(HostRealizations.unraised(KeyName("Test.MemoryLow")))
+        XCTAssertNil(HostRealizations.unraised(InternedName("Test.MemoryLow")))
     }
 
     /// A node type the host realizes goes by without a word.
@@ -57,9 +57,9 @@ final class HostRealizationTests: XCTestCase {
     func testAnEventTheHostDoesNotRaiseIsSaidWithTheNamesItLikelyMeant() {
         HostBoundary.setRealization(Self.realization)
 
-        XCTAssertNil(HostRealizations.unraised(KeyName("TestHostEvents.batteryChanged")))
+        XCTAssertNil(HostRealizations.unraised(InternedName("TestHostEvents.batteryChanged")))
         XCTAssertEqual(
-            HostRealizations.unraised(KeyName("TestHostEvents.batteryChangd")),
+            HostRealizations.unraised(InternedName("TestHostEvents.batteryChangd")),
             "the host raises no `TestHostEvents.batteryChangd` (nearest: `TestHostEvents.batteryChanged`): "
                 + "the handler will not hear it.")
     }
@@ -94,8 +94,8 @@ final class HostRealizationTests: XCTestCase {
         let said = ContinuousClock.now - started
 
         XCTAssertLessThan(said, .milliseconds(500), "50 starts took \(said)")
-        XCTAssertTrue(HostRealizations.honors(KeyName("Owner7.member7"), of: KeyName("Owner7")))
-        XCTAssertFalse(HostRealizations.honors(KeyName("Owner7.member7"), of: KeyName("Owner8")))
+        XCTAssertTrue(HostRealizations.honors(InternedName("Owner7.member7"), of: InternedName("Owner7")))
+        XCTAssertFalse(HostRealizations.honors(InternedName("Owner7.member7"), of: InternedName("Owner8")))
         HostBoundary.setRegister(nil)
     }
 

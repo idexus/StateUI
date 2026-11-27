@@ -11,7 +11,7 @@ import XCTest
 final class RefusedReportTests: XCTestCase {
     func testARefusedReportLeavesTheHostsRunOnItsWay() throws {
         let record = OpenScene(id: "refused", declaration: 0)
-        let kind = KeyName("refused.document")
+        let kind = InternedName("refused.document")
         record.open(kind, value: AnyHashable(1.0), text: "1")
         record.open(kind, value: AnyHashable(2.0), text: "2")
         let (a, b) = (record.windowValue(record.windows[0], as: Double.self), record.windowValue(record.windows[1], as: Double.self))

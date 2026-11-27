@@ -59,7 +59,7 @@ final class MotionRunTests: XCTestCase {
     /// A WORD NO RESULT ANSWERS TO IS NEVER A SUCCESS: an answer with a number nothing codes, or with none, ends the
     /// movement as detached and is said - it is not read as reached.
     func testAnAnswerNothingCodesIsNoSuccess() {
-        for answer in [[PropValue.number(99)], [.number(-1)], [.string("done")], []] {
+        for answer in [[MemberValue.number(99)], [.number(-1)], [.string("done")], []] {
             let run = MotionRun()
             run.land(.finished(answer))
             XCTAssertEqual(run.resultSoFar, .detached, "\(answer)")

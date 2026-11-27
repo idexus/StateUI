@@ -38,7 +38,7 @@ final class AndroidSpinnerView: AndroidView {
     }
 
     /// The indicator's color; nil puts back the platform's.
-    func setTint(_ color: HostValue?) {
+    func setTint(_ color: MemberValue?) {
         if madeTint == nil {
             madeTint = .some(Java.callObject(reference, JavaAPI.getIndeterminateTintList).map(JavaObject.init))
         }

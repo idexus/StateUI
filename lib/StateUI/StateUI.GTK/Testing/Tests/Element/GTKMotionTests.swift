@@ -19,7 +19,7 @@ final class GTKMotionTests: XCTestCase {
             XCTAssertFalse(GTKTransitionSurface.presents(.value, on: .text))
             XCTAssertTrue(GTKTransitionSurface.presents(.opacity, on: .switch), "every registered view")
             XCTAssertFalse(GTKTransitionSurface.presents(.opacity, on: .map))
-            XCTAssertFalse(GTKTransitionSurface.presents(Prop("custom"), on: .text))
+            XCTAssertFalse(GTKTransitionSurface.presents(PropertyKey("custom"), on: .text))
         }
     }
 
@@ -57,12 +57,12 @@ final class GTKMotionTests: XCTestCase {
             let clock = TestClock()
             let host = GTKRenderer.bare(clock: clock)
             var initial = HostPatch(id: .named("picture"), type: .image)
-            initial.properties[.background] = Color(red: 255, green: 0, blue: 0).propValue
+            initial.properties[.background] = Color(red: 255, green: 0, blue: 0).memberValue
             host.apply(initial)
             let rules = GTKStyleSheet.ruleCount
 
             var changed = HostPatch(id: .named("picture"), type: .image)
-            changed.properties[.background] = Color(red: 0, green: 0, blue: 255).propValue
+            changed.properties[.background] = Color(red: 0, green: 0, blue: 255).memberValue
             changed.describedMotions[.background] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
             for now in stride(from: 16.0, through: 240, by: 16) {

@@ -13,7 +13,7 @@
         public let element: MountedElement
 
         /// What it hears.
-        public let event: Event
+        public let event: EventKey
     }
 
     /// What one settling moved.
@@ -36,7 +36,7 @@
 
     private struct Heard {
         weak var element: MountedElement?
-        var event: Event
+        var event: EventKey
     }
 
     /// The phase the application stands in; nil before a settling told one.
@@ -165,7 +165,7 @@
 
     /// What `scene` stands in: activated while one of its windows is, stopped while every one is off the screen,
     /// else deactivated.
-    private func sceneEvent(_ scene: MountedElement, windows: [MountedElement]) -> Event {
+    private func sceneEvent(_ scene: MountedElement, windows: [MountedElement]) -> EventKey {
         let own = windows.filter { $0.enclosing(type: .scene) === scene }
         if own.contains(where: isActivated) { return .activated }
         if own.allSatisfy(isStopped) { return .stopped }
@@ -173,7 +173,7 @@
     }
 
     /// What `window` stands in: stopped while it is off the screen, else activated or deactivated.
-    private func windowEvent(_ window: MountedElement) -> Event {
+    private func windowEvent(_ window: MountedElement) -> EventKey {
         isStopped(window) ? .stopped : isActivated(window) ? .activated : .deactivated
     }
 }

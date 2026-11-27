@@ -411,9 +411,9 @@ final class MountedTreeTests: XCTestCase {
         let (tree, _) = Self.tree(viewless: [])
         let (own, layouts) = (LayoutBody.followsLayout(damping: 0.6), LayoutBody.onChange())
         var saying = HostPatch(id: .named("saying"), type: .text)
-        saying.properties[ViewContract.layoutBody.token] = own.propValue
+        saying.properties[ViewContract.layoutBody.token] = own.memberValue
         var bodied = HostPatch(id: .named("bodied"), type: .vStack)
-        bodied.properties[LayoutContract.layoutBodies.token] = layouts.propValue
+        bodied.properties[LayoutContract.layoutBodies.token] = layouts.memberValue
         bodied.children = .arranged([saying, HostPatch(id: .named("silent"), type: .text)])
         var plain = HostPatch(id: .named("plain"), type: .vStack)
         plain.children = .arranged([HostPatch(id: .named("left"), type: .text)])
@@ -434,7 +434,7 @@ final class MountedTreeTests: XCTestCase {
     func testAMotionLayoutsViewIsNoBodyInItsHolder() {
         let (tree, _) = Self.tree(viewless: [])
         var view = HostPatch(id: .named("view"), type: .text)
-        view.properties[ViewContract.layoutBody.token] = LayoutBody.followsLayout().propValue
+        view.properties[ViewContract.layoutBody.token] = LayoutBody.followsLayout().memberValue
         var holder = HostPatch(id: .named("holder"), type: .grid)
         holder.children = .arranged([view])
         var layout = HostPatch(id: .named("layout"), type: .motionLayout)
@@ -615,7 +615,7 @@ final class MountedTreeTests: XCTestCase {
         child.properties = [.text: .string("Shown")]
         var row = HostPatch(id: .named("row"), type: .vStack)
         row.properties = [
-            .accessibilityLabel: .string("Private"), .text: .string("Own"), .accessibilityPresence: AccessibilityPresence.hidden.propValue,
+            .accessibilityLabel: .string("Private"), .text: .string("Own"), .accessibilityPresence: AccessibilityPresence.hidden.memberValue,
         ]
         row.children = .arranged([child])
         let (tree, _) = Self.tree(viewless: [])
@@ -625,7 +625,7 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual(element.spokenWords, "Shown", "neither the label nor the words of the hidden element")
 
         var whole = HostPatch(id: .named("row"), type: .vStack)
-        whole.properties = [.accessibilityPresence: AccessibilityPresence.hiddenWithContents.propValue]
+        whole.properties = [.accessibilityPresence: AccessibilityPresence.hiddenWithContents.memberValue]
         tree.apply(whole, complete: false)
         XCTAssertEqual(element.spokenWords, "", "hidden with all it holds")
     }
@@ -642,7 +642,7 @@ final class MountedTreeTests: XCTestCase {
 
         XCTAssertEqual(element.insets(.padding), Insets(start: 1, top: 2, end: 3, bottom: 4))
         XCTAssertEqual(element.insets(.margin), Insets(0), "fewer than four")
-        XCTAssertEqual(element.insets(Prop("sides")), Insets(0), "none given")
+        XCTAssertEqual(element.insets(PropertyKey("sides")), Insets(0), "none given")
     }
 
     /// What a frame asks is the host layer's, the same on every host: a color moved presents the element alone, a
@@ -754,7 +754,7 @@ final class MountedTreeTests: XCTestCase {
     func testAChildsAreaReachesItsLayout() {
         let (tree, _) = Self.tree()
         var half = HostPatch(id: .named("half"), type: .text)
-        half.properties[.area] = Area.proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)).propValue
+        half.properties[.area] = Area.proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)).memberValue
         var layers = HostPatch(id: .named("layers"), type: .zStack)
         layers.children = .arranged([half, HostPatch(id: .named("whole"), type: .text)])
         tree.apply(layers, complete: true)
@@ -839,7 +839,7 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testAnElementsAccessibilityWordsAreItsOwn() {
         let (tree, _) = Self.tree()
-        func label(_ id: String, _ properties: [Prop: HostValue]) -> HostPatch {
+        func label(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {
             var label = HostPatch(id: .named(id), type: .text)
             label.properties = properties
             return label
@@ -849,15 +849,15 @@ final class MountedTreeTests: XCTestCase {
             label("said", [
                 .accessibilityIdentifier: .string("greeting"), .accessibilityLabel: .string("Hello"),
                 .accessibilityHint: .string("Says hello"), .accessibilityHeading: .enumeration(2),
-                .accessibilityPresence: AccessibilityPresence.element.propValue,
+                .accessibilityPresence: AccessibilityPresence.element.memberValue,
             ]),
             label("rated", [
                 .accessibilityLabel: .string("Rating"), .accessibilityRole: .enumeration(3),
                 .accessibilityValue: .string("3 of 5"),
             ]),
             label("kind", [.accessibilityRole: .enumeration(1)]),
-            label("both", [.accessibilityPresence: AccessibilityPresence.hiddenWithContents.propValue]),
-            label("hidden", [.accessibilityPresence: AccessibilityPresence.hidden.propValue]),
+            label("both", [.accessibilityPresence: AccessibilityPresence.hiddenWithContents.memberValue]),
+            label("hidden", [.accessibilityPresence: AccessibilityPresence.hidden.memberValue]),
             label("silent", [:]),
         ])
         tree.apply(root, complete: true)
@@ -880,7 +880,7 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testAnElementWithWordsOfItsOwnIsMet() {
         let (tree, _) = Self.tree()
-        func stack(_ id: String, _ properties: [Prop: HostValue], tapped: Bool = false) -> HostPatch {
+        func stack(_ id: String, _ properties: [PropertyKey: MemberValue], tapped: Bool = false) -> HostPatch {
             var stack = HostPatch(id: .named(id), type: .vStack)
             stack.properties = properties
             if tapped { stack.events = .replace([.tapped: 7]) }
@@ -893,7 +893,7 @@ final class MountedTreeTests: XCTestCase {
             stack("hinted", [.accessibilityHint: .string("Opens it")]),
             stack("heading", [.accessibilityHeading: .enumeration(1)]),
             stack("tapped", [:], tapped: true),
-            stack("labeled but hidden", [.accessibilityLabel: .string("Card"), .accessibilityPresence: AccessibilityPresence.hidden.propValue]),
+            stack("labeled but hidden", [.accessibilityLabel: .string("Card"), .accessibilityPresence: AccessibilityPresence.hidden.memberValue]),
             stack("plain", [:]),
         ])
         tree.apply(root, complete: true)
@@ -912,7 +912,7 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testWordsOutOfSightNameTheButton() throws {
         let (tree, _) = Self.tree()
-        func button(_ id: String, _ properties: [Prop: HostValue]) -> HostPatch {
+        func button(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {
             var button = HostPatch(id: .named(id), type: .button)
             button.properties = properties
             return button
@@ -977,7 +977,7 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testATextsSpansAreRunsOfItsWords() {
         let (tree, _) = Self.tree()
-        func span(_ id: String, _ properties: [Prop: HostValue]) -> HostPatch {
+        func span(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {
             var span = HostPatch(id: .named(id), type: .textSpan)
             span.properties = properties
             return span
@@ -1049,9 +1049,9 @@ final class MountedTreeTests: XCTestCase {
         defer { StandardEnvironment.locale.writingDirection = .leftToRight }
         let (tree, _) = Self.tree()
         var outer = Self.stack("outer", [])
-        outer.properties[.layoutDirection] = LayoutDirection.rightToLeft.propValue
+        outer.properties[.layoutDirection] = LayoutDirection.rightToLeft.memberValue
         var stated = HostPatch(id: .named("stated"), type: .hStack)
-        stated.properties[.layoutDirection] = LayoutDirection.leftToRight.propValue
+        stated.properties[.layoutDirection] = LayoutDirection.leftToRight.memberValue
         outer.children = .arranged([HostPatch(id: .named("inheriting"), type: .text), stated])
         var root = HostPatch(id: .named("root"), type: .vStack)
         root.children = .arranged([outer, HostPatch(id: .named("plain"), type: .text)])
@@ -1234,11 +1234,11 @@ final class MountedTreeTests: XCTestCase {
 @MainActor
 private final class NativeLog {
     var applied: [String] = []
-    var changed: [String: Set<Prop>] = [:]
+    var changed: [String: Set<PropertyKey>] = [:]
     var arranged: [String] = []
     var left: [String] = []
     var presentedWriting: [Bool] = []
-    var presented: [String: Set<Prop>] = [:]
+    var presented: [String: Set<PropertyKey>] = [:]
     var turned: [String] = []
     var interactions: [String: [Bool]] = [:]
 }
@@ -1266,14 +1266,14 @@ private final class RecordingNative: NativeElement {
         return "\(id)"
     }
 
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { false }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         log.applied.append(name)
         log.changed[name, default: []].formUnion(changed)
         log.interactions[name, default: []].append(element.interaction != nil)
     }
-    func presentFrame(_ changed: Set<Prop>) {
+    func presentFrame(_ changed: Set<PropertyKey>) {
         log.presentedWriting.append(ProgramWrite.isWriting)
         log.presented[name, default: []].formUnion(changed)
     }
@@ -1296,10 +1296,10 @@ private final class ReadingNative: NativeElement {
 
     init(_ element: MountedElement) { self.element = element }
 
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { false }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) { _ = element.resolvedValue(.value) }
-    func presentFrame(_ changed: Set<Prop>) {}
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) { _ = element.resolvedValue(.value) }
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
     func orderChildren() {}
     func invalidateMeasurements() {}

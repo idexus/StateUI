@@ -37,7 +37,7 @@
     @MainActor
     public static func captionLook<Realized>(_ values: ElementValues<Realized>) -> TextLook {
         var look = TextLook()
-        look.color = values[TextColorElementContract.textColor]?.propValue
+        look.color = values[TextColorElementContract.textColor]?.memberValue
         return look
     }
 
@@ -64,12 +64,12 @@
 
     /// The look the font and the color give the words, each member as `value` reads it - an element no registry
     /// realizes, a bar's item drawn by its host.
-    public static func look(reading value: (Prop) -> HostValue?) -> TextLook {
+    public static func look(reading value: (PropertyKey) -> MemberValue?) -> TextLook {
         var look = TextLook()
-        look.style = value(.textStyle).flatMap(TextStyle.init(propValue:))
+        look.style = value(.textStyle).flatMap(TextStyle.init(memberValue:))
         look.size = value(.fontSize)?.number
-        look.weight = value(.fontWeight).flatMap(FontWeight.init(propValue:))
-        look.attributes = value(.fontAttributes).flatMap(FontAttributes.init(propValue:)) ?? []
+        look.weight = value(.fontWeight).flatMap(FontWeight.init(memberValue:))
+        look.attributes = value(.fontAttributes).flatMap(FontAttributes.init(memberValue:)) ?? []
         look.attributesGiven = value(.fontAttributes) != nil
         look.family = value(.fontFamily)?.name
         look.color = value(.textColor)
@@ -87,7 +87,7 @@
         look.attributes = values[FontElementContract.fontAttributes] ?? []
         look.attributesGiven = values[FontElementContract.fontAttributes] != nil
         look.family = values[FontElementContract.fontFamily]?.text
-        look.color = values[TextColorElementContract.textColor]?.propValue
+        look.color = values[TextColorElementContract.textColor]?.memberValue
         look.scales = values[FontElementContract.isFontAutoScalingEnabled] ?? true
         return look
     }

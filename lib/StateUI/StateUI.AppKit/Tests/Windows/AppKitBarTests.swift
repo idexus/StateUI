@@ -269,7 +269,7 @@ final class AppKitBarTests: XCTestCase {
 
 private extension AppKitBarTests {
     /// A window whose page is a stack declaring `bar` over a page titled "Page".
-    func tree(_ bar: [Prop: HostValue]) -> HostPatch {
+    func tree(_ bar: [PropertyKey: MemberValue]) -> HostPatch {
         var label = HostPatch(id: .named("page-label"), type: .text)
         label.properties[.text] = .string("Page")
 
@@ -290,8 +290,8 @@ private extension AppKitBarTests {
     func bar(
         background: (UInt8, UInt8, UInt8)? = (54, 42, 86),
         foreground: (UInt8, UInt8, UInt8)? = (246, 244, 255)
-    ) -> [Prop: HostValue] {
-        var bar: [Prop: HostValue] = [:]
+    ) -> [PropertyKey: MemberValue] {
+        var bar: [PropertyKey: MemberValue] = [:]
         if let foreground {
             bar[.barForegroundColor] = .color(red: foreground.0, green: foreground.1, blue: foreground.2, alpha: 255)
         }
@@ -302,13 +302,13 @@ private extension AppKitBarTests {
     }
 
     /// What a sidebar's page says of itself: its title and its picture.
-    func menu(title: String = "Notes") -> [Prop: HostValue] {
+    func menu(title: String = "Notes") -> [PropertyKey: MemberValue] {
         [PageElementContract.title.token: .string(title), .icon: .string("notes.png")]
     }
 
     /// A window whose page is a split view declaring `bar`: a menu saying `menu` of itself beside a stack over a long
     /// scrolling page.
-    func flyoutTree(_ bar: [Prop: HostValue], menu said: [Prop: HostValue] = [:]) -> HostPatch {
+    func flyoutTree(_ bar: [PropertyKey: MemberValue], menu said: [PropertyKey: MemberValue] = [:]) -> HostPatch {
         let rows = (0..<30).map { index -> HostPatch in
             var row = HostPatch(id: .named("row-\(index)"), type: .text)
             row.properties[.text] = .string("Row \(index)")

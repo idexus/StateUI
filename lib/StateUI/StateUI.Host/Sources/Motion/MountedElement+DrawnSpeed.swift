@@ -9,7 +9,7 @@
 extension MountedElement {
     /// How fast `property` runs now: a state's lane while the element is the application's, else the tree's own
     /// animation; nought where nothing runs.
-    func speed(of property: Prop) -> Double {
+    func speed(of property: PropertyKey) -> Double {
         guard let tree else { return 0 }
         if lifecycle == .active, let binding = driven[property], binding.door == .animated {
             return tree.stateChannels.standing(of: binding.state, lane: binding.lane, now: tree.time)?.velocity ?? 0

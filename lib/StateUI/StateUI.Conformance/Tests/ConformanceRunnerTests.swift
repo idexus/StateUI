@@ -41,7 +41,7 @@ private final class RegisterOnly: HostDriver {
     func turn() {}
     func frame() {}
     func perform(_ act: UserAct, on element: MountedElement) throws {}
-    func held(_ property: Prop, on element: MountedElement) throws -> HostValue? { nil }
+    func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { nil }
 
     /// The page's own server, as a host whose page answers requests names it.
     func served() throws -> String { "/the page's own" }

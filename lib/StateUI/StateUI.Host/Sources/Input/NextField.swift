@@ -14,7 +14,7 @@
     /// on its page, in the order the page is written - a page inside it read by none but itself - in sight and
     /// enabled; nil where its return says no Next, and past the last.
     public static func after(_ field: MountedElement) -> MountedElement? {
-        guard field.value(.submitLabel).flatMap(SubmitLabel.init(propValue:)) == .next else { return nil }
+        guard field.value(.submitLabel).flatMap(SubmitLabel.init(memberValue:)) == .next else { return nil }
         var page = field
         while page.type != .page, let parent = page.parent { page = parent }
         var passed = false

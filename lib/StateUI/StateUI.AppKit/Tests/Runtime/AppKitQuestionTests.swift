@@ -17,7 +17,7 @@ final class AppKitQuestionTests: XCTestCase {
             act: .prompt,
             arguments: [
                 .string(""), .string(""), .string("Code"), .nothing, .nothing, .nothing, .nothing, .nothing,
-                InputPurpose.plain.propValue,
+                InputPurpose.plain.memberValue,
             ],
             completion: 1)))
         let window = NSWindow(
@@ -41,8 +41,8 @@ final class AppKitQuestionTests: XCTestCase {
         let question = try XCTUnwrap(HostQuestion(HostActCall(
             act: .prompt,
             arguments: [
-                .string(""), .string(""), .string("Mark"), .nothing, .nothing, .nothing, .nothing, 1.propValue,
-                InputPurpose.automatic.propValue, .string(family),
+                .string(""), .string(""), .string("Mark"), .nothing, .nothing, .nothing, .nothing, 1.memberValue,
+                InputPurpose.automatic.memberValue, .string(family),
             ],
             completion: 1)))
         let window = NSWindow(

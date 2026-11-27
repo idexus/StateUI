@@ -130,7 +130,7 @@ final class SharedTransitionsTests: XCTestCase {
             var patch = HostPatch(id: .named(id), type: .text)
             patch.properties = [.transitionID: .number(Double(key))]
             if let scope { patch.properties[.transitionScope] = .number(Double(scope)) }
-            if fades { patch.properties[.transition] = Transition(enter: .identity, exit: .opacity).propValue }
+            if fades { patch.properties[.transition] = Transition(enter: .identity, exit: .opacity).memberValue }
             return patch
         }
 
@@ -175,7 +175,7 @@ final class SharedTransitionsTests: XCTestCase {
         }
 
         /// What the tree draws of `property` on the element of `id`; nil where it stands as declared.
-        func drawn(_ property: Prop, of id: String) -> Double? {
+        func drawn(_ property: PropertyKey, of id: String) -> Double? {
             element(id).flatMap { $0.value(property)?.number }
         }
     }
@@ -891,7 +891,7 @@ final class SharedTransitionsTests: XCTestCase {
             enter: { entry in detail.enter(Shown(), as: entry, presentsOpacity: true) },
             in: Arrangement(law: .eased(.milliseconds(200), curve: .linear), lanes: .all, joins: true), room: nil)
 
-        let drawn = { (property: Prop) in detail.value(property)?.number }
+        let drawn = { (property: PropertyKey) in detail.value(property)?.number }
         XCTAssertEqual(drawn(.scaleX) ?? .nan, 0.2, accuracy: 0.001, "40 of 200: it sets out as large as the card")
         XCTAssertEqual(drawn(.translationX) ?? .nan, -60, accuracy: 0.001, "the card's middle, 70, against 130")
     }
@@ -1022,7 +1022,7 @@ final class SharedTransitionsTests: XCTestCase {
         (holder.native as? NoView)?.frame = [40, 40, 40, 40, 50, 60, 50, 60]
         cardPlaced(card, size: LayoutSize(width: 40, height: 40), in: runtime)
 
-        let drawn = { (property: Prop) in card.value(property)?.number }
+        let drawn = { (property: PropertyKey) in card.value(property)?.number }
         XCTAssertEqual(drawn(.scaleX) ?? .nan, 5, accuracy: 0.001, "200 of 40: it sets out as large as the detail")
         XCTAssertEqual(drawn(.scaleY) ?? .nan, 2.5, accuracy: 0.001, "100 of 40")
         XCTAssertEqual(drawn(.translationX) ?? .nan, 60, accuracy: 0.001, "the detail's middle, 130, against 70")
@@ -1097,7 +1097,7 @@ final class SharedTransitionsTests: XCTestCase {
             enter: { entry in large.enter(Shown(), as: entry, presentsOpacity: true) },
             in: Arrangement(law: .eased(.milliseconds(200), curve: .linear), lanes: .all, joins: true), room: nil)
 
-        let drawn = { (property: Prop) in large.value(property)?.number }
+        let drawn = { (property: PropertyKey) in large.value(property)?.number }
         XCTAssertEqual(drawn(.scaleX) ?? .nan, 0.4, accuracy: 0.001, "40 of 100")
         XCTAssertEqual(drawn(.scaleY) ?? .nan, 0.5, accuracy: 0.001, "30 of 60")
         XCTAssertEqual(drawn(.translationX) ?? .nan, -30, accuracy: 0.001, "the small one's middle, 70, against 100")

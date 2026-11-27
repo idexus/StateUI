@@ -36,8 +36,8 @@ extension AppKitRegistrations {
                     title: values[PlaceholderElementContract.placeholder],
                     font: Self.font(values),
                     textColor: values[TextColorElementContract.textColor]
-                        .flatMap { nsColor($0.propValue) } ?? .controlTextColor,
-                    tint: values[TintElementContract.tint].flatMap { nsColor($0.propValue) },
+                        .flatMap { nsColor($0.memberValue) } ?? .controlTextColor,
+                    tint: values[TintElementContract.tint].flatMap { nsColor($0.memberValue) },
                     alignment: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start,
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     open: values[PopupElementContract.isOpen] ?? false,
@@ -103,7 +103,7 @@ extension AppKitRegistrations {
     /// A day's or a time's field in the font, color and state its element gives.
     private static func dress<Realized: ElementContract>(_ picker: NSDatePicker, _ values: ElementValues<Realized>) {
         picker.font = font(values)
-        picker.textColor = values[TextColorElementContract.textColor].flatMap { nsColor($0.propValue) } ?? .controlTextColor
+        picker.textColor = values[TextColorElementContract.textColor].flatMap { nsColor($0.memberValue) } ?? .controlTextColor
         picker.isEnabled = values[EnabledElementContract.isEnabled] ?? true
     }
 }

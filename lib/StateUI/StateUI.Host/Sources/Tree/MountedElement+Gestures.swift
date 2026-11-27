@@ -118,7 +118,7 @@ extension MountedElement {
         case .pointer(let event, let point, let byFinger):
             // Design: docs/design/host/runtime.md#a-finger-hovers-over-nothing
             if byFinger, [.pointerEntered, .pointerMoved, .pointerExited].contains(event) { return false }
-            let said: [HostValue] = event == .pointerEntered || event == .pointerExited ? [] : [.numbers([point.x, point.y])]
+            let said: [MemberValue] = event == .pointerEntered || event == .pointerExited ? [] : [.numbers([point.x, point.y])]
             if event == .pointerEntered || event == .pointerExited { pointerIsOver = event == .pointerEntered }
             send(event, said, in: runtime)
         case .drag(let phase, let x, let y, let from):
@@ -196,7 +196,7 @@ extension MountedElement {
         case .filesDropped(let files):
             dropTarget.dropped()
             let taken = dragAndDrop.taken(files)
-            if !taken.isEmpty { send(.filesDropped, [taken.propValue], in: runtime) }
+            if !taken.isEmpty { send(.filesDropped, [taken.memberValue], in: runtime) }
         case .accessibilityAction(let name):
             guard accessibilityWords.actions.contains(name) else { return false }
 
@@ -204,7 +204,7 @@ extension MountedElement {
         case .accessibilityAdjustment(let step):
             guard handler(.accessibilityAdjusted) != nil else { return false }
 
-            send(.accessibilityAdjusted, [step.propValue], in: runtime)
+            send(.accessibilityAdjusted, [step.memberValue], in: runtime)
         }
         return true
     }
@@ -402,7 +402,7 @@ extension MountedElement {
         return [width - point.x, point.y]
     }
 
-    private static let pointerEvents: [Event] = [
+    private static let pointerEvents: [EventKey] = [
         .pointerEntered, .pointerExited, .pointerMoved, .pointerPressed, .pointerReleased,
     ]
 

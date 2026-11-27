@@ -49,7 +49,7 @@ extension WinUIView {
     }
 
     /// The words' color; nil puts back the platform's.
-    func setForeground(_ color: HostValue?) {
+    func setForeground(_ color: MemberValue?) {
         let argb = color?.argb
         stateui_winui_set_foreground(handle, argb != nil, argb ?? 0)
     }

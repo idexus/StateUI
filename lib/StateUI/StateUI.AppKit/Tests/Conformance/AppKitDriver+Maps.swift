@@ -14,29 +14,29 @@ import MapKit
 /// annotation and the marker MapKit drew for it; a click on the map, a marker chosen, its details opened.
 extension AppKitDriver {
     /// What MapKit's map holds of `property`; nil for what is not the map's.
-    func mapHolds(_ property: Prop, _ map: AppKitMapView) -> HostValue? {
+    func mapHolds(_ property: PropertyKey, _ map: AppKitMapView) -> MemberValue? {
         switch property {
-        case .region: map.shownRegion.propValue
-        case MapContract.kind.token: map.shownType.propValue
-        case .showsTraffic: map.showsTrafficNow.propValue
-        case .isScrollEnabled: map.isScrollEnabled.propValue
-        case .isZoomEnabled: map.isZoomEnabled.propValue
-        case .showsUserLocation: map.showsUserLocation.propValue
+        case .region: map.shownRegion.memberValue
+        case MapContract.kind.token: map.shownType.memberValue
+        case .showsTraffic: map.showsTrafficNow.memberValue
+        case .isScrollEnabled: map.isScrollEnabled.memberValue
+        case .isZoomEnabled: map.isZoomEnabled.memberValue
+        case .showsUserLocation: map.showsUserLocation.memberValue
         default: nil
         }
     }
 
     /// What MapKit holds of a marker: its annotation's title, subtitle and place, and the kind its marker shows.
-    func markerHolds(_ property: Prop, _ element: MountedElement) throws -> HostValue? {
+    func markerHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         let (map, pin) = try mapPin(element)
         switch property {
-        case MarkerContract.title.token: return pin.title?.propValue
-        case MarkerContract.subtitle.token: return pin.subtitle?.propValue
-        case .location: return Location(latitude: pin.coordinate.latitude, longitude: pin.coordinate.longitude).propValue
+        case MarkerContract.title.token: return pin.title?.memberValue
+        case MarkerContract.subtitle.token: return pin.subtitle?.memberValue
+        case .location: return Location(latitude: pin.coordinate.latitude, longitude: pin.coordinate.longitude).memberValue
         case MarkerContract.kind.token:
             let tint = try marker(of: pin, on: map).markerTintColor
             let kinds: [MarkerKind] = [.generic, .place, .saved, .searchResult]
-            return kinds.first { AppKitMapView.tint(MarkerLook($0).hue) == tint }?.propValue
+            return kinds.first { AppKitMapView.tint(MarkerLook($0).hue) == tint }?.memberValue
         default: throw DriverCannot("read \(property.name) of a Marker")
         }
     }

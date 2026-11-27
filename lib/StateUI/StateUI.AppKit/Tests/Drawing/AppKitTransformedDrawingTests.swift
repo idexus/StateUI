@@ -61,7 +61,7 @@ final class AppKitTransformedDrawingTests: XCTestCase {
     func testTheSameBoxAgainDrawsNothingAnew() {
         let view = MarkCountingView(frame: NSRect(x: 0, y: 0, width: 100, height: 100))
         let decoration = AppKitDecoration()
-        let rounded = ContainerShape.roundedRectangle(12).propValue
+        let rounded = ContainerShape.roundedRectangle(12).memberValue
         decoration.apply(background: nil, stroke: nil, lineWidth: nil, shape: rounded, clips: true, to: view)
         let drawn = view.marks
         XCTAssertGreaterThan(drawn, 0, "the first box draws")
@@ -70,7 +70,7 @@ final class AppKitTransformedDrawingTests: XCTestCase {
         XCTAssertEqual(view.marks, drawn, "the same box marked the layout for display")
 
         decoration.apply(
-            background: nil, stroke: nil, lineWidth: nil, shape: ContainerShape.roundedRectangle(20).propValue,
+            background: nil, stroke: nil, lineWidth: nil, shape: ContainerShape.roundedRectangle(20).memberValue,
             clips: true, to: view)
         XCTAssertGreaterThan(view.marks, drawn, "a box that changed draws again")
     }

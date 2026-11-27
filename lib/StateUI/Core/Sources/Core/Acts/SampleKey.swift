@@ -8,13 +8,13 @@
 ///     SampleKey(RatingBarContract.rating)
 public struct SampleKey<Value> {
     /// The property it names.
-    let property: Prop
+    let property: PropertyKey
 
     /// The number of the rectangle the property holds that the key reads - a frame's width; nil for the whole.
     let part: RectPart?
 
     /// The value read back from what the property holds, as a host shows it; nil where it is no such value.
-    let reading: (PropValue) -> Value?
+    let reading: (MemberValue) -> Value?
 
     /// The key of `member`.
     ///
@@ -22,7 +22,7 @@ public struct SampleKey<Value> {
     public init<Owner: WornContract>(_ member: ElementProperty<Owner, Value>) where Value: HostRepresentable {
         property = member.token
         part = nil
-        reading = { Value(propValue: $0) }
+        reading = { Value(memberValue: $0) }
     }
 
     /// The key of `member` for a value read in a type of its own, as `shown` makes it of what the member holds: a
@@ -32,11 +32,11 @@ public struct SampleKey<Value> {
     ) {
         property = member.token
         part = nil
-        reading = { Held(propValue: $0).flatMap(shown) }
+        reading = { Held(memberValue: $0).flatMap(shown) }
     }
 
     /// The key of one number of the rectangle `property` holds.
-    fileprivate init(_ property: Prop, part: RectPart, reading: @escaping (PropValue) -> Value?) {
+    fileprivate init(_ property: PropertyKey, part: RectPart, reading: @escaping (MemberValue) -> Value?) {
         self.property = property
         self.part = part
         self.reading = reading

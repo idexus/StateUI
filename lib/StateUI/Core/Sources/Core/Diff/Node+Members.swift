@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-extension [Prop: PropValue] {
+extension [PropertyKey: MemberValue] {
     /// Writes one member's value into this map - a node's properties, or what
     /// a session keeps for the node it describes.
     mutating func write<Owner: WornContract, Held: HostRepresentable>(
         _ property: ElementProperty<Owner, Held>,
         _ value: Held
     ) {
-        self[property.token] = value.propValue
+        self[property.token] = value.memberValue
     }
 
     /// Writes one member's value into this map, or leaves the member
@@ -18,7 +18,7 @@ extension [Prop: PropValue] {
         _ property: ElementProperty<Owner, Held>,
         _ value: Held?
     ) {
-        self[property.token] = value?.propValue
+        self[property.token] = value?.memberValue
     }
 }
 

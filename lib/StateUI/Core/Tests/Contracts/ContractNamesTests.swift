@@ -15,10 +15,10 @@ final class ContractNamesTests: XCTestCase {
     func testASecondContractOfOneNameIsRefused() {
         var names = ContractNames()
 
-        XCTAssertNil(names.take(KeyName("Notes"), for: ObjectIdentifier(First.self), described: "First"))
-        XCTAssertNil(names.take(KeyName("Notes"), for: ObjectIdentifier(First.self), described: "First"), "its own again")
-        XCTAssertEqual(names.take(KeyName("Notes"), for: ObjectIdentifier(Second.self), described: "Second"), "First")
-        XCTAssertNil(names.take(KeyName("Mail"), for: ObjectIdentifier(Second.self), described: "Second"), "another name")
+        XCTAssertNil(names.take(InternedName("Notes"), for: ObjectIdentifier(First.self), described: "First"))
+        XCTAssertNil(names.take(InternedName("Notes"), for: ObjectIdentifier(First.self), described: "First"), "its own again")
+        XCTAssertEqual(names.take(InternedName("Notes"), for: ObjectIdentifier(Second.self), described: "Second"), "First")
+        XCTAssertNil(names.take(InternedName("Mail"), for: ObjectIdentifier(Second.self), described: "Second"), "another name")
     }
 
     /// The library's contracts are named each once, so none of its members crosses as another's.

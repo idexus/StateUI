@@ -101,7 +101,7 @@ final class CompleteContractTests: XCTestCase {
     /// Every act the library declares is a member of exactly one contract,
     /// and every act member is one the library declares.
     func testEveryActIsAMemberOfExactlyOneContract() throws {
-        let acts = try SourceTree.tokenNames(of: "Act")
+        let acts = try SourceTree.tokenNames(of: "ActKey")
         var owners: [String: [String]] = [:]
 
         for item in declared where item.kind == .act {

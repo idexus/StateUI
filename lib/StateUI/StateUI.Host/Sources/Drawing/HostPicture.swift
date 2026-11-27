@@ -15,7 +15,7 @@
     case bytes([UInt8])
 
     /// The picture `value` names; nil where it names none.
-    public init?(_ value: HostValue?) {
+    public init?(_ value: MemberValue?) {
         switch value {
         case .string(let file) where !file.isEmpty: self = .file(file)
         case .enumeration(let number): guard let icon = Icon(rawValue: number) else { return nil }; self = .icon(icon)
@@ -31,11 +31,11 @@
             self = .file(dark ? source.dark ?? source.file : source.file)
             return
         }
-        self.init(source.propValue)
+        self.init(source.memberValue)
     }
 
     /// The value naming the picture, as the tree gives it.
-    public var value: HostValue {
+    public var value: MemberValue {
         switch self {
         case .file(let file): .string(file)
         case .icon(let icon): .enumeration(icon.rawValue)

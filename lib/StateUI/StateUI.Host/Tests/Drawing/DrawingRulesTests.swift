@@ -8,8 +8,8 @@ import XCTest
 /// A fill, a box's corners and outline, and a shape's lines, as every host reads what the tree sends.
 @MainActor
 final class DrawingRulesTests: XCTestCase {
-    private let red = Color(red: 255, green: 0, blue: 0).propValue
-    private let blue = Color(red: 0, green: 0, blue: 255).propValue
+    private let red = Color(red: 255, green: 0, blue: 0).memberValue
+    private let blue = Color(red: 0, green: 0, blue: 255).memberValue
 
     /// A bare color is one color; a gradient's stops stand between 0 and 1, and it runs top to bottom where it
     /// gives no geometry; its first color is what a line of one color draws.
@@ -29,11 +29,11 @@ final class DrawingRulesTests: XCTestCase {
     /// One color of which nothing shows is clear - a clear bar; one that shows a breath of itself, a gradient
     /// and nothing at all are not.
     func testAColorNothingOfWhichShowsIsClear() {
-        XCTAssertTrue(HostBrush(Color.transparent.propValue).isClear)
-        XCTAssertFalse(HostBrush(Color(red: 0, green: 0, blue: 0, opacity: 5.0 / 255).propValue).isClear)
+        XCTAssertTrue(HostBrush(Color.transparent.memberValue).isClear)
+        XCTAssertFalse(HostBrush(Color(red: 0, green: 0, blue: 0, opacity: 5.0 / 255).memberValue).isClear)
         XCTAssertFalse(HostBrush(red).isClear)
         XCTAssertFalse(HostBrush(nil).isClear, "nothing said is the platform's own, not clear")
-        let fading = HostBrush(.values([.enumeration(2), .numbers([]), .number(0), Color.transparent.propValue,
+        let fading = HostBrush(.values([.enumeration(2), .numbers([]), .number(0), Color.transparent.memberValue,
                                         .number(1), blue]))
         XCTAssertFalse(fading.isClear)
     }
@@ -47,13 +47,13 @@ final class DrawingRulesTests: XCTestCase {
         XCTAssertTrue(HostMaterial(nil).isEmpty)
         XCTAssertTrue(HostMaterial(.nothing).isEmpty)
 
-        let thin = HostMaterial(Material.blur(.thin.tint(Color(red: 0, green: 0, blue: 255))).propValue.resolvingTheme())
+        let thin = HostMaterial(Material.blur(.thin.tint(Color(red: 0, green: 0, blue: 255))).memberValue.resolvingTheme())
         XCTAssertEqual(thin.blur, .thin)
         XCTAssertEqual(thin.paint, blue)
         XCTAssertNil(thin.glass)
-        XCTAssertEqual(thin.standIn, Blur.Thickness.thin.standIn.propValue.resolvingTheme())
+        XCTAssertEqual(thin.standIn, Blur.Thickness.thin.standIn.memberValue.resolvingTheme())
 
-        let clear = HostMaterial(Material.glass(.clear.isInteractive(true)).propValue.resolvingTheme())
+        let clear = HostMaterial(Material.glass(.clear.isInteractive(true)).memberValue.resolvingTheme())
         XCTAssertEqual(clear.glass, HostMaterial.Glass(isClear: true, isInteractive: true))
         XCTAssertEqual(clear.blur, .ultraThin, "clear glass stands in as the thinnest blur")
         XCTAssertNil(clear.paint)
@@ -64,12 +64,12 @@ final class DrawingRulesTests: XCTestCase {
     @MainActor
     func testGlassStandsInAsItsBlur() throws {
         let glass = Material.glass(.clear.tint(Color(red: 0, green: 0, blue: 255)))
-        let blur = HostMaterial(glass.propValue.resolvingTheme()).withoutGlass
+        let blur = HostMaterial(glass.memberValue.resolvingTheme()).withoutGlass
 
         XCTAssertNil(blur.glass)
         XCTAssertEqual(blur.blur, .ultraThin)
         XCTAssertEqual(blur.paint, blue)
-        XCTAssertEqual(blur, HostMaterial(glass.withoutGlass.propValue.resolvingTheme()))
+        XCTAssertEqual(blur, HostMaterial(glass.withoutGlass.memberValue.resolvingTheme()))
         XCTAssertEqual(HostMaterial(red).withoutGlass, HostMaterial(red))
     }
 
@@ -77,9 +77,9 @@ final class DrawingRulesTests: XCTestCase {
     /// opaque one covers it, and no paint leaves the stand-in alone.
     @MainActor
     func testThePaintLiesOverTheStandIn() throws {
-        let white = PropValue.color(red: 255, green: 255, blue: 255, alpha: 128)
-        let tinted = { (tint: PropValue) in
-            HostMaterial(.values([.enumeration(4), Blur.Thickness.thin.propValue, tint, white])).painted
+        let white = MemberValue.color(red: 255, green: 255, blue: 255, alpha: 128)
+        let tinted = { (tint: MemberValue) in
+            HostMaterial(.values([.enumeration(4), Blur.Thickness.thin.memberValue, tint, white])).painted
         }
         XCTAssertEqual(tinted(.nothing), white)
         XCTAssertEqual(tinted(red), red, "an opaque tint covers the stand-in")
@@ -93,11 +93,11 @@ final class DrawingRulesTests: XCTestCase {
     /// is read - the stand-in's, the material's own.
     @MainActor
     func testAPairIsTheHalfOfTheThemeInForce() throws {
-        guard case .themed(let light, let dark) = Blur.Thickness.thin.standIn.propValue else {
+        guard case .themed(let light, let dark) = Blur.Thickness.thin.standIn.memberValue else {
             return XCTFail("a blur's stand-in is a pair")
         }
-        XCTAssertEqual(HostMaterial(Material.blur(.thin).propValue).standIn, HostThemes.current == .dark ? dark : light)
-        let night = HostMaterial(Material(light: nil, dark: .blur(.thick)).propValue)
+        XCTAssertEqual(HostMaterial(Material.blur(.thin).memberValue).standIn, HostThemes.current == .dark ? dark : light)
+        let night = HostMaterial(Material(light: nil, dark: .blur(.thick)).memberValue)
         XCTAssertEqual(night.isEmpty, HostThemes.current != .dark, "a nil half is the platform's own")
     }
 
@@ -113,7 +113,7 @@ final class DrawingRulesTests: XCTestCase {
     /// offset in the order written - and a stop at an offset that is no number stands nowhere: every toolkit is
     /// handed them in order, and paints them alike.
     func testAGradientsStopsStandInTheOrderOfTheirOffsets() {
-        let green = Color(red: 0, green: 255, blue: 0).propValue
+        let green = Color(red: 0, green: 255, blue: 0).memberValue
         let brush = HostBrush(.values([
             .enumeration(2), .numbers([]), .number(1), blue, .number(0.5), green, .number(.nan), red, .number(0), red,
             .number(0.5), blue,
@@ -133,7 +133,7 @@ final class DrawingRulesTests: XCTestCase {
             [GradientStop(Color(red: 255, green: 0, blue: 0), 0), GradientStop(Color(red: 0, green: 0, blue: 255), 1)],
             center: Point(x: 0.25, y: 0.75), radius: 0.4)
 
-        let brush = HostBrush(authored.propValue)
+        let brush = HostBrush(authored.memberValue)
         XCTAssertEqual(brush, .radial(center: Point(x: 0.25, y: 0.75), radius: 0.4, stops: stops))
         XCTAssertEqual(brush.firstColor, red)
         XCTAssertEqual(
@@ -150,8 +150,8 @@ final class DrawingRulesTests: XCTestCase {
 
     /// A color crosses to a relay as one number, alpha highest; what is no color gives none.
     func testAColorIsOneARGBNumber() {
-        XCTAssertEqual(Color(red: 0x12, green: 0x34, blue: 0x56, opacity: 120.0 / 255).propValue.argb, 0x7812_3456)
-        XCTAssertNil(PropValue.number(1).argb)
+        XCTAssertEqual(Color(red: 0x12, green: 0x34, blue: 0x56, opacity: 120.0 / 255).memberValue.argb, 0x7812_3456)
+        XCTAssertNil(MemberValue.number(1).argb)
     }
 
     /// Corners stand clockwise from the top left, never below nothing, and each is round, no more than half the
@@ -258,10 +258,10 @@ final class DrawingRulesTests: XCTestCase {
     /// A gradient's band is as dark as its stops' luminance on the whole: purple to orange is dark, white to
     /// yellow light, whichever way the gradient runs.
     func testAGradientsBandIsAsDarkAsItsStops() {
-        func gradient(_ colors: [Color], radial: Bool = false) -> HostValue {
+        func gradient(_ colors: [Color], radial: Bool = false) -> MemberValue {
             let stops = colors.enumerated().map { GradientStop($0.element, Double($0.offset) / Double(colors.count - 1)) }
             return Material.gradient(radial ? .radialGradient(stops) : .linearGradient(stops, to: Point(x: 1, y: 0)))
-                .propValue
+                .memberValue
         }
         XCTAssertEqual(BandWords.light(on: gradient([.purple, .orange])), true)
         XCTAssertEqual(BandWords.light(on: gradient([.white, .yellow])), false)
@@ -272,9 +272,9 @@ final class DrawingRulesTests: XCTestCase {
     /// Words on a band take the color written for them, else white on a dark band and black on a light one; with
     /// no color written and no band, the host's own.
     func testWordsOnABandTakeTheColorWrittenElseTheBands() {
-        let navy = HostValue.color(red: 0, green: 0, blue: 128, alpha: 255)
-        let yellow = HostValue.color(red: 255, green: 230, blue: 0, alpha: 255)
-        let red = HostValue.color(red: 255, green: 0, blue: 0, alpha: 255)
+        let navy = MemberValue.color(red: 0, green: 0, blue: 128, alpha: 255)
+        let yellow = MemberValue.color(red: 255, green: 230, blue: 0, alpha: 255)
+        let red = MemberValue.color(red: 255, green: 0, blue: 0, alpha: 255)
         XCTAssertEqual(BandWords.color(on: navy, written: nil), .color(red: 255, green: 255, blue: 255, alpha: 255))
         XCTAssertEqual(BandWords.color(on: yellow, written: nil), .color(red: 0, green: 0, blue: 0, alpha: 255))
         XCTAssertEqual(BandWords.color(on: navy, written: red), red)

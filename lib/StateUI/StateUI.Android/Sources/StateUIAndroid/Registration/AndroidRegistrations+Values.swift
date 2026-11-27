@@ -25,7 +25,7 @@ extension AndroidRegistrations {
                     minimum: values.ends.minimum,
                     maximum: values.ends.maximum)
             }
-            slider.property(TintElementContract.tint) { view, tint in view.setTint(tint?.propValue) }
+            slider.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
             slider.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             slider.declares(RangeElementContract.valueChanged)
             slider.declares(PressElementContract.pressed)

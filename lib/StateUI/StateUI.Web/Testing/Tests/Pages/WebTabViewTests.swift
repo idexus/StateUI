@@ -53,7 +53,7 @@ final class WebTabViewTests: XCTestCase {
         let tabs = WebTabView()
         defer { tabs.release() }
 
-        tabs.showColors(background: Color.transparent.propValue, foreground: nil)
+        tabs.showColors(background: Color.transparent.memberValue, foreground: nil)
         XCTAssertEqual(WebPage.style(of: tabs.strip.node, "--stateui-bar-background"), "rgb(255 255 255 / 0)")
         XCTAssertEqual(WebPage.style(of: tabs.strip.node, "--stateui-bar-filter"), "none", "a clear bar blurs nothing")
 

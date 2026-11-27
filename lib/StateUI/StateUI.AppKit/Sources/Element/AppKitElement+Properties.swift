@@ -95,7 +95,7 @@ extension AppKitElement {
         }
     }
 
-    func applyProperties(changed: Set<Prop>) {
+    func applyProperties(changed: Set<PropertyKey>) {
         guard let view else { return }
 
         if !changed.subtracting(element.ownPlacementRun).isSubset(of: MountedElement.unmeasuredProperties) {
@@ -241,11 +241,11 @@ extension AppKitElement {
     }
 
     /// Resolves an image-valued property through the host's resource policy.
-    func image(_ property: Prop) -> NSImage? {
+    func image(_ property: PropertyKey) -> NSImage? {
         HostPicture(value(property)).flatMap { host?.image($0) }
     }
 
-    func enumeration(_ property: Prop) -> Int32? {
+    func enumeration(_ property: PropertyKey) -> Int32? {
         value(property)?.enumeration
     }
 
@@ -272,7 +272,7 @@ extension AppKitElement {
         lineBreak.lines(maximum: element.whole(.maximumLines)) ?? 0
     }
 
-    func color(_ property: Prop) -> NSColor? {
+    func color(_ property: PropertyKey) -> NSColor? {
         value(property).flatMap(nsColor)
     }
 
@@ -280,7 +280,7 @@ extension AppKitElement {
         host?.image(named: name)
     }
 
-    func transformComponents(_ property: Prop) -> [Double]? {
+    func transformComponents(_ property: PropertyKey) -> [Double]? {
         guard let components = value(property)?.values, components.count == 6 else {
             return nil
         }
@@ -291,7 +291,7 @@ extension AppKitElement {
 
     /// `property`'s insets as a native control is padded by them: left and right by the element's direction.
     /// Design: docs/design/host/layout.md#right-to-left
-    func nativeInsets(_ property: Prop) -> NSEdgeInsets {
+    func nativeInsets(_ property: PropertyKey) -> NSEdgeInsets {
         let sides = element.insets(property).sides(in: element.layoutDirection)
         return NSEdgeInsets(top: sides.top, left: sides.left, bottom: sides.bottom, right: sides.right)
     }
@@ -299,7 +299,7 @@ extension AppKitElement {
     /// A negative request is StateUI's explicit "measure me" sentinel. Keep
     /// it out of both Auto Layout and the frame-based layout algorithms so the
     /// native control's fitting size remains authoritative.
-    func requested(_ property: Prop) -> CGFloat? {
+    func requested(_ property: PropertyKey) -> CGFloat? {
         guard let value = number(property), value.isFinite, value >= 0 else { return nil }
         return CGFloat(value)
     }

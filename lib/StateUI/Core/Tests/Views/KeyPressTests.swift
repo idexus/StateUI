@@ -20,10 +20,10 @@ final class KeyPressTests: XCTestCase {
         let patch = renders.render(TextField("").onKeyPressed([.tab, .pageDown]) { heard.presses.append($0) }.node)
         let pressed = try XCTUnwrap(patch.events?["keyPressed"])
 
-        renders.fire(pressed, with: [Key.tab.propValue, KeyModifiers.shift.propValue])
-        renders.fire(pressed, with: [Key.tab.propValue, KeyModifiers().propValue])
-        renders.fire(pressed, with: [Key.pageDown.propValue, KeyModifiers().propValue])
-        renders.fire(pressed, with: [Key.home.propValue, KeyModifiers().propValue])
+        renders.fire(pressed, with: [Key.tab.memberValue, KeyModifiers.shift.memberValue])
+        renders.fire(pressed, with: [Key.tab.memberValue, KeyModifiers().memberValue])
+        renders.fire(pressed, with: [Key.pageDown.memberValue, KeyModifiers().memberValue])
+        renders.fire(pressed, with: [Key.home.memberValue, KeyModifiers().memberValue])
 
         XCTAssertEqual(heard.presses, [KeyPress(.tab, modifiers: .shift), KeyPress(.tab), KeyPress(.pageDown)])
     }
@@ -33,6 +33,6 @@ final class KeyPressTests: XCTestCase {
         XCTAssertEqual(Key(" "), .space)
         XCTAssertEqual(Key("\t"), .tab)
         XCTAssertNil(Key(" ").character)
-        XCTAssertEqual(Key(" ").propValue, Key.space.propValue)
+        XCTAssertEqual(Key(" ").memberValue, Key.space.memberValue)
     }
 }

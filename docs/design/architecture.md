@@ -239,7 +239,7 @@ values a host is handed, a value's conversions and wire codes (`rawValue`,
 `list(from:)`), what a kept value is handed to the store as, what a contract
 declares of its element (`nodeType`, `layer`, `tiers`, `members`),
 `application.call` and `HostEvents` - so the application's file names no
-`PropValue` and no existential but the key paths the language asks for. A
+`MemberValue` and no existential but the key paths the language asks for. A
 protocol a control and its style wear - a control's
 `…Properties`, a tier's `…Element` - stands there as a declaration and as each
 conformance to it, while its members, the modifiers, are the application's.

@@ -39,7 +39,7 @@ extension UIKitRegistrations {
                 (view as! any UIKitLabel).isEnabled = enabled ?? true
             }
             label.property(BackgroundElementContract.background) { view, background in
-                (view as! any UIKitLabel).setBackground(background?.propValue)
+                (view as! any UIKitLabel).setBackground(background?.memberValue)
             }
             label.property(TrackingElementContract.tracking) { view, spacing in
                 (view as! any UIKitLabel).setLook { $0.letterSpacing = spacing ?? 0 }

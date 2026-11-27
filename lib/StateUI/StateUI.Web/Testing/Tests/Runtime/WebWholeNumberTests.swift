@@ -11,7 +11,7 @@ final class WebWholeNumberTests: XCTestCase {
     @MainActor
     func testAWholeNumberCrossesWholeOnTheWeb() {
         _ = 1.carried
-        _ = Int.max.propValue
+        _ = Int.max.memberValue
 
         XCTAssertFalse(hasComplained("past 2^53"))
     }

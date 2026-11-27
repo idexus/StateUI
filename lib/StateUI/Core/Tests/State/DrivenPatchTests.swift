@@ -46,22 +46,22 @@ final class DrivenPatchTests: XCTestCase {
     }
 
     /// The registrations of the element at `path` below `page`.
-    private func ties(_ page: HostPatch, _ path: ElementID...) -> [Prop: HostStateAttachment] {
+    private func ties(_ page: HostPatch, _ path: ElementID...) -> [PropertyKey: HostStateAttachment] {
         page.at(path)?.driven?.attachments ?? [:]
     }
 
     /// Each of `properties` tied to one state, one way, on one channel, its lanes read as `laneKind`.
     private func tied(
-        _ properties: [Prop], to state: Int32, _ direction: AttachmentDirection, _ door: AttachmentDoor,
+        _ properties: [PropertyKey], to state: Int32, _ direction: AttachmentDirection, _ door: AttachmentDoor,
         _ laneKind: LaneKind?
-    ) -> [Prop: HostStateAttachment] {
+    ) -> [PropertyKey: HostStateAttachment] {
         Dictionary(uniqueKeysWithValues: properties.map {
             ($0, HostStateAttachment(state: state, direction: direction, door: door, laneKind: laneKind))
         })
     }
 
     /// The ties a state the card is in covers, as its patch says them.
-    private func covered(_ card: HostPatch) -> [Prop]? {
+    private func covered(_ card: HostPatch) -> [PropertyKey]? {
         switch card.driven {
         case .replace(_, let covered)?: covered
         case .cover(let covered)?: covered
@@ -502,7 +502,7 @@ final class DrivenPatchTests: XCTestCase {
         let text = State(wrappedValue: "a")
         let due = State(wrappedValue: CalendarDate(year: 2026, month: 8, day: 2))
         let alarm = State(wrappedValue: ClockTime(hour: 9, minute: 30))
-        let changed: [(Node, Prop, String)] = [
+        let changed: [(Node, PropertyKey, String)] = [
             (Slider(number.projectedValue).node, RangeElementContract.value.token, "Slider"),
             (Stepper(number.projectedValue).node, RangeElementContract.value.token, "Stepper"),
             (Switch(flag.projectedValue).node, ToggleElementContract.isOn.token, "Switch"),
@@ -513,7 +513,7 @@ final class DrivenPatchTests: XCTestCase {
             (DatePicker(due.projectedValue).node, DatePickerContract.date.token, "DatePicker"),
             (TimePicker(alarm.projectedValue).node, TimePickerContract.time.token, "TimePicker"),
         ]
-        let shown: [(Node, Prop, String)] = [
+        let shown: [(Node, PropertyKey, String)] = [
             (ProgressBar(number.projectedValue).node, ProgressBarContract.progress.token, "ProgressBar"),
             (Spinner(flag.projectedValue).node, SpinnerContract.isAnimating.token, "Spinner"),
         ]
@@ -552,7 +552,7 @@ final class DrivenPatchTests: XCTestCase {
         let look = State(wrappedValue: ToolbarStyle.plain)
         let edge = State(wrappedValue: ScrollEdge.hard)
         let split = SplitView { Text("x") } detail: { Text("y") }
-        let driven: [(Node, Prop, String)] = [
+        let driven: [(Node, PropertyKey, String)] = [
             (Map().kind(State(wrappedValue: MapKind.satellite).projectedValue).node, MapContract.kind.token, "type"),
             (Map().isScrollEnabled(flag.projectedValue).node, MapContract.isScrollEnabled.token, "isScrollEnabled"),
             (Map().isZoomEnabled(flag.projectedValue).node, MapContract.isZoomEnabled.token, "isZoomEnabled"),

@@ -139,12 +139,12 @@ public struct LocaleTag: Hashable, Sendable, ExpressibleByStringLiteral, CustomS
 
 extension LocaleTag {
     /// The tag, as a name from an open vocabulary.
-    public var propValue: PropValue { .name(identifier) }
+    public var memberValue: MemberValue { .name(identifier) }
 
     /// The tag back - nil for any other kind.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .name(let text) = propValue else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .name(let text) = memberValue else { return nil }
 
         self.init(text)
     }

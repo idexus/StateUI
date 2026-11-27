@@ -85,10 +85,10 @@ extension WebRegistrations {
             scroll.applies(scrollerBoxMembers) { view, values in
                 // A scroller cuts what it shows by its own overflow, always: its box writes no cut.
                 view.setBox(
-                    background: values[BackgroundElementContract.background]?.propValue,
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    background: values[BackgroundElementContract.background]?.memberValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     lineWidth: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue,
+                    shape: values[BorderElementContract.shape]?.memberValue,
                     clips: false)
             }
             scroll.declares(ScrollViewContract.scrollStopped)
@@ -103,10 +103,10 @@ extension WebRegistrations {
 
     private static func applyBox<Realized: ElementContract>(_ view: WebLayoutView, _ values: ElementValues<Realized>) {
         view.setBox(
-            background: values[BackgroundElementContract.background]?.propValue,
-            stroke: values[BorderElementContract.stroke]?.propValue,
+            background: values[BackgroundElementContract.background]?.memberValue,
+            stroke: values[BorderElementContract.stroke]?.memberValue,
             lineWidth: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue,
+            shape: values[BorderElementContract.shape]?.memberValue,
             clips: values[LayoutContract.clipsContent] ?? false)
     }
 

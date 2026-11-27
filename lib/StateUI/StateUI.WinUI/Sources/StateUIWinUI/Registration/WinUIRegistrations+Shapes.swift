@@ -66,11 +66,11 @@ extension WinUIRegistrations {
 
     private static func paint<Realized: ElementContract>(_ view: WinUIPathView, _ values: ElementValues<Realized>) {
         view.paint(
-            fill: WinUIBrush(HostMaterial(values[FilledShapeContract.fill]?.propValue).painted),
-            stroke: WinUIBrush(values[ShapeContract.stroke]?.propValue),
+            fill: WinUIBrush(HostMaterial(values[FilledShapeContract.fill]?.memberValue).painted),
+            stroke: WinUIBrush(values[ShapeContract.stroke]?.memberValue),
             width: values[ShapeContract.lineWidth] ?? 1,
             outline: BoxArithmetic.outlineWidth(
-                stroke: values[ShapeContract.stroke]?.propValue, width: values[ShapeContract.lineWidth]),
+                stroke: values[ShapeContract.stroke]?.memberValue, width: values[ShapeContract.lineWidth]),
             dashes: values[ShapeContract.dash] ?? [],
             dashOffset: values[ShapeContract.dashPhase] ?? 0,
             cap: values[ShapeContract.lineCap] ?? .flat,
@@ -87,6 +87,6 @@ extension WinUIRegistrations {
 
     /// The shape's transform, as the six numbers of its matrix; nil for none.
     private static func moved<Realized: ElementContract>(_ values: ElementValues<Realized>) -> [Double]? {
-        values[ShapeContract.geometryTransform]?.propValue.values?.compactMap(\.number)
+        values[ShapeContract.geometryTransform]?.memberValue.values?.compactMap(\.number)
     }
 }

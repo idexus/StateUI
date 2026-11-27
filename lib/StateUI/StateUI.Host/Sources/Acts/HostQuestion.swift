@@ -83,8 +83,8 @@
         if kind == .chooseAction {
             message = nil
             accept = own.accept
-            let offered = arguments.count > 1 ? [String](propValue: arguments[1]) ?? [] : []
-            let dangerous = arguments.count > 2 ? Int(propValue: arguments[2]) : nil
+            let offered = arguments.count > 1 ? [String](memberValue: arguments[1]) ?? [] : []
+            let dangerous = arguments.count > 2 ? Int(memberValue: arguments[2]) : nil
             choices = offered
             destructive = dangerous.flatMap { offered.indices.contains($0) ? $0 : nil }
             cancel = text(3) ?? own.cancel
@@ -97,8 +97,8 @@
         }
         placeholder = kind == .prompt ? text(4) : nil
         maximumLength = kind == .prompt && arguments.count > 5
-            ? Int(propValue: arguments[5]).flatMap { $0 > 0 && $0 <= Int(Int32.max) ? $0 : nil } : nil
-        purpose = kind == .prompt && arguments.count > 6 ? InputPurpose(propValue: arguments[6]) ?? .automatic : .automatic
+            ? Int(memberValue: arguments[5]).flatMap { $0 > 0 && $0 <= Int(Int32.max) ? $0 : nil } : nil
+        purpose = kind == .prompt && arguments.count > 6 ? InputPurpose(memberValue: arguments[6]) ?? .automatic : .automatic
         words = kind == .prompt ? text(7) ?? "" : ""
     }
 
@@ -154,14 +154,14 @@
 
     /// The act's answer: a confirmation's yes or no; a choice's place - of an action it offers - or a prompt's words,
     /// cut to its bound, where the user accepted, nothing where not; an alert's nothing.
-    public func answer(_ given: Given) -> [HostValue] {
+    public func answer(_ given: Given) -> [MemberValue] {
         switch kind {
         case .alert: []
         case .confirm: [.bool(given.accepted)]
         case .chooseAction:
-            [(given.accepted ? given.chosen.flatMap { choices.indices.contains($0) ? $0 : nil } : nil).propValue]
+            [(given.accepted ? given.chosen.flatMap { choices.indices.contains($0) ? $0 : nil } : nil).memberValue]
         case .prompt:
-            [(given.accepted ? given.words.map { InputWords.cut($0, toBound: maximumLength) ?? $0 } : nil).propValue]
+            [(given.accepted ? given.words.map { InputWords.cut($0, toBound: maximumLength) ?? $0 } : nil).memberValue]
         }
     }
 }

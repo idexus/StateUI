@@ -17,19 +17,19 @@ public struct ElementProgram<Owner: Contract, Definition>: ContractMember {
     let layer: ElementLayer
 
     /// The key it is kept under on an element, made once: its owner's name, a dot, and its own.
-    let key: KeyName
+    let key: InternedName
 
     /// A program declared in `Owner`, run by `layer`.
     init(_ name: String, layer: ElementLayer) {
         self.name = name
         self.layer = layer
-        key = KeyName("\(Owner.name).\(name)")
-        ContractNames.claim(Owner.self, named: KeyName(Owner.name))
+        key = InternedName("\(Owner.name).\(name)")
+        ContractNames.claim(Owner.self, named: InternedName(Owner.name))
     }
 }
 
 extension ElementProgram: KeyedMember {
-    var memberKey: KeyName { key }
+    var memberKey: InternedName { key }
 }
 
 extension ElementProgram: DeclaredMember {

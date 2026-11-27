@@ -43,16 +43,16 @@
     var presentsView: Bool { get }
 
     /// The value `property` stands at natively before a change animates it; nil where the tree's stands.
-    func standingValue(_ property: Prop) -> HostValue?
+    func standingValue(_ property: PropertyKey) -> MemberValue?
 
     /// Whether the toolkit animates `property` on this element.
-    func animates(_ property: Prop) -> Bool
+    func animates(_ property: PropertyKey) -> Bool
 
     /// The patch is in: presents the `changed` properties and arranges; `wasDescribed` is false the first time.
-    func applied(changed: Set<Prop>, wasDescribed: Bool)
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool)
 
     /// Presents one frame's `changed` properties; what that asks of the elements around it is the host layer's.
-    func presentFrame(_ changed: Set<Prop>)
+    func presentFrame(_ changed: Set<PropertyKey>)
 
     /// Places the element's children again.
     func arrangeChildren()
@@ -145,7 +145,7 @@
     var tellPhase: (Int32) -> Void = { _ in }
 
     /// Where what an element tells as a message changes it goes: the runtime's handlers, held while it applies.
-    var raise: (_ handler: Int32, _ payload: [HostValue]) -> Void = { _, _ in }
+    var raise: (_ handler: Int32, _ payload: [MemberValue]) -> Void = { _, _ in }
 
     /// Who hears that the element of a mount left: the runtime's frame readers, which follow it no more, and a split's
     /// sidebar slide, which stops where it stands.
@@ -484,7 +484,7 @@
     /// deepest first, every write in it the program's.
     /// Design: docs/design/host/patches.md#program-write
     @discardableResult
-    public func present(states: [Int32: CarriedForm], properties: [UInt64: Set<Prop>]) -> FrameImpact {
+    public func present(states: [Int32: CarriedForm], properties: [UInt64: Set<PropertyKey>]) -> FrameImpact {
         var properties = properties
         // A shared presentation's run draws every view drawn from it: its move, scale, opacity and corner.
         for mount in properties.keys.sorted() {
@@ -582,9 +582,9 @@
     @discardableResult
     public func receiveProperty(
         mount: UInt64,
-        property: Prop,
-        standing: HostValue?,
-        target: HostValue?,
+        property: PropertyKey,
+        standing: MemberValue?,
+        target: MemberValue?,
         law: MotionLaw?,
         landed: (() -> Void)? = nil,
         velocity: [Double] = []
@@ -603,12 +603,12 @@
     }
 
     /// Where a running animation of `property` on the element `mount` stands now, and how fast; nil where none runs.
-    func standingProperty(mount: UInt64, property: Prop) -> (value: HostValue, velocity: [Double])? {
+    func standingProperty(mount: UInt64, property: PropertyKey) -> (value: MemberValue, velocity: [Double])? {
         describedMotion.standing(of: DescribedKey(mount: mount, property: property), now: time)
     }
 
     /// The value a running animation draws for `property` on the element `mount`.
-    public func presentedPropertyValue(mount: UInt64, property: Prop) -> HostValue? {
+    public func presentedPropertyValue(mount: UInt64, property: PropertyKey) -> MemberValue? {
         describedMotion.presentedValue(for: DescribedKey(mount: mount, property: property))
     }
 

@@ -121,7 +121,7 @@ final class WindowPresentationTests: XCTestCase {
         runtime.tree.apply(window, complete: true)
         let presentation = WindowPresentation()
         let root = try XCTUnwrap(runtime.tree.root)
-        func change(_ properties: [Prop: HostValue], clearing cleared: [Prop] = []) -> WindowFrame? {
+        func change(_ properties: [PropertyKey: MemberValue], clearing cleared: [PropertyKey] = []) -> WindowFrame? {
             var patch = HostPatch(id: .named("window"), type: .window)
             patch.properties = properties
             patch.clearedProperties = cleared

@@ -24,7 +24,7 @@ extension MountedElement {
     /// This page's actions for the bar at `edge`.
     private func actions(on edge: ToolbarEdge) -> ChromeActions {
         let onEdge = { (declared: [ChromeActions.Declared]) in
-            declared.filter { ($0.element.value(.barEdge).flatMap(ToolbarEdge.init(propValue:)) ?? .top) == edge }
+            declared.filter { ($0.element.value(.barEdge).flatMap(ToolbarEdge.init(memberValue:)) ?? .top) == edge }
         }
         guard let (split, part) = splitBarPart else {
             return ChromeActions(
@@ -97,7 +97,7 @@ extension MountedElement {
 
     /// How what scrolls under this page's bottom bar shows at its edge, as the bar declared innermost says.
     public var chromeBottomBarEdge: ScrollEdge {
-        declared(.bottomBar).last?.element.value(.scrollEdge).flatMap(ScrollEdge.init(propValue:)) ?? .automatic
+        declared(.bottomBar).last?.element.value(.scrollEdge).flatMap(ScrollEdge.init(memberValue:)) ?? .automatic
     }
 
     /// The menus this page's window shows on its menu bar while the page is shown, composed from its path.
@@ -113,14 +113,14 @@ extension MountedElement {
     /// The colors this element's bar is painted in - its material as a host that blurs nothing paints it - and what
     /// stands on it in: each the nearest declared on its path, itself included.
     /// Design: docs/design/host/pages.md#the-bar-a-path-declares
-    public var barColors: (background: HostValue?, foreground: HostValue?) {
+    public var barColors: (background: MemberValue?, foreground: MemberValue?) {
         (barMaterial.painted, barValue(.barForegroundColor))
     }
 
     /// The bar's colors where a movement carrying them lands - what a host painting its bar only at rest shows, never
     /// a color on its way.
     /// Design: docs/design/platforms/gtk/motion.md#what-moves
-    public var restingBarColors: (background: HostValue?, foreground: HostValue?) {
+    public var restingBarColors: (background: MemberValue?, foreground: MemberValue?) {
         (HostMaterial(barValue(.barBackground, atRest: true)).painted, barValue(.barForegroundColor, atRest: true))
     }
 
@@ -138,7 +138,7 @@ extension MountedElement {
     /// How what scrolls under this element's bar shows at its edge, found as its bar's colors; `.automatic` where
     /// none is declared.
     public var barScrollEdge: ScrollEdge {
-        barValue(.barScrollEdge).flatMap(ScrollEdge.init(propValue:)) ?? .automatic
+        barValue(.barScrollEdge).flatMap(ScrollEdge.init(memberValue:)) ?? .automatic
     }
 
     /// The room between this element's bar's groups, found as its bar's colors; nil for the host's own.
@@ -168,7 +168,7 @@ extension MountedElement {
 
     /// `member` of the bar: this element's own where it declares one, else the nearest arrangement's whose bar it
     /// wears - around it, and a sidebar's own split view; where a movement carrying it lands, `atRest`.
-    public func barValue(_ member: Prop, atRest: Bool = false) -> HostValue? {
+    public func barValue(_ member: PropertyKey, atRest: Bool = false) -> MemberValue? {
         ([self] + barArrangements.reversed()).lazy.compactMap { element in
             (atRest ? element.destination(member) : nil) ?? element.value(member)
         }.first

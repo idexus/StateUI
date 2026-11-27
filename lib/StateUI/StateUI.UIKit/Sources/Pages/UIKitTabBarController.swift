@@ -104,7 +104,7 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
     }
 
     /// The tab bar's material and colors: its own where the tree says none.
-    func showColors(material: HostMaterial, foreground: HostValue?) {
+    func showColors(material: HostMaterial, foreground: MemberValue?) {
         let background = material.painted
         guard background != nil || foreground != nil else {
             (tabBar.standardAppearance, tabBar.scrollEdgeAppearance) = (UITabBarAppearance(), nil)

@@ -15,7 +15,7 @@ extension MountedElement {
 
     /// The language this element says itself; nil where it holds the one above it.
     public var ownLanguage: LocaleTag? {
-        value(LanguageElementContract.language.token).flatMap(LocaleTag.init(propValue:))
+        value(LanguageElementContract.language.token).flatMap(LocaleTag.init(memberValue:))
     }
 
     /// The language a host whose toolkit hands a view's language to the views in it writes on this element's view:

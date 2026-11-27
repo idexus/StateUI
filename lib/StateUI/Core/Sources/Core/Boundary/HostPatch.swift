@@ -37,7 +37,7 @@
 
     /// Only the properties that changed. All of them when `replace` is set, the
     /// element is new, or on a resync.
-    public var properties: [Prop: HostValue] = [:]
+    public var properties: [PropertyKey: MemberValue] = [:]
 
     /// The properties this element described last render and does not
     /// describe now, in name order.
@@ -47,7 +47,7 @@
     /// away has nothing arriving to overwrite it, and the only honest answer
     /// left is to build the control again. In a complete message the host
     /// clears as well every property it holds that `properties` does not name.
-    public var clearedProperties: [Prop] = []
+    public var clearedProperties: [PropertyKey] = []
 
     /// The properties among `properties` the host is to move to rather than
     /// assign, and how.
@@ -55,7 +55,7 @@
     /// A moved property is ordinary in every other respect: its target is in
     /// `properties`, the differ compares it normally, and a host that ignores
     /// this field simply snaps to that target.
-    public var describedMotions: [Prop: HostDescribedMotion] = [:]
+    public var describedMotions: [PropertyKey: HostDescribedMotion] = [:]
 
     /// The properties driven to a state, sent whole whenever the set changed.
     ///
@@ -145,11 +145,11 @@ extension HostChildrenUpdate: RandomAccessCollection {
 @_spi(Host) public indirect enum HostDrivenUpdate: Sendable {
     /// Replaces the complete attachment map, and which of them a state the control is in covers, in name order; an
     /// empty map removes every attachment.
-    case replace([Prop: HostStateAttachment], covered: [Prop] = [])
+    case replace([PropertyKey: HostStateAttachment], covered: [PropertyKey] = [])
 
     /// The attachments stand; a state the control is in covers these, in name order, and none of the others. While
     /// covered, the host shows the value in `properties` in place of the state's, and the state's channel goes on.
-    case cover([Prop])
+    case cover([PropertyKey])
 
     /// This update followed by `later`, as one message.
     static func merging(_ earlier: Self?, with later: Self?) -> Self? {
@@ -168,5 +168,5 @@ extension HostChildrenUpdate: RandomAccessCollection {
 /// How a sparse patch changes native event handlers.
 @_spi(Host) public enum HostEventUpdate: Sendable {
     /// Replaces the complete event map; an empty map removes every handler.
-    case replace([Event: Int32])
+    case replace([EventKey: Int32])
 }

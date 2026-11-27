@@ -101,7 +101,7 @@ final class UIKitActToolkit: ActToolkit {
 
     /// UIKit's tint for `accent`; nil for the system's.
     static func tint(_ accent: Color?) -> UIColor? {
-        accent.flatMap { UIColor(stateUI: $0.propValue) }
+        accent.flatMap { UIColor(stateUI: $0.memberValue) }
     }
 
     /// UIKit's style for `theme`.
@@ -164,7 +164,7 @@ final class UIKitActToolkit: ActToolkit {
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(propValue:)) ?? .nearest)
+                anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
             core.reply(call, [])
             return true
         }
@@ -173,7 +173,7 @@ final class UIKitActToolkit: ActToolkit {
                 core.fail(call, "moveToRegion is an act of a Map", log: { UIKitRenderer.log.error($0) })
                 return true
             }
-            guard let region = call.arguments.value(1).flatMap(MapRegion.init(propValue:)) else {
+            guard let region = call.arguments.value(1).flatMap(MapRegion.init(memberValue:)) else {
                 core.fail(call, "moveToRegion was given no region", log: { UIKitRenderer.log.error($0) })
                 return true
             }

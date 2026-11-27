@@ -56,7 +56,7 @@
 
     /// The outline the tree's `value` asks for: a rectangle where it asks none, a rounded one's radius never below
     /// nothing.
-    public static func outline(_ value: HostValue?) -> ContainerShape {
+    public static func outline(_ value: MemberValue?) -> ContainerShape {
         guard let parts = value?.values, let kind = parts.first?.enumeration else { return .rectangle }
         switch kind {
         case 1: return .roundedRectangle(max(0, parts.count > 1 ? parts[1].number ?? 0 : 0))
@@ -68,7 +68,7 @@
 
     /// How wide an outline is drawn: none without a color to draw it in, else as the tree says - one where it says
     /// nothing - never below nothing.
-    public static func outlineWidth(stroke: HostValue?, width: Double?) -> Double {
+    public static func outlineWidth(stroke: MemberValue?, width: Double?) -> Double {
         guard stroke != nil else { return 0 }
         let width = width ?? 1
         return width.isFinite ? max(0, width) : 0

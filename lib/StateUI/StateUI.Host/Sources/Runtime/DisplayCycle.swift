@@ -12,7 +12,7 @@
     func commitUserReports(now: Double)
 
     /// Presents one frame's batch in one walk: bound states' values and moved properties.
-    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<Prop>])
+    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<PropertyKey>])
 
     /// Renders when the core has changed since the last render.
     func renderIfNeeded()
@@ -87,7 +87,7 @@ extension FramePresenter {
     /// The output of the drains contributing to one presentation, detached before the tree calls into native layout.
     private struct Presentation {
         var states: [Int32: CarriedForm] = [:]
-        var properties: [UInt64: Set<Prop>] = [:]
+        var properties: [UInt64: Set<PropertyKey>] = [:]
         var stirred: [UInt64] = []
         var finished: [HostFinishedMotion] = []
         var actions: [() -> Void] = []

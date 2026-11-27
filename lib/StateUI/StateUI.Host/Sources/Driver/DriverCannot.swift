@@ -18,7 +18,7 @@
     }
 
     /// `property` of `element`, which the driver cannot read.
-    @MainActor public init(reading property: Prop, of element: MountedElement) {
+    @MainActor public init(reading property: PropertyKey, of element: MountedElement) {
         ability = "read \(property.memberName) of \(element.type.name)"
     }
 

@@ -65,8 +65,8 @@ final class AppKitShapeRegistrationTests: XCTestCase {
         defer { renderer.finish() }
 
         var capsule = HostPatch(id: .named("capsule"), type: .capsule)
-        capsule.properties[.fill] = Material.blur(.thin).propValue
-        capsule.properties[ShapeContract.stroke.token] = Brush.solidColor(Color(hex: 0xFFFFFF)).propValue
+        capsule.properties[.fill] = Material.blur(.thin).memberValue
+        capsule.properties[ShapeContract.stroke.token] = Brush.solidColor(Color(hex: 0xFFFFFF)).memberValue
         capsule.properties[VisualElementContract.width.token] = .number(80)
         capsule.properties[VisualElementContract.height.token] = .number(30)
         renderer.applyForTesting(tree(capsule))
@@ -79,7 +79,7 @@ final class AppKitShapeRegistrationTests: XCTestCase {
         let cut = try XCTUnwrap(surface.layer?.mask as? CAShapeLayer, "cut to the figure")
         XCTAssertFalse(try XCTUnwrap(cut.path).boundingBox.isEmpty)
 
-        capsule.properties[.fill] = Material.color(Color(hex: 0xFF0000)).propValue
+        capsule.properties[.fill] = Material.color(Color(hex: 0xFF0000)).memberValue
         renderer.applyForTesting(tree(capsule))
         XCTAssertNil(native.surface, "a paint stands no surface")
         XCTAssertTrue(native.subviews.isEmpty, "and no outline over one")
@@ -91,8 +91,8 @@ final class AppKitShapeRegistrationTests: XCTestCase {
         defer { renderer.finish() }
 
         var ellipse = HostPatch(id: .named("ellipse"), type: .ellipse)
-        ellipse.properties[.fill] = Material.color(Color(red: 51, green: 102, blue: 153)).propValue
-        ellipse.properties[ShapeContract.stroke.token] = Brush.solidColor(Color(hex: 0x000000)).propValue
+        ellipse.properties[.fill] = Material.color(Color(red: 51, green: 102, blue: 153)).memberValue
+        ellipse.properties[ShapeContract.stroke.token] = Brush.solidColor(Color(hex: 0x000000)).memberValue
         ellipse.properties[ShapeContract.lineWidth.token] = .number(3)
         ellipse.properties[.dash] = .numbers([2, 1])
         renderer.applyForTesting(tree(ellipse))

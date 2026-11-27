@@ -19,7 +19,7 @@ extension WinUIElement {
     }
 
     /// Keeps an arrangement's own parts with the tree: a tabbed view's row, a split view's sidebar.
-    func arrangePages(changed: Set<Prop>) {
+    func arrangePages(changed: Set<PropertyKey>) {
         switch type {
         case .tabView:
             guard let tabs = view as? WinUITabView else { return }

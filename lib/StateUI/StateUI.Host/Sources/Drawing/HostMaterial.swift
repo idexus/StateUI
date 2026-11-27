@@ -19,7 +19,7 @@
     }
 
     /// What paints the surface: its color or gradient, or the tint over its blur or glass; nil for none.
-    public let paint: HostValue?
+    public let paint: MemberValue?
 
     /// The blur behind the surface - a blur's own, or the one a host with no glass draws for it; nil for none.
     public let blur: Blur.Thickness?
@@ -28,10 +28,10 @@
     public let glass: Glass?
 
     /// The color a host that blurs nothing draws for the blur; nil where there is no blur.
-    public let standIn: HostValue?
+    public let standIn: MemberValue?
 
     /// The material the tree's `value` describes - nothing at all for no value.
-    @MainActor public init(_ value: HostValue?) {
+    @MainActor public init(_ value: MemberValue?) {
         let value = value.map(Self.wearing) ?? .nothing
         guard let parts = value.values, let kind = parts.first?.enumeration, kind >= 4 else {
             paint = value == .nothing ? nil : value
@@ -39,10 +39,10 @@
             return
         }
         let tint = parts.count > 2 && parts[2] != .nothing ? parts[2] : nil
-        if kind == 4, parts.count == 4, let thickness = Blur.Thickness(propValue: parts[1]) {
+        if kind == 4, parts.count == 4, let thickness = Blur.Thickness(memberValue: parts[1]) {
             (paint, blur, glass, standIn) = (tint, thickness, nil, parts[3])
         } else if kind == 5, parts.count == 6, let clarity = parts[1].enumeration,
-                  let thickness = Blur.Thickness(propValue: parts[4]) {
+                  let thickness = Blur.Thickness(memberValue: parts[4]) {
             let glass = Glass(isClear: clarity == 1, isInteractive: parts[3].bool == true)
             (paint, blur, self.glass, standIn) = (tint, thickness, glass, parts[5])
         } else {
@@ -56,7 +56,7 @@
         HostMaterial(paint: paint, blur: blur, glass: nil, standIn: standIn)
     }
 
-    private init(paint: HostValue?, blur: Blur.Thickness?, glass: Glass?, standIn: HostValue?) {
+    private init(paint: MemberValue?, blur: Blur.Thickness?, glass: Glass?, standIn: MemberValue?) {
         (self.paint, self.blur, self.glass, self.standIn) = (paint, blur, glass, standIn)
     }
 
@@ -67,7 +67,7 @@
 
     /// What a host that blurs nothing paints: the paint laid over the stand-in - a color, or each of a gradient's
     /// colors - the stand-in alone where nothing paints it, the paint alone where there is no blur; nil for none.
-    public var painted: HostValue? {
+    public var painted: MemberValue? {
         guard let standIn else { return paint }
         guard let paint else { return standIn }
         if paint.color != nil { return Self.over(paint, standIn) }
@@ -77,7 +77,7 @@
 
     /// `top` laid over `bottom`, as a color with an alpha lies over another: what shows through it is tinted by
     /// it in its share.
-    static func over(_ top: HostValue, _ bottom: HostValue) -> HostValue {
+    static func over(_ top: MemberValue, _ bottom: MemberValue) -> MemberValue {
         guard case .color(let r, let g, let b, let a) = top, case .color(let br, let bg, let bb, let ba) = bottom
         else { return top }
         let alpha = ColorComponent.fraction(a), under = ColorComponent.fraction(ba) * (1 - alpha)
@@ -90,7 +90,7 @@
     }
 
     /// `value` with every pair in it taken as the half the theme in force wears.
-    @MainActor static func wearing(_ value: HostValue) -> HostValue {
+    @MainActor static func wearing(_ value: MemberValue) -> MemberValue {
         switch value {
         case .themed(let light, let dark): wearing(HostThemes.current == .dark ? dark : light)
         case .values(let parts): .values(parts.map(wearing))

@@ -9,22 +9,22 @@
 @_spi(Host) public enum KeptWord {
     /// The key's name and the words its new value is kept as, from the act `persistValue`'s arguments - the name,
     /// then the value; nil where they keep nothing.
-    public static func kept(_ arguments: [HostValue]) -> (name: String, word: String)? {
+    public static func kept(_ arguments: [MemberValue]) -> (name: String, word: String)? {
         guard arguments.count >= 2, let name = arguments[0].name, let word = word(of: arguments[1]) else { return nil }
         return (name, word)
     }
 
     /// The value `word` holds, read as `kind`; nil where it reads as none.
-    public static func restored(_ word: String, as kind: PersistentKind) -> HostValue? {
+    public static func restored(_ word: String, as kind: PersistentKind) -> MemberValue? {
         switch kind {
         case .bool: word == "true" ? .bool(true) : word == "false" ? .bool(false) : nil
-        case .integer, .number: Double(word).map(HostValue.number)
+        case .integer, .number: Double(word).map(MemberValue.number)
         case .string: .string(word)
         }
     }
 
     /// A value as the words of its own kind; nil for a value no key keeps.
-    static func word(of value: HostValue) -> String? {
+    static func word(of value: MemberValue) -> String? {
         if let bool = value.bool { return bool ? "true" : "false" }
         if let number = value.number {
             // A whole number is written whole, so a key of either kind reads it back.

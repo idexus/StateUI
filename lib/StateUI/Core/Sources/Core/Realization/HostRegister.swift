@@ -181,7 +181,7 @@
     /// The records of what a runtime realizes of the elements backends register - `contracts` - each on the element
     /// itself: every member their registrations take or raise, and every act of their contracts among `performed`.
     public static func records(
-        ofBackends contracts: [any ElementContract.Type], in realization: HostRealization, performed: Set<Act>
+        ofBackends contracts: [any ElementContract.Type], in realization: HostRealization, performed: Set<ActKey>
     ) -> [HostRecord] {
         let elements = Set(contracts.map { $0.nodeType })
         let realized = realization.members.filter { elements.contains($0.element) }

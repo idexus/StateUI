@@ -6,7 +6,7 @@
 @_spi(Host) extension CarriedForm {
     /// The value a state takes from what a control reported: words as text, a flag, a number, numbers, a choice
     /// or a color's channels as fractions of full as lanes; nil for what no state carries.
-    public init?(carrying value: HostValue) {
+    public init?(carrying value: MemberValue) {
         switch value {
         case .string(let text): self = .string(text)
         case .name(let name): self = .string(name)
@@ -25,12 +25,12 @@
 /// Design: docs/design/host/runtime.md#a-users-change
 extension MountedElement {
     /// What the user's hand begins on a control: a click and a press - never its release, which ends what began.
-    static let handBeginnings: Set<Event> = [.clicked, .pressed]
+    static let handBeginnings: Set<EventKey> = [.clicked, .pressed]
 
     /// An event the control raised, with what it carries, to the handler the tree listens with; a link chosen opens
     /// its address as a launched one opens; a field submitted whose return says Next hands the keyboard on
     /// (`NextField`).
-    public func send(_ event: Event, _ values: [HostValue], in runtime: HostRuntime) {
+    public func send(_ event: EventKey, _ values: [MemberValue], in runtime: HostRuntime) {
         // What a view that left tells late has no effect: no handler, no link opened, no focus moved.
         // Design: docs/design/host/tree.md#leaving
         guard lifecycle == .active else { return }
@@ -59,7 +59,7 @@ extension MountedElement {
 
     /// A value the user changed: onto the state carrying it, then the event with it. What the program writes reports
     /// nothing.
-    public func reportUserChange(_ property: Prop, _ event: Event, _ value: HostValue, in runtime: HostRuntime) {
+    public func reportUserChange(_ property: PropertyKey, _ event: EventKey, _ value: MemberValue, in runtime: HostRuntime) {
         guard !ProgramWrite.isWriting else { return }
         carry(property, value, then: event, [value], in: runtime)
     }
@@ -86,7 +86,7 @@ extension MountedElement {
     /// works out what a reading wrote - a render, an engine following it.
     /// Design: docs/design/host/runtime.md#what-a-view-shows-read
     func carry(
-        _ property: Prop, _ value: HostValue, then event: Event, _ payload: [HostValue], in runtime: HostRuntime
+        _ property: PropertyKey, _ value: MemberValue, then event: EventKey, _ payload: [MemberValue], in runtime: HostRuntime
     ) {
         guard lifecycle == .active else { return }
         var reported = false

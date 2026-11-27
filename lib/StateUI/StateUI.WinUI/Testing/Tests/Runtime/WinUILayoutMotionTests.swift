@@ -136,7 +136,7 @@ final class WinUILayoutMotionTests: XCTestCase {
                         .text: .string(name), VisualElementContract.width.token: .number(100),
                         VisualElementContract.height.token: .number(40),
                     ]
-                    if name == "b" { row.properties[.transition] = leaving.propValue }
+                    if name == "b" { row.properties[.transition] = leaving.memberValue }
                     row.motion = law
                     return row
                 })

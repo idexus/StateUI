@@ -155,7 +155,7 @@
         _ property: ElementProperty<Owner, Value>, on element: MountedElement
     ) throws -> Value? {
         note("read \(property.name) of \(element.type.name)", element: element.type.name, member: property.name)
-        return try driven { try driver.held(property.token, on: element).flatMap { Value(propValue: $0) } }
+        return try driven { try driver.held(property.token, on: element).flatMap { Value(memberValue: $0) } }
     }
 
     /// What `element`'s words are for, as its platform fills them in - a name it keeps, a new password, a code it
@@ -165,7 +165,7 @@
         if driver.platformHasNone[ability] != nil { throw DriverCannot(ability) }
         note(ability, element: element.type.name, member: TextInputContract.inputPurpose.name)
         return try driven {
-            try driver.held(TextInputContract.inputPurpose.token, on: element).flatMap { InputPurpose(propValue: $0) }
+            try driver.held(TextInputContract.inputPurpose.token, on: element).flatMap { InputPurpose(memberValue: $0) }
         }
     }
 
@@ -176,7 +176,7 @@
         if driver.platformHasNone[ability] != nil { throw DriverCannot(ability) }
         note(ability, member: BackgroundElementContract.background.name)
         return try driven {
-            try driver.held(BackgroundElementContract.background.token, on: element).flatMap { Material(propValue: $0) }
+            try driver.held(BackgroundElementContract.background.token, on: element).flatMap { Material(memberValue: $0) }
         }
     }
 

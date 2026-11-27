@@ -112,25 +112,25 @@ extension AppKitDriver {
     /// A window's: its title, the place and size of its content area, their bounds, its buttons, the desktop through
     /// it, whether it floats, and the kind and value its restoration record keeps. The driver orders no window in, so
     /// none stands shown or hidden to read.
-    func windowHolds(_ property: Prop, _ element: MountedElement) throws -> HostValue? {
+    func windowHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         let controller = try controller(of: element)
         guard let window = controller.window else { throw DriverCannot(reading: property, of: element) }
         let chrome = window.frame.height - window.contentLayoutRect.height
         let screen = window.screen ?? NSScreen.main
         switch property {
-        case WindowContract.title.token: return window.title.propValue
-        case .x: return screen.map { Double(window.frame.minX - $0.visibleFrame.minX).rounded().propValue }
-        case .y: return screen.map { Double($0.visibleFrame.maxY - window.frame.maxY).rounded().propValue }
-        case WindowContract.width.token: return Double(window.contentLayoutRect.width).rounded().propValue
-        case WindowContract.height.token: return Double(window.contentLayoutRect.height).rounded().propValue
-        case WindowContract.minimumWidth.token: return Double(window.contentMinSize.width).propValue
-        case WindowContract.minimumHeight.token: return Double(window.contentMinSize.height - chrome).rounded().propValue
-        case WindowContract.maximumWidth.token: return Double(window.contentMaxSize.width).propValue
-        case WindowContract.maximumHeight.token: return Double(window.contentMaxSize.height - chrome).rounded().propValue
-        case .isMaximizable: return (window.standardWindowButton(.zoomButton)?.isEnabled ?? false).propValue
-        case .isMinimizable: return window.styleMask.contains(.miniaturizable).propValue
+        case WindowContract.title.token: return window.title.memberValue
+        case .x: return screen.map { Double(window.frame.minX - $0.visibleFrame.minX).rounded().memberValue }
+        case .y: return screen.map { Double($0.visibleFrame.maxY - window.frame.maxY).rounded().memberValue }
+        case WindowContract.width.token: return Double(window.contentLayoutRect.width).rounded().memberValue
+        case WindowContract.height.token: return Double(window.contentLayoutRect.height).rounded().memberValue
+        case WindowContract.minimumWidth.token: return Double(window.contentMinSize.width).memberValue
+        case WindowContract.minimumHeight.token: return Double(window.contentMinSize.height - chrome).rounded().memberValue
+        case WindowContract.maximumWidth.token: return Double(window.contentMaxSize.width).memberValue
+        case WindowContract.maximumHeight.token: return Double(window.contentMaxSize.height - chrome).rounded().memberValue
+        case .isMaximizable: return (window.standardWindowButton(.zoomButton)?.isEnabled ?? false).memberValue
+        case .isMinimizable: return window.styleMask.contains(.miniaturizable).memberValue
         case .background: return Self.ground(of: window)
-        case .floatsOnTop: return (window.level == .floating).propValue
+        case .floatsOnTop: return (window.level == .floating).memberValue
         case .windowKind: return controller.restorationRecordForTesting.kind.map { .name($0) }
         case .windowValue: return controller.restorationRecordForTesting.value.map { .string($0) }
         default: throw DriverCannot(reading: property, of: element)
@@ -138,17 +138,17 @@ extension AppKitDriver {
     }
 
     /// What `window` stands on: a blur the desktop shows through, in the color laid over it; else its own color.
-    static func ground(of window: NSWindow) -> HostValue? {
+    static func ground(of window: NSWindow) -> MemberValue? {
         let content = window.contentView as? AppKitWindowContentView
         if let role = content?.materialForTesting?.material, let thickness = AppKitMaterialView.thickness(role) {
             let blur = Blur(thickness)
-            return Material.blur(content?.materialTint.map { blur.tint(Self.color($0)) } ?? blur).propValue
+            return Material.blur(content?.materialTint.map { blur.tint(Self.color($0)) } ?? blur).memberValue
         }
-        return window.backgroundColor.map { Material.color(Self.color($0)).propValue }
+        return window.backgroundColor.map { Material.color(Self.color($0)).memberValue }
     }
 
     /// What the sheet `element` stands on, as its window shows it.
-    func sheetGround(_ element: MountedElement) throws -> HostValue? {
+    func sheetGround(_ element: MountedElement) throws -> MemberValue? {
         guard let page = element.children.first, let window = try sheet(of: page).window else {
             throw DriverCannot("read the ground of a sheet")
         }
@@ -157,15 +157,15 @@ extension AppKitDriver {
 
     /// The color the bar's words of the window `element` stands in are drawn in: its painted title's, which a band
     /// painted in a bar color shows; nil on the system's material, where the system draws the title.
-    func barWordsColor(_ element: MountedElement) throws -> HostValue? {
+    func barWordsColor(_ element: MountedElement) throws -> MemberValue? {
         let controller = try controller(of: element)
         guard controller.bandTitle.window != nil else { return nil }
-        return controller.bandTitle.textColor.map { Self.color($0).propValue }
+        return controller.bandTitle.textColor.map { Self.color($0).memberValue }
     }
 
     /// The name of the picture `shown` is, among the pictures the suite shows: the host gives a control the
     /// picture it keeps for a name.
-    func pictureName(_ shown: NSImage?) -> HostValue? {
+    func pictureName(_ shown: NSImage?) -> MemberValue? {
         guard let shown else { return nil }
         let names = ["test_dot.png", "test_wide.png", "photo.png"]
         let picture = shown.glyphSource ?? shown
@@ -174,14 +174,14 @@ extension AppKitDriver {
 
     /// The color the bar of the window `element` stands in - its sheet's, in one - is painted: the band the title bar
     /// lets show only while a color is painted; nil on the system's material.
-    func barHolds(_ element: MountedElement) throws -> HostValue? {
+    func barHolds(_ element: MountedElement) throws -> MemberValue? {
         let inSheet = element.enclosing(type: .sheet) != nil
         guard let window = inSheet ? try sheet(of: element).window : try controller(of: element).window,
               window.titlebarAppearsTransparent,
               let band = (window.contentView as? AppKitWindowContentView)?.barBrush
         else { return nil }
         // What paints the band - its color, or the blur it stands in for, or its gradient.
-        return StandIns.material(painted: band.brush)?.propValue
+        return StandIns.material(painted: band.brush)?.memberValue
     }
 
     /// The words the host keeps under `key`, as the next launch reads them: a value every scene shares from the

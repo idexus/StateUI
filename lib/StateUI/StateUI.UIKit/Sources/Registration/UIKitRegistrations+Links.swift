@@ -17,7 +17,7 @@ extension UIKitRegistrations {
             link.applies(TextMembers.captionMembers) { view, values in
                 view.show(
                     TextMembers.caption(values),
-                    color: values[TextColorElementContract.textColor].flatMap { UIColor(stateUI: $0.propValue) })
+                    color: values[TextColorElementContract.textColor].flatMap { UIColor(stateUI: $0.memberValue) })
             }
             link.property(EnabledElementContract.isEnabled) { view, enabled in view.isEnabled = enabled ?? true }
             // The address is the host layer's to open as the link is chosen; the view holds nothing of it.

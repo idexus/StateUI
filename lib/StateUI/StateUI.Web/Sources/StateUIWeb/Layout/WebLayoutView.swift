@@ -132,7 +132,7 @@ class WebLayoutView: WebDOMView {
     }
 
     /// The layout's own box: what fills it, its outline inside its edge, its shape, and whether it cuts what it holds.
-    func setBox(background: HostValue?, stroke: HostValue?, lineWidth: Double?, shape: HostValue?, clips: Bool) {
+    func setBox(background: MemberValue?, stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?, clips: Bool) {
         let material = HostMaterial(background)
         setBox(WebBox(
             fill: material.paint, stroke: stroke, lineWidth: lineWidth, shape: shape,
@@ -146,7 +146,7 @@ class WebLayoutView: WebDOMView {
     }
 
     /// What fills the layout's box.
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         let material = HostMaterial(value)
         var box = paintedBox
         box.fill = material.paint

@@ -44,12 +44,12 @@ final class AndroidShapeView: AndroidView {
     private var toldCorners: [Float]?
 
     /// What fills the shape, as the tree gave it.
-    private var fill: HostValue?
-    var fillForTesting: HostValue? { fill }
+    private var fill: MemberValue?
+    var fillForTesting: MemberValue? { fill }
 
     /// Everything the shape draws, from what the tree says.
     func draw(
-        _ geometry: Geometry, fill: HostValue?, stroke: HostValue?, lineWidth: Double, dashes: [Double],
+        _ geometry: Geometry, fill: MemberValue?, stroke: MemberValue?, lineWidth: Double, dashes: [Double],
         dashOffset: Double, cap: Int32, join: Int32, miterLimit: Double, aspect: Int32, transform: [Double]?
     ) {
         let (kind, commands, evenOdd) = Self.flattened(geometry, density: density)

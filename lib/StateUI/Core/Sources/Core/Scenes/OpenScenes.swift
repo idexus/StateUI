@@ -93,7 +93,7 @@ final class OpenScenes {
     }
 
     /// Whether `record`'s scene declares windows of `type`.
-    func declares(_ type: KeyName, in scene: OpenScene) -> Bool {
+    func declares(_ type: InternedName, in scene: OpenScene) -> Bool {
         scenes.map { $0.windows[scene.declaration].declaration(of: type) != nil } ?? false
     }
 
@@ -104,7 +104,7 @@ final class OpenScenes {
 
     /// The scene of declaration `index`: the one standing, or a new one, its kept `values` landing before its first
     /// build.
-    private func scene(_ index: Int, restoring values: [String: PropValue]) -> OpenScene {
+    private func scene(_ index: Int, restoring values: [String: MemberValue]) -> OpenScene {
         if let standing = standing(index) { return standing }
 
         let record = OpenScene(id: "\(next)", declaration: index)
@@ -119,7 +119,7 @@ final class OpenScenes {
     /// Opens a window of `type` - nil for one more of the group launch and *File ▸ New Window* make a window
     /// of - for `value`, written `text`, in the scene declaring it, which opens with it where it does not stand.
     /// Design: docs/design/core/scenes.md#opening-windows
-    func open(_ type: KeyName?, value: AnyHashable? = nil, text: String? = nil, of valueType: Any.Type? = nil)
+    func open(_ type: InternedName?, value: AnyHashable? = nil, text: String? = nil, of valueType: Any.Type? = nil)
         throws {
         guard Self.opensWindows else { throw WindowError.unsupported }
         guard let scenes else { throw WindowError.unsupported }
@@ -135,7 +135,7 @@ final class OpenScenes {
     }
 
     /// Closes the window of `type` for `value` - every window of a group of no value.
-    func close(_ type: KeyName, value: AnyHashable? = nil, of valueType: Any.Type? = nil) throws {
+    func close(_ type: InternedName, value: AnyHashable? = nil, of valueType: Any.Type? = nil) throws {
         guard let scenes else { throw WindowError.notOpen }
 
         let (index, declaration) = try Self.declaration(of: type, in: scenes)
@@ -146,7 +146,7 @@ final class OpenScenes {
     }
 
     /// The scene declaring windows of `type` and the declaration - the window launch opens for nil.
-    private static func declaration(of type: KeyName?, in scenes: Scenes) throws -> (Int, DeclaredWindows) {
+    private static func declaration(of type: InternedName?, in scenes: Scenes) throws -> (Int, DeclaredWindows) {
         guard let type else {
             let index = scenes.launching
             guard let opening = scenes.windows[index].opening else { throw WindowError.unsupported }
@@ -163,7 +163,7 @@ final class OpenScenes {
 
     /// The kind a scene declares under `name` - a kind the platform kept with a window, read as a file's word; nil
     /// where none is.
-    private static func declaredType(named name: String, in scenes: Scenes) -> KeyName? {
+    private static func declaredType(named name: String, in scenes: Scenes) -> InternedName? {
         scenes.windows.lazy.flatMap(\.declared).compactMap(\.type).first { $0.name == name }
     }
 
@@ -172,7 +172,7 @@ final class OpenScenes {
     /// coming first takes the launch window's place; one refused leaves it waiting. Answers the number of the scene it opened in, nil where no scene
     /// declares it - the host closes that one.
     /// Design: docs/design/core/scenes.md#what-the-platform-hands-over
-    func connected(kind: String?, text: String?, restoring values: [String: PropValue]) -> String? {
+    func connected(kind: String?, text: String?, restoring values: [String: MemberValue]) -> String? {
         guard let scenes else { return nil }
         let type = kind.flatMap { Self.declaredType(named: $0, in: scenes) }
         if kind != nil, type == nil { return nil }

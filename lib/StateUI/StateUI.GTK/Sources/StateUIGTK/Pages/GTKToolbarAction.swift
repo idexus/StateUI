@@ -127,8 +127,8 @@ struct GTKPageChrome {
     var offersClose = true
 
     /// What the bar is painted in, and what stands on it in; nil for the platform's.
-    var barBackground: HostValue?
-    var barForeground: HostValue?
+    var barBackground: MemberValue?
+    var barForeground: MemberValue?
 
     /// The split view's sidebar, where this page's header bar offers its toggle - the detail's: whether it shows,
     /// and what turns it.

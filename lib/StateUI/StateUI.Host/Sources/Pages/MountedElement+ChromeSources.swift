@@ -14,7 +14,7 @@ extension MountedElement {
     }
 
     /// A render changed this element's `changed` values, its handlers or which children it holds.
-    func changedByRender(_ changed: Set<Prop>) {
+    func changedByRender(_ changed: Set<PropertyKey>) {
         guard let tree, !tree.chromeTouched else { return }
 
         if makesChrome || changed.contains(.isEnabled) && holdsDeclarations { tree.chromeTouched = true }

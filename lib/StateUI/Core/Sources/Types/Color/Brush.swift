@@ -96,16 +96,16 @@ public struct Brush: Equatable, Sendable, HostRepresentable {
     }
 
     /// The kind, then its geometry and its stops.
-    public var propValue: PropValue {
-        var values: [PropValue] = [.enumeration(kind.rawValue)]
+    public var memberValue: MemberValue {
+        var values: [MemberValue] = [.enumeration(kind.rawValue)]
 
         switch kind {
         case .solidColor:
-            values += stops.map { $0.color.propValue }
+            values += stops.map { $0.color.memberValue }
 
         case .linearGradient, .radialGradient:
             values.append(.numbers(geometry))
-            values += stops.flatMap { [.number($0.offset), $0.color.propValue] }
+            values += stops.flatMap { [.number($0.offset), $0.color.memberValue] }
         }
 
         return .values(values)
@@ -113,20 +113,20 @@ public struct Brush: Equatable, Sendable, HostRepresentable {
 
     /// A brush back: its kind, then what that kind is made of, or a bare
     /// color as its one color - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
         // A color's state crosses as the color itself: its one color.
-        if let color = Color(propValue: propValue) {
+        if let color = Color(memberValue: memberValue) {
             self = .solidColor(color)
             return
         }
-        guard let values = propValue.values,
+        guard let values = memberValue.values,
               let kind = values.first?.enumeration.flatMap(Kind.init(rawValue:))
         else { return nil }
 
         switch kind {
         case .solidColor:
-            guard values.count == 2, let color = Color(propValue: values[1]) else { return nil }
+            guard values.count == 2, let color = Color(memberValue: values[1]) else { return nil }
 
             self = .solidColor(color)
 
@@ -139,7 +139,7 @@ public struct Brush: Equatable, Sendable, HostRepresentable {
 
             for index in stride(from: 2, to: values.count, by: 2) {
                 guard let offset = values[index].number,
-                      let color = Color(propValue: values[index + 1])
+                      let color = Color(memberValue: values[index + 1])
                 else { return nil }
 
                 stops.append(GradientStop(color, offset))

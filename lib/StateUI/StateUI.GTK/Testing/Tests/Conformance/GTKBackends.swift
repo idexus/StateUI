@@ -19,7 +19,7 @@ enum GTKBackends {
             held: { property, view in
                 guard let web = (view as? GTKHostedView<GTKWebView>)?.control else { return nil }
                 switch property {
-                case WebViewContract.source.token: return .some(shown(by: web)?.propValue)
+                case WebViewContract.source.token: return .some(shown(by: web)?.memberValue)
                 case WebViewContract.userAgent.token: return .some(web.userAgent.map { .string($0) })
                 default: return nil
                 }

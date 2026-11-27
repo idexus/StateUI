@@ -51,7 +51,7 @@ final class AppKitAccessibilityTests: XCTestCase {
             .accessibilityLabel: .string("Temporary"),
             .accessibilityHint: .string("Temporary hint"),
             .accessibilityHeading: .enumeration(1),
-            .accessibilityPresence: AccessibilityPresence.element.propValue,
+            .accessibilityPresence: AccessibilityPresence.element.memberValue,
         ]
         renderer.applyForTesting(tree(box))
         let native = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
@@ -82,7 +82,7 @@ final class AppKitAccessibilityTests: XCTestCase {
         var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.properties = [
             .accessibilityLabel: .string("Skipped panel"),
-            .accessibilityPresence: AccessibilityPresence.hiddenWithContents.propValue,
+            .accessibilityPresence: AccessibilityPresence.hiddenWithContents.memberValue,
         ]
         stack.children = .arranged([child])
 
@@ -218,10 +218,10 @@ final class AppKitAccessibilityTests: XCTestCase {
         var hidden = HostPatch(id: .named("hidden"), type: .rectangle)
         hidden.properties = [
             .accessibilityLabel: .string("Decoration"),
-            .accessibilityPresence: AccessibilityPresence.hidden.propValue,
+            .accessibilityPresence: AccessibilityPresence.hidden.memberValue,
         ]
         var shown = HostPatch(id: .named("shown"), type: .vStack)
-        shown.properties[.accessibilityPresence] = AccessibilityPresence.element.propValue
+        shown.properties[.accessibilityPresence] = AccessibilityPresence.element.memberValue
         var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([hidden, shown])
 

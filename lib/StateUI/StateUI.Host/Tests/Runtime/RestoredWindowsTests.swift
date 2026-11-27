@@ -63,7 +63,7 @@ final class RestoredWindowsTests: XCTestCase {
         let restored = RestoredWindows<Shown>()
         var values = SceneValues()
         let (seven, tool, window, eight, about) = (Shown(), Shown(), Shown(), Shown(), Shown())
-        let section: [String: HostValue] = ["restored.section": .string("2")]
+        let section: [String: MemberValue] = ["restored.section": .string("2")]
 
         for (record, native) in [
             (WindowRecord(identifier: "n7", kind: "restored.note", value: "7", kept: section), seven),

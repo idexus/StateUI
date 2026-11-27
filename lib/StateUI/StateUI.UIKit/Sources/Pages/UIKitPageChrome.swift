@@ -19,9 +19,9 @@ struct UIKitPageChrome {
     var offersBack = true
     /// What the way back from the page above this one says; nil for UIKit's own.
     var backButtonTitle: String?
-    var barBackground: HostValue?
+    var barBackground: MemberValue?
     var barMaterial = HostMaterial(nil)
-    var barForeground: HostValue?
+    var barForeground: MemberValue?
     var leadingActions: [[UIKitBarAction]] = []
     var actions: [[UIKitBarAction]] = []
     /// The groups behind the overflow, each a section of its menu.

@@ -13,7 +13,7 @@ import CStateUIGTK
 /// Design: docs/design/host/conformance.md#the-driver
 extension GTKDriver {
     /// What the host's record of `element` says of `property`; nil for a member this does not read.
-    func recorded(_ property: Prop, on element: MountedElement, view: GTKView?) throws -> HostValue?? {
+    func recorded(_ property: PropertyKey, on element: MountedElement, view: GTKView?) throws -> MemberValue?? {
         if element.type == .window, property == .windowKind || property == .windowValue {
             let kept = try keptWindow(element)
             return property == .windowKind ? .some(kept.kind.map { .name($0) }) : .some(kept.value.map { .string($0) })
@@ -30,16 +30,16 @@ extension GTKDriver {
             // The class holds the sides where they stand: the start is the right right to left.
             let rightToLeft = gtk_widget_get_direction(view.widget) == GTK_TEXT_DIR_RTL
             let (start, end) = rightToLeft ? (sides[1], sides[3]) : (sides[3], sides[1])
-            return Insets(start: start, top: sides[0], end: end, bottom: sides[2]).propValue
+            return Insets(start: start, top: sides[0], end: end, bottom: sides[2]).memberValue
         case (.background, let layout as GTKLayoutView):
             // A color stands in for a blur: the blur whose color the layout's box paints; nil reads its pixels.
             let painted = layout.box.fill
             guard let thickness = Blur.Thickness.allCases.first(where: { thickness in
-                HostMaterial(Material.blur(Blur(thickness)).propValue).standIn.map { GTKBrush($0) } == painted
+                HostMaterial(Material.blur(Blur(thickness)).memberValue).standIn.map { GTKBrush($0) } == painted
             }) else { return nil }
-            return .some(Material.blur(Blur(thickness)).propValue)
+            return .some(Material.blur(Blur(thickness)).memberValue)
         case (.background, is GTKTextualView):
-            return .some(named("stateui-fill-").flatMap(Self.color).map { Material.color($0).propValue })
+            return .some(named("stateui-fill-").flatMap(Self.color).map { Material.color($0).memberValue })
         case (.background, is GTKButtonView), (BorderElementContract.stroke.token, is GTKButtonView),
              (BorderElementContract.lineWidth.token, is GTKButtonView), (.shape, is GTKButtonView),
              (BorderElementContract.stroke.token, is any GTKTextInputView),
@@ -49,24 +49,24 @@ extension GTKDriver {
         case (.background, _) where !(view is GTKLayoutView):
             let fill = Self.classes(of: view.widget).first { $0.hasPrefix("stateui-fill-") }
             return .some(fill.map { String($0.dropFirst("stateui-fill-".count)) }.flatMap(Self.color)
-                .map { Material.color($0).propValue })
+                .map { Material.color($0).memberValue })
         case (.placeholderColor, _):
             return .some(classes.first { $0.hasPrefix("stateui-words") }.flatMap { name in
                 name.split(separator: "-").first { $0.hasPrefix("p") && $0.count == 9 }
-                    .flatMap { Self.color(String($0.dropFirst())) }.map(\.propValue)
+                    .flatMap { Self.color(String($0.dropFirst())) }.map(\.memberValue)
             })
         default: return nil
         }
     }
 
     /// What a button's box class says of `property`: its fill, its outline's color and width, and its corners.
-    private static func box(_ property: Prop, of name: String) -> HostValue? {
+    private static func box(_ property: PropertyKey, of name: String) -> MemberValue? {
         let parts = name.split(separator: "-")
         let part = { (letter: Character) in parts.first { $0.first == letter }.map { String($0.dropFirst()) } }
         switch property {
-        case .background: return part("f").flatMap(color).map { Material.color($0).propValue }
-        case BorderElementContract.stroke.token: return part("s").flatMap(color).map { Brush.solidColor($0).propValue }
-        case BorderElementContract.lineWidth.token: return part("w").flatMap { number(Substring($0)) }.map(\.propValue)
+        case .background: return part("f").flatMap(color).map { Material.color($0).memberValue }
+        case BorderElementContract.stroke.token: return part("s").flatMap(color).map { Brush.solidColor($0).memberValue }
+        case BorderElementContract.lineWidth.token: return part("w").flatMap { number(Substring($0)) }.map(\.memberValue)
         default:
             guard let corners = part("r") else { return nil }
             let shape: ContainerShape? = switch corners {
@@ -74,12 +74,12 @@ extension GTKDriver {
             case "oval": .ellipse
             default: number(Substring(corners)).map { $0 == 0 ? .rectangle : .roundedRectangle($0) }
             }
-            return shape?.propValue
+            return shape?.memberValue
         }
     }
 
     /// The member of the view's own transform the host last wrote.
-    private static func transform(_ property: Prop, of view: GTKView) -> HostValue? {
+    private static func transform(_ property: PropertyKey, of view: GTKView) -> MemberValue? {
         let transform = view.transform
         let value: Double? = switch property {
         case .translationX: transform.translationX
@@ -94,7 +94,7 @@ extension GTKDriver {
         case .pivotY: transform.pivotY
         default: nil
         }
-        return value?.propValue
+        return value?.memberValue
     }
 
     /// The color `widget`'s own fill class paints it; nil where it wears none.

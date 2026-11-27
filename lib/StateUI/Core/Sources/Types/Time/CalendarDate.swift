@@ -56,9 +56,9 @@ public struct CalendarDate: Equatable, Hashable, Comparable, Sendable, HostRepre
     /// The day back from the three numbers a picker reports - year, month,
     /// day, each the whole number nearest its number. Nil for anything else, so a
     /// report that does not read leaves the handler alone.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard let numbers = propValue.numbers, numbers.count == 3,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard let numbers = memberValue.numbers, numbers.count == 3,
               let year = Int(nearest: numbers[0]),
               let month = Int(nearest: numbers[1]),
               let day = Int(nearest: numbers[2])
@@ -68,9 +68,9 @@ public struct CalendarDate: Equatable, Hashable, Comparable, Sendable, HostRepre
     }
 
     /// The same, for a payload's value that may be missing.
-    init?(_ value: PropValue?) {
+    init?(_ value: MemberValue?) {
         guard let value else { return nil }
-        self.init(propValue: value)
+        self.init(memberValue: value)
     }
 
     /// `2026-08-02` - the day as a line of text, for putting one in a label:
@@ -84,7 +84,7 @@ public struct CalendarDate: Equatable, Hashable, Comparable, Sendable, HostRepre
     }
 
     /// Year, month and day as three numbers, the order a picker reports them.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         .numbers([Double(year), Double(month), Double(day)])
     }
 

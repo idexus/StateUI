@@ -8,10 +8,10 @@
 @MainActor
 @_spi(Host) public final class Registration<Realized: ElementContract, Made: AnyObject> {
     /// How each property registered alone reaches the view, by its key.
-    var appliers: [Prop: @MainActor (Made, HostValue?) -> Void] = [:]
+    var appliers: [PropertyKey: @MainActor (Made, MemberValue?) -> Void] = [:]
 
     /// The appliers taking the element whole, each with the keys it reads.
-    var wholes: [(keys: Set<Prop>, apply: @MainActor (Made, ElementValues<Realized>) -> Void)] = []
+    var wholes: [(keys: Set<PropertyKey>, apply: @MainActor (Made, ElementValues<Realized>) -> Void)] = []
 
     /// Every member registered.
     var members: Set<HostRealizedMember> = []
@@ -45,7 +45,7 @@
         appliers[member.token] = { view, value in
             guard let value else { return apply(view, nil) }
 
-            guard let typed = Value(propValue: value) else {
+            guard let typed = Value(memberValue: value) else {
                 complain("`\(member.name)` reached \(Realized.name) as "
                     + "\(MemberValues.describe([value])), and its contract declares "
                     + "\(Value.self): the view kept what it had.")
@@ -77,7 +77,7 @@
         _ properties: repeat each Applied,
         apply: @escaping @MainActor (Made, ElementValues<Realized>) -> Void
     ) {
-        var keys: Set<Prop> = []
+        var keys: Set<PropertyKey> = []
 
         for applied in repeat each properties {
             for property in applied.applied.properties where Self.wears(property.ownerType, for: property.name) {
@@ -178,7 +178,7 @@ protocol OwnedMember: ContractMember {
 /// it, and the key it crosses under.
 protocol RegisteredProperty: OwnedMember {
     /// The key it crosses under.
-    var key: Prop { get }
+    var key: PropertyKey { get }
 }
 
 extension ElementProperty: RegisteredProperty {
@@ -186,7 +186,7 @@ extension ElementProperty: RegisteredProperty {
     var ownerType: any Contract.Type { Owner.self }
 
     /// The key it crosses under.
-    var key: Prop { token }
+    var key: PropertyKey { token }
 }
 
 extension ElementEvent: OwnedMember {

@@ -73,7 +73,7 @@ final class AndroidSliderView: AndroidView {
     }
 
     /// The color of the track's filled part and the thumb; nil puts back the platform's.
-    func setTint(_ color: HostValue?) {
+    func setTint(_ color: MemberValue?) {
         let made = madeTints ?? (
             Java.callObject(reference, JavaAPI.getProgressTintList).map(JavaObject.init),
             Java.callObject(reference, JavaAPI.getThumbTintList).map(JavaObject.init))

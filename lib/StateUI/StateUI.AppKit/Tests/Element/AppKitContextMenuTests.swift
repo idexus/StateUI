@@ -94,7 +94,7 @@ final class AppKitContextMenuTests: XCTestCase {
             .text: .string("Delete"),
             .icon: .string("trash.png"),
             .isEnabled: .bool(false),
-            ActionElementContract.role.token: ActionRole.destructive.propValue,
+            ActionElementContract.role.token: ActionRole.destructive.memberValue,
             .accessibilityIdentifier: .string("menu.delete"),
         ]
         var top = HostPatch(id: .named("top"), type: .menuItem)

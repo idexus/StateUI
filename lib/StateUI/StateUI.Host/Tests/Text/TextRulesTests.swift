@@ -22,15 +22,15 @@ final class TextRulesTests: XCTestCase {
     /// The words are given in their case where the words or the case changed, and the look where the font or the
     /// color did; nothing where nothing of them changed - though the whole look is there to read.
     func testAnElementsWordsAndLookAreReadWhereTheyChanged() throws {
-        let held: [Prop: HostValue] = [
-            .text: .string("Save"), .textCase: TextCase.uppercase.propValue, .fontSize: .number(17),
-            .textColor: Color(red: 255, green: 0, blue: 0).propValue,
+        let held: [PropertyKey: MemberValue] = [
+            .text: .string("Save"), .textCase: TextCase.uppercase.memberValue, .fontSize: .number(17),
+            .textColor: Color(red: 255, green: 0, blue: 0).memberValue,
         ]
         let changed = ElementValues<TextContract>(changed: [.text, .fontSize], reading: { held[$0] })
         XCTAssertEqual(TextMembers.words(changed), "SAVE")
         let look = try XCTUnwrap(TextMembers.look(changed))
         XCTAssertEqual(look.size, 17)
-        XCTAssertEqual(look.color, Color(red: 255, green: 0, blue: 0).propValue)
+        XCTAssertEqual(look.color, Color(red: 255, green: 0, blue: 0).memberValue)
 
         let still = ElementValues<TextContract>(changed: [.padding], reading: { held[$0] })
         XCTAssertNil(TextMembers.words(still))
@@ -47,7 +47,7 @@ final class TextRulesTests: XCTestCase {
     /// them upright then; given nothing, the theme's own stands.
     func testASlantTheTreeGivesIsTheTrees() {
         let none = ElementValues<ButtonContract>(changed: [.fontAttributes]) {
-            $0 == .fontAttributes ? ([] as FontAttributes).propValue : nil
+            $0 == .fontAttributes ? ([] as FontAttributes).memberValue : nil
         }
         XCTAssertTrue(TextMembers.look(of: none).attributesGiven, "upright given")
         XCTAssertFalse(TextMembers.look(of: ElementValues<ButtonContract>(changed: []) { _ in nil }).attributesGiven)
@@ -86,7 +86,7 @@ final class TextRulesTests: XCTestCase {
 
     /// A style and a weight are read from the tree, changed or not, and a run takes its label's where it says none.
     func testAStyleAndAWeightAreTheTreesOrTheLabels() throws {
-        let held: [Prop: HostValue] = [.textStyle: TextStyle.title.propValue, .fontWeight: FontWeight.semibold.propValue]
+        let held: [PropertyKey: MemberValue] = [.textStyle: TextStyle.title.memberValue, .fontWeight: FontWeight.semibold.memberValue]
         let look = try XCTUnwrap(TextMembers.look(ElementValues<TextContract>(changed: [.textStyle]) { held[$0] }))
         XCTAssertEqual(look.style, .title)
         XCTAssertEqual(look.weight, .semibold)
@@ -113,7 +113,7 @@ final class TextRulesTests: XCTestCase {
         look.attributes = .italic
         look.attributesGiven = true
         look.family = "Menlo"
-        look.color = Color.red.propValue
+        look.color = Color.red.memberValue
         look.scales = false
         shown.adopt(fontAndColorOf: look)
 

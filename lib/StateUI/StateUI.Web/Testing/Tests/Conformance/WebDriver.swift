@@ -141,7 +141,7 @@ final class WebDriver: HostDriver {
         renderer?.frame()
     }
 
-    func held(_ property: Prop, on element: MountedElement) throws -> HostValue? {
+    func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if [.menuItem, .menuToggle, .menu].contains(element.type), let value = try menuItemHolds(property, on: element) { return value }
         if NodeType.toolbarItemTypes.contains(element.type), let value = try toolbarItemHolds(property, on: element) {
             return value
@@ -151,7 +151,7 @@ final class WebDriver: HostDriver {
             case .background, BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape:
                 if let value = try boxHolds(property, group) { return value }
             case .padding: if let value = try wordsHolds(property, group.node) { return value }
-            case ToolbarGroupContract.spacing.token: return try WebBrowser.number("parseFloat(getComputedStyle(e).columnGap) || 0", on: group.node)?.propValue
+            case ToolbarGroupContract.spacing.token: return try WebBrowser.number("parseFloat(getComputedStyle(e).columnGap) || 0", on: group.node)?.memberValue
             default: break
             }
         }
@@ -169,7 +169,7 @@ final class WebDriver: HostDriver {
         return view
     }
 
-    func view(of element: MountedElement, reading property: Prop) throws -> WebDOMView {
+    func view(of element: MountedElement, reading property: PropertyKey) throws -> WebDOMView {
         guard let view = (element.native as? WebElement)?.view else { throw DriverCannot(reading: property, of: element) }
         return view
     }

@@ -62,7 +62,7 @@ final class IntegerBoundsTests: XCTestCase {
         for number in invalid {
             let choice = try XCTUnwrap(HostQuestion(HostActCall(
                 act: .chooseAction, arguments: HostActCall.usersWindow + [
-                    .string("Choose"), ["One", "Two"].propValue, .number(number),
+                    .string("Choose"), ["One", "Two"].memberValue, .number(number),
                 ], completion: nil)))
             XCTAssertNil(choice.destructive)
             let prompt = try XCTUnwrap(HostQuestion(HostActCall(
@@ -111,7 +111,7 @@ final class IntegerBoundsTests: XCTestCase {
     }
 
     private func node(
-        _ id: String, _ type: NodeType, _ properties: [Prop: HostValue] = [:], children: [HostPatch] = []
+        _ id: String, _ type: NodeType, _ properties: [PropertyKey: MemberValue] = [:], children: [HostPatch] = []
     ) -> HostPatch {
         var patch = HostPatch(id: .named(id), type: type)
         patch.properties = properties

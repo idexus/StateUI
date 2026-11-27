@@ -8,13 +8,13 @@
 /// Design: docs/design/types/drawing.md#settings-hold-until-changed
 @_spi(Host) public struct CanvasPen: Equatable, Sendable {
     /// The color fills are drawn in: black until set.
-    public var fill: HostValue = .color(red: 0, green: 0, blue: 0, alpha: 255)
+    public var fill: MemberValue = .color(red: 0, green: 0, blue: 0, alpha: 255)
 
     /// The color outlines are drawn in: black until set.
-    public var stroke: HostValue = .color(red: 0, green: 0, blue: 0, alpha: 255)
+    public var stroke: MemberValue = .color(red: 0, green: 0, blue: 0, alpha: 255)
 
     /// The color text is drawn in: black until set.
-    public var text: HostValue = .color(red: 0, green: 0, blue: 0, alpha: 255)
+    public var text: MemberValue = .color(red: 0, green: 0, blue: 0, alpha: 255)
 
     /// An outline's width, never below nothing: one until set.
     public var lineWidth = 1.0

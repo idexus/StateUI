@@ -103,7 +103,7 @@ final class AppKitCanvasView: AppKitHitTestView {
         return path
     }
 
-    private static func color(_ value: HostValue, _ pen: CanvasPen) -> NSColor? {
+    private static func color(_ value: MemberValue, _ pen: CanvasPen) -> NSColor? {
         nsColor(value).map { $0.withAlphaComponent($0.alphaComponent * pen.alpha) }
     }
 

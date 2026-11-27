@@ -78,8 +78,8 @@ extension MountedElement {
     /// The spring a view no layout program places comes back on once the hand lets it go: the body it says
     /// itself, else its layout's for every child; nil for a view that is at its place at once.
     var bodyOfItsOwn: HostLayoutBody? {
-        let own = value(ViewContract.layoutBody.token).flatMap(LayoutBody.init(propValue:))
-        let layouts = parent?.value(LayoutContract.layoutBodies.token).flatMap(LayoutBody.init(propValue:))
+        let own = value(ViewContract.layoutBody.token).flatMap(LayoutBody.init(memberValue:))
+        let layouts = parent?.value(LayoutContract.layoutBodies.token).flatMap(LayoutBody.init(memberValue:))
         return (own ?? layouts)?.host
     }
 

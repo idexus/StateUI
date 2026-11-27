@@ -33,7 +33,7 @@ extension AndroidRegistrations {
                     TextMembers.look(of: values),
                     alignment: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start)
             }
-            picker.property(TintElementContract.tint) { view, tint in view.setTint(tint?.propValue) }
+            picker.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
             picker.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             picker.declares(PickerContract.selectedIndexChanged)
             picker.declares(PopupElementContract.opened)

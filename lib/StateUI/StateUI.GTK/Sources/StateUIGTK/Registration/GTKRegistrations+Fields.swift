@@ -50,8 +50,8 @@ extension GTKRegistrations {
 
     private static func applyOutline<Realized: ElementContract>(_ view: any GTKTextInputView, _ values: ElementValues<Realized>) {
         view.setOutline(
-            stroke: values[BorderElementContract.stroke]?.propValue, lineWidth: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue)
+            stroke: values[BorderElementContract.stroke]?.memberValue, lineWidth: values[BorderElementContract.lineWidth],
+            shape: values[BorderElementContract.shape]?.memberValue)
     }
 
     private static func hearInput<Realized: ElementContract>(_ view: any GTKTextInputView, _ reports: ControlReports<Realized>) {
@@ -90,7 +90,7 @@ extension GTKRegistrations {
         if TextMembers.look(values) != nil || values.changed(TextInputContract.placeholderColor) {
             let look = TextMembers.look(of: values)
             view.setWordsClass(GTKStyleSheet.words(
-                look, placeholder: values[TextInputContract.placeholderColor].flatMap { GTKBrush.rgba($0.propValue) },
+                look, placeholder: values[TextInputContract.placeholderColor].flatMap { GTKBrush.rgba($0.memberValue) },
                 digits: false))
             view.setTabularDigits(look.attributes.contains(.monospacedDigits))
         }

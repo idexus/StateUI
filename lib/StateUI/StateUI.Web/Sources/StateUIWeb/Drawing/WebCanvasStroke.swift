@@ -99,7 +99,7 @@ struct WebCanvasStroke {
     }
 
     /// A color's red, green and blue from 0 to 255 and its opacity from 0 to 1, at the pen's opacity; nil for none.
-    private static func color(_ value: HostValue, _ pen: CanvasPen) -> [Double]? {
+    private static func color(_ value: MemberValue, _ pen: CanvasPen) -> [Double]? {
         guard let color = value.color else { return nil }
         return [Double(color.red), Double(color.green), Double(color.blue),
                 ColorComponent.fraction(color.alpha) * pen.alpha]

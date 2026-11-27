@@ -12,8 +12,8 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 extension HostPatch {
-    var props: [Prop: HostValue] { properties }
-    var cleared: [Prop] { clearedProperties }
+    var props: [PropertyKey: MemberValue] { properties }
+    var cleared: [PropertyKey] { clearedProperties }
     var arranged: Bool {
         if case .arranged = children { return true }
         return false
@@ -42,22 +42,22 @@ extension HostPatch {
     }
 
     /// The events this element's handlers answer to.
-    var eventNames: Set<Event> {
+    var eventNames: Set<EventKey> {
         events.map { Set($0.keys) } ?? []
     }
 
     /// The six reports every page hears.
-    static let pageEvents: Set<Event> = [
+    static let pageEvents: Set<EventKey> = [
         "appearing", "disappearing", "linkOpened", "navigatedFrom", "navigatedTo", "navigatingFrom",
     ]
 
     /// The five reports every window hears.
-    static let windowEvents: Set<Event> = ["activated", "created", "deactivated", "destroying", "stopped"]
+    static let windowEvents: Set<EventKey> = ["activated", "created", "deactivated", "destroying", "stopped"]
 }
 
 extension HostDrivenUpdate {
     /// The ties a replacement names; none where it only says which stand covered.
-    var attachments: [Prop: HostStateAttachment] {
+    var attachments: [PropertyKey: HostStateAttachment] {
         switch self {
         case .replace(let bindings, _): bindings
         case .cover: [:]
@@ -65,19 +65,19 @@ extension HostDrivenUpdate {
     }
 
     var isEmpty: Bool { attachments.isEmpty }
-    subscript(property: Prop) -> HostStateAttachment? { attachments[property] }
+    subscript(property: PropertyKey) -> HostStateAttachment? { attachments[property] }
 }
 
 extension HostEventUpdate {
-    var handlers: [Event: Int32] {
+    var handlers: [EventKey: Int32] {
         switch self {
         case .replace(let handlers): handlers
         }
     }
 
-    var keys: Dictionary<Event, Int32>.Keys { handlers.keys }
+    var keys: Dictionary<EventKey, Int32>.Keys { handlers.keys }
     var isEmpty: Bool { handlers.isEmpty }
-    subscript(event: Event) -> Int? { handlers[event].map(Int.init) }
+    subscript(event: EventKey) -> Int? { handlers[event].map(Int.init) }
 }
 
 extension Node {
@@ -247,7 +247,7 @@ final class Renders {
     /// that path is: a handler with no `await` in it finishes before this
     /// returns, exactly as it did when handlers could not suspend at all.
     @discardableResult
-    func fire(_ id: Int, with payload: [PropValue] = []) -> Bool {
+    func fire(_ id: Int, with payload: [MemberValue] = []) -> Bool {
         XCTAssertTrue(Thread.isMainThread, "A host fires an event on its UI thread; a test does too.")
 
         guard let registration = differ.handler(id) else { return false }
@@ -261,13 +261,13 @@ final class Renders {
 
     /// Runs a handler id carried by the typed host contract.
     @discardableResult
-    func fire(_ id: Int32, with payload: [PropValue] = []) -> Bool {
+    func fire(_ id: Int32, with payload: [MemberValue] = []) -> Bool {
         fire(Int(id), with: payload)
     }
 
     /// Fires an event as a host waiting for its runs does: `ended` is said once every run it started has ended.
     @discardableResult
-    func fire(_ id: Int, with payload: [PropValue] = [], ended: @escaping @MainActor () -> Void) -> Bool {
+    func fire(_ id: Int, with payload: [MemberValue] = [], ended: @escaping @MainActor () -> Void) -> Bool {
         guard let registration = differ.handler(id) else { return false }
 
         EventBuffer.current = payload
@@ -277,7 +277,7 @@ final class Renders {
 
     /// Tells the `index`th page of the tree, in its order, the phase `event`, as a host does: the core hears it, and
     /// its handlers run.
-    func tell(_ event: Event, page index: Int) {
+    func tell(_ event: EventKey, page index: Int) {
         var pages: [RenderedNode] = []
         func walk(_ node: RenderedNode) {
             if node.type == .page { pages.append(node) }
@@ -647,7 +647,7 @@ enum SourceTree {
 
     /// The names one vocabulary's tokens stand for, read off Tokens.swift:
     /// a token stands under its member's name, and a node type's is that name
-    /// capitalized - `"Prop"` answers `fontSize`, `"NodeType"` answers `Text`.
+    /// capitalized - `"PropertyKey"` answers `fontSize`, `"NodeType"` answers `Text`.
     static func tokenNames(of vocabulary: String) throws -> Set<String> {
         tokenNames(of: vocabulary, in: try text(in: "Tokens.swift"))
     }
@@ -950,7 +950,7 @@ extension HostPatch {
 
     func child(_ id: String) -> HostPatch? { child(.named(id)) }
 
-    var propNames: [Prop] { props.keys.sorted() }
+    var propNames: [PropertyKey] { props.keys.sorted() }
 }
 
 extension ElementID: CustomStringConvertible {

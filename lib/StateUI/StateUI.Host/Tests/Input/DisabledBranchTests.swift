@@ -209,12 +209,12 @@ private final class TellingView: NativeElement {
     let id: ElementID
     let presentsView = true
     init(id: ElementID) { self.id = id }
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { false }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if changed.contains(.isEnabled) { if wasDescribed { told.append(id) } else { born.append(id) } }
     }
-    func presentFrame(_ changed: Set<Prop>) {}
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
     func orderChildren() {}
     func invalidateMeasurements() {}

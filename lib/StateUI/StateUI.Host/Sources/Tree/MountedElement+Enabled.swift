@@ -26,7 +26,7 @@ extension MountedElement {
     /// `property` as the element's view presents it: its own value - but `isEnabled` false in a disabled branch,
     /// `isRefreshEnabled` true where the element hears the pull and says nothing of it and false where it is
     /// disabled, and `ignoresInput` true while it fades out.
-    public func presented(_ property: Prop) -> HostValue? {
+    public func presented(_ property: PropertyKey) -> MemberValue? {
         switch property {
         case .isEnabled where parent?.isEffectivelyEnabled == false: .bool(false)
         case .isRefreshEnabled: isEffectivelyEnabled ? offeredRefresh : offeredRefresh.map { _ in .bool(false) }
@@ -45,7 +45,7 @@ extension MountedElement {
 
     /// What the element presents as its enablement turns: its `isEnabled`, and the pull it offers - none while it
     /// is disabled.
-    var followingEnablement: Set<Prop> {
+    var followingEnablement: Set<PropertyKey> {
         offeredRefresh == nil ? [.isEnabled] : [.isEnabled, .isRefreshEnabled]
     }
 }

@@ -329,7 +329,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
                 box.properties[VisualElementContract.width.token] = .number(100)
                 box.properties[VisualElementContract.height.token] = .number(40)
                 if name == "b" {
-                    box.properties[.transition] = leaving.propValue
+                    box.properties[.transition] = leaving.memberValue
                     box.layoutMotion = law
                 }
                 return box
@@ -384,7 +384,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
                 box.properties[VisualElementContract.width.token] = .number(100)
                 box.properties[VisualElementContract.height.token] = .number(40)
                 if name == "b" {
-                    box.properties[.transition] = entering.propValue
+                    box.properties[.transition] = entering.memberValue
                     box.layoutMotion = law
                 }
                 return box
@@ -522,7 +522,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
                 var note = HostPatch(id: .named(name), type: .rectangle)
                 note.properties[VisualElementContract.width.token] = .number(100)
                 note.properties[VisualElementContract.height.token] = .number(40)
-                note.properties[.transition] = Transition(enter: .identity, exit: .outside(.right)).propValue
+                note.properties[.transition] = Transition(enter: .identity, exit: .outside(.right)).memberValue
                 note.layoutMotion = law
                 return note
             })

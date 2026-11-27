@@ -299,7 +299,7 @@ final class MotionTests: XCTestCase {
         let traveling = Renders()
         traveling.render(button(true, still: false))
         let entered = traveling.render(button(false, still: false))
-        XCTAssertEqual(entered.props["background"], Color(hex: 0xCCCCCC).propValue)
+        XCTAssertEqual(entered.props["background"], Color(hex: 0xCCCCCC).memberValue)
         XCTAssertNotNil(entered.describedMotions["background"], "it crosses as the application's values do")
 
         let still = Renders()
@@ -615,7 +615,7 @@ final class MotionTests: XCTestCase {
         renders.render(tree(.identity))
         let patch = try XCTUnwrap(renders.render(tree(.rotate(45).scale(2))).child("one"))
 
-        for prop in [Prop.rotation, .scaleX, .scaleY] {
+        for prop in [PropertyKey.rotation, .scaleX, .scaleY] {
             let travel = patch.describedMotions[prop]
             XCTAssertEqual(travel?.law, .standard, "\(prop) travels")
         }

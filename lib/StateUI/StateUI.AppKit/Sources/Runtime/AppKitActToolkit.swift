@@ -140,7 +140,7 @@ final class AppKitActToolkit: ActToolkit {
 
     /// An ItemsView's scroll to an item, a map's slide to a region, and a web view's steps and scripts.
     func performOwn(_ call: HostActCall) -> Bool {
-        let owners: [Act: String] = [
+        let owners: [ActKey: String] = [
             .scrollTo: "an ItemsView", .moveToRegion: "a Map",
             .goBack: "a web view", .goForward: "a web view", .reload: "a web view", .evaluateJavaScript: "a web view",
         ]
@@ -152,9 +152,9 @@ final class AppKitActToolkit: ActToolkit {
             case (.scrollTo, let items as AppKitItemsView):
                 items.scroll(
                     to: call.arguments.value(1)?.string ?? "",
-                    anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(propValue:)) ?? .nearest)
+                    anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
             case (.moveToRegion, let map as MapKitView):
-                guard let region = call.arguments.value(1).flatMap(MapRegion.init(propValue:)) else {
+                guard let region = call.arguments.value(1).flatMap(MapRegion.init(memberValue:)) else {
                     core.fail(call, "moveToRegion was given no region", log: { AppKitRenderer.log.error($0) })
                     return true
                 }

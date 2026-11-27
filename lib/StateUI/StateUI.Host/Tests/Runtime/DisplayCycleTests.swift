@@ -297,7 +297,7 @@ private final class CountingPresenter: FramePresenter {
 
     func commitUserReports(now: Double) {}
 
-    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<Prop>]) {
+    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<PropertyKey>]) {
         walks += 1
     }
 
