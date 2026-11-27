@@ -11,7 +11,8 @@
     /// Where the scroller stands, as last told or heard.
     public private(set) var standing = Point(x: 0, y: 0)
 
-    /// Where the program moved the scroller, until its toolkit says it stands there, and where it stood before.
+    /// Where the program moved the scroller - or where its toolkit stood it in the program's write - until the toolkit's
+    /// next word, and where it stood before.
     private var arriving: (at: Point, from: Point)?
 
     /// The offset written before the first layout, waiting for it.

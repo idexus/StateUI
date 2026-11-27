@@ -62,7 +62,7 @@ final class ScrollerOffsetTests: XCTestCase {
         XCTAssertNil(heard, "the program's move")
         XCTAssertEqual(offset.standing, Point(x: 0, y: 280), "where the toolkit stood it")
         XCTAssertEqual(offset.toolkitMoved(to: Point(x: 0, y: 300.2))?.to, Point(x: 0, y: 300.2),
-                       "nothing waits once it was said: a word near the target after it is the user's")
+                       "a word near the target, off where the toolkit stood it, is the user's")
     }
 
     /// A toolkit that settles the program's move to its pixels after saying it inside the write - a layout pass
