@@ -87,8 +87,8 @@ final class AnchorsTests: XCTestCase {
             node("split", .splitView, [node("anchor", .anchor, [node("sidebar", .page)]), node("detail", .page)]),
         ]))
 
-        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("sidebar"))).splitBarPart?.part, .sidebar)
-        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("detail"))).splitBarPart?.part, .detail)
+        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("sidebar"))).splitBarPane?.pane, .sidebar)
+        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("detail"))).splitBarPane?.pane, .detail)
     }
 
     /// What stands on a chosen tab an anchor holds stands in sight: its shortcut acts.

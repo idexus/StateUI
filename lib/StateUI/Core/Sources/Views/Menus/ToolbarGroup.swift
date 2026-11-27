@@ -46,14 +46,14 @@ public struct ToolbarGroup: BarItemElement, BorderElement, PaddingElement, Toolb
         return copy
     }
 
-    /// Where the group stands, each part of it only where said: the part of
-    /// its split view's bar - by default its declarer's - the edge of the bar
-    /// or its overflow, and its order among the others there, lower earlier.
+    /// Where the group stands, each part of it only where said: the pane of
+    /// its split view it stands over - by default its declarer's - the edge of
+    /// the bar or its overflow, and its order among the others there, lower earlier.
     public func placement(
-        _ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
+        _ pane: SplitPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
     ) -> Self {
         var copy = self
-        copy.node.place(part, at: position, order: order)
+        copy.node.place(pane, at: position, order: order)
         return copy
     }
 

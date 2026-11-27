@@ -311,7 +311,7 @@ final class WebLookTests: XCTestCase {
                     }
                 }
             } destination: { _ in Text("Pushed") }
-            .toolbarStyle(style.wrappedValue)
+            .barButtonStyle(style.wrappedValue)
         }
         let add = "[...document.querySelectorAll('.stateui-window > .stateui-bar .stateui-bar-group button')]"
             + ".find((b) => b.innerText.trim() === 'Add')"
@@ -355,7 +355,7 @@ final class WebLookTests: XCTestCase {
                     }
                 }
             } destination: { _ in Text("Pushed") }
-            .toolbarStyle(style.wrappedValue)
+            .barButtonStyle(style.wrappedValue)
         }
         let edit = "[...document.querySelectorAll('.stateui-window > .stateui-bar .stateui-bar-group button')]"
             + ".find((b) => b.innerText.trim() === 'Edit')"
@@ -398,7 +398,7 @@ final class WebLookTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar { ToolbarToggle("Pin", isOn: true) }
             } destination: { _ in Text("Pushed") }
-            .toolbarStyle(.glass)
+            .barButtonStyle(.glass)
         }
         let pin = "[...document.querySelectorAll('.stateui-window > .stateui-bar button')]"
             + ".find((b) => b.innerText.trim() === 'Pin')"

@@ -20,7 +20,7 @@ How each of them realizes these members is on its own page.
 | --- | --- | --- | --- |
 | `fontAttributes` | property | `FontAttributes` | native |
 | `fontWeight` | property | `FontWeight` | native |
-| `textStyle` | property | `TextRole` | native |
+| `textRole` | property | `TextRole` | native |
 | `isFontAutoScalingEnabled` | property | `Bool` | adaptive |
 | `fontFamily` | property | `Name` | native |
 | `fontSize` | property | `Double` | native |

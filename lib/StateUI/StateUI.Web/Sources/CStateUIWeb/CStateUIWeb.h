@@ -248,7 +248,7 @@ STATEUI_WEB(now) double stateui_web_now(void);
 STATEUI_WEB(prefers_dark) int32_t stateui_web_prefers_dark(void);
 
 /// Shows the page in `theme`, a `Theme`.
-STATEUI_WEB(use_color_scheme) void stateui_web_use_color_scheme(int32_t theme);
+STATEUI_WEB(use_theme) void stateui_web_use_theme(int32_t theme);
 STATEUI_WEB(use_accent_color) void stateui_web_use_accent_color(int32_t argb, int32_t has);
 
 STATEUI_WEB(accent_color) int32_t stateui_web_accent_color(void);

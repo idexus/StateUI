@@ -78,7 +78,7 @@ final class GTKActToolkit: ActToolkit {
     }
 
     /// Shows the application in `theme`: libadwaita's color scheme, the system's own for the system's.
-    func useColorScheme(_ theme: Theme?) {
+    func useTheme(_ theme: Theme?) {
         let scheme: AdwColorScheme = switch theme {
         case .light?: ADW_COLOR_SCHEME_FORCE_LIGHT
         case .dark?: ADW_COLOR_SCHEME_FORCE_DARK

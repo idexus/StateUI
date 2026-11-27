@@ -75,7 +75,7 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
     /// which follows the user's setting again.
     ///
     /// See `ApplicationSession.theme`.
-    @_spi(Host) public static let useColorScheme = ElementAct<Self, Theme?, Void>("useColorScheme", layer: .native)
+    @_spi(Host) public static let useTheme = ElementAct<Self, Theme?, Void>("useTheme", layer: .native)
 
     /// Draws the application's controls in its own accent where the user
     /// chooses none for the system; nil gives the platform's back.
@@ -157,7 +157,7 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
     public static let members: [any ContractMember] = [
         alert, announce, cancelCall, chooseAction, confirm, currentTime, handlerFailed,
         hideOnScreenKeyboard, launchAddress, launchFile, openFiles, persistSceneValue, persistValue, prompt,
-        readClipboard, readFile, saveFile, sendRequest, share, useAccentColor, useColorScheme, utcOffset,
+        readClipboard, readFile, saveFile, sendRequest, share, useAccentColor, useTheme, utcOffset,
         writeClipboard,
     ]
 }

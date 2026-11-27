@@ -197,7 +197,7 @@ enum PatchDump {
             return spelled(member, as: LineBreak.self)
         case PropertyKey.textCase.name:
             return spelled(member, as: TextCase.self)
-        case PropertyKey.textStyle.name:
+        case PropertyKey.textRole.name:
             return spelled(member, as: TextRole.self)
         case PropertyKey.fontWeight.name:
             return spelled(member, as: FontWeight.self)
@@ -232,8 +232,8 @@ enum PatchDump {
             return spelled(member, as: ScrollEdgeTreatment.self)
         case PropertyKey.position.name:
             return spelled(member, as: ToolbarPosition.self)
-        case PropertyKey.part.name:
-            return spelled(member, as: ToolbarPart.self)
+        case PropertyKey.pane.name:
+            return spelled(member, as: SplitPane.self)
         case PropertyKey.barEdge.name:
             return spelled(member, as: ToolbarEdge.self)
 

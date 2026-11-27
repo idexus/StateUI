@@ -169,21 +169,21 @@ as VoiceOver does, the simulator's application accessibility on
 A WebView is WebKit's own web view, the one Apple's hosts share
 ([the web view on Apple's platforms](../apple/web.md#a-web-view)).
 
-## A text style
+## A text role
 
-Words in a text style stand in UIKit's font for it at the platform's own text
+Words in a text role stand in UIKit's font for it at the platform's own text
 size (`UIFont.preferredFont(forTextStyle:compatibleWith:)` at `.large`):
 `.display` the large title, `.title` the first title, `.subtitle` the second,
 `.headline`, `.body` and `.caption` the first caption. The size and weight
-the tree gives stand over the style's (`TextLook.standing`); the font is the
+the tree gives stand over the role's (`TextLook.standing`); the font is the
 system's at the size and weight that stand, or the named family with that
 weight in its descriptor. Where the words scale, the style's own metrics grow
 them with the user's text size (`UIFontMetrics(forTextStyle:)`), so a title
-grows as UIKit grows its titles; words with no style grow as the body does.
+grows as UIKit grows its titles; words with no role grow as the body does.
 Digits of one width are the number-spacing feature in the font's descriptor
 (`kMonospacedNumbersSelector`), which the grown font keeps.
 A day's and a time's picker draw their words in UIKit's own font and take no
-style.
+role.
 
 ## Selectable words
 

@@ -95,9 +95,9 @@
                 case .failure(let failure): self?.fail(call, failure.reason)
                 }
             }
-        case .useColorScheme:
+        case .useTheme:
             let theme = call.arguments.first.flatMap(Theme.init(memberValue:))
-            toolkit.useColorScheme(theme)
+            toolkit.useTheme(theme)
             CoreLink().holdTheme(theme)
             reply(call, [])
         case .useAccentColor:

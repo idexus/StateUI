@@ -26,41 +26,41 @@ extension MountedElement {
         let onEdge = { (declared: [ChromeActions.Declared]) in
             declared.filter { ($0.element.value(.barEdge).flatMap(ToolbarEdge.init(memberValue:)) ?? .top) == edge }
         }
-        guard let (split, part) = splitBarPart else {
+        guard let (split, pane) = splitBarPane else {
             return ChromeActions(
-                onEdge(arrangementsGroups(as: .detail) + ownGroups(as: .detail)), part: nil, sidebarShown: true)
+                onEdge(arrangementsGroups(as: .detail) + ownGroups(as: .detail)), pane: nil, sidebarShown: true)
         }
-        let other = (part == .sidebar ? split.arrangedChildren.dropFirst().first : split.arrangedChildren.first)?
+        let other = (pane == .sidebar ? split.arrangedChildren.dropFirst().first : split.arrangedChildren.first)?
             .visiblePage
-        let stacks = arrangementsGroups(as: part)
+        let stacks = arrangementsGroups(as: pane)
         let around = split.slots.filter { $0.type == .toolbarGroup }.map {
-            ChromeActions.Declared($0, depth: -1 - stacks.count, declarersPart: .detail)
+            ChromeActions.Declared($0, depth: -1 - stacks.count, declarersPane: .detail)
         }
-        let others = other?.ownGroups(as: part == .sidebar ? .detail : .sidebar) ?? []
+        let others = other?.ownGroups(as: pane == .sidebar ? .detail : .sidebar) ?? []
         return ChromeActions(
-            onEdge(around + stacks + ownGroups(as: part) + others), part: part, sidebarShown: split.sidebarIsVisible)
+            onEdge(around + stacks + ownGroups(as: pane) + others), pane: pane, sidebarShown: split.sidebarIsVisible)
     }
 
-    /// The groups the stacks and tabs around this page declare for every page they show, their part unsaid being
-    /// `part`: further out than the page's own, the outermost at the edge.
+    /// The groups the stacks and tabs around this page declare for every page they show, their pane unsaid being
+    /// `pane`: further out than the page's own, the outermost at the edge.
     /// Design: docs/design/host/pages.md#a-pages-actions
-    private func arrangementsGroups(as part: ToolbarPart) -> [ChromeActions.Declared] {
+    private func arrangementsGroups(as pane: SplitPane) -> [ChromeActions.Declared] {
         let arrangements = arrangementsAround.filter { $0.type == .navigationStack || $0.type == .tabView }
         return arrangements.enumerated().flatMap { index, arrangement in
             arrangement.slots.filter { $0.type == .toolbarGroup }.map {
-                ChromeActions.Declared($0, depth: index - arrangements.count, declarersPart: part)
+                ChromeActions.Declared($0, depth: index - arrangements.count, declarersPane: pane)
             }
         }
     }
 
-    /// The groups this page's own tree declares, their part unsaid being `part`.
-    private func ownGroups(as part: ToolbarPart) -> [ChromeActions.Declared] {
-        declarations(.toolbarGroup).map { ChromeActions.Declared($0.element, depth: $0.depth, declarersPart: part) }
+    /// The groups this page's own tree declares, their pane unsaid being `pane`.
+    private func ownGroups(as pane: SplitPane) -> [ChromeActions.Declared] {
+        declarations(.toolbarGroup).map { ChromeActions.Declared($0.element, depth: $0.depth, declarersPane: pane) }
     }
 
     /// The split view whose bar this page stands under, and its part: the nearest around it up to its window or
     /// sheet, the sidebar's part for a page of its sidebar; nil where none stands around it.
-    public var splitBarPart: (split: MountedElement, part: ToolbarPart)? {
+    public var splitBarPane: (split: MountedElement, pane: SplitPane)? {
         var (child, each) = (self, parent)
         while let element = each, element.type != .window, element.type != .sheet {
             if element.type == .splitView {
@@ -133,8 +133,8 @@ extension MountedElement {
     }
 
     /// How this element's bar's buttons stand, found as its bar's colors; `.automatic` where none is declared.
-    public var toolbarStyle: ToolbarStyle {
-        barValue(.toolbarStyle)?.enumeration.flatMap(ToolbarStyle.init(rawValue:)) ?? .automatic
+    public var barButtonStyle: ToolbarStyle {
+        barValue(.barButtonStyle)?.enumeration.flatMap(ToolbarStyle.init(rawValue:)) ?? .automatic
     }
 
     /// How what scrolls under this element's bar shows at its edge, found as its bar's colors; `.automatic` where
@@ -144,8 +144,8 @@ extension MountedElement {
     }
 
     /// The room between this element's bar's groups, found as its bar's colors; nil for the host's own.
-    public var toolbarSpacing: Double? {
-        barValue(.toolbarSpacing)?.number
+    public var barItemSpacing: Double? {
+        barValue(.barItemSpacing)?.number
     }
 
 

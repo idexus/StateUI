@@ -189,7 +189,7 @@
                 s.expect(try foot(), "[share]|", "a pushed page's own alone")
             },
             ConformanceCase("aSplitViewsDetailItemsStandBesideTheDetailsOwn", proves: [
-                VerdictSubject(ToolbarGroupContract.part),
+                VerdictSubject(ToolbarGroupContract.pane),
             ]) { s in
                 s.start {
                     SplitView {
@@ -211,7 +211,7 @@
                 s.expect(try part(), "save home", "the detail's own nearer the title, its part's at the edge")
             },
             ConformanceCase("aSplitViewsSidebarItemsStandBesideTheSidebarsOwn", proves: [
-                VerdictSubject(ToolbarGroupContract.part),
+                VerdictSubject(ToolbarGroupContract.pane),
             ]) { s in
                 s.start {
                     SplitView {
@@ -231,7 +231,7 @@
                 s.expect(try part(), "folder add", "the sidebar's own nearer the title, its part's at the edge")
             },
             ConformanceCase("anItemWhosePartChangesMovesToTheOther", proves: [
-                VerdictSubject(ToolbarGroupContract.part),
+                VerdictSubject(ToolbarGroupContract.pane),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let inDetail = State(wrappedValue: false)
                 s.start {

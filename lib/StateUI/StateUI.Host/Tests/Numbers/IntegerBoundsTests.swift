@@ -38,8 +38,8 @@ final class IntegerBoundsTests: XCTestCase {
             ]), complete: true)
             let children = try XCTUnwrap(runtime.tree.root).children
             let actions = ChromeActions(children.prefix(2).map {
-                ChromeActions.Declared($0, depth: 0, declarersPart: .detail)
-            }, part: nil, sidebarShown: true)
+                ChromeActions.Declared($0, depth: 0, declarersPane: .detail)
+            }, pane: nil, sidebarShown: true)
             XCTAssertEqual(actions.primary.map(\.id), [.named("one"), .named("two")])
             let menus = ChromeMenus(children.suffix(2).map { (element: $0, level: 0) })
             XCTAssertEqual(menus.menus.map(\.title), ["One", "Two"])

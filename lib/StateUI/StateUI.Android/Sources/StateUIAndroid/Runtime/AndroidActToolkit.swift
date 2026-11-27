@@ -184,7 +184,7 @@ final class AndroidActToolkit: ActToolkit {
 
     /// Shows the application in `theme` as its own night mode, which every activity takes: the system keeps it from
     /// Android 12, the host before.
-    func useColorScheme(_ theme: Theme?) {
+    func useTheme(_ theme: Theme?) {
         // The relay takes the theme's number, 0 for the system's.
         Java.callStatic(JavaAPI.environment, JavaAPI.useNightMode, .object(AndroidRuntime.context), .int(theme?.rawValue ?? 0))
     }

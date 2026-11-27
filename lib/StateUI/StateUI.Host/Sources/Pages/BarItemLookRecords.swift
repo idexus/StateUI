@@ -31,7 +31,7 @@ extension HostRecord {
         let buttons: [any Contract.Type] = [ToolbarButtonContract.self, ToolbarToggleContract.self]
         let items: [any Contract.Type] = buttons + [ToolbarGroupContract.self]
         let pressed = PressElementContract.members.flatMap { member in buttons.map { item(member, $0) } }
-        return [tier(BarElementContract.toolbarSpacing)] + pressed
+        return [tier(BarElementContract.barItemSpacing)] + pressed
             + [item(ToolbarGroupContract.spacing, ToolbarGroupContract.self)]
             + items.flatMap { element in (own + box).map { item($0, element) } }
             + buttons.flatMap { element in words.map { item($0, element) } }

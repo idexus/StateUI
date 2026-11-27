@@ -116,8 +116,8 @@ extension NodeType {
     static let scrollEdge = BottomBarContract.scrollEdge.token
     static let background = BackgroundElementContract.background.token
     static let barBackground = BarElementContract.barBackground.token
-    static let toolbarStyle = BarElementContract.toolbarStyle.token
-    static let toolbarSpacing = BarElementContract.toolbarSpacing.token
+    static let barButtonStyle = BarElementContract.barButtonStyle.token
+    static let barItemSpacing = BarElementContract.barItemSpacing.token
     static let isDraggable = ViewContract.isDraggable.token
     static let letterSpacing = LetterSpacingElementContract.letterSpacing.token
     static let selectedItems = ItemsViewContract.selectedItems.token
@@ -148,7 +148,7 @@ extension NodeType {
     static let fontAttributes = FontElementContract.fontAttributes.token
     static let fontWeight = FontElementContract.fontWeight.token
     static let isSelectable = TextContract.isSelectable.token
-    static let textStyle = FontElementContract.textStyle.token
+    static let textRole = FontElementContract.textRole.token
     static let isFontAutoScalingEnabled = FontElementContract.isFontAutoScalingEnabled.token
     static let fontFamily = FontElementContract.fontFamily.token
     static let fontSize = FontElementContract.fontSize.token
@@ -208,7 +208,7 @@ extension NodeType {
     static let showsNavigationBar = PageContract.showsNavigationBar.token
     static let showsTitle = PageContract.showsTitle.token
     static let opacity = VisualElementContract.opacity.token
-    static let part = ToolbarGroupContract.part.token
+    static let pane = ToolbarGroupContract.pane.token
     static let barEdge = ToolbarGroupContract.barEdge.token
     static let position = ToolbarGroupContract.position.token
     static let padding = PaddingElementContract.padding.token
@@ -363,7 +363,7 @@ extension NodeType {
     static let prompt = ApplicationContract.prompt.token
     static let announce = ApplicationContract.announce.token
     static let cancelCall = ApplicationContract.cancelCall.token
-    static let useColorScheme = ApplicationContract.useColorScheme.token
+    static let useTheme = ApplicationContract.useTheme.token
     static let useAccentColor = ApplicationContract.useAccentColor.token
     static let currentTime = ApplicationContract.currentTime.token
     static let utcOffset = ApplicationContract.utcOffset.token

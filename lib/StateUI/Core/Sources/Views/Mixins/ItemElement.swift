@@ -10,9 +10,9 @@
 ///         .icon("trash.png")
 ///         .keyboardShortcut(.delete)
 ///         .onClicked { delete() }
-public protocol MenuItemElement: AutomationElement, ShortcutElement {}
+public protocol ItemElement: AutomationElement, ShortcutElement {}
 
-extension MenuItemElement {
+extension ItemElement {
     /// What the item says - what its initializer writes.
     func text(_ value: String) -> Modified {
         setValue(TextElementContract.text, value)

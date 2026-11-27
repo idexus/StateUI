@@ -13,7 +13,7 @@
 ///         DetailPage()
 ///     }
 ///     .showsSidebar($showsMenu)
-///     .toolbarStyle(.rounded)
+///     .barButtonStyle(.rounded)
 public enum ToolbarStyle: Int32, Sendable, CaseIterable {
     /// The platform's own: on the Web, `.plain`.
     case automatic = 0

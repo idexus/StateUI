@@ -45,14 +45,14 @@ public struct ToolbarLabel: PlacedToolbarItem, PropertyContainer {
         return copy
     }
 
-    /// Where the item stands, each part of it only where said: the part of
-    /// its split view's bar - by default its declarer's - the edge of the bar
-    /// or its overflow, and its order among the others there, lower earlier.
+    /// Where the item stands, each part of it only where said: the pane of
+    /// its split view it stands over - by default its declarer's - the edge of
+    /// the bar or its overflow, and its order among the others there, lower earlier.
     public func placement(
-        _ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
+        _ pane: SplitPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
     ) -> Modified {
         var copy = self
-        copy.alone.place(part, at: position, order: order)
+        copy.alone.place(pane, at: position, order: order)
         return copy
     }
 

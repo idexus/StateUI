@@ -328,16 +328,16 @@ final class ActCallShapeTests: XCTestCase {
         drain()
         let application = ApplicationSession()
         application.theme = .dark
-        taken(drain(), "useColorScheme", [.enumeration(Theme.dark.rawValue)], awaited: false)
+        taken(drain(), "useTheme", [.enumeration(Theme.dark.rawValue)], awaited: false)
 
         application.theme = .dark
         XCTAssertTrue(drain().isEmpty, "the theme it holds already is sent no more")
         application.theme = nil
-        taken(drain(), "useColorScheme", [.nothing], awaited: false)
+        taken(drain(), "useTheme", [.nothing], awaited: false)
 
         // The theme is a state: written through its binding - a control's, a picker's - it crosses the same way.
         application.$theme.wrappedValue = .light
-        taken(drain(), "useColorScheme", [.enumeration(Theme.light.rawValue)], awaited: false)
+        taken(drain(), "useTheme", [.enumeration(Theme.light.rawValue)], awaited: false)
     }
 
     /// A new application starts where the platform stands: the theme and the accent the one before it asked of the
@@ -356,11 +356,11 @@ final class ActCallShapeTests: XCTestCase {
         XCTAssertNil(application.theme, "the theme the one before asked")
         XCTAssertNil(application.accentColor, "the accent the one before asked")
         let told = drain()
-        XCTAssertEqual(told.map(\.name).sorted(), ["Application.useAccentColor", "Application.useColorScheme"])
+        XCTAssertEqual(told.map(\.name).sorted(), ["Application.useAccentColor", "Application.useTheme"])
         XCTAssertEqual(told.map(\.arguments), [[.nothing], [.nothing]], "the platform's again")
 
         application.theme = .dark
-        taken(drain(), "useColorScheme", [.enumeration(Theme.dark.rawValue)], awaited: false)
+        taken(drain(), "useTheme", [.enumeration(Theme.dark.rawValue)], awaited: false)
         application.theme = nil
         drain()
     }

@@ -1,6 +1,6 @@
 # revision 8.1
 Picker: ✅
-Picker.options: ✅
 Picker.kind: ✅
+Picker.options: ✅
 Picker.selectedIndex: ✅
 Picker.selectedIndexChanged: ✅

@@ -31,7 +31,7 @@ extension AppKitRegistrations {
                 TextColorElementContract.textColor, BackgroundElementContract.background, BorderElementContract.shape,
                 BorderElementContract.stroke, BorderElementContract.lineWidth, EnabledElementContract.isEnabled,
                 FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
-                FontElementContract.fontWeight, FontElementContract.textStyle,
+                FontElementContract.fontWeight, FontElementContract.textRole,
                 LetterSpacingElementContract.letterSpacing,
                 ButtonContract.role, TextAndIconElementContract.showsText) { view, values in
                 // Each value is read into a name of its own: twelve arguments

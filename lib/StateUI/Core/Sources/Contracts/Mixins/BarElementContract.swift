@@ -15,16 +15,16 @@ public enum BarElementContract: Tier {
     public static let barForegroundColor = ElementProperty<Self, Color>("barForegroundColor", layer: .adaptive)
 
     /// How the bar's buttons stand, where the host draws them itself.
-    public static let toolbarStyle = ElementProperty<Self, ToolbarStyle>("toolbarStyle", layer: .adaptive)
+    public static let barButtonStyle = ElementProperty<Self, ToolbarStyle>("barButtonStyle", layer: .adaptive)
 
     /// The room between the bar's groups and its own buttons, where the host draws the bar itself.
-    public static let toolbarSpacing = ElementProperty<Self, Double>("toolbarSpacing", layer: .adaptive)
+    public static let barItemSpacing = ElementProperty<Self, Double>("barItemSpacing", layer: .adaptive)
 
     /// How what scrolls under the bar shows at its edge.
     public static let barScrollEdge = ElementProperty<Self, ScrollEdgeTreatment>("barScrollEdge", layer: .adaptive)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [
-        barBackground, barForegroundColor, barScrollEdge, toolbarStyle, toolbarSpacing,
+        barBackground, barForegroundColor, barScrollEdge, barButtonStyle, barItemSpacing,
     ]
 }

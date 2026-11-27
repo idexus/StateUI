@@ -43,7 +43,7 @@
     func readClipboard(answered: @escaping (Result<String?, ActFailure>) -> Void)
 
     /// Shows the whole application in `theme`: light, dark, or the system's again where nil.
-    func useColorScheme(_ theme: Theme?)
+    func useTheme(_ theme: Theme?)
 
     /// Draws the application's controls in `accent` - the platform's again where nil - where the user chooses no
     /// accent on the platform: whether it took it.

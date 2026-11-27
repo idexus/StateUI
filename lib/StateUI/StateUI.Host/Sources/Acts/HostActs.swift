@@ -20,7 +20,7 @@
         ApplicationContract.handlerFailed, ApplicationContract.hideOnScreenKeyboard,
         ApplicationContract.persistSceneValue, ApplicationContract.persistValue, ApplicationContract.prompt,
         ApplicationContract.readClipboard, ApplicationContract.share, ApplicationContract.useAccentColor,
-        ApplicationContract.useColorScheme,
+        ApplicationContract.useTheme,
         ApplicationContract.utcOffset, ApplicationContract.writeClipboard,
     ]
 

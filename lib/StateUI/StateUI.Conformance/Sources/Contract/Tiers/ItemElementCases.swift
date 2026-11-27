@@ -7,8 +7,8 @@
 /// The cases every item a user chooses from is held to - a menu's, a toolbar's, an action or a setting: out of reach
 /// itself or with its branch it is chosen by nothing, its shortcut chooses it, and it stands with the words and icon
 /// the tree gives it. The families of the tiers it wears take up the cases proving their members.
-enum MenuItemElementCases {
-    /// The items: every element `MenuItemElement` describes.
+enum ItemElementCases {
+    /// The items: every element `ItemElement` describes.
     static let items: [String] = [MenuItemContract.nodeType, MenuToggleContract.nodeType, ToolbarButtonContract.nodeType,
         ToolbarToggleContract.nodeType].map { $0.name }
 
@@ -90,7 +90,7 @@ enum MenuItemElementCases {
     }
 }
 
-extension MenuItemElementCases {
+extension ItemElementCases {
     /// A shortcut chooses the item stating it while its window is in front - a bar's item, a menu bar's entry - and
     /// one out of reach nothing; a context menu's entry only shows its shortcut, and a press chooses nothing.
     @MainActor

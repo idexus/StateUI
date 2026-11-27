@@ -1,14 +1,14 @@
 import StateUI
 
 /// The platform's type ramp, from display to caption, the four weights, and digits of one width.
-struct TextStyleSample: SampleContent, ExampleContent {
-    static let id = "text-style"
-    static let title = "Text style"
+struct TextRoleSample: SampleContent, ExampleContent {
+    static let id = "text-role"
+    static let title = "Text role"
     static let summary = "The platform's own sizes for a title, a body and a caption, four weights, and digits of one width."
 
-    // listing: TextStyleSample
+    // listing: TextRoleSample
     /// The step a line stands at, moved by the buttons and handed to the line as a state.
-    @State private var style = TextRole.title
+    @State private var role = TextRole.title
 
     /// The seconds a countdown has left, and whether its digits are all as wide.
     @State private var seconds = 20
@@ -16,12 +16,12 @@ struct TextStyleSample: SampleContent, ExampleContent {
 
     var body: some View {
         VStack {
-            Text("Display").textStyle(.display)
-            Text("Title").textStyle(.title)
-            Text("Subtitle").textStyle(.subtitle)
-            Text("Headline").textStyle(.headline)
-            Text("Body").textStyle(.body)
-            Text("Caption").textStyle(.caption)
+            Text("Display").textRole(.display)
+            Text("Title").textRole(.title)
+            Text("Subtitle").textRole(.subtitle)
+            Text("Headline").textRole(.headline)
+            Text("Body").textRole(.body)
+            Text("Caption").textRole(.caption)
 
             HStack {
                 Text("Regular").fontWeight(.regular)
@@ -31,13 +31,13 @@ struct TextStyleSample: SampleContent, ExampleContent {
             }
             .spacing(16)
 
-            Text("A title, at a weight of its own").textStyle(.title).fontWeight(.regular)
+            Text("A title, at a weight of its own").textRole(.title).fontWeight(.regular)
 
-            Text("Stepped through the ramp").textStyle($style)
+            Text("Stepped through the ramp").textRole($role)
 
             HStack {
-                Button("Larger").onClicked { style = TextRole(rawValue: style.rawValue - 1) ?? .display }
-                Button("Smaller").onClicked { style = TextRole(rawValue: style.rawValue + 1) ?? .caption }
+                Button("Larger").onClicked { role = TextRole(rawValue: role.rawValue - 1) ?? .display }
+                Button("Smaller").onClicked { role = TextRole(rawValue: role.rawValue + 1) ?? .caption }
             }
             .spacing(8)
 

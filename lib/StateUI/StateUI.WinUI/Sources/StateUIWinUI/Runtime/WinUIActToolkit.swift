@@ -111,7 +111,7 @@ final class WinUIActToolkit: ActToolkit {
     }
 
     /// Shows every window in `theme`: each window's content in WinUI's own theme, the system's for nil.
-    func useColorScheme(_ theme: Theme?) {
+    func useTheme(_ theme: Theme?) {
         for controller in renderer.windows { controller.window.useTheme(theme) }
     }
 

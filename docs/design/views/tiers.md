@@ -41,7 +41,7 @@ allowed can be written" a compiler rule rather than a convention.
       RangeElement  SubmitElement
 
   the element side's mixins: AutomationElement (refined by VisualElement,
-  ActionElement and MenuItemElement), KeyboardElement, FocusElement,
+  ActionElement and ItemElement), KeyboardElement, FocusElement,
   RefreshElement, PopupElement, PressElement, ClickElement, ToggleElement,
   ShortcutElement - a style names no element and takes no key
 ```
@@ -155,7 +155,7 @@ dashed outline is a shape's, laid over the element in a ZStack.
 
 ## Menu items
 
-A toolbar item and a menu entry share `MenuItemElement`: words, icon,
+A toolbar item and a menu entry share `ItemElement`: words, icon,
 whether it can be chosen, and its shortcut - each the member of a tier of its
 own the items wear, `TextElement`, `IconElement`, `EnabledElement` and
 `ShortcutElement` - and an action adds `ActionElement`: a destructive look and

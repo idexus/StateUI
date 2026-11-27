@@ -19,17 +19,17 @@ extension FontElement {
     public func fontAttributes(_ value: FontAttributes) -> Modified { setValue(FontElementContract.fontAttributes, value) }
 
     /// How heavy the strokes are - regular, medium, semibold or bold - over the
-    /// weight of the text's style.
+    /// weight of the text's role.
     ///
     ///     Text("3 unread").fontWeight(.semibold)
     public func fontWeight(_ value: FontWeight) -> Modified { setValue(FontElementContract.fontWeight, value) }
 
     /// The step of the platform's type ramp the text is set in: the platform's
     /// own size and weight for it, growing with the user's text size. A
-    /// `fontSize` or `fontWeight` stands over the style's.
+    /// `fontSize` or `fontWeight` stands over the role's.
     ///
-    ///     Text("Inbox").textStyle(.title)
-    public func textStyle(_ value: TextRole) -> Modified { setValue(FontElementContract.textStyle, value) }
+    ///     Text("Inbox").textRole(.title)
+    public func textRole(_ value: TextRole) -> Modified { setValue(FontElementContract.textRole, value) }
 
     /// Whether the text grows with the system's text-size setting. On by
     /// default.
@@ -49,10 +49,10 @@ extension FontElement where Self: VisualElement {
         twin(FontElementContract.fontWeight, by: state)
     }
 
-    /// `textStyle` from a state, `$x`: the host sets each new value as it
+    /// `textRole` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
-    public func textStyle(_ state: Binding<TextRole>) -> Modified {
-        twin(FontElementContract.textStyle, by: state)
+    public func textRole(_ state: Binding<TextRole>) -> Modified {
+        twin(FontElementContract.textRole, by: state)
     }
 
     /// `isFontAutoScalingEnabled` from a state, `$x`: the host sets each new

@@ -142,12 +142,12 @@ extension WebDriver {
             guard let view = (element.native as? WebElement)?.view else { return nil }
             return .some(try WebBrowser.evaluate("e.stateuiLongPress", on: view.node).flatMap(Double.init).map { .number($0) })
         case (_, .barBackground): return .some(try barMaterial(over: element))
-        case (_, .toolbarSpacing):
+        case (_, .barItemSpacing):
             // The room between the groups at the bar's end.
             return .some(try WebBrowser.number(
                 "parseFloat(getComputedStyle(e.querySelector('.stateui-bar-actions')).columnGap)",
                 on: standingBar(over: element).node)?.memberValue)
-        case (_, .toolbarStyle):
+        case (_, .barButtonStyle):
             // The bar's buttons on glass where it says no look of its own.
             let look = try WebBrowser.evaluate("e.dataset.toolbarStyle ?? ''", on: standingBar(over: element).node) ?? ""
             let style: ToolbarStyle = look == "plain" ? .plain : look == "rounded" ? .rounded : .glass

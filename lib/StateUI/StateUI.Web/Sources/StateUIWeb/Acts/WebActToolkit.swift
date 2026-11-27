@@ -83,8 +83,8 @@ final class WebActToolkit: ActToolkit {
         WebRelay.readClipboard(listener)
     }
 
-    func useColorScheme(_ theme: Theme?) {
-        WebRelay.useColorScheme(theme)
+    func useTheme(_ theme: Theme?) {
+        WebRelay.useTheme(theme)
     }
 
     /// Draws the page's controls in `accent`, the host's own again where nil: a browser lets the user choose no

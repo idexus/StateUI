@@ -34,7 +34,7 @@
 /// it has no `.onClicked`, else from an arrow of its own or held. Standing
 /// alone it says where it stands with `.placement`; in a `ToolbarGroup` it
 /// stands where its group does.
-public struct ToolbarButton: PlacedToolbarItem, MenuItemElement, ActionElement, ButtonMenuElement, TextAndIconElement,
+public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, ButtonMenuElement, TextAndIconElement,
     BarButtonElement, BorderElement, TextColorElement, FontElement, PaddingElement {
     /// The node this item describes.
     public var node: Node
@@ -66,9 +66,9 @@ public struct ToolbarButton: PlacedToolbarItem, MenuItemElement, ActionElement, 
         return copy
     }
 
-    /// Where the item stands, each part of it only where said: the part of
-    /// its split view's bar - by default its declarer's - the edge of the bar
-    /// or its overflow, and its order among the others there, lower earlier.
+    /// Where the item stands, each part of it only where said: the pane of
+    /// its split view it stands over - by default its declarer's - the edge of
+    /// the bar or its overflow, and its order among the others there, lower earlier.
     ///
     ///     ToolbarButton("Add folder").placement(.sidebar, at: .start, order: 1)
     ///
@@ -79,10 +79,10 @@ public struct ToolbarButton: PlacedToolbarItem, MenuItemElement, ActionElement, 
     ///     overflow menu.
     ///   - order: where it stands among the others at its position.
     public func placement(
-        _ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
+        _ pane: SplitPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
     ) -> Modified {
         var copy = self
-        copy.alone.place(part, at: position, order: order)
+        copy.alone.place(pane, at: position, order: order)
         return copy
     }
 
@@ -98,8 +98,8 @@ public struct ToolbarButton: PlacedToolbarItem, MenuItemElement, ActionElement, 
 
 extension Node {
     /// Writes where a group of actions stands, each part only where said.
-    mutating func place(_ part: ToolbarPart?, at position: ToolbarPosition?, order: Int?) {
-        if let part { write(ToolbarGroupContract.part, part) }
+    mutating func place(_ pane: SplitPane?, at position: ToolbarPosition?, order: Int?) {
+        if let pane { write(ToolbarGroupContract.pane, pane) }
         if let position { write(ToolbarGroupContract.position, position) }
         if let order { write(ToolbarGroupContract.order, order) }
     }

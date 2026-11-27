@@ -45,13 +45,13 @@
     public var foreground: MemberValue?
 
     /// How the bars' buttons stand: the nearest declared on the visible page's path, `.automatic` where none is.
-    public var toolbarStyle = ToolbarStyle.automatic
+    public var barButtonStyle = ToolbarStyle.automatic
 
     /// How what scrolls under the bars shows at their edge: the nearest declared on the visible page's path.
     public var barScrollEdge = ScrollEdgeTreatment.automatic
 
     /// The room between the bars' groups: the nearest declared on the visible page's path; nil for the host's own.
-    public var toolbarSpacing: Double?
+    public var barItemSpacing: Double?
 
     /// The menus the visible page's path declares, composed.
     public var menus = ChromeMenus()
@@ -80,8 +80,8 @@
         titleArea = area?.isEmpty == false ? area : nil
         (background, foreground) = page?.barColors ?? (nil, nil)
         material = page?.barMaterial ?? HostMaterial(nil)
-        toolbarStyle = page?.toolbarStyle ?? .automatic
-        toolbarSpacing = page?.toolbarSpacing
+        barButtonStyle = page?.barButtonStyle ?? .automatic
+        barItemSpacing = page?.barItemSpacing
         barScrollEdge = page?.barScrollEdge ?? .automatic
         if let page { menus = page.chromeMenus }
         splitView = arrangement?.type == .splitView ? arrangement : nil

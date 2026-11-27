@@ -5,9 +5,9 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// libadwaita's type ramp: the size and weight GTK's style gives a label wearing each text style's class, read from
+/// libadwaita's type ramp: the size and weight GTK's style gives a label wearing each text role's class, read from
 /// labels of those classes, never shown - the theme's own numbers, following the desktop's font.
-/// Design: docs/design/platforms/gtk/controls.md#a-text-style
+/// Design: docs/design/platforms/gtk/controls.md#a-text-role
 @MainActor
 enum GTKTypeRamp {
     /// A label of each style's class.

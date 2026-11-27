@@ -7,9 +7,9 @@
 /// A step of the platform's own type ramp, from the largest to the smallest: each platform gives its own size and
 /// weight to each, and the size grows with the user's text size.
 ///
-///     Text("Inbox").textStyle(.title)
+///     Text("Inbox").textRole(.title)
 ///
-/// A size or a weight the view gives itself stands over its style's.
+/// A size or a weight the view gives itself stands over its role's.
 public enum TextRole: Int32, Sendable, CaseIterable {
     /// The largest words on a screen, a figure or a hero's line.
     case display = 0
@@ -23,7 +23,7 @@ public enum TextRole: Int32, Sendable, CaseIterable {
     /// Words standing out among the body's: the body's size, a heavier weight.
     case headline = 3
 
-    /// Running text - what words stand in when they say no style.
+    /// Running text - what words stand in when they say no role.
     case body = 4
 
     /// A note beside or under other words: the smallest.

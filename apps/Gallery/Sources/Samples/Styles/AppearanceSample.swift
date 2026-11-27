@@ -65,7 +65,7 @@ struct AppearanceSample: SampleContent, ExampleContent {
             #if WEB
             // The bars' buttons, which the Web draws itself.
             SectionTitle("The bars' buttons")
-            Picker(Self.toolbarStyles.map(\.style), selection: style.$toolbarStyle) { chosen in
+            Picker(Self.toolbarStyles.map(\.style), selection: style.$barButtonStyle) { chosen in
                 Self.toolbarStyles.first { $0.style == chosen }?.name ?? ""
             }
                 .accessibilityIdentifier("appearance.toolbarStyle")

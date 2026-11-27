@@ -93,14 +93,14 @@ final class PageBarTests: XCTestCase {
         let toolbar = label.children[0]
         XCTAssertEqual(toolbar.props["position"], .enumeration(2), "ToolbarPosition.overflow")
         XCTAssertEqual(toolbar.props["hidesWithSidebar"], .bool(true))
-        XCTAssertNil(toolbar.props["part"], "unsaid: its declarer's")
+        XCTAssertNil(toolbar.props["pane"], "unsaid: its declarer's")
         XCTAssertEqual(toolbar.children.map { $0.id }, [.named("save"), .named("delete")])
         XCTAssertEqual(toolbar.children[0].props["text"], .string("Save"))
         XCTAssertEqual(toolbar.props["isEnabled"], .bool(false), "the group's, its items out of reach with it")
         XCTAssertNotNil(toolbar.children[0].events?["clicked"])
 
         let undo = label.children[1]
-        XCTAssertEqual(undo.props["part"], .enumeration(0), "ToolbarPart.sidebar")
+        XCTAssertEqual(undo.props["pane"], .enumeration(0), "SplitPane.sidebar")
         XCTAssertEqual(undo.props["position"], .enumeration(1), "ToolbarPosition.start")
         XCTAssertEqual(undo.props["ToolbarGroup.order"], .number(1))
         XCTAssertEqual(undo.props["hidesWithSidebar"], .bool(true))
@@ -214,7 +214,7 @@ final class PageBarTests: XCTestCase {
 
         XCTAssertEqual(split.node.children.count, 4)
         XCTAssertEqual(groups.map(\.type), ["ToolbarGroup", "ToolbarGroup"])
-        XCTAssertEqual(groups.map { $0.props["part"] }, [.enumeration(0), nil], "the detail's unsaid")
+        XCTAssertEqual(groups.map { $0.props["pane"] }, [.enumeration(0), nil], "the detail's unsaid")
     }
 
     /// A group keeps its element as the view it hangs on gains and loses

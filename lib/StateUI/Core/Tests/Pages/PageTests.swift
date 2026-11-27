@@ -604,7 +604,7 @@ final class PageTests: XCTestCase {
     func testEveryPropertyAPagesItemsDeclareIsCarried() throws {
         let sent = Self.keys(in: Self.arrived(EveryPropertyPage()))
 
-        for source in ["ToolbarButton.swift", "Menu.swift", "MenuItem.swift", "MenuItemElement.swift"] {
+        for source in ["ToolbarButton.swift", "Menu.swift", "MenuItem.swift", "ItemElement.swift"] {
             let declared = try SourceTree.propertyKeys(in: source)
 
             XCTAssertFalse(declared.isEmpty, "the scan found nothing \(source) writes")
@@ -740,7 +740,7 @@ final class PageTests: XCTestCase {
 
         let group = content.children[1]
         XCTAssertEqual(group.props, [
-            "hidesWithSidebar": .bool(true), "ToolbarGroup.order": .number(2), "part": ToolbarPart.sidebar.memberValue,
+            "hidesWithSidebar": .bool(true), "ToolbarGroup.order": .number(2), "pane": SplitPane.sidebar.memberValue,
             "position": ToolbarPosition.overflow.memberValue, "standsAlone": .bool(true),
         ])
         let item = try XCTUnwrap(group.children.first)

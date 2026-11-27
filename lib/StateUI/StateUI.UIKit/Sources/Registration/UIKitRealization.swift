@@ -30,7 +30,7 @@ enum UIKitRealization {
         // MARK: Tiers - a member every wearer realizes alike
         .complete(BarElementContract.barBackground),
         .complete(BarElementContract.barScrollEdge),
-        .notPlanned(BarElementContract.toolbarStyle, reason: "The bar's buttons keep iOS's own look."),
+        .notPlanned(BarElementContract.barButtonStyle, reason: "The bar's buttons keep iOS's own look."),
         .complete(BarElementContract.barForegroundColor),
         .complete(ShortcutElementContract.keyboardShortcut, on: ButtonContract.self),
         .complete(ButtonMenuElementContract.menuKind, on: ButtonContract.self),
@@ -148,7 +148,7 @@ enum UIKitRealization {
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
         .complete(FontElementContract.fontAttributes, on: TextSpanContract.self),
         .complete(FontElementContract.fontWeight, on: TextSpanContract.self),
-        .complete(FontElementContract.textStyle, on: TextSpanContract.self),
+        .complete(FontElementContract.textRole, on: TextSpanContract.self),
         .complete(FontElementContract.fontFamily, on: TextSpanContract.self),
         .complete(FontElementContract.fontSize, on: TextSpanContract.self),
         .complete(FontElementContract.isFontAutoScalingEnabled, on: TextSpanContract.self),
@@ -180,7 +180,7 @@ enum UIKitRealization {
         .complete(TextElementContract.text, on: ToolbarLabelContract.self),
         .complete(ToolbarGroupContract.barEdge),
         .complete(ToolbarGroupContract.order),
-        .complete(ToolbarGroupContract.part),
+        .complete(ToolbarGroupContract.pane),
         .complete(ToolbarGroupContract.hidesWithSidebar),
         .complete(EnabledElementContract.isEnabled, on: ToolbarGroupContract.self),
         .complete(ToolbarGroupContract.position),
@@ -223,7 +223,7 @@ enum UIKitRealization {
         let pickers: [any ElementContract.Type] = [DatePickerContract.self, TimePickerContract.self]
         let words: [any ContractMember] = [
             FontElementContract.fontAttributes, FontElementContract.fontFamily, FontElementContract.fontSize,
-            FontElementContract.fontWeight, TextColorElementContract.textColor, FontElementContract.textStyle,
+            FontElementContract.fontWeight, TextColorElementContract.textColor, FontElementContract.textRole,
         ]
         return pickers.flatMap { picker -> [HostRecord] in
             words.map { member -> HostRecord in

@@ -418,15 +418,15 @@ ellipsis only by its own break, words held to some lines wrap at words. A
 toolkit spacing letters in ems is handed the space as a share of the font's
 size.
 
-## A text style
+## A text role
 
-A text style is a step of the platform's own type ramp - `.display`,
+A text role is a step of the platform's own type ramp - `.display`,
 `.title`, `.subtitle`, `.headline`, `.body`, `.caption` - and each host maps
 it to its toolkit's own: AppKit's and UIKit's text styles, Android's Material
 type scale, WinUI's text block styles, libadwaita's style classes, and the
 Web's ramp. The rule every host follows is the host layer's
 (`TextLook.standing`): the size and the weight the tree gives stand over the
-style's, and with no style the host's own stand. A weight crosses as
+role's, and with no role the host's own stand. A weight crosses as
 `FontWeight` and is weighed by its number, 400 to 700
 (`FontWeight.number`); a font a toolkit reports reads as the weight nearest
 its number, the lighter of two as near. A label takes a new look's font,

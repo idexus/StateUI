@@ -83,11 +83,11 @@ struct ListRow: View {
                     // own steps, so the name stands as large as the page's
                     // words and clear of the line under it.
                     Text(title)
-                        .textStyle(.body)
+                        .textRole(.body)
                         .textColor(Palette.text)
 
                     Text(summary)
-                        .textStyle(.caption)
+                        .textRole(.caption)
                         .textColor(Palette.subtle)
                         .maximumLines(2)
                 }

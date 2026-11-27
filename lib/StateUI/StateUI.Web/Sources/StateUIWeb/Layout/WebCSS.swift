@@ -126,7 +126,7 @@ enum WebCSS {
     /// style's size and weight from the Web's type ramp, under the size and weight it gives. A size stands in rems,
     /// which the browser's text size scales, where the words scale, and in pixels where not - the page's own size
     /// held fixed where the look gives none.
-    /// Design: docs/design/platforms/web/controls.md#a-text-style
+    /// Design: docs/design/platforms/web/controls.md#a-text-role
     static func font(_ look: TextLook) -> [(String, String?)] {
         let (size, weight) = look.standing(styleSize: look.style?.webSize, styleWeight: look.style?.webWeight)
         return [("font-size", look.scales ? size.map(rems) : pixels(size) ?? "var(--stateui-words-fixed)"),

@@ -567,9 +567,9 @@ final class DrivenPatchTests: XCTestCase {
             (Button("Go").stroke(color.projectedValue).node, BorderElementContract.stroke.token, "stroke"),
             (split.barForegroundColor(color.projectedValue).node, BarElementContract.barForegroundColor.token,
              "barForegroundColor"),
-            (split.toolbarSpacing(number.projectedValue).node, BarElementContract.toolbarSpacing.token,
-             "toolbarSpacing"),
-            (split.toolbarStyle(look.projectedValue).node, BarElementContract.toolbarStyle.token, "toolbarStyle"),
+            (split.barItemSpacing(number.projectedValue).node, BarElementContract.barItemSpacing.token,
+             "barItemSpacing"),
+            (split.barButtonStyle(look.projectedValue).node, BarElementContract.barButtonStyle.token, "barButtonStyle"),
             (split.barScrollEdge(edge.projectedValue).node, BarElementContract.barScrollEdge.token, "barScrollEdge"),
         ]
 

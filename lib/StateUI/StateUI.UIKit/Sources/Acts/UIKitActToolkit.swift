@@ -86,7 +86,7 @@ final class UIKitActToolkit: ActToolkit {
     }
 
     /// Shows every window in `theme`: each window's own style, unspecified for the system's.
-    func useColorScheme(_ theme: Theme?) {
+    func useTheme(_ theme: Theme?) {
         for (_, controller) in renderer.roster.windows {
             controller.window?.overrideUserInterfaceStyle = Self.style(theme)
         }

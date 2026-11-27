@@ -543,7 +543,7 @@ final class ControlTests: XCTestCase {
                         .textColor(.firebrick)
                         .letterSpacing(1.5)
                         .textCase(.uppercase)
-                        .textStyle(.subtitle)
+                        .textRole(.subtitle)
                         .fontSize(20)
                         .fontFamily("OpenSansRegular")
                         .fontWeight(.bold)
@@ -888,7 +888,7 @@ final class ControlTests: XCTestCase {
         // declaration's: no view wears them. The driven text goes per control, its direction differing (bindings.md,
         // driven text): the tier holds the value form.
         let tiersNoViewWears = [
-            "Views/Mixins/MenuItemElement.swift", "Views/Mixins/BarItemElement.swift", "Views/Menus/ToolbarButton.swift",
+            "Views/Mixins/ItemElement.swift", "Views/Mixins/BarItemElement.swift", "Views/Menus/ToolbarButton.swift",
             "Views/Menus/ToolbarGroup.swift", "Views/Menus/ToolbarLabel.swift", "Views/Menus/ToolbarToggle.swift",
             "Views/Menus/Menu.swift", "Views/Structure/Window.swift", "Views/Structure/WindowGroup.swift",
         ]

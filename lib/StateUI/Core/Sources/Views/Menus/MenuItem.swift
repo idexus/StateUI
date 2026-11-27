@@ -7,7 +7,7 @@
 ///     MenuItem("Save")
 ///         .icon("nav_media.png")
 ///         .onClicked { save() }
-public struct MenuItem: Element, MenuItemElement, ActionElement {
+public struct MenuItem: Element, ItemElement, ActionElement {
     /// The node this entry describes.
     public var node: Node
 

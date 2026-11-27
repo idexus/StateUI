@@ -360,7 +360,7 @@ the tier.
 | `sendRequest` | [Application](controls/Application.md) |
 | `share` | [Application](controls/Application.md) |
 | `useAccentColor` | [Application](controls/Application.md) |
-| `useColorScheme` | [Application](controls/Application.md) |
+| `useTheme` | [Application](controls/Application.md) |
 | `utcOffset` | [Application](controls/Application.md) |
 | `writeClipboard` | [Application](controls/Application.md) |
 | `scrollTo` | [ItemsView](controls/ItemsView.md) |
@@ -601,7 +601,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [PopupElement](controls/tiers/PopupElement.md) | `isOpen`, `onOpened` (`opened`), `onClosed` (`closed`) | 3 |
 | [ToggleElement](controls/tiers/ToggleElement.md) | `isOn`, `onToggled` (`toggled`) | 2 |
 | [TextColorElement](controls/tiers/TextColorElement.md) | `textColor` | 1 |
-| [FontElement](controls/tiers/FontElement.md) | `fontAttributes`, `fontWeight`, `textStyle`, `isFontAutoScalingEnabled`, `fontFamily`, `fontSize` | 6 |
+| [FontElement](controls/tiers/FontElement.md) | `fontAttributes`, `fontWeight`, `textRole`, `isFontAutoScalingEnabled`, `fontFamily`, `fontSize` | 6 |
 | [TextAlignmentElement](controls/tiers/TextAlignmentElement.md) | `horizontalTextAlignment` | 1 |
 | [LineHeightElement](controls/tiers/LineHeightElement.md) | `lineHeight` | 1 |
 | [LetterSpacingElement](controls/tiers/LetterSpacingElement.md) | `letterSpacing` | 1 |
@@ -614,7 +614,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [KeyboardElement](controls/tiers/KeyboardElement.md) | `keyPressed`, `keysTaken` | 2 |
 | [FocusElement](controls/tiers/FocusElement.md) | `isFocusedChanged` | 1 |
 | [RefreshElement](controls/tiers/RefreshElement.md) | `isRefreshEnabled`, `isRefreshing`, `onRefreshRequested` (`refreshRequested`) | 3 |
-| [BarElement](controls/tiers/BarElement.md) | `barBackground`, `barForegroundColor`, `barScrollEdge`, `toolbarStyle`, `toolbarSpacing` | 5 |
+| [BarElement](controls/tiers/BarElement.md) | `barBackground`, `barForegroundColor`, `barScrollEdge`, `barButtonStyle`, `barItemSpacing` | 5 |
 | [ActionElement](controls/tiers/ActionElement.md) | `role` | 1 |
 | [ButtonMenuElement](controls/tiers/ButtonMenuElement.md) | `menuKind`, `showsMenuArrow` | 2 |
 | [TextAndIconElement](controls/tiers/TextAndIconElement.md) | `showsText` | 1 |
@@ -656,7 +656,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [TextEditor](controls/TextEditor.md) | `growsWithText` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [TextField](controls/TextField.md) | `isPassword`, `showsClearButton` | 2 | 1 ✅ · 1 – | 2 ✅ | 1 ✅ · 1 – | 1 ☑️ | 1 ✅ · 1 – | 1 ✅ |
 | [TimePicker](controls/TimePicker.md) | `format`, `time`, `onTimeChanged` (`timeChanged`) | 3 | 1 ✅ · 1 ✓ · 1 – | 2 ✅ | 2 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ |
-| [ToolbarGroup](controls/ToolbarGroup.md) | `barEdge`, `hidesWithSidebar`, `order`, `part`, `position`, `spacing`, `standsAlone` | 7 | 5 ✅ · 2 – | 5 ✅ · 2 – | 4 ✅ · 1 ☑️ · 2 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 6 ✅ · 1 – |
+| [ToolbarGroup](controls/ToolbarGroup.md) | `barEdge`, `hidesWithSidebar`, `order`, `pane`, `position`, `spacing`, `standsAlone` | 7 | 5 ✅ · 2 – | 5 ✅ · 2 – | 4 ✅ · 1 ☑️ · 2 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 6 ✅ · 1 – |
 | [ToolbarToggle](controls/ToolbarToggle.md) | `onIcon` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [WebView](controls/WebView.md) | `canGoBackChanged`, `canGoForwardChanged`, `onNavigated` (`navigated`), `onNavigating` (`navigating`), `onProcessTerminated` (`processTerminated`), `source`, `userAgent` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 ✅ | 7 ✅ | 7 ✅ | 5 ✅ |
 | [Window](controls/Window.md) | `created`, `destroying`, `floatsOnTop`, `height`, `hidesWhenInactive`, `isMaximizable`, `isMinimizable`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `title`, `width`, `windowKind`, `windowValue`, `x`, `y` | 17 | 14 ✅ · 2 ✓ | 2 ✅ · 1 ✓ · 8 – | 2 ✅ · 1 ✓ · 12 – | 15 ✅ · 2 ✓ | 8 ✅ · 2 ✓ · 7 – | 2 ✅ · 1 ✓ · 14 – |
@@ -694,44 +694,44 @@ realizes the element and each of its members.
 `accessibilityActions`, `accessibilityHeading`, `accessibilityHint`,
 `accessibilityIdentifier`, `accessibilityLabel`, `accessibilityPresence`,
 `accessibilityRole`, `accessibilityValue`, `address`, `allowsDrop`, `area`,
-`axes`, `backButtonTitle`, `background`, `barBackground`, `barEdge`,
-`barForegroundColor`, `barScrollEdge`, `choosesOpacity`, `clipsContent`,
-`color`, `columns`, `columnSpacing`, `contentMode`, `cornerRadius`,
-`cursorPosition`, `dash`, `dashPhase`, `data`, `date`, `dragText`, `drawing`,
-`droppedFileTypes`, `endReachedWithin`, `fill`, `fillRule`, `floatsOnTop`,
-`fontAttributes`, `fontFamily`, `fontSize`, `fontWeight`, `format`, `from`,
-`geometryTransform`, `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`,
-`growsWithText`, `height`, `hidesWhenInactive`, `hidesWithSidebar`,
-`horizontalAlignment`, `horizontalScrollIndicator`, `horizontalTextAlignment`,
-`icon`, `iconPosition`, `iconSpacing`, `ignoresInput`, `ignoresSafeArea`,
-`inputPurpose`, `isAnimating`, `isDraggable`, `isEnabled`,
-`isFontAutoScalingEnabled`, `isMaximizable`, `isMinimizable`, `isOn`, `isOpen`,
-`isPassword`, `isPresented`, `isReadOnly`, `isRefreshEnabled`, `isRefreshing`,
-`isScrollEnabled`, `isSelectable`, `isSpellCheckEnabled`,
-`isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`, `items`, `itemsLayout`,
-`keyboardShortcut`, `keysTaken`, `kind`, `language`, `layoutBodies`,
-`layoutBody`, `layoutDirection`, `layoutFrame`, `letsInputThrough`,
-`letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`, `lineHeight`,
-`lineJoin`, `lineWidth`, `location`, `longPressDuration`, `margin`, `maximum`,
-`maximumHeight`, `maximumLength`, `maximumLines`, `maximumWidth`, `menuKind`,
-`minimum`, `minimumHeight`, `minimumWidth`, `mirrorsRightToLeft`, `miterLimit`,
-`onIcon`, `opacity`, `options`, `order`, `padding`, `panTouchCount`,
-`parameters`, `part`, `pivotX`, `pivotY`, `placeholder`, `placeholderColor`,
-`points`, `position`, `presentationFrame`, `progress`, `region`, `role`,
-`rotation`, `rotationX`, `rotationY`, `rows`, `rowSpacing`, `scale`, `scaleX`,
-`scaleY`, `scrollEdge`, `scrollOffset`, `selectedIndex`, `selectedItems`,
-`selectedTab`, `selectionLength`, `selectionMode`, `shape`, `showsBackButton`,
-`showsClearButton`, `showsCloseButton`, `showsMenuArrow`, `showsNavigationBar`,
-`showsSidebar`, `showsSidebarToggle`, `showsText`, `showsTitle`, `showsTraffic`,
+`axes`, `backButtonTitle`, `background`, `barBackground`, `barButtonStyle`,
+`barEdge`, `barForegroundColor`, `barItemSpacing`, `barScrollEdge`,
+`choosesOpacity`, `clipsContent`, `color`, `columns`, `columnSpacing`,
+`contentMode`, `cornerRadius`, `cursorPosition`, `dash`, `dashPhase`, `data`,
+`date`, `dragText`, `drawing`, `droppedFileTypes`, `endReachedWithin`, `fill`,
+`fillRule`, `floatsOnTop`, `fontAttributes`, `fontFamily`, `fontSize`,
+`fontWeight`, `format`, `from`, `geometryTransform`, `gridColumn`,
+`gridColumnSpan`, `gridRow`, `gridRowSpan`, `growsWithText`, `height`,
+`hidesWhenInactive`, `hidesWithSidebar`, `horizontalAlignment`,
+`horizontalScrollIndicator`, `horizontalTextAlignment`, `icon`, `iconPosition`,
+`iconSpacing`, `ignoresInput`, `ignoresSafeArea`, `inputPurpose`, `isAnimating`,
+`isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`, `isMaximizable`,
+`isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`, `isReadOnly`,
+`isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`, `isSelectable`,
+`isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`,
+`items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`, `kind`, `language`,
+`layoutBodies`, `layoutBody`, `layoutDirection`, `layoutFrame`,
+`letsInputThrough`, `letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`,
+`lineHeight`, `lineJoin`, `lineWidth`, `location`, `longPressDuration`,
+`margin`, `maximum`, `maximumHeight`, `maximumLength`, `maximumLines`,
+`maximumWidth`, `menuKind`, `minimum`, `minimumHeight`, `minimumWidth`,
+`mirrorsRightToLeft`, `miterLimit`, `onIcon`, `opacity`, `options`, `order`,
+`padding`, `pane`, `panTouchCount`, `parameters`, `pivotX`, `pivotY`,
+`placeholder`, `placeholderColor`, `points`, `position`, `presentationFrame`,
+`progress`, `region`, `role`, `rotation`, `rotationX`, `rotationY`, `rows`,
+`rowSpacing`, `scale`, `scaleX`, `scaleY`, `scrollEdge`, `scrollOffset`,
+`selectedIndex`, `selectedItems`, `selectedTab`, `selectionLength`,
+`selectionMode`, `shape`, `showsBackButton`, `showsClearButton`,
+`showsCloseButton`, `showsMenuArrow`, `showsNavigationBar`, `showsSidebar`,
+`showsSidebarToggle`, `showsText`, `showsTitle`, `showsTraffic`,
 `showsUserLocation`, `sidebarBackground`, `sidebarOverlayBackground`,
 `sidebarOverlays`, `source`, `spacing`, `standsAlone`, `step`, `stroke`,
 `style`, `submitLabel`, `subtitle`, `swipeDirections`, `swipeThreshold`,
-`tapCount`, `text`, `textCase`, `textColor`, `textDecorations`, `textStyle`,
-`time`, `tint`, `title`, `to`, `toolbarSpacing`, `toolbarStyle`, `tooltip`,
-`transition`, `transitionID`, `transitionScope`, `translationX`, `translationY`,
-`userAgent`, `value`, `verticalAlignment`, `verticalScrollIndicator`,
-`verticalTextAlignment`, `width`, `windowKind`, `windowValue`, `wraps`, `x`,
-`y`, `zIndex`.
+`tapCount`, `text`, `textCase`, `textColor`, `textDecorations`, `textRole`,
+`time`, `tint`, `title`, `to`, `tooltip`, `transition`, `transitionID`,
+`transitionScope`, `translationX`, `translationY`, `userAgent`, `value`,
+`verticalAlignment`, `verticalScrollIndicator`, `verticalTextAlignment`,
+`width`, `windowKind`, `windowValue`, `wraps`, `x`, `y`, `zIndex`.
 
 ### Events
 
@@ -759,6 +759,6 @@ realizes the element and each of its members.
 `hideOnScreenKeyboard`, `launchAddress`, `launchFile`, `moveToRegion`,
 `openFiles`, `persistSceneValue`, `persistValue`, `presentationSample`,
 `prompt`, `readClipboard`, `readFile`, `reload`, `saveFile`, `scrollTo`,
-`sendRequest`, `share`, `unfocus`, `useAccentColor`, `useColorScheme`,
-`utcOffset`, `writeClipboard`.
+`sendRequest`, `share`, `unfocus`, `useAccentColor`, `useTheme`, `utcOffset`,
+`writeClipboard`.
 <!-- vocabulary:end -->

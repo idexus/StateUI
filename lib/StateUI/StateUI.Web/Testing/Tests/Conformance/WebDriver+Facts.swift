@@ -259,7 +259,7 @@ extension WebDriver {
             // The look the application gives it: its box, and its words.
             case .background, BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape:
                 return try boxHolds(property, button)
-            case .textColor, .fontSize, .fontWeight, .fontFamily, .fontAttributes, .textStyle, .isFontAutoScalingEnabled,
+            case .textColor, .fontSize, .fontWeight, .fontFamily, .fontAttributes, .textRole, .isFontAutoScalingEnabled,
                  .padding:
                 return try wordsHolds(property, e)
             default: return nil
@@ -284,7 +284,7 @@ extension WebDriver {
         guard let bar = renderer?.roster.controllers.first?.window.bar else { throw DriverCannot("read the bar of \(page.type.name)") }
         let groups = { (edge: String) throws -> [[String]] in try Self.groups(edge, on: bar.node, buttons: Array(bar.buttons.values)) }
         // A split view's page reads its part: the sidebar's over the sidebar, the detail's beside it.
-        guard page.splitBarPart?.part == .sidebar else {
+        guard page.splitBarPane?.pane == .sidebar else {
             let leading = try groups(".stateui-bar-start > .stateui-bar-actions")
             let trailing = try groups(":scope > .stateui-bar-actions")
             return BarTranscript.said(leading: leading, trailing: trailing, overflow: try overflow(of: page, behind: Self.more))

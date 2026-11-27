@@ -3,7 +3,7 @@ ToolbarGroup: ✅
 ToolbarGroup.barEdge: ✅
 ToolbarGroup.hidesWithSidebar: ✅
 ToolbarGroup.order: ✅
-ToolbarGroup.part: ✅
+ToolbarGroup.pane: ✅
 ToolbarGroup.position: ✅
 ToolbarGroup.spacing: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarGroup.standsAlone: – The Mac's toolbar draws every group on a glass of its own, a lone item's too.

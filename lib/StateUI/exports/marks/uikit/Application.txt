@@ -20,6 +20,6 @@ Application.saveFile: ✓ read a file dialog: the host's own record of the picke
 Application.sendRequest: ✅
 Application.share: ✅
 Application.useAccentColor: ✅
-Application.useColorScheme: ✅
+Application.useTheme: ✅
 Application.utcOffset: ✅
 Application.writeClipboard: ✅

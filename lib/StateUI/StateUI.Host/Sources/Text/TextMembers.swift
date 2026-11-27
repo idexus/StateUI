@@ -23,7 +23,7 @@
 
     /// What the words' font is made of: its style, size, weight, slant and family.
     public static let fontMembers = PropertyList(
-        FontElementContract.textStyle, FontElementContract.fontSize, FontElementContract.fontWeight,
+        FontElementContract.textRole, FontElementContract.fontSize, FontElementContract.fontWeight,
         FontElementContract.fontAttributes, FontElementContract.fontFamily)
 
     /// A toggle's words beside it in their case, whether or not they changed; empty where it says none.
@@ -54,7 +54,7 @@
     /// The look the font, its scaling and the color give the words, where one of them changed; nil where none did.
     @MainActor
     public static func look<Realized>(_ values: ElementValues<Realized>) -> TextLook? {
-        guard values.changed(FontElementContract.textStyle) || values.changed(FontElementContract.fontWeight)
+        guard values.changed(FontElementContract.textRole) || values.changed(FontElementContract.fontWeight)
             || values.changed(FontElementContract.fontSize) || values.changed(FontElementContract.fontAttributes)
             || values.changed(FontElementContract.fontFamily) || values.changed(TextColorElementContract.textColor)
             || values.changed(FontElementContract.isFontAutoScalingEnabled)
@@ -66,7 +66,7 @@
     /// realizes, a bar's item drawn by its host.
     public static func look(reading value: (PropertyKey) -> MemberValue?) -> TextLook {
         var look = TextLook()
-        look.style = value(.textStyle).flatMap(TextRole.init(memberValue:))
+        look.style = value(.textRole).flatMap(TextRole.init(memberValue:))
         look.size = value(.fontSize)?.number
         look.weight = value(.fontWeight).flatMap(FontWeight.init(memberValue:))
         look.attributes = value(.fontAttributes).flatMap(FontAttributes.init(memberValue:)) ?? []
@@ -81,7 +81,7 @@
     @MainActor
     public static func look<Realized>(of values: ElementValues<Realized>) -> TextLook {
         var look = TextLook()
-        look.style = values[FontElementContract.textStyle]
+        look.style = values[FontElementContract.textRole]
         look.size = values[FontElementContract.fontSize]
         look.weight = values[FontElementContract.fontWeight]
         look.attributes = values[FontElementContract.fontAttributes] ?? []

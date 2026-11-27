@@ -243,6 +243,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `IconSide` and `TextStyle` `TextRole`. For a host, `HostInteractionInput` is `HostInteractionGesture`,
   `HostLocaleInfo` `HostUserLocale`, and `HostBoundary.setColorScheme(_:)` and `setLocaleInfo(_:)` are `setTheme(_:)`
   and `setUserLocale(_:)`.
+- **A text's role, a bar's buttons and a split view's pane say what they are.** The step of the platform's type ramp
+  a text stands at is set by `.textRole(_:)`, where it was `.textStyle(_:)`. How a bar's buttons stand and the room
+  between its groups are `.barButtonStyle(_:)` and `.barItemSpacing(_:)`, where they were `.toolbarStyle(_:)` and
+  `.toolbarSpacing(_:)`. The pane of a split view whose part of the bar a toolbar item stands in is a `SplitPane`,
+  where it was a `ToolbarPart`, and the tier of a menu's and a bar's items is `ItemElement`, where it was
+  `MenuItemElement`. For a host, the act showing the application in a theme is `ApplicationContract.useTheme`, where
+  it was `useColorScheme`, and a toolbar group's pane is `ToolbarGroupContract.pane`, where it was `part`. The
+  contracts' names follow, and with them the dictionary's pages and every host's marks.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and

@@ -110,7 +110,7 @@ extension MountedElement {
     /// lines' height and its decorations - each nil or empty where it says nothing.
     public var textLook: TextLook {
         var look = TextLook()
-        look.style = value(.textStyle)?.enumeration.flatMap(TextRole.init(rawValue:))
+        look.style = value(.textRole)?.enumeration.flatMap(TextRole.init(rawValue:))
         look.size = number(.fontSize)
         look.weight = value(.fontWeight)?.enumeration.flatMap(FontWeight.init(rawValue:))
         look.attributes = value(.fontAttributes)?.enumeration.map { FontAttributes(rawValue: $0) } ?? []

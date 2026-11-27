@@ -5,8 +5,8 @@
 @_spi(Host) import StateUIHost
 import CStateUIAndroid
 
-/// The typeface words are drawn in, and the size and weight of the platform's type scale for each text style.
-/// Design: docs/design/platforms/android/controls.md#a-text-style
+/// The typeface words are drawn in, and the size and weight of the platform's type scale for each text role.
+/// Design: docs/design/platforms/android/controls.md#a-text-role
 @MainActor
 enum AndroidTypeRamp {
     /// A local reference to the typeface of `family` - the platform's where it names none - at `weight`, italic as

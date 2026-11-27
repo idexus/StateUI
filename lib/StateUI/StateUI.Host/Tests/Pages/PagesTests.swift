@@ -498,10 +498,10 @@ final class PagesTests: XCTestCase {
     /// A toolbar group of `items`, at `side`, in `order`.
     private func toolbarGroup(
         _ id: String, _ items: [HostPatch], at position: ToolbarPosition = .end, order: Double = 0,
-        part: ToolbarPart? = nil, hidesWithSidebar: Bool = false, bar: ToolbarEdge = .top
+        pane: SplitPane? = nil, hidesWithSidebar: Bool = false, bar: ToolbarEdge = .top
     ) -> HostPatch {
         var properties: [PropertyKey: MemberValue] = [.position: .enumeration(position.rawValue), ToolbarGroupContract.order.token: .number(order)]
-        if let part { properties[.part] = .enumeration(part.rawValue) }
+        if let pane { properties[.pane] = .enumeration(pane.rawValue) }
         if bar != .top { properties[.barEdge] = .enumeration(bar.rawValue) }
         if hidesWithSidebar { properties[.hidesWithSidebar] = .bool(true) }
         return node(id, .toolbarGroup, properties, children: items)
@@ -634,7 +634,7 @@ final class PagesTests: XCTestCase {
             outer: [toolbarGroup("page", [toolbarAction("more")])],
             sidebar: [toolbarGroup("menu.group", [toolbarAction("folder")])],
             split: [
-                toolbarGroup("toSidebar", [toolbarAction("add")], part: .sidebar),
+                toolbarGroup("toSidebar", [toolbarAction("add")], pane: .sidebar),
                 toolbarGroup("toDetail", [toolbarAction("inspector")]),
             ],
             stacked: [toolbarGroup("stacked", [toolbarAction("shared")])])) { _ in }
@@ -648,7 +648,7 @@ final class PagesTests: XCTestCase {
     /// A page's group naming the other part stands there, beside that part's own.
     func testAPagesGroupNamingTheOtherPartStandsThere() throws {
         let runtime = runtime(pageWindow(
-            outer: [toolbarGroup("pinned", [toolbarAction("pin")], part: .sidebar)],
+            outer: [toolbarGroup("pinned", [toolbarAction("pin")], pane: .sidebar)],
             sidebar: [toolbarGroup("menu.group", [toolbarAction("folder")])])) { _ in }
 
         XCTAssertEqual(bar("menu", in: runtime), "|[folder] [pin]|")
@@ -662,9 +662,9 @@ final class PagesTests: XCTestCase {
             self.pageWindow(
                 outer: [self.toolbarGroup("page", [self.toolbarAction("more")])],
                 split: [
-                    self.toolbarGroup("toggle", [self.toolbarAction("add")], part: .sidebar),
-                    self.toolbarGroup("tucked", [self.toolbarAction("sort")], at: .overflow, part: .sidebar),
-                    self.toolbarGroup("hiding", [self.toolbarAction("filter")], part: .sidebar, hidesWithSidebar: true),
+                    self.toolbarGroup("toggle", [self.toolbarAction("add")], pane: .sidebar),
+                    self.toolbarGroup("tucked", [self.toolbarAction("sort")], at: .overflow, pane: .sidebar),
+                    self.toolbarGroup("hiding", [self.toolbarAction("filter")], pane: .sidebar, hidesWithSidebar: true),
                 ],
                 sidebarShown: shown)
         }
@@ -678,8 +678,8 @@ final class PagesTests: XCTestCase {
 
     /// An action whose part changes stands in the other part, the same element.
     func testAnActionWhosePartChangesStandsInTheOther() throws {
-        let window = { (part: ToolbarPart) in
-            self.pageWindow(split: [self.toolbarGroup("pin.group", [self.toolbarAction("pin")], part: part)])
+        let window = { (pane: SplitPane) in
+            self.pageWindow(split: [self.toolbarGroup("pin.group", [self.toolbarAction("pin")], pane: pane)])
         }
         let runtime = runtime(window(.sidebar)) { _ in }
         let pin = try XCTUnwrap(runtime.tree.root?.first(id: .named("pin")))
@@ -699,7 +699,7 @@ final class PagesTests: XCTestCase {
             self.pageWindow(
                 outer: [self.toolbarGroup("page", [self.toolbarAction("more")])],
                 sidebar: [self.toolbarGroup("menu.group", [self.toolbarAction("folder")])],
-                split: [self.toolbarGroup("toggle", [self.toolbarAction("add")], part: .sidebar)],
+                split: [self.toolbarGroup("toggle", [self.toolbarAction("add")], pane: .sidebar)],
                 sidebarShown: shown)
         }
         let runtime = runtime(window(true)) { _ in }
@@ -984,7 +984,7 @@ final class PagesTests: XCTestCase {
     func testTheBarAPathDeclaresIsItsNearest() throws {
         let runtime = runtime(node("window", .window, children: [
             node("outer", .navigationStack, [
-                .barBackground: .string("window"), .toolbarStyle: ToolbarStyle.rounded.memberValue,
+                .barBackground: .string("window"), .barButtonStyle: ToolbarStyle.rounded.memberValue,
             ], children: [
                 node("split", .splitView, [.barForegroundColor: .string("split")], children: [
                     node("menu", .page),
@@ -1002,17 +1002,17 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(chrome.title, "Detail", "the page still names the window")
         XCTAssertEqual(chrome.background, .string("stack"))
         XCTAssertEqual(chrome.foreground, .string("split"))
-        XCTAssertEqual(chrome.toolbarStyle, .rounded, "the buttons' look is the window's page's")
+        XCTAssertEqual(chrome.barButtonStyle, .rounded, "the buttons' look is the window's page's")
 
         let menu = try XCTUnwrap(root.first(id: .named("menu")))
         XCTAssertEqual(menu.barColors.foreground, .string("split"), "the sidebar wears its split view's bar")
         XCTAssertNil(menu.barColors.background, "and nothing from around the split view")
-        XCTAssertEqual(menu.toolbarStyle, .automatic, "nor the buttons' look")
+        XCTAssertEqual(menu.barButtonStyle, .automatic, "nor the buttons' look")
 
         let sheet = try XCTUnwrap(root.first(id: .named("sheet")))
         XCTAssertEqual(sheet.barColors.background, .string("stack"), "a sheet wears the presenting view's look")
         XCTAssertEqual(sheet.barColors.foreground, .string("split"))
-        XCTAssertEqual(sheet.toolbarStyle, .rounded, "its buttons' look too")
+        XCTAssertEqual(sheet.barButtonStyle, .rounded, "its buttons' look too")
     }
 
     /// A page says what its bar says of it, and nothing climbs: the chrome names the application over a split view's

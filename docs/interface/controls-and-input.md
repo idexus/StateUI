@@ -169,10 +169,10 @@ and the tier pages it links list each with its mark per host:
   and reports it so;
 - text-styled controls take `textColor`; a label, a button and a span take
   `letterSpacing`, the space between letters, too; those in a font take
-  `textStyle` - `.display`, `.title`, `.subtitle`, `.headline`, `.body` or
+  `textRole` - `.display`, `.title`, `.subtitle`, `.headline`, `.body` or
   `.caption`, each the platform's own size and weight - `fontSize` and
   `fontWeight` - `.regular`, `.medium`, `.semibold` or `.bold` - which stand
-  over the style's, `fontFamily` - the name the application registered the
+  over the role's, `fontFamily` - the name the application registered the
   font under - `fontAttributes`: `.italic`, `.monospacedDigits` - every
   digit as wide as the others, so a countdown keeps its width - both, or
   `.none` - and
@@ -218,29 +218,29 @@ VStack {
 }
 ```
 
-### A text style and a weight
+### A text role and a weight
 
-A text style says what the words are - a page's title, a section's, running
+A text role says what the words are - a page's title, a section's, running
 text, a note under it - and each platform says how large and heavy that is on
 its own type ramp, growing it with the user's text size where the words
 scale. There are six, from the largest: `.display`, `.title`, `.subtitle`,
 `.headline` - the body's size, heavier - `.body`, and `.caption`. A weight is
 `.regular`, `.medium`, `.semibold` or `.bold`, the font's weights 400 to 700.
-A size or a weight the words give stand over their style's:
+A size or a weight the words give stand over their role's:
 
 ```swift
 VStack {
-    Text("Inbox").textStyle(.title)
-    Text("Today").textStyle(.subtitle)
-    Text("3 unread").textStyle(.headline)
+    Text("Inbox").textRole(.title)
+    Text("Today").textRole(.subtitle)
+    Text("3 unread").textRole(.headline)
     Text("The words of a message, as the platform sets running text.")
-    Text("Sent from the Mac").textStyle(.caption)
-    Text("A quieter title").textStyle(.title).fontWeight(.regular)
+    Text("Sent from the Mac").textRole(.caption)
+    Text("A quieter title").textRole(.title).fontWeight(.regular)
 }
 ```
 
-A style is a member like any other: a run takes its own, a field and a
-button take theirs, and `.textStyle($style)` hands one over from a state.
+A role is a member like any other: a run takes its own, a field and a
+button take theirs, and `.textRole($role)` hands one over from a state.
 
 ### Words the user selects
 

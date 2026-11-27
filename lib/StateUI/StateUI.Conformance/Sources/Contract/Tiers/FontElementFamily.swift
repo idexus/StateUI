@@ -55,14 +55,14 @@
     /// title, a title than a subtitle, a subtitle than the body, the body than a caption, and a headline heavier than
     /// the body.
     @MainActor static func theStylesStandInTheRampsOrder(on element: String) -> ConformanceCase {
-        ConformanceCase("\(element).textStyle.standsInTheRampsOrder", proves: [
-            VerdictSubject(FontElementContract.textStyle, on: element),
+        ConformanceCase("\(element).textRole.standsInTheRampsOrder", proves: [
+            VerdictSubject(FontElementContract.textRole, on: element),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             // Each next style changes the size, so a step is seen to have landed.
             let order: [TextRole] = [.display, .title, .subtitle, .body, .caption, .headline]
             let step = State(wrappedValue: 0)
             s.start {
-                Specimens.page(element, Words.on(element) + [Write(FontElementContract.textStyle, order[step.wrappedValue])],
+                Specimens.page(element, Words.on(element) + [Write(FontElementContract.textRole, order[step.wrappedValue])],
                                beside: [Button("Next").onClicked { step.wrappedValue += 1 }.id("next")])
             }
             let specimen = try s.specimen(element)
@@ -88,12 +88,12 @@
 
     /// The size and the weight the tree gives `element`'s words stand over its style's.
     @MainActor static func theTreesSizeAndWeightStandOverTheStyle(on element: String) -> ConformanceCase {
-        ConformanceCase("\(element).textStyle.givesWayToTheTreesSizeAndWeight", proves: [
-            VerdictSubject(FontElementContract.textStyle, on: element),
+        ConformanceCase("\(element).textRole.givesWayToTheTreesSizeAndWeight", proves: [
+            VerdictSubject(FontElementContract.textRole, on: element),
         ], needs: [VerdictSubject(FontElementContract.fontSize, on: element), VerdictSubject(FontElementContract.fontWeight, on: element)]) { s in
             s.start {
                 Specimens.page(element, Words.on(element) + [
-                    Write(FontElementContract.textStyle, TextRole.title), Write(FontElementContract.fontSize, 13.0),
+                    Write(FontElementContract.textRole, TextRole.title), Write(FontElementContract.fontSize, 13.0),
                     Write(FontElementContract.fontWeight, FontWeight.medium),
                 ])
             }

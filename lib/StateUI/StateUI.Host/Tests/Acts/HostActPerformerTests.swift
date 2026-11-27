@@ -55,7 +55,7 @@ private final class Toolkit: ActToolkit {
         shares.append((shared, answered))
         return window ?? self.window
     }
-    func useColorScheme(_ theme: Theme?) { themes.append(theme) }
+    func useTheme(_ theme: Theme?) { themes.append(theme) }
     func useAccentColor(_ accent: Color?) -> Bool {
         accents.append(accent)
         return takesAccent
@@ -437,10 +437,10 @@ final class HostActPerformerTests: XCTestCase {
     func testTheApplicationsThemeIsShownAndInForce() {
         let (toolkit, answers) = (Toolkit(), Answers())
         let acts = performer(toolkit, answers)
-        defer { acts.perform(HostActCall(act: .useColorScheme, arguments: [.nothing], completion: nil)) }
+        defer { acts.perform(HostActCall(act: .useTheme, arguments: [.nothing], completion: nil)) }
         CoreLink().setTheme(.light)
 
-        acts.perform(HostActCall(act: .useColorScheme, arguments: [Theme.dark.memberValue], completion: 1))
+        acts.perform(HostActCall(act: .useTheme, arguments: [Theme.dark.memberValue], completion: 1))
         XCTAssertEqual(toolkit.themes, [.dark])
         XCTAssertEqual(answers.replies[1], [])
         XCTAssertEqual(StandardEnvironment.application.info.theme, .dark, "the application's, over the system's")
@@ -448,7 +448,7 @@ final class HostActPerformerTests: XCTestCase {
         CoreLink().setTheme(.light)
         XCTAssertEqual(StandardEnvironment.application.info.theme, .dark, "a system report leaves it held")
 
-        acts.perform(HostActCall(act: .useColorScheme, arguments: [.nothing], completion: 2))
+        acts.perform(HostActCall(act: .useTheme, arguments: [.nothing], completion: 2))
         XCTAssertEqual(toolkit.themes, [.dark, nil])
         XCTAssertEqual(StandardEnvironment.application.info.theme, .light, "the system's again")
     }

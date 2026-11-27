@@ -20,7 +20,7 @@ Button
   text
   textCase
   textColor
-  textStyle
+  textRole
   clicked()
   pressed()
   released()
@@ -58,7 +58,7 @@ DatePicker
   maximum
   minimum
   textColor
-  textStyle
+  textRole
   closed()
   dateChanged()
   opened()
@@ -153,7 +153,7 @@ Picker
   placeholder
   selectedIndex
   textColor
-  textStyle
+  textRole
   tint
   closed()
   opened()
@@ -232,7 +232,7 @@ SearchField
   text
   textCase
   textColor
-  textStyle
+  textRole
   submitted()
   textChanged()
 Separator
@@ -279,7 +279,7 @@ Text
   textCase
   textColor
   textDecorations
-  textStyle
+  textRole
   verticalTextAlignment
 TextEditor
   cursorPosition
@@ -304,7 +304,7 @@ TextEditor
   text
   textCase
   textColor
-  textStyle
+  textRole
   textChanged()
 TextField
   cursorPosition
@@ -329,7 +329,7 @@ TextField
   text
   textCase
   textColor
-  textStyle
+  textRole
   submitted()
   textChanged()
 TimePicker
@@ -340,7 +340,7 @@ TimePicker
   format
   isFontAutoScalingEnabled
   textColor
-  textStyle
+  textRole
   time
   timeChanged()
 VStack
@@ -466,6 +466,6 @@ ZStack
   share()
   unfocus()
   useAccentColor()
-  useColorScheme()
+  useTheme()
   utcOffset()
   writeClipboard()

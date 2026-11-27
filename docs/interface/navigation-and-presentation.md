@@ -584,7 +584,7 @@ VStack { … }
     }
 ```
 
-A bar's item and a menu's entry are each a `MenuItemElement`: its words, its
+A bar's item and a menu's entry are each a `ItemElement`: its words, its
 `.icon`, `.isEnabled` and `.keyboardShortcut` are said the same way on both.
 
 The items are built with the body declaring them, so an item follows the state
@@ -776,7 +776,7 @@ cover, under a floating sidebar's glass too, with the page's title in
 look. What the window shows around the bars is its own background
 (`window.background`).
 
-Where the host draws the bar's buttons itself - the Web - `toolbarStyle` says
+Where the host draws the bar's buttons itself - the Web - `barButtonStyle` says
 how they stand: `.glass`, each on a round glass; `.plain`, no background until
 the pointer is over one; `.rounded`, a flat rounded rectangle; or the
 platform's own, `.automatic`, unless said - plain on the Web. It is found along
@@ -793,7 +793,7 @@ struct NotesPage: View {
         } destination: { _ in
             Text("Note")
         }
-        .toolbarStyle(.rounded)
+        .barButtonStyle(.rounded)
     }
 }
 ```
@@ -803,9 +803,9 @@ as a control's is: a `ToolbarButton`, a `ToolbarToggle` and a `ToolbarGroup`
 say their `background`, their outline's `shape`, `stroke` and `lineWidth` and
 the room inside them, `padding` - a button its words' `textColor` and font, a
 group the room between its buttons, `spacing` - on the item itself, or in a
-`Style` for every item of its kind or by its key. `toolbarSpacing`, beside
-`toolbarStyle`, is the room between the bar's groups. What an item says stands
-over the `toolbarStyle`, and what it leaves unsaid stays as that look has it.
+`Style` for every item of its kind or by its key. `barItemSpacing`, beside
+`barButtonStyle`, is the room between the bar's groups. What an item says stands
+over the `barButtonStyle`, and what it leaves unsaid stays as that look has it.
 Its control states follow the pointer over it - a group's too - and a button's
 the press; a setting has `.on` and `.off`. A group style dresses every group
 on the bar - an item standing alone stands in a group of its own - and the

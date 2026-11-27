@@ -13,14 +13,14 @@ struct SelectableTextSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Text("221B Baker Street, London NW1 6XE")
-                .textStyle(.headline)
+                .textRole(.headline)
                 .isSelectable(selectable)
 
             Text("Order 7F3K-92QX-L0MA")
                 .isSelectable(selectable)
 
             Text("A caption the user only reads.")
-                .textStyle(.caption)
+                .textRole(.caption)
 
             Switch("Selectable", isOn: $selectable)
                 .accessibilityIdentifier("selectable.on")

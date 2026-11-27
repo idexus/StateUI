@@ -10,7 +10,7 @@ import AppKit
 /// `fallback`; the size and weight the tree gives over the style's; the family where one is named, italic where the
 /// slant says so, and digits of one width where the attributes say so. The host composes it from an element's values and a registration from the members it reads -
 /// one composition, either way.
-/// Design: docs/design/platforms/appkit/views.md#a-text-style
+/// Design: docs/design/platforms/appkit/views.md#a-text-role
 @MainActor
 func appKitFont(_ look: TextLook, fallback: NSFont) -> NSFont {
     let styled = look.style.map { NSFont.preferredFont(forTextStyle: $0.appKit) }

@@ -18,6 +18,6 @@
                 try s.settle { try s.held(IconElementContract.icon, on: s.element("saved")) == "test_dot.png" }
                 s.expect(try s.held(IconElementContract.icon, on: s.element("saved")), "test_dot.png")
             },
-        ] + (ButtonFamily.written + MenuItemElementCases.written + PageElementFamily.written).proving(IconElementContract.self)
+        ] + (ButtonFamily.written + ItemElementCases.written + PageElementFamily.written).proving(IconElementContract.self)
     }
 }

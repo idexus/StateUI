@@ -17,7 +17,7 @@ extension UIFont {
     /// size and weight it gives over the style's, its family - the system's where it names none, or none such is
     /// installed - italic as its slant says, its digits of one width as its attributes say, and grown with the user's text size in `traits` as its style grows where
     /// the look scales.
-    /// Design: docs/design/platforms/uikit/controls.md#a-text-style
+    /// Design: docs/design/platforms/uikit/controls.md#a-text-role
     static func stateUI(_ look: TextLook, in traits: UITraitCollection = .current) -> UIFont {
         let font = unscaled(look)
         let metrics = UIFontMetrics(forTextStyle: look.style?.uiKit ?? .body)

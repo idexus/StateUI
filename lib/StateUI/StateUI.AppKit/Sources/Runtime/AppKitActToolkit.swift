@@ -96,7 +96,7 @@ final class AppKitActToolkit: ActToolkit {
     }
 
     /// Shows every window in `theme`: AppKit's application appearance, none for the system's.
-    func useColorScheme(_ theme: Theme?) {
+    func useTheme(_ theme: Theme?) {
         NSApplication.shared.appearance = switch theme {
         case .light?: NSAppearance(named: .aqua)
         case .dark?: NSAppearance(named: .darkAqua)

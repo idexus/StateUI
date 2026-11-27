@@ -447,6 +447,9 @@ swift.conformance Insets: StateUI.CarriedValue
 swift.conformance Insets: StateUI.ChannelValue
 swift.conformance Insets: StateUI.HostRepresentable
 swift.conformance Insets: StateUI.LaneValue
+swift.conformance ItemElement: StateUI.AutomationElement
+swift.conformance ItemElement: StateUI.PropertyContainer
+swift.conformance ItemElement: StateUI.ShortcutElement
 swift.conformance ItemsEntries.Section: Swift.Equatable
 swift.conformance ItemsEntries.Section: Swift.Sendable
 swift.conformance ItemsEntries: StateUI.HostRepresentable
@@ -598,20 +601,17 @@ swift.conformance MenuItem: StateUI.ActionElement
 swift.conformance MenuItem: StateUI.AutomationElement
 swift.conformance MenuItem: StateUI.ClickElement
 swift.conformance MenuItem: StateUI.Element
-swift.conformance MenuItem: StateUI.MenuItemElement
+swift.conformance MenuItem: StateUI.ItemElement
 swift.conformance MenuItem: StateUI.PropertyContainer
 swift.conformance MenuItem: StateUI.ShortcutElement
 swift.conformance MenuItemContract: StateUI.Contract
 swift.conformance MenuItemContract: StateUI.ElementContract
-swift.conformance MenuItemElement: StateUI.AutomationElement
-swift.conformance MenuItemElement: StateUI.PropertyContainer
-swift.conformance MenuItemElement: StateUI.ShortcutElement
 swift.conformance MenuSeparator: StateUI.Element
 swift.conformance MenuSeparatorContract: StateUI.Contract
 swift.conformance MenuSeparatorContract: StateUI.ElementContract
 swift.conformance MenuToggle: StateUI.AutomationElement
 swift.conformance MenuToggle: StateUI.Element
-swift.conformance MenuToggle: StateUI.MenuItemElement
+swift.conformance MenuToggle: StateUI.ItemElement
 swift.conformance MenuToggle: StateUI.PropertyContainer
 swift.conformance MenuToggle: StateUI.ShortcutElement
 swift.conformance MenuToggle: StateUI.ToggleElement
@@ -956,6 +956,7 @@ swift.conformance Spinner: StateUI.VisualElement
 swift.conformance Spinner: StateUI.VisualElementProperties
 swift.conformance SpinnerContract: StateUI.Contract
 swift.conformance SpinnerContract: StateUI.ElementContract
+swift.conformance SplitPane: StateUI.HostRepresentable
 swift.conformance SplitView: StateUI.AutomationElement
 swift.conformance SplitView: StateUI.BarElement
 swift.conformance SplitView: StateUI.Element
@@ -1311,7 +1312,7 @@ swift.conformance ToolbarButton: StateUI.ButtonMenuElement
 swift.conformance ToolbarButton: StateUI.ClickElement
 swift.conformance ToolbarButton: StateUI.Element
 swift.conformance ToolbarButton: StateUI.FontElement
-swift.conformance ToolbarButton: StateUI.MenuItemElement
+swift.conformance ToolbarButton: StateUI.ItemElement
 swift.conformance ToolbarButton: StateUI.PaddingElement
 swift.conformance ToolbarButton: StateUI.PropertyContainer
 swift.conformance ToolbarButton: StateUI.ShortcutElement
@@ -1335,7 +1336,6 @@ swift.conformance ToolbarLabel: StateUI.Element
 swift.conformance ToolbarLabel: StateUI.PropertyContainer
 swift.conformance ToolbarLabelContract: StateUI.Contract
 swift.conformance ToolbarLabelContract: StateUI.ElementContract
-swift.conformance ToolbarPart: StateUI.HostRepresentable
 swift.conformance ToolbarPosition: StateUI.HostRepresentable
 swift.conformance ToolbarStyle: StateUI.CarriedValue
 swift.conformance ToolbarStyle: StateUI.HostRepresentable
@@ -1347,7 +1347,7 @@ swift.conformance ToolbarToggle: StateUI.BarItemElement
 swift.conformance ToolbarToggle: StateUI.BorderElement
 swift.conformance ToolbarToggle: StateUI.Element
 swift.conformance ToolbarToggle: StateUI.FontElement
-swift.conformance ToolbarToggle: StateUI.MenuItemElement
+swift.conformance ToolbarToggle: StateUI.ItemElement
 swift.conformance ToolbarToggle: StateUI.PaddingElement
 swift.conformance ToolbarToggle: StateUI.PropertyContainer
 swift.conformance ToolbarToggle: StateUI.ShortcutElement
@@ -1650,6 +1650,8 @@ swift.init ScrollIndicatorVisibility.init(rawValue:): init?(rawValue: Int32)
 swift.init SelectionMode.init(memberValue:): init?(memberValue: MemberValue)
 swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)
 swift.init SessionPhase.init(rawValue:): init?(rawValue: Int32)
+swift.init SplitPane.init(memberValue:): init?(memberValue: MemberValue)
+swift.init SplitPane.init(rawValue:): init?(rawValue: Int32)
 swift.init StateChoice.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(memberValue:): init?(memberValue: MemberValue)
@@ -1673,8 +1675,6 @@ swift.init TimeFormat.init(memberValue:): init?(memberValue: MemberValue)
 swift.init TimeFormat.init(rawValue:): init?(rawValue: Int32)
 swift.init ToolbarEdge.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ToolbarEdge.init(rawValue:): init?(rawValue: Int32)
-swift.init ToolbarPart.init(memberValue:): init?(memberValue: MemberValue)
-swift.init ToolbarPart.init(rawValue:): init?(rawValue: Int32)
 swift.init ToolbarPosition.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ToolbarPosition.init(rawValue:): init?(rawValue: Int32)
 swift.init ToolbarStyle.init(carried:): init?(carried: CarriedForm)
@@ -2522,6 +2522,7 @@ swift.property Space.node: @MainActor var node: Node
 swift.property Space.nodes: @MainActor var nodes: [Node] { get }
 swift.property Spinner.node: @MainActor var node: Node
 swift.property Spinner.nodes: @MainActor var nodes: [Node] { get }
+swift.property SplitPane.memberValue: var memberValue: MemberValue { get }
 swift.property SplitView.node: @MainActor var node: Node
 swift.property SplitView.nodes: @MainActor var nodes: [Node] { get }
 swift.property StateChoice.carried: var carried: CarriedForm { get }
@@ -2560,7 +2561,6 @@ swift.property ToolbarButton.node: @MainActor var node: Node
 swift.property ToolbarEdge.memberValue: var memberValue: MemberValue { get }
 swift.property ToolbarGroup.node: @MainActor var node: Node
 swift.property ToolbarLabel.node: @MainActor var node: Node
-swift.property ToolbarPart.memberValue: var memberValue: MemberValue { get }
 swift.property ToolbarPosition.memberValue: var memberValue: MemberValue { get }
 swift.property ToolbarStyle.carried: var carried: CarriedForm { get }
 swift.property ToolbarStyle.memberValue: var memberValue: MemberValue { get }
@@ -2608,6 +2608,7 @@ swift.protocol GridProperties: @MainActor protocol GridProperties : PropertyCont
 swift.protocol HStackProperties: @MainActor protocol HStackProperties : PropertyContainer
 swift.protocol HostRepresentable: protocol HostRepresentable
 swift.protocol ImageProperties: @MainActor protocol ImageProperties : PropertyContainer
+swift.protocol ItemElement: @MainActor protocol ItemElement : AutomationElement, ShortcutElement
 swift.protocol KeyboardElement: @MainActor protocol KeyboardElement : View
 swift.protocol LaneValue: protocol LaneValue : CarriedValue
 swift.protocol LayoutProperties: @MainActor protocol LayoutProperties : ViewProperties
@@ -2615,7 +2616,6 @@ swift.protocol LetterSpacingElement: @MainActor protocol LetterSpacingElement : 
 swift.protocol LineBreakElement: @MainActor protocol LineBreakElement : PropertyContainer
 swift.protocol LineHeightElement: @MainActor protocol LineHeightElement : PropertyContainer
 swift.protocol MapProperties: @MainActor protocol MapProperties : PropertyContainer
-swift.protocol MenuItemElement: @MainActor protocol MenuItemElement : AutomationElement, ShortcutElement
 swift.protocol ModifiableElement: @MainActor protocol ModifiableElement : Element, PropertyContainer where Self.Modified : Element
 swift.protocol PaddingElement: @MainActor protocol PaddingElement : PropertyContainer
 swift.protocol PlaceholderElement: @MainActor protocol PlaceholderElement : PropertyContainer
@@ -2835,6 +2835,8 @@ swift.type.method ScrollIndicatorVisibility.list(from:): static func list(from v
 swift.type.method ScrollIndicatorVisibility.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SelectionMode.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SelectionMode.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method SplitPane.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method SplitPane.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SubmitLabel.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SubmitLabel.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TextAlignment.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -2851,8 +2853,6 @@ swift.type.method TimeFormat.list(from:): static func list(from value: MemberVal
 swift.type.method TimeFormat.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ToolbarEdge.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ToolbarEdge.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method ToolbarPart.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method ToolbarPart.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ToolbarPosition.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ToolbarPosition.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ToolbarStyle.list(from:): static func list(from value: MemberValue) -> [Self]?

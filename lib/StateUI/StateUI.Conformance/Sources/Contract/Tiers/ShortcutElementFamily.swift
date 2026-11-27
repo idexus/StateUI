@@ -59,6 +59,6 @@
                 s.turn()
                 s.expect(heard.values, [], "the key is the field's, the button stays as it was")
             },
-        ] + (ButtonFamily.written + MenuItemElementCases.written).proving(ShortcutElementContract.self)
+        ] + (ButtonFamily.written + ItemElementCases.written).proving(ShortcutElementContract.self)
     }
 }

@@ -9,7 +9,7 @@
 ///
 /// A menu shows its toggles' marks as the states hold them, and each choice
 /// turns its state over; an entry that acts is a `MenuItem`.
-public struct MenuToggle: Element, MenuItemElement, ToggleElement {
+public struct MenuToggle: Element, ItemElement, ToggleElement {
     /// The node this entry describes.
     public var node: Node
 

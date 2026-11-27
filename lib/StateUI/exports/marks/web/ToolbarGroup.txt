@@ -3,7 +3,7 @@ ToolbarGroup: ✅
 ToolbarGroup.barEdge: ✅
 ToolbarGroup.hidesWithSidebar: ✅
 ToolbarGroup.order: ✅
-ToolbarGroup.part: ✅
+ToolbarGroup.pane: ✅
 ToolbarGroup.position: ✅
 ToolbarGroup.spacing: ✅
 ToolbarGroup.standsAlone: – The bar draws every group on a glass of its own, a lone item's too.

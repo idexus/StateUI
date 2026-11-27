@@ -4,64 +4,64 @@ Button.fontFamily: ✅
 Button.fontSize: ✅
 Button.fontWeight: ✅
 Button.isFontAutoScalingEnabled: ✅
-Button.textStyle: ✅
+Button.textRole: ✅
 DatePicker.fontAttributes: ✅
 DatePicker.fontFamily: ✅
 DatePicker.fontSize: ✅
 DatePicker.fontWeight: ✅
 DatePicker.isFontAutoScalingEnabled: ✅
-DatePicker.textStyle: ✅
+DatePicker.textRole: ✅
 Picker.fontAttributes: ✅
 Picker.fontFamily: ✅
 Picker.fontSize: ✅
 Picker.fontWeight: ✅
 Picker.isFontAutoScalingEnabled: ✅
-Picker.textStyle: ✅
+Picker.textRole: ✅
 SearchField.fontAttributes: ✅
 SearchField.fontFamily: ✅
 SearchField.fontSize: ✅
 SearchField.fontWeight: ✅
 SearchField.isFontAutoScalingEnabled: ✅
-SearchField.textStyle: ✅
+SearchField.textRole: ✅
 Text.fontAttributes: ✅
 Text.fontFamily: ✅
 Text.fontSize: ✅
 Text.fontWeight: ✅
 Text.isFontAutoScalingEnabled: ✅
-Text.textStyle: ✅
+Text.textRole: ✅
 TextEditor.fontAttributes: ✅
 TextEditor.fontFamily: ✅
 TextEditor.fontSize: ✅
 TextEditor.fontWeight: ✅
 TextEditor.isFontAutoScalingEnabled: ✅
-TextEditor.textStyle: ✅
+TextEditor.textRole: ✅
 TextField.fontAttributes: ✅
 TextField.fontFamily: ✅
 TextField.fontSize: ✅
 TextField.fontWeight: ✅
 TextField.isFontAutoScalingEnabled: ✅
-TextField.textStyle: ✅
+TextField.textRole: ✅
 TextSpan.fontAttributes: ✅
 TextSpan.fontFamily: ✅
 TextSpan.fontSize: ✅
 TextSpan.fontWeight: ✅
 TextSpan.isFontAutoScalingEnabled: ✅
-TextSpan.textStyle: ✅
+TextSpan.textRole: ✅
 TimePicker.fontAttributes: ✅
 TimePicker.fontFamily: ✅
 TimePicker.fontSize: ✅
 TimePicker.fontWeight: ✅
 TimePicker.isFontAutoScalingEnabled: ✅
-TimePicker.textStyle: ✅
+TimePicker.textRole: ✅
 ToolbarButton.fontAttributes: – A header bar's buttons stand in libadwaita's own look.
 ToolbarButton.fontFamily: – A header bar's buttons stand in libadwaita's own look.
 ToolbarButton.fontSize: – A header bar's buttons stand in libadwaita's own look.
 ToolbarButton.fontWeight: – A header bar's buttons stand in libadwaita's own look.
 ToolbarButton.isFontAutoScalingEnabled: – A header bar's buttons stand in libadwaita's own look.
-ToolbarButton.textStyle: – A header bar's buttons stand in libadwaita's own look.
+ToolbarButton.textRole: – A header bar's buttons stand in libadwaita's own look.
 ToolbarToggle.fontAttributes: – A header bar's buttons stand in libadwaita's own look.
 ToolbarToggle.fontFamily: – A header bar's buttons stand in libadwaita's own look.
 ToolbarToggle.fontSize: – A header bar's buttons stand in libadwaita's own look.
 ToolbarToggle.fontWeight: – A header bar's buttons stand in libadwaita's own look.
 ToolbarToggle.isFontAutoScalingEnabled: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.textStyle: – A header bar's buttons stand in libadwaita's own look.
+ToolbarToggle.textRole: – A header bar's buttons stand in libadwaita's own look.

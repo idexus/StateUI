@@ -521,7 +521,7 @@
                 s.expect(said.values, [true, false], "shared, then cancelled")
             },
             ConformanceCase("theApplicationShowsInTheThemeItHolds", proves: [
-                VerdictSubject(ApplicationContract.useColorScheme),
+                VerdictSubject(ApplicationContract.useTheme),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), VerdictSubject(TextElementContract.text, on: TextContract.self)]) { s in
                 s.start { ThemeChoices() }
 

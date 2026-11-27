@@ -337,12 +337,12 @@ keyboard on the screen, so a purpose picks no keys - the register records it.
 A WebView is WebKit's own web view, the one Apple's hosts share
 ([the web view on Apple's platforms](../apple/web.md#a-web-view)).
 
-## A text style
+## A text role
 
-Words in a text style stand in AppKit's font for it
+Words in a text role stand in AppKit's font for it
 (`NSFont.preferredFont(forTextStyle:)`): `.display` the large title, `.title`
 the first title, `.subtitle` the second, `.headline`, `.body` and `.caption`
-the first caption. The style's size and weight stand under the tree's
+the first caption. The role's size and weight stand under the tree's
 (`TextLook.standing`), and the font is made again at the size and weight that
 stand - the system font, or the named family with that weight in its
 descriptor; italic is AppKit's italic trait, and digits of one width the

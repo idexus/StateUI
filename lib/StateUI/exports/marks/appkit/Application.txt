@@ -20,6 +20,6 @@ Application.saveFile: ✓ read a file dialog: the host's own panel, held unshown
 Application.sendRequest: ✅
 Application.share: ✓ read a share sheet: the host's own picker, held unshown
 Application.useAccentColor: – The user's accent stands on the Mac: StateUI does not override it with the application's.
-Application.useColorScheme: ✅
+Application.useTheme: ✅
 Application.utcOffset: ✅
 Application.writeClipboard: ✅

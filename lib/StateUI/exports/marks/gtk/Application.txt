@@ -20,6 +20,6 @@ Application.saveFile: ✓ read a file dialog: the dialog the host holds, which a
 Application.sendRequest: ✅
 Application.share: – GNOME offers an application no share sheet.
 Application.useAccentColor: does not apply - read an accent of the application's - this desktop lets the user choose the accent - GNOME 47 on - and the user's stands
-Application.useColorScheme: ✅
+Application.useTheme: ✅
 Application.utcOffset: ✅
 Application.writeClipboard: ✅

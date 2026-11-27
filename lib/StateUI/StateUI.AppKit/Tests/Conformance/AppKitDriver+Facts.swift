@@ -81,7 +81,7 @@ extension AppKitDriver {
         }
         // A split view's page reads its part: the sidebar's before the separator tracking it, the detail's after.
         let separator = identifiers.firstIndex(of: .sidebarTrackingSeparator)
-        let inSidebar = page.splitBarPart?.part == .sidebar
+        let inSidebar = page.splitBarPane?.pane == .sidebar
         let part = separator.map { inSidebar ? identifiers[..<$0] : identifiers[($0 + 1)...] } ?? identifiers[...]
         let first = part.firstIndex(of: .flexibleSpace) ?? part.endIndex
         let last = part.lastIndex(of: .flexibleSpace).map { $0 + 1 } ?? part.endIndex

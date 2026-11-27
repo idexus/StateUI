@@ -14,7 +14,7 @@ final class WinUITextStyleTests: XCTestCase {
         onUIThread {
             let styles: [TextRole] = [.display, .title, .subtitle, .headline, .body, .caption]
             let host = WinUIRuntime.running {
-                VStack { ForEach(Array(styles.enumerated()), id: \.offset) { Text("Words").textStyle($0.element) } }
+                VStack { ForEach(Array(styles.enumerated()), id: \.offset) { Text("Words").textRole($0.element) } }
             }
             let words = host.views(WinUITextView.self)
             host.settle { words.count == styles.count }

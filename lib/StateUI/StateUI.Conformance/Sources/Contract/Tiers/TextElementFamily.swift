@@ -10,7 +10,7 @@
     public static let name = "TextElement"
 
     public static var cases: [ConformanceCase] {
-        (TextualElementFamily.written + MenuFamily.written + ToolbarLabelFamily.written + MenuItemElementCases.written)
+        (TextualElementFamily.written + MenuFamily.written + ToolbarLabelFamily.written + ItemElementCases.written)
             .proving(TextElementContract.self)
     }
 }

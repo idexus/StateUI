@@ -12,7 +12,7 @@
 /// Its words are always its name - to assistive technology, in its tip and
 /// in the overflow, where it stands checked or not. An item that acts is a
 /// `ToolbarButton`.
-public struct ToolbarToggle: PlacedToolbarItem, MenuItemElement, ToggleElement, TextAndIconElement, BarButtonElement, BorderElement,
+public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, TextAndIconElement, BarButtonElement, BorderElement,
     TextColorElement, FontElement, PaddingElement {
     /// The node this item describes.
     public var node: Node
@@ -53,14 +53,14 @@ public struct ToolbarToggle: PlacedToolbarItem, MenuItemElement, ToggleElement, 
         return copy
     }
 
-    /// Where the item stands, each part of it only where said: the part of
-    /// its split view's bar - by default its declarer's - the edge of the bar
-    /// or its overflow, and its order among the others there, lower earlier.
+    /// Where the item stands, each part of it only where said: the pane of
+    /// its split view it stands over - by default its declarer's - the edge of
+    /// the bar or its overflow, and its order among the others there, lower earlier.
     public func placement(
-        _ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
+        _ pane: SplitPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
     ) -> Modified {
         var copy = self
-        copy.alone.place(part, at: position, order: order)
+        copy.alone.place(pane, at: position, order: order)
         return copy
     }
 

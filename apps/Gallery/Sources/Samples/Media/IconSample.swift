@@ -21,7 +21,7 @@ struct IconSample: SampleContent, ExampleContent {
                             .horizontalAlignment(.center)
 
                         Text("\(icon)")
-                            .textStyle(.caption)
+                            .textRole(.caption)
                             .horizontalTextAlignment(.center)
                     }
                     .spacing(4)

@@ -144,7 +144,7 @@ extension AppKitRegistrations {
         TextElementContract.text, TextualElementContract.textCase, PlaceholderElementContract.placeholder,
         TextInputContract.placeholderColor, TextColorElementContract.textColor, BackgroundElementContract.background,
         FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
-        FontElementContract.fontWeight, FontElementContract.textStyle,
+        FontElementContract.fontWeight, FontElementContract.textRole,
         TextAlignmentElementContract.horizontalTextAlignment, EnabledElementContract.isEnabled,
         TextInputContract.isReadOnly, TextInputContract.maximumLength, TextInputContract.isSpellCheckEnabled,
         TextInputContract.isTextPredictionEnabled, TextInputContract.inputPurpose, TextInputContract.cursorPosition,

@@ -373,16 +373,16 @@ consumes that record. A start without a request, or an accepted step back or
 forward, gives reload back to native history. `load-changed` commit applies
 the shared source rule. Redirects continue the same load.
 
-## A text style
+## A text role
 
-Words in a text style stand at the size and weight libadwaita gives its style
+Words in a text role stand at the size and weight libadwaita gives its style
 class for it: `.display` `title-1`, `.title` `title-2`, `.subtitle`
 `title-4`, `.headline` `heading`, `.body` `body` and `.caption` `caption`.
 The numbers are the theme's own: a label of each class, never shown, is read
 for them each time (`GTKTypeRamp`), so they follow the desktop's font, and a
 style's weight stands at the theme's own number - 800 for the largest titles -
 where the tree gives none. The
-size and weight the tree gives stand over the style's (`TextLook.standing`),
+size and weight the tree gives stand over the role's (`TextLook.standing`),
 and both reach a label and a run as Pango attributes and a field as its words'
 class. Digits of one width are the font feature `tnum`: a Pango font-features
 attribute on a label and a run, `font-feature-settings` in a picker's class,

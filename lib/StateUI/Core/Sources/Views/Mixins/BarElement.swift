@@ -60,14 +60,14 @@ extension BarElement {
         twin(BarElementContract.barBackground, by: state)
     }
 
-    /// `toolbarStyle` from a state, `$x`: the host shows each new look as it stands.
-    public func toolbarStyle(_ state: Binding<ToolbarStyle>) -> Modified {
-        twin(BarElementContract.toolbarStyle, by: state)
+    /// `barButtonStyle` from a state, `$x`: the host shows each new look as it stands.
+    public func barButtonStyle(_ state: Binding<ToolbarStyle>) -> Modified {
+        twin(BarElementContract.barButtonStyle, by: state)
     }
 
-    /// `toolbarSpacing` from a state, `$x`: the host sets each new room, and no view is rebuilt for it.
-    public func toolbarSpacing(_ state: Binding<Double>) -> Modified {
-        twin(BarElementContract.toolbarSpacing, by: state)
+    /// `barItemSpacing` from a state, `$x`: the host sets each new room, and no view is rebuilt for it.
+    public func barItemSpacing(_ state: Binding<Double>) -> Modified {
+        twin(BarElementContract.barItemSpacing, by: state)
     }
 
     /// `barScrollEdge` from a state, `$x`: the host shows each new edge as it stands.
@@ -85,18 +85,18 @@ extension BarElement {
     /// `.automatic`, unless said - the look a `Style<ToolbarButton>` writes
     /// over. Native bars keep their platform's buttons.
     ///
-    ///     .toolbarStyle(.plain)
-    public func toolbarStyle(_ value: ToolbarStyle) -> Modified {
-        setValue(BarElementContract.toolbarStyle, value)
+    ///     .barButtonStyle(.plain)
+    public func barButtonStyle(_ value: ToolbarStyle) -> Modified {
+        setValue(BarElementContract.barButtonStyle, value)
     }
 
     /// The room between the bar's groups - an item standing alone is a
     /// group of its own - and its own buttons, where the host draws the bar
     /// itself: the Web. Native bars keep their platform's room.
     ///
-    ///     .toolbarSpacing(12)
-    public func toolbarSpacing(_ value: Double) -> Modified {
-        setValue(BarElementContract.toolbarSpacing, value)
+    ///     .barItemSpacing(12)
+    public func barItemSpacing(_ value: Double) -> Modified {
+        setValue(BarElementContract.barItemSpacing, value)
     }
 
     /// How what scrolls under the bar shows at its edge: `.automatic` unless said - the platform's own, and where

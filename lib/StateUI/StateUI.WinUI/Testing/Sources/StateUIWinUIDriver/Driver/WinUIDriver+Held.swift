@@ -624,8 +624,8 @@ extension WinUIDriver {
         guard edge == .top else { return try footBar(of: page, in: root) }
         let titleBar = try window(of: page).titleBar
         // A sidebar's page reads the sidebar's part, on the head of its split view's pane.
-        let pane = page.splitBarPart.flatMap { bar in
-            bar.part == .sidebar ? ((bar.split.native as? WinUIElement)?.view as? WinUISplitView)?.sidebar : nil
+        let pane = page.splitBarPane.flatMap { bar in
+            bar.pane == .sidebar ? ((bar.split.native as? WinUIElement)?.view as? WinUISplitView)?.sidebar : nil
         }
         let read = Self.saidActions(try pane.map { try self.read($0, "bar") } ?? self.read(titleBar, "bar"))
         let drawn = pane?.drawn ?? titleBar.drawn
@@ -698,8 +698,8 @@ extension WinUIDriver {
         let edges: [SaidAction.Edge] = [.leading, .trailing, .overflow]
         let parts = words.split(separator: "|", omittingEmptySubsequences: false)
         var said: [SaidAction] = []
-        for (edge, part) in zip(edges, parts) {
-            for (group, run) in part.split(separator: " ").enumerated() {
+        for (edge, pane) in zip(edges, parts) {
+            for (group, run) in pane.split(separator: " ").enumerated() {
                 for one in run.split(separator: ",") {
                     let enabled = !one.hasPrefix("!")
                     guard let place = Int(one.drop { $0 == "!" }) else { continue }

@@ -187,8 +187,8 @@ final class NavigationStackTests: XCTestCase {
             stack(path.projectedValue)
                 .barBackground(.black)
                 .barForegroundColor(.white)
-                .toolbarStyle(.plain)
-                .toolbarSpacing(12)
+                .barButtonStyle(.plain)
+                .barItemSpacing(12)
                 .barScrollEdge(.hard)
                 .node
                 .built

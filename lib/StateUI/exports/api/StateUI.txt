@@ -824,6 +824,10 @@ swift.conformance Spinner: StateUI.Views
 swift.conformance Spinner: Swift.Sendable
 swift.conformance SpinnerContract: StateUI.WornContract
 swift.conformance SpinnerContract: Swift.Sendable
+swift.conformance SplitPane: Swift.Equatable
+swift.conformance SplitPane: Swift.Hashable
+swift.conformance SplitPane: Swift.RawRepresentable
+swift.conformance SplitPane: Swift.Sendable
 swift.conformance SplitView: StateUI.View
 swift.conformance SplitView: StateUI.Views
 swift.conformance SplitView: Swift.Sendable
@@ -990,10 +994,6 @@ swift.conformance ToolbarLabel: StateUI.ToolbarItem
 swift.conformance ToolbarLabel: Swift.Sendable
 swift.conformance ToolbarLabelContract: StateUI.WornContract
 swift.conformance ToolbarLabelContract: Swift.Sendable
-swift.conformance ToolbarPart: Swift.Equatable
-swift.conformance ToolbarPart: Swift.Hashable
-swift.conformance ToolbarPart: Swift.RawRepresentable
-swift.conformance ToolbarPart: Swift.Sendable
 swift.conformance ToolbarPosition: Swift.Equatable
 swift.conformance ToolbarPosition: Swift.Hashable
 swift.conformance ToolbarPosition: Swift.RawRepresentable
@@ -1231,6 +1231,7 @@ swift.enum ShortcutElementContract: enum ShortcutElementContract
 swift.enum SliderContract: enum SliderContract
 swift.enum SpaceContract: enum SpaceContract
 swift.enum SpinnerContract: enum SpinnerContract
+swift.enum SplitPane: enum SplitPane
 swift.enum SplitViewContract: enum SplitViewContract
 swift.enum StackContract: enum StackContract
 swift.enum StandardMenu: enum StandardMenu
@@ -1273,7 +1274,6 @@ swift.enum ToolbarEdge: enum ToolbarEdge
 swift.enum ToolbarGroupBuilder: @MainActor @resultBuilder enum ToolbarGroupBuilder
 swift.enum ToolbarGroupContract: enum ToolbarGroupContract
 swift.enum ToolbarLabelContract: enum ToolbarLabelContract
-swift.enum ToolbarPart: enum ToolbarPart
 swift.enum ToolbarPosition: enum ToolbarPosition
 swift.enum ToolbarStyle: enum ToolbarStyle
 swift.enum ToolbarToggleContract: enum ToolbarToggleContract
@@ -1555,6 +1555,8 @@ swift.enum.case ScrollIndicatorVisibility.visible: case visible
 swift.enum.case SessionPhase.active: case active
 swift.enum.case SessionPhase.background: case background
 swift.enum.case SessionPhase.inactive: case inactive
+swift.enum.case SplitPane.detail: case detail
+swift.enum.case SplitPane.sidebar: case sidebar
 swift.enum.case StandardMenu.edit: case edit
 swift.enum.case StandardMenu.file: case file
 swift.enum.case StandardMenu.help: case help
@@ -1590,8 +1592,6 @@ swift.enum.case TimeFormat.medium: case medium
 swift.enum.case TimeFormat.short: case short
 swift.enum.case ToolbarEdge.bottom: case bottom
 swift.enum.case ToolbarEdge.top: case top
-swift.enum.case ToolbarPart.detail: case detail
-swift.enum.case ToolbarPart.sidebar: case sidebar
 swift.enum.case ToolbarPosition.end: case end
 swift.enum.case ToolbarPosition.overflow: case overflow
 swift.enum.case ToolbarPosition.start: case start
@@ -2224,14 +2224,14 @@ swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ state
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
+swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
+swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: ToolbarStyle) -> Self.Modified
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
+swift.method BarElement.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
+swift.method BarElement.barItemSpacing(_:): @MainActor func barItemSpacing(_ value: Double) -> Self.Modified
 swift.method BarElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method BarElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
-swift.method BarElement.toolbarSpacing(_:): @MainActor func toolbarSpacing(_ state: Binding<Double>) -> Self.Modified
-swift.method BarElement.toolbarSpacing(_:): @MainActor func toolbarSpacing(_ value: Double) -> Self.Modified
-swift.method BarElement.toolbarStyle(_:): @MainActor func toolbarStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
-swift.method BarElement.toolbarStyle(_:): @MainActor func toolbarStyle(_ value: ToolbarStyle) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
@@ -2461,7 +2461,7 @@ swift.method Button.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) 
 swift.method Button.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Button.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified
 swift.method Button.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified
-swift.method Button.textStyle(_:): @MainActor func textStyle(_ state: Binding<TextRole>) -> Self.Modified
+swift.method Button.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified
 swift.method Button.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Button.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Button.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -3494,7 +3494,7 @@ swift.method DatePicker.showsTitle(_:): @MainActor func showsTitle(_ state: Bind
 swift.method DatePicker.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method DatePicker.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method DatePicker.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified
-swift.method DatePicker.textStyle(_:): @MainActor func textStyle(_ state: Binding<TextRole>) -> Self.Modified
+swift.method DatePicker.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified
 swift.method DatePicker.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DatePicker.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method DatePicker.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -4522,8 +4522,8 @@ swift.method FontElement.fontWeight(_:): @MainActor func fontWeight(_ state: Bin
 swift.method FontElement.fontWeight(_:): @MainActor func fontWeight(_ value: FontWeight) -> Self.Modified
 swift.method FontElement.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified
 swift.method FontElement.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Self.Modified
-swift.method FontElement.textStyle(_:): @MainActor func textStyle(_ state: Binding<TextRole>) -> Self.Modified
-swift.method FontElement.textStyle(_:): @MainActor func textStyle(_ value: TextRole) -> Self.Modified
+swift.method FontElement.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified
+swift.method FontElement.textRole(_:): @MainActor func textRole(_ value: TextRole) -> Self.Modified
 swift.method GalleryView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method GalleryView.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method GalleryView.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -5721,6 +5721,8 @@ swift.method Interaction.range(_:): @MainActor func range(_ range: ClosedRange<D
 swift.method Interaction.release(_:): @MainActor func release(_ release: InteractionRelease) -> Interaction
 swift.method Interaction.reversed(_:): @MainActor func reversed(_ enabled: Bool) -> Interaction
 swift.method Interaction.snaps(_:): @MainActor func snaps(_ values: AxisValues?) -> Interaction
+swift.method ItemElement.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
+swift.method ItemElement.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> Self.Modified
 swift.method ItemsSection.footer(_:): func footer<Content>(@ViewBuilder _ content: () -> Content) -> ItemsSection<ID> where Content : View
 swift.method ItemsSection.header(_:): func header<Content>(@ViewBuilder _ content: () -> Content) -> ItemsSection<ID> where Content : View
 swift.method ItemsSection.id(_:): func id(_ value: some Hashable) -> ItemsSection<ID>
@@ -6602,8 +6604,6 @@ swift.method MenuItem.onClicked(_:): @MainActor func onClicked(_ handler: @escap
 swift.method MenuItem.onClicked(gate:_:): @MainActor func onClicked(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method MenuItem.onClicked(policy:_:): @MainActor func onClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method MenuItem.role(_:): @MainActor func role(_ role: ActionRole) -> Self.Modified
-swift.method MenuItemElement.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
-swift.method MenuItemElement.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> Self.Modified
 swift.method MenuSeparator.debugInfo(): @MainActor func debugInfo() -> String
 swift.method MenuSeparator.id(_:): @MainActor func id(_ value: some Hashable) -> MenuSeparator
 swift.method MenuToggle.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
@@ -7061,8 +7061,12 @@ swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ 
 swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
+swift.method NavigationStack.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
+swift.method NavigationStack.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: ToolbarStyle) -> Self.Modified
 swift.method NavigationStack.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method NavigationStack.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
+swift.method NavigationStack.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
+swift.method NavigationStack.barItemSpacing(_:): @MainActor func barItemSpacing(_ value: Double) -> Self.Modified
 swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method NavigationStack.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -7221,10 +7225,6 @@ swift.method NavigationStack.showsTitle(_:): @MainActor func showsTitle(_ state:
 swift.method NavigationStack.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method NavigationStack.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method NavigationStack.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
-swift.method NavigationStack.toolbarSpacing(_:): @MainActor func toolbarSpacing(_ state: Binding<Double>) -> Self.Modified
-swift.method NavigationStack.toolbarSpacing(_:): @MainActor func toolbarSpacing(_ value: Double) -> Self.Modified
-swift.method NavigationStack.toolbarStyle(_:): @MainActor func toolbarStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
-swift.method NavigationStack.toolbarStyle(_:): @MainActor func toolbarStyle(_ value: ToolbarStyle) -> Self.Modified
 swift.method NavigationStack.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method NavigationStack.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
 swift.method NavigationStack.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
@@ -7647,7 +7647,7 @@ swift.method Picker.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<
 swift.method Picker.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Picker.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Picker.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified
-swift.method Picker.textStyle(_:): @MainActor func textStyle(_ state: Binding<TextRole>) -> Self.Modified
+swift.method Picker.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified
 swift.method Picker.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified
 swift.method Picker.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Picker.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
@@ -9141,7 +9141,7 @@ swift.method SearchField.style(_:): @MainActor func style(_ key: StyleKey<Self>?
 swift.method SearchField.submitLabel(_:): @MainActor func submitLabel(_ state: Binding<SubmitLabel>) -> Self.Modified
 swift.method SearchField.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified
 swift.method SearchField.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified
-swift.method SearchField.textStyle(_:): @MainActor func textStyle(_ state: Binding<TextRole>) -> Self.Modified
+swift.method SearchField.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified
 swift.method SearchField.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SearchField.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method SearchField.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -9974,8 +9974,12 @@ swift.method SplitView.barBackground(_:): @MainActor func barBackground(_ state:
 swift.method SplitView.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method SplitView.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method SplitView.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
+swift.method SplitView.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
+swift.method SplitView.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: ToolbarStyle) -> Self.Modified
 swift.method SplitView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method SplitView.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
+swift.method SplitView.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.barItemSpacing(_:): @MainActor func barItemSpacing(_ value: Double) -> Self.Modified
 swift.method SplitView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method SplitView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method SplitView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -10148,10 +10152,6 @@ swift.method SplitView.sidebarOverlayBackground(_:): @MainActor func sidebarOver
 swift.method SplitView.sidebarOverlays(into:): @MainActor func sidebarOverlays(into state: Binding<Bool>) -> SplitView.Modified
 swift.method SplitView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SplitView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
-swift.method SplitView.toolbarSpacing(_:): @MainActor func toolbarSpacing(_ state: Binding<Double>) -> Self.Modified
-swift.method SplitView.toolbarSpacing(_:): @MainActor func toolbarSpacing(_ value: Double) -> Self.Modified
-swift.method SplitView.toolbarStyle(_:): @MainActor func toolbarStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
-swift.method SplitView.toolbarStyle(_:): @MainActor func toolbarStyle(_ value: ToolbarStyle) -> Self.Modified
 swift.method SplitView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method SplitView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
 swift.method SplitView.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
@@ -10488,7 +10488,7 @@ swift.method Styling.submitLabel(_:): @MainActor func submitLabel(_ value: Submi
 swift.method Styling.textCase(_:): @MainActor func textCase(_ value: TextCase) -> Self.Modified
 swift.method Styling.textColor(_:): @MainActor func textColor(_ value: Color) -> Self.Modified
 swift.method Styling.textDecorations(_:): @MainActor func textDecorations(_ value: TextDecorations) -> Self.Modified
-swift.method Styling.textStyle(_:): @MainActor func textStyle(_ value: TextRole) -> Self.Modified
+swift.method Styling.textRole(_:): @MainActor func textRole(_ value: TextRole) -> Self.Modified
 swift.method Styling.tint(_:): @MainActor func tint(_ value: Color) -> Self.Modified
 swift.method Styling.tooltip(_:): @MainActor func tooltip(_ text: String) -> Self.Modified
 swift.method Styling.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -10734,8 +10734,12 @@ swift.method TabView.barBackground(_:): @MainActor func barBackground(_ state: B
 swift.method TabView.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method TabView.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method TabView.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
+swift.method TabView.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
+swift.method TabView.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: ToolbarStyle) -> Self.Modified
 swift.method TabView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method TabView.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
+swift.method TabView.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
+swift.method TabView.barItemSpacing(_:): @MainActor func barItemSpacing(_ value: Double) -> Self.Modified
 swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method TabView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -10895,10 +10899,6 @@ swift.method TabView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding
 swift.method TabView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method TabView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TabView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
-swift.method TabView.toolbarSpacing(_:): @MainActor func toolbarSpacing(_ state: Binding<Double>) -> Self.Modified
-swift.method TabView.toolbarSpacing(_:): @MainActor func toolbarSpacing(_ value: Double) -> Self.Modified
-swift.method TabView.toolbarStyle(_:): @MainActor func toolbarStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
-swift.method TabView.toolbarStyle(_:): @MainActor func toolbarStyle(_ value: ToolbarStyle) -> Self.Modified
 swift.method TabView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method TabView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
 swift.method TabView.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
@@ -11106,7 +11106,7 @@ swift.method Text.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Se
 swift.method Text.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified
 swift.method Text.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified
 swift.method Text.textDecorations(_:): @MainActor func textDecorations(_ state: Binding<TextDecorations>) -> Self.Modified
-swift.method Text.textStyle(_:): @MainActor func textStyle(_ state: Binding<TextRole>) -> Self.Modified
+swift.method Text.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified
 swift.method Text.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Text.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Text.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -11337,7 +11337,7 @@ swift.method TextEditor.stroke(_:): @MainActor func stroke(_ state: Binding<Colo
 swift.method TextEditor.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method TextEditor.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified
 swift.method TextEditor.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified
-swift.method TextEditor.textStyle(_:): @MainActor func textStyle(_ state: Binding<TextRole>) -> Self.Modified
+swift.method TextEditor.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified
 swift.method TextEditor.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TextEditor.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method TextEditor.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -11565,7 +11565,7 @@ swift.method TextField.style(_:): @MainActor func style(_ key: StyleKey<Self>?) 
 swift.method TextField.submitLabel(_:): @MainActor func submitLabel(_ state: Binding<SubmitLabel>) -> Self.Modified
 swift.method TextField.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified
 swift.method TextField.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified
-swift.method TextField.textStyle(_:): @MainActor func textStyle(_ state: Binding<TextRole>) -> Self.Modified
+swift.method TextField.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified
 swift.method TextField.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TextField.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method TextField.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -11626,7 +11626,7 @@ swift.method TextSpan.onDestroying(_:): @MainActor func onDestroying(_ handler: 
 swift.method TextSpan.textCase(_:): @MainActor func textCase(_ value: TextCase) -> Self.Modified
 swift.method TextSpan.textColor(_:): @MainActor func textColor(_ value: Color) -> Self.Modified
 swift.method TextSpan.textDecorations(_:): @MainActor func textDecorations(_ value: TextDecorations) -> Self.Modified
-swift.method TextSpan.textStyle(_:): @MainActor func textStyle(_ value: TextRole) -> Self.Modified
+swift.method TextSpan.textRole(_:): @MainActor func textRole(_ value: TextRole) -> Self.Modified
 swift.method TextualElement.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified
 swift.method TextualElement.textCase(_:): @MainActor func textCase(_ value: TextCase) -> Self.Modified
 swift.method Ticker.reset(): @MainActor func reset()
@@ -11833,7 +11833,7 @@ swift.method TimePicker.showsTitle(_:): @MainActor func showsTitle(_ state: Bind
 swift.method TimePicker.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method TimePicker.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method TimePicker.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified
-swift.method TimePicker.textStyle(_:): @MainActor func textStyle(_ state: Binding<TextRole>) -> Self.Modified
+swift.method TimePicker.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified
 swift.method TimePicker.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TimePicker.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method TimePicker.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -11880,7 +11880,7 @@ swift.method ToolbarButton.onControlStateChanged(_:policy:_:): @MainActor func o
 swift.method ToolbarButton.padding(_:): @MainActor func padding(_ value: Insets) -> Self.Modified
 swift.method ToolbarButton.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method ToolbarButton.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
-swift.method ToolbarButton.placement(_:at:order:): @MainActor func placement(_ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarButton.Modified
+swift.method ToolbarButton.placement(_:at:order:): @MainActor func placement(_ pane: SplitPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarButton.Modified
 swift.method ToolbarButton.role(_:): @MainActor func role(_ role: ActionRole) -> Self.Modified
 swift.method ToolbarButton.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method ToolbarButton.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
@@ -11889,7 +11889,7 @@ swift.method ToolbarButton.stroke(_:): @MainActor func stroke(_ value: Brush) ->
 swift.method ToolbarButton.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
 swift.method ToolbarButton.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ToolbarButton.textColor(_:): @MainActor func textColor(_ value: Color) -> Self.Modified
-swift.method ToolbarButton.textStyle(_:): @MainActor func textStyle(_ value: TextRole) -> Self.Modified
+swift.method ToolbarButton.textRole(_:): @MainActor func textRole(_ value: TextRole) -> Self.Modified
 swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
@@ -11905,7 +11905,7 @@ swift.method ToolbarGroup.onControlStateChanged(_:policy:_:): @MainActor func on
 swift.method ToolbarGroup.padding(_:): @MainActor func padding(_ value: Insets) -> Self.Modified
 swift.method ToolbarGroup.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method ToolbarGroup.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
-swift.method ToolbarGroup.placement(_:at:order:): @MainActor func placement(_ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarGroup
+swift.method ToolbarGroup.placement(_:at:order:): @MainActor func placement(_ pane: SplitPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarGroup
 swift.method ToolbarGroup.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method ToolbarGroup.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
 swift.method ToolbarGroup.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
@@ -11916,7 +11916,7 @@ swift.method ToolbarLabel.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ToolbarLabel.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarLabel.Modified
 swift.method ToolbarLabel.icon(_:): @MainActor func icon(_ value: ImageSource) -> ToolbarLabel
 swift.method ToolbarLabel.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarLabel.Modified
-swift.method ToolbarLabel.placement(_:at:order:): @MainActor func placement(_ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarLabel.Modified
+swift.method ToolbarLabel.placement(_:at:order:): @MainActor func placement(_ pane: SplitPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarLabel.Modified
 swift.method ToolbarToggle.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
 swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
@@ -11945,14 +11945,14 @@ swift.method ToolbarToggle.onToggled(policy:_:): @MainActor func onToggled(polic
 swift.method ToolbarToggle.padding(_:): @MainActor func padding(_ value: Insets) -> Self.Modified
 swift.method ToolbarToggle.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method ToolbarToggle.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
-swift.method ToolbarToggle.placement(_:at:order:): @MainActor func placement(_ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarToggle.Modified
+swift.method ToolbarToggle.placement(_:at:order:): @MainActor func placement(_ pane: SplitPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarToggle.Modified
 swift.method ToolbarToggle.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method ToolbarToggle.showsText(_:): @MainActor func showsText(_ value: Bool) -> Self.Modified
 swift.method ToolbarToggle.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
 swift.method ToolbarToggle.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
 swift.method ToolbarToggle.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ToolbarToggle.textColor(_:): @MainActor func textColor(_ value: Color) -> Self.Modified
-swift.method ToolbarToggle.textStyle(_:): @MainActor func textStyle(_ value: TextRole) -> Self.Modified
+swift.method ToolbarToggle.textRole(_:): @MainActor func textRole(_ value: TextRole) -> Self.Modified
 swift.method Transition.initialAppearance(_:): func initialAppearance(_ enabled: Bool) -> Transition
 swift.method TransitionEffect.combined(with:): func combined(with other: TransitionEffect) -> TransitionEffect
 swift.method VStack.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -13502,11 +13502,11 @@ swift.type.property AxisValues.endpoints: static var endpoints: AxisValues { get
 swift.type.property BackgroundElementContract.background: static let background: ElementProperty<BackgroundElementContract, Material>
 swift.type.property BackgroundElementContract.name: static let name: String
 swift.type.property BarElementContract.barBackground: static let barBackground: ElementProperty<BarElementContract, Material>
+swift.type.property BarElementContract.barButtonStyle: static let barButtonStyle: ElementProperty<BarElementContract, ToolbarStyle>
 swift.type.property BarElementContract.barForegroundColor: static let barForegroundColor: ElementProperty<BarElementContract, Color>
+swift.type.property BarElementContract.barItemSpacing: static let barItemSpacing: ElementProperty<BarElementContract, Double>
 swift.type.property BarElementContract.barScrollEdge: static let barScrollEdge: ElementProperty<BarElementContract, ScrollEdgeTreatment>
 swift.type.property BarElementContract.name: static let name: String
-swift.type.property BarElementContract.toolbarSpacing: static let toolbarSpacing: ElementProperty<BarElementContract, Double>
-swift.type.property BarElementContract.toolbarStyle: static let toolbarStyle: ElementProperty<BarElementContract, ToolbarStyle>
 swift.type.property Blur.regular: static let regular: Blur
 swift.type.property Blur.thick: static let thick: Blur
 swift.type.property Blur.thin: static let thin: Blur
@@ -13614,7 +13614,7 @@ swift.type.property FontElementContract.fontSize: static let fontSize: ElementPr
 swift.type.property FontElementContract.fontWeight: static let fontWeight: ElementProperty<FontElementContract, FontWeight>
 swift.type.property FontElementContract.isFontAutoScalingEnabled: static let isFontAutoScalingEnabled: ElementProperty<FontElementContract, Bool>
 swift.type.property FontElementContract.name: static let name: String
-swift.type.property FontElementContract.textStyle: static let textStyle: ElementProperty<FontElementContract, TextRole>
+swift.type.property FontElementContract.textRole: static let textRole: ElementProperty<FontElementContract, TextRole>
 swift.type.property GatePolicy.cancelPrevious: static var cancelPrevious: GatePolicy { get }
 swift.type.property GatePolicy.ignoreWhileRunning: static var ignoreWhileRunning: GatePolicy { get }
 swift.type.property GatePolicy.runConcurrently: static var runConcurrently: GatePolicy { get }
@@ -13945,7 +13945,7 @@ swift.type.property ToolbarGroupContract.barEdge: static let barEdge: ElementPro
 swift.type.property ToolbarGroupContract.hidesWithSidebar: static let hidesWithSidebar: ElementProperty<ToolbarGroupContract, Bool>
 swift.type.property ToolbarGroupContract.name: static var name: String { get }
 swift.type.property ToolbarGroupContract.order: static let order: ElementProperty<ToolbarGroupContract, Int>
-swift.type.property ToolbarGroupContract.part: static let part: ElementProperty<ToolbarGroupContract, ToolbarPart>
+swift.type.property ToolbarGroupContract.pane: static let pane: ElementProperty<ToolbarGroupContract, SplitPane>
 swift.type.property ToolbarGroupContract.position: static let position: ElementProperty<ToolbarGroupContract, ToolbarPosition>
 swift.type.property ToolbarGroupContract.spacing: static let spacing: ElementProperty<ToolbarGroupContract, Double>
 swift.type.property ToolbarGroupContract.standsAlone: static let standsAlone: ElementProperty<ToolbarGroupContract, Bool>

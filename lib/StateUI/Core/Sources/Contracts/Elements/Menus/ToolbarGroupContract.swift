@@ -24,8 +24,9 @@ public enum ToolbarGroupContract: ElementContract {
     public static let order = ElementProperty<Self, Int>(
         "order", layer: .stateUI, travels: false, cleared: false, unsaid: 0)
 
-    /// The part of its split view's bar it stands in; unsaid, the part of the page or split view declaring it.
-    public static let part = ElementProperty<Self, ToolbarPart>("part", layer: .stateUI, travels: false, cleared: false)
+    /// The pane of its split view whose part of the bar it stands in; unsaid, the pane of the page or split view
+    /// declaring it.
+    public static let pane = ElementProperty<Self, SplitPane>("pane", layer: .stateUI, travels: false, cleared: false)
 
     /// Whether it is the group of its own a lone item stands in, not one its author declared: written by StateUI
     /// alone, read by a host drawing a group a background, which draws none behind a lone item.
@@ -44,5 +45,5 @@ public enum ToolbarGroupContract: ElementContract {
         "position", layer: .adaptive, travels: false, cleared: false, unsaid: .end)
 
     /// The element's own members.
-    public static let members: [any ContractMember] = [barEdge, hidesWithSidebar, order, part, position, spacing, standsAlone]
+    public static let members: [any ContractMember] = [barEdge, hidesWithSidebar, order, pane, position, spacing, standsAlone]
 }

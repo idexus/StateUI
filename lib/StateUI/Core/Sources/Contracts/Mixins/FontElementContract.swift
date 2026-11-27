@@ -11,11 +11,11 @@ public enum FontElementContract: Tier {
     /// Whether the text is italic, and whether its digits are of one width.
     public static let fontAttributes = ElementProperty<Self, FontAttributes>("fontAttributes", layer: .native)
 
-    /// How heavy the text's strokes are, over its style's weight.
+    /// How heavy the text's strokes are, over its role's weight.
     public static let fontWeight = ElementProperty<Self, FontWeight>("fontWeight", layer: .native)
 
     /// The step of the platform's type ramp the text is set in: its size and weight, under any the text gives itself.
-    public static let textStyle = ElementProperty<Self, TextRole>("textStyle", layer: .native)
+    public static let textRole = ElementProperty<Self, TextRole>("textRole", layer: .native)
 
     /// Whether the text follows the user's text-size setting.
     public static let isFontAutoScalingEnabled = ElementProperty<Self, Bool>(
@@ -29,6 +29,6 @@ public enum FontElementContract: Tier {
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [
-        fontAttributes, fontWeight, textStyle, isFontAutoScalingEnabled, fontFamily, fontSize,
+        fontAttributes, fontWeight, textRole, isFontAutoScalingEnabled, fontFamily, fontSize,
     ]
 }

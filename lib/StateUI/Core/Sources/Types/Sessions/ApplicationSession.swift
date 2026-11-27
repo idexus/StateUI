@@ -110,7 +110,7 @@ public final class ApplicationSession {
         _theme.storage.keep = { [weak self] theme in
             guard let self, theme != self.sentTheme else { return }
             self.sentTheme = theme
-            tellAct(ApplicationContract.useColorScheme, theme)
+            tellAct(ApplicationContract.useTheme, theme)
         }
         _accentColor.storage.keep = { [weak self] accent in
             guard let self, accent != self.sentAccentColor else { return }

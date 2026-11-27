@@ -26,7 +26,7 @@ extension AppKitRegistrations {
             picker.applies(
                 PickerContract.options, PickerContract.selectedIndex, PlaceholderElementContract.placeholder, PopupElementContract.isOpen,
                 FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
-                FontElementContract.fontWeight, FontElementContract.textStyle, TextColorElementContract.textColor,
+                FontElementContract.fontWeight, FontElementContract.textRole, TextColorElementContract.textColor,
                 TintElementContract.tint, TextAlignmentElementContract.horizontalTextAlignment,
                 EnabledElementContract.isEnabled) { view, values in
                 (view as! any AppKitChoosing).apply(
@@ -56,7 +56,7 @@ extension AppKitRegistrations {
             picker.applies(
                 DatePickerContract.date, DatePickerContract.minimum, DatePickerContract.maximum,
                 FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
-                FontElementContract.fontWeight, FontElementContract.textStyle, TextColorElementContract.textColor,
+                FontElementContract.fontWeight, FontElementContract.textRole, TextColorElementContract.textColor,
                 EnabledElementContract.isEnabled) { view, values in
                 dress(view, values)
                 view.setRange(earliest: values[DatePickerContract.minimum], latest: values[DatePickerContract.maximum])
@@ -72,7 +72,7 @@ extension AppKitRegistrations {
         }, members: { picker in
             picker.applies(
                 TimePickerContract.time, FontElementContract.fontFamily, FontElementContract.fontSize,
-                FontElementContract.fontAttributes, FontElementContract.fontWeight, FontElementContract.textStyle,
+                FontElementContract.fontAttributes, FontElementContract.fontWeight, FontElementContract.textRole,
                 TextColorElementContract.textColor, EnabledElementContract.isEnabled) { view, values in
                 dress(view, values)
                 if values.changed(TimePickerContract.time) { view.setTime(values[TimePickerContract.time]) }

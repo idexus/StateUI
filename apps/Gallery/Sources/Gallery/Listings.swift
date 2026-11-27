@@ -1088,7 +1088,7 @@ enum Listings {
                 #if WEB
                 // The bars' buttons, which the Web draws itself.
                 SectionTitle("The bars' buttons")
-                Picker(Self.toolbarStyles.map(\.style), selection: style.$toolbarStyle) { chosen in
+                Picker(Self.toolbarStyles.map(\.style), selection: style.$barButtonStyle) { chosen in
                     Self.toolbarStyles.first { $0.style == chosen }?.name ?? ""
                 }
                 // The application's own look for them: a style for every group and
@@ -4979,7 +4979,7 @@ enum Listings {
 
             /// How the bars' buttons stand where the host draws them itself: on glass
             /// on the Web, the gallery's own look for them.
-            @State var toolbarStyle = SessionStyle.ownToolbarStyle
+            @State var barButtonStyle = SessionStyle.ownToolbarStyle
 
             /// Whether the bars' buttons stand in the gallery's own look, where the
             /// host draws them itself (`AppStyles.sheet(barsInOwnLook:)`).
@@ -6366,7 +6366,7 @@ enum Listings {
                                 .horizontalAlignment(.center)
 
                             Text("\(icon)")
-                                .textStyle(.caption)
+                                .textRole(.caption)
                         }
                         .gridColumn(place % 4)
                         .gridRow(place / 4)
@@ -11748,14 +11748,14 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("221B Baker Street, London NW1 6XE")
-                    .textStyle(.headline)
+                    .textRole(.headline)
                     .isSelectable(selectable)
 
                 Text("Order 7F3K-92QX-L0MA")
                     .isSelectable(selectable)
 
                 Text("A caption the user only reads.")
-                    .textStyle(.caption)
+                    .textRole(.caption)
 
                 Switch("Selectable", isOn: $selectable)
             }
@@ -13476,6 +13476,56 @@ enum Listings {
             }
         }
         """#,
+        "TextRoleSample": #"""
+        // Sources/Samples/Text/TextRoleSample.swift
+        /// The step a line stands at, moved by the buttons and handed to the line as a state.
+        @State private var role = TextRole.title
+
+        /// The seconds a countdown has left, and whether its digits are all as wide.
+        @State private var seconds = 20
+        @State private var monospaced = true
+
+        var body: some View {
+            VStack {
+                Text("Display").textRole(.display)
+                Text("Title").textRole(.title)
+                Text("Subtitle").textRole(.subtitle)
+                Text("Headline").textRole(.headline)
+                Text("Body").textRole(.body)
+                Text("Caption").textRole(.caption)
+
+                HStack {
+                    Text("Regular").fontWeight(.regular)
+                    Text("Medium").fontWeight(.medium)
+                    Text("Semibold").fontWeight(.semibold)
+                    Text("Bold").fontWeight(.bold)
+                }
+
+                Text("A title, at a weight of its own").textRole(.title).fontWeight(.regular)
+
+                Text("Stepped through the ramp").textRole($role)
+
+                HStack {
+                    Button("Larger").onClicked { role = TextRole(rawValue: role.rawValue - 1) ?? .display }
+                    Button("Smaller").onClicked { role = TextRole(rawValue: role.rawValue + 1) ?? .caption }
+                }
+
+                // With digits of their own width, the words after the number move as it counts.
+                HStack {
+                    Text("\(seconds) s left").fontAttributes(monospaced ? .monospacedDigits : [])
+                    Button("Count down").onClicked(policy: .cancelPrevious) {
+                        seconds = 20
+                        while seconds > 0 {
+                            try await Task.sleep(for: .milliseconds(300))
+                            seconds -= 1
+                        }
+                    }
+                }
+
+                Switch("Digits of one width", isOn: $monospaced)
+            }
+        }
+        """#,
         "TextSample": #"""
         // Sources/Samples/Text/TextSample.swift
         var body: some View {
@@ -13625,56 +13675,6 @@ enum Listings {
 
             }
             .spacing(12)
-        }
-        """#,
-        "TextStyleSample": #"""
-        // Sources/Samples/Text/TextStyleSample.swift
-        /// The step a line stands at, moved by the buttons and handed to the line as a state.
-        @State private var style = TextRole.title
-
-        /// The seconds a countdown has left, and whether its digits are all as wide.
-        @State private var seconds = 20
-        @State private var monospaced = true
-
-        var body: some View {
-            VStack {
-                Text("Display").textStyle(.display)
-                Text("Title").textStyle(.title)
-                Text("Subtitle").textStyle(.subtitle)
-                Text("Headline").textStyle(.headline)
-                Text("Body").textStyle(.body)
-                Text("Caption").textStyle(.caption)
-
-                HStack {
-                    Text("Regular").fontWeight(.regular)
-                    Text("Medium").fontWeight(.medium)
-                    Text("Semibold").fontWeight(.semibold)
-                    Text("Bold").fontWeight(.bold)
-                }
-
-                Text("A title, at a weight of its own").textStyle(.title).fontWeight(.regular)
-
-                Text("Stepped through the ramp").textStyle($style)
-
-                HStack {
-                    Button("Larger").onClicked { style = TextRole(rawValue: style.rawValue - 1) ?? .display }
-                    Button("Smaller").onClicked { style = TextRole(rawValue: style.rawValue + 1) ?? .caption }
-                }
-
-                // With digits of their own width, the words after the number move as it counts.
-                HStack {
-                    Text("\(seconds) s left").fontAttributes(monospaced ? .monospacedDigits : [])
-                    Button("Count down").onClicked(policy: .cancelPrevious) {
-                        seconds = 20
-                        while seconds > 0 {
-                            try await Task.sleep(for: .milliseconds(300))
-                            seconds -= 1
-                        }
-                    }
-                }
-
-                Switch("Digits of one width", isOn: $monospaced)
-            }
         }
         """#,
         "TickerSample": #"""
