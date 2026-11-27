@@ -77,7 +77,7 @@ final class WebPlacements {
         let asking = layouts.filter { $0.placementInRoom != nil }
         for (layout, room) in zip(asking, WebRelay.places(asking.map { ($0.node, $0.node) })) {
             guard let room, let run = layout.placementInRoom?(LayoutSize(width: room.width, height: room.height)),
-                  !run.placements.isEmpty
+                  !run.places.isEmpty
             else { continue }
             layout.setPlacement(run)
         }

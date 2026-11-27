@@ -43,7 +43,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
     /// A vertical stack of 100 x 40 labels in `order`, traveling on a 200 ms linear law; `hidden` fade out in 100 ms.
     private static func stack(_ order: [String], hidden: Set<String> = []) -> HostPatch {
         var stack = HostPatch(id: .named("stack"), type: .vStack)
-        stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         stack.children = .arranged(order.map { name in
             var row = HostPatch(id: .named(name), type: .text)
             row.properties = [
@@ -51,7 +51,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
                 VisualElementContract.height.token: .number(40),
             ]
             row.properties[.isVisible] = .bool(!hidden.contains(name))
-            row.motion = HostLayoutMotion(law: .eased(.milliseconds(100), curve: .linear), lanes: .all)
+            row.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(100), curve: .linear), lanes: .all)
             return row
         })
         return stack
@@ -67,7 +67,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
             func rows(_ order: [String]) -> HostPatch {
                 var stack = HostPatch(id: .named("stack"), type: .vStack)
-                stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+                stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
                 stack.children = .arranged(order.map { name in
                     var row = HostPatch(id: .named(name), type: .text)
                     row.properties = [
@@ -75,7 +75,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
                         VisualElementContract.height.token: .number(40),
                     ]
                     if name == "b" { row.properties[.transition] = leaving.memberValue }
-                    row.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+                    row.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
                     return row
                 })
                 return stack
@@ -114,7 +114,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
         try onMainActor {
             func caption(_ text: String) -> HostPatch {
                 var stack = HostPatch(id: .named("stack"), type: .vStack)
-                stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+                stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
                 var label = HostPatch(id: .named("caption"), type: .text)
                 label.properties = [.text: .string(text), .horizontalAlignment: .enumeration(Alignment.start.rawValue)]
                 stack.children = .arranged([label])
@@ -147,7 +147,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
         try onMainActor {
             func row(_ words: String) -> HostPatch {
                 var stack = HostPatch(id: .named("stack"), type: .vStack)
-                stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+                stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
                 var button = HostPatch(id: .named("toggle"), type: .button)
                 button.properties = [
                     .text: .string(words), .horizontalAlignment: .enumeration(Alignment.center.rawValue),

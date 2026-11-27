@@ -242,14 +242,14 @@ final class AndroidRendererTests: XCTestCase {
             button.click()
             host.settle { Self.asked() != nil }
             XCTAssertEqual(Self.asked(), "Sure?", "the question shows")
-            let said = Said.shared.everySaid.count
+            let said = SaidOnce.shared.everySaid.count
 
             host.destroying()
             host.settle { !heard.words.isEmpty }
 
             XCTAssertEqual(heard.words, ["false"], "answered as dismissed; " + Self.waiting(saidSince: said))
             XCTAssertEqual(written.values, [], "its run went with the window")
-            let refused = Said.shared.everySaid.dropFirst(said).contains { $0.contains("superseded") }
+            let refused = SaidOnce.shared.everySaid.dropFirst(said).contains { $0.contains("superseded") }
             XCTAssertTrue(refused, "its write refused; " + Self.waiting(saidSince: said))
             Java.callStatic(AndroidDriver.dialogs, AndroidDriver.dismissAll)
         }
@@ -265,7 +265,7 @@ final class AndroidRendererTests: XCTestCase {
     @MainActor
     private static func waiting(saidSince first: Int) -> String {
         "\(Renderer.shared.completions.count) replies, \(Renderer.shared.resumesPending) resumes and "
-            + "\(UIThreadExecutor.shared.pendingCount) jobs waiting; said \(Said.shared.everySaid.dropFirst(first))"
+            + "\(UIThreadExecutor.shared.pendingCount) jobs waiting; said \(SaidOnce.shared.everySaid.dropFirst(first))"
     }
 
     /// Pixels a point changing - the display's size, another screen - make the window again at the new density, as

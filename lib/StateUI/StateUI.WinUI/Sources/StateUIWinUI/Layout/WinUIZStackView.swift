@@ -11,13 +11,13 @@ final class WinUIZStackView: WinUITravelingLayout {
     /// The placement a state drives, one per child; nil while each child stands in its own area.
     var placements: HostPlacements? {
         didSet {
-            guard placement != oldValue else { return }
+            guard placements != oldValue else { return }
             orderChildren()
             guard !takingRun else { return }
 
             // A run moving on asks only for an arrangement in the room it last stood its children in: nothing around
             // is measured.
-            if let run = placement, !run.placements.isEmpty, oldValue?.placements.isEmpty == false,
+            if let run = placements, !run.places.isEmpty, oldValue?.places.isEmpty == false,
                let room = runRoom {
                 apply(run, in: room)
             } else {
@@ -58,12 +58,12 @@ final class WinUIZStackView: WinUITravelingLayout {
 
     override func arrange(in bounds: Rect) {
         defer { onLaidOut?() }
-        if let asked = placementInRoom?(LayoutSize(width: bounds.width, height: bounds.height)), asked != placement {
+        if let asked = placementInRoom?(LayoutSize(width: bounds.width, height: bounds.height)), asked != placements {
             takingRun = true
-            placement = asked
+            placements = asked
             takingRun = false
         }
-        if let run = placement, !run.placements.isEmpty {
+        if let run = placements, !run.places.isEmpty {
             runRoom = bounds
             return apply(run, in: bounds)
         }
@@ -80,16 +80,16 @@ final class WinUIZStackView: WinUITravelingLayout {
     /// A ZStack draws its children as its run ranks them, else in the tree's order, a child a shared entry
     /// carries last.
     override func orderChildren() {
-        holdInDrawingOrder(placedBy: placement?.placements ?? [])
+        holdInDrawingOrder(placedBy: placements?.places ?? [])
     }
 
     /// Stands each child where the run says, drawn as it says: at once inside a pass, and between passes in the
     /// arrangement each place asks for.
     private func apply(_ placements: HostPlacements, in room: Rect) {
-        let placements = placements.placements
-        let count = min(items.count, placements.count)
+        let places = placements.places
+        let count = min(items.count, places.count)
         for index in 0..<count {
-            let placement = placements[index]
+            let placement = places[index]
             let view = items[index].view
             view.layout(placements.place(of: index, in: room))
             view.setPlacedDrawing(placements.drawing(of: index), opacity: placement.drawnOpacity)

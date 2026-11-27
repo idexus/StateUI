@@ -109,7 +109,7 @@ final class GeometryStageTests: XCTestCase {
         let (runtime, view, _) = try staged()
         let (places, seat) = (TravelingPlaces(), Seated())
         places.layoutMotion = runtime.layoutMotion
-        places.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        places.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func arrange(at place: Rect) {
             places.patchArrived()
             places.begin(width: 300, height: 200)
@@ -141,7 +141,7 @@ final class GeometryStageTests: XCTestCase {
         let (runtime, view, _) = try staged()
         let (places, seat) = (TravelingPlaces(), Seated())
         places.layoutMotion = runtime.layoutMotion
-        places.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        places.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func arrange(at place: Rect) {
             places.patchArrived()
             places.begin(width: 300, height: 200)
@@ -207,7 +207,7 @@ final class GeometryStageTests: XCTestCase {
         let (runtime, view, stack) = try staged()
         let (places, seat) = (TravelingPlaces(), Seated())
         places.layoutMotion = runtime.layoutMotion
-        places.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        places.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func arrange(at place: Rect) {
             places.patchArrived()
             places.begin(width: 300, height: 200)
