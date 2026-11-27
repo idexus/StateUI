@@ -102,6 +102,33 @@ final class HostRenderTests: XCTestCase {
         XCTAssertEqual(changed.map(\.id), [.auto(2)])
     }
 
+    /// A PATCH SAYING ANY ONE THING IS SENT: its parent leaves out only a patch that names its element and says
+    /// nothing, so each field telling the host something keeps it - a field none of these names fails here.
+    func testAPatchSayingAnyOneThingIsNotEmpty() {
+        let saying: [String: (inout HostPatch) -> Void] = [
+            "replace": { $0.replace = true },
+            "properties": { $0.properties[.text] = .string("Ready") },
+            "clearedProperties": { $0.clearedProperties = [.text] },
+            "driven": { $0.driven = .replace([:]) },
+            "followed": { $0.followed = .replace([]) },
+            "layout": { $0.layout = .clear },
+            "interaction": { $0.interaction = .clear },
+            "events": { $0.events = .replace([:]) },
+            "children": { $0.children = .arranged([]) },
+        ]
+        for (field, say) in saying.sorted(by: { $0.key < $1.key }) {
+            var patch = HostPatch(id: .auto(1), type: .button)
+            say(&patch)
+            XCTAssertFalse(patch.isEmpty, "a patch saying only its \(field) was left out")
+        }
+
+        // Told too, with values a test cannot make bare; the rest name the element or ride with its properties.
+        let toldElsewhere: Set = ["menuKey", "motion"]
+        let naming: Set = ["id", "type", "fresh", "transitions"]
+        let fields = Set(Mirror(reflecting: HostPatch(id: .auto(1), type: .button)).children.compactMap(\.label))
+        XCTAssertEqual(fields, Set(saying.keys).union(toldElsewhere).union(naming))
+    }
+
     func testANativeHostReadsAndReportsTwoWayText() throws {
         let name = State("Ada")
         let renders = Renders()

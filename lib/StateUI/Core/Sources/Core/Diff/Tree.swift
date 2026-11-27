@@ -267,6 +267,8 @@ extension HostPatch {
             && layout == nil
             && events == nil
             && driven == nil
+            && followed == nil
+            && interaction == nil
             && !children.hasChange
     }
 

@@ -687,6 +687,10 @@ with no transition and nothing cleared; an arranged child list is the whole
 list in order, each child merged with what the earlier patch said about it.
 
 A patch is empty - and its parent leaves it out - when it says nothing beyond
-naming the element. A transition never counts on its own, since it names a
-property in `properties`. A changed set of driven states counts, an emptied set
-included, because it is the only field that says "untie".
+naming the element. Every field that tells the host something counts on its
+own: a changed interaction or a changed set of followed states as much as a
+property, each set only where it differs from what the host holds. A
+transition never counts on its own, since it names a property in
+`properties`. A changed set of driven states counts, an emptied set included,
+because it is the only field that says "untie". `HostRenderTests` names every
+field of a patch, so a new one is told before it can be left out.
