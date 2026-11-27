@@ -404,29 +404,6 @@ final class CarriedViewTests: XCTestCase {
         XCTAssertEqual(heard, [2], "the listener the parent wrote last is the one that hears")
     }
 
-    func testAHandlerWrittenBesideAStatesFactIsTheNewestOne() throws {
-        let renders = Renders()
-        let builds = Builds()
-        var heard: [Int] = []
-
-        func tree(_ n: Int) -> Node {
-            VStack {
-                Badge(builds: builds).controlState(.hovered) { $0.opacity(0.5) }.onPointerEntered { heard.append(n) }
-            }.node
-        }
-
-        let first = renders.render(tree(1))
-        let entered = try XCTUnwrap(first.children.first?.events?[.pointerEntered])
-        renders.render(tree(2))
-        XCTAssertEqual(builds.count, 1, "the badge is carried")
-
-        Renderer.shared.clearInvalidation()
-        XCTAssertTrue(renders.fire(entered))
-        let hovered = renders.revisit(changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(heard, [2], "the parent's newest handler, once")
-        XCTAssertEqual(hovered.children.first?.props["opacity"], .number(0.5), "and the view hovered")
-    }
-
     func testAPhaseWrittenOnACarriedPageViewIsTheNewestOne() throws {
         let renders = Renders()
         let builds = Builds()

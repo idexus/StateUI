@@ -18,20 +18,20 @@ extension Differ {
 
         // Only what a declared state follows is heard.
         if declared.contains(ControlStateName.pressed) {
-            node.heedFirst(.pressed) { input.hold(true) }
-            node.heedFirst(.released) { input.hold(false) }
+            node.addHandler(.pressed) { input.hold(true) }
+            node.addHandler(.released) { input.hold(false) }
         }
         if declared.contains(ControlStateName.hovered) {
-            node.heedFirst(.pointerEntered) { input.hover(true) }
-            node.heedFirst(.pointerExited) { input.hover(false) }
+            node.addHandler(.pointerEntered) { input.hover(true) }
+            node.addHandler(.pointerExited) { input.hover(false) }
         }
         if declared.contains(ControlStateName.dragging) {
-            node.heedFirst(.heldChanged) {
+            node.addHandler(.heldChanged) {
                 if let held = EventBuffer.current.first?.bool { input.hold(byDrag: held) }
             }
         }
         if declared.contains(ControlStateName.focused) {
-            node.heedFirst(.isFocusedChanged) {
+            node.addHandler(.isFocusedChanged) {
                 if let focused = EventBuffer.current.first?.bool { input.focus(focused) }
             }
         }

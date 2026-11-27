@@ -384,13 +384,6 @@ public struct Node {
         events[event, default: []].append(Handler(step: handler))
     }
 
-    /// Takes `handler` for `event` before every other: a fact the element hears itself, so what is written on it
-    /// stays last, where a carry takes it fresh.
-    /// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
-    mutating func heedFirst(_ event: Event, _ handler: @escaping @MainActor () throws -> Void) {
-        events[event, default: []].insert(Handler(step: handler), at: 0)
-    }
-
     /// Takes `handlers` for `event` after any it already has - what is written on a composed view, moved onto
     /// its body.
     mutating func addHandlers(_ event: Event, _ handlers: [Handler]) {
