@@ -49,6 +49,7 @@ IconElement 2
 BackgroundElement 2
 View 51
 RefreshElement 2
+EnabledElement 2
 VisualElement 33
 Shape 6
 BorderElement 14

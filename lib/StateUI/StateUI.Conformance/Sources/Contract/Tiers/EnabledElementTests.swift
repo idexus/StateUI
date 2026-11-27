@@ -29,6 +29,41 @@
                 try s.settle { try bar() == "|[!bold !italic]|" }
                 s.expect(try bar(), "|[!bold !italic]|")
             },
+            // A branch its bound state turns off holds its controls off, and a click there raises nothing; turned on,
+            // one click raises once.
+            ConformanceCase("VStack.aBranchItsBoundStateDisablesTakesNoClick", proves: [
+                Covered(EnabledElementContract.isEnabled, on: "VStack"),
+            ], needs: [
+                Covered(ClickElementContract.clicked, on: ButtonContract.self),
+                Covered(EnabledElementContract.isEnabled, on: ButtonContract.self),
+            ]) { s in
+                let enabled = State(wrappedValue: true)
+                let heard = Received<String>()
+                s.start {
+                    VStack {
+                        VStack {
+                            Button("Press").onClicked { heard.values.append("pressed") }.id("press")
+                        }
+                        .isEnabled(enabled.projectedValue)
+                        Button("Turn").onClicked {
+                            enabled.wrappedValue.toggle()
+                            heard.values.append(enabled.wrappedValue ? "on" : "off")
+                        }
+                        .id("turn")
+                    }
+                }
+                let press = try s.element("press")
+
+                try s.perform(.activate, on: s.element("turn"))
+                try s.settle { try s.held(EnabledElementContract.isEnabled, on: press) == false }
+                s.expect(try s.held(EnabledElementContract.isEnabled, on: press), false, "its control off with the branch")
+                try? s.perform(.activate, on: press)
+                try s.perform(.activate, on: s.element("turn"))
+                try s.settle { try s.held(EnabledElementContract.isEnabled, on: press) == true }
+                try s.perform(.activate, on: press)
+                s.settle { heard.values.count >= 3 }
+                s.expect(heard.values, ["off", "on", "pressed"], "the click in the branch off raised nothing")
+            },
         ] + (VisualElementTests.written + MenuItemElementCases.written + MenuTests.written + ToolbarGroupTests.written)
             .proving(EnabledElementContract.self)
     }
