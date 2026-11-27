@@ -330,15 +330,15 @@ extension ControlDictionary {
 
             Picker(["Small", "Medium", "Large"], selection: $size)
                 .placeholder("Size")
-                .presentation(.segmented)
+                .kind(.segmented)
             """#),
 
-        (MarkerContract.self, #"""
+        (MapMarkerContract.self, #"""
             @State var chosen = ""
 
             Map(region: MapRegion(center: MapLocation(latitude: 52.2479, longitude: 21.0155), radiusMeters: 1500))
                 .markers {
-                    Marker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
+                    MapMarker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
                         .title("Royal Castle")
                         .subtitle("Plac Zamkowy 4")
                         .onSelected { chosen = "castle" }
@@ -735,9 +735,9 @@ extension ControlDictionary {
                 .textColor(.firebrick)
             """#),
 
-        (TrackingElementContract.self, #"""
+        (LetterSpacingElementContract.self, #"""
             Button("Continue")
-                .tracking(1.5)
+                .letterSpacing(1.5)
             """#),
 
         (FontElementContract.self, #"""
@@ -758,7 +758,7 @@ extension ControlDictionary {
                 .lineHeight(1.4)
             """#),
 
-        (DecorableTextElementContract.self, #"""
+        (TextDecorationsElementContract.self, #"""
             Text("Was 20, now 15")
                 .textDecorations(.strikethrough)
             """#),

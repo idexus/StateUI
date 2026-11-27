@@ -122,12 +122,12 @@ typedef enum {
 } StateUITextCase;
 
 /// How a picker shows its choices: in a menu, as segments, as radio buttons.
-// Swift: PickerPresentation
+// Swift: PickerKind
 typedef enum {
-    StateUIPickerPresentationMenu,
-    StateUIPickerPresentationSegmented,
-    StateUIPickerPresentationRadio,
-} StateUIPickerPresentation;
+    StateUIPickerKindMenu,
+    StateUIPickerKindSegmented,
+    StateUIPickerKindRadio,
+} StateUIPickerKind;
 
 /// When a scroller shows its bar: as the platform does, always, never.
 // Swift: ScrollIndicatorVisibility
@@ -919,7 +919,7 @@ int32_t stateui_winui_menu_shown(char *utf8, int32_t capacity);
 /// length it needs.
 int32_t stateui_winui_menus_items(StateUIObjectRef element, char const *what, char *utf8, int32_t capacity);
 
-/// A picker as its `StateUIPickerPresentation` says: WinUI's ComboBox, a SelectorBar of segments or RadioButtons - its
+/// A picker as its `StateUIPickerKind` says: WinUI's ComboBox, a SelectorBar of segments or RadioButtons - its
 /// choices, the one chosen (-1 for none, written only where `writeSelected`) told through `chosen`; a ComboBox's
 /// placeholder while none is, its choices across it (a `StateUITextAlignment`), and its list opening and closing told through
 /// `presented`.

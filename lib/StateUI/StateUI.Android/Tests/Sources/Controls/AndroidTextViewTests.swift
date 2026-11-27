@@ -139,7 +139,7 @@ final class AndroidTextViewTests: XCTestCase {
     func testATextsCaseAndLetterSpacingAreItsOwn() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                Text("Hello").textCase(.uppercase).fontSize(20).tracking(2)
+                Text("Hello").textCase(.uppercase).fontSize(20).letterSpacing(2)
             }
 
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)

@@ -153,8 +153,8 @@ views is a `ForEach` over data, or the statements of a builder. `if` and `if/els
 does not. It records no path. An entry is matched by its `.id()` and otherwise
 by its position, so an `if` whose entry comes and goes re-matches every entry
 below it against a different one. An entry standing beside a conditional, and
-each of a list of entries that changes, wants an id. `MenuBarBuilder`, `ToolbarBuilder`, `TextSpanBuilder` and `MarkerBuilder`
-collect one type each - a `Menu`, a `ToolbarButton`, a `TextSpan`, a `Marker` - the
+each of a list of entries that changes, wants an id. `MenuBarBuilder`, `ToolbarBuilder`, `TextSpanBuilder` and `MapMarkerBuilder`
+collect one type each - a `Menu`, a `ToolbarButton`, a `TextSpan`, a `MapMarker` - the
 same way, an array of them standing for a loop.
 
 ## Scenes and styles

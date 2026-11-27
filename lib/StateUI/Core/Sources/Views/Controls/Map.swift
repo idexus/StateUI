@@ -80,14 +80,14 @@ public struct Map: ElementView, MapProperties {
 
     // MARK: The markers
 
-    /// The markers on it, replacing whatever markers it held before. A `Marker` is not a
+    /// The markers on it, replacing whatever markers it held before. A `MapMarker` is not a
     /// view, and goes here and nowhere else.
-    public func markers(@MarkerBuilder _ content: () -> [Marker]) -> Modified {
+    public func markers(@MapMarkerBuilder _ content: () -> [MapMarker]) -> Modified {
         var copy = self
 
         // The markers go before the context menu's slot, which stays last.
         // Design: docs/design/views/modifiers.md#slot-children
-        copy.node.children.removeAll { $0.type == .marker }
+        copy.node.children.removeAll { $0.type == .mapMarker }
         let slots = copy.node.children.filter { $0.type == .contextMenu }
         copy.node.children.removeAll { $0.type == .contextMenu }
         copy.node.children += content().map { $0.node } + slots
@@ -125,7 +125,7 @@ public struct Map: ElementView, MapProperties {
 /// Tapping the marker shows its title and subtitle in the platform's own
 /// callout; `.onSelected` is the tap on the marker, `.onDetailsClicked`
 /// the tap on that callout - its details.
-public struct Marker: Element {
+public struct MapMarker: Element {
     /// The node this marker describes.
     public var node: Node
 
@@ -133,8 +133,8 @@ public struct Marker: Element {
     ///
     /// - Parameter location: where it stands.
     public init(at location: MapLocation) {
-        node = Node(contract: MarkerContract.self)
-        node.write(MarkerContract.location, location)
+        node = Node(contract: MapMarkerContract.self)
+        node.write(MapMarkerContract.location, location)
     }
 
     /// Who this marker is among the map's others, so a marker put before it
@@ -152,22 +152,22 @@ public struct Marker: Element {
     /// The callout's first line, in bold.
     public func title(_ value: String) -> Self {
         var copy = self
-        copy.node.write(MarkerContract.title, value)
+        copy.node.write(MapMarkerContract.title, value)
         return copy
     }
 
     /// The line under the title in the callout.
     public func subtitle(_ value: String) -> Self {
         var copy = self
-        copy.node.write(MarkerContract.subtitle, value)
+        copy.node.write(MapMarkerContract.subtitle, value)
         return copy
     }
 
     /// What the marker stands for, which is what decides the icon the platform
     /// draws for it.
-    public func kind(_ value: MarkerKind) -> Self {
+    public func kind(_ value: MapMarkerKind) -> Self {
         var copy = self
-        copy.node.write(MarkerContract.kind, value)
+        copy.node.write(MapMarkerContract.kind, value)
         return copy
     }
 
@@ -175,7 +175,7 @@ public struct Marker: Element {
     /// callout shut.
     public func onSelected(_ handler: @escaping @MainActor () throws -> Void) -> Self {
         var copy = self
-        copy.node.addHandler(MarkerContract.selected, handler)
+        copy.node.addHandler(MapMarkerContract.selected, handler)
         return copy
     }
 
@@ -183,14 +183,14 @@ public struct Marker: Element {
     /// again while a run is under way.
     public func onSelected(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self {
         var copy = self
-        copy.node.addHandler(MarkerContract.selected, policy: policy, handler)
+        copy.node.addHandler(MapMarkerContract.selected, policy: policy, handler)
         return copy
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onSelected(gate: Gate, _ handler: @escaping EventHandler) -> Self {
         var copy = self
-        copy.node.addHandler(MarkerContract.selected, gate: gate, handler)
+        copy.node.addHandler(MapMarkerContract.selected, gate: gate, handler)
         return copy
     }
 
@@ -198,7 +198,7 @@ public struct Marker: Element {
     /// place a navigation usually goes.
     public func onDetailsClicked(_ handler: @escaping @MainActor () throws -> Void) -> Self {
         var copy = self
-        copy.node.addHandler(MarkerContract.detailsClicked, handler)
+        copy.node.addHandler(MapMarkerContract.detailsClicked, handler)
         return copy
     }
 
@@ -206,14 +206,14 @@ public struct Marker: Element {
     /// again while a run is under way.
     public func onDetailsClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self {
         var copy = self
-        copy.node.addHandler(MarkerContract.detailsClicked, policy: policy, handler)
+        copy.node.addHandler(MapMarkerContract.detailsClicked, policy: policy, handler)
         return copy
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onDetailsClicked(gate: Gate, _ handler: @escaping EventHandler) -> Self {
         var copy = self
-        copy.node.addHandler(MarkerContract.detailsClicked, gate: gate, handler)
+        copy.node.addHandler(MapMarkerContract.detailsClicked, gate: gate, handler)
         return copy
     }
 }

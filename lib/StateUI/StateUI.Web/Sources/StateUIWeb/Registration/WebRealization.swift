@@ -14,7 +14,7 @@ enum WebRealization {
 
     /// The entries this host leaves to the application, which registers its own control for each: the browser has
     /// no map of its own, and a map needs a provider and its key.
-    static let byApplication: [any ElementContract.Type] = [MapContract.self, MarkerContract.self]
+    static let byApplication: [any ElementContract.Type] = [MapContract.self, MapMarkerContract.self]
 
     /// Why no element is pulled to refresh here.
     private static let noPull = "The DOM offers no pull to refresh of a part of a page - a browser's own pull "
@@ -108,7 +108,7 @@ enum WebRealization {
         .complete(TabViewContract.selectedTab),
         .complete(TabViewContract.selectedTabChanged),
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
-        .complete(PickerContract.presentation),
+        .complete(PickerContract.kind),
         .complete(FontElementContract.fontAttributes, on: TextSpanContract.self),
         .complete(FontElementContract.fontWeight, on: TextSpanContract.self),
         .complete(FontElementContract.textStyle, on: TextSpanContract.self),
@@ -118,8 +118,8 @@ enum WebRealization {
         .complete(TextElementContract.text, on: TextSpanContract.self),
         .complete(TextualElementContract.textCase, on: TextSpanContract.self),
         .complete(TextColorElementContract.textColor, on: TextSpanContract.self),
-        .complete(DecorableTextElementContract.textDecorations, on: TextSpanContract.self),
-        .complete(TrackingElementContract.tracking, on: TextSpanContract.self),
+        .complete(TextDecorationsElementContract.textDecorations, on: TextSpanContract.self),
+        .complete(LetterSpacingElementContract.letterSpacing, on: TextSpanContract.self),
         .complete(TextAndIconElementContract.showsText, on: ToolbarButtonContract.self),
         .complete(ToggleElementContract.isOn, on: ToolbarToggleContract.self),
         .complete(ToolbarToggleContract.onIcon),

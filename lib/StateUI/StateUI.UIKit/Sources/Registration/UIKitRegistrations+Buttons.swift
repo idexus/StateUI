@@ -27,7 +27,7 @@ extension UIKitRegistrations {
                 }
             }
             button.property(EnabledElementContract.isEnabled) { view, enabled in view.isEnabled = enabled ?? true }
-            button.property(TrackingElementContract.tracking) { view, spacing in
+            button.property(LetterSpacingElementContract.letterSpacing) { view, spacing in
                 view.setLook { $0.letterSpacing = spacing ?? 0 }
             }
             button.applies(

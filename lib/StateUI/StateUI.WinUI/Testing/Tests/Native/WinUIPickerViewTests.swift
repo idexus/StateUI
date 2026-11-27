@@ -18,7 +18,7 @@ final class WinUIPickerViewTests: XCTestCase {
             let host = WinUIRuntime.running {
                 VStack {
                     if shown.wrappedValue {
-                        Picker(["Stays", "Follows"], selection: mode.projectedValue).presentation(.segmented)
+                        Picker(["Stays", "Follows"], selection: mode.projectedValue).kind(.segmented)
                     }
                     Button("Hide").onClicked { shown.wrappedValue = false }
                 }

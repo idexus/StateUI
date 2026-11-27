@@ -30,15 +30,15 @@ extension AppKitDriver {
     func markerHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         let (map, pin) = try mapPin(element)
         switch property {
-        case MarkerContract.title.token: return pin.title?.memberValue
-        case MarkerContract.subtitle.token: return pin.subtitle?.memberValue
+        case MapMarkerContract.title.token: return pin.title?.memberValue
+        case MapMarkerContract.subtitle.token: return pin.subtitle?.memberValue
         case .location: return MapLocation(latitude: pin.coordinate.latitude,
             longitude: pin.coordinate.longitude).memberValue
-        case MarkerContract.kind.token:
+        case MapMarkerContract.kind.token:
             let tint = try marker(of: pin, on: map).markerTintColor
-            let kinds: [MarkerKind] = [.generic, .place, .saved, .searchResult]
-            return kinds.first { AppKitMapView.tint(MarkerLook($0).hue) == tint }?.memberValue
-        default: throw DriverCannot("read \(property.name) of a Marker")
+            let kinds: [MapMarkerKind] = [.generic, .place, .saved, .searchResult]
+            return kinds.first { AppKitMapView.tint(MapMarkerLook($0).hue) == tint }?.memberValue
+        default: throw DriverCannot("read \(property.name) of a MapMarker")
         }
     }
 
@@ -60,7 +60,7 @@ extension AppKitDriver {
     private func mapPin(_ element: MountedElement) throws -> (AppKitMapView, MapKitMarker) {
         guard let renderer, let map = (element.parent?.native as? AppKitElement)?.view as? AppKitMapView,
               let pin = map.pin(of: ControlChild(element.asChild(in: renderer.runtime)))
-        else { throw DriverCannot("find a Marker on its map") }
+        else { throw DriverCannot("find a MapMarker on its map") }
         return (map, pin)
     }
 

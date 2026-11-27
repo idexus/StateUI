@@ -22,12 +22,12 @@ extension WebRegistrations {
             }
             text.property(TextContract.isSelectable) { view, selectable in view.isSelectable = selectable ?? false }
             text.applies(
-                TrackingElementContract.tracking, LineHeightElementContract.lineHeight,
-                DecorableTextElementContract.textDecorations) { view, values in
+                LetterSpacingElementContract.letterSpacing, LineHeightElementContract.lineHeight,
+                TextDecorationsElementContract.textDecorations) { view, values in
                 var look = TextLook()
-                look.letterSpacing = values[TrackingElementContract.tracking] ?? 0
+                look.letterSpacing = values[LetterSpacingElementContract.letterSpacing] ?? 0
                 look.lineHeight = values[LineHeightElementContract.lineHeight]
-                look.decorations = values[DecorableTextElementContract.textDecorations] ?? []
+                look.decorations = values[TextDecorationsElementContract.textDecorations] ?? []
                 view.setSpacing(look)
             }
         }
@@ -51,7 +51,7 @@ extension WebRegistrations {
                         hasPicture: HostPicture(values[IconElementContract.icon], dark: false) != nil, byDefault: true))
             }
             button.property(LineBreakElementContract.lineBreak) { view, lineBreak in view.setLines(lineBreak) }
-            button.property(TrackingElementContract.tracking) { view, spacing in
+            button.property(LetterSpacingElementContract.letterSpacing) { view, spacing in
                 view.style("letter-spacing", WebCSS.letterSpacing(spacing ?? 0))
             }
             button.applies(

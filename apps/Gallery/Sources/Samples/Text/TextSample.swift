@@ -42,7 +42,7 @@ struct TextSample: SampleContent, ExampleContent {
 
             Text("Letters spaced out")
                 .fontSize(16)
-                .tracking(3)
+                .letterSpacing(3)
 
             // The height of a line as a MULTIPLE of the font's own: the same
             // two lines packed tight, then opened out.

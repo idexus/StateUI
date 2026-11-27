@@ -21,7 +21,7 @@ final class AppKitTextViewTests: XCTestCase {
             .textColor: .color(red: 20, green: 40, blue: 60, alpha: 255),
             .fontSize: .number(18),
             .fontWeight: FontWeight.bold.memberValue,
-            .tracking: .number(2),
+            .letterSpacing: .number(2),
             .textDecorations: .enumeration(
                 TextDecorations.underline.union(.strikethrough).rawValue),
             .lineHeight: .number(1.5),

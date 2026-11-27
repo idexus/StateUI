@@ -57,7 +57,7 @@ private struct PastCountsPage: View {
     var body: some View {
         let window = self.window
         return VStack {
-            Text("Spaced").tracking(1e300).fontSize(1e300)
+            Text("Spaced").letterSpacing(1e300).fontSize(1e300)
             Text("Padded").padding(Insets(1e300))
             Text("Lines").maximumLines(3_000_000_000)
             Button("Share").icon(.platform(.share)).iconSpacing(1e300)

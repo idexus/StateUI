@@ -347,7 +347,7 @@ extension WebDriver {
             if lines.contains("underline") { decorations.insert(.underline) }
             if lines.contains("line-through") { decorations.insert(.strikethrough) }
             return decorations.memberValue
-        case .tracking:
+        case .letterSpacing:
             return try WebBrowser.number("\(style).letterSpacing === 'normal' ? 0 : parseFloat(\(style).letterSpacing)", on: e)?
                 .memberValue
         case .horizontalTextAlignment:

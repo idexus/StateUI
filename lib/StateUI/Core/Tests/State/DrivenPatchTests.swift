@@ -164,7 +164,7 @@ final class DrivenPatchTests: XCTestCase {
             Text("words")
                 .fontSize(number.projectedValue)
                 .textColor(color.projectedValue)
-                .tracking(number.projectedValue)
+                .letterSpacing(number.projectedValue)
         }
         .opacity(number.projectedValue)
         .background(color.projectedValue)
@@ -220,7 +220,7 @@ final class DrivenPatchTests: XCTestCase {
                 .merging(tied(["margin", "padding"], to: 3, .inOut, .animated, .number)) { $1 })
         XCTAssertEqual(
             ties(page, .numbered(3), .numbered(4), .numbered(5)),
-            tied(["tracking", "fontSize"], to: 1, .inOut, .animated, .number)
+            tied(["letterSpacing", "fontSize"], to: 1, .inOut, .animated, .number)
                 .merging(tied(["textColor"], to: 2, .inOut, .animated, .color)) { $1 })
         XCTAssertEqual(
             ties(page, .numbered(3), .numbered(6)),
@@ -437,7 +437,7 @@ final class DrivenPatchTests: XCTestCase {
     /// A VALUE MODIFIER'S TWIN IS DECIDED BY ITS CONTRACT. Every twin goes through `twin(_:by:)` or
     /// `twin(_:carrying:)`, which walk the value where its member travels and set it as it stands where it does
     /// not; an `animated(` or a `plain(` written straight would be a second owner of that choice, which is how a
-    /// grid's spacing came to jump where a stack's glides. A control's own value, carried both ways (`mode:`), and
+    /// grid's spacing came to jump where a stack's glides. A control's own value, carried both ways (`direction:`), and
     /// the values the host walks by a key of their own stand apart.
     func testEveryTwinIsDecidedByItsContract() throws {
         let ownValues = [
@@ -453,7 +453,7 @@ final class DrivenPatchTests: XCTestCase {
                 let written = line.trimmingCharacters(in: .whitespaces)
                 guard written.hasPrefix("animated(") || written.hasPrefix("plain(") || written.hasPrefix(": plain(")
                         || written.contains("$0.animated(") || written.contains("$0.plain("),
-                      !written.contains("mode:"),
+                      !written.contains("direction:"),
                       !ownValues.contains(where: { written.contains($0) })
                 else { continue }
                 bypassing.append("\(path.split(separator: "/").last ?? ""): \(written)")

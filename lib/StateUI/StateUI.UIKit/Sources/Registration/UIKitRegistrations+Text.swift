@@ -41,13 +41,13 @@ extension UIKitRegistrations {
             label.property(BackgroundElementContract.background) { view, background in
                 (view as! any UIKitTextWordsView).setBackground(background?.memberValue)
             }
-            label.property(TrackingElementContract.tracking) { view, spacing in
+            label.property(LetterSpacingElementContract.letterSpacing) { view, spacing in
                 (view as! any UIKitTextWordsView).setLook { $0.letterSpacing = spacing ?? 0 }
             }
             label.property(LineHeightElementContract.lineHeight) { view, height in
                 (view as! any UIKitTextWordsView).setLook { $0.lineHeight = height }
             }
-            label.property(DecorableTextElementContract.textDecorations) { view, decorations in
+            label.property(TextDecorationsElementContract.textDecorations) { view, decorations in
                 (view as! any UIKitTextWordsView).setLook { $0.decorations = decorations ?? [] }
             }
         }

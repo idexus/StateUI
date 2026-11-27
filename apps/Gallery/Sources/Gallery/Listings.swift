@@ -770,7 +770,7 @@ enum Listings {
         Style<Text>(.headline)
             .fontSize(32)
             .fontWeight(.bold)
-            .tracking(-0.5)
+            .letterSpacing(-0.5)
             .horizontalAlignment(.center)
             .horizontalTextAlignment(.center)
 
@@ -782,7 +782,7 @@ enum Listings {
             .textColor(Palette.subtle)
             .fontSize(17)
             .fontAttributes(.italic)
-            .tracking(0.3)
+            .letterSpacing(0.3)
             .horizontalTextAlignment(.center)
 
         Style<Text>(.quoteLoud)
@@ -843,7 +843,7 @@ enum Listings {
 
         // A picker's presentation chooses a style as a button's role
         // does: the chosen segment in the gallery's violet.
-        Style<Picker>(presentation: .segmented)
+        Style<Picker>(kind: .segmented)
             .tint(Palette.accent)
         """#,
         "AppSwitcherSample": #"""
@@ -1504,7 +1504,7 @@ enum Listings {
             VStack {
                 // How the rows show at the bars' edges as they pass under them.
                 Picker(Self.edges, selection: $edge) { "\($0)".titled }
-                    .presentation(.segmented)
+                    .kind(.segmented)
 
                 Button("Open the conversation")
                     .onClicked { presented = true }
@@ -7736,7 +7736,7 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("A stack")
-                    .tracking(1)
+                    .letterSpacing(1)
 
                 let stack = VStack {
                     // INSIDE these braces, because that is where `rows` is read:
@@ -7776,7 +7776,7 @@ enum Listings {
                 }
 
                 Text("A grid, its columns changing width")
-                    .tracking(1)
+                    .letterSpacing(1)
 
                 // A grid whose column widths change: every child travels to its
                 // new place, because a placement is a placement whoever worked it
@@ -8374,7 +8374,7 @@ enum Listings {
         private struct Place {
             let name: String
             let address: String
-            let type: MarkerKind
+            let type: MapMarkerKind
             let latitude: Double
             let longitude: Double
         }
@@ -8438,7 +8438,7 @@ enum Listings {
                         // Each place its own marker by its name, so a place put
                         // before the others leaves them themselves.
                         Self.places.map { place in
-                            Marker(at: MapLocation(latitude: place.latitude, longitude: place.longitude))
+                            MapMarker(at: MapLocation(latitude: place.latitude, longitude: place.longitude))
                                 .id(place.name)
                                 .title(place.name)
                                 .subtitle(place.address)
@@ -8884,17 +8884,17 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("A change that travels")
-                    .tracking(1)
+                    .letterSpacing(1)
 
                 panel(travels: true)
 
                 Text("The same, told to stay still")
-                    .tracking(1)
+                    .letterSpacing(1)
 
                 panel(travels: false)
 
                 Text("The same, holding only its size still")
-                    .tracking(1)
+                    .letterSpacing(1)
 
                 sized()
 
@@ -8905,7 +8905,7 @@ enum Listings {
                 }
 
                 Text("A move's own law, then the one declared for the value")
-                    .tracking(1)
+                    .letterSpacing(1)
 
                 Rectangle()
                     .fill(Palette.brand)
@@ -10191,7 +10191,7 @@ enum Listings {
                 SwitchRow("The drag snaps", $snaps)
                 // What the box does as the hand lets it go.
                 Picker(Self.lettings, selection: $letting) { $0 }
-                    .presentation(.segmented)
+                    .kind(.segmented)
 
                 Button("Put it back")
                     .horizontalAlignment(.center)
@@ -10378,10 +10378,10 @@ enum Listings {
 
                 // The same choice, offered as segments and as radio buttons.
                 Picker(Size.allCases, selection: $size) { "\($0)".titled }
-                    .presentation(.segmented)
+                    .kind(.segmented)
 
                 Picker(Size.allCases, selection: $size) { "\($0)".titled }
-                    .presentation(.radio)
+                    .kind(.radio)
 
                 Text(size.map { "Chosen: \($0)" } ?? "Nothing chosen")
 
@@ -12789,7 +12789,7 @@ enum Listings {
 
                 // Where a line shorter than the row stands.
                 Picker([TextAlignment.start, .center, .end], selection: $lines) { "\($0)".titled }
-                    .presentation(.segmented)
+                    .kind(.segmented)
 
                 SectionTitle("Separator")
 
@@ -12905,7 +12905,7 @@ enum Listings {
             ZStack {
                 VStack {
                     Text("This closure reads `counter`")
-                        .tracking(1)
+                        .letterSpacing(1)
 
                     // THIS closure reads `counter`, so a write to it rebuilds THIS
                     // closure - and the reading says `for counter`.
@@ -12926,7 +12926,7 @@ enum Listings {
                     ZStack {
                         VStack {
                             Text("And this one reads `name`")
-                                .tracking(1)
+                                .letterSpacing(1)
 
                             DebugInfoLabel()
 
@@ -13029,12 +13029,12 @@ enum Listings {
                 }
                 .horizontalAlignment(.center)
 
-                SectionTitle("A style for a presentation")
+                SectionTitle("A style for a kind of picker")
 
-                // The segments wear the style their presentation chooses, over the
-                // one every picker wears.
+                // The segments wear the style their kind chooses, over the one
+                // every picker wears.
                 Picker(["Day", "Week", "Month"], selection: $span) { $0 }
-                    .presentation(.segmented)
+                    .kind(.segmented)
                     .style(platformLook ? .platform : nil)
                     .horizontalAlignment(.center)
 
@@ -13158,7 +13158,7 @@ enum Listings {
                     .horizontalAlignment($alignment)
 
                 Picker(Self.alignments, selection: $alignment) { "\($0)".titled }
-                    .presentation(.segmented)
+                    .kind(.segmented)
 
                 Text(soundOn ? "on" : "off")
 
@@ -13540,7 +13540,7 @@ enum Listings {
 
                 Text("Letters spaced out")
                     .fontSize(16)
-                    .tracking(3)
+                    .letterSpacing(3)
 
                 // The height of a line as a MULTIPLE of the font's own: the same
                 // two lines packed tight, then opened out.
@@ -13628,16 +13628,16 @@ enum Listings {
                     .onClicked { highlighted = (highlighted + 1) % words.count }
 
                 // A run takes what its label wears unless it says otherwise:
-                // no decorations and no tracking, said, stand against the
+                // no decorations and no letter spacing, said, stand against the
                 // label's underline and spacing.
                 Text("")
                     .textDecorations(.underline)
-                    .tracking(3)
+                    .letterSpacing(3)
                     .spans {
                         TextSpan("spaced and underlined, ")
                         TextSpan("then plain")
                             .textDecorations([])
-                            .tracking(0)
+                            .letterSpacing(0)
                     }
 
                 // `text` and `spans` are MUTUALLY EXCLUSIVE: a label
@@ -17831,9 +17831,10 @@ extension Listings {
             map.property(MapContract.isScrollEnabled) { control, on in control.allow(scrolls: on ?? true) }
             map.declares(MapContract.locationTapped)
             map.children(
-                MarkerContract.self,
-                properties: MarkerContract.title, MarkerContract.subtitle, MarkerContract.location, MarkerContract.kind,
-                events: MarkerContract.selected, MarkerContract.detailsClicked
+                MapMarkerContract.self,
+                properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.kind,
+                events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)
             }
@@ -18290,9 +18291,10 @@ extension Listings {
             map.property(MapContract.isScrollEnabled) { control, on in control.set("no-scroll", on == false) }
             map.declares(MapContract.locationTapped)
             map.children(
-                MarkerContract.self,
-                properties: MarkerContract.title, MarkerContract.subtitle, MarkerContract.location, MarkerContract.kind,
-                events: MarkerContract.selected, MarkerContract.detailsClicked
+                MapMarkerContract.self,
+                properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.kind,
+                events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)
             }

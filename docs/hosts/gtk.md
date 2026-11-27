@@ -204,7 +204,7 @@ A library element a host does not realize - a `Map` where the platform has no
 map of its own - is registered the same way, with the provider and the key it
 needs.
 
-This host leaves `Map` and its `Marker` to the application: the platform has
+This host leaves `Map` and its `MapMarker` to the application: the platform has
 no map of its own, and a map needs a provider and its key, so the host makes
 neither (`byApplication` in `GTKRealization.swift`), and the
 [platform contract](../platform-contract.md#reading-the-matrix) marks them 🧩.

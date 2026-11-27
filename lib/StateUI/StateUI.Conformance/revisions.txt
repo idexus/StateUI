@@ -107,7 +107,7 @@ BottomBar 7
 appkit MotionLayout 2
 gtk MotionLayout 2
 web MotionLayout 2
-Marker 2
+MapMarker 2
 MenuToggle 2
 Sheet 2
 ActionElement 2

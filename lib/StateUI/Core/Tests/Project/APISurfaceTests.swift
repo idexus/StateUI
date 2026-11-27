@@ -196,23 +196,28 @@ final class APISurfaceTests: XCTestCase {
 
     /// A control takes its purpose value in its initializer alone: what its one-parameter initializer names -
     /// `Spinner(_ isAnimating:)`, `Canvas(drawing:)` - no method of the control or of its own properties names
-    /// again. Captions and a picker's presentation still take a second road; they leave `pending` as they go.
+    /// again. Captions and a picker's kind still take a second road; they leave `pending` as they go. A method of
+    /// the same name taking a value of another type - a style's setter for another control - is another road.
     func testAPurposeValueHasOneRoad() throws {
         let lines = try String(contentsOf: Self.record, encoding: .utf8).split(separator: "\n").map(String.init)
-        let purposes = lines.compactMap { line -> String? in
+        let purposes = lines.compactMap { line -> (name: String, type: String)? in
             guard let match = line.firstMatch(
-                of: #/^swift\.init (\w+)\.init\((\w+|_):\): .*?init(?:<[^>]*>)?\((?:@\w+ )*(?:\w+ )?(\w+): /#)
+                of: #/^swift\.init (\w+)\.init\((\w+|_):\): .*?init(?:<[^>]*>)?\((?:@\w+ )*(?:\w+ )?(\w+): ([^,)=]+)/#)
             else { return nil }
             let name = match.2 == "_" ? match.3 : match.2
-            return name == "state" ? nil : "\(match.1).\(name)"
+            return name == "state" ? nil : ("\(match.1).\(name)", String(match.4).trimmingCharacters(in: .whitespaces))
         }
-        let methods = Set(lines.compactMap { line in
-            line.firstMatch(of: #/^swift\.method (\w+)\.(\w+)\(/#).map { "\($0.1).\($0.2)" }
-        })
+        let methods = lines.compactMap { line -> (name: String, type: String)? in
+            line.firstMatch(of: #/^swift\.method (\w+)\.(\w+)\(.*?func \w+(?:<[^>]*>)?\((?:\w+ )?\w+: ([^,)=]+)/#)
+                .map { ("\($0.1).\($0.2)", String($0.3).trimmingCharacters(in: .whitespaces)) }
+        }
         let doubled = purposes.filter { purpose in
-            let parts = purpose.split(separator: ".")
-            return methods.contains(purpose) || methods.contains("\(parts[0])Properties.\(parts[1])")
-        }
+            let parts = purpose.name.split(separator: ".")
+            return methods.contains { method in
+                method.type == purpose.type
+                    && (method.name == purpose.name || method.name == "\(parts[0])Properties.\(parts[1])")
+            }
+        }.map(\.name)
 
         XCTAssertGreaterThan(purposes.count, 40, "the record holds almost no initializer")
         XCTAssertEqual(doubled.sorted(), [], "a control takes its purpose value twice")

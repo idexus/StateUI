@@ -52,7 +52,7 @@ extension AppKitDriver {
             let all: [LineBreak] = [.noWrap, .wordWrap, .characterWrap, .headTruncation, .tailTruncation, .middleTruncation]
             return all.first { NSLineBreakMode($0) == field.lineBreakMode && $0.wraps == wraps }?.memberValue
         case .horizontalTextAlignment: return alignment(field, in: label).memberValue
-        case .tracking: return Double((attributes[.kern] as? NSNumber)?.doubleValue ?? 0).memberValue
+        case .letterSpacing: return Double((attributes[.kern] as? NSNumber)?.doubleValue ?? 0).memberValue
         case .lineHeight:
             guard let font = attributes[.font] as? NSFont,
                   let paragraph = attributes[.paragraphStyle] as? NSParagraphStyle, paragraph.minimumLineHeight > 0
@@ -166,7 +166,7 @@ extension AppKitDriver {
         case .lineBreak:
             let all: [LineBreak] = [.noWrap, .wordWrap, .characterWrap, .headTruncation, .tailTruncation, .middleTruncation]
             return all.first { NSLineBreakMode($0) == button.cell?.lineBreakMode }?.memberValue
-        case .tracking:
+        case .letterSpacing:
             let title = button.attributedTitle
             let kern = title.length > 0 ? title.attribute(.kern, at: 0, effectiveRange: nil) as? NSNumber : nil
             return (kern?.doubleValue ?? 0).memberValue

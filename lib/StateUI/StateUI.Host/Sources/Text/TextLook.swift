@@ -117,8 +117,8 @@ extension MountedElement {
         look.attributesGiven = value(.fontAttributes) != nil
         look.family = value(.fontFamily)?.name
         look.color = value(.textColor)
-        look.letterSpacing = number(.tracking) ?? 0
-        look.letterSpacingGiven = value(.tracking) != nil
+        look.letterSpacing = number(.letterSpacing) ?? 0
+        look.letterSpacingGiven = value(.letterSpacing) != nil
         look.lineHeight = number(.lineHeight)
         look.decorations = value(.textDecorations)?.enumeration.map { TextDecorations(rawValue: $0) } ?? []
         look.decorationsGiven = value(.textDecorations) != nil

@@ -80,11 +80,11 @@ description unless the picker is given a caption.
 
 ## A picker's presentation
 
-`.presentation(.menu/.segmented/.radio)` says how a picker offers its values:
+`.kind(.menu/.segmented/.radio)` says how a picker offers its values:
 the platform's pop-up or drop-down field, a row of segments, or a radio button
 for each. Each is another control, so another presentation makes the picker
 anew (`remakes`), and a host makes the one the picker is made with
-(`PickerChoices.presentation(made:)`). A list opens only from a menu: on
+(`PickerChoices.kind(made:)`). A list opens only from a menu: on
 segments and radio buttons `isOpen` asks for nothing, and `onOpened` and
 `onClosed` never come.
 

@@ -11,8 +11,8 @@ public enum TextSpanContract: ElementContract {
 
     /// A run is text in a font, decorated - and no view: no line of its own, and nothing automation finds.
     public static let tiers: [any Tier.Type] = [
-        TextualElementContract.self, FontElementContract.self, TrackingElementContract.self,
-        DecorableTextElementContract.self,
+        TextualElementContract.self, FontElementContract.self, LetterSpacingElementContract.self,
+        TextDecorationsElementContract.self,
         BackgroundElementContract.self,
     ]
 

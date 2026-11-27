@@ -148,11 +148,11 @@ final class HostRegisterTests: XCTestCase {
     /// An element left to the application is neither unrealized nor never.
     func testWhatIsLeftToTheApplicationIsNamedOnce() {
         let register = HostRegister(
-            records: [], unrealized: [MapContract.self], notPlanned: [(MarkerContract.self, "No pins.")],
-            byApplication: [MapContract.self, MarkerContract.self])
+            records: [], unrealized: [MapContract.self], notPlanned: [(MapMarkerContract.self, "No pins.")],
+            byApplication: [MapContract.self, MapMarkerContract.self])
 
         XCTAssertEqual(register.problems, [
-            "Marker is both the application's and never",
+            "MapMarker is both the application's and never",
             "Map is both unrealized and the application's",
         ])
     }

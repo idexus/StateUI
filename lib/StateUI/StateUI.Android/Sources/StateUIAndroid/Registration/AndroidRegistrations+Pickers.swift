@@ -10,7 +10,7 @@ extension AndroidRegistrations {
     static func pickers(_ registry: Registry<AndroidView>) {
         // Each presentation is another control: the picker is made as the one it is made with.
         registry.add(PickerContract.self, create: { reports in
-            let picker = AndroidPickerView(presentation: PickerChoices.presentation(made: reports.made))
+            let picker = AndroidPickerView(presentation: PickerChoices.kind(made: reports.made))
             picker.onChosen = { index in
                 reports.report(PickerContract.selectedIndex, index, as: PickerContract.selectedIndexChanged)
             }

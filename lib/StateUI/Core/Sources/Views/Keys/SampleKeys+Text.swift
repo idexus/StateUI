@@ -14,9 +14,9 @@ extension SampleKeys where Target: LineHeightElement & VisualElement {
 }
 
 /// The key of a view that spaces its letters.
-extension SampleKeys where Target: TrackingElement & VisualElement {
+extension SampleKeys where Target: LetterSpacingElement & VisualElement {
     /// The room between its letters.
-    public var tracking: SampleKey<Double> { SampleKey(TrackingElementContract.tracking) }
+    public var letterSpacing: SampleKey<Double> { SampleKey(LetterSpacingElementContract.letterSpacing) }
 }
 
 /// The key of a view that colors its text.

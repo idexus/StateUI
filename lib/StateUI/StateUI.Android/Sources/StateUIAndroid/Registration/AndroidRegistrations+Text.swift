@@ -22,11 +22,11 @@ extension AndroidRegistrations {
                     horizontal: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start,
                     vertical: values[TextContract.verticalTextAlignment] ?? .start)
             }
-            label.property(TrackingElementContract.tracking) { view, spacing in
+            label.property(LetterSpacingElementContract.letterSpacing) { view, spacing in
                 view.setLetterSpacing(spacing ?? 0)
             }
             label.property(LineHeightElementContract.lineHeight) { view, height in view.setLineHeight(height) }
-            label.property(DecorableTextElementContract.textDecorations) { view, decorations in
+            label.property(TextDecorationsElementContract.textDecorations) { view, decorations in
                 view.setDecorations(decorations)
             }
             label.property(TextContract.isSelectable) { view, selectable in view.isSelectable = selectable ?? false }

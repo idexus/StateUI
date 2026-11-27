@@ -31,13 +31,13 @@ percent of the radius.
 ## A marker's look
 
 A marker of a kind wears one hue and one symbol on every host drawing it
-(`MarkerLook`): a plain one red with no symbol, a place blue with a
+(`MapMarkerLook`): a plain one red with no symbol, a place blue with a
 building, one the user saved yellow with a star, a search result purple with
 a magnifying glass. The host draws the hue as its platform's own color of
 that name, so a marker follows the platform's palette and its dark theme,
 and it reads a marker's kind back by that color; AppKit and UIKit draw the
 symbol as the SF Symbol StateUI.Apple names for it
-(`MarkerLook.Symbol.sfSymbol`).
+(`MapMarkerLook.Symbol.sfSymbol`).
 
 ## A tap on the map
 

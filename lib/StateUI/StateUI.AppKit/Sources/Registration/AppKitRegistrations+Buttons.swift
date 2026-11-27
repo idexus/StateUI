@@ -31,7 +31,8 @@ extension AppKitRegistrations {
                 TextColorElementContract.textColor, BackgroundElementContract.background, BorderElementContract.shape,
                 BorderElementContract.stroke, BorderElementContract.lineWidth, EnabledElementContract.isEnabled,
                 FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
-                FontElementContract.fontWeight, FontElementContract.textStyle, TrackingElementContract.tracking,
+                FontElementContract.fontWeight, FontElementContract.textStyle,
+                LetterSpacingElementContract.letterSpacing,
                 ButtonContract.role, TextAndIconElementContract.showsText) { view, values in
                 // Each value is read into a name of its own: twelve arguments
                 // of `flatMap` and `??` in one call is more than the type
@@ -74,7 +75,7 @@ extension AppKitRegistrations {
                     imageScaling: scaling,
                     font: Self.font(values),
                     textColor: textColor,
-                    tracking: values[TrackingElementContract.tracking] ?? 0,
+                    tracking: values[LetterSpacingElementContract.letterSpacing] ?? 0,
                     backgroundColor: background,
                     strokeColor: strokeColor,
                     lineWidth: lineWidth,

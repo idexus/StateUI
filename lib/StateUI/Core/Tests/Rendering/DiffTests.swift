@@ -66,13 +66,13 @@ final class DiffTests: XCTestCase {
     func testARunGivenNoSpacingOrLinesSaysSo() throws {
         let patch = Renders().render(
             Text()
-                .spans { TextSpan("plain").tracking(0).textDecorations([]) }
-                .tracking(4)
+                .spans { TextSpan("plain").letterSpacing(0).textDecorations([]) }
+                .letterSpacing(4)
                 .textDecorations(.underline)
                 .node)
         let run = try XCTUnwrap(patch.subtree.first { $0.type == .textSpan })
 
-        XCTAssertEqual(run.props[.tracking], .number(0))
+        XCTAssertEqual(run.props[.letterSpacing], .number(0))
         XCTAssertEqual(run.props[.textDecorations], .enumeration(0))
     }
 

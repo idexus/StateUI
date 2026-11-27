@@ -28,7 +28,7 @@ extension AppKitDriver {
         case .fontAttributes: return Self.attributes(of: font).memberValue
         case .textColor: return (attributes[.foregroundColor] as? NSColor).map { Self.color($0).memberValue }
         case .background: return (attributes[.backgroundColor] as? NSColor).map { Self.color($0).memberValue }
-        case .tracking: return Double((attributes[.kern] as? NSNumber)?.doubleValue ?? 0).memberValue
+        case .letterSpacing: return Double((attributes[.kern] as? NSNumber)?.doubleValue ?? 0).memberValue
         case .textDecorations:
             var decorations: TextDecorations = []
             if (attributes[.underlineStyle] as? Int ?? 0) != 0 { decorations.insert(.underline) }

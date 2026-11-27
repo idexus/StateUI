@@ -9,6 +9,7 @@ Button
   iconSpacing
   isFontAutoScalingEnabled
   keyboardShortcut
+  letterSpacing
   lineBreak
   lineWidth
   padding
@@ -20,7 +21,6 @@ Button
   textCase
   textColor
   textStyle
-  tracking
   clicked()
   pressed()
   released()
@@ -270,6 +270,7 @@ Text
   horizontalTextAlignment
   isFontAutoScalingEnabled
   isSelectable
+  letterSpacing
   lineBreak
   lineHeight
   maximumLines
@@ -279,7 +280,6 @@ Text
   textColor
   textDecorations
   textStyle
-  tracking
   verticalTextAlignment
 TextEditor
   cursorPosition

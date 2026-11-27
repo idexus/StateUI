@@ -67,7 +67,7 @@ final class WinUIConformanceTests: XCTestCase {
     func testOverlay() { conform(OverlayFamily.self) }
     func testBottomBar() { conform(BottomBarFamily.self) }
     func testPage() { conform(PageFamily.self) }
-    func testMarker() { conform(MarkerFamily.self) }
+    func testMapMarker() { conform(MapMarkerFamily.self) }
     func testScene() { conform(SceneFamily.self) }
     func testTextSpan() { conform(TextSpanFamily.self) }
     func testTextSpans() { conform(TextSpansFamily.self) }
@@ -122,8 +122,8 @@ final class WinUIConformanceTests: XCTestCase {
     func testFontElement() { conform(FontElementFamily.self) }
     func testTextAlignmentElement() { conform(TextAlignmentElementFamily.self) }
     func testLineHeightElement() { conform(LineHeightElementFamily.self) }
-    func testTrackingElement() { conform(TrackingElementFamily.self) }
-    func testDecorableTextElement() { conform(DecorableTextElementFamily.self) }
+    func testLetterSpacingElement() { conform(LetterSpacingElementFamily.self) }
+    func testTextDecorationsElement() { conform(TextDecorationsElementFamily.self) }
     func testPaddingElement() { conform(PaddingElementFamily.self) }
     func testBorderElement() { conform(BorderElementFamily.self) }
     func testContentModeElement() { conform(ContentModeElementFamily.self) }

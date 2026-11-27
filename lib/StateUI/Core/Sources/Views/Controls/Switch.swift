@@ -13,7 +13,7 @@
 /// Its words are its own: a tap on them flips it, and a screen reader names
 /// the switch by them. A `CheckBox` asks the same question in the shape a
 /// form uses; a `Picker` presented as radio buttons
-/// (`.presentation(.radio)`) is what to reach for once there are more than two
+/// (`.kind(.radio)`) is what to reach for once there are more than two
 /// answers.
 public struct Switch: ElementView, TextualElement, TintElement, FocusElement, ToggleElement {
     /// The node this control describes.

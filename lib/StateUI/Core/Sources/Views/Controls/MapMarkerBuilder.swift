@@ -13,34 +13,34 @@
 /// does not. A marker is matched by its `.id`, or else by its position among
 /// the map's markers.
 @resultBuilder
-public enum MarkerBuilder {
+public enum MapMarkerBuilder {
     /// A single marker written as a statement.
-    public static func buildExpression(_ expression: Marker) -> [Marker] {
+    public static func buildExpression(_ expression: MapMarker) -> [MapMarker] {
         [expression]
     }
 
     /// Several, from something that already produced a list.
-    public static func buildExpression(_ expression: [Marker]) -> [Marker] {
+    public static func buildExpression(_ expression: [MapMarker]) -> [MapMarker] {
         expression
     }
 
     /// The statements of the closure, in the order they are written.
-    public static func buildBlock(_ components: [Marker]...) -> [Marker] {
+    public static func buildBlock(_ components: [MapMarker]...) -> [MapMarker] {
         components.flatMap { $0 }
     }
 
     /// An `if` without an `else`.
-    public static func buildOptional(_ component: [Marker]?) -> [Marker] {
+    public static func buildOptional(_ component: [MapMarker]?) -> [MapMarker] {
         component ?? []
     }
 
     /// The `if` branch of an if/else.
-    public static func buildEither(first component: [Marker]) -> [Marker] {
+    public static func buildEither(first component: [MapMarker]) -> [MapMarker] {
         component
     }
 
     /// The `else` branch.
-    public static func buildEither(second component: [Marker]) -> [Marker] {
+    public static func buildEither(second component: [MapMarker]) -> [MapMarker] {
         component
     }
 }

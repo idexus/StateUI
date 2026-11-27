@@ -3,7 +3,7 @@
 
 @_spi(Host) import StateUIHost
 
-extension MarkerLook.Symbol {
+extension MapMarkerLook.Symbol {
     /// The SF Symbol drawn for the symbol on AppKit and UIKit - the icons Apple's platforms ship.
     /// Design: docs/design/host/maps.md#a-markers-look
     public var sfSymbol: String {

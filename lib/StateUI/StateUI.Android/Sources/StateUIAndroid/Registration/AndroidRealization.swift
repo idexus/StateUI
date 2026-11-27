@@ -13,7 +13,7 @@ enum AndroidRealization {
 
     /// The entries this host leaves to the application, which registers its own control for each: the platform has
     /// no map of its own, and a map needs a provider and its key.
-    static let byApplication: [any ElementContract.Type] = [MapContract.self, MarkerContract.self]
+    static let byApplication: [any ElementContract.Type] = [MapContract.self, MapMarkerContract.self]
 
     /// What the running host realizes none of: what it never makes, and what it leaves to the application.
     static var unmade: [any ElementContract.Type] {
@@ -128,7 +128,7 @@ enum AndroidRealization {
         .complete(SessionElementContract.deactivated, on: SceneContract.self),
         .complete(SessionElementContract.stopped, on: SceneContract.self),
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
-        .partial(PickerContract.presentation,
+        .partial(PickerContract.kind,
             missing: "Android has no segmented control: `.segmented` is a radio group "
             + "in a row."),
         .complete(FontElementContract.fontAttributes, on: TextSpanContract.self),
@@ -140,8 +140,8 @@ enum AndroidRealization {
         .complete(TextElementContract.text, on: TextSpanContract.self),
         .complete(TextualElementContract.textCase, on: TextSpanContract.self),
         .complete(TextColorElementContract.textColor, on: TextSpanContract.self),
-        .complete(DecorableTextElementContract.textDecorations, on: TextSpanContract.self),
-        .notPlanned(TrackingElementContract.tracking, on: TextSpanContract.self,
+        .complete(TextDecorationsElementContract.textDecorations, on: TextSpanContract.self),
+        .notPlanned(LetterSpacingElementContract.letterSpacing, on: TextSpanContract.self,
             reason: "Android spaces the letters of a whole text: no span spaces a run's own."),
         .complete(SplitViewContract.showsSidebar),
         .complete(SplitViewContract.showsSidebarChanged),

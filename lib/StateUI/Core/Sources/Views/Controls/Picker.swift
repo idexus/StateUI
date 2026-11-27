@@ -89,12 +89,12 @@ extension Picker {
     /// How the values are offered: `.menu`, the default - a field opening the
     /// list - `.segmented`, a row of segments, or `.radio`, a radio button
     /// for each. A list opens only from a menu. Said where the picker is
-    /// written: a style is chosen by it, `Style<Picker>(presentation:)`, and
+    /// written: a style is chosen by it, `Style<Picker>(kind:)`, and
     /// gives none.
     ///
     ///     Picker(Span.allCases, selection: $span) { "\($0)" }
-    ///         .presentation(.segmented)
-    public func presentation(_ value: PickerPresentation) -> Modified {
-        setValue(PickerContract.presentation, value)
+    ///         .kind(.segmented)
+    public func kind(_ value: PickerKind) -> Modified {
+        setValue(PickerContract.kind, value)
     }
 }

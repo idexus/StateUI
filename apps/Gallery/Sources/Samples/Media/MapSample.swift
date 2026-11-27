@@ -22,7 +22,7 @@ struct MapSample: SampleContent, ExampleContent {
     private struct Place {
         let name: String
         let address: String
-        let type: MarkerKind
+        let type: MapMarkerKind
         let latitude: Double
         let longitude: Double
     }
@@ -97,7 +97,7 @@ struct MapSample: SampleContent, ExampleContent {
                     // Each place its own marker by its name, so a place put
                     // before the others leaves them themselves.
                     Self.places.map { place in
-                        Marker(at: MapLocation(latitude: place.latitude, longitude: place.longitude))
+                        MapMarker(at: MapLocation(latitude: place.latitude, longitude: place.longitude))
                             .id(place.name)
                             .title(place.name)
                             .subtitle(place.address)

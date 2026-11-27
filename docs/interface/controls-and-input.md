@@ -168,7 +168,7 @@ and the tier pages it links list each with its mark per host:
   while the text stays as written; a field turns what is typed into the case
   and reports it so;
 - text-styled controls take `textColor`; a label, a button and a span take
-  `tracking`, the space between letters, too; those in a font take
+  `letterSpacing`, the space between letters, too; those in a font take
   `textStyle` - `.display`, `.title`, `.subtitle`, `.headline`, `.body` or
   `.caption`, each the platform's own size and weight - `fontSize` and
   `fontWeight` - `.regular`, `.medium`, `.semibold` or `.bold` - which stand
@@ -201,7 +201,7 @@ VStack {
         .maximumLines(1)
 
     Text("Letters spaced out")
-        .tracking(3)
+        .letterSpacing(3)
 
     Text("59 s left")
         .fontAttributes(.monospacedDigits)
@@ -432,11 +432,11 @@ enum Span: CaseIterable, Equatable { case day, week, month }
 
 VStack {
     Picker(Span.allCases, selection: $span) { "\($0)".capitalized }
-        .presentation(.segmented)
+        .kind(.segmented)
 
     Picker(["Free", "Team", "Business"], selection: $plan)
         .placeholder("Choose a plan")
-        .presentation(.radio)
+        .kind(.radio)
 }
 ```
 
@@ -749,7 +749,7 @@ or on a marker's details:
 Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
     .kind(.hybrid)
     .markers {
-        Marker(at: MapLocation(latitude: 50.0540, longitude: 19.9354))
+        MapMarker(at: MapLocation(latitude: 50.0540, longitude: 19.9354))
             .title("Wawel Castle")
             .subtitle("Wawel 5")
             .kind(.place)
@@ -760,8 +760,8 @@ Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373)
     .height(300)
 ```
 
-A map's markers are written as statements, which a `MarkerBuilder` collects.
-Markers drawn from data are each given an id - `places.map { Marker(at: $0.location).id($0.name) }`
+A map's markers are written as statements, which a `MapMarkerBuilder` collects.
+Markers drawn from data are each given an id - `places.map { MapMarker(at: $0.location).id($0.name) }`
 - so a marker put before them leaves the others themselves, each pin and its
 open callout where it stood; without one a marker is matched by its position.
 

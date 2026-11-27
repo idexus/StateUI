@@ -93,17 +93,17 @@
         switch element {
         case "BottomBar" where member == nil || member == BottomBarContract.scrollEdge.name:
             return AnyView(words.bottomBar(scrollEdge: says(ScrollEdgeTreatment.self) ?? .automatic) { Text("Bar") })
-        case "Marker" where member == nil || member == MarkerContract.kind.name:
-            let marker = Marker(at: MapLocation(latitude: 52.23, longitude: 21.02)).title("Home")
+        case "MapMarker" where member == nil || member == MapMarkerContract.kind.name:
+            let marker = MapMarker(at: MapLocation(latitude: 52.23, longitude: 21.02)).title("Home")
             let map = Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
                 radiusMeters: 5_000))
-                .markers { says(MarkerKind.self).map { marker.kind($0) } ?? marker }.height(300)
+                .markers { says(MapMarkerKind.self).map { marker.kind($0) } ?? marker }.height(300)
             return AnyView(VStack { Beside([map] + after) })
         case "Page" where member == nil || member == IconElementContract.icon.name:
             let titled = words.pageTitle("Page")
             let icon = says(ImageSource.self)
             return AnyView(TabView([0]) { _ in icon.map { AnyView(titled.pageIcon($0)) } ?? AnyView(titled) })
-        case "BottomBar", "Marker", "Page":
+        case "BottomBar", "MapMarker", "Page":
             return AnyView(Text("No page writes \(member ?? "")"))
         default:
             return BarElementFamily.declaring(element, written.map { [$0.worn] } ?? [], beside: after)

@@ -204,10 +204,8 @@ public final class WinUIRegistration<Realized: ElementContract, Made: WinUIContr
     /// child has no element of its own. `properties` and `events` are what the control realizes of each child - members
     /// of the child's contract or of a tier it wears; any other is left out, and said once.
     ///
-    ///     map.children(MarkerContract.self, properties: MarkerContract.location, events: MarkerContract.selected) {
-    ///         control, markers in
-    ///         control.show(markers)
-    ///     }
+    /// map.children(MapMarkerContract.self, properties: MapMarkerContract.location, events: MapMarkerContract.selected)
+    /// { control, markers in control.show(markers) }
     ///
     /// - Parameters:
     ///   - contract: the children's contract.

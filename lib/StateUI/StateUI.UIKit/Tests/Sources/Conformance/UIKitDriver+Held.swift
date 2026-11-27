@@ -61,7 +61,8 @@ extension UIKitDriver {
             let window = native.element.enclosing(type: .window) ?? native.element
             return root.keyCommands?.compactMap { UIKitShortcuts.shortcut(of: $0) }
                 .first { KeyboardShortcuts.target(of: $0, under: window) === native.element }?.memberValue
-        case .fontSize, .fontWeight, .fontAttributes, .fontFamily, .textColor, .tracking, .lineHeight, .textDecorations:
+        case .fontSize, .fontWeight, .fontAttributes, .fontFamily, .textColor, .letterSpacing, .lineHeight,
+             .textDecorations:
             return try words(property, view)
         case .isFontAutoScalingEnabled:
             return try scales(view) { try words(.fontSize, view)?.number ?? 0 }.memberValue
@@ -122,7 +123,7 @@ extension UIKitDriver {
         case .fontWeight: return FontWeight(uiKit: font.weight).memberValue
         case .fontAttributes: return attributes(of: font).memberValue
         case .textColor: return drawn.color.map { color($0).memberValue }
-        case .tracking:
+        case .letterSpacing:
             guard written != nil else { throw DriverCannot("read the spacing of a \(type(of: view))") }
             return ((first?[.kern] as? Double) ?? 0).memberValue
         case .lineHeight:

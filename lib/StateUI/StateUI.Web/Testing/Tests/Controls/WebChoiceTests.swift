@@ -51,8 +51,8 @@ final class WebChoiceTests: XCTestCase {
         let host = WebRuntime.running {
             let sizes = more.wrappedValue ? ["S", "M", "L", "XL"] : ["S", "M", "L"]
             VStack {
-                Picker(sizes, selection: size.projectedValue).presentation(.segmented).isEnabled(false)
-                Picker(sizes, selection: size.projectedValue).presentation(.radio).isEnabled(false)
+                Picker(sizes, selection: size.projectedValue).kind(.segmented).isEnabled(false)
+                Picker(sizes, selection: size.projectedValue).kind(.radio).isEnabled(false)
             }
         }
         host.step()

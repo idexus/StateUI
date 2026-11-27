@@ -68,7 +68,7 @@ final class AppKitMapViewTests: XCTestCase {
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
         let renderer = AppKitRuntime.running {
             Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000))
-                .markers { Marker(at: MapLocation(latitude: 52.23, longitude: 21.02)).title("Home") }
+                .markers { MapMarker(at: MapLocation(latitude: 52.23, longitude: 21.02)).title("Home") }
         }
         defer { renderer.finish() }
 
@@ -82,7 +82,7 @@ final class AppKitMapViewTests: XCTestCase {
 
     /// Every symbol a marker wears names an SF Symbol the platform draws.
     func testEveryMarkerSymbolIsAnSFSymbol() {
-        for symbol in MarkerLook.Symbol.allCases {
+        for symbol in MapMarkerLook.Symbol.allCases {
             XCTAssertNotNil(NSImage(systemSymbolName: symbol.sfSymbol, accessibilityDescription: nil), symbol.sfSymbol)
         }
     }

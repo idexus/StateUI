@@ -37,7 +37,7 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
 
             Text("A stack")
                 .fontSize(11)
-                .tracking(1)
+                .letterSpacing(1)
                 .textColor(Palette.subtle)
 
             let stack = VStack {
@@ -88,7 +88,7 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
 
             Text("A grid, its columns changing width")
                 .fontSize(11)
-                .tracking(1)
+                .letterSpacing(1)
                 .textColor(Palette.subtle)
 
             // A grid whose column widths change: every child travels to its

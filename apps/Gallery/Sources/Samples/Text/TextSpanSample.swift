@@ -58,16 +58,16 @@ struct TextSpanSample: SampleContent, ExampleContent {
                 .onClicked { highlighted = (highlighted + 1) % words.count }
 
             // A run takes what its label wears unless it says otherwise:
-            // no decorations and no tracking, said, stand against the
+            // no decorations and no letter spacing, said, stand against the
             // label's underline and spacing.
             Text("")
                 .textDecorations(.underline)
-                .tracking(3)
+                .letterSpacing(3)
                 .spans {
                     TextSpan("spaced and underlined, ")
                     TextSpan("then plain")
                         .textDecorations([])
-                        .tracking(0)
+                        .letterSpacing(0)
                 }
 
             // `text` and `spans` are MUTUALLY EXCLUSIVE: a label
@@ -101,7 +101,7 @@ struct TextSpanSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("A run takes its label's underline and spacing unless it says its own: "
-                + "`.textDecorations([])` and `.tracking(0)` are said, and stand against the "
+                + "`.textDecorations([])` and `.letterSpacing(0)` are said, and stand against the "
                 + "label's, where a run saying nothing wears them.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

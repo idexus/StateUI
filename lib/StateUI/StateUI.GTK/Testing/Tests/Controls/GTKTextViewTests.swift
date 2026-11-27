@@ -49,7 +49,7 @@ final class GTKTextViewTests: XCTestCase {
                         .fontWeight(.bold).fontAttributes(.italic)
                         .fontFamily("monospace")
                         .textColor(Color(hex: 0xFF0000))
-                        .tracking(2)
+                        .letterSpacing(2)
                         .lineHeight(1.5)
                         .textDecorations(.underline)
                         .maximumLines(2)

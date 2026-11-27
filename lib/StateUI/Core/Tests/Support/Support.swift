@@ -814,7 +814,7 @@ enum SourceTree {
         "ToolbarGroup", "ToolbarButton", "ToolbarLabel", "ToolbarToggle", "TitleView", "BottomBar", "MenuBar", "Menu", "Overlay",
         "MenuItem", "MenuToggle", "MenuSeparator", "ButtonMenu",
         "ContextMenu", "Popover", "Sheet",
-        "Marker",
+        "MapMarker",
     ]
 
     /// The files of the shared view tier: the tiers every view wears, whose

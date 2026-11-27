@@ -23,8 +23,8 @@ extension Styling: FontElement where Target: FontElement {}
 extension Styling: TintElement where Target: TintElement {}
 extension Styling: TextAlignmentElement where Target: TextAlignmentElement & VisualElement {}
 extension Styling: LineHeightElement where Target: LineHeightElement {}
-extension Styling: TrackingElement where Target: TrackingElement {}
-extension Styling: DecorableTextElement where Target: DecorableTextElement {}
+extension Styling: LetterSpacingElement where Target: LetterSpacingElement {}
+extension Styling: TextDecorationsElement where Target: TextDecorationsElement {}
 extension Styling: BorderElement where Target: BorderElement {}
 extension Styling: ContentModeElement where Target: ContentModeElement {}
 extension Styling: ButtonMenuElement where Target: ButtonMenuElement {}

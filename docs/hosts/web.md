@@ -247,9 +247,9 @@ StateUIControls.add(MapContract.self, create: { reports in GoogleMapElement(repo
     map.property(MapContract.isScrollEnabled) { control, on in control.set("no-scroll", on == false) }
     map.declares(MapContract.locationTapped)
     map.children(
-        MarkerContract.self,
-        properties: MarkerContract.title, MarkerContract.subtitle, MarkerContract.location, MarkerContract.kind,
-        events: MarkerContract.selected, MarkerContract.detailsClicked
+        MapMarkerContract.self,
+        properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location, MapMarkerContract.kind,
+        events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
     ) { control, markers in
         control.show(markers)
     }

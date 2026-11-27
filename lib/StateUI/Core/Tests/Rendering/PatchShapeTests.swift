@@ -35,7 +35,7 @@ final class PatchShapeTests: XCTestCase {
 
         if sized {
             props["fontSize"] = .number(20)
-            props["tracking"] = .number(1.5)
+            props["letterSpacing"] = .number(1.5)
         }
 
         return Node(type: "Text", props: props)
@@ -78,7 +78,7 @@ final class PatchShapeTests: XCTestCase {
         //    it says, every container's arrangement in full.
         let first = render(page(count: 0, items: ["a", "b"]))
         XCTAssertEqual(first.at(counter)?.props, [
-            "text": .string("Count: 0"), "fontSize": .number(20), "tracking": .number(1.5),
+            "text": .string("Count: 0"), "fontSize": .number(20), "letterSpacing": .number(1.5),
         ])
         XCTAssertEqual(first.at(button)?.eventNames, ["clicked"])
         XCTAssertEqual(first.at(list)?.arrangement, [.named("a"), .named("b")])
@@ -107,7 +107,7 @@ final class PatchShapeTests: XCTestCase {
         //    SAME identities, so nothing on screen is replaced.
         let resync = render(page(count: 1, items: ["z", "b"]), complete: true)
         XCTAssertEqual(resync.at(counter)?.props, [
-            "text": .string("Count: 1"), "fontSize": .number(20), "tracking": .number(1.5),
+            "text": .string("Count: 1"), "fontSize": .number(20), "letterSpacing": .number(1.5),
         ])
         XCTAssertEqual(resync.at(list)?.arrangement, [.named("z"), .named("b")])
         let kept = first.subtree.map(\.id).filter { $0 != .named("a") } + [.named("z")]
@@ -122,7 +122,7 @@ final class PatchShapeTests: XCTestCase {
         //    its handlers and its state.
         let cleared = render(page(count: 1, items: ["z", "b"], sized: false))
         let label = try XCTUnwrap(cleared.at(counter))
-        XCTAssertEqual(label.cleared, ["fontSize", "tracking"])
+        XCTAssertEqual(label.cleared, ["fontSize", "letterSpacing"])
         XCTAssertEqual(label.props, [:])
         XCTAssertFalse(label.replace)
         XCTAssertEqual(Self.speaking(cleared), [.numbered(4)])

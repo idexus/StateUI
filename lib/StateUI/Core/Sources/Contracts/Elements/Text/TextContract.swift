@@ -13,8 +13,8 @@ public enum TextContract: ElementContract {
     /// padded.
     public static let tiers: [any Tier.Type] = [
         ViewContract.self, TextualElementContract.self, FontElementContract.self,
-        TextAlignmentElementContract.self, LineHeightElementContract.self, TrackingElementContract.self,
-        DecorableTextElementContract.self, PaddingElementContract.self,
+        TextAlignmentElementContract.self, LineHeightElementContract.self, LetterSpacingElementContract.self,
+        TextDecorationsElementContract.self, PaddingElementContract.self,
         LineBreakElementContract.self,
     ]
 

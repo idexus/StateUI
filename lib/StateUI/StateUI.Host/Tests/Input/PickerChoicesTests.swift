@@ -10,12 +10,12 @@ import XCTest
 final class PickerChoicesTests: XCTestCase {
     func testAPickerIsAMenuUnlessItSaysOtherwise() {
         var patch = HostPatch(id: .named("p"), type: .picker)
-        XCTAssertEqual(PickerChoices.presentation(made: patch), .menu, "nothing said")
-        XCTAssertEqual(PickerChoices.presentation(made: nil), .menu, "no patch")
+        XCTAssertEqual(PickerChoices.kind(made: patch), .menu, "nothing said")
+        XCTAssertEqual(PickerChoices.kind(made: nil), .menu, "no patch")
 
-        patch.properties = [PropertyKey.presentation: PickerPresentation.segmented.memberValue]
-        XCTAssertEqual(PickerChoices.presentation(made: patch), .segmented)
-        patch.properties = [PropertyKey.presentation: PickerPresentation.radio.memberValue]
-        XCTAssertEqual(PickerChoices.presentation(made: patch), .radio)
+        patch.properties = [PickerContract.kind.token: PickerKind.segmented.memberValue]
+        XCTAssertEqual(PickerChoices.kind(made: patch), .segmented)
+        patch.properties = [PickerContract.kind.token: PickerKind.radio.memberValue]
+        XCTAssertEqual(PickerChoices.kind(made: patch), .radio)
     }
 }

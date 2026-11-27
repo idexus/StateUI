@@ -130,7 +130,7 @@ struct DeleteOrKeep: View {
 A button asking for a keyed style, or for the platform's own look, wears none
 of its role's style.
 
-A picker's presentation chooses one the same way: `Style<Picker>(presentation:)`
+A picker's presentation chooses one the same way: `Style<Picker>(kind:)`
 is the style every picker of that presentation wears - a picker saying none is
 a menu - over the implicit picker style. The presentation is the picker's
 own, said where it is written, as a role is a button's: a style is chosen by
@@ -144,7 +144,7 @@ enum PickerStyles {
             Style<Picker>()
                 .fontSize(15)
 
-            Style<Picker>(presentation: .segmented)
+            Style<Picker>(kind: .segmented)
                 .tint(.cornflowerBlue)
         }
     }

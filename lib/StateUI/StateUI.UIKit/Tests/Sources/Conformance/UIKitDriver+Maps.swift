@@ -30,15 +30,15 @@ extension UIKitDriver {
     func markerHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         let (map, pin) = try mapPin(element)
         switch property {
-        case MarkerContract.title.token: return pin.title?.memberValue
-        case MarkerContract.subtitle.token: return pin.subtitle?.memberValue
+        case MapMarkerContract.title.token: return pin.title?.memberValue
+        case MapMarkerContract.subtitle.token: return pin.subtitle?.memberValue
         case .location: return MapLocation(latitude: pin.coordinate.latitude,
             longitude: pin.coordinate.longitude).memberValue
-        case MarkerContract.kind.token:
+        case MapMarkerContract.kind.token:
             let tint = try marker(of: pin, on: map).markerTintColor
-            let kinds: [MarkerKind] = [.generic, .place, .saved, .searchResult]
-            return kinds.first { UIKitMapView.tint(MarkerLook($0).hue) == tint }?.memberValue
-        default: throw DriverCannot("read \(property.memberName) of a Marker")
+            let kinds: [MapMarkerKind] = [.generic, .place, .saved, .searchResult]
+            return kinds.first { UIKitMapView.tint(MapMarkerLook($0).hue) == tint }?.memberValue
+        default: throw DriverCannot("read \(property.memberName) of a MapMarker")
         }
     }
 
@@ -61,7 +61,7 @@ extension UIKitDriver {
     private func mapPin(_ element: MountedElement) throws -> (UIKitMapView, MapKitMarker) {
         guard let renderer, let map = (element.parent?.native as? UIKitElement)?.view as? UIKitMapView,
               let pin = map.pin(of: ControlChild(element.asChild(in: renderer.runtime)))
-        else { throw DriverCannot("find a Marker on its map") }
+        else { throw DriverCannot("find a MapMarker on its map") }
         return (map, pin)
     }
 

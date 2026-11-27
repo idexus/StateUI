@@ -151,7 +151,7 @@ final class WinUIButtonViewTests: XCTestCase {
             let host = WinUIRuntime.running {
                 VStack {
                     Button("Spaced").horizontalAlignment(.start)
-                    Button("Spaced").tracking(6).horizontalAlignment(.start)
+                    Button("Spaced").letterSpacing(6).horizontalAlignment(.start)
                 }
             }
             let buttons = host.views(WinUIButtonView.self)

@@ -29,9 +29,10 @@ extension MapKitView {
             map.property(MapContract.showsUserLocation) { view, on in view.showUser(on ?? false) }
             map.declares(MapContract.locationTapped)
             map.children(
-                MarkerContract.self,
-                properties: MarkerContract.title, MarkerContract.subtitle, MarkerContract.kind, MarkerContract.location,
-                events: MarkerContract.selected, MarkerContract.detailsClicked
+                MapMarkerContract.self,
+                properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.kind,
+                MapMarkerContract.location,
+                events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { view, pins in
                 view.show(pins)
             }

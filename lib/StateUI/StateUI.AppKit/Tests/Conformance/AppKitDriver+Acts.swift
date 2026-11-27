@@ -20,7 +20,7 @@ extension AppKitDriver {
 
     private func performing(_ act: DriverAction, on element: MountedElement) throws {
         layOutWindows()
-        if element.type == .marker { return try performOnMarker(act, element) }
+        if element.type == .mapMarker { return try performOnMarker(act, element) }
         let native = element.native as? AppKitElement
         let view = native?.view
         switch (act, view) {

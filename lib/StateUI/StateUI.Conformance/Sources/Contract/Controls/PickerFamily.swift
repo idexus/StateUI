@@ -74,14 +74,15 @@
             takesTheUsersChoice(as: .segmented),
             offersItsValues(as: .radio),
             takesTheUsersChoice(as: .radio),
-        ] + PickerPresentation.allCases.map(keepsItsValue(as:))
+        ] + PickerKind.allCases.map(keepsItsValue(as:))
     }
 
     /// A picker offered as `presentation` whose values change their order keeps the value it holds, at its new
     /// place, and tells nobody.
-    @MainActor static func keepsItsValue(as presentation: PickerPresentation) -> ConformanceCase {
+    @MainActor static func keepsItsValue(as presentation: PickerKind) -> ConformanceCase {
         ConformanceCase("\(presentation)KeepsItsValueAsItsValuesChangeTheirOrder", proves: [
-            VerdictSubject(PickerContract.presentation), VerdictSubject(PickerContract.options), VerdictSubject(PickerContract.selectedIndex),
+            VerdictSubject(PickerContract.kind), VerdictSubject(PickerContract.options),
+            VerdictSubject(PickerContract.selectedIndex),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let reversed = State(wrappedValue: false)
             let size = State(wrappedValue: "S")
@@ -90,7 +91,7 @@
                 VStack {
                     Picker(reversed.wrappedValue ? ["L", "M", "S"] : ["S", "M", "L"], selection: size.projectedValue)
                         .onSelectionChanged { heard.values.append(size.wrappedValue) }
-                        .presentation(presentation)
+                        .kind(presentation)
                         .id("picker")
                     Button("Reverse").onClicked { reversed.wrappedValue = true }.id("reverse")
                 }
@@ -112,14 +113,15 @@
     }
 
     /// A picker offered as `presentation` offers its values and shows the one chosen, and the one the program chooses.
-    @MainActor static func offersItsValues(as presentation: PickerPresentation) -> ConformanceCase {
+    @MainActor static func offersItsValues(as presentation: PickerKind) -> ConformanceCase {
         ConformanceCase("\(presentation)OffersItsValuesAndShowsTheOneChosen", proves: [
-            VerdictSubject(PickerContract.presentation), VerdictSubject(PickerContract.options), VerdictSubject(PickerContract.selectedIndex),
+            VerdictSubject(PickerContract.kind), VerdictSubject(PickerContract.options),
+            VerdictSubject(PickerContract.selectedIndex),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let size = State(wrappedValue: "M")
             s.start {
                 VStack {
-                    Picker(["S", "M", "L"], selection: size.projectedValue).presentation(presentation).id("picker")
+                    Picker(["S", "M", "L"], selection: size.projectedValue).kind(presentation).id("picker")
                     Button("Small").onClicked { size.wrappedValue = "S" }.id("small")
                 }
             }
@@ -134,9 +136,9 @@
     }
 
     /// A picker offered as `presentation` takes the user's choice, which lands on the state as its value once.
-    @MainActor static func takesTheUsersChoice(as presentation: PickerPresentation) -> ConformanceCase {
+    @MainActor static func takesTheUsersChoice(as presentation: PickerKind) -> ConformanceCase {
         ConformanceCase("\(presentation)TakesTheUsersChoice", proves: [
-            VerdictSubject(PickerContract.presentation), VerdictSubject(PickerContract.selectedIndexChanged),
+            VerdictSubject(PickerContract.kind), VerdictSubject(PickerContract.selectedIndexChanged),
         ], needs: [VerdictSubject(TextElementContract.text, on: TextContract.self)]) { s in
             let size = State(wrappedValue: "M")
             let written = Received<String>()
@@ -146,7 +148,7 @@
                     Text("size \(size.wrappedValue)").id("label")
                     Picker(sizes, selection: size.projectedValue)
                         .onSelectionChanged { written.values.append(size.wrappedValue) }
-                        .presentation(presentation)
+                        .kind(presentation)
                         .id("picker")
                 }
             }

@@ -15,7 +15,9 @@ extension AndroidRegistrations {
             return button
         }, members: { button in
             button.applies(TextMembers.members) { view, values in applyText(view, values) }
-            button.property(TrackingElementContract.tracking) { view, spacing in view.setLetterSpacing(spacing ?? 0) }
+            button.property(LetterSpacingElementContract.letterSpacing) { view, spacing in
+                view.setLetterSpacing(spacing ?? 0)
+            }
             button.applies(
                 IconElementContract.icon, ButtonContract.iconPosition, ButtonContract.iconSpacing,
                 ContentModeElementContract.contentMode, TextAndIconElementContract.showsText) { view, values in

@@ -628,14 +628,14 @@ final class StyleTests: XCTestCase {
     /// presentation - a picker saying none is a menu - and by no other.
     func testAStyleForAPresentationStandsOverTheOneEveryPickerWears() {
         let sheet = StyleSheet {
-            Style<Picker>(presentation: .segmented).tint(.red)
-            Style<Picker>(presentation: .menu).textColor(.blue)
+            Style<Picker>(kind: .segmented).tint(.red)
+            Style<Picker>(kind: .menu).textColor(.blue)
             Style<Picker>().fontSize(14).tint(.black)
         }
         let picker = { Picker(["A", "B"], selection: State(wrappedValue: "A").projectedValue) { $0 } }
 
-        let segments = Renders().render(picker().presentation(.segmented).node, styles: sheet)
-        let radio = Renders().render(picker().presentation(.radio).node, styles: sheet)
+        let segments = Renders().render(picker().kind(.segmented).node, styles: sheet)
+        let radio = Renders().render(picker().kind(.radio).node, styles: sheet)
         let unsaid = Renders().render(picker().node, styles: sheet)
 
         XCTAssertEqual(segments.props["tint"], Color.red.memberValue, "the presentation's own")
@@ -803,7 +803,7 @@ final class StyleTests: XCTestCase {
                 let name = block.prefix { $0 != " " && $0 != ":" && $0 != "{" }
 
                 guard name.hasSuffix("Properties") || name == "PropertyContainer"
-                        || name == "PaddingElement" || name == "TextColorElement" || name == "TrackingElement"
+                        || name == "PaddingElement" || name == "TextColorElement" || name == "LetterSpacingElement"
                         || name == "TextualElement" || name == "FontElement"
                         || name == "TextAlignmentElement" || name == "BarElement"
                 else { continue }

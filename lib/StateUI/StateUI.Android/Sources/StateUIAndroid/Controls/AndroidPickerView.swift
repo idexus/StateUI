@@ -31,9 +31,9 @@ final class AndroidPickerView: AndroidView {
     private var listShows = false
 
     /// How the values are offered: only a menu has a list to open, and an arrow to tint.
-    let presentation: PickerPresentation
+    let presentation: PickerKind
 
-    init(presentation: PickerPresentation = .menu) {
+    init(presentation: PickerKind = .menu) {
         self.presentation = presentation
         super.init { number in
             presentation == .menu

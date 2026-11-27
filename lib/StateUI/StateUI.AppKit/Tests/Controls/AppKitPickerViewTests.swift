@@ -137,8 +137,8 @@ final class AppKitPickerViewTests: XCTestCase {
         let renderer = AppKitRuntime.running {
             VStack {
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue)
-                Picker(["One", "Two"], selection: size.projectedValue).presentation(.segmented)
-                Picker(["A", "B", "C"], selection: size.projectedValue).presentation(.radio)
+                Picker(["One", "Two"], selection: size.projectedValue).kind(.segmented)
+                Picker(["A", "B", "C"], selection: size.projectedValue).kind(.radio)
             }
         }
         defer { renderer.finish() }
@@ -155,7 +155,7 @@ final class AppKitPickerViewTests: XCTestCase {
         let renderer = AppKitRuntime.running {
             VStack {
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue)
-                Picker(["Small", "Medium", "Large"], selection: size.projectedValue).presentation(.radio)
+                Picker(["Small", "Medium", "Large"], selection: size.projectedValue).kind(.radio)
             }
         }
         defer { renderer.finish() }

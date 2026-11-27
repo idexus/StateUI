@@ -16,8 +16,8 @@ final class GoogleMapElement: WebControl {
     private let reports: ControlReports<MapContract>
 
     /// Each marker shown, by the number the element knows it by.
-    private var markers: [Int: ControlChild<MarkerContract>] = [:]
-    private var numbers: [ControlChild<MarkerContract>: Int] = [:]
+    private var markers: [Int: ControlChild<MapMarkerContract>] = [:]
+    private var numbers: [ControlChild<MapMarkerContract>: Int] = [:]
     private var nextNumber = 1
 
     /// How many times the map was sent somewhere, so the same place asked twice moves it twice.
@@ -31,10 +31,10 @@ final class GoogleMapElement: WebControl {
             self.reports.raise(MapContract.locationTapped, MapLocation(latitude: place[0], longitude: place[1]))
         })
         element.listen("markerselect", words: { [weak self] number in
-            self?.marker(number)?.reports.raise(MarkerContract.selected)
+            self?.marker(number)?.reports.raise(MapMarkerContract.selected)
         })
         element.listen("markerdetails", words: { [weak self] number in
-            self?.marker(number)?.reports.raise(MarkerContract.detailsClicked)
+            self?.marker(number)?.reports.raise(MapMarkerContract.detailsClicked)
         })
     }
 
@@ -66,30 +66,30 @@ final class GoogleMapElement: WebControl {
 
     /// Shows `children` as the map's markers, a line each - its number, where it stands, its kind, its label and
     /// what is under the label - so the element keeps a marker the same for as long as its child lives.
-    func show(_ children: [ControlChild<MarkerContract>]) {
-        var kept: [ControlChild<MarkerContract>: Int] = [:]
+    func show(_ children: [ControlChild<MapMarkerContract>]) {
+        var kept: [ControlChild<MapMarkerContract>: Int] = [:]
         markers = [:]
         let lines = children.compactMap { child -> String? in
-            guard let location = child.value(MarkerContract.location) else { return nil }
+            guard let location = child.value(MapMarkerContract.location) else { return nil }
             let number = numbers[child] ?? nextNumber
             if number == nextNumber { nextNumber += 1 }
             kept[child] = number
             markers[number] = child
-            let kind = switch child.value(MarkerContract.kind) ?? .generic {
+            let kind = switch child.value(MapMarkerContract.kind) ?? .generic {
             case .generic: "generic"
             case .place: "place"
             case .saved: "saved"
             case .searchResult: "searchResult"
             }
             return [String(number), String(location.latitude), String(location.longitude), kind,
-                    Self.line(child.value(MarkerContract.title)), Self.line(child.value(MarkerContract.subtitle))]
+                    Self.line(child.value(MapMarkerContract.title)), Self.line(child.value(MapMarkerContract.subtitle))]
                 .joined(separator: "\t")
         }
         numbers = kept
         element.setAttribute("markers", lines.joined(separator: "\n"))
     }
 
-    private func marker(_ number: String) -> ControlChild<MarkerContract>? {
+    private func marker(_ number: String) -> ControlChild<MapMarkerContract>? {
         Int(number).flatMap { markers[$0] }
     }
 
@@ -119,9 +119,10 @@ extension GoogleMapElement {
             map.property(MapContract.isScrollEnabled) { control, on in control.set("no-scroll", on == false) }
             map.declares(MapContract.locationTapped)
             map.children(
-                MarkerContract.self,
-                properties: MarkerContract.title, MarkerContract.subtitle, MarkerContract.location, MarkerContract.kind,
-                events: MarkerContract.selected, MarkerContract.detailsClicked
+                MapMarkerContract.self,
+                properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.kind,
+                events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)
             }

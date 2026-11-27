@@ -34,7 +34,7 @@ extension TextProperties {
 ///         .fontWeight(.bold)
 ///         .horizontalTextAlignment(.center)
 public struct Text: ElementView, TextualElement, FontElement, TextAlignmentElement,
-    PaddingElement, LineHeightElement, TrackingElement, DecorableTextElement, TextProperties, LineBreakElement {
+    PaddingElement, LineHeightElement, LetterSpacingElement, TextDecorationsElement, TextProperties, LineBreakElement {
     /// The node this control describes.
     public var node: Node
 
@@ -96,7 +96,7 @@ public struct Text: ElementView, TextualElement, FontElement, TextAlignmentEleme
 ///
 /// Not a view: a run has text and font properties and nothing else, and it
 /// goes only in a Text's `spans`.
-public struct TextSpan: ModifiableElement, TextualElement, FontElement, TrackingElement, DecorableTextElement {
+public struct TextSpan: ModifiableElement, TextualElement, FontElement, LetterSpacingElement, TextDecorationsElement {
     /// The node this run describes.
     public var node: Node
 

@@ -64,7 +64,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testOverlay", testOverlay),
             ("testBottomBar", testBottomBar),
             ("testPage", testPage),
-            ("testMarker", testMarker),
+            ("testMapMarker", testMapMarker),
             ("testScene", testScene),
             ("testTextSpan", testTextSpan),
             ("testTextSpans", testTextSpans),
@@ -90,8 +90,8 @@ final class AndroidConformanceTests: XCTestCase {
             ("testFontElement", testFontElement),
             ("testTextAlignmentElement", testTextAlignmentElement),
             ("testLineHeightElement", testLineHeightElement),
-            ("testTrackingElement", testTrackingElement),
-            ("testDecorableTextElement", testDecorableTextElement),
+            ("testLetterSpacingElement", testLetterSpacingElement),
+            ("testTextDecorationsElement", testTextDecorationsElement),
             ("testPaddingElement", testPaddingElement),
             ("testBorderElement", testBorderElement),
             ("testContentModeElement", testContentModeElement),
@@ -180,7 +180,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testOverlay() throws { try conform(OverlayFamily.self) }
     func testBottomBar() throws { try conform(BottomBarFamily.self) }
     func testPage() throws { try conform(PageFamily.self) }
-    func testMarker() throws { try conform(MarkerFamily.self) }
+    func testMapMarker() throws { try conform(MapMarkerFamily.self) }
     func testScene() throws { try conform(SceneFamily.self) }
     func testTextSpan() throws { try conform(TextSpanFamily.self) }
     func testTextSpans() throws { try conform(TextSpansFamily.self) }
@@ -206,8 +206,8 @@ final class AndroidConformanceTests: XCTestCase {
     func testFontElement() throws { try conform(FontElementFamily.self) }
     func testTextAlignmentElement() throws { try conform(TextAlignmentElementFamily.self) }
     func testLineHeightElement() throws { try conform(LineHeightElementFamily.self) }
-    func testTrackingElement() throws { try conform(TrackingElementFamily.self) }
-    func testDecorableTextElement() throws { try conform(DecorableTextElementFamily.self) }
+    func testLetterSpacingElement() throws { try conform(LetterSpacingElementFamily.self) }
+    func testTextDecorationsElement() throws { try conform(TextDecorationsElementFamily.self) }
     func testPaddingElement() throws { try conform(PaddingElementFamily.self) }
     func testBorderElement() throws { try conform(BorderElementFamily.self) }
     func testContentModeElement() throws { try conform(ContentModeElementFamily.self) }

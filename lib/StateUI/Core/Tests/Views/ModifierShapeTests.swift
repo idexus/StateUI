@@ -40,7 +40,8 @@ final class ModifierShapeTests: XCTestCase {
             for (index, line) in lines.enumerated() {
                 guard let declared = line.firstMatch(of: /public func (\w+)\((_|into) state: Binding</) else { continue }
                 let body = lines[(index + 1)...].prefix { !$0.hasPrefix("    }") }.joined(separator: "\n")
-                let platformWrites = body.contains("mode: .in)") || body.contains("mode: .in,") || body.contains("as: .feed)")
+                let platformWrites = body.contains("direction: .in)") || body.contains("direction: .in,")
+                    || body.contains("as: .feed)")
                     || (body.contains("onEvent(") && body.contains("state.wrappedValue = "))
                 if platformWrites { feeds += 1 }
                 if platformWrites != (declared.2 == "into") {
@@ -120,9 +121,9 @@ final class ModifierShapeTests: XCTestCase {
 
     private static let configuresItself: [String: String] = [
         "GalleryView": composed, "ItemsView": composed, "MotionLayout": composed, "PositionDots": composed,
-        "Section": "a list's group, which is no view",
+        "ItemsSection": "a list's group, which is no view",
         "Window": scene, "WindowGroup": scene,
-        "Menu": entry, "MenuSeparator": entry, "Marker": entry, "ToolbarGroup": entry,
+        "Menu": entry, "MenuSeparator": entry, "MapMarker": entry, "ToolbarGroup": entry,
     ]
 
     /// The sources under `Views`.

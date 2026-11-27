@@ -13,7 +13,7 @@ enum GTKRealization {
 
     /// The entries this host leaves to the application, which registers its own control for each: the platform has
     /// no map of its own, and a map needs a provider and its key.
-    static let byApplication: [any ElementContract.Type] = [MapContract.self, MarkerContract.self]
+    static let byApplication: [any ElementContract.Type] = [MapContract.self, MapMarkerContract.self]
 
     /// The entries a backend realizes on this host - a package of its own, for a library GTK does not ship - which
     /// the application's head registers: WebKitGTK's web view. Realized none of until it is registered.
@@ -190,8 +190,8 @@ enum GTKRealization {
         .notPlanned(PressElementContract.pressed, on: SliderContract.self, reason: "GTK's scale tells no one it is held: its range claims the "
             + "press, and GTK denies every other gesture on it."),
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
-        .complete(TrackingElementContract.tracking, on: TextSpanContract.self),
-        .complete(PickerContract.presentation),
+        .complete(LetterSpacingElementContract.letterSpacing, on: TextSpanContract.self),
+        .complete(PickerContract.kind),
         .complete(FontElementContract.fontAttributes, on: TextSpanContract.self),
         .complete(FontElementContract.fontWeight, on: TextSpanContract.self),
         .complete(FontElementContract.textStyle, on: TextSpanContract.self),
@@ -201,7 +201,7 @@ enum GTKRealization {
         .complete(TextElementContract.text, on: TextSpanContract.self),
         .complete(TextualElementContract.textCase, on: TextSpanContract.self),
         .complete(TextColorElementContract.textColor, on: TextSpanContract.self),
-        .complete(DecorableTextElementContract.textDecorations, on: TextSpanContract.self),
+        .complete(TextDecorationsElementContract.textDecorations, on: TextSpanContract.self),
         .complete(SplitViewContract.showsSidebar),
         .complete(SplitViewContract.showsSidebarChanged),
         .complete(SplitViewContract.showsSidebarToggle),

@@ -23,7 +23,7 @@ struct StateSample: SampleContent, ExampleContent {
             VStack {
                 Text("This closure reads `counter`")
                     .fontSize(11)
-                    .tracking(1)
+                    .letterSpacing(1)
                     .textColor(Palette.accent)
 
                 // THIS closure reads `counter`, so a write to it rebuilds THIS
@@ -49,7 +49,7 @@ struct StateSample: SampleContent, ExampleContent {
                     VStack {
                         Text("And this one reads `name`")
                             .fontSize(11)
-                            .tracking(1)
+                            .letterSpacing(1)
                             .textColor(Palette.accent)
 
                         DebugInfoLabel()

@@ -3,21 +3,21 @@
 
 /// A line under the text, through it, or both - worn by `Text` and
 /// `TextSpan`.
-public protocol DecorableTextElement: PropertyContainer {}
+public protocol TextDecorationsElement: PropertyContainer {}
 
-extension DecorableTextElement {
+extension TextDecorationsElement {
     /// A line under the text, through it, or both.
     ///
     ///     Text("Sold out").textDecorations(.strikethrough)
     public func textDecorations(_ value: TextDecorations) -> Modified {
-        setValue(DecorableTextElementContract.textDecorations, value)
+        setValue(TextDecorationsElementContract.textDecorations, value)
     }
 }
 
-extension DecorableTextElement where Self: VisualElement {
+extension TextDecorationsElement where Self: VisualElement {
     /// `textDecorations` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
     public func textDecorations(_ state: Binding<TextDecorations>) -> Modified {
-        twin(DecorableTextElementContract.textDecorations, by: state)
+        twin(TextDecorationsElementContract.textDecorations, by: state)
     }
 }

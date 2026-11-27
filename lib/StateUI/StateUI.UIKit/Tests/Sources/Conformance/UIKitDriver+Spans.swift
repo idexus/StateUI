@@ -32,7 +32,7 @@ extension UIKitDriver {
         case .fontAttributes: return Self.attributes(of: font).memberValue
         case .textColor: return Self.color(attributes[.foregroundColor] as? UIColor ?? label.textColor).memberValue
         case .background: return (attributes[.backgroundColor] as? UIColor).map { Self.color($0).memberValue }
-        case .tracking: return ((attributes[.kern] as? NSNumber)?.doubleValue ?? 0).memberValue
+        case .letterSpacing: return ((attributes[.kern] as? NSNumber)?.doubleValue ?? 0).memberValue
         case .textDecorations:
             var decorations: TextDecorations = []
             if (attributes[.underlineStyle] as? Int ?? 0) != 0 { decorations.insert(.underline) }

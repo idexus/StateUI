@@ -247,7 +247,7 @@ final class UIKitDriver: HostDriver {
     }
 
     private func performing(_ act: DriverAction, on element: MountedElement) throws {
-        if element.type == .marker { return try performOnMarker(act, element) }
+        if element.type == .mapMarker { return try performOnMarker(act, element) }
         let view = (element.native as? UIKitElement)?.view
         switch (act, view) {
         case (.pressKeys(let shortcut), _):
@@ -501,7 +501,7 @@ final class UIKitDriver: HostDriver {
             let controller = (element.native as? UIKitElement)?.shownPopover?.controller
             return (controller?.presentingViewController != nil && controller?.isBeingDismissed == false).memberValue
         }
-        if element.type == .marker { return try markerHolds(property, element) }
+        if element.type == .mapMarker { return try markerHolds(property, element) }
         if element.type == .textSpan { return try spanHolds(property, on: element) }
         if let map = (element.native as? UIKitElement)?.view as? UIKitMapView, let held = mapHolds(property, map) {
             return held

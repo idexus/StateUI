@@ -8,6 +8,7 @@ Button
   iconPosition
   iconSpacing
   isFontAutoScalingEnabled
+  letterSpacing
   lineBreak
   lineWidth
   padding
@@ -19,7 +20,6 @@ Button
   textCase
   textColor
   textStyle
-  tracking
   clicked()
   pressed()
   released()
@@ -128,7 +128,7 @@ Map
   showsTraffic
   showsUserLocation
   locationTapped()
-Marker
+MapMarker
   kind
   location
   subtitle
@@ -289,6 +289,7 @@ Text
   fontWeight
   horizontalTextAlignment
   isFontAutoScalingEnabled
+  letterSpacing
   lineBreak
   lineHeight
   maximumLines
@@ -298,7 +299,6 @@ Text
   textColor
   textDecorations
   textStyle
-  tracking
   verticalTextAlignment
 TextEditor
   cursorPosition

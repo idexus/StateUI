@@ -22,8 +22,8 @@ public enum PickerContract: ElementContract {
 
     /// How the values are offered: a menu, segments or radio buttons. Another
     /// value makes the picker anew - each is another control.
-    public static let presentation = ElementProperty<Self, PickerPresentation>(
-        "presentation", layer: .native, remakes: true)
+    public static let kind = ElementProperty<Self, PickerKind>(
+        "kind", layer: .native, remakes: true)
 
     /// Which item is chosen, counted from zero; -1 for none.
     public static let selectedIndex = ElementProperty<Self, Int>(
@@ -33,5 +33,5 @@ public enum PickerContract: ElementContract {
     public static let selectedIndexChanged = ElementEvent<Self, Int>("selectedIndexChanged", layer: .native)
 
     /// The element's own members.
-    public static let members: [any ContractMember] = [options, presentation, selectedIndex, selectedIndexChanged]
+    public static let members: [any ContractMember] = [options, kind, selectedIndex, selectedIndexChanged]
 }

@@ -50,12 +50,12 @@ struct PickerSample: SampleContent, ExampleContent {
             Picker(Size.allCases, selection: $size) { "\($0)".titled }
                 .accessibilityIdentifier("picker.segments")
                 .accessibilityLabel("Size as segments")
-                .presentation(.segmented)
+                .kind(.segmented)
 
             Picker(Size.allCases, selection: $size) { "\($0)".titled }
                 .accessibilityIdentifier("picker.radio")
                 .accessibilityLabel("Size as radio buttons")
-                .presentation(.radio)
+                .kind(.radio)
 
             Text(size.map { "Chosen: \($0)" } ?? "Nothing chosen")
                 .fontSize(17)

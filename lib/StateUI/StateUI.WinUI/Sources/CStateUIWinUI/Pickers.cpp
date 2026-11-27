@@ -33,8 +33,8 @@ namespace {
 
 extern "C" StateUIObjectRef stateui_winui_picker_make(int64_t view, int32_t kind) {
     try {
-        auto presentation = static_cast<StateUIPickerPresentation>(kind);
-        if (presentation == StateUIPickerPresentationSegmented) {
+        auto presentation = static_cast<StateUIPickerKind>(kind);
+        if (presentation == StateUIPickerKindSegmented) {
             controls::SelectorBar bar;
             bar.SelectionChanged(guarded("handling SelectionChanged",
                 [view](controls::SelectorBar const &sender, controls::SelectorBarSelectionChangedEventArgs const &) {
@@ -42,7 +42,7 @@ extern "C" StateUIObjectRef stateui_winui_picker_make(int64_t view, int32_t kind
             }));
             return detach(bar);
         }
-        if (presentation == StateUIPickerPresentationRadio) {
+        if (presentation == StateUIPickerKindRadio) {
             controls::RadioButtons radios;
             radios.SelectionChanged(guarded("handling SelectionChanged",
                 [view](IInspectable const &sender, controls::SelectionChangedEventArgs const &) {

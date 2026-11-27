@@ -149,7 +149,7 @@ struct HomePage: View {
                         Text("StateUI Gallery")
                             .fontSize(34)
                             .fontWeight(.bold)
-                            .tracking(-0.5)
+                            .letterSpacing(-0.5)
                             .textColor(Palette.onBrand)
 
                         Text("Native interfaces, written in Swift")

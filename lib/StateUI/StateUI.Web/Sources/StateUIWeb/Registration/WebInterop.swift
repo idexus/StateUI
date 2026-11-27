@@ -250,10 +250,8 @@ public final class WebRegistration<Realized: ElementContract, Made: WebControl> 
     /// child has no element of its own on the page. `properties` and `events` are what the control realizes of each
     /// child - members of the child's contract or of a tier it wears; any other is left out, and said once.
     ///
-    ///     map.children(MarkerContract.self, properties: MarkerContract.location, events: MarkerContract.selected) {
-    ///         control, markers in
-    ///         control.show(markers)
-    ///     }
+    /// map.children(MapMarkerContract.self, properties: MapMarkerContract.location, events: MapMarkerContract.selected)
+    /// { control, markers in control.show(markers) }
     public func children<
         Child: ElementContract, each PropertyOwner: WornContract, each Value: HostRepresentable,
         each EventOwner: WornContract, each Payload

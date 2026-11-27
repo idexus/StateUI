@@ -8,6 +8,7 @@ Button
   icon
   iconPosition
   keyboardShortcut
+  letterSpacing
   lineBreak
   lineWidth
   role
@@ -18,7 +19,6 @@ Button
   textCase
   textColor
   textStyle
-  tracking
   clicked()
   pressed()
   released()
@@ -115,7 +115,7 @@ Map
   showsTraffic
   showsUserLocation
   locationTapped()
-Marker
+MapMarker
   kind
   location
   subtitle

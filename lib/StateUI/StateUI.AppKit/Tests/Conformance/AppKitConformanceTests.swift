@@ -64,7 +64,7 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testOverlay() { conform(OverlayFamily.self) }
     @MainActor func testBottomBar() { conform(BottomBarFamily.self) }
     @MainActor func testPage() { conform(PageFamily.self) }
-    @MainActor func testMarker() { conform(MarkerFamily.self) }
+    @MainActor func testMapMarker() { conform(MapMarkerFamily.self) }
     @MainActor func testScene() { conform(SceneFamily.self) }
     @MainActor func testTextSpan() { conform(TextSpanFamily.self) }
     @MainActor func testTextSpans() { conform(TextSpansFamily.self) }
@@ -125,8 +125,8 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testFontElement() { conform(FontElementFamily.self) }
     @MainActor func testTextAlignmentElement() { conform(TextAlignmentElementFamily.self) }
     @MainActor func testLineHeightElement() { conform(LineHeightElementFamily.self) }
-    @MainActor func testTrackingElement() { conform(TrackingElementFamily.self) }
-    @MainActor func testDecorableTextElement() { conform(DecorableTextElementFamily.self) }
+    @MainActor func testLetterSpacingElement() { conform(LetterSpacingElementFamily.self) }
+    @MainActor func testTextDecorationsElement() { conform(TextDecorationsElementFamily.self) }
     @MainActor func testPaddingElement() { conform(PaddingElementFamily.self) }
     @MainActor func testBorderElement() { conform(BorderElementFamily.self) }
     @MainActor func testContentModeElement() { conform(ContentModeElementFamily.self) }

@@ -16,7 +16,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
     public var onLocationTapped: ((MapLocation) -> Void)?
 
     /// The markers shown, each kept by its child for as long as it lives.
-    private var pins: [ControlChild<MarkerContract>: MapKitMarker] = [:]
+    private var pins: [ControlChild<MapMarkerContract>: MapKitMarker] = [:]
 
     /// What asks the user, once, for leave to know where they are.
     private let locations = CLLocationManager()
@@ -79,7 +79,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
     }
 
     /// Shows `children` as markers: one kept for each child for as long as it lives, its values taken again.
-    public func show(_ children: [ControlChild<MarkerContract>]) {
+    public func show(_ children: [ControlChild<MapMarkerContract>]) {
         let kept = Set(children)
         for (child, pin) in pins where !kept.contains(child) {
             removeAnnotation(pin)
@@ -129,7 +129,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
     }
 
     /// The marker MapKit holds for `child`.
-    public func pin(of child: ControlChild<MarkerContract>) -> MapKitMarker? {
+    public func pin(of child: ControlChild<MapMarkerContract>) -> MapKitMarker? {
         pins[child]
     }
 
@@ -155,11 +155,11 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
 
     /// A marker the user chose: heard on it.
     public func mapView(_ map: MKMapView, didSelect view: MKAnnotationView) {
-        (view.annotation as? MapKitMarker)?.child.reports.raise(MarkerContract.selected)
+        (view.annotation as? MapKitMarker)?.child.reports.raise(MapMarkerContract.selected)
     }
 
-    /// Gives `marker` the color and symbol of a marker's kind (`MarkerLook`), as the platform draws them.
-    open func dress(_ marker: MKMarkerAnnotationView, as type: MarkerKind) {}
+    /// Gives `marker` the color and symbol of a marker's kind (`MapMarkerLook`), as the platform draws them.
+    open func dress(_ marker: MKMarkerAnnotationView, as type: MapMarkerKind) {}
 
     /// Gives `marker`'s callout the details button the platform shows, whose click is heard on `pin`.
     open func dressCallout(_ marker: MKMarkerAnnotationView, of pin: MapKitMarker) {}

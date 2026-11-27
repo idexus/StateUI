@@ -89,8 +89,8 @@ final class UIKitValueControlsTests: XCTestCase {
         let host = UIKitRuntime.running {
             VStack {
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue)
-                Picker(["One", "Two"], selection: size.projectedValue).presentation(.segmented)
-                Picker(["Small", "Medium", "Large"], selection: size.projectedValue).presentation(.radio)
+                Picker(["One", "Two"], selection: size.projectedValue).kind(.segmented)
+                Picker(["Small", "Medium", "Large"], selection: size.projectedValue).kind(.radio)
             }
         }
         defer { host.finish() }

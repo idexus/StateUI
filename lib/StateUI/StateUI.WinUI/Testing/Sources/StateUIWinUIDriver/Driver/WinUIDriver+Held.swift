@@ -277,7 +277,7 @@ extension WinUIDriver {
             if try read(view, "italic") == "1" { attributes.insert(.italic) }
             if try read(view, "tabularDigits") == "1" { attributes.insert(.monospacedDigits) }
             return attributes.memberValue
-        case "tracking":
+        case "letterSpacing":
             // Thousandths of an em on WinUI: back in DIPs, to the tenth WinUI keeps.
             let size = Double(try read(view, "fontSize")) ?? 14
             let spacing = (Double(try read(view, "tracking")) ?? 0) * size / 1000
@@ -542,7 +542,7 @@ extension WinUIDriver {
             let families = try read(label, "runFamilies").split(separator: "\u{1F}", omittingEmptySubsequences: false)
             guard families.indices.contains(index), !families[index].isEmpty else { return nil }
             return Name(String(families[index])).memberValue
-        case "tracking":
+        case "letterSpacing":
             // Thousandths of an em of the run's size on WinUI: back in DIPs, to the tenth WinUI keeps.
             let spacings = try read(label, "runSpacings").split(separator: "\u{1F}", omittingEmptySubsequences: false)
             guard spacings.indices.contains(index) else { return nil }

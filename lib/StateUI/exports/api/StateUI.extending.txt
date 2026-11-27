@@ -87,6 +87,7 @@ swift.conformance Button: StateUI.ElementView
 swift.conformance Button: StateUI.FocusElement
 swift.conformance Button: StateUI.FontElement
 swift.conformance Button: StateUI.KeyboardElement
+swift.conformance Button: StateUI.LetterSpacingElement
 swift.conformance Button: StateUI.LineBreakElement
 swift.conformance Button: StateUI.ModifiableElement
 swift.conformance Button: StateUI.PaddingElement
@@ -97,7 +98,6 @@ swift.conformance Button: StateUI.StyleTarget
 swift.conformance Button: StateUI.TextAndIconElement
 swift.conformance Button: StateUI.TextColorElement
 swift.conformance Button: StateUI.TextualElement
-swift.conformance Button: StateUI.TrackingElement
 swift.conformance Button: StateUI.ViewProperties
 swift.conformance Button: StateUI.VisualElement
 swift.conformance Button: StateUI.VisualElementProperties
@@ -257,8 +257,6 @@ swift.conformance DebugInspectorButton: StateUI.PropertyContainer
 swift.conformance DebugInspectorButton: StateUI.ViewProperties
 swift.conformance DebugInspectorButton: StateUI.VisualElement
 swift.conformance DebugInspectorButton: StateUI.VisualElementProperties
-swift.conformance DecorableTextElement: StateUI.PropertyContainer
-swift.conformance DecorableTextElementContract: StateUI.Contract
 swift.conformance DotShape: StateUI.CarriedValue
 swift.conformance DotShape: StateUI.HostRepresentable
 swift.conformance DotShape: StateUI.LaneValue
@@ -516,6 +514,8 @@ swift.conformance LayoutParameters: StateUI.LaneValue
 swift.conformance LayoutProperties: StateUI.PropertyContainer
 swift.conformance LayoutProperties: StateUI.ViewProperties
 swift.conformance LayoutProperties: StateUI.VisualElementProperties
+swift.conformance LetterSpacingElement: StateUI.PropertyContainer
+swift.conformance LetterSpacingElementContract: StateUI.Contract
 swift.conformance Line: StateUI.AutomationElement
 swift.conformance Line: StateUI.ContentModeElement
 swift.conformance Line: StateUI.Element
@@ -578,12 +578,12 @@ swift.conformance MapKind: StateUI.HostRepresentable
 swift.conformance MapKind: StateUI.LaneValue
 swift.conformance MapKind: StateUI.StateChoice
 swift.conformance MapLocation: StateUI.HostRepresentable
+swift.conformance MapMarker: StateUI.Element
+swift.conformance MapMarkerContract: StateUI.Contract
+swift.conformance MapMarkerContract: StateUI.ElementContract
+swift.conformance MapMarkerKind: StateUI.HostRepresentable
 swift.conformance MapProperties: StateUI.PropertyContainer
 swift.conformance MapRegion: StateUI.HostRepresentable
-swift.conformance Marker: StateUI.Element
-swift.conformance MarkerContract: StateUI.Contract
-swift.conformance MarkerContract: StateUI.ElementContract
-swift.conformance MarkerKind: StateUI.HostRepresentable
 swift.conformance Material: StateUI.CarriedValue
 swift.conformance Material: StateUI.HostRepresentable
 swift.conformance Material: StateUI.LaneValue
@@ -715,7 +715,7 @@ swift.conformance Picker: StateUI.VisualElement
 swift.conformance Picker: StateUI.VisualElementProperties
 swift.conformance PickerContract: StateUI.Contract
 swift.conformance PickerContract: StateUI.ElementContract
-swift.conformance PickerPresentation: StateUI.HostRepresentable
+swift.conformance PickerKind: StateUI.HostRepresentable
 swift.conformance PlaceholderElement: StateUI.PropertyContainer
 swift.conformance PlaceholderElementContract: StateUI.Contract
 swift.conformance PlatformIcon: StateUI.HostRepresentable
@@ -1017,7 +1017,6 @@ swift.conformance Styling: StateUI.ColorPickerProperties where Target == ColorPi
 swift.conformance Styling: StateUI.ContentModeElement where Target : ContentModeElement, Target : StyleTarget
 swift.conformance Styling: StateUI.CorneredShapeProperties where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.DatePickerProperties where Target == DatePicker
-swift.conformance Styling: StateUI.DecorableTextElement where Target : DecorableTextElement, Target : StyleTarget
 swift.conformance Styling: StateUI.FilledShapeProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.FontElement where Target : FontElement, Target : StyleTarget
 swift.conformance Styling: StateUI.GridProperties where Target == Grid
@@ -1025,6 +1024,7 @@ swift.conformance Styling: StateUI.HStackProperties where Target == HStack
 swift.conformance Styling: StateUI.ImageProperties where Target == Image
 swift.conformance Styling: StateUI.LayoutProperties where Target : Layout, Target : StyleTarget
 swift.conformance Styling: StateUI.LayoutProperties where Target : Stack, Target : StyleTarget
+swift.conformance Styling: StateUI.LetterSpacingElement where Target : LetterSpacingElement, Target : StyleTarget
 swift.conformance Styling: StateUI.LineBreakElement where Target : LineBreakElement, Target : StyleTarget
 swift.conformance Styling: StateUI.LineHeightElement where Target : LineHeightElement, Target : StyleTarget
 swift.conformance Styling: StateUI.MapProperties where Target == Map
@@ -1035,10 +1035,10 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : BorderElemen
 swift.conformance Styling: StateUI.PropertyContainer where Target : ButtonMenuElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : ContentModeElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : CorneredShape, Target : StyleTarget
-swift.conformance Styling: StateUI.PropertyContainer where Target : DecorableTextElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : FontElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : Layout, Target : StyleTarget
+swift.conformance Styling: StateUI.PropertyContainer where Target : LetterSpacingElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : LineBreakElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : LineHeightElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : PaddingElement, Target : StyleTarget
@@ -1052,10 +1052,10 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget,
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : TextAlignmentElement, Target : VisualElement
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : TextAndIconElement
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : TextColorElement
+swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : TextDecorationsElement
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : TextInput
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : TextualElement
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : TintElement
-swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : TrackingElement
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : View
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : VisualElement
 swift.conformance Styling: StateUI.PropertyContainer where Target == Button
@@ -1087,6 +1087,7 @@ swift.conformance Styling: StateUI.TextAlignmentElement where Target : StyleTarg
 swift.conformance Styling: StateUI.TextAndIconElement where Target : StyleTarget, Target : TextAndIconElement
 swift.conformance Styling: StateUI.TextColorElement where Target : StyleTarget, Target : TextColorElement
 swift.conformance Styling: StateUI.TextColorElement where Target : StyleTarget, Target : TextualElement
+swift.conformance Styling: StateUI.TextDecorationsElement where Target : StyleTarget, Target : TextDecorationsElement
 swift.conformance Styling: StateUI.TextEditorProperties where Target == TextEditor
 swift.conformance Styling: StateUI.TextFieldProperties where Target == TextField
 swift.conformance Styling: StateUI.TextInputProperties where Target : StyleTarget, Target : TextInput
@@ -1095,7 +1096,6 @@ swift.conformance Styling: StateUI.TextualElement where Target : StyleTarget, Ta
 swift.conformance Styling: StateUI.TimePickerProperties where Target == TimePicker
 swift.conformance Styling: StateUI.TintElement where Target : StyleTarget, Target : TintElement
 swift.conformance Styling: StateUI.ToolbarGroupProperties where Target == ToolbarGroup
-swift.conformance Styling: StateUI.TrackingElement where Target : StyleTarget, Target : TrackingElement
 swift.conformance Styling: StateUI.ViewProperties where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ViewProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ViewProperties where Target : Layout, Target : StyleTarget
@@ -1150,10 +1150,10 @@ swift.conformance TabView: StateUI.VisualElementProperties
 swift.conformance TabViewContract: StateUI.Contract
 swift.conformance TabViewContract: StateUI.ElementContract
 swift.conformance Text: StateUI.AutomationElement
-swift.conformance Text: StateUI.DecorableTextElement
 swift.conformance Text: StateUI.Element
 swift.conformance Text: StateUI.ElementView
 swift.conformance Text: StateUI.FontElement
+swift.conformance Text: StateUI.LetterSpacingElement
 swift.conformance Text: StateUI.LineBreakElement
 swift.conformance Text: StateUI.LineHeightElement
 swift.conformance Text: StateUI.ModifiableElement
@@ -1162,9 +1162,9 @@ swift.conformance Text: StateUI.PropertyContainer
 swift.conformance Text: StateUI.StyleTarget
 swift.conformance Text: StateUI.TextAlignmentElement
 swift.conformance Text: StateUI.TextColorElement
+swift.conformance Text: StateUI.TextDecorationsElement
 swift.conformance Text: StateUI.TextProperties
 swift.conformance Text: StateUI.TextualElement
-swift.conformance Text: StateUI.TrackingElement
 swift.conformance Text: StateUI.ViewProperties
 swift.conformance Text: StateUI.VisualElement
 swift.conformance Text: StateUI.VisualElementProperties
@@ -1189,6 +1189,8 @@ swift.conformance TextDecorations: StateUI.CarriedValue
 swift.conformance TextDecorations: StateUI.HostRepresentable
 swift.conformance TextDecorations: StateUI.LaneValue
 swift.conformance TextDecorations: StateUI.StateChoice
+swift.conformance TextDecorationsElement: StateUI.PropertyContainer
+swift.conformance TextDecorationsElementContract: StateUI.Contract
 swift.conformance TextEditor: StateUI.AutomationElement
 swift.conformance TextEditor: StateUI.BorderElement
 swift.conformance TextEditor: StateUI.Element
@@ -1252,14 +1254,14 @@ swift.conformance TextInputProperties: StateUI.PropertyContainer
 swift.conformance TextInputProperties: StateUI.ViewProperties
 swift.conformance TextInputProperties: StateUI.VisualElementProperties
 swift.conformance TextProperties: StateUI.PropertyContainer
-swift.conformance TextSpan: StateUI.DecorableTextElement
 swift.conformance TextSpan: StateUI.Element
 swift.conformance TextSpan: StateUI.FontElement
+swift.conformance TextSpan: StateUI.LetterSpacingElement
 swift.conformance TextSpan: StateUI.ModifiableElement
 swift.conformance TextSpan: StateUI.PropertyContainer
 swift.conformance TextSpan: StateUI.TextColorElement
+swift.conformance TextSpan: StateUI.TextDecorationsElement
 swift.conformance TextSpan: StateUI.TextualElement
-swift.conformance TextSpan: StateUI.TrackingElement
 swift.conformance TextSpanContract: StateUI.Contract
 swift.conformance TextSpanContract: StateUI.ElementContract
 swift.conformance TextSpansContract: StateUI.Contract
@@ -1355,8 +1357,6 @@ swift.conformance ToolbarToggle: StateUI.TextColorElement
 swift.conformance ToolbarToggle: StateUI.ToggleElement
 swift.conformance ToolbarToggleContract: StateUI.Contract
 swift.conformance ToolbarToggleContract: StateUI.ElementContract
-swift.conformance TrackingElement: StateUI.PropertyContainer
-swift.conformance TrackingElementContract: StateUI.Contract
 swift.conformance Transition: StateUI.HostRepresentable
 swift.conformance VStack: StateUI.AutomationElement
 swift.conformance VStack: StateUI.BorderElement
@@ -1602,9 +1602,9 @@ swift.init MapKind.init(carried:): init?(carried: CarriedForm)
 swift.init MapKind.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MapKind.init(rawValue:): init?(rawValue: Int32)
 swift.init MapLocation.init(memberValue:): init?(memberValue: MemberValue)
+swift.init MapMarkerKind.init(memberValue:): init?(memberValue: MemberValue)
+swift.init MapMarkerKind.init(rawValue:): init?(rawValue: Int32)
 swift.init MapRegion.init(memberValue:): init?(memberValue: MemberValue)
-swift.init MarkerKind.init(memberValue:): init?(memberValue: MemberValue)
-swift.init MarkerKind.init(rawValue:): init?(rawValue: Int32)
 swift.init Material.init(carried:): init?(carried: CarriedForm)
 swift.init Material.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MemberValue.init(memberValue:): init?(memberValue: MemberValue)
@@ -1621,8 +1621,8 @@ swift.init Orientation.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Orientation.init(rawValue:): init?(rawValue: Int32)
 swift.init PersistentKind.init(rawValue:): init?(rawValue: Int32)
 swift.init PersistentValue.init(persistentValue:): init?(persistentValue: MemberValue)
-swift.init PickerPresentation.init(memberValue:): init?(memberValue: MemberValue)
-swift.init PickerPresentation.init(rawValue:): init?(rawValue: Int32)
+swift.init PickerKind.init(memberValue:): init?(memberValue: MemberValue)
+swift.init PickerKind.init(rawValue:): init?(rawValue: Int32)
 swift.init PlatformIcon.init(memberValue:): init?(memberValue: MemberValue)
 swift.init PlatformIcon.init(rawValue:): init?(rawValue: Int32)
 swift.init Point.init(carried:): init?(carried: CarriedForm)
@@ -2434,9 +2434,9 @@ swift.property Map.nodes: @MainActor var nodes: [Node] { get }
 swift.property MapKind.carried: var carried: CarriedForm { get }
 swift.property MapKind.memberValue: var memberValue: MemberValue { get }
 swift.property MapLocation.memberValue: var memberValue: MemberValue { get }
+swift.property MapMarker.node: @MainActor var node: Node
+swift.property MapMarkerKind.memberValue: var memberValue: MemberValue { get }
 swift.property MapRegion.memberValue: var memberValue: MemberValue { get }
-swift.property Marker.node: @MainActor var node: Node
-swift.property MarkerKind.memberValue: var memberValue: MemberValue { get }
 swift.property Material.carried: var carried: CarriedForm { get }
 swift.property Material.memberValue: var memberValue: MemberValue { get }
 swift.property MemberValue.bool: var bool: Bool? { get }
@@ -2477,7 +2477,7 @@ swift.property Path.nodes: @MainActor var nodes: [Node] { get }
 swift.property PersistentValue.persistentValue: var persistentValue: MemberValue { get }
 swift.property Picker.node: @MainActor var node: Node
 swift.property Picker.nodes: @MainActor var nodes: [Node] { get }
-swift.property PickerPresentation.memberValue: var memberValue: MemberValue { get }
+swift.property PickerKind.memberValue: var memberValue: MemberValue { get }
 swift.property PlatformIcon.memberValue: var memberValue: MemberValue { get }
 swift.property Point.carried: var carried: CarriedForm { get }
 swift.property Point.memberValue: var memberValue: MemberValue { get }
@@ -2598,7 +2598,6 @@ swift.protocol Contract: protocol Contract : Sendable
 swift.protocol ContractMember: protocol ContractMember : Sendable
 swift.protocol CorneredShapeProperties: @MainActor protocol CorneredShapeProperties : ShapeProperties
 swift.protocol DatePickerProperties: @MainActor protocol DatePickerProperties : PropertyContainer
-swift.protocol DecorableTextElement: @MainActor protocol DecorableTextElement : PropertyContainer
 swift.protocol Element: @MainActor protocol Element
 swift.protocol ElementContract: protocol ElementContract : WornContract
 swift.protocol ElementView: @MainActor protocol ElementView : View where Self == Self.Modified, Self.Body == Never
@@ -2612,6 +2611,7 @@ swift.protocol ImageProperties: @MainActor protocol ImageProperties : PropertyCo
 swift.protocol KeyboardElement: @MainActor protocol KeyboardElement : View
 swift.protocol LaneValue: protocol LaneValue : CarriedValue
 swift.protocol LayoutProperties: @MainActor protocol LayoutProperties : ViewProperties
+swift.protocol LetterSpacingElement: @MainActor protocol LetterSpacingElement : PropertyContainer
 swift.protocol LineBreakElement: @MainActor protocol LineBreakElement : PropertyContainer
 swift.protocol LineHeightElement: @MainActor protocol LineHeightElement : PropertyContainer
 swift.protocol MapProperties: @MainActor protocol MapProperties : PropertyContainer
@@ -2636,6 +2636,7 @@ swift.protocol SubmitElement: @MainActor protocol SubmitElement : PropertyContai
 swift.protocol TextAlignmentElement: @MainActor protocol TextAlignmentElement : VisualElementProperties
 swift.protocol TextAndIconElement: @MainActor protocol TextAndIconElement : PropertyContainer
 swift.protocol TextColorElement: @MainActor protocol TextColorElement : PropertyContainer
+swift.protocol TextDecorationsElement: @MainActor protocol TextDecorationsElement : PropertyContainer
 swift.protocol TextEditorProperties: @MainActor protocol TextEditorProperties : PropertyContainer
 swift.protocol TextFieldProperties: @MainActor protocol TextFieldProperties : PropertyContainer
 swift.protocol TextInputProperties: @MainActor protocol TextInputProperties : ViewProperties
@@ -2645,7 +2646,6 @@ swift.protocol TimePickerProperties: @MainActor protocol TimePickerProperties : 
 swift.protocol TintElement: @MainActor protocol TintElement : PropertyContainer
 swift.protocol ToggleElement: @MainActor protocol ToggleElement : PropertyContainer
 swift.protocol ToolbarGroupProperties: @MainActor protocol ToolbarGroupProperties : PropertyContainer
-swift.protocol TrackingElement: @MainActor protocol TrackingElement : PropertyContainer
 swift.protocol ViewProperties: @MainActor protocol ViewProperties : VisualElementProperties
 swift.protocol VisualElement: @MainActor protocol VisualElement : AutomationElement, ModifiableElement, VisualElementProperties
 swift.protocol VisualElementProperties: @MainActor protocol VisualElementProperties : PropertyContainer
@@ -2793,10 +2793,10 @@ swift.type.method MapKind.list(from:): static func list(from value: MemberValue)
 swift.type.method MapKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method MapLocation.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method MapLocation.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method MapMarkerKind.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method MapMarkerKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method MapRegion.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method MapRegion.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method MarkerKind.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method MarkerKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Material.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Material.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method MemberValue.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -2805,8 +2805,8 @@ swift.type.method Name.list(from:): static func list(from value: MemberValue) ->
 swift.type.method Name.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Orientation.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Orientation.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method PickerPresentation.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method PickerPresentation.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method PickerKind.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method PickerKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method PlatformIcon.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method PlatformIcon.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Point.list(from:): static func list(from value: MemberValue) -> [Point]?
@@ -3003,8 +3003,6 @@ swift.type.property DatePickerContract.members: static let members: [any Contrac
 swift.type.property DatePickerContract.nodeType: static let nodeType: NodeType
 swift.type.property DatePickerContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property DatePickerContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property DecorableTextElementContract.members: static let members: [any ContractMember]
-swift.type.property DecorableTextElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property DotShape.laneKind: static var laneKind: LaneKind { get }
 swift.type.property DotShape.lanes: static var lanes: Int { get }
 swift.type.property DotShape.moving: static var moving: MotionValues { get }
@@ -3097,6 +3095,8 @@ swift.type.property LayoutDirection.laneKind: static var laneKind: LaneKind { ge
 swift.type.property LayoutDirection.lanes: static var lanes: Int { get }
 swift.type.property LayoutDirection.moving: static var moving: MotionValues { get }
 swift.type.property LayoutParameters.lanes: static var lanes: Int { get }
+swift.type.property LetterSpacingElementContract.members: static let members: [any ContractMember]
+swift.type.property LetterSpacingElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property Line.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property LineBreak.laneKind: static var laneKind: LaneKind { get }
 swift.type.property LineBreak.lanes: static var lanes: Int { get }
@@ -3134,11 +3134,11 @@ swift.type.property MapContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property MapKind.laneKind: static var laneKind: LaneKind { get }
 swift.type.property MapKind.lanes: static var lanes: Int { get }
 swift.type.property MapKind.moving: static var moving: MotionValues { get }
-swift.type.property MarkerContract.layer: static let layer: ElementLayer
-swift.type.property MarkerContract.layer: static var layer: ElementLayer { get }
-swift.type.property MarkerContract.members: static let members: [any ContractMember]
-swift.type.property MarkerContract.nodeType: static let nodeType: NodeType
-swift.type.property MarkerContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property MapMarkerContract.layer: static let layer: ElementLayer
+swift.type.property MapMarkerContract.layer: static var layer: ElementLayer { get }
+swift.type.property MapMarkerContract.members: static let members: [any ContractMember]
+swift.type.property MapMarkerContract.nodeType: static let nodeType: NodeType
+swift.type.property MapMarkerContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property Material.laneKind: static var laneKind: LaneKind { get }
 swift.type.property Material.lanes: static var lanes: Int { get }
 swift.type.property Material.moving: static var moving: MotionValues { get }
@@ -3410,6 +3410,8 @@ swift.type.property TextContract.tiers: static var tiers: [any Tier.Type] { get 
 swift.type.property TextDecorations.laneKind: static var laneKind: LaneKind { get }
 swift.type.property TextDecorations.lanes: static var lanes: Int { get }
 swift.type.property TextDecorations.moving: static var moving: MotionValues { get }
+swift.type.property TextDecorationsElementContract.members: static let members: [any ContractMember]
+swift.type.property TextDecorationsElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property TextEditor.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property TextEditorContract.layer: static let layer: ElementLayer
 swift.type.property TextEditorContract.layer: static var layer: ElementLayer { get }
@@ -3495,8 +3497,6 @@ swift.type.property ToolbarToggleContract.members: static let members: [any Cont
 swift.type.property ToolbarToggleContract.nodeType: static let nodeType: NodeType
 swift.type.property ToolbarToggleContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ToolbarToggleContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property TrackingElementContract.members: static let members: [any ContractMember]
-swift.type.property TrackingElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property VStack.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property VStackContract.layer: static let layer: ElementLayer
 swift.type.property VStackContract.layer: static var layer: ElementLayer { get }

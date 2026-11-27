@@ -41,10 +41,10 @@ A member found as a leading-dot member of its own type cannot be paired with a
 single-value payload by the compiler, so nothing is declared for that spelling.
 The public API has no road by token.
 
-An element that wears no tier - a map's `Marker`, which stands only among its
+An element that wears no tier - a map's `MapMarker`, which stands only among its
 map's pins - carries no modifiers but its own. It writes a member on its node,
-`node.write(MarkerContract.title, value)`, and hears one,
-`node.addHandler(MarkerContract.selected, handler)`: the same typed members a
+`node.write(MapMarkerContract.title, value)`, and hears one,
+`node.addHandler(MapMarkerContract.selected, handler)`: the same typed members a
 view's `setValue` and `onEvent` are written over, so the compiler still pairs
 each member with its value.
 

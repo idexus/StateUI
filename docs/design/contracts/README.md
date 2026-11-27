@@ -32,7 +32,7 @@ a property and its value meet in the compiler and nothing is spelled twice.
       nodeType   "Text"                  the name a host resolves; the contract's own name
       layer      .native                  who realizes the element
       tiers      View, TextualElement, FontElement, TextAlignmentElement,
-                 LineHeightElement, DecorableTextElement, PaddingElement
+                 LineHeightElement, TextDecorationsElement, PaddingElement
       members    lineBreak      ElementProperty<Self, LineBreak>
                  maximumLines   ElementProperty<Self, Int>     travels: false
 

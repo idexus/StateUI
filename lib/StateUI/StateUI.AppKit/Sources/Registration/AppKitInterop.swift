@@ -235,10 +235,8 @@ public final class AppKitRegistration<Realized: ElementContract, Made: NSView> {
     /// no view of its own. `properties` and `events` are what the view realizes of each child - members of the child's
     /// contract or of a tier it wears; any other is left out, and said once.
     ///
-    ///     map.children(MarkerContract.self, properties: MarkerContract.location, events: MarkerContract.selected) {
-    ///         view, markers in
-    ///         view.show(markers)
-    ///     }
+    /// map.children(MapMarkerContract.self, properties: MapMarkerContract.location, events: MapMarkerContract.selected)
+    /// { view, markers in view.show(markers) }
     ///
     /// - Parameters:
     ///   - contract: the children's contract.

@@ -125,11 +125,11 @@
     ]
 
     private static let labelProperties: Set<PropertyKey> = [
-        .padding, .fontSize, .textColor, .tracking, .lineHeight,
+        .padding, .fontSize, .textColor, .letterSpacing, .lineHeight,
     ]
 
     private static let spanProperties: Set<PropertyKey> = [
-        .background, .fontSize, .textColor, .tracking, .lineHeight,
+        .background, .fontSize, .textColor, .letterSpacing, .lineHeight,
     ]
 
     private static let textControlProperties: Set<PropertyKey> = [.fontSize, .textColor]

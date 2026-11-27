@@ -8,8 +8,8 @@
 /// or a radio button for each.
 ///
 ///     Picker(Span.allCases, selection: $span) { "\($0)" }
-///         .presentation(.segmented)
-public enum PickerPresentation: Int32, Sendable, CaseIterable {
+///         .kind(.segmented)
+public enum PickerKind: Int32, Sendable, CaseIterable {
     /// A field showing the chosen value, opening the list of all - the
     /// platform's own pop-up or drop-down.
     case menu = 0
@@ -23,4 +23,4 @@ public enum PickerPresentation: Int32, Sendable, CaseIterable {
     case radio = 2
 }
 
-extension PickerPresentation: HostRepresentable {}
+extension PickerKind: HostRepresentable {}

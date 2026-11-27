@@ -270,7 +270,7 @@ extension GTKDriver {
         case .horizontalTextAlignment: return Self.alignment(gtk_label_get_xalign(label)).memberValue
         case .verticalTextAlignment: return Self.alignment(gtk_label_get_yalign(label)).memberValue
         case .isSelectable: return (gtk_label_get_selectable(label) != 0).memberValue
-        case .tracking: return run.holds(property) ?? 0.0.memberValue
+        case .letterSpacing: return run.holds(property) ?? 0.0.memberValue
         case LanguageElementContract.language.token: return .some(run.holds(property))
         case .lineHeight, .textDecorations, .fontSize, .fontWeight, .fontAttributes, .fontFamily, .textColor:
             if let held = run.holds(property) { return held }
@@ -288,7 +288,7 @@ extension GTKDriver {
             return String(decoding: words[start..<end], as: UTF8.self).memberValue
         }
         let run = PangoRun(gtk_label_get_attributes(label), at: UInt32(start))
-        if property == .tracking { return run.holds(property) ?? 0.0.memberValue }
+        if property == .letterSpacing { return run.holds(property) ?? 0.0.memberValue }
         return run.holds(property)
     }
 
@@ -510,7 +510,7 @@ final class PangoRun {
                 let language = $0.withMemoryRebound(to: PangoAttrLanguage.self, capacity: 1) { $0.pointee.value }
                 return LanguageTag(String(cString: pango_language_to_string(language))).memberValue
             }
-        case .tracking:
+        case .letterSpacing:
             return first(PANGO_ATTR_LETTER_SPACING).map { (Double(Self.number($0)) / Double(PANGO_SCALE)).memberValue }
         case .lineHeight:
             return first(PANGO_ATTR_LINE_HEIGHT).map {

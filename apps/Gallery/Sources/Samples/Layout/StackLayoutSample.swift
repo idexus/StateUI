@@ -125,7 +125,7 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             // Where a line shorter than the row stands.
             Picker([TextAlignment.start, .center, .end], selection: $lines) { "\($0)".titled }
                 .accessibilityLabel("Lines")
-                .presentation(.segmented)
+                .kind(.segmented)
 
             SectionTitle("Separator")
 

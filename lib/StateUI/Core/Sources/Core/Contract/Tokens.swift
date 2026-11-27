@@ -63,7 +63,7 @@ extension NodeType {
     static let sheet = SheetContract.nodeType
     static let path = PathContract.nodeType
     static let picker = PickerContract.nodeType
-    static let marker = MarkerContract.nodeType
+    static let mapMarker = MapMarkerContract.nodeType
     static let polygon = PolygonContract.nodeType
     static let polyline = PolylineContract.nodeType
     static let progressBar = ProgressBarContract.nodeType
@@ -119,7 +119,7 @@ extension NodeType {
     static let toolbarStyle = BarElementContract.toolbarStyle.token
     static let toolbarSpacing = BarElementContract.toolbarSpacing.token
     static let isDraggable = ViewContract.isDraggable.token
-    static let tracking = TrackingElementContract.tracking.token
+    static let letterSpacing = LetterSpacingElementContract.letterSpacing.token
     static let selectedItems = ItemsViewContract.selectedItems.token
     static let selectionMode = ItemsViewContract.selectionMode.token
     static let shape = BorderElementContract.shape.token
@@ -148,7 +148,6 @@ extension NodeType {
     static let fontAttributes = FontElementContract.fontAttributes.token
     static let fontWeight = FontElementContract.fontWeight.token
     static let isSelectable = TextContract.isSelectable.token
-    static let presentation = PickerContract.presentation.token
     static let textStyle = FontElementContract.textStyle.token
     static let isFontAutoScalingEnabled = FontElementContract.isFontAutoScalingEnabled.token
     static let fontFamily = FontElementContract.fontFamily.token
@@ -198,8 +197,8 @@ extension NodeType {
     static let menuKind = ButtonMenuElementContract.menuKind.token
     static let showsMenuArrow = ButtonMenuElementContract.showsMenuArrow.token
     static let lineHeight = LineHeightElementContract.lineHeight.token
-    static let location = MarkerContract.location.token
-    static let subtitle = MarkerContract.subtitle.token
+    static let location = MapMarkerContract.location.token
+    static let subtitle = MapMarkerContract.subtitle.token
     static let margin = ViewContract.margin.token
     static let maximumLength = TextInputContract.maximumLength.token
     static let maximumLines = TextContract.maximumLines.token
@@ -252,7 +251,7 @@ extension NodeType {
     static let tapCount = ViewContract.tapCount.token
     static let text = TextElementContract.text.token
     static let textColor = TextColorElementContract.textColor.token
-    static let textDecorations = DecorableTextElementContract.textDecorations.token
+    static let textDecorations = TextDecorationsElementContract.textDecorations.token
     static let textCase = TextualElementContract.textCase.token
     static let time = TimePickerContract.time.token
     static let tint = TintElementContract.tint.token
@@ -285,8 +284,8 @@ extension NodeType {
     static let dateChanged = DatePickerContract.dateChanged.token
     static let endReached = ItemsViewContract.endReached.token
     static let itemActivated = ItemsViewContract.itemActivated.token
-    static let selected = MarkerContract.selected.token
-    static let detailsClicked = MarkerContract.detailsClicked.token
+    static let selected = MapMarkerContract.selected.token
+    static let detailsClicked = MapMarkerContract.detailsClicked.token
     static let realizedChanged = ItemsViewContract.realizedChanged.token
     static let selectedItemsChanged = ItemsViewContract.selectedItemsChanged.token
     static let submitted = SubmitElementContract.submitted.token

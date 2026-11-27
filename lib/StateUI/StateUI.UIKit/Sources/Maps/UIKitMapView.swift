@@ -42,17 +42,17 @@ final class UIKitMapView: MapKitView {
     @objc func mapView(
         _ map: MKMapView, annotationView view: MKAnnotationView, calloutAccessoryControlTapped control: UIControl
     ) {
-        (view.annotation as? MapKitMarker)?.child.reports.raise(MarkerContract.detailsClicked)
+        (view.annotation as? MapKitMarker)?.child.reports.raise(MapMarkerContract.detailsClicked)
     }
 
-    override func dress(_ marker: MKMarkerAnnotationView, as type: MarkerKind) {
-        let look = MarkerLook(type)
+    override func dress(_ marker: MKMarkerAnnotationView, as type: MapMarkerKind) {
+        let look = MapMarkerLook(type)
         marker.markerTintColor = Self.tint(look.hue)
         marker.glyphImage = look.symbol.flatMap { UIImage(systemName: $0.sfSymbol) }
     }
 
     /// The platform's own color of a marker's hue.
-    static func tint(_ hue: MarkerLook.Hue) -> UIColor {
+    static func tint(_ hue: MapMarkerLook.Hue) -> UIColor {
         switch hue {
         case .red: .systemRed
         case .blue: .systemBlue

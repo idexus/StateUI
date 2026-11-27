@@ -616,7 +616,7 @@ final class WebLookTests: XCTestCase {
     func testSegmentsStandInOneFrame() throws {
         let host = WebRuntime.running {
             Picker(["Small", "Medium", "Large"], selection: State(wrappedValue: "Medium").projectedValue) { $0 }
-                .presentation(.segmented)
+                .kind(.segmented)
                 .width(300)
         }
         host.settle { (try? WebBrowser.number("document.querySelectorAll('.stateui-segment').length", on: 0)) == 3 }

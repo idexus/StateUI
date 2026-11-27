@@ -17,8 +17,9 @@ extension WinUIRegistrations {
             return button
         }, members: { button in
             button.applies(TextMembers.members) { view, values in applyText(view, values) }
-            button.applies(TrackingElementContract.tracking, FontElementContract.fontSize) { view, values in
-                view.setLetterSpacing(values[TrackingElementContract.tracking] ?? 0, size: values[FontElementContract.fontSize])
+            button.applies(LetterSpacingElementContract.letterSpacing, FontElementContract.fontSize) { view, values in
+                view.setLetterSpacing(values[LetterSpacingElementContract.letterSpacing] ?? 0,
+                    size: values[FontElementContract.fontSize])
             }
             button.applies(
                 BackgroundElementContract.background, BorderElementContract.shape, BorderElementContract.stroke,

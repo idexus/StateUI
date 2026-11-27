@@ -74,11 +74,11 @@ final class WinUITextViewTests: XCTestCase {
         onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Text("Spaced").tracking(1e300)
-                    Text("Run").spans { TextSpan("spaced").tracking(-1e300) }
+                    Text("Spaced").letterSpacing(1e300)
+                    Text("Run").spans { TextSpan("spaced").letterSpacing(-1e300) }
                     Text("Lines").maximumLines(3_000_000_000)
                     Text("Padded").padding(Insets(1e300))
-                    Button("Pressed").tracking(1e300)
+                    Button("Pressed").letterSpacing(1e300)
                     Stepper(1)
                 }
             }

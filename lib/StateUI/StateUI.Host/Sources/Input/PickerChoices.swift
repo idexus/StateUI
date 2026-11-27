@@ -29,7 +29,7 @@ extension PickerChoices {
     /// How a picker made from `patch` offers its values - the control it is made as: a menu unless it says
     /// otherwise.
     /// Design: docs/design/views/controls.md#a-pickers-presentation
-    public static func presentation(made patch: HostPatch?) -> PickerPresentation {
-        patch?.properties[.presentation]?.enumeration.flatMap(PickerPresentation.init(rawValue:)) ?? .menu
+    public static func kind(made patch: HostPatch?) -> PickerKind {
+        patch?.properties[PickerContract.kind.token]?.enumeration.flatMap(PickerKind.init(rawValue:)) ?? .menu
     }
 }

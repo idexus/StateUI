@@ -72,7 +72,7 @@ style and its states alike.
 
 A value a control holds of one of its members - a button's role, a picker's
 presentation - chooses a style as its type does (`StyleVariant`):
-`Style<Button>(role:)` and `Style<Picker>(presentation:)` are filed by that
+`Style<Button>(role:)` and `Style<Picker>(kind:)` are filed by that
 value, not as the implicit style, and the sheet lays each over the implicit
 style of its type once it is built - after `basedOn` is flattened, whichever
 was written first - so a variant states what it changes and a control finds
@@ -81,7 +81,7 @@ value its member means unsaid - a picker saying none is a menu, a button
 saying no role an ordinary one, `.normal`. The value is the control's own,
 said where it is written and never by a style: a variant reads only what the
 control said, so a style giving it would choose a look no variant follows
-(`Style<Picker>().presentation(_:)` does not compile). A key asked for
+(`Style<Picker>().kind(_:)` does not compile). A key asked for
 wins over the variant, as it wins over the implicit style, and `.platform`
 wears neither. The sheet's sameness reads the variant, or two sheets styling
 two roles alike would be one.

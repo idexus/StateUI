@@ -28,7 +28,7 @@ final class WinUIPickerView: WinUIView {
     /// Design: docs/design/platforms/winui/controls.md#a-pickers-segments-and-radio-buttons
     private var standing: Int?
 
-    init(presentation: PickerPresentation = .menu) {
+    init(presentation: PickerKind = .menu) {
         super.init { number in stateui_winui_picker_make(number, presentation.rawValue) }
     }
 

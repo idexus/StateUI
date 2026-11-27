@@ -223,6 +223,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `StyleScope.InControlState`; how a button's menu opens is `ButtonMenuOpening` (was `ButtonMenuKind`), and the
   host's resolved one `ResolvedButtonMenuOpening`. `DisplayRotation`'s turns are `.none`, `.quarter`, `.half` and
   `.threeQuarters`, where they were `.rotation0` to `.rotation270`. The names alone change.
+- **A tier, an element and two members say what they are.** The space between letters is `letterSpacing`:
+  `.letterSpacing(_:)`, the sample key `\.letterSpacing` and the tier `LetterSpacingElement`, where they were
+  `.tracking(_:)`, `\.tracking` and `TrackingElement`. A text's decorations are the tier `TextDecorationsElement`,
+  where it was `DecorableTextElement`. A map's marker is a `MapMarker` of a `MapMarkerKind`, built by
+  `MapMarkerBuilder`, where they were `Marker`, `MarkerKind` and `MarkerBuilder`. Which picker a `Picker` is - a menu,
+  segments or radio buttons - is its `PickerKind`, set by `.kind(_:)` and styled by `Style<Picker>(kind:)`, where it
+  was its `PickerPresentation`, `.presentation(_:)` and `Style<Picker>(presentation:)`. The contracts' names follow,
+  and with them the dictionary's pages and every host's marks.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and
@@ -290,7 +298,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   library's own, where `StackArithmetic.Axis` copied it: a host's stack view is made with `orientation:`. The look a
   bar's items wear is `HostRecord.barItemLook` and `HostRecord.barItemLook(notPlanned:)`, where `BarItemLook` held
   them. What only Apple's platforms draw stands in StateUI.Apple: `PlatformIcon.sfSymbol` there, and a marker's look
-  wears a `MarkerLook.Symbol` - `.building`, `.star`, `.magnifyingGlass` - whose `sfSymbol` StateUI.Apple names.
+  wears a `MapMarkerLook.Symbol` - `.building`, `.star`, `.magnifyingGlass` - whose `sfSymbol` StateUI.Apple names.
 - **For a host: a layout says its room.** `TravelingPlaces.begin(width:)` is `begin(width:height:)`: a view
   entering or leaving wholly out of its room is moved out of sight: past its layout's room where that clips its
   content, else past the nearest scroller or page above, read off the frames the host reports.
@@ -1558,7 +1566,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **Controls named for what they show.** `Spacer` is `Space` - it alone grows along a stack - and `Fill` takes the
   room it is offered; `ActivityIndicator` is `Spinner`; `PositionIndicator` is `PositionDots`, with `.dotColor`,
   `.currentDotColor`, `.dotSize`, `.dotShape` and `DotShape`; `Divider` is `Separator`. `RadioButton` and
-  `groupName` are gone: a choice among few is `Picker(...).presentation(.radio)`, and `CheckBox` and `Switch` say
+  `groupName` are gone: a choice among few is `Picker(...).kind(.radio)`, and `CheckBox` and `Switch` say
   their words with `.text(_:)`.
 - **A side follows the direction.** `Insets`, `.margin` and `.padding` take `start:` and `end:` where they took
   `left:` and `right:`; `IconPosition.leading` and `.trailing` are `.start` and `.end`.

@@ -96,7 +96,7 @@ a host writes by hand and what its runtime registers - and by the case:
   DatePicker.format: ☑️ <missing>  proved, while the register says what is missing
   Image.rotation: ✓ <why>          proved only through the host's own entry or read
   Map: – <why>                     the host's family never has it
-  Marker.label: 🧩                    the host leaves it to the application, which
+  MapMarker.label: 🧩                    the host leaves it to the application, which
                                    registers its own control for it
   Line.from: not realized           empty: the host has no realization yet
   TextField.submitted: cannot ...  ·: the driver cannot do or read it, and why

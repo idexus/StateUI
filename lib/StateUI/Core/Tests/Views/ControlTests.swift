@@ -118,7 +118,7 @@ final class ControlTests: XCTestCase {
                             .fontFamily("Menlo")
                             .fontWeight(.bold)
                             .isFontAutoScalingEnabled(false)
-                            .tracking(0.5)
+                            .letterSpacing(0.5)
                             .textDecorations(.underline)
 
                         TextSpan("counter").textColor(.steelBlue)
@@ -175,7 +175,7 @@ final class ControlTests: XCTestCase {
             ControlCase("Picker", source: "Picker.swift",
                 Picker(["Small", "Medium", "Large"], selection: State(wrappedValue: "Medium").projectedValue)
                     .placeholder("Size")
-                    .presentation(.segmented)
+                    .kind(.segmented)
                     .tint(.gray)
                     .isOpen(false)
                     .onOpened {}
@@ -405,14 +405,14 @@ final class ControlTests: XCTestCase {
                     .showsTraffic(false)
                     .showsUserLocation(false)
                     .markers {
-                        Marker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
+                        MapMarker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
                             .title("Royal Castle")
                             .subtitle("Plac Zamkowy 4")
                             .kind(.place)
                             .onSelected {}
                             .onDetailsClicked {}
 
-                        Marker(at: MapLocation(latitude: 52.2151, longitude: 21.0355))
+                        MapMarker(at: MapLocation(latitude: 52.2151, longitude: 21.0355))
                             .title("Lazienki Park")
                     }
                     .onLocationTapped { _ in }),
@@ -541,7 +541,7 @@ final class ControlTests: XCTestCase {
 
                     Text("Tiers")
                         .textColor(.firebrick)
-                        .tracking(1.5)
+                        .letterSpacing(1.5)
                         .textCase(.uppercase)
                         .textStyle(.subtitle)
                         .fontSize(20)
@@ -1303,7 +1303,7 @@ final class ControlTests: XCTestCase {
 
         seen = []
         let pin = renders.render(
-            Marker(at: MapLocation(latitude: 52.23, longitude: 21.01))
+            MapMarker(at: MapLocation(latitude: 52.23, longitude: 21.01))
                 .title("Office")
                 .onSelected { seen.append("first") }
                 .onSelected { seen.append("second") }

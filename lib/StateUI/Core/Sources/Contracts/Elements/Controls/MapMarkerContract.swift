@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// A marker on the map.
-public enum MarkerContract: ElementContract {
+public enum MapMarkerContract: ElementContract {
     /// The node type the contract declares.
-    public static let nodeType: NodeType = "Marker"
+    public static let nodeType: NodeType = "MapMarker"
 
     /// An optional provider supplies it; no base host has to.
     public static let layer: ElementLayer = .provider
@@ -26,7 +26,7 @@ public enum MarkerContract: ElementContract {
 
     /// What the marker stands for, which decides the icon the platform draws for
     /// it.
-    public static let kind = ElementProperty<Self, MarkerKind>("kind", layer: .provider)
+    public static let kind = ElementProperty<Self, MapMarkerKind>("kind", layer: .provider)
 
     /// The element's own members.
     public static let members: [any ContractMember] = [

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// The lines drawn through or under text.
-public enum DecorableTextElementContract: Tier {
+public enum TextDecorationsElementContract: Tier {
     /// The tier's name.
-    public static let name = "DecorableTextElement"
+    public static let name = "TextDecorationsElement"
 
     /// Whether the text is underlined, struck through, or both.
     public static let textDecorations = ElementProperty<Self, TextDecorations>("textDecorations", layer: .native)

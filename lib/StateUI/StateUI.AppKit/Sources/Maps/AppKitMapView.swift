@@ -45,11 +45,11 @@ final class AppKitMapView: MapKitView {
     }
 
     @objc private func detailsClicked(_ button: AppKitMarkerDetailsButton) {
-        button.pin?.child.reports.raise(MarkerContract.detailsClicked)
+        button.pin?.child.reports.raise(MapMarkerContract.detailsClicked)
     }
 
-    override func dress(_ marker: MKMarkerAnnotationView, as type: MarkerKind) {
-        let look = MarkerLook(type)
+    override func dress(_ marker: MKMarkerAnnotationView, as type: MapMarkerKind) {
+        let look = MapMarkerLook(type)
         marker.markerTintColor = Self.tint(look.hue)
         marker.glyphImage = look.symbol.flatMap {
             NSImage(systemSymbolName: $0.sfSymbol, accessibilityDescription: nil)
@@ -57,7 +57,7 @@ final class AppKitMapView: MapKitView {
     }
 
     /// The platform's own color of a marker's hue.
-    static func tint(_ hue: MarkerLook.Hue) -> NSColor {
+    static func tint(_ hue: MapMarkerLook.Hue) -> NSColor {
         switch hue {
         case .red: .systemRed
         case .blue: .systemBlue

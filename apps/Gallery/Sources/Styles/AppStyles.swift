@@ -77,7 +77,7 @@ enum AppStyles {
             Style<Text>(.headline)
                 .fontSize(32)
                 .fontWeight(.bold)
-                .tracking(-0.5)
+                .letterSpacing(-0.5)
                 .horizontalAlignment(.center)
                 .horizontalTextAlignment(.center)
 
@@ -89,7 +89,7 @@ enum AppStyles {
                 .textColor(Palette.subtle)
                 .fontSize(17)
                 .fontAttributes(.italic)
-                .tracking(0.3)
+                .letterSpacing(0.3)
                 .horizontalTextAlignment(.center)
 
             Style<Text>(.quoteLoud)
@@ -164,7 +164,7 @@ enum AppStyles {
 
             // A picker's presentation chooses a style as a button's role
             // does: the chosen segment in the gallery's violet.
-            Style<Picker>(presentation: .segmented)
+            Style<Picker>(kind: .segmented)
                 .tint(Palette.accent)
             // listing: end
 

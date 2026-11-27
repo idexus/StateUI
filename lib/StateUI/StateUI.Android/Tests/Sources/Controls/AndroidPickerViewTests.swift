@@ -67,7 +67,7 @@ final class AndroidPickerViewTests: XCTestCase {
         try onMainActor {
             let chosen = State(wrappedValue: "M")
             let host = AndroidRuntime.running {
-                Picker(["S", "M", "L"], selection: chosen.projectedValue).presentation(.radio)
+                Picker(["S", "M", "L"], selection: chosen.projectedValue).kind(.radio)
             }
             host.layOut()
             let picker = try XCTUnwrap(host.views(AndroidPickerView.self).first)
@@ -83,9 +83,9 @@ final class AndroidPickerViewTests: XCTestCase {
     /// given none, and options that come after take the look given.
     func testAChoicesLookComesGoesAndReachesNewOptions() throws {
         try onMainActor {
-            for presentation in [PickerPresentation.radio, .segmented] {
+            for kind in [PickerKind.radio, .segmented] {
                 let host = AndroidRuntime.running {
-                    Picker(["S", "M"], selection: State(wrappedValue: "S").projectedValue).presentation(presentation)
+                    Picker(["S", "M"], selection: State(wrappedValue: "S").projectedValue).kind(kind)
                 }
                 let picker = try XCTUnwrap(host.views(AndroidPickerView.self).first)
                 @MainActor func looks() -> [String] {
@@ -108,14 +108,14 @@ final class AndroidPickerViewTests: XCTestCase {
 
                 picker.setLook(big, alignment: .start)
                 let given = looks()
-                XCTAssertTrue(given.allSatisfy { $0.hasSuffix("#ffff0000") }, "\(presentation) given: \(given)")
+                XCTAssertTrue(given.allSatisfy { $0.hasSuffix("#ffff0000") }, "\(kind) given: \(given)")
                 XCTAssertNotEqual(given, platform)
                 picker.setLook(TextLook(), alignment: .start)
-                XCTAssertEqual(looks(), platform, "\(presentation): the platform's again")
+                XCTAssertEqual(looks(), platform, "\(kind): the platform's again")
 
                 picker.setLook(big, alignment: .start)
                 picker.setChoices(["S", "M", "L"], chosen: 0, writeChosen: true, title: "")
-                XCTAssertEqual(looks(), [given[0], given[0], given[0]], "\(presentation): new options take the look")
+                XCTAssertEqual(looks(), [given[0], given[0], given[0]], "\(kind): new options take the look")
             }
         }
     }

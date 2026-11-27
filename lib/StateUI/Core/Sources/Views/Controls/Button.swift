@@ -46,7 +46,7 @@ extension ButtonProperties {
 /// which says what a click does while it runs -
 /// `.onClicked(policy: .ignoreWhileRunning) { items = try await load() }` - and
 /// the interface goes on updating while it is suspended.
-public struct Button: ElementView, TextualElement, TrackingElement, FontElement, PaddingElement, BorderElement,
+public struct Button: ElementView, TextualElement, LetterSpacingElement, FontElement, PaddingElement, BorderElement,
     ContentModeElement, ButtonProperties, ButtonMenuElement, TextAndIconElement, FocusElement, PressElement,
     ClickElement, ShortcutElement, LineBreakElement {
     /// The node this control describes.

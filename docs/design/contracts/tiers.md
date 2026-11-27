@@ -31,8 +31,8 @@ Swift protocols behind them refine each other.
   FontElement                            family, size, weight and slant, text-size scaling
   LineHeightElement                      space between lines
   LineBreakElement                       what words too long for their room do
-  TrackingElement                        space between letters
-  DecorableTextElement                   underline and strikethrough
+  LetterSpacingElement                        space between letters
+  TextDecorationsElement                   underline and strikethrough
   PlaceholderElement                     the words shown while an element holds nothing
   PaddingElement                         space inside an element
   BorderElement                          the shape of an element's own box, and its outline
@@ -97,8 +97,8 @@ Swift protocols behind them refine each other.
   TextAlignmentElement Picker, SearchField, Text, TextEditor, TextField
   LineHeightElement    Text
   LineBreakElement     Button, Text
-  TrackingElement      Button, Text, TextSpan
-  DecorableTextElement Text, TextSpan
+  LetterSpacingElement      Button, Text, TextSpan
+  TextDecorationsElement Text, TextSpan
   PlaceholderElement   Picker, every TextInput
   PaddingElement       Button, ScrollView, Text, ToolbarButton,
                        ToolbarGroup, ToolbarToggle, every Layout
@@ -139,7 +139,7 @@ Swift protocols behind them refine each other.
   PresentedElement     Popover, Sheet
   SessionElement       Scene, Window
   no tier              Anchor, Application, BottomBar, ButtonMenu,
-                       ContextMenu, Marker, MenuBar, MenuSeparator, Overlay,
+                       ContextMenu, MapMarker, MenuBar, MenuSeparator, Overlay,
                        TextSpans, TitleView
 ```
 

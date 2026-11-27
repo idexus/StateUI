@@ -16,7 +16,7 @@ extension GTKRegistrations {
             return button
         }, members: { button in
             button.applies(TextMembers.members) { view, values in applyText(view, values) }
-            button.property(TrackingElementContract.tracking) { view, spacing in
+            button.property(LetterSpacingElementContract.letterSpacing) { view, spacing in
                 view.setLook { $0.letterSpacing = spacing ?? 0 }
             }
             button.applies(

@@ -33,7 +33,7 @@ struct SwitchSample: SampleContent, ExampleContent {
             Picker(Self.alignments, selection: $alignment) { "\($0)".titled }
                 .accessibilityIdentifier("switch.alignment")
                 .accessibilityLabel("Alignment")
-                .presentation(.segmented)
+                .kind(.segmented)
 
             Text(soundOn ? "on" : "off")
                 .fontSize(15)

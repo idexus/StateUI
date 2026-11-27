@@ -10,7 +10,7 @@ extension WinUIRegistrations {
     static func pickers(_ registry: Registry<WinUIView>) {
         // Each presentation is another control: the picker is made as the one it is made with.
         registry.add(PickerContract.self, create: { reports in
-            let picker = WinUIPickerView(presentation: PickerChoices.presentation(made: reports.made))
+            let picker = WinUIPickerView(presentation: PickerChoices.kind(made: reports.made))
             picker.onChosen = { index in
                 reports.report(PickerContract.selectedIndex, index, as: PickerContract.selectedIndexChanged)
             }

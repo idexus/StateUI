@@ -59,12 +59,12 @@ struct StyleSample: SampleContent, ExampleContent {
             .spacing(12)
             .horizontalAlignment(.center)
 
-            SectionTitle("A style for a presentation")
+            SectionTitle("A style for a kind of picker")
 
-            // The segments wear the style their presentation chooses, over the
-            // one every picker wears.
+            // The segments wear the style their kind chooses, over the one
+            // every picker wears.
             Picker(["Day", "Week", "Month"], selection: $span) { $0 }
-                .presentation(.segmented)
+                .kind(.segmented)
                 .style(platformLook ? .platform : nil)
                 .horizontalAlignment(.center)
 
@@ -103,8 +103,8 @@ struct StyleSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("The segments wear `Style<Picker>(presentation: .segmented)` the same way, the style of their "
-                + "presentation over `Style<Picker>()`.")
+            Text("The segments wear `Style<Picker>(kind: .segmented)` the same way, the style of their "
+                + "kind over `Style<Picker>()`.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

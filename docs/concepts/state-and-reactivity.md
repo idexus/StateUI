@@ -792,7 +792,7 @@ offers after `\.` exactly what the view can be read by:
 | a scroller | `\.scrollOffset` |
 | a `MotionLayout` | `\.parameters`, in the layout's own parameters type |
 | a shape | `\.stroke`, `\.lineWidth`; filled, `\.fill`; a `Rectangle`, `\.cornerRadius` |
-| text | `\.fontSize`, `\.lineHeight`, `\.tracking`, `\.textColor`, `\.tint`; a field, `\.placeholderColor` |
+| text | `\.fontSize`, `\.lineHeight`, `\.letterSpacing`, `\.textColor`, `\.tint`; a field, `\.placeholderColor` |
 | a layout | `\.padding`; bordered, `\.stroke`, `\.lineWidth`; a stack, `\.spacing`; an `HStack` or a `Grid`, `\.rowSpacing`; a `Grid`, `\.columnSpacing` |
 
 `\.layoutFrame.width` and every other number of a rectangle is a key too, read

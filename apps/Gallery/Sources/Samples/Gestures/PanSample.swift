@@ -122,7 +122,7 @@ struct PanSample: SampleContent, ExampleContent {
             // What the box does as the hand lets it go.
             Picker(Self.lettings, selection: $letting) { $0 }
                 .accessibilityLabel("Let go")
-                .presentation(.segmented)
+                .kind(.segmented)
 
             Button("Put it back")
                 .horizontalAlignment(.center)

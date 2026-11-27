@@ -1,8 +1,0 @@
-# revision 2.1
-Marker: ✅
-Marker.detailsClicked: ✅
-Marker.kind: ✅
-Marker.location: ✅
-Marker.selected: ✅
-Marker.subtitle: ✅
-Marker.title: ✅

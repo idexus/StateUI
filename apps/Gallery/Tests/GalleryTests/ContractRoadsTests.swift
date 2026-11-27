@@ -262,7 +262,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a view standing among a map's markers",
             closed: #"_ = Map(region: MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: 500)).markers { Text("Castle") }"#,
-            open: #"_ = Map(region: MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: 500)).markers { Marker(at: MapLocation(latitude: 52, longitude: 21)) }"#),
+            open: #"_ = Map(region: MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: 500)).markers { MapMarker(at: MapLocation(latitude: 52, longitude: 21)) }"#),
         Road(
             name: "a tab selection of another type than the tabs",
             closed: """
@@ -361,8 +361,8 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Canvas { Draw.lineWidth(2) }"#),
         Road(
             name: "a variant's member given by a style",
-            closed: #"_ = Style<Picker>().presentation(.segmented)"#,
-            open: #"_ = Style<Picker>(presentation: .segmented)"#),
+            closed: #"_ = Style<Picker>().kind(.segmented)"#,
+            open: #"_ = Style<Picker>(kind: .segmented)"#),
         Road(
             name: "a state handed to a style by setValue(_:on:)",
             closed: #"_ = Style<Slider>().setValue(RangeElementContract.maximum, on: State(wrappedValue: 1.0).projectedValue, as: .animated)"#,
@@ -415,8 +415,8 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Text("Name").verticalTextAlignment(.center)"#),
         Road(
             name: "the letters of a field's words spaced",
-            closed: #"_ = TextField("Name").tracking(1)"#,
-            open: #"_ = Text("Name").tracking(1)"#),
+            closed: #"_ = TextField("Name").letterSpacing(1)"#,
+            open: #"_ = Text("Name").letterSpacing(1)"#),
         Road(
             name: "an accent on a search field",
             closed: #"_ = SearchField("Name").tint(.red)"#,

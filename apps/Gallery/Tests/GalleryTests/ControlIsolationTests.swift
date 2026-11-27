@@ -24,13 +24,13 @@ final class ControlIsolationTests: XCTestCase {
             }
             """,
             """
-            func callback(_ child: ControlChild<MarkerContract>) {
-                _ = child.value(MarkerContract.title)
+            func callback(_ child: ControlChild<MapMarkerContract>) {
+                _ = child.value(MapMarkerContract.title)
             }
             """,
             """
-            func callback(_ child: ControlChild<MarkerContract>) {
-                child.reports.raise(MarkerContract.selected)
+            func callback(_ child: ControlChild<MapMarkerContract>) {
+                child.reports.raise(MapMarkerContract.selected)
             }
             """,
         ]
@@ -43,7 +43,7 @@ final class ControlIsolationTests: XCTestCase {
 
     func testControlMetadataDoesNotReadNativeState() throws {
         XCTAssertNil(try compile("""
-            func same(_ left: ControlChild<MarkerContract>, _ right: ControlChild<MarkerContract>) -> Bool {
+            func same(_ left: ControlChild<MapMarkerContract>, _ right: ControlChild<MapMarkerContract>) -> Bool {
                 Set([left]).contains(right)
             }
             func changed(_ values: ControlValues<TextContract>) -> Bool {

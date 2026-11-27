@@ -47,7 +47,7 @@ struct BottomBarSample: SampleContent, ExampleContent {
             // How the rows show at the bars' edges as they pass under them.
             Picker(Self.edges, selection: $edge) { "\($0)".titled }
                 .accessibilityLabel("Edge")
-                .presentation(.segmented)
+                .kind(.segmented)
 
             Button("Open the conversation")
                 .onClicked { presented = true }

@@ -19,8 +19,8 @@ final class GoogleMapView: AndroidControl {
     private let number: Int64
 
     /// Each marker shown, by the number the view knows it by.
-    private var markers: [Int64: ControlChild<MarkerContract>] = [:]
-    private var numbers: [ControlChild<MarkerContract>: Int64] = [:]
+    private var markers: [Int64: ControlChild<MapMarkerContract>] = [:]
+    private var numbers: [ControlChild<MapMarkerContract>: Int64] = [:]
     private var nextNumber: Int64 = 1
 
     private static let viewClass = Java.findClass("com/stateui/gallery/GoogleMapView")
@@ -84,23 +84,23 @@ final class GoogleMapView: AndroidControl {
 
     /// Shows `children` as the map's markers, a line each - its number, where it stands, its kind, its label and
     /// what is under the label - so the view keeps a marker the same for as long as its child lives.
-    func show(_ children: [ControlChild<MarkerContract>]) {
-        var kept: [ControlChild<MarkerContract>: Int64] = [:]
+    func show(_ children: [ControlChild<MapMarkerContract>]) {
+        var kept: [ControlChild<MapMarkerContract>: Int64] = [:]
         markers = [:]
         let lines = children.compactMap { child -> String? in
-            guard let location = child.value(MarkerContract.location) else { return nil }
+            guard let location = child.value(MapMarkerContract.location) else { return nil }
             let number = numbers[child] ?? nextNumber
             if number == nextNumber { nextNumber += 1 }
             kept[child] = number
             markers[number] = child
-            let kind = switch child.value(MarkerContract.kind) ?? .generic {
+            let kind = switch child.value(MapMarkerContract.kind) ?? .generic {
             case .generic: "generic"
             case .place: "place"
             case .saved: "saved"
             case .searchResult: "searchResult"
             }
             return [String(number), String(location.latitude), String(location.longitude), kind,
-                    Self.line(child.value(MarkerContract.title)), Self.line(child.value(MarkerContract.subtitle))]
+                    Self.line(child.value(MapMarkerContract.title)), Self.line(child.value(MapMarkerContract.subtitle))]
                 .joined(separator: "\t")
         }
         numbers = kept
@@ -114,12 +114,12 @@ final class GoogleMapView: AndroidControl {
 
     /// The view says its user chose the marker of `number`.
     func selected(_ number: Int64) {
-        markers[number]?.reports.raise(MarkerContract.selected)
+        markers[number]?.reports.raise(MapMarkerContract.selected)
     }
 
     /// The view says its user asked for the details of the marker of `number`.
     func detailed(_ number: Int64) {
-        markers[number]?.reports.raise(MarkerContract.detailsClicked)
+        markers[number]?.reports.raise(MapMarkerContract.detailsClicked)
     }
 
     /// `words` on one line of a marker's, no tab or line break in them.
@@ -143,9 +143,10 @@ extension GoogleMapView {
             map.property(MapContract.isScrollEnabled) { control, on in control.allow(scrolls: on ?? true) }
             map.declares(MapContract.locationTapped)
             map.children(
-                MarkerContract.self,
-                properties: MarkerContract.title, MarkerContract.subtitle, MarkerContract.location, MarkerContract.kind,
-                events: MarkerContract.selected, MarkerContract.detailsClicked
+                MapMarkerContract.self,
+                properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.kind,
+                events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)
             }

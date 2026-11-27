@@ -92,15 +92,15 @@ extension Styling where Scope == StyleScope.Whole, Target == Button {
 }
 
 extension Styling where Scope == StyleScope.Whole, Target == Picker {
-    /// A style every picker of `presentation` gets - one saying none is a menu - standing over the one every picker
+    /// A style every picker of `kind` gets - one saying none is a menu - standing over the one every picker
     /// gets: it says only what the presentation changes. A picker asking for a style by its key, or for the
     /// platform's own look, wears none of it.
     ///
     ///     Style<Picker>().textColor(AppColors.text)
-    ///     Style<Picker>(presentation: .segmented).tint(AppColors.accent)
-    public init(presentation: PickerPresentation) {
+    ///     Style<Picker>(kind: .segmented).tint(AppColors.accent)
+    public init(kind: PickerKind) {
         self.init(key: nil)
-        variant = StyleVariant(PickerContract.presentation, presentation, unsaid: .menu)
+        variant = StyleVariant(PickerContract.kind, kind, unsaid: .menu)
     }
 }
 

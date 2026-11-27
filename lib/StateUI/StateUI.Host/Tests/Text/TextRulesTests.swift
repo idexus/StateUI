@@ -69,14 +69,14 @@ final class TextRulesTests: XCTestCase {
         let runtime = HostRuntime.still()
         var span = HostPatch(id: .named("span"), type: .textSpan)
         span.properties[.text] = .string("plain")
-        span.properties[.tracking] = .number(0)
+        span.properties[.letterSpacing] = .number(0)
         span.properties[.textDecorations] = .enumeration(0)
         var said = HostPatch(id: .named("said"), type: .textSpan)
         said.properties[.text] = .string("as the label")
         var spans = HostPatch(id: .named("spans"), type: .textSpans)
         spans.children = .arranged([span, said])
         var label = HostPatch(id: .named("label"), type: .text)
-        label.properties[.tracking] = .number(4)
+        label.properties[.letterSpacing] = .number(4)
         label.properties[.textDecorations] = .enumeration(TextDecorations.underline.rawValue)
         label.children = .arranged([spans])
         runtime.tree.apply(label, complete: true)
@@ -159,7 +159,7 @@ final class TextRulesTests: XCTestCase {
         let runtime = HostRuntime.still()
         var text = HostPatch(id: .named("text"), type: .text)
         text.properties = [
-            .tracking: .number(.nan), .fontSize: .number(.infinity), .lineHeight: .number(-.infinity),
+            .letterSpacing: .number(.nan), .fontSize: .number(.infinity), .lineHeight: .number(-.infinity),
             .opacity: .number(.nan),
         ]
         runtime.tree.apply(text, complete: true)
