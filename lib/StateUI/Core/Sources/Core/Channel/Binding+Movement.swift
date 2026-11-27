@@ -34,7 +34,7 @@ extension Binding where Value: Walked {
             return MotionRun(ended: .notStarted(.conflictingMotion))
         }
 
-        // A destination the state refuses is no journey.
+        // A destination the state refuses is no movement.
         guard storage.admits(target) else { return MotionRun(ended: .notStarted(.invalidDestination)) }
 
         // The channel stands, or the command found none: nothing is written, the way back included.
@@ -81,8 +81,8 @@ extension Binding where Value: Walked {
         // else its own.
         traveling.motion = motion ?? ruled.law
 
-        // The waiter forces the destination only where no lane of it changes - a fresh journey even to where it is
-        // going; otherwise the lanes it changes are the journey, and the others travel on.
+        // The waiter forces the destination only where no lane of it changes - a fresh movement even to where it is
+        // going; otherwise the lanes it changes are the movement, and the others travel on.
         // Design: docs/design/core/channels.md#moving-and-waiting
         let whole = axis.map { HostStorage.bit(of: Value.lanes + $0) } ?? ChannelLanes<Value>.mask(of: .destination)
         let fresh = lanes.destination == target ? whole : 0

@@ -9,7 +9,7 @@ struct StateAxis {
     /// The state the number is of: the owner's storage.
     let state: ObjectIdentifier
 
-    /// The image the host carries that state on as a journey, made as its consumer mounts.
+    /// The walked image the host carries that state on, made as its consumer mounts.
     let consumer: ChannelConsumer
 
     /// The number, from the state's value, and its place among the state's lanes; no place where it is a field
@@ -30,7 +30,7 @@ protocol AxisOwner: AnyObject {
     /// The consumer of the state's channel, whatever number of it is moved.
     var axisConsumer: ChannelConsumer { get }
 
-    /// The image the host shows the state's journey on, while it has a channel there.
+    /// The image the host shows the state on, while it has a channel there.
     var shownChannel: HostStorage? { get }
 
     /// What an engine sampling the number on `lane` follows: one object a lane while the state stands.
@@ -80,7 +80,7 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
     func move(lane: Int, to value: Double, under motion: MotionLaw?) -> MotionRun {
         guard Value.axes.indices.contains(lane) else { return MotionRun(ended: .notStarted(.noReceiver)) }
 
-        // Where the state is going, with that number sent elsewhere: the lanes it changes are the journey.
+        // Where the state is going, with that number sent elsewhere: the lanes it changes are the movement.
         var target = channelLanes?.destination ?? self.value
         target[keyPath: Value.axes[lane]] = value
 

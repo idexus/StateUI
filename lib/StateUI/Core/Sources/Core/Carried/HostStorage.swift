@@ -33,25 +33,25 @@ final class HostStorage: NamedState {
     var waiters: [Int] = []
 
     /// How many times the value was written, equal bytes included - what an engine following the state compares.
-    /// On a journey's image a write is one of its destination: a frame of where it stands moves the sample instead.
+    /// On a walked image a write is one of its destination: a frame of where it stands moves the sample instead.
     /// Design: docs/design/core/cycle.md#what-wakes-an-engine
     var stamp: Int = 0
 
     /// How many host reports laid anything on it.
     var reports: Int = 0
 
-    /// How many times the value's bytes changed - a journey's destination lanes - which a conversion compares.
+    /// How many times the value's bytes changed - a walked image's destination lanes - which a conversion compares.
     /// Design: docs/design/core/channels.md#conversions
     var targetRevision: Int = 0
 
-    /// The lanes whose change is a change of the state's value: a journey's destination, else every lane.
+    /// The lanes whose change is a change of the state's value: a walked image's destination, else every lane.
     var targetMask: UInt64 { walkedWidth == nil ? ~0 : destinationMask }
 
     /// The number the host quotes it back by, once anything has asked.
     var number: Int32?
 
     /// How many consumers the host carries it for - a property of a live element showing it, an engine following
-    /// its journey, a reading of it; nought is a state with no channel, whatever its number.
+    /// its channel, a reading of it; nought is a state with no channel, whatever its number.
     /// Design: docs/design/core/state.md#a-state-nobody-wears
     var consumers = 0
 
@@ -62,7 +62,7 @@ final class HostStorage: NamedState {
     /// How many times what the channel shows began anew: a first consumer after none, another model, a place lost.
     private(set) var generation = 0
 
-    /// How wide the value of a journey's image is, in lanes; nil for an image that is the value itself.
+    /// How wide the value of a walked image is, in lanes; nil for an image that is the value itself.
     var walkedWidth: Int?
 
     /// The host's last report of where the value stands, whole and of one frame; nil with no channel.
@@ -105,7 +105,7 @@ final class HostStorage: NamedState {
     /// What runs after the host wrote this value, handed the lanes it wrote.
     var told: ((UInt64, WriteOrigin) -> Void)?
 
-    /// Whether any build read the journey off this image.
+    /// Whether any build read the channel's lanes off this image.
     /// Design: docs/design/core/channels.md#two-reader-sets
     var readAtBuild = false
 
@@ -121,7 +121,7 @@ final class HostStorage: NamedState {
         }
     }
 
-    /// The lanes of a journey's destination; nought for an image that is the value itself.
+    /// The lanes of a walked image's destination; nought for an image that is the value itself.
     var destinationMask: UInt64 {
         guard let walkedWidth else { return 0 }
 
@@ -158,8 +158,8 @@ final class HostStorage: NamedState {
         return true
     }
 
-    /// Ends the movement of a journey nobody walks on: the value at its destination, still, its waiter answered
-    /// `.detached`. Nothing for an image that is no journey's.
+    /// Ends the movement of a channel nobody is left on: the value at its destination, still, its waiter answered
+    /// `.detached`. Nothing for an image that is not walked.
     /// Design: docs/design/core/channels.md#a-channels-life
     func detachRun() {
         let board = Renderer.shared.board
@@ -208,7 +208,7 @@ final class HostStorage: NamedState {
         Renderer.shared.board.mark(self, lanes: 1)
     }
 
-    /// Whether an engine of the application's animates this journey, which the host
+    /// Whether an engine of the application's animates this state, which the host
     /// only wears.
     var engineAnimates: Bool {
         guard door == .property, let at = StateLaw.within(.property, lanes: published.count / 8) else { return false }

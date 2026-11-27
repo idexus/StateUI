@@ -4,7 +4,7 @@
 /// The complete image of one value the host animates.
 ///
 /// A native host uses this representation instead of knowing how StateUI lays
-/// a journey out in numeric state lanes. Values are arrays because the same
+/// a channel out in numeric state lanes. Values are arrays because the same
 /// channel may carry a number, point, rectangle, insets or color.
 @_spi(Host) public struct HostChannelLanes: Equatable, Sendable {
     /// Where the value stands on the current frame.
@@ -22,10 +22,10 @@
     /// The continuation waiting for arrival, or nil when nobody waits.
     public let completion: Int?
 
-    /// How many explicit stops this journey has received.
+    /// How many explicit stops this channel has received.
     public let stopped: UInt64
 
-    /// A complete host-side image of a journey.
+    /// The complete lanes of a channel, as a host reads them.
     public init(
         value: [Double],
         destination: [Double],
@@ -43,7 +43,7 @@
     }
 }
 
-/// Which parts of a journey the host animates are reported back to StateUI.
+/// Which parts of a channel's lanes a host reports back to StateUI.
 @_spi(Host) public struct HostChannelParts: OptionSet, Equatable, Sendable {
     /// The raw option bits.
     public let rawValue: UInt8
@@ -65,6 +65,6 @@
     /// The per-frame report emitted while a host motion is under way.
     public static let frame: HostChannelParts = [.value, .velocity]
 
-    /// The complete position of a journey when it is aimed, stopped or landed.
+    /// The complete position of a channel when it is aimed, stopped or landed.
     public static let position: HostChannelParts = [.value, .destination, .velocity]
 }

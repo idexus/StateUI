@@ -12,7 +12,7 @@
     /// Whether a key's value is carried IN - the host's to write.
     private let carried: @MainActor (Prop) -> Bool
 
-    /// Where a key's value is headed: the destination of the journey a state carries it on.
+    /// Where a key's value is headed: the destination of the channel a state carries it on.
     private let heading: @MainActor (Prop) -> HostValue?
 
     /// The properties that changed.
@@ -28,7 +28,7 @@
     ///   - carried: whether a key's value is carried in - written by the host
     ///     and only read back by this side. Nothing carried in by default.
     ///   - heading: where a key's value is headed - the destination of the
-    ///     journey a state carries it on, nil where none does.
+    ///     channel a state carries it on, nil where none does.
     public init(
         changed: Set<Prop>,
         reading read: @escaping @MainActor (Prop) -> HostValue?,
@@ -41,7 +41,7 @@
         changes = changed
     }
 
-    /// Where a member's value is headed: the destination of the journey a
+    /// Where a member's value is headed: the destination of the channel a
     /// state carries it on, else its current value - nil where it is not
     /// described, or crossed as another kind.
     ///

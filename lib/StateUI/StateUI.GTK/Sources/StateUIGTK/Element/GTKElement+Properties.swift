@@ -51,7 +51,7 @@ extension GTKElement {
             return
         }
 
-        // What GTK paints only at rest - a class a value - takes where a journey lands, never a rule a frame.
+        // What GTK paints only at rest - a class a value - takes where a movement lands, never a rule a frame.
         // Design: docs/design/platforms/gtk/motion.md#what-moves
         let type = self.type
         let taken = GTKRegistrations.registry.apply(changed, to: view, presenting: element) {

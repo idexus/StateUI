@@ -325,7 +325,7 @@ final class Differ {
             Renderer.shared.disarm(id)
         }
 
-        // Its ties: the states it showed, and those whose journey it followed, have a consumer fewer.
+        // Its ties: the states it showed, and those whose channel it followed, have a consumer fewer.
         for entry in node.driven.values {
             untie(entry.number, from: node.id)
         }

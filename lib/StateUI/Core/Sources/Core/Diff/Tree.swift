@@ -151,7 +151,7 @@ final class RenderedNode {
     /// The properties driven to a state, as the host was told them.
     var driven: [Prop: StateEntry] = [:]
 
-    /// The states whose journey it follows with no property - its engines' and its readings' - as the host was
+    /// The states whose channel it follows with no property - its engines' and its readings' - as the host was
     /// told them, in the states' order.
     /// Design: docs/design/core/channels.md#a-channels-life
     var followed: [StateEntry] = []

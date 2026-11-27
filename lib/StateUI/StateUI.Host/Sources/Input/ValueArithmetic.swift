@@ -46,7 +46,7 @@
     /// The step a stepper shows where its value stands at `value` on its way to `destination`: a step of
     /// `destination`'s own - the destination and every `step` from it within `lower` and `upper` - the nearest to
     /// `value` between it and the destination, so the stepper never shows a value between two steps, one behind
-    /// where the journey set out, or one past where it lands. At rest it shows its value itself.
+    /// where the movement set out, or one past where it lands. At rest it shows its value itself.
     /// Design: docs/design/host/runtime.md#a-value-in-a-range
     public static func stepped(
         _ value: Double, toward destination: Double, step: Double, lower: Double, upper: Double

@@ -89,7 +89,7 @@ extension PropertyContainer {
         laneKind: LaneKind?
     ) -> Modified {
         // The image, never the value: nothing is read at build. A feed is the host's to write, and stands
-        // beside no journey.
+        // beside no walked image.
         guard !(kind == .feed && state.storage.imageIsWalked), let image = state.image else {
             complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
             return modified { _ in }
@@ -112,7 +112,7 @@ extension PropertyContainer {
     }
 
     /// The same for a value the host can animate, by its token: `.property`
-    /// carries it as a journey, any other kind as itself.
+    /// carries it walked, any other kind as itself.
     func setValue<Value: Walked>(
         _ property: Prop,
         on state: Binding<Value>,
@@ -149,7 +149,7 @@ extension PropertyContainer {
     }
 
     /// The same registration over an image already made; `moving` says which
-    /// lanes the value animates in - a journey's, for a carried `Double`.
+    /// lanes the value animates in - a channel's, for a carried `Double`.
     func setValue(
         _ property: Prop,
         onImage image: HostStorage,

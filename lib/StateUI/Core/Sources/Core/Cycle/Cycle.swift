@@ -165,7 +165,7 @@ final class CycleBoard {
     /// Writes a value into the image during a cycle - an engine's write - or into the
     /// pending slot between cycles. `forcing` marks lanes a write means even where the
     /// bytes did not move; `stamping` says the write is one of the state's value - the
-    /// destination, on a journey's image - which moves the stamp, equal bytes included.
+    /// destination, on a walked image - which moves the stamp, equal bytes included.
     /// Design: docs/design/core/cycle.md#where-a-write-lands
     func write(_ bytes: [UInt8], to storage: HostStorage, forcing forced: UInt64 = 0, stamping: Bool = true) {
         if stamping { storage.stamp &+= 1 }
@@ -264,7 +264,7 @@ final class CycleBoard {
             storage.dirty &= ~laid
         }
 
-        // A journey's frame - where it stands, how fast - is no write of the state: its destination moved is one.
+        // A channel's frame - where it stands, how fast - is no write of the state: its destination moved is one.
         // Design: docs/design/core/cycle.md#what-wakes-an-engine
         if storage.walkedWidth == nil || moved & storage.destinationMask != 0 { storage.stamp &+= 1 }
         if moved & storage.targetMask != 0 { storage.targetRevision &+= 1 }

@@ -80,7 +80,7 @@ extension MountedElement {
         }
     }
 
-    /// One value onto the state that carries it - a journey the host carries, else a report - then the event with
+    /// One value onto the state that carries it - a channel the host carries, else a report - then the event with
     /// what it carries; with no handler, a turn renders what the state changed. A value no state took is the
     /// control's own: where it is read by key, the readings are told, since no frame comes to say it, and a turn
     /// works out what a reading wrote - a render, an engine following it.

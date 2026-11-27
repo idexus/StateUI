@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// How a value the host animates lies on the image - one state channel on the
-/// host however many controls wear it. Internal: an author reaches `Journey`.
+/// host however many controls wear it. Internal: an author reaches `MotionChannel`.
 /// Design: docs/design/core/channels.md#the-channel-lanes
 struct ChannelLanes<Value: Walked>: StateValue {
     /// Where the value is; the host writes it every frame it moves.

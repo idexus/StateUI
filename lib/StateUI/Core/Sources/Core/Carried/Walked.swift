@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A value a journey can be made of - a `LaneValue` the host can animate lane by
+/// A value a channel can carry - a `LaneValue` the host can animate lane by
 /// lane, which says nothing more than that it has a half way:
 ///
 ///     extension Temperature: Walked {}
 ///
 /// `$x.motionChannel` exists on a binding to one, `.motionLaw(_:for:)` is declared
 /// for one, and a driven property animates one. Text, whole numbers and truth values
-/// have no half way and are not `Walked`, so asking for their journey does not
+/// have no half way and are not `Walked`, so asking for their channel does not
 /// compile.
 ///
 /// How fast one goes is its `Velocity`: signed amounts a second, one for each

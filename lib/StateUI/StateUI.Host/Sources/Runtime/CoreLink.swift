@@ -102,7 +102,7 @@
         HostBoundary.report(value, through: binding, origin: origin)
     }
 
-    /// Reports where a host-walked journey stands on the frame at `time`, and who moved it.
+    /// Reports where a host-walked channel stands on the frame at `time`, and who moved it.
     @discardableResult
     public func report(
         _ standing: HostChannelLanes,
@@ -114,7 +114,7 @@
         HostBoundary.report(standing, updating: parts, through: binding, at: time, origin: origin)
     }
 
-    /// Answers the caller awaiting a journey's end with how its run ended.
+    /// Answers the caller awaiting a movement's end with how its run ended.
     @discardableResult
     public func complete(_ completion: Int, as outcome: HostMotionOutcome) -> Bool {
         HostBoundary.complete(completion, as: outcome)

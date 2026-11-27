@@ -39,7 +39,7 @@
     /// The properties bound to states, by property.
     public private(set) var driven: [Prop: HostStateBinding] = [:]
 
-    /// The states whose journey this element follows with no property showing them: each a consumer of its channel.
+    /// The states whose channel this element follows with no property showing them: each a consumer of its channel.
     /// Design: docs/design/host/motion.md#state-channels
     public private(set) var followed: [HostStateBinding] = []
 
@@ -577,7 +577,7 @@
             dismissalDeclared(after: before)
         }
         wear(driven)
-        // A journey followed with no property has no view to read it: its channel opens here.
+        // A state followed with no property has no view to read it: its channel opens here.
         if patch.followed != nil {
             for binding in followed {
                 if let carried = tree.core.value(for: binding) { _ = tree.presentedValue(for: binding, from: carried) }
@@ -829,7 +829,7 @@
         orderPresented(after: presented)
     }
 
-    /// Ties this element to the channels of the states its properties wear and of those whose journey it follows.
+    /// Ties this element to the channels of the states its properties wear and of those whose channel it follows.
     private func wear(_ driven: [Prop: HostStateBinding]) {
         let worn = (driven.values.filter { $0.kind == .property } + followed).map(\.state).sorted()
         guard worn != wornStates, let tree else { return }
@@ -1214,7 +1214,7 @@
         return drivenValues[property] ?? tree?.core.value(for: binding)
     }
 
-    /// Where `property` is headed: the destination of the journey its state carries it on; nil where no state does,
+    /// Where `property` is headed: the destination of the channel its state carries it on; nil where no state does,
     /// or a control state's setter covers it - what it settles at is then the setter, as described.
     /// Design: docs/design/views/styles.md#a-state-over-a-binding
     public func destination(_ property: Prop) -> HostValue? {

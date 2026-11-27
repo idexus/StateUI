@@ -24,7 +24,7 @@ import StateUIFoundation
 /// The motion laws, evaluated from the time since an animation began.
 ///
 /// Time is in milliseconds, the unit of `MotionLaw`'s numbers; a speed is per
-/// second, as a journey's is, told in and answered.
+/// second, as a channel's is, told in and answered.
 @_spi(Host) public enum HostMotionLaw {
     /// How near its destination a lane is when it counts as arrived, in the value's
     /// own units. A thousandth of a color channel or of a point is below any

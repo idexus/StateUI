@@ -19,7 +19,7 @@
 ///
 /// A write through it reaches the owner. It is the state itself: the host
 /// carries it, so a control shows it with no view rebuilt, and it has a
-/// journey. A model lent this way may be edited or replaced; to hand over
+/// channel. A model lent this way may be edited or replaced; to hand over
 /// less, hand over the value or the object instead. One property or element
 /// of it - `$profile.name`, `$hops[2]` - is a binding too, to that part
 /// alone: `TextField($profile.name)` edits the name and leaves the rest of
@@ -45,7 +45,7 @@ public struct Binding<Value> {
     private let lending: Lending
 
     /// The borrowed state's storage - how two spellings of one state recognize
-    /// each other, and what the host's image, the journey and an engine hang off.
+    /// each other, and what the host's image, the channel and an engine hang off.
     /// A part's is its source, found by the owner and the road each time.
     /// Design: docs/design/core/state.md#bindings
     var storage: State<Value>.Storage {
@@ -247,7 +247,7 @@ extension Binding {
 extension Binding where Value: StateValue {
     /// The image the host carries the borrowed state on, made the first time anything
     /// asks and kept for good - what every driven modifier and feed takes from
-    /// `$state`. Nothing where the host carries it as a journey.
+    /// `$state`. Nothing where the host carries it walked.
     var image: HostStorage? { storage.carry() }
 }
 

@@ -194,7 +194,7 @@
             stopped: stoppedCount)
     }
 
-    /// Encodes a typed journey as the complete state image a host applies.
+    /// Encodes typed channel lanes as the complete state image a host applies.
     public static func value(of lanes: HostChannelLanes) -> HostStateValue {
         .lanes(
             lanes.value
@@ -246,7 +246,7 @@
     /// Reads the complete image for an outward state attachment.
     ///
     /// Text and plain values arrive in their declared shape. A moving
-    /// property carries its complete journey so a host can retain one motion
+    /// property carries its channel's complete lanes so a host can retain one motion
     /// channel for every state number.
     public static func value(for binding: HostStateBinding) -> HostStateValue? {
         Renderer.shared.hostValue(for: binding)
@@ -279,14 +279,14 @@
     /// Reports the host-owned position of a moving property state.
     ///
     /// A frame normally updates only `value` and `velocity`. Aiming, stopping
-    /// and landing also update `destination`, keeping the journey's three
+    /// and landing also update `destination`, keeping the channel's three
     /// numerical groups coherent without exposing their lane layout.
     ///
     /// - Parameters:
-    ///   - journey: The complete journey after the host-side change.
+    ///   - lanes: The channel's complete lanes after the host-side change.
     ///   - update: The numerical groups the host changed.
     ///   - binding: Any inward-capable property attachment on this state.
-    ///   - time: The frame's time on the display's clock, in milliseconds: the journey is the channel's sample
+    ///   - time: The frame's time on the display's clock, in milliseconds: the lanes are the channel's sample
     ///     of that frame, which every report of one frame names alike.
     ///   - origin: Who moved it: the host's animation, the user taking the value, or the program stopping it.
     /// - Returns: Whether the current attachment accepted the report.
@@ -304,7 +304,7 @@
     /// Answers the waiter of a movement after its host run ends, once.
     ///
     /// - Parameters:
-    ///   - completion: The negative continuation id carried by the journey.
+    ///   - completion: The negative continuation id carried by the channel's lanes.
     ///   - outcome: How the run ended.
     /// - Returns: Whether a continuation still waited under that id.
     @discardableResult

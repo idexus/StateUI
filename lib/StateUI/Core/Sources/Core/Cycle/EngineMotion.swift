@@ -41,7 +41,7 @@ public struct EngineMotion<Value: Walked> {
 
     /// Puts the value where this frame shows it, at the speed it now has. It
     /// writes no destination. The host shows it on this frame, and whoever
-    /// follows the journey reads it as the frame's sample.
+    /// follows the channel reads it as the frame's sample.
     ///
     /// A speed that is not one finite number for each lane of the value is
     /// refused and said, and the frame writes nothing.

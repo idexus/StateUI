@@ -162,7 +162,7 @@
         return true
     }
 
-    /// Takes a journey the host carries at the position the user set; whether it took it.
+    /// Takes a channel the host carries at the position the user set; whether it took it.
     @discardableResult
     public func take(_ value: [Double], through binding: HostStateBinding) -> Bool {
         guard stateChannels.take(value, through: binding) else { return false }

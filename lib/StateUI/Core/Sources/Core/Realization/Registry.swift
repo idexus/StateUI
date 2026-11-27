@@ -265,7 +265,7 @@
     ///     it.
     ///   - carried: whether a key's value is carried in - the host's to write.
     ///   - heading: where a key's value is headed - the destination of the
-    ///     journey a state carries it on, nil where none does.
+    ///     channel a state carries it on, nil where none does.
     /// - Returns: the properties a registration took.
     @discardableResult
     public func apply(

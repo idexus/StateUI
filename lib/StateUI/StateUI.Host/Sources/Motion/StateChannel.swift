@@ -77,7 +77,7 @@ final class StateChannel {
             emit: emit)
     }
 
-    /// The journey as it stands; its waiter the newest run's.
+    /// The channel's lanes as they stand; the waiter the newest run's.
     var presented: HostChannelLanes {
         HostChannelLanes(
             value: value,

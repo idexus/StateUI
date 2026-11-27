@@ -9,7 +9,7 @@
 /// `Rect` four lanes in the order it names its fields, a `String` its bytes.
 ///
 /// A type of the application's own conforms to `LaneValue` - or `Walked`, to
-/// move by a journey - rather than to this protocol alone: text is `String`'s.
+/// move on a channel - rather than to this protocol alone: text is `String`'s.
 /// Design: docs/design/core/state.md#three-protocols-three-capabilities
 public protocol StateValue: Equatable, Sendable {
     /// The value, as the image holds it.

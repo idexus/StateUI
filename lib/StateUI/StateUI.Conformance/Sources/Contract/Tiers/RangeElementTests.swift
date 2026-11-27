@@ -117,7 +117,7 @@
 
                 s.expect(try s.held(RangeElementContract.value, on: slider), 1, within: 1e-9, "the thumb traveled to it")
                 s.turn()
-                s.expect(heard.values, [], "and no frame of its journey was heard as the user's")
+                s.expect(heard.values, [], "and no frame of its movement was heard as the user's")
             },
             ConformanceCase("Slider.aMovementSentThroughItsStatesChannelMovesEveryThumb", proves: [
                 Covered(RangeElementContract.value, on: SliderContract.self), Covered(RangeElementContract.valueChanged, on: SliderContract.self),
@@ -287,7 +287,7 @@
                 try s.perform(.slide(to: 0.75), on: slider)
                 s.settle { level.wrappedValue == 0.75 }
 
-                s.expect(level.wrappedValue, 0.75, within: 1e-9, "the journey took the thumb's value")
+                s.expect(level.wrappedValue, 0.75, within: 1e-9, "the channel took the thumb's value")
                 s.expect(moves.values, [0.75], "and the handler heard it once")
                 s.expect(try s.held(TextElementContract.text, on: s.element("label")), "level 0.75")
                 s.expect(try s.held(RangeElementContract.value, on: slider), 0.75, within: 1e-9,

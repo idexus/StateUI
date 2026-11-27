@@ -6,7 +6,7 @@
 extension Registry {
     /// Applies what changed of `element` to its view through its registration: each member as the element presents
     /// it (`MountedElement.presented`), carried in where a state the host carries holds it - the same on every host.
-    /// A member the host shows only `atRest` is read where its state's journey lands, never on its way.
+    /// A member the host shows only `atRest` is read where its state's movement lands, never on its way.
     /// Design: docs/design/host/runtime.md#a-disabled-branch
     @MainActor
     @discardableResult

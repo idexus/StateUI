@@ -67,7 +67,7 @@ struct EngineDeclaration {
     /// The states whose being written is a reason to run it.
     let follows: [any FollowedState]
 
-    /// The journeys it follows: each state's channel has it for a consumer while its element stands.
+    /// The states it follows by their channels: each state's channel has it for a consumer while its element stands.
     var consumes: [ChannelConsumer] = []
 
     /// The state it animates, where it is declared a state's animator: weighed with what else views declare for
@@ -81,11 +81,11 @@ struct EngineDeclaration {
     let run: @MainActor (EngineCycle) -> EngineAnswer
 }
 
-/// A journey something mounted consumes with no property showing its state: an engine following it, a reading.
+/// A channel something mounted consumes with no property showing its state: an engine following it, a reading.
 /// Design: docs/design/core/channels.md#a-channels-life
 @MainActor
 struct ChannelConsumer {
-    /// The image the host carries the state on as a journey, made as the consumer mounts; nil where the host
+    /// The walked image the host carries the state on, made as the consumer mounts; nil where the host
     /// carries the state as the value itself.
     let image: () -> HostStorage?
 
@@ -308,7 +308,7 @@ extension ModifiableElement {
         return engine(follows, priority: priority, run)
     }
 
-    /// Registers an engine woken by the writes of the states it `follows`, a consumer of the journeys it `consumes`.
+    /// Registers an engine woken by the writes of the states it `follows`, a consumer of the channels it `consumes`.
     func engine(
         _ follows: [any FollowedState], consuming consumes: [ChannelConsumer] = [], priority: Double,
         _ run: @escaping @MainActor (EngineCycle) -> EngineAnswer

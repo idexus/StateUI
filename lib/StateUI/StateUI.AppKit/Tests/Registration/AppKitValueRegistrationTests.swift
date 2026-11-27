@@ -11,7 +11,7 @@ import XCTest
 
 /// The values, realized through the registry: a slider and a stepper made by
 /// their registrations, their range and value reaching the native controls, and
-/// the number their user moves reported by member - onto the journey the host
+/// the number their user moves reported by member - onto the channel the host
 /// carries it in, and to the handler that listens for it.
 @MainActor
 final class AppKitValueRegistrationTests: XCTestCase {
@@ -83,7 +83,7 @@ final class AppKitValueRegistrationTests: XCTestCase {
         XCTAssertEqual(native.doubleValue, 0.8, accuracy: 1e-9)
     }
 
-    /// What the user moves reaches both halves at once: the journey the host
+    /// What the user moves reaches both halves at once: the channel the host
     /// carries the number in takes it where the hand left it, and the handler
     /// listening for the change hears it.
     @MainActor
@@ -102,7 +102,7 @@ final class AppKitValueRegistrationTests: XCTestCase {
         native.doubleValue = 0.625
         native.valueChanged(native)
 
-        XCTAssertEqual(volume.wrappedValue, 0.625, accuracy: 1e-9, "the journey took the user's position")
+        XCTAssertEqual(volume.wrappedValue, 0.625, accuracy: 1e-9, "the channel took the user's position")
         XCTAssertEqual(heard.values, [0.625], "and the handler heard the change once")
     }
 

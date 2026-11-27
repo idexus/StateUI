@@ -77,7 +77,7 @@ final class GTKMotionTests: XCTestCase {
         }
     }
 
-    /// A state carried on a journey to a control's background, room or words' size writes the host's style sheet no
+    /// A state walked to a control's background, room or words' size writes the host's style sheet no
     /// rule a frame: a class on its way would be a rule a frame, the sheet parsed whole each time.
     func testAMovementToAControlsBoxAddsNoRuleAFrame() throws {
         try onUIThread {
@@ -108,7 +108,7 @@ final class GTKMotionTests: XCTestCase {
         }
     }
 
-    /// A state carried on a journey to a bar's color writes the host's style sheet no rule a frame.
+    /// A state walked to a bar's color writes the host's style sheet no rule a frame.
     func testAMovementToABarsColorAddsNoRuleAFrame() throws {
         try onUIThread {
             let clock = TestClock()
@@ -190,7 +190,7 @@ final class GTKMotionTests: XCTestCase {
     }
 
     /// A stepper bound to a state on its way shows its steps on the way, frame by frame with the slider the state
-    /// moves too: only what GTK paints at rest waits for the journey to land.
+    /// moves too: only what GTK paints at rest waits for the movement to land.
     func testAStepperOnAStatesChannelShowsItsStepsOnTheWay() throws {
         try onUIThread {
             let clock = TestClock()

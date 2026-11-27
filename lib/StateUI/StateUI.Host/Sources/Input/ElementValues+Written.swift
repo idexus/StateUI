@@ -35,7 +35,7 @@ extension ElementValues where Realized == StepperContract {
     public var step: Double { ValueArithmetic.step(self[StepperContract.step]) }
 
     /// The value a stepper shows - the tree's where it changed, else `standing` - as one of its steps alone: a step
-    /// of where its value is headed (`ValueArithmetic.stepped`), never what a journey stands at between two.
+    /// of where its value is headed (`ValueArithmetic.stepped`), never what a movement stands at between two.
     /// Design: docs/design/host/runtime.md#a-value-in-a-range
     @MainActor
     public func shownStep(standing: Double) -> Double {

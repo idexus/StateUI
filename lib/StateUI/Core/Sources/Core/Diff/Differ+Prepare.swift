@@ -214,8 +214,8 @@ extension Differ {
         previous?.conversions.forEach(graph.unwear)
         pass.conversions = converting
 
-        // The journeys its engines and readings follow with no property: each a consumer of its state's channel,
-        // carried as a journey from here on, one entry a state.
+        // The channels its engines and readings follow with no property: each a consumer of its state's channel,
+        // carried walked from here on, one entry a state.
         // Design: docs/design/core/channels.md#a-channels-life
         var followedStates: [Int32: (state: HostStorage, entry: StateEntry)] = [:]
         // What the hand moves on the element, as it stands there: a state it moves is consumed too, unless the

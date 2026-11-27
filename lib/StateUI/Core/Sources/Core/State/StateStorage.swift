@@ -18,7 +18,7 @@ extension State {
         @usableFromInline var written = 0
 
         /// How many times the state was written, by this side or the host, equal values
-        /// included - what an engine following it compares. A frame of where a journey
+        /// included - what an engine following it compares. A frame of where a channel
         /// stands is no write: it moves `presentation`.
         /// Design: docs/design/core/cycle.md#what-wakes-an-engine
         @usableFromInline var stamp: Int { written &+ (image?.stamp ?? 0) }
@@ -135,7 +135,7 @@ extension State {
             didSet { image.map(tieToItsModel) }
         }
 
-        /// The value's own image beside a journey's, for what sets the state as it stands; nil with one image.
+        /// The value's own image beside the walked one, for what sets the state as it stands; nil with one image.
         /// Design: docs/design/core/state.md#two-images-side-by-side
         private(set) var standingImage: HostStorage? {
             didSet { standingImage.map(tieToItsModel) }
@@ -149,7 +149,7 @@ extension State {
             image.catchUp = { [weak self] in self?.catchUpWithItsModel() }
         }
 
-        /// What answers the value's own image of a walked state, standing one beside the journey where none does.
+        /// What answers the value's own image of a walked state, standing one beside the walked image where none does.
         var standBeside: (() -> HostStorage)?
 
         /// The value is another model's from here on, on every image the host carries it on.
@@ -163,7 +163,7 @@ extension State {
         @usableFromInline var hostRead: (() -> Value)?
         @usableFromInline var hostWrite: ((Value) -> Void)?
 
-        /// How a journey's value is put somewhere at once, standing still; nil where a
+        /// How a walked state's value is put somewhere at once, standing still; nil where a
         /// write already is that.
         private var hostSnap: ((Value) -> Void)?
 
@@ -185,7 +185,7 @@ extension State {
             (value as? any ThemeWearing)?.wearsTheTheme == true
         }
 
-        /// Whether the image is a journey's rather than the value's own lanes.
+        /// Whether the image is the walked one rather than the value's own lanes.
         /// Design: docs/design/core/state.md#two-images-side-by-side
         private(set) var imageIsWalked = false
 
@@ -205,7 +205,7 @@ extension State {
         var carried: Bool { image != nil }
 
         /// Puts the lanes named - every lane where nil - where they are bound, standing still: installed with the
-        /// journey's image.
+        /// walked image.
         var hostLand: ((_ lanes: [Int]?) -> Void)?
 
         func lawsDisagree(on part: PartIdentity?) {
@@ -457,7 +457,7 @@ extension State {
 }
 
 extension State.Storage where Value: Walked {
-    /// The image the host carries this state on as a journey - a slider's thumb, a
+    /// The walked image the host carries this state on - a slider's thumb, a
     /// driven property, a scroller's offset, and what a sampling engine reads. A read
     /// answers the destination; a write moves the destination and the host animates
     /// the value there; a landing puts both. A value image that stands stays the value's,
@@ -470,7 +470,7 @@ extension State.Storage where Value: Walked {
             // A feed is the host's to write: it stays the state's one image.
             if let image, image.door == .feed { return nil }
 
-            // The value's own image, where one stands, stays the value's: the journey has an image of its own.
+            // The value's own image, where one stands, stays the value's: the channel has an image of its own.
             let beside = image
             let initial = beside.map { Self.lifted(from: $0) } ?? settled()
             let start = ChannelLanes(initial, motion: settled(Array(0..<max(Value.lanes, 1))))
@@ -588,7 +588,7 @@ extension State.Storage where Value: Walked {
                     self?.taken(now.destination, landing: true)
                 }
             }
-            // The value's own image stands beside the journey: handed every destination, and what a control
+            // The value's own image stands beside the walked one: handed every destination, and what a control
             // reports through it lands the state, ending what moved.
             // Design: docs/design/core/state.md#two-images-side-by-side
             let stand: (HostStorage) -> Void = { [weak self] beside in
@@ -624,15 +624,15 @@ extension State.Storage where Value: Walked {
 
         if made == nil {
             complain("`\(origin ?? "a state")` is a feed - the host writes it, what an element's host measures - "
-                + "and was handed to something that walks it, or its journey was read. Declare a second state for "
+                + "and was handed to something that walks it, or its channel was read. Declare a second state for "
                 + "what is walked.")
         }
 
         return made
     }
 
-    /// The journey image, made now if nothing has yet - or nothing, quietly, where the state is a feed. What
-    /// `Journey` reads through.
+    /// The walked image, made now if nothing has yet - or nothing, quietly, where the state is a feed. What
+    /// a binding's `walked` reads through.
     func walkedImage() -> HostStorage? {
         if imageIsWalked { return image }
         if let image, image.door == .feed { return nil }
@@ -640,7 +640,7 @@ extension State.Storage where Value: Walked {
         return carryWalked()
     }
 
-    /// The image the host shows this state's journey on, while it has a channel there; nil where nothing shows
+    /// The image the host shows this state on, while it has a channel there; nil where nothing shows
     /// it. Asking carries nothing.
     var shownChannel: HostStorage? {
         guard imageIsWalked, let image, image.hasChannel else { return nil }
@@ -648,14 +648,14 @@ extension State.Storage where Value: Walked {
         return image
     }
 
-    /// The journey's lanes as they stand, read without recording.
+    /// The channel's lanes as they stand, read without recording.
     var channelLanes: ChannelLanes<Value>? {
         guard imageIsWalked, let image else { return nil }
 
         return Self.channelLanes(on: image)
     }
 
-    /// Writes `parts` of the journey and leaves every other lane as it lies; the board
+    /// Writes `parts` of the channel's lanes and leaves every other lane as it lies; the board
     /// finds which moved, and `forcing` marks lanes a write means even unmoved.
     /// Design: docs/design/core/channels.md#writing-the-parts
     func lay(_ parts: [ChannelPart], of lanes: ChannelLanes<Value>, forcing: UInt64 = 0) {
@@ -674,7 +674,7 @@ extension State.Storage where Value: Walked {
     }
 
     /// Takes the destination a movement sent as the state's value, as a write does - the readers asked, a kept
-    /// state keeping it - its journey laid already, on the movement's own law.
+    /// state keeping it - its lanes laid already, on the movement's own law.
     /// Design: docs/design/core/channels.md#moving-and-waiting
     func moved(to destination: Value) {
         noteDestination(destination)
@@ -708,7 +708,7 @@ extension State.Storage where Value: Walked {
         init(_ destination: Value) { self.destination = destination }
 
         /// What is handed every destination as this side comes to know it: the value's own image beside the
-        /// journey.
+        /// walked one.
         var followed: ((Value) -> Void)?
 
         /// Whether a destination is the one already known, lane for lane.
@@ -717,14 +717,14 @@ extension State.Storage where Value: Walked {
         }
     }
 
-    /// The journey as its lanes stand, or one at nought where they stand for none.
+    /// The channel's lanes as they stand on `image`, or lanes at nought where they stand for none.
     private static func channelLanes(on image: HostStorage) -> ChannelLanes<Value> {
         ChannelLanes<Value>(
             carried: Renderer.shared.board.read(image, lanes: ChannelLanes<Value>.lanes))
             ?? ChannelLanes(nothing)
     }
 
-    /// Writes `parts` of the journey, each in the theme in force, over the lanes as they
+    /// Writes `parts` of the channel's lanes, each in the theme in force, over the lanes as they
     /// lie: a value read back through its type - a color's eight bits a channel - is not
     /// always the lanes it was read from, and a lane rewritten so reads as moved.
     /// Design: docs/design/core/channels.md#writing-the-parts
@@ -784,11 +784,11 @@ extension State.Storage where Value: StateValue {
     }
 
     /// The image the host carries this state on as its own lanes, made once from the
-    /// value as it stands - or nothing, said out loud, where the image is a journey's.
+    /// value as it stands - or nothing, said out loud, where the image is the walked one.
     /// Design: docs/design/core/state.md#carried-state
     func carry() -> HostStorage? {
         let made: HostStorage? = {
-            // A walked state's own image stands beside its journey's.
+            // A walked state's own image stands beside its walked one.
             if let image { return imageIsWalked ? standBeside?() : image }
 
             let initial = settled()

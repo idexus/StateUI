@@ -248,7 +248,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     }
 
     /// A layout whose arithmetic is handed, beside the parameters, where the run's motion set out: the parameters it
-    /// stood at when the hand, a throw or a journey took it away, then each snap the run passes on an axis the hand
+    /// stood at when the hand, a throw or a movement took it away, then each snap the run passes on an axis the hand
     /// moves.
     ///
     ///     MotionLayout(cards, id: \.name, parameters: $turn) { card in Face(card) } placements: { context, turn, segmentStart in

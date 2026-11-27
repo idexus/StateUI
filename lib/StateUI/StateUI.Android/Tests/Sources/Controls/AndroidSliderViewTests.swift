@@ -94,7 +94,7 @@ final class AndroidSliderViewTests: XCTestCase {
         }
     }
 
-    /// A drag reaches both halves: the journey takes the value the hand left, and the handlers hear it.
+    /// A drag reaches both halves: the channel takes the value the hand left, and the handlers hear it.
     func testAUsersDragTakesTheMovementAndIsHeard() throws {
         try onMainActor {
             let level = State(wrappedValue: 0.0)
@@ -115,7 +115,7 @@ final class AndroidSliderViewTests: XCTestCase {
 
             XCTAssertEqual(drags.values, ["started", "completed"])
             XCTAssertGreaterThan(slider.value, 0.6)
-            XCTAssertEqual(level.wrappedValue, slider.value, accuracy: 1e-9, "the journey took the thumb's value")
+            XCTAssertEqual(level.wrappedValue, slider.value, accuracy: 1e-9, "the channel took the thumb's value")
             XCTAssertEqual(moves.values.last ?? -1, slider.value, accuracy: 1e-9, "and the handler heard it")
         }
     }

@@ -63,8 +63,8 @@
     /// forget every attachment.
     public var driven: HostDrivenUpdate?
 
-    /// The states whose journey this element follows with no property showing them - an engine following a
-    /// journey, a reading - sent whole whenever the set changed. Each is a consumer of its state's channel, which
+    /// The states whose channel this element follows with no property showing them - an engine following a
+    /// channel, a reading - sent whole whenever the set changed. Each is a consumer of its state's channel, which
     /// the host carries and reports as for a property.
     ///
     /// Nil means unchanged - none, in a complete message; `.replace([])` lets every one go.
@@ -159,9 +159,9 @@ extension HostChildrenUpdate: RandomAccessCollection {
     }
 }
 
-/// How a sparse patch changes the journeys an element follows with no property.
+/// How a sparse patch changes the channels an element follows with no property.
 @_spi(Host) public enum HostFollowedUpdate: Equatable, Sendable {
-    /// Replaces the complete set, in the states' order; an empty one lets every journey go.
+    /// Replaces the complete set, in the states' order; an empty one lets every channel go.
     case replace([HostStateBinding])
 }
 

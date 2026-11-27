@@ -14,7 +14,7 @@ import XCTest
 /// IT ANSWERS FOR THE MACHINE ITSELF, so no test reads what the machine
 /// happens to be set to. `AppKitRenderer` asks macOS whether it should reduce
 /// motion, and a machine that says yes snaps every described motion to its
-/// destination: a test asserting the first frame of a journey then reads the
+/// destination: a test asserting the first frame of a movement then reads the
 /// last one - measured as `("60.0") is not equal to ("40.0")` on a CI runner,
 /// which is a virtual machine with Reduce Motion on, while the same test
 /// passed on every desktop. A test that wants the other answer says so.
@@ -45,7 +45,7 @@ final class AppKitTestRendererTests: XCTestCase {
     /// that says yes - a CI runner is a virtual machine, and says yes - snaps
     /// every described motion to its destination. A test built on the
     /// initializer therefore passes on a desktop and fails on the runner, on
-    /// the first frame of a journey, with nothing in the failure about the
+    /// the first frame of a movement, with nothing in the failure about the
     /// setting behind it.
     func testEveryTestMakesItsRendererThroughTheSuitesOwn() throws {
         var direct: [String] = []

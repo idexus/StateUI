@@ -11,7 +11,7 @@
     /// How the controls wear the state.
     public let binding: HostStateBinding
 
-    /// Where the state's journey stands.
+    /// Where the state's channel stands.
     public let standing: HostChannelLanes
 
     /// What the core hears of it; nil where it hears nothing.
@@ -265,7 +265,7 @@
         return outputs
     }
 
-    /// Takes journey completions emitted since the previous take.
+    /// Takes the completions emitted since the previous take.
     public func takeCompletions() -> [StateChannelCompletion] {
         defer { completions.removeAll(keepingCapacity: true) }
         return completions

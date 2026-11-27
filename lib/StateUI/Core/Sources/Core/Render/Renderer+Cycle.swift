@@ -41,7 +41,7 @@ extension Renderer {
 
     /// Takes one native control's report into the state's image, for a Swift host.
     /// Text crosses whole and plain values and feeds name every lane; an animated
-    /// property reports through its journey instead.
+    /// property reports through its channel instead.
     func hostReported(
         _ value: HostStateValue,
         through binding: HostStateBinding,
@@ -80,9 +80,9 @@ extension Renderer {
         return true
     }
 
-    /// Takes the parts of a journey a native animation changed; the law, the waiter
+    /// Takes the parts of a channel's lanes a native animation changed; the law, the waiter
     /// and the stop count stay the state's. Reported lanes are never echoed back; a
-    /// journey an engine animates takes no report.
+    /// state an engine animates takes no report.
     /// Design: docs/design/core/cycle.md#what-the-host-reports
     func hostReported(
         _ reported: HostChannelLanes,
@@ -130,7 +130,7 @@ extension Renderer {
         if parts.contains(.destination) { replace(reported.destination, at: width) }
         if parts.contains(.velocity) { replace(reported.velocity, at: width * 2) }
 
-        // The report speaks of the journey the host last read: a lane written since stands.
+        // The report speaks of the lanes the host last read: a lane written since stands.
         let laid = board.told(StateImage.bytes(of: .lanes(lanes)), mask: mask, to: storage, keepsUnread: true)
 
         // The channel's own word of this frame, whole - what a sample is, whatever this side wrote since.
