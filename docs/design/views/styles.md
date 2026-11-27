@@ -122,7 +122,9 @@ covering its tie. The update is boxed: a patch is copied on every level of a tre
 being mounted, and a field of its own would cost each level its bytes
 (`MountStackTests`). The host layer shows each covered property as
 described (`MountedElement.plainValue`), the one road every host reads a value
-by, so neither a description nor a channel's frame overwrites it. As the
+by, so neither a description nor a channel's frame overwrites it; where a host
+paints a value at rest, the binding's destination (`destination`) gives way to
+the setter too. As the
 state leaves, the control joins the channel's sample where it stands, as a
 receiver attaching mid-movement does; nothing blends from the setter onto a
 moving channel. A value merely stated beside a binding covers nothing

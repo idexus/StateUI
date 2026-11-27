@@ -1209,9 +1209,12 @@
         return drivenValues[property] ?? tree?.core.value(for: binding)
     }
 
-    /// Where `property` is headed: the destination of the journey its state carries it on; nil where no state does.
+    /// Where `property` is headed: the destination of the journey its state carries it on; nil where no state does,
+    /// or a control state's setter covers it - what it settles at is then the setter, as described.
+    /// Design: docs/design/views/styles.md#a-state-over-a-binding
     public func destination(_ property: Prop) -> HostValue? {
         guard let binding = driven[property], binding.mode != .in, binding.kind == .property,
+              !covered.contains(property),
               let carried = carriedValue(property),
               let journey = HostBoundary.journey(from: tree?.presentedValue(for: binding, from: carried) ?? carried)
         else { return nil }

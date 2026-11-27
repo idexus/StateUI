@@ -69,6 +69,19 @@ final class CoveredPropertyCycleTests: XCTestCase {
         XCTAssertEqual(button.number(.scale), 0.7, "let go, the button joins the channel where it stands")
     }
 
+    /// WHAT A COVERED PROPERTY SETTLES AT IS THE STATE'S SETTER: no road a host paints at rest by reads the binding's
+    /// destination beneath it.
+    func testACoveredPropertySettlesAtTheStatesSetter() throws {
+        let model = Model()
+        let (runtime, button, _) = try mounted(model)
+        _ = try XCTUnwrap(model.$scale.motionChannel).move(to: 0.7)
+        runtime.pump.turn()
+        press(true, button, in: runtime)
+
+        XCTAssertNil(button.destination(.scale), "the binding's destination is under the setter")
+        XCTAssertEqual(button.resolvedValue(.scale)?.number, 0.94)
+    }
+
     /// A STOP WHILE THE BUTTON IS PRESSED TAKES THE CHANNEL'S VALUE, not the button's.
     func testAStopWhileCoveredTakesTheChannelsValue() throws {
         let model = Model()
