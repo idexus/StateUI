@@ -66,7 +66,7 @@ lib/StateUI/Core/Sources/
     Elements/    one contract per node type, in its view's topic folder
     Tiers/ Mixins/                  members several elements share
   Core/          the machinery
-    State/ Carried/ Journey/        @State and posting, carried values, journeys, laws
+    State/ Carried/ Channel/        @State and posting, carried values, channels, laws
     Cycle/ Render/ Diff/            the board, the renderer, the differ
     Acts/ Runs/ Scenes/             acts and aims, a handler's runs, the open scenes
     Contract/ Realization/          what a contract is, what a host realizes
@@ -84,7 +84,7 @@ leaves through one boundary:
   Core/State ---------------------+     a write asks for a render or a cycle
         | read in a body          | handed on as $x
         v                         v
-  Core/Render -> Core/Diff        Core/Carried, Core/Journey -> Core/Cycle
+  Core/Render -> Core/Diff        Core/Carried, Core/Channel -> Core/Cycle
   reactive path 1: HostRender     reactive path 2: HostCycle
         |                         |
         +------------+------------+
@@ -284,7 +284,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 
 - **`StateValue`**, **`LaneValue`**, **`Walked`** and **`StateChoice`** say
   how a value rides a state and lies on its image, what a host reads its lanes
-  as, which values a journey is made of lane by lane, and how a closed
+  as, which values a channel carries lane by lane, and how a closed
   vocabulary rides as its member's number.
   *Application* conforms its own values.
   ([Carried state](../design/core/state.md#carried-state),
@@ -308,9 +308,9 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   while something shows it: `move(to:_:)` and `stop()`. **`MotionSample`** is
   where the host shows the value on one frame - its place, the destination it
   is taken to, its speed and the frame's time - as `engine(sampling:)` is
-  handed it, with `reach(_:)`. Inside the core the channel's lanes are a
-  state's journey (`ChannelLanes`), which nothing public reaches.
-  *Application.* ([The journey lanes](../design/core/channels.md#the-channel-lanes),
+  handed it, with `reach(_:)`. Inside the core the channel's lanes are
+  `ChannelLanes` on the state's walked image, which nothing public reaches.
+  *Application.* ([The channel lanes](../design/core/channels.md#the-channel-lanes),
   [the sample](../design/core/channels.md#the-sample);
   [a state and its channel](../concepts/motion-and-channels.md#a-state-and-its-channel))
 - **`MotionRun`** is what `move(to:)` answers, and **`MotionResult`** the one
@@ -332,7 +332,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   [readings](../design/core/channels.md#readings))
 - **`HostMotionLaw`** and **`HostMotionSample`** evaluate the two timing laws
   from the time since an animation began; the host layer's animator alone
-  samples one. *Host.* `ChannelLanes` and `StateLaw`, how a journey and its
+  samples one. *Host.* `ChannelLanes` and `StateLaw`, how a channel and its
   law lie on the image, are internal.
   ([Motion laws](../design/core/channels.md#motion-laws),
   [the law on the image](../design/core/channels.md#the-law-on-the-image))
@@ -584,12 +584,12 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
   answers a `HostCycle` of `HostStateChange`s in ascending state numbers;
   `cyclesPending` says whether anything waits for one.
   ([State cycles](host-contract.md#state-cycles))
-- **Carried states and journeys.** `value(for:)` reads the image a
+- **Carried states and channels.** `value(for:)` reads the image a
   `HostStateBinding` carries out; `report(_:through:origin:)` and
   `report(_:updating:through:at:origin:)` bring a value or a channel's sample
   back, saying who wrote; `complete(_:as:)` answers an awaited movement with
   its `HostMotionOutcome`; `gestureValue(state:)`
-  and `moveGestureValue(_:state:)` follow a pan. The codecs `journey(from:)`
+  and `moveGestureValue(_:state:)` follow a pan. The codecs `channelLanes(from:)`
   and `value(of:)` turn an image into a `HostChannelLanes` and back, so no host
   knows a lane.
   ([What the host reports](../design/core/cycle.md#what-the-host-reports))
@@ -652,7 +652,7 @@ never against a stored copy
 | Folder | What it proves |
 | --- | --- |
 | `Rendering/` | builders and paths, builds and carried views, the diff, an element's release, determinism, the patch's shape, the typed render, drawings and SVG paths, the inspector, complaints (`ComplaintsTests`), who a view is (`IdentityTests`) |
-| `State/` | `@State`, readers and invalidation, what a state costs (`StateCostTests`), carried state and its cost, a material on it (`MaterialChannelTests`), carried views (`CarriedViewTests`), numbers no type holds (`NumberDecodingTests`), conversions, journeys and motion, the cycle and engines, the ticker, kept and model state, the environment, `.onChanged` and lifetime handlers, placed runs, driven patches |
+| `State/` | `@State`, readers and invalidation, what a state costs (`StateCostTests`), carried state and its cost, a material on it (`MaterialChannelTests`), carried views (`CarriedViewTests`), numbers no type holds (`NumberDecodingTests`), conversions, channels and motion, the cycle and engines, the ticker, kept and model state, the environment, `.onChanged` and lifetime handlers, placed runs, driven patches |
 | `Contracts/` | the contracts and the library's list, closed vocabularies, payloads, the whole contract against every name the library uses, the registry, declarations, realizations, the register and its verdicts, and the rendered dictionary (`ControlDictionaryTests`) |
 | `Pages/` | scenes, windows, pages and their bars, the navigation stack, tabs, the split view, sheets, the environment a host writes, a window's value as text (`ValueTextTests`) |
 | `Acts/` | act calls and their shape, aims, host events |

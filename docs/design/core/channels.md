@@ -1,7 +1,7 @@
 # Channels
 
 A state is discrete: reading `fade` answers the destination at once, and
-writing it sends the value there. Its journey is how a host shows the value
+writing it sends the value there. Its channel is how a host shows the value
 between two destinations - inside the core, the channel's lanes
 (`ChannelLanes`); an application reaches it through the binding's channel,
 `$fade.motionChannel`, which owns nothing and starts nothing. A value that can have one conforms to `Walked`: a number,
@@ -17,7 +17,7 @@ what the host layer reported.
 ## The channel lanes
 
 A value the host animates lies on its image as `ChannelLanes`, the shape a
-host's animation is fed from, read through `HostBoundary.journey(from:)`:
+host's animation is fed from, read through `HostBoundary.channelLanes(from:)`:
 
 ```text
   value        w lanes   where it stands, as the host last said
@@ -92,7 +92,7 @@ for another in the same walk never closes the channel. As a channel closes the
 image is laid at its destination, still, so the next channel starts there and
 replays nothing it did not see.
 
-An element's driven properties tie it to their states; the journeys its
+An element's driven properties tie it to their states; the channels its
 engines and readings follow with no property are told to the host apart, in
 `HostPatch.followed`, so the host carries a channel for a state nothing draws.
 
@@ -128,7 +128,7 @@ handle of the model before would write the model that stands. A command a live h
 the state's own movement: the state's refusal, a conversion's way back and the
 law declared for the binding hold as for any movement.
 
-A channel's command is the one road to a movement (`Journey.send`, internal).
+A channel's command is the one road to a movement (`Binding.send`, internal).
 On a state an engine of the application animates, `.none` through the channel
 is no motion of the command's own but a place to be put at: the state lands there
 once, the movements handed to the engine end `.superseded`, the engine is not
@@ -519,7 +519,7 @@ until the state is written again, as after a `.none` move
 Each write lays the lanes of its own parts and leaves every other lane as it
 lies, bit for bit. A value read back through its type is not always the lanes
 it came from - a color is eight bits a channel, and the host reports the
-frames between them - so a stop or a move laying the whole journey again would
+frames between them - so a stop or a move laying every lane again would
 say the value and its speed moved, and the host would start over from them
 (`WalkedStateTests.testAChannelWriteLaysOnlyItsPart`).
 
@@ -594,7 +594,7 @@ half-made frame.
 
 ## What a run reads
 
-A motion layout's run reads two things of the journey its parameters travel
+A motion layout's run reads two things of the channel its parameters travel
 on (`WalkedBinding.swift`, which nothing outside the library reaches): where
 the host's channel shows them (`walked`) - the lanes' own value, under the
 hand where a hand holds them - and where they are going (`going`), the
@@ -723,8 +723,8 @@ it opens no channel for a source. It never reads where a source stands on a
 frame, a source's speed or a source's motion.
 
 What it does not promise is `result.value(t) == f(source.value(t))`. A value
-that must follow the presentation frame by frame is an engine following the
-journeys, or a layout's own arithmetic.
+that must follow the presentation frame by frame is an engine sampling the
+channels, or a layout's own arithmetic.
 
 ```text
   derived state   known to the first source's storage under a key spelled

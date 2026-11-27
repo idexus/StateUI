@@ -44,7 +44,7 @@ A distance is finite and may be negative. A padding or margin component
 that is not a number or is infinite contributes zero (`GeometryArithmetic`).
 The mounted element applies this rule when a host reads a described value
 or one carried by a plain channel, so typed registrations and layout
-arithmetic see the same sides. A journey's complete image is already
+arithmetic see the same sides. A channel's complete lanes are already
 validated by the core: a nonfinite image is refused, leaving the described
 fallback and no destination. The state itself keeps its authored value.
 Finite values have no toolkit's pixel limit in this layer.

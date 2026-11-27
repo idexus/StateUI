@@ -35,7 +35,7 @@ public signature names it.
 A binding made from a box lends the box's state as the box holds it, not the
 storage it held when the binding was made: one made in a view's initializer,
 before the box adopted its predecessor's storage, lends the adopted state - its
-tie to the host on its number, its journey, a control's report. What is made
+tie to the host on its number, its channel, a control's report. What is made
 from it reaches the state the same way: a part reads and writes the adopted
 whole, keeping the elements it does not write, and a conversion - of one source
 or several - holds the storage each source's binding was made from and asks it,
@@ -123,7 +123,7 @@ A `Binding` holds two closures - read and write - and what it lends
 conversion's result), or one part of another state (`LentPart`). `$counter`
 builds a new binding every time it is written, so two spellings of one state
 are two values; the storage is how they recognize each other (`storage`). A
-view's inputs compare by it (`lends`), the host's image, the journey and an
+view's inputs compare by it (`lends`), the host's image, the channel and an
 engine's following all hang off it, and a post through it waits with the
 state's.
 
@@ -186,7 +186,7 @@ which is worked out, not kept.
 
 ## A part's source
 
-A control, a driven modifier, a conversion, an engine, a journey and a body
+A control, a driven modifier, a conversion, an engine, a channel and a body
 that reads while a build records all need more of a part than its value: an
 image, a stamp, readers. That is the part's source - a `State<Part>.Storage`
 like any state's, so everything that takes `binding.storage` takes a part
@@ -236,7 +236,7 @@ part's write even where equal, so an engine following it wakes;
 parts that changed.
 
 Every value the source takes by another road than the binding's write - a
-control's report, a journey's move, a conversion's way back - reaches the
+control's report, a channel's move, a conversion's way back - reaches the
 owner through the source's own `refuses` and `keep`: the owner's validator is
 asked about the whole record with the part replaced, the record is written
 once, and the source then stands at what the owner holds of it - a setter
@@ -256,7 +256,7 @@ moves the layout on the whole, frame for frame, and a write of another field
 takes its own lane and leaves this one where it is.
 
 ```text
-  $table                 the owner's storage, carried as a journey of lanes
+  $table                 the owner's storage, walked lane by lane
   $table.zoom            LentPart: the road \.zoom from the owner
       Binding<Double>.axis
           the road is properties alone from the state itself  (PartIdentity.properties)
@@ -382,9 +382,9 @@ moves sixty times a second costs a render only where a body prints it.
 ## Two images side by side
 
 An image has one shape: the value's own lanes (a feed, a text, a plain value)
-or a journey's (`ChannelLanes`: a driven property, a slider, a scroller). A
+or a channel's (`ChannelLanes`: a driven property, a slider, a scroller). A
 state the host walks and also sets as it stands - a width a bar travels to
-and a slider's maximum - has both, each with its number: the journey's image,
+and a slider's maximum - has both, each with its number: the walked image,
 which a presentation receiver is tied to, and the value's own beside it
 (`standingImage`), which a discrete receiver is tied to.
 
@@ -396,18 +396,18 @@ going at once, while the bar is on its way. What a control reports through it
 lands the state: where it is, where it is going, standing still.
 
 Either order of mounting gives the same pair. A value image that stood first
-stays the value's, numbered or not, and the journey has an image of its own;
-a value image asked for after the journey is made then. Nothing is reshaped.
+stays the value's, numbered or not, and the channel has an image of its own;
+a value image asked for after the walked one is made then. Nothing is reshaped.
 Each image counts its own consumers, so a channel stands while a presentation
 receiver does - the slider's maximum alone opens none - and a write with
 nothing to walk it lands. A model exchanged renews both.
 
 A feed is the exception. The host writes it - what an element's own host
-measures - so it stands beside no journey, and a state handed to both is
+measures - so it stands beside no walked image, and a state handed to both is
 refused with a complaint: declare a second state for what is walked.
 
 The trap is one image read as two shapes: a discrete receiver handed a
-journey's lanes shows where the value has got to, not where it is going
+channel's lanes shows where the value has got to, not where it is going
 (`StandingImageTests`, `DiscreteReceiverCycleTests`).
 
 ## What a host reads lanes as
@@ -448,10 +448,11 @@ switch reporting where it already stood, an animation landing on the
 destination this side sent - asks for nothing. The storage keeps the bytes or
 the destination it last knew and compares against them.
 
-On a journey image the host's writes are told apart by lane. A moved
+On a walked image the host's writes are told apart by lane. A moved
 destination is the state's own value moving (a drag, a press): every reader is
-asked. A frame of an animation moves only the value and velocity lanes: only
-the journey's readers are asked (channels.md).
+asked. A frame of an animation moves only the value and velocity lanes: no
+body is asked - an engine sampling the state runs and a reading is told
+(channels.md).
 
 ## A state nobody wears
 
@@ -495,7 +496,7 @@ the other half. A material, a color pair and the accent are each a value
 wearing the theme (`ThemeWearing`): the storage keeps it whole and the
 element handing it on reads the theme, as for a color pair above. A material
 is shown as it stands, never walked: `.background($material)` is a plain
-channel, while `.background($color)` stays a journey the host animates.
+channel, while `.background($color)` stays a channel the host animates.
 Lanes that are no material - a kind, a count or a choice that is no whole
 number, or none a material has, or more than the lanes hold - read as nil, so
 a host shows nothing of them rather than trapping.
@@ -556,14 +557,14 @@ the application had assigned it.
 A state may refuse a value before it lands - the storage's `refuses`, asked
 through one door, `Storage.admits`, on every road a value comes in by: a
 write and a post (`admitsWrite`, once the run's admission is answered), a
-movement (`Journey.send`, which starts no journey), a landing
+movement (`Binding.send`, which starts no channel), a landing
 (`Binding.land`), the host's report, and a conversion's way back - a report
 two sources share lands on both or on neither, and the derived state goes
 back to what they hold (channels.md#conversions). A setter cannot throw, so the
 refusal is said once, and the state, its keep and its readers stand as they
 were. The host's report is on the board before the storage hears it, so a
 reported value the state refuses is put back - the bytes it last knew, a
-journey's known destination landed still - which the host hears at the next
+channel's known destination landed still - which the host hears at the next
 cycle as any write: its control returns to the value that stands. A window's
 value refuses one another window of its kind is open for (scenes.md).
 

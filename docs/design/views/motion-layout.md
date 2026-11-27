@@ -296,7 +296,7 @@ spring's two numbers and nothing else.
 
 The run is at rest where no hand holds a number of its parameters or a view
 of its own, the parameters' channel shows them at their destination and no
-body is on its way - whatever moved it: the program's journey, the hand's
+body is on its way - whatever moved it: the program's movement, the hand's
 throw, a change, a view let go. The host layer sees all of it, so it is the
 one that says so ([at rest](../host/layout.md#at-rest)): coming to rest
 after it moved, the element tells the layout once
@@ -305,7 +305,7 @@ after the frame that shows it. The layout hears it only where an
 `.onSettled` is written, and tells each, its runs owned by the layout and
 orphaned as it leaves (`Run.rested`). Laid out at rest, it tells nothing.
 One event of rest stands for every way the run moves: there is no rest of
-the parameters apart from the bodies' (the journey's own `MotionRun` waits
+the parameters apart from the bodies' (the movement's own `MotionRun` waits
 for the parameters alone).
 
 ## The parameters
@@ -332,7 +332,7 @@ nothing; a change of room moves no parameters.
 
 Beside the parameters, the arithmetic may be handed where the run's motion set
 out (`placements: { context, parameters, segmentStart in }`): the parameters the run stood at
-when the hand took it, a throw or a journey of the parameters carried it away. A
+when the hand took it, a throw or a movement of the parameters carried it away. A
 pose drawn from the parameters alone cannot tell which card set out - parameters at
 1.3 are the first card going on or the second coming back - and the parameters'
 side of `from` is the way the run goes.
@@ -391,7 +391,7 @@ which the initializer fixes.
   LayoutAxes         what a layout is placed by: `axes`, `init()` - the struct's constraint
   LayoutParameters   axes a state carries: `LayoutAxes` and `Walked`; an application's type
   NoParameters       no axis, and no `Walked`: no state carries one, so a binding of it has
-                     no journey and no channel by its type
+                     no walked image and no channel by its type
 ```
 
 With no parameters lent the layout holds no binding, and everything that

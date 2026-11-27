@@ -96,7 +96,7 @@ its UI thread, for an application's own posts; the library's work for the UI
 thread goes to `MainActor`, and a timer is `Task.sleep` or `Ticker`. Memory allocated in Swift is freed in Swift - never
 `strdup` and `free` - because several C runtimes can share a Windows process.
 
-StateUI's core owns identity, diffing, state, journeys, and motion
+StateUI's core owns identity, diffing, state, channels, and motion
 descriptions. Hosts own native objects, platform callbacks, and display-frame
 property motion. Keep renderers thin and derive richer behavior from StateUI
 primitives where that produces one honest cross-platform contract.

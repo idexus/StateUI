@@ -18,7 +18,7 @@ The core's sources stand in one folder per topic, one element to a file, and
 | [identity-and-diffing.md](identity-and-diffing.md) | keys, state surviving a rebuild, carrying a view, the clean walk, what a patch carries |
 | [state.md](state.md) | storage and box, bindings and their parts, posting, model state, carried state, kept and scene-kept state, the environment |
 | [layout-program.md](layout-program.md) | a layout's program in the patch, its slot, the room the host says and what works the arithmetic out again |
-| [channels.md](channels.md) | the journey lanes, the law on the image, moving and waiting, readings, conversions, motion laws |
+| [channels.md](channels.md) | the channel lanes, the law on the image, moving and waiting, readings, conversions, motion laws |
 | [cycle.md](cycle.md) | the board, where a write lands, host reports, engines, state numbers, the ticker |
 | [acts.md](acts.md) | acts, completion ids, aims, focus, dialogs, host events |
 | [runs.md](runs.md) | the runs of a handler, `GatePolicy` and `Gate`, work started from code (`Task(gate:)`), a superseded run, the library's own tasks, a write built on a value gone, what a walk runs |
@@ -135,8 +135,8 @@ relay beneath the Swift host and never calls the core.
      v                                    HostCycle.changes
   the host writes each moved value onto every control bound to that state
      |
-     |  a state some body read asks for a render; a journey's frame asks only
-     |  the bodies that read the journey
+     |  a state some body read asks for a render; a channel's frame asks no
+     |  body - an engine sampling it runs, a reading is told
      v
   the frame clock stays held while an engine answers .again or anything waits
 ```
@@ -177,7 +177,7 @@ and stand in the folder of the topic they serve, usually the type's own.
                     an @Observable model
   Core/Carried      what a carried value is: StateValue and its image,    state, cycle
                     the attachments, HostStorage's three copies
-  Core/Journey      Journey and its lanes, the law on the image, the      journeys
+  Core/Channel      the channel's lanes, the law on the image, the        channels
                     three motion laws, readings, conversions, .multi
   Core/Cycle        the board, engines, the ticker                        cycle
   Core/Render       the renderer, with its cycle, act queue and dispatch; render, acts,

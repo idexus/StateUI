@@ -675,7 +675,7 @@ of the view's values it is - the property's group, plus a color's.
 `.inherited` on a driven state is the application's motion: the differ leaves
 it on the state's storage, which applies it at every crossing. No element
 showing the state answers it - a channel is every receiver's
-([which motion](channels.md#which-motion)). The journeys an element follows
+([which motion](channels.md#which-motion)). The channels an element follows
 with no property - its engines', its readings' - are tied the same way and
 told to the host apart (`HostPatch.followed`).
 

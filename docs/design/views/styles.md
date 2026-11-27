@@ -119,7 +119,7 @@ it: every other receiver follows the channel, an engine sampling `$s` reads
 it, a movement under way is neither cut nor detached, and `stop()` takes the
 channel's value into the model. The core names the covered properties with
 the ties (`HostDrivenUpdate`: `.replace` with the ties, `.cover` where they
-stand) - the setters laid over properties a binding carries as a journey,
+stand) - the setters laid over properties a binding carries walked,
 Normal's where no other state with values holds: what is laid and what is covered come
 from one list (`ControlStateRules.laid`), so a setter never shows without
 covering its tie. The update is boxed: a patch is copied on every level of a tree

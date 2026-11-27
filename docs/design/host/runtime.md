@@ -46,7 +46,7 @@ and its host.
 ## The parts
 
 Every element serves one part of the core's model: one `@State`, two reactive
-paths, the journey's animations and the frame they run on.
+paths, the channel's animations and the frame they run on.
 
 | Part | What it is | Elements | Home |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ paths, the journey's animations and the frame they run on.
 | C | reactive path 2: a value reaches a native control with no rebuild, and the user's change comes back | `ProgramWrite` | host layer |
 | | | a user's change carried onto its state and its event (`MountedElement.reportUserChange`), a scroller's move (`reportScrolled`) | host layer |
 | | | the native callback that hears the user | toolkit half |
-| J | a journey's animations, run by the host | `Animator`, `Animation`, `AnimationTarget`; the laws are `HostMotionLaw` in the core | host layer |
+| A | a channel's animations, run by the host | `Animator`, `Animation`, `AnimationTarget`; the laws are `HostMotionLaw` in the core | host layer |
 | E | the frame engines and animations run on | `DisplayCycle`; the `FrameClock` protocol | host layer |
 | | | the frame signal: the toolkit's display link | toolkit half |
 | P | presenting what D describes, reporting the user into C | the layout arithmetic: `StackArithmetic`, `GridArithmetic`, `ZStackArithmetic`, `SingleChildArithmetic`, `ScrollArithmetic`, `MeasurementCache` | host layer |
@@ -417,8 +417,8 @@ phase sees each one.
 
 The carrying is the host layer's, the same on every host
 (`MountedElement.reportUserChange`): what the program writes reports
-nothing; a value becomes the state's - a journey a carried property's channel
-takes, else a report - and then its event runs, or a turn renders what the
+nothing; a value becomes the state's - a take of a carried property's channel,
+else a report - and then its event runs, or a turn renders what the
 state changed where no handler listens, in one user's transaction. A host's
 native callback hands the value on.
 
@@ -473,7 +473,7 @@ core's link, the patch's intake, the animator, the state channels and the two
 motions, the display cycle on the host's frame clock, the mounted tree and the
 pump - the clock's frames run the cycle, a layout motion or an animation
 starting holds the clock. It is also every road a user's change takes in: a
-dispatch, a user's transaction, a report through a bound state, a journey
+dispatch, a user's transaction, a report through a bound state, a channel
 taken, a gesture's value. A host gives it its frame clock and how an element's
 native half is made, and presents a turn's and a frame's end.
 
@@ -1411,12 +1411,12 @@ outside it, or one traveling to the value written with the range - and a
 range widened over that value shows it rather than the end it stood at.
 
 A stepper shows its steps alone (`ElementValues.shownStep`,
-`ValueArithmetic.stepped`). Its presentation is discrete; the journey a state
+`ValueArithmetic.stepped`). Its presentation is discrete; the channel a state
 carries its value on is not. So it shows a step of where its value is headed
 - the destination and every step from it within the range - the nearest to
-where the journey stands, between there and the destination: never a value
-between two steps, one behind where the journey set out, or one past where it
-lands; at rest, its value itself. The destination comes with the journey
+where the channel stands, between there and the destination: never a value
+between two steps, one behind where the movement set out, or one past where it
+lands; at rest, its value itself. The destination comes with the channel
 (`ElementValues.destination`).
 
 ## A day and a time
@@ -1452,7 +1452,7 @@ host's log also hears every complaint the application routes nowhere
 A runtime calls the running core through `CoreLink` alone: a render, a cycle,
 an event, an act call and its answer, a user's report, the application's and
 the scene's reports, the kept values and the way a turn is posted. The line is the
-typed `HostBoundary` SPI. The lane codecs - a journey read from its
+typed `HostBoundary` SPI. The lane codecs - a channel's lanes read from its
 image and written back, a placement run - are arithmetic on values the runtime
 already holds, and stay the SPI's.
 

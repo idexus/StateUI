@@ -15,11 +15,11 @@ and parse it whole each time: every widget's background, room and accent
 but a layout's (`GTKTransitionSurface.classPainted`), a button's box, the
 words of a field, a picker and a date, the bars' colors; and a window's
 place and size, which the desktop keeps. Those arrive at once - a state
-carried on a journey to one of them as well: its registration reads it where
-the journey lands (`Registry.apply(_:to:presenting:atRest:)`,
+walked to one of them as well: its registration reads it where
+the movement lands (`Registry.apply(_:to:presenting:atRest:)`,
 `GTKTransitionSurface.paintsOnlyAtRest`), and the bars their resting colors
 (`restingBarColors`). Only those: a member the surface does not move as a
-property of its own - a stepper's value - still follows a state's journey
+property of its own - a stepper's value - still follows a state's channel
 frame by frame, as every control bound to that state does. A layout and
 a page arrangement draw their own box in their snapshot
 (`GTKTransitionSurface.drawsItsOwnBox`), which moves frame by frame.
@@ -55,7 +55,7 @@ handed over as the whole matrix.
 A user who turns the desktop's animations off - GTK's `gtk-enable-animations`
 false, which GNOME's Reduce Animation sets - asks for less motion, and StateUI
 hears it so: every animation arrives at its destination at once, and a
-journey's waiter hears it arrive.
+movement's waiter hears it arrive.
 
 ## Joining and leaving
 

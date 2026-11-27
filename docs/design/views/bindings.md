@@ -13,7 +13,7 @@ What the host does with a carried state follows from the value and the
 member it is for:
 
 ```text
-  journey   a number, a color, a thickness,     the host animates the property there under the
+  animated  a number, a color, a thickness,     the host animates the property there under the
             an inset, a point, for a member      law declared for the binding; $x.motionChannel
             that travels                         commands it, and .motionLaw(.none, for: $x) lands
                                                  it at once. Reading the state answers where the
@@ -32,10 +32,10 @@ Each twin is one line over `twin(_:by:)` - or `twin(_:carrying:)`, where the
 state carries another type than its member's, a radius into its corners - or
 over `words(_:by:mode:)` for text, and stands beside its value form, in the
 file of the tier or the control it belongs to. `twin` reads the member's
-`travels` fact: a value the host can walk, for a member that travels, is a
-journey, anything else is plain - the contract decides, once, and
+`travels` fact: a value the host can walk, for a member that travels, is
+animated, anything else is plain - the contract decides, once, and
 `testEveryTwinIsDecidedByItsContract` refuses a twin written straight over
-`journey` or `plain`. A control's own value carried both ways (`mode: .inOut`)
+`animated` or `plain`. A control's own value carried both ways (`mode: .inOut`)
 and a scroller's offset stand apart. A picker's `isOpen($x)` goes both ways
 through its events: `opening(_:by:opened:closed:)` is the twin with the
 picker's `opened` and `closed` writing the state, which every host raises.
@@ -81,7 +81,7 @@ their twins are written `where Self: VisualElement`.
 ## Modes
 
 No twin takes a mode, because an argument that cannot change lies. The mode is
-`.inOut` for every property the host animates: a journey's `value` means where
+`.inOut` for every property the host animates: a channel's `value` means where
 the value is, so a carried property has to report where it got to, and `.out`
 would refuse what the platform reports and make the value untrue.
 
@@ -91,10 +91,10 @@ where the layout put the view. A field's text is `.inOut` with nothing
 animating, what the user types landing on the state. An application
 registering a control of its own picks the passage on the public
 `setValue(_:on:as:)`, because only it knows whether its property is one the
-platform answers: a `StatePassage`, whose four ways - a journey, one way,
+platform answers: a `StatePassage`, whose four ways - animated, one way,
 two ways, a feed - each name a mode and a door, so a mode and a door that
 make no sense together cannot be written. The passage is generic over the
-state's value: a journey stands only for a value the host can walk, a feed
+state's value: the animated way stands only for a value the host can walk, a feed
 only for one of numbers, and words take one way or two through the one door
 they have.
 
@@ -152,7 +152,7 @@ worked out again at each build, and a sheet is described - the view presenting
 it builds its page as it changes - as is a popover shown for an item. Nothing
 an application hands over takes that road but a value.
 
-A color picker carries its color as a journey too, as a fill, a background
+A color picker's color is animated too, as a fill, a background
 or a text color does: one channel is every receiver's (core/state.md#two-images-side-by-side),
 so one state both takes what the user chooses and paints whatever wears it -
 `ColorPicker($tint)` beside `Rectangle().fill($tint)`. A color given as a
@@ -201,7 +201,7 @@ by its key ([a frame read by key](../host/runtime.md#a-frame-read-by-key)).
 A value the hand moves is no feed: `.interaction(_:)` hands the host a
 program naming the state's channel and its lane
 ([interaction](interaction.md#what-the-host-is-handed)), and the hand holds
-the lane there - the state is carried as a journey, the program's writes and
+the lane there - the state is carried walked, the program's writes and
 the hand's hold on one value.
 
 ## Sampling an animating value
@@ -218,17 +218,17 @@ A reading copies only what changed, so a landed value writes nothing, and the
 host stops sending once the state channel stops moving. The last frame of an
 animation is booked for the end of its window rather than dropped, so the
 sample ends where the value did. The copy reads the lanes directly rather than
-through the journey's own read: a reading is not a view depending on the
+through the channel's own read: a reading is not a view depending on the
 value, and a read recorded mid-render would make whatever element is being
 built a reader of a state it never mentions. Several views may read one source
 into several states at several rates; each reading has its own window.
 
 ## A finger takes a moving thumb
 
-A slider or a stepper carries its `Double` as a journey. An assignment
+A slider or a stepper carries its `Double` walked. An assignment
 (`volume = 1`) sends the thumb there under the element's motion, and
 `.motionLaw(.none)` on the slider lands it at once. A drag is written onto the
-journey's value and destination together, so nothing aims the thumb out from
+channel's value and destination together, so nothing aims the thumb out from
 under the hand holding it; a report raised inside the host's own write is the
 host hearing itself, and is dropped. A finger that takes a thumb already moving
 ends the old animation where the user put it: its first report zeroes the

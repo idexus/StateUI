@@ -122,7 +122,7 @@ every host:
 | the application ends | `HostRuntime.ending` |
 
 The element's roads call `HostRuntime.report`, `take` and `takeGestureValue` -
-a value through a bound state, a journey the user took, a gesture's state - so
+a value through a bound state, a channel the user took, a gesture's state - so
 a host reaches them through the roads above.
 [A user's change](../design/host/runtime.md#a-users-change) draws the path.
 
@@ -135,7 +135,7 @@ A host never:
 - samples a timing law, advances an animation, runs the core's cycle, renders
   or takes the acts - `Animator`, `DisplayCycle` and `Pump` each do that
   alone - or calls the core except through `CoreLink`, but for the lane
-  codecs (`journey(from:)`, `value(of:)`), arithmetic on
+  codecs (`channelLanes(from:)`, `value(of:)`), arithmetic on
   values it already holds;
 - keeps a write flag of its own: `ProgramWrite` is the one mark;
 - times a scroller's rest on a clock of its own, or aims, shortens or corrects

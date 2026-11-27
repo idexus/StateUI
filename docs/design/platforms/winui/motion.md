@@ -36,7 +36,7 @@ refuses those four to such an element.
 
 A user who turns Windows' animation effects off - `UISettings.AnimationsEnabled`
 false - asks for less motion, and StateUI hears it so: every animation arrives
-at its destination at once, and a journey's waiter hears it arrive.
+at its destination at once, and a movement's waiter hears it arrive.
 
 ## Joining and leaving
 

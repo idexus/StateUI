@@ -84,7 +84,7 @@ it has snaps. A throw is `.projected`'s alone: under `.nearest` and `.stay`
 the hand's speed chooses nothing. Thrown on unless said, as a glide of eight
 tenths of a second at the longest.
 
-Values let go together go on as one journey of their state, under one law:
+Values let go together go on as one run of their state, under one law:
 a throw's where one is thrown, else the approach of the longest way
 ([letting go](../host/interaction.md#letting-go)). A value that stays is set
 where it rests before the others set out, so it travels nowhere while they
@@ -108,7 +108,7 @@ anywhere.
 `.interaction(_:)` writes the declaration onto the view's element as a
 program ([a program](../core/contracts.md#a-program)); the differ takes of it
 the values that stand ([what is refused](#what-is-refused)) and hands them to
-the host. The state a value moves is carried as a journey from there on, and
+the host. The state a value moves is carried walked from there on, and
 the view is a consumer of its channel while it stands
 ([a channel's life](../core/channels.md#a-channels-life)) - unless the view
 already wears the state as a property, which is its consumer - so a hand
@@ -222,7 +222,7 @@ grows, the release and what a write does under the hand. Snaps between the
 ends of a range are listed with the ends; with no range, a step is handed
 as a step (`.every`), worked out by the host and never listed, and a list
 as written. A value that is no number of its state, or whose state the host
-carries as no journey, is handed as nothing.
+does not walk, is handed as nothing.
 
 `HostPatch.interaction` carries it: `.replace` where the values changed,
 `.clear` where the hand moves nothing any more, nil for no change. The

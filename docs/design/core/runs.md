@@ -155,8 +155,8 @@ leaving cancels in one order every time - its events' runs by the events'
 names, then what its walk runs in the order begun - so what a cancellation
 handler does comes in that order too.
 
-From then on it changes nothing. Every write of a state, every part of a
-journey (`move`, `stop`, `snap`, its value, velocity and law), every post and
+From then on it changes nothing. Every write of a state, every command of a
+channel (`move(to:_:)`, `stop()`), every post and
 every act made by the run, or by a task under it, is refused and said once; an
 act it awaits fails as `CancellationError`. A post is refused as it is posted;
 its job belongs to no run, so what was admitted lands whoever posted beside it.

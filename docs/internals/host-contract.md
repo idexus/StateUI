@@ -177,13 +177,13 @@ not ask the application to construct a separate recovery tree.
 
 The host resolves every `HostStateBinding` against the state board owned by
 StateUI. `HostStateMode` states which direction may write. `HostStateKind`
-states whether the channel carries a discrete value, journey lanes, text, a
+states whether the channel carries a discrete value, channel lanes, text, a
 feed, or another declared host shape.
 
 On a native display frame the host:
 
 1. commits the user's reports since the last frame as one batch;
-2. advances active property transitions, layout motion, and journey channels;
+2. advances active property transitions, layout motion, and state channels;
 3. runs the core's cycle: pending program writes latched, StateUI engines run
    in deterministic priority order, and the complete value and changed-lane
    mask published for every changed state;
@@ -197,14 +197,14 @@ The common host layer ends that state's animation with no answer - the core
 answered its waiter - and takes every lane a hand holds of it
 (`StateChannels.receive`); an adapter does nothing of its own.
 
-All journey values emitted by one clock tick are applied in one post-order tree
+All channel values emitted by one clock tick are applied in one post-order tree
 walk, so a shared ancestor is rearranged once for that frame. A native host
 updates ordinary content views in place; it reconciles scene and window chrome
 only when the changed property is presented by that outer shell.
 
 Native input is committed to the matching channel before its event handler is
 dispatched. Program writes never dispatch user events. Motion completion lands
-on the exact destination once, and an interrupted awaited journey answers that
+on the exact destination once, and an interrupted awaited movement answers that
 it did not reach its target.
 
 Each lifecycle phase a host reports - a scene's, a window's or a page's - is

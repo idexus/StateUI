@@ -21,7 +21,7 @@ channel. The core runs none of it.
      │
      ├── every control wearing the state draws the same frame
      └── the core hears a report, origin `.user`:
-           a value that moved   the journey's sample, the layout's arithmetic
+           a value that moved   the channel's sample, the layout's arithmetic
            a destination moved  the state is written: its readers are asked
 ```
 
@@ -30,7 +30,7 @@ channel. The core runs none of it.
 A number a hand holds lives in its state's channel
 ([motion.md](motion.md#a-lane-a-hand-holds)): its lane stands where the
 hand holds it, with no speed, and is bound for where it would rest let go
-there. So the value under the hand is the journey's sample - what a layout's
+there. So the value under the hand is the channel's sample - what a layout's
 arithmetic, an engine sampling the state and every control wearing the
 state read alike - and the state's own value is the rest: with snaps, the
 snap nearest, written only as the hand passes halfway between two; with

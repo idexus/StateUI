@@ -141,7 +141,7 @@ destination written and written again, a movement stopped, the hand's press,
 moves, lift and loss, a view removed and written again - alone and under a
 presentation change - another room, less motion turned on and off, the window
 closed and made anew, time moved by uneven lengths. Three seeds run twice
-each, and the two traces - what each step did, the line's journey, every view
+each, and the two traces - what each step did, the line's channel, every view
 its scope draws with how it is drawn, the row's places, what the runtime
 holds, how each change ended - are the same step for step.
 

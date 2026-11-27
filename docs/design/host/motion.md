@@ -56,7 +56,7 @@ the waiter that change brought. A change names its lanes by their dirty bits,
 so a write of some lanes - a new destination, a value written, a speed -
 takes those lanes out of the runs they travel in, where they stand, and
 leaves the rest of each run going on its own clock: a phase of two axes
-turned by the hand while the program moves its zoom keeps both journeys
+turned by the hand while the program moves its zoom keeps both movements
 whole. A run cut short answers its waiter once and travels on with the
 lanes it keeps, its animation narrowed to them; the laws work lane by lane,
 so narrowing changes no frame. A stop and a user's take end every run. A

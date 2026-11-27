@@ -104,12 +104,12 @@ cycle latches both. A report is therefore no reason for a cycle
 A report speaks about lanes and never about shape. The shape is the value's
 declaration's, so only the named lanes both sides have are laid; a shorter or
 longer report leaves the rest of the image standing. Replacing the image would
-throw away every lane the report says nothing about - a journey's law, its
+throw away every lane the report says nothing about - a channel's law, its
 waiter, its stop count - and every later write would cross as a whole new
 value, which the host reads as a jump. A report naming every lane may change
 the value's length, as a text does.
 
-A Swift host reports a journey by its parts (`HostChannelParts`): a frame is
+A Swift host reports a channel by its parts (`HostChannelParts`): a frame is
 value and velocity; aiming, stopping and landing add the destination. The
 storage hears the report once the board holds it; a value or a destination
 the state refuses (state.md, kept state) it puts back, and the next cycle
@@ -119,12 +119,12 @@ no new destination and is never refused.
 Every report says who made it, a `WriteOrigin`: the user on a control, the
 platform measuring, the host's animation, the program's stop. It is said by
 whoever reports and never worked out from which lanes moved: the user's alone
-runs a conversion's way back (channels.md, the way back). A journey's report
+runs a conversion's way back (channels.md, the way back). A channel's report
 names the frame's time too, and the whole of it - value, destination, speed -
 is kept as the channel's sample (channels.md, the sample).
 
-A journey's report leaves every lane written since the host last read it. The
-host speaks of the journey it was handed: a travel landing in the frame after a
+A channel's report leaves every lane written since the host last read it. The
+host speaks of the movement it was handed: a travel landing in the frame after a
 handler sent the state elsewhere reports the old destination, and a frame
 reports a value the program has since snapped away from. Laid, the report would
 undo the write and clear its dirty bit, so the host would never hear it - the
@@ -133,7 +133,7 @@ range's end. The write stands, the next cycle hands it over, and the travel
 goes on from where the host landed. A text, a plain value or a gesture lays
 what it reports.
 
-A journey an engine animates takes no report. The host was handed the engine's
+A state an engine animates takes no report. The host was handed the engine's
 frame as a destination under no law (channels.md, the law on the image), so it
 lands there and says so: laid, that landing would put the frame over the
 destination the author wrote and a still speed over the engine's, and the
@@ -284,7 +284,7 @@ closure (`rearm`).
 
 ```text
   stamp      every write of the state counts, this side's and the host's, equal
-             bytes included; on a journey's image a write of the destination -
+             bytes included; on a walked image a write of the destination -
              a frame of value and speed moves the sample's revision instead
   seen       each followed state's stamp as the engine last ran
   stirred    any followed stamp differs from what was seen -> run
