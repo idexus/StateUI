@@ -1,29 +1,25 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// How a button's menu opens, which a toolkit makes a control of its own of: no menu; the button's click; an arrow
-/// of its own beside the button's click; a long press, the click the button's own.
-/// Design: docs/design/views/controls.md#a-buttons-menu
-@_spi(Host) public enum ButtonMenuOpening: Sendable, Equatable {
-    /// A button holding no menu.
-    case none
-    /// The button's click opens its menu.
-    case click
-    /// A split button: its click its own, an arrow of its own opening the menu.
-    case arrow
-    /// The button's click is its own; a long press opens the menu.
-    case longPress
+// A closed vocabulary, numbered by StateUI: append a case, never insert one.
+// Design: docs/design/types/vocabularies.md#written-out-and-appended
 
-    /// How the menu of a button holding one or not opens, its click heard or not, as `kind` asks.
-    public init(holdsMenu: Bool, clicks: Bool, kind: ButtonMenuKind) {
-        guard holdsMenu else {
-            self = .none
-            return
-        }
-        self = switch kind {
-        case .automatic: clicks ? .arrow : .click
-        case .split: .arrow
-        case .longPress: .longPress
-        }
-    }
+/// How a button's menu opens: by the button's click, by an arrow of its own, or by a long press.
+///
+///     Button("Save")
+///         .onClicked { save() }
+///         .menu(.longPress) { MenuItem("Save as…").onClicked { saveAs() } }
+public enum ButtonMenuOpening: Int32, Sendable, CaseIterable {
+    /// A click opens the menu where the button has no click of its own, an arrow pointing down saying so; else the
+    /// button splits, as `.split`.
+    case automatic = 0
+
+    /// The button splits: its click its own, an arrow of its own opening the menu.
+    case split = 1
+
+    /// The click is the button's own and no arrow shows: a long press on the button opens the menu, as the platform
+    /// makes one - a press and hold, or a right click.
+    case longPress = 2
 }
+
+extension ButtonMenuOpening: HostRepresentable {}

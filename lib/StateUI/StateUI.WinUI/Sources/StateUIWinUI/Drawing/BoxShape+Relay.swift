@@ -7,7 +7,7 @@ import CStateUIWinUI
 
 /// An outline - a rectangle, one with rounded corners, a capsule, or an ellipse (`BoxArithmetic.outline`) - as the
 /// relay takes it.
-extension ContainerShape {
+extension BoxShape {
     /// The outline's kind, and its corners' radius at a size `width` by `height` (`BoxArithmetic.cornerRadius`).
     func relay(width: Double, height: Double) -> (outline: StateUIOutline, radius: Double) {
         switch self {

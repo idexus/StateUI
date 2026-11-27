@@ -13,7 +13,7 @@ import UIKit
 final class UIKitFieldOutline {
     private var stroke: MemberValue?
     private var width = 0.0
-    private var shape: ContainerShape?
+    private var shape: BoxShape?
 
     /// The frame a field on one line drew of its own before the tree outlined it, given back where it no longer does.
     private var ownBorder: UITextField.BorderStyle?

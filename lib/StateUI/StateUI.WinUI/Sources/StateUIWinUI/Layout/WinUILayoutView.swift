@@ -36,7 +36,7 @@ class WinUILayoutView: WinUIView {
     private(set) var boxView: WinUIBoxView?
 
     /// The cut last written, over the size it was written at.
-    private var cut: (outline: ContainerShape, width: Double, height: Double)?
+    private var cut: (outline: BoxShape, width: Double, height: Double)?
 
     /// The elements the panel holds, in the order it draws them, back to front.
     private var held: [WinUIView] = []

@@ -15,7 +15,7 @@ struct FramedPress: Sendable {
     private var trail = GestureVelocity()
 
     /// The press as it stood when it was last told, waiting for a frame.
-    private(set) var waiting: PressInput?
+    private(set) var waiting: PressUpdate?
 
     /// Whether a press stands on the view.
     var isDown: Bool { from != nil }
@@ -31,7 +31,7 @@ struct FramedPress: Sendable {
         self.size = size
         trail.moved(Point(x: point.x - last.x, y: point.y - last.y), at: time)
         last = point
-        waiting = PressInput(
+        waiting = PressUpdate(
             phase: phase, location: point, displacement: Point(x: point.x - from.x, y: point.y - from.y),
             velocity: phase == .began ? .zero : trail.velocity(at: time),
             bounds: Rect(x: 0, y: 0, width: size.width, height: size.height))
@@ -46,7 +46,7 @@ struct FramedPress: Sendable {
     }
 
     /// What waits, taken: the frame asks the effect of it once.
-    mutating func taken() -> PressInput? {
+    mutating func taken() -> PressUpdate? {
         defer { waiting = nil }
         return waiting
     }

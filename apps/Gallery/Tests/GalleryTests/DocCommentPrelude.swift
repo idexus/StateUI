@@ -34,7 +34,7 @@ enum DocCommentPrelude {
             case day, week, month
         }
 
-        enum Language: LocaleTag, CaseIterable {
+        enum Language: LanguageTag, CaseIterable {
             case english = "en"
             case polish = "pl"
         }

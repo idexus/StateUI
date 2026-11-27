@@ -169,7 +169,7 @@ final class SharedPresentation {
         case .cornerRadius, .shape:
             guard let corner, property == element.roundingProperty else { return nil }
             let radius = (corner.from + (corner.to - corner.from) * progress) / max(element.scaleInScope, 0.01)
-            return property == .cornerRadius ? .number(radius) : ContainerShape.roundedRectangle(radius).memberValue
+            return property == .cornerRadius ? .number(radius) : BoxShape.roundedRectangle(radius).memberValue
         default:
             return nil
         }

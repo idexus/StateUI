@@ -268,7 +268,7 @@ final class AppKitDriver: HostDriver {
         }
         if property == .language, let words = (element.native as? AppKitElement)?.view as? AppKitTextView {
             // The language a text says over its words for VoiceOver - none to say it over where it holds none.
-            return words.language.map { LocaleTag($0).memberValue }
+            return words.language.map { LanguageTag($0).memberValue }
         }
         if property == .barBackground { return try barHolds(element) }
         if property == .barForegroundColor { return try barWordsColor(element) }

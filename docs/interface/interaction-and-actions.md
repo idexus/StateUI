@@ -247,7 +247,7 @@ no state: the view is drawn off the place its layout gives it while the hand
 is on it, and where its layout puts it again once the hand is gone.
 
 A press is watched, not taken - a tap, a scroll and a drag go on as they
-would. `.press(values:_:)` hands its effect a `PressInput` on every frame
+would. `.press(values:_:)` hands its effect a `PressUpdate` on every frame
 the press moved - where it stands in the view (`location`), where about the
 view's middle from -1 to 1 (`normalizedLocation`), how far it has gone
 (`displacement`) and how fast (`velocity`) - and draws the view by the

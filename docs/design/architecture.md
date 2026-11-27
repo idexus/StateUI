@@ -215,7 +215,7 @@ The record holds StateUI's declarations and each type's conformances. A
 member another module's protocol lends a StateUI type - `!=` from `Equatable`,
 `hashValue`, a set's `union(_:)`, an integer's `init(bigEndian:)` once StateUI
 extends `Int` - is that module's: the record leaves it out and says the
-conformance that brings it, `swift.conformance Icon: Swift.Hashable`. What the
+conformance that brings it, `swift.conformance PlatformIcon: Swift.Hashable`. What the
 standard library lends changes with the toolchain - Windows' extractor alone
 loads the regex parser, whose members reach every describable type - while a
 conformance is StateUI's word. Every type is `Copyable` and `Escapable` unless

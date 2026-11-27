@@ -123,7 +123,7 @@ enum GTKStyleSheet {
     /// The class drawing a button's box: its fill - a little fainter under the pointer and fainter again pressed,
     /// which the theme's own states would otherwise lose under it - its outline and its shape; nil where nothing is
     /// given.
-    static func box(fill: GdkRGBA?, stroke: GdkRGBA?, lineWidth: Double?, shape: ContainerShape?) -> String? {
+    static func box(fill: GdkRGBA?, stroke: GdkRGBA?, lineWidth: Double?, shape: BoxShape?) -> String? {
         guard fill != nil || stroke != nil || shape != nil else { return nil }
         var name = "stateui-box"
         var face = ""

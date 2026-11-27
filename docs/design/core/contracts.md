@@ -85,7 +85,7 @@ field. `Node.setProgram(_:definition:)` is the one road onto an element,
 judged by `WornMembers.takes` as every member is, and nil takes the program
 away; a style and a text span take none. Only the library declares a
 program and makes its definition - the member's initializer is the
-library's, and a definition (`LayoutProgramDefinition`) is opaque, made by
+library's, and a definition (`LayoutProgram`) is opaque, made by
 the view it belongs to.
 
 The trap is a program written as a property - a number or a name standing

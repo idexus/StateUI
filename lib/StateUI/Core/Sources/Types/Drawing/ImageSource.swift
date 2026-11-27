@@ -22,7 +22,7 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
     /// What the picture is: a file - and the one for the dark theme - an icon, or bytes.
     private enum Kind: Equatable, Sendable {
         case file(String, dark: String?)
-        case icon(Icon)
+        case icon(PlatformIcon)
         case bytes([UInt8])
     }
 
@@ -64,7 +64,7 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
     /// around it where the platform tints its icons.
     ///
     ///     Button("Share").icon(.platform(.share))
-    public static func platform(_ icon: Icon) -> ImageSource {
+    public static func platform(_ icon: PlatformIcon) -> ImageSource {
         ImageSource(.icon(icon))
     }
 
@@ -114,7 +114,7 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
         case .themed(light: .string(let light), dark: .string(let dark)):
             self.init(light: light, dark: dark)
         case .enumeration(let number):
-            guard let icon = Icon(rawValue: number) else { return nil }
+            guard let icon = PlatformIcon(rawValue: number) else { return nil }
             self.init(.icon(icon))
         case .bytes(let bytes):
             self.init(.bytes(bytes))

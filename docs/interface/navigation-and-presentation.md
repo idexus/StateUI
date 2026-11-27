@@ -172,12 +172,12 @@ A sidebar row reads it to close a sidebar lying over the page once the user
 has chosen, and to leave one beside the page open:
 
 ```swift
-enum Section { case inbox, archive }
+enum ItemsSection { case inbox, archive }
 
 struct MenuPage: View {
     @Binding var showsSidebar: Bool
     @Binding var overlays: Bool
-    @State private var section = Section.inbox
+    @State private var section = ItemsSection.inbox
 
     var body: some View {
         Button("Archive").onClicked {

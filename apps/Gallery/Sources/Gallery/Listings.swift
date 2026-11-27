@@ -1476,8 +1476,8 @@ enum Listings {
         @Aim(ItemsView<Int>.self) private var list
         /// How tall the field stands at one line: the least it has stood at.
         @State private var oneLine = 0.0
-        @State private var edge = ScrollEdge.automatic
-        static let edges: [ScrollEdge] = [.automatic, .hard, .none]
+        @State private var edge = ScrollEdgeTreatment.automatic
+        static let edges: [ScrollEdgeTreatment] = [.automatic, .hard, .none]
 
         /// One message: what it says, and whether it is ours.
         struct Message: Hashable {
@@ -2082,7 +2082,7 @@ enum Listings {
         struct Card: Hashable {
             let name: String
             let color: Color
-            let icon: Icon
+            let icon: PlatformIcon
         }
 
         /// Every card the deck can hold, dealt in this order.
@@ -5167,7 +5167,7 @@ enum Listings {
         enum Shape: CaseIterable, Hashable {
             case wheel, fan, row, deck
 
-            var arrangement: GalleryArrangement {
+            var arrangement: GalleryLayout {
                 switch self {
                 case .wheel: .wheel
                 case .fan: .fan
@@ -5599,8 +5599,8 @@ enum Listings {
                     .gridRow(0)
 
                 // A section per shelf, known by its name.
-                ItemsView(sections: Self.shelves.map { (shelf: Shelf) -> Section<String> in
-                    let section = Section(shelf.items) { item in
+                ItemsView(sections: Self.shelves.map { (shelf: Shelf) -> ItemsSection<String> in
+                    let section = ItemsSection(shelf.items) { item in
                         Text(item)
                     }
                     .id(shelf.name)
@@ -5790,14 +5790,14 @@ enum Listings {
         /// One icon: its name, which is its identity, its glyph and its color.
         struct HomeIcon: Hashable {
             let name: String
-            let glyph: Icon
+            let glyph: PlatformIcon
             let color: Color
         }
 
         /// Every icon, board after board: where one stands in the order is where
         /// it stands on the screen.
         static let all: [HomeIcon] = {
-            let glyphs: [(String, Icon)] = [
+            let glyphs: [(String, PlatformIcon)] = [
                 ("Mail", .mail), ("Calendar", .calendar), ("Clock", .clock), ("Photos", .star),
                 ("Music", .play), ("Contacts", .person), ("Settings", .settings), ("Health", .heart),
                 ("Home", .home), ("Files", .copy), ("Notes", .edit), ("Search", .search),
@@ -5978,7 +5978,7 @@ enum Listings {
 
         /// Whether the hand reached the edge it stands at going that way faster
         /// than 600 points a second.
-        private static func pushes(_ drag: ItemDrag<String>) -> Bool {
+        private static func pushes(_ drag: ItemDragUpdate<String>) -> Bool {
             drag.at.x > drag.room.width - 24 && drag.velocity.x > 600 || drag.at.x < 24 && drag.velocity.x < -600
         }
 
@@ -6357,7 +6357,7 @@ enum Listings {
         var body: some View {
             VStack {
                 Grid {
-                    ForEach(Array(Icon.allCases.enumerated()), id: \.offset) { place, icon in
+                    ForEach(Array(PlatformIcon.allCases.enumerated()), id: \.offset) { place, icon in
                         VStack {
                             Image(.platform(icon))
                                 .width(24)
@@ -7154,7 +7154,7 @@ enum Listings {
         struct Card {
             let name: String
             let color: Color
-            let icon: Icon
+            let icon: PlatformIcon
         }
 
         /// The cards, dealt in this order.
@@ -7333,7 +7333,7 @@ enum Listings {
         struct Card {
             let name: String
             let color: Color
-            let icon: Icon
+            let icon: PlatformIcon
         }
 
         /// The cards, dealt in this order.
@@ -7903,7 +7903,7 @@ enum Listings {
                     Picker([nil, ReportLanguage.english, .polish], selection: localization.$language) { language in
                         language.map { $0 == .english ? "English" : "Polski" } ?? "As the system"
                     }
-                    Picker([nil, LocaleTag("en-US"), "pl-PL"], selection: localization.$formatLocale) { formats in
+                    Picker([nil, LanguageTag("en-US"), "pl-PL"], selection: localization.$formatLocale) { formats in
                         formats.map { "Formats \($0)" } ?? "The system's formats"
                     }
                 }
@@ -7933,7 +7933,7 @@ enum Listings {
 
         // Sources/Samples/Environment/Localization/ReportCatalog.swift
         /// The languages the folder report is written in.
-        enum ReportLanguage: LocaleTag, CaseIterable {
+        enum ReportLanguage: LanguageTag, CaseIterable {
             case english = "en"
             case polish = "pl"
         }
@@ -8389,13 +8389,14 @@ enum Listings {
                     Button("Old Town")
                         .onClicked(policy: .cancelPrevious) {
                             try await map.show(
-                                MapRegion(center: Location(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
+                                MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373),
+                                radiusMeters: 1500))
                         }
 
                     Button("Poland")
                         .onClicked(policy: .cancelPrevious) {
                             try await map.show(
-                                MapRegion(center: Location(latitude: 52.1, longitude: 19.4), radiusMeters: 350_000))
+                                MapRegion(center: MapLocation(latitude: 52.1, longitude: 19.4), radiusMeters: 350_000))
                         }
 
                     // What it DRAWS, cycled so all three can be seen.
@@ -8425,7 +8426,7 @@ enum Listings {
                 // written here it is kept until the platform's map has connected,
                 // while an act can land an instant too early and be overwritten
                 // by the map's own opening view.
-                Map(region: MapRegion(center: Location(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
+                Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
                     .aim(map)
                     // What the map draws, and whether the user may move it.
                     .kind(kind)
@@ -8437,7 +8438,7 @@ enum Listings {
                         // Each place its own marker by its name, so a place put
                         // before the others leaves them themselves.
                         Self.places.map { place in
-                            Marker(at: Location(latitude: place.latitude, longitude: place.longitude))
+                            Marker(at: MapLocation(latitude: place.latitude, longitude: place.longitude))
                                 .id(place.name)
                                 .title(place.name)
                                 .subtitle(place.address)

@@ -10,7 +10,7 @@ public enum LanguageElementContract: Tier {
 
     /// The language the element's words, and those of everything under it, are written in; none where the platform's
     /// own stands.
-    public static let language = ElementProperty<Self, LocaleTag>("language", layer: .adaptive)
+    public static let language = ElementProperty<Self, LanguageTag>("language", layer: .adaptive)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [language]

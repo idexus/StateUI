@@ -14,10 +14,10 @@ final class AppKitContainerTests: XCTestCase {
     /// oval mask would show only as slivers where the oval meets its bounds.
     func testAnOvalScrollerDrawsNoOutline() {
         let scroll = AppKitScrollView(frame: NSRect(x: 0, y: 0, width: 100, height: 60))
-        scroll.setBox(stroke: Color.red.memberValue, lineWidth: 2, shape: ContainerShape.ellipse.memberValue)
+        scroll.setBox(stroke: Color.red.memberValue, lineWidth: 2, shape: BoxShape.ellipse.memberValue)
         XCTAssertEqual(scroll.layer?.borderWidth ?? 0, 0, "an oval draws its layer's rectangular border")
 
-        scroll.setBox(stroke: Color.red.memberValue, lineWidth: 2, shape: ContainerShape.rectangle.memberValue)
+        scroll.setBox(stroke: Color.red.memberValue, lineWidth: 2, shape: BoxShape.rectangle.memberValue)
         XCTAssertEqual(scroll.layer?.borderWidth, 2, "a rectangle draws its outline")
     }
 

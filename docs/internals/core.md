@@ -165,7 +165,7 @@ turns the nodes into the patch.
   `WebView` and the rest), `Text/` (`Text`, `TextSpan`, `TextField`,
   `TextEditor`, `SearchField`), `Layouts/` (`VStack`, `HStack`, `Grid`,
   `ZStack`, `ScrollView`), `Shapes/` (`Rectangle`, `Path`, `Canvas` and
-  their kin) and `Collections/` (`ItemsView` and its `Section`s) -
+  their kin) and `Collections/` (`ItemsView` and its `ItemsSection`s) -
   are each a node written through its contract, most with a `…Properties`
   protocol of its own; `VStack`, `HStack`, `ZStack`, `Ellipse`, `TextSpan`,
   `ItemsView` and `Marker` have none. *Application.*
@@ -204,7 +204,7 @@ author's open vocabulary as a `Name`, and absence as `.nothing`.
 | `Geometry/` | `Point`, `Rect`, `Insets`, `CornerRadius`, `ViewTransform` | [runs of numbers](../design/types/values.md#runs-of-numbers), [transforms](../design/types/transforms.md) |
 | `Layout/` | `Alignment`, `Area`, `GridLength`, `LayoutDirection`, `SafeAreaEdges`, `Placement` | [placement](../design/types/placement.md), [motion layout](../design/views/motion-layout.md) |
 | `Color/` | `Color`, `GradientStop`, `Brush`, `Material`, `Blur`, `Glass` | [color and theme](../design/types/color-and-theme.md), [brushes](../design/types/brushes.md); [styles and drawing](../interface/styles-and-drawing.md) |
-| `Drawing/` | `ImageSource`, `ContainerShape`, `ContentMode`, the strokes, `Draw`, `DrawCommand`, `DrawingBuilder` | [drawing on a canvas](../design/types/drawing.md) |
+| `Drawing/` | `ImageSource`, `BoxShape`, `ContentMode`, the strokes, `Draw`, `DrawCommand`, `DrawingBuilder` | [drawing on a canvas](../design/types/drawing.md) |
 | `Text/` | `Name`, `FontAttributes`, `LineBreak`, `TextAlignment`, `TextCase`, `TextDecorations`, `InputPurpose`, `SubmitLabel`, `AccessibilityHeadingLevel` | [text and names](../design/types/values.md#text-and-names), [closed vocabularies](../design/types/vocabularies.md) |
 | `Time/` | `CalendarDate`, `ClockTime`, `WallClock`, `Weekday` | [dates and time](../design/types/dates-and-time.md) |
 | `Motion/` | `MotionLaw`, `Easing`, `MotionValues`, `MotionLanes`; a view's `MotionPlan`, internal | [motion](../design/types/motion.md); [motion and channels](../concepts/motion-and-channels.md) |
@@ -476,7 +476,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 - **`ElementProgram`** is the fourth kind, the library's own: code the host
   runs for an element, handed over typed and never a value.
   `MotionLayoutContract.layout` is one, its definition a
-  **`LayoutProgramDefinition`** a `MotionLayout` makes from its arithmetic;
+  **`LayoutProgram`** a `MotionLayout` makes from its arithmetic;
   `HostLayoutProgram` is what the host is handed. *Internal* to declare;
   `HostLayoutProgram` is the host's.
   ([A program](../design/core/contracts.md#a-program),

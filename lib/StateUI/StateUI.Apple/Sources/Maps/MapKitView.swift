@@ -13,7 +13,7 @@ import MapKit
 @_spi(Host) @MainActor
 open class MapKitView: MKMapView, MKMapViewDelegate {
     /// What the view does when the user clicks or taps the map itself, not a marker, at a place.
-    public var onLocationTapped: ((Location) -> Void)?
+    public var onLocationTapped: ((MapLocation) -> Void)?
 
     /// The markers shown, each kept by its child for as long as it lives.
     private var pins: [ControlChild<MarkerContract>: MapKitMarker] = [:]
@@ -106,7 +106,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         let width = MKMapPoint(x: rect.minX, y: rect.midY).distance(to: MKMapPoint(x: rect.maxX, y: rect.midY))
         let height = MKMapPoint(x: rect.midX, y: rect.minY).distance(to: MKMapPoint(x: rect.midX, y: rect.maxY))
         return MapFramingArithmetic.region(
-            center: Location(latitude: centerCoordinate.latitude, longitude: centerCoordinate.longitude),
+            center: MapLocation(latitude: centerCoordinate.latitude, longitude: centerCoordinate.longitude),
             width: width, height: height)
     }
 
@@ -138,7 +138,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
     /// A tap or click on the map at `point` of the view, heard as the place it fell on.
     public func tapped(at point: CGPoint) {
         let place = convert(point, toCoordinateFrom: self)
-        onLocationTapped?(Location(latitude: place.latitude, longitude: place.longitude))
+        onLocationTapped?(MapLocation(latitude: place.latitude, longitude: place.longitude))
     }
 
     /// The view MapKit shows for a marker: its callout, dressed as its kind says.

@@ -4,7 +4,7 @@
 /// A program an element runs: a definition holding code the host runs for the element - a layout's arithmetic -
 /// declared by a contract beside its properties, events and acts.
 ///
-///     public static let layout = ElementProgram<Self, LayoutProgramDefinition>("layout", layer: .stateUI)
+///     public static let layout = ElementProgram<Self, LayoutProgram>("layout", layer: .stateUI)
 ///
 /// The library declares programs and makes their definitions; an application's contract declares none. A program
 /// is no value: it does not animate, a state does not carry it, and a host is handed it typed.

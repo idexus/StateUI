@@ -5,7 +5,7 @@
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
 /// Whether the platform's battery saver is on.
-public enum EnergySaverStatus: Int32, Sendable {
+public enum EnergySaver: Int32, Sendable {
     /// The host has not said.
     case unknown = 0
 

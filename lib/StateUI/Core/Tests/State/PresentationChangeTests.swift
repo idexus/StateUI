@@ -82,7 +82,7 @@ final class PresentationChangeTests: XCTestCase {
     /// its reasons each once, in the order they are declared.
     func testTheHostsTwoAnswersReachTheirWaiters() async throws {
         let (change, record) = try made()
-        var applied: PresentationApplication?
+        var applied: PresentationDelivery?
         var settled: PresentationResult?
         let first = Task { @MainActor in applied = try await change.applied() }
         let second = Task { @MainActor in settled = try await change.settled() }

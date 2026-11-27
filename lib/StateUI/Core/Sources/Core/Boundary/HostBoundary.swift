@@ -321,7 +321,7 @@
     ///   - application: Whether anything shows the aimed view.
     /// - Returns: Whether a continuation still waited under that id.
     @discardableResult
-    public static func answer(_ completion: Int, applied application: PresentationApplication) -> Bool {
+    public static func answer(_ completion: Int, applied application: PresentationDelivery) -> Bool {
         guard completion < 0 else { return false }
         ReplyBuffer.current = .finished([.number(application == .applied ? 1 : 0)])
         return Renderer.shared.dispatch(completion)

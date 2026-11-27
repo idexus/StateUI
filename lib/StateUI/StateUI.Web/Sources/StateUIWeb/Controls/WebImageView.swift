@@ -66,7 +66,7 @@ final class WebImageView: WebDOMView {
     }
 
     /// Wears `icon` as a mask over the color of the words around it; nil wears none.
-    private func mask(_ icon: Icon?) {
+    private func mask(_ icon: PlatformIcon?) {
         let url = icon.map(WebIcons.url)
         for name in ["mask-image", "-webkit-mask-image"] { style(name, url) }
         for name in ["mask-size", "-webkit-mask-size"] { style(name, icon == nil ? nil : "contain") }

@@ -144,7 +144,7 @@ final class KeyGuardTests: XCTestCase {
         "InspectorModel.swift": diagnostic, "HostRealizations.swift": diagnostic + ": the names nearest a miss",
         "StyleSheet.swift": "the names a style is based on, while the sheet is written",
         // The toolkits'.
-        "LocaleTag.swift": "the locale data's scripts", "AppKitEnvironment.swift": toolkit + ": IOKit's dictionary",
+        "LanguageTag.swift": "the locale data's scripts", "AppKitEnvironment.swift": toolkit + ": IOKit's dictionary",
         "AndroidPictures.swift": toolkit + ": the assets' files", "GTKStyleSheet.swift": toolkit + ": CSS rules",
         "GTKMenu.swift": toolkit + ": GAction names", "GTKQuestion.swift": toolkit + ": a dialog's responses",
         "WebDOMView.swift": toolkit + ": the DOM's styles and attributes", "WebIFrameView.swift": toolkit,

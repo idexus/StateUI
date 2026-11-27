@@ -26,7 +26,7 @@ struct LocalizationSample: SampleContent, ExampleContent {
                 Picker([nil, ReportLanguage.english, .polish], selection: localization.$language) { language in
                     language.map { $0 == .english ? "English" : "Polski" } ?? "As the system"
                 }
-                Picker([nil, LocaleTag("en-US"), "pl-PL"], selection: localization.$formatLocale) { formats in
+                Picker([nil, LanguageTag("en-US"), "pl-PL"], selection: localization.$formatLocale) { formats in
                     formats.map { "Formats \($0)" } ?? "The system's formats"
                 }
             }

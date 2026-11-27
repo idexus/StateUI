@@ -48,7 +48,7 @@
     public var toolbarStyle = ToolbarStyle.automatic
 
     /// How what scrolls under the bars shows at their edge: the nearest declared on the visible page's path.
-    public var barScrollEdge = ScrollEdge.automatic
+    public var barScrollEdge = ScrollEdgeTreatment.automatic
 
     /// The room between the bars' groups: the nearest declared on the visible page's path; nil for the host's own.
     public var toolbarSpacing: Double?

@@ -17,7 +17,7 @@ final class WinUIPageView: WinUISingleChildView {
     private let line = WinUISeparatorView.separator()
 
     /// The edge the bar shows while rows go on past it.
-    private(set) var edge = ScrollEdge.automatic
+    private(set) var edge = ScrollEdgeTreatment.automatic
 
     /// The page's scroller, whose rows going on the lines follow.
     private weak var scroller: WinUIPageScroller?
@@ -27,7 +27,7 @@ final class WinUIPageView: WinUISingleChildView {
     private let topLine = WinUISeparatorView.separator()
 
     /// The edge the bar over the page shows while rows go on past its foot.
-    private(set) var topEdge = ScrollEdge.automatic
+    private(set) var topEdge = ScrollEdgeTreatment.automatic
 
     /// The page's bar at its foot, beneath its bottom bar; nil while it holds no action.
     private(set) var toolbar: WinUIBottomToolbarView?
@@ -40,7 +40,7 @@ final class WinUIPageView: WinUISingleChildView {
     /// Shows `bar` - the page's bottom bar - beneath its content, with `edge` while `scroller`'s rows go on past it;
     /// nil for none.
     /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    func showBottomBar(_ bar: WinUILayoutChild?, edge: ScrollEdge, scroller: WinUIPageScroller?) {
+    func showBottomBar(_ bar: WinUILayoutChild?, edge: ScrollEdgeTreatment, scroller: WinUIPageScroller?) {
         let held = bar?.view !== bottomBar?.view
         (bottomBar, self.edge) = (bar, edge)
         follow(scroller)
@@ -51,7 +51,7 @@ final class WinUIPageView: WinUISingleChildView {
 
     /// Shows `edge` under the bar over the page while `scroller`'s rows go on past its foot.
     /// Design: docs/design/host/layout.md#a-bar-at-the-top
-    func showTopEdge(_ edge: ScrollEdge, scroller: WinUIPageScroller?) {
+    func showTopEdge(_ edge: ScrollEdgeTreatment, scroller: WinUIPageScroller?) {
         topEdge = edge
         follow(scroller)
     }

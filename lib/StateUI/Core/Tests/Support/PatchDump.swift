@@ -228,7 +228,7 @@ enum PatchDump {
         case PropertyKey.horizontalScrollIndicator.name, PropertyKey.verticalScrollIndicator.name:
             return spelled(member, as: ScrollIndicatorVisibility.self)
         case PropertyKey.scrollEdge.name:
-            return spelled(member, as: ScrollEdge.self)
+            return spelled(member, as: ScrollEdgeTreatment.self)
         case PropertyKey.position.name:
             return spelled(member, as: ToolbarPosition.self)
         case PropertyKey.part.name:

@@ -4,6 +4,6 @@
 import StateUI
 
 /// Each icon's Material Symbols drawable, by its name among the application's resources.
-extension Icon {
+extension PlatformIcon {
     var androidDrawable: String { "stateui_icon_\(self)" }
 }

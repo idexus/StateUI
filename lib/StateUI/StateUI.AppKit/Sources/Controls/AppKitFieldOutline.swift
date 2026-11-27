@@ -13,7 +13,7 @@ import AppKit
 final class AppKitFieldOutline {
     private(set) var stroke: NSColor?
     private(set) var width: CGFloat = 0
-    private(set) var shape: ContainerShape?
+    private(set) var shape: BoxShape?
 
     /// Whether the tree outlines or shapes the field, its bezel stepping aside.
     var isDrawn: Bool { stroke != nil || shape != nil }

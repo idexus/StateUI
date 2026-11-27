@@ -23,6 +23,6 @@ How each of them realizes these members is on its own page.
 
 | Member | Kind | Value | Layer |
 | --- | --- | --- | --- |
-| `shape` | property | `ContainerShape` | stateUI |
+| `shape` | property | `BoxShape` | stateUI |
 | `stroke` | property | `Brush` | stateUI |
 | `lineWidth` | property | `Double` | stateUI |

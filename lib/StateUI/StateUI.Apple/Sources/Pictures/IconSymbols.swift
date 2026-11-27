@@ -3,7 +3,7 @@
 
 import StateUI
 
-extension Icon {
+extension PlatformIcon {
     /// The SF Symbol drawn for the icon on AppKit and UIKit - the icons Apple's platforms ship.
     /// Design: docs/design/host/layout.md#an-icon
     public var sfSymbol: String {

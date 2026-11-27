@@ -534,7 +534,7 @@ final class WebLookTests: XCTestCase {
     /// The bar's edge is the arrangement's: a hard one draws a line along the bar's foot while rows pass under it, and
     /// none draws nothing even then.
     func testABarsEdgeIsTheOneItsArrangementSays() throws {
-        let edge = State(wrappedValue: ScrollEdge.hard)
+        let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Grid { ScrollView { Text("rows").height(2000) }.id("rows") }.ignoresSafeArea(.all).pageTitle("Edge")

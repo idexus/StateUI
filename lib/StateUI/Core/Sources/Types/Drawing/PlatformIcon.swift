@@ -11,7 +11,7 @@
 ///     Button("Delete").icon(.platform(.delete))
 ///
 /// An icon a platform has none of shows nothing there, as its platform's marks say.
-public enum Icon: Int32, Sendable, CaseIterable {
+public enum PlatformIcon: Int32, Sendable, CaseIterable {
     /// Adds something: a plus.
     case add = 0
 
@@ -109,4 +109,4 @@ public enum Icon: Int32, Sendable, CaseIterable {
     case link = 31
 }
 
-extension Icon: HostRepresentable {}
+extension PlatformIcon: HostRepresentable {}

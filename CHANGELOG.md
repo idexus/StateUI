@@ -17,7 +17,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A control's states are `ControlState`.** `VisualState<Target>` is `ControlState<Target>`, `.visualState(_:)` and
   `.visualState(_:_:)` are `.controlState(_:)` and `.controlState(_:_:)`, `.onVisualStateChanged` is
   `.onControlStateChanged` with the same filter, `policy:` and `gate:`, and a style's scope `StyleScope.VisualState`
-  is `StyleScope.ControlState`; `.pointerOver` is `.hovered`, its name `"Hovered"`, the events it follows still
+  is `StyleScope.InControlState`; `.pointerOver` is `.hovered`, its name `"Hovered"`, the events it follows still
   `pointerEntered` and `pointerExited`. What the states are and how they hold is unchanged: rename the calls. A
   state that sets nothing, or one only `.onControlStateChanged` names, never changes the look: Normal's values
   show while no state with values holds.
@@ -215,6 +215,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A test's act and a shown view's identity say what they are.** What a test does to a view is a `UserAction`, where
   it was a `UserAct`, and the identity of a view a test reads as shown is a `TestViewID`, where it was a
   `TestPresentationID`. The names alone change.
+- **Public types say what they are.** `Icon` is `PlatformIcon`, `Section` (an ItemsView's) `ItemsSection`, `Location`
+  `MapLocation`, `LocaleTag` `LanguageTag`, `ScrollEdge` `ScrollEdgeTreatment`, `GalleryArrangement` `GalleryLayout`,
+  `ContainerShape` `BoxShape`, `PressInput` `PressUpdate`, `ItemDrag` `ItemDragUpdate`, `ConnectionProfile`
+  `NetworkTransport`, `EnergySaverStatus` `EnergySaver`, `LayoutProgramDefinition` `LayoutProgram`,
+  `PresentationApplication` `PresentationDelivery`, `WebNavigated` `WebNavigationEnd` and `StyleScope.ControlState`
+  `StyleScope.InControlState`; how a button's menu opens is `ButtonMenuOpening` (was `ButtonMenuKind`), and the
+  host's resolved one `ResolvedButtonMenuOpening`. `DisplayRotation`'s turns are `.none`, `.quarter`, `.half` and
+  `.threeQuarters`, where they were `.rotation0` to `.rotation270`. The names alone change.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and
@@ -281,8 +289,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `BottomBarPlace` said it twice; `BottomBarPlace` keeps the bar's place. A stack runs along an `Orientation`, the
   library's own, where `StackArithmetic.Axis` copied it: a host's stack view is made with `orientation:`. The look a
   bar's items wear is `HostRecord.barItemLook` and `HostRecord.barItemLook(notPlanned:)`, where `BarItemLook` held
-  them. What only Apple's platforms draw stands in StateUI.Apple: `Icon.sfSymbol` there, and a marker's look wears a
-  `MarkerLook.Symbol` - `.building`, `.star`, `.magnifyingGlass` - whose `sfSymbol` StateUI.Apple names.
+  them. What only Apple's platforms draw stands in StateUI.Apple: `PlatformIcon.sfSymbol` there, and a marker's look
+  wears a `MarkerLook.Symbol` - `.building`, `.star`, `.magnifyingGlass` - whose `sfSymbol` StateUI.Apple names.
 - **For a host: a layout says its room.** `TravelingPlaces.begin(width:)` is `begin(width:height:)`: a view
   entering or leaving wholly out of its room is moved out of sight: past its layout's room where that clips its
   content, else past the nearest scroller or page above, read off the frames the host reports.
@@ -339,7 +347,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.interaction(.drag(.vertical, begins: .directional).dismissal(directions: .up, threshold: 120))` in its own body.
   A view whose item no handler removes now comes back to its place, once every handler has ended.
 - **A press held is a long press.** `.onHeld(minimum:_:)` is `.onLongPressed(minimum:_:)`, with its `policy:` and
-  `gate:` forms; a button's menu a held press opens is `.menu(.longPress)` (`ButtonMenuKind.held` is gone). An
+  `gate:` forms; a button's menu a held press opens is `.menu(.longPress)` (`ButtonMenuOpening.held` is gone). An
   extension reads `ViewContract.longPressed` and `ViewContract.longPressDuration` for `held` and `holdDuration`,
   and a test sends `UserAction.longPress`. "Hold" names only the hand's hold on a value or a view it moves.
 - **A part of a state is a binding.** `$draft.title` and `$rows[2]` are `Binding<String>` and `Binding<Row>`:
@@ -556,7 +564,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the room that holds it; `.onDismissed` hears a `Dismissal` - the way it went, the hand's speed - once it is out,
   on any view. A press catches a view on its way out, and a view nobody removes comes back.
 - **A view answers the hand itself.** `.interaction(.press(values:_:))` draws a view by the `PresentationOffset`
-  its effect answers for a `PressInput` while a press stands on it - moved, turned and scaled about its middle,
+  its effect answers for a `PressUpdate` while a press stands on it - moved, turned and scaled about its middle,
   only the `PresentationValues` it names. `.elasticPress()` is the press most views want: the view grown a
   little, pulled toward the finger and stretched the way it is pulled, on a spring of its own. A press is
   watched, never taken.

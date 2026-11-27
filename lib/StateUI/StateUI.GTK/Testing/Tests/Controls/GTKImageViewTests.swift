@@ -134,7 +134,7 @@ final class GTKImageViewTests: XCTestCase {
             let theme = gtk_icon_theme_new()!
             defer { g_object_unref(UnsafeMutableRawPointer(theme)) }
             gtk_icon_theme_set_theme_name(theme, "Adwaita")
-            for icon in Icon.allCases {
+            for icon in PlatformIcon.allCases {
                 let name = icon.name(in: theme)
                 XCTAssertNotEqual(gtk_icon_theme_has_icon(theme, name), 0, "no \(name) for \(icon)")
             }
@@ -147,7 +147,7 @@ final class GTKImageViewTests: XCTestCase {
             let host = GTKRuntime.running { VStack { Text("Icons") } }
             let text = try XCTUnwrap(host.views(GTKTextualView.self).first)
             let theme = gtk_icon_theme_get_for_display(gtk_widget_get_display(text.widget))
-            for icon in Icon.allCases {
+            for icon in PlatformIcon.allCases {
                 let name = icon.name(in: theme)
                 XCTAssertNotEqual(gtk_icon_theme_has_icon(theme, name), 0, "no \(name) for \(icon)")
             }

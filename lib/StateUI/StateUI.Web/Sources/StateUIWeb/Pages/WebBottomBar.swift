@@ -73,11 +73,11 @@ final class WebBottomBar {
     private var runsUnder = false
 
     /// The edge the bar shows while rows pass under it.
-    private var edge = ScrollEdge.automatic
+    private var edge = ScrollEdgeTreatment.automatic
 
     /// Follows what of the page stands under the bar - its content where it runs under the room's foot,
     /// `scroller`'s rows as they move - and shows `edge` while anything does.
-    func follow(runsUnder: Bool, scroller: WebDOMView?, edge: ScrollEdge) {
+    func follow(runsUnder: Bool, scroller: WebDOMView?, edge: ScrollEdgeTreatment) {
         (self.runsUnder, self.edge) = (runsUnder, edge)
         foot.attribute("data-edge", edge == .none ? "none" : edge == .hard ? "hard" : "automatic")
         if scroller !== followed {

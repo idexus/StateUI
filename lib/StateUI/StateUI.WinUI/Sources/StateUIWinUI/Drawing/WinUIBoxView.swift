@@ -12,7 +12,7 @@ final class WinUIBoxView: WinUIView {
     /// Whether the shape is an ellipse; a rectangle, rounded or not, is the other element.
     let isEllipse: Bool
 
-    private var painted: (outline: ContainerShape, fill: WinUIBrush, stroke: WinUIBrush, width: Double)?
+    private var painted: (outline: BoxShape, fill: WinUIBrush, stroke: WinUIBrush, width: Double)?
 
     init(ellipse: Bool) {
         isEllipse = ellipse
@@ -21,7 +21,7 @@ final class WinUIBoxView: WinUIView {
 
     /// Paints the shape, written only where it differs from what was; its corners round as far as its size holds
     /// them, a capsule's by half its shorter side, at each size it takes.
-    func paint(outline: ContainerShape, fill: WinUIBrush, stroke: WinUIBrush, width: Double) {
+    func paint(outline: BoxShape, fill: WinUIBrush, stroke: WinUIBrush, width: Double) {
         if let painted, painted.outline == outline, painted.fill == fill, painted.stroke == stroke,
            painted.width == width { return }
 

@@ -40,7 +40,7 @@ final class APISurfaceTests: XCTestCase {
         "NodeType",
         "CarriedForm", "CarriedValue", "ChannelValue", "MemberValue", "StateChoice", "StatePassage",
         // Values only a contract's member, a host or a kept value's store takes.
-        "CornerRadius", "KeyboardShortcut", "LayoutProgramDefinition", "PersistentKind", "SelectionMode",
+        "CornerRadius", "KeyboardShortcut", "LayoutProgram", "PersistentKind", "SelectionMode",
         "WebViewSource",
     ]
 

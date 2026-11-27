@@ -10,7 +10,7 @@
 ///
 /// Design: docs/design/types/localization.md#formats-in-swift
 public struct MessageContext: Sendable {
-    let language: LocaleTag
+    let language: LanguageTag
     let words: LanguageConventions
     let region: RegionConventions
     let uses24HourClock: Bool

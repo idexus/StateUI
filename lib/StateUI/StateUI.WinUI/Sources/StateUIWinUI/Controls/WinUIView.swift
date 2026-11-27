@@ -190,11 +190,11 @@ class WinUIView {
 
     /// The language the view says its words, and those of the views in it, are written in; nil where it holds its
     /// parent's.
-    private(set) var language: LocaleTag?
+    private(set) var language: LanguageTag?
 
     /// Says the view's words are written in `language`, which WinUI hands to what stands in it; nil holds its
     /// parent's.
-    func setLanguage(_ language: LocaleTag?) {
+    func setLanguage(_ language: LanguageTag?) {
         guard language != self.language else { return }
         self.language = language
         stateui_winui_set_language(handle, language?.identifier)

@@ -236,7 +236,7 @@ final class AndroidImageViewTests: XCTestCase {
     func testEveryIconIsADrawableOfTheApplications() {
         onMainActor {
             let side = Int32((24 * AndroidRuntime.density).rounded())
-            for icon in Icon.allCases {
+            for icon in PlatformIcon.allCases {
                 let held = AndroidPictures.take(.icon(icon), sample: 1)
                 let mask = held?.bitmap
                 defer { if let held { AndroidPictures.letGo(held) } }

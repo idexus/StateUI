@@ -468,7 +468,7 @@ renderer draws no SVG text: a picture's words are outlines.
 
 A picture crosses to the relay as lines: the files a name stands for, an
 icon as `glyph:` and its code point in Segoe Fluent Icons
-(`Icon.fluentGlyph`), or bytes as `bytes:` and their base64
+(`PlatformIcon.fluentGlyph`), or bytes as `bytes:` and their base64
 (`WinUIPictures`). An icon is a `FontIcon` - a `FontIconSource` on a title
 bar - drawn in the theme's font for symbols and colored by what holds it,
 as WinUI's own icons are.

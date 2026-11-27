@@ -398,21 +398,21 @@ final class ControlTests: XCTestCase {
             // map LOOKS is an act (moveToRegion), checked with the other acts
             // in ActCallShapeTests rather than here.
             ControlCase("Map", source: "Map.swift",
-                Map(region: MapRegion(center: Location(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
+                Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
                     .kind(.hybrid)
                     .isScrollEnabled(true)
                     .isZoomEnabled(true)
                     .showsTraffic(false)
                     .showsUserLocation(false)
                     .markers {
-                        Marker(at: Location(latitude: 52.2479, longitude: 21.0155))
+                        Marker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
                             .title("Royal Castle")
                             .subtitle("Plac Zamkowy 4")
                             .kind(.place)
                             .onSelected {}
                             .onDetailsClicked {}
 
-                        Marker(at: Location(latitude: 52.2151, longitude: 21.0355))
+                        Marker(at: MapLocation(latitude: 52.2151, longitude: 21.0355))
                             .title("Lazienki Park")
                     }
                     .onLocationTapped { _ in }),
@@ -900,7 +900,7 @@ final class ControlTests: XCTestCase {
             "Views/Text/Text.swift|background:Color", "Views/Text/Text.swift|background:Material",
             "Views/Controls/Map.swift|label:String", "Views/Controls/Map.swift|subtitle:String",
             "Views/Controls/Map.swift|kind:MarkerKind",
-            "Views/Collections/GalleryView.swift|arrangement:GalleryArrangement",
+            "Views/Collections/GalleryView.swift|arrangement:GalleryLayout",
             "Views/Collections/GalleryView.swift|fade:Double", "Views/Collections/GalleryView.swift|isSwipeEnabled:Bool",
             "Views/Collections/GalleryView.swift|itemBody:LayoutBody",
             "Views/Collections/GalleryView.swift|release:InteractionRelease", "Views/Collections/ItemsView.swift|itemsLayout:ItemsLayout",
@@ -1303,7 +1303,7 @@ final class ControlTests: XCTestCase {
 
         seen = []
         let pin = renders.render(
-            Marker(at: Location(latitude: 52.23, longitude: 21.01))
+            Marker(at: MapLocation(latitude: 52.23, longitude: 21.01))
                 .title("Office")
                 .onSelected { seen.append("first") }
                 .onSelected { seen.append("second") }
@@ -1381,7 +1381,7 @@ final class ControlTests: XCTestCase {
     /// only a second navigation ever reporting. An unknown member degrades; a
     /// wrong SHAPE still refuses, which is the test below.
     func testANavigationWithNoReasonStillReports() {
-        var seen: [WebNavigated] = []
+        var seen: [WebNavigationEnd] = []
 
         let renders = Renders()
         let patch = renders.render(

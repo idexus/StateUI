@@ -20,7 +20,7 @@
         var around = (longitude + 180).truncatingRemainder(dividingBy: 360)
         if around < 0 { around += 360 }
         return MapRegion(
-            center: Location(latitude: latitude, longitude: around - 180), radiusMeters: min(radius, farthest))
+            center: MapLocation(latitude: latitude, longitude: around - 180), radiusMeters: min(radius, farthest))
     }
 
     /// The ground, in meters, the shorter side of a map spans to show `region`.
@@ -30,7 +30,7 @@
 
     /// The region a map shows, centered at `center`, its sides spanning `width` and `height` meters of ground: the
     /// circle its shorter side holds.
-    public static func region(center: Location, width: Double, height: Double) -> MapRegion {
+    public static func region(center: MapLocation, width: Double, height: Double) -> MapRegion {
         MapRegion(center: center, radiusMeters: min(width, height) / 2)
     }
 }

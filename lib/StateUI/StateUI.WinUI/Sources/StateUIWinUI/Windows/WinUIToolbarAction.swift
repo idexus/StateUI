@@ -42,14 +42,14 @@ struct WinUIToolbarAction {
 /// offers behind the bar's "more" (`ButtonMenu`).
 @MainActor
 struct WinUIToolbarMenu {
-    let opening: ButtonMenuOpening
+    let opening: ResolvedButtonMenuOpening
     var showsArrow = true
     let entries: [MenuEntry]
     let inOverflow: [MenuEntry]
 
     /// Everything the menu shows: a bar draws its buttons again where it says something else.
     struct Said: Equatable {
-        let opening: ButtonMenuOpening
+        let opening: ResolvedButtonMenuOpening
         let showsArrow: Bool
         let entries: [MenuEntry.Said]
         let inOverflow: [MenuEntry.Said]

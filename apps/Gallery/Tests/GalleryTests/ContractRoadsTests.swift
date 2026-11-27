@@ -261,8 +261,8 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Text().spans { TextSpan("Hi") }"#),
         Road(
             name: "a view standing among a map's markers",
-            closed: #"_ = Map(region: MapRegion(center: Location(latitude: 52, longitude: 21), radiusMeters: 500)).markers { Text("Castle") }"#,
-            open: #"_ = Map(region: MapRegion(center: Location(latitude: 52, longitude: 21), radiusMeters: 500)).markers { Marker(at: Location(latitude: 52, longitude: 21)) }"#),
+            closed: #"_ = Map(region: MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: 500)).markers { Text("Castle") }"#,
+            open: #"_ = Map(region: MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: 500)).markers { Marker(at: MapLocation(latitude: 52, longitude: 21)) }"#),
         Road(
             name: "a tab selection of another type than the tabs",
             closed: """

@@ -142,7 +142,7 @@ struct LibraryWords: LocalizedResources {
 }
 
 /// The languages StateUI says its own words in, each by its tag.
-enum LibraryLanguage: LocaleTag, CaseIterable {
+enum LibraryLanguage: LanguageTag, CaseIterable {
     case english = "en"
     case polish = "pl"
 }

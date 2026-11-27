@@ -158,7 +158,7 @@ view itself, which moves no state:
 
 A press is watched, never taken: a tap, a scroll and a drag go on as they
 would, and no tap comes of it. Its effect is the application's code, asked
-on a frame the press moved with a `PressInput` - everything in it measured
+on a frame the press moved with a `PressUpdate` - everything in it measured
 in the view as its layout places it, never as the press draws it, so an
 effect moving the view moves nothing it is handed. It answers a
 `PresentationOffset`, of which only the numbers `values` names are kept, a

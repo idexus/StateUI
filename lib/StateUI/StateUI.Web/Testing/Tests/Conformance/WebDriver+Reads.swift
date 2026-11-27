@@ -36,7 +36,8 @@ extension WebDriver {
                 || (e.getAttribute("role") === "group" && !e.querySelector("input:enabled, button:enabled"))
                 """, on: e)).memberValue
         case (LanguageElementContract.language.token, _):
-            return try WebBrowser.evaluate("e.closest('[lang]')?.getAttribute('lang') ?? null", on: e).map { LocaleTag($0).memberValue }
+            return try WebBrowser.evaluate("e.closest('[lang]')?.getAttribute('lang') ?? null",
+                on: e).map { LanguageTag($0).memberValue }
         case (.layoutDirection, _):
             let rightToLeft = try WebBrowser.truth("getComputedStyle(e).direction === 'rtl'", on: e)
             return (rightToLeft ? LayoutDirection.rightToLeft : .leftToRight).memberValue
@@ -111,7 +112,7 @@ extension WebDriver {
             return offset.count == 2 ? Point(x: offset[0], y: offset[1]).memberValue : nil
         case (.scrollEdge, _):
             let edge = try WebBrowser.evaluate("e.closest('.stateui-bottom-bar')?.dataset.edge ?? ''", on: e)
-            return (edge == "none" ? ScrollEdge.none : edge == "hard" ? .hard : .automatic).memberValue
+            return (edge == "none" ? ScrollEdgeTreatment.none : edge == "hard" ? .hard : .automatic).memberValue
         default: break
         }
         if let shape = view as? WebShapeView, let held = try shapeHolds(property, shape) { return held }
@@ -154,7 +155,7 @@ extension WebDriver {
         case (_, .barForegroundColor): return .some(try barColor("--stateui-bar-foreground", over: element))
         case (_, .barScrollEdge):
             let edge = try WebBrowser.evaluate("e.dataset.edge ?? ''", on: standingBar(over: element).node) ?? ""
-            return .some((edge == "none" ? ScrollEdge.none : edge == "hard" ? .hard : .automatic).memberValue)
+            return .some((edge == "none" ? ScrollEdgeTreatment.none : edge == "hard" ? .hard : .automatic).memberValue)
         case (.page, .showsNavigationBar):
             guard let bar = try? bar(over: element) else { return nil }
             return try (!WebBrowser.truth("e.hidden", on: bar)).memberValue
@@ -533,9 +534,10 @@ extension WebDriver {
         case BorderElementContract.lineWidth.token:
             return try WebBrowser.number("\(style).borderTopStyle === 'none' ? 0 : parseFloat(\(style).borderTopWidth)", on: e)?.memberValue
         case .shape:
-            if try WebBrowser.truth("\(style).borderTopLeftRadius.endsWith('%')", on: e) { return ContainerShape.ellipse.memberValue }
+            if try WebBrowser.truth("\(style).borderTopLeftRadius.endsWith('%')",
+                on: e) { return BoxShape.ellipse.memberValue }
             let radius = try WebBrowser.number("parseFloat(\(style).borderTopLeftRadius) || 0", on: e) ?? 0
-            return (radius == 0 ? ContainerShape.rectangle : .roundedRectangle(radius)).memberValue
+            return (radius == 0 ? BoxShape.rectangle : .roundedRectangle(radius)).memberValue
         default: return nil
         }
     }

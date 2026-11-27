@@ -10,14 +10,14 @@ struct HomeScreenSample: SampleContent, ExampleContent {
     /// One icon: its name, which is its identity, its glyph and its color.
     struct HomeIcon: Hashable {
         let name: String
-        let glyph: Icon
+        let glyph: PlatformIcon
         let color: Color
     }
 
     /// Every icon, board after board: where one stands in the order is where
     /// it stands on the screen.
     static let all: [HomeIcon] = {
-        let glyphs: [(String, Icon)] = [
+        let glyphs: [(String, PlatformIcon)] = [
             ("Mail", .mail), ("Calendar", .calendar), ("Clock", .clock), ("Photos", .star),
             ("Music", .play), ("Contacts", .person), ("Settings", .settings), ("Health", .heart),
             ("Home", .home), ("Files", .copy), ("Notes", .edit), ("Search", .search),
@@ -209,7 +209,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
 
     /// Whether the hand reached the edge it stands at going that way faster
     /// than 600 points a second.
-    private static func pushes(_ drag: ItemDrag<String>) -> Bool {
+    private static func pushes(_ drag: ItemDragUpdate<String>) -> Bool {
         drag.at.x > drag.room.width - 24 && drag.velocity.x > 600 || drag.at.x < 24 && drag.velocity.x < -600
     }
 

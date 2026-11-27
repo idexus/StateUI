@@ -819,7 +819,7 @@ struct Notice: View {
 ```
 
 The writes run at once, as plain assignments do. `applied()` waits until the
-host took them and answers a `PresentationApplication`; `settled()` waits
+host took them and answers a `PresentationDelivery`; `settled()` waits
 until every movement they started has ended and answers a
 `PresentationResult`, whose `.interrupted` names each
 `PresentationInterruption` once:

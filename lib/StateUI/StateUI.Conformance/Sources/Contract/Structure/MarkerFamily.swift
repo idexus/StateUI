@@ -17,8 +17,10 @@
             ]) { s in
                 s.start {
                     VStack {
-                        Map(region: MapRegion(center: Location(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000)).markers {
-                            Marker(at: Location(latitude: 52.23, longitude: 21.02)).title("Home").subtitle("Nowy Świat 1").kind(.place)
+                        Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
+                            radiusMeters: 5_000)).markers {
+                            Marker(at: MapLocation(latitude: 52.23,
+                                longitude: 21.02)).title("Home").subtitle("Nowy Świat 1").kind(.place)
                         }.height(300)
                     }
                 }
@@ -27,7 +29,7 @@
                 s.expect(try s.held(MarkerContract.title, on: pin), "Home")
                 s.expect(try s.held(MarkerContract.subtitle, on: pin), "Nowy Świat 1")
                 s.expect(try s.held(MarkerContract.kind, on: pin), .place)
-                s.expect(try s.held(MarkerContract.location, on: pin), Location(latitude: 52.23, longitude: 21.02))
+                s.expect(try s.held(MarkerContract.location, on: pin), MapLocation(latitude: 52.23, longitude: 21.02))
             },
             ConformanceCase("aClickOnAPinAndOnItsDetailsIsHeard", proves: [
                 VerdictSubject(MarkerContract.selected), VerdictSubject(MarkerContract.detailsClicked),
@@ -35,8 +37,9 @@
                 let heard = Received<String>()
                 s.start {
                     VStack {
-                        Map(region: MapRegion(center: Location(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000)).markers {
-                            Marker(at: Location(latitude: 52.23, longitude: 21.02)).title("Home")
+                        Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
+                            radiusMeters: 5_000)).markers {
+                            Marker(at: MapLocation(latitude: 52.23, longitude: 21.02)).title("Home")
                                 .onSelected { heard.values.append("pin") }
                                 .onDetailsClicked { heard.values.append("details") }
                         }.height(300)

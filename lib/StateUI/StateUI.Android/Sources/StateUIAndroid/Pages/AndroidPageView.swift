@@ -23,14 +23,14 @@ final class AndroidPageView: AndroidSingleChildView {
     private let line = AndroidSeparatorView()
 
     /// The edge the bar shows while rows go on past it.
-    private(set) var edge = ScrollEdge.automatic
+    private(set) var edge = ScrollEdgeTreatment.automatic
 
     /// The line along the page's top, under the bar standing beside it, while rows go on past the bar's foot - its
     /// edge (`barScrollEdge`), the hard one where the edge is the platform's.
     private let topLine = AndroidSeparatorView()
 
     /// The edge the bar over the page shows while rows go on past its foot.
-    private(set) var topEdge = ScrollEdge.automatic
+    private(set) var topEdge = ScrollEdgeTreatment.automatic
 
     /// The page's bar at its foot, Android's toolbar holding its actions; nil while it holds none.
     private(set) var toolbar: AndroidBarView?
@@ -42,7 +42,8 @@ final class AndroidPageView: AndroidSingleChildView {
 
     /// Shows `bar` - the page's bottom bar - at its foot, with `edge` while rows go on past it, above the bar at its
     /// foot showing `actions`; nil for none. The bar at the foot, where one shows.
-    func showBottomBar(_ bar: MountedElement?, edge: ScrollEdge, toolbar actions: AndroidBarView.Content?) -> AndroidBarView? {
+    func showBottomBar(_ bar: MountedElement?, edge: ScrollEdgeTreatment,
+        toolbar actions: AndroidBarView.Content?) -> AndroidBarView? {
         self.bar = bar
         self.edge = edge
         let view = bar?.android.layoutItem?.view
@@ -58,7 +59,7 @@ final class AndroidPageView: AndroidSingleChildView {
 
     /// Shows `edge` under the bar over the page while rows go on past its foot.
     /// Design: docs/design/host/layout.md#a-bar-at-the-top
-    func showTopEdge(_ edge: ScrollEdge) {
+    func showTopEdge(_ edge: ScrollEdgeTreatment) {
         guard edge != topEdge else { return }
         topEdge = edge
         requestLayout()

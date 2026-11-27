@@ -74,7 +74,7 @@ enum AndroidEnvironment {
 
     /// The battery as `StateUIEnvironment.battery` reads it: a charge, `BatteryManager`'s status and plug.
     private static func batteryInfo(_ facts: [Float]) -> HostBatteryInfo {
-        let saver: EnergySaverStatus = facts[3] == 1 ? .on : .off
+        let saver: EnergySaver = facts[3] == 1 ? .on : .off
         guard facts[0] >= 0 else {
             return HostBatteryInfo(chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaverStatus: saver)
         }

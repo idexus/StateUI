@@ -164,7 +164,7 @@ extension AndroidDriver {
             Java.release(local: tag)
             Java.release(local: locale)
         }
-        return LocaleTag(Java.text(tag)).memberValue
+        return LanguageTag(Java.text(tag)).memberValue
     }
 
     static func attributes(of view: jobject?) -> FontAttributes {

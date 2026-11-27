@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// Whether a presentation change reached a host: what `PresentationChange.applied()` answers.
-public enum PresentationApplication: Equatable, Sendable {
+public enum PresentationDelivery: Equatable, Sendable {
     /// A host took the change's writes: every movement they started under the aimed view is known.
     case applied
 

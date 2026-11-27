@@ -69,7 +69,7 @@ extension GTKDriver {
         case BorderElementContract.lineWidth.token: return part("w").flatMap { number(Substring($0)) }.map(\.memberValue)
         default:
             guard let corners = part("r") else { return nil }
-            let shape: ContainerShape? = switch corners {
+            let shape: BoxShape? = switch corners {
             case "capsule": .capsule
             case "oval": .ellipse
             default: number(Substring(corners)).map { $0 == 0 ? .rectangle : .roundedRectangle($0) }

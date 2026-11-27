@@ -32,7 +32,7 @@ public final class MapKitMarker: NSObject, @MainActor MKAnnotation {
 
     /// Takes the child's values again.
     public func take() {
-        let location = child.value(MarkerContract.location) ?? Location(latitude: 0, longitude: 0)
+        let location = child.value(MarkerContract.location) ?? MapLocation(latitude: 0, longitude: 0)
         coordinate = CLLocationCoordinate2D(latitude: location.latitude, longitude: location.longitude)
         title = child.value(MarkerContract.title)
         subtitle = child.value(MarkerContract.subtitle)

@@ -13,7 +13,7 @@
 /// A section is known by the value `.id` gives it, as an item is by its own;
 /// one given none, by its place. An item's value stands once in the whole
 /// list, whatever section holds it.
-public struct Section<ID: Hashable> {
+public struct ItemsSection<ID: Hashable> {
     /// How many items it holds.
     let count: Int
 

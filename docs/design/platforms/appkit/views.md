@@ -16,7 +16,7 @@ pixels](../apple/pictures.md#a-drawing-keeps-no-pixels)). A registration is
 made once for the whole process and has no renderer to ask, so the host
 hands every view it makes, through `AppKitPictureResolving`, the means to
 resolve a name. A name the application has no file for resolves to nothing.
-An icon resolves to its SF Symbol (`Icon.sfSymbol`), a template image in the
+An icon resolves to its SF Symbol (`PlatformIcon.sfSymbol`), a template image in the
 color of the control holding it, and bytes to the image they encode. An
 image view tints a template in the label color, as the words beside it; left
 untinted, it draws one in the secondary label color. A bordered button tints

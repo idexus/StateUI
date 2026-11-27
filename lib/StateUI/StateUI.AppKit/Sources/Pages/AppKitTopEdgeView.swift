@@ -20,7 +20,7 @@ final class AppKitTopEdgeView: NSView {
     }()
 
     /// The edge the toolbar shows while rows pass under it.
-    private(set) var edge = ScrollEdge.automatic
+    private(set) var edge = ScrollEdgeTreatment.automatic
 
     /// Whether the page's content runs under the toolbar, and the scroller whose rows the band follows.
     private var runsUnder = false

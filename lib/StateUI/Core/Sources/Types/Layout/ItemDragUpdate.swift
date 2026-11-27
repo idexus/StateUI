@@ -9,7 +9,7 @@
 ///         if drag.phase == .changed, let over = drag.over { move(drag.id, before: over) }
 ///         if drag.at.x > drag.room.width - 24, drag.still >= .milliseconds(500) { turnTheBoard() }
 ///     }
-public struct ItemDrag<ID: Hashable> {
+public struct ItemDragUpdate<ID: Hashable> {
     /// Whether the hand takes the view, moves it or stands, or lets it go - or it was taken away.
     public let phase: GesturePhase
 
@@ -34,6 +34,6 @@ public struct ItemDrag<ID: Hashable> {
     public let over: ID?
 }
 
-extension ItemDrag: Sendable where ID: Sendable {}
+extension ItemDragUpdate: Sendable where ID: Sendable {}
 
-extension ItemDrag: Equatable {}
+extension ItemDragUpdate: Equatable {}

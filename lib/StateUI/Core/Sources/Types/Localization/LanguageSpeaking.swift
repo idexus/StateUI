@@ -7,11 +7,11 @@
 @MainActor
 protocol LanguageSpeaking: AnyObject {
     /// The language in use.
-    var spokenLanguage: LocaleTag { get }
+    var spokenLanguage: LanguageTag { get }
 }
 
 extension Localization: LanguageSpeaking {
-    var spokenLanguage: LocaleTag { resolvedLanguage.rawValue }
+    var spokenLanguage: LanguageTag { resolvedLanguage.rawValue }
 }
 
 extension Node {

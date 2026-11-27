@@ -11,7 +11,7 @@
 @MainActor
 final class WebButtonMenu {
     /// How the button opens its menu, its own for good.
-    let opening: ButtonMenuOpening
+    let opening: ResolvedButtonMenuOpening
 
     /// A split button's arrow, the part opening its menu; nil for any other button.
     private var arrow: WebDOMView?
@@ -23,7 +23,7 @@ final class WebButtonMenu {
     private var opensMenu: (() -> Void)?
 
     /// Makes `button` open its menu - by `open` - as `opening` says.
-    init(on button: WebDOMView, _ opening: ButtonMenuOpening, _ open: @escaping () -> Void) {
+    init(on button: WebDOMView, _ opening: ResolvedButtonMenuOpening, _ open: @escaping () -> Void) {
         self.opening = opening
         button.attribute("aria-haspopup", "menu")
         button.attribute("data-menu", opening == .click ? "opens" : opening == .arrow ? "splits" : "held")

@@ -16,7 +16,7 @@ final class AppKitBox {
     private var fill = AppKitBrush()
     private var stroke = AppKitBrush()
     private var lineWidth: CGFloat = 0
-    private var shape = ContainerShape.rectangle
+    private var shape = BoxShape.rectangle
     private var clips = false
     private var material = HostMaterial(nil)
 

@@ -21,7 +21,7 @@ public enum BarElementContract: Tier {
     public static let toolbarSpacing = ElementProperty<Self, Double>("toolbarSpacing", layer: .adaptive)
 
     /// How what scrolls under the bar shows at its edge.
-    public static let barScrollEdge = ElementProperty<Self, ScrollEdge>("barScrollEdge", layer: .adaptive)
+    public static let barScrollEdge = ElementProperty<Self, ScrollEdgeTreatment>("barScrollEdge", layer: .adaptive)
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [

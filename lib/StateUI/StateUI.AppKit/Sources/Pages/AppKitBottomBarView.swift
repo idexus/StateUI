@@ -8,8 +8,8 @@ import AppKit
 
 /// A page's bottom bar in its room - a window's, a sheet's, a split view's pane: the bar's view at the room's foot over
 /// the page, above the page's bar at its foot (`.toolbar(.bottom)`), the two as tall as they lay out across the safe
-/// area (`BottomBarPlace`); on the page while nothing stands under them, and at its edge (`ScrollEdge`) while the
-/// page's rows pass under them - AppKit drawing none for a view of its own, a blur in the page's hue down to the
+/// area (`BottomBarPlace`); on the page while nothing stands under them, and at its edge (`ScrollEdgeTreatment`) while
+/// the page's rows pass under them - AppKit drawing none for a view of its own, a blur in the page's hue down to the
 /// room's edge, a line along its top where the edge is hard.
 /// Design: docs/design/host/layout.md#a-bar-at-the-foot
 @MainActor
@@ -36,7 +36,7 @@ final class AppKitBottomBarView: AppKitSingleChildView {
     private(set) weak var page: MountedElement?
 
     /// The edge the bar shows while rows pass under it.
-    private(set) var edge = ScrollEdge.automatic
+    private(set) var edge = ScrollEdgeTreatment.automatic
 
     /// Where the bar's view stands on its ground.
     private var barRoom = Rect(x: 0, y: 0, width: 0, height: 0)

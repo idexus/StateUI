@@ -222,7 +222,7 @@ extension WinUIDriver {
             return WinUIShortcuts.shortcut(key: key, modifiers: modifiers)?.memberValue
         case "language":
             let tag = try read(view, "language")
-            return tag.isEmpty ? nil : LocaleTag(tag).memberValue
+            return tag.isEmpty ? nil : LanguageTag(tag).memberValue
         case "tooltip":
             let words = WinUIStrings.read { stateui_winui_tooltip(view.handle, $0, $1) }
             return words.isEmpty ? nil : .string(words)
@@ -319,9 +319,9 @@ extension WinUIDriver {
             case "stroke": return try Self.color(read(view, "box.stroke")).map { Brush.solidColor($0).memberValue }
             case "lineWidth": return Double(try read(view, "box.strokeThickness"))?.memberValue
             case "shape":
-                if try read(view, "box.ellipse") == "1" { return ContainerShape.ellipse.memberValue }
+                if try read(view, "box.ellipse") == "1" { return BoxShape.ellipse.memberValue }
                 let radius = Double(try read(view, "box.radius")) ?? 0
-                return (radius > 0 ? ContainerShape.roundedRectangle(radius) : .rectangle).memberValue
+                return (radius > 0 ? BoxShape.roundedRectangle(radius) : .rectangle).memberValue
             case "padding": return nil
             default: return nil
             }
@@ -337,7 +337,7 @@ extension WinUIDriver {
             return try Self.insets(read(view, "borderThickness"))?.start.memberValue
         case "shape" where view is WinUIButtonView || view is WinUITextInputView:
             let radius = try Self.insets(read(view, "cornerRadius"))?.start ?? 0
-            return (radius > 0 ? ContainerShape.roundedRectangle(radius) : .rectangle).memberValue
+            return (radius > 0 ? BoxShape.roundedRectangle(radius) : .rectangle).memberValue
         default: return nil
         }
     }

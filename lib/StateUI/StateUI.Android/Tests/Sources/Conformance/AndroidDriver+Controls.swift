@@ -23,10 +23,10 @@ extension AndroidDriver {
             case BorderElementContract.lineWidth.token: return (drawn?.width ?? 0).memberValue
             default:
                 switch drawn?.shape {
-                case .rounded(let radii)?: return ContainerShape.roundedRectangle(radii.first ?? 0).memberValue
-                case .capsule?: return ContainerShape.capsule.memberValue
-                case .ellipse?: return ContainerShape.ellipse.memberValue
-                default: return ContainerShape.rectangle.memberValue
+                case .rounded(let radii)?: return BoxShape.roundedRectangle(radii.first ?? 0).memberValue
+                case .capsule?: return BoxShape.capsule.memberValue
+                case .ellipse?: return BoxShape.ellipse.memberValue
+                default: return BoxShape.rectangle.memberValue
                 }
             }
         }

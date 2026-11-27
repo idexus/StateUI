@@ -15,10 +15,12 @@
             ConformanceCase("aMapShowsTheRegionTheTreeGivesIt", proves: [
                 VerdictSubject(MapContract.region),
             ]) { s in
-                s.start { VStack { Map(region: MapRegion(center: Location(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000)).height(300).id("map") } }
+                s.start { VStack { Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
+                    radiusMeters: 5_000)).height(300).id("map") } }
 
                 let shown = try s.held(MapContract.region, on: s.element("map"))
-                s.expect(Self.shows(shown, MapRegion(center: Location(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000)), true,
+                s.expect(Self.shows(shown,
+                    MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000)), true,
                          "shows \(String(describing: shown))")
             },
             ConformanceCase("anActMovesTheMapToARegion", proves: [
@@ -28,9 +30,11 @@
                 let moved = Received<String>()
                 s.start {
                     VStack {
-                        Map(region: MapRegion(center: Location(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000)).aim(map).height(300).id("map")
+                        Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
+                            radiusMeters: 5_000)).aim(map).height(300).id("map")
                         Button("Kraków").onClicked(policy: .ignoreWhileRunning) {
-                            try await map.show(MapRegion(center: Location(latitude: 50.06, longitude: 19.94), radiusMeters: 2_000))
+                            try await map.show(MapRegion(center: MapLocation(latitude: 50.06, longitude: 19.94),
+                                radiusMeters: 2_000))
                             moved.values.append("moved")
                         }.id("move")
                     }
@@ -38,17 +42,18 @@
 
                 try s.perform(.activate, on: s.element("move"))
                 s.settle { moved.values == ["moved"] }
-                let krakow = MapRegion(center: Location(latitude: 50.06, longitude: 19.94), radiusMeters: 2_000)
+                let krakow = MapRegion(center: MapLocation(latitude: 50.06, longitude: 19.94), radiusMeters: 2_000)
                 try s.settle { Self.shows(try s.held(MapContract.region, on: s.element("map")), krakow) }
                 s.expect(moved.values, ["moved"], "the act answered")
                 let shown = try s.held(MapContract.region, on: s.element("map"))
                 s.expect(Self.shows(shown, krakow), true, "shows \(String(describing: shown))")
             },
             ConformanceCase("aTapOnTheMapIsHeardWhereItFell", proves: [VerdictSubject(MapContract.locationTapped)]) { s in
-                let heard = Received<Location>()
+                let heard = Received<MapLocation>()
                 s.start {
                     VStack {
-                        Map(region: MapRegion(center: Location(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000))
+                        Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
+                            radiusMeters: 5_000))
                             .onLocationTapped { heard.values.append($0) }.height(300).id("map")
                     }
                 }

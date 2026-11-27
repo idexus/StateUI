@@ -12,7 +12,7 @@ public protocol BorderElement: PropertyContainer {}
 
 extension BorderElement {
     /// The shape the background and the outline follow, and - with `clipsContent` - what the element holds.
-    public func shape(_ value: ContainerShape) -> Modified {
+    public func shape(_ value: BoxShape) -> Modified {
         setValue(BorderElementContract.shape, value)
     }
 

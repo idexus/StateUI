@@ -34,7 +34,7 @@
     /// as far as the room holds it, half the shorter side for a capsule; none for an oval, which has no corner and
     /// is drawn as an oval.
     /// Design: docs/design/host/layout.md#a-box
-    public static func cornerRadius(of outline: ContainerShape, width: Double, height: Double) -> Double {
+    public static func cornerRadius(of outline: BoxShape, width: Double, height: Double) -> Double {
         switch outline {
         case .rectangle, .ellipse: 0
         case .roundedRectangle(let radius): fitted(radius, width: width, height: height)
@@ -46,7 +46,7 @@
     /// `height` - each as `cornerRadius` rounds it, a circle's half its side; nil for an oval of two lengths, which
     /// no rounded rectangle is. What a toolkit shaping a view by its corners alone - glass - takes.
     /// Design: docs/design/host/layout.md#a-box
-    public static func roundedCorners(of outline: ContainerShape, width: Double, height: Double) -> [Double]? {
+    public static func roundedCorners(of outline: BoxShape, width: Double, height: Double) -> [Double]? {
         let radius = switch outline {
         case .ellipse: abs(width - height) < 0.5 ? min(width, height) / 2 : nil
         default: Optional(cornerRadius(of: outline, width: width, height: height))
@@ -56,7 +56,7 @@
 
     /// The outline the tree's `value` asks for: a rectangle where it asks none, a rounded one's radius never below
     /// nothing.
-    public static func outline(_ value: MemberValue?) -> ContainerShape {
+    public static func outline(_ value: MemberValue?) -> BoxShape {
         guard let parts = value?.values, let kind = parts.first?.enumeration else { return .rectangle }
         switch kind {
         case 1: return .roundedRectangle(max(0, parts.count > 1 ? parts[1].number ?? 0 : 0))

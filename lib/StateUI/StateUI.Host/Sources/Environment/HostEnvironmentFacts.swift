@@ -14,11 +14,11 @@ extension HostLocaleInfo {
         guard words.count >= 6 else { return nil }
         let day = Double(words[3]).flatMap { Int32(exactly: $0.rounded(.towardZero)) } ?? 0
         self.init(
-            language: words[0].isEmpty ? nil : LocaleTag(words[0]),
+            language: words[0].isEmpty ? nil : LanguageTag(words[0]),
             timeZone: words[1].isEmpty ? nil : TimeZoneName(words[1]), uses24HourClock: words[2] == "1",
             firstDayOfWeek: Weekday(rawValue: day) ?? .sunday,
             isMetric: words[4] == "1", writingDirection: words[5] == "1" ? .rightToLeft : .leftToRight,
-            languages: words.dropFirst(6).filter { !$0.isEmpty }.map { LocaleTag($0) })
+            languages: words.dropFirst(6).filter { !$0.isEmpty }.map { LanguageTag($0) })
     }
 }
 
@@ -44,7 +44,7 @@ extension HostConnectivityInfo {
     /// The network by `NetworkAccess`'s number and a set of bits for the connections in use: 1 Bluetooth, 2
     /// cellular, 4 Ethernet, 8 Wi-Fi.
     public init(access: Int32, connections bits: Int32) {
-        let kinds: [(bit: Int32, profile: ConnectionProfile)] = [
+        let kinds: [(bit: Int32, profile: NetworkTransport)] = [
             (1, .bluetooth), (2, .cellular), (4, .ethernet), (8, .wifi),
         ]
         self.init(
@@ -57,7 +57,7 @@ extension HostBatteryInfo {
     /// A desktop's power: no battery - the machine on mains, no charge to tell - or one charged to `level`, 0 to 1:
     /// charging, else discharging off mains, else full where it says so and waiting on mains where not.
     public init(present: Bool, level: Double, charging: Bool, onMains: Bool, full: Bool, saving: Bool) {
-        let saver: EnergySaverStatus = saving ? .on : .off
+        let saver: EnergySaver = saving ? .on : .off
         guard present else {
             self.init(chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaverStatus: saver)
             return
@@ -74,7 +74,7 @@ extension HostDisplayInfo {
     /// orientation: landscape where it is at least as wide as it is tall. A `refreshRate` of nought - the
     /// platform not saying - is none.
     public init(width: Double, height: Double, density: Double, quarterTurns: Int, refreshRate: Double) {
-        let rotations: [DisplayRotation] = [.rotation0, .rotation90, .rotation180, .rotation270]
+        let rotations: [DisplayRotation] = [.none, .quarter, .half, .threeQuarters]
         self.init(
             width: width, height: height, density: density, orientation: width >= height ? .landscape : .portrait,
             rotation: rotations[(quarterTurns % 4 + 4) % 4], refreshRate: refreshRate > 0 ? refreshRate : nil)

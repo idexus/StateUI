@@ -76,7 +76,7 @@ final class AppKitWindowController: NSWindowController {
     var backdrop: Blur.Thickness?
 
     /// The bars' edge the rooms were last laid out for.
-    var shownBarScrollEdge = ScrollEdge.automatic
+    var shownBarScrollEdge = ScrollEdgeTreatment.automatic
 
     var pageMenuItemsForTesting: [NSMenuItem] { AppKitMenus.items(pageMenus) }
     var modalCountForTesting: Int { modals.count }

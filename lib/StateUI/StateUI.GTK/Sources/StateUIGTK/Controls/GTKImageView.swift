@@ -137,7 +137,7 @@ final class GTKImageView: GTKPanelView {
     /// Draws `icon`, the theme's symbolic one, filling `place` in the color of the words the image stands among -
     /// the color written for them, else the theme's.
     /// Design: docs/design/platforms/gtk/drawing.md#icons
-    private func drawIcon(_ icon: Icon, _ snapshot: OpaquePointer, in place: Rect) {
+    private func drawIcon(_ icon: PlatformIcon, _ snapshot: OpaquePointer, in place: Rect) {
         guard place.width > 0, place.height > 0 else { return }
         let theme = gtk_icon_theme_get_for_display(gtk_widget_get_display(widget))
         let scale = max(gtk_widget_get_scale_factor(widget), 1)

@@ -3,7 +3,7 @@
 
 /// Which shape a `GalleryView` stands its cards in; the cards animate from
 /// one shape to the next.
-public enum GalleryArrangement: Sendable, Equatable {
+public enum GalleryLayout: Sendable, Equatable {
     /// The cards stand on a wheel: the one in the middle faces the user and
     /// the rest turn away, shrink and fade behind it.
     case wheel

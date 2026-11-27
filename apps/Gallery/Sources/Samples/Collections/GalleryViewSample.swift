@@ -34,7 +34,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
     enum Shape: CaseIterable, Hashable {
         case wheel, fan, row, deck
 
-        var arrangement: GalleryArrangement {
+        var arrangement: GalleryLayout {
             switch self {
             case .wheel: .wheel
             case .fan: .fan

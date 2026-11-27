@@ -49,10 +49,10 @@ class GTKTextualView: GTKView {
     }
 
     /// The language the words are written in, which Pango sets them by; nil for the system's.
-    private(set) var language: LocaleTag?
+    private(set) var language: LanguageTag?
 
     /// Sets the words by the rules of `language`; nil, the system's.
-    func setLanguage(_ language: LocaleTag?) {
+    func setLanguage(_ language: LanguageTag?) {
         guard language != self.language else { return }
         self.language = language
         writeLook()

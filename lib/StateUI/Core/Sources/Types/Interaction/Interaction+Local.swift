@@ -11,7 +11,7 @@ extension Interaction {
     struct Press {
         let values: PresentationValues
         var spring: Spring?
-        let effect: @MainActor (PressInput) -> PresentationOffset
+        let effect: @MainActor (PressUpdate) -> PresentationOffset
     }
 
     /// A view's own drag: which ways the hand takes it, and when.
@@ -36,7 +36,7 @@ extension Interaction {
     ///   - effect: the offset for the press as it stands.
     /// - Returns: the interaction.
     public static func press(
-        values: PresentationValues, _ effect: @escaping @MainActor (PressInput) -> PresentationOffset
+        values: PresentationValues, _ effect: @escaping @MainActor (PressUpdate) -> PresentationOffset
     ) -> Interaction {
         Interaction(leaves: [], isSet: false, press: Press(values: values, effect: effect))
     }

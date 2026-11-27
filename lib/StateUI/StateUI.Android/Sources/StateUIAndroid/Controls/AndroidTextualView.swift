@@ -35,10 +35,10 @@ class AndroidTextualView: AndroidView {
 
     /// The language the words are written in, which Android sets them by - their breaks, their hyphens, the typeface
     /// a script falls back to; nil for the system's.
-    private(set) var language: LocaleTag?
+    private(set) var language: LanguageTag?
 
     /// Sets the words by the rules of `language`; nil, the system's.
-    func setLanguage(_ language: LocaleTag?) {
+    func setLanguage(_ language: LanguageTag?) {
         guard language != self.language else { return }
         self.language = language
         let tag = language.flatMap { Java.string($0.identifier) }

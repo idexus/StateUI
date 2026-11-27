@@ -19,13 +19,13 @@ public enum SystemFacts {
         let language = locale.identifier(.bcp47)
         let zone = TimeZone.current.identifier
         return HostLocaleInfo(
-            language: language.isEmpty ? nil : LocaleTag(language),
+            language: language.isEmpty ? nil : LanguageTag(language),
             timeZone: zone.isEmpty ? nil : TimeZoneName(zone),
             uses24HourClock: hourCycle == .zeroToTwentyThree || hourCycle == .oneToTwentyFour,
             firstDayOfWeek: Weekday(rawValue: Int32(Calendar.current.firstWeekday - 1)) ?? .sunday,
             isMetric: locale.measurementSystem != .us,
             writingDirection: locale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight,
-            languages: Locale.preferredLanguages.map { LocaleTag($0) })
+            languages: Locale.preferredLanguages.map { LanguageTag($0) })
     }
 
     /// The wall clock at `instant` in `zone`, on the civil calendar - the Gregorian, whatever calendar the user reads
@@ -64,7 +64,7 @@ public enum SystemFacts {
         case .requiresConnection: .none
         @unknown default: .unknown
         }
-        let kinds: [(NWInterface.InterfaceType, ConnectionProfile)] = [
+        let kinds: [(NWInterface.InterfaceType, NetworkTransport)] = [
             (.cellular, .cellular), (.wiredEthernet, .ethernet), (.wifi, .wifi),
         ]
         return HostConnectivityInfo(

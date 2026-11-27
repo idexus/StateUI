@@ -13,7 +13,7 @@ struct IconSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Grid {
-                ForEach(Array(Icon.allCases.enumerated()), id: \.offset) { place, icon in
+                ForEach(Array(PlatformIcon.allCases.enumerated()), id: \.offset) { place, icon in
                     VStack {
                         Image(.platform(icon))
                             .width(24)

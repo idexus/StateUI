@@ -487,7 +487,7 @@ final class UIKitDriver: HostDriver {
         if property == .language, let view = (element.native as? UIKitElement)?.view {
             // The language VoiceOver speaks the view's words in.
             let target = (view as? UIKitAccessibilityPresenting)?.presentedControl ?? view
-            return target.accessibilityLanguage.map { LocaleTag($0).memberValue }
+            return target.accessibilityLanguage.map { LanguageTag($0).memberValue }
         }
         if element.type == .sheet, property == .background {
             // A sheet shows its page, which stands on the ground it paints - the window's, where it says none.
@@ -528,7 +528,7 @@ final class UIKitDriver: HostDriver {
         case (BorderElementContract.lineWidth.token, let field as any UIKitTextInputView): return Double(field.layer.borderWidth).memberValue
         case (.shape, let field as any UIKitTextInputView):
             let radius = Double(field.layer.cornerRadius)
-            return (radius == 0 ? ContainerShape.rectangle : .roundedRectangle(radius)).memberValue
+            return (radius == 0 ? BoxShape.rectangle : .roundedRectangle(radius)).memberValue
         case (.cursorPosition, let field as any UIKitTextInputView): return field.selection.start.memberValue
         case (.selectionLength, let field as any UIKitTextInputView): return field.selection.length.memberValue
         case (.placeholder, let field as UITextField): return field.attributedPlaceholder?.string.memberValue

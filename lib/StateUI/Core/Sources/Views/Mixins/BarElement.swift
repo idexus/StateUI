@@ -71,7 +71,7 @@ extension BarElement {
     }
 
     /// `barScrollEdge` from a state, `$x`: the host shows each new edge as it stands.
-    public func barScrollEdge(_ state: Binding<ScrollEdge>) -> Modified {
+    public func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Modified {
         twin(BarElementContract.barScrollEdge, by: state)
     }
 
@@ -104,7 +104,7 @@ extension BarElement {
     /// bar on every platform, or `.none`.
     ///
     ///     .barScrollEdge(.hard)
-    public func barScrollEdge(_ value: ScrollEdge) -> Modified {
+    public func barScrollEdge(_ value: ScrollEdgeTreatment) -> Modified {
         setValue(BarElementContract.barScrollEdge, value)
     }
 

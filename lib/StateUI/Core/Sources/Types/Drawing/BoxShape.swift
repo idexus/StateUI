@@ -6,7 +6,7 @@
 /// What `.shape` takes.
 ///
 ///     VStack { … }.shape(.roundedRectangle(12))
-public enum ContainerShape: Equatable, Sendable, HostRepresentable {
+public enum BoxShape: Equatable, Sendable, HostRepresentable {
     /// Square corners.
     case rectangle
 

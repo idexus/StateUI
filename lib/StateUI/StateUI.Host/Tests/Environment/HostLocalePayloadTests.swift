@@ -56,7 +56,7 @@ final class HostLocalePayloadTests: XCTestCase {
             firstDayOfWeek: current.firstDayOfWeek, isMetric: current.isMetric,
             writingDirection: current.writingDirection, languages: current.languages)
         defer { HostBoundary.setLocaleInfo(before) }
-        let invalid = LocaleTag("not??")
+        let invalid = LanguageTag("not??")
         let report = HostLocaleInfo(
             language: invalid, timeZone: nil, uses24HourClock: true, firstDayOfWeek: .saturday,
             isMetric: false, writingDirection: .rightToLeft, languages: ["sr-Latn-RS", invalid, ""])

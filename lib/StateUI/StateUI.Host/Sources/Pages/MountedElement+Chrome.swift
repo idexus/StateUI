@@ -96,8 +96,9 @@ extension MountedElement {
     }
 
     /// How what scrolls under this page's bottom bar shows at its edge, as the bar declared innermost says.
-    public var chromeBottomBarEdge: ScrollEdge {
-        declared(.bottomBar).last?.element.value(.scrollEdge).flatMap(ScrollEdge.init(memberValue:)) ?? .automatic
+    public var chromeBottomBarEdge: ScrollEdgeTreatment {
+        declared(.bottomBar).last?.element.value(.scrollEdge).flatMap(ScrollEdgeTreatment.init(memberValue:))
+            ?? .automatic
     }
 
     /// The menus this page's window shows on its menu bar while the page is shown, composed from its path.
@@ -138,8 +139,8 @@ extension MountedElement {
 
     /// How what scrolls under this element's bar shows at its edge, found as its bar's colors; `.automatic` where
     /// none is declared.
-    public var barScrollEdge: ScrollEdge {
-        barValue(.barScrollEdge).flatMap(ScrollEdge.init(memberValue:)) ?? .automatic
+    public var barScrollEdge: ScrollEdgeTreatment {
+        barValue(.barScrollEdge).flatMap(ScrollEdgeTreatment.init(memberValue:)) ?? .automatic
     }
 
     /// The room between this element's bar's groups, found as its bar's colors; nil for the host's own.

@@ -4,7 +4,7 @@
 /// Locale facts supplied by a native host, whenever the user's settings change.
 @_spi(Host) public struct HostLocaleInfo: Equatable, Sendable {
     /// The full language tag, including its script and region where known; nil where the host has none.
-    public let language: LocaleTag?
+    public let language: LanguageTag?
 
     /// The current zone by its IANA name, such as "Europe/Warsaw"; nil where the host has none.
     public let timeZone: TimeZoneName?
@@ -22,17 +22,17 @@
     public let writingDirection: WritingDirection
 
     /// The user's languages as tags, most wanted first; empty where the host says only `language`.
-    public let languages: [LocaleTag]
+    public let languages: [LanguageTag]
 
     /// A complete locale report.
     public init(
-        language: LocaleTag?,
+        language: LanguageTag?,
         timeZone: TimeZoneName?,
         uses24HourClock: Bool,
         firstDayOfWeek: Weekday,
         isMetric: Bool,
         writingDirection: WritingDirection,
-        languages: [LocaleTag] = []
+        languages: [LanguageTag] = []
     ) {
         self.language = language
         self.timeZone = timeZone

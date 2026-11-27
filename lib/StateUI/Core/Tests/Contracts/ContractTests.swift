@@ -125,9 +125,9 @@ final class ContractTests: XCTestCase {
     /// their kind and then what that kind is made of; a kind without its
     /// parts, or one this library has none of, reads as no value.
     func testAKindCrossesInFrontOfItsParts() {
-        XCTAssertEqual(ContainerShape.roundedRectangle(12).memberValue, .values([.enumeration(1), .number(12)]))
-        XCTAssertEqual(ContainerShape.ellipse.memberValue, .values([.enumeration(2)]))
-        XCTAssertEqual(ContainerShape.capsule.memberValue, .values([.enumeration(3)]))
+        XCTAssertEqual(BoxShape.roundedRectangle(12).memberValue, .values([.enumeration(1), .number(12)]))
+        XCTAssertEqual(BoxShape.ellipse.memberValue, .values([.enumeration(2)]))
+        XCTAssertEqual(BoxShape.capsule.memberValue, .values([.enumeration(3)]))
         XCTAssertEqual(
             [GridLength.automatic, .fixed(100)].memberValue,
             .values([.values([.enumeration(2), .number(1)]), .values([.enumeration(0), .number(100)])]))
@@ -141,7 +141,7 @@ final class ContractTests: XCTestCase {
             [Draw.fillColor(.gold)].memberValue,
             .values([.values([.enumeration(0), Color.gold.memberValue])]))
 
-        XCTAssertNil(ContainerShape(memberValue: .values([.enumeration(1)])), "a rounded rectangle without its radius")
+        XCTAssertNil(BoxShape(memberValue: .values([.enumeration(1)])), "a rounded rectangle without its radius")
         XCTAssertNil(GridLength(memberValue: .values([.enumeration(9), .number(1)])), "a kind with no member")
         XCTAssertNil(WebViewSource(memberValue: .values([.enumeration(1), .string("<p/>")])), "two places, not three")
     }
@@ -152,7 +152,8 @@ final class ContractTests: XCTestCase {
         XCTAssertEqual(
             CornerRadius.corners(topLeft: 1, topRight: 2, bottomLeft: 3, bottomRight: 4).memberValue,
             .numbers([1, 2, 3, 4]))
-        XCTAssertEqual(MapRegion(center: Location(latitude: 52, longitude: 21), radiusMeters: 1500).memberValue, .numbers([52, 21, 1500]))
+        XCTAssertEqual(MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: 1500).memberValue,
+            .numbers([52, 21, 1500]))
 
         let brush = Brush.linearGradient([GradientStop(.gold, 0), GradientStop(.tomato, 1)])
 
@@ -176,7 +177,7 @@ final class ContractTests: XCTestCase {
         }
 
         let samples: [any HostRepresentable & Equatable] = [
-            true, 3, 0.5, "text", Name("Card"), LocaleTag("sr-Latn-RS"),
+            true, 3, 0.5, "text", Name("Card"), LanguageTag("sr-Latn-RS"),
             Color.tomato, Color(light: .white, dark: .black),
             Brush.solidColor(.gold),
             Brush.linearGradient([GradientStop(.gold, 0), GradientStop(.tomato, 1)]),
@@ -192,15 +193,15 @@ final class ContractTests: XCTestCase {
             CornerRadius.uniform(8), CornerRadius.corners(topLeft: 1, topRight: 2, bottomLeft: 3, bottomRight: 4),
             WebViewSource.address("https://example.com"), WebViewSource.html("<p/>", baseAddress: nil),
             WebViewSource.html("<p/>", baseAddress: "https://example.com"),
-            MapRegion(center: Location(latitude: 52.25, longitude: 21.01), radiusMeters: 1500),
-            Location(latitude: 52.25, longitude: 21.01),
+            MapRegion(center: MapLocation(latitude: 52.25, longitude: 21.01), radiusMeters: 1500),
+            MapLocation(latitude: 52.25, longitude: 21.01),
             CalendarDate(year: 2026, month: 9, day: 15), ClockTime(hour: 9, minute: 30, second: 5),
-            ContainerShape.rectangle, ContainerShape.roundedRectangle(12), ContainerShape.ellipse,
-            ContainerShape.capsule,
+            BoxShape.rectangle, BoxShape.roundedRectangle(12), BoxShape.ellipse,
+            BoxShape.capsule,
             [GridLength.automatic, .proportional(2), .fixed(100)] as [GridLength],
             [Draw.fillColor(.gold)] as [DrawCommand],
             FontAttributes.italic, FontWeight.semibold, TextStyle.title, PickerPresentation.radio,
-            ButtonMenuKind.longPress, ToolbarStyle.rounded,
+            ButtonMenuOpening.longPress, ToolbarStyle.rounded,
             TextDecorations(rawValue: 1),
             KeyboardShortcut("s"), KeyboardShortcut(.f5, modifiers: [.primary, .shift, .alt]),
             Area.absolute(Rect(x: 0, y: 0, width: 120, height: 40)), Area.proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)), SwipeDirections.all,
@@ -217,7 +218,7 @@ final class ContractTests: XCTestCase {
             WebNavigationKind(rawValue: 1)!, WebNavigationResult(rawValue: 1)!, GesturePhase.changed,
             Orientation.vertical,
             ItemsLayout.list(), ItemsLayout.row(spacing: 8), ItemsLayout.grid(minimumItemWidth: 120, spacing: 4),
-            SelectionMode.multiple, ScrollAnchor.center, ScrollEdge.hard, ToolbarEdge.bottom,
+            SelectionMode.multiple, ScrollAnchor.center, ScrollEdgeTreatment.hard, ToolbarEdge.bottom,
             LayoutBody.followsLayout(response: .milliseconds(420), damping: 0.6),
             Transition(enter: .opacity.combined(with: .translation(y: 12)), exit: .scale(0.8)).initialAppearance(true),
             PresentationSample(

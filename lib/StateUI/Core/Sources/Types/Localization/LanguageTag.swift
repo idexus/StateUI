@@ -3,7 +3,7 @@
 
 /// A language tag (BCP 47): a language, and its script and region where they matter.
 ///
-///     let tag: LocaleTag = "sr-Latn-RS"
+///     let tag: LanguageTag = "sr-Latn-RS"
 ///     tag.language    // "sr"
 ///     tag.script      // "Latn"
 ///     tag.region      // "RS"
@@ -15,7 +15,7 @@
 /// `isValid` says so.
 ///
 /// Design: docs/design/types/localization.md#a-language-is-a-tag
-public struct LocaleTag: Hashable, Sendable, ExpressibleByStringLiteral, CustomStringConvertible, HostRepresentable {
+public struct LanguageTag: Hashable, Sendable, ExpressibleByStringLiteral, CustomStringConvertible, HostRepresentable {
     /// The tag in its standard spelling: `"zh-Hant-TW"`.
     public let identifier: String
 
@@ -137,7 +137,7 @@ public struct LocaleTag: Hashable, Sendable, ExpressibleByStringLiteral, CustomS
     private static let rightToLeft: Set<String> = ["Adlm", "Arab", "Hebr", "Mand", "Nkoo", "Rohg", "Samr", "Syrc", "Thaa"]
 }
 
-extension LocaleTag {
+extension LanguageTag {
     /// The tag, as a name from an open vocabulary.
     public var memberValue: MemberValue { .name(identifier) }
 

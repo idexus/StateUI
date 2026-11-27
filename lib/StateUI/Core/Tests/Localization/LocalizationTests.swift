@@ -13,7 +13,7 @@
 import XCTest
 @_spi(Host) @testable import StateUI
 
-enum TestLanguage: LocaleTag, CaseIterable {
+enum TestLanguage: LanguageTag, CaseIterable {
     case english = "en"
     case polish = "pl"
 }
@@ -52,7 +52,7 @@ struct TestWords: LocalizedResources {
         })
 }
 
-enum Serbian: LocaleTag, CaseIterable {
+enum Serbian: LanguageTag, CaseIterable {
     case cyrillic = "sr-Cyrl"
     case latin = "sr-Latn"
 }
@@ -121,11 +121,11 @@ final class LocalizationTests: XCTestCase {
     private var changed: Set<ObjectIdentifier> { Renderer.shared.pendingChanges }
 
     private func system(_ name: String, languages: [String] = []) {
-        let tag = LocaleTag(name)
+        let tag = LanguageTag(name)
         HostBoundary.setLocaleInfo(HostLocaleInfo(
             language: tag, timeZone: "Europe/Warsaw",
             uses24HourClock: true, firstDayOfWeek: .monday, isMetric: true, writingDirection: .leftToRight,
-            languages: languages.map { LocaleTag($0) }))
+            languages: languages.map { LanguageTag($0) }))
     }
 
     // MARK: - Which language

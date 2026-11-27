@@ -4,10 +4,10 @@
 @_spi(Host) import StateUI
 
 extension ToolbarEdge {
-    /// Whether anything of a page stands under its bar at this edge, so the bar shows its edge (`ScrollEdge`) rather
-    /// than stand on the page, the same on every host that draws it: nothing where the content stands clear of the
-    /// room at this edge (`contentRunsUnder` false); where it runs under, its scroller's rows once they go on past the
-    /// bar (`continues`), and anything else it holds always.
+    /// Whether anything of a page stands under its bar at this edge, so the bar shows its edge (`ScrollEdgeTreatment`)
+    /// rather than stand on the page, the same on every host that draws it: nothing where the content stands clear of
+    /// the room at this edge (`contentRunsUnder` false); where it runs under, its scroller's rows once they go on past
+    /// the bar (`continues`), and anything else it holds always.
     /// Design: docs/design/host/layout.md#a-bar-at-the-top
     public func covers(contentRunsUnder: Bool, scroller: (offset: Point, reach: Point)?) -> Bool {
         guard contentRunsUnder else { return false }

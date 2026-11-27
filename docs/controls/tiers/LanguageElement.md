@@ -5,7 +5,7 @@
 The language a branch of the interface is written in: the one a screen reader speaks its words in, and whose rules set them - where they break, how they hyphenate. The library says it where a `Localization` is given - the language it speaks - and everything under that element holds it, as the nearest wins.
 
 ```swift
-enum Language: LocaleTag, CaseIterable {
+enum Language: LanguageTag, CaseIterable {
     case english = "en"
     case polish = "pl"
 }
@@ -32,4 +32,4 @@ How each of them realizes these members is on its own page.
 
 | Member | Kind | Value | Layer |
 | --- | --- | --- | --- |
-| `language` | property | `LocaleTag` | adaptive |
+| `language` | property | `LanguageTag` | adaptive |

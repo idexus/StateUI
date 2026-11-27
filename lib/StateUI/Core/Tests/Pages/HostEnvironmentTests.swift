@@ -198,7 +198,7 @@ final class HostEnvironmentTests: XCTestCase {
 
         HostBoundary.setDisplayInfo(HostDisplayInfo(
             width: 2400, height: 1080, density: 3,
-            orientation: .landscape, rotation: .rotation90, refreshRate: 60))
+            orientation: .landscape, rotation: .quarter, refreshRate: 60))
 
         XCTAssertEqual(
             StandardEnvironment.device.display.orientation, .landscape,
@@ -311,12 +311,12 @@ final class HostEnvironmentTests: XCTestCase {
 
         HostBoundary.setDisplayInfo(HostDisplayInfo(
             width: 2_400, height: 1_080, density: 2,
-            orientation: .landscape, rotation: .rotation180, refreshRate: 120))
+            orientation: .landscape, rotation: .half, refreshRate: 120))
         XCTAssertEqual(StandardEnvironment.device.display.width, 2_400)
         XCTAssertEqual(StandardEnvironment.device.display.height, 1_080)
         XCTAssertEqual(StandardEnvironment.device.display.density, 2)
         XCTAssertEqual(StandardEnvironment.device.display.orientation, .landscape)
-        XCTAssertEqual(StandardEnvironment.device.display.rotation, .rotation180)
+        XCTAssertEqual(StandardEnvironment.device.display.rotation, .half)
         XCTAssertEqual(StandardEnvironment.device.display.refreshRate, 120)
 
         HostBoundary.setLocaleInfo(HostLocaleInfo(

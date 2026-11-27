@@ -5,11 +5,11 @@
 @_spi(Host) import StateUIHost
 
 /// The Web's icons: a browser ships none, so StateUI draws its own - one stroke on a 24-point square for each
-/// `Icon`, worn as a mask over the color of the words around it.
+/// `PlatformIcon`, worn as a mask over the color of the words around it.
 /// Design: docs/design/platforms/web/controls.md#icons
 enum WebIcons {
     /// The icon's drawing as an SVG document, black on nothing - a mask takes its shape alone.
-    static func svg(_ icon: Icon) -> String {
+    static func svg(_ icon: PlatformIcon) -> String {
         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' "
             + "stroke-linecap='round' stroke-linejoin='round'>" + drawing(icon) + "</svg>"
     }
@@ -18,11 +18,11 @@ enum WebIcons {
     static let room = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'/%3E"
 
     /// The icon's drawing as a URL CSS reads.
-    static func url(_ icon: Icon) -> String {
+    static func url(_ icon: PlatformIcon) -> String {
         "url(\"data:image/svg+xml," + svg(icon).replacing("<", with: "%3C").replacing(">", with: "%3E") + "\")"
     }
 
-    private static func drawing(_ icon: Icon) -> String {
+    private static func drawing(_ icon: PlatformIcon) -> String {
         switch icon {
         case .add: "<path d='M12 5v14M5 12h14'/>"
         case .remove: "<path d='M5 12h14'/>"

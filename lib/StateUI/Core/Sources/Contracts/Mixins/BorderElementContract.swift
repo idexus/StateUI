@@ -8,7 +8,7 @@ public enum BorderElementContract: Tier {
     public static let name = "BorderElement"
 
     /// The shape the element's background, its outline and - where it clips - what it holds follow.
-    public static let shape = ElementProperty<Self, ContainerShape>("shape", layer: .stateUI)
+    public static let shape = ElementProperty<Self, BoxShape>("shape", layer: .stateUI)
 
     /// What the outline is painted with.
     public static let stroke = ElementProperty<Self, Brush>("stroke", layer: .stateUI)

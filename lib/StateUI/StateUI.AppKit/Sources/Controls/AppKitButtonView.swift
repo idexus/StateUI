@@ -26,7 +26,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     var picture: ((HostPicture) -> NSImage?)?
 
     /// How the button opens its menu, which it is made for; none for a button holding no menu.
-    let opening: ButtonMenuOpening
+    let opening: ResolvedButtonMenuOpening
 
     /// The menu the button offers, its entries as they stand.
     private let offered = NSMenu()
@@ -69,7 +69,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
 
     /// A button opening its menu as `opening` says, showing the arrow after its words where its click opens it and
     /// `showsArrow`.
-    init(menu opening: ButtonMenuOpening = .none, showsArrow: Bool = false) {
+    init(menu opening: ResolvedButtonMenuOpening = .none, showsArrow: Bool = false) {
         self.opening = opening
         super.init(frame: .zero)
         bezelStyle = .push
@@ -121,7 +121,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         backgroundColor: NSColor?,
         strokeColor: NSColor?,
         lineWidth: Double,
-        shape: ContainerShape,
+        shape: BoxShape,
         lineBreakMode: NSLineBreakMode,
         wraps: Bool,
         enabled: Bool
@@ -183,7 +183,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     }
 
     /// The shape the box follows: a layer's corners round a rectangle, the button draws an oval itself.
-    private var outlineShape = ContainerShape.rectangle
+    private var outlineShape = BoxShape.rectangle
 
     /// The button's own fill, where it is given one, which the user's reach makes fainter.
     private var fill: NSColor?

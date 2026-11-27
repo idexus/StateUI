@@ -12,7 +12,7 @@
 
     public static var cases: [ConformanceCase] {
         Specimens.wearing(VisualElementContract.self).map {
-            MemberCases.holds(LanguageElementContract.language, on: $0, LocaleTag("pl"), then: LocaleTag("en-GB"))
+            MemberCases.holds(LanguageElementContract.language, on: $0, LanguageTag("pl"), then: LanguageTag("en-GB"))
         } + [underALocalization, aDocumentsOwn, aWindowsScene]
     }
 
@@ -71,7 +71,7 @@
 }
 
 /// The languages a case's words are written in.
-enum ConformanceLanguage: LocaleTag, CaseIterable {
+enum ConformanceLanguage: LanguageTag, CaseIterable {
     case english = "en"
     case polish = "pl"
 }

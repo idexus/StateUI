@@ -60,7 +60,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     private var activated: [GatedValueHandler<ID>] = []
 
     /// Which shape the cards stand in.
-    private var look = GalleryArrangement.wheel
+    private var look = GalleryLayout.wheel
 
     /// How wide a card is, in device units.
     private var cardWidth = 176.0
@@ -134,7 +134,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     ///
     /// - Parameter arrangement: the arrangement.
     /// - Returns: the gallery, in that shape.
-    public func arrangement(_ arrangement: GalleryArrangement) -> Self {
+    public func arrangement(_ arrangement: GalleryLayout) -> Self {
         var copy = self
         copy.look = arrangement
         return copy
@@ -521,7 +521,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
         setOut: Bool,
         _ count: Int,
         _ room: Rect,
-        _ shape: GalleryArrangement
+        _ shape: GalleryLayout
     ) -> Placement {
         var placement = placed(step, setOut: setOut, count, room, shape)
 
@@ -538,7 +538,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
         setOut: Bool,
         _ count: Int,
         _ room: Rect,
-        _ shape: GalleryArrangement
+        _ shape: GalleryLayout
     ) -> Placement {
         let fit = fit(in: room)
 

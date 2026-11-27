@@ -74,6 +74,7 @@ swift.conformance BorderElement: StateUI.PropertyContainer
 swift.conformance BorderElementContract: StateUI.Contract
 swift.conformance BottomBarContract: StateUI.Contract
 swift.conformance BottomBarContract: StateUI.ElementContract
+swift.conformance BoxShape: StateUI.HostRepresentable
 swift.conformance Brush: StateUI.HostRepresentable
 swift.conformance Button: StateUI.AutomationElement
 swift.conformance Button: StateUI.BorderElement
@@ -106,7 +107,7 @@ swift.conformance ButtonMenuContract: StateUI.Contract
 swift.conformance ButtonMenuContract: StateUI.ElementContract
 swift.conformance ButtonMenuElement: StateUI.PropertyContainer
 swift.conformance ButtonMenuElementContract: StateUI.Contract
-swift.conformance ButtonMenuKind: StateUI.HostRepresentable
+swift.conformance ButtonMenuOpening: StateUI.HostRepresentable
 swift.conformance ButtonProperties: StateUI.PropertyContainer
 swift.conformance ButtonRole: StateUI.HostRepresentable
 swift.conformance CalendarDate: StateUI.CarriedValue
@@ -188,7 +189,6 @@ swift.conformance ColorPickerContract: StateUI.Contract
 swift.conformance ColorPickerContract: StateUI.ElementContract
 swift.conformance ColorPickerProperties: StateUI.PropertyContainer
 swift.conformance ColorScheme: StateUI.HostRepresentable
-swift.conformance ContainerShape: StateUI.HostRepresentable
 swift.conformance ContentMode: StateUI.CarriedValue
 swift.conformance ContentMode: StateUI.HostRepresentable
 swift.conformance ContentMode: StateUI.LaneValue
@@ -422,7 +422,6 @@ swift.conformance HStackProperties: StateUI.PropertyContainer
 swift.conformance HostEventSubscription: Swift.Sendable
 swift.conformance HostEvents: Swift.Sendable
 swift.conformance HoverElementContract: StateUI.Contract
-swift.conformance Icon: StateUI.HostRepresentable
 swift.conformance IconElementContract: StateUI.Contract
 swift.conformance IconPosition: StateUI.CarriedValue
 swift.conformance IconPosition: StateUI.HostRepresentable
@@ -492,6 +491,7 @@ swift.conformance LaneValue: StateUI.CarriedValue
 swift.conformance LaneValue: Swift.Equatable
 swift.conformance LaneValue: Swift.Sendable
 swift.conformance LanguageElementContract: StateUI.Contract
+swift.conformance LanguageTag: StateUI.HostRepresentable
 swift.conformance Layout: StateUI.AutomationElement
 swift.conformance Layout: StateUI.BorderElement
 swift.conformance Layout: StateUI.Element
@@ -561,8 +561,6 @@ swift.conformance Link: StateUI.VisualElement
 swift.conformance Link: StateUI.VisualElementProperties
 swift.conformance LinkContract: StateUI.Contract
 swift.conformance LinkContract: StateUI.ElementContract
-swift.conformance LocaleTag: StateUI.HostRepresentable
-swift.conformance Location: StateUI.HostRepresentable
 swift.conformance Map: StateUI.AutomationElement
 swift.conformance Map: StateUI.Element
 swift.conformance Map: StateUI.ElementView
@@ -579,6 +577,7 @@ swift.conformance MapKind: StateUI.CarriedValue
 swift.conformance MapKind: StateUI.HostRepresentable
 swift.conformance MapKind: StateUI.LaneValue
 swift.conformance MapKind: StateUI.StateChoice
+swift.conformance MapLocation: StateUI.HostRepresentable
 swift.conformance MapProperties: StateUI.PropertyContainer
 swift.conformance MapRegion: StateUI.HostRepresentable
 swift.conformance Marker: StateUI.Element
@@ -719,6 +718,7 @@ swift.conformance PickerContract: StateUI.ElementContract
 swift.conformance PickerPresentation: StateUI.HostRepresentable
 swift.conformance PlaceholderElement: StateUI.PropertyContainer
 swift.conformance PlaceholderElementContract: StateUI.Contract
+swift.conformance PlatformIcon: StateUI.HostRepresentable
 swift.conformance Point: StateUI.CarriedValue
 swift.conformance Point: StateUI.ChannelValue
 swift.conformance Point: StateUI.HostRepresentable
@@ -833,10 +833,10 @@ swift.conformance ScrollAxes: StateUI.CarriedValue
 swift.conformance ScrollAxes: StateUI.HostRepresentable
 swift.conformance ScrollAxes: StateUI.LaneValue
 swift.conformance ScrollAxes: StateUI.StateChoice
-swift.conformance ScrollEdge: StateUI.CarriedValue
-swift.conformance ScrollEdge: StateUI.HostRepresentable
-swift.conformance ScrollEdge: StateUI.LaneValue
-swift.conformance ScrollEdge: StateUI.StateChoice
+swift.conformance ScrollEdgeTreatment: StateUI.CarriedValue
+swift.conformance ScrollEdgeTreatment: StateUI.HostRepresentable
+swift.conformance ScrollEdgeTreatment: StateUI.LaneValue
+swift.conformance ScrollEdgeTreatment: StateUI.StateChoice
 swift.conformance ScrollIndicatorVisibility: StateUI.CarriedValue
 swift.conformance ScrollIndicatorVisibility: StateUI.HostRepresentable
 swift.conformance ScrollIndicatorVisibility: StateUI.LaneValue
@@ -1514,9 +1514,10 @@ swift.init BatteryPowerSource.init(rawValue:): init?(rawValue: Int32)
 swift.init BatteryState.init(rawValue:): init?(rawValue: Int32)
 swift.init Blur.Thickness.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Blur.Thickness.init(rawValue:): init?(rawValue: Int32)
+swift.init BoxShape.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Brush.init(memberValue:): init?(memberValue: MemberValue)
-swift.init ButtonMenuKind.init(memberValue:): init?(memberValue: MemberValue)
-swift.init ButtonMenuKind.init(rawValue:): init?(rawValue: Int32)
+swift.init ButtonMenuOpening.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ButtonMenuOpening.init(rawValue:): init?(rawValue: Int32)
 swift.init ButtonRole.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ButtonRole.init(rawValue:): init?(rawValue: Int32)
 swift.init CalendarDate.init(carried:): init?(carried: CarriedForm)
@@ -1529,8 +1530,6 @@ swift.init Color.init(carried:): init?(carried: CarriedForm)
 swift.init Color.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ColorScheme.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ColorScheme.init(rawValue:): init?(rawValue: Int32)
-swift.init ConnectionProfile.init(rawValue:): init?(rawValue: Int32)
-swift.init ContainerShape.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ContentMode.init(carried:): init?(carried: CarriedForm)
 swift.init ContentMode.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ContentMode.init(rawValue:): init?(rawValue: Int32)
@@ -1548,7 +1547,7 @@ swift.init Easing.init(rawValue:): init?(rawValue: Int32)
 swift.init ElementAct.init(_:layer:): init(_ name: String, layer: ElementLayer = .provider)
 swift.init ElementEvent.init(_:layer:): init(_ name: String, layer: ElementLayer = .provider)
 swift.init ElementProperty.init(_:layer:travels:cleared:moves:remakes:unsaid:): init(_ name: String, layer: ElementLayer = .provider, travels: Bool = true, cleared: Bool = true, moves: MotionValues = [], remakes: Bool = false, unsaid: Value? = nil)
-swift.init EnergySaverStatus.init(rawValue:): init?(rawValue: Int32)
+swift.init EnergySaver.init(rawValue:): init?(rawValue: Int32)
 swift.init FileType.init(memberValue:): init?(memberValue: MemberValue)
 swift.init FillRule.init(carried:): init?(carried: CarriedForm)
 swift.init FillRule.init(memberValue:): init?(memberValue: MemberValue)
@@ -1566,8 +1565,6 @@ swift.init Glass.Clarity.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Glass.Clarity.init(rawValue:): init?(rawValue: Int32)
 swift.init GridLength.init(memberValue:): init?(memberValue: MemberValue)
 swift.init HostRepresentable.init(memberValue:): init?(memberValue: MemberValue)
-swift.init Icon.init(memberValue:): init?(memberValue: MemberValue)
-swift.init Icon.init(rawValue:): init?(rawValue: Int32)
 swift.init IconPosition.init(carried:): init?(carried: CarriedForm)
 swift.init IconPosition.init(memberValue:): init?(memberValue: MemberValue)
 swift.init IconPosition.init(rawValue:): init?(rawValue: Int32)
@@ -1586,6 +1583,7 @@ swift.init KeyModifiers.init(memberValue:): init?(memberValue: MemberValue)
 swift.init KeyModifiers.init(rawValue:): init(rawValue: Int32)
 swift.init KeyboardShortcut.init(_:modifiers:): init(_ key: Key, modifiers: KeyModifiers = .primary)
 swift.init KeyboardShortcut.init(memberValue:): init?(memberValue: MemberValue)
+swift.init LanguageTag.init(memberValue:): init?(memberValue: MemberValue)
 swift.init LayoutBody.init(memberValue:): init?(memberValue: MemberValue)
 swift.init LayoutDirection.init(carried:): init?(carried: CarriedForm)
 swift.init LayoutDirection.init(memberValue:): init?(memberValue: MemberValue)
@@ -1600,11 +1598,10 @@ swift.init LineCap.init(rawValue:): init?(rawValue: Int32)
 swift.init LineJoin.init(carried:): init?(carried: CarriedForm)
 swift.init LineJoin.init(memberValue:): init?(memberValue: MemberValue)
 swift.init LineJoin.init(rawValue:): init?(rawValue: Int32)
-swift.init LocaleTag.init(memberValue:): init?(memberValue: MemberValue)
-swift.init Location.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MapKind.init(carried:): init?(carried: CarriedForm)
 swift.init MapKind.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MapKind.init(rawValue:): init?(rawValue: Int32)
+swift.init MapLocation.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MapRegion.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MarkerKind.init(memberValue:): init?(memberValue: MemberValue)
 swift.init MarkerKind.init(rawValue:): init?(rawValue: Int32)
@@ -1616,6 +1613,7 @@ swift.init Name.init(_:): init(_ text: String)
 swift.init Name.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Name.init(stringLiteral:): init(stringLiteral text: String)
 swift.init NetworkAccess.init(rawValue:): init?(rawValue: Int32)
+swift.init NetworkTransport.init(rawValue:): init?(rawValue: Int32)
 swift.init Node.init(contract:id:children:): @MainActor init<Declaration>(contract: Declaration.Type, id: String? = nil, children: [Node] = []) where Declaration : ElementContract
 swift.init NodeType.init(_:): init(_ name: String)
 swift.init NodeType.init(stringLiteral:): init(stringLiteral value: String)
@@ -1625,6 +1623,8 @@ swift.init PersistentKind.init(rawValue:): init?(rawValue: Int32)
 swift.init PersistentValue.init(persistentValue:): init?(persistentValue: MemberValue)
 swift.init PickerPresentation.init(memberValue:): init?(memberValue: MemberValue)
 swift.init PickerPresentation.init(rawValue:): init?(rawValue: Int32)
+swift.init PlatformIcon.init(memberValue:): init?(memberValue: MemberValue)
+swift.init PlatformIcon.init(rawValue:): init?(rawValue: Int32)
 swift.init Point.init(carried:): init?(carried: CarriedForm)
 swift.init Point.init(memberValue:): init?(memberValue: MemberValue)
 swift.init PresentationSample.init(memberValue:): init?(memberValue: MemberValue)
@@ -1639,9 +1639,9 @@ swift.init ScrollAnchor.init(rawValue:): init?(rawValue: Int32)
 swift.init ScrollAxes.init(carried:): init?(carried: CarriedForm)
 swift.init ScrollAxes.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ScrollAxes.init(rawValue:): init(rawValue: Int32)
-swift.init ScrollEdge.init(carried:): init?(carried: CarriedForm)
-swift.init ScrollEdge.init(memberValue:): init?(memberValue: MemberValue)
-swift.init ScrollEdge.init(rawValue:): init?(rawValue: Int32)
+swift.init ScrollEdgeTreatment.init(carried:): init?(carried: CarriedForm)
+swift.init ScrollEdgeTreatment.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ScrollEdgeTreatment.init(rawValue:): init?(rawValue: Int32)
 swift.init ScrollIndicatorVisibility.init(carried:): init?(carried: CarriedForm)
 swift.init ScrollIndicatorVisibility.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ScrollIndicatorVisibility.init(rawValue:): init?(rawValue: Int32)
@@ -2312,10 +2312,11 @@ swift.property AnyView.node: @MainActor var node: Node
 swift.property AnyView.nodes: @MainActor var nodes: [Node] { get }
 swift.property Area.memberValue: var memberValue: MemberValue { get }
 swift.property Blur.Thickness.memberValue: var memberValue: MemberValue { get }
+swift.property BoxShape.memberValue: var memberValue: MemberValue { get }
 swift.property Brush.memberValue: var memberValue: MemberValue { get }
 swift.property Button.node: @MainActor var node: Node
 swift.property Button.nodes: @MainActor var nodes: [Node] { get }
-swift.property ButtonMenuKind.memberValue: var memberValue: MemberValue { get }
+swift.property ButtonMenuOpening.memberValue: var memberValue: MemberValue { get }
 swift.property ButtonRole.memberValue: var memberValue: MemberValue { get }
 swift.property CalendarDate.carried: var carried: CarriedForm { get }
 swift.property CalendarDate.memberValue: var memberValue: MemberValue { get }
@@ -2334,7 +2335,6 @@ swift.property Color.memberValue: var memberValue: MemberValue { get }
 swift.property ColorPicker.node: @MainActor var node: Node
 swift.property ColorPicker.nodes: @MainActor var nodes: [Node] { get }
 swift.property ColorScheme.memberValue: var memberValue: MemberValue { get }
-swift.property ContainerShape.memberValue: var memberValue: MemberValue { get }
 swift.property ContentMode.carried: var carried: CarriedForm { get }
 swift.property ContentMode.memberValue: var memberValue: MemberValue { get }
 swift.property ContractMember.name: var name: String { get }
@@ -2385,7 +2385,6 @@ swift.property Group.nodes: @MainActor var nodes: [Node] { get }
 swift.property HStack.node: @MainActor var node: Node
 swift.property HStack.nodes: @MainActor var nodes: [Node] { get }
 swift.property HostRepresentable.memberValue: var memberValue: MemberValue { get }
-swift.property Icon.memberValue: var memberValue: MemberValue { get }
 swift.property IconPosition.carried: var carried: CarriedForm { get }
 swift.property IconPosition.memberValue: var memberValue: MemberValue { get }
 swift.property Image.node: @MainActor var node: Node
@@ -2415,6 +2414,7 @@ swift.property KeyboardShortcut.description: var description: String { get }
 swift.property KeyboardShortcut.key: let key: Key
 swift.property KeyboardShortcut.memberValue: var memberValue: MemberValue { get }
 swift.property KeyboardShortcut.modifiers: let modifiers: KeyModifiers
+swift.property LanguageTag.memberValue: var memberValue: MemberValue { get }
 swift.property LayoutBody.memberValue: var memberValue: MemberValue { get }
 swift.property LayoutDirection.carried: var carried: CarriedForm { get }
 swift.property LayoutDirection.memberValue: var memberValue: MemberValue { get }
@@ -2429,12 +2429,11 @@ swift.property LineJoin.carried: var carried: CarriedForm { get }
 swift.property LineJoin.memberValue: var memberValue: MemberValue { get }
 swift.property Link.node: @MainActor var node: Node
 swift.property Link.nodes: @MainActor var nodes: [Node] { get }
-swift.property LocaleTag.memberValue: var memberValue: MemberValue { get }
-swift.property Location.memberValue: var memberValue: MemberValue { get }
 swift.property Map.node: @MainActor var node: Node
 swift.property Map.nodes: @MainActor var nodes: [Node] { get }
 swift.property MapKind.carried: var carried: CarriedForm { get }
 swift.property MapKind.memberValue: var memberValue: MemberValue { get }
+swift.property MapLocation.memberValue: var memberValue: MemberValue { get }
 swift.property MapRegion.memberValue: var memberValue: MemberValue { get }
 swift.property Marker.node: @MainActor var node: Node
 swift.property MarkerKind.memberValue: var memberValue: MemberValue { get }
@@ -2479,6 +2478,7 @@ swift.property PersistentValue.persistentValue: var persistentValue: MemberValue
 swift.property Picker.node: @MainActor var node: Node
 swift.property Picker.nodes: @MainActor var nodes: [Node] { get }
 swift.property PickerPresentation.memberValue: var memberValue: MemberValue { get }
+swift.property PlatformIcon.memberValue: var memberValue: MemberValue { get }
 swift.property Point.carried: var carried: CarriedForm { get }
 swift.property Point.memberValue: var memberValue: MemberValue { get }
 swift.property Polygon.node: @MainActor var node: Node
@@ -2503,8 +2503,8 @@ swift.property ScrollAnchor.memberValue: var memberValue: MemberValue { get }
 swift.property ScrollAxes.carried: var carried: CarriedForm { get }
 swift.property ScrollAxes.memberValue: var memberValue: MemberValue { get }
 swift.property ScrollAxes.rawValue: let rawValue: Int32
-swift.property ScrollEdge.carried: var carried: CarriedForm { get }
-swift.property ScrollEdge.memberValue: var memberValue: MemberValue { get }
+swift.property ScrollEdgeTreatment.carried: var carried: CarriedForm { get }
+swift.property ScrollEdgeTreatment.memberValue: var memberValue: MemberValue { get }
 swift.property ScrollIndicatorVisibility.carried: var carried: CarriedForm { get }
 swift.property ScrollIndicatorVisibility.memberValue: var memberValue: MemberValue { get }
 swift.property ScrollView.node: @MainActor var node: Node
@@ -2660,7 +2660,7 @@ swift.struct ElementProperty: struct ElementProperty<Owner, Value> where Owner :
 swift.struct ItemsEntries.Section: struct Section
 swift.struct ItemsEntries: struct ItemsEntries
 swift.struct KeyboardShortcut: struct KeyboardShortcut
-swift.struct LayoutProgramDefinition: struct LayoutProgramDefinition
+swift.struct LayoutProgram: struct LayoutProgram
 swift.struct Name: struct Name
 swift.struct Node: @MainActor struct Node
 swift.struct NodeType: struct NodeType
@@ -2704,10 +2704,12 @@ swift.type.method Area.list(from:): static func list(from value: MemberValue) ->
 swift.type.method Area.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Blur.Thickness.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Blur.Thickness.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method BoxShape.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method BoxShape.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Brush.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Brush.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method ButtonMenuKind.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method ButtonMenuKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ButtonMenuOpening.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ButtonMenuOpening.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ButtonRole.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ButtonRole.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method CalendarDate.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -2726,8 +2728,6 @@ swift.type.method Color.velocity(lanes:): static func velocity(lanes: [Double]) 
 swift.type.method Color.velocityLanes(_:): static func velocityLanes(_ velocity: [Double]) -> [Double]
 swift.type.method ColorScheme.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ColorScheme.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method ContainerShape.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method ContainerShape.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ContentMode.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ContentMode.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method CornerRadius.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -2757,8 +2757,6 @@ swift.type.method HostEvents.on(_:gate:_:): @MainActor static func on<Owner, eac
 swift.type.method HostEvents.on(_:policy:_:): @MainActor static func on<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> HostEventSubscription where Owner : ApplicationTier, repeat each Value : HostRepresentable
 swift.type.method HostRepresentable.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method HostRepresentable.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method Icon.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method Icon.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method IconPosition.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method IconPosition.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ImageSource.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -2779,6 +2777,8 @@ swift.type.method KeyModifiers.list(from:): static func list(from value: MemberV
 swift.type.method KeyModifiers.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method KeyboardShortcut.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method KeyboardShortcut.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method LanguageTag.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method LanguageTag.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method LayoutBody.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method LayoutBody.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method LayoutDirection.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -2789,12 +2789,10 @@ swift.type.method LineCap.list(from:): static func list(from value: MemberValue)
 swift.type.method LineCap.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method LineJoin.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method LineJoin.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method LocaleTag.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method LocaleTag.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method Location.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method Location.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method MapKind.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method MapKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method MapLocation.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method MapLocation.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method MapRegion.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method MapRegion.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method MarkerKind.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -2809,6 +2807,8 @@ swift.type.method Orientation.list(from:): static func list(from value: MemberVa
 swift.type.method Orientation.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method PickerPresentation.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method PickerPresentation.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method PlatformIcon.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method PlatformIcon.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Point.list(from:): static func list(from value: MemberValue) -> [Point]?
 swift.type.method Point.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Point.memberValue(of:): static func memberValue(of list: [Point]) -> MemberValue
@@ -2827,8 +2827,8 @@ swift.type.method ScrollAnchor.list(from:): static func list(from value: MemberV
 swift.type.method ScrollAnchor.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ScrollAxes.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ScrollAxes.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method ScrollEdge.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method ScrollEdge.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ScrollEdgeTreatment.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ScrollEdgeTreatment.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ScrollIndicatorVisibility.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ScrollIndicatorVisibility.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SelectionMode.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3282,9 +3282,9 @@ swift.type.property SceneContract.tiers: static var tiers: [any Tier.Type] { get
 swift.type.property ScrollAxes.laneKind: static var laneKind: LaneKind { get }
 swift.type.property ScrollAxes.lanes: static var lanes: Int { get }
 swift.type.property ScrollAxes.moving: static var moving: MotionValues { get }
-swift.type.property ScrollEdge.laneKind: static var laneKind: LaneKind { get }
-swift.type.property ScrollEdge.lanes: static var lanes: Int { get }
-swift.type.property ScrollEdge.moving: static var moving: MotionValues { get }
+swift.type.property ScrollEdgeTreatment.laneKind: static var laneKind: LaneKind { get }
+swift.type.property ScrollEdgeTreatment.lanes: static var lanes: Int { get }
+swift.type.property ScrollEdgeTreatment.moving: static var moving: MotionValues { get }
 swift.type.property ScrollIndicatorVisibility.laneKind: static var laneKind: LaneKind { get }
 swift.type.property ScrollIndicatorVisibility.lanes: static var lanes: Int { get }
 swift.type.property ScrollIndicatorVisibility.moving: static var moving: MotionValues { get }

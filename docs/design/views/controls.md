@@ -172,8 +172,8 @@ their `.id()` or their position.
 
 `Button.menu { … }` writes a slot, `ButtonMenu`, after the button's children,
 holding what a menu holds; written again it stands in for the last. How the
-menu opens (`ButtonMenuOpening`) follows from the menu, the click and the kind
-asked (`ButtonMenuKind`):
+menu opens (`ResolvedButtonMenuOpening`) follows from the menu, the click and the kind
+asked (`ButtonMenuOpening`):
 
 - no menu: a button;
 - a menu and no `.onClicked`: the click opens the menu, and an arrow pointing

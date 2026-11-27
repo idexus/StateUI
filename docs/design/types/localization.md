@@ -10,7 +10,7 @@ same text on every host, and a test proves the exact text without one.
 
 ## A language is a tag
 
-`LocaleTag` is a BCP 47 tag read into its parts: a language, a script, a
+`LanguageTag` is a BCP 47 tag read into its parts: a language, a script, a
 region. The script is part of the language: `sr-Latn` and `sr-Cyrl` are two
 variants, and folding both into `sr` loses what tells them apart. Where a tag
 says no script, `likelyScript` answers the one its language is written in, from
@@ -49,7 +49,7 @@ The catalog's language type is its associated type `CatalogLanguage`, a name
 no application's own enum takes: an associated type named `Language` would
 make an application enum called `Language` refer to the catalog's own type
 inside the catalog, which the compiler reports as a recursion. Its raw value
-is a `LocaleTag`, so a language's tag is typed where it is written.
+is a `LanguageTag`, so a language's tag is typed where it is written.
 
 A part falls back whole, never a field at a time: every part on a screen comes
 in one language, so a word and its typeface never come from two variants.

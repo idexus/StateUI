@@ -55,7 +55,7 @@ public enum StyleScope {
 
     /// Inside a `controlState` closure: the same property surface, minus what only the style itself can carry - a
     /// state cannot hold a state.
-    public enum ControlState {}
+    public enum InControlState {}
 }
 
 /// A style, `Style<Button>()`: the styling of every control of a type, in the scope of the whole style.
@@ -129,10 +129,10 @@ extension Styling where Scope == StyleScope.Whole {
     ///   - setters: the property values in force while the control is there.
     public func controlState(
         _ state: ControlState<Target>,
-        _ setters: (Styling<Target, StyleScope.ControlState>) -> Styling<Target, StyleScope.ControlState>
+        _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>
     ) -> Self {
         var copy = self
-        let values = setters(Styling<Target, StyleScope.ControlState>(key: nil)).node.props
+        let values = setters(Styling<Target, StyleScope.InControlState>(key: nil)).node.props
         copy.states = written(copy.states, adding: DeclaredState(key: state.key, setters: values))
         return copy
     }

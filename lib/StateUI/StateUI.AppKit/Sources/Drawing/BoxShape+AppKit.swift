@@ -9,7 +9,7 @@ import QuartzCore
 
 /// A box's outline in AppKit's terms - the host layer's (`BoxArithmetic`): its path, and the cut of a layer to it.
 /// Design: docs/design/host/layout.md#a-box
-extension ContainerShape {
+extension BoxShape {
     /// The outline within `rect`, its corners rounded as far as the room holds them.
     func path(in rect: NSRect) -> NSBezierPath {
         if self == .ellipse { return NSBezierPath(ovalIn: rect) }

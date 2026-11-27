@@ -75,7 +75,7 @@ struct FilesApp: Application {
 // AppLanguage.swift
 
 /// The languages Files speaks, in its interface and in its documents.
-enum AppLanguage: LocaleTag, CaseIterable {
+enum AppLanguage: LanguageTag, CaseIterable {
     case english = "en"
     case polish = "pl"
 }
@@ -510,7 +510,7 @@ The same formats are on the localization and on a message's context, and
 StateUI writes them itself:
 
 ```swift
-enum ShopLanguage: LocaleTag, CaseIterable {
+enum ShopLanguage: LanguageTag, CaseIterable {
     case english = "en"
     case polish = "pl"
 }

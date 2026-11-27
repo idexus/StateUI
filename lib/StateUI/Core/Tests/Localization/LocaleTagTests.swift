@@ -7,7 +7,7 @@ import XCTest
 /// A language tag as StateUI reads it: its parts, its standard spelling, and whether it is one at all.
 final class LocaleTagTests: XCTestCase {
     func testATagIsReadIntoItsParts() {
-        let tag: LocaleTag = "sr-Latn-RS"
+        let tag: LanguageTag = "sr-Latn-RS"
 
         XCTAssertEqual(tag.language, "sr")
         XCTAssertEqual(tag.script, "Latn")
@@ -16,52 +16,53 @@ final class LocaleTagTests: XCTestCase {
     }
 
     func testATagIsKeptInItsStandardSpelling() {
-        XCTAssertEqual(LocaleTag("PL_pl").identifier, "pl-PL")
-        XCTAssertEqual(LocaleTag("zh-hant-tw").identifier, "zh-Hant-TW")
-        XCTAssertEqual(LocaleTag("pl_PL.UTF-8@euro").identifier, "pl-PL", "a POSIX locale names its language and region")
-        XCTAssertEqual(LocaleTag("de@euro").identifier, "de")
+        XCTAssertEqual(LanguageTag("PL_pl").identifier, "pl-PL")
+        XCTAssertEqual(LanguageTag("zh-hant-tw").identifier, "zh-Hant-TW")
+        XCTAssertEqual(LanguageTag("pl_PL.UTF-8@euro").identifier, "pl-PL",
+            "a POSIX locale names its language and region")
+        XCTAssertEqual(LanguageTag("de@euro").identifier, "de")
         for text in [".en", "@en", ".UTF-8", "@euro", "."] {
-            XCTAssertFalse(LocaleTag(text).isValid, "\(text): a POSIX suffix with no language before it is no tag")
-            XCTAssertEqual(LocaleTag(text).identifier, text)
+            XCTAssertFalse(LanguageTag(text).isValid, "\(text): a POSIX suffix with no language before it is no tag")
+            XCTAssertEqual(LanguageTag(text).identifier, text)
         }
-        XCTAssertEqual(LocaleTag("es-419").region, "419")
+        XCTAssertEqual(LanguageTag("es-419").region, "419")
     }
 
     func testTextThatIsNoTagSaysSo() {
-        XCTAssertFalse(LocaleTag("").isValid)
-        XCTAssertFalse(LocaleTag("polish").isValid)
-        XCTAssertFalse(LocaleTag("pl-PL-").isValid)
-        XCTAssertEqual(LocaleTag("polish").identifier, "polish", "what is no tag is kept as written")
+        XCTAssertFalse(LanguageTag("").isValid)
+        XCTAssertFalse(LanguageTag("polish").isValid)
+        XCTAssertFalse(LanguageTag("pl-PL-").isValid)
+        XCTAssertEqual(LanguageTag("polish").identifier, "polish", "what is no tag is kept as written")
     }
 
     /// A tag is read as BCP 47 writes it, in ASCII letters and digits: a singleton with its parts after it, a
     /// private use alone, each part where it stands.
     func testATagIsReadAsBCP47WritesIt() {
-        XCTAssertFalse(LocaleTag("en-x").isValid, "a singleton with nothing after it")
-        XCTAssertFalse(LocaleTag("en-u").isValid)
-        XCTAssertFalse(LocaleTag("żół-PL").isValid, "letters outside ASCII")
-        XCTAssertFalse(LocaleTag("pl-٣٣٣").isValid, "digits outside ASCII")
-        XCTAssertFalse(LocaleTag("pl-PL-Latn").isValid, "a script after the region")
-        XCTAssertTrue(LocaleTag("x-private").isValid, "a private use alone")
-        XCTAssertEqual(LocaleTag("X-Private").identifier, "x-private")
-        XCTAssertEqual(LocaleTag("x-private").language, "", "which names no language")
-        XCTAssertEqual(LocaleTag("en-us-u-ca-gregory").identifier, "en-US-u-ca-gregory", "an extension")
-        XCTAssertEqual(LocaleTag("DE-ch-1996").identifier, "de-CH-1996", "a variant")
-        XCTAssertEqual(LocaleTag("sl-rozaj-biske-x-mine").identifier, "sl-rozaj-biske-x-mine")
+        XCTAssertFalse(LanguageTag("en-x").isValid, "a singleton with nothing after it")
+        XCTAssertFalse(LanguageTag("en-u").isValid)
+        XCTAssertFalse(LanguageTag("żół-PL").isValid, "letters outside ASCII")
+        XCTAssertFalse(LanguageTag("pl-٣٣٣").isValid, "digits outside ASCII")
+        XCTAssertFalse(LanguageTag("pl-PL-Latn").isValid, "a script after the region")
+        XCTAssertTrue(LanguageTag("x-private").isValid, "a private use alone")
+        XCTAssertEqual(LanguageTag("X-Private").identifier, "x-private")
+        XCTAssertEqual(LanguageTag("x-private").language, "", "which names no language")
+        XCTAssertEqual(LanguageTag("en-us-u-ca-gregory").identifier, "en-US-u-ca-gregory", "an extension")
+        XCTAssertEqual(LanguageTag("DE-ch-1996").identifier, "de-CH-1996", "a variant")
+        XCTAssertEqual(LanguageTag("sl-rozaj-biske-x-mine").identifier, "sl-rozaj-biske-x-mine")
     }
 
     /// A variant or an extension's singleton stands once in a tag, a private use's parts as often as written; and the
     /// text is ASCII as written, before any case is changed - the Kelvin sign lowers to an ASCII `k`.
     func testATagSaysEachVariantAndSingletonOnceInASCII() {
-        XCTAssertFalse(LocaleTag("de-DE-1901-1901").isValid, "a variant twice")
-        XCTAssertFalse(LocaleTag("en-a-bbb-a-ccc").isValid, "a singleton twice")
-        XCTAssertTrue(LocaleTag("en-a-bbb-b-ccc-x-a-a").isValid, "a private use's parts repeat")
-        XCTAssertFalse(LocaleTag("\u{212A}K-PL").isValid, "the Kelvin sign")
+        XCTAssertFalse(LanguageTag("de-DE-1901-1901").isValid, "a variant twice")
+        XCTAssertFalse(LanguageTag("en-a-bbb-a-ccc").isValid, "a singleton twice")
+        XCTAssertTrue(LanguageTag("en-a-bbb-b-ccc-x-a-a").isValid, "a private use's parts repeat")
+        XCTAssertFalse(LanguageTag("\u{212A}K-PL").isValid, "the Kelvin sign")
     }
 
     /// An extended language stands between the language and its script and region, and leaves both read.
     func testAnExtendedLanguageKeepsItsScriptAndRegion() {
-        let tag = LocaleTag("ZH-CMN-hant-tw")
+        let tag = LanguageTag("ZH-CMN-hant-tw")
 
         XCTAssertTrue(tag.isValid)
         XCTAssertEqual(tag.identifier, "zh-cmn-Hant-TW")
@@ -72,17 +73,17 @@ final class LocaleTagTests: XCTestCase {
     }
 
     func testAScriptLeftUnsaidIsTheOneItsLanguageIsWrittenIn() {
-        XCTAssertEqual(LocaleTag("sr").likelyScript, "Cyrl")
-        XCTAssertEqual(LocaleTag("zh-TW").likelyScript, "Hant")
-        XCTAssertEqual(LocaleTag("zh").likelyScript, "Hans")
-        XCTAssertEqual(LocaleTag("pl").likelyScript, "Latn")
-        XCTAssertEqual(LocaleTag("sr-Latn").likelyScript, "Latn", "a script said wins")
+        XCTAssertEqual(LanguageTag("sr").likelyScript, "Cyrl")
+        XCTAssertEqual(LanguageTag("zh-TW").likelyScript, "Hant")
+        XCTAssertEqual(LanguageTag("zh").likelyScript, "Hans")
+        XCTAssertEqual(LanguageTag("pl").likelyScript, "Latn")
+        XCTAssertEqual(LanguageTag("sr-Latn").likelyScript, "Latn", "a script said wins")
     }
 
     func testRightToLeftScriptsAreKnown() {
-        XCTAssertEqual(LocaleTag("ar").writingDirection, .rightToLeft)
-        XCTAssertEqual(LocaleTag("he-IL").writingDirection, .rightToLeft)
-        XCTAssertEqual(LocaleTag("pl").writingDirection, .leftToRight)
-        XCTAssertEqual(LocaleTag("pa-Arab").writingDirection, .rightToLeft, "a script said decides")
+        XCTAssertEqual(LanguageTag("ar").writingDirection, .rightToLeft)
+        XCTAssertEqual(LanguageTag("he-IL").writingDirection, .rightToLeft)
+        XCTAssertEqual(LanguageTag("pl").writingDirection, .leftToRight)
+        XCTAssertEqual(LanguageTag("pa-Arab").writingDirection, .rightToLeft, "a script said decides")
     }
 }

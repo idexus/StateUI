@@ -244,7 +244,7 @@ final class ActCallShapeTests: XCTestCase {
     /// A list of sections scrolls to an item by the identity its own source wrote for it, whatever section holds it.
     func testScrollingASectionedListFindsItsItem() async throws {
         let list = Aim(ItemsView<String>.self)
-        let fruit = Section(["Apple", "Pear"]) { Text($0) }.id("Fruit")
+        let fruit = ItemsSection(["Apple", "Pear"]) { Text($0) }.id("Fruit")
         let renders = Renders()
         renders.render(stack([ItemsView(sections: [fruit]).aim(list).node], id: "root"))
         drain()
@@ -264,7 +264,7 @@ final class ActCallShapeTests: XCTestCase {
     func testMovingAMapCrossesWithItsArgumentsInPlace() async throws {
         try await check("moveToRegion", [.values([.string("map")]), .numbers([52.2297, 21.0122, 3000])]) {
             try await named("map", Map.self).show(
-                MapRegion(center: Location(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
+                MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
         }
     }
 

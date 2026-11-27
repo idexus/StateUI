@@ -49,11 +49,11 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
     }
 
     /// The edge the page's scroller shows under the bar at its top, as the bar's path declares it.
-    private(set) var topEdge = ScrollEdge.automatic
+    private(set) var topEdge = ScrollEdgeTreatment.automatic
 
     /// Has the page's scroller show `edge` under the bar at its top, from its next layout.
     /// Design: docs/design/host/layout.md#a-bar-at-the-top
-    func showTopEdge(_ edge: ScrollEdge) {
+    func showTopEdge(_ edge: ScrollEdgeTreatment) {
         guard edge != topEdge else { return }
         topEdge = edge
         view.setNeedsLayout()

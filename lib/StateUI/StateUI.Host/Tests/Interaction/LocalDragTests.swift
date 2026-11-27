@@ -172,7 +172,7 @@ final class LocalDragTests: XCTestCase {
     /// and how fast it goes that way alone, however the hand strays across - so a dismissal and a flight the
     /// layout makes of it go the way the view went.
     func testTheLayoutIsToldTheHandAlongTheDragsAxesAlone() throws {
-        final class Told { var drags: [ItemDrag<Int>] = [] }
+        final class Told { var drags: [ItemDragUpdate<Int>] = [] }
         let (turn, told) = (State(wrappedValue: 0.0), Told())
         bench.laid {
             MotionLayout([0, 1, 2], parameters: turn.projectedValue) { _ in

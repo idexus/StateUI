@@ -57,7 +57,7 @@ extension MotionLayout {
         let path: KeyPath<Items.Element, ID>
         let activated: [GatedValueHandler<ID>]
         let named: ((Parameters) -> Void)?
-        let dragged: [GatedValueHandler<ItemDrag<ID>>]
+        let dragged: [GatedValueHandler<ItemDragUpdate<ID>>]
         let dismissals: [GatedValueHandler<ID>]
 
         /// The state the parameters stand in; none for a layout placed by no parameters.

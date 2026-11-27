@@ -1017,12 +1017,12 @@ the platform's own. A host that realizes it declares
 ## The environment
 
 What a host reads of the machine it stands on reaches the core in typed
-reports. `HostLocaleInfo` carries one optional `LocaleTag`, one optional
+reports. `HostLocaleInfo` carries one optional `LanguageTag`, one optional
 `TimeZoneName`, the clock, week, measures and writing direction, and the
-user's languages as `[LocaleTag]`, most wanted first. Native adapters read
+user's languages as `[LanguageTag]`, most wanted first. Native adapters read
 and normalize their platform's strings once; the core assigns these values
 directly. An unavailable tag or zone is nil. An invalid tag remains a
-`LocaleTag` whose `isValid` is false.
+`LanguageTag` whose `isValid` is false.
 
 The Android and WinUI relays supply six words: the full tag, zone, a 24-hour
 clock, the week's first day from Sunday's 0, metric measures and a language

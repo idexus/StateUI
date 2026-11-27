@@ -12,7 +12,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
     struct Card: Hashable {
         let name: String
         let color: Color
-        let icon: Icon
+        let icon: PlatformIcon
     }
 
     /// Every card the deck can hold, dealt in this order.

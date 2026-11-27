@@ -147,7 +147,7 @@ final class WinUIRuntimeTests: XCTestCase {
 
             let words = host.views(WinUITextView.self).first?.text.split(separator: " ") ?? []
             XCTAssertGreaterThan(Double(words.first ?? "") ?? 0, 0, "a width")
-            XCTAssertEqual(words.last, "rotation0", "a screen standing as it is made")
+            XCTAssertEqual(words.last, "none", "a screen standing as it is made")
         }
     }
 

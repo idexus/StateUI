@@ -29,7 +29,7 @@ extension View {
     ///   - content: one view - an `if`/`else` is one; put several controls in
     ///     a layout.
     public func bottomBar<Content: View>(
-        scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content
+        scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content
     ) -> Modified {
         var layer = ZStack().node
         layer.children = [content().node]

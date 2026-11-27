@@ -19,9 +19,9 @@ extension StyleTarget {
     ///   - setters: the property values in force while the control is there.
     public func controlState(
         _ state: ControlState<Self>,
-        _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>
+        _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>
     ) -> Modified {
-        let values = setters(Styling<Self, StyleScope.ControlState>(key: nil)).node.props
+        let values = setters(Styling<Self, StyleScope.InControlState>(key: nil)).node.props
         return declare(DeclaredState(key: state.key, setters: values))
     }
 

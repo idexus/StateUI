@@ -22,7 +22,7 @@ public enum MapContract: ElementContract {
     public static let isZoomEnabled = ElementProperty<Self, Bool>("isZoomEnabled", layer: .provider)
 
     /// The map itself was tapped - not a marker - at a place.
-    public static let locationTapped = ElementEvent<Self, Location>("locationTapped", layer: .provider)
+    public static let locationTapped = ElementEvent<Self, MapLocation>("locationTapped", layer: .provider)
 
     /// Slides the map until it shows a region.
     public static let moveToRegion = ElementAct<Self, MapRegion, Void>("moveToRegion", layer: .provider)

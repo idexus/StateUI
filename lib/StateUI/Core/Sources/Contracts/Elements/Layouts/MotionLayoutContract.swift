@@ -31,7 +31,7 @@ public enum MotionLayoutContract: ElementContract {
 
     /// The layout's arithmetic: the host says the room the element stands in, and reads where each child stands
     /// whenever the arithmetic was worked out again.
-    public static let layout = ElementProgram<Self, LayoutProgramDefinition>("layout", layer: .stateUI)
+    public static let layout = ElementProgram<Self, LayoutProgram>("layout", layer: .stateUI)
 
     /// Whether the layout turns about its middle where it lays out right to left: its views' places, their move
     /// along and their turn, and the hand over it.

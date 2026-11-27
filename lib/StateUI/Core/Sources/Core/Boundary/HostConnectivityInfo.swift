@@ -7,10 +7,10 @@
     public let networkAccess: NetworkAccess
 
     /// Every way the device is connected right now.
-    public let connectionProfiles: [ConnectionProfile]
+    public let connectionProfiles: [NetworkTransport]
 
     /// A complete connectivity report.
-    public init(networkAccess: NetworkAccess, connectionProfiles: [ConnectionProfile]) {
+    public init(networkAccess: NetworkAccess, connectionProfiles: [NetworkTransport]) {
         self.networkAccess = networkAccess
         self.connectionProfiles = connectionProfiles
     }

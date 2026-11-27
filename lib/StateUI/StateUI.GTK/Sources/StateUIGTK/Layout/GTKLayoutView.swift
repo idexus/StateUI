@@ -26,7 +26,7 @@ class GTKLayoutView: GTKPanelView {
         var fill = GTKBrush.none
         var stroke = GTKBrush.none
         var width = 0.0
-        var outline = ContainerShape.rectangle
+        var outline = BoxShape.rectangle
         var clips = false
     }
 

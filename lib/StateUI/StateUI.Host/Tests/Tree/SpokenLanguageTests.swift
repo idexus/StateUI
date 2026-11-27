@@ -10,7 +10,9 @@ import XCTest
 final class SpokenLanguageTests: XCTestCase {
     private func node(_ id: String, _ type: NodeType, language: String? = nil, children: [HostPatch] = []) -> HostPatch {
         var patch = HostPatch(id: .named(id), type: type)
-        if let language { patch.properties = [LanguageElementContract.language.token: LocaleTag(language).memberValue] }
+        if let language {
+            patch.properties = [LanguageElementContract.language.token: LanguageTag(language).memberValue]
+        }
         patch.children = .arranged(children)
         return patch
     }

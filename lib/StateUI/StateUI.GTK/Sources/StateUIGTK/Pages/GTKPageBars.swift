@@ -260,7 +260,8 @@ final class GTKPageBars {
     /// a border on its own ground while `scroller`'s rows go on past it, for a hard one - the bottom bar's past its
     /// top, the header bar's past its foot. A flat bar shows its shadow whatever the edge says.
     /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    private func showEdges(bottom: ScrollEdge?, top: ScrollEdge, following scroller: GTKPageScroller?) {
+    private func showEdges(bottom: ScrollEdgeTreatment?, top: ScrollEdgeTreatment,
+        following scroller: GTKPageScroller?) {
         (page as? GTKSingleChildView)?.bottomBarEdge = bottom
         (page as? GTKSingleChildView)?.barScrollEdge = top
         let show: () -> Void = { [weak self, weak scroller] in

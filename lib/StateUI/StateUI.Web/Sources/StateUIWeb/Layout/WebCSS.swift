@@ -112,7 +112,7 @@ enum WebCSS {
     }
 
     /// The corners a box's outline rounds.
-    static func corners(_ outline: ContainerShape) -> String? {
+    static func corners(_ outline: BoxShape) -> String? {
         switch outline {
         case .rectangle: nil
         case .roundedRectangle(let radius): pixels(radius)

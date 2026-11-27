@@ -64,14 +64,14 @@ struct GTKToolbarAction {
 /// bar's overflow (`ButtonMenu`).
 @MainActor
 struct GTKToolbarMenu {
-    let opening: ButtonMenuOpening
+    let opening: ResolvedButtonMenuOpening
     let showsArrow: Bool
     let entries: [MenuEntry]
     let inOverflow: [MenuEntry]
 
     /// Everything the menu shows: a bar keeps its button while it says the same.
     struct Said: Equatable {
-        let opening: ButtonMenuOpening
+        let opening: ResolvedButtonMenuOpening
         let showsArrow: Bool
         let entries: [MenuEntry.Said]
         let inOverflow: [MenuEntry.Said]
@@ -102,11 +102,11 @@ struct GTKPageChrome {
     var bottomBar: GTKView?
 
     /// The edge the bottom bar shows while rows go on past it, and the page's scroller whose rows it follows.
-    var bottomBarEdge = ScrollEdge.automatic
+    var bottomBarEdge = ScrollEdgeTreatment.automatic
     var bottomBarScroller: GTKPageScroller?
 
     /// The edge the header bar shows while the page's rows go on past its foot.
-    var barScrollEdge = ScrollEdge.automatic
+    var barScrollEdge = ScrollEdgeTreatment.automatic
 
     /// The groups of actions at the bar's start and at its end, each in reading order, and behind its More, each a
     /// section of its menu.

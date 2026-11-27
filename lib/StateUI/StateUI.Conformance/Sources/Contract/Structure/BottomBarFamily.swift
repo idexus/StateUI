@@ -199,7 +199,7 @@
                 s.expect(try s.place(of: s.element("bar")).height, 40, within: 1, "under the root again")
             },
             ConformanceCase("aBottomBarsScrollEdgeHoldsWhatItsViewSays", proves: [VerdictSubject(BottomBarContract.scrollEdge)]) { s in
-                let edge = State(wrappedValue: ScrollEdge.hard)
+                let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
                 s.start {
                     Grid {
                         ScrollView {
@@ -222,8 +222,9 @@
                 s.expect(try s.held(BottomBarContract.scrollEdge, on: bar), .hard, "the edge the view gave")
 
                 edge.wrappedValue = .none
-                try s.settle { try s.held(BottomBarContract.scrollEdge, on: bar) == ScrollEdge.none }
-                s.expect(try s.held(BottomBarContract.scrollEdge, on: bar), ScrollEdge.none, "the edge it changed to")
+                try s.settle { try s.held(BottomBarContract.scrollEdge, on: bar) == ScrollEdgeTreatment.none }
+                s.expect(try s.held(BottomBarContract.scrollEdge, on: bar), ScrollEdgeTreatment.none,
+                    "the edge it changed to")
             },
         ]
     }

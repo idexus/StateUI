@@ -103,7 +103,7 @@ final class AppKitItemsViewTests: XCTestCase {
         let renderer = autoreleasepool {
             AppKitRuntime.running {
                 ItemsView(sections: days.wrappedValue.map { day in
-                    Section([day + " note"]) { Text($0) }.id(day).header { Text(day) }
+                    ItemsSection([day + " note"]) { Text($0) }.id(day).header { Text(day) }
                 })
                 .width(300).height(400)
             }

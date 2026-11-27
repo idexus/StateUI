@@ -12,7 +12,7 @@ host does with the answer [the host layer's](../host/layout.md#a-layout-program)
 The layout's contract declares the program as a member,
 `MotionLayoutContract.layout` ([a program](contracts.md#a-program)), and a
 `MotionLayout` writes its definition onto its element
-(`LayoutProgramDefinition`). The differ takes the `HostLayoutProgram` out of
+(`LayoutProgram`). The differ takes the `HostLayoutProgram` out of
 it, which crosses in the patch as it is, in one process, with nothing
 serialized:
 

@@ -38,7 +38,7 @@ modifiers and every view's come in any order, as a control's do. The walk
 passes that by, as it never meets a `ModifiedContent`'s: what is written on
 the view is the differ's to compare, never a reason to build its body anew. What configures itself gives
 back `Self`: a composed view's own settings (a gallery's position, a list's
-selection), a list's `Section`, a scene's declaration, and an entry of a menu
+selection), a list's `ItemsSection`, a scene's declaration, and an entry of a menu
 or a map that wears no tier (`Menu`, `MenuSeparator`, `Marker`).
 A state only the platform writes - the focus, a web view's history, a
 sidebar's place - is handed `into:` (`isFocused(into:)`), the one label that

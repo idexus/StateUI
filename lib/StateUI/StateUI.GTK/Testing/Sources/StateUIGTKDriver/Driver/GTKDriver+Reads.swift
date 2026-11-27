@@ -508,7 +508,7 @@ final class PangoRun {
         case LanguageElementContract.language.token:
             return first(PANGO_ATTR_LANGUAGE).map {
                 let language = $0.withMemoryRebound(to: PangoAttrLanguage.self, capacity: 1) { $0.pointee.value }
-                return LocaleTag(String(cString: pango_language_to_string(language))).memberValue
+                return LanguageTag(String(cString: pango_language_to_string(language))).memberValue
             }
         case .tracking:
             return first(PANGO_ATTR_LETTER_SPACING).map { (Double(Self.number($0)) / Double(PANGO_SCALE)).memberValue }

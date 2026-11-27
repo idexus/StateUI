@@ -203,7 +203,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
         didSet { paintBox() }
     }
 
-    private var boxShape = ContainerShape.rectangle
+    private var boxShape = BoxShape.rectangle
     private var boxOutline: (color: CGColor, width: CGFloat)?
     private var ovalOutline: CAShapeLayer?
 

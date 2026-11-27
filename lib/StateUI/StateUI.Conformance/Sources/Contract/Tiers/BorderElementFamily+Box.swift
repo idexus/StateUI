@@ -92,7 +92,7 @@ extension BorderElementFamily {
                     Specimens.view(element, outline(width: 4) + [
                         Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
                         Write(ViewContract.horizontalAlignment, Alignment.start),
-                        Write(BorderElementContract.shape, round.wrappedValue ? ContainerShape.ellipse : .rectangle),
+                        Write(BorderElementContract.shape, round.wrappedValue ? BoxShape.ellipse : .rectangle),
                     ])
                     Button("Round").onClicked { round.wrappedValue = true }.id("change")
                 }
@@ -125,7 +125,7 @@ extension BorderElementFamily {
                         Write(VisualElementContract.width, 120),
                         Write(VisualElementContract.height, tall.wrappedValue ? 100 : 40),
                         Write(ViewContract.horizontalAlignment, Alignment.start),
-                        Write(BorderElementContract.shape, ContainerShape.capsule),
+                        Write(BorderElementContract.shape, BoxShape.capsule),
                     ])
                     Button("Grow").onClicked { tall.wrappedValue = true }.id("change")
                 }

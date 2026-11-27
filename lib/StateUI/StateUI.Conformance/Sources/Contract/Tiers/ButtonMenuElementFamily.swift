@@ -91,7 +91,8 @@ enum MenuButtons {
     /// bar's button standing at `place`.
     @MainActor
     static func standing(
-        _ element: String, _ text: String, clicked: (@MainActor () -> Void)? = nil, kind: ButtonMenuKind = .automatic,
+        _ element: String, _ text: String, clicked: (@MainActor () -> Void)? = nil,
+        kind: ButtonMenuOpening = .automatic,
         arrow: Bool? = nil, at place: BarPlace = .top, @MenuBuilder entries: @escaping @MainActor () -> MenuEntries,
         beside: [any View] = []
     ) -> AnyView {

@@ -257,8 +257,8 @@ final class ItemsViewTests: XCTestCase {
     func testSectionsHoldTheirItemsUnderTheirValues() throws {
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(sections: [
-            Section(["Apple", "Pear"]) { Text($0) }.id("Fruit").header { Text("Fruit") },
-            Section(["Plum"]) { Text($0) }.id("Stone").footer { Text("1 item") },
+            ItemsSection(["Apple", "Pear"]) { Text($0) }.id("Fruit").header { Text("Fruit") },
+            ItemsSection(["Plum"]) { Text($0) }.id("Stone").footer { Text("1 item") },
         ]).node))
 
         let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
@@ -292,8 +292,8 @@ final class ItemsViewTests: XCTestCase {
         let chosen = State<String?>(wrappedValue: "Quince")
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(sections: [
-            Section(["Quince"]) { Text($0) }.id("Fruit"),
-            Section(["Quince"]) { Text($0) }.id("Jam"),
+            ItemsSection(["Quince"]) { Text($0) }.id("Fruit"),
+            ItemsSection(["Quince"]) { Text($0) }.id("Jam"),
         ]).selection(chosen.projectedValue).node))
 
         let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
@@ -324,7 +324,8 @@ final class ItemsViewTests: XCTestCase {
     func testAPlaceReadingAsAnIdIsNoRepeat() throws {
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(sections: [
-            Section(["a"]) { Text($0) }, Section(["b"]) { Text($0) }, Section(["c"]) { Text($0) }.id("1"),
+            ItemsSection(["a"]) { Text($0) }, ItemsSection(["b"]) { Text($0) },
+            ItemsSection(["c"]) { Text($0) }.id("1"),
         ]).node))
 
         let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
@@ -364,7 +365,7 @@ final class ItemsViewTests: XCTestCase {
     func testTwoSectionsOfOneIdAreToldApartAndSaid() throws {
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(sections: [
-            Section(["a"]) { Text($0) }.id("Shelf"), Section(["b"]) { Text($0) }.id("Shelf"),
+            ItemsSection(["a"]) { Text($0) }.id("Shelf"), ItemsSection(["b"]) { Text($0) }.id("Shelf"),
         ]).node))
 
         let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
@@ -378,10 +379,10 @@ final class ItemsViewTests: XCTestCase {
     func testNoIdentityHoldsANul() throws {
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(sections: [
-            Section([Twin(raw: 1), Twin(raw: 2), Twin(raw: 1)]) { Text("\($0.raw)") }.id("shelf"),
-            Section([Twin(raw: 3)]) { Text("\($0.raw)") }.id("shelf").header { Text("Shelf") },
-            Section([Twin(raw: 4)]) { Text("\($0.raw)") }.id("a\u{0}b"),
-            Section([Twin(raw: 5)]) { Text("\($0.raw)") }.id("a\u{0}c"),
+            ItemsSection([Twin(raw: 1), Twin(raw: 2), Twin(raw: 1)]) { Text("\($0.raw)") }.id("shelf"),
+            ItemsSection([Twin(raw: 3)]) { Text("\($0.raw)") }.id("shelf").header { Text("Shelf") },
+            ItemsSection([Twin(raw: 4)]) { Text("\($0.raw)") }.id("a\u{0}b"),
+            ItemsSection([Twin(raw: 5)]) { Text("\($0.raw)") }.id("a\u{0}c"),
         ]).node))
 
         let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
@@ -416,7 +417,7 @@ final class ItemsViewTests: XCTestCase {
     func testASectionOfEmptyWordsKeepsItsHeaderApartFromTheLists() throws {
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(sections: [
-            Section(["a"]) { Text($0) }.id("").header { Text("Section") },
+            ItemsSection(["a"]) { Text($0) }.id("").header { Text("Section") },
         ]).header { Text("List") }.node))
 
         let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
@@ -570,7 +571,7 @@ private struct ShelvesList: View {
 
     var body: some View {
         ItemsView(sections: shelves.wrappedValue.enumerated().map { number, items in
-            Section(items) { Text($0) }.id(number)
+            ItemsSection(items) { Text($0) }.id(number)
         })
     }
 }
@@ -580,7 +581,7 @@ private struct AlikeSections: View {
     let order: State<[Alike]>
 
     var body: some View {
-        ItemsView(sections: order.wrappedValue.map { alike in Section(["\(alike.raw)"]) { Text($0) }.id(alike) })
+        ItemsView(sections: order.wrappedValue.map { alike in ItemsSection(["\(alike.raw)"]) { Text($0) }.id(alike) })
     }
 }
 
@@ -615,7 +616,7 @@ private struct CountingShelf: View {
 
     var body: some View {
         ItemsView(sections: [
-            Section(["a"]) { _ in CounterRow(name: "item") }
+            ItemsSection(["a"]) { _ in CounterRow(name: "item") }
                 .id(which.wrappedValue)
                 .header { CounterRow(name: "header") }
                 .footer { CounterRow(name: "footer") },

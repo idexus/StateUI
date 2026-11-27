@@ -5,7 +5,7 @@
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
 /// How what scrolls under a bar shows at the bar's edge - what `.bottomBar(scrollEdge:)` and `.barScrollEdge(_:)` take.
-public enum ScrollEdge: Int32, Sendable {
+public enum ScrollEdgeTreatment: Int32, Sendable {
     /// As the platform draws it.
     case automatic = 0
 
@@ -16,6 +16,6 @@ public enum ScrollEdge: Int32, Sendable {
     case none = 2
 }
 
-extension ScrollEdge: HostRepresentable {}
+extension ScrollEdgeTreatment: HostRepresentable {}
 
-extension ScrollEdge: StateChoice {}
+extension ScrollEdgeTreatment: StateChoice {}

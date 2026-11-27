@@ -32,7 +32,8 @@ extension UIKitDriver {
         switch property {
         case MarkerContract.title.token: return pin.title?.memberValue
         case MarkerContract.subtitle.token: return pin.subtitle?.memberValue
-        case .location: return Location(latitude: pin.coordinate.latitude, longitude: pin.coordinate.longitude).memberValue
+        case .location: return MapLocation(latitude: pin.coordinate.latitude,
+            longitude: pin.coordinate.longitude).memberValue
         case MarkerContract.kind.token:
             let tint = try marker(of: pin, on: map).markerTintColor
             let kinds: [MarkerKind] = [.generic, .place, .saved, .searchResult]

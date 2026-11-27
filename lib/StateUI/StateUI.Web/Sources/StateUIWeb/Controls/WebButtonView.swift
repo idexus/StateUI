@@ -34,7 +34,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
     }
 
     /// Makes the button open its menu - by `open` - as `opening` says (`WebButtonMenu`).
-    func holdMenu(_ opening: ButtonMenuOpening, _ open: @escaping () -> Void) {
+    func holdMenu(_ opening: ResolvedButtonMenuOpening, _ open: @escaping () -> Void) {
         menu = WebButtonMenu(on: self, opening, open)
     }
 

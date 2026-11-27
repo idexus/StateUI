@@ -129,7 +129,7 @@ final class UIKitItemsViewTests: XCTestCase {
         let days = State(wrappedValue: ["Yesterday"])
         let host = UIKitRuntime.running(reducesMotion: true) {
             ItemsView(sections: days.wrappedValue.map { day in
-                Section([day + " note"]) { Text($0) }.id(day).header { Text(day) }
+                ItemsSection([day + " note"]) { Text($0) }.id(day).header { Text(day) }
             })
             .width(300).height(400)
         }

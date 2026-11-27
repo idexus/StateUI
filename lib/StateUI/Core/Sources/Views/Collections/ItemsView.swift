@@ -49,7 +49,7 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
     public init<Items: RandomAccessCollection, Content: View>(
         _ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content
     ) where Items.Element == ID {
-        source = ItemsSource(sections: [Section(items, content: content)])
+        source = ItemsSource(sections: [ItemsSection(items, content: content)])
     }
 
     /// A list of `items`, each named by the property `id`, each looking as
@@ -57,11 +57,11 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
     public init<Items: RandomAccessCollection, Content: View>(
         _ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: @escaping (Items.Element) -> Content
     ) {
-        source = ItemsSource(sections: [Section(items, id: id, content: content)])
+        source = ItemsSource(sections: [ItemsSection(items, id: id, content: content)])
     }
 
     /// A list of sections, each under its header and over its footer.
-    public init(sections: [Section<ID>]) {
+    public init(sections: [ItemsSection<ID>]) {
         source = ItemsSource(sections: sections)
     }
 

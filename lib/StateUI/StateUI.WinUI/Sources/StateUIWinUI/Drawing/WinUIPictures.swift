@@ -19,7 +19,7 @@ enum WinUIPictures {
     }
 }
 
-extension Icon {
+extension PlatformIcon {
     /// The icon's glyph in Segoe Fluent Icons, the font WinUI draws its own icons in.
     var fluentGlyph: UInt32 {
         switch self {

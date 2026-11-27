@@ -14,13 +14,13 @@
 /// is no part of it, and it ends whether or not anybody waits.
 @MainActor
 public final class PresentationChange {
-    private let application = AwaitedEnd<PresentationApplication>()
+    private let application = AwaitedEnd<PresentationDelivery>()
     private let result = AwaitedEnd<PresentationResult>()
 
     init() {}
 
     /// What the host answered so far, each nil until it has.
-    var answered: (applied: PresentationApplication?, settled: PresentationResult?) {
+    var answered: (applied: PresentationDelivery?, settled: PresentationResult?) {
         (application.ended, result.ended)
     }
 
@@ -29,7 +29,7 @@ public final class PresentationChange {
     ///
     /// - Throws: `CancellationError` where the waiting task is cancelled; the change goes on.
     @discardableResult
-    public func applied() async throws -> PresentationApplication {
+    public func applied() async throws -> PresentationDelivery {
         try await application.value()
     }
 

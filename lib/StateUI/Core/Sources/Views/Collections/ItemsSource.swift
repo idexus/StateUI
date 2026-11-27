@@ -24,7 +24,7 @@ final class ItemsSource<ID: Hashable>: ItemsViews {
         case item(Int, Int)
     }
 
-    private let sections: [Section<ID>]
+    private let sections: [ItemsSection<ID>]
     private var header: (any View)?
     private var footer: (any View)?
     private var finished = false
@@ -38,7 +38,7 @@ final class ItemsSource<ID: Hashable>: ItemsViews {
     private var identities: [ID: String] = [:]
 
     /// The source of `sections`; a list with no sections is one section standing for none.
-    init(sections: [Section<ID>]) {
+    init(sections: [ItemsSection<ID>]) {
         self.sections = sections
     }
 

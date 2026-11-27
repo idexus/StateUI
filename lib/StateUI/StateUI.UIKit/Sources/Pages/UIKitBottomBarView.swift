@@ -25,7 +25,7 @@ final class UIKitBottomBarView: UIKitLayoutView {
     }
 
     /// Stands the bar at `place` and has `scroller` show `edge` under it; nowhere for no place.
-    func stand(at place: BottomBarPlace?, edge: ScrollEdge, scroller: UIScrollView?) {
+    func stand(at place: BottomBarPlace?, edge: ScrollEdgeTreatment, scroller: UIScrollView?) {
         guard let bar = place?.bar else { return frame = .zero }
         frame = CGRect(x: bar.x, y: bar.y, width: bar.width, height: bar.height)
         let interaction = interactions.compactMap { $0 as? UIScrollEdgeElementContainerInteraction }.first ?? {
@@ -39,7 +39,7 @@ final class UIKitBottomBarView: UIKitLayoutView {
     }
 
     /// The edge the scroller under the bar shows, read off the scroller: what a test reads.
-    var shownEdge: ScrollEdge? {
+    var shownEdge: ScrollEdgeTreatment? {
         let scroller = interactions.compactMap { ($0 as? UIScrollEdgeElementContainerInteraction)?.scrollView }.first
         return scroller?.bottomEdgeEffect.shown
     }

@@ -182,7 +182,7 @@ extension ControlDictionary {
         (MapContract.self, #"""
             @State var tapped = "nowhere yet"
 
-            Map(region: MapRegion(center: Location(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
+            Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
                 .kind(.hybrid)
                 .onLocationTapped { place in tapped = "\(place.latitude), \(place.longitude)" }
             """#),
@@ -336,9 +336,9 @@ extension ControlDictionary {
         (MarkerContract.self, #"""
             @State var chosen = ""
 
-            Map(region: MapRegion(center: Location(latitude: 52.2479, longitude: 21.0155), radiusMeters: 1500))
+            Map(region: MapRegion(center: MapLocation(latitude: 52.2479, longitude: 21.0155), radiusMeters: 1500))
                 .markers {
-                    Marker(at: Location(latitude: 52.2479, longitude: 21.0155))
+                    Marker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
                         .title("Royal Castle")
                         .subtitle("Plac Zamkowy 4")
                         .onSelected { chosen = "castle" }
@@ -787,7 +787,7 @@ extension ControlDictionary {
             """#),
 
         (LanguageElementContract.self, #"""
-            enum Language: LocaleTag, CaseIterable {
+            enum Language: LanguageTag, CaseIterable {
                 case english = "en"
                 case polish = "pl"
             }

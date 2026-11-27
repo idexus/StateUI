@@ -122,7 +122,7 @@
 
     /// Answers the caller awaiting a presentation change's application.
     @discardableResult
-    public func answer(_ completion: Int, applied application: PresentationApplication) -> Bool {
+    public func answer(_ completion: Int, applied application: PresentationDelivery) -> Bool {
         HostBoundary.answer(completion, applied: application)
     }
 

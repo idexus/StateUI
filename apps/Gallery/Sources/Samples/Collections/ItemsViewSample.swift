@@ -193,8 +193,8 @@ private struct GroupedList: ExampleContent {
                 .gridRow(0)
 
             // A section per shelf, known by its name.
-            ItemsView(sections: Self.shelves.map { (shelf: Shelf) -> Section<String> in
-                let section = Section(shelf.items) { item in
+            ItemsView(sections: Self.shelves.map { (shelf: Shelf) -> ItemsSection<String> in
+                let section = ItemsSection(shelf.items) { item in
                     Text(item)
                         .fontSize(14)
                         .padding(horizontal: 14, vertical: 10)

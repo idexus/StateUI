@@ -9,20 +9,20 @@
 extension MountedElement {
     /// The language this element's words are written in: its own, else the nearest element's above it saying one;
     /// nil where none does, and the platform's own stands.
-    public var spokenLanguage: LocaleTag? {
+    public var spokenLanguage: LanguageTag? {
         ownLanguage ?? parent?.spokenLanguage
     }
 
     /// The language this element says itself; nil where it holds the one above it.
-    public var ownLanguage: LocaleTag? {
-        value(LanguageElementContract.language.token).flatMap(LocaleTag.init(memberValue:))
+    public var ownLanguage: LanguageTag? {
+        value(LanguageElementContract.language.token).flatMap(LanguageTag.init(memberValue:))
     }
 
     /// The language a host whose toolkit hands a view's language to the views in it writes on this element's view:
     /// its own; else the one it holds where that comes through an element above with no view - a window, a sheet -
     /// or where the view stands apart from the views above it - a popover's, a sheet's page; nil where it holds what
     /// its view's parent holds.
-    public var languageOnItsView: LocaleTag? {
+    public var languageOnItsView: LanguageTag? {
         if let own = ownLanguage { return own }
         guard let spoken = spokenLanguage else { return nil }
         if type == .popover || parent?.type == .sheet { return spoken }

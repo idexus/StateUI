@@ -109,7 +109,7 @@ final class GoogleMapView: AndroidControl {
 
     /// The view says its user tapped the map at a place.
     func tapped(latitude: Double, longitude: Double) {
-        reports.raise(MapContract.locationTapped, Location(latitude: latitude, longitude: longitude))
+        reports.raise(MapContract.locationTapped, MapLocation(latitude: latitude, longitude: longitude))
     }
 
     /// The view says its user chose the marker of `number`.

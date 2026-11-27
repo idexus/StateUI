@@ -35,13 +35,16 @@ final class PagesTests: XCTestCase {
     /// tabs' - and `.automatic` where none is.
     func testTheBarsScrollEdgeIsTheNearestOnThePath() throws {
         let runtime = HostRuntime.still()
-        let inner = node("inner", .navigationStack, [.barScrollEdge: ScrollEdge.none.memberValue], children: [node("page", .page)])
-        let tabs = node("tabs", .tabView, [.barScrollEdge: ScrollEdge.hard.memberValue], children: [inner, node("b", .page)])
+        let inner = node("inner", .navigationStack, [.barScrollEdge: ScrollEdgeTreatment.none.memberValue],
+            children: [node("page", .page)])
+        let tabs = node("tabs", .tabView, [.barScrollEdge: ScrollEdgeTreatment.hard.memberValue],
+            children: [inner, node("b", .page)])
         runtime.tree.apply(node("window", .window, children: [tabs]), complete: true)
         let window = try XCTUnwrap(runtime.tree.root)
         let arrangement = try XCTUnwrap(window.first(id: .named("tabs")))
 
-        XCTAssertEqual(WindowChrome(window: window, arrangement: arrangement).barScrollEdge, ScrollEdge.none, "the stack's own")
+        XCTAssertEqual(WindowChrome(window: window, arrangement: arrangement).barScrollEdge, ScrollEdgeTreatment.none,
+            "the stack's own")
         XCTAssertEqual(WindowChrome(window: window, arrangement: nil).barScrollEdge, .automatic, "none declared")
         XCTAssertEqual(try XCTUnwrap(window.first(id: .named("b"))).barScrollEdge, .hard, "the tabs' on the other page")
     }

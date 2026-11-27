@@ -19,15 +19,15 @@ public final class Connectivity {
 
     /// Every way the device is connected right now - Wi-Fi and cellular at
     /// once is an ordinary answer on a phone.
-    public internal(set) var connectionProfiles: [ConnectionProfile] {
+    public internal(set) var connectionProfiles: [NetworkTransport] {
         get { _connectionProfiles }
         set { _connectionProfiles = newValue }
     }
 
-    @State private var _connectionProfiles: [ConnectionProfile] = []
+    @State private var _connectionProfiles: [NetworkTransport] = []
 
     /// A network as a test or a preview fakes it; what is not said starts as a headless host's does.
-    public init(networkAccess: NetworkAccess = .unknown, connectionProfiles: [ConnectionProfile] = []) {
+    public init(networkAccess: NetworkAccess = .unknown, connectionProfiles: [NetworkTransport] = []) {
         self.networkAccess = networkAccess
         self.connectionProfiles = connectionProfiles
     }

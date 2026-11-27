@@ -6,20 +6,20 @@
 
 extension Node {
     /// How a host makes this element open its menu where it is a button; none for anything else.
-    var buttonMenuOpening: ButtonMenuOpening {
+    var buttonMenuOpening: ResolvedButtonMenuOpening {
         guard type == .button else { return .none }
-        return ButtonMenuOpening(
+        return ResolvedButtonMenuOpening(
             holdsMenu: children.contains { $0.type == .buttonMenu }, clicks: events[.clicked] != nil,
-            kind: props[.menuKind].flatMap(ButtonMenuKind.init(memberValue:)) ?? .automatic)
+            kind: props[.menuKind].flatMap(ButtonMenuOpening.init(memberValue:)) ?? .automatic)
     }
 }
 
 extension RenderedNode {
     /// How the host made this element open its menu where it is a button; none for anything else.
-    var buttonMenuOpening: ButtonMenuOpening {
+    var buttonMenuOpening: ResolvedButtonMenuOpening {
         guard type == .button else { return .none }
-        return ButtonMenuOpening(
+        return ResolvedButtonMenuOpening(
             holdsMenu: children.contains { $0.type == .buttonMenu }, clicks: events[.clicked] != nil,
-            kind: props[.menuKind].flatMap(ButtonMenuKind.init(memberValue:)) ?? .automatic)
+            kind: props[.menuKind].flatMap(ButtonMenuOpening.init(memberValue:)) ?? .automatic)
     }
 }

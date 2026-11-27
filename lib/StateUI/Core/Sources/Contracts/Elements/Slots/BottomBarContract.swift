@@ -10,7 +10,7 @@ public enum BottomBarContract: ElementContract {
     public static let layer: ElementLayer = .adaptive
 
     /// How what scrolls under the bar shows at its edge.
-    public static let scrollEdge = ElementProperty<Self, ScrollEdge>("scrollEdge", layer: .adaptive)
+    public static let scrollEdge = ElementProperty<Self, ScrollEdgeTreatment>("scrollEdge", layer: .adaptive)
 
     /// The element's own members.
     public static let members: [any ContractMember] = [scrollEdge]

@@ -116,7 +116,7 @@ extension AppKitDriver {
             case BorderElementContract.lineWidth.token: return Double(layer.borderWidth).memberValue
             default:
                 let radius = Double(layer.cornerRadius)
-                return (radius == 0 ? ContainerShape.rectangle : .roundedRectangle(radius)).memberValue
+                return (radius == 0 ? BoxShape.rectangle : .roundedRectangle(radius)).memberValue
             }
         }
         if let editor = view as? AppKitTextEditorView {
@@ -190,12 +190,12 @@ extension AppKitDriver {
             return Brush.solidColor(Self.color(color)).memberValue
         case BorderElementContract.lineWidth.token: return Double(layer?.borderWidth ?? 0).memberValue
         case .shape:
-            if layer?.mask != nil { return ContainerShape.ellipse.memberValue }
+            if layer?.mask != nil { return BoxShape.ellipse.memberValue }
             let radius = Double(layer?.cornerRadius ?? 0)
             if radius == Double(min(view.bounds.width, view.bounds.height)) / 2 {
                 throw DriverCannot("read shape of a box shorter than its radius")
             }
-            return (radius > 0 ? ContainerShape.roundedRectangle(radius) : .rectangle).memberValue
+            return (radius > 0 ? BoxShape.roundedRectangle(radius) : .rectangle).memberValue
         default: return nil
         }
     }

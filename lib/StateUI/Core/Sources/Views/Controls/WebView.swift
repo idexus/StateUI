@@ -106,24 +106,24 @@ public struct WebView: ElementView, WebViewProperties, FocusElement {
 
     /// Fires when a navigation finished, with how it ended - the place to
     /// clear a spinner, or to say a page could not be fetched.
-    public func onNavigated(_ handler: @escaping @MainActor (WebNavigated) throws -> Void) -> Modified {
+    public func onNavigated(_ handler: @escaping @MainActor (WebNavigationEnd) throws -> Void) -> Modified {
         onEvent(WebViewContract.navigated) { result, kind, address in
-            try handler(WebNavigated(result: result, kind: kind, address: address))
+            try handler(WebNavigationEnd(result: result, kind: kind, address: address))
         }
     }
 
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
-    public func onNavigated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<WebNavigated>) -> Modified {
+    public func onNavigated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<WebNavigationEnd>) -> Modified {
         onEvent(WebViewContract.navigated, policy: policy) { result, kind, address in
-            try await handler(WebNavigated(result: result, kind: kind, address: address))
+            try await handler(WebNavigationEnd(result: result, kind: kind, address: address))
         }
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
-    public func onNavigated(gate: Gate, _ handler: @escaping ValueEventHandler<WebNavigated>) -> Modified {
+    public func onNavigated(gate: Gate, _ handler: @escaping ValueEventHandler<WebNavigationEnd>) -> Modified {
         onEvent(WebViewContract.navigated, gate: gate) { result, kind, address in
-            try await handler(WebNavigated(result: result, kind: kind, address: address))
+            try await handler(WebNavigationEnd(result: result, kind: kind, address: address))
         }
     }
 
@@ -212,7 +212,7 @@ public struct WebNavigation: Equatable, Sendable {
 }
 
 /// One navigation, as it ends.
-public struct WebNavigated: Equatable, Sendable {
+public struct WebNavigationEnd: Equatable, Sendable {
     /// How it ended - `.success` is a page on screen, anything else is not.
     public var result: WebNavigationResult
 

@@ -1,5 +1,5 @@
 swift.associatedtype Application.Body: associatedtype Body : Scene
-swift.associatedtype LocalizationCatalog.CatalogLanguage: associatedtype CatalogLanguage : CaseIterable, Hashable, RawRepresentable, Sendable where Self.CatalogLanguage.RawValue == LocaleTag
+swift.associatedtype LocalizationCatalog.CatalogLanguage: associatedtype CatalogLanguage : CaseIterable, Hashable, RawRepresentable, Sendable where Self.CatalogLanguage.RawValue == LanguageTag
 swift.associatedtype LocalizedResources.Catalog: associatedtype Catalog : LocalizationCatalog
 swift.associatedtype ParameterLayout.Parameters: associatedtype Parameters : LayoutParameters
 swift.associatedtype PropertyContainer.Modified: associatedtype Modified = Self
@@ -114,6 +114,8 @@ swift.conformance BorderElementContract: StateUI.WornContract
 swift.conformance BorderElementContract: Swift.Sendable
 swift.conformance BottomBarContract: StateUI.WornContract
 swift.conformance BottomBarContract: Swift.Sendable
+swift.conformance BoxShape: Swift.Equatable
+swift.conformance BoxShape: Swift.Sendable
 swift.conformance Brush: Swift.Equatable
 swift.conformance Brush: Swift.Sendable
 swift.conformance Button: StateUI.View
@@ -126,11 +128,11 @@ swift.conformance ButtonMenuContract: Swift.Sendable
 swift.conformance ButtonMenuElementContract: StateUI.Tier
 swift.conformance ButtonMenuElementContract: StateUI.WornContract
 swift.conformance ButtonMenuElementContract: Swift.Sendable
-swift.conformance ButtonMenuKind: Swift.CaseIterable
-swift.conformance ButtonMenuKind: Swift.Equatable
-swift.conformance ButtonMenuKind: Swift.Hashable
-swift.conformance ButtonMenuKind: Swift.RawRepresentable
-swift.conformance ButtonMenuKind: Swift.Sendable
+swift.conformance ButtonMenuOpening: Swift.CaseIterable
+swift.conformance ButtonMenuOpening: Swift.Equatable
+swift.conformance ButtonMenuOpening: Swift.Hashable
+swift.conformance ButtonMenuOpening: Swift.RawRepresentable
+swift.conformance ButtonMenuOpening: Swift.Sendable
 swift.conformance ButtonRole: Swift.Equatable
 swift.conformance ButtonRole: Swift.Hashable
 swift.conformance ButtonRole: Swift.RawRepresentable
@@ -181,13 +183,7 @@ swift.conformance ColorScheme: Swift.Equatable
 swift.conformance ColorScheme: Swift.Hashable
 swift.conformance ColorScheme: Swift.RawRepresentable
 swift.conformance ColorScheme: Swift.Sendable
-swift.conformance ConnectionProfile: Swift.Equatable
-swift.conformance ConnectionProfile: Swift.Hashable
-swift.conformance ConnectionProfile: Swift.RawRepresentable
-swift.conformance ConnectionProfile: Swift.Sendable
 swift.conformance Connectivity: Swift.Sendable
-swift.conformance ContainerShape: Swift.Equatable
-swift.conformance ContainerShape: Swift.Sendable
 swift.conformance ContentMode: Swift.Equatable
 swift.conformance ContentMode: Swift.Hashable
 swift.conformance ContentMode: Swift.RawRepresentable
@@ -274,10 +270,10 @@ swift.conformance EllipseContract: Swift.Sendable
 swift.conformance EnabledElementContract: StateUI.Tier
 swift.conformance EnabledElementContract: StateUI.WornContract
 swift.conformance EnabledElementContract: Swift.Sendable
-swift.conformance EnergySaverStatus: Swift.Equatable
-swift.conformance EnergySaverStatus: Swift.Hashable
-swift.conformance EnergySaverStatus: Swift.RawRepresentable
-swift.conformance EnergySaverStatus: Swift.Sendable
+swift.conformance EnergySaver: Swift.Equatable
+swift.conformance EnergySaver: Swift.Hashable
+swift.conformance EnergySaver: Swift.RawRepresentable
+swift.conformance EnergySaver: Swift.Sendable
 swift.conformance EngineAnswer: Swift.Equatable
 swift.conformance EngineAnswer: Swift.Hashable
 swift.conformance EngineAnswer: Swift.Sendable
@@ -328,9 +324,9 @@ swift.conformance FormFactor: Swift.Equatable
 swift.conformance FormFactor: Swift.Hashable
 swift.conformance FormFactor: Swift.RawRepresentable
 swift.conformance FormFactor: Swift.Sendable
-swift.conformance GalleryArrangement: Swift.Equatable
-swift.conformance GalleryArrangement: Swift.Hashable
-swift.conformance GalleryArrangement: Swift.Sendable
+swift.conformance GalleryLayout: Swift.Equatable
+swift.conformance GalleryLayout: Swift.Hashable
+swift.conformance GalleryLayout: Swift.Sendable
 swift.conformance GalleryView: StateUI.View
 swift.conformance GalleryView: StateUI.Views
 swift.conformance GalleryView: Swift.Sendable
@@ -387,11 +383,6 @@ swift.conformance HTTPResponse: Swift.Sendable
 swift.conformance HoverElementContract: StateUI.Tier
 swift.conformance HoverElementContract: StateUI.WornContract
 swift.conformance HoverElementContract: Swift.Sendable
-swift.conformance Icon: Swift.CaseIterable
-swift.conformance Icon: Swift.Equatable
-swift.conformance Icon: Swift.Hashable
-swift.conformance Icon: Swift.RawRepresentable
-swift.conformance Icon: Swift.Sendable
 swift.conformance IconElementContract: StateUI.Tier
 swift.conformance IconElementContract: StateUI.WornContract
 swift.conformance IconElementContract: Swift.Sendable
@@ -427,8 +418,8 @@ swift.conformance InteractionRelease: Swift.Equatable
 swift.conformance InteractionRelease: Swift.Sendable
 swift.conformance InteractionUnit: Swift.Equatable
 swift.conformance InteractionUnit: Swift.Sendable
-swift.conformance ItemDrag: Swift.Equatable where ID : Hashable
-swift.conformance ItemDrag: Swift.Sendable where ID : Hashable, ID : Sendable
+swift.conformance ItemDragUpdate: Swift.Equatable where ID : Hashable
+swift.conformance ItemDragUpdate: Swift.Sendable where ID : Hashable, ID : Sendable
 swift.conformance ItemsLayout: Swift.Equatable
 swift.conformance ItemsLayout: Swift.Sendable
 swift.conformance ItemsView: StateUI.View
@@ -459,6 +450,13 @@ swift.conformance KeyboardElementContract: Swift.Sendable
 swift.conformance LanguageElementContract: StateUI.Tier
 swift.conformance LanguageElementContract: StateUI.WornContract
 swift.conformance LanguageElementContract: Swift.Sendable
+swift.conformance LanguageTag: Swift.CustomStringConvertible
+swift.conformance LanguageTag: Swift.Equatable
+swift.conformance LanguageTag: Swift.ExpressibleByExtendedGraphemeClusterLiteral
+swift.conformance LanguageTag: Swift.ExpressibleByStringLiteral
+swift.conformance LanguageTag: Swift.ExpressibleByUnicodeScalarLiteral
+swift.conformance LanguageTag: Swift.Hashable
+swift.conformance LanguageTag: Swift.Sendable
 swift.conformance Layout: StateUI.View
 swift.conformance Layout: StateUI.Views
 swift.conformance LayoutAxes: Swift.Equatable
@@ -518,16 +516,7 @@ swift.conformance Link: Swift.Sendable
 swift.conformance LinkContract: StateUI.WornContract
 swift.conformance LinkContract: Swift.Sendable
 swift.conformance LocaleInfo: Swift.Sendable
-swift.conformance LocaleTag: Swift.CustomStringConvertible
-swift.conformance LocaleTag: Swift.Equatable
-swift.conformance LocaleTag: Swift.ExpressibleByExtendedGraphemeClusterLiteral
-swift.conformance LocaleTag: Swift.ExpressibleByStringLiteral
-swift.conformance LocaleTag: Swift.ExpressibleByUnicodeScalarLiteral
-swift.conformance LocaleTag: Swift.Hashable
-swift.conformance LocaleTag: Swift.Sendable
 swift.conformance Localization: Swift.Sendable
-swift.conformance Location: Swift.Equatable
-swift.conformance Location: Swift.Sendable
 swift.conformance Map: StateUI.View
 swift.conformance Map: StateUI.Views
 swift.conformance Map: Swift.Sendable
@@ -537,6 +526,8 @@ swift.conformance MapKind: Swift.Equatable
 swift.conformance MapKind: Swift.Hashable
 swift.conformance MapKind: Swift.RawRepresentable
 swift.conformance MapKind: Swift.Sendable
+swift.conformance MapLocation: Swift.Equatable
+swift.conformance MapLocation: Swift.Sendable
 swift.conformance MapRegion: Swift.Equatable
 swift.conformance MapRegion: Swift.Sendable
 swift.conformance Marker: Swift.Sendable
@@ -605,6 +596,10 @@ swift.conformance NetworkAccess: Swift.Equatable
 swift.conformance NetworkAccess: Swift.Hashable
 swift.conformance NetworkAccess: Swift.RawRepresentable
 swift.conformance NetworkAccess: Swift.Sendable
+swift.conformance NetworkTransport: Swift.Equatable
+swift.conformance NetworkTransport: Swift.Hashable
+swift.conformance NetworkTransport: Swift.RawRepresentable
+swift.conformance NetworkTransport: Swift.Sendable
 swift.conformance NoParameters: StateUI.LayoutAxes
 swift.conformance NoParameters: Swift.Equatable
 swift.conformance NoParameters: Swift.Sendable
@@ -656,6 +651,11 @@ swift.conformance PlaceholderElementContract: StateUI.WornContract
 swift.conformance PlaceholderElementContract: Swift.Sendable
 swift.conformance Placement: Swift.Equatable
 swift.conformance Placement: Swift.Sendable
+swift.conformance PlatformIcon: Swift.CaseIterable
+swift.conformance PlatformIcon: Swift.Equatable
+swift.conformance PlatformIcon: Swift.Hashable
+swift.conformance PlatformIcon: Swift.RawRepresentable
+swift.conformance PlatformIcon: Swift.Sendable
 swift.conformance Point: Swift.Equatable
 swift.conformance Point: Swift.Sendable
 swift.conformance PointsShapeContract: StateUI.Tier
@@ -689,10 +689,10 @@ swift.conformance PopupElementContract: Swift.Sendable
 swift.conformance PositionDots: StateUI.View
 swift.conformance PositionDots: StateUI.Views
 swift.conformance PositionDots: Swift.Sendable
-swift.conformance PresentationApplication: Swift.Equatable
-swift.conformance PresentationApplication: Swift.Hashable
-swift.conformance PresentationApplication: Swift.Sendable
 swift.conformance PresentationChange: Swift.Sendable
+swift.conformance PresentationDelivery: Swift.Equatable
+swift.conformance PresentationDelivery: Swift.Hashable
+swift.conformance PresentationDelivery: Swift.Sendable
 swift.conformance PresentationInterruption: Swift.Equatable
 swift.conformance PresentationInterruption: Swift.Hashable
 swift.conformance PresentationInterruption: Swift.Sendable
@@ -715,8 +715,8 @@ swift.conformance PresentedElementContract: Swift.Sendable
 swift.conformance PressElementContract: StateUI.Tier
 swift.conformance PressElementContract: StateUI.WornContract
 swift.conformance PressElementContract: Swift.Sendable
-swift.conformance PressInput: Swift.Equatable
-swift.conformance PressInput: Swift.Sendable
+swift.conformance PressUpdate: Swift.Equatable
+swift.conformance PressUpdate: Swift.Sendable
 swift.conformance ProgressBar: StateUI.View
 swift.conformance ProgressBar: StateUI.Views
 swift.conformance ProgressBar: Swift.Sendable
@@ -768,10 +768,10 @@ swift.conformance ScrollAxes: Swift.OptionSet
 swift.conformance ScrollAxes: Swift.RawRepresentable
 swift.conformance ScrollAxes: Swift.Sendable
 swift.conformance ScrollAxes: Swift.SetAlgebra
-swift.conformance ScrollEdge: Swift.Equatable
-swift.conformance ScrollEdge: Swift.Hashable
-swift.conformance ScrollEdge: Swift.RawRepresentable
-swift.conformance ScrollEdge: Swift.Sendable
+swift.conformance ScrollEdgeTreatment: Swift.Equatable
+swift.conformance ScrollEdgeTreatment: Swift.Hashable
+swift.conformance ScrollEdgeTreatment: Swift.RawRepresentable
+swift.conformance ScrollEdgeTreatment: Swift.Sendable
 swift.conformance ScrollIndicatorVisibility: Swift.Equatable
 swift.conformance ScrollIndicatorVisibility: Swift.Hashable
 swift.conformance ScrollIndicatorVisibility: Swift.RawRepresentable
@@ -1036,10 +1036,10 @@ swift.conformance VisualElementContract: StateUI.Tier
 swift.conformance VisualElementContract: StateUI.WornContract
 swift.conformance VisualElementContract: Swift.Sendable
 swift.conformance WallClock: Swift.Sendable
-swift.conformance WebNavigated: Swift.Equatable
-swift.conformance WebNavigated: Swift.Sendable
 swift.conformance WebNavigation: Swift.Equatable
 swift.conformance WebNavigation: Swift.Sendable
+swift.conformance WebNavigationEnd: Swift.Equatable
+swift.conformance WebNavigationEnd: Swift.Sendable
 swift.conformance WebNavigationKind: Swift.Equatable
 swift.conformance WebNavigationKind: Swift.Hashable
 swift.conformance WebNavigationKind: Swift.RawRepresentable
@@ -1104,10 +1104,11 @@ swift.enum BatteryState: enum BatteryState
 swift.enum Blur.Thickness: enum Thickness
 swift.enum BorderElementContract: enum BorderElementContract
 swift.enum BottomBarContract: enum BottomBarContract
+swift.enum BoxShape: enum BoxShape
 swift.enum ButtonContract: enum ButtonContract
 swift.enum ButtonMenuContract: enum ButtonMenuContract
 swift.enum ButtonMenuElementContract: enum ButtonMenuElementContract
-swift.enum ButtonMenuKind: enum ButtonMenuKind
+swift.enum ButtonMenuOpening: enum ButtonMenuOpening
 swift.enum ButtonRole: enum ButtonRole
 swift.enum Cadence: enum Cadence
 swift.enum CanvasContract: enum CanvasContract
@@ -1117,8 +1118,6 @@ swift.enum ClickElementContract: enum ClickElementContract
 swift.enum ColorPickerContract: enum ColorPickerContract
 swift.enum ColorScheme: enum ColorScheme
 swift.enum Complaints: enum Complaints
-swift.enum ConnectionProfile: enum ConnectionProfile
-swift.enum ContainerShape: enum ContainerShape
 swift.enum ContentMode: enum ContentMode
 swift.enum ContentModeElementContract: enum ContentModeElementContract
 swift.enum ContextMenuContract: enum ContextMenuContract
@@ -1139,7 +1138,7 @@ swift.enum Easing: enum Easing
 swift.enum Either: enum Either<First, Second>
 swift.enum EllipseContract: enum EllipseContract
 swift.enum EnabledElementContract: enum EnabledElementContract
-swift.enum EnergySaverStatus: enum EnergySaverStatus
+swift.enum EnergySaver: enum EnergySaver
 swift.enum EngineAnswer: enum EngineAnswer
 swift.enum FillContract: enum FillContract
 swift.enum FillRule: enum FillRule
@@ -1148,7 +1147,7 @@ swift.enum FocusElementContract: enum FocusElementContract
 swift.enum FontElementContract: enum FontElementContract
 swift.enum FontWeight: enum FontWeight
 swift.enum FormFactor: enum FormFactor
-swift.enum GalleryArrangement: enum GalleryArrangement
+swift.enum GalleryLayout: enum GalleryLayout
 swift.enum GeometryStage: enum GeometryStage
 swift.enum GesturePhase: enum GesturePhase
 swift.enum Glass.Clarity: enum Clarity
@@ -1156,7 +1155,6 @@ swift.enum GridContract: enum GridContract
 swift.enum GridLength: enum GridLength
 swift.enum HStackContract: enum HStackContract
 swift.enum HoverElementContract: enum HoverElementContract
-swift.enum Icon: enum Icon
 swift.enum IconElementContract: enum IconElementContract
 swift.enum IconPosition: enum IconPosition
 swift.enum ImageContract: enum ImageContract
@@ -1196,6 +1194,7 @@ swift.enum MotionRefusal: enum MotionRefusal
 swift.enum MotionResult: enum MotionResult
 swift.enum NavigationStackContract: enum NavigationStackContract
 swift.enum NetworkAccess: enum NetworkAccess
+swift.enum NetworkTransport: enum NetworkTransport
 swift.enum OpenedLinkElementContract: enum OpenedLinkElementContract
 swift.enum Orientation: enum Orientation
 swift.enum OverlayContract: enum OverlayContract
@@ -1206,12 +1205,13 @@ swift.enum PathContract: enum PathContract
 swift.enum PickerContract: enum PickerContract
 swift.enum PickerPresentation: enum PickerPresentation
 swift.enum PlaceholderElementContract: enum PlaceholderElementContract
+swift.enum PlatformIcon: enum PlatformIcon
 swift.enum PointsShapeContract: enum PointsShapeContract
 swift.enum PolygonContract: enum PolygonContract
 swift.enum PolylineContract: enum PolylineContract
 swift.enum PopoverContract: enum PopoverContract
 swift.enum PopupElementContract: enum PopupElementContract
-swift.enum PresentationApplication: enum PresentationApplication
+swift.enum PresentationDelivery: enum PresentationDelivery
 swift.enum PresentationInterruption: enum PresentationInterruption
 swift.enum PresentationResult: enum PresentationResult
 swift.enum PresentedElementContract: enum PresentedElementContract
@@ -1223,7 +1223,7 @@ swift.enum RefreshElementContract: enum RefreshElementContract
 swift.enum SceneBuilder: @MainActor @resultBuilder enum SceneBuilder
 swift.enum SceneContract: enum SceneContract
 swift.enum ScrollAnchor: enum ScrollAnchor
-swift.enum ScrollEdge: enum ScrollEdge
+swift.enum ScrollEdgeTreatment: enum ScrollEdgeTreatment
 swift.enum ScrollIndicatorVisibility: enum ScrollIndicatorVisibility
 swift.enum ScrollViewContract: enum ScrollViewContract
 swift.enum SearchFieldContract: enum SearchFieldContract
@@ -1242,7 +1242,7 @@ swift.enum StandardMenu: enum StandardMenu
 swift.enum StateUIError: enum StateUIError
 swift.enum StepperContract: enum StepperContract
 swift.enum StyleBuilder: @MainActor @resultBuilder enum StyleBuilder
-swift.enum StyleScope.ControlState: enum ControlState
+swift.enum StyleScope.InControlState: enum InControlState
 swift.enum StyleScope.Whole: enum Whole
 swift.enum StyleScope: enum StyleScope
 swift.enum StyledElementContract: enum StyledElementContract
@@ -1340,9 +1340,13 @@ swift.enum.case Blur.Thickness.thick: case thick
 swift.enum.case Blur.Thickness.thin: case thin
 swift.enum.case Blur.Thickness.ultraThick: case ultraThick
 swift.enum.case Blur.Thickness.ultraThin: case ultraThin
-swift.enum.case ButtonMenuKind.automatic: case automatic
-swift.enum.case ButtonMenuKind.longPress: case longPress
-swift.enum.case ButtonMenuKind.split: case split
+swift.enum.case BoxShape.capsule: case capsule
+swift.enum.case BoxShape.ellipse: case ellipse
+swift.enum.case BoxShape.rectangle: case rectangle
+swift.enum.case BoxShape.roundedRectangle(_:): case roundedRectangle(Double)
+swift.enum.case ButtonMenuOpening.automatic: case automatic
+swift.enum.case ButtonMenuOpening.longPress: case longPress
+swift.enum.case ButtonMenuOpening.split: case split
 swift.enum.case ButtonRole.cancel: case cancel
 swift.enum.case ButtonRole.destructive: case destructive
 swift.enum.case ButtonRole.normal: case normal
@@ -1351,15 +1355,6 @@ swift.enum.case Cadence.always: case always
 swift.enum.case Cadence.every(_:): case every(Duration)
 swift.enum.case ColorScheme.dark: case dark
 swift.enum.case ColorScheme.light: case light
-swift.enum.case ConnectionProfile.bluetooth: case bluetooth
-swift.enum.case ConnectionProfile.cellular: case cellular
-swift.enum.case ConnectionProfile.ethernet: case ethernet
-swift.enum.case ConnectionProfile.unknown: case unknown
-swift.enum.case ConnectionProfile.wifi: case wifi
-swift.enum.case ContainerShape.capsule: case capsule
-swift.enum.case ContainerShape.ellipse: case ellipse
-swift.enum.case ContainerShape.rectangle: case rectangle
-swift.enum.case ContainerShape.roundedRectangle(_:): case roundedRectangle(Double)
 swift.enum.case ContentMode.center: case center
 swift.enum.case ContentMode.fill: case fill
 swift.enum.case ContentMode.fit: case fit
@@ -1376,10 +1371,10 @@ swift.enum.case DebugInspector.Place.window: case window
 swift.enum.case DisplayOrientation.landscape: case landscape
 swift.enum.case DisplayOrientation.portrait: case portrait
 swift.enum.case DisplayOrientation.unknown: case unknown
-swift.enum.case DisplayRotation.rotation0: case rotation0
-swift.enum.case DisplayRotation.rotation180: case rotation180
-swift.enum.case DisplayRotation.rotation270: case rotation270
-swift.enum.case DisplayRotation.rotation90: case rotation90
+swift.enum.case DisplayRotation.half: case half
+swift.enum.case DisplayRotation.none: case none
+swift.enum.case DisplayRotation.quarter: case quarter
+swift.enum.case DisplayRotation.threeQuarters: case threeQuarters
 swift.enum.case DisplayRotation.unknown: case unknown
 swift.enum.case DotShape.circle: case circle
 swift.enum.case DotShape.square: case square
@@ -1402,9 +1397,9 @@ swift.enum.case Easing.sineInOut: case sineInOut
 swift.enum.case Easing.sineOut: case sineOut
 swift.enum.case Either.first(_:): case first(First)
 swift.enum.case Either.second(_:): case second(Second)
-swift.enum.case EnergySaverStatus.off: case off
-swift.enum.case EnergySaverStatus.on: case on
-swift.enum.case EnergySaverStatus.unknown: case unknown
+swift.enum.case EnergySaver.off: case off
+swift.enum.case EnergySaver.on: case on
+swift.enum.case EnergySaver.unknown: case unknown
 swift.enum.case EngineAnswer.again: case again
 swift.enum.case EngineAnswer.wait: case wait
 swift.enum.case FillRule.evenOdd: case evenOdd
@@ -1419,10 +1414,10 @@ swift.enum.case FormFactor.tablet: case tablet
 swift.enum.case FormFactor.tv: case tv
 swift.enum.case FormFactor.unknown: case unknown
 swift.enum.case FormFactor.watch: case watch
-swift.enum.case GalleryArrangement.deck: case deck
-swift.enum.case GalleryArrangement.fan: case fan
-swift.enum.case GalleryArrangement.row: case row
-swift.enum.case GalleryArrangement.wheel: case wheel
+swift.enum.case GalleryLayout.deck: case deck
+swift.enum.case GalleryLayout.fan: case fan
+swift.enum.case GalleryLayout.row: case row
+swift.enum.case GalleryLayout.wheel: case wheel
 swift.enum.case GeometryStage.layout: case layout
 swift.enum.case GeometryStage.presentation: case presentation
 swift.enum.case GesturePhase.began: case began
@@ -1434,38 +1429,6 @@ swift.enum.case Glass.Clarity.regular: case regular
 swift.enum.case GridLength.automatic: case automatic
 swift.enum.case GridLength.fixed(_:): case fixed(Double)
 swift.enum.case GridLength.proportional(_:): case proportional(Double)
-swift.enum.case Icon.add: case add
-swift.enum.case Icon.back: case back
-swift.enum.case Icon.calendar: case calendar
-swift.enum.case Icon.checkmark: case checkmark
-swift.enum.case Icon.clock: case clock
-swift.enum.case Icon.close: case close
-swift.enum.case Icon.copy: case copy
-swift.enum.case Icon.delete: case delete
-swift.enum.case Icon.down: case down
-swift.enum.case Icon.download: case download
-swift.enum.case Icon.edit: case edit
-swift.enum.case Icon.forward: case forward
-swift.enum.case Icon.heart: case heart
-swift.enum.case Icon.home: case home
-swift.enum.case Icon.info: case info
-swift.enum.case Icon.link: case link
-swift.enum.case Icon.lock: case lock
-swift.enum.case Icon.mail: case mail
-swift.enum.case Icon.menu: case menu
-swift.enum.case Icon.more: case more
-swift.enum.case Icon.pause: case pause
-swift.enum.case Icon.person: case person
-swift.enum.case Icon.play: case play
-swift.enum.case Icon.refresh: case refresh
-swift.enum.case Icon.remove: case remove
-swift.enum.case Icon.search: case search
-swift.enum.case Icon.settings: case settings
-swift.enum.case Icon.share: case share
-swift.enum.case Icon.star: case star
-swift.enum.case Icon.up: case up
-swift.enum.case Icon.upload: case upload
-swift.enum.case Icon.warning: case warning
 swift.enum.case IconPosition.bottom: case bottom
 swift.enum.case IconPosition.end: case end
 swift.enum.case IconPosition.start: case start
@@ -1534,13 +1497,50 @@ swift.enum.case NetworkAccess.internet: case internet
 swift.enum.case NetworkAccess.local: case local
 swift.enum.case NetworkAccess.none: case none
 swift.enum.case NetworkAccess.unknown: case unknown
+swift.enum.case NetworkTransport.bluetooth: case bluetooth
+swift.enum.case NetworkTransport.cellular: case cellular
+swift.enum.case NetworkTransport.ethernet: case ethernet
+swift.enum.case NetworkTransport.unknown: case unknown
+swift.enum.case NetworkTransport.wifi: case wifi
 swift.enum.case Orientation.horizontal: case horizontal
 swift.enum.case Orientation.vertical: case vertical
 swift.enum.case PickerPresentation.menu: case menu
 swift.enum.case PickerPresentation.radio: case radio
 swift.enum.case PickerPresentation.segmented: case segmented
-swift.enum.case PresentationApplication.applied: case applied
-swift.enum.case PresentationApplication.notPresented: case notPresented
+swift.enum.case PlatformIcon.add: case add
+swift.enum.case PlatformIcon.back: case back
+swift.enum.case PlatformIcon.calendar: case calendar
+swift.enum.case PlatformIcon.checkmark: case checkmark
+swift.enum.case PlatformIcon.clock: case clock
+swift.enum.case PlatformIcon.close: case close
+swift.enum.case PlatformIcon.copy: case copy
+swift.enum.case PlatformIcon.delete: case delete
+swift.enum.case PlatformIcon.down: case down
+swift.enum.case PlatformIcon.download: case download
+swift.enum.case PlatformIcon.edit: case edit
+swift.enum.case PlatformIcon.forward: case forward
+swift.enum.case PlatformIcon.heart: case heart
+swift.enum.case PlatformIcon.home: case home
+swift.enum.case PlatformIcon.info: case info
+swift.enum.case PlatformIcon.link: case link
+swift.enum.case PlatformIcon.lock: case lock
+swift.enum.case PlatformIcon.mail: case mail
+swift.enum.case PlatformIcon.menu: case menu
+swift.enum.case PlatformIcon.more: case more
+swift.enum.case PlatformIcon.pause: case pause
+swift.enum.case PlatformIcon.person: case person
+swift.enum.case PlatformIcon.play: case play
+swift.enum.case PlatformIcon.refresh: case refresh
+swift.enum.case PlatformIcon.remove: case remove
+swift.enum.case PlatformIcon.search: case search
+swift.enum.case PlatformIcon.settings: case settings
+swift.enum.case PlatformIcon.share: case share
+swift.enum.case PlatformIcon.star: case star
+swift.enum.case PlatformIcon.up: case up
+swift.enum.case PlatformIcon.upload: case upload
+swift.enum.case PlatformIcon.warning: case warning
+swift.enum.case PresentationDelivery.applied: case applied
+swift.enum.case PresentationDelivery.notPresented: case notPresented
 swift.enum.case PresentationInterruption.detached: case detached
 swift.enum.case PresentationInterruption.limited: case limited
 swift.enum.case PresentationInterruption.stopped: case stopped
@@ -1553,9 +1553,9 @@ swift.enum.case ScrollAnchor.center: case center
 swift.enum.case ScrollAnchor.end: case end
 swift.enum.case ScrollAnchor.nearest: case nearest
 swift.enum.case ScrollAnchor.start: case start
-swift.enum.case ScrollEdge.automatic: case automatic
-swift.enum.case ScrollEdge.hard: case hard
-swift.enum.case ScrollEdge.none: case none
+swift.enum.case ScrollEdgeTreatment.automatic: case automatic
+swift.enum.case ScrollEdgeTreatment.hard: case hard
+swift.enum.case ScrollEdgeTreatment.none: case none
 swift.enum.case ScrollIndicatorVisibility.automatic: case automatic
 swift.enum.case ScrollIndicatorVisibility.never: case never
 swift.enum.case ScrollIndicatorVisibility.visible: case visible
@@ -1643,7 +1643,7 @@ swift.init Application.init(): @MainActor init()
 swift.init ApplicationInfo.init(name:packageName:version:build:colorScheme:accentColor:): @MainActor init(name: String = "", packageName: String = "", version: String = "", build: String = "", colorScheme: ColorScheme = .light, accentColor: Color? = nil)
 swift.init ApplicationSession.init(): @MainActor init()
 swift.init AxisValues.init(arrayLiteral:): init(arrayLiteral values: Double...)
-swift.init Battery.init(chargeLevel:state:powerSource:energySaverStatus:): @MainActor init(chargeLevel: Double? = nil, state: BatteryState = .unknown, powerSource: BatteryPowerSource = .unknown, energySaverStatus: EnergySaverStatus = .unknown)
+swift.init Battery.init(chargeLevel:state:powerSource:energySaverStatus:): @MainActor init(chargeLevel: Double? = nil, state: BatteryState = .unknown, powerSource: BatteryPowerSource = .unknown, energySaverStatus: EnergySaver = .unknown)
 swift.init Binding.init(_:): @MainActor init(_ state: State<Value>)
 swift.init Binding.init(projectedValue:): @MainActor init(projectedValue: Binding<Value>)
 swift.init Button.init(): @MainActor init()
@@ -1667,7 +1667,7 @@ swift.init Color.init(parsing:): init?(parsing text: String)
 swift.init Color.init(red:green:blue:opacity:): init(red: Int, green: Int, blue: Int, opacity: Double = 1)
 swift.init ColorPicker.init(_:): @MainActor init(_ color: Color)
 swift.init ColorPicker.init(_:): @MainActor init(_ state: Binding<Color>)
-swift.init Connectivity.init(networkAccess:connectionProfiles:): @MainActor init(networkAccess: NetworkAccess = .unknown, connectionProfiles: [ConnectionProfile] = [])
+swift.init Connectivity.init(networkAccess:connectionProfiles:): @MainActor init(networkAccess: NetworkAccess = .unknown, connectionProfiles: [NetworkTransport] = [])
 swift.init DatePicker.init(_:): @MainActor init(_ date: CalendarDate)
 swift.init DatePicker.init(_:): @MainActor init(_ state: Binding<CalendarDate>)
 swift.init DebugInspector.init(): @MainActor init()
@@ -1712,12 +1712,16 @@ swift.init Insets.init(floatLiteral:): init(floatLiteral value: Double)
 swift.init Insets.init(horizontal:vertical:): init(horizontal: Double, vertical: Double)
 swift.init Insets.init(integerLiteral:): init(integerLiteral value: Int)
 swift.init Insets.init(start:top:end:bottom:): init(start: Double, top: Double, end: Double, bottom: Double)
+swift.init ItemsSection.init(_:content:): init<Items, Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content) where ID == Items.Element, Items : RandomAccessCollection, Content : View
+swift.init ItemsSection.init(_:id:content:): init<Items, Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: @escaping (Items.Element) -> Content) where Items : RandomAccessCollection, Content : View
 swift.init ItemsView.init(_:content:): @MainActor init<Items, Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content) where ID == Items.Element, Items : RandomAccessCollection, Content : View
 swift.init ItemsView.init(_:id:content:): @MainActor init<Items, Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: @escaping (Items.Element) -> Content) where Items : RandomAccessCollection, Content : View
-swift.init ItemsView.init(sections:): @MainActor init(sections: [Section<ID>])
+swift.init ItemsView.init(sections:): @MainActor init(sections: [ItemsSection<ID>])
 swift.init Key.init(_:): init(_ character: Character)
 swift.init Key.init(extendedGraphemeClusterLiteral:): init(extendedGraphemeClusterLiteral value: Character)
 swift.init KeyPress.init(_:modifiers:): init(_ key: Key, modifiers: KeyModifiers = [])
+swift.init LanguageTag.init(_:): init(_ text: String)
+swift.init LanguageTag.init(stringLiteral:): init(stringLiteral value: String)
 swift.init LayoutAxes.init(): init()
 swift.init LayoutProposal.init(width:height:): init(width: Double? = nil, height: Double? = nil)
 swift.init LayoutSize.init(width:height:): init(width: Double, height: Double)
@@ -1725,15 +1729,13 @@ swift.init Line.init(from:to:): @MainActor init(from start: Binding<Point>, to e
 swift.init Line.init(from:to:): @MainActor init(from start: Point, to end: Point)
 swift.init Link.init(_:address:): @MainActor init(_ text: String, address: Binding<String>)
 swift.init Link.init(_:address:): @MainActor init(_ text: String, address: String)
-swift.init LocaleInfo.init(language:timeZone:uses24HourClock:firstDayOfWeek:isMetric:writingDirection:languages:): @MainActor init(language: LocaleTag? = nil, timeZone: TimeZoneName? = nil, uses24HourClock: Bool = false, firstDayOfWeek: Weekday = .sunday, isMetric: Bool = true, writingDirection: WritingDirection = .leftToRight, languages: [LocaleTag] = [])
-swift.init LocaleTag.init(_:): init(_ text: String)
-swift.init LocaleTag.init(stringLiteral:): init(stringLiteral value: String)
-swift.init Localization.init(_:language:formatLocale:timeZone:): @MainActor init(_ catalog: Catalog.Type, language: Catalog.CatalogLanguage? = nil, formatLocale: LocaleTag? = nil, timeZone: TimeZoneName? = nil)
-swift.init Location.init(latitude:longitude:): init(latitude: Double, longitude: Double)
+swift.init LocaleInfo.init(language:timeZone:uses24HourClock:firstDayOfWeek:isMetric:writingDirection:languages:): @MainActor init(language: LanguageTag? = nil, timeZone: TimeZoneName? = nil, uses24HourClock: Bool = false, firstDayOfWeek: Weekday = .sunday, isMetric: Bool = true, writingDirection: WritingDirection = .leftToRight, languages: [LanguageTag] = [])
+swift.init Localization.init(_:language:formatLocale:timeZone:): @MainActor init(_ catalog: Catalog.Type, language: Catalog.CatalogLanguage? = nil, formatLocale: LanguageTag? = nil, timeZone: TimeZoneName? = nil)
 swift.init Map.init(): @MainActor init()
 swift.init Map.init(region:): @MainActor init(region: MapRegion)
-swift.init MapRegion.init(center:radiusMeters:): init(center: Location, radiusMeters: Double)
-swift.init Marker.init(at:): @MainActor init(at location: Location)
+swift.init MapLocation.init(latitude:longitude:): init(latitude: Double, longitude: Double)
+swift.init MapRegion.init(center:radiusMeters:): init(center: MapLocation, radiusMeters: Double)
+swift.init Marker.init(at:): @MainActor init(at location: MapLocation)
 swift.init Material.init(light:dark:): init(light: Material?, dark: Material?)
 swift.init Menu.init(_:items:): @MainActor init(_ text: String, @MenuBuilder items: () -> MenuEntries)
 swift.init MenuItem.init(_:): @MainActor init(_ text: String)
@@ -1771,8 +1773,6 @@ swift.init ScrollView.init(): @MainActor init()
 swift.init ScrollView.init(content:): @MainActor init<Content>(@ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init SearchField.init(_:): @MainActor init(_ state: Binding<String>)
 swift.init SearchField.init(_:): @MainActor init(_ text: String)
-swift.init Section.init(_:content:): init<Items, Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content) where ID == Items.Element, Items : RandomAccessCollection, Content : View
-swift.init Section.init(_:id:content:): init<Items, Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: @escaping (Items.Element) -> Content) where Items : RandomAccessCollection, Content : View
 swift.init Separator.init(): @MainActor init()
 swift.init Slider.init(_:): @MainActor init(_ state: Binding<Double>)
 swift.init Slider.init(_:): @MainActor init(_ value: Double)
@@ -1854,7 +1854,7 @@ swift.method @SwiftNever.background(_:): @MainActor func background(_ state: Bin
 swift.method @SwiftNever.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method @SwiftNever.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method @SwiftNever.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method @SwiftNever.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method @SwiftNever.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method @SwiftNever.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method @SwiftNever.debugInfo(): @MainActor func debugInfo() -> String
 swift.method @SwiftNever.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -2051,7 +2051,7 @@ swift.method AnyView.background(_:): @MainActor func background(_ state: Binding
 swift.method AnyView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method AnyView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method AnyView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method AnyView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method AnyView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method AnyView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method AnyView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method AnyView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -2233,8 +2233,8 @@ swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method BarElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdge>) -> Self.Modified
-swift.method BarElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdge) -> Self.Modified
+swift.method BarElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
+swift.method BarElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method BarElement.toolbarSpacing(_:): @MainActor func toolbarSpacing(_ state: Binding<Double>) -> Self.Modified
 swift.method BarElement.toolbarSpacing(_:): @MainActor func toolbarSpacing(_ value: Double) -> Self.Modified
 swift.method BarElement.toolbarStyle(_:): @MainActor func toolbarStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
@@ -2248,7 +2248,7 @@ swift.method Binding.post(_:): nonisolated func post(_ value: Value)
 swift.method Blur.tint(_:): func tint(_ color: Color) -> Blur
 swift.method BorderElement.lineWidth(_:): @MainActor func lineWidth(_ state: Binding<Double>) -> Self.Modified
 swift.method BorderElement.lineWidth(_:): @MainActor func lineWidth(_ value: Double) -> Self.Modified
-swift.method BorderElement.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method BorderElement.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method BorderElement.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method BorderElement.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
 swift.method BorderElement.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
@@ -2271,11 +2271,11 @@ swift.method Button.background(_:): @MainActor func background(_ state: Binding<
 swift.method Button.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Button.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Button.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Button.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Button.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Button.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified
 swift.method Button.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Button.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Button.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Button.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Button.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Button.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Button.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -2316,7 +2316,7 @@ swift.method Button.margin(horizontal:vertical:): @MainActor func margin(horizon
 swift.method Button.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method Button.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Button.menu(_:_:): @MainActor func menu(_ kind: ButtonMenuKind = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
+swift.method Button.menu(_:_:): @MainActor func menu(_ kind: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
 swift.method Button.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Button.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
@@ -2450,7 +2450,7 @@ swift.method Button.samples(_:into:_:): @MainActor func samples<Value>(_ key: Ke
 swift.method Button.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
-swift.method Button.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method Button.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method Button.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Button.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method Button.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -2481,7 +2481,7 @@ swift.method Button.translationY(_:): @MainActor func translationY(_ state: Bind
 swift.method Button.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Button.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
-swift.method ButtonMenuElement.menu(_:_:): @MainActor func menu(_ kind: ButtonMenuKind = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
+swift.method ButtonMenuElement.menu(_:_:): @MainActor func menu(_ kind: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
 swift.method ButtonMenuElement.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
 swift.method ButtonProperties.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
 swift.method ButtonProperties.iconPosition(_:): @MainActor func iconPosition(_ value: IconPosition) -> Self.Modified
@@ -2505,10 +2505,10 @@ swift.method Canvas.background(_:): @MainActor func background(_ state: Binding<
 swift.method Canvas.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Canvas.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Canvas.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Canvas.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Canvas.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Canvas.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Canvas.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Canvas.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Canvas.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Canvas.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Canvas.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Canvas.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -2696,11 +2696,11 @@ swift.method Capsule.background(_:): @MainActor func background(_ state: Binding
 swift.method Capsule.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Capsule.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Capsule.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Capsule.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Capsule.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Capsule.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified
 swift.method Capsule.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Capsule.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Capsule.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Capsule.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Capsule.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Capsule.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.debugInfo(): @MainActor func debugInfo() -> String
@@ -2899,10 +2899,10 @@ swift.method CheckBox.background(_:): @MainActor func background(_ state: Bindin
 swift.method CheckBox.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method CheckBox.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method CheckBox.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method CheckBox.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method CheckBox.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method CheckBox.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method CheckBox.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method CheckBox.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method CheckBox.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method CheckBox.debugInfo(): @MainActor func debugInfo() -> String
 swift.method CheckBox.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method CheckBox.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -3109,11 +3109,11 @@ swift.method ColorPicker.background(_:): @MainActor func background(_ state: Bin
 swift.method ColorPicker.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ColorPicker.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ColorPicker.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method ColorPicker.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method ColorPicker.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ColorPicker.choosesOpacity(_:): @MainActor func choosesOpacity(_ state: Binding<Bool>) -> ColorPicker
 swift.method ColorPicker.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method ColorPicker.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method ColorPicker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method ColorPicker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ColorPicker.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ColorPicker.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method ColorPicker.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -3317,10 +3317,10 @@ swift.method DatePicker.background(_:): @MainActor func background(_ state: Bind
 swift.method DatePicker.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method DatePicker.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method DatePicker.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method DatePicker.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method DatePicker.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DatePicker.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method DatePicker.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method DatePicker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method DatePicker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method DatePicker.debugInfo(): @MainActor func debugInfo() -> String
 swift.method DatePicker.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method DatePicker.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -3536,7 +3536,7 @@ swift.method DebugInspector.background(_:): @MainActor func background(_ state: 
 swift.method DebugInspector.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method DebugInspector.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method DebugInspector.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method DebugInspector.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method DebugInspector.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DebugInspector.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method DebugInspector.debugInfo(): @MainActor func debugInfo() -> String
 swift.method DebugInspector.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -3721,7 +3721,7 @@ swift.method DebugInspectorButton.background(_:): @MainActor func background(_ s
 swift.method DebugInspectorButton.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method DebugInspectorButton.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method DebugInspectorButton.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method DebugInspectorButton.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method DebugInspectorButton.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DebugInspectorButton.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method DebugInspectorButton.debugInfo(): @MainActor func debugInfo() -> String
 swift.method DebugInspectorButton.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -3920,7 +3920,7 @@ swift.method Either.background(_:): @MainActor func background(_ state: Binding<
 swift.method Either.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Either.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Either.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Either.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Either.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Either.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Either.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Either.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -4136,11 +4136,11 @@ swift.method Ellipse.background(_:): @MainActor func background(_ state: Binding
 swift.method Ellipse.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Ellipse.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Ellipse.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Ellipse.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Ellipse.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Ellipse.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified
 swift.method Ellipse.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Ellipse.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Ellipse.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Ellipse.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Ellipse.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Ellipse.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.debugInfo(): @MainActor func debugInfo() -> String
@@ -4341,10 +4341,10 @@ swift.method Fill.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Fill.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Fill.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Fill.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Fill.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Fill.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Fill.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Fill.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Fill.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Fill.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Fill.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Fill.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Fill.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -4491,7 +4491,7 @@ swift.method Fill.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyP
 swift.method Fill.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Fill.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method Fill.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
-swift.method Fill.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method Fill.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method Fill.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Fill.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method Fill.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -4545,7 +4545,7 @@ swift.method GalleryView.accessibilityRole(_:): @MainActor func accessibilityRol
 swift.method GalleryView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
 swift.method GalleryView.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method GalleryView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
-swift.method GalleryView.arrangement(_:): @MainActor func arrangement(_ arrangement: GalleryArrangement) -> GalleryView<Items, ID>
+swift.method GalleryView.arrangement(_:): @MainActor func arrangement(_ arrangement: GalleryLayout) -> GalleryView<Items, ID>
 swift.method GalleryView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method GalleryView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
 swift.method GalleryView.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
@@ -4553,7 +4553,7 @@ swift.method GalleryView.background(_:): @MainActor func background(_ state: Bin
 swift.method GalleryView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method GalleryView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method GalleryView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method GalleryView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method GalleryView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method GalleryView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method GalleryView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method GalleryView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -4752,7 +4752,7 @@ swift.method GeometryReader.background(_:): @MainActor func background(_ state: 
 swift.method GeometryReader.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method GeometryReader.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method GeometryReader.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method GeometryReader.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method GeometryReader.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method GeometryReader.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method GeometryReader.debugInfo(): @MainActor func debugInfo() -> String
 swift.method GeometryReader.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -4939,13 +4939,13 @@ swift.method Grid.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Grid.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Grid.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Grid.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Grid.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Grid.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Grid.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
 swift.method Grid.columnSpacing(_:): @MainActor func columnSpacing(_ state: Binding<Double>) -> Grid.Modified
 swift.method Grid.columns(_:): @MainActor func columns(_ runs: GridTracks...) -> Self.Modified
 swift.method Grid.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Grid.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Grid.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Grid.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Grid.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Grid.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Grid.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -5103,7 +5103,7 @@ swift.method Grid.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyP
 swift.method Grid.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Grid.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method Grid.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
-swift.method Grid.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method Grid.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method Grid.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Grid.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method Grid.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -5151,7 +5151,7 @@ swift.method Group.background(_:): @MainActor func background(_ state: Binding<M
 swift.method Group.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Group.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Group.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Group.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Group.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Group.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Group.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Group.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -5336,11 +5336,11 @@ swift.method HStack.background(_:): @MainActor func background(_ state: Binding<
 swift.method HStack.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method HStack.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method HStack.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method HStack.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method HStack.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method HStack.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
 swift.method HStack.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method HStack.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method HStack.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method HStack.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method HStack.debugInfo(): @MainActor func debugInfo() -> String
 swift.method HStack.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method HStack.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -5498,7 +5498,7 @@ swift.method HStack.samples(_:into:_:): @MainActor func samples<Value>(_ key: Ke
 swift.method HStack.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method HStack.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method HStack.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
-swift.method HStack.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method HStack.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method HStack.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method HStack.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method HStack.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -5548,11 +5548,11 @@ swift.method Image.background(_:): @MainActor func background(_ state: Binding<M
 swift.method Image.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Image.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Image.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Image.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Image.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Image.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified
 swift.method Image.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Image.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Image.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Image.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Image.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Image.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Image.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -5730,6 +5730,9 @@ swift.method Interaction.range(_:): @MainActor func range(_ range: ClosedRange<D
 swift.method Interaction.release(_:): @MainActor func release(_ release: InteractionRelease) -> Interaction
 swift.method Interaction.reversed(_:): @MainActor func reversed(_ enabled: Bool) -> Interaction
 swift.method Interaction.snaps(_:): @MainActor func snaps(_ values: AxisValues?) -> Interaction
+swift.method ItemsSection.footer(_:): func footer<Content>(@ViewBuilder _ content: () -> Content) -> ItemsSection<ID> where Content : View
+swift.method ItemsSection.header(_:): func header<Content>(@ViewBuilder _ content: () -> Content) -> ItemsSection<ID> where Content : View
+swift.method ItemsSection.id(_:): func id(_ value: some Hashable) -> ItemsSection<ID>
 swift.method ItemsView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ItemsView.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ItemsView.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -5749,10 +5752,10 @@ swift.method ItemsView.background(_:): @MainActor func background(_ state: Bindi
 swift.method ItemsView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ItemsView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ItemsView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method ItemsView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method ItemsView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ItemsView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method ItemsView.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method ItemsView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method ItemsView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ItemsView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ItemsView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method ItemsView.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -5983,11 +5986,11 @@ swift.method Line.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Line.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Line.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Line.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Line.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Line.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Line.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified
 swift.method Line.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Line.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Line.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Line.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Line.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Line.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.debugInfo(): @MainActor func debugInfo() -> String
@@ -6185,10 +6188,10 @@ swift.method Link.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Link.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Link.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Link.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Link.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Link.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Link.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Link.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Link.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Link.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Link.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Link.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Link.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -6395,10 +6398,10 @@ swift.method Map.background(_:): @MainActor func background(_ state: Binding<Mat
 swift.method Map.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Map.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Map.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Map.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Map.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Map.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Map.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Map.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Map.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Map.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Map.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Map.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -6484,9 +6487,9 @@ swift.method Map.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChan
 swift.method Map.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method Map.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method Map.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method Map.onLocationTapped(_:): @MainActor func onLocationTapped(_ handler: @escaping @MainActor @Sendable (Location) throws -> Void) -> Map.Modified
-swift.method Map.onLocationTapped(gate:_:): @MainActor func onLocationTapped(gate: Gate, _ handler: @escaping ValueEventHandler<Location>) -> Map.Modified
-swift.method Map.onLocationTapped(policy:_:): @MainActor func onLocationTapped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Location>) -> Map.Modified
+swift.method Map.onLocationTapped(_:): @MainActor func onLocationTapped(_ handler: @escaping @MainActor @Sendable (MapLocation) throws -> Void) -> Map.Modified
+swift.method Map.onLocationTapped(gate:_:): @MainActor func onLocationTapped(gate: Gate, _ handler: @escaping ValueEventHandler<MapLocation>) -> Map.Modified
+swift.method Map.onLocationTapped(policy:_:): @MainActor func onLocationTapped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<MapLocation>) -> Map.Modified
 swift.method Map.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Map.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Map.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -6658,7 +6661,7 @@ swift.method ModifiedContent.background(_:): @MainActor func background(_ state:
 swift.method ModifiedContent.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ModifiedContent.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ModifiedContent.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method ModifiedContent.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method ModifiedContent.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ModifiedContent.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method ModifiedContent.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ModifiedContent.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -6848,10 +6851,10 @@ swift.method MotionLayout.background(_:): @MainActor func background(_ state: Bi
 swift.method MotionLayout.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method MotionLayout.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method MotionLayout.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method MotionLayout.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method MotionLayout.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method MotionLayout.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method MotionLayout.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method MotionLayout.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method MotionLayout.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method MotionLayout.debugInfo(): @MainActor func debugInfo() -> String
 swift.method MotionLayout.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method MotionLayout.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -6942,9 +6945,9 @@ swift.method MotionLayout.onItemActivated(policy:_:): @MainActor func onItemActi
 swift.method MotionLayout.onItemDismissed(_:): @MainActor func onItemDismissed(_ handler: @escaping @MainActor @Sendable (ID) throws -> Void) -> MotionLayout<Items, ID, Parameters>
 swift.method MotionLayout.onItemDismissed(gate:_:): @MainActor func onItemDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> MotionLayout<Items, ID, Parameters>
 swift.method MotionLayout.onItemDismissed(policy:_:): @MainActor func onItemDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> MotionLayout<Items, ID, Parameters>
-swift.method MotionLayout.onItemDragged(_:): @MainActor func onItemDragged(_ handler: @escaping @MainActor @Sendable (ItemDrag<ID>) throws -> Void) -> MotionLayout<Items, ID, Parameters>
-swift.method MotionLayout.onItemDragged(gate:_:): @MainActor func onItemDragged(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDrag<ID>>) -> MotionLayout<Items, ID, Parameters>
-swift.method MotionLayout.onItemDragged(policy:_:): @MainActor func onItemDragged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDrag<ID>>) -> MotionLayout<Items, ID, Parameters>
+swift.method MotionLayout.onItemDragged(_:): @MainActor func onItemDragged(_ handler: @escaping @MainActor @Sendable (ItemDragUpdate<ID>) throws -> Void) -> MotionLayout<Items, ID, Parameters>
+swift.method MotionLayout.onItemDragged(gate:_:): @MainActor func onItemDragged(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> MotionLayout<Items, ID, Parameters>
+swift.method MotionLayout.onItemDragged(policy:_:): @MainActor func onItemDragged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> MotionLayout<Items, ID, Parameters>
 swift.method MotionLayout.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method MotionLayout.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method MotionLayout.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
@@ -7067,9 +7070,9 @@ swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ 
 swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
 swift.method NavigationStack.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method NavigationStack.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdge>) -> Self.Modified
-swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdge) -> Self.Modified
-swift.method NavigationStack.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
+swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
+swift.method NavigationStack.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method NavigationStack.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method NavigationStack.debugInfo(): @MainActor func debugInfo() -> String
 swift.method NavigationStack.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -7262,11 +7265,11 @@ swift.method Path.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Path.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Path.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Path.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Path.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Path.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Path.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified
 swift.method Path.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Path.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Path.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Path.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Path.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Path.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.debugInfo(): @MainActor func debugInfo() -> String
@@ -7467,10 +7470,10 @@ swift.method Picker.background(_:): @MainActor func background(_ state: Binding<
 swift.method Picker.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Picker.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Picker.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Picker.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Picker.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Picker.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Picker.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Picker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Picker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Picker.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Picker.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Picker.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -7688,11 +7691,11 @@ swift.method Polygon.background(_:): @MainActor func background(_ state: Binding
 swift.method Polygon.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Polygon.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Polygon.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Polygon.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Polygon.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Polygon.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified
 swift.method Polygon.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Polygon.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Polygon.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Polygon.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Polygon.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Polygon.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.debugInfo(): @MainActor func debugInfo() -> String
@@ -7894,11 +7897,11 @@ swift.method Polyline.background(_:): @MainActor func background(_ state: Bindin
 swift.method Polyline.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Polyline.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Polyline.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Polyline.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Polyline.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Polyline.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified
 swift.method Polyline.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Polyline.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Polyline.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Polyline.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Polyline.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Polyline.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.debugInfo(): @MainActor func debugInfo() -> String
@@ -8108,7 +8111,7 @@ swift.method PositionDots.background(_:): @MainActor func background(_ state: Bi
 swift.method PositionDots.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method PositionDots.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method PositionDots.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method PositionDots.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method PositionDots.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method PositionDots.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method PositionDots.count(_:): @MainActor func count(_ state: Binding<Int>) -> PositionDots
 swift.method PositionDots.count(_:): @MainActor func count(_ value: Int) -> PositionDots
@@ -8290,7 +8293,7 @@ swift.method PositionDots.translationY(_:): @MainActor func translationY(_ state
 swift.method PositionDots.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method PositionDots.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
-swift.method PresentationChange.applied(): @discardableResult @MainActor func applied() async throws -> PresentationApplication
+swift.method PresentationChange.applied(): @discardableResult @MainActor func applied() async throws -> PresentationDelivery
 swift.method PresentationChange.settled(): @discardableResult @MainActor func settled() async throws -> PresentationResult
 swift.method PressElement.onPressed(_:): @MainActor func onPressed(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method PressElement.onPressed(gate:_:): @MainActor func onPressed(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
@@ -8317,10 +8320,10 @@ swift.method ProgressBar.background(_:): @MainActor func background(_ state: Bin
 swift.method ProgressBar.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ProgressBar.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ProgressBar.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method ProgressBar.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method ProgressBar.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ProgressBar.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method ProgressBar.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method ProgressBar.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method ProgressBar.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ProgressBar.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ProgressBar.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method ProgressBar.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -8516,11 +8519,11 @@ swift.method Rectangle.background(_:): @MainActor func background(_ state: Bindi
 swift.method Rectangle.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Rectangle.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Rectangle.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Rectangle.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Rectangle.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Rectangle.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified
 swift.method Rectangle.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Rectangle.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Rectangle.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Rectangle.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Rectangle.cornerRadius(_:): @MainActor func cornerRadius(_ state: Binding<Double>) -> Rectangle.Modified
 swift.method Rectangle.cornerRadius(topLeft:topRight:bottomLeft:bottomRight:): @MainActor func cornerRadius(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double) -> Self.Modified
 swift.method Rectangle.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
@@ -8735,10 +8738,10 @@ swift.method ScrollView.background(_:): @MainActor func background(_ state: Bind
 swift.method ScrollView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ScrollView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ScrollView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method ScrollView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method ScrollView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ScrollView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method ScrollView.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method ScrollView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method ScrollView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ScrollView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ScrollView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method ScrollView.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -8903,7 +8906,7 @@ swift.method ScrollView.scale(_:): @MainActor func scale(_ state: Binding<Double
 swift.method ScrollView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.scrollOffset(_:): @MainActor func scrollOffset(_ state: Binding<Point>) -> ScrollView.Modified
-swift.method ScrollView.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method ScrollView.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method ScrollView.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method ScrollView.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method ScrollView.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -8951,10 +8954,10 @@ swift.method SearchField.background(_:): @MainActor func background(_ state: Bin
 swift.method SearchField.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method SearchField.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method SearchField.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method SearchField.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method SearchField.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SearchField.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method SearchField.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method SearchField.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method SearchField.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method SearchField.cursorPosition(_:): @MainActor func cursorPosition(_ state: Binding<Int>) -> Self.Modified
 swift.method SearchField.cursorPosition(_:): @MainActor func cursorPosition(_ value: Int) -> Self.Modified
 swift.method SearchField.debugInfo(): @MainActor func debugInfo() -> String
@@ -9128,7 +9131,7 @@ swift.method SearchField.scaleX(_:): @MainActor func scaleX(_ state: Binding<Dou
 swift.method SearchField.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.selectionLength(_:): @MainActor func selectionLength(_ state: Binding<Int>) -> Self.Modified
 swift.method SearchField.selectionLength(_:): @MainActor func selectionLength(_ value: Int) -> Self.Modified
-swift.method SearchField.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method SearchField.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method SearchField.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method SearchField.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method SearchField.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -9157,9 +9160,6 @@ swift.method SearchField.translationY(_:): @MainActor func translationY(_ state:
 swift.method SearchField.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SearchField.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
-swift.method Section.footer(_:): func footer<Content>(@ViewBuilder _ content: () -> Content) -> Section<ID> where Content : View
-swift.method Section.header(_:): func header<Content>(@ViewBuilder _ content: () -> Content) -> Section<ID> where Content : View
-swift.method Section.id(_:): func id(_ value: some Hashable) -> Section<ID>
 swift.method Separator.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Separator.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Separator.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -9179,10 +9179,10 @@ swift.method Separator.background(_:): @MainActor func background(_ state: Bindi
 swift.method Separator.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Separator.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Separator.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Separator.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Separator.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Separator.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Separator.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Separator.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Separator.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Separator.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Separator.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Separator.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -9382,10 +9382,10 @@ swift.method Slider.background(_:): @MainActor func background(_ state: Binding<
 swift.method Slider.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Slider.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Slider.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Slider.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Slider.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Slider.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Slider.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Slider.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Slider.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Slider.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Slider.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Slider.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -9589,10 +9589,10 @@ swift.method Space.background(_:): @MainActor func background(_ state: Binding<M
 swift.method Space.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Space.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Space.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Space.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Space.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Space.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Space.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Space.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Space.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Space.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Space.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Space.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -9739,7 +9739,7 @@ swift.method Space.samples(_:into:_:): @MainActor func samples<Value>(_ key: Key
 swift.method Space.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Space.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method Space.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
-swift.method Space.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method Space.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method Space.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Space.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method Space.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -9783,10 +9783,10 @@ swift.method Spinner.background(_:): @MainActor func background(_ state: Binding
 swift.method Spinner.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Spinner.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Spinner.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Spinner.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Spinner.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Spinner.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Spinner.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Spinner.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Spinner.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Spinner.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Spinner.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Spinner.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -9982,9 +9982,9 @@ swift.method SplitView.barBackground(_:): @MainActor func barBackground(_ value:
 swift.method SplitView.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
 swift.method SplitView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method SplitView.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method SplitView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdge>) -> Self.Modified
-swift.method SplitView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdge) -> Self.Modified
-swift.method SplitView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method SplitView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
+swift.method SplitView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
+swift.method SplitView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SplitView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method SplitView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method SplitView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -10189,10 +10189,10 @@ swift.method Stepper.background(_:): @MainActor func background(_ state: Binding
 swift.method Stepper.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Stepper.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Stepper.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Stepper.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Stepper.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Stepper.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Stepper.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Stepper.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Stepper.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Stepper.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Stepper.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Stepper.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -10373,7 +10373,7 @@ swift.method Stepper.width(_:): @MainActor func width(_ state: Binding<Double>) 
 swift.method Stepper.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method StepperProperties.step(_:): @MainActor func step(_ value: Double) -> Self.Modified
 swift.method StyleTarget.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method StyleTarget.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method StyleTarget.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method StyleTarget.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
 swift.method StyleTarget.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
 swift.method StyleTarget.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
@@ -10396,7 +10396,7 @@ swift.method Styling.columnSpacing(_:): @MainActor func columnSpacing(_ value: D
 swift.method Styling.columns(_:): @MainActor func columns(_ runs: GridTracks...) -> Self.Modified
 swift.method Styling.contentMode(_:): @MainActor func contentMode(_ value: ContentMode) -> Self.Modified
 swift.method Styling.controlState(_:): @MainActor func controlState(_ state: ControlState<Target>) -> Styling<Target, Scope>.Modified
-swift.method Styling.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Target>, _ setters: (Styling<Target, StyleScope.ControlState>) -> Styling<Target, StyleScope.ControlState>) -> Styling<Target, Scope>
+swift.method Styling.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Target>, _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>) -> Styling<Target, Scope>
 swift.method Styling.cornerRadius(_:): @MainActor func cornerRadius(_ value: Double) -> Self.Modified
 swift.method Styling.cornerRadius(topLeft:topRight:bottomLeft:bottomRight:): @MainActor func cornerRadius(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double) -> Self.Modified
 swift.method Styling.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
@@ -10479,7 +10479,7 @@ swift.method Styling.rows(_:): @MainActor func rows(_ runs: GridTracks...) -> Se
 swift.method Styling.scale(_:): @MainActor func scale(_ value: Double) -> Self.Modified
 swift.method Styling.scaleX(_:): @MainActor func scaleX(_ value: Double) -> Self.Modified
 swift.method Styling.scaleY(_:): @MainActor func scaleY(_ value: Double) -> Self.Modified
-swift.method Styling.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method Styling.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method Styling.showsClearButton(_:): @MainActor func showsClearButton(_ value: Bool) -> Self.Modified
 swift.method Styling.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
 swift.method Styling.showsText(_:): @MainActor func showsText(_ value: Bool) -> Self.Modified
@@ -10535,10 +10535,10 @@ swift.method Switch.background(_:): @MainActor func background(_ state: Binding<
 swift.method Switch.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Switch.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Switch.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Switch.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Switch.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Switch.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Switch.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Switch.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Switch.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Switch.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Switch.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Switch.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -10743,9 +10743,9 @@ swift.method TabView.barBackground(_:): @MainActor func barBackground(_ value: C
 swift.method TabView.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
 swift.method TabView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method TabView.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdge>) -> Self.Modified
-swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdge) -> Self.Modified
-swift.method TabView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
+swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
+swift.method TabView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TabView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method TabView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method TabView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
@@ -10935,10 +10935,10 @@ swift.method Text.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Text.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Text.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Text.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method Text.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Text.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Text.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Text.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method Text.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method Text.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Text.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Text.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Text.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -11152,10 +11152,10 @@ swift.method TextEditor.background(_:): @MainActor func background(_ state: Bind
 swift.method TextEditor.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method TextEditor.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method TextEditor.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method TextEditor.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method TextEditor.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TextEditor.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method TextEditor.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method TextEditor.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method TextEditor.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method TextEditor.cursorPosition(_:): @MainActor func cursorPosition(_ state: Binding<Int>) -> Self.Modified
 swift.method TextEditor.cursorPosition(_:): @MainActor func cursorPosition(_ value: Int) -> Self.Modified
 swift.method TextEditor.debugInfo(): @MainActor func debugInfo() -> String
@@ -11327,7 +11327,7 @@ swift.method TextEditor.scaleX(_:): @MainActor func scaleX(_ state: Binding<Doub
 swift.method TextEditor.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.selectionLength(_:): @MainActor func selectionLength(_ state: Binding<Int>) -> Self.Modified
 swift.method TextEditor.selectionLength(_:): @MainActor func selectionLength(_ value: Int) -> Self.Modified
-swift.method TextEditor.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method TextEditor.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method TextEditor.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method TextEditor.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method TextEditor.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -11375,10 +11375,10 @@ swift.method TextField.background(_:): @MainActor func background(_ state: Bindi
 swift.method TextField.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method TextField.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method TextField.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method TextField.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method TextField.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TextField.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method TextField.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method TextField.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method TextField.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method TextField.cursorPosition(_:): @MainActor func cursorPosition(_ state: Binding<Int>) -> Self.Modified
 swift.method TextField.cursorPosition(_:): @MainActor func cursorPosition(_ value: Int) -> Self.Modified
 swift.method TextField.debugInfo(): @MainActor func debugInfo() -> String
@@ -11553,7 +11553,7 @@ swift.method TextField.scaleX(_:): @MainActor func scaleX(_ state: Binding<Doubl
 swift.method TextField.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.selectionLength(_:): @MainActor func selectionLength(_ state: Binding<Int>) -> Self.Modified
 swift.method TextField.selectionLength(_:): @MainActor func selectionLength(_ value: Int) -> Self.Modified
-swift.method TextField.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method TextField.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method TextField.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method TextField.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method TextField.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -11656,10 +11656,10 @@ swift.method TimePicker.background(_:): @MainActor func background(_ state: Bind
 swift.method TimePicker.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method TimePicker.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method TimePicker.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method TimePicker.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method TimePicker.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TimePicker.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method TimePicker.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method TimePicker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method TimePicker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method TimePicker.debugInfo(): @MainActor func debugInfo() -> String
 swift.method TimePicker.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method TimePicker.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -11862,7 +11862,7 @@ swift.method ToolbarButton.background(_:): @MainActor func background(_ value: B
 swift.method ToolbarButton.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ToolbarButton.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method ToolbarButton.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method ToolbarButton.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method ToolbarButton.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ToolbarButton.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ToolbarButton.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
 swift.method ToolbarButton.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
@@ -11875,7 +11875,7 @@ swift.method ToolbarButton.isEnabled(_:): @MainActor func isEnabled(_ value: Boo
 swift.method ToolbarButton.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Self.Modified
 swift.method ToolbarButton.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
 swift.method ToolbarButton.lineWidth(_:): @MainActor func lineWidth(_ value: Double) -> Self.Modified
-swift.method ToolbarButton.menu(_:_:): @MainActor func menu(_ kind: ButtonMenuKind = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
+swift.method ToolbarButton.menu(_:_:): @MainActor func menu(_ kind: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
 swift.method ToolbarButton.onClicked(_:): @MainActor func onClicked(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ToolbarButton.onClicked(gate:_:): @MainActor func onClicked(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ToolbarButton.onClicked(policy:_:): @MainActor func onClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -11887,7 +11887,7 @@ swift.method ToolbarButton.padding(horizontal:vertical:): @MainActor func paddin
 swift.method ToolbarButton.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method ToolbarButton.placement(_:at:order:): @MainActor func placement(_ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarButton.Modified
 swift.method ToolbarButton.role(_:): @MainActor func role(_ role: ActionRole) -> Self.Modified
-swift.method ToolbarButton.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method ToolbarButton.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method ToolbarButton.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
 swift.method ToolbarButton.showsText(_:): @MainActor func showsText(_ value: Bool) -> Self.Modified
 swift.method ToolbarButton.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
@@ -11899,7 +11899,7 @@ swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Br
 swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method ToolbarGroup.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method ToolbarGroup.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method ToolbarGroup.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ToolbarGroup.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarGroup
 swift.method ToolbarGroup.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarGroup
 swift.method ToolbarGroup.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> ToolbarGroup
@@ -11911,7 +11911,7 @@ swift.method ToolbarGroup.padding(_:): @MainActor func padding(_ value: Insets) 
 swift.method ToolbarGroup.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method ToolbarGroup.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method ToolbarGroup.placement(_:at:order:): @MainActor func placement(_ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarGroup
-swift.method ToolbarGroup.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method ToolbarGroup.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method ToolbarGroup.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
 swift.method ToolbarGroup.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
 swift.method ToolbarGroup.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
@@ -11927,7 +11927,7 @@ swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: B
 swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method ToolbarToggle.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method ToolbarToggle.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method ToolbarToggle.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ToolbarToggle.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ToolbarToggle.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
 swift.method ToolbarToggle.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
@@ -11951,7 +11951,7 @@ swift.method ToolbarToggle.padding(_:): @MainActor func padding(_ value: Insets)
 swift.method ToolbarToggle.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method ToolbarToggle.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method ToolbarToggle.placement(_:at:order:): @MainActor func placement(_ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarToggle.Modified
-swift.method ToolbarToggle.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method ToolbarToggle.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method ToolbarToggle.showsText(_:): @MainActor func showsText(_ value: Bool) -> Self.Modified
 swift.method ToolbarToggle.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
 swift.method ToolbarToggle.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
@@ -11981,11 +11981,11 @@ swift.method VStack.background(_:): @MainActor func background(_ state: Binding<
 swift.method VStack.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method VStack.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method VStack.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method VStack.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method VStack.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method VStack.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
 swift.method VStack.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method VStack.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method VStack.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method VStack.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method VStack.debugInfo(): @MainActor func debugInfo() -> String
 swift.method VStack.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method VStack.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -12141,7 +12141,7 @@ swift.method VStack.samples(_:into:_:): @MainActor func samples<Value>(_ key: Ke
 swift.method VStack.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method VStack.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method VStack.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
-swift.method VStack.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method VStack.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method VStack.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method VStack.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method VStack.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -12169,7 +12169,7 @@ swift.method VStack.width(_:): @MainActor func width(_ state: Binding<Double>) -
 swift.method VStack.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method View.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method View.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
-swift.method View.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method View.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method View.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method View.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method View.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -12405,12 +12405,12 @@ swift.method WebView.background(_:): @MainActor func background(_ state: Binding
 swift.method WebView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method WebView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method WebView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method WebView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method WebView.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method WebView.canGoBack(into:): @MainActor func canGoBack(into state: Binding<Bool>) -> WebView.Modified
 swift.method WebView.canGoForward(into:): @MainActor func canGoForward(into state: Binding<Bool>) -> WebView.Modified
 swift.method WebView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method WebView.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method WebView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method WebView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method WebView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method WebView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method WebView.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -12499,9 +12499,9 @@ swift.method WebView.onLinkOpened(policy:_:): @MainActor func onLinkOpened(polic
 swift.method WebView.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method WebView.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method WebView.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method WebView.onNavigated(_:): @MainActor func onNavigated(_ handler: @escaping @MainActor @Sendable (WebNavigated) throws -> Void) -> WebView.Modified
-swift.method WebView.onNavigated(gate:_:): @MainActor func onNavigated(gate: Gate, _ handler: @escaping ValueEventHandler<WebNavigated>) -> WebView.Modified
-swift.method WebView.onNavigated(policy:_:): @MainActor func onNavigated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<WebNavigated>) -> WebView.Modified
+swift.method WebView.onNavigated(_:): @MainActor func onNavigated(_ handler: @escaping @MainActor @Sendable (WebNavigationEnd) throws -> Void) -> WebView.Modified
+swift.method WebView.onNavigated(gate:_:): @MainActor func onNavigated(gate: Gate, _ handler: @escaping ValueEventHandler<WebNavigationEnd>) -> WebView.Modified
+swift.method WebView.onNavigated(policy:_:): @MainActor func onNavigated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<WebNavigationEnd>) -> WebView.Modified
 swift.method WebView.onNavigatedFrom(_:): @MainActor func onNavigatedFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method WebView.onNavigatedFrom(gate:_:): @MainActor func onNavigatedFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method WebView.onNavigatedFrom(policy:_:): @MainActor func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -12634,11 +12634,11 @@ swift.method ZStack.background(_:): @MainActor func background(_ state: Binding<
 swift.method ZStack.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ZStack.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ZStack.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method ZStack.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdge = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method ZStack.bottomBar(scrollEdge:_:): @MainActor func bottomBar<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ZStack.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
 swift.method ZStack.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method ZStack.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method ZStack.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.ControlState>) -> Styling<Self, StyleScope.ControlState>) -> Self.Modified
+swift.method ZStack.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ZStack.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ZStack.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method ZStack.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -12794,7 +12794,7 @@ swift.method ZStack.samples(_:into:_:): @MainActor func samples<Value>(_ key: Ke
 swift.method ZStack.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
-swift.method ZStack.shape(_:): @MainActor func shape(_ value: ContainerShape) -> Self.Modified
+swift.method ZStack.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method ZStack.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method ZStack.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method ZStack.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -12849,7 +12849,7 @@ swift.property ApplicationSession.phase: @MainActor var phase: SessionPhase { ge
 swift.property ApplicationSession.scenes: @MainActor var scenes: [SceneSession] { get }
 swift.property ApplicationSession.styles: @State @MainActor var styles: StyleSheet? { get set }
 swift.property Battery.chargeLevel: @MainActor var chargeLevel: Double? { get }
-swift.property Battery.energySaverStatus: @MainActor var energySaverStatus: EnergySaverStatus { get }
+swift.property Battery.energySaverStatus: @MainActor var energySaverStatus: EnergySaver { get }
 swift.property Battery.powerSource: @MainActor var powerSource: BatteryPowerSource { get }
 swift.property Battery.state: @MainActor var state: BatteryState { get }
 swift.property Binding.motionChannel: @MainActor var motionChannel: MotionChannel<Value>? { get }
@@ -12872,7 +12872,7 @@ swift.property ClockTime.minute: var minute: Int
 swift.property ClockTime.second: var second: Int
 swift.property ClockTime.text: var text: String { get }
 swift.property ColorPicker.body: @MainActor var body: Never { get }
-swift.property Connectivity.connectionProfiles: @MainActor var connectionProfiles: [ConnectionProfile] { get }
+swift.property Connectivity.connectionProfiles: @MainActor var connectionProfiles: [NetworkTransport] { get }
 swift.property Connectivity.networkAccess: @MainActor var networkAccess: NetworkAccess { get }
 swift.property ControlState.name: var name: String { get }
 swift.property DatePicker.body: @MainActor var body: Never { get }
@@ -12949,16 +12949,24 @@ swift.property Insets.bottom: var bottom: Double
 swift.property Insets.end: var end: Double
 swift.property Insets.start: var start: Double
 swift.property Insets.top: var top: Double
-swift.property ItemDrag.at: let at: Point
-swift.property ItemDrag.id: let id: ID
-swift.property ItemDrag.over: let over: ID?
-swift.property ItemDrag.phase: let phase: GesturePhase
-swift.property ItemDrag.room: let room: Rect
-swift.property ItemDrag.still: let still: Duration
-swift.property ItemDrag.velocity: let velocity: Point
+swift.property ItemDragUpdate.at: let at: Point
+swift.property ItemDragUpdate.id: let id: ID
+swift.property ItemDragUpdate.over: let over: ID?
+swift.property ItemDragUpdate.phase: let phase: GesturePhase
+swift.property ItemDragUpdate.room: let room: Rect
+swift.property ItemDragUpdate.still: let still: Duration
+swift.property ItemDragUpdate.velocity: let velocity: Point
 swift.property ItemsView.body: @MainActor var body: some View { get }
 swift.property KeyPress.key: let key: Key
 swift.property KeyPress.modifiers: let modifiers: KeyModifiers
+swift.property LanguageTag.description: var description: String { get }
+swift.property LanguageTag.identifier: let identifier: String
+swift.property LanguageTag.isValid: let isValid: Bool
+swift.property LanguageTag.language: let language: String
+swift.property LanguageTag.likelyScript: var likelyScript: String { get }
+swift.property LanguageTag.region: let region: String?
+swift.property LanguageTag.script: let script: String?
+swift.property LanguageTag.writingDirection: var writingDirection: WritingDirection { get }
 swift.property LayoutContext.bounds: let bounds: Rect
 swift.property LayoutContext.subviews: let subviews: LayoutSubviews<ID>
 swift.property LayoutCurve.reach: var reach: Int { get }
@@ -12976,31 +12984,23 @@ swift.property Line.body: @MainActor var body: Never { get }
 swift.property Link.body: @MainActor var body: Never { get }
 swift.property LocaleInfo.firstDayOfWeek: @MainActor var firstDayOfWeek: Weekday { get }
 swift.property LocaleInfo.isMetric: @MainActor var isMetric: Bool { get }
-swift.property LocaleInfo.language: @MainActor var language: LocaleTag? { get }
-swift.property LocaleInfo.languages: @MainActor var languages: [LocaleTag] { get }
+swift.property LocaleInfo.language: @MainActor var language: LanguageTag? { get }
+swift.property LocaleInfo.languages: @MainActor var languages: [LanguageTag] { get }
 swift.property LocaleInfo.timeZone: @MainActor var timeZone: TimeZoneName? { get }
 swift.property LocaleInfo.uses24HourClock: @MainActor var uses24HourClock: Bool { get }
 swift.property LocaleInfo.writingDirection: @MainActor var writingDirection: WritingDirection { get }
-swift.property LocaleTag.description: var description: String { get }
-swift.property LocaleTag.identifier: let identifier: String
-swift.property LocaleTag.isValid: let isValid: Bool
-swift.property LocaleTag.language: let language: String
-swift.property LocaleTag.likelyScript: var likelyScript: String { get }
-swift.property LocaleTag.region: let region: String?
-swift.property LocaleTag.script: let script: String?
-swift.property LocaleTag.writingDirection: var writingDirection: WritingDirection { get }
-swift.property Localization.$formatLocale: @MainActor var $formatLocale: Binding<LocaleTag?> { get }
+swift.property Localization.$formatLocale: @MainActor var $formatLocale: Binding<LanguageTag?> { get }
 swift.property Localization.$language: @MainActor var $language: Binding<Catalog.CatalogLanguage?> { get }
 swift.property Localization.$timeZone: @MainActor var $timeZone: Binding<TimeZoneName?> { get }
-swift.property Localization.formatLocale: @State @MainActor var formatLocale: LocaleTag? { get set }
+swift.property Localization.formatLocale: @State @MainActor var formatLocale: LanguageTag? { get set }
 swift.property Localization.language: @State @MainActor var language: Catalog.CatalogLanguage? { get set }
 swift.property Localization.resolvedLanguage: @MainActor var resolvedLanguage: Catalog.CatalogLanguage { get }
 swift.property Localization.resolvedTimeZone: @MainActor var resolvedTimeZone: TimeZoneName? { get }
 swift.property Localization.timeZone: @State @MainActor var timeZone: TimeZoneName? { get set }
-swift.property Location.latitude: var latitude: Double
-swift.property Location.longitude: var longitude: Double
 swift.property Map.body: @MainActor var body: Never { get }
-swift.property MapRegion.center: var center: Location
+swift.property MapLocation.latitude: var latitude: Double
+swift.property MapLocation.longitude: var longitude: Double
+swift.property MapRegion.center: var center: MapLocation
 swift.property MapRegion.radiusMeters: var radiusMeters: Double
 swift.property ModifiedContent.body: @MainActor var body: Never { get }
 swift.property MotionLayout.body: @MainActor var body: some View { get }
@@ -13043,12 +13043,12 @@ swift.property PresentationSample.rotation: let rotation: Double
 swift.property PresentationSample.scaleX: let scaleX: Double
 swift.property PresentationSample.scaleY: let scaleY: Double
 swift.property PresentationSample.translation: let translation: Point
-swift.property PressInput.bounds: let bounds: Rect
-swift.property PressInput.displacement: let displacement: Point
-swift.property PressInput.location: let location: Point
-swift.property PressInput.normalizedLocation: let normalizedLocation: Point
-swift.property PressInput.phase: let phase: GesturePhase
-swift.property PressInput.velocity: let velocity: Point
+swift.property PressUpdate.bounds: let bounds: Rect
+swift.property PressUpdate.displacement: let displacement: Point
+swift.property PressUpdate.location: let location: Point
+swift.property PressUpdate.normalizedLocation: let normalizedLocation: Point
+swift.property PressUpdate.phase: let phase: GesturePhase
+swift.property PressUpdate.velocity: let velocity: Point
 swift.property ProgressBar.body: @MainActor var body: Never { get }
 swift.property Rect.height: var height: Double
 swift.property Rect.width: var width: Double
@@ -13139,11 +13139,11 @@ swift.property Transition.enter: let enter: TransitionEffect
 swift.property Transition.exit: let exit: TransitionEffect
 swift.property VStack.body: @MainActor var body: Never { get }
 swift.property View.body: @ViewBuilder @MainActor var body: Self.Body { get }
-swift.property WebNavigated.address: var address: String
-swift.property WebNavigated.kind: var kind: WebNavigationKind
-swift.property WebNavigated.result: var result: WebNavigationResult
 swift.property WebNavigation.address: var address: String
 swift.property WebNavigation.kind: var kind: WebNavigationKind
+swift.property WebNavigationEnd.address: var address: String
+swift.property WebNavigationEnd.kind: var kind: WebNavigationKind
+swift.property WebNavigationEnd.result: var result: WebNavigationResult
 swift.property WebView.body: @MainActor var body: Never { get }
 swift.property Window.body: @MainActor var body: Never { get }
 swift.property WindowGroup.body: @MainActor var body: Never { get }
@@ -13247,11 +13247,13 @@ swift.struct ImageSource: struct ImageSource
 swift.struct Insets: struct Insets
 swift.struct Interaction: @MainActor struct Interaction
 swift.struct InteractionInput: struct InteractionInput
-swift.struct ItemDrag: struct ItemDrag<ID> where ID : Hashable
+swift.struct ItemDragUpdate: struct ItemDragUpdate<ID> where ID : Hashable
+swift.struct ItemsSection: struct ItemsSection<ID> where ID : Hashable
 swift.struct ItemsView: @MainActor struct ItemsView<ID> where ID : Hashable
 swift.struct Key: struct Key
 swift.struct KeyModifiers: struct KeyModifiers
 swift.struct KeyPress: struct KeyPress
+swift.struct LanguageTag: struct LanguageTag
 swift.struct LayoutBody: struct LayoutBody
 swift.struct LayoutContext: struct LayoutContext<ID> where ID : Hashable
 swift.struct LayoutCurve: struct LayoutCurve
@@ -13262,9 +13264,8 @@ swift.struct LayoutSubview: struct LayoutSubview<ID> where ID : Hashable
 swift.struct LayoutSubviews: struct LayoutSubviews<ID> where ID : Hashable
 swift.struct Line: @MainActor struct Line
 swift.struct Link: @MainActor struct Link
-swift.struct LocaleTag: struct LocaleTag
-swift.struct Location: struct Location
 swift.struct Map: @MainActor struct Map
+swift.struct MapLocation: struct MapLocation
 swift.struct MapRegion: struct MapRegion
 swift.struct Marker: @MainActor struct Marker
 swift.struct Material: struct Material
@@ -13296,7 +13297,7 @@ swift.struct PositionDots: @MainActor struct PositionDots
 swift.struct PresentationOffset: struct PresentationOffset
 swift.struct PresentationSample: struct PresentationSample
 swift.struct PresentationValues: struct PresentationValues
-swift.struct PressInput: struct PressInput
+swift.struct PressUpdate: struct PressUpdate
 swift.struct ProgressBar: @MainActor struct ProgressBar
 swift.struct Rect: struct Rect
 swift.struct Rectangle: @MainActor struct Rectangle
@@ -13310,7 +13311,6 @@ swift.struct Scenes: @MainActor struct Scenes
 swift.struct ScrollAxes: struct ScrollAxes
 swift.struct ScrollView: @MainActor struct ScrollView
 swift.struct SearchField: @MainActor struct SearchField
-swift.struct Section: struct Section<ID> where ID : Hashable
 swift.struct Separator: @MainActor struct Separator
 swift.struct Slider: @MainActor struct Slider
 swift.struct Space: @MainActor struct Space
@@ -13342,8 +13342,8 @@ swift.struct TransitionEffect: struct TransitionEffect
 swift.struct VStack: @MainActor struct VStack
 swift.struct ViewTransform: struct ViewTransform
 swift.struct WallClock: @MainActor struct WallClock
-swift.struct WebNavigated: struct WebNavigated
 swift.struct WebNavigation: struct WebNavigation
+swift.struct WebNavigationEnd: struct WebNavigationEnd
 swift.struct WebView: @MainActor struct WebView
 swift.struct Window: @MainActor struct Window
 swift.struct WindowGroup: @MainActor struct WindowGroup
@@ -13402,10 +13402,10 @@ swift.type.method GridTracks.automatic(count:): static func automatic(count: Int
 swift.type.method GridTracks.fill(count:): static func fill(count: Int) -> GridTracks
 swift.type.method GridTracks.fixed(_:count:): static func fixed(_ length: Double, count: Int = 1) -> GridTracks
 swift.type.method GridTracks.proportional(_:count:): static func proportional(_ share: Double, count: Int = 1) -> GridTracks
-swift.type.method ImageSource.platform(_:): static func platform(_ icon: Icon) -> ImageSource
+swift.type.method ImageSource.platform(_:): static func platform(_ icon: PlatformIcon) -> ImageSource
 swift.type.method Interaction.drag(_:begins:): @MainActor static func drag(_ axes: DragAxes, begins: DragStart = .immediately) -> Interaction
 swift.type.method Interaction.elasticPress(maximumOffset:scale:maximumScale:): @MainActor static func elasticPress(maximumOffset: Double = 6, scale: Double = 1.02, maximumScale: Double = 1.04) -> Interaction
-swift.type.method Interaction.press(values:_:): @MainActor static func press(values: PresentationValues, _ effect: @escaping @MainActor @Sendable (PressInput) -> PresentationOffset) -> Interaction
+swift.type.method Interaction.press(values:_:): @MainActor static func press(values: PresentationValues, _ effect: @escaping @MainActor @Sendable (PressUpdate) -> PresentationOffset) -> Interaction
 swift.type.method Interaction.simultaneous(_:): @MainActor static func simultaneous(_ interactions: [Interaction]) -> Interaction
 swift.type.method Interaction.value(_:input:): @MainActor static func value(_ state: Binding<Double>, input: InteractionInput) -> Interaction
 swift.type.method InteractionInput.rotation(degreesPerUnit:): static func rotation(degreesPerUnit: Double = 360) -> InteractionInput
@@ -13510,7 +13510,7 @@ swift.type.property BackgroundElementContract.background: static let background:
 swift.type.property BackgroundElementContract.name: static let name: String
 swift.type.property BarElementContract.barBackground: static let barBackground: ElementProperty<BarElementContract, Material>
 swift.type.property BarElementContract.barForegroundColor: static let barForegroundColor: ElementProperty<BarElementContract, Color>
-swift.type.property BarElementContract.barScrollEdge: static let barScrollEdge: ElementProperty<BarElementContract, ScrollEdge>
+swift.type.property BarElementContract.barScrollEdge: static let barScrollEdge: ElementProperty<BarElementContract, ScrollEdgeTreatment>
 swift.type.property BarElementContract.name: static let name: String
 swift.type.property BarElementContract.toolbarSpacing: static let toolbarSpacing: ElementProperty<BarElementContract, Double>
 swift.type.property BarElementContract.toolbarStyle: static let toolbarStyle: ElementProperty<BarElementContract, ToolbarStyle>
@@ -13521,16 +13521,16 @@ swift.type.property Blur.ultraThick: static let ultraThick: Blur
 swift.type.property Blur.ultraThin: static let ultraThin: Blur
 swift.type.property BorderElementContract.lineWidth: static let lineWidth: ElementProperty<BorderElementContract, Double>
 swift.type.property BorderElementContract.name: static let name: String
-swift.type.property BorderElementContract.shape: static let shape: ElementProperty<BorderElementContract, ContainerShape>
+swift.type.property BorderElementContract.shape: static let shape: ElementProperty<BorderElementContract, BoxShape>
 swift.type.property BorderElementContract.stroke: static let stroke: ElementProperty<BorderElementContract, Brush>
 swift.type.property BottomBarContract.name: static var name: String { get }
-swift.type.property BottomBarContract.scrollEdge: static let scrollEdge: ElementProperty<BottomBarContract, ScrollEdge>
+swift.type.property BottomBarContract.scrollEdge: static let scrollEdge: ElementProperty<BottomBarContract, ScrollEdgeTreatment>
 swift.type.property ButtonContract.iconPosition: static let iconPosition: ElementProperty<ButtonContract, IconPosition>
 swift.type.property ButtonContract.iconSpacing: static let iconSpacing: ElementProperty<ButtonContract, Double>
 swift.type.property ButtonContract.name: static var name: String { get }
 swift.type.property ButtonContract.role: static let role: ElementProperty<ButtonContract, ButtonRole>
 swift.type.property ButtonMenuContract.name: static var name: String { get }
-swift.type.property ButtonMenuElementContract.menuKind: static let menuKind: ElementProperty<ButtonMenuElementContract, ButtonMenuKind>
+swift.type.property ButtonMenuElementContract.menuKind: static let menuKind: ElementProperty<ButtonMenuElementContract, ButtonMenuOpening>
 swift.type.property ButtonMenuElementContract.name: static let name: String
 swift.type.property ButtonMenuElementContract.showsMenuArrow: static let showsMenuArrow: ElementProperty<ButtonMenuElementContract, Bool>
 swift.type.property CanvasContract.drawing: static let drawing: ElementProperty<CanvasContract, [DrawCommand]>
@@ -13699,7 +13699,7 @@ swift.type.property KeyModifiers.shift: static let shift: KeyModifiers
 swift.type.property KeyboardElementContract.keyPressed: static let keyPressed: ElementEvent<KeyboardElementContract, (Key, KeyModifiers)>
 swift.type.property KeyboardElementContract.keysTaken: static let keysTaken: ElementProperty<KeyboardElementContract, [Key]>
 swift.type.property KeyboardElementContract.name: static let name: String
-swift.type.property LanguageElementContract.language: static let language: ElementProperty<LanguageElementContract, LocaleTag>
+swift.type.property LanguageElementContract.language: static let language: ElementProperty<LanguageElementContract, LanguageTag>
 swift.type.property LanguageElementContract.name: static let name: String
 swift.type.property LayoutAxes.axes: static var axes: [WritableKeyPath<Self, Double>] { get }
 swift.type.property LayoutBody.none: static let none: LayoutBody
@@ -13728,7 +13728,7 @@ swift.type.property LocalizationCatalog.defaultLanguage: static var defaultLangu
 swift.type.property MapContract.isScrollEnabled: static let isScrollEnabled: ElementProperty<MapContract, Bool>
 swift.type.property MapContract.isZoomEnabled: static let isZoomEnabled: ElementProperty<MapContract, Bool>
 swift.type.property MapContract.kind: static let kind: ElementProperty<MapContract, MapKind>
-swift.type.property MapContract.locationTapped: static let locationTapped: ElementEvent<MapContract, Location>
+swift.type.property MapContract.locationTapped: static let locationTapped: ElementEvent<MapContract, MapLocation>
 swift.type.property MapContract.moveToRegion: static let moveToRegion: ElementAct<MapContract, MapRegion, Void>
 swift.type.property MapContract.name: static var name: String { get }
 swift.type.property MapContract.region: static let region: ElementProperty<MapContract, MapRegion>
@@ -13736,7 +13736,7 @@ swift.type.property MapContract.showsTraffic: static let showsTraffic: ElementPr
 swift.type.property MapContract.showsUserLocation: static let showsUserLocation: ElementProperty<MapContract, Bool>
 swift.type.property MarkerContract.detailsClicked: static let detailsClicked: ElementEvent<MarkerContract, Void>
 swift.type.property MarkerContract.kind: static let kind: ElementProperty<MarkerContract, MarkerKind>
-swift.type.property MarkerContract.location: static let location: ElementProperty<MarkerContract, Location>
+swift.type.property MarkerContract.location: static let location: ElementProperty<MarkerContract, MapLocation>
 swift.type.property MarkerContract.name: static var name: String { get }
 swift.type.property MarkerContract.selected: static let selected: ElementEvent<MarkerContract, Void>
 swift.type.property MarkerContract.subtitle: static let subtitle: ElementProperty<MarkerContract, String>
@@ -13752,7 +13752,7 @@ swift.type.property MotionLaw.none: static let none: MotionLaw
 swift.type.property MotionLaw.standard: static let standard: MotionLaw
 swift.type.property MotionLayoutContract.itemDismissed: static let itemDismissed: ElementEvent<MotionLayoutContract, (Int, SwipeDirection, Point)>
 swift.type.property MotionLayoutContract.itemDragUpdated: static let itemDragUpdated: ElementEvent<MotionLayoutContract, (GesturePhase, Point, Point, Double, Int)>
-swift.type.property MotionLayoutContract.layout: static let layout: ElementProgram<MotionLayoutContract, LayoutProgramDefinition>
+swift.type.property MotionLayoutContract.layout: static let layout: ElementProgram<MotionLayoutContract, LayoutProgram>
 swift.type.property MotionLayoutContract.mirrorsRightToLeft: static let mirrorsRightToLeft: ElementProperty<MotionLayoutContract, Bool>
 swift.type.property MotionLayoutContract.name: static var name: String { get }
 swift.type.property MotionLayoutContract.parameters: static let parameters: ElementProperty<MotionLayoutContract, [Double]>

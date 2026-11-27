@@ -116,10 +116,10 @@ extension UIKitDriver {
         case BorderElementContract.stroke.token: return box.strokeColor.map { Brush.solidColor(color($0)).memberValue }
         case BorderElementContract.lineWidth.token: return Double(box.strokeWidth).memberValue
         case .shape:
-            if box.customView is UIKitOvalFace { return ContainerShape.ellipse.memberValue }
-            if configuration.cornerStyle == .capsule { return ContainerShape.capsule.memberValue }
+            if box.customView is UIKitOvalFace { return BoxShape.ellipse.memberValue }
+            if configuration.cornerStyle == .capsule { return BoxShape.capsule.memberValue }
             let radius = Double(box.cornerRadius)
-            return (radius > 0 ? ContainerShape.roundedRectangle(radius) : .rectangle).memberValue
+            return (radius > 0 ? BoxShape.roundedRectangle(radius) : .rectangle).memberValue
         case .iconPosition:
             let positions: [(NSDirectionalRectEdge, IconPosition)] = [
                 (.leading, .start), (.top, .top), (.trailing, .end), (.bottom, .bottom),

@@ -7,7 +7,7 @@ import CStateUIGTK
 
 /// An outline over a size as GSK's rounded rectangle: a rectangle, one with rounded corners, a capsule, or an
 /// ellipse.
-extension ContainerShape {
+extension BoxShape {
     /// The outline over `bounds`, its corners rounded as far as the room holds them (`BoxArithmetic.cornerRadius`).
     func rounded(_ bounds: graphene_rect_t) -> GskRoundedRect {
         let (width, height) = (Double(bounds.size.width), Double(bounds.size.height))

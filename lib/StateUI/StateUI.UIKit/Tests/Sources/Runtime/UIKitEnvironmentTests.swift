@@ -82,7 +82,7 @@ final class UIKitEnvironmentTests: XCTestCase {
         }
         environment.reportDisplay(of: scene)
         XCTAssertEqual(display.orientation, .portrait)
-        XCTAssertEqual(display.rotation, .rotation0)
+        XCTAssertEqual(display.rotation, .none)
         let (width, height) = (display.width, display.height)
 
         Self.turn(scene, to: .landscapeRight)
@@ -91,7 +91,7 @@ final class UIKitEnvironmentTests: XCTestCase {
         }
         environment.reportDisplay(of: scene)
         XCTAssertEqual(display.orientation, .landscape)
-        XCTAssertEqual(display.rotation, .rotation90)
+        XCTAssertEqual(display.rotation, .quarter)
         XCTAssertEqual([display.width, display.height], [height, width])
     }
 
@@ -160,9 +160,10 @@ final class UIKitEnvironmentTests: XCTestCase {
 
         UIKitEnvironment(core: CoreLink()).reportLocale()
 
-        XCTAssertEqual(locale.language, LocaleTag(Locale.current.identifier(.bcp47)))
+        XCTAssertEqual(locale.language, LanguageTag(Locale.current.identifier(.bcp47)))
         XCTAssertEqual(locale.language?.language, Locale.current.language.languageCode?.identifier)
-        XCTAssertEqual(locale.languages, Locale.preferredLanguages.map { LocaleTag($0) }, "the user's languages, in order")
+        XCTAssertEqual(locale.languages, Locale.preferredLanguages.map { LanguageTag($0) },
+            "the user's languages, in order")
         XCTAssertFalse(locale.languages.isEmpty)
         XCTAssertEqual(locale.timeZone?.identifier, TimeZone.current.identifier)
         XCTAssertEqual(

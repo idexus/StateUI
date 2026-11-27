@@ -19,7 +19,7 @@ extension MountedElement {
     /// The property the element's corner is rounded by: a rectangle's corner, else a rounded outline; nil for none.
     var roundingProperty: PropertyKey? {
         if type == .rectangle { return .cornerRadius }
-        if case .roundedRectangle? = plainValue(.shape).flatMap(ContainerShape.init(memberValue:)) { return .shape }
+        if case .roundedRectangle? = plainValue(.shape).flatMap(BoxShape.init(memberValue:)) { return .shape }
         return nil
     }
 
@@ -28,7 +28,7 @@ extension MountedElement {
         switch roundingProperty {
         case .cornerRadius?: return plainValue(.cornerRadius)?.number
         case .shape?:
-            guard case .roundedRectangle(let radius)? = plainValue(.shape).flatMap(ContainerShape.init(memberValue:))
+            guard case .roundedRectangle(let radius)? = plainValue(.shape).flatMap(BoxShape.init(memberValue:))
             else { return nil }
             return radius
         default: return nil

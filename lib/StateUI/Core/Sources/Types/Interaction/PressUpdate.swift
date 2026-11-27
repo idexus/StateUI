@@ -11,7 +11,7 @@
 /// Everything is measured in the view as its layout places it, never as the press itself draws it: an effect
 /// moving the view moves nothing it is handed.
 /// Design: docs/design/views/interaction.md#a-views-own-press-and-drag
-public struct PressInput: Equatable, Sendable {
+public struct PressUpdate: Equatable, Sendable {
     /// Whether the press went down, moves or stands, lifted, or was taken away.
     public let phase: GesturePhase
 

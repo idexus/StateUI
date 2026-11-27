@@ -187,7 +187,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
 
     /// How the hand takes one view by itself, what it is told as it moves it, and which way letting it go far enough
     /// dismisses it.
-    private var dragged: [GatedValueHandler<ItemDrag<ID>>] = []
+    private var dragged: [GatedValueHandler<ItemDragUpdate<ID>>] = []
     private var dismissals: [GatedValueHandler<ID>] = []
 
     /// What is told once the run comes to rest.
@@ -540,21 +540,21 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     ///
     /// - Parameter handler: what to run, given the drag.
     /// - Returns: the layout, telling the drag.
-    public func onItemDragged(_ handler: @escaping @MainActor (ItemDrag<ID>) throws -> Void) -> Self {
+    public func onItemDragged(_ handler: @escaping @MainActor (ItemDragUpdate<ID>) throws -> Void) -> Self {
         var copy = self
         copy.dragged.append(GatedValueHandler(step: handler))
         return copy
     }
 
     /// The same, with a handler that awaits: its `policy` says what a move of the hand does while a run is under way.
-    public func onItemDragged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDrag<ID>>) -> Self {
+    public func onItemDragged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> Self {
         var copy = self
         copy.dragged.append(GatedValueHandler(run: handler, gate: .own(policy)))
         return copy
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
-    public func onItemDragged(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDrag<ID>>) -> Self {
+    public func onItemDragged(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> Self {
         var copy = self
         copy.dragged.append(GatedValueHandler(run: handler, gate: .shared(gate)))
         return copy
@@ -615,7 +615,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         }
         let worked = self.worked
         for complaint in worked.complaints { complain(complaint) }
-        let definition = LayoutProgramDefinition(host: run.program())
+        let definition = LayoutProgram(host: run.program())
         // The values that stand, with the press and the drag written on the layout itself, as on any view.
         var moving = declared.map { _ in Interaction(standing: worked.moving) }
         moving?.press = declared?.press

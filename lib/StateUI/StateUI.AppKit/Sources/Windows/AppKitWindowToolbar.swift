@@ -41,7 +41,7 @@ struct AppKitToolbarAction {
 /// the toolbar's overflow (`ButtonMenu`).
 @MainActor
 struct AppKitToolbarMenu {
-    let opening: ButtonMenuOpening
+    let opening: ResolvedButtonMenuOpening
     let showsArrow: Bool
     let entries: [MenuEntry]
     let inOverflow: [MenuEntry]
@@ -59,7 +59,7 @@ struct AppKitToolbarMenu {
 
     /// Everything the menu shows: a toolbar keeps its item while it says the same.
     struct Said: Equatable {
-        let opening: ButtonMenuOpening
+        let opening: ResolvedButtonMenuOpening
         let showsArrow: Bool
         let entries: [MenuEntry.Said]
         let inOverflow: [MenuEntry.Said]

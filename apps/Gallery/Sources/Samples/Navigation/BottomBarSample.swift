@@ -12,8 +12,8 @@ struct BottomBarSample: SampleContent, ExampleContent {
     @Aim(ItemsView<Int>.self) private var list
     /// How tall the field stands at one line: the least it has stood at.
     @State private var oneLine = 0.0
-    @State private var edge = ScrollEdge.automatic
-    static let edges: [ScrollEdge] = [.automatic, .hard, .none]
+    @State private var edge = ScrollEdgeTreatment.automatic
+    static let edges: [ScrollEdgeTreatment] = [.automatic, .hard, .none]
 
     /// One message: what it says, and whether it is ours.
     struct Message: Hashable {

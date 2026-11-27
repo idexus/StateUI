@@ -10,7 +10,7 @@
 @_spi(Host) @MainActor public enum ButtonMenu {
     /// How a button made from `patch` opens its menu: its menu among its children, its click heard or not, the kind
     /// it asks.
-    public static func opening(made patch: HostPatch?) -> ButtonMenuOpening {
+    public static func opening(made patch: HostPatch?) -> ResolvedButtonMenuOpening {
         guard let patch, patch.type == .button else { return .none }
         let holdsMenu = if case .arranged(let children) = patch.children {
             children.contains { $0.type == .buttonMenu }
@@ -18,15 +18,16 @@
             false
         }
         let clicks = if case .replace(let events) = patch.events { events[.clicked] != nil } else { false }
-        let kind = patch.properties[.menuKind].flatMap(ButtonMenuKind.init(memberValue:)) ?? .automatic
-        return ButtonMenuOpening(holdsMenu: holdsMenu, clicks: clicks, kind: kind)
+        let kind = patch.properties[.menuKind].flatMap(ButtonMenuOpening.init(memberValue:)) ?? .automatic
+        return ResolvedButtonMenuOpening(holdsMenu: holdsMenu, clicks: clicks, kind: kind)
     }
 
     /// How `button` - a button or a bar's button - opens its menu as it stands.
-    public static func opening(of button: MountedElement) -> ButtonMenuOpening {
+    public static func opening(of button: MountedElement) -> ResolvedButtonMenuOpening {
         guard button.type == .button || button.type == .toolbarButton else { return .none }
-        let kind = button.value(.menuKind).flatMap(ButtonMenuKind.init(memberValue:)) ?? .automatic
-        return ButtonMenuOpening(holdsMenu: menu(of: button) != nil, clicks: button.handler(.clicked) != nil, kind: kind)
+        let kind = button.value(.menuKind).flatMap(ButtonMenuOpening.init(memberValue:)) ?? .automatic
+        return ResolvedButtonMenuOpening(holdsMenu: menu(of: button) != nil, clicks: button.handler(.clicked) != nil,
+            kind: kind)
     }
 
     /// Whether a button made from `patch`, opening its menu by its click, shows the arrow saying so: unless the patch

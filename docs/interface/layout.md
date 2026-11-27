@@ -759,7 +759,7 @@ struct AlbumsPage: View {
 
 The initializer builds a card's face, one card per item, identified by `id:`
 or by the item itself where it is `Hashable`. Where a card stands and which
-way it faces is the arrangement's, a `GalleryArrangement` - `.wheel`, the one it stands in unless
+way it faces is the arrangement's, a `GalleryLayout` - `.wheel`, the one it stands in unless
 said otherwise, `.fan`, `.row` or
 `.deck`, a pile swiped a card at a time, the card in front going out the way
 the hand goes and under the next - and changing it animates every card to the
@@ -1178,7 +1178,7 @@ press whose first move goes up or down - a card pulled up out of a deck
 that scrolls sideways; a hand that begins any other way moves the run as
 before ([The hand taking a view](interaction-and-actions.md#the-hand-on-a-view-itself)).
 The held view follows the hand over the others, and
-`.onItemDragged` is told, as an `ItemDrag`, whether the hand takes it, moves it or lets it go,
+`.onItemDragged` is told, as an `ItemDragUpdate`, whether the hand takes it, moves it or lets it go,
 the identity of its item (`drag.id`), where the hand is in the room, how long
 it has stood still, how fast the hand goes (`drag.velocity`), and the
 identity of the item whose view it is over (`drag.over`) - each

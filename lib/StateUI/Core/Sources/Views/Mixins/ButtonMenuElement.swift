@@ -39,7 +39,7 @@ extension ButtonMenuElement where Self: Element, Modified == Self {
     ///     Button("Save")
     ///         .onClicked { save() }
     ///         .menu { MenuItem("Save as…").onClicked { saveAs() } }
-    public func menu(_ kind: ButtonMenuKind = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Modified {
+    public func menu(_ kind: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Modified {
         let menu = modified {
             // The button's one menu, after its own children; written again, it stands in for the last.
             // Design: docs/design/views/modifiers.md#slot-children

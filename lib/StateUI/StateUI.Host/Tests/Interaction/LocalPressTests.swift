@@ -12,7 +12,7 @@ import XCTest
 /// How often an effect was asked and what it was handed, a class so the closure that writes it is not walked for
 /// state.
 private final class Asked {
-    var presses: [PressInput] = []
+    var presses: [PressUpdate] = []
 }
 
 @MainActor

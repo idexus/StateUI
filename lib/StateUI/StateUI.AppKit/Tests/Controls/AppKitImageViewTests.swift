@@ -32,7 +32,7 @@ private final class SlowDrawing: NSImageRep, @unchecked Sendable {
 final class AppKitImageViewTests: XCTestCase {
     /// Every icon names an SF Symbol the platform draws.
     func testEveryIconIsAnSFSymbol() {
-        for icon in Icon.allCases {
+        for icon in PlatformIcon.allCases {
             XCTAssertNotNil(NSImage(systemSymbolName: icon.sfSymbol, accessibilityDescription: nil), icon.sfSymbol)
         }
     }

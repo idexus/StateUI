@@ -36,7 +36,7 @@ final class InteractionLocalTests: XCTestCase {
         let handed = try XCTUnwrap(program(patch))
         XCTAssertEqual(handed.values, [])
         XCTAssertEqual(handed.press?.values, .scale)
-        let press = PressInput(
+        let press = PressUpdate(
             phase: .began, location: Point(x: 10, y: 10), displacement: .zero, velocity: .zero,
             bounds: Rect(x: 0, y: 0, width: 20, height: 20))
         XCTAssertEqual(handed.press?.effect.offset(press), PresentationOffset(scaleX: 0.9, scaleY: 0.9))
@@ -104,7 +104,8 @@ final class InteractionLocalTests: XCTestCase {
         let effect = try XCTUnwrap(program(patch)?.press?.effect)
         let bounds = Rect(x: 0, y: 0, width: 100, height: 40)
         func offset(at point: Point) -> PresentationOffset {
-            effect.offset(PressInput(phase: .changed, location: point, displacement: .zero, velocity: .zero, bounds: bounds))
+            effect.offset(PressUpdate(phase: .changed, location: point, displacement: .zero, velocity: .zero,
+                bounds: bounds))
         }
 
         XCTAssertEqual(offset(at: Point(x: 50, y: 20)), PresentationOffset(scaleX: 1.02, scaleY: 1.02), "at the middle")
@@ -141,7 +142,7 @@ final class InteractionLocalTests: XCTestCase {
         let effect = try XCTUnwrap(program(patch)?.press?.effect)
         let bounds = Rect(x: 0, y: 0, width: 200, height: 40)
         func pull(at x: Double) -> PresentationOffset {
-            effect.offset(PressInput(
+            effect.offset(PressUpdate(
                 phase: .changed, location: Point(x: x, y: 20), displacement: .zero, velocity: .zero, bounds: bounds))
         }
         let steps = stride(from: 100.0, through: 200, by: 25).map { pull(at: $0).translation.x }
@@ -205,7 +206,7 @@ final class InteractionLocalTests: XCTestCase {
         let again = renders.render(tree(0.8))
 
         XCTAssertNil(again.first(.rectangle)?.interaction ?? again.interaction, "the same program: nothing is told")
-        let press = PressInput(
+        let press = PressUpdate(
             phase: .began, location: .zero, displacement: .zero, velocity: .zero, bounds: Rect(x: 0, y: 0, width: 10, height: 10))
         XCTAssertEqual(first.offset(press).scaleX, 0.8, "the object the host holds answers by the newest effect")
     }

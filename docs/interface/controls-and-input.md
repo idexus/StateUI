@@ -540,7 +540,7 @@ choose light and dark variants; one of the platform's own icons; or a picture's
 encoded bytes. `Image` and a button's `icon` consume it without exposing a
 platform image type.
 
-An icon is chosen by its meaning from a closed set, `Icon`, and each host draws
+An icon is chosen by its meaning from a closed set, `PlatformIcon`, and each host draws
 it as its platform draws its own - an SF Symbol, a Material Symbol on Android,
 a Segoe Fluent Icons glyph, the GTK theme's symbolic icon - in the color of
 what holds it, at the platform's icon size where nothing gives it room. Bytes
@@ -691,7 +691,7 @@ Grid {
 A script answers what it evaluated to as text: words as they are, a number as
 it is written, anything else as JSON, and an empty string for no value. A
 navigation is heard as it starts, a `WebNavigation` with why - a new page, back, forward, the
-page again - and as it ends, a `WebNavigated` with how; the web process ending under the view
+page again - and as it ends, a `WebNavigationEnd` with how; the web process ending under the view
 is heard too, and `reload()` brings the page back:
 
 ```swift
@@ -746,10 +746,10 @@ or on a marker's details:
 ```swift
 @State var said = "tap the map or a marker"
 
-Map(region: MapRegion(center: Location(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
+Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
     .kind(.hybrid)
     .markers {
-        Marker(at: Location(latitude: 50.0540, longitude: 19.9354))
+        Marker(at: MapLocation(latitude: 50.0540, longitude: 19.9354))
             .title("Wawel Castle")
             .subtitle("Wawel 5")
             .kind(.place)
@@ -775,7 +775,7 @@ aim, which slides the map there:
 
 Button("Kraków")
     .onClicked(policy: .cancelPrevious) {
-        try await map.show(MapRegion(center: Location(latitude: 50.06, longitude: 19.94), radiusMeters: 2000))
+        try await map.show(MapRegion(center: MapLocation(latitude: 50.06, longitude: 19.94), radiusMeters: 2000))
     }
 ```
 
@@ -850,7 +850,7 @@ An item is as tall as it asks in a list and as wide as it asks in a row; a
 size written on its view is kept. A list has no height of its own: give it
 one, or a row of a grid that fills.
 
-`ItemsView(sections:)` takes `Section`s, each known by its `.id` and each
+`ItemsView(sections:)` takes `ItemsSection`s, each known by its `.id` and each
 with a `.header` and a `.footer`; `.header` and `.footer` on the list stand
 before and after everything. An item's value stands once in the whole list,
 whatever section holds it: a choice, an activation and `scroll(to:)` name the

@@ -45,7 +45,7 @@ The style takes its node type from its target, which names it
 control itself, and a view made only of something - a list of items, a layout
 of the items its arithmetic places - is styled as any other.
 `Styling<Target, Scope>` has a phantom scope - the whole style,
-`StyleScope.Whole`, or one of its states, `StyleScope.ControlState` - whose one
+`StyleScope.Whole`, or one of its states, `StyleScope.InControlState` - whose one
 job is to keep `controlState` and `basedOn`, which only the style itself says,
 out of its states: a state cannot hold a state. `Style<Target>` is a typealias
 with the scope filled in, since Swift has no default generic arguments. One

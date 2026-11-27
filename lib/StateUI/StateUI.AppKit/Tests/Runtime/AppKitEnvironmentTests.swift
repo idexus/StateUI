@@ -82,9 +82,10 @@ final class AppKitEnvironmentTests: XCTestCase {
 
         AppKitEnvironment(core: CoreLink()).reportLocale()
 
-        XCTAssertEqual(locale.language, LocaleTag(Locale.current.identifier(.bcp47)))
+        XCTAssertEqual(locale.language, LanguageTag(Locale.current.identifier(.bcp47)))
         XCTAssertEqual(locale.language?.language, Locale.current.language.languageCode?.identifier)
-        XCTAssertEqual(locale.languages, Locale.preferredLanguages.map { LocaleTag($0) }, "the user's languages, in order")
+        XCTAssertEqual(locale.languages, Locale.preferredLanguages.map { LanguageTag($0) },
+            "the user's languages, in order")
         XCTAssertFalse(locale.languages.isEmpty)
         XCTAssertEqual(locale.timeZone?.identifier, TimeZone.current.identifier)
         XCTAssertEqual(

@@ -716,7 +716,7 @@ inside it - a word typed into its field - shows no chrome again; the bar's
 coming and going does.
 
 A bar stands on the page while nothing stands under it, and shows its edge
-(`ScrollEdge`, the bar's `scrollEdge`) while its page's rows go on past it - under it
+(`ScrollEdgeTreatment`, the bar's `scrollEdge`) while its page's rows go on past it - under it
 where they run under the room's foot (`ToolbarEdge.covers`), beyond its top
 where it stands beside the page (`continues`), its scroller short of its end.
 `.automatic` is the platform's: UIKit's own scroll edge effect under the bar
@@ -806,9 +806,9 @@ show - keeps them within one budget of pixels, forty million
 ## An icon
 
 A picture is a file, an icon or bytes (`HostPicture`), read alike on every
-host from the member's value. An icon is one of a closed set (`Icon`), each
+host from the member's value. An icon is one of a closed set (`PlatformIcon`), each
 drawn as its platform draws its own: an SF Symbol on AppKit and UIKit
-(`Icon.sfSymbol`, in the module both share, StateUI.Apple), Material
+(`PlatformIcon.sfSymbol`, in the module both share, StateUI.Apple), Material
 Symbols on Android - its own
 applications' icons, which the host brings, as Android ships none - a glyph
 of Segoe Fluent Icons on WinUI, the theme's symbolic icon on GTK, and on the

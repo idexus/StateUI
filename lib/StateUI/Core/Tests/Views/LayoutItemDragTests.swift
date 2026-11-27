@@ -19,7 +19,7 @@ final class LayoutItemDragTests: XCTestCase {
 
     /// What the application was told, a class so the closures that write it are not walked for state.
     private final class Told {
-        var drags: [ItemDrag<String>] = []
+        var drags: [ItemDragUpdate<String>] = []
         var dismissed: [String] = []
     }
 

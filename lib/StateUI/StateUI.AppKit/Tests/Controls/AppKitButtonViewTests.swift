@@ -342,7 +342,7 @@ final class AppKitButtonViewTests: XCTestCase {
                 .padding: .numbers([20, 10, 20, 10]),
                 BorderElementContract.stroke.token: Brush.solidColor(Color(hex: 0xFF0000)).memberValue,
                 BorderElementContract.lineWidth.token: .number(2),
-                .shape: ContainerShape.roundedRectangle(6).memberValue,
+                .shape: BoxShape.roundedRectangle(6).memberValue,
             ]),
             button("stretched", icon(.stretch)),
             button("centered", icon(.center)),

@@ -16,7 +16,7 @@ public enum MarkerContract: ElementContract {
     public static let title = ElementProperty<Self, String>("title", layer: .provider)
 
     /// Where it stands.
-    public static let location = ElementProperty<Self, Location>("location", layer: .provider, travels: false)
+    public static let location = ElementProperty<Self, MapLocation>("location", layer: .provider, travels: false)
 
     /// The marker was tapped.
     public static let selected = ElementEvent<Self, Void>("selected", layer: .provider)

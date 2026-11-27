@@ -9,7 +9,7 @@ properties it must apply; it does not run a second style cascade.
 A `StyleSheet` contains typed styles, collected by a `StyleBuilder` - so `if`,
 `else` and `for` work in it - each forgetting its target as an `AnyStyle`.
 `Style<Target>` is `Styling` in its whole scope, `StyleScope.Whole`; a control
-state's setters stand in `StyleScope.ControlState`, where a state cannot hold
+state's setters stand in `StyleScope.InControlState`, where a state cannot hold
 another. An unkeyed style applies implicitly to
 every control of its target type. A keyed style is selected with `.style(...)`
 and its key: a `StyleKey` typed by the control it is for and declared once, so

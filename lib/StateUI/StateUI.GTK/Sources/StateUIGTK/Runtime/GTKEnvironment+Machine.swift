@@ -28,13 +28,13 @@ extension GTKEnvironment {
         let time = String(cString: nl_langinfo(nl_item(T_FMT)))
         let zoneName = String(cString: g_time_zone_get_identifier(zone))
         return HostLocaleInfo(
-            language: name.isEmpty ? nil : LocaleTag(name),
+            language: name.isEmpty ? nil : LanguageTag(name),
             timeZone: zoneName.isEmpty ? nil : TimeZoneName(zoneName),
             uses24HourClock: !time.contains("%r") && !time.contains("%I") && !time.contains("%p"),
             firstDayOfWeek: firstDayOfWeek,
             isMetric: nl_langinfo(nl_item(_NL_MEASUREMENT_MEASUREMENT)).pointee != 2,
             writingDirection: gtk_get_locale_direction() == GTK_TEXT_DIR_RTL ? .rightToLeft : .leftToRight,
-            languages: languages(of: names).map { LocaleTag($0) })
+            languages: languages(of: names).map { LanguageTag($0) })
     }
 
     /// The locale names GLib reads from the environment, most wanted first: `pl_PL.UTF-8`, `pl_PL`, `pl`, `C`.

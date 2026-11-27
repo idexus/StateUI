@@ -76,10 +76,10 @@
 /// effect.
 @_spi(Host) @MainActor public final class HostPressEffect: Sendable {
     /// The offset for a press as it stands.
-    public var offset: @MainActor (PressInput) -> PresentationOffset
+    public var offset: @MainActor (PressUpdate) -> PresentationOffset
 
     /// An effect answering by `offset`.
-    public init(_ offset: @escaping @MainActor (PressInput) -> PresentationOffset) {
+    public init(_ offset: @escaping @MainActor (PressUpdate) -> PresentationOffset) {
         self.offset = offset
     }
 }

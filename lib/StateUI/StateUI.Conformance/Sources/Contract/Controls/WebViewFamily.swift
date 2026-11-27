@@ -17,7 +17,8 @@
                 VerdictSubject(WebViewContract.source), VerdictSubject(WebViewContract.navigating),
                 VerdictSubject(WebViewContract.navigated),
             ]) { s in
-                let (heard, going, arrived) = (Received<String>(), Received<WebNavigation>(), Received<WebNavigated>())
+                let (heard, going, arrived) = (Received<String>(), Received<WebNavigation>(),
+                    Received<WebNavigationEnd>())
                 s.start {
                     VStack {
                         WebView(html: Self.page("First"))

@@ -5,7 +5,7 @@
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
 /// One way the device is connected.
-public enum ConnectionProfile: Int32, Sendable {
+public enum NetworkTransport: Int32, Sendable {
     /// A kind this library has no name for.
     case unknown = 0
 

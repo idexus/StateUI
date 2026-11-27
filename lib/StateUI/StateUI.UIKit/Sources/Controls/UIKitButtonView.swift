@@ -118,7 +118,7 @@ final class UIKitButtonView: UIButton {
 
     /// The outline the button's box follows, its corners rounded as the button is laid out; nil where the tree
     /// says none, the platform's own corners standing.
-    private var boxShape: ContainerShape?
+    private var boxShape: BoxShape?
 
     /// Whether the button wears UIKit's filled configuration - the main action's - rather than its plain one.
     private var filled = false
@@ -201,7 +201,7 @@ final class UIKitButtonView: UIButton {
     /// Offers `menu` as `opening` says: opened by a tap, an arrow pointing down after the words where `showsArrow`;
     /// by a split button's arrow, the tap the button's own; or held, as UIKit opens a button's menu, no arrow.
     /// Design: docs/design/platforms/uikit/controls.md#a-buttons-menu
-    func offer(_ menu: UIMenu?, opening: ButtonMenuOpening, showsArrow: Bool) {
+    func offer(_ menu: UIMenu?, opening: ResolvedButtonMenuOpening, showsArrow: Bool) {
         let opensOnTap = opening == .click
         self.menu = opening == .click || opening == .longPress ? menu : nil
         showsMenuAsPrimaryAction = opensOnTap && menu != nil

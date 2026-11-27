@@ -51,10 +51,10 @@ enum WebEnvironment {
         let region = filled.dropFirst().first { $0.count == 2 && $0 == $0.uppercased() } ?? ""
         let firstDay = Int32(words[4]).map { Weekday(rawValue: $0 % 7) ?? .sunday } ?? .sunday
         return HostLocaleInfo(
-            language: LocaleTag(words[0]), timeZone: words[2].isEmpty ? nil : TimeZoneName(words[2]),
+            language: LanguageTag(words[0]), timeZone: words[2].isEmpty ? nil : TimeZoneName(words[2]),
             uses24HourClock: words[3] == "h23" || words[3] == "h24", firstDayOfWeek: firstDay,
             isMetric: !["US", "LR", "MM"].contains(region),
             writingDirection: words[5] == "rtl" ? .rightToLeft : .leftToRight,
-            languages: words.dropFirst(6).filter { !$0.isEmpty }.map { LocaleTag($0) })
+            languages: words.dropFirst(6).filter { !$0.isEmpty }.map { LanguageTag($0) })
     }
 }

@@ -100,18 +100,18 @@ public struct Map: ElementView, MapProperties {
     /// Runs when the user taps the map itself - not a marker - with the place under the tap.
     ///
     ///     Map(region: city).onLocationTapped { place in pinned = place }
-    public func onLocationTapped(_ handler: @escaping @MainActor (Location) throws -> Void) -> Modified {
+    public func onLocationTapped(_ handler: @escaping @MainActor (MapLocation) throws -> Void) -> Modified {
         onEvent(MapContract.locationTapped, handler)
     }
 
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
-    public func onLocationTapped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Location>) -> Modified {
+    public func onLocationTapped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<MapLocation>) -> Modified {
         onEvent(MapContract.locationTapped, policy: policy, handler)
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
-    public func onLocationTapped(gate: Gate, _ handler: @escaping ValueEventHandler<Location>) -> Modified {
+    public func onLocationTapped(gate: Gate, _ handler: @escaping ValueEventHandler<MapLocation>) -> Modified {
         onEvent(MapContract.locationTapped, gate: gate, handler)
     }
 }
@@ -132,7 +132,7 @@ public struct Marker: Element {
     /// A marker standing at `location`.
     ///
     /// - Parameter location: where it stands.
-    public init(at location: Location) {
+    public init(at location: MapLocation) {
         node = Node(contract: MarkerContract.self)
         node.write(MarkerContract.location, location)
     }
@@ -232,7 +232,7 @@ public enum MapKind: Int32, Sendable, HostRepresentable {
 
 /// A point on the world, as an event reports one - the two values every map
 /// answer carries.
-public struct Location: Equatable, Sendable, HostRepresentable {
+public struct MapLocation: Equatable, Sendable, HostRepresentable {
     /// Degrees north of the equator, negative south of it.
     public var latitude: Double
 
@@ -270,7 +270,7 @@ public struct Location: Equatable, Sendable, HostRepresentable {
 /// meters.
 public struct MapRegion: Equatable, Sendable, HostRepresentable {
     /// The place in the middle.
-    public var center: Location
+    public var center: MapLocation
 
     /// The circle around the center the map shows whole, its shorter side
     /// spanning the circle's width, in meters - a plain number, its unit in
@@ -283,7 +283,7 @@ public struct MapRegion: Equatable, Sendable, HostRepresentable {
     ///   - center: the place in the middle.
     ///   - radiusMeters: the circle around the center the map shows whole, in
     ///     meters.
-    public init(center: Location, radiusMeters: Double) {
+    public init(center: MapLocation, radiusMeters: Double) {
         self.center = center
         self.radiusMeters = radiusMeters
     }
@@ -296,7 +296,7 @@ public struct MapRegion: Equatable, Sendable, HostRepresentable {
     public init?(memberValue: MemberValue) {
         guard let numbers = memberValue.numbers, numbers.count == 3 else { return nil }
 
-        self.init(center: Location(latitude: numbers[0], longitude: numbers[1]), radiusMeters: numbers[2])
+        self.init(center: MapLocation(latitude: numbers[0], longitude: numbers[1]), radiusMeters: numbers[2])
     }
 }
 

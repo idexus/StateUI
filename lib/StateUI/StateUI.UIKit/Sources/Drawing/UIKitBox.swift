@@ -17,7 +17,7 @@ final class UIKitBox {
     private var fill = UIKitBrush()
     private var stroke = UIKitBrush()
     private var width = 0.0
-    private var outline = ContainerShape.rectangle
+    private var outline = BoxShape.rectangle
     private var clips = false
     private var material = HostMaterial(nil)
 

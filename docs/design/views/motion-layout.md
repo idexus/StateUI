@@ -609,8 +609,8 @@ The layout is told of the hand - `itemDragUpdated`: its phase, where it is in
 the room, how fast it goes, how long it has stood still - told again each
 long press's time it stands, so an application can turn a board while an
 icon is held at its edge - and which of its views. From it the run makes the
-application's `ItemDrag`, and tells which item the hand is over
-(`ItemDrag.over`): the one whose place stands under the hand, on top there,
+application's `ItemDragUpdate`, and tells which item the hand is over
+(`ItemDragUpdate.over`): the one whose place stands under the hand, on top there,
 the held view passed over - the places the arithmetic gives by the
 description as it stands, at the parameters the run last showed, not where
 the views are drawn on their way, so the view that made room, still

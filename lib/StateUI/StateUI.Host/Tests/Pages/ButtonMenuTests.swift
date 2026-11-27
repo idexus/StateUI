@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class ButtonMenuTests: XCTestCase {
     private func button(
-        menu: Bool, clicks: Bool, kind: ButtonMenuKind? = nil, arrow: Bool? = nil, type: NodeType = .button
+        menu: Bool, clicks: Bool, kind: ButtonMenuOpening? = nil, arrow: Bool? = nil, type: NodeType = .button
     ) -> HostPatch {
         var button = HostPatch(id: .named("button"), type: type)
         button.properties[.text] = .string("Save")
@@ -73,7 +73,7 @@ final class ButtonMenuTests: XCTestCase {
     /// A bar's button holding a menu opens it as a button does: its click where it has none of its own, else an
     /// arrow or held.
     func testABarsButtonOpensItsMenuAsAButtonDoes() throws {
-        func opening(_ patch: HostPatch) throws -> ButtonMenuOpening {
+        func opening(_ patch: HostPatch) throws -> ResolvedButtonMenuOpening {
             let runtime = HostRuntime.still()
             runtime.tree.apply(patch, complete: true)
             return ButtonMenu.opening(of: try XCTUnwrap(runtime.tree.root))

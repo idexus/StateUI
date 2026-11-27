@@ -23,7 +23,7 @@ struct RegionConventions: Sendable {
 
     /// The conventions of `tag`'s region, or of its language's own region where it names none; the United
     /// States', said once, for a region StateUI does not write yet.
-    static func of(_ tag: LocaleTag) -> RegionConventions {
+    static func of(_ tag: LanguageTag) -> RegionConventions {
         switch tag.region ?? home[tag.language] {
         case "US": return .unitedStates
         case "GB": return .unitedKingdom

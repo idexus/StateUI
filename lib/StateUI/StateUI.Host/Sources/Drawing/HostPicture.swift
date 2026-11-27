@@ -10,7 +10,7 @@
     /// The application's file of that name.
     case file(String)
     /// An icon the platform draws.
-    case icon(Icon)
+    case icon(PlatformIcon)
     /// A picture encoded whole, at one pixel a point.
     case bytes([UInt8])
 
@@ -18,7 +18,9 @@
     public init?(_ value: MemberValue?) {
         switch value {
         case .string(let file) where !file.isEmpty: self = .file(file)
-        case .enumeration(let number): guard let icon = Icon(rawValue: number) else { return nil }; self = .icon(icon)
+        case .enumeration(let number):
+            guard let icon = PlatformIcon(rawValue: number) else { return nil }
+            self = .icon(icon)
         case .bytes(let bytes) where !bytes.isEmpty: self = .bytes(bytes)
         default: return nil
         }
