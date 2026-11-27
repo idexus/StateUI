@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 
 /// What a channel says after a change: itself, what the core hears, the waiters answered, and who moved it.
-typealias StateChannelEmit = (StateChannel, HostChannelParts?, [StateChannelCompletion], WriteOrigin) -> Void
+typealias StateChannelEmit = (StateChannel, HostChannelLaneGroups?, [StateChannelCompletion], WriteOrigin) -> Void
 
 /// One state's channel: its animated value, traveling in runs - the lanes one write sent on together, each an
 /// animation of its own - so a write of some lanes leaves the other lanes' travel and their waiter as they were.

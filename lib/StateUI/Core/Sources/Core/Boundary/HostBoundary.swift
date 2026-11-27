@@ -284,7 +284,7 @@
     ///
     /// - Parameters:
     ///   - lanes: The channel's complete lanes after the host-side change.
-    ///   - update: The numerical groups the host changed.
+    ///   - groups: The groups of lanes the host changed.
     ///   - binding: Any inward-capable property attachment on this state.
     ///   - time: The frame's time on the display's clock, in milliseconds: the lanes are the channel's sample
     ///     of that frame, which every report of one frame names alike.
@@ -293,12 +293,12 @@
     @discardableResult
     public static func report(
         _ lanes: HostChannelLanes,
-        updating parts: HostChannelParts,
+        updating groups: HostChannelLaneGroups,
         through binding: HostStateBinding,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
-        Renderer.shared.hostReported(lanes, updating: parts, through: binding, at: time, origin: origin)
+        Renderer.shared.hostReported(lanes, updating: groups, through: binding, at: time, origin: origin)
     }
 
     /// Answers the waiter of a movement after its host run ends, once.

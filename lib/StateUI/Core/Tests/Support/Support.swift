@@ -1027,11 +1027,11 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
 
     // A channel's lanes are its value, destination and velocity, one group each.
     let width = standing.value.count
-    let groups: [(part: HostChannelParts, standing: [Double])] = [
+    let groups: [(named: HostChannelLaneGroups, standing: [Double])] = [
         (.value, standing.value), (.destination, standing.destination), (.velocity, standing.velocity),
     ]
     var said: [[Double]] = []
-    var update: HostChannelParts = []
+    var update: HostChannelLaneGroups = []
 
     for (index, group) in groups.enumerated() {
         let range = (index * width)..<((index + 1) * width)
@@ -1039,7 +1039,7 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
 
         if named, range.upperBound <= lanes.count {
             said.append(Array(lanes[range]))
-            update.insert(group.part)
+            update.insert(group.named)
         } else {
             said.append(group.standing)
         }

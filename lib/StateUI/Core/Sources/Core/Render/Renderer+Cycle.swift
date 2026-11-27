@@ -80,20 +80,20 @@ extension Renderer {
         return true
     }
 
-    /// Takes the parts of a channel's lanes a native animation changed; the law, the waiter
+    /// Takes the groups of a channel's lanes a native animation changed; the law, the waiter
     /// and the stop count stay the state's. Reported lanes are never echoed back; a
     /// state an engine animates takes no report.
     /// Design: docs/design/core/cycle.md#what-the-host-reports
     func hostReported(
         _ reported: HostChannelLanes,
-        updating parts: HostChannelParts,
+        updating groups: HostChannelLaneGroups,
         through binding: HostStateBinding,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
         guard binding.mode != .out,
               binding.kind == .property,
-              !parts.isEmpty,
+              !groups.isEmpty,
               let storage = storage(of: binding.state),
               storage.door == binding.kind,
               !storage.engineAnimates,
@@ -126,9 +126,9 @@ extension Renderer {
             }
         }
 
-        if parts.contains(.value) { replace(reported.value, at: 0) }
-        if parts.contains(.destination) { replace(reported.destination, at: width) }
-        if parts.contains(.velocity) { replace(reported.velocity, at: width * 2) }
+        if groups.contains(.value) { replace(reported.value, at: 0) }
+        if groups.contains(.destination) { replace(reported.destination, at: width) }
+        if groups.contains(.velocity) { replace(reported.velocity, at: width * 2) }
 
         // The report speaks of the lanes the host last read: a lane written since stands.
         let laid = board.told(StateImage.bytes(of: .lanes(lanes)), mask: mask, to: storage, keepsUnread: true)

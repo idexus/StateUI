@@ -111,6 +111,7 @@ and this table maps the two.
 | animator (`Animator`), advance | animator, advance a frame | the one place a runtime advances every animation |
 | lane | component | one number of an animated value: x of a point, red of a color |
 | lane kind (`LaneKind`) | component type | what a host reads a carried value's lanes as: numbers, a Boolean, a choice, a color, a material |
+| lane group (`ChannelLaneGroup`, `HostChannelLaneGroups`) | animation state field | the lanes of a channel that say one thing - its value, its destination, its speed, its law, its waiter, its stops: what a write lays and a host's report names |
 | land, arrive | finish | an animation reaching its destination |
 | snap | jump | a change applied at once, with no animation |
 | travels, cleared, moves (member facts) | animatable, reset when unset, animation group | what a member's contract says about how its value changes |

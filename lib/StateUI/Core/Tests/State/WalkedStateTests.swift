@@ -105,7 +105,7 @@ final class WalkedStateTests: XCTestCase {
     /// host would start over from them. A stop names the lanes it stops - where
     /// they stand, where they are bound, which is there, and a still speed - so
     /// the host has nowhere left to travel on to.
-    func testAChannelWriteLaysOnlyItsPart() throws {
+    func testAChannelWriteLaysOnlyItsGroupOfLanes() throws {
         let wash = State(wrappedValue: Color(hex: 0x7C3AED))
         Renders().render(Rectangle().background(wash.projectedValue).node)
         let image = try XCTUnwrap(wash.storage.walkedImage())

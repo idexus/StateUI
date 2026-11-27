@@ -80,11 +80,11 @@ struct ChannelLanes<Value: Walked>: StateValue {
         return lanes
     }
 
-    /// The lanes one part sits in.
-    static func range(of part: ChannelPart) -> Range<Int> {
+    /// The lanes one group takes.
+    static func range(of group: ChannelLaneGroup) -> Range<Int> {
         let width = Value.lanes
 
-        switch part {
+        switch group {
         case .value: return 0..<width
         case .destination: return width..<(width * 2)
         case .velocity: return (width * 2)..<(width * 3)
@@ -94,14 +94,14 @@ struct ChannelLanes<Value: Walked>: StateValue {
         }
     }
 
-    /// Which lanes one part sits in - what a write that must be seen forces dirty.
-    static func mask(of part: ChannelPart) -> UInt64 {
-        range(of: part).reduce(into: UInt64(0)) { $0 |= HostStorage.bit(of: $1) }
+    /// The bits of one group's lanes - what a write that must be seen forces dirty.
+    static func mask(of group: ChannelLaneGroup) -> UInt64 {
+        range(of: group).reduce(into: UInt64(0)) { $0 |= HostStorage.bit(of: $1) }
     }
 }
 
-/// Which part of a walked value a write is about.
-enum ChannelPart {
+/// One group of a channel's lanes - what a write, or a host's report, is about.
+enum ChannelLaneGroup {
     case value
     case destination
     case velocity

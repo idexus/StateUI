@@ -512,7 +512,7 @@ extension State.Storage where Value: Walked {
                 // Design: docs/design/core/channels.md#a-law-for-a-binding
                 let ruled = self?.travelling(changed)
                 let own = ruled?.law ?? lanes.motion
-                let lawful: [ChannelPart] = lanes.motion == own ? [] : [.motion]
+                let lawful: [ChannelLaneGroup] = lanes.motion == own ? [] : [.motion]
                 lanes.motion = own
 
                 // An engine's state: a newer destination ends the movements handed to the engine before it.
@@ -655,13 +655,13 @@ extension State.Storage where Value: Walked {
         return Self.channelLanes(on: image)
     }
 
-    /// Writes `parts` of the channel's lanes and leaves every other lane as it lies; the board
+    /// Writes `groups` of the channel's lanes and leaves every other lane as it lies; the board
     /// finds which moved, and `forcing` marks lanes a write means even unmoved.
-    /// Design: docs/design/core/channels.md#writing-the-parts
-    func lay(_ parts: [ChannelPart], of lanes: ChannelLanes<Value>, forcing: UInt64 = 0) {
+    /// Design: docs/design/core/channels.md#writing-a-group-of-lanes
+    func lay(_ groups: [ChannelLaneGroup], of lanes: ChannelLanes<Value>, forcing: UInt64 = 0) {
         guard imageIsWalked, let image else { return }
 
-        Self.lay(parts, of: lanes, on: image, forcing: forcing)
+        Self.lay(groups, of: lanes, on: image, forcing: forcing)
     }
 
     /// Tells the storage a destination sent by another road than a write, so the host
@@ -724,17 +724,17 @@ extension State.Storage where Value: Walked {
             ?? ChannelLanes(nothing)
     }
 
-    /// Writes `parts` of the channel's lanes, each in the theme in force, over the lanes as they
+    /// Writes `groups` of the channel's lanes, each in the theme in force, over the lanes as they
     /// lie: a value read back through its type - a color's eight bits a channel - is not
     /// always the lanes it was read from, and a lane rewritten so reads as moved.
-    /// Design: docs/design/core/channels.md#writing-the-parts
+    /// Design: docs/design/core/channels.md#writing-a-group-of-lanes
     private static func lay(
-        _ parts: [ChannelPart], of lanes: ChannelLanes<Value>, on image: HostStorage, forcing: UInt64 = 0
+        _ groups: [ChannelLaneGroup], of lanes: ChannelLanes<Value>, on image: HostStorage, forcing: UInt64 = 0
     ) {
         let board = Renderer.shared.board
         guard case .lanes(let written) = lanes.carried(in: .current) else { return }
-        // A write of the destination is a write of the state; any other part moves no stamp.
-        let stamping = parts.contains(.destination)
+        // A write of the destination is a write of the state; any other group moves no stamp.
+        let stamping = groups.contains(.destination)
         guard case .lanes(var lanes) = board.read(image, lanes: ChannelLanes<Value>.lanes),
               lanes.count == written.count
         else {
@@ -742,8 +742,8 @@ extension State.Storage where Value: Walked {
             return
         }
 
-        for part in parts {
-            for lane in ChannelLanes<Value>.range(of: part) { lanes[lane] = written[lane] }
+        for group in groups {
+            for lane in ChannelLanes<Value>.range(of: group) { lanes[lane] = written[lane] }
         }
 
         board.write(StateImage.bytes(of: .lanes(lanes)), to: image, forcing: forcing, stamping: stamping)

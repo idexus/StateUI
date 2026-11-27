@@ -514,14 +514,15 @@ sample, so an engine sampling the state reads the stop - and the engine idles
 until the state is written again, as after a `.none` move
 ([an engine that animates](#an-engine-that-animates)).
 
-## Writing the parts
+## Writing a group of lanes
 
-Each write lays the lanes of its own parts and leaves every other lane as it
-lies, bit for bit. A value read back through its type is not always the lanes
+Each write lays its own groups of lanes (`ChannelLaneGroup`: the value's, the
+destination's, the speed's, the law's, the waiter's, the stops') and leaves
+every other lane as it lies, bit for bit. A value read back through its type is not always the lanes
 it came from - a color is eight bits a channel, and the host reports the
 frames between them - so a stop or a move laying every lane again would
 say the value and its speed moved, and the host would start over from them
-(`WalkedStateTests.testAChannelWriteLaysOnlyItsPart`).
+(`WalkedStateTests.testAChannelWriteLaysOnlyItsGroupOfLanes`).
 
 Only a write of the destination is a write of the state: it alone moves the
 image's stamp, which an engine following the state compares, and the

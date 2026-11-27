@@ -106,12 +106,12 @@
     @discardableResult
     public func report(
         _ standing: HostChannelLanes,
-        updating parts: HostChannelParts,
+        updating groups: HostChannelLaneGroups,
         through binding: HostStateBinding,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
-        HostBoundary.report(standing, updating: parts, through: binding, at: time, origin: origin)
+        HostBoundary.report(standing, updating: groups, through: binding, at: time, origin: origin)
     }
 
     /// Answers the caller awaiting a movement's end with how its run ended.

@@ -48,7 +48,7 @@ extension HostBoundary {
     /// dragged - the animation's otherwise.
     @discardableResult
     static func report(
-        _ lanes: HostChannelLanes, updating update: HostChannelParts, through binding: HostStateBinding,
+        _ lanes: HostChannelLanes, updating update: HostChannelLaneGroups, through binding: HostStateBinding,
         at time: Double = 0
     ) -> Bool {
         report(
