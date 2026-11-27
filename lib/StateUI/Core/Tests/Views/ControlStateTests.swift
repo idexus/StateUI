@@ -492,7 +492,7 @@ final class ControlStateTests: XCTestCase {
 
     /// A STATE ONLY A LISTENER NAMES IS HEARD, NEVER SHOWN: whatever the user does, a control with the listener shows
     /// what it shows without it - Normal's values while no state with values holds, Hovered's under a Pressed only
-    /// heard - and a state written with no values ends Normal's alike with the listener or without.
+    /// heard - and a state written with no values changes nothing either.
     func testAStateOnlyAListenerNamesIsHeardNeverShown() throws {
         let doing: [Event] = [.pointerEntered, .pressed, .released, .pointerExited, .pressed, .released]
 
@@ -525,7 +525,22 @@ final class ControlStateTests: XCTestCase {
         let quiet = Button("Save").controlState(.normal) { $0.opacity(0.9) }.controlState(.pressed) { $0 }
         let bare = try looks(quiet.id("c").node)
         XCTAssertEqual(try looks(quiet.onControlStateChanged([.pressed]) { _ in }.id("c").node), bare)
-        XCTAssertEqual(bare[2]["opacity"], nil, "a Pressed with no values ends Normal's")
+        XCTAssertEqual(bare[2]["opacity"], .number(0.9), "a Pressed with no values leaves Normal's")
+    }
+
+    /// A STATE WRITTEN WITH NO VALUES OVER A STYLE'S WITH VALUES shows the style's: a control declaring `.hovered` to
+    /// hear it keeps what its style paints there.
+    func testAnEmptyStateOverAStylesShowsTheStyles() throws {
+        let sheet = StyleSheet { Style<Button>().controlState(.hovered) { $0.background(.green) } }
+        let renders = Renders()
+        let button = try XCTUnwrap(renders.render(
+            stack([Button("Save").controlState(.normal) { $0.opacity(0.9) }.controlState(.hovered).id("c").node],
+                  id: "root"),
+            styles: sheet).child("c"))
+
+        let hovered = fire(renders, button, .pointerEntered)
+        XCTAssertEqual(hovered?.props["background"], green)
+        XCTAssertEqual(hovered?.cleared, ["opacity"], "Hovered's look, Normal's gone")
     }
 
     /// LET GO UNDER THE POINTER, A PRESSED BUTTON IS BACK IN HOVERED, and is heard so.

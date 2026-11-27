@@ -45,12 +45,12 @@ enum ControlStateRules {
         precedence.filter { state in holds(state, facts) && declared.contains(state) }
     }
 
-    /// The setters of every state written with values that holds, the first in precedence winning a value; Normal's
-    /// where none holds - a state only a listener names is heard, never shown. What is laid over a control's
-    /// values, and what covers the ties under them.
+    /// The setters of every state with values that holds, the first in precedence winning a value; Normal's where
+    /// none holds - a state that sets nothing, or only a listener names, is heard, never shown. What is laid over a
+    /// control's values, and what covers the ties under them.
     static func laid(_ states: [DeclaredState], holding: [KeyName]) -> [Prop: PropValue] {
         var result: [Prop: PropValue] = [:]
-        let shown = holding.filter { key in states.contains { $0.key == key } }
+        let shown = holding.filter { key in states.contains { $0.key == key && !$0.setters.isEmpty } }
 
         for key in (shown.isEmpty ? [normal] : shown).reversed() {
             guard let state = states.first(where: { $0.key == key }) else { continue }
