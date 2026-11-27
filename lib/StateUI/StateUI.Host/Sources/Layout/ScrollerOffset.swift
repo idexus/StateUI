@@ -65,10 +65,15 @@
     }
 
     /// The toolkit says the scroller stands at `now`: the user's move, from where it stood; nil for the program's
-    /// own move arriving - said inside the program's write, or within half a point of where the program moved it -
-    /// or for no move at all.
+    /// own move arriving - said inside the program's write, or within half a point of where the program moved it or
+    /// the toolkit stood it in that write, settling it to its pixels - or for no move at all.
     public mutating func toolkitMoved(to now: Point) -> (from: Point, to: Point)? {
-        if ProgramWrite.isWriting || arriving.map({ !ScrollArithmetic.differs($0.at, now) }) == true {
+        if ProgramWrite.isWriting {
+            arriving = arriving.map { (now, $0.from) }
+            standing = now
+            return nil
+        }
+        if arriving.map({ !ScrollArithmetic.differs($0.at, now) }) == true {
             arriving = nil
             standing = now
             return nil

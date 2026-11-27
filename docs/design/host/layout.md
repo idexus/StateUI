@@ -904,7 +904,10 @@ program's write.
 `ScrollerOffset` holds where a scroller stands as its host last knew it, and
 tells what the toolkit says apart, the same on every host. A word said inside
 the program's write is the program's move, wherever the toolkit stopped the
-scroller - the synchronous toolkits say it there. A toolkit that says the
+scroller - the synchronous toolkits say it there - and so is the toolkit
+settling it after, within half a point of where it stood it: AppKit's layout
+pass aligns a clip view a program moved to a fraction to its pixels, and that
+word, read as the user's, would take the program's glide. A toolkit that says the
 move later - WinUI's view in a later frame, a browser's `scroll` event - is
 heard arriving within half a point of where the program moved the scroller:
 a scroller lands a fraction off, and half a point is less than a pixel. A

@@ -65,6 +65,19 @@ final class ScrollerOffsetTests: XCTestCase {
                        "nothing waits once it was said: a word near the target after it is the user's")
     }
 
+    /// A toolkit that settles the program's move to its pixels after saying it inside the write - a layout pass
+    /// aligning the scroller - says the program's move still: within half a point of where it stood it. The next
+    /// word is the user's.
+    func testAToolkitSettlingTheProgramsMoveToItsPixelsSaysTheProgramsMove() {
+        var offset = ScrollerOffset()
+        XCTAssertTrue(offset.programMoves(to: Point(x: 0, y: 35.46)))
+        ProgramWrite.perform { _ = offset.toolkitMoved(to: Point(x: 0, y: 35.46)) }
+
+        XCTAssertNil(offset.toolkitMoved(to: Point(x: 0, y: 35.5)), "settled to a pixel: the program's move")
+        XCTAssertEqual(offset.standing, Point(x: 0, y: 35.5))
+        XCTAssertEqual(offset.toolkitMoved(to: Point(x: 0, y: 35.8))?.from, Point(x: 0, y: 35.5), "the user's")
+    }
+
     /// A toolkit that says the program's move later is heard arriving within half a point of where the program
     /// moved it; a word further off is the user's, from where the program put it.
     func testAMoveSaidLaterArrivesWithinHalfAPoint() {
