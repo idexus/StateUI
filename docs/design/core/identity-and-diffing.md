@@ -402,12 +402,22 @@ It errs toward building: what it cannot see through it does not assume.
 
 ## What the parent wrote
 
-`sameWriting` compares the placeholder as the parent wrote it: properties, the
-motion plan, driven ties, the objects `.environment()` provided on it, the
-watched values, what the view says of its page, and the names of the handlers.
-What runs as the view comes and goes is compared by count, the closures being
-taken fresh by the carry. A slot child, an engine, a reading or a driven tie
-through a conversion written on the view makes it build as it always did.
+`sameWriting(as:)` compares the placeholder as the parent wrote it, every
+field `land` folds onto the view's root and in the same order, beside it in
+one file: properties, driven ties, the motion plan, the laws declared for
+bindings, the names of the handlers, the watched values, the control states,
+what the view says of its page, and the objects `.environment()` provided on
+it. What runs as the view comes and goes is compared by count, the closures
+being taken fresh by the carry. A read as the element is described is
+compared by the one object it reads - the language an `.environment()`
+localization speaks - so a view handed the same object is carried with it.
+What a carry can neither compare nor take fresh makes the view build as it
+always did, written at all: a slot child, an engine, a reading, a program of
+the hand, a listener of control states, a closure read as the element is
+described of no one object, a driven tie through a conversion.
+`AnchorTests` names every field of a node by its road - landed and weighed,
+kept on an anchor, or the element's own - so a new one is placed before it
+can be carried stale.
 
 A carried view takes the handlers the parent wrote on it afresh, under the ids
 it keeps: the parent's closure ran again, so what those handlers captured is

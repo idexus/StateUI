@@ -87,13 +87,9 @@ extension StyleTarget {
         listening(states, ValueHandler(run: { try await handler(ControlState<Self>($0)) }, gate: .shared(gate)))
     }
 
-    /// Declares `states` and hears the control entering them.
+    /// Hears the control entering `states`, which the listener's naming declares.
     private func listening(_ states: [ControlState<Self>], _ handler: ValueHandler<KeyName>) -> Modified {
         modified { node in
-            for state in states where !node.controlStates.contains(where: { $0.key == state.key }) {
-                node.controlStates.append(DeclaredState(key: state.key))
-            }
-
             node.controlStateListeners.append(ControlStateListener(
                 states: states.isEmpty ? nil : Set(states.map { $0.key }), handler: handler))
         }

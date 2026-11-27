@@ -296,19 +296,20 @@ public struct Node {
 
     /// What the element reads of a state it was handed, run as the differ describes it.
     /// Design: docs/design/core/invalidation.md#an-element-reads-what-it-was-handed
-    var describedReads: [@MainActor (inout Node) -> Void] = []
+    var describedReads: [DescribedRead] = []
 
     /// Reads a state as the differ describes this element, never while the body writing it builds: the element is the
-    /// state's reader, and a write describes the element alone again.
-    mutating func readsWhenDescribed(_ read: @escaping @MainActor (inout Node) -> Void) {
-        describedReads.append(read)
+    /// state's reader, and a write describes the element alone again. `source` is the one object `read` reads,
+    /// where it reads nothing else.
+    mutating func readsWhenDescribed(of source: AnyObject? = nil, _ read: @escaping @MainActor (inout Node) -> Void) {
+        describedReads.append(DescribedRead(source: source, run: read))
     }
 
     /// Runs what the element reads when described, here and now - for a reading of the tree outside the differ.
     mutating func readAsDescribed() {
         let reads = describedReads
         describedReads = []
-        for read in reads { read(&self) }
+        for read in reads { read.run(&self) }
     }
 
     /// Runs the producer, if pending, filing its nodes ahead of the slots. Idempotent.
@@ -323,6 +324,12 @@ public struct Node {
     /// `.onControlStateChanged` runs (DeclaredState.swift).
     var controlStates: [DeclaredState] = []
     var controlStateListeners: [ControlStateListener] = []
+
+    /// The control states the element follows: those it declares, and those its listeners name.
+    /// Design: docs/design/views/styles.md#arranging-states
+    var declaredStates: Set<KeyName> {
+        Set(controlStates.map(\.key)).union(controlStateListeners.flatMap { $0.states ?? [] })
+    }
 
     /// Each event's handlers in written order, each with the gate it passes through; the ids belong to the element,
     /// assigned by the differ.
@@ -439,4 +446,12 @@ public protocol Element {
 extension Node: Element {
     /// Itself - a node already is what an element describes.
     public var node: Node { self }
+}
+
+/// What an element reads as it is described, and the one object it reads where it reads that alone: a writing kept
+/// with the same object reads the same, so a view carried with it reads what it read.
+/// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
+struct DescribedRead {
+    let source: AnyObject?
+    let run: @MainActor (inout Node) -> Void
 }

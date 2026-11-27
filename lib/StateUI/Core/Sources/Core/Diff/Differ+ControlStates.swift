@@ -13,7 +13,7 @@ extension Differ {
         previous: KeyName?,
         reads: inout Set<ObjectIdentifier>
     ) -> (state: KeyName, heard: [(index: Int, listener: ControlStateListener)], covered: [Prop]) {
-        let declared = Set(node.controlStates.map { $0.key })
+        let declared = node.declaredStates
 
         // Only what a declared state follows is heard.
         if declared.contains(ControlStateName.pressed) {
@@ -52,7 +52,7 @@ extension Differ {
                 isOn: follows.isOn ? Enablement.shown(.isOn, of: node) : nil)
         }
 
-        let holding = ControlStateRules.holding(node.controlStates, facts: facts)
+        let holding = ControlStateRules.holding(declared, facts: facts)
         let state = holding.first ?? ControlStateRules.normal
         node.props = ControlStateRules.resolved(node.props, states: node.controlStates, holding: holding)
 

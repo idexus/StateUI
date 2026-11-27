@@ -256,7 +256,7 @@ final class ControlStateTests: XCTestCase {
     /// Naming states declares them without changing the look, and only they are heard - as the typed state.
     func testAListenerDeclaresTheStatesItNamesAndHearsOnlyThem() throws {
         let node = Button("Save").onControlStateChanged([.pressed]) { _ in }.node
-        XCTAssertEqual(node.controlStates, [DeclaredState(key: KeyName("Pressed"))])
+        XCTAssertEqual(node.declaredStates, [KeyName("Pressed")])
 
         let renders = Renders()
         var heard: [String] = []

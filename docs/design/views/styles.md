@@ -186,7 +186,13 @@ element again from what its parent last wrote - the road a theme change takes
 `written(_:adding:)` is the one place a list of states is arranged, so a
 style and a control put theirs in the same shape: a state written over one of
 the same name stands where that one stood, with the second writing's values,
-and a new one joins after the rest.
+and a new one joins after the rest. What a parent writes on a composed view
+lands on what the view builds the same way, over the states its body wrote,
+so a chain reads alike whether or not a view stands in its middle.
+
+A listener's names declare states without writing one: the states a control
+follows are those it declares and those its listeners name. A listener never
+takes another writing's setters, whichever side of a view it stands on.
 
 ## States on a control over its style
 
@@ -204,9 +210,9 @@ state, which is where a state can animate rather than only be set: a style's
 values change with the render, and a handler can take as long as it likes. It
 runs for a state entered, never for the one the control arrives in - first
 described, or made again as another kind of control under the same identity -
-as `.onChanged` does not. The states it names are declared without values,
-merged into the style's without changing how the control looks, and only
-they are heard; naming none hears every state the control declares, and
+as `.onChanged` does not. The states it names are declared without values -
+followed, never written into the list - so they change nothing of how the
+control looks, and only they are heard; naming none hears every state the control declares, and
 Normal.
 
 ## The sheet

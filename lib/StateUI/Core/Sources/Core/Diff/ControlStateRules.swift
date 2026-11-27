@@ -40,9 +40,9 @@ enum ControlStateRules {
         }
     }
 
-    /// The declared states that hold, in precedence order.
-    static func holding(_ states: [DeclaredState], facts: Facts) -> [KeyName] {
-        precedence.filter { state in holds(state, facts) && states.contains { $0.key == state } }
+    /// The states among `declared` that hold, in precedence order.
+    static func holding(_ declared: Set<KeyName>, facts: Facts) -> [KeyName] {
+        precedence.filter { state in holds(state, facts) && declared.contains(state) }
     }
 
     /// `props` with the setters of every state that holds laid over them, the first in precedence winning a value;

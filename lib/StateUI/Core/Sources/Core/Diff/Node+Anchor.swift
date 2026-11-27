@@ -83,31 +83,77 @@ extension Node {
         children[0].aim = written.aim ?? children[0].aim
     }
 
-    /// `written` - what is written on a view - landed on this node, the one the view builds, over what it says
-    /// itself; on an anchor, on what the anchor holds.
-    mutating func land(_ written: Node) {
-        guard type != .anchor else { return children[0].land(written) }
+    /// `writing` - what is written on a view - landed on this node, the one the view builds, over what it says
+    /// itself; on an anchor, on what the anchor holds. `sameWriting(as:)` weighs the same fields, in this order.
+    mutating func land(_ writing: Node) {
+        guard type != .anchor else { return children[0].land(writing) }
 
-        props.merge(written.props) { _, wrote in wrote }
-        driven.merge(written.driven) { _, wrote in wrote }
-        motion = MotionPlan.merged(motion, under: written.motion)
-        laws += written.laws
-        for (name, handlers) in written.events.sorted(by: { $0.key < $1.key }) {
+        props.merge(writing.props) { _, wrote in wrote }
+        driven.merge(writing.driven) { _, wrote in wrote }
+        motion = MotionPlan.merged(motion, under: writing.motion)
+        laws += writing.laws
+        for (name, handlers) in writing.events.sorted(by: { $0.key < $1.key }) {
             addHandlers(name, handlers)
         }
-        programs.merge(written.programs) { _, wrote in wrote }
-        watches += written.watches
-        created += written.created
-        destroying += written.destroying
-        hostEvents += written.hostEvents
-        engines += written.engines
-        reads += written.reads
-        describedReads += written.describedReads
-        controlStates += written.controlStates
-        controlStateListeners += written.controlStateListeners
-        children += written.children
-        if let wrote = written.pageValues {
+        programs.merge(writing.programs) { _, wrote in wrote }
+        watches += writing.watches
+        created += writing.created
+        destroying += writing.destroying
+        hostEvents += writing.hostEvents
+        engines += writing.engines
+        reads += writing.reads
+        describedReads += writing.describedReads
+        controlStates = writing.controlStates.reduce(controlStates, written(_:adding:))
+        controlStateListeners += writing.controlStateListeners
+        children += writing.children
+        if let wrote = writing.pageValues {
             pageValues = pageValues.map { $0.merged(under: wrote) } ?? wrote
+        }
+    }
+
+    /// Whether this writing of a view says what `kept`, its writing last render, said: each field `land` carries
+    /// compared by value, by count where the carry takes its closures fresh, a read as the view is described by
+    /// the one object it reads, and - a program, an engine, a closure of no object - refusing the carry wherever
+    /// it is written at all.
+    /// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
+    func sameWriting(as kept: Node) -> Bool {
+        guard props == kept.props,
+            driven.count == kept.driven.count,
+            motion == kept.motion,
+            laws.count == kept.laws.count,
+            Set(events.keys) == Set(kept.events.keys),
+            programs.isEmpty, kept.programs.isEmpty,
+            watches.count == kept.watches.count,
+            created.count == kept.created.count,
+            destroying.count == kept.destroying.count,
+            hostEvents.count == kept.hostEvents.count,
+            engines.isEmpty, kept.engines.isEmpty,
+            reads.isEmpty, kept.reads.isEmpty,
+            describedReads.count == kept.describedReads.count,
+            controlStates == kept.controlStates,
+            controlStateListeners.isEmpty, kept.controlStateListeners.isEmpty,
+            children.isEmpty, kept.children.isEmpty,
+            Self.sameWriting(of: pageValues, as: kept.pageValues),
+            environments.count == kept.environments.count
+        else { return false }
+
+        for (key, fresh) in driven {
+            guard let old = kept.driven[key], fresh.state === old.state, fresh.kind == old.kind,
+                fresh.mode == old.mode, fresh.values == old.values, fresh.conversion == nil, old.conversion == nil
+            else { return false }
+        }
+        return zip(laws, kept.laws).allSatisfy { $0.key == $1.key && $0.mover == $1.mover }
+            && zip(describedReads, kept.describedReads).allSatisfy { $0.source != nil && $0.source === $1.source }
+            && zip(watches, kept.watches).allSatisfy { $0.matches($1.value) == true }
+            && zip(environments, kept.environments).allSatisfy { $0.key == $1.key && $0.object === $1.object }
+    }
+
+    /// Whether two writings say the same of their page.
+    private static func sameWriting(of fresh: PageValues?, as kept: PageValues?) -> Bool {
+        switch (fresh, kept) {
+        case (nil, nil): true
+        case let (fresh?, kept?): fresh.node.sameWriting(as: kept.node)
+        default: false
         }
     }
 }

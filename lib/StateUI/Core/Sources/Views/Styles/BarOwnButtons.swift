@@ -22,7 +22,7 @@
     @MainActor
     private static func resolved(_ node: Node, _ facts: ControlStateRules.Facts) -> [Prop: HostValue] {
         let node = styled(node, with: Renderer.shared.differ.styles)
-        let holding = ControlStateRules.holding(node.controlStates, facts: facts)
+        let holding = ControlStateRules.holding(node.declaredStates, facts: facts)
         return ControlStateRules.resolved(node.props, states: node.controlStates, holding: holding)
             .mapValues { $0.isThemed ? $0.resolvingTheme() : $0 }
     }

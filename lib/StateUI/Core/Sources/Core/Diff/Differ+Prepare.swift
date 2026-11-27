@@ -81,7 +81,7 @@ extension Differ {
             // What the read makes - the source of a field it was handed - the element holds, as a body's is held.
             ReadScope.collect(into: &pass.ownReads) {
                 DerivationScope.collect(into: &pass.derived) {
-                    for read in reads { read(&node) }
+                    for read in reads { read.run(&node) }
                 }
             }
             pass.reads.formUnion(pass.ownReads)
@@ -97,7 +97,7 @@ extension Differ {
 
         // And its control states resolved, the element reading what they follow.
         // Design: docs/design/views/styles.md#which-state-a-control-is-in
-        let controlInput = node.controlStates.isEmpty ? nil : (rendered?.controlInput ?? ControlInput())
+        let controlInput = node.declaredStates.isEmpty ? nil : (rendered?.controlInput ?? ControlInput())
         var heard: [(index: Int, listener: ControlStateListener)] = []
         pass.controlInput = controlInput
 

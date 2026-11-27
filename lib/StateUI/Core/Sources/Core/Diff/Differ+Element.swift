@@ -170,7 +170,7 @@ extension Differ {
                         rendered.seen == pass.seen,
                         rendered.branch == pass.branch,
                         let wrote = rendered.placeholder,
-                        sameWriting(node, as: wrote),
+                        node.sameWriting(as: wrote),
                         Input.same(stateful.inputs, kept.inputs) {
                         if rendered.reads.isDisjoint(with: changed) {
                             if Inspection.recording {
@@ -444,7 +444,7 @@ extension Differ {
             return "an environment it sees was replaced"
         }
 
-        if let wrote = rendered.placeholder, !sameWriting(node, as: wrote) {
+        if let wrote = rendered.placeholder, !node.sameWriting(as: wrote) {
             return "its parent wrote it differently"
         }
 
@@ -458,57 +458,6 @@ extension Differ {
     /// States by the names their authors gave them, in name order.
     private func names(of states: Set<ObjectIdentifier>) -> String {
         states.map { BuildScope.name(of: written[$0]) }.sorted().joined(separator: ", ")
-    }
-
-    /// Whether two writings say the same of their page.
-    private func samePageValues(_ fresh: PageValues?, _ kept: PageValues?) -> Bool {
-        switch (fresh, kept) {
-        case (nil, nil): return true
-        case let (fresh?, kept?): return sameWriting(fresh.node, as: kept.node)
-        default: return false
-        }
-    }
-
-    /// Whether the parent wrote the same things on a composed view as last render.
-    /// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
-    private func sameWriting(_ node: Node, as kept: Node) -> Bool {
-        guard node.props == kept.props,
-            node.motion == kept.motion,
-            node.children.isEmpty, kept.children.isEmpty,
-            node.engines.isEmpty, kept.engines.isEmpty,
-            node.reads.isEmpty, kept.reads.isEmpty,
-            Set(node.events.keys) == Set(kept.events.keys),
-            node.watches.count == kept.watches.count,
-            node.created.count == kept.created.count,
-            node.destroying.count == kept.destroying.count,
-            node.hostEvents.count == kept.hostEvents.count,
-            node.environments.count == kept.environments.count,
-            node.driven.count == kept.driven.count,
-            samePageValues(node.pageValues, kept.pageValues)
-        else { return false }
-
-        for (fresh, old) in zip(node.watches, kept.watches)
-        where fresh.matches(old.value) != true {
-            return false
-        }
-
-        for (fresh, old) in zip(node.environments, kept.environments)
-        where fresh.key != old.key || fresh.object !== old.object {
-            return false
-        }
-
-        for (key, fresh) in node.driven {
-            guard let old = kept.driven[key],
-                fresh.state === old.state,
-                fresh.kind == old.kind,
-                fresh.mode == old.mode,
-                fresh.values == old.values,
-                fresh.conversion == nil,
-                old.conversion == nil
-            else { return false }
-        }
-
-        return true
     }
 
     /// Keeps `written` under `id`: an id an element keeps keeps its handlers' runs.

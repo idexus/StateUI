@@ -159,6 +159,41 @@ final class AnchorTests: XCTestCase {
         XCTAssertEqual(held.props[.isEnabled], .bool(false), "a value asked as it is described")
     }
 
+    /// A STATE WRITTEN ON A VIEW READS AS THE SAME CHAIN WRITTEN ON WHAT IT BUILDS, on its root and through its
+    /// anchor alike: one written later stands whole over one of the same name, and a listener's naming declares a
+    /// state without taking another's setters.
+    func testAStateWrittenOnAViewStandsAsItsChainSays() {
+        let (dim, bright) = (state(0.3, extra: true), state(0.7))
+        let hears = ControlStateListener(states: [ControlStateName.pressed], handler: ValueHandler(step: { _ in }))
+
+        for road in [Road.root, .anchor] {
+            let later = landed([dim], [], over: road, writing: [bright], [])
+            XCTAssertEqual(later.controlStates, [bright], "\(road): the later state stands whole")
+
+            let heard = landed([dim], [], over: road, writing: [], [hears])
+            XCTAssertEqual(heard.controlStates, [dim], "\(road): a listener keeps the setters it hears")
+            XCTAssertEqual(heard.declaredStates, [ControlStateName.pressed])
+
+            let stated = landed([], [hears], over: road, writing: [bright], [])
+            XCTAssertEqual(stated.controlStates, [bright], "\(road): a state written over a listener stands")
+        }
+    }
+
+    /// EVERY FIELD OF A NODE HAS ITS ROAD: what a modifier writes on a view lands on what it builds and is weighed
+    /// by `sameWriting(as:)`, or an anchor keeps it, or it is the element's own. A field none names fails here.
+    func testEveryFieldOfANodeHasItsRoad() {
+        let landed: Set = [
+            "props", "driven", "motion", "laws", "events", "programs", "watches", "created", "destroying",
+            "hostEvents", "engines", "reads", "describedReads", "controlStates", "controlStateListeners", "children",
+            "pageValues",
+        ]
+        let kept: Set = ["environments"]
+        let own: Set = ["type", "declaration", "identity", "aim", "key", "branch", "producer", "stateful"]
+        let fields = Set(Mirror(reflecting: Node(contract: TextContract.self)).children.compactMap(\.label))
+
+        XCTAssertEqual(fields, landed.union(kept).union(own))
+    }
+
     /// A view whose root never changes takes no anchor: what is written on it stands on that root, which stands as
     /// long as the view does.
     func testAViewWhoseRootNeverChangesTakesNoAnchor() throws {
@@ -329,5 +364,42 @@ final class AnchorTests: XCTestCase {
 
         XCTAssertEqual(narrow.subtree.first { $0.type == .page }?.props["PageElement.title"], .string("Narrow"))
         XCTAssertEqual(widened.subtree.first { $0.type == .page }?.props["PageElement.title"], .string("Wide"))
+    }
+}
+
+/// The two roads what is written on a view takes onto what it builds.
+private enum Road {
+    case root, anchor
+}
+
+/// A Pressed state laying `opacity`, and a background besides where `extra`.
+private func state(_ opacity: Double, extra: Bool = false) -> DeclaredState {
+    var setters: [Prop: PropValue] = [VisualElementContract.opacity.token: .number(opacity)]
+    if extra { setters[BackgroundElementContract.background.token] = .color(red: 0, green: 0, blue: 0, alpha: 255) }
+    return DeclaredState(key: ControlStateName.pressed, setters: setters)
+}
+
+/// A root saying `states` and `listeners` itself, with `writing` and `hearing` written on its view - folded onto it,
+/// or through the anchor the view stands on.
+@MainActor private func landed(
+    _ states: [DeclaredState], _ listeners: [ControlStateListener], over road: Road,
+    writing: [DeclaredState], _ hearing: [ControlStateListener]
+) -> Node {
+    var root = Node(contract: TextContract.self)
+    (root.controlStates, root.controlStateListeners) = (states, listeners)
+    let write: (inout Node) -> Void = { node in
+        node.controlStates = writing.reduce(node.controlStates, written(_:adding:))
+        node.controlStateListeners += hearing
+    }
+
+    switch road {
+    case .root:
+        var view = Node(contract: TextContract.self)
+        write(&view)
+        root.land(view)
+        return root
+    case .anchor:
+        let anchor = root.writing({ $0.created.append({}) }, flips: true).writing(write, flips: true)
+        return anchor.children[0]
     }
 }

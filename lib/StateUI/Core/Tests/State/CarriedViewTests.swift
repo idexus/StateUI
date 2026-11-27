@@ -88,6 +88,18 @@ private struct Listening: View {
     }
 }
 
+/// A composed view a style can be written for, so its parent may write control states on it.
+private struct Badge: View, StyleTarget {
+    static var nodeType: NodeType { .text }
+
+    let builds: Builds
+
+    var body: some View {
+        builds.count += 1
+        return Text("badge")
+    }
+}
+
 /// One element of a list a view is lent a property of.
 private struct Row: Equatable, Sendable {
     var title: String
@@ -304,6 +316,92 @@ final class CarriedViewTests: XCTestCase {
         XCTAssertEqual(
             patch.children.first?.props["opacity"], .number(0.6),
             "what is written ON the view is the parent's to change, carried or not")
+    }
+
+    func testALawWrittenOnACarriedViewIsTheNewestOne() {
+        let renders = Renders()
+        let builds = Builds()
+        let phase = State(wrappedValue: 0.0)
+        let (slow, quick) = (MotionLaw.eased(.milliseconds(900)), MotionLaw.eased(.milliseconds(120)))
+
+        func tree(_ law: MotionLaw) -> Node {
+            VStack { Caption(text: "fixed", builds: builds).motionLaw(law, for: phase.projectedValue) }.node
+        }
+
+        renders.render(tree(slow))
+        renders.render(tree(slow))
+        XCTAssertEqual(builds.count, 1, "the same law written again: the caption is carried")
+
+        renders.render(tree(quick))
+        let key = ObjectIdentifier(phase.projectedValue.storage)
+        XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(quick))
+    }
+
+    func testAnInteractionWrittenOnACarriedViewIsTheNewestOne() throws {
+        let renders = Renders()
+        let builds = Builds()
+
+        func tree(_ axes: DragAxes) -> Node {
+            VStack { Caption(text: "fixed", builds: builds).interaction(.drag(axes)) }.node
+        }
+
+        renders.render(tree(.vertical))
+        let patch = renders.render(tree(.horizontal))
+        guard case .replace(let program)? = patch.children.first?.interaction else {
+            return XCTFail("the interaction the parent wrote last never reached the host")
+        }
+        XCTAssertEqual(program.drag, HostDrag(axes: .horizontal, begins: .immediately))
+    }
+
+    func testAValueAskedAsACarriedViewIsDescribedIsTheNewestOne() {
+        let renders = Renders()
+        let builds = Builds()
+
+        func tree(_ n: Int) -> Node {
+            VStack {
+                Caption(text: "fixed", builds: builds).opacity(1)
+                    .setValue(VisualElementContract.opacity, whenDescribed: { Double(n) / 10 })
+            }.node
+        }
+
+        renders.render(tree(5))
+        let patch = renders.render(tree(6))
+        XCTAssertEqual(patch.children.first?.props["opacity"], .number(0.6))
+    }
+
+    func testAControlStateWrittenOnACarriedViewIsTheNewestOne() {
+        let renders = Renders()
+        let builds = Builds()
+
+        func tree(_ n: Int) -> Node {
+            VStack { Badge(builds: builds).controlState(.normal) { $0.opacity(Double(n) / 10) } }.node
+        }
+
+        renders.render(tree(3))
+        renders.render(tree(3))
+        XCTAssertEqual(builds.count, 1, "the same state written again: the badge is carried")
+
+        let patch = renders.render(tree(6))
+        XCTAssertEqual(patch.children.first?.props["opacity"], .number(0.6))
+    }
+
+    func testAListenerWrittenOnACarriedViewIsTheNewestOne() throws {
+        let renders = Renders()
+        let builds = Builds()
+        var heard: [Int] = []
+
+        func tree(_ n: Int) -> Node {
+            VStack { Badge(builds: builds).onControlStateChanged([.pressed]) { _ in heard.append(n) } }.node
+        }
+
+        let first = renders.render(tree(1))
+        let pressed = try XCTUnwrap(first.children.first?.events?["pressed"])
+        renders.render(tree(2))
+
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(pressed))
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(heard, [2], "the listener the parent wrote last is the one that hears")
     }
 
     // MARK: - Identity and the message
