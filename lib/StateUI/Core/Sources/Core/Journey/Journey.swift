@@ -49,6 +49,11 @@ struct Journey<Value: Walked> {
         // A destination the state refuses is no journey.
         guard storage.admits(target) else { return MotionRun(ended: .notStarted(.invalidDestination)) }
 
+        // The channel stands, or the command found none: nothing is written, the way back included.
+        guard let image = storage.shownChannel, storage.journeyLanes != nil else {
+            return MotionRun(ended: .notStarted(.noReceiver))
+        }
+
         // A derived state goes back to its sources first, whole or not at all: then its own channel travels.
         // Design: docs/design/core/journeys.md#the-way-back
         if let conversion = storage.conversion {
@@ -63,10 +68,8 @@ struct Journey<Value: Walked> {
             }
         }
 
-        // The channel stands, or the command found none and sent nothing.
-        guard let image = storage.shownChannel, let lanes = storage.journeyLanes else {
-            return MotionRun(ended: .notStarted(.noReceiver))
-        }
+        // Read once the way back has run: what it wrote may have moved where the state is going.
+        guard let lanes = storage.journeyLanes else { return MotionRun(ended: .notStarted(.noReceiver)) }
 
         if put { return storage.put(target) }
         if engineAnimates { return storage.handToTheEngine(target) }

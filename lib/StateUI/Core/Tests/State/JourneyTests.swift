@@ -23,6 +23,18 @@ final class JourneyTests: XCTestCase {
 
     /// A MOVEMENT UNDER `.none` IS HANDED WITH NO WAY TO TRAVEL: the destination under the law that does not move,
     /// which the host puts its value at - the state holds it at once.
+    /// A MOVEMENT OF A DERIVED STATE NOTHING SHOWS WRITES NOTHING: no receiver is found before the way back runs,
+    /// so its source stands as it stood.
+    func testAMovementOfADerivedStateNothingShowsWritesNothing() {
+        let level = State(wrappedValue: 1.0)
+        let width = level.projectedValue.convert({ $0 * 2 }, back: { $0 / 2 })
+
+        let run = Journey(of: width).send(to: 10, under: nil)
+
+        XCTAssertEqual(run.outcome, .notStarted(.noReceiver))
+        XCTAssertEqual(level.wrappedValue, 1, "nothing written")
+    }
+
     func testAMovementUnderNoneIsHandedWithNoWayToTravel() throws {
         let box = State(wrappedValue: 0.0)
         Renders().render(Rectangle().translationX(box.projectedValue).node)
