@@ -98,8 +98,12 @@ extension Differ {
 
         // And its control states resolved, the element reading what they follow.
         // Design: docs/design/views/styles.md#which-state-a-control-is-in
-        // The hand on a control is that control's: another kind made in its place starts at rest.
-        let sameKind = rendered.map { $0.type == node.type && Self.sameKinds($0.views, pass.views) } ?? false
+        // The hand on a control is that control's: another kind made in its place starts at rest - another type,
+        // views of other kinds, a button opening its menu otherwise; what else remakes it is known only once its
+        // states are resolved.
+        let sameKind = rendered.map {
+            $0.type == node.type && Self.sameKinds($0.views, pass.views) && $0.buttonMenuOpening == node.buttonMenuOpening
+        } ?? false
         let controlInput = node.declaredStates.isEmpty ? nil
             : ((sameKind ? rendered?.controlInput : nil) ?? ControlInput())
         var heard: [(index: Int, listener: ControlStateListener)] = []

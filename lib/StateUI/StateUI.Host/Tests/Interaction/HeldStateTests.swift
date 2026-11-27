@@ -21,6 +21,7 @@ final class HeldStateTests: XCTestCase {
         var draggable = true
         var declares = true
         var hearsHeld = false
+        var keepsNormal = false
     }
 
     /// A card 100 by 40, larger while the hand holds it, its drag as `drag` says while `card` takes one.
@@ -29,7 +30,8 @@ final class HeldStateTests: XCTestCase {
             VStack {
                 let shown = Rectangle().width(100).height(40).interaction(card.draggable ? drag : nil)
                 let heard = card.hearsHeld ? shown.onEvent(ViewContract.heldChanged) { card.held.append($0) } : shown
-                (card.declares ? heard.controlState(.dragging) { $0.scale(1.18) } : heard)
+                let normal = card.keepsNormal ? heard.controlState(.normal) : heard
+                (card.declares ? normal.controlState(.dragging) { $0.scale(1.18) } : normal)
                     .motionLaw(.none)
                     .onControlStateChanged { card.heard.append($0.name) }
             }.node
@@ -137,6 +139,27 @@ final class HeldStateTests: XCTestCase {
         bench.render()
         bench.cycle()
         XCTAssertEqual(view.number(.scale), 1.18, "larger in the hand as Dragging is declared")
+    }
+
+    /// DRAGGING TAKEN AWAY WHILE HELD, THE LIFT UNHEARD, AND DECLARED AGAIN: no hand holds the card, so it is not
+    /// Dragging - a fact no declared state follows is forgotten.
+    func testDraggingDeclaredAgainAfterAnUnheardLiftDoesNotHold() throws {
+        let card = Card()
+        card.keepsNormal = true
+        bench.mounted(page(card, .drag(.both)))
+        let view = try XCTUnwrap(bench.element(.rectangle))
+
+        taken(view)
+        XCTAssertEqual(view.number(.scale), 1.18)
+        card.declares = false
+        bench.render()
+        bench.cycle()
+        hand(.ended, speed: .zero, on: view)
+        card.declares = true
+        bench.render()
+        bench.cycle()
+
+        XCTAssertEqual(view.number(.scale) ?? 1, 1, "no hand holds it")
     }
 
     /// A LONG PRESS: the card is not Dragging while the press stands; it is once the press has stood its time and

@@ -14,6 +14,7 @@ extension Differ {
         reads: inout Set<ObjectIdentifier>
     ) -> (state: KeyName, heard: [(index: Int, listener: ControlStateListener)], covered: [Prop]) {
         let declared = node.declaredStates
+        input.forget(but: declared)
 
         // Only what a declared state follows is heard.
         if declared.contains(ControlStateName.pressed) {

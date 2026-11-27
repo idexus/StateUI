@@ -40,6 +40,16 @@ final class ControlInput {
         Renderer.shared.stateChanged(self)
     }
 
+    /// Forgets, saying nothing, each fact no state in `declared` follows: nothing tells it any more, so what it
+    /// last held would stand stale until a state follows it again - and nothing reads it meanwhile.
+    /// Design: docs/design/views/styles.md#which-state-a-control-is-in
+    func forget(but declared: Set<KeyName>) {
+        if !declared.contains(ControlStateName.pressed) { pressed = false }
+        if !declared.contains(ControlStateName.hovered) { hovered = false }
+        if !declared.contains(ControlStateName.focused) { focused = false }
+        if !declared.contains(ControlStateName.dragging) { held = false }
+    }
+
     /// The keyboard came into the element or left it.
     func focus(_ within: Bool) {
         guard within != focused else { return }

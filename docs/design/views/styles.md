@@ -161,8 +161,13 @@ style states no switch's position, what a control is for being its own ([a state
 The walk carries down what each element says of its enablement (`Enablement`),
 and the clean walk carries it again from the elements it passes, so a control
 deep in a branch hears the branch. What the hand does is the control's own: a
-control of another kind made in its place under the same identity starts at
-rest, whatever the hand was doing on the one before.
+control of another kind made in its place under the same identity - another
+type, views of other kinds, a button opening its menu otherwise - starts at
+rest, whatever the hand was doing on the one before. A control remade for a
+value it is made by, or a property with no host default gone, is known to be
+remade only once its states are resolved, and keeps the hand. A fact no
+declared state follows any more is forgotten (`ControlInput.forget`): nothing
+tells it now, so a state declared again holds from its next telling.
 
 What the control shows lays the values of every state that holds over its
 own, the first in that order winning a value two set: a disabled switch that
