@@ -19,7 +19,7 @@
 public final class TestClock {
     /// The time the window's frames run at, which the driver reads.
     /// Design: docs/design/host/testing.md#a-clock-wound-by-hand
-    let source = StateUIHost.TestClock()
+    let source = StateUIHost.DriverClock()
 
     /// The window this clock winds; a closed one is wound no more.
     weak var window: TestWindow?

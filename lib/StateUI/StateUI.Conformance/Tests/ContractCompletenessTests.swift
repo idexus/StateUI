@@ -87,7 +87,7 @@ final class ContractCompletenessTests: XCTestCase {
     }
 
     /// What the cases of the family named `name` cover.
-    private static func covers(of name: String) -> [Covered] {
+    private static func covers(of name: String) -> [VerdictSubject] {
         Families.all.first { $0.name == name }?.cases.flatMap(\.proves) ?? []
     }
 }

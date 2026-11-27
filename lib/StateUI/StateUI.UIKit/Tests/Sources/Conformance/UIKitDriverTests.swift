@@ -14,7 +14,7 @@ final class UIKitDriverTests: XCTestCase {
     func testAPlaceIsReadWhereUIKitLaysTheViewOut() throws {
         let driver = UIKitDriver()
         defer { driver.close() }
-        let clock = TestClock()
+        let clock = DriverClock()
         let width = State(wrappedValue: 40.0)
         let tree = driver.start(clock: clock, reducesMotion: false) {
             HStack {

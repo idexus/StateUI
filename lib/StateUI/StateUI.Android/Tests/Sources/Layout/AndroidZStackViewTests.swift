@@ -76,7 +76,7 @@ final class AndroidZStackViewTests: XCTestCase {
     /// it says, the higher rank drawn over the lower.
     func testAPlacementRunStandsAndDrawsEachChildAsItSays() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let placed = State(wrappedValue: 0.0)
             let host = AndroidRuntime.running(clock: clock) {
                 VStack {
@@ -119,7 +119,7 @@ final class AndroidZStackViewTests: XCTestCase {
     /// described `zIndex`, and by a bound one in the frame.
     func testAZStackHoldsItsChildrenInTheDrawingOrder() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = AndroidRuntime.running(clock: clock) { LayeredBoxes() }
             host.layOut()
             let layout = try XCTUnwrap(host.views(AndroidZStackView.self).first)

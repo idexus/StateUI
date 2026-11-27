@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class UserActTests: XCTestCase {
     /// Each act the window offers, once.
-    private static let acts: [UserAct] = [
+    private static let acts: [UserAction] = [
         .activate, .tap(count: 2), .toggle, .type("Ada"), .submit, .focus, .slide(to: 0.5), .step(up: true),
         .choose("Week"), .pickDate(CalendarDate(year: 2026, month: 11, day: 9)), .pickTime(ClockTime(hour: 10, minute: 30)),
         .pickColor(.blue), .performAccessibilityAction("Archive"), .adjust(.increment),
@@ -19,7 +19,7 @@ final class UserActTests: XCTestCase {
 
     /// The view on `EveryActPage` an act is done to: a switch over every act, so an act the window offers that no
     /// view here takes fails to build.
-    private static func view(for act: UserAct) -> String {
+    private static func view(for act: UserAction) -> String {
         switch act {
         case .activate: "acts.button"
         case .tap, .performAccessibilityAction, .adjust: "acts.mail"

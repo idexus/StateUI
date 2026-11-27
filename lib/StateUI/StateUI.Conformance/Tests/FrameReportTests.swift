@@ -13,8 +13,8 @@ final class FrameReportTests: XCTestCase {
         let before = [0, 0, 120, 60, 0, 53.5, 0, 0]
         let there = [0, 0, 120, 60, 0, -146.5, 0, -200]
 
-        XCTAssertEqual(FrameReport.inWindow(before, movedUp: 200), FrameReport.inWindow(there))
-        XCTAssertEqual(FrameReport.inWindow(before, movedUp: 200), [0, -147])
-        XCTAssertEqual(FrameReport.inWindow([0, 0], movedUp: 200), [], "no corner reported, none moved")
+        XCTAssertEqual(ViewFrameReport.inWindow(before, movedUp: 200), ViewFrameReport.inWindow(there))
+        XCTAssertEqual(ViewFrameReport.inWindow(before, movedUp: 200), [0, -147])
+        XCTAssertEqual(ViewFrameReport.inWindow([0, 0], movedUp: 200), [], "no corner reported, none moved")
     }
 }

@@ -13,7 +13,7 @@ import CStateUIAndroid
 /// dispatched to the view, in its pixels.
 /// Design: docs/design/platforms/android/conformance.md#what-the-driver-does
 extension AndroidDriver {
-    func perform(_ act: UserAct, on element: MountedElement) throws {
+    func perform(_ act: DriverAction, on element: MountedElement) throws {
         let view = (element.native as? AndroidElement)?.view
         if let field = view as? AndroidDateFieldView, try performOnDateField(act, field) { return }
         switch (act, view) {
@@ -285,7 +285,7 @@ extension AndroidDriver {
     /// listeners tell it (`StateUIDrags`): the drag starts, comes over the view crossed and goes, comes over the
     /// target and is let go there, and ends.
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
-        let act = UserAct.dragAndDrop(onto: target, across: across)
+        let act = DriverAction.dragAndDrop(onto: target, across: across)
         func taking(_ id: String) throws -> AndroidView {
             let found = (renderer?.runtime.tree.root?.first(id: .named(id))?.native as? AndroidElement)?.view
             guard let found, found.offered.takesWords else { throw DriverCannot(act, on: element) }

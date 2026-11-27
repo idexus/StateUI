@@ -13,7 +13,7 @@ import Glibc
 /// its desktop would tell it.
 /// Design: docs/design/host/conformance.md#the-driver
 extension GTKDriver {
-    func start(clock: TestClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
+    func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         written.listen()
         let renderer = GTKRuntime.running(clock: clock, keeping: true, application: application)
         self.renderer = renderer
@@ -140,7 +140,7 @@ extension GTKDriver {
 
     /// Performs a window's act: its question answered, or its life as the desktop would tell it - the driver tells
     /// what GTK's notices would, since a desktop moves no window a test shows; false for an act it is not.
-    func windowAct(_ act: UserAct, on element: MountedElement) throws -> Bool {
+    func windowAct(_ act: DriverAction, on element: MountedElement) throws -> Bool {
         // The driver stands for the desktop: what GTK itself tells of the windows the driver moves is let go of, so
         // a test window's own focus says nothing over it.
         for controller in renderer?.windows ?? [] { Self.quiet(controller.window) }

@@ -13,7 +13,7 @@
     public var because: String? = nil
 
     /// `act` on `element`, which the driver has no path for.
-    @MainActor public init(_ act: UserAct, on element: MountedElement) {
+    @MainActor public init(_ act: DriverAction, on element: MountedElement) {
         ability = "\(act) on \(element.type.name)"
     }
 

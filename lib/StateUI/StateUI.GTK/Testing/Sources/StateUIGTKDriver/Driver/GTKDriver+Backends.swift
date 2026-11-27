@@ -17,7 +17,7 @@ struct GTKBackendDriving {
     let held: @MainActor (PropertyKey, GTKView) -> MemberValue??
 
     /// Performs an act on the view; false for an act it is not.
-    let perform: @MainActor (UserAct, GTKView) throws -> Bool
+    let perform: @MainActor (DriverAction, GTKView) throws -> Bool
 
     /// What it reaches past GTK, by ability, and why - ✓.
     let byHost: [String: String]
@@ -44,7 +44,7 @@ extension GTKDriver {
     }
 
     /// Performs `act` through a backend's driver; false where none performs it.
-    func backendPerforms(_ act: UserAct, on element: MountedElement) throws -> Bool {
+    func backendPerforms(_ act: DriverAction, on element: MountedElement) throws -> Bool {
         guard let backend = Self.backends[element.type], let view = (element.native as? GTKElement)?.view else {
             return false
         }

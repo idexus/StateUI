@@ -11,6 +11,6 @@ final class UIKitVocabularyTests: XCTestCase {
     func testEveryCaseOfEveryClosedVocabularyIsTaken() throws {
         let driver = UIKitDriver()
         defer { driver.close() }
-        XCTAssertEqual(try ClosedVocabularies.untaken(on: driver), [])
+        XCTAssertEqual(try ClosedVocabularyWalk.untaken(on: driver), [])
     }
 }

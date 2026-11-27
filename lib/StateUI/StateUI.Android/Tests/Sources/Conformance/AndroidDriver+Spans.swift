@@ -9,11 +9,11 @@ import CStateUIAndroid
 @_spi(Host) import StateUIConformance
 
 /// What the Android driver reads of a run of a text's words: the part of its text view's words the run stands
-/// over (`RunPlace`) and the spans Android holds there.
+/// over (`TextRunPlace`) and the spans Android holds there.
 /// Design: docs/design/platforms/android/conformance.md#what-the-driver-reads
 extension AndroidDriver {
     func spanHolds(_ property: PropertyKey, on span: MountedElement) throws -> MemberValue? {
-        guard let place = RunPlace(of: span), let view = (place.text.native as? AndroidElement)?.view as? AndroidTextView
+        guard let place = TextRunPlace(of: span), let view = (place.text.native as? AndroidElement)?.view as? AndroidTextView
         else { throw DriverCannot(reading: property, of: span) }
         let (start, end) = (Int32(place.range.lowerBound), Int32(place.range.upperBound))
         let reference = view.reference

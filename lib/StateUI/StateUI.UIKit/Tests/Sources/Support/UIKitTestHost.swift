@@ -29,7 +29,7 @@ extension UIKitRuntime {
     /// A host running the application whose only window shows what `page` builds, in the tests' scene, laid out;
     /// on `clock` where one is given.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, preferences: UserDefaults = TestScene.preferences,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, preferences: UserDefaults = TestScene.preferences,
         @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> UIKitRuntime {
         let application = OneWindowApplication(page: page)
@@ -39,7 +39,7 @@ extension UIKitRuntime {
     /// A host running `application` in the tests' scene, laid out, its kept values read from `preferences` first,
     /// as a launch reads them.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, preferences: UserDefaults = TestScene.preferences,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, preferences: UserDefaults = TestScene.preferences,
         application: @escaping @MainActor () -> any Application
     ) -> UIKitRuntime {
         Renderer.shared.setApplication(application())

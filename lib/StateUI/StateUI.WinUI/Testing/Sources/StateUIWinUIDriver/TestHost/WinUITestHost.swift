@@ -65,7 +65,7 @@ extension XCTestCase {
 extension WinUIRuntime {
     /// A host showing `page` in a window of its own, laid out in `room`, on `clock` where one is given.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, room: LayoutSize = WinUITestHost.room,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, room: LayoutSize = WinUITestHost.room,
         @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> WinUIRuntime {
         let application = OneWindowApplication(page: page)
@@ -78,7 +78,7 @@ extension WinUIRuntime {
     /// asks for itself, as a window opens at its host's size and then stands as it is asked - on `clock` where one
     /// is given.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, room: LayoutSize = WinUITestHost.room,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, room: LayoutSize = WinUITestHost.room,
         application: @escaping @MainActor () -> any Application
     ) -> WinUIRuntime {
         Renderer.shared.setApplication(application())
@@ -104,14 +104,14 @@ extension WinUIRuntime {
 
     /// A host whose tree takes only what a test applies; its root stands in the test's window. The core's own
     /// render is taken and set aside, so no frame renders the core's tree over the test's.
-    static func bare(clock: TestClock? = nil, reducesMotion: Bool = false) -> WinUIRuntime {
+    static func bare(clock: DriverClock? = nil, reducesMotion: Bool = false) -> WinUIRuntime {
         let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
         _ = renderer.runtime.core.render(baseline: 0)
         return renderer
     }
 
     /// A host in place of the one before it, which leaves; its window closes.
-    private static func replacing(clock: TestClock?, reducesMotion: Bool) -> WinUIRuntime {
+    private static func replacing(clock: DriverClock?, reducesMotion: Bool) -> WinUIRuntime {
         shared?.finish()
         WinUITestHost.window.show(nil)
 

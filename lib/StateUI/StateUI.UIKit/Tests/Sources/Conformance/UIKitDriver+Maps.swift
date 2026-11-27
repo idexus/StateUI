@@ -42,7 +42,7 @@ extension UIKitDriver {
     }
 
     /// Chooses a marker as a tap on its marker does, or opens its details as a tap on its callout's button does.
-    func performOnMarker(_ act: UserAct, _ element: MountedElement) throws {
+    func performOnMarker(_ act: DriverAction, _ element: MountedElement) throws {
         let (map, pin) = try mapPin(element)
         switch act {
         case .activate: map.selectAnnotation(pin, animated: false)

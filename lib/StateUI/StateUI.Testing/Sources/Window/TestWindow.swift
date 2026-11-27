@@ -53,7 +53,7 @@ public final class TestWindow {
     )
         async throws {
         try await Self.standing?.close()
-        self.init(driver: CoreDriver(), motionLaw: law, page)
+        self.init(driver: ToolkitlessDriver(), motionLaw: law, page)
         try await settle(since: nil)
     }
 
@@ -75,7 +75,7 @@ public final class TestWindow {
             throw TestFailure(description: "the clock already winds an open window: one clock winds one at a time")
         }
         try await Self.standing?.close()
-        self.init(driver: CoreDriver(), law: law, clock: clock, page)
+        self.init(driver: ToolkitlessDriver(), law: law, clock: clock, page)
         clock.window = self
         try await flush()
     }

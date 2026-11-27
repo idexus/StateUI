@@ -12,7 +12,7 @@ import CStateUIGTK
 /// Design: docs/design/platforms/gtk/controls.md#a-day-and-a-time
 extension GTKDriver {
     /// Performs `act` on a day or a time picker; false for an act it is not.
-    func perform(_ act: UserAct, on picker: GTKPopoverPickerView) -> Bool {
+    func perform(_ act: DriverAction, on picker: GTKPopoverPickerView) -> Bool {
         switch (act, picker) {
         case (.open, _): gtk_menu_button_popup(picker.widget.opaque)
         case (.close, _): gtk_popover_popdown(picker.popover.of(GtkPopover.self))

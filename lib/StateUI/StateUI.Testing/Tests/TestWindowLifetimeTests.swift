@@ -153,7 +153,7 @@ final class TestWindowLifetimeTests: XCTestCase {
     }
 
     func testAWindowOpenedByFarewellIsNotClosedWithItsPredecessor() async throws {
-        let driver = CoreDriver()
+        let driver = ToolkitlessDriver()
         let service = Gate(.runConcurrently)
         let work = Farewell()
         defer { work.release?.resume() }

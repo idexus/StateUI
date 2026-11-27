@@ -9,20 +9,20 @@
     public let name: String
 
     /// The contract's members the case proves: its outcome is their verdict.
-    public let proves: [Covered]
+    public let proves: [VerdictSubject]
 
     /// What the case uses without proving it - a button whose click makes the change the case is about: the case
     /// runs only on a host realizing it too, and says nothing of it.
-    public let needs: [Covered]
+    public let needs: [VerdictSubject]
 
     /// The case, through a session on the host it runs on.
-    public let body: @MainActor (Session) throws -> Void
+    public let body: @MainActor (CaseHarness) throws -> Void
 
     /// A case named `name`, proving `proves` with the help of `needs`.
     @MainActor
     public init(
-        _ name: String, proves: [Covered], needs: [Covered] = [],
-        _ body: @escaping @MainActor (Session) throws -> Void
+        _ name: String, proves: [VerdictSubject], needs: [VerdictSubject] = [],
+        _ body: @escaping @MainActor (CaseHarness) throws -> Void
     ) {
         self.name = name
         self.proves = proves

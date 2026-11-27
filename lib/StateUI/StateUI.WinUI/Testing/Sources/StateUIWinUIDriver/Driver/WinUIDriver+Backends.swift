@@ -17,7 +17,7 @@ struct WinUIBackendDriving {
     let held: @MainActor (PropertyKey, WinUIView) -> MemberValue??
 
     /// Performs an act on the view; false for an act it is not.
-    let perform: @MainActor (UserAct, WinUIView) throws -> Bool
+    let perform: @MainActor (DriverAction, WinUIView) throws -> Bool
 }
 
 extension WinUIDriver {
@@ -41,7 +41,7 @@ extension WinUIDriver {
     }
 
     /// Performs `act` through a backend's driver; false where none performs it.
-    func backendPerforms(_ act: UserAct, on element: MountedElement) throws -> Bool {
+    func backendPerforms(_ act: DriverAction, on element: MountedElement) throws -> Bool {
         guard let backend = Self.backends[element.type], let view = (element.native as? WinUIElement)?.view else {
             return false
         }

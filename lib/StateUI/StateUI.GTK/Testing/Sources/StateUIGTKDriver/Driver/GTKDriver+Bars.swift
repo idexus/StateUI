@@ -18,15 +18,15 @@ extension GTKDriver {
         guard edge == .top else { return foot(of: frame) }
         let word = { (button: GTKWidget) -> String? in
             guard let item = frame.action(on: button)?.item else { return nil }
-            return BarWords.word(item, enabled: gtk_widget_get_sensitive(button) != 0)
+            return BarTranscript.word(item, enabled: gtk_widget_get_sensitive(button) != 0)
         }
         let groups = { (edge: GTKWidget) in
             GTKTestHost.children(of: edge).map { GTKTestHost.children(of: $0).compactMap(word) }.filter { !$0.isEmpty }
         }
         let overflow = zip(frame.overflowButtons, frame.chrome.overflow.joined()).compactMap { button, action in
-            action.item.map { BarWords.word($0, enabled: gtk_widget_get_sensitive(button.widget) != 0) }
+            action.item.map { BarTranscript.word($0, enabled: gtk_widget_get_sensitive(button.widget) != 0) }
         }
-        return BarWords.said(
+        return BarTranscript.said(
             leading: groups(frame.leadingGroups), trailing: groups(frame.trailingGroups), overflow: overflow)
     }
 
@@ -34,19 +34,19 @@ extension GTKDriver {
     /// nothing while it shows none.
     private func foot(of frame: GTKPageBars) -> String {
         guard let foot = frame.footBar, gtk_widget_get_visible(foot.widget) != 0 else {
-            return BarWords.said(leading: [], trailing: [], overflow: [])
+            return BarTranscript.said(leading: [], trailing: [], overflow: [])
         }
         let groups = { (atStart: Bool) in
             foot.groupsForTesting(atStart: atStart).map { group in
                 group.compactMap { widget in
-                    foot.action(on: widget)?.item.map { BarWords.word($0, enabled: gtk_widget_get_sensitive(widget) != 0) }
+                    foot.action(on: widget)?.item.map { BarTranscript.word($0, enabled: gtk_widget_get_sensitive(widget) != 0) }
                 }
             }.filter { !$0.isEmpty }
         }
         let overflow = zip(foot.overflowButtons, foot.actions.overflow.joined()).compactMap { button, action in
-            action.item.map { BarWords.word($0, enabled: gtk_widget_get_sensitive(button.widget) != 0) }
+            action.item.map { BarTranscript.word($0, enabled: gtk_widget_get_sensitive(button.widget) != 0) }
         }
-        return BarWords.said(leading: groups(true), trailing: groups(false), overflow: overflow)
+        return BarTranscript.said(leading: groups(true), trailing: groups(false), overflow: overflow)
     }
 
     /// What the words on a bar standing for the toolbar's label `element` show: its words, and its picture; nil where

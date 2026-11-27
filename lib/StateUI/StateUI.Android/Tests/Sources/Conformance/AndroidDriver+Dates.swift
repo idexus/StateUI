@@ -37,7 +37,7 @@ extension AndroidDriver {
         }
     }
 
-    func performOnDateField(_ act: UserAct, _ field: AndroidDateFieldView) throws -> Bool {
+    func performOnDateField(_ act: DriverAction, _ field: AndroidDateFieldView) throws -> Bool {
         switch act {
         case .open: _ = Java.callBool(field.reference, JavaAPI.performClick)
         case .close:

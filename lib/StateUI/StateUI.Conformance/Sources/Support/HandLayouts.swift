@@ -10,7 +10,7 @@ enum HandLayouts {
     /// `mirrored`, laid out right to left and turned about its middle: the layout's element, once the room is told.
     @MainActor
     static func hand(
-        _ s: Session, clock: TestClock, phase: State<Double>, mirrored: Bool = false,
+        _ s: CaseHarness, clock: DriverClock, phase: State<Double>, mirrored: Bool = false,
         sampled: Received<MotionSample<Double>>? = nil
     ) throws -> MountedElement {
         s.start(clock: clock) {
@@ -56,7 +56,7 @@ enum HandLayouts {
     /// A board of three by three squares a hand pans a hundred points a unit either way, its run on `clock`: the layout's
     /// element, once the room is told.
     @MainActor
-    static func pan(_ s: Session, clock: TestClock, square: State<Square>) throws -> MountedElement {
+    static func pan(_ s: CaseHarness, clock: DriverClock, square: State<Square>) throws -> MountedElement {
         s.start(clock: clock) {
             VStack {
                 MotionLayout([0, 1, 2], parameters: square.projectedValue) { _ in
@@ -86,7 +86,7 @@ enum HandLayouts {
     /// every screen - its run on `clock`: the layout's element, once the room is told.
     @MainActor
     static func fingers(
-        _ s: Session, clock: TestClock, phase: State<Double>, input: InteractionInput
+        _ s: CaseHarness, clock: DriverClock, phase: State<Double>, input: InteractionInput
     ) throws -> MountedElement {
         s.start(clock: clock) {
             VStack {

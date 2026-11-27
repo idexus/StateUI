@@ -14,11 +14,11 @@ import AppKit
 /// Design: docs/design/platforms/appkit/conformance.md#what-the-driver-does
 extension AppKitDriver {
     /// Does `act`, what AppKit autoreleases on the way let go as it ends.
-    func perform(_ act: UserAct, on element: MountedElement) throws {
+    func perform(_ act: DriverAction, on element: MountedElement) throws {
         try autoreleasepool { try performing(act, on: element) }
     }
 
-    private func performing(_ act: UserAct, on element: MountedElement) throws {
+    private func performing(_ act: DriverAction, on element: MountedElement) throws {
         layOutWindows()
         if element.type == .marker { return try performOnMarker(act, element) }
         let native = element.native as? AppKitElement
@@ -373,7 +373,7 @@ extension AppKitDriver {
     /// session tells it: its source starts, the window's root hears the drag over each view's middle and let go
     /// there, and the source ends.
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
-        let act = UserAct.dragAndDrop(onto: target, across: across)
+        let act = DriverAction.dragAndDrop(onto: target, across: across)
         let native = element.native as? AppKitElement
         guard let source = native?.dragSource, let root = native?.view?.window?.contentView,
               let drops = (root as? AppKitWindowContentView)?.drops

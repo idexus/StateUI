@@ -29,7 +29,7 @@ extension WebRuntime {
     /// A host showing `page` in the browser's window, on `clock` where one is given: a first launch, which finds
     /// nothing an earlier host kept.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> WebRuntime {
         let application = OneWindowApplication(page: page)
         return running(clock: clock, reducesMotion: reducesMotion, application: { application })
@@ -38,7 +38,7 @@ extension WebRuntime {
     /// A host running `application`, on `clock` where one is given: a first launch, which finds nothing an earlier
     /// host kept - or, `keeping`, a launch after the last, which finds what it kept.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, keeping: Bool = false,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, keeping: Bool = false,
         application: @escaping @MainActor () -> any Application
     ) -> WebRuntime {
         shared?.finish()

@@ -51,12 +51,12 @@ private final class LosingClicks: HostDriver {
     var liveViewKinds: [String: Int]? { driver.liveViewKinds }
 
     func start(
-        clock: TestClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree {
         driver.start(clock: clock, reducesMotion: reducesMotion, page)
     }
 
-    func perform(_ act: UserAct, on element: MountedElement) throws {}
+    func perform(_ act: DriverAction, on element: MountedElement) throws {}
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { try driver.held(property, on: element) }
     func step() { driver.step() }
     func close() { driver.close() }
@@ -166,7 +166,7 @@ final class AppKitLeaveTests: XCTestCase {
     func testAWalkWhoseClicksChangeNothingFails() throws {
         let driver = LosingClicks()
         defer { driver.driver.renderer?.finish() }
-        XCTAssertThrowsError(try Leaving.outlived(on: driver, ["Text"])) { error in
+        XCTAssertThrowsError(try LeavingWalk.outlived(on: driver, ["Text"])) { error in
             XCTAssertEqual("\(error)", "Text: the specimen did not go though its toggle was clicked")
         }
     }
@@ -176,7 +176,7 @@ final class AppKitLeaveTests: XCTestCase {
     func testEveryElementsViewIsLetGoOfEachTimeItLeaves() throws {
         let driver = AppKitDriver()
         defer { driver.renderer?.finish() }
-        XCTAssertEqual(try Leaving.outlived(on: driver), [])
+        XCTAssertEqual(try LeavingWalk.outlived(on: driver), [])
     }
 }
 

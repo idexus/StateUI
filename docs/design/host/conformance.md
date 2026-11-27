@@ -50,7 +50,7 @@ the cell. `ContractCompletenessTests` holds the rule.
 ## One family per contract
 
 Cases stand in families, one for each contract the library declares, as the
-control dictionary has one page for each: `Contract/Controls/ButtonTests.swift`
+control dictionary has one page for each: `Contract/Controls/ButtonFamily.swift`
 for an element wearing View, `Contract/Structure/` for the parts of an
 application's structure, `Contract/Tiers/` for the tiers. A member's events
 and acts stand in the family of the contract declaring them. `Families.all`
@@ -65,7 +65,7 @@ holds the families to that, so a host's run gives a verdict on every cell.
 ## A member's aspects
 
 A member is covered by what it does, not by one sighting of it. A property's
-floor is `Aspects.holds`: the value the tree gives reaches the native
+floor is `MemberCases.holds`: the value the tree gives reaches the native
 control, and so does the value the tree changes it to. An event is heard
 once for the user's act and not at all for the program's; an act answers,
 and refuses or cancels as the contract says. Where a property has an effect
@@ -211,7 +211,7 @@ pump alone. A wait that runs out fails the case: what a case waits for
 comes, else the case proved nothing - a shape never drawn would pass "it
 moved away from where it stood". Motion is driven by a test clock and display frames, never by
 the time a machine takes. So is a gesture's speed: a case that pans,
-pinches or turns two fingers starts on a still `TestClock`, every step
+pinches or turns two fingers starts on a still `DriverClock`, every step
 heard at one time and its speed read over a frame, and the session fails
 one started without it - a driver whose steps cross processes, as the Web's
 do, would hand a busy machine's pace to the speed.
@@ -234,14 +234,14 @@ speed.
 A color StateUI draws is read at a point of what it draws and held as a
 screen shows it: where the smoothing of an edge touches the pixel read, a
 color drawn whole comes back a few steps off in a channel - at one pixel a
-point, the middle of a line four points wide is a pixel or two. `Session.shows`
+point, the middle of a line four points wide is a pixel or two. `CaseHarness.shows`
 and `expect(_:shows:)` take each channel within four steps of the color;
 nothing drawn at the point shows no color. A color read is a `ShownColor`,
 which answers `shows` and is never compared with a color whole: whole, an
 edge's smoothing may keep it from ever matching, and a `settle` waiting on it
 would run out and fail the case, its time the whole of the settle's steps.
 
-A run of points is read at once (`Session.colors`, `shows(_:on:at:)` with
+A run of points is read at once (`CaseHarness.colors`, `shows(_:on:at:)` with
 points): a host that reads its window a frame at a time reads every point
 from one frame, where one at a time would wait a frame for each - on Android
 a tenth of a second a point, a dashed outline's run of thirty-seven points
@@ -287,7 +287,7 @@ look proves no member; it proves how the host draws.
 
 A view that outlives its element is no effect a case can see: the page shows
 the same, and the host only grows. Every host's own suite runs one shared
-walk instead (`Leaving.outlived(on:)`): each element that is drawn stands on
+walk instead (`LeavingWalk.outlived(on:)`): each element that is drawn stands on
 a page alone, and each item of a page's bar on its bar, and a click takes it
 away, shows it and takes it away again. Taken away the second time, the host
 holds as many of its views alive as the first time - the count its tally
@@ -296,7 +296,7 @@ writes (`HostDriver.liveViews`) - and as many elements
 before it: a toolkit may make a view of its own the first time a control is
 drawn, and keep it. A count is a measure only of a page that changed: a click
 after which the element did not come or go fails the walk, naming it
-(`Leaving.Unmoved`), as equal counts on an unchanged page prove nothing.
+(`LeavingWalk.Unmoved`), as equal counts on an unchanged page prove nothing.
 
 The elements' count finds what the views' cannot: an element a host still
 holds after the tree dropped it, through an object that is no view - an
@@ -328,7 +328,7 @@ A case proves a member by the values that show its effect - a button's main
 action and its way out - so a case of a vocabulary no case writes never
 reaches a host, and a host's table missing it stops the application only
 where an application writes that case. Every host's own suite runs one
-shared walk instead (`ClosedVocabularies.untaken(on:)`): each member whose
+shared walk instead (`ClosedVocabularyWalk.untaken(on:)`): each member whose
 value crosses as a number of a [closed vocabulary](../types/vocabularies.md)
 is written, case after case and then none, to every element the host
 realizes that wears it - one page an element, its specimen standing where a

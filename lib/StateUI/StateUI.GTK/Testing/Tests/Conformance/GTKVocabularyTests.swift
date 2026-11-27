@@ -14,7 +14,7 @@ final class GTKVocabularyTests: XCTestCase {
     /// page stands and the log says nothing.
     func testEveryCaseOfEveryClosedVocabularyIsTaken() throws {
         try onUIThread {
-            XCTAssertEqual(try ClosedVocabularies.untaken(on: GTKDriver()), [])
+            XCTAssertEqual(try ClosedVocabularyWalk.untaken(on: GTKDriver()), [])
         }
     }
 }

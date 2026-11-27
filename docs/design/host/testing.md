@@ -61,7 +61,7 @@ left out. Cleanup that needs those must finish before the host is closed.
 
 ## The acts a window offers
 
-A test's window offers the acts it does and no others: its own `UserAct`, the
+A test's window offers the acts it does and no others: its own `DriverAction`, the
 part of the driver's acts that the window performs with no toolkit. An act the
 window cannot do is no case to write, rather than a failure at run time; a
 host's driver does every act of the driver's, which the window's map onto.
@@ -101,7 +101,7 @@ the default motion animates as the application's does.
 
 ## A clock wound by hand
 
-A window given a `TestClock` runs no frame of its own. The clock is the
+A window given a `DriverClock` runs no frame of its own. The clock is the
 application's face of the one time source a driver's frames already read -
 the host layer's clock a conformance case winds (`HostDriver.start(clock:)`)
 - so there is no second clock: `advance(by:step:)` moves that source and runs
@@ -168,12 +168,12 @@ layer worked it out: its opacity, how its transform draws it
 whether the hand reaches it, and how assistive technology meets it. A
 property a movement carries reads where the movement has got to, while the
 state holds where it is going. The window's views take every movement
-the host layer can walk (`CoreView.animates`), so a property described anew
+the host layer can walk (`ToolkitlessView.animates`), so a property described anew
 under a motion stands where it has got to as well, and a movement's waiter is
 answered on the frame that ends it. It is no proof of a platform's pixels: a
 host's own tests and the conformance cases prove those.
 
-A `TestPresentationID` is the view's place, the keys from the window's
+A `TestViewID` is the view's place, the keys from the window's
 root down, and `generation` the mounting standing there. A view taken off
 the page presents nothing under its id; one the page names with `.id(_:)`
 shown again answers under the same id with another generation, and any

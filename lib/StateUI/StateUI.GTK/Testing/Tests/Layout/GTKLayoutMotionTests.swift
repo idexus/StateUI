@@ -63,7 +63,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     /// where it is bound, never breaking at the widths its place passes through.
     func testATextsWordsStandAtTheWidthTheyNeed() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = GTKRuntime.running(clock: clock) { LengtheningPage() }
             let label = try XCTUnwrap(host.views(GTKTextView.self).first)
 
@@ -83,7 +83,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     /// shows the new ones as it lands.
     func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let on = State(wrappedValue: true)
             let host = GTKRuntime.running(clock: clock) { SwitchedPage(on: on) }
             host.layOut()
@@ -115,7 +115,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     /// line on the way, as the Popover sample's did as its popover closed.
     func testALabelInAStackThatTravelsKeepsItsWordsOnOneLine() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let open = State(wrappedValue: true)
             let host = GTKRuntime.running(clock: clock) { SaidPage(open: open) }
             host.layOut()
@@ -158,7 +158,7 @@ final class GTKLayoutMotionTests: XCTestCase {
 
     func testAChildAPatchMovesTravelsToItsNewPlace() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = GTKRuntime.bare(clock: clock)
             host.apply(Self.stack(["a", "b"]))
             let moved = try XCTUnwrap(host.view(id: .named("b")))
@@ -182,7 +182,7 @@ final class GTKLayoutMotionTests: XCTestCase {
 
     func testAChildThatJoinsAStandingStackFadesIn() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = GTKRuntime.bare(clock: clock)
             host.apply(Self.stack(["a"]))
             host.layOut()
@@ -207,7 +207,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     /// stack holds it no more.
     func testARowLeavingByItsExitIsDrawnUntilItLands() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = GTKRuntime.bare(clock: clock)
             let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
             let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
@@ -255,7 +255,7 @@ final class GTKLayoutMotionTests: XCTestCase {
 
     func testWithLessMotionEveryChildArrives() throws {
         try onUIThread {
-            let host = GTKRuntime.bare(clock: TestClock(), reducesMotion: true)
+            let host = GTKRuntime.bare(clock: DriverClock(), reducesMotion: true)
             host.apply(Self.stack(["a", "b"]))
             host.layOut()
 
@@ -270,7 +270,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     /// The hidden row fades where it stands, keeping its room; once it has gone, the row below travels up.
     func testAStackClosesOverARowOnceItsFadeLands() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = GTKRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let first = try XCTUnwrap(host.view(id: .named("first")))
@@ -305,7 +305,7 @@ final class GTKLayoutMotionTests: XCTestCase {
 
     func testARowShownAgainMidFadeComesBackFromWhereItStands() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = GTKRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let first = try XCTUnwrap(host.view(id: .named("first")))

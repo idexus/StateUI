@@ -53,16 +53,16 @@ extension AppKitDriver {
         while let parent = root.parent { root = parent }
         guard edge == .top else {
             guard let shown = bottomToolbar(of: page)?.shownForTesting else {
-                return BarWords.said(leading: [], trailing: [], overflow: [])
+                return BarTranscript.said(leading: [], trailing: [], overflow: [])
             }
             let word = { (identifier: String, enabled: Bool) -> String? in
                 guard let mount = UInt64(identifier.dropFirst("StateUI.action.".count)),
                       let element = Self.element(mounted: mount, in: root)
                 else { return nil }
-                return BarWords.word(element, enabled: enabled)
+                return BarTranscript.word(element, enabled: enabled)
             }
             let groups = { (groups: [[(String, Bool)]]) in groups.map { $0.compactMap(word) }.filter { !$0.isEmpty } }
-            return BarWords.said(
+            return BarTranscript.said(
                 leading: groups(shown.leading), trailing: groups(shown.trailing), overflow: shown.overflow.compactMap(word))
         }
         let toolbar = try controller(of: page).toolbarForTesting
@@ -72,7 +72,7 @@ extension AppKitDriver {
                   let mount = UInt64(identifier.rawValue.dropFirst("StateUI.action.".count)),
                   let element = Self.element(mounted: mount, in: root)
             else { return nil }
-            return BarWords.word(element, enabled: enabled)
+            return BarTranscript.word(element, enabled: enabled)
         }
         let groups = { (part: ArraySlice<NSToolbarItem.Identifier>) -> [[String]] in
             part.split(separator: .space).map { run in
@@ -86,7 +86,7 @@ extension AppKitDriver {
         let first = part.firstIndex(of: .flexibleSpace) ?? part.endIndex
         let last = part.lastIndex(of: .flexibleSpace).map { $0 + 1 } ?? part.endIndex
         let overflow = inSidebar ? toolbar.sidebarOverflowForTesting : toolbar.overflowForTesting
-        return BarWords.said(
+        return BarTranscript.said(
             leading: groups(part[..<first]), trailing: groups(part[last...]),
             overflow: overflow.compactMap { word($0.identifier, $0.isEnabled) })
     }

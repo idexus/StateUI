@@ -37,7 +37,7 @@ final class WebWordsOnTheWayTests: XCTestCase {
     /// A sidebar's entries, the chosen one bold: as the choice moves, the words losing their weight - and those
     /// taking it - stand on one line in every frame of their travel.
     func testWordsLosingTheirWeightStandOnOneLineOnTheWay() throws {
-        let clock = TestClock()
+        let clock = DriverClock()
         let chosen = State(wrappedValue: 3)
         let names = ["Parcels", "Summary", "Operations", "Users", "Reasons", "Settings", "Użytkownicy", "Powody wad"]
         let host = WebRuntime.running(clock: clock) {

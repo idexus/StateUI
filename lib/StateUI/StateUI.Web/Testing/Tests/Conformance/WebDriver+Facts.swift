@@ -287,18 +287,18 @@ extension WebDriver {
         guard page.splitBarPart?.part == .sidebar else {
             let leading = try groups(".stateui-bar-start > .stateui-bar-actions")
             let trailing = try groups(":scope > .stateui-bar-actions")
-            return BarWords.said(leading: leading, trailing: trailing, overflow: try overflow(of: page, behind: Self.more))
+            return BarTranscript.said(leading: leading, trailing: trailing, overflow: try overflow(of: page, behind: Self.more))
         }
         let leading = try groups(".stateui-bar-side > .stateui-bar-actions[data-edge=start]")
         let trailing = try groups(".stateui-bar-side > .stateui-bar-actions:not([data-edge])")
-        return BarWords.said(leading: leading, trailing: trailing, overflow: try overflow(of: page, behind: Self.sidebarMore))
+        return BarTranscript.said(leading: leading, trailing: trailing, overflow: try overflow(of: page, behind: Self.sidebarMore))
     }
 
     /// The bar at `page`'s foot: its groups at either edge, then those behind its More; nothing while it shows none.
     private func toolbar(of page: MountedElement) throws -> String {
         guard let toolbar = (page.native as? WebElement)?.bottomBar?.toolbar,
               try WebBrowser.truth("!e.hidden && !e.closest('[hidden]')", on: toolbar.node)
-        else { return BarWords.said(leading: [], trailing: [], overflow: []) }
+        else { return BarTranscript.said(leading: [], trailing: [], overflow: []) }
         let buttons = Array(toolbar.buttons.values)
         let leading = try Self.groups(":scope > .stateui-bar-actions[data-edge=start]", on: toolbar.node, buttons: buttons)
         let trailing = try Self.groups(":scope > .stateui-bar-actions:not([data-edge])", on: toolbar.node, buttons: buttons)
@@ -308,7 +308,7 @@ extension WebDriver {
             defer { press("Escape") }
             overflow = try openMenu()
         }
-        return BarWords.said(leading: leading, trailing: trailing, overflow: overflow)
+        return BarTranscript.said(leading: leading, trailing: trailing, overflow: overflow)
     }
 
     /// The groups standing in `edge` under the bar `node`, each its shown items said by the elements of `buttons`.
@@ -321,7 +321,7 @@ extension WebDriver {
                     let enabled = !word.hasSuffix("!")
                     guard let node = Int32(word.filter(\.isNumber)),
                           let item = buttons.first(where: { $0.node == node })?.item else { return nil }
-                    return BarWords.word(item, enabled: enabled)
+                    return BarTranscript.word(item, enabled: enabled)
                 }
             }.filter { !$0.isEmpty }
     }
@@ -348,7 +348,7 @@ extension WebDriver {
         return said.split(separator: "\n").compactMap { line in
             let enabled = !line.hasPrefix("!")
             let caption = String(enabled ? line : line.dropFirst())
-            return items.first { $0.value(.text)?.string == caption }.map { BarWords.word($0, enabled: enabled) }
+            return items.first { $0.value(.text)?.string == caption }.map { BarTranscript.word($0, enabled: enabled) }
         }
     }
 

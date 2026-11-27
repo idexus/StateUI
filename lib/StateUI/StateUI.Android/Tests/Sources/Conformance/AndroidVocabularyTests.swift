@@ -25,7 +25,7 @@ final class AndroidVocabularyTests: XCTestCase {
         try onMainActor {
             let driver = AndroidDriver()
             defer { driver.close() }
-            XCTAssertEqual(try ClosedVocabularies.untaken(on: driver, part: part), [])
+            XCTAssertEqual(try ClosedVocabularyWalk.untaken(on: driver, part: part), [])
         }
     }
 }

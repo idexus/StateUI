@@ -25,7 +25,7 @@ final class GTKMotionTests: XCTestCase {
 
     func testAPropertyTransitionBeginsWhereItStandsAndLandsExactly() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = GTKRuntime.bare(clock: clock)
             var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
@@ -54,7 +54,7 @@ final class GTKMotionTests: XCTestCase {
     /// arrives at once: on its way it would write the sheet a rule a frame, and parse it whole each time.
     func testAControlsBackgroundArrivesAtOnceAddingNoRuleAFrame() {
         onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = GTKRuntime.bare(clock: clock)
             var initial = HostPatch(id: .named("picture"), type: .image)
             initial.properties[.background] = Color(red: 255, green: 0, blue: 0).memberValue
@@ -81,7 +81,7 @@ final class GTKMotionTests: XCTestCase {
     /// rule a frame: a class on its way would be a rule a frame, the sheet parsed whole each time.
     func testAMovementToAControlsBoxAddsNoRuleAFrame() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let fill = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
             let room = State(wrappedValue: Insets(0))
             let size = State(wrappedValue: 12.0)
@@ -111,7 +111,7 @@ final class GTKMotionTests: XCTestCase {
     /// A state walked to a bar's color writes the host's style sheet no rule a frame.
     func testAMovementToABarsColorAddsNoRuleAFrame() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let bar = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
             let host = GTKRuntime.running(clock: clock) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
@@ -140,7 +140,7 @@ final class GTKMotionTests: XCTestCase {
 
     func testLessMotionPutsThePropertyAtItsValueAtOnce() throws {
         try onUIThread {
-            let host = GTKRuntime.bare(clock: TestClock(), reducesMotion: true)
+            let host = GTKRuntime.bare(clock: DriverClock(), reducesMotion: true)
             var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
@@ -158,7 +158,7 @@ final class GTKMotionTests: XCTestCase {
     /// One state, one channel: both sliders stand at the same value on every frame, and the waiter hears the arrival.
     func testAChannelMovesEveryBoundControlOnTheSameFrames() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let level = State(wrappedValue: 0.0)
             let arrived = State(wrappedValue: false)
             let host = GTKRuntime.running(clock: clock) {
@@ -193,7 +193,7 @@ final class GTKMotionTests: XCTestCase {
     /// moves too: only what GTK paints at rest waits for the movement to land.
     func testAStepperOnAStatesChannelShowsItsStepsOnTheWay() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let count = State(wrappedValue: 2.0)
             let host = GTKRuntime.running(clock: clock) {
                 VStack {
@@ -256,7 +256,7 @@ final class GTKMotionTests: XCTestCase {
 
     func testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let offset = State(wrappedValue: 0.0)
             let host = GTKRuntime.running(clock: clock) {
                 VStack {

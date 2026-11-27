@@ -18,10 +18,10 @@ enum MenuItemElementCases {
             [
                 chosen(element),
                 outOfReachWithItsBranch(element),
-                Aspects.holds(TextElementContract.text, on: element, "Copy", then: "Duplicate"),
-                Aspects.holds(IconElementContract.icon, on: element, "test_dot.png", then: "test_wide.png"),
-                Aspects.holds(EnabledElementContract.isEnabled, on: element, true, then: false),
-                Aspects.holds(
+                MemberCases.holds(TextElementContract.text, on: element, "Copy", then: "Duplicate"),
+                MemberCases.holds(IconElementContract.icon, on: element, "test_dot.png", then: "test_wide.png"),
+                MemberCases.holds(EnabledElementContract.isEnabled, on: element, true, then: false),
+                MemberCases.holds(
                     ShortcutElementContract.keyboardShortcut, on: element, KeyboardShortcut("s"),
                     then: KeyboardShortcut("s", modifiers: [.primary, .shift])),
                 chosenByItsShortcut(element),
@@ -31,10 +31,10 @@ enum MenuItemElementCases {
     }
 
     /// What tells an item of `element`'s kind was chosen: an action's click, a setting's turn.
-    static func choosing(_ element: String) -> Covered {
+    static func choosing(_ element: String) -> VerdictSubject {
         switch element {
-        case "MenuToggle", "ToolbarToggle": Covered(ToggleElementContract.toggled, on: element)
-        default: Covered(ClickElementContract.clicked, on: element)
+        case "MenuToggle", "ToolbarToggle": VerdictSubject(ToggleElementContract.toggled, on: element)
+        default: VerdictSubject(ClickElementContract.clicked, on: element)
         }
     }
 
@@ -42,7 +42,7 @@ enum MenuItemElementCases {
     @MainActor
     static func chosen(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).anItemChosenRunsItsHandlerUnlessOutOfReach", proves: [
-            Covered(EnabledElementContract.isEnabled, on: element),
+            VerdictSubject(EnabledElementContract.isEnabled, on: element),
         ], needs: [choosing(element)]) { s in
             let heard = Received<String>()
             s.start {
@@ -64,8 +64,8 @@ enum MenuItemElementCases {
     @MainActor
     static func outOfReachWithItsBranch(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).anItemInADisabledBranchIsOutOfReach", proves: [
-            Covered(EnabledElementContract.isEnabled, on: element),
-        ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self), choosing(element)]) { s in
+            VerdictSubject(EnabledElementContract.isEnabled, on: element),
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), choosing(element)]) { s in
             let heard = Received<String>()
             let enabled = State(wrappedValue: false)
             s.start {
@@ -96,7 +96,7 @@ extension MenuItemElementCases {
     @MainActor
     static func chosenByItsShortcut(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).aShortcutChoosesTheItemInItsWindow", proves: [
-            Covered(ShortcutElementContract.keyboardShortcut, on: element),
+            VerdictSubject(ShortcutElementContract.keyboardShortcut, on: element),
         ], needs: [choosing(element)]) { s in
             let heard = Received<String>()
             s.start { Shortcuts.page(element, heard: heard) }
@@ -120,10 +120,10 @@ extension MenuItemElementCases {
     @MainActor
     static func givesWayToTyping(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).aBareShortcutGivesWayToAFieldBeingTypedInto", proves: [
-            Covered(ShortcutElementContract.keyboardShortcut, on: element),
+            VerdictSubject(ShortcutElementContract.keyboardShortcut, on: element),
         ], needs: [
             choosing(element),
-            Covered(FocusElementContract.focus, on: "TextField"),
+            VerdictSubject(FocusElementContract.focus, on: "TextField"),
         ]) { s in
             let heard = Received<String>()
             s.start { Shortcuts.page(element, heard: heard) }

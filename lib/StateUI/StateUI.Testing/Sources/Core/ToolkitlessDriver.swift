@@ -1,0 +1,242 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+
+/// The window of a test with no platform's toolkit: the core and the host layer on a clock the window winds, each
+/// view a native half that keeps nothing - so what a view holds is what the tree gave it, and a user's act is the
+/// report a host makes of it.
+/// Design: docs/design/host/testing.md#a-window-with-no-toolkit
+@MainActor
+final class ToolkitlessDriver: HostDriver {
+    let host = "Core"
+    let register = HostRegister(records: [])
+    let cannot: [String: String] = [:]
+
+    private var runtime: HostRuntime?
+    private let clock = ToolkitlessClock()
+
+    /// The window's presentation: what a host's window controller keeps, so the page hears it is shown.
+    private var shownWindow = ShownWindow()
+
+    /// The element holding the keyboard; nil for none.
+    private weak var focused: MountedElement?
+
+    /// The press under way; nil with none.
+    var press: ToolkitlessPress?
+
+    func start(
+        clock: StateUIHost.DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
+    ) -> MountedTree {
+        self.clock.wound = clock
+        Renderer.shared.setApplication(OneWindowApplication(page: page))
+        let runtime = HostRuntime(
+            clock: self.clock, reducesMotion: { reducesMotion }, makeNative: { _ in ToolkitlessView() }, log: { _ in })
+        runtime.toolkit = self
+        self.runtime = runtime
+        shownWindow = ShownWindow()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        return runtime.tree
+    }
+
+    func step() {
+        guard runtime != nil else {
+            _ = HostBoundary.runJobs()
+            return
+        }
+        frame()
+        turn()
+    }
+
+    func turn() {
+        runtime?.pump.turn()
+    }
+
+    func frame() {
+        // A clock wound by hand says the frame's time; with none the window winds its own, a frame at a time.
+        if clock.wound == nil { clock.time += 1_000 / 60 }
+        runtime?.displayCycle.frame(now: clock.now())
+    }
+
+    func close() {
+        runtime?.tree.root?.leave()
+        runtime = nil
+        clock.held = false
+        clock.onFrame = nil
+        shownWindow = ShownWindow()
+        focused = nil
+        press = nil
+    }
+
+    func perform(_ act: StateUIHost.DriverAction, on element: MountedElement) throws {
+        // As the user: nothing on a disabled view, an act only on a view offering it, no words into a read-only
+        // field, words as the field holds them; a thumb within its range, a step, a day, a time and a color as the
+        // control offers them, by the host layer's rules.
+        // Design: docs/design/host/testing.md#a-window-with-no-toolkit
+        guard let runtime else { throw DriverCannot(act, on: element) }
+        // A press under way ends whatever became of its view: one disabled since hears it as cancelled.
+        if act == .cancelPress { return try endPress(at: nil, on: element, in: runtime) }
+        if case .lift(let point) = act { return try endPress(at: point, on: element, in: runtime) }
+        guard element.isEffectivelyEnabled else { throw DriverCannot("\(act) on \(element.type.name)", because: "it is disabled") }
+        switch act {
+        case .pressDown(let point):
+            try pressDown(at: point, on: element, in: runtime)
+        case .drag(let point):
+            try drag(to: point, on: element, in: runtime)
+        case .activate where element.handler(.clicked) != nil:
+            element.send(.clicked, [], in: runtime)
+        case .activate, .tap(count: 1):
+            guard element.hear(.tap(run: 1), in: runtime) else { throw DriverCannot(act, on: element) }
+        case .tap(let count):
+            for run in 1...max(count, 1) { element.hear(.tap(run: run), in: runtime) }
+        case .toggle where WornMembers.element(element.type, wears: ToggleElementContract.self) != false:
+            let on = element.value(.isOn)?.bool ?? false
+            element.reportUserChange(.isOn, .toggled, .bool(!on), in: runtime)
+        case .type(let words) where WornMembers.element(element.type, wears: TextInputContract.self) != false:
+            guard element.value(.isReadOnly)?.bool != true else {
+                throw DriverCannot("\(act) on \(element.type.name)", because: "it is read-only")
+            }
+            let held = InputWordsArithmetic.held(
+                words, in: element.value(.textCase)?.enumeration.flatMap(TextCase.init(rawValue:)),
+                toBound: element.whole(.maximumLength), composing: false)
+            element.reportUserChange(.text, .textChanged, .string(held ?? words), in: runtime)
+        case .submit where WornMembers.element(element.type, wears: SubmitElementContract.self) != false:
+            element.send(.submitted, [], in: runtime)
+        case .slide(let value) where element.type == .slider:
+            try slide(to: value, on: element, in: runtime)
+        case .choose(let place):
+            element.reportUserChange(.selectedIndex, .selectedIndexChanged, place.memberValue, in: runtime)
+        case .step(let up) where element.type == .stepper:
+            try step(up: up, on: element, in: runtime)
+        case .pickDate(let day) where element.type == .datePicker:
+            let range = (element.value(DatePickerContract.minimum.token), element.value(DatePickerContract.maximum.token))
+            guard CalendarArithmetic.held(day, earliest: range.0.flatMap(CalendarDate.init(memberValue:)),
+                                          latest: range.1.flatMap(CalendarDate.init(memberValue:))) == day else {
+                throw DriverCannot("\(act) on \(element.type.name)", because: "its calendar offers no such day")
+            }
+            element.reportUserChange(DatePickerContract.date.token, .dateChanged, day.memberValue, in: runtime)
+        case .pickTime(let time) where element.type == .timePicker:
+            guard CalendarArithmetic.clock(time) == time else {
+                throw DriverCannot("\(act) on \(element.type.name)", because: "its clock shows no such time")
+            }
+            element.reportUserChange(.time, .timeChanged, time.memberValue, in: runtime)
+        case .pickColor(let color) where element.type == .colorPicker:
+            let chosen = ColorChoiceArithmetic.reported(
+                color.memberValue.fractions ?? (0, 0, 0, 1),
+                choosesOpacity: element.bool(ColorPickerContract.choosesOpacity.token) ?? false)
+            element.reportUserChange(.color, .colorChanged, chosen.memberValue, in: runtime)
+        case .focus where WornMembers.element(element.type, wears: FocusElementContract.self) != false:
+            moveFocus(to: element, in: runtime)
+        case .performAccessibilityAction(let name):
+            guard element.hear(.accessibilityAction(name), in: runtime) else { throw DriverCannot(act, on: element) }
+        case .adjust(let step):
+            guard element.hear(.accessibilityAdjustment(step), in: runtime) else { throw DriverCannot(act, on: element) }
+        default:
+            throw DriverCannot(act, on: element)
+        }
+    }
+
+    func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
+        element.presented(property)
+    }
+
+    /// None served: a test window's requests go where its application sends them.
+    func served() throws -> String {
+        throw DriverCannot("serve a request")
+    }
+
+    /// None held: the window stands up no server.
+    func heldRequests() throws -> (taken: Int, stopped: Int) {
+        throw DriverCannot("count the requests held")
+    }
+
+    /// A slider's thumb let go at `value`: past an end it stands at that end, and a value that is no number no thumb
+    /// reaches.
+    private func slide(to value: Double, on element: MountedElement, in runtime: HostRuntime) throws {
+        guard value.isFinite else {
+            throw DriverCannot("slide on \(element.type.name)", because: "its thumb reaches no such value")
+        }
+        let given = RangeArithmetic.ends(
+            of: element.type, minimum: element.number(RangeElementContract.minimum.token),
+            maximum: element.number(RangeElementContract.maximum.token))
+        let ends = RangeArithmetic.range(given.minimum, given.maximum)
+        let reached = RangeArithmetic.clamped(value, lower: ends.lower, upper: ends.upper)
+        element.reportUserChange(RangeElementContract.value.token, .valueChanged, .number(reached), in: runtime)
+    }
+
+    /// One step of a stepper, as its buttons take it: none where its way is at the range's end.
+    private func step(up: Bool, on element: MountedElement, in runtime: HostRuntime) throws {
+        let given = RangeArithmetic.ends(
+            of: element.type, minimum: element.number(RangeElementContract.minimum.token),
+            maximum: element.number(RangeElementContract.maximum.token))
+        let ends = RangeArithmetic.range(given.minimum, given.maximum)
+        let value = element.number(RangeElementContract.value.token) ?? ends.lower
+        let ways = RangeArithmetic.stepsWay(value, lower: ends.lower, upper: ends.upper)
+        guard up ? ways.up : ways.down else {
+            throw DriverCannot("step on \(element.type.name)", because: "it stands at the end of its range")
+        }
+        let stepped = RangeArithmetic.step(
+            from: value, up: up, step: RangeArithmetic.step(element.number(StepperContract.step.token)),
+            lower: ends.lower, upper: ends.upper)
+        element.reportUserChange(RangeElementContract.value.token, .valueChanged, .number(stepped), in: runtime)
+    }
+
+    /// The keyboard moved to `element`: every element following the focus hears where it now is, as a host's
+    /// toolkit tells it.
+    private func moveFocus(to element: MountedElement, in runtime: HostRuntime) {
+        focused = element
+        runtime.tree.root?.reportFocus(in: runtime) { $0 === self.focused }
+    }
+}
+
+/// No windows around the tree: the one window's page hears it is shown as a host's window shows it, what a test
+/// reads is the tree's, and an act - a question, a file - is answered as a host answers one it cannot perform.
+extension ToolkitlessDriver: RuntimeToolkit {
+    func presentRendered(touchedChrome: Bool) {
+        guard let runtime, let window = runtime.tree.root?.windows.first else { return }
+        _ = shownWindow.show(window, in: runtime.sessionPhases)
+    }
+
+    func presentFrame(movedChrome: Bool) {}
+
+    func perform(_ call: HostActCall) {
+        if let completion = call.completion { runtime?.core.fail(completion, reason: "a test's window performs no act") }
+    }
+
+    func open(link address: String) {}
+
+    func focus(_ element: MountedElement) {
+        if let runtime { moveFocus(to: element, in: runtime) }
+    }
+}
+
+/// The clock a test's window winds, a frame at a time - or the test's own, wound by hand.
+@MainActor
+private final class ToolkitlessClock: FrameClock {
+    var time = 0.0
+    var wound: StateUIHost.DriverClock?
+    var now: () -> Double { { [unowned self] in wound?.now ?? time } }
+    var held = false
+    var onFrame: ((Double) -> Void)?
+}
+
+/// A view's native half with nothing behind it: the tree holds what it shows.
+@MainActor
+private final class ToolkitlessView: NativeElement {
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
+    }
+    let presentsView = true
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    // The host layer walks every property it can, on the window's clock: a movement stands where it has got to.
+    func animates(_ property: PropertyKey) -> Bool { true }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
+    func presentFrame(_ changed: Set<PropertyKey>) {}
+    func arrangeChildren() {}
+    func orderChildren() {}
+    func invalidateMeasurements() {}
+    func configureLayoutMotion() {}
+    func deactivate() {}
+}

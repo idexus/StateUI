@@ -73,7 +73,7 @@ final class UIKitDriver: HostDriver {
     var register: HostRegister { UIKitRealization.register }
 
     func start(
-        clock: TestClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree {
         close()
         forgetWhatIsKept()
@@ -85,7 +85,7 @@ final class UIKitDriver: HostDriver {
     }
 
     /// Runs `application` on a new host, as the next launch does: what the last kept stands.
-    func start(clock: TestClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
+    func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         close()
         written.listen()
         let renderer = UIKitRuntime.running(clock: clock, application: application)
@@ -182,7 +182,7 @@ final class UIKitDriver: HostDriver {
     /// interactions tell it: the drag starts, comes over the view crossed and goes, comes over the target and is let
     /// go there, and ends.
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
-        let act = UserAct.dragAndDrop(onto: target, across: across)
+        let act = DriverAction.dragAndDrop(onto: target, across: across)
         func interactions(_ id: String) throws -> UIKitDragAndDrop {
             let found = renderer?.runtime.tree.root?.first(id: .named(id))?.native as? UIKitElement
             guard let dragAndDrop = found?.dragAndDrop, dragAndDrop.offered.takesWords else {
@@ -242,11 +242,11 @@ final class UIKitDriver: HostDriver {
     }
 
     /// Does `act`, what UIKit autoreleases on the way let go as it ends.
-    func perform(_ act: UserAct, on element: MountedElement) throws {
+    func perform(_ act: DriverAction, on element: MountedElement) throws {
         try autoreleasepool { try performing(act, on: element) }
     }
 
-    private func performing(_ act: UserAct, on element: MountedElement) throws {
+    private func performing(_ act: DriverAction, on element: MountedElement) throws {
         if element.type == .marker { return try performOnMarker(act, element) }
         let view = (element.native as? UIKitElement)?.view
         switch (act, view) {

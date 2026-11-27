@@ -132,7 +132,7 @@ extension GTKRuntime {
     /// A host showing `page` in a window of its own, laid out, on `clock` where one is given: a first launch, which
     /// finds nothing an earlier host kept.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> GTKRuntime {
         let application = OneWindowApplication(page: page)
         return running(clock: clock, reducesMotion: reducesMotion, application: { application })
@@ -141,7 +141,7 @@ extension GTKRuntime {
     /// A host running `application`, its windows laid out, on `clock` where one is given: a first launch, which finds
     /// nothing an earlier host kept - or, `keeping`, a launch after the last, which finds what it kept.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, keeping: Bool = false,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, keeping: Bool = false,
         application: @escaping @MainActor () -> any Application
     ) -> GTKRuntime {
         Renderer.shared.setApplication(application())
@@ -158,14 +158,14 @@ extension GTKRuntime {
 
     /// A host whose tree takes only what a test applies; its root stands in the test's window. The core's own
     /// render is taken and set aside, so no frame renders the core's tree over the test's.
-    static func bare(clock: TestClock? = nil, reducesMotion: Bool = false) -> GTKRuntime {
+    static func bare(clock: DriverClock? = nil, reducesMotion: Bool = false) -> GTKRuntime {
         let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
         _ = renderer.runtime.core.render(baseline: 0)
         return renderer
     }
 
     /// A host in place of the one before it, which leaves; its window closes.
-    private static func replacing(clock: TestClock?, reducesMotion: Bool) -> GTKRuntime {
+    private static func replacing(clock: DriverClock?, reducesMotion: Bool) -> GTKRuntime {
         GTKPictures.folder = GTKTestHost.pictures
         GTKKeptValues.folder = GTKTestHost.keptFolder
         shared?.finish()

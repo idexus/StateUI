@@ -95,7 +95,7 @@ final class AndroidScrollViewTests: XCTestCase {
     /// hear where it went, and once it has stood still long enough it rests, once.
     func testTheUsersScrollingReachesItsStateOnTheFrameAndRestsOnce() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let offset = State(wrappedValue: Point(x: 0, y: 0))
             let rests = Received<Int>()
             let host = AndroidRuntime.running(clock: clock) {
@@ -132,7 +132,7 @@ final class AndroidScrollViewTests: XCTestCase {
     /// A root in no window stands nowhere in one, so its place in the window is walked on a device.
     func testAViewSaysWhereItStandsOnTheFrameAfterALayout() {
         onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
             let reports = Received<[Double]>()
             let host = AndroidRuntime.running(clock: clock) {

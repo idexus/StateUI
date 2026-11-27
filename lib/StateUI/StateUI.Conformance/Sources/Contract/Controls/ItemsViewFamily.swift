@@ -1,0 +1,259 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+
+/// `ItemsViewContract` on a host: only the items in view are built; a list lays them down, a row across and a grid in
+/// the columns its width holds; the user's choice - one or many - lands on the state, the program's is shown and heard
+/// by nobody; an item opened is heard; the end is heard once as the user nears it; and the list scrolls to an item.
+@_spi(Host) public enum ItemsViewFamily: ConformanceFamily {
+    public static let name = "ItemsView"
+
+    public static var cases: [ConformanceCase] {
+        [
+            MemberCases.standsAlone("ItemsView"),
+            ConformanceCase("onlyTheItemsInViewAreBuilt", proves: [
+                VerdictSubject(ItemsViewContract.items), VerdictSubject(ItemsViewContract.realizedChanged),
+            ]) { s in
+                s.start { VStack { numbers().width(300).height(400).id("list") } }
+
+                s.settle { (try? item(0, in: s)) != nil }
+                s.expect(try s.held(TextElementContract.text, on: item(0, in: s)), "Item 0")
+                s.expect((try? item(999, in: s)) == nil, true, "an item far out of view is not built")
+            },
+            ConformanceCase("aListLaysItsItemsDown", proves: [VerdictSubject(ItemsViewContract.itemsLayout)]) { s in
+                s.start { VStack { numbers().itemsLayout(.list(spacing: 6)).width(300).height(400).id("list") } }
+                s.settle { (try? item(1, in: s)) != nil }
+                let (first, second) = (try s.place(of: item(0, in: s)), try s.place(of: item(1, in: s)))
+
+                s.expect(second.x, first.x, within: 0.5, "one under another")
+                s.expect(second.y, first.y + first.height + 6, within: 0.5, "six apart")
+                s.expect(first.width, 300, within: 0.5, "each as wide as the list")
+            },
+            ConformanceCase("aRowLaysItsItemsAcross", proves: [VerdictSubject(ItemsViewContract.itemsLayout)]) { s in
+                s.start { VStack { numbers().itemsLayout(.row(spacing: 8)).width(300).height(60).id("list") } }
+                // The toolkit's scroller may take its bar's room for a moment as it is made: the row is read once
+                // its items stand as tall as it.
+                s.settle {
+                    (try? item(1, in: s)) != nil && ((try? s.place(of: item(0, in: s)))?.height ?? 0) > 59.5
+                }
+                let (first, second) = (try s.place(of: item(0, in: s)), try s.place(of: item(1, in: s)))
+
+                s.expect(second.y, first.y, within: 0.5, "one beside another")
+                s.expect(second.x, first.x + first.width + 8, within: 0.5, "eight apart")
+                s.expect(first.height, 60, within: 0.5, "each as tall as the row")
+            },
+            ConformanceCase("aGridLaysItsItemsInTheColumnsItsWidthHolds", proves: [
+                VerdictSubject(ItemsViewContract.itemsLayout),
+            ]) { s in
+                s.start {
+                    VStack {
+                        numbers().itemsLayout(.grid(minimumItemWidth: 90, spacing: 10)).width(300).height(400).id("list")
+                    }
+                }
+                s.settle { (try? item(3, in: s)) != nil }
+                let places = try (0...3).map { try s.place(of: item($0, in: s)) }
+                // A third of the width is no whole number of pixels: the toolkit stands each column on whole ones.
+                let width = (300.0 - 2 * 10) / 3
+
+                s.expect(places[1].y, places[0].y, within: 0.5, "three columns")
+                s.expect(places[2].y, places[0].y, within: 0.5, "three columns")
+                s.expect(places[1].x, places[0].x + width + 10, within: 1, "sharing the width, ten apart")
+                s.expect(places[3].x, places[0].x, within: 0.5, "the fourth under the first")
+                s.expect(places[0].width, width, within: 1)
+            },
+            ConformanceCase("aGridWhoseWidthChangesLaysItsItemsInTheColumnsItNowHolds", proves: [
+                VerdictSubject(ItemsViewContract.itemsLayout),
+            ]) { s in
+                let wide = State(wrappedValue: false)
+                s.start {
+                    VStack {
+                        numbers().itemsLayout(.grid(minimumItemWidth: 90, spacing: 10))
+                            .width(wide.wrappedValue ? 300 : 200).height(400).id("list")
+                    }
+                }
+                s.settle { (try? item(3, in: s)) != nil }
+                // A toolkit counting whole pixels shares what is left among its columns: a pixel each way.
+                let (width, pixel) = ((300.0 - 2 * 10) / 3, 1.0)
+                wide.wrappedValue = true
+                s.settle {
+                    guard let places = try? (0...3).map({ try s.place(of: item($0, in: s)) }) else { return false }
+                    return places[2].y == places[0].y && places.allSatisfy { abs($0.width - width) <= pixel }
+                        && abs(places[2].x - places[0].x - 2 * (width + 10)) <= pixel
+                }
+                let places = try (0...3).map { try s.place(of: item($0, in: s)) }
+
+                s.expect(places[2].y, places[0].y, within: 0.5, "three columns now")
+                s.expect(places[1].x, places[0].x + width + 10, within: pixel, "sharing the new width, ten apart")
+                s.expect(places[2].x, places[0].x + 2 * (width + 10), within: pixel)
+                s.expect(places[3].x, places[0].x, within: 0.5, "the fourth under the first")
+                for place in places { s.expect(place.width, width, within: pixel, "a column's width") }
+            },
+            ConformanceCase("aChoiceTheUserMakesLandsOnTheState", proves: [
+                VerdictSubject(ItemsViewContract.selectionMode), VerdictSubject(ItemsViewContract.selectedItems),
+                VerdictSubject(ItemsViewContract.selectedItemsChanged),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let chosen = State<Int?>(wrappedValue: nil)
+                let heard = Received<[String]>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        Button("Five").onClicked { chosen.wrappedValue = 5 }.id("five")
+                        numbers().selection(chosen.projectedValue)
+                            .onEvent(ItemsViewContract.selectedItemsChanged) { heard.values.append($0) }
+                            .width(300).height(400).id("list")
+                    }
+                }
+                let list = try s.element("list")
+                s.settle { (try? item(3, in: s)) != nil }
+                s.expect(try s.held(ItemsViewContract.selectionMode, on: list), .single)
+
+                try s.perform(.choose(3), on: list)
+                s.settle { chosen.wrappedValue == 3 }
+                s.expect(chosen.wrappedValue, 3, "the user's choice")
+                s.expect(try s.held(ItemsViewContract.selectedItems, on: list), [try identity(3, in: s)])
+
+                try s.perform(.activate, on: s.element("five"))
+                try s.settle { try s.held(ItemsViewContract.selectedItems, on: list) == [try identity(5, in: s)] }
+                s.expect(try s.held(ItemsViewContract.selectedItems, on: list), [try identity(5, in: s)], "the program's choice shown")
+                s.expect(heard.values, [[try identity(3, in: s)]], "and heard by nobody")
+            },
+            ConformanceCase("manyChoicesLandOnTheState", proves: [
+                VerdictSubject(ItemsViewContract.selectionMode), VerdictSubject(ItemsViewContract.selectedItems),
+                VerdictSubject(ItemsViewContract.selectedItemsChanged),
+            ]) { s in
+                let chosen = State<Set<Int>>(wrappedValue: [])
+                s.start { VStack { numbers().selection(chosen.projectedValue).width(300).height(400).id("list") } }
+                let list = try s.element("list")
+                s.settle { (try? item(3, in: s)) != nil }
+                s.expect(try s.held(ItemsViewContract.selectionMode, on: list), .multiple)
+
+                try s.perform(.choose(1), on: list)
+                s.settle { chosen.wrappedValue == [1] }
+                try s.perform(.choose(3), on: list)
+                s.settle { chosen.wrappedValue == [1, 3] }
+                s.expect(chosen.wrappedValue, [1, 3])
+                s.expect(try s.held(ItemsViewContract.selectedItems, on: list), [try identity(1, in: s), try identity(3, in: s)], "in the order they show")
+            },
+            ConformanceCase("anItemOpenedIsHeard", proves: [VerdictSubject(ItemsViewContract.itemActivated)]) { s in
+                let opened = Received<Int>()
+                s.start {
+                    VStack {
+                        numbers().onItemActivated { opened.values.append($0) }.width(300).height(400).id("list")
+                    }
+                }
+                s.settle { (try? item(2, in: s)) != nil }
+
+                try s.perform(.activate, on: item(2, in: s))
+                s.settle { !opened.values.isEmpty }
+                s.expect(opened.values, [2])
+            },
+            ConformanceCase("theEndIsHeardOnceAsTheUserNearsIt", proves: [
+                VerdictSubject(ItemsViewContract.endReached), VerdictSubject(ItemsViewContract.endReachedWithin),
+            ]) { s in
+                let count = State(wrappedValue: 30)
+                s.start {
+                    VStack {
+                        ItemsView(0..<count.wrappedValue) { Text("Item \($0)").padding(12) }
+                            .onEndReached(within: 5) { count.wrappedValue += 30 }
+                            .width(300).height(300).id("list")
+                    }
+                }
+                let list = try s.element("list")
+                s.settle { (try? item(0, in: s)) != nil }
+                s.expect(count.wrappedValue, 30, "nothing asked for at the start")
+
+                try s.perform(.scroll(to: Point(x: 0, y: 100_000)), on: list)
+                s.settle { count.wrappedValue == 60 }
+                s.turn()
+                s.expect(count.wrappedValue, 60, "thirty more, asked for once")
+            },
+            ConformanceCase("theEndIsHeardAgainWhenTheListLosesItemsWithItsEndInView", proves: [
+                VerdictSubject(ItemsViewContract.endReached),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let count = State(wrappedValue: 30)
+                let heard = Received<Int>()
+                s.start {
+                    VStack {
+                        Button("Start over").onClicked { count.wrappedValue = 30 }.id("again")
+                        ItemsView(0..<count.wrappedValue) { Text("Item \($0)").padding(12) }
+                            .onEndReached(within: 5) {
+                                heard.values.append(count.wrappedValue)
+                                count.wrappedValue += 30
+                            }
+                            .width(300).height(300).id("list")
+                    }
+                }
+                s.settle { (try? item(0, in: s)) != nil }
+                for more in [60, 90, 120, 150] {
+                    try s.perform(.scroll(to: Point(x: 0, y: 100_000)), on: try s.element("list"))
+                    s.settle { count.wrappedValue == more }
+                }
+
+                // Thirty again, the view far past their end brought back to it; what the thirty more bring into view
+                // is the toolkit's, which may keep the view where it stood.
+                try s.perform(.activate, on: s.element("again"))
+                s.settle { heard.values.count >= 5 }
+                s.expect(Array(heard.values.prefix(5)), [30, 60, 90, 120, 30], "the end in view once more, heard once more")
+            },
+            ConformanceCase("theListScrollsToAnItem", proves: [
+                VerdictSubject(ItemsViewContract.scrollTo),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let aim = Aim(ItemsView<Int>.self)
+                s.start(reducesMotion: true) {
+                    VStack {
+                        Button("To 80").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 80, anchor: .start) }.id("go")
+                        numbers().aim(aim).width(300).height(300).id("list")
+                    }
+                }
+                s.settle { (try? item(0, in: s)) != nil }
+
+                let list = try s.place(of: s.element("list"))
+                try s.perform(.activate, on: s.element("go"))
+                // A toolkit may build the item a moment before it has brought it there.
+                s.settle { (try? s.place(of: item(80, in: s))).map { abs($0.y - list.y) < 1 } ?? false }
+                let item = try s.place(of: item(80, in: s))
+                s.expect(item.y, list.y, within: 1, "at the list's start")
+            },
+            ConformanceCase("aScrollAskedAsTheListIsMadeStandsItsItemOnceLaidOut", proves: [
+                VerdictSubject(ItemsViewContract.scrollTo),
+            ]) { s in
+                // Before the toolkit ever laid the list out, with motion: a conversation opening at its last message.
+                let aim = Aim(ItemsView<Int>.self)
+                s.start {
+                    VStack {
+                        numbers().aim(aim).width(300).height(300).id("list")
+                    }
+                    .onCreated { try await aim.scroll(to: 999, anchor: .end) }
+                }
+                let list = try s.place(of: s.element("list"))
+                let foot = { (try? s.place(of: item(999, in: s))).map { $0.y + $0.height } }
+                s.settle { foot().map { abs($0 - (list.y + list.height)) < 1 } ?? false }
+                s.expect(foot().map { abs($0 - (list.y + list.height)) < 1 }, true,
+                         "the last item at the list's end: \(String(describing: foot())), \(list)")
+            },
+        ]
+    }
+
+    @MainActor
+    private static func identity(_ position: Int, in session: CaseHarness) throws -> String {
+        let list = try session.element("list")
+        guard let entries = list.value(ItemsViewContract.items.token).flatMap(ItemsEntries.init(memberValue:)) else {
+            throw StateUIError.noItem("\(position)")
+        }
+        let items = entries.sections.flatMap(\.items)
+        guard items.indices.contains(position) else { throw StateUIError.noItem("\(position)") }
+        return items[position]
+    }
+
+    @MainActor
+    private static func item(_ position: Int, in session: CaseHarness) throws -> MountedElement {
+        try session.item(identity(position, in: session), of: session.element("list"))
+    }
+
+    /// A thousand numbered items, each words with room around them.
+    @MainActor
+    static func numbers() -> ItemsView<Int> {
+        ItemsView(0..<1_000) { Text("Item \($0)").padding(12) }
+    }
+}

@@ -8,11 +8,11 @@ import UIKit
 @_spi(Host) import StateUIConformance
 
 /// What the UIKit driver reads of a run of a text's words: the part of its label's words the run stands over
-/// (`RunPlace`), and the attributes UIKit draws there - the label's own font and color where the run has none.
+/// (`TextRunPlace`), and the attributes UIKit draws there - the label's own font and color where the run has none.
 /// Design: docs/design/platforms/uikit/conformance.md#what-the-driver-reads
 extension UIKitDriver {
     func spanHolds(_ property: PropertyKey, on span: MountedElement) throws -> MemberValue? {
-        guard let place = RunPlace(of: span), let label = (place.text.native as? UIKitElement)?.view as? UILabel,
+        guard let place = TextRunPlace(of: span), let label = (place.text.native as? UIKitElement)?.view as? UILabel,
               let words = label.attributedText, place.range.upperBound <= words.length
         else { throw DriverCannot(reading: property, of: span) }
         let range = NSRange(location: place.range.lowerBound, length: place.range.count)

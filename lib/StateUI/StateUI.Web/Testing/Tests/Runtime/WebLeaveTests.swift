@@ -17,7 +17,7 @@ final class WebLeaveTests: XCTestCase {
 
     /// Every element shown and taken away twice leaves the host holding as many views as the first time.
     func testEveryElementsViewIsLetGoOfEachTimeItLeaves() throws {
-        XCTAssertEqual(try Leaving.outlived(on: WebDriver()), [])
+        XCTAssertEqual(try LeavingWalk.outlived(on: WebDriver()), [])
     }
 
     /// A view alive is counted by its kind - its class, its element's tag and its classes - which names a view that
@@ -100,7 +100,7 @@ final class WebLeaveTests: XCTestCase {
     /// Design: docs/design/platforms/web/layout.md#a-view-kept-as-it-leaves
     func testAViewKeptAsItLeavesStandsWhereItWasDrawn() throws {
         WebRuntime.shared?.finish()
-        let (shown, clock) = (State(wrappedValue: true), TestClock())
+        let (shown, clock) = (State(wrappedValue: true), DriverClock())
         let quick = MotionLaw.eased(.milliseconds(200), curve: .linear)
         let host = WebRuntime.running(clock: clock) {
             VStack {

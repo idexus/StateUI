@@ -49,7 +49,7 @@ final class WinUILayoutMotionTests: XCTestCase {
     /// pass, the words broke onto a second line and back, and WinUI's layout never settled.
     func testALabelInAStackThatTravelsKeepsItsWordsOnOneLine() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let open = State(wrappedValue: true)
             let host = WinUIRuntime.running(clock: clock) { SaidPage(open: open) }
             let said = try XCTUnwrap(host.view(id: .named("said")))
@@ -74,7 +74,7 @@ final class WinUILayoutMotionTests: XCTestCase {
 
     func testAChildAPatchMovesTravelsToItsNewPlace() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = WinUIRuntime.bare(clock: clock)
             host.apply(Self.stack(["a", "b"]))
             let moved = try XCTUnwrap(host.view(id: .named("b")))
@@ -98,7 +98,7 @@ final class WinUILayoutMotionTests: XCTestCase {
 
     func testAChildThatJoinsAStandingStackFadesIn() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = WinUIRuntime.bare(clock: clock)
             host.apply(Self.stack(["a"]))
             host.layOut()
@@ -123,7 +123,7 @@ final class WinUILayoutMotionTests: XCTestCase {
     /// more.
     func testARowLeavingByItsExitIsDrawnUntilItLands() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = WinUIRuntime.bare(clock: clock)
             let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
             let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
@@ -170,7 +170,7 @@ final class WinUILayoutMotionTests: XCTestCase {
 
     func testWithLessMotionEveryChildArrives() throws {
         try onUIThread {
-            let host = WinUIRuntime.bare(clock: TestClock(), reducesMotion: true)
+            let host = WinUIRuntime.bare(clock: DriverClock(), reducesMotion: true)
             host.apply(Self.stack(["a", "b"]))
             host.layOut()
 
@@ -185,7 +185,7 @@ final class WinUILayoutMotionTests: XCTestCase {
     /// The hidden row fades where it stands, keeping its room; once it has gone, the row below travels up.
     func testAStackClosesOverARowOnceItsFadeLands() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = WinUIRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let first = try XCTUnwrap(host.view(id: .named("first")))
@@ -220,7 +220,7 @@ final class WinUILayoutMotionTests: XCTestCase {
 
     func testARowShownAgainMidFadeComesBackFromWhereItStands() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = WinUIRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let first = try XCTUnwrap(host.view(id: .named("first")))
@@ -243,7 +243,7 @@ final class WinUILayoutMotionTests: XCTestCase {
     /// shows the new ones as it lands.
     func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let on = State(wrappedValue: true)
             let host = WinUIRuntime.running(clock: clock) { SwitchedPage(on: on) }
             host.layOut()
@@ -271,7 +271,7 @@ final class WinUILayoutMotionTests: XCTestCase {
     /// where it is bound, never breaking at the widths its place passes through, and show whole.
     func testATextsWordsStandAtTheWidthTheyNeed() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = WinUIRuntime.running(clock: clock) { LengtheningPage() }
             let label = try XCTUnwrap(host.views(WinUITextView.self).first)
 

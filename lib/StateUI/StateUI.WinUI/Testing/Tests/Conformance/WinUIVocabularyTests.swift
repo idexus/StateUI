@@ -14,7 +14,7 @@ final class WinUIVocabularyTests: XCTestCase {
     /// page stands and the log says nothing.
     func testEveryCaseOfEveryClosedVocabularyIsTaken() throws {
         try onUIThread {
-            XCTAssertEqual(try ClosedVocabularies.untaken(on: WinUIDriver()), [])
+            XCTAssertEqual(try ClosedVocabularyWalk.untaken(on: WinUIDriver()), [])
         }
     }
 }

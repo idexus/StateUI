@@ -72,7 +72,7 @@ final class AndroidSliderViewTests: XCTestCase {
     /// The state a button writes travels to the thumb on the display's frames, and none of them is heard as the user's.
     func testAStateWriteIsNotHeardAsTheUsers() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let level = State(wrappedValue: 0.25)
             let heard = Received<Double>()
             let host = AndroidRuntime.running(clock: clock) {

@@ -43,7 +43,7 @@ final class WinUILeaveTests: XCTestCase {
     /// Every element shown and taken away twice leaves the host holding as many views as the first time.
     func testEveryElementsViewIsLetGoOfEachTimeItLeaves() throws {
         try onUIThread {
-            XCTAssertEqual(try Leaving.outlived(on: WinUIDriver()), [])
+            XCTAssertEqual(try LeavingWalk.outlived(on: WinUIDriver()), [])
         }
     }
 

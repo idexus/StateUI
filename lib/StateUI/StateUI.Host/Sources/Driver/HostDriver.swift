@@ -34,13 +34,13 @@
     /// Shows `page` in a window of its own on a new host, its display frames at `clock`'s time where one is
     /// given; the tree it mounted.
     func start(
-        clock: TestClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree
 
     /// Runs `application` on a new host, its display frames at `clock`'s time where one is given; the tree it
     /// mounted.
     /// - Throws: `DriverCannot` where this driver runs one page alone.
-    func start(clock: TestClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree
+    func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree
 
     /// Forgets what the host's stores keep - the values, the scenes - as an application's first launch finds them.
     func forgetWhatIsKept()
@@ -61,7 +61,7 @@
 
     /// Does `act` to `element` as the user does, through its toolkit's own path.
     /// - Throws: `DriverCannot` where this driver has no such path for the element.
-    func perform(_ act: UserAct, on element: MountedElement) throws
+    func perform(_ act: DriverAction, on element: MountedElement) throws
 
     /// What the native control of `element` holds of `property`, as the contract writes it.
     /// - Throws: `DriverCannot` where this driver cannot read it - never a nil standing for "unknown".
@@ -202,7 +202,7 @@ extension HostDriver {
     }
 
     /// None: the driver runs one page alone.
-    public func start(clock: TestClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
+    public func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         throw DriverCannot("start an application")
     }
 

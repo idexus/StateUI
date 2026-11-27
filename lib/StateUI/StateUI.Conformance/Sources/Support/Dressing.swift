@@ -150,7 +150,7 @@ where First: HostRepresentable & Sendable, Second: HostRepresentable & Sendable,
 
 /// One event carrying nothing, and what hears it.
 @MainActor
-public struct HearDone<Owner: WornContract>: Worn {
+public struct HearBare<Owner: WornContract>: Worn {
     /// The event.
     public let event: ElementEvent<Owner, Void>
 

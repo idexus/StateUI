@@ -19,7 +19,7 @@ final class AndroidMotionTests: XCTestCase {
 
     func testAPropertyTransitionBeginsWhereItStandsAndLandsExactly() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = AndroidRuntime.bare(clock: clock)
             var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
@@ -90,7 +90,7 @@ final class AndroidMotionTests: XCTestCase {
 
     func testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let offset = State(wrappedValue: 0.0)
             let host = AndroidRuntime.running(clock: clock) {
                 VStack {

@@ -69,7 +69,7 @@ extension AndroidDriver {
     /// group, then the entries behind its overflow. Android's bar has no leading side.
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         let foot = ((page.native as? AndroidElement)?.view as? AndroidPageView)?.toolbar
-        if edge == .bottom, foot == nil { return BarWords.said(leading: [], trailing: [], overflow: []) }
+        if edge == .bottom, foot == nil { return BarTranscript.said(leading: [], trailing: [], overflow: []) }
         guard let bar = edge == .bottom ? foot : Self.bar(over: page) else {
             throw DriverCannot("read the bar of \(page.type.name)")
         }
@@ -77,7 +77,7 @@ extension AndroidDriver {
         for entry in Self.laidOut(bar) {
             guard let item = bar.items.first(where: { ($0.native as? AndroidElement)?.menuPlace == Int(entry.id) - 1 })
             else { continue }
-            let word = BarWords.word(item, enabled: entry.enabled)
+            let word = BarTranscript.word(item, enabled: entry.enabled)
             if !entry.onBar {
                 overflow.append(word)
             } else if entry.group == group, !groups.isEmpty {
@@ -87,7 +87,7 @@ extension AndroidDriver {
                 group = entry.group
             }
         }
-        return BarWords.said(leading: [], trailing: groups, overflow: overflow)
+        return BarTranscript.said(leading: [], trailing: groups, overflow: overflow)
     }
 
     /// What a menu's entry or a bar's action holds, as Android's item holds it.

@@ -12,7 +12,7 @@ import CStateUIGTK
 /// Design: docs/design/platforms/gtk/input.md#taps
 extension GTKDriver {
     /// Performs `act` through `view`'s controllers; false where the view hears no such input.
-    func input(_ act: UserAct, on view: GTKView) -> Bool {
+    func input(_ act: DriverAction, on view: GTKView) -> Bool {
         if let button = view as? GTKButtonView, case .pressDown = act { pressButton(button, act) }
         if let button = view as? GTKButtonView, case .lift = act { pressButton(button, act) }
         if let button = view as? GTKButtonView, case .cancelPress = act { pressButton(button, act) }
@@ -120,14 +120,14 @@ extension GTKDriver {
     }
 
     /// A press going down on a button or let go, as the button's own gesture takes it.
-    private func pressButton(_ button: GTKButtonView, _ act: UserAct) {
+    private func pressButton(_ button: GTKButtonView, _ act: DriverAction) {
         if case .pressDown = act { GTKTestHost.emit(button.press, "drag-begin", [0, 0]) }
         if case .lift = act { GTKTestHost.emit(button.press, "drag-end", [0, 0]) }
         if case .cancelPress = act { GTKTestHost.emit(button.press, "cancel") }
     }
 
     /// How many taps an act is: a tap's count, one for activating a view that hears taps.
-    private static func taps(in act: UserAct) -> Int {
+    private static func taps(in act: DriverAction) -> Int {
         if case .tap(let count) = act { return max(count, 1) }
         return 1
     }

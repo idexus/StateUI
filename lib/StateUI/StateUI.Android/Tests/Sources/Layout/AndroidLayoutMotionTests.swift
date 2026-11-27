@@ -62,7 +62,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
     /// stack holds it no more.
     func testARowLeavingByItsExitIsDrawnUntilItLands() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = AndroidRuntime.bare(clock: clock)
             let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
             func rows(_ order: [String]) -> HostPatch {
@@ -120,7 +120,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
                 stack.children = .arranged([label])
                 return stack
             }
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = AndroidRuntime.bare(clock: clock)
             host.apply(caption("Text"))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
@@ -155,7 +155,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
                 stack.children = .arranged([button])
                 return stack
             }
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = AndroidRuntime.bare(clock: clock)
             host.apply(row("On"))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
@@ -183,7 +183,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
     /// line on the way, as the Popover sample's did as its popover closed.
     func testALabelInAStackThatTravelsKeepsItsWordsOnOneLine() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let open = State(wrappedValue: true)
             let host = AndroidRuntime.running(clock: clock) { SaidPage(open: open) }
             host.layOut()
@@ -211,7 +211,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
     /// Two pixels a point: a row 40 points down stands at 80 pixels.
     func testAChildAPatchMovesTravelsToItsNewPlace() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = AndroidRuntime.bare(clock: clock)
             host.apply(Self.stack(["a", "b"]))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
@@ -236,7 +236,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
 
     func testAChildThatJoinsAStandingStackFadesIn() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = AndroidRuntime.bare(clock: clock)
             host.apply(Self.stack(["a"]))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
@@ -259,7 +259,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
 
     func testWithLessMotionEveryChildArrives() throws {
         try onMainActor {
-            let host = AndroidRuntime.bare(clock: TestClock(), reducesMotion: true)
+            let host = AndroidRuntime.bare(clock: DriverClock(), reducesMotion: true)
             host.apply(Self.stack(["a", "b"]))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
             layout.layOut(width: 600, height: 400)
@@ -275,7 +275,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
     /// The hidden row fades where it stands, keeping its room; once it has gone, the row below travels up.
     func testAStackClosesOverARowOnceItsFadeLands() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = AndroidRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
@@ -312,7 +312,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
 
     func testARowShownAgainMidFadeComesBackFromWhereItStands() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = AndroidRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))

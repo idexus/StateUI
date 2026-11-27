@@ -25,7 +25,7 @@ final class WebFrameReportTests: XCTestCase {
                 tab == 0 ? Text("Tab 0").onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) } : Text("Tab 1")
             }
         }
-        host.settle { Aspects.laidOut(frames) }
+        host.settle { MemberCases.laidOut(frames) }
         let tabs = try XCTUnwrap(host.views(WebTabView.self).first)
 
         for place in [1, 0] {
@@ -33,8 +33,8 @@ final class WebFrameReportTests: XCTestCase {
             for _ in 0..<12 { host.step() }
         }
 
-        XCTAssertTrue(Aspects.laidOut(frames), "laid out at a size again")
-        XCTAssertFalse(frames.values.contains { FrameReport.size($0).allSatisfy { $0 == 0 } },
+        XCTAssertTrue(MemberCases.laidOut(frames), "laid out at a size again")
+        XCTAssertFalse(frames.values.contains { ViewFrameReport.size($0).allSatisfy { $0 == 0 } },
                        "a covered tab's view said it stood at no size: \(frames.values)")
     }
 
@@ -51,7 +51,7 @@ final class WebFrameReportTests: XCTestCase {
         }
         host.settle { !frames.values.isEmpty }
 
-        XCTAssertEqual(frames.values.last.map(FrameReport.size), [60, 40], "\(frames.values)")
+        XCTAssertEqual(frames.values.last.map(ViewFrameReport.size), [60, 40], "\(frames.values)")
     }
 
     /// A shape whose frame the tree reads, its room growing, is drawn again at its new size and says its new frame:
@@ -72,15 +72,15 @@ final class WebFrameReportTests: XCTestCase {
             }
             .horizontalAlignment(.start)
         }
-        host.settle { frames.values.last.map(FrameReport.size)?.first == 80 }
+        host.settle { frames.values.last.map(ViewFrameReport.size)?.first == 80 }
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)
         try XCTUnwrap(host.views(WebButtonView.self).first).onClicked()
-        host.settle { frames.values.last.map(FrameReport.size)?.first == 160 }
+        host.settle { frames.values.last.map(ViewFrameReport.size)?.first == 160 }
 
         let width = "e.querySelector('path').getBBox().width"
         host.settle { (try? WebBrowser.number(width, on: shape.node)).map { abs($0 - 160) < 0.5 } ?? false }
 
-        XCTAssertEqual(frames.values.last.map(FrameReport.size)?.first, 160, "the frame said the old width")
+        XCTAssertEqual(frames.values.last.map(ViewFrameReport.size)?.first, 160, "the frame said the old width")
         let drawn = try XCTUnwrap(WebBrowser.number(width, on: shape.node))
         let box = try WebBrowser.evaluate(
             "[e.clientWidth, e.getBoundingClientRect().width, e.querySelector('svg').getBoundingClientRect().width].join(' ')",
@@ -107,12 +107,12 @@ final class WebFrameReportTests: XCTestCase {
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
         }
-        host.settle { frames.values.last.map(FrameReport.place)?.prefix(2) == [10, 6] }
+        host.settle { frames.values.last.map(ViewFrameReport.place)?.prefix(2) == [10, 6] }
 
         try XCTUnwrap(host.views(WebButtonView.self).first).onClicked()
-        host.settle { frames.values.last.map(FrameReport.place)?.prefix(2) == [20, 12] }
+        host.settle { frames.values.last.map(ViewFrameReport.place)?.prefix(2) == [20, 12] }
 
-        XCTAssertEqual(frames.values.last.map(FrameReport.place).map { Array($0.prefix(2)) }, [20, 12], "\(frames.values)")
+        XCTAssertEqual(frames.values.last.map(ViewFrameReport.place).map { Array($0.prefix(2)) }, [20, 12], "\(frames.values)")
     }
 
     /// A PICTURE THAT ARRIVES IS PLACED AGAIN BY THE LAYOUT MEASURING IT, with no patch behind it: its file read by

@@ -92,7 +92,7 @@ final class GTKScrollViewTests: XCTestCase {
     /// where it went, and once it has stood still long enough it rests, once.
     func testTheUsersScrollingReachesItsStateOnTheFrameAndRestsOnce() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let offset = State(wrappedValue: Point(x: 0, y: 0))
             let rests = Received<Int>()
             let host = GTKRuntime.running(clock: clock) {

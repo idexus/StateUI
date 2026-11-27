@@ -617,7 +617,7 @@ extension WinUIDriver {
     }
 
     /// The bar `page`'s window shows: its groups at each edge and what stands behind "more", each action by its
-    /// item's id, else its words (`BarWords`).
+    /// item's id, else its words (`BarTranscript`).
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         var root = page
         while let parent = root.parent { root = parent }
@@ -633,14 +633,14 @@ extension WinUIDriver {
             guard drawn.indices.contains(said.place), let mount = drawn[said.place].mount,
                   let item = Self.element(mounted: mount, in: root)
             else { return nil }
-            return BarWords.word(item, enabled: said.enabled)
+            return BarTranscript.word(item, enabled: said.enabled)
         }
         let groups = { (edge: SaidAction.Edge) -> [[String]] in
             let atEdge = read.filter { $0.edge == edge }
             let places = Set(atEdge.map(\.group)).sorted()
             return places.map { group in atEdge.filter { $0.group == group }.compactMap(word) }.filter { !$0.isEmpty }
         }
-        return BarWords.said(
+        return BarTranscript.said(
             leading: groups(.leading), trailing: groups(.trailing),
             overflow: read.filter { $0.edge == SaidAction.Edge.overflow }.compactMap(word))
     }
@@ -648,21 +648,21 @@ extension WinUIDriver {
     /// The bar at `page`'s foot under `root`, read as the title bar's is; nothing while it shows none.
     private func footBar(of page: MountedElement, in root: MountedElement) throws -> String {
         guard let foot = ((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar else {
-            return BarWords.said(leading: [], trailing: [], overflow: [])
+            return BarTranscript.said(leading: [], trailing: [], overflow: [])
         }
         let read = Self.saidActions(try self.read(foot, "footBar"))
         let word = { (said: SaidAction) -> String? in
             guard foot.drawn.indices.contains(said.place), let mount = foot.drawn[said.place].mount,
                   let item = Self.element(mounted: mount, in: root)
             else { return nil }
-            return BarWords.word(item, enabled: said.enabled)
+            return BarTranscript.word(item, enabled: said.enabled)
         }
         let groups = { (edge: SaidAction.Edge) -> [[String]] in
             let atEdge = read.filter { $0.edge == edge }
             let places = Set(atEdge.map(\.group)).sorted()
             return places.map { group in atEdge.filter { $0.group == group }.compactMap(word) }.filter { !$0.isEmpty }
         }
-        return BarWords.said(
+        return BarTranscript.said(
             leading: groups(.leading), trailing: groups(.trailing),
             overflow: read.filter { $0.edge == SaidAction.Edge.overflow }.compactMap(word))
     }

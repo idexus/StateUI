@@ -38,7 +38,7 @@ final class WinUIByHostTests: XCTestCase {
         let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("Sources/StateUIWinUIDriver/Driver/WinUIDriver.swift")
         let text = try String(contentsOf: source, encoding: .utf8)
-        let start = try XCTUnwrap(text.range(of: "    func perform(_ act: UserAct, on element: MountedElement) throws {"))
+        let start = try XCTUnwrap(text.range(of: "    func perform(_ act: DriverAction, on element: MountedElement) throws {"))
         let body = text[start.upperBound...]
         let perform = body[..<(body.range(of: "\n    }\n")?.lowerBound ?? body.endIndex)]
         let tells = ["WinUICallbacks.table", ".chose(", "state(of: element", ".heard"]

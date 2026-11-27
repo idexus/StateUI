@@ -16,7 +16,7 @@ enum BarItemElementCases {
     @MainActor static var written: [ConformanceCase] {
         items.flatMap { element in
             [
-                Aspects.holds(BackgroundElementContract.background, on: element, .color(.steelBlue), then: .color(.firebrick)),
+                MemberCases.holds(BackgroundElementContract.background, on: element, .color(.steelBlue), then: .color(.firebrick)),
                 styled(element),
             ]
         }
@@ -26,8 +26,8 @@ enum BarItemElementCases {
     @MainActor
     static func styled(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).takesTheValuesOfTheStyleItNames", proves: [
-            Covered(StyledElementContract.style, on: element),
-        ], needs: [Covered(BackgroundElementContract.background, on: element)]) { s in
+            VerdictSubject(StyledElementContract.style, on: element),
+        ], needs: [VerdictSubject(BackgroundElementContract.background, on: element)]) { s in
             s.start {
                 Specimens.page(element, [Write(StyledElementContract.style, Name(Styled.key(element)))], beside: [WearsStyledSheet()])
             }
@@ -42,9 +42,9 @@ enum BarItemElementCases {
     @MainActor
     static func pointed(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).followsThePointerOverIt", proves: [
-            Covered(HoverElementContract.pointerEntered, on: element),
-            Covered(HoverElementContract.pointerExited, on: element),
-        ], needs: [Covered(BackgroundElementContract.background, on: element)]) { s in
+            VerdictSubject(HoverElementContract.pointerEntered, on: element),
+            VerdictSubject(HoverElementContract.pointerExited, on: element),
+        ], needs: [VerdictSubject(BackgroundElementContract.background, on: element)]) { s in
             s.start { BarItemStates.page(element, .hovered) }
             let item = try s.element("specimen")
             let background = { try s.held(BackgroundElementContract.background, on: item) }

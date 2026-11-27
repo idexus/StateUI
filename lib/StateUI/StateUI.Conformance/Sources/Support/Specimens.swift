@@ -88,7 +88,7 @@
 
     /// A page holding `element`'s specimen wearing `worn` where an application puts one, `beside` it on the page. A
     /// session finds it by the id "specimen", or - a span, an arrangement - as the one element of its kind
-    /// (`Session.specimen(_:)`).
+    /// (`CaseHarness.specimen(_:)`).
     public static func page(_ element: String, _ worn: [any Worn] = [], beside: [any View] = []) -> AnyView {
         // Chosen by name, so held as `any View` and handed on as its node.
         AnyView(chosen(element, worn, beside: beside))

@@ -89,7 +89,7 @@ final class UIKitHandTests: XCTestCase {
     /// stays down.
     @MainActor
     func testAFirstMoveLeftToThePageIsNoLongPress() throws {
-        let (clock, told, turn) = (TestClock(), Told(), State(wrappedValue: 0.0))
+        let (clock, told, turn) = (DriverClock(), Told(), State(wrappedValue: 0.0))
         let host = UIKitRuntime.running(clock: clock) {
             MotionLayout([0, 1, 2], parameters: turn.projectedValue) { _ in
                 Rectangle()
@@ -125,7 +125,7 @@ final class UIKitHandTests: XCTestCase {
     /// the touch, and the held view, its own pan failed, hears neither its moves nor its lift.
     @MainActor
     func testAViewHeldByItsLongPressKeepsTheFirstMoveFromItsLayout() throws {
-        let (clock, told, turn) = (TestClock(), Told(), State(wrappedValue: 0.0))
+        let (clock, told, turn) = (DriverClock(), Told(), State(wrappedValue: 0.0))
         let host = UIKitRuntime.running(clock: clock) {
             MotionLayout([0, 1, 2], parameters: turn.projectedValue) { _ in
                 Rectangle()

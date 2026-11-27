@@ -19,7 +19,7 @@ private final class SayingOnceEachStart: HostDriver {
     var cannot: [String: String] { driver.cannot }
 
     func start(
-        clock: TestClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree {
         (lines, started) = ([], true)
         return driver.start(clock: clock, reducesMotion: reducesMotion, page)
@@ -31,7 +31,7 @@ private final class SayingOnceEachStart: HostDriver {
     }
 
     func logged() throws -> [String] { lines }
-    func perform(_ act: UserAct, on element: MountedElement) throws { try driver.perform(act, on: element) }
+    func perform(_ act: DriverAction, on element: MountedElement) throws { try driver.perform(act, on: element) }
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { try driver.held(property, on: element) }
     func place(of element: MountedElement) throws -> Rect { try driver.place(of: element) }
     func close() { driver.close() }
@@ -48,7 +48,7 @@ final class AppKitVocabularyTests: XCTestCase {
     func testEveryCaseOfEveryClosedVocabularyIsTaken() throws {
         let driver = AppKitDriver()
         defer { driver.renderer?.finish() }
-        XCTAssertEqual(try ClosedVocabularies.untaken(on: driver), [])
+        XCTAssertEqual(try ClosedVocabularyWalk.untaken(on: driver), [])
     }
 
     /// What each element's host says is heard, the log counted from its own start: a line said after every start
@@ -57,8 +57,8 @@ final class AppKitVocabularyTests: XCTestCase {
     func testEachStartsLogIsHeardFromItsStart() throws {
         let driver = SayingOnceEachStart()
         defer { driver.driver.renderer?.finish() }
-        let elements = Array(ClosedVocabularies.walked.prefix(2))
-        let untaken = try ClosedVocabularies.untaken(on: driver, elements)
+        let elements = Array(ClosedVocabularyWalk.walked.prefix(2))
+        let untaken = try ClosedVocabularyWalk.untaken(on: driver, elements)
 
         XCTAssertEqual(untaken.filter { $0.hasSuffix(": said") }.map { $0.prefix { $0 != ":" } },
                        elements.map { Substring($0) })

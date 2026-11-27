@@ -54,7 +54,7 @@ final class TestWindowTests: XCTestCase {
 
     /// The walk every host's suite takes a window through holds with no toolkit too.
     func testTheWalkHoldsWithNoToolkit() {
-        XCTAssertEqual(TestWindowWalk.failures(on: CoreDriver()), [])
+        XCTAssertEqual(TestWindowWalk.failures(on: ToolkitlessDriver()), [])
     }
 
     /// A view no view is, or one two views are, is a failure naming it - not a guess.

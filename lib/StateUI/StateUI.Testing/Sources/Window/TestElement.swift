@@ -27,7 +27,7 @@ public struct TestElement {
     ///
     /// - Throws: `TestFailure` too in a window a `TestClock` winds: it waits by running frames, and there the test
     ///   moves the time - `send(_:)` the act, then advance the clock.
-    public func perform(_ act: UserAct) async throws {
+    public func perform(_ act: UserAction) async throws {
         guard window.clock == nil else {
             throw TestFailure(description: "\(self) cannot perform \(act) and wait for its work: the window's clock "
                 + "is wound by hand. Use send(_:), then flush() or advance the clock.")
@@ -44,19 +44,19 @@ public struct TestElement {
     ///     try await clock.advance(by: .milliseconds(100))
     ///
     /// - Throws: `TestFailure` where the act cannot be made.
-    public func send(_ act: UserAct) throws {
+    public func send(_ act: UserAction) throws {
         try does(act)
     }
 
     /// The same, the driver's steps alone running the work it began - on a host's own loop.
-    @_spi(Host) public func performNow(_ act: UserAct) throws {
+    @_spi(Host) public func performNow(_ act: UserAction) throws {
         let begun = HostBoundary.runsBegun
         try does(act)
         try window.settleNow(since: begun)
     }
 
     /// Does `act` to the view standing now, through the window's driver.
-    private func does(_ act: UserAct) throws {
+    private func does(_ act: UserAction) throws {
         let element = try mounted()
         do {
             try window.driver.perform(act.driven(on: element, pressedAt: window.pressedAt), on: element)

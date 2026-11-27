@@ -93,7 +93,7 @@ final class WinUIDriver: HostDriver {
     var register: HostRegister { WinUIRealization.register.and(backendRecords) }
 
     func start(
-        clock: TestClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree {
         written.listen()
         Self.emptyStore()
@@ -132,7 +132,7 @@ final class WinUIDriver: HostDriver {
         renderer?.frame()
     }
 
-    func perform(_ act: UserAct, on element: MountedElement) throws {
+    func perform(_ act: DriverAction, on element: MountedElement) throws {
         if try backendPerforms(act, on: element) { return }
         let view = (element.native as? WinUIElement)?.view
         switch (act, view) {
@@ -553,7 +553,7 @@ final class WinUIDriver: HostDriver {
     /// `element` dragged onto the view of id `target` - across the one of id `across` first - as the relay tells a
     /// drag: it starts, comes over the view crossed and goes, comes over the target and is let go there, and ends.
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
-        let act = UserAct.dragAndDrop(onto: target, across: across)
+        let act = DriverAction.dragAndDrop(onto: target, across: across)
         func taking(_ id: String) throws -> WinUIView {
             let found = (renderer?.runtime.tree.root?.first(id: .named(id))?.native as? WinUIElement)?.view
             guard let found, found.offered.takesWords else { throw DriverCannot(act, on: element) }

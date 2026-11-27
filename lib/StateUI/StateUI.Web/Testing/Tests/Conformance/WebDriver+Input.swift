@@ -26,7 +26,7 @@ extension WebDriver {
             """)
     }
 
-    func perform(_ act: UserAct, on element: MountedElement) throws {
+    func perform(_ act: DriverAction, on element: MountedElement) throws {
         if [.toolbarButton, .toolbarToggle].contains(element.type), act == .activate { return try chooseAction(element) }
         if [.menuItem, .menuToggle].contains(element.type), act == .activate { return try choose(element) }
         if let page = Self.pageState(after: act) { return try running().pageChanged(page) }
@@ -141,7 +141,7 @@ extension WebDriver {
     /// events, one `DataTransfer` carried through them, in a turn of the page's own: the drag starts, comes over the
     /// view crossed and goes, comes over the target and is let go there, and ends.
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
-        let act = UserAct.dragAndDrop(onto: target, across: across)
+        let act = DriverAction.dragAndDrop(onto: target, across: across)
         func mark(_ id: String?, as role: String) throws {
             let found = id.map { renderer?.runtime.tree.root?.first(id: .named($0)) } ?? element
             guard let node = (found?.native as? WebElement)?.view?.node else { throw DriverCannot(act, on: element) }
@@ -188,7 +188,7 @@ extension WebDriver {
 
     /// What the page stands as after each act on its window, as the browser would tell it: whether its tab shows,
     /// whether it holds the keyboard.
-    static func pageState(after act: UserAct) -> (shown: Bool, focused: Bool)? {
+    static func pageState(after act: DriverAction) -> (shown: Bool, focused: Bool)? {
         switch act {
         case .switchAway: (true, false)
         case .switchBack, .restore: (true, true)

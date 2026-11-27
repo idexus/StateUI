@@ -35,7 +35,7 @@ final class WinUIMotionTests: XCTestCase {
     /// Gallery's Motion sample: what travels is the host layer's list.
     func testAColorAndAWidthTravelHalfwayAndLand() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let wide = State(wrappedValue: false)
             let host = WinUIRuntime.running(clock: clock) {
                 VStack {
@@ -69,7 +69,7 @@ final class WinUIMotionTests: XCTestCase {
 
     func testAPropertyTransitionBeginsWhereItStandsAndLandsExactly() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = WinUIRuntime.bare(clock: clock)
             var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
@@ -96,7 +96,7 @@ final class WinUIMotionTests: XCTestCase {
 
     func testLessMotionPutsThePropertyAtItsValueAtOnce() throws {
         try onUIThread {
-            let host = WinUIRuntime.bare(clock: TestClock(), reducesMotion: true)
+            let host = WinUIRuntime.bare(clock: DriverClock(), reducesMotion: true)
             var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
@@ -145,7 +145,7 @@ final class WinUIMotionTests: XCTestCase {
     /// test clock's time with no frame of its own.
     func testAStepRunsTheFrameAHeldClockWaitsFor() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let level = State(wrappedValue: 0.0)
             let arrived = State(wrappedValue: false)
             let host = WinUIRuntime.running(clock: clock) {
@@ -170,7 +170,7 @@ final class WinUIMotionTests: XCTestCase {
     /// One state, one channel: both sliders stand at the same value on every frame, and the waiter hears the arrival.
     func testAChannelMovesEveryBoundControlOnTheSameFrames() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let level = State(wrappedValue: 0.0)
             let arrived = State(wrappedValue: false)
             let host = WinUIRuntime.running(clock: clock) {
@@ -231,7 +231,7 @@ final class WinUIMotionTests: XCTestCase {
 
     func testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let offset = State(wrappedValue: 0.0)
             let host = WinUIRuntime.running(clock: clock) {
                 VStack {

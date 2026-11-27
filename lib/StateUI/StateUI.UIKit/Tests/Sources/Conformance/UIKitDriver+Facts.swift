@@ -60,7 +60,7 @@ extension UIKitDriver {
         let overflow = item.trailingItemGroups.flatMap(\.barButtonItems)
             .filter { $0.primaryAction == nil && $0.customView == nil }
             .flatMap { Self.entries(of: $0, on: page) }
-        return BarWords.said(
+        return BarTranscript.said(
             leading: groups(item.leadingItemGroups), trailing: groups(item.trailingItemGroups), overflow: overflow)
     }
 
@@ -76,7 +76,7 @@ extension UIKitDriver {
                 if let label = item.customView { return native.barLabel === label }
                 return item.primaryAction.map { $0.identifier == native.actionIdentifier } ?? false
             }
-            return element.map { BarWords.word($0, enabled: item.isEnabled) }
+            return element.map { BarTranscript.word($0, enabled: item.isEnabled) }
         }
     }
 
@@ -96,7 +96,7 @@ extension UIKitDriver {
             guard let action = entry as? UIAction,
                   let element = elements.first(where: { ($0.native as? UIKitElement)?.actionIdentifier == action.identifier })
             else { return nil }
-            return BarWords.word(element, enabled: !action.attributes.contains(.disabled))
+            return BarTranscript.word(element, enabled: !action.attributes.contains(.disabled))
         }
     }
 
@@ -107,7 +107,7 @@ extension UIKitDriver {
             throw DriverCannot("read the bar at the foot of \(page.type.name)")
         }
         guard controller.navigationController?.isToolbarHidden == false else {
-            return BarWords.said(leading: [], trailing: [], overflow: [])
+            return BarTranscript.said(leading: [], trailing: [], overflow: [])
         }
         let word = Self.word(on: page)
         var sides: [[[String]]] = [[[]]]
@@ -124,7 +124,7 @@ extension UIKitDriver {
             }
         }
         let groups = { (side: Int) in sides.indices.contains(side) ? sides[side].filter { !$0.isEmpty } : [] }
-        return BarWords.said(leading: groups(0), trailing: groups(1), overflow: overflow)
+        return BarTranscript.said(leading: groups(0), trailing: groups(1), overflow: overflow)
     }
 
     /// Every toolbar item under `root`, the arrangements' slots included.

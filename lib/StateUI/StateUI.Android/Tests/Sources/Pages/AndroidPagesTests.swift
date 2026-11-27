@@ -215,7 +215,7 @@ final class AndroidPagesTests: XCTestCase {
     func testABarsColorTravelsOnTheDisplaysFrames() throws {
         try onMainActor {
             let first = State(wrappedValue: true)
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = AndroidRuntime.running(clock: clock) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Root")

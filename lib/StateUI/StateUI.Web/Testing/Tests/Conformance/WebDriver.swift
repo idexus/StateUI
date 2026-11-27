@@ -87,7 +87,7 @@ final class WebDriver: HostDriver {
     var liveViewKinds: [String: Int]? { Dictionary(WebDOMView.liveKinds.values.map { ($0, 1) }, uniquingKeysWith: +) }
 
     func start(
-        clock: TestClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree {
         written.listen()
         emptyFiles()
@@ -97,7 +97,7 @@ final class WebDriver: HostDriver {
         return renderer.runtime.tree
     }
 
-    func start(clock: TestClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
+    func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         written.listen()
         emptyFiles()
         park()
@@ -164,7 +164,7 @@ final class WebDriver: HostDriver {
 
     /// The view of `element`.
     /// - Throws: `DriverCannot` where it has none.
-    func view(of element: MountedElement, _ act: UserAct) throws -> WebDOMView {
+    func view(of element: MountedElement, _ act: DriverAction) throws -> WebDOMView {
         guard let view = (element.native as? WebElement)?.view else { throw DriverCannot(act, on: element) }
         return view
     }

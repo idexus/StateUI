@@ -49,7 +49,7 @@ final class WinUIZStackViewTests: XCTestCase {
     /// it says, the higher rank drawn over the lower.
     func testAPlacementRunStandsAndDrawsEachChildAsItSays() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let placed = State(wrappedValue: 0.0)
             let host = WinUIRuntime.running(clock: clock) {
                 VStack {
@@ -90,7 +90,7 @@ final class WinUIZStackViewTests: XCTestCase {
     /// the frame: the middle of the three shows the one in front.
     func testAZStackDrawsItsChildrenInTheirOrder() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let host = WinUIRuntime.running(clock: clock) { LayeredBoxes() }
             let layout = try XCTUnwrap(host.views(WinUIZStackView.self).first)
             let middle = [(20.0, 20.0)]

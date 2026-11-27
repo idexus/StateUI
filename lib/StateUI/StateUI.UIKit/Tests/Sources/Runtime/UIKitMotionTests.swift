@@ -16,7 +16,7 @@ final class UIKitMotionTests: XCTestCase {
     /// wide as it lands, so words that fit there on one line never break at the widths its place passes through.
     @MainActor
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
-        let clock = TestClock()
+        let clock = DriverClock()
         let long = State(wrappedValue: false)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
@@ -50,7 +50,7 @@ final class UIKitMotionTests: XCTestCase {
     /// shows the new ones as it lands - never on a second line on the way.
     @MainActor
     func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
-        let clock = TestClock()
+        let clock = DriverClock()
         let enabled = State(wrappedValue: true)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
@@ -85,7 +85,7 @@ final class UIKitMotionTests: XCTestCase {
     /// wider cell, midway between the width it stood at and the one it lands at.
     @MainActor
     func testAButtonTakingAWiderRoomGrowsTheWholeWay() throws {
-        let clock = TestClock()
+        let clock = DriverClock()
         let filling = State(wrappedValue: false)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
@@ -118,7 +118,7 @@ final class UIKitMotionTests: XCTestCase {
     /// Gallery's Motion sample.
     @MainActor
     func testAColorAndAWidthTravelHalfwayAndLand() throws {
-        let clock = TestClock()
+        let clock = DriverClock()
         let wide = State(wrappedValue: false)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
@@ -156,7 +156,7 @@ final class UIKitMotionTests: XCTestCase {
     /// fading as its effect says - while the row below it closes over its place; as the exit lands it is gone.
     @MainActor
     func testARowLeavingByItsExitIsDrawnUntilItLands() throws {
-        let clock = TestClock()
+        let clock = DriverClock()
         let shown = State(wrappedValue: true)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
@@ -206,7 +206,7 @@ final class UIKitMotionTests: XCTestCase {
     /// their time.
     @MainActor
     func testARowJoiningFadesInWhileTheOneBelowSlides() throws {
-        let clock = TestClock()
+        let clock = DriverClock()
         let joined = State(wrappedValue: false)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
@@ -248,7 +248,7 @@ final class UIKitMotionTests: XCTestCase {
     /// the stack's new size: the view below the stack comes up as far as the row was tall.
     @MainActor
     func testARowFadedOutClosesEveryLayoutAroundIt() throws {
-        let clock = TestClock()
+        let clock = DriverClock()
         let shown = State(wrappedValue: true)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
@@ -294,7 +294,7 @@ final class UIKitMotionTests: XCTestCase {
     /// line on the way, as the Popover sample's did as its popover closed.
     @MainActor
     func testALabelInAStackThatTravelsKeepsItsWordsOnOneLine() throws {
-        let clock = TestClock()
+        let clock = DriverClock()
         let open = State(wrappedValue: true)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {

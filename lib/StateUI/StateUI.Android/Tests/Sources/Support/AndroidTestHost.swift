@@ -221,7 +221,7 @@ extension AndroidRuntime {
     /// A host running the application whose only window shows what `page` builds, at two pixels a point,
     /// on `clock` where one is given.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> AndroidRuntime {
         Renderer.shared.setApplication(OneWindowApplication(page: page))
         let renderer = bare(clock: clock, reducesMotion: reducesMotion)
@@ -231,7 +231,7 @@ extension AndroidRuntime {
     }
 
     /// A host with no application yet, whose tree takes what a test applies, at two pixels a point.
-    static func bare(clock: TestClock? = nil, reducesMotion: Bool = false) -> AndroidRuntime {
+    static func bare(clock: DriverClock? = nil, reducesMotion: Bool = false) -> AndroidRuntime {
         // Whatever an earlier test left asked is dismissed, as an activity finishing dismisses it.
         endActs()
         let renderer = AndroidRuntime(

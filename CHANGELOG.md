@@ -212,6 +212,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   was `StateUIApplicationDelegate`; a Web element of the application's own is a `WebDOMElement`, where it was a
   `WebPageElement`; the web view's backends registered by a GTK and a WinUI head are `GTKWebViewBackend` and
   `WinUIWebViewBackend`, where they were `WebViewGTK` and `WebViewWinUI`. The names alone change.
+- **A test's act and a shown view's identity say what they are.** What a test does to a view is a `UserAction`, where
+  it was a `UserAct`, and the identity of a view a test reads as shown is a `TestViewID`, where it was a
+  `TestPresentationID`. The names alone change.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and
@@ -338,7 +341,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A press held is a long press.** `.onHeld(minimum:_:)` is `.onLongPressed(minimum:_:)`, with its `policy:` and
   `gate:` forms; a button's menu a held press opens is `.menu(.longPress)` (`ButtonMenuKind.held` is gone). An
   extension reads `ViewContract.longPressed` and `ViewContract.longPressDuration` for `held` and `holdDuration`,
-  and a test sends `UserAct.longPress`. "Hold" names only the hand's hold on a value or a view it moves.
+  and a test sends `UserAction.longPress`. "Hold" names only the hand's hold on a value or a view it moves.
 - **A part of a state is a binding.** `$draft.title` and `$rows[2]` are `Binding<String>` and `Binding<Row>`:
   `StatePart` is gone. A field of a record goes wherever a binding goes - `TextField($draft.title)`,
   `Slider($draft.progress)`, `.opacity($draft.progress)`, a child's `@Binding`, `convert`, `engine(following:)` -
@@ -605,7 +608,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   only as far as the test advances the clock, so a test stops half-way, reads, interrupts and goes on, with no
   waiting. `perform(_:)` in such a window fails and names `send(_:)`; an ordinary window works as before, and sends
   and flushes too.
-- **A press in phases.** `UserAct` gains `.pressDown(at:)`, `.drag(to:)`, `.lift` and `.cancelPress`: a pan at
+- **A press in phases.** `UserAction` gains `.pressDown(at:)`, `.drag(to:)`, `.lift` and `.cancelPress`: a pan at
   the speed the clock gives its moves, its end or its being taken away, and - let go where it went down - a tap or a
   click.
 - **What a view presents.** `element.presentation()` answers a `TestPresentation`: the view's opacity, translation,

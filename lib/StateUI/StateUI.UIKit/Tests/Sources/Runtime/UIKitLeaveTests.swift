@@ -31,8 +31,8 @@ final class UIKitLeaveTests: XCTestCase {
         let driver = UIKitDriver()
         defer { driver.close() }
         // UIKit itself keeps every UIStepper it ever drew (iOS 27): one made by UIKit alone outlives its window too.
-        let elements = Leaving.walked.filter { $0 != "Stepper" }
-        XCTAssertEqual(try Leaving.outlived(on: driver, elements), [])
+        let elements = LeavingWalk.walked.filter { $0 != "Stepper" }
+        XCTAssertEqual(try LeavingWalk.outlived(on: driver, elements), [])
     }
 
     /// A field focused as its host ends lets the keyboard go: kept, it stands over the next test's page, which lays

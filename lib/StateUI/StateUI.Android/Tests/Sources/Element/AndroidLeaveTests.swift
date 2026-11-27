@@ -52,7 +52,7 @@ final class AndroidLeaveTests: XCTestCase {
         try onMainActor {
             let driver = AndroidDriver()
             defer { driver.close() }
-            XCTAssertEqual(try Leaving.outlived(on: driver), [])
+            XCTAssertEqual(try LeavingWalk.outlived(on: driver), [])
         }
     }
 }

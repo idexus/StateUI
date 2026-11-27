@@ -11,7 +11,7 @@ extension ConformanceCase {
     /// tier's - the rest of what it proved what it needs; under a tier's, named for its element.
     @MainActor
     public func proving(_ contract: any Contract.Type) -> ConformanceCase {
-        let owns = { (covered: Covered) in (covered.tier ?? covered.element) == contract.name }
+        let owns = { (subject: VerdictSubject) in (subject.tier ?? subject.element) == contract.name }
         let (own, rest) = (proves.filter(owns), proves.filter { !owns($0) })
         let element = own.first?.element ?? ""
         let named = contract is any Tier.Type && !name.hasPrefix("\(element).") ? "\(element).\(name)" : name

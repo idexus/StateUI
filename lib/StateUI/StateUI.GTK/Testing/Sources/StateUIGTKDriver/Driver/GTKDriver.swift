@@ -159,7 +159,7 @@ final class GTKDriver: HostDriver {
     var register: HostRegister { GTKRealization.register.and(backendRecords) }
 
     func start(
-        clock: TestClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree {
         written.listen()
         GTKActToolkit.announcedForTesting = []
@@ -190,7 +190,7 @@ final class GTKDriver: HostDriver {
         renderer?.frame()
     }
 
-    func perform(_ act: UserAct, on element: MountedElement) throws {
+    func perform(_ act: DriverAction, on element: MountedElement) throws {
         if case .pressKeys(let shortcut) = act, [.toolbarButton, .toolbarToggle, .menuItem, .menuToggle].contains(element.type) {
             // The window's shortcut for the keys, run as its controller runs it for them.
             guard let window = renderer?.windows.first(where: { window in
@@ -479,7 +479,7 @@ final class GTKDriver: HostDriver {
 
     /// Moves the scrolled window in `view` to `offset`, as a wheel does: through its adjustments, which hold it
     /// within what it shows - laid out first, as a frame lays out what the user sees before they scroll it.
-    private func scroll(_ view: GTKView, to offset: Point, on element: MountedElement, _ act: UserAct) throws {
+    private func scroll(_ view: GTKView, to offset: Point, on element: MountedElement, _ act: DriverAction) throws {
         renderer?.layOut()
         var child = gtk_widget_get_first_child(view.widget)
         while let each = child, g_type_check_instance_is_a(each.of(GTypeInstance.self), gtk_scrolled_window_get_type()) == 0 {
@@ -528,7 +528,7 @@ extension GTKDriver {
     /// tell it: the drag begins, comes over the view crossed and leaves it, comes over the target and drops there,
     /// and ends.
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
-        let act = UserAct.dragAndDrop(onto: target, across: across)
+        let act = DriverAction.dragAndDrop(onto: target, across: across)
         func taking(_ id: String) throws -> GTKDragAndDrop {
             let found = renderer?.runtime.tree.root?.first(id: .named(id))?.native as? GTKElement
             guard let drop = found?.view?.dragAndDrop, drop.offered.takesWords else { throw DriverCannot(act, on: element) }

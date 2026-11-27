@@ -62,7 +62,7 @@ page leaving an application that keeps running.
 
 ## Acting and reading
 
-`perform(_:)` takes a `UserAct`, what a user does - `.activate`,
+`perform(_:)` takes a `UserAction`, what a user does - `.activate`,
 `.tap(count: 2)`, `.toggle`, `.type("Ada")`, `.submit`, `.focus`,
 `.slide(to: 0.5)`, `.step(up: true)`, `.choose("Week")` by the words the
 picker shows, `.pickDate`, `.pickTime`, `.pickColor`, a screen reader's
@@ -210,7 +210,7 @@ try await window.close()
 `presentation()` answers a `TestPresentation`, how a view stands now - its
 `opacity`, its `translation`, `scaleX`, `scaleY` and `rotation`, whether it
 `takesInput` and its `accessibilityPresence` - where a movement has got it
-to, while its states hold where they are going. Its `id`, a `TestPresentationID`, may be
+to, while its states hold where they are going. Its `id`, a `TestViewID`, may be
 kept: `window.presentation(id)` answers how that view stands later, nil
 once it is off the page, and `generation` tells one mounting of a view from
 the next. It reads what StateUI decided, the same on every platform, and

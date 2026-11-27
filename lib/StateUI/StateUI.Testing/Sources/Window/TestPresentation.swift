@@ -8,7 +8,7 @@
 /// the same view while the page builds again around it, and is kept to ask for that view's presentation later. A
 /// view the page names with `.id(_:)` keeps its id when it is taken off the page and shown again; any other is a
 /// new view then.
-public struct TestPresentationID: Hashable, Sendable {
+public struct TestViewID: Hashable, Sendable {
     /// The keys from the window's root down to the view.
     let place: [ElementID]
 }
@@ -25,7 +25,7 @@ public struct TestPresentationID: Hashable, Sendable {
 /// pixels.
 public struct TestPresentation: Equatable, Sendable {
     /// Which view this is.
-    public let id: TestPresentationID
+    public let id: TestViewID
 
     /// Which mounting of the view this is: a view taken off the page and shown again is another.
     public let generation: UInt64
@@ -55,7 +55,7 @@ public struct TestPresentation: Equatable, Sendable {
     /// Design: docs/design/host/testing.md#what-a-view-presents
     @MainActor init(of element: MountedElement, at place: [ElementID]) {
         let drawn = element.drawingTransform
-        id = TestPresentationID(place: place)
+        id = TestViewID(place: place)
         generation = element.mount
         opacity = element.number(.opacity) ?? 1
         translation = Point(x: drawn.translationX, y: drawn.translationY)
@@ -75,7 +75,7 @@ extension TestWindow {
     ///     try window.element("remove").send(.activate)
     ///     try await window.flush()
     ///     XCTAssertNil(window.presentation(id))
-    public func presentation(_ id: TestPresentationID) -> TestPresentation? {
+    public func presentation(_ id: TestViewID) -> TestPresentation? {
         root?.element(at: id.place).map { TestPresentation(of: $0, at: id.place) }
     }
 }

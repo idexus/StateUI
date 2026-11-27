@@ -178,7 +178,7 @@ extension UIKitDriver {
 
     /// The user's acts on pages: the way back a stack's bar offers, a tab chosen on the tab bar, an action taken on
     /// a page's bar.
-    func performOnPages(_ act: UserAct, on element: MountedElement) throws {
+    func performOnPages(_ act: DriverAction, on element: MountedElement) throws {
         let native = element.native as? UIKitElement
         switch act {
         case .goBack where element.type == .window:
