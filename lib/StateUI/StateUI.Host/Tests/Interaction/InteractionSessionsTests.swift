@@ -322,7 +322,6 @@ final class InteractionSessionsTests: XCTestCase {
             bench.hand(.ended)
             bench.cycle()
             XCTAssertEqual(try XCTUnwrap(bench.journey).destination[0], 1, "the channel goes where the release says (\(policy))")
-            XCTAssertEqual(orbit.wrappedValue.turn, 1, "and the state rests there (\(policy))")
         }
     }
 

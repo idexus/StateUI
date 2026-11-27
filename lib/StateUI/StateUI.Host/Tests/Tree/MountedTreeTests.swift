@@ -508,18 +508,21 @@ final class MountedTreeTests: XCTestCase {
     /// A PATCH SAYING ONLY A NEW INTERACTION REACHES THE NATIVE CONTROL: the hand's program is the native half's to
     /// take - a recognizer installed or removed - so the element is applied, as for any other change.
     @MainActor
-    func testAnInteractionAloneIsAppliedToTheNativeControl() {
+    func testAnInteractionAloneIsAppliedToTheNativeControl() throws {
         let (tree, log) = Self.tree(viewless: [])
         tree.apply(Self.stack("stack", ["a"]), complete: true)
-        log.applied.removeAll()
+        log.interactions.removeAll()
+        let program = try XCTUnwrap(Differ().reconcile(nil, with: Rectangle().interaction(.drag(.both)).node).patch.interaction)
 
-        var dragged = HostPatch(id: .manual("a"), type: .text)
-        dragged.interaction = .clear
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        stack.children = .changed([dragged])
-        tree.apply(stack, complete: false)
+        for update in [program, .clear] {
+            var dragged = HostPatch(id: .manual("a"), type: .text)
+            dragged.interaction = update
+            var stack = HostPatch(id: .manual("stack"), type: .vStack)
+            stack.children = .changed([dragged])
+            tree.apply(stack, complete: false)
+        }
 
-        XCTAssertEqual(log.applied.first, "a", "the interaction never reached the native control")
+        XCTAssertEqual(log.interactions["a"], [true, false], "the native control told the program, then its removal")
     }
 
     /// A CHILD A NEW ARRANGEMENT KEEPS AS IT WAS IS NOT PRESENTED AGAIN: a list's next rows name the rows it keeps for
@@ -1237,6 +1240,7 @@ private final class NativeLog {
     var presentedWriting: [Bool] = []
     var presented: [String: Set<Prop>] = [:]
     var turned: [String] = []
+    var interactions: [String: [Bool]] = [:]
 }
 
 /// A native half that records what the tree asks of it.
@@ -1267,6 +1271,7 @@ private final class RecordingNative: NativeElement {
     func applied(changed: Set<Prop>, wasDescribed: Bool) {
         log.applied.append(name)
         log.changed[name, default: []].formUnion(changed)
+        log.interactions[name, default: []].append(element.interactionProgram != nil)
     }
     func presentFrame(_ changed: Set<Prop>) {
         log.presentedWriting.append(ProgramWrite.isWriting)
