@@ -13,14 +13,16 @@ public enum MotionResult: Equatable, Sendable {
     /// The value stands at the destination it was sent to.
     case reached(MotionArrival)
 
-    /// Something newer took the value over: another destination, a snap, the
-    /// user's hand.
+    /// Something newer took the value over: another destination, a movement
+    /// under `.none`, the user's hand, or what views declare for the state
+    /// coming to disagree.
     case superseded
 
     /// `stop()` ended it where it stood.
     case stopped
 
-    /// Nothing shows the state any more: its last receiver left.
+    /// Nothing carries the movement any more: the state's last receiver
+    /// left, or the animator that had it left or was replaced.
     case detached
 
     /// No movement was made.
@@ -64,7 +66,8 @@ public enum MotionRefusal: Equatable, Sendable {
     /// The state is derived with no way back; nothing is written.
     case readOnlyDerived
 
-    /// Views declare different motions for the state with `.motionLaw(_:for:)`;
+    /// What views declare for the state disagrees - two laws given with
+    /// `.motionLaw(_:for:)`, two animators, or an animator beside a law;
     /// nothing is written. A movement that does not animate, `.none`, goes
     /// through all the same.
     case conflictingMotion

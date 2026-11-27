@@ -291,12 +291,12 @@ as such, so none is claimed for any host.
 - driven state modes and typed channel kinds
 - native input committed before handler dispatch
 - silent application writes
-- host-driven Journey interpolation with eased and spring motion
-- host-driven Journey retargeting with standing velocity
+- host-driven channel interpolation with eased, spring and glide motion
+- host-driven channel retargeting with standing velocity
 - sparse property transitions through `HostPatch.transitions`
 - layout motion through `HostPatch.motion` and `MotionLanes`
-- Journey completion and interruption
-- Journey stop and snap
+- a movement's one result: arrival, supersession, a stop, detachment
+- a channel's stop where it stands, and a put under `.none`
 - StateUI display-cycle engines
 - element teardown releases external native attachments
 

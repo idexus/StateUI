@@ -1,6 +1,6 @@
 import StateUI
 
-/// A native slider driven by one shared StateUI journey.
+/// A native slider driven by one shared StateUI channel.
 struct SliderSample: SampleContent, ExampleContent {
     // listing: SliderSample
     @State private var volume = 40.0

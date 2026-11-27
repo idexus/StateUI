@@ -141,7 +141,7 @@ struct Cube3DSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("The edge is HANDED OVER: `.size($size)` gives the host the state "
-                + "itself, and the caption is a conversion of that same journey. Nothing "
+                + "itself, and the caption is a conversion of that same state. Nothing "
                 + "here reads `size`, so a drag builds this example not once - the cube "
                 + "grows and the number counts up on the host's own frames. The spin is "
                 + "handed over too, a flag the host sets as it stands, so a flip builds "

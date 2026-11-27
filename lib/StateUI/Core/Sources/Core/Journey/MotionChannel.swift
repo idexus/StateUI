@@ -62,8 +62,10 @@ public struct MotionChannel<Value: Walked> {
     /// - Parameter target: where to send it.
     /// - Returns: the movement, to await its result or leave going.
     /// - Throws: `CancellationError` in a run that was superseded, and
-    ///   `StateUIError.notPerformed` while the application's host is closing
-    ///   or from a conversion's arithmetic - nothing is written.
+    ///   `StateUIError.notPerformed` while the application's host is closing,
+    ///   from a conversion's arithmetic, or from the arithmetic that works a
+    ///   frame out - an engine, a layout's placements, where it is said too -
+    ///   nothing is written.
     @discardableResult
     public func move(to target: Value) throws -> MotionRun {
         try send(to: target, under: nil)
@@ -93,8 +95,9 @@ public struct MotionChannel<Value: Walked> {
     ///
     /// - Throws: `StateUIError.notPerformed` where the state refuses the
     ///   value it stands at, the handle's channel is gone, the application's
-    ///   host is closing or a conversion's arithmetic sent it - the movement
-    ///   goes on - and `CancellationError` in a run that was superseded.
+    ///   host is closing, or a conversion's arithmetic or the arithmetic that
+    ///   works a frame out sent it - the movement goes on - and
+    ///   `CancellationError` in a run that was superseded.
     public func stop() throws {
         try Self.admit("stop")
         let gone = StateUIError.notPerformed(

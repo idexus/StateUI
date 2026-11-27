@@ -342,7 +342,9 @@ to hear it while the hand holds it - its Dragging declared mid-drag - is told
 `true` as the message that made it so applies. The hand's moves between tell
 nothing (`toldHeld`). What an element tells as a message applies waits for the
 message's end, as every handler raised then does (`MountedTree.raise`).
-A view disabled while held stays held; its Disabled state comes first.
+A view disabled while held shows its Disabled state, which comes first, and
+the hand ends at its next step, cancelled: a view that is no target hears no
+more of what began on it ([a disabled branch](runtime.md#a-disabled-branch)).
 
 Over its own transform the offset is the outer layer - the view's own move
 turned and scaled by it - and a frame that changed it draws the view by the

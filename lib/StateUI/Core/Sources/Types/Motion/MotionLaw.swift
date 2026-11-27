@@ -107,7 +107,7 @@ public struct MotionLaw: Equatable, Sendable {
     /// It always lands where it is sent, never sooner than 80 milliseconds nor
     /// later than `longest`; a value standing still, or going the other way,
     /// takes half of `longest`. Where a throw alone would carry the value is
-    /// `journey.reach(.glide(longest:))`.
+    /// `sample.reach(.glide(longest:))`.
     ///
     /// - Parameter longest: the longest it may take, to the millisecond.
     /// - Returns: the motion.

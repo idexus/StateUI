@@ -1,7 +1,7 @@
 import StateUI
 
 /// Where a value is GOING and where it HAS GOT TO are two readings: the state
-/// itself is the destination from the first millisecond, and its journey's
+/// itself is the destination from the first millisecond, and its channel's
 /// sample is what the host shows on this frame.
 struct DrivenReadingSample: SampleContent, ExampleContent {
     // listing: DrivenReadingSample
@@ -109,7 +109,7 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
                 + "SAMPLING THE WIDTH: `.engine(sampling: $width) { _, width in … }` runs "
                 + "whenever the sample changes and is handed `destination` and `value`, "
                 + "both of one frame. Nothing on this page reads `width` in a body, "
-                + "so a 1600ms journey costs no renders at all: a body printing `width` "
+                + "so a 1600ms movement costs no renders at all: a body printing `width` "
                 + "would be built once per press, and one printing a reading of the bar's "
                 + "`\\.width` once per frame.")
                 .fontSize(12)

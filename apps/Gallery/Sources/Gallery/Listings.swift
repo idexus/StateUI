@@ -54,7 +54,7 @@ enum Listings {
         "AcrossList": #"""
         // Sources/Samples/Collections/ItemsViewSample.swift
         static let tags = [
-            "State", "Binding", "Journey", "Engine", "Motion", "Placement", "Environment", "Scene", "Window",
+            "State", "Binding", "Channel", "Engine", "Motion", "Placement", "Environment", "Scene", "Window",
             "Page", "Aim", "Style", "Theme", "Gesture", "Frame", "Conversion", "Sample", "Identity", "Session",
             "Persistence",
         ]
@@ -1608,8 +1608,9 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // A JOURNEY. `size = 30` sends the font size there under the
-                // label's law; the row is never built again.
+                // A CHANNEL. `size = 30` sends the font size there under the
+                // application's law - none is declared for `$size` - and the row
+                // is never built again.
                 row("1 · a number the host walks - fontSize($size)") {
                     Text("The quick brown fox")
                     DebugInfoLabel()   // stays at one

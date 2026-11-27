@@ -90,8 +90,12 @@ two roles alike would be one.
 
 A control state is a named state a control can be in - Normal, Disabled,
 Hovered, On - with the property values in force while it is there. A
-control declares its states as data: each a name and its values. Nothing of a state crosses to a host; the differ resolves the
-states into the values the control shows, as it resolves a style.
+control declares its states as data: each a name and its values. A state
+itself never crosses to a host; the differ resolves the states into the values
+the control shows, as it resolves a style. What crosses is what the host does
+with them: those values, the ties a state's setter covers
+([a state over a binding](#a-state-over-a-binding)), and the handlers of the
+facts a declared state follows, `ViewContract.heldChanged` among them.
 
 The two halves of a control meet a state as they meet everything else: a
 state's look is the property half - `.controlState`, which a style carries -
@@ -124,10 +128,12 @@ being mounted, and a field of its own would cost each level its bytes
 described (`MountedElement.plainValue`), the one road every host reads a value
 by, so neither a description nor a channel's frame overwrites it; where a host
 paints a value at rest, the binding's destination (`destination`) gives way to
-the setter too. As the
-state leaves, the control joins the channel's sample where it stands, as a
-receiver attaching mid-movement does; nothing blends from the setter onto a
-moving channel. A value merely stated beside a binding covers nothing
+the setter too. Only a tie the host walks covers (`.property`); a value the
+host sets as it stands - a choice, a flag - is the state's own and shows the
+binding. Entering the state the control shows the setter at once, whatever
+its motion law; as the state leaves, the control joins the channel's sample
+where it stands, as a receiver attaching mid-movement does - nothing blends
+either way. A value merely stated beside a binding covers nothing
 ([a stated value beside a driven one](bindings.md#a-stated-value-beside-a-driven-one)).
 
 ## Which state a control is in
@@ -142,8 +148,9 @@ does; that is the state `.onControlStateChanged` hears. What each follows:
 - Dragging: a view the hand holds by its own drag, `.interaction(.drag(…))` -
   from the drag taking it, after its long press where it begins so, until it
   is lifted, taken away or thrown, or the drag leaves it; the host layer says
-  so by `ViewContract.heldChanged`, only where a declared state hears it - and
-  to a view that comes to hear it mid-drag, as it does.
+  so by `ViewContract.heldChanged` where something hears it - a declared state,
+  or the author's own `.onEvent` - and to a view that comes to hear it
+  mid-drag, as it does.
 - Pressed: a button held down; Hovered: a pointer hovering over the control;
   Focused: the keyboard in it ([what the user does](#what-the-user-does)).
 - On, Off: `isOn`.

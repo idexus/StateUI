@@ -14,10 +14,10 @@ member it is for:
 
 ```text
   journey   a number, a color, a thickness,     the host animates the property there under the
-            an inset, a point, for a member      element's motion; $x.journey is the animation,
-            that travels
-                                                 and .motionLaw(.none) lands it at once. Reading the
-                                                 state answers where the value is going.
+            an inset, a point, for a member      law declared for the binding; $x.motionChannel
+            that travels                         commands it, and .motionLaw(.none, for: $x) lands
+                                                 it at once. Reading the state answers where the
+                                                 value is going.
 
   plain     a Bool, an Int, a member of a        the host sets the property as the value stands,
             closed vocabulary, and a number      on its own frames, with nothing animating

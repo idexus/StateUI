@@ -309,7 +309,7 @@ The states offered after the dot are the ones that control enters. Every
 view has normal, disabled, hovered and pressed - a button pressed, and
 any view that hears taps while the press stands over it - and dragging, while
 the hand holds a view by its own drag; a control taking the focus adds
-focused, a switch on and off, a check box on. A state the control never enters
+focused, a switch on and off, a check box on and off. A state the control never enters
 does not compile.
 
 ```swift

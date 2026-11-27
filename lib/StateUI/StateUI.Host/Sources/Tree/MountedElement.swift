@@ -1107,8 +1107,6 @@
         return value
     }
 
-    /// The value `property` presents with no way worked out over it: a bound one's while the element is the
-    /// application's - else a running animation's, where it ended or stood as it left, else the described one.
     /// Takes `named` as the covered properties; answers those that came or went. Apart from `apply`, whose frame
     /// every level of a tree being mounted stands on.
     @inline(never)
@@ -1118,6 +1116,8 @@
         return taken.symmetricDifference(covered)
     }
 
+    /// The value `property` presents with no way worked out over it: a bound one's while the element is the
+    /// application's - else a running animation's, where it ended or stood as it left, else the described one.
     func plainValue(_ property: Prop) -> HostValue? {
         // A state's setter over a bound property: its value, as described or on its way there.
         if covered.contains(property) {

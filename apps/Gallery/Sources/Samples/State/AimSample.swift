@@ -119,7 +119,7 @@ private struct AimedFields: ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("A property is a modifier - opacity, rotation, a stack's background - "
-                + "which takes a binding and animates along that binding's journey. Nothing "
+                + "which takes a binding and animates along that binding's channel. Nothing "
                 + "is both a modifier and a method, and a scroller's offset is state as "
                 + "well: `.scrollOffset($offset)`.")
                 .fontSize(12)

@@ -45,8 +45,9 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
     // listing: BoundPropertiesSample
     var body: some View {
         VStack {
-            // A JOURNEY. `size = 30` sends the font size there under the
-            // label's law; the row is never built again.
+            // A CHANNEL. `size = 30` sends the font size there under the
+            // application's law - none is declared for `$size` - and the row
+            // is never built again.
             row("1 · a number the host walks - fontSize($size)") {
                 Text("The quick brown fox")
                     .fontSize($size)

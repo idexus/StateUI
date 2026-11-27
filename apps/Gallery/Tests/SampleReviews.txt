@@ -3,7 +3,7 @@
 # STATEUI_UPDATE_SAMPLES=1 records.
 AccessibilitySettingsSample.swift b3a4338417a32f56
 AdaptiveFieldsSample.swift 1234d4af26e58825
-AimSample.swift 0573ea43c1770f6a
+AimSample.swift 085ae26259f6c089
 AnalogClockSample.swift 0e0e0398b85bcce4
 AnimatedInputSample.swift 8d8e13501ba09a0a
 AnimatedPropertySample.swift 82d6fd03c126280a
@@ -15,7 +15,7 @@ ApplicationSessionSample.swift a2e58874bc9de16b
 BatterySample.swift 128720d18b4dffd2
 BindingReaderSample.swift 8e0ef555f9f0619c
 BottomBarSample.swift cacd9f70509e0781
-BoundPropertiesSample.swift 402926dee36da563
+BoundPropertiesSample.swift f6a0014885216f6e
 BrushSample.swift 05bfa1025c390d89
 BuilderSample.swift 0275d3a2df5a10da
 ButtonMenuSample.swift 696a072e17c74832
@@ -35,14 +35,14 @@ ConnectivitySample.swift b032daec8c0b386f
 ContextMenuSample.swift 3e5f2705df54f438
 ControlStateSample.swift 910a9f617c84dca6
 ConverterSample.swift 94cf10b8d1527579
-Cube3DSample.swift c4dbd13d082b2e47
+Cube3DSample.swift 22b786d6df973228
 DatePickerSample.swift 82ff486bed5d3d98
 DeviceDisplaySample.swift 9a655416aa476cd0
 DeviceInfoSample.swift 9c7798fed7a4e8e5
 DialogsSample.swift c2b29d6057428dcf
 DragAndDropSample.swift 19e8883698b44756
 DrawnAwaySample.swift d7c269b2977887d8
-DrivenReadingSample.swift 3d033d940988cbab
+DrivenReadingSample.swift c559d354375507fd
 DrivenSample.swift 74a319bccb852cb9
 EngineAnimationSample.swift 0bddd2d74f2ff2c2
 EngineSample.swift 785c3bb904fdaa52
@@ -67,7 +67,7 @@ InteropActsSample.swift 8fc2c679b8672cd3
 InteropControlSample.swift 29f4505d5cc2a603
 InteropEventsSample.swift 05af463f16092b92
 ItemActionsSample.swift 6649ffcf01b831aa
-ItemsViewSample.swift 10810771ff409676
+ItemsViewSample.swift a3be37a4b8285667
 KeyPressSample.swift ad88b26f05db34d4
 KeyboardSample.swift d5346970f434eb08
 LayoutAxesSample.swift 8e187bf332a8a2d6
@@ -127,7 +127,7 @@ ShareSample.swift 61060e30815dd8e7
 SheetsSample.swift 982b656861dea4a0
 ShortcutSample.swift 4a136baa75f88f0e
 SizingSample.swift 57d44e7bb9407782
-SliderSample.swift e2b8f22f39c0543f
+SliderSample.swift 33cd84bb7da6ef2e
 SpinnerSample.swift aa8dfb307e3ef91f
 SplitViewSample.swift fdbee0ff44976127
 StackLayoutSample.swift 66f1433b24fdf522

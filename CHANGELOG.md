@@ -200,8 +200,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and
   the frame's time; `complete(_:as:)` takes a `HostMotionOutcome` in place of a `Bool`, and the movements an engine
-  ended come in `HostCycle.finished`. A state followed by an engine or a reading with no property showing it reaches
-  the host in `HostPatch.followed`. The host layer does all of it; a host built on `StateUIHost` changes nothing.
+  ended come in `HostCycle.finished`. A state an engine samples or animates, or a reading reads, with no property
+  showing it, reaches the host in `HostPatch.followed`. The host layer does all of it; a host built on `StateUIHost` changes nothing.
 - **For a host: a layout says its room.** `TravelingPlaces.begin(width:)` is `begin(width:height:)`: a view
   entering or leaving wholly out of its room is moved out of sight: past its layout's room where that clips its
   content, else past the nearest scroller or page above, read off the frames the host reports.

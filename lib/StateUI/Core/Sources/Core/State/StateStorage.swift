@@ -508,7 +508,7 @@ extension State.Storage where Value: Walked {
                 journey.destination = target
 
                 // A move's own law ended with it: a write travels under the law declared for the state, else the
-                // value's own - and lands at once on the lanes whose laws disagree.
+                // application's - and lands at once on the lanes whose laws disagree.
                 // Design: docs/design/core/journeys.md#a-law-for-a-binding
                 let ruled = self?.travelling(changed)
                 let own = ruled?.law ?? journey.motion

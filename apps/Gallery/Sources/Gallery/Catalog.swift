@@ -155,7 +155,7 @@ final class Catalog {
             route: "animation",
             title: "Animation",
             summary: "A value that changes travels to it - at a length, on a spring, "
-                + "or not at all - and journeys started, overlapped and awaited.",
+                + "or not at all - and movements started, overlapped and awaited.",
             icon: ImageSource(light: "nav_animation.png", dark: "nav_animation_dark.png"),
             card: "cat_animation.png",
             samples: [

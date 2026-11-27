@@ -56,7 +56,7 @@ nothing.
 
 `JourneyLanes.velocity` is therefore the lanes as they lie, never a value: it
 is read from the image and laid back number for number, and where a throw
-reaches (`Journey.reach`) is worked out of the speed the host said
+reaches (`MotionSample.reach(_:)`) is worked out of the speed the host said
 (`HostSample.velocity`). `EngineMotion.velocity` reads it as the type's
 `Velocity`, and `update(value:velocity:)` takes one - a speed of another
 count than the value's lanes, or of a number that is none, is refused and
@@ -96,9 +96,9 @@ An element's driven properties tie it to their states; the journeys its
 engines and readings follow with no property are told to the host apart, in
 `HostPatch.followed`, so the host carries a channel for a state nothing draws.
 
-The trap is a getter that makes a channel. Reading `sample`, `motion` or
-`reach(_:)` makes no image and asks for no cycle, so a thousand handles cost
-nothing (`ChannelLifetimeTests`).
+The trap is a getter that makes a channel. Taking `$x.motionChannel` makes no
+image and asks for no cycle - it is nil while nothing shows the state - so a
+thousand handles cost nothing (`ChannelLifetimeTests`).
 
 ## A binding's channel
 
@@ -128,10 +128,9 @@ handle of the model before would write the model that stands. A command a live h
 the state's own movement: the state's refusal, a conversion's way back and the
 law declared for the binding hold as for any movement.
 
-A channel's command and a journey's run the same movement, entered by two
-doors (`MovementEntry`). They part on a state an engine of the application
-animates: `.none` through the channel is no motion of the command's own but a
-place to be put at: the state lands there
+A channel's command is the one road to a movement (`Journey.send`, internal).
+On a state an engine of the application animates, `.none` through the channel
+is no motion of the command's own but a place to be put at: the state lands there
 once, the movements handed to the engine end `.superseded`, the engine is not
 asked until the state is written again (`AnimatorSeat.putAt`), and the run is
 answered `.reached(.immediate(.motionDisabled))` once the host has shown it.
@@ -225,10 +224,9 @@ that number's value, destination or speed did, so another axis moving alone
 is no reason to run.
 
 `sample.reach(_:)` is where a law alone would carry the value from the
-sample, by the speed as it is: the same arithmetic as `Journey.reach`, worked
-out of the sample alone - so of one kept after its view left. `.none` answers
-the value; `.inherited` names no law a sample knows and answers nil, where a
-journey's `reach` reads its state's.
+sample, by the speed as it is, worked out of the sample alone - so of one kept
+after its view left. `.none` answers the value; `.inherited` names no law a
+sample knows and answers nil.
 
 A state the host writes itself - a feed - has no channel to have: an engine
 handed one would wait for a sample that never comes, which is said as its
@@ -311,8 +309,9 @@ declare for that number, its part's or its whole's, `.none` where they
 disagree, else the application's - never the law of the command that last
 reached the channel, and per number, so two axes of one state rest under their
 own. Where no law stands the application's motion is the state's, and no law
-is ever written into the state. An engine's state takes no law, and one declared for
-it is said.
+is ever written into the state. A law declared beside an animator for the
+same state disagrees with it: the animator idles, a movement is refused
+`.conflictingMotion`, and it is said ([an engine that animates](#an-engine-that-animates)).
 
 Declarations of one motion agree, however many places make them. Different
 motions for one key are a disagreement:
@@ -532,7 +531,9 @@ whole pass is done: one animator alone animates it; two, or an animator
 beside any `.motionLaw(_:for:)` of the state or of a part of it, disagree as
 two laws do - none animates, writes land at once, a movement is refused
 `.conflictingMotion`, every place is said. A view replaced by another in one
-render hands the state over with no disagreement between. The state keeps an
+render hands the state over with no disagreement between; the new animator is
+another engine, so the movements handed to the one before end `.detached` and
+the state goes on to the same destination under the new one. The state keeps an
 `AnimatorSeat`: which engine the declarations settled on, the call under
 way, and the movements handed to it.
 

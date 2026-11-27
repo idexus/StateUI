@@ -310,8 +310,9 @@ Everything that would carry the field carries the owner's lane instead:
 - **A law**, `.motionLaw(_:for: $table.zoom)`, is that lane's
   ([a law for a binding](journeys.md#a-law-for-a-binding)).
 
-The field has no journey of its own, and asking for one - `$table.zoom.journey`
-- is said: nothing shows the field apart from its owner.
+The field has no channel of its own: `$table.zoom.motionChannel` commands that
+lane of its owner's channel, since nothing shows the field apart from its
+owner.
 
 ## An element gone
 
@@ -336,8 +337,8 @@ identity rather than its index is what keeps a binding from going stale.
 
 `Binding.standing` reads the value without recording a dependency - a
 part's through its road. It is what
-the machinery of a write uses - `move`, `stop`, `snap(to:)` and the journey's
-setters read what they are about to change - because a write reading its target
+the machinery of a write uses - `move`, `stop` and a put under `.none` read
+what they are about to change - because a write reading its target
 is not a view depending on it. Recording would be worse than useless: a
 completion answered while a render runs resumes the handler inside that build,
 so the read would land in whatever element's scope is open and make it a reader
@@ -431,11 +432,11 @@ A value's protocols are what the API refuses it by, each a capability the
 compiler checks: `StateValue` rides a state - lanes or text, what
 `Binding.convert` makes; `LaneValue` lies as lanes - what a lane property and
 a twin take, so text cannot reach the lane door; `Walked` has a half way -
-what a journey, `samples` and `.motionLaw(_:for:)` take, so a `Bool` asked for
-its journey does not compile. Folding the first two into one protocol with a
+what a channel (`motionChannel`), `samples` and `.motionLaw(_:for:)` take, so a
+`Bool` asked for its channel does not compile. Folding the first two into one protocol with a
 text kind would leave a generic caller to choose the door at run time, by a
 value a type decides now. An application's own value conforms to `LaneValue`,
-or `Walked` to move by a journey; text is `String`'s alone. Every conversion
+or `Walked` to move on a channel; text is `String`'s alone. Every conversion
 reads alike: `carried` and `init?(carried:)`, `propValue` and
 `init?(propValue:)`, `persistentValue` and `init?(persistentValue:)`.
 

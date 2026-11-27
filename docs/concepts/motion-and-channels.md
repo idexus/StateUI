@@ -276,17 +276,17 @@ Every movement ends exactly once:
 | Result | Meaning |
 | --- | --- |
 | `.reached(.animated)` | it traveled to its destination |
-| `.reached(.immediate(reason))` | it was put there at once: it stood there already, its motion does not animate, the user asks for less motion, nothing said where it stood, or nothing leads from the one value to the other |
-| `.superseded` | a newer destination, a movement under `.none` or the user's hand took the value |
+| `.reached(.immediate(reason))` | it was put there at once: it stood there already, its motion does not animate, or the user asks for less motion |
+| `.superseded` | a newer destination, a movement under `.none`, the user's hand, or what the views declare for the state coming to disagree took the value |
 | `.stopped` | `stop()` ended it |
-| `.detached` | nothing shows the state any more |
+| `.detached` | nothing carries the movement any more: the state's last view left, or the animator that had it left or was replaced |
 | `.notStarted(reason)` | no movement was made |
 
 `.notStarted(.noReceiver)` is the answer of a channel kept past its last
 view: nothing is written. The other reasons say a refusal:
 the state refuses the destination, an engine's state was given a motion, a
-derived state has no way back, the views that declare a law for the state
-disagree.
+derived state has no way back, what the views declare for the state disagrees
+- two laws, two animators, or an animator beside a law.
 
 The destination is written as `move` is called, so moves sent one after
 another are in the air together, each awaited apart. A task cancelled while it
@@ -433,7 +433,8 @@ parameters of a `MotionLayout`, sent whole in the layout's own type -
 | the state travels - a number, a point, a color | the state's movement: `.reached` as it arrives, `.superseded` by its next destination, `.stopped` |
 | the state is a conversion's result | the destination goes back to the sources by the conversion's `back:`; with none, `.notStarted(.readOnlyDerived)` |
 | the state refuses the destination | `.notStarted(.invalidDestination)` |
-| the laws for the binding disagree | `.notStarted(.conflictingMotion)`; `.none` puts it there all the same |
+| an engine animates the state | the engine's movement, answered as it finishes; a motion named at the call, `.notStarted(.incompatibleAnimator)`; `.none` puts it there at once |
+| what views declare for the binding disagrees - laws or animators | `.notStarted(.conflictingMotion)`; `.none` puts it there all the same |
 | the handle was kept past its channel | `.notStarted(.noReceiver)` |
 
 A movement that did not start wrote nothing: the state and every view of it
