@@ -9,6 +9,17 @@ import XCTest
 /// user's hand, a control in it is presented disabled, and the views in a branch enabled again are told so.
 @MainActor
 final class DisabledBranchTests: XCTestCase {
+    /// A host's presenter, which a frame shows its batch through.
+    private final class Presenting: HostPresenter {
+        func presentRendered(touchedChrome: Bool) {}
+        func presentFrame(movedChrome: Bool) {}
+        func perform(_ call: HostActCall) {}
+        func open(link address: String) {}
+        func focus(_ element: MountedElement) {}
+    }
+
+    private let presenter = Presenting()
+
     func testAViewInADisabledBranchHearsNoHand() throws {
         let runtime = running()
         let inner = try element("inner", in: runtime)
@@ -42,6 +53,38 @@ final class DisabledBranchTests: XCTestCase {
         inner.hear(.longPress, in: runtime)
         for _ in 0..<5 { runtime.pump.turn() }
         XCTAssertEqual(heard, ["opened", "inner tapped", "inner held"])
+    }
+
+    /// A BRANCH TURNED BY A BOUND STATE is turned for the views in it, whether or not a body reads the state: each is
+    /// out of reach, presented disabled and told so - and back as the state turns again.
+    func testABranchTurnedByABoundStateTurnsTheViewsInIt() throws {
+        for reads in [true, false] {
+            bindingReads = reads
+            let runtime = running(BoundBranchApplication.self)
+            runtime.presenter = presenter
+            let turn = try element("turn", in: runtime)
+            told = []
+
+            turn.hear(.tap(run: 1), in: runtime)
+            settle(runtime)
+            let inner = try element("inner", in: runtime)
+            XCTAssertFalse(inner.isEffectivelyEnabled, "out of reach (reads \(reads))")
+            XCTAssertEqual(inner.presented(.isEnabled), .bool(false), "presented disabled (reads \(reads))")
+            XCTAssertTrue(told.contains(.manual("inner")), "its view told (reads \(reads))")
+            inner.hear(.tap(run: 2), in: runtime)
+            try element("press", in: runtime).send(.clicked, [], in: runtime)
+            settle(runtime)
+            XCTAssertEqual(heard, ["turned"], "a tap and a click in the branch raise nothing (reads \(reads))")
+
+            told = []
+            turn.hear(.tap(run: 3), in: runtime)
+            settle(runtime)
+            XCTAssertTrue(inner.isEffectivelyEnabled, "back in reach (reads \(reads))")
+            XCTAssertTrue(told.contains(.manual("inner")), "its view told again (reads \(reads))")
+            try element("press", in: runtime).send(.clicked, [], in: runtime)
+            settle(runtime)
+            XCTAssertEqual(heard, ["turned", "clicked"], "clicked once, back in reach (reads \(reads))")
+        }
     }
 
     /// A bar's action and a menu's entry declared in a disabled branch are out of reach as every view in it is, and
@@ -83,6 +126,14 @@ final class DisabledBranchTests: XCTestCase {
 
         XCTAssertEqual(heard, ["entered", "pan began", "pinch began", "pan cancelled", "pinch cancelled", "exited"])
         XCTAssertFalse(pad.pointerIsOver)
+    }
+
+    /// Turns and frames enough for what a tap wrote to be shown, a bound state carried to its views by a frame.
+    private func settle(_ runtime: HostRuntime) {
+        for _ in 0..<5 {
+            runtime.pump.turn()
+            runtime.displayCycle.frame(now: 0)
+        }
     }
 
     private func running(_ application: (some Application).Type = BranchApplication.self) -> HostRuntime {
@@ -158,6 +209,35 @@ private struct BranchPage: View {
 
 private struct BranchApplication: Application {
     var body: some Scene { WindowGroup { BranchPage() } }
+}
+
+/// Whether the bound branch's page reads its state in its body, as a button's words saying it do.
+@MainActor private var bindingReads = true
+
+/// A branch turned by a bound state a tap beside it writes, a view in it hearing taps.
+private struct BoundBranchPage: View {
+    @State private var enabled = true
+
+    var body: some View {
+        VStack {
+            VStack {
+                Text(bindingReads ? (enabled ? "Hold me" : "Disabled") : "Hold me")
+                    .onTapped { @MainActor in heard.append("inner tapped") }
+                    .id("inner")
+                Button("Press").onClicked { @MainActor in heard.append("clicked") }.id("press")
+            }
+            .isEnabled($enabled)
+            Text("Turn").onTapped { @MainActor in
+                if !heard.contains("turned") { heard.append("turned") }
+                enabled.toggle()
+            }
+            .id("turn")
+        }
+    }
+}
+
+private struct BoundBranchApplication: Application {
+    var body: some Scene { WindowGroup { BoundBranchPage() } }
 }
 
 /// A pad hearing the hand, the pointer, a pinch and swipes, locked by a tap beside it.

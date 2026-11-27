@@ -1055,6 +1055,9 @@
                 }
 
                 let own = changed.isEmpty ? FrameImpact.none : element.presentFrame(changed)
+                // A branch its bound state turns turns the views in it, as a branch described anew does.
+                // Design: docs/design/host/runtime.md#a-disabled-branch
+                if changed.contains(.isEnabled) { element.enablementTurned() }
                 // An element sized anew on a frame measures otherwise for the layout program placing it.
                 if own.arrangement { element.parent?.measuredAgainForItsLayout() }
                 // A child's place is its parent's business; an element with no view passes it up.

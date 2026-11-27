@@ -762,9 +762,12 @@ platform's own cancel takes (`ending(of:)`), none taken, and none heard
 again should the branch be enabled before it ends
 ([a hand taken away](interaction.md#a-hand-taken-away)). A view's `isEnabled` reaches its control as
 `presented(_:)` gives it, false wherever a view holding it is disabled. When
-a layout's `isEnabled` changes, every element in it presents its own again
+a layout's `isEnabled` changes - described anew, or turned by the state it is
+bound to as a frame lands it - every element in it presents its own again
 (`enablementTurned`), so a native control in the branch is disabled and
-enabled with it. A host reads a view's members through `presented`, never
+enabled with it. And what a control raises of the hand - a click, a press, its
+release (`MountedElement.send`, `handEvents`) - reaches no handler from a view
+no input reaches, whatever its toolkit said. A host reads a view's members through `presented`, never
 the element's own value. A bar's action and a menu's item stand in no view,
 so a host reads `isEffectivelyEnabled` for them: one declared in a disabled
 branch is out of reach with it, and comes back as the branch is enabled.
