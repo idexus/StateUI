@@ -8,14 +8,14 @@ extension AndroidRegistrations {
     /// The stacks, the grid, the ZStack and the scroller: the room a layout leaves around and between its
     /// children, and the box it paints.
     static func layouts(_ registry: Registry<AndroidView>) {
-        registry.add(VStackContract.self, create: { _ in AndroidStackView(axis: .vertical) }) { stack in
+        registry.add(VStackContract.self, create: { _ in AndroidStackView(orientation: .vertical) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
             stack.applies(boxMembers) { view, values in applyBox(view, values) }
             stack.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
             stack.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
         }
 
-        registry.add(HStackContract.self, create: { _ in AndroidStackView(axis: .horizontal) }) { stack in
+        registry.add(HStackContract.self, create: { _ in AndroidStackView(orientation: .horizontal) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
             stack.applies(LayoutMembers.rowMembers) { view, values in view.lines = StackArithmetic.Lines(values) }
             stack.applies(boxMembers) { view, values in applyBox(view, values) }

@@ -24,20 +24,12 @@
 /// Design: docs/design/host/runtime.md#where-a-view-stands
 @_spi(Host) @MainActor public final class FrameFollowers {
     private unowned let runtime: HostRuntime
-    private var scrollers: [Int64: HeldScroller] = [:]
-    private var reporters: [UInt64: HeldReporter] = [:]
+    private var scrollers: [Int64: Weak<AnyObject>] = [:]
+    private var reporters: [UInt64: Weak<AnyObject>] = [:]
     private var moved = false
 
     /// How many scrollers and reporters the frames serve.
     var entries: Int { scrollers.count + reporters.count }
-
-    private struct HeldScroller {
-        weak var scroller: (any FramedScroller)?
-    }
-
-    private struct HeldReporter {
-        weak var reporter: (any ViewFrameReporter)?
-    }
 
     init(runtime: HostRuntime) {
         self.runtime = runtime
@@ -45,7 +37,7 @@
 
     /// Keeps the display's frames coming for `scroller`, made `order`th, until it stands and has said everything.
     public func serve(_ scroller: any FramedScroller, order: Int64) {
-        scrollers[order] = HeldScroller(scroller: scroller)
+        scrollers[order] = Weak(scroller as AnyObject)
         runtime.displayCycle.hold()
     }
 
@@ -56,7 +48,7 @@
         let mount = element.mount
         guard reads else { return reporters[mount] = nil }
         let followed = reporters[mount] != nil
-        reporters[mount] = HeldReporter(reporter: reporter)
+        reporters[mount] = Weak(reporter as AnyObject)
         if !followed || element.frameReportDue { laidOut() }
     }
 
@@ -74,7 +66,7 @@
 
     /// Whether a scroller moves or has something to say, or a frame read may have moved.
     public var wantsFrames: Bool {
-        moved || scrollers.values.contains { $0.scroller?.wantsFrames == true }
+        moved || scrollers.values.contains { ($0.object as? any FramedScroller)?.wantsFrames == true }
     }
 
     /// Lets every moving scroller say what the frame at `now` saw it do, then every reporter say where it stands,
@@ -83,7 +75,7 @@
         guard !scrollers.isEmpty || moved else { return }
         runtime.performUserTransaction {
             for order in scrollers.keys.sorted() {
-                guard let scroller = scrollers[order]?.scroller else {
+                guard let scroller = scrollers[order]?.object as? any FramedScroller else {
                     scrollers[order] = nil
                     continue
                 }
@@ -117,7 +109,7 @@
         guard moved else { return }
         moved = false
         for order in reporters.keys.sorted() {
-            guard let reporter = reporters[order]?.reporter else {
+            guard let reporter = reporters[order]?.object as? any ViewFrameReporter else {
                 reporters[order] = nil
                 continue
             }

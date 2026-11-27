@@ -10,13 +10,13 @@ extension UIKitRegistrations {
     /// The stacks, the grid and the ZStack: the room a layout leaves around and between its children, the box it
     /// paints, and whether a touch beside its children goes on to what is under it.
     static func layouts(_ registry: Registry<UIView>) {
-        registry.add(VStackContract.self, create: { _ in UIKitStackView(axis: .vertical) }) { stack in
+        registry.add(VStackContract.self, create: { _ in UIKitStackView(orientation: .vertical) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
             stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
             stack.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
 
-        registry.add(HStackContract.self, create: { _ in UIKitStackView(axis: .horizontal) }) { stack in
+        registry.add(HStackContract.self, create: { _ in UIKitStackView(orientation: .horizontal) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
             stack.applies(LayoutMembers.rowMembers) { view, values in view.lines = StackArithmetic.Lines(values) }
             stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }

@@ -32,7 +32,7 @@ final class AppKitContainerTests: XCTestCase {
         let room = NSRect(x: 0, y: 0, width: 400, height: 300)
         var containers: [(name: String, view: NSView, arrange: () -> Void)] = []
 
-        let stack = AppKitStackView(axis: .vertical)
+        let stack = AppKitStackView(orientation: .vertical)
         let stacked = NSView()
         containers.append(("stack", stack, { stack.setItems([item(stacked)]) }))
 
@@ -87,7 +87,7 @@ final class AppKitContainerTests: XCTestCase {
     func testAStackPlacesChildrenInStableSourceOrder() {
         let first = NSView()
         let second = NSView()
-        let stack = AppKitStackView(axis: .vertical)
+        let stack = AppKitStackView(orientation: .vertical)
         stack.frame = NSRect(x: 0, y: 0, width: 100, height: 80)
         stack.spacing = 5
         stack.setItems([
@@ -108,7 +108,7 @@ final class AppKitContainerTests: XCTestCase {
     func testAStackAppliesAChangedSourceOrderToNativeSubviews() {
         let first = NSView()
         let second = NSView()
-        let stack = AppKitStackView(axis: .vertical)
+        let stack = AppKitStackView(orientation: .vertical)
 
         stack.setItems([
             AppKitLayoutItem(view: first),

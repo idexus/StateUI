@@ -10,7 +10,7 @@ import AppKit
 @MainActor
 final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring, AppKitBaselineMeasuring,
     AppKitMeasurementCaching {
-    let axis: StackArithmetic.Axis
+    let orientation: Orientation
     let measurements = MeasurementCache()
     var spacing: CGFloat = 0 {
         didSet { if spacing != oldValue { invalidateMeasurements() } }
@@ -25,8 +25,8 @@ final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
     private(set) var items: [AppKitLayoutItem] = []
     private(set) var arrangementCountForTesting = 0
 
-    init(axis: StackArithmetic.Axis) {
-        self.axis = axis
+    init(orientation: Orientation) {
+        self.orientation = orientation
         super.init(frame: .zero)
     }
 
@@ -71,14 +71,14 @@ final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
     /// Measures each visible child once for the width this stack offers it.
     private func measuredContentSize(width availableWidth: CGFloat?) -> NSSize {
         NSSize(StackArithmetic.size(
-            of: items, axis: axis, spacing: Double(spacing), lines: lines, padding: padding,
+            of: items, orientation: orientation, spacing: Double(spacing), lines: lines, padding: padding,
             width: availableWidth.map(Double.init)))
     }
 
     func firstBaseline(width: CGFloat?) -> CGFloat? {
         let size = fittingContentSize(width: width)
         return StackArithmetic.firstBaseline(
-            of: items, axis: axis, spacing: Double(spacing), lines: lines, padding: padding,
+            of: items, orientation: orientation, spacing: Double(spacing), lines: lines, padding: padding,
             in: Rect(x: 0, y: 0, width: Double(size.width), height: Double(size.height))).map { CGFloat($0) }
     }
 
@@ -87,7 +87,8 @@ final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
 
         beginArrangement()
         let places = StackArithmetic.places(
-            of: items, axis: axis, spacing: Double(spacing), lines: lines, padding: padding, in: arrangementBounds.placed,
+            of: items, orientation: orientation, spacing: Double(spacing), lines: lines, padding: padding,
+            in: arrangementBounds.placed,
             direction: direction)
         for (item, place) in zip(items, places) {
             if let place { self.place(item, at: NSRect(placed: place)) }

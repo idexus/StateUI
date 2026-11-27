@@ -26,25 +26,6 @@
     /// How much of the page's own color tints that blur, so the rows blur in the page's hue.
     public static let tint = 0.5
 
-    /// Whether anything of a page stands under its bottom bar, so the bar shows its edge (`ScrollEdge`) rather than
-    /// stand on the page: nothing where the content stands clear of the room's
-    /// foot (`contentRunsUnder` false); where it runs under, its scroller's rows while they stand short of their end
-    /// - at its end the last row stands clear above the bar - and anything else it holds always.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    public static func covers(contentRunsUnder: Bool, scroller: (offset: Point, reach: Point)?) -> Bool {
-        guard contentRunsUnder else { return false }
-        guard scroller != nil else { return true }
-        return continues(scroller: scroller)
-    }
-
-    /// Whether a page's rows go on past its bottom bar - under it, or beyond its top where it stands beside the page -
-    /// so the bar shows its edge: its scroller's, while they stand short of their end; none for no scroller.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    public static func continues(scroller: (offset: Point, reach: Point)?) -> Bool {
-        guard let scroller else { return false }
-        return scroller.offset.y < scroller.reach.y - 0.5
-    }
-
     /// The place of a bar `height` tall at the foot of a page whose safe area is `safe` in the room `whole`; never
     /// taller than the safe area.
     public init(height: Double, safe: Rect, whole: Rect) {

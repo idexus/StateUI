@@ -13,7 +13,7 @@ class WebLayoutView: WebDOMView {
     /// How the layout sets its children.
     enum Arrangement: Equatable {
         /// One after another along an axis, a flexbox.
-        case stack(StackArithmetic.Axis)
+        case stack(Orientation)
 
         /// One child in the whole room, a grid of one cell.
         case single
@@ -76,9 +76,9 @@ class WebLayoutView: WebDOMView {
         self.arrangement = arrangement
         super.init(tag: tag)
         switch arrangement {
-        case .stack(let axis):
+        case .stack(let orientation):
             style("display", "flex")
-            style("flex-direction", axis == .vertical ? "column" : "row")
+            style("flex-direction", orientation == .vertical ? "column" : "row")
         case .single, .layers:
             style("display", "grid")
             style("grid-template", "minmax(0, 1fr) / minmax(0, 1fr)")
@@ -309,11 +309,11 @@ class WebLayoutView: WebDOMView {
         view.style("min-width", least(values.minimumWidth, yieldsAcross, area?.width))
         view.style("min-height", least(values.minimumHeight, yieldsDown, area?.height))
         switch arrangement {
-        case .stack(let axis):
+        case .stack(let orientation):
             // A space takes an equal share of the room its siblings leave.
-            view.style("flex", values.grows(along: axis) ? "1 1 0" : wordsInARow ? "0 1 auto" : "none")
+            view.style("flex", values.grows(along: orientation) ? "1 1 0" : wordsInARow ? "0 1 auto" : "none")
             view.style("justify-self", nil)
-            view.style("align-self", axis == .vertical ? across : down)
+            view.style("align-self", orientation == .vertical ? across : down)
         case .single, .grid, .layers:
             view.style("flex", nil)
             view.style("justify-self", across)

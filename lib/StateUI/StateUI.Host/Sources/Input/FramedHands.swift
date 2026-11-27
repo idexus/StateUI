@@ -9,7 +9,7 @@
 /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
 @_spi(Host) @MainActor public final class FramedHands {
     /// The elements whose wheel is open or whose hand's reports wait, by their mount.
-    private var open: [UInt64: WeakElement] = [:]
+    private var open: [UInt64: Weak<MountedElement>] = [:]
 
     /// How many elements wait for a frame.
     var entries: Int { open.count }
@@ -25,7 +25,7 @@
 
     /// `element`'s wheel is open or its hand said something: the frames pace it until it is let go and said.
     func opened(_ element: MountedElement) {
-        open[element.mount] = WeakElement(element)
+        open[element.mount] = Weak(element)
         onOpen?()
     }
 
@@ -33,7 +33,7 @@
     /// mount order.
     public func pace(now: Double, in runtime: HostRuntime) {
         for mount in open.keys.sorted() {
-            guard let element = open[mount]?.element else {
+            guard let element = open[mount]?.object else {
                 open[mount] = nil
                 continue
             }
@@ -45,12 +45,5 @@
                 open[mount] = nil
             }
         }
-    }
-
-    /// An element held weakly: a wheel never keeps a view the tree let go.
-    private struct WeakElement {
-        weak var element: MountedElement?
-
-        init(_ element: MountedElement) { self.element = element }
     }
 }

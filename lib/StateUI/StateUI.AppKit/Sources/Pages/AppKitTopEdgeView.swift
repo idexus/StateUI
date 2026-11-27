@@ -53,10 +53,10 @@ final class AppKitTopEdgeView: NSView {
         follow()
     }
 
-    /// Shows the edge while anything of the page stands under the toolbar (`TopBarEdge.covers`), its line where it is
+    /// Shows the edge while anything of the page stands under the toolbar (`ToolbarEdge.covers`), its line where it is
     /// hard; the automatic one macOS draws itself it leaves to macOS.
     func follow() {
-        let covered = TopBarEdge.covers(contentRunsUnder: runsUnder, scrollerOffset: scroller?.standing.offset)
+        let covered = ToolbarEdge.top.covers(contentRunsUnder: runsUnder, scroller: scroller?.standing)
         isHidden = !covered || edge == .none || edge == .automatic && macOSDrawsItsEdge
         line.isHidden = edge != .hard
     }

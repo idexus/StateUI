@@ -201,7 +201,7 @@
     /// Every element mounted, by its mount, and the elements presenting each state a frame carries, by its number:
     /// what a frame presents, with no walk of the tree.
     /// Design: docs/design/host/runtime.md#one-frame
-    private var byMount: [UInt64: Held] = [:]
+    private var byMount: [UInt64: Weak<MountedElement>] = [:]
     private var presenters: [Int32: Set<UInt64>] = [:]
 
     /// The elements running a layout program, by the program's slot: what a cycle's worked-out slots name.
@@ -211,7 +211,7 @@
     /// The element running the layout program `slot` names, by its mount, where the program put its children
     /// somewhere new since the element last presented them; nil where none runs it or nothing moved.
     public func mount(ofLayout slot: UInt64) -> UInt64? {
-        guard let mount = layouts[slot], let element = byMount[mount]?.element else { return nil }
+        guard let mount = layouts[slot], let element = byMount[mount]?.object else { return nil }
         // A layout worked out again may say another size of its own, which its toolkit measures again.
         element.measuredAgainWhereItsSizeMoved()
         let moved = element.takeProgramPlaces(at: now(), reducesMotion: reducesMotion())
@@ -235,7 +235,7 @@
 
         var moved: [UInt64] = []
         for mount in layouts.values.sorted() {
-            guard let element = byMount[mount]?.element, element.layoutProgram?.place != nil,
+            guard let element = byMount[mount]?.object, element.layoutProgram?.place != nil,
                   let state = element.driven[.parameters]?.state, states.contains(state)
             else { continue }
 
@@ -251,7 +251,7 @@
     public func takeRestedLayouts() -> [(handler: Int32, parameters: [Double])] {
         var rested: [(handler: Int32, parameters: [Double])] = []
         for mount in layouts.values.sorted() {
-            guard let element = byMount[mount]?.element, let samples = element.cameToRest() else { continue }
+            guard let element = byMount[mount]?.object, let samples = element.cameToRest() else { continue }
             changes.rested(mount)
             if let handler = element.handler(.settled) { rested.append((handler, samples)) }
         }
@@ -270,7 +270,7 @@
     public func stepLayoutBodies() -> [UInt64] {
         var moved: [UInt64] = []
         for mount in movingLayouts.sorted() {
-            guard let element = byMount[mount]?.element else {
+            guard let element = byMount[mount]?.object else {
                 movingLayouts.remove(mount)
                 continue
             }
@@ -319,16 +319,11 @@
     /// Design: docs/design/host/pages.md#a-render-that-touches-the-chrome
     var chromeTouched = false
 
-    /// An element held weakly: an index never keeps one the tree let go.
-    private struct Held {
-        weak var element: MountedElement?
-    }
-
     /// The popovers their hosts could not show for want of their window, by mount.
-    private var waitingPopovers: [UInt64: Held] = [:]
+    private var waitingPopovers: [UInt64: Weak<MountedElement>] = [:]
 
     /// The sheets the views declare, by mount: a window's presentation looks among them.
-    private var sheets: [UInt64: Held] = [:]
+    private var sheets: [UInt64: Weak<MountedElement>] = [:]
 
     /// How many entries the tree's own indexes hold.
     var entries: Int {
@@ -373,17 +368,17 @@
         self.diagnostics = diagnostics
         changes = PresentationChanges(core: core)
         describedMotions.born = { [weak self] key in
-            guard let self, let element = byMount[key.mount]?.element ?? shared.entry(run: key.mount)?.coming?.element
+            guard let self, let element = byMount[key.mount]?.object ?? shared.entry(run: key.mount)?.coming?.element
             else { return }
             changes.born(.described(key), on: element, inLayoutPass: patchTime == nil)
         }
         describedMotions.ended = { [weak self] key, end in self?.changes.ended(.described(key), as: end) }
         travelingLayouts.placing = { [weak self] mount in
-            guard let self, let element = byMount[mount]?.element else { return }
+            guard let self, let element = byMount[mount]?.object else { return }
             changes.placing(element)
         }
         travelingLayouts.born = { [weak self] mount in
-            guard let self, let element = byMount[mount]?.element else { return }
+            guard let self, let element = byMount[mount]?.object else { return }
             changes.born(.placed(mount), on: element, inLayoutPass: patchTime == nil)
         }
         travelingLayouts.ended = { [weak self] mount, end in self?.changes.ended(.placed(mount), as: end) }
@@ -451,7 +446,7 @@
 
     /// `popover` waits for its window, which its host makes once the render stands.
     func wait(_ popover: MountedElement) {
-        waitingPopovers[popover.mount] = Held(element: popover)
+        waitingPopovers[popover.mount] = Weak(popover)
     }
 
     /// The popovers waiting for their window, in the order they were made, forgotten as they are taken: a host
@@ -459,7 +454,7 @@
     /// Design: docs/design/host/pages.md#a-popover
     public func takeWaitingPopovers() -> [MountedElement] {
         defer { waitingPopovers = [:] }
-        let taken = waitingPopovers.sorted { $0.key < $1.key }.compactMap(\.value.element)
+        let taken = waitingPopovers.sorted { $0.key < $1.key }.compactMap(\.value.object)
         for popover in taken { popover.isMoving = false }
         return taken
     }
@@ -498,21 +493,21 @@
             var touched = Set(properties.keys)
             for state in states.keys { touched.formUnion(presenters[state] ?? []) }
             return MountedElement.presentFrame(
-                touched.sorted().compactMap { byMount[$0]?.element }, states: states, properties: properties)
+                touched.sorted().compactMap { byMount[$0]?.object }, states: states, properties: properties)
         }
     }
 
     /// `element` is mounted: a frame finds it by its mount.
     func mounted(_ element: MountedElement) {
-        byMount[element.mount] = Held(element: element)
-        if element.type == .sheet { sheets[element.mount] = Held(element: element) }
+        byMount[element.mount] = Weak(element)
+        if element.type == .sheet { sheets[element.mount] = Weak(element) }
     }
 
     /// The pages `window`'s sheets present, in the order they showed: a sheet's page is made as it shows - the
     /// arrangement an anchor there holds standing in its place.
     /// Design: docs/design/host/tree.md#a-window-shown
     public func presentedSheets(in window: MountedElement) -> [MountedElement] {
-        sheets.values.compactMap(\.element)
+        sheets.values.compactMap(\.object)
             .compactMap { $0.enclosing(type: .window) === window ? $0.children.first : nil }
             .sorted { $0.mount < $1.mount }
             .compactMap(\.placed)
@@ -523,7 +518,7 @@
     /// The layouts at `root` or under it whose program `state` runs, by mount, in order.
     func layouts(runBy state: Int32, under root: UInt64) -> [UInt64] {
         layouts.values.sorted().filter { mount in
-            guard let element = byMount[mount]?.element, element.layoutProgram?.place != nil,
+            guard let element = byMount[mount]?.object, element.layoutProgram?.place != nil,
                   element.driven[.parameters]?.state == state
             else { return false }
             var each: MountedElement? = element
@@ -538,7 +533,7 @@
     /// Whether an element standing at `mount` or under it shows `state`.
     func shows(_ state: Int32, under mount: UInt64) -> Bool {
         for presenter in (presenters[state] ?? []).sorted() {
-            var each = byMount[presenter]?.element
+            var each = byMount[presenter]?.object
             while let element = each {
                 if element.mount == mount { return true }
                 each = element.parent

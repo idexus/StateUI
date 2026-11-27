@@ -51,7 +51,9 @@ final class AppKitMapView: MapKitView {
     override func dress(_ marker: MKMarkerAnnotationView, as type: MarkerKind) {
         let look = MarkerLook(type)
         marker.markerTintColor = Self.tint(look.hue)
-        marker.glyphImage = look.sfSymbol.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
+        marker.glyphImage = look.symbol.flatMap {
+            NSImage(systemSymbolName: $0.sfSymbol, accessibilityDescription: nil)
+        }
     }
 
     /// The platform's own color of a marker's hue.

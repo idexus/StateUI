@@ -29,7 +29,7 @@ final class GTKScrollView: GTKLayoutView {
     private let document = GTKScrollDocument()
 
     /// Holds the content in a stack where the scroller was given more than one child.
-    private let wrapper = GTKStackView(axis: .vertical)
+    private let wrapper = GTKStackView(orientation: .vertical)
     private var wraps = false
 
     /// Where the scroller stands as the host knows it, and the offset the tree writes (`ScrollerOffset`).

@@ -269,6 +269,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `heldRequests()`, `Session`'s too; `FrameImpact.arrangement` is `arrangesParent`; `ItemsTap.chosen` is `selected`
   and `ItemHolders.userChose(_:)` `userSelected(_:)`; `StateChannels.presentedValue` is `standingValue`. The names
   alone change.
+- **For a host: one rule says it once.** Whether a page's bar shows its edge is `ToolbarEdge`'s
+  `covers(contentRunsUnder:scroller:)` and `continues(scroller:)` at either edge, where `TopBarEdge` and
+  `BottomBarPlace` said it twice; `BottomBarPlace` keeps the bar's place. A stack runs along an `Orientation`, the
+  library's own, where `StackArithmetic.Axis` copied it: a host's stack view is made with `orientation:`. The look a
+  bar's items wear is `HostRecord.barItemLook` and `HostRecord.barItemLook(notPlanned:)`, where `BarItemLook` held
+  them. What only Apple's platforms draw stands in StateUI.Apple: `Icon.sfSymbol` there, and a marker's look wears a
+  `MarkerLook.Symbol` - `.building`, `.star`, `.magnifyingGlass` - whose `sfSymbol` StateUI.Apple names.
 - **For a host: a layout says its room.** `TravelingPlaces.begin(width:)` is `begin(width:height:)`: a view
   entering or leaving wholly out of its room is moved out of sight: past its layout's room where that clips its
   content, else past the nearest scroller or page above, read off the frames the host reports.

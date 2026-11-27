@@ -265,9 +265,9 @@ final class GTKPageFrame {
         (page as? GTKSingleChildView)?.barScrollEdge = top
         let show: () -> Void = { [weak self, weak scroller] in
             guard let self else { return }
-            let hardFoot = bottom == .hard && BottomBarPlace.continues(scroller: scroller?.standing)
+            let hardFoot = bottom == .hard && ToolbarEdge.bottom.continues(scroller: scroller?.standing)
             adw_toolbar_view_set_bottom_bar_style(widget.opaque, hardFoot ? ADW_TOOLBAR_RAISED_BORDER : ADW_TOOLBAR_FLAT)
-            let hardTop = top == .hard && TopBarEdge.continues(scrollerOffset: scroller?.standing.offset)
+            let hardTop = top == .hard && ToolbarEdge.top.continues(scroller: scroller?.standing)
             adw_toolbar_view_set_top_bar_style(widget.opaque, hardTop ? ADW_TOOLBAR_RAISED_BORDER : ADW_TOOLBAR_FLAT)
         }
         scroller?.standingChanged = show

@@ -18,25 +18,35 @@
         case purple
     }
 
+    /// What a marker wears over its hue.
+    public enum Symbol: Sendable, CaseIterable {
+        /// A place's: a building.
+        case building
+        /// One the user saved: a star.
+        case star
+        /// One a search turned up: a magnifying glass.
+        case magnifyingGlass
+    }
+
     /// The marker's hue.
     public let hue: Hue
 
-    /// The SF Symbol the marker wears - the icons Apple's platforms ship; none for a plain marker.
-    public let sfSymbol: String?
+    /// The symbol the marker wears; none for a plain marker.
+    public let symbol: Symbol?
 
-    /// A look of `hue`, wearing `sfSymbol`.
-    public init(hue: Hue, sfSymbol: String?) {
+    /// A look of `hue`, wearing `symbol`.
+    public init(hue: Hue, symbol: Symbol?) {
         self.hue = hue
-        self.sfSymbol = sfSymbol
+        self.symbol = symbol
     }
 
     /// The look of a marker of `type`.
     public init(_ type: MarkerKind) {
         switch type {
-        case .generic: self.init(hue: .red, sfSymbol: nil)
-        case .place: self.init(hue: .blue, sfSymbol: "building.2.fill")
-        case .saved: self.init(hue: .yellow, sfSymbol: "star.fill")
-        case .searchResult: self.init(hue: .purple, sfSymbol: "magnifyingglass")
+        case .generic: self.init(hue: .red, symbol: nil)
+        case .place: self.init(hue: .blue, symbol: .building)
+        case .saved: self.init(hue: .yellow, symbol: .star)
+        case .searchResult: self.init(hue: .purple, symbol: .magnifyingGlass)
         }
     }
 }

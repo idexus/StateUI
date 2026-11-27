@@ -9,7 +9,7 @@ import UIKit
 /// A VStack or an HStack: its children one after another along its axis (`StackArithmetic`).
 @MainActor
 final class UIKitStackView: UIKitLayoutView {
-    let axis: StackArithmetic.Axis
+    let orientation: Orientation
 
     var spacing = 0.0 {
         didSet { if spacing != oldValue { invalidate() } }
@@ -24,8 +24,8 @@ final class UIKitStackView: UIKitLayoutView {
         didSet { if lines != oldValue { invalidate() } }
     }
 
-    init(axis: StackArithmetic.Axis) {
-        self.axis = axis
+    init(orientation: Orientation) {
+        self.orientation = orientation
         super.init()
     }
 
@@ -37,17 +37,19 @@ final class UIKitStackView: UIKitLayoutView {
     override func firstBaseline(width: Double?) -> Double? {
         let size = measuredSize(width: width)
         return StackArithmetic.firstBaseline(
-            of: items, axis: axis, spacing: spacing, lines: lines, padding: padding,
+            of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding,
             in: Rect(x: 0, y: 0, width: size.width, height: size.height))
     }
 
     override func contentSize(width: Double?) -> LayoutSize {
-        StackArithmetic.size(of: items, axis: axis, spacing: spacing, lines: lines, padding: padding, width: width)
+        StackArithmetic.size(of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding,
+            width: width)
     }
 
     override func arrange(in bounds: Rect) {
         let places = StackArithmetic.places(
-            of: items, axis: axis, spacing: spacing, lines: lines, padding: padding, in: bounds, direction: direction)
+            of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding, in: bounds,
+            direction: direction)
         for (item, place) in zip(items, places) {
             if let place { self.place(item, at: place) }
         }

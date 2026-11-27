@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-@_spi(Host) import StateUI
+import StateUI
 
 extension Icon {
-    /// The SF Symbol drawn for the icon - the icons Apple's platforms ship.
+    /// The SF Symbol drawn for the icon on AppKit and UIKit - the icons Apple's platforms ship.
     /// Design: docs/design/host/layout.md#an-icon
     public var sfSymbol: String {
         switch self {

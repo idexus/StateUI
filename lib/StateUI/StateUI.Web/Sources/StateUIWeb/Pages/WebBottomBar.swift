@@ -102,10 +102,10 @@ final class WebBottomBar {
         (scrolled, rows, rowsFollower) = (nil, nil, nil)
     }
 
-    /// The edge's blur and line while anything stands under the bar (`BottomBarPlace.covers`), but for no edge.
+    /// The edge's blur and line while anything stands under the bar (`ToolbarEdge.covers`), but for no edge.
     private func standOnGround() {
         let scroller = followed.map { (offset: WebElement.standing($0), reach: WebElement.reach($0)) }
-        let covered = BottomBarPlace.covers(contentRunsUnder: runsUnder, scroller: scroller)
+        let covered = ToolbarEdge.bottom.covers(contentRunsUnder: runsUnder, scroller: scroller)
         foot.attribute("data-under", covered && edge != .none ? "" : nil)
     }
 

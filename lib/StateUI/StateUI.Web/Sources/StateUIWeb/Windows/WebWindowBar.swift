@@ -228,7 +228,7 @@ final class WebWindowBar: WebDOMView {
     }
 
     /// Follows what of `page` stands under the bar, and of `sidebar` under its part over a sidebar, and shows each
-    /// part's edge while anything does (`TopBarEdge.covers`): `data-under` over the page, `data-side-under` over the
+    /// part's edge while anything does (`ToolbarEdge.covers`): `data-under` over the page, `data-side-under` over the
     /// sidebar.
     /// Design: docs/design/host/layout.md#a-bar-at-the-top
     func follow(page: MountedElement?, sidebar: MountedElement?) {
@@ -259,7 +259,8 @@ final class WebWindowBar: WebDOMView {
         }
         guard let page else { return false }
         let runs = SafeAreaArithmetic.under(page.contentIgnoresSafeArea, direction: page.layoutDirection).top
-        return TopBarEdge.covers(contentRunsUnder: runs, scrollerOffset: rows.map(WebElement.standing))
+        let scroller = rows.map { (offset: WebElement.standing($0), reach: WebElement.reach($0)) }
+        return ToolbarEdge.top.covers(contentRunsUnder: runs, scroller: scroller)
     }
 
     /// Stands `runs` on `edge`, each a group of buttons - a group of `pool` taken before one is made, an item's

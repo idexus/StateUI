@@ -39,7 +39,7 @@ enum WinUIRealization {
 
     /// Every record, the tiers' first.
     static let records: [HostRecord] = tierRecords + entryRecords + pageRecords + HostRecord.motionLayout + HostRecord.layoutBodies
-        + BarItemLook.notPlanned(reason: "The title bar's commands stand in WinUI's own look.")
+        + HostRecord.barItemLook(notPlanned: "The title bar's commands stand in WinUI's own look.")
 
     /// A tier's member every wearer realizes alike.
     private static let tierRecords: [HostRecord] = [

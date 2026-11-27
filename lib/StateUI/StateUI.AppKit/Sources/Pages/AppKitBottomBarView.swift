@@ -100,9 +100,9 @@ final class AppKitBottomBarView: AppKitSingleChildView {
         follow()
     }
 
-    /// Shows the edge while anything of the page stands under the bar (`BottomBarPlace.covers`).
+    /// Shows the edge while anything of the page stands under the bar (`ToolbarEdge.covers`).
     func follow() {
-        let covered = BottomBarPlace.covers(contentRunsUnder: runsUnder, scroller: scroller?.standing)
+        let covered = ToolbarEdge.bottom.covers(contentRunsUnder: runsUnder, scroller: scroller?.standing)
         ground.isHidden = !covered || edge == .none
         line.isHidden = ground.isHidden || edge != .hard
     }

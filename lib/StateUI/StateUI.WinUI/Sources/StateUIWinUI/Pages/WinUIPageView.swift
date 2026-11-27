@@ -77,8 +77,9 @@ final class WinUIPageView: WinUISingleChildView {
     /// Shows each line while its bar shows an edge and rows go on past it.
     private func showLines() {
         line.setShown(
-            (bottomBar != nil || toolbar != nil) && edge != .none && BottomBarPlace.continues(scroller: scroller?.standing))
-        topLine.setShown(topEdge != .none && TopBarEdge.continues(scrollerOffset: scroller?.standing.offset))
+            (bottomBar != nil || toolbar != nil) && edge != .none
+                && ToolbarEdge.bottom.continues(scroller: scroller?.standing))
+        topLine.setShown(topEdge != .none && ToolbarEdge.top.continues(scroller: scroller?.standing))
     }
 
     override func heldViews() -> [WinUIView] {

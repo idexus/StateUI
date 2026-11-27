@@ -304,7 +304,7 @@ final class AppKitMeasurementTests: XCTestCase {
     @MainActor
     func testAChangeInsideAPaneIsLaidOutInsideIt() {
         let label = NSTextField(labelWithString: "12")
-        let stack = AppKitStackView(axis: .vertical)
+        let stack = AppKitStackView(orientation: .vertical)
         stack.setItems([AppKitLayoutItem(view: label)])
         let page = AppKitSingleChildView()
         page.setItem(AppKitLayoutItem(view: stack))
@@ -441,7 +441,7 @@ final class AppKitMeasurementTests: XCTestCase {
     @MainActor
     func testEveryContainerMeasuresItself() {
         let containers: [NSView] = [
-            AppKitStackView(axis: .vertical),
+            AppKitStackView(orientation: .vertical),
             AppKitGridView(),
             AppKitZStackView(),
             AppKitNavigationView(),

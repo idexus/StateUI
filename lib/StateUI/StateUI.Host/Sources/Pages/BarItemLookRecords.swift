@@ -3,26 +3,25 @@
 
 @_spi(Host) import StateUI
 
-/// The members of the look a bar's items wear where a host draws the bar itself: on each item, its style, its
-/// background and the pointer over it, a press on a button, the box and the words - `BorderElement`'s,
-/// `PaddingElement`'s, `TextColorElement`'s and `FontElement`'s - and the room between the bar's groups and inside a
-/// group. Each is
-/// judged on the items alone, never on a view wearing the same tier. A host judges them all alike.
-/// Design: docs/design/host/pages.md#a-bars-items-in-the-applications-look
-@_spi(Host) public enum BarItemLook {
-    /// Each member, on every item wearing it, realized in full.
-    public static var realized: [HostRecord] {
-        records(tier: { .complete($0) }, item: { .complete($0, on: $1) })
+extension HostRecord {
+    /// The members of the look a bar's items wear where a host draws the bar itself, each on every item wearing it,
+    /// realized in full: on each item, its style, its background and the pointer over it, a press on a button, the
+    /// box and the words - `BorderElement`'s, `PaddingElement`'s, `TextColorElement`'s and `FontElement`'s - and the
+    /// room between the bar's groups and inside a group. Each is judged on the items alone, never on a view wearing
+    /// the same tier. A host judges them all alike.
+    /// Design: docs/design/host/pages.md#a-bars-items-in-the-applications-look
+    public static var barItemLook: [HostRecord] {
+        barItemLook(tier: { .complete($0) }, item: { .complete($0, on: $1) })
     }
 
-    /// Each member, on every item wearing it, not planned on a host whose bar is the platform's own: `reason` says
-    /// why.
-    public static func notPlanned(reason: String) -> [HostRecord] {
-        records(tier: { .notPlanned($0, reason: reason) }, item: { .notPlanned($0, on: $1, reason: reason) })
+    /// The members of the look a bar's items wear, each on every item wearing it, not planned on a host whose bar
+    /// is the platform's own: `reason` says why.
+    public static func barItemLook(notPlanned reason: String) -> [HostRecord] {
+        barItemLook(tier: { .notPlanned($0, reason: reason) }, item: { .notPlanned($0, on: $1, reason: reason) })
     }
 
     /// The records `tier` and `item` make of each member.
-    private static func records(
+    private static func barItemLook(
         tier: (any ContractMember) -> HostRecord, item: (any ContractMember, any Contract.Type) -> HostRecord
     ) -> [HostRecord] {
         let own: [any ContractMember] = StyledElementContract.members + BackgroundElementContract.members

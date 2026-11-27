@@ -30,7 +30,7 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
     private let document = AndroidScrollDocument()
 
     /// Holds the content in a stack where the scroller was given more than one child.
-    private let wrapper = AndroidStackView(axis: .vertical)
+    private let wrapper = AndroidStackView(orientation: .vertical)
     private var wraps = false
 
     /// Android's scrollers, the outermost first; the last holds the document.

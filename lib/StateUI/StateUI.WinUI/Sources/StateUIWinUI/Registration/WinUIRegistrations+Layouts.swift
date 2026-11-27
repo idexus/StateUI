@@ -8,12 +8,12 @@ extension WinUIRegistrations {
     /// The stacks, the grid and the ZStack: the room a layout leaves around and between its children, and the box
     /// it paints.
     static func layouts(_ registry: Registry<WinUIView>) {
-        registry.add(VStackContract.self, create: { _ in WinUIStackView(axis: .vertical) }) { stack in
+        registry.add(VStackContract.self, create: { _ in WinUIStackView(orientation: .vertical) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
             stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
         }
 
-        registry.add(HStackContract.self, create: { _ in WinUIStackView(axis: .horizontal) }) { stack in
+        registry.add(HStackContract.self, create: { _ in WinUIStackView(orientation: .horizontal) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
             stack.applies(LayoutMembers.rowMembers) { view, values in view.lines = StackArithmetic.Lines(values) }
             stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }

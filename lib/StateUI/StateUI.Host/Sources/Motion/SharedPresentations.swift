@@ -53,10 +53,7 @@
     private var nextRun: UInt64 = 1 << 62
 
     /// The views a patch dropped holding a key, kept for the partner it may have made, by their mount.
-    private var awaiting: [UInt64: (patch: Int, root: Weak)] = [:]
-    struct Weak {
-        weak var element: MountedElement?
-    }
+    private var awaiting: [UInt64: (patch: Int, root: Weak<MountedElement>)] = [:]
 
     /// Every element the patches whose notes are kept made, by its mount: one a layout program places stands where
     /// its toolkit put it until the program has been asked.
@@ -110,7 +107,7 @@
 
     /// `root`, dropped holding a key, is kept for the partner its patch may make.
     func awaits(_ root: MountedElement) {
-        awaiting[root.mount] = (patch, Weak(element: root))
+        awaiting[root.mount] = (patch, Weak(root))
         framesLeft = PresentationChanges.layoutWindow
     }
 
@@ -118,7 +115,7 @@
     /// keys - goes at once.
     func patchApplied() {
         for (mount, held) in awaiting.sorted(by: { $0.key < $1.key }) where held.patch == patch {
-            guard let root = held.root.element else {
+            guard let root = held.root.object else {
                 awaiting[mount] = nil
                 continue
             }
@@ -132,7 +129,7 @@
 
     /// The view kept for a partner, `mount`, goes now.
     private func release(_ mount: UInt64) {
-        let root = awaiting.removeValue(forKey: mount)?.root.element
+        let root = awaiting.removeValue(forKey: mount)?.root.object
         root?.endExit(.finished, arranging: true)
     }
 
@@ -140,7 +137,7 @@
     private func keptHolding(_ element: MountedElement?) -> MountedElement? {
         var each = element
         while let view = each {
-            if awaiting[view.mount]?.root.element === view { return view }
+            if awaiting[view.mount]?.root.object === view { return view }
             each = view.parent
         }
         return nil
@@ -254,7 +251,7 @@
         if framesLeft == 0 {
             // A kept view sending keyed views along goes as the last lands; one sending none goes now.
             for (mount, held) in awaiting.sorted(by: { $0.key < $1.key }) {
-                if (held.root.element?.exitsRunning ?? 0) > 0 { awaiting[mount] = nil } else { release(mount) }
+                if (held.root.object?.exitsRunning ?? 0) > 0 { awaiting[mount] = nil } else { release(mount) }
             }
             // A presentation whose view coming left with no partner of its own lands nowhere: it ends.
             for entry in presentations.values.sorted(by: { $0.runMount < $1.runMount })

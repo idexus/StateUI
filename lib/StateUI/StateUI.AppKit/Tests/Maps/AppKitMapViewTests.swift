@@ -6,6 +6,7 @@ import AppKit
 import MapKit
 import ObjectiveC
 @_spi(Host) @testable import StateUI
+@_spi(Host) import StateUIHost
 @_spi(Host) import StateUIApple
 @testable import StateUIAppKit
 import XCTest
@@ -77,6 +78,13 @@ final class AppKitMapViewTests: XCTestCase {
         map.dressCallout(marker, of: pin)
         let details = try XCTUnwrap(marker.rightCalloutAccessoryView as? NSButton)
         XCTAssertEqual(details.image?.accessibilityDescription, "Szczegóły")
+    }
+
+    /// Every symbol a marker wears names an SF Symbol the platform draws.
+    func testEveryMarkerSymbolIsAnSFSymbol() {
+        for symbol in MarkerLook.Symbol.allCases {
+            XCTAssertNotNil(NSImage(systemSymbolName: symbol.sfSymbol, accessibilityDescription: nil), symbol.sfSymbol)
+        }
     }
 }
 #endif

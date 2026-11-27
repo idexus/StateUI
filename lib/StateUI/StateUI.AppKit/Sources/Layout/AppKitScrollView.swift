@@ -37,7 +37,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
             needsLayout = true
         }
     }
-    private let stackWrapper = AppKitStackView(axis: .vertical)
+    private let stackWrapper = AppKitStackView(orientation: .vertical)
     private var usesStackWrapper = false
     /// Where the scroller stands as the host knows it, and the offset the tree writes (`ScrollerOffset`).
     private var scrollerOffset = ScrollerOffset()

@@ -31,7 +31,7 @@ final class WinUIScrollView: WinUILayoutView {
     private let document = WinUIScrollDocument()
 
     /// Holds the content in a stack where the scroller was given more than one child.
-    private let wrapper = WinUIStackView(axis: .vertical)
+    private let wrapper = WinUIStackView(orientation: .vertical)
     private var wraps = false
 
     /// Where the scroller stands as the host knows it, the program's move on its way, and the offset the tree

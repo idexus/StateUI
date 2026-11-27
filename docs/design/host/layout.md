@@ -717,7 +717,7 @@ coming and going does.
 
 A bar stands on the page while nothing stands under it, and shows its edge
 (`ScrollEdge`, the bar's `scrollEdge`) while its page's rows go on past it - under it
-where they run under the room's foot (`BottomBarPlace.covers`), beyond its top
+where they run under the room's foot (`ToolbarEdge.covers`), beyond its top
 where it stands beside the page (`continues`), its scroller short of its end.
 `.automatic` is the platform's: UIKit's own scroll edge effect under the bar
 (`UIScrollEdgeElementContainerInteraction`, soft on iOS 26, hard on iOS 27),
@@ -747,7 +747,7 @@ more as it is reached must not follow what it loaded.
 
 A page's top bar - the window's, a sheet's - shows its edge as the bottom bar
 does: it stands on what is under it while nothing of the page is, and shows
-its edge while the page's rows pass under it (`TopBarEdge.covers`): where its
+its edge while the page's rows pass under it (`ToolbarEdge.covers`): where its
 content runs under the room's top, its scroller's rows once they scroll past
 their start - at their start the first row stands clear below the bar - and
 anything else it holds always. Beside a sidebar each part of the bar follows
@@ -762,7 +762,7 @@ StateUI's content - and the hard one where the bar stands beside the page
 edge, the blur with a line along the bar's foot on the Web and - drawn by the
 host, as AppKit's toolbar takes no style - on AppKit, the theme's line under a
 bar beside the page while the rows go on past its foot
-(`TopBarEdge.continues`), GNOME's raised border; `.none`, the rows as they
+(`ToolbarEdge.continues`), GNOME's raised border; `.none`, the rows as they
 are, but macOS and GNOME keep their own edge.
 
 ## Words on a painted band
@@ -808,7 +808,8 @@ show - keeps them within one budget of pixels, forty million
 A picture is a file, an icon or bytes (`HostPicture`), read alike on every
 host from the member's value. An icon is one of a closed set (`Icon`), each
 drawn as its platform draws its own: an SF Symbol on AppKit and UIKit
-(`Icon.sfSymbol`, which both share), Material Symbols on Android - its own
+(`Icon.sfSymbol`, in the module both share, StateUI.Apple), Material
+Symbols on Android - its own
 applications' icons, which the host brings, as Android ships none - a glyph
 of Segoe Fluent Icons on WinUI, the theme's symbolic icon on GTK, and on the
 Web a drawing of StateUI's own. An icon takes the color of what it stands in:

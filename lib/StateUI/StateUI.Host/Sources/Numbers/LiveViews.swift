@@ -5,11 +5,7 @@
 /// an object cannot - and what a test counts to see every view let go.
 /// Design: docs/design/host/tree.md#held-by-number
 @_spi(Host) @MainActor public final class LiveViews<View: AnyObject> {
-    private let live = NumberedTable<Held>()
-
-    private struct Held {
-        weak var view: View?
-    }
+    private let live = NumberedTable<Weak<View>>()
 
     /// No view yet.
     public init() {}
@@ -21,7 +17,7 @@
 
     /// Holds `view` under `number`, weakly.
     public func hold(_ view: View, as number: Int64) {
-        live.hold(Held(view: view), as: number)
+        live.hold(Weak(view), as: number)
     }
 
     /// Lets go of the view under `number`.
@@ -31,7 +27,7 @@
 
     /// The live view under `number`; nil once it has left.
     public func find(_ number: Int64) -> View? {
-        live.find(number)?.view
+        live.find(number)?.object
     }
 
     /// How many views are held.

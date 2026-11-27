@@ -45,9 +45,10 @@ final class LayoutArithmeticTests: XCTestCase {
         space.values.grows = true
         let row = [Child(width: 20, height: 10), space, Child(width: 30, height: 10)]
 
-        let size = StackArithmetic.size(of: row, axis: .horizontal, spacing: 5, padding: Insets(0), width: nil)
+        let size = StackArithmetic.size(of: row, orientation: .horizontal, spacing: 5, padding: Insets(0), width: nil)
         let places = StackArithmetic.places(
-            of: row, axis: .horizontal, spacing: 5, padding: Insets(0), in: Rect(x: 0, y: 0, width: 200, height: 10),
+            of: row, orientation: .horizontal, spacing: 5, padding: Insets(0),
+            in: Rect(x: 0, y: 0, width: 200, height: 10),
             direction: .leftToRight)
         XCTAssertEqual(size, LayoutSize(width: 60, height: 10))
         XCTAssertEqual(places[1], Rect(x: 25, y: 0, width: 140, height: 10), "the 200 less the boxes' 50 and the two spacings' 10")
@@ -55,19 +56,21 @@ final class LayoutArithmeticTests: XCTestCase {
 
         let column = [space, Child(width: 10, height: 20), space]
         let shared = StackArithmetic.places(
-            of: column, axis: .vertical, spacing: 0, padding: Insets(0), in: Rect(x: 0, y: 0, width: 10, height: 100),
+            of: column, orientation: .vertical, spacing: 0, padding: Insets(0),
+            in: Rect(x: 0, y: 0, width: 10, height: 100),
             direction: .leftToRight)
         XCTAssertEqual(shared[1], Rect(x: 0, y: 40, width: 10, height: 20), "two spaces share the room alike")
 
         let tight = StackArithmetic.places(
-            of: row, axis: .horizontal, spacing: 5, padding: Insets(0), in: Rect(x: 0, y: 0, width: 40, height: 10),
+            of: row, orientation: .horizontal, spacing: 5, padding: Insets(0),
+            in: Rect(x: 0, y: 0, width: 40, height: 10),
             direction: .leftToRight)
         XCTAssertEqual(tight[1]?.width, 0, "no room left, none taken")
 
         var stated = space
         stated.values.width = 12
         let fixed = StackArithmetic.places(
-            of: [Child(width: 20, height: 10), stated], axis: .horizontal, spacing: 0, padding: Insets(0),
+            of: [Child(width: 20, height: 10), stated], orientation: .horizontal, spacing: 0, padding: Insets(0),
             in: Rect(x: 0, y: 0, width: 200, height: 10), direction: .leftToRight)
         XCTAssertEqual(fixed[1]?.width, 12, "a length it states wins over growing")
     }
@@ -88,9 +91,10 @@ final class LayoutArithmeticTests: XCTestCase {
         centered.values.horizontal = 1
         let items = [Child(width: 20, height: 10), Child(width: 20, height: 10, shown: false), centered]
 
-        let size = StackArithmetic.size(of: items, axis: .vertical, spacing: 5, padding: Insets(2), width: nil)
+        let size = StackArithmetic.size(of: items, orientation: .vertical, spacing: 5, padding: Insets(2), width: nil)
         let places = StackArithmetic.places(
-            of: items, axis: .vertical, spacing: 5, padding: Insets(2), in: Rect(x: 0, y: 0, width: 100, height: 50),
+            of: items, orientation: .vertical, spacing: 5, padding: Insets(2),
+            in: Rect(x: 0, y: 0, width: 100, height: 50),
             direction: .leftToRight)
 
         XCTAssertEqual(size, LayoutSize(width: 24, height: 29))
@@ -110,7 +114,8 @@ final class LayoutArithmeticTests: XCTestCase {
         let items = [first, Child(width: 30, height: 10)]
 
         let places = StackArithmetic.places(
-            of: items, axis: .horizontal, spacing: 5, padding: Insets(start: 2, top: 0, end: 0, bottom: 0), in: Rect(x: 0, y: 0, width: 100, height: 10),
+            of: items, orientation: .horizontal, spacing: 5, padding: Insets(start: 2, top: 0, end: 0, bottom: 0),
+            in: Rect(x: 0, y: 0, width: 100, height: 10),
             direction: .rightToLeft)
 
         XCTAssertEqual(places[0], Rect(x: 75, y: 0, width: 20, height: 10), "the first child against the right edge, inside padding and margin")
@@ -126,7 +131,8 @@ final class LayoutArithmeticTests: XCTestCase {
         end.values.horizontal = 2
 
         let places = StackArithmetic.places(
-            of: [start, end], axis: .vertical, spacing: 0, padding: Insets(0), in: Rect(x: 0, y: 0, width: 100, height: 20),
+            of: [start, end], orientation: .vertical, spacing: 0, padding: Insets(0),
+            in: Rect(x: 0, y: 0, width: 100, height: 20),
             direction: .rightToLeft)
 
         XCTAssertEqual(places[0], Rect(x: 80, y: 0, width: 20, height: 10))
@@ -278,21 +284,24 @@ final class LayoutArithmeticTests: XCTestCase {
         top.values.vertical = Alignment.start.rawValue
         let row = [small, large, box, top]
 
-        let size = StackArithmetic.size(of: row, axis: .horizontal, spacing: 0, padding: Insets(0), width: nil)
+        let size = StackArithmetic.size(of: row, orientation: .horizontal, spacing: 0, padding: Insets(0), width: nil)
         XCTAssertEqual(size.height, 50, "the tallest child on the top, beside 30 above the line and 10 below")
         let places = StackArithmetic.places(
-            of: row, axis: .horizontal, spacing: 0, padding: Insets(0), in: Rect(x: 0, y: 0, width: 200, height: 50),
+            of: row, orientation: .horizontal, spacing: 0, padding: Insets(0),
+            in: Rect(x: 0, y: 0, width: 200, height: 50),
             direction: .leftToRight)
         XCTAssertEqual(places.map { $0?.y }, [18, 0, 20, 0], "12, 30 and the box's foot on 30; the other at the top")
         XCTAssertEqual(
             StackArithmetic.firstBaseline(
-                of: row, axis: .horizontal, spacing: 0, padding: Insets(0), in: Rect(x: 0, y: 0, width: 200, height: 50)),
+                of: row, orientation: .horizontal, spacing: 0, padding: Insets(0),
+                in: Rect(x: 0, y: 0, width: 200, height: 50)),
             30)
 
         var column = [small, large]
         column[0].values.vertical = Alignment.firstBaseline.rawValue
         let stacked = StackArithmetic.places(
-            of: column, axis: .vertical, spacing: 4, padding: Insets(0), in: Rect(x: 0, y: 0, width: 100, height: 60),
+            of: column, orientation: .vertical, spacing: 4, padding: Insets(0),
+            in: Rect(x: 0, y: 0, width: 100, height: 60),
             direction: .leftToRight)
         XCTAssertEqual(stacked.map { $0?.y }, [0, 20], "a column reads it as the near edge")
     }
@@ -308,25 +317,29 @@ final class LayoutArithmeticTests: XCTestCase {
         let padding = Insets(4)
 
         let size = StackArithmetic.size(
-            of: row, axis: .horizontal, spacing: 10, lines: lines, padding: padding, width: 158)
+            of: row, orientation: .horizontal, spacing: 10, lines: lines, padding: padding, width: 158)
         XCTAssertEqual(size, LayoutSize(width: 138, height: 64), "lines of 130 and 110, 20 and 30 tall, 6 apart")
         let bounds = Rect(x: 0, y: 0, width: 158, height: 64)
         let places = StackArithmetic.places(
-            of: row, axis: .horizontal, spacing: 10, lines: lines, padding: padding, in: bounds, direction: .leftToRight)
+            of: row, orientation: .horizontal, spacing: 10, lines: lines, padding: padding, in: bounds,
+            direction: .leftToRight)
         XCTAssertEqual(places, [Rect(x: 4, y: 4, width: 60, height: 20), Rect(x: 74, y: 4, width: 60, height: 20), Rect(x: 4, y: 30, width: 60, height: 30), Rect(x: 74, y: 30, width: 40, height: 10)])
         XCTAssertEqual(
-            StackArithmetic.size(of: row, axis: .horizontal, spacing: 10, lines: lines, padding: padding, width: nil),
+            StackArithmetic.size(of: row, orientation: .horizontal, spacing: 10, lines: lines, padding: padding,
+            width: nil),
             LayoutSize(width: 258, height: 38), "offered no width, on one line")
 
         let mirrored = StackArithmetic.places(
-            of: row, axis: .horizontal, spacing: 10, lines: lines, padding: padding, in: bounds, direction: .rightToLeft)
+            of: row, orientation: .horizontal, spacing: 10, lines: lines, padding: padding, in: bounds,
+            direction: .rightToLeft)
         XCTAssertEqual(mirrored.map { $0?.x }, [94, 24, 94, 44], "each line from the right")
 
         var space = Child(width: 0, height: 0)
         space.values.grows = true
         let spread = StackArithmetic.places(
             of: [Child(width: 200, height: 10), Child(width: 60, height: 10), space, Child(width: 30, height: 10)],
-            axis: .horizontal, spacing: 10, lines: lines, padding: Insets(0), in: Rect(x: 0, y: 0, width: 150, height: 40),
+            orientation: .horizontal, spacing: 10, lines: lines, padding: Insets(0),
+            in: Rect(x: 0, y: 0, width: 150, height: 40),
             direction: .leftToRight)
         XCTAssertEqual(spread[0], Rect(x: 0, y: 0, width: 200, height: 10), "wider than the room, alone on its line")
         XCTAssertEqual(spread[2].map { [$0.x, $0.y, $0.width] }, [70, 16, 40], "the space takes what its own line leaves")
@@ -340,7 +353,7 @@ final class LayoutArithmeticTests: XCTestCase {
         let bounds = Rect(x: 0, y: 0, width: 130, height: 46)
         func places(_ alignment: TextAlignment, _ direction: LayoutDirection = .leftToRight) -> [Double?] {
             StackArithmetic.places(
-                of: row, axis: .horizontal, spacing: 10, lines: .wrapped(spacing: 6, alignment: alignment),
+                of: row, orientation: .horizontal, spacing: 10, lines: .wrapped(spacing: 6, alignment: alignment),
                 padding: Insets(0), in: bounds, direction: direction).map { $0?.x }
         }
 
@@ -352,7 +365,8 @@ final class LayoutArithmeticTests: XCTestCase {
         var space = Child(width: 0, height: 0)
         space.values.grows = true
         let filled = StackArithmetic.places(
-            of: [Child(width: 120, height: 10), Child(width: 60, height: 10), space], axis: .horizontal, spacing: 10,
+            of: [Child(width: 120, height: 10), Child(width: 60, height: 10), space], orientation: .horizontal,
+            spacing: 10,
             lines: .wrapped(spacing: 6, alignment: .center), padding: Insets(0), in: bounds, direction: .leftToRight)
         XCTAssertEqual(filled[1]?.x, 0, "a line a growing child fills stands as it fills")
     }
@@ -361,7 +375,8 @@ final class LayoutArithmeticTests: XCTestCase {
         let row = Self.row(title: 300, note: 100)
 
         let places = StackArithmetic.places(
-            of: row, axis: .horizontal, spacing: 10, padding: Insets(0), in: Rect(x: 0, y: 0, width: 300, height: 100),
+            of: row, orientation: .horizontal, spacing: 10, padding: Insets(0),
+            in: Rect(x: 0, y: 0, width: 300, height: 100),
             direction: .leftToRight)
 
         XCTAssertEqual(places.map { $0?.width }, [150, 50, 80], "200 left for the words, shared 3 to 1")
@@ -373,7 +388,7 @@ final class LayoutArithmeticTests: XCTestCase {
     @MainActor
     func testARowWithRoomKeepsItsWordsWhole() {
         let places = StackArithmetic.places(
-            of: Self.row(title: 300, note: 100), axis: .horizontal, spacing: 10, padding: Insets(0),
+            of: Self.row(title: 300, note: 100), orientation: .horizontal, spacing: 10, padding: Insets(0),
             in: Rect(x: 0, y: 0, width: 600, height: 100), direction: .leftToRight)
 
         XCTAssertEqual(places.map { $0?.width }, [300, 100, 80])
@@ -386,13 +401,16 @@ final class LayoutArithmeticTests: XCTestCase {
         let measured = Self.row(title: 300, note: 100, offers: Offers())
         let placed = Self.row(title: 300, note: 100, offers: Offers())
 
-        let size = StackArithmetic.size(of: measured, axis: .horizontal, spacing: 10, padding: Insets(0), width: 300)
+        let size = StackArithmetic.size(of: measured, orientation: .horizontal, spacing: 10, padding: Insets(0),
+            width: 300)
         XCTAssertEqual(size, LayoutSize(width: 500, height: 40), "the title two lines at its 150")
 
         for room in stride(from: 100.0, through: 700, by: 23) {
-            _ = StackArithmetic.size(of: measured, axis: .horizontal, spacing: 10, padding: Insets(0), width: room)
+            _ = StackArithmetic.size(of: measured, orientation: .horizontal, spacing: 10, padding: Insets(0),
+                width: room)
             _ = StackArithmetic.places(
-                of: placed, axis: .horizontal, spacing: 10, padding: Insets(0), in: Rect(x: 0, y: 0, width: room, height: 100),
+                of: placed, orientation: .horizontal, spacing: 10, padding: Insets(0),
+                in: Rect(x: 0, y: 0, width: room, height: 100),
                 direction: .leftToRight)
             XCTAssertEqual(measured[0].offers?.widths.last, placed[0].offers?.widths.last, "the title at \(room)")
         }
@@ -591,11 +609,11 @@ final class LayoutArithmeticTests: XCTestCase {
         }
 
         XCTAssertEqual(offered {
-            _ = StackArithmetic.size(of: [child], axis: .vertical, spacing: 0, padding: Insets(0), width: 100)
+            _ = StackArithmetic.size(of: [child], orientation: .vertical, spacing: 0, padding: Insets(0), width: 100)
         }, [84], "a stack measured")
         XCTAssertEqual(offered {
             _ = StackArithmetic.places(
-                of: [child], axis: .vertical, spacing: 0, padding: Insets(0), in: room, direction: .leftToRight)
+                of: [child], orientation: .vertical, spacing: 0, padding: Insets(0), in: room, direction: .leftToRight)
         }, [84], "a stack placing")
         XCTAssertEqual(offered { _ = ZStackArithmetic.size(of: [child], padding: Insets(0), width: 100) }, [84], "a ZStack")
         XCTAssertEqual(offered { _ = ZStackArithmetic.size(of: [half], padding: Insets(0), width: 100) }, [34], "its area")

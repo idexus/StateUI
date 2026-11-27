@@ -6,15 +6,6 @@
 /// A stack's arithmetic: its shown children one after another along one axis.
 /// Design: docs/design/host/layout.md#stacks
 @_spi(Host) public enum StackArithmetic {
-    /// The axis a stack runs along.
-    public enum Axis: Sendable {
-        /// Left to right.
-        case horizontal
-
-        /// Top to bottom.
-        case vertical
-    }
-
     /// How a row stands its children: on one line, or broken onto as many lines as its room needs.
     /// Design: docs/design/host/layout.md#a-row-that-wraps
     public enum Lines: Equatable, Sendable {
@@ -40,13 +31,15 @@
     /// it would give them in that room, so it is as tall as they stand there.
     @MainActor
     public static func size<Child: LayoutChild>(
-        of items: [Child], axis: Axis, spacing: Double, lines: Lines = .one, padding: Insets, width offered: Double?
+        of items: [Child], orientation: Orientation, spacing: Double, lines: Lines = .one, padding: Insets,
+        width offered: Double?
     ) -> LayoutSize {
         let visible = items.filter(\.isShown)
-        if axis == .horizontal, case .wrapped(let lineSpacing, _) = lines, let offered {
+        if orientation == .horizontal, case .wrapped(let lineSpacing, _) = lines, let offered {
             let room = max(0, offered - padding.start - padding.end)
             let sizes = broken(visible, spacing: spacing, room: room).map { line in
-                size(of: line.map { visible[$0] }, axis: .horizontal, spacing: spacing, padding: Insets(0), width: room)
+                size(of: line.map { visible[$0] }, orientation: .horizontal, spacing: spacing, padding: Insets(0),
+                    width: room)
             }
             return LayoutSize(
                 width: padding.start + padding.end + (sizes.map(\.width).max() ?? 0),
@@ -57,7 +50,7 @@
         var along = 0.0
         var across = 0.0
 
-        switch axis {
+        switch orientation {
         case .vertical:
             let childWidth = offered.map { max(0, $0 - padding.start - padding.end) }
             for item in visible {
@@ -102,10 +95,11 @@
     /// are turned about the middle of `bounds`.
     @MainActor
     public static func places<Child: LayoutChild>(
-        of items: [Child], axis: Axis, spacing: Double, lines: Lines = .one, padding: Insets, in bounds: Rect,
+        of items: [Child], orientation: Orientation, spacing: Double, lines: Lines = .one, padding: Insets,
+        in bounds: Rect,
         direction: LayoutDirection
     ) -> [Rect?] {
-        leftToRight(of: items, axis: axis, spacing: spacing, lines: lines, padding: padding, in: bounds)
+        leftToRight(of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding, in: bounds)
             .map { $0.map { direction.places($0, in: bounds) } }
     }
 
@@ -114,20 +108,21 @@
     /// Design: docs/design/host/layout.md#a-row-that-wraps
     @MainActor
     private static func leftToRight<Child: LayoutChild>(
-        of items: [Child], axis: Axis, spacing: Double, lines: Lines, padding: Insets, in bounds: Rect
+        of items: [Child], orientation: Orientation, spacing: Double, lines: Lines, padding: Insets, in bounds: Rect
     ) -> [Rect?] {
-        guard axis == .horizontal, case .wrapped(let lineSpacing, let alignment) = lines else {
-            return oneLine(of: items, axis: axis, spacing: spacing, padding: padding, in: bounds)
+        guard orientation == .horizontal, case .wrapped(let lineSpacing, let alignment) = lines else {
+            return oneLine(of: items, orientation: orientation, spacing: spacing, padding: padding, in: bounds)
         }
         let content = bounds.inset(padding)
         var places = [Rect?](repeating: nil, count: items.count)
         var y = content.y
         for line in broken(items, spacing: spacing, room: content.width) {
             let children = line.map { items[$0] }
-            let height = size(of: children, axis: .horizontal, spacing: spacing, padding: Insets(0), width: content.width)
+            let height = size(of: children, orientation: .horizontal, spacing: spacing, padding: Insets(0),
+                width: content.width)
                 .height
             let room = Rect(x: content.x, y: y, width: content.width, height: height)
-            let placed = oneLine(of: children, axis: .horizontal, spacing: spacing, padding: Insets(0), in: room)
+            let placed = oneLine(of: children, orientation: .horizontal, spacing: spacing, padding: Insets(0), in: room)
             // A line shorter than the row stands where its alignment says; one a growing child fills, as it fills.
             let end = zip(children, placed).compactMap { child, place in
                 place.map { $0.x + $0.width + child.values.margin.end }
@@ -148,23 +143,25 @@
     /// Design: docs/design/host/layout.md#a-space
     @MainActor
     private static func oneLine<Child: LayoutChild>(
-        of items: [Child], axis: Axis, spacing: Double, padding: Insets, in bounds: Rect
+        of items: [Child], orientation: Orientation, spacing: Double, padding: Insets, in bounds: Rect
     ) -> [Rect?] {
         let content = bounds.inset(padding)
-        let cross = axis == .vertical ? content.width : content.height
+        let cross = orientation == .vertical ? content.width : content.height
         var naturals: [LayoutSize?] = items.map { item in
             guard item.isShown else { return nil }
             let margin = item.values.margin
-            return item.size(offered: axis == .vertical ? max(0, cross - margin.start - margin.end) : nil)
+            return item.size(offered: orientation == .vertical ? max(0, cross - margin.start - margin.end) : nil)
         }
         // A row short of room takes it from its words, which stand at the width they are measured at.
-        let row = axis == .horizontal ? rowWidths(of: items, naturals: naturals, spacing: spacing, room: content.width) : nil
+        let row = orientation == .horizontal
+            ? rowWidths(of: items, naturals: naturals, spacing: spacing, room: content.width) : nil
         if let row { naturals = wrapped(items, naturals, row) }
         let share = row?.yielded == true
-            ? 0 : growingShare(of: items, naturals: naturals, axis: axis, spacing: spacing, in: content)
-        var offset = axis == .vertical ? content.y : content.x
+            ? 0 : growingShare(of: items, naturals: naturals, orientation: orientation, spacing: spacing, in: content)
+        var offset = orientation == .vertical ? content.y : content.x
         // In a row, each child on a first baseline at the width it is placed, and the line they rest on.
-        let baselines: [Double?] = axis == .vertical ? [] : zip(items, naturals).enumerated().map { index, pair in
+        let baselines: [Double?] = orientation == .vertical ? [] : zip(items,
+            naturals).enumerated().map { index, pair in
             guard pair.0.values.vertical == Self.firstBaseline, let natural = pair.1 else { return nil }
             let width = row?.widths[index] ?? natural.width
             return pair.0.firstBaseline(offered: width) ?? natural.height
@@ -178,7 +175,7 @@
             let values = item.values
             let margin = values.margin
 
-            switch axis {
+            switch orientation {
             case .vertical:
                 offset += margin.top
                 let available = max(0, content.width - margin.start - margin.end)
@@ -187,7 +184,7 @@
                     available: available, minimum: values.minimumWidth, maximum: values.maximumWidth)
                 let x = ExtentArithmetic.start(
                     option: values.horizontal, extent: width, start: content.x + margin.start, available: available)
-                let height = values.boundedHeight(values.grows(along: axis) ? share : natural.height)
+                let height = values.boundedHeight(values.grows(along: orientation) ? share : natural.height)
                 let place = Rect(x: x, y: offset, width: width, height: height)
                 offset += height + margin.bottom + spacing
                 return place
@@ -200,7 +197,7 @@
                     available: available, minimum: values.minimumHeight, maximum: values.maximumHeight)
                 let y = baselines[index].map { content.y + line - $0 } ?? ExtentArithmetic.start(
                     option: values.vertical, extent: height, start: content.y + margin.top, available: available)
-                let width = values.grows(along: axis)
+                let width = values.grows(along: orientation)
                     ? values.boundedWidth(share) : row?.widths[index] ?? values.boundedWidth(natural.width)
                 let place = Rect(x: offset, y: y, width: width, height: height)
                 offset += width + margin.end + spacing
@@ -217,9 +214,11 @@
     /// Design: docs/design/host/layout.md#a-first-baseline
     @MainActor
     public static func firstBaseline<Child: LayoutChild>(
-        of items: [Child], axis: Axis, spacing: Double, lines: Lines = .one, padding: Insets, in bounds: Rect
+        of items: [Child], orientation: Orientation, spacing: Double, lines: Lines = .one, padding: Insets,
+        in bounds: Rect
     ) -> Double? {
-        let places = leftToRight(of: items, axis: axis, spacing: spacing, lines: lines, padding: padding, in: bounds)
+        let places = leftToRight(of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding,
+            in: bounds)
         for (item, place) in zip(items, places) {
             guard let place, let baseline = item.firstBaseline(offered: place.width) else { continue }
             return place.y - bounds.y + baseline
@@ -292,31 +291,32 @@
     /// spacing, split alike; none where nothing is left.
     @MainActor
     private static func growingShare<Child: LayoutChild>(
-        of items: [Child], naturals: [LayoutSize?], axis: Axis, spacing: Double, in content: Rect
+        of items: [Child], naturals: [LayoutSize?], orientation: Orientation, spacing: Double, in content: Rect
     ) -> Double {
         let shown = zip(items, naturals).compactMap { item, natural in natural.map { (item, $0) } }
-        let growing = shown.filter { $0.0.values.grows(along: axis) }.count
+        let growing = shown.filter { $0.0.values.grows(along: orientation) }.count
         guard growing > 0 else { return 0 }
 
         let taken = shown.reduce(0.0) { sum, pair in
             let (item, natural) = pair
             let margin = item.values.margin
-            switch axis {
+            let grows = item.values.grows(along: orientation)
+            switch orientation {
             case .vertical:
-                return sum + margin.top + margin.bottom + (item.values.grows(along: axis) ? 0 : item.values.boundedHeight(natural.height))
+                return sum + margin.top + margin.bottom + (grows ? 0 : item.values.boundedHeight(natural.height))
             case .horizontal:
-                return sum + margin.start + margin.end + (item.values.grows(along: axis) ? 0 : item.values.boundedWidth(natural.width))
+                return sum + margin.start + margin.end + (grows ? 0 : item.values.boundedWidth(natural.width))
             }
         }
-        let length = axis == .vertical ? content.height : content.width
+        let length = orientation == .vertical ? content.height : content.width
         return max(0, length - taken - spacing * Double(shown.count - 1)) / Double(growing)
     }
 }
 
 extension LayoutValues {
-    /// Whether the child takes a share of the room along `axis`: it grows and states no length of its own there.
-    public func grows(along axis: StackArithmetic.Axis) -> Bool {
-        grows && (axis == .vertical ? height : width) == nil
+    /// Whether the child takes a share of the room along `orientation`: it grows and states no length of its own there.
+    public func grows(along orientation: Orientation) -> Bool {
+        grows && (orientation == .vertical ? height : width) == nil
     }
 
     /// Whether the child gives up width in a row short of room: words alone (a label), stating no width of their own.

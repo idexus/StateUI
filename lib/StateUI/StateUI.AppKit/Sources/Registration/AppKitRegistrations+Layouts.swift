@@ -12,14 +12,14 @@ extension AppKitRegistrations {
     /// its own rows, which is the host's work, and a registration describes
     /// one view.
     static func layouts(_ registry: Registry<NSView>) {
-        registry.add(VStackContract.self, create: { _ in AppKitStackView(axis: .vertical) }) { stack in
+        registry.add(VStackContract.self, create: { _ in AppKitStackView(orientation: .vertical) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in
                 view.spacing = CGFloat(values[StackContract.spacing] ?? 0)
                 view.padding = values[PaddingElementContract.padding] ?? Insets(0)
             }
         }
 
-        registry.add(HStackContract.self, create: { _ in AppKitStackView(axis: .horizontal) }) { stack in
+        registry.add(HStackContract.self, create: { _ in AppKitStackView(orientation: .horizontal) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in
                 view.spacing = CGFloat(values[StackContract.spacing] ?? 0)
                 view.padding = values[PaddingElementContract.padding] ?? Insets(0)

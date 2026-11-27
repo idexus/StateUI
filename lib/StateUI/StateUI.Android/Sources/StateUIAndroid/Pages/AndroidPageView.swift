@@ -103,8 +103,8 @@ final class AndroidPageView: AndroidSingleChildView {
         scroller?.keepClear(SafeAreaArithmetic.clearance(room: room, safe: clear))
         let follow: () -> Void = { [weak self, weak scroller] in
             guard let self else { return }
-            line.setShown(edge != .none && BottomBarPlace.continues(scroller: scroller?.standing))
-            topLine.setShown(topEdge != .none && TopBarEdge.continues(scrollerOffset: scroller?.standing.offset))
+            line.setShown(edge != .none && ToolbarEdge.bottom.continues(scroller: scroller?.standing))
+            topLine.setShown(topEdge != .none && ToolbarEdge.top.continues(scroller: scroller?.standing))
         }
         scroller?.standingChanged = follow
         follow()
