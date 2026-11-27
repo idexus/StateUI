@@ -8,7 +8,7 @@ import XCTest
 /// A movement stopped mid-way stays where it stood: through the core and the host's channel, across the render
 /// the stop's own handler causes and the frames after it.
 @MainActor
-final class JourneyStopTests: XCTestCase {
+final class StoppedMovementTests: XCTestCase {
     /// A number stopped half-way stands at the half, and so does what the state answers.
     func testAStoppedNumberStaysWhereItStood() throws {
         let (runtime, clock) = start()

@@ -270,7 +270,7 @@
                 s.turn()
                 s.expect(moves.values, [3], "and the program's write was heard by nobody")
             },
-            ConformanceCase("Slider.aUsersMoveTakesTheJourneyAndIsHeard", proves: [
+            ConformanceCase("Slider.aUsersMoveTakesTheMovementAndIsHeard", proves: [
                 Covered(RangeElementContract.value, on: SliderContract.self),
                 Covered(RangeElementContract.valueChanged, on: SliderContract.self),
             ], needs: [Covered(TextElementContract.text, on: TextContract.self)]) { s in

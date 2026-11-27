@@ -31,7 +31,7 @@ final class WalkedVelocityTests: XCTestCase {
         _ = HostBoundary.cycle(now: 16, reducesMotion: false)
         _ = HostBoundary.cycle(now: 32, reducesMotion: false)
 
-        let image = try XCTUnwrap(state.projectedValue.journeyImage?.number.flatMap(Renderer.shared.board.whole))
+        let image = try XCTUnwrap(state.projectedValue.walkedImage?.number.flatMap(Renderer.shared.board.whole))
         let width = Value.lanes
         return withExtendedLifetime(renders) {
             (read, ((width * 2)..<(width * 3)).map { StateImage.lane($0, of: image) })
@@ -114,7 +114,7 @@ final class WalkedVelocityTests: XCTestCase {
         level.wrappedValue = 1
         _ = HostBoundary.cycle(now: 16, reducesMotion: false)
 
-        let image = try XCTUnwrap(level.projectedValue.journeyImage?.number.flatMap(Renderer.shared.board.whole))
+        let image = try XCTUnwrap(level.projectedValue.walkedImage?.number.flatMap(Renderer.shared.board.whole))
         XCTAssertEqual(StateImage.lane(0, of: image), 0.5, "nothing was written")
         XCTAssertTrue(hasComplained("a value that is no number"))
         _ = renders
@@ -129,7 +129,7 @@ final class WalkedVelocityTests: XCTestCase {
         _ = HostBoundary.cycle(now: 0, reducesMotion: false)
 
         let (binding, standing) = try XCTUnwrap(HostAnimatorReport.standing(tint.number))
-        let frame = HostJourney(
+        let frame = HostChannelLanes(
             value: standing.value, destination: standing.destination, velocity: [-2, 0, 0, 0],
             motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(HostBoundary.report(frame, updating: .frame, through: binding, at: 16))

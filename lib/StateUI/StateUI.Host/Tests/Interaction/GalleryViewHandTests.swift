@@ -90,10 +90,10 @@ final class GalleryViewHandTests: XCTestCase {
         let shown = State(3)
         bench.mounted { self.gallery(5).position(shown.projectedValue).node }
 
-        let journey = try XCTUnwrap(bench.journey, "the gallery shows its position from its first frame")
-        XCTAssertEqual(journey.value, [3], "the third card in front from the first frame")
-        XCTAssertEqual(journey.destination, [3])
-        XCTAssertEqual(journey.velocity, [0], "with no way to it")
+        let standing = try XCTUnwrap(bench.standing, "the gallery shows its position from its first frame")
+        XCTAssertEqual(standing.value, [3], "the third card in front from the first frame")
+        XCTAssertEqual(standing.destination, [3])
+        XCTAssertEqual(standing.velocity, [0], "with no way to it")
     }
 
     /// A ROOM THAT GROWS KEEPS THE CARD IN FRONT: the run stands on its parameters, which a room does not move - a
@@ -111,7 +111,7 @@ final class GalleryViewHandTests: XCTestCase {
         bench.frames(2)
 
         XCTAssertEqual(shown.wrappedValue, 4, "the card the user left in front")
-        XCTAssertEqual(try XCTUnwrap(bench.journey).destination, [4])
+        XCTAssertEqual(try XCTUnwrap(bench.standing).destination, [4])
     }
 
     /// A RUN LET GO BETWEEN TWO CARDS COMES ONTO THE NEARER, where it is going at once. A run let go on a card is
@@ -122,14 +122,14 @@ final class GalleryViewHandTests: XCTestCase {
         bench.hand(.began)
         bench.hand(.changed, moved: Point(x: -1.4 * reach, y: 0))
         bench.hand(.ended)
-        XCTAssertEqual(try XCTUnwrap(bench.journey).destination[0], 1, accuracy: 0.001, "the nearer card")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).destination[0], 1, accuracy: 0.001, "the nearer card")
 
         // The run comes onto it, and the hand lets go of it on the card.
         bench.frames(60)
         bench.hand(.began)
         bench.hand(.ended)
 
-        let left = try XCTUnwrap(bench.journey)
+        let left = try XCTUnwrap(bench.standing)
         XCTAssertEqual(left.destination[0], 1, accuracy: 0.001, "a run on a card stays")
         XCTAssertEqual(left.value[0], 1, accuracy: 0.001)
     }

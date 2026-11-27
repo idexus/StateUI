@@ -60,7 +60,7 @@ final class FieldLaneCycleTests: XCTestCase {
 
             XCTAssertEqual(bench.runtime?.stateChannels.count, 1, "the thumb opened a channel of its own")
             XCTAssertEqual(try slider().number(value), 2, "slider first: \(sliderFirst)")
-            XCTAssertEqual(bench.journey?.value, [1, 2], "the layout's lanes stand whole, slider first: \(sliderFirst)")
+            XCTAssertEqual(bench.standing?.value, [1, 2], "the layout's lanes stand whole, slider first: \(sliderFirst)")
         }
     }
 
@@ -75,7 +75,7 @@ final class FieldLaneCycleTests: XCTestCase {
         bench.runtime?.pump.turn()
         for _ in 0..<10 {
             bench.cycle()
-            XCTAssertEqual(thumb.number(value), bench.journey?.value[1], "the thumb and the layout's zoom parted")
+            XCTAssertEqual(thumb.number(value), bench.standing?.value[1], "the thumb and the layout's zoom parted")
         }
         let half = try XCTUnwrap(thumb.number(value))
         XCTAssertTrue(half > 2.5 && half < 3.6, "half the 320 milliseconds on: \(half)")
@@ -83,7 +83,7 @@ final class FieldLaneCycleTests: XCTestCase {
         orbit.wrappedValue.turn = 3
         bench.frames(40)
         XCTAssertEqual(thumb.number(value), 4)
-        XCTAssertEqual(bench.journey?.value, [3, 4])
+        XCTAssertEqual(bench.standing?.value, [3, 4])
     }
 
     /// THE THUMB TAKEN BY THE USER MOVES ITS LANE ALONE: the zoom stands where the user put it, the state holds
@@ -100,14 +100,14 @@ final class FieldLaneCycleTests: XCTestCase {
         thumb.reportUserChange(value, .valueChanged, .number(3.5), in: runtime)
         bench.cycle()
 
-        let journey = try XCTUnwrap(bench.journey)
-        XCTAssertEqual(journey.value[1], 3.5, "the zoom where the user put it")
-        XCTAssertEqual(journey.destination[1], 3.5)
-        XCTAssertTrue(journey.value[0] > 1 && journey.value[0] < 3, "the turn on its way: \(journey.value)")
+        let standing = try XCTUnwrap(bench.standing)
+        XCTAssertEqual(standing.value[1], 3.5, "the zoom where the user put it")
+        XCTAssertEqual(standing.destination[1], 3.5)
+        XCTAssertTrue(standing.value[0] > 1 && standing.value[0] < 3, "the turn on its way: \(standing.value)")
         XCTAssertEqual(orbit.wrappedValue, Orbit(turn: 3, zoom: 3.5), "the state holds the user's zoom")
 
         bench.frames(40)
-        XCTAssertEqual(bench.journey?.value, [3, 3.5], "the turn arrived, the zoom stayed")
+        XCTAssertEqual(bench.standing?.value, [3, 3.5], "the turn arrived, the zoom stayed")
         XCTAssertEqual(thumb.number(value), 3.5)
     }
 
@@ -131,7 +131,7 @@ final class FieldLaneCycleTests: XCTestCase {
     /// WHAT THE CORE HEARS OF THE CHANNEL NAMES THE STATE WHOLE, whichever wore it first or asked last: a property
     /// wearing a lane never becomes the channel's own binding.
     func testTheChannelIsKnownByItsStateWhole() throws {
-        let journey = HostJourney(
+        let standing = HostChannelLanes(
             value: [1, 2], destination: [1, 4], velocity: [0, 0],
             motion: .eased(.milliseconds(320), curve: .linear), completion: nil, stopped: 0)
         let whole = HostStateBinding(state: 7, mode: .inOut, kind: .property, laneKind: .number)
@@ -143,13 +143,13 @@ final class FieldLaneCycleTests: XCTestCase {
             channels.attach(7)
             for binding in order {
                 _ = channels.presentedValue(
-                    for: binding, from: HostBoundary.value(of: journey), now: 0, reducesMotion: false)
+                    for: binding, from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
             }
             channels.follow(animator.advance(to: 100))
 
             let said = try XCTUnwrap(channels.takeOutputs().last)
             XCTAssertNil(said.binding.lane, "the channel took a lane's binding for its own: \(order.map(\.lane))")
-            XCTAssertEqual(said.journey.value.count, 2)
+            XCTAssertEqual(said.standing.value.count, 2)
         }
     }
 
@@ -164,7 +164,7 @@ final class FieldLaneCycleTests: XCTestCase {
 
         XCTAssertEqual(bench.runtime?.stateChannels.count, 1)
         XCTAssertEqual(try XCTUnwrap(thumb.number(value)), 2.4, accuracy: 0.000_1, "the thumb under the hand")
-        XCTAssertEqual(bench.journey?.value[1], 2, "the zoom untouched")
+        XCTAssertEqual(bench.standing?.value[1], 2, "the zoom untouched")
     }
 
     /// A THUMB THAT JOINS HALF WAY STANDS WHERE ITS LANE DOES, and one that leaves takes no channel with it.
@@ -183,7 +183,7 @@ final class FieldLaneCycleTests: XCTestCase {
 
         let thumb = try slider()
         let joined = try XCTUnwrap(thumb.number(value))
-        XCTAssertEqual(joined, bench.journey?.value[1], "the late thumb stands where its lane does")
+        XCTAssertEqual(joined, bench.standing?.value[1], "the late thumb stands where its lane does")
         XCTAssertTrue(joined > 2.5 && joined < 4, "on its way: \(joined)")
         XCTAssertEqual(bench.runtime?.stateChannels.count, 1)
 
@@ -192,7 +192,7 @@ final class FieldLaneCycleTests: XCTestCase {
         bench.frames(30)
         XCTAssertNil(bench.element(.slider))
         XCTAssertEqual(bench.runtime?.stateChannels.count, 1, "the layout keeps the channel")
-        XCTAssertEqual(bench.journey?.value, [1, 4])
+        XCTAssertEqual(bench.standing?.value, [1, 4])
     }
 
     /// A THUMB ALONE ON AN AXIS, with no layout showing the state: one channel of the owner's numbers, the thumb
@@ -257,7 +257,7 @@ extension FieldLaneCycleTests {
         XCTAssertEqual(thumb.number(value), stood)
 
         bench.frames(40)
-        XCTAssertEqual(bench.journey?.value, [3, stood], "the turn arrived, the zoom stayed stopped")
+        XCTAssertEqual(bench.standing?.value, [3, stood], "the turn arrived, the zoom stayed stopped")
     }
 
     /// A MOVEMENT SENT THROUGH THE FIELD'S CHANNEL IS THE LANE'S: the zoom travels under the law declared for the
@@ -275,7 +275,7 @@ extension FieldLaneCycleTests {
         let quarter = try XCTUnwrap(thumb.number(value))
         XCTAssertEqual(quarter, 2.5, accuracy: 0.15, "a quarter of the field's law on, not half the turn's")
         XCTAssertNil(run.outcome, "under way")
-        XCTAssertEqual(bench.journey?.value[0], 1, "the turn stands")
+        XCTAssertEqual(bench.standing?.value[0], 1, "the turn stands")
 
         bench.frames(40)
         XCTAssertEqual(thumb.number(value), 4)
@@ -304,7 +304,7 @@ extension FieldLaneCycleTests {
 
         XCTAssertEqual(thumb.number(value), 4, "put there at once")
         XCTAssertEqual(put.outcome, .reached(.immediate(.motionDisabled)))
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 2.4, accuracy: 0.000_1, "the turn stays under the hand")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 2.4, accuracy: 0.000_1, "the turn stays under the hand")
     }
 }
 

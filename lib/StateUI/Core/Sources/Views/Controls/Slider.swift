@@ -49,7 +49,7 @@ public struct Slider: ElementView, TintElement, FocusElement, PressElement, Rang
 
     /// The thumb's value from a state, carried by the host as a journey.
     func value(_ state: Binding<Double>) -> Modified {
-        journey(RangeElementContract.value.token, by: state)
+        walked(RangeElementContract.value.token, by: state)
     }
 }
 

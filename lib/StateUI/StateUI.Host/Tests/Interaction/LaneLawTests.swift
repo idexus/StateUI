@@ -56,8 +56,8 @@ final class LaneLawTests: XCTestCase {
         orbit.wrappedValue.zoom = 1
         bench.frames(6)
 
-        let journey = try XCTUnwrap(bench.journey)
-        XCTAssertEqual(journey.value[1], 1, accuracy: 0.001, "the zoom under the fast law is there")
-        XCTAssertTrue(journey.value[0] > 0.2 && journey.value[0] < 0.4, "the turn on its slow way: \(journey.value)")
+        let standing = try XCTUnwrap(bench.standing)
+        XCTAssertEqual(standing.value[1], 1, accuracy: 0.001, "the zoom under the fast law is there")
+        XCTAssertTrue(standing.value[0] > 0.2 && standing.value[0] < 0.4, "the turn on its slow way: \(standing.value)")
     }
 }

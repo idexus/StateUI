@@ -223,15 +223,15 @@ final class PartBindingTests: XCTestCase {
     }
 
     /// The journey of the state carried under `number`, as its lanes lie.
-    private func journey(_ number: Int32) -> JourneyLanes<Double>? {
+    private func standing(_ number: Int32) -> ChannelLanes<Double>? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
-        return JourneyLanes<Double>(carried: Renderer.shared.board.read(image, lanes: JourneyLanes<Double>.lanes))
+        return ChannelLanes<Double>(carried: Renderer.shared.board.read(image, lanes: ChannelLanes<Double>.lanes))
     }
 
     /// Where the journey of the state carried under `number` is headed.
     private func destination(_ number: Int32) -> Double? {
-        journey(number)?.destination
+        standing(number)?.destination
     }
 
     /// A rectangle the platform measures and a scroller the user slides, each with a slider on one field of its
@@ -546,13 +546,13 @@ final class PartBindingTests: XCTestCase {
 
         moved(ties.measured, to: [0, 0, 300, 20])
         XCTAssertEqual(room.wrappedValue.width, 300)
-        XCTAssertEqual(journey(ties.width)?.destination, 300, "the frame measured reached the slider on its width")
-        XCTAssertEqual(journey(ties.width)?.value, 300, "landed, as a report is")
+        XCTAssertEqual(standing(ties.width)?.destination, 300, "the frame measured reached the slider on its width")
+        XCTAssertEqual(standing(ties.width)?.value, 300, "landed, as a report is")
 
         slid(ties.scroller, to: Point(x: 0, y: 120))
         XCTAssertEqual(offset.wrappedValue.y, 120)
-        XCTAssertEqual(journey(ties.y)?.destination, 120, "the offset the user slid reached the slider on its y")
-        XCTAssertEqual(journey(ties.y)?.value, 120, "landed, as a report is")
+        XCTAssertEqual(standing(ties.y)?.destination, 120, "the offset the user slid reached the slider on its y")
+        XCTAssertEqual(standing(ties.y)?.value, 120, "landed, as a report is")
     }
 
     /// A MOVEMENT OF THE OWNER AND A LANDING ON IT REACH ITS FIELDS: sent somewhere while a scroller shows it, the
@@ -563,12 +563,12 @@ final class PartBindingTests: XCTestCase {
 
         try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 0, y: 200), .eased(.milliseconds(300)))
         XCTAssertEqual(offset.wrappedValue.y, 200)
-        XCTAssertEqual(journey(ties.y)?.destination, 200, "the owner's movement sent its field there")
-        XCTAssertEqual(journey(ties.y)?.value, 0, "a destination: the field travels there")
+        XCTAssertEqual(standing(ties.y)?.destination, 200, "the owner's movement sent its field there")
+        XCTAssertEqual(standing(ties.y)?.value, 0, "a destination: the field travels there")
 
         offset.projectedValue.land(Point(x: 0, y: 50))
-        XCTAssertEqual(journey(ties.y)?.destination, 50)
-        XCTAssertEqual(journey(ties.y)?.value, 50, "a landing: the field stands there at once")
+        XCTAssertEqual(standing(ties.y)?.destination, 50)
+        XCTAssertEqual(standing(ties.y)?.value, 50, "a landing: the field stands there at once")
     }
 
     // MARK: - Who holds a source

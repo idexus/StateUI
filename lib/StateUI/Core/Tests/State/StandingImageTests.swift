@@ -42,19 +42,19 @@ final class StandingImageTests: XCTestCase {
 
     /// THE VALUE'S IMAGE STANDS BESIDE THE JOURNEY'S IN EITHER ORDER, each with its own shape: one that stood
     /// first stays the value's, numbered or not, and one asked for after the journey is made then, once.
-    func testTheValuesImageStandsBesideTheJourneysInEitherOrder() throws {
+    func testTheValuesImageStandsBesideTheWalkedOneInEitherOrder() throws {
         let first = State(wrappedValue: 0.2)
         let plain = try XCTUnwrap(first.projectedValue.image)
         _ = first.number
 
-        let journey = try XCTUnwrap(first.projectedValue.journeyImage, "walked beside the value's image")
-        XCTAssertFalse(plain === journey, "one image wore two shapes")
+        let image = try XCTUnwrap(first.projectedValue.walkedImage, "walked beside the value's image")
+        XCTAssertFalse(plain === image, "one image wore two shapes")
         XCTAssertTrue(first.projectedValue.image === plain, "the value's image is the one that stood")
         XCTAssertEqual(plain.published.count, 8, "the value's image was reshaped")
-        XCTAssertEqual(journey.journeyWidth, 1)
+        XCTAssertEqual(image.walkedWidth, 1)
 
         let second = State(wrappedValue: 0.2)
-        let walked = try XCTUnwrap(second.projectedValue.journeyImage)
+        let walked = try XCTUnwrap(second.projectedValue.walkedImage)
         XCTAssertNil(second.projectedValue.storage.standingImage, "one image until something sets it as it stands")
 
         let beside = try XCTUnwrap(second.projectedValue.image)
@@ -76,7 +76,7 @@ final class StandingImageTests: XCTestCase {
 
         level.wrappedValue = 0.5
         XCTAssertEqual(try standing(binding), 0.5, "a write")
-        XCTAssertEqual(binding.storage.journeyLanes?.value, 0.2, "the bar has yet to travel")
+        XCTAssertEqual(binding.storage.channelLanes?.value, 0.2, "the bar has yet to travel")
 
         try XCTUnwrap(binding.motionChannel).move(to: 0.6)
         XCTAssertEqual(try standing(binding), 0.6, "a movement")
@@ -99,7 +99,7 @@ final class StandingImageTests: XCTestCase {
         _ = renders.render(VStack { Slider(0.5).maximum(binding).id("limit") }.node)
         level.wrappedValue = 0.9
         XCTAssertEqual(try standing(binding), 0.9, "a write that lands")
-        XCTAssertEqual(binding.storage.journeyLanes?.value, 0.9, "nothing walks it: it stands where it was sent")
+        XCTAssertEqual(binding.storage.channelLanes?.value, 0.9, "nothing walks it: it stands where it was sent")
     }
 
     /// A REPORT THROUGH THE VALUE'S IMAGE LANDS THE STATE - where it is, where it is going, standing still - and
@@ -117,7 +117,7 @@ final class StandingImageTests: XCTestCase {
         moved(limit, to: 0.4)
 
         XCTAssertEqual(level.wrappedValue, 0.4)
-        let lanes = try XCTUnwrap(binding.storage.journeyLanes)
+        let lanes = try XCTUnwrap(binding.storage.channelLanes)
         XCTAssertEqual([lanes.value, lanes.destination] + lanes.velocity, [0.4, 0.4, 0], "landed, still")
 
         binding.storage.refuses = { $0 > 1 ? "A level goes no further than one." : nil }
@@ -162,16 +162,16 @@ final class StandingImageTests: XCTestCase {
     }
 
     /// A FEED STANDS BESIDE NO JOURNEY, whichever came first: the host writes a feed, and nothing walks it.
-    func testAFeedStandsBesideNoJourney() throws {
+    func testAFeedStandsBesideNoWalkedImage() throws {
         let measured = CaliperContract.measured.token
         let fed = State(wrappedValue: Rect.zero)
         _ = Renders().render(VStack { Caliper().measured(into: fed.projectedValue).id("fed") }.node)
 
-        XCTAssertNil(fed.projectedValue.journeyImage, "a feed was walked")
+        XCTAssertNil(fed.projectedValue.walkedImage, "a feed was walked")
         XCTAssertNil(fed.projectedValue.storage.standingImage)
 
         let walked = State(wrappedValue: Rect.zero)
-        _ = walked.projectedValue.journeyImage
+        _ = walked.projectedValue.walkedImage
         let patch = Renders().render(VStack { Caliper().measured(into: walked.projectedValue).id("fed") }.node)
 
         XCTAssertNil(find("fed", in: patch)?.driven?.bindings[measured], "a walked state was fed")

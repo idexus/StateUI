@@ -105,7 +105,7 @@ final class ConversionGraphTests: XCTestCase {
         width.wrappedValue = 200
         board.cycle(now: 0, reducesMotion: false)
 
-        XCTAssertEqual(area.storage.journeyLanes?.motion, .spring())
+        XCTAssertEqual(area.storage.channelLanes?.motion, .spring())
         XCTAssertFalse(width.storage.carried, "a source is plain data")
         XCTAssertFalse(height.storage.carried)
 

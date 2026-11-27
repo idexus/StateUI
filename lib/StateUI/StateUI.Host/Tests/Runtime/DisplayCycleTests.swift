@@ -26,7 +26,7 @@ final class DisplayCycleTests: XCTestCase {
         let presenter = CountingPresenter()
         cycle.presenter = presenter
 
-        let traveling = HostJourney(
+        let traveling = HostChannelLanes(
             value: [0], destination: [100], velocity: [0], motion: .eased(.milliseconds(400)), completion: nil, stopped: 0)
         _ = channels.presentedValue(
             for: HostStateBinding(state: 9, mode: .out, kind: .property, laneKind: .number),

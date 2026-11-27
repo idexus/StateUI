@@ -19,12 +19,12 @@ final class StateChannelHandTests: XCTestCase {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
         channels.attach(5)
-        let journey = HostJourney(
+        let standing = HostChannelLanes(
             value: value, destination: destination, velocity: [0, 0], motion: linear, completion: completion,
             stopped: 0)
         _ = channels.presentedValue(
             for: HostStateBinding(state: 5, mode: .inOut, kind: .property, laneKind: .number),
-            from: HostBoundary.value(of: journey), now: 0, reducesMotion: false)
+            from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
         _ = channels.takeOutputs()
         _ = channels.takeCompletions()
         return (channels, animator)
@@ -37,10 +37,10 @@ final class StateChannelHandTests: XCTestCase {
         var changed: UInt64 = 0
         for lane in lanes { changed |= 1 << UInt64(2 + lane) }
         if completion != nil { changed |= 1 << UInt64(6 + 3) }
-        let journey = HostJourney(
+        let standing = HostChannelLanes(
             value: [0, 0], destination: to, velocity: [0, 0], motion: linear, completion: completion, stopped: 0)
         channels.receive(
-            HostStateChange(state: 5, changed: changed, value: HostBoundary.value(of: journey)), now: now,
+            HostStateChange(state: 5, changed: changed, value: HostBoundary.value(of: standing)), now: now,
             reducesMotion: false)
     }
 
@@ -56,15 +56,15 @@ final class StateChannelHandTests: XCTestCase {
         let held = try XCTUnwrap(channels.takeOutputs().last)
         XCTAssertEqual(held.origin, .user)
         XCTAssertEqual(held.report, .position, "its destination moved: the state is told")
-        XCTAssertEqual(held.journey.value[0], 0.4)
-        XCTAssertEqual(held.journey.destination[0], 0)
-        XCTAssertEqual(held.journey.velocity[0], 0)
+        XCTAssertEqual(held.standing.value[0], 0.4)
+        XCTAssertEqual(held.standing.destination[0], 0)
+        XCTAssertEqual(held.standing.velocity[0], 0)
         XCTAssertEqual(channels.held(5), [0])
 
         channels.follow(animator.advance(to: 150))
         let frame = try XCTUnwrap(channels.takeOutputs().last)
-        XCTAssertEqual(frame.journey.value[0], 0.4, "the hand's lane stands under the hand")
-        XCTAssertEqual(frame.journey.value[1], 0.75, accuracy: 0.000_001, "the other lane's run goes on")
+        XCTAssertEqual(frame.standing.value[0], 0.4, "the hand's lane stands under the hand")
+        XCTAssertEqual(frame.standing.value[1], 0.75, accuracy: 0.000_001, "the other lane's run goes on")
     }
 
     /// A HAND MOVING BETWEEN TWO SNAPS SAYS A FRAME, NOT A DESTINATION: where the lane would rest did not change,
@@ -97,16 +97,16 @@ final class StateChannelHandTests: XCTestCase {
         let sent = try XCTUnwrap(channels.takeOutputs().last)
         XCTAssertEqual(sent.origin, .user)
         XCTAssertEqual(sent.report, .position)
-        XCTAssertEqual(sent.journey.destination, [1, 0])
+        XCTAssertEqual(sent.standing.destination, [1, 0])
         XCTAssertTrue(channels.held(5).isEmpty)
 
         channels.follow(animator.advance(to: 1_050))
         let half = try XCTUnwrap(channels.takeOutputs().last)
-        XCTAssertEqual(half.journey.value[0], 0.75, accuracy: 0.000_001)
-        XCTAssertEqual(half.journey.value[1], 0.1, accuracy: 0.000_001)
+        XCTAssertEqual(half.standing.value[0], 0.75, accuracy: 0.000_001)
+        XCTAssertEqual(half.standing.value[1], 0.1, accuracy: 0.000_001)
 
         channels.follow(animator.advance(to: 1_100))
-        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).journey.value, [1, 0])
+        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).standing.value, [1, 0])
     }
 
     /// A LANE THAT STAYS RESTS WHERE IT IS LET GO, with no travel: it sets out from its rest.
@@ -118,7 +118,7 @@ final class StateChannelHandTests: XCTestCase {
             5, [ReleasedLane(lane: 0, from: 0.37, destination: 0.37, velocity: 0)], now: 16, reducesMotion: false)
 
         let rested = try XCTUnwrap(channels.takeOutputs().last)
-        XCTAssertEqual(rested.journey.value[0], 0.37)
+        XCTAssertEqual(rested.standing.value[0], 0.37)
         XCTAssertFalse(animator.isMoving, "nothing travels")
     }
 
@@ -139,7 +139,7 @@ final class StateChannelHandTests: XCTestCase {
 
         channels.follow(animator.advance(to: 100))
         let frame = try XCTUnwrap(channels.takeOutputs().last)
-        XCTAssertEqual(frame.journey.value[0], 0.75, accuracy: 0.000_001, "from under the hand, halfway on")
+        XCTAssertEqual(frame.standing.value[0], 0.75, accuracy: 0.000_001, "from under the hand, halfway on")
     }
 
     /// A WRITE OF A LANE NO HAND HOLDS ASKS NOBODY, the lane beside it held or not.
@@ -174,19 +174,19 @@ final class StateChannelHandTests: XCTestCase {
         channels.hold(5, [HeldLane(lane: 0, value: 0.7, destination: 1)], defers: true)
         let moved = try XCTUnwrap(channels.takeOutputs().last)
         XCTAssertEqual(moved.report, .frame, "the hand names no rest over the program's")
-        XCTAssertEqual(moved.journey.destination[0], 2)
+        XCTAssertEqual(moved.standing.destination[0], 2)
 
         channels.release(
             5, [ReleasedLane(lane: 0, from: 0.7, destination: 1, velocity: 4)],
             under: .eased(.milliseconds(50), curve: .linear), now: 0, reducesMotion: false)
-        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).journey.destination[0], 2)
+        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).standing.destination[0], 2)
 
         channels.follow(animator.advance(to: 100))
         XCTAssertEqual(
-            try XCTUnwrap(channels.takeOutputs().last).journey.value[0], 1.35, accuracy: 0.000_001,
+            try XCTUnwrap(channels.takeOutputs().last).standing.value[0], 1.35, accuracy: 0.000_001,
             "halfway there under the state's own 200 milliseconds")
         channels.follow(animator.advance(to: 200))
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -9, outcome: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, outcome: .animated)])
     }
 
     /// ONE COMMAND THE HAND WAITED FOR ANSWERS ONCE, AS ITS LAST NUMBER ARRIVES: let go with numbers of different
@@ -205,7 +205,7 @@ final class StateChannelHandTests: XCTestCase {
         XCTAssertEqual(channels.takeCompletions(), [], "answered before its last number arrived")
 
         channels.follow(animator.advance(to: 200))
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -9, outcome: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, outcome: .animated)])
     }
 
     /// NUMBERS LET GO UNDER LAWS OF THEIR OWN ARE SAID ONCE, as they stand once all set out - no half-way value of
@@ -221,7 +221,7 @@ final class StateChannelHandTests: XCTestCase {
 
         let said = channels.takeOutputs()
         XCTAssertEqual(said.count, 1, "said once")
-        XCTAssertEqual(said.first?.journey.destination, [2, 2])
+        XCTAssertEqual(said.first?.standing.destination, [2, 2])
     }
 
     /// A STATE WITH NO CHANNEL HOLDS NOTHING: nothing shows it, so no hand has it.

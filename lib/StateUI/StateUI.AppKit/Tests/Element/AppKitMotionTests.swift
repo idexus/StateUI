@@ -293,7 +293,7 @@ final class AppKitMotionTests: XCTestCase {
             renderer.viewForTesting(id: .manual("stack")) as? AppKitStackView)
         let arrangementsBeforeFrame = nativeStack.arrangementCountForTesting
         func landed(_ value: Double) -> HostStateValue {
-            HostBoundary.value(of: HostJourney(
+            HostBoundary.value(of: HostChannelLanes(
                 value: [value],
                 destination: [value],
                 velocity: [0],

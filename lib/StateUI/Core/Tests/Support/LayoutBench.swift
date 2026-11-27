@@ -82,7 +82,7 @@ final class LayoutBench {
 
     /// The journey of the phase the host walks, as it set out, and when: what `walk` samples its law from; and what
     /// the walk last reported, so a write since is told from it.
-    private var walk: (from: HostJourney, began: Double)?
+    private var walk: (from: HostChannelLanes, began: Double)?
     private var reported: (value: [Double], velocity: [Double])?
 
     /// The phase `worn` as a host's animator walks it this frame: its journey, where it set out anew - another
@@ -109,11 +109,11 @@ final class LayoutBench {
         let law = from.motion.resolved(against: StandardEnvironment.application.motionLaw)
         let sample = HostMotionLaw.sample(
             law, elapsed: turned - began, from: from.value, destination: from.destination, velocity: from.velocity)
-        let journey = HostJourney(
+        let walked = HostChannelLanes(
             value: sample.value, destination: from.destination, velocity: sample.velocity, motion: from.motion,
             completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(
-            HostBoundary.report(journey, updating: [.value, .velocity], through: binding, at: turned), "the walk refused")
+            HostBoundary.report(walked, updating: [.value, .velocity], through: binding, at: turned), "the walk refused")
         reported = (sample.value, sample.velocity)
         if sample.rested { walk = nil }
     }

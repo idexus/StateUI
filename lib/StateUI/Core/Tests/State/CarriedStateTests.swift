@@ -307,7 +307,7 @@ final class CarriedStateTests: XCTestCase {
     /// a value nothing showed.
     ///
     /// The read is taken with a scope OPEN, which is what a build looks like.
-    func testAJourneysOwnMachineryMakesNoReader() throws {
+    func testAChannelsOwnMachineryMakesNoReader() throws {
         let dip = State(wrappedValue: 1.0)
         let renders = Renders()
 
@@ -390,7 +390,7 @@ final class CarriedStateTests: XCTestCase {
 
     /// A twin over a member that travels is walked as a journey, whatever the member: a grid's spacings and a label's
     /// line height glide from a state as their described values do.
-    func testATwinOverATravelingMemberIsAJourney() {
+    func testATwinOverATravelingMemberIsWalked() {
         let rows = State(wrappedValue: 8.0)
         let columns = State(wrappedValue: 4.0)
         let line = State(wrappedValue: 20.0)
@@ -407,7 +407,7 @@ final class CarriedStateTests: XCTestCase {
     /// the value as a journey, the slider reads nothing at build, an
     /// assignment moves the destination alone, and a drag is the host's write
     /// onto value and destination together.
-    func testASliderOverADoubleIsCarriedAsAJourney() {
+    func testASliderOverADoubleIsCarriedWalked() {
         let volume = State(wrappedValue: 0.25)
         let renders = Renders()
 
@@ -427,9 +427,9 @@ final class CarriedStateTests: XCTestCase {
         let sent = board.dirty().first { $0.number == volume.number }
 
         XCTAssertEqual(volume.wrappedValue, 0.75, "the state answers where it is going")
-        XCTAssertNotEqual(sent.map { $0.mask & JourneyLanes<Double>.mask(of: .destination) }, 0,
+        XCTAssertNotEqual(sent.map { $0.mask & ChannelLanes<Double>.mask(of: .destination) }, 0,
                           "the destination crossed")
-        XCTAssertEqual(sent.map { $0.mask & JourneyLanes<Double>.mask(of: .value) }, 0,
+        XCTAssertEqual(sent.map { $0.mask & ChannelLanes<Double>.mask(of: .value) }, 0,
                        "and the value did not: the host walks it there")
 
         dragged(volume.number, to: 0.5)
@@ -600,7 +600,7 @@ final class CarriedStateTests: XCTestCase {
     private func destination(_ number: Int32) -> Double? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
-        return JourneyLanes<Double>(carried: Renderer.shared.board.read(image, lanes: JourneyLanes<Double>.lanes))?.destination
+        return ChannelLanes<Double>(carried: Renderer.shared.board.read(image, lanes: ChannelLanes<Double>.lanes))?.destination
     }
 
     /// A PART MADE BEFORE ADOPTION WRITES INTO THE ADOPTED WHOLE: its write keeps the other elements the owner
@@ -909,7 +909,7 @@ final class CarriedStateTests: XCTestCase {
             motion: application)
 
         XCTAssertEqual(
-            standing(fade.number, as: JourneyLanes<Double>.self)?.motion, application,
+            standing(fade.number, as: ChannelLanes<Double>.self)?.motion, application,
             "a state that says no motion travels under the application's")
     }
 
@@ -924,7 +924,7 @@ final class CarriedStateTests: XCTestCase {
 
         renders.render(shown(), motion: .eased(.milliseconds(700), curve: .cubicIn))
         XCTAssertEqual(
-            standing(fade.number, as: JourneyLanes<Double>.self)?.motion,
+            standing(fade.number, as: ChannelLanes<Double>.self)?.motion,
             .eased(.milliseconds(700), curve: .cubicIn))
     }
 
@@ -941,7 +941,7 @@ final class CarriedStateTests: XCTestCase {
         tint.wrappedValue = Color(hex: 0x405060)
         _ = HostBoundary.cycle(now: 0, reducesMotion: false)
 
-        XCTAssertEqual(standing(tint.number, as: JourneyLanes<Color>.self)?.motion, own)
+        XCTAssertEqual(standing(tint.number, as: ChannelLanes<Color>.self)?.motion, own)
     }
 
     /// TWO RECEIVERS OF ONE STATE, each with a motion of its own, show it under one: the law declared for the state.
@@ -958,7 +958,7 @@ final class CarriedStateTests: XCTestCase {
         _ = HostBoundary.cycle(now: 0, reducesMotion: false)
 
         XCTAssertEqual(
-            standing(fade.number, as: JourneyLanes<Double>.self)?.motion,
+            standing(fade.number, as: ChannelLanes<Double>.self)?.motion,
             .eased(.milliseconds(250), curve: .linear))
         XCTAssertFalse(Said.shared.said("two elements answer differently"), "nothing to disagree about")
     }
@@ -970,13 +970,13 @@ final class CarriedStateTests: XCTestCase {
 
         // The journey's image, which is what a number is issued against here:
         // a state nothing has walked has none until something asks.
-        _ = loose.projectedValue.journeyImage
+        _ = loose.projectedValue.walkedImage
 
         XCTAssertNotNil(Renderer.shared.storage(of: loose.number), "a state rides the number")
         let image = try XCTUnwrap(Renderer.shared.board.whole(loose.number))
 
         XCTAssertEqual(
-            JourneyLanes<Double>(carried: StateImage.carried(of: image, lanes: StateValueLanes.own))?.motion,
+            ChannelLanes<Double>(carried: StateImage.carried(of: image, lanes: StateValueLanes.own))?.motion,
             .inherited)
     }
 

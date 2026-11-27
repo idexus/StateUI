@@ -55,7 +55,7 @@ final class GestureCancellationTests: XCTestCase {
             hear(.hand(.began, moved: .zero, speed: nil), on: view)
             hear(.hand(.changed, moved: Point(x: 60, y: 0), speed: nil), on: view)
             hear(.hand(.changed, moved: Point(x: 60, y: 0), speed: nil), on: view)
-            XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: view)).value[0], 1.2, accuracy: 0.001, "under the hand")
+            XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: view)).value[0], 1.2, accuracy: 0.001, "under the hand")
 
             hear(.hand(last, moved: .zero, speed: Point(x: 4_000, y: 0)), on: view)
             bench.frames(80)
@@ -76,11 +76,11 @@ final class GestureCancellationTests: XCTestCase {
 
         value.wrappedValue = 3
         bench.cycle()
-        XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: view)).value[0], 1.2, accuracy: 0.001, "the hand keeps it")
+        XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: view)).value[0], 1.2, accuracy: 0.001, "the hand keeps it")
 
         hear(.hand(.cancelled, moved: .zero, speed: nil), on: view)
         bench.frames(80)
-        XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: view)).value[0], 3, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: view)).value[0], 3, accuracy: 0.001)
         XCTAssertEqual(value.wrappedValue, 3)
     }
 
@@ -127,15 +127,15 @@ final class GestureCancellationTests: XCTestCase {
         hear(.hand(.began, moved: .zero, speed: nil), on: view)
         hear(.hand(.changed, moved: Point(x: 120, y: 0), speed: nil), on: view)
         hear(.hand(.cancelled, moved: .zero, speed: nil), on: view)
-        let going = try XCTUnwrap(bench.journey(movedOn: view))
+        let going = try XCTUnwrap(bench.standing(movedOn: view))
         XCTAssertEqual(going.destination, [1], "bound for its rest")
         bench.cycle()
-        let onItsWay = try XCTUnwrap(bench.journey(movedOn: view)).value[0]
+        let onItsWay = try XCTUnwrap(bench.standing(movedOn: view)).value[0]
         XCTAssertLessThan(onItsWay, 1.2, "on its way there")
 
         hear(.hand(.cancelled, moved: .zero, speed: nil), on: view)
 
-        let after = try XCTUnwrap(bench.journey(movedOn: view))
+        let after = try XCTUnwrap(bench.standing(movedOn: view))
         XCTAssertEqual(after.destination, going.destination)
         XCTAssertLessThanOrEqual(after.value[0], onItsWay, "gone on: not set out anew from under the hand")
         XCTAssertEqual(bench.runtime?.interactions.holds(view), false)

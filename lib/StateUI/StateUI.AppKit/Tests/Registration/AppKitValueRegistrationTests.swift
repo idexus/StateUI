@@ -87,7 +87,7 @@ final class AppKitValueRegistrationTests: XCTestCase {
     /// carries the number in takes it where the hand left it, and the handler
     /// listening for the change hears it.
     @MainActor
-    func testAUsersMoveTakesTheJourneyAndIsHeard() throws {
+    func testAUsersMoveTakesTheMovementAndIsHeard() throws {
         let volume = State(wrappedValue: 0.25)
         let heard = Received<Double>()
         let renderer = AppKitRenderer.running {

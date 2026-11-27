@@ -85,8 +85,8 @@ extension Renderer {
     /// journey an engine animates takes no report.
     /// Design: docs/design/core/cycle.md#what-the-host-reports
     func hostReported(
-        _ journey: HostJourney,
-        updating update: HostJourneyUpdate,
+        _ reported: HostChannelLanes,
+        updating update: HostChannelUpdate,
         through binding: HostStateBinding,
         at time: Double,
         origin: WriteOrigin
@@ -102,13 +102,13 @@ extension Renderer {
         else { return false }
 
         let current = StateImage.carried(of: bytes, lanes: StateValueLanes.own)
-        guard let standing = HostBoundary.journey(from: current),
-              journey.value.count == standing.value.count,
-              journey.destination.count == standing.destination.count,
-              journey.velocity.count == standing.velocity.count,
-              journey.value.allSatisfy(\.isFinite),
-              journey.destination.allSatisfy(\.isFinite),
-              journey.velocity.allSatisfy(\.isFinite)
+        guard let standing = HostBoundary.channelLanes(from: current),
+              reported.value.count == standing.value.count,
+              reported.destination.count == standing.destination.count,
+              reported.velocity.count == standing.velocity.count,
+              reported.value.allSatisfy(\.isFinite),
+              reported.destination.allSatisfy(\.isFinite),
+              reported.velocity.allSatisfy(\.isFinite)
         else { return false }
 
         let width = standing.value.count
@@ -126,9 +126,9 @@ extension Renderer {
             }
         }
 
-        if update.contains(.value) { replace(journey.value, at: 0) }
-        if update.contains(.destination) { replace(journey.destination, at: width) }
-        if update.contains(.velocity) { replace(journey.velocity, at: width * 2) }
+        if update.contains(.value) { replace(reported.value, at: 0) }
+        if update.contains(.destination) { replace(reported.destination, at: width) }
+        if update.contains(.velocity) { replace(reported.velocity, at: width * 2) }
 
         // The report speaks of the journey the host last read: a lane written since stands.
         let laid = board.told(StateImage.bytes(of: .lanes(lanes)), mask: mask, to: storage, keepsUnread: true)
@@ -136,7 +136,7 @@ extension Renderer {
         // The channel's own word of this frame, whole - what a sample is, whatever this side wrote since.
         // Design: docs/design/core/journeys.md#the-sample
         board.frame(at: time)
-        let said = HostSample(value: journey.value, destination: journey.destination, velocity: journey.velocity)
+        let said = HostSample(value: reported.value, destination: reported.destination, velocity: reported.velocity)
         let (before, echoes) = (storage.sample, origin != .user && !storage.writers.isEmpty)
         let stamps = echoes ? (storage.watches?() ?? []).map { (watch: $0.watch, axes: $0.axes, stamp: $0.watch.stamp) } : []
         storage.took(said)

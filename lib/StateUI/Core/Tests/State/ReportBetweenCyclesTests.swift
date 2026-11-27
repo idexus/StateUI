@@ -16,7 +16,7 @@ final class ReportBetweenCyclesTests: XCTestCase {
     }
 
     /// A state shown as an opacity, published by a first cycle and read by the host.
-    private func shown() throws -> (fade: State<Double>, binding: HostStateBinding, standing: HostJourney) {
+    private func shown() throws -> (fade: State<Double>, binding: HostStateBinding, standing: HostChannelLanes) {
         let fade = State(wrappedValue: 1.0)
         Renders().render(Rectangle().opacity(fade.projectedValue).node)
         board.cycle(now: 0, reducesMotion: false)
@@ -27,12 +27,12 @@ final class ReportBetweenCyclesTests: XCTestCase {
     }
 
     /// The journey the host reads of `binding` whole, as a registration does.
-    private func whole(_ binding: HostStateBinding) throws -> HostJourney {
-        try XCTUnwrap(HostBoundary.value(for: binding).flatMap(HostBoundary.journey(from:)))
+    private func whole(_ binding: HostStateBinding) throws -> HostChannelLanes {
+        try XCTUnwrap(HostBoundary.value(for: binding).flatMap(HostBoundary.channelLanes(from:)))
     }
 
-    private func frame(_ standing: HostJourney, value: Double, velocity: Double) -> HostJourney {
-        HostJourney(
+    private func frame(_ standing: HostChannelLanes, value: Double, velocity: Double) -> HostChannelLanes {
+        HostChannelLanes(
             value: [value], destination: standing.destination, velocity: [velocity], motion: standing.motion,
             completion: standing.completion, stopped: standing.stopped)
     }
@@ -79,12 +79,12 @@ final class ReportBetweenCyclesTests: XCTestCase {
     /// published, one the host reported on - which is what lets a report stand as the picture with no latch.
     func testBetweenCyclesTheImageIsWhatWasPublished() throws {
         let (fade, binding, standing) = try shown()
-        let image = try XCTUnwrap(fade.projectedValue.storage.carryAsJourney())
+        let image = try XCTUnwrap(fade.projectedValue.storage.carryWalked())
         XCTAssertEqual(image.image, image.published, "after a cycle")
 
         let late = State(wrappedValue: 0.25)
         Renders().render(Rectangle().opacity(late.projectedValue).node)
-        let made = try XCTUnwrap(late.projectedValue.storage.carryAsJourney())
+        let made = try XCTUnwrap(late.projectedValue.storage.carryWalked())
         XCTAssertEqual(made.image, made.published, "carried since the last cycle")
 
         HostBoundary.report(frame(standing, value: 0.4, velocity: -2), updating: .frame, through: binding, at: 16)

@@ -11,12 +11,12 @@ import XCTest
 enum HostAnimatorReport {
     /// The binding a host wears `state` by and the journey it reads off the board for it - what the board wrote since
     /// read first, as a host reads it; nil for a state the host carries no journey of.
-    static func standing(_ state: Int32) -> (binding: HostStateBinding, journey: HostJourney)? {
+    static func standing(_ state: Int32) -> (binding: HostStateBinding, lanes: HostChannelLanes)? {
         guard let storage = Renderer.shared.storage(of: state), let kind = storage.door else { return nil }
 
         let binding = HostStateBinding(state: state, mode: .inOut, kind: kind, laneKind: storage.laneKind)
         _ = Renderer.shared.board.dirty()
-        return HostBoundary.value(for: binding).flatMap(HostBoundary.journey(from:)).map { (binding, $0) }
+        return HostBoundary.value(for: binding).flatMap(HostBoundary.channelLanes(from:)).map { (binding, $0) }
     }
 
     /// `state` as the host's animator leaves a journey that ended: at its destination, standing still.
@@ -25,7 +25,7 @@ enum HostAnimatorReport {
             return XCTFail("the host carries no journey of that state", file: file, line: line)
         }
 
-        let landed = HostJourney(
+        let landed = HostChannelLanes(
             value: standing.destination, destination: standing.destination,
             velocity: standing.velocity.map { _ in 0 }, motion: standing.motion, completion: standing.completion,
             stopped: standing.stopped)
@@ -48,11 +48,11 @@ extension HostBoundary {
     /// dragged - the animation's otherwise.
     @discardableResult
     static func report(
-        _ journey: HostJourney, updating update: HostJourneyUpdate, through binding: HostStateBinding,
+        _ lanes: HostChannelLanes, updating update: HostChannelUpdate, through binding: HostStateBinding,
         at time: Double = 0
     ) -> Bool {
         report(
-            journey, updating: update, through: binding, at: time,
+            lanes, updating: update, through: binding, at: time,
             origin: update.contains(.destination) ? .user : .animation)
     }
 }

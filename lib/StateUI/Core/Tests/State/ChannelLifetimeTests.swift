@@ -203,11 +203,11 @@ final class ChannelLifetimeTests: XCTestCase {
             return XCTFail("the host carries no journey of that state", file: file, line: line)
         }
 
-        let journey = HostJourney(
+        let lanes = HostChannelLanes(
             value: [value], destination: [destination], velocity: [velocity], motion: standing.motion,
             completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(
-            HostBoundary.report(journey, updating: .frame, through: binding, at: time), "the report was refused",
+            HostBoundary.report(lanes, updating: .frame, through: binding, at: time), "the report was refused",
             file: file, line: line)
     }
 }

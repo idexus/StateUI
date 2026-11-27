@@ -49,7 +49,7 @@ final class AppKitMeasurementTests: XCTestCase {
     }
 
     @MainActor
-    func testAPresentationOnlyJourneyFrameArrangesAndMeasuresNothing() throws {
+    func testAPresentationOnlyChannelFrameArrangesAndMeasuresNothing() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
@@ -80,7 +80,7 @@ final class AppKitMeasurementTests: XCTestCase {
         let outerArrangements = nativeOuter.arrangementCountForTesting
         let captionMeasurements = nativeCaption.nativeMeasurementCountForTesting
 
-        renderer.applyStateForTesting(handMadeState(91), value: HostBoundary.value(of: HostJourney(
+        renderer.applyStateForTesting(handMadeState(91), value: HostBoundary.value(of: HostChannelLanes(
             value: [40],
             destination: [60],
             velocity: [0],

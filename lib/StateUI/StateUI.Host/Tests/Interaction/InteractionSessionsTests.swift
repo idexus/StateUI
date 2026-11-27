@@ -83,7 +83,7 @@ final class InteractionSessionsTests: XCTestCase {
         bench.hand(.changed, moved: Point(x: 40, y: 0), on: first)
         bench.hand(.began, on: second)
         bench.hand(.changed, moved: Point(x: 200, y: 0), on: second)
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 0.4, accuracy: 0.000_1, "the first hand's, alone")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 0.4, accuracy: 0.000_1, "the first hand's, alone")
         XCTAssertTrue(runtime.interactions.holds(first))
         XCTAssertFalse(runtime.interactions.holds(second))
 
@@ -92,7 +92,7 @@ final class InteractionSessionsTests: XCTestCase {
         bench.frames(30)
         bench.hand(.began, on: second)
         bench.hand(.changed, moved: Point(x: 140, y: 0), on: second)
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 1.4, accuracy: 0.000_1, "let go, the second takes it")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 1.4, accuracy: 0.000_1, "let go, the second takes it")
     }
 
     /// A WRITE OF THE PROGRAM TAKES THE NUMBER IT WRITES FROM THE HAND, unless the hand waits: that number travels
@@ -110,7 +110,7 @@ final class InteractionSessionsTests: XCTestCase {
         XCTAssertTrue(runtime.interactions.holds(layout), "the hand holds the tilt on")
 
         bench.hand(.changed, moved: Point(x: -300, y: 100))
-        let going = try XCTUnwrap(bench.journey)
+        let going = try XCTUnwrap(bench.standing)
         XCTAssertGreaterThan(going.value[0], 1.4, "on its way from under the hand to where the program sent it")
         XCTAssertEqual(going.destination[0], 4, "the turn the program's")
         XCTAssertEqual(going.value[1], 1.6, accuracy: 0.000_1, "the tilt under the hand")
@@ -121,7 +121,7 @@ final class InteractionSessionsTests: XCTestCase {
 
         bench.hand(.began)
         bench.hand(.changed, moved: Point(x: -100, y: 0))
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 3, accuracy: 0.000_1, "a new gesture moves it again")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 3, accuracy: 0.000_1, "a new gesture moves it again")
     }
 
     /// A WRITE OF ONE NUMBER TWO FINGERS HOLD LEAVES THEM THE OTHER: the program sends the size while they spread
@@ -149,7 +149,7 @@ final class InteractionSessionsTests: XCTestCase {
         bench.pinch(.changed, scale: 1.5, degrees: 45)
 
         XCTAssertTrue(runtime.interactions.holds(layout), "the fingers hold the turn on")
-        let held = try XCTUnwrap(bench.journey)
+        let held = try XCTUnwrap(bench.standing)
         XCTAssertEqual(held.value[1], 1, accuracy: 0.000_1, "the tilt under the fingers")
         XCTAssertEqual(held.destination[0], 3, "the size the program's, the fingers spreading it no more")
 
@@ -185,7 +185,7 @@ final class InteractionSessionsTests: XCTestCase {
         XCTAssertEqual(runtime.interactions.entries, 0, "the gesture over, nothing of it is kept")
 
         bench.pinch(.changed, degrees: 90)
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[1], 1, accuracy: 0.000_1, "the fingers' own number moves")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[1], 1, accuracy: 0.000_1, "the fingers' own number moves")
     }
 
     /// A WRITE OF ANOTHER NUMBER LEAVES THE HAND ITS OWN: the tilt travels where the program sent it while the hand
@@ -202,13 +202,13 @@ final class InteractionSessionsTests: XCTestCase {
         XCTAssertTrue(runtime.interactions.holds(layout), "the hand holds on")
         bench.hand(.changed, moved: Point(x: 20, y: 0))
 
-        let held = try XCTUnwrap(bench.journey)
+        let held = try XCTUnwrap(bench.standing)
         XCTAssertEqual(held.value[0], 1.6, accuracy: 0.000_1, "the turn under the hand")
         XCTAssertGreaterThan(held.value[1], 0, "the tilt on its way")
         XCTAssertLessThan(held.value[1], 3)
 
         bench.hand(.ended)
-        let after = try XCTUnwrap(bench.journey)
+        let after = try XCTUnwrap(bench.standing)
         XCTAssertGreaterThan(after.velocity[1], 0, "the tilt keeps its speed")
         bench.frames(80)
         XCTAssertEqual(orbit.wrappedValue, Orbit(turn: 2, tilt: 3))
@@ -241,7 +241,7 @@ final class InteractionSessionsTests: XCTestCase {
         bench.hand(.changed, moved: Point(x: 20, y: 0))
 
         XCTAssertTrue(runtime.interactions.holds(layout), "the finger holds on")
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 1.6, accuracy: 0.000_1, "the turn under the finger")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 1.6, accuracy: 0.000_1, "the turn under the finger")
     }
 
     /// A WRITE TAKES WHAT IT WRITES FROM THE GESTURE HOLDING IT, AND NOTHING FROM ANOTHER: the program sends the tilt
@@ -262,7 +262,7 @@ final class InteractionSessionsTests: XCTestCase {
         bench.pinch(.changed, degrees: 90)
 
         XCTAssertTrue(runtime.interactions.holds(layout), "the hand holds on")
-        let held = try XCTUnwrap(bench.journey)
+        let held = try XCTUnwrap(bench.standing)
         XCTAssertEqual(held.value[0], 1.6, accuracy: 0.000_1, "the turn under the hand")
         XCTAssertEqual(held.destination[1], 3, "the tilt the program's, the fingers moving it no more")
     }
@@ -284,13 +284,13 @@ final class InteractionSessionsTests: XCTestCase {
         XCTAssertEqual(orbit.wrappedValue.turn, 3, "the state is going where the program sent it")
 
         bench.hand(.changed, moved: Point(x: -100, y: 0))
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 0.4, accuracy: 0.000_1, "under the hand still")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 0.4, accuracy: 0.000_1, "under the hand still")
         XCTAssertEqual(orbit.wrappedValue.turn, 3, "the hand names no snap over the program's")
 
         bench.hand(.ended)
         bench.frames(80)
         XCTAssertEqual(orbit.wrappedValue.turn, 3)
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 3, accuracy: 0.000_1, "where the program sent it last")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 3, accuracy: 0.000_1, "where the program sent it last")
     }
 
     /// A MOVEMENT UNDER NONE OF A NUMBER A HAND THAT WAITS HOLDS waits for the hand: it is answered as the hand lets
@@ -305,13 +305,13 @@ final class InteractionSessionsTests: XCTestCase {
         let run = try XCTUnwrap(orbit.projectedValue.turn.motionChannel).move(to: 3, .none)
         bench.frames(4)
         XCTAssertNil(run.outcome, "waiting for the hand")
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 1.4, accuracy: 0.000_1, "under the hand still")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 1.4, accuracy: 0.000_1, "under the hand still")
         XCTAssertFalse(runtime.stateChannels.isActive)
 
         bench.hand(.ended)
         bench.frames(4)
         XCTAssertNotNil(run.outcome, "answered as it is let go")
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 3, accuracy: 0.000_1, "where it was sent")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 3, accuracy: 0.000_1, "where it was sent")
     }
 
     /// AN ANIMATOR COMING TAKES THE NUMBER FROM THE HAND: under either policy the hand holds it no more, its moves
@@ -341,12 +341,12 @@ final class InteractionSessionsTests: XCTestCase {
             bench.cycle()
             XCTAssertFalse(runtime.interactions.holds(layout), "the engine's now (\(policy))")
             XCTAssertEqual(runtime.stateChannels.held(state), [], "no lane held (\(policy))")
-            let shown = try XCTUnwrap(bench.journey).value[0]
+            let shown = try XCTUnwrap(bench.standing).value[0]
 
             bench.hand(.changed, moved: Point(x: 100, y: 0))
             bench.hand(.ended)
             bench.cycle()
-            XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], shown, "the hand moves it no more (\(policy))")
+            XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], shown, "the hand moves it no more (\(policy))")
             XCTAssertFalse(runtime.stateChannels.isActive, "nothing walked by the host (\(policy))")
         }
     }
@@ -405,7 +405,7 @@ final class InteractionSessionsTests: XCTestCase {
         bench.hand(.began)
         bench.hand(.changed, moved: Point(x: 140, y: 60))
         XCTAssertEqual(runtime.stateChannels.held(state), [], "the engine's state no hand takes")
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 0, "the turn stays")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 0, "the turn stays")
         XCTAssertEqual(runtime.stateChannels.held(lifted), [0], "the program's other state under the hand")
         XCTAssertTrue(
             hasComplained("A hand moves no number of a state an engine animates: its interaction is refused."), "said")
@@ -506,9 +506,9 @@ final class InteractionSessionsTests: XCTestCase {
         XCTAssertEqual(runtime.stateChannels.held(state), [0], "the turn stays under the hand")
 
         bench.hand(.changed, moved: Point(x: 20, y: 300))
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 1.6, accuracy: 0.000_1, "and goes on with it")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 1.6, accuracy: 0.000_1, "and goes on with it")
         bench.frames(40)
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[1], 1, accuracy: 0.000_1, "the tilt on the snap it was bound for")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[1], 1, accuracy: 0.000_1, "the tilt on the snap it was bound for")
     }
 
     /// A VIEW THAT LEAVES LETS GO: what its hand held is nobody's, and goes onto where it was bound.
@@ -537,7 +537,7 @@ final class InteractionSessionsTests: XCTestCase {
 
         bench.hand(.began, on: kept)
         bench.hand(.changed, moved: Point(x: 100, y: 0), on: kept)
-        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 2, accuracy: 0.000_1, "the view that stayed takes it")
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 2, accuracy: 0.000_1, "the view that stayed takes it")
     }
 
     // MARK: - On any view
@@ -569,17 +569,17 @@ final class InteractionSessionsTests: XCTestCase {
 
         bench.hand(.began, on: panel)
         bench.hand(.changed, moved: Point(x: 70, y: 0), on: panel)
-        let held = try XCTUnwrap(bench.journey(movedOn: panel))
+        let held = try XCTUnwrap(bench.standing(movedOn: panel))
         XCTAssertEqual(held.value, [70], "under the hand: it grows as the hand moves right")
         XCTAssertEqual(offset.wrappedValue, 120, "bound for the snap nearest")
 
         bench.hand(.changed, moved: Point(x: 400, y: 0), on: panel)
-        XCTAssertLessThan(try XCTUnwrap(bench.journey(movedOn: panel)).value[0], 241, "less and less past its end")
+        XCTAssertLessThan(try XCTUnwrap(bench.standing(movedOn: panel)).value[0], 241, "less and less past its end")
 
         bench.hand(.ended, on: panel)
         bench.frames(30)
         XCTAssertEqual(offset.wrappedValue, 240, "back onto the end")
-        XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: panel)).value, [240])
+        XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: panel)).value, [240])
     }
 
     /// A HAND THAT BEGAN ON ONE MODEL MOVES NOTHING OF ANOTHER: the state comes to hold another model under a hand
@@ -615,7 +615,7 @@ final class InteractionSessionsTests: XCTestCase {
         bench.frames(30)
         XCTAssertEqual(new.writes, 0, "the gesture begun on the old model wrote the new")
         XCTAssertEqual(new.offset, 240)
-        XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: panel)).value, [240], "where the new model stands")
+        XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: panel)).value, [240], "where the new model stands")
     }
 
     /// THE SAME WHERE NOTHING OF THE VALUE CHANGES: a hand that took the value and has not moved it, another model
@@ -646,7 +646,7 @@ final class InteractionSessionsTests: XCTestCase {
         bench.hand(.ended, on: panel)
         bench.frames(30)
         XCTAssertEqual(new.writes, 0, "the gesture begun on the old model wrote the new")
-        XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: panel)).value, [120])
+        XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: panel)).value, [120])
 
         // A hand that begins now is the new model's.
         bench.hand(.began, on: panel)
@@ -659,23 +659,23 @@ final class InteractionSessionsTests: XCTestCase {
 
     /// A WRITE OF THE PROGRAM AND THE HAND SHARE THE VALUE: sent to the middle by a write and caught on its way, the
     /// panel is taken where it is shown, and let go it comes onto a snap from there.
-    func testAProgramsJourneyIsCaughtByTheHandOnAnyView() throws {
+    func testAProgramsMovementIsCaughtByTheHandOnAnyView() throws {
         let offset = State(wrappedValue: 0.0)
         bench.mounted { self.panel(offset, law: .eased(.milliseconds(320), curve: .linear)) }
         let panel = try XCTUnwrap(bench.element(.rectangle))
 
         offset.wrappedValue = 240
         bench.frames(9)
-        let caught = try XCTUnwrap(bench.journey(movedOn: panel)).value[0]
+        let caught = try XCTUnwrap(bench.standing(movedOn: panel)).value[0]
         XCTAssertGreaterThan(caught, 60, "on its way, past halfway to the middle snap")
         XCTAssertLessThan(caught, 120)
 
         bench.hand(.began, on: panel)
-        XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: panel)).value[0], caught, accuracy: 0.001, "taken where it is shown")
+        XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: panel)).value[0], caught, accuracy: 0.001, "taken where it is shown")
         XCTAssertEqual(offset.wrappedValue, 120, "the program's journey stopped: bound for the snap nearest")
         bench.hand(.ended, on: panel)
         bench.frames(12)
-        XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: panel)).value, [120], "on it within the motion's own length")
+        XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: panel)).value, [120], "on it within the motion's own length")
         XCTAssertEqual(offset.wrappedValue, 120)
     }
 
@@ -696,7 +696,7 @@ final class InteractionSessionsTests: XCTestCase {
         bench.frames(10)
 
         XCTAssertEqual(moved.wrappedValue, -50, "as far as the hand went, however fast it let go")
-        XCTAssertEqual(try XCTUnwrap(bench.journey(movedOn: pad)).value, [-50])
+        XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: pad)).value, [-50])
     }
 
     /// A UNIT OF THE VIEW'S OWN LENGTH is read off where the view stands: a hand across half of it moves the value

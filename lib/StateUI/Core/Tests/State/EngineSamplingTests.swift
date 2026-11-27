@@ -27,11 +27,11 @@ final class EngineSamplingTests: XCTestCase {
             return XCTFail("the host carries no journey of that state", file: file, line: line)
         }
 
-        let journey = HostJourney(
+        let lanes = HostChannelLanes(
             value: value, destination: destination, velocity: velocity, motion: standing.motion,
             completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(
-            HostBoundary.report(journey, updating: .position, through: binding, at: time), "the report was refused",
+            HostBoundary.report(lanes, updating: .position, through: binding, at: time), "the report was refused",
             file: file, line: line)
     }
 
@@ -85,7 +85,7 @@ final class EngineSamplingTests: XCTestCase {
         }.node)
         cycle(at: 0)
         XCTAssertFalse(hasComplained("no journey of its own"), "an axis sampled is no journey asked for")
-        XCTAssertEqual(orbit.projectedValue.journeyImage?.consumers, 1, "a consumer of its state's channel")
+        XCTAssertEqual(orbit.projectedValue.walkedImage?.consumers, 1, "a consumer of its state's channel")
 
         report(orbit, value: [0, 1], destination: [0, 2], velocity: [0, 4], at: 16)
         cycle(at: 16)
@@ -163,7 +163,7 @@ final class EngineSamplingTests: XCTestCase {
         }.node)
         cycle(at: 0)
 
-        let image = try XCTUnwrap(doubled.journeyImage)
+        let image = try XCTUnwrap(doubled.walkedImage)
         XCTAssertEqual(image.consumers, 1)
         let number = try XCTUnwrap(image.number)
         let (binding, standing) = try XCTUnwrap(HostAnimatorReport.standing(number))
@@ -206,13 +206,13 @@ final class EngineSamplingTests: XCTestCase {
         let renders = Renders()
         renders.render(Text("at").engine(sampling: doubled) { _, _ in .wait }.node)
         cycle(at: 0)
-        let number = try XCTUnwrap(doubled.journeyImage?.number)
-        XCTAssertEqual(try XCTUnwrap(HostAnimatorReport.standing(number)).journey.destination, [4])
+        let number = try XCTUnwrap(doubled.walkedImage?.number)
+        XCTAssertEqual(try XCTUnwrap(HostAnimatorReport.standing(number)).lanes.destination, [4])
 
         source.wrappedValue = 3
         cycle(at: 16)
         XCTAssertEqual(
-            try XCTUnwrap(HostAnimatorReport.standing(number)).journey.destination, [6],
+            try XCTUnwrap(HostAnimatorReport.standing(number)).lanes.destination, [6],
             "the source's write never reached the derived state")
         _ = renders
     }
@@ -239,8 +239,8 @@ final class EngineSamplingTests: XCTestCase {
             renders.render(stack(engineFirst ? [engine(), slider()] : [slider(), engine()], id: "root"))
             cycle(at: 16)
 
-            let journey = try XCTUnwrap(binding.journeyImage, "the engine's channel, engine first: \(engineFirst)")
-            XCTAssertEqual(journey.consumers, 1, "the engine alone consumes the channel")
+            let image = try XCTUnwrap(binding.walkedImage, "the engine's channel, engine first: \(engineFirst)")
+            XCTAssertEqual(image.consumers, 1, "the engine alone consumes the channel")
             report(limit, value: [0.2], destination: [0.2], velocity: [0], at: 32)
             cycle(at: 32)
             XCTAssertEqual(read.last?.value, 0.2, "engine first: \(engineFirst)")

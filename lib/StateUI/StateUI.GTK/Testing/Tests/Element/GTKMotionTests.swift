@@ -79,7 +79,7 @@ final class GTKMotionTests: XCTestCase {
 
     /// A state carried on a journey to a control's background, room or words' size writes the host's style sheet no
     /// rule a frame: a class on its way would be a rule a frame, the sheet parsed whole each time.
-    func testAJourneyToAControlsBoxAddsNoRuleAFrame() throws {
+    func testAMovementToAControlsBoxAddsNoRuleAFrame() throws {
         try onUIThread {
             let clock = TestClock()
             let fill = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
@@ -109,7 +109,7 @@ final class GTKMotionTests: XCTestCase {
     }
 
     /// A state carried on a journey to a bar's color writes the host's style sheet no rule a frame.
-    func testAJourneyToABarsColorAddsNoRuleAFrame() throws {
+    func testAMovementToABarsColorAddsNoRuleAFrame() throws {
         try onUIThread {
             let clock = TestClock()
             let bar = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
@@ -156,7 +156,7 @@ final class GTKMotionTests: XCTestCase {
     }
 
     /// One state, one channel: both sliders stand at the same value on every frame, and the waiter hears the arrival.
-    func testAJourneyMovesEveryBoundControlOnTheSameFrames() throws {
+    func testAChannelMovesEveryBoundControlOnTheSameFrames() throws {
         try onUIThread {
             let clock = TestClock()
             let level = State(wrappedValue: 0.0)
@@ -191,7 +191,7 @@ final class GTKMotionTests: XCTestCase {
 
     /// A stepper bound to a state on its way shows its steps on the way, frame by frame with the slider the state
     /// moves too: only what GTK paints at rest waits for the journey to land.
-    func testAStepperOnAStatesJourneyShowsItsStepsOnTheWay() throws {
+    func testAStepperOnAStatesChannelShowsItsStepsOnTheWay() throws {
         try onUIThread {
             let clock = TestClock()
             let count = State(wrappedValue: 2.0)
@@ -254,7 +254,7 @@ final class GTKMotionTests: XCTestCase {
         }
     }
 
-    func testAMoveCarriedByAJourneyTravelsOnTheDisplaysFrames() throws {
+    func testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames() throws {
         try onUIThread {
             let clock = TestClock()
             let offset = State(wrappedValue: 0.0)

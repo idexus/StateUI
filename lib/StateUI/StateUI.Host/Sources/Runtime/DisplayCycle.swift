@@ -318,12 +318,12 @@ extension FramePresenter {
     /// Takes the channels' values into the batch, and their reports to the core at once.
     private func collectStateChannels() {
         for output in stateChannels.takeOutputs() {
-            pending.states[output.state] = HostBoundary.value(of: output.journey)
+            pending.states[output.state] = HostBoundary.value(of: output.standing)
 
             // Every report of one frame names its time: the samples the core keeps are of one frame.
             if let report = output.report {
                 _ = core.report(
-                    output.journey, updating: report, through: output.binding, at: time, origin: output.origin)
+                    output.standing, updating: report, through: output.binding, at: time, origin: output.origin)
             }
         }
     }

@@ -168,7 +168,7 @@ final class WinUIMotionTests: XCTestCase {
     }
 
     /// One state, one channel: both sliders stand at the same value on every frame, and the waiter hears the arrival.
-    func testAJourneyMovesEveryBoundControlOnTheSameFrames() throws {
+    func testAChannelMovesEveryBoundControlOnTheSameFrames() throws {
         try onUIThread {
             let clock = TestClock()
             let level = State(wrappedValue: 0.0)
@@ -229,7 +229,7 @@ final class WinUIMotionTests: XCTestCase {
         }
     }
 
-    func testAMoveCarriedByAJourneyTravelsOnTheDisplaysFrames() throws {
+    func testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames() throws {
         try onUIThread {
             let clock = TestClock()
             let offset = State(wrappedValue: 0.0)

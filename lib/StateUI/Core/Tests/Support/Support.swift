@@ -1021,17 +1021,17 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
         return
     }
 
-    guard let standing = HostBoundary.value(for: binding).flatMap(HostBoundary.journey(from:)) else {
+    guard let standing = HostBoundary.value(for: binding).flatMap(HostBoundary.channelLanes(from:)) else {
         return XCTFail("state \(number) holds no journey")
     }
 
     // A journey's lanes are its value, destination and velocity, one group each.
     let width = standing.value.count
-    let groups: [(part: HostJourneyUpdate, standing: [Double])] = [
+    let groups: [(part: HostChannelUpdate, standing: [Double])] = [
         (.value, standing.value), (.destination, standing.destination), (.velocity, standing.velocity),
     ]
     var said: [[Double]] = []
-    var update: HostJourneyUpdate = []
+    var update: HostChannelUpdate = []
 
     for (index, group) in groups.enumerated() {
         let range = (index * width)..<((index + 1) * width)
@@ -1049,12 +1049,12 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
         mask & ~((UInt64(1) << UInt64(width * 3)) - 1), 0,
         "a host reports a journey's value, destination and velocity, never its law")
 
-    let journey = HostJourney(
+    let reported = HostChannelLanes(
         value: said[0], destination: said[1], velocity: said[2],
         motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
 
     XCTAssertTrue(
-        HostBoundary.report(journey, updating: update, through: binding),
+        HostBoundary.report(reported, updating: update, through: binding),
         "the host's report of state \(number) was refused")
     // The host shows the frame it reported: the readings of it are taken then.
     HostBoundary.frameApplied(at: Renderer.shared.board.frameTime)

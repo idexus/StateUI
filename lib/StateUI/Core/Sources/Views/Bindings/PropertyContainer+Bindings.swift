@@ -90,7 +90,7 @@ extension PropertyContainer {
     ) -> Modified {
         // The image, never the value: nothing is read at build. A feed is the host's to write, and stands
         // beside no journey.
-        guard !(kind == .feed && state.storage.journeyed), let image = state.image else {
+        guard !(kind == .feed && state.storage.imageIsWalked), let image = state.image else {
             complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
             return modified { _ in }
         }
@@ -122,7 +122,7 @@ extension PropertyContainer {
         if kind == .property, let worn = onItsOwnersLane(property, state, mode: mode) { return worn }
 
         guard kind == .property else {
-            guard !(kind == .feed && state.storage.journeyed), let image = state.image else {
+            guard !(kind == .feed && state.storage.imageIsWalked), let image = state.image else {
                 complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
                 return modified { _ in }
             }
@@ -135,7 +135,7 @@ extension PropertyContainer {
                             driving: DrivingState(state))
         }
 
-        guard let image = state.journeyImage else {
+        guard let image = state.walkedImage else {
             complain("`\(property.name)` was handed a state the host feeds, which it cannot walk. Hand it a "
                 + "state of its own.")
             return modified { _ in }
@@ -144,7 +144,7 @@ extension PropertyContainer {
         state.storage.wearThemedPair()
 
         return setValue(property, onImage: image, mode: mode, kind: kind,
-                        moving: JourneyLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion,
+                        moving: ChannelLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion,
                         driving: DrivingState(state))
     }
 
@@ -189,7 +189,7 @@ extension PropertyContainer {
                 mode: mode,
                 kind: .property,
                 laneKind: Double.laneKind,
-                values: property.facts.moves.union(JourneyLanes<Double>.moving),
+                values: property.facts.moves.union(ChannelLanes<Double>.moving),
                 driving: DrivingState(axis: field),
                 lane: lane)
         }
@@ -199,10 +199,10 @@ extension PropertyContainer {
     /// an animatable value, a slider's thumb and a scroller's offset are
     /// written over.
     /// Design: docs/design/views/bindings.md#binding-twins
-    func journey<Value: Walked>(_ property: Prop, by state: Binding<Value>) -> Modified {
+    func walked<Value: Walked>(_ property: Prop, by state: Binding<Value>) -> Modified {
         if let worn = onItsOwnersLane(property, state, mode: .inOut) { return worn }
 
-        guard let image = state.journeyImage else {
+        guard let image = state.walkedImage else {
             complain("`\(property.name)` was handed a state the host feeds, which it cannot walk. Hand it a "
                 + "state declared for it.")
             return modified { _ in }
@@ -211,7 +211,7 @@ extension PropertyContainer {
         state.storage.wearThemedPair()
 
         return setValue(property, onImage: image, mode: .inOut, kind: .property,
-                        moving: JourneyLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion,
+                        moving: ChannelLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion,
                         driving: DrivingState(state))
     }
 
@@ -235,7 +235,7 @@ extension PropertyContainer {
         _ property: ElementProperty<Owner, Value>,
         by state: Binding<Value>
     ) -> Modified {
-        property.travels ? journey(property.token, by: state) : plain(property.token, by: state)
+        property.travels ? walked(property.token, by: state) : plain(property.token, by: state)
     }
 
     /// A twin over a value no host walks: set as it stands.
@@ -252,7 +252,7 @@ extension PropertyContainer {
         _ property: ElementProperty<Owner, Member>,
         carrying state: Binding<Value>
     ) -> Modified {
-        property.travels ? journey(property.token, by: state) : plain(property.token, by: state)
+        property.travels ? walked(property.token, by: state) : plain(property.token, by: state)
     }
 
     /// A twin carrying another type than its member's that no host walks: set as it stands.

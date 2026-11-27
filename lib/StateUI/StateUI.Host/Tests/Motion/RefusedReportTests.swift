@@ -30,7 +30,7 @@ final class RefusedReportTests: XCTestCase {
         let arrival = try XCTUnwrap(a.projectedValue.motionChannel).move(to: 1, .eased(.seconds(1), curve: .linear))
         board.cycle(now: 0, reducesMotion: false)
         _ = board.dirty()
-        let image = try XCTUnwrap(a.storage.carryAsJourney())
+        let image = try XCTUnwrap(a.storage.carryWalked())
         let binding = HostStateBinding(state: try XCTUnwrap(image.number), mode: .inOut, kind: .property, laneKind: .number)
         let animator = Animator()
         let channels = StateChannels(animator: animator)
@@ -41,7 +41,7 @@ final class RefusedReportTests: XCTestCase {
         // A tenth of the way, the host reports where the value stands.
         channels.follow(animator.advance(to: 100))
         for output in channels.takeOutputs() {
-            if let report = output.report { _ = Renderer.shared.hostReported(output.journey, updating: report, through: binding, at: 100, origin: output.origin) }
+            if let report = output.report { _ = Renderer.shared.hostReported(output.standing, updating: report, through: binding, at: 100, origin: output.origin) }
         }
         board.cycle(now: 100, reducesMotion: false)
         _ = board.dirty()
@@ -57,7 +57,7 @@ final class RefusedReportTests: XCTestCase {
         XCTAssertEqual(channels.takeCompletions().count, 0, "no run cut short")
 
         channels.follow(animator.advance(to: 1_000))
-        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last?.journey.value.first), 1, accuracy: 1e-9, "at its own deadline")
+        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last?.standing.value.first), 1, accuracy: 1e-9, "at its own deadline")
         XCTAssertEqual(channels.takeCompletions().map(\.outcome), [.animated], "its waiter answered as it arrived")
         withExtendedLifetime((record, mounted, differ, back, arrival)) {}
     }

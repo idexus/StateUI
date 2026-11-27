@@ -15,7 +15,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 @MainActor
-final class JourneyTests: XCTestCase {
+final class ChannelCrossingTests: XCTestCase {
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
@@ -59,7 +59,7 @@ final class JourneyTests: XCTestCase {
         let (binding, standing) = try XCTUnwrap(HostAnimatorReport.standing(offset.number))
         let frame = { (velocity: [Double]) in
             HostBoundary.report(
-                HostJourney(
+                HostChannelLanes(
                     value: [100, 20], destination: [100, 20], velocity: velocity, motion: standing.motion,
                     completion: nil, stopped: 0),
                 updating: .frame, through: binding, at: 16)
@@ -105,12 +105,12 @@ final class JourneyTests: XCTestCase {
     /// host would start over from them. A stop names the lanes it stops - where
     /// they stand, where they are bound, which is there, and a still speed - so
     /// the host has nowhere left to travel on to.
-    func testAJourneyWriteLaysOnlyItsPart() throws {
+    func testAChannelWriteLaysOnlyItsPart() throws {
         let wash = State(wrappedValue: Color(hex: 0x7C3AED))
         Renders().render(Rectangle().background(wash.projectedValue).node)
         let image = try XCTUnwrap(wash.storage.walkedImage())
         let board = Renderer.shared.board
-        typealias Lanes = JourneyLanes<Color>
+        typealias Lanes = ChannelLanes<Color>
 
         // The host reports a frame on its way: lanes no eight bits say.
         func frame() {
@@ -149,7 +149,7 @@ final class JourneyTests: XCTestCase {
         let offset = State(wrappedValue: Point(x: 0, y: 0))
         Renders().render(ScrollView { Text("a") }.scrollOffset(offset.projectedValue).node)
         let image = try XCTUnwrap(offset.storage.walkedImage())
-        typealias Lanes = JourneyLanes<Point>
+        typealias Lanes = ChannelLanes<Point>
         let y = HostStorage.bit(of: Lanes.range(of: .destination).lowerBound + 1)
 
         try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 10, y: 0))
@@ -212,9 +212,9 @@ final class JourneyTests: XCTestCase {
     /// application's way while a coordinate driven from another, on the SAME
     /// element, travels its own.
     func testAValuesOwnLawSurvivesTheCrossingAndInheritedDoesNot() {
-        let asked = HostStorage(StateImage.bytes(of: JourneyLanes(0.0).carried))
+        let asked = HostStorage(StateImage.bytes(of: ChannelLanes(0.0).carried))
         let stated = HostStorage(
-            StateImage.bytes(of: JourneyLanes(0.0, motion: .spring()).carried))
+            StateImage.bytes(of: ChannelLanes(0.0, motion: .spring()).carried))
 
         for image in [asked, stated] {
             image.door = .property
@@ -238,13 +238,13 @@ final class JourneyTests: XCTestCase {
         board.cycle(now: 0, reducesMotion: false)
 
         let offset = try XCTUnwrap(handle.offset)
-        let number = try XCTUnwrap(offset.journeyImage?.number)
+        let number = try XCTUnwrap(offset.walkedImage?.number)
         offset.wrappedValue = 120
         _ = renders.revisit(changed: Renderer.shared.pendingChanges)
         for frame in 1...150 {
             board.cycle(now: Double(frame) * 16, reducesMotion: false)
             let (binding, handed) = try XCTUnwrap(HostAnimatorReport.standing(number))
-            let landed = HostJourney(
+            let landed = HostChannelLanes(
                 value: handed.destination, destination: handed.destination, velocity: handed.velocity.map { _ in 0 },
                 motion: handed.motion, completion: handed.completion, stopped: handed.stopped)
             XCTAssertFalse(
@@ -266,7 +266,7 @@ final class JourneyTests: XCTestCase {
 
         XCTAssertNil(room.projectedValue.channelSample)
         XCTAssertNil(room.projectedValue.motionChannel, "nothing is commanded to the host's own measurement")
-        XCTAssertNil(room.projectedValue.journeyImage, "and it stays the host's to write")
+        XCTAssertNil(room.projectedValue.walkedImage, "and it stays the host's to write")
     }
 
     /// The law lying in a crossing's bytes, read the way the host reads it.

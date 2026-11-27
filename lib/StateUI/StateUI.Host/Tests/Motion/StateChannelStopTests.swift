@@ -16,12 +16,12 @@ final class StateChannelStopTests: XCTestCase {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
         channels.attach(5)
-        let journey = HostJourney(
+        let standing = HostChannelLanes(
             value: [0, 0], destination: destination, velocity: [0, 0], motion: linear, completion: completion,
             stopped: 0)
         _ = channels.presentedValue(
             for: HostStateBinding(state: 5, mode: .inOut, kind: .property, laneKind: .number),
-            from: HostBoundary.value(of: journey), now: 0, reducesMotion: false)
+            from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
         _ = channels.takeOutputs()
         _ = channels.takeCompletions()
         return (channels, animator)
@@ -36,10 +36,10 @@ final class StateChannelStopTests: XCTestCase {
         var changed: UInt64 = 1 << 10
         for lane in lanes { changed |= 1 << UInt64(lane) | 1 << UInt64(2 + lane) | 1 << UInt64(4 + lane) }
         if completion != nil { changed |= 1 << 9 }
-        let journey = HostJourney(
+        let standing = HostChannelLanes(
             value: values, destination: values, velocity: [0, 0], motion: linear, completion: completion, stopped: 1)
         channels.receive(
-            HostStateChange(state: 5, changed: changed, value: HostBoundary.value(of: journey)), now: now,
+            HostStateChange(state: 5, changed: changed, value: HostBoundary.value(of: standing)), now: now,
             reducesMotion: false)
     }
 
@@ -51,7 +51,7 @@ final class StateChannelStopTests: XCTestCase {
 
         stop(channels, [1], at: [0, 0.45], now: 100)
 
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -4, outcome: .stopped)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -4, outcome: .stopped)])
         let stopped = try XCTUnwrap(channels.standing(5, now: 100))
         XCTAssertEqual(stopped.value[1], 0.45, "where the program says it stands")
         XCTAssertEqual(stopped.destination[1], 0.45, "bound nowhere else")
@@ -72,7 +72,7 @@ final class StateChannelStopTests: XCTestCase {
 
         stop(channels, now: 100)
 
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -4, outcome: .stopped)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -4, outcome: .stopped)])
         let stopped = try XCTUnwrap(channels.standing(5, now: 150))
         XCTAssertEqual(stopped.value, [0.5, 0.5])
         XCTAssertEqual(stopped.destination, [0.5, 0.5])
@@ -99,7 +99,7 @@ final class StateChannelStopTests: XCTestCase {
     func testAStopLetsGoWhatWaitedUnderAHandThatWaits() throws {
         let (channels, _) = channels(destination: [0, 0])
         channels.hold(5, [HeldLane(lane: 0, value: 0.5, destination: 0)], defers: true)
-        let sent = HostJourney(
+        let sent = HostChannelLanes(
             value: [0, 0], destination: [2, 0], velocity: [0, 0], motion: linear, completion: -9, stopped: 0)
         channels.receive(
             HostStateChange(state: 5, changed: 1 << 2 | 1 << 9, value: HostBoundary.value(of: sent)), now: 0,
@@ -108,7 +108,7 @@ final class StateChannelStopTests: XCTestCase {
 
         stop(channels, [0], at: [0.5, 0], now: 0)
 
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -9, outcome: .stopped)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, outcome: .stopped)])
         XCTAssertEqual(channels.held(5), [0], "the hand keeps the lane")
         XCTAssertEqual(channels.standing(5)?.value[0], 0.5)
 
@@ -124,18 +124,18 @@ final class StateChannelStopTests: XCTestCase {
         channels.follow(animator.advance(to: 100))
 
         // Lane 1 stopped at 0.45, then sent to 2: its value named with the stop, bound for 2, a new waiter.
-        let sent = HostJourney(
+        let sent = HostChannelLanes(
             value: [0, 0.45], destination: [1, 2], velocity: [0, 0], motion: linear, completion: -8, stopped: 1)
         channels.receive(
             HostStateChange(
                 state: 5, changed: 1 << 1 | 1 << 3 | 1 << 5 | 1 << 9 | 1 << 10, value: HostBoundary.value(of: sent)),
             now: 100, reducesMotion: false)
 
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -4, outcome: .stopped)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -4, outcome: .stopped)])
         channels.follow(animator.advance(to: 200))
         XCTAssertEqual(try XCTUnwrap(channels.standing(5)).value[1], 0.45 + 1.55 * 0.5, accuracy: 0.000_001)
         channels.follow(animator.advance(to: 300))
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -8, outcome: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -8, outcome: .animated)])
         XCTAssertEqual(channels.standing(5)?.value[1], 2)
     }
 
@@ -146,7 +146,7 @@ final class StateChannelStopTests: XCTestCase {
         channels.follow(animator.advance(to: 100))
 
         // Lane 1 stopped where it stands, lane 0 sent to 3 with a waiter.
-        let sent = HostJourney(
+        let sent = HostChannelLanes(
             value: [0, 0.5], destination: [3, 0.5], velocity: [0, 0], motion: linear, completion: -8, stopped: 1)
         channels.receive(
             HostStateChange(
@@ -156,7 +156,7 @@ final class StateChannelStopTests: XCTestCase {
 
         XCTAssertEqual(channels.takeCompletions(), [], "the movement's waiter heard the other lane's stop")
         channels.follow(animator.advance(to: 300))
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -8, outcome: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -8, outcome: .animated)])
         XCTAssertEqual(channels.standing(5)?.value, [3, 0.5])
     }
 
@@ -167,7 +167,7 @@ final class StateChannelStopTests: XCTestCase {
 
         stop(channels, [0], at: [0, 0], now: 0)
 
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -7, outcome: .stopped)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -7, outcome: .stopped)])
         XCTAssertEqual(channels.standing(5)?.value, [0, 0], "where it set out")
         XCTAssertEqual(channels.standing(5)?.destination, [0, 0], "bound nowhere")
     }

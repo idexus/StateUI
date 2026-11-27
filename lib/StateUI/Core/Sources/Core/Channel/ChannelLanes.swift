@@ -4,7 +4,7 @@
 /// How a value the host animates lies on the image - one state channel on the
 /// host however many controls wear it. Internal: an author reaches `Journey`.
 /// Design: docs/design/core/journeys.md#the-journey-lanes
-struct JourneyLanes<Value: Walked>: StateValue {
+struct ChannelLanes<Value: Walked>: StateValue {
     /// Where the value is; the host writes it every frame it moves.
     var value: Value
 
@@ -29,7 +29,7 @@ struct JourneyLanes<Value: Walked>: StateValue {
     init(_ value: Value, motion: MotionLaw = .inherited) {
         self.value = value
         self.destination = value
-        self.velocity = JourneyLanes.still
+        self.velocity = ChannelLanes.still
         self.motion = motion
     }
 
@@ -47,7 +47,7 @@ struct JourneyLanes<Value: Walked>: StateValue {
 
     /// And back, where the lane count is the one this type takes.
     init?(carried: StateCarried) {
-        guard case .lanes(let lanes) = carried, lanes.count == JourneyLanes.lanes else {
+        guard case .lanes(let lanes) = carried, lanes.count == ChannelLanes.lanes else {
             return nil
         }
 
@@ -81,7 +81,7 @@ struct JourneyLanes<Value: Walked>: StateValue {
     }
 
     /// The lanes one part sits in.
-    static func range(of part: JourneyPart) -> Range<Int> {
+    static func range(of part: ChannelPart) -> Range<Int> {
         let width = Value.lanes
 
         switch part {
@@ -95,13 +95,13 @@ struct JourneyLanes<Value: Walked>: StateValue {
     }
 
     /// Which lanes one part sits in - what a write that must be seen forces dirty.
-    static func mask(of part: JourneyPart) -> UInt64 {
+    static func mask(of part: ChannelPart) -> UInt64 {
         range(of: part).reduce(into: UInt64(0)) { $0 |= HostStorage.bit(of: $1) }
     }
 }
 
 /// Which part of a walked value a write is about.
-enum JourneyPart {
+enum ChannelPart {
     case value
     case destination
     case velocity
@@ -110,15 +110,15 @@ enum JourneyPart {
     case stopped
 }
 
-extension JourneyLanes: ThemeWearing {
+extension ChannelLanes: ThemeWearing {
     /// Whether the value it carries turns with the theme - an animated color pair.
     var wearsTheTheme: Bool { (value as? any ThemeWearing)?.wearsTheTheme ?? false }
 
     /// Every lane, the values laid in `theme`.
     func carried(wearing theme: ThemeInForce) -> StateCarried {
         .lanes(
-            JourneyLanes.numbers(of: value, in: theme)
-                + JourneyLanes.numbers(of: destination, in: theme)
+            ChannelLanes.numbers(of: value, in: theme)
+                + ChannelLanes.numbers(of: destination, in: theme)
                 + velocity
                 + StateLaw.lanes(of: motion)
                 + [completion, stopped])

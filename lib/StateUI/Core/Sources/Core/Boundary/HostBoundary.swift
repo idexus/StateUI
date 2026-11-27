@@ -169,7 +169,7 @@
     ///
     /// Returns nil for text, plain values, feeds, placement runs and malformed
     /// images. The lane layout remains an implementation detail of StateUI.
-    public static func journey(from value: HostStateValue) -> HostJourney? {
+    public static func channelLanes(from value: HostStateValue) -> HostChannelLanes? {
         guard case .lanes(let lanes) = value else { return nil }
 
         let remainder = lanes.count - StateLaw.lanes - 2
@@ -184,7 +184,7 @@
               let stoppedCount = UInt64(exactly: stopped)
         else { return nil }
 
-        return HostJourney(
+        return HostChannelLanes(
             value: Array(lanes[0..<width]),
             destination: Array(lanes[width..<(width * 2)]),
             velocity: Array(lanes[(width * 2)..<(width * 3)]),
@@ -195,13 +195,13 @@
     }
 
     /// Encodes a typed journey as the complete state image a host applies.
-    public static func value(of journey: HostJourney) -> HostStateValue {
+    public static func value(of lanes: HostChannelLanes) -> HostStateValue {
         .lanes(
-            journey.value
-                + journey.destination
-                + journey.velocity
-                + StateLaw.lanes(of: journey.motion)
-                + [Double(journey.completion ?? 0), Double(journey.stopped)])
+            lanes.value
+                + lanes.destination
+                + lanes.velocity
+                + StateLaw.lanes(of: lanes.motion)
+                + [Double(lanes.completion ?? 0), Double(lanes.stopped)])
     }
 
     /// A run's places as a host draws them.
@@ -292,13 +292,13 @@
     /// - Returns: Whether the current attachment accepted the report.
     @discardableResult
     public static func report(
-        _ journey: HostJourney,
-        updating update: HostJourneyUpdate,
+        _ lanes: HostChannelLanes,
+        updating update: HostChannelUpdate,
         through binding: HostStateBinding,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
-        Renderer.shared.hostReported(journey, updating: update, through: binding, at: time, origin: origin)
+        Renderer.shared.hostReported(lanes, updating: update, through: binding, at: time, origin: origin)
     }
 
     /// Answers the waiter of a movement after its host run ends, once.

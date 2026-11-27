@@ -194,7 +194,7 @@ final class MotionLayoutTests: XCTestCase {
 
         phase.wrappedValue = 2
         bench.cycle()
-        XCTAssertEqual(try XCTUnwrap(standing(worn.state, as: JourneyLanes<Double>.self)).destination, 2,
+        XCTAssertEqual(try XCTUnwrap(standing(worn.state, as: ChannelLanes<Double>.self)).destination, 2,
                        "the phase written is where the host walks it")
     }
 

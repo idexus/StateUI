@@ -27,7 +27,7 @@ extension Binding where Value: Walked {
         if engineAnimates, motion != nil, !put { return MotionRun(ended: .notStarted(.incompatibleAnimator)) }
 
         // The laws views declare for it disagree: only a movement that does not animate goes through.
-        let standing = storage.journeyLanes?.destination ?? wrappedValue
+        let standing = storage.channelLanes?.destination ?? wrappedValue
         let moved = axis.map { [$0] } ?? State<Value>.Storage.lanes(changedFrom: standing, to: target)
         let ruled = storage.travelling(moved)
         if !ruled.landing.isEmpty, motion?.kind != MotionLaw.Kind.none {
@@ -38,7 +38,7 @@ extension Binding where Value: Walked {
         guard storage.admits(target) else { return MotionRun(ended: .notStarted(.invalidDestination)) }
 
         // The channel stands, or the command found none: nothing is written, the way back included.
-        guard let image = storage.shownChannel, storage.journeyLanes != nil else {
+        guard let image = storage.shownChannel, storage.channelLanes != nil else {
             return MotionRun(ended: .notStarted(.noReceiver))
         }
 
@@ -57,7 +57,7 @@ extension Binding where Value: Walked {
         }
 
         // Read once the way back has run: what it wrote may have moved where the state is going.
-        guard let lanes = storage.journeyLanes else { return MotionRun(ended: .notStarted(.noReceiver)) }
+        guard let lanes = storage.channelLanes else { return MotionRun(ended: .notStarted(.noReceiver)) }
 
         if put { return storage.put(target) }
         if engineAnimates { return storage.handToTheEngine(target) }
@@ -84,11 +84,11 @@ extension Binding where Value: Walked {
         // The waiter forces the destination only where no lane of it changes - a fresh journey even to where it is
         // going; otherwise the lanes it changes are the journey, and the others travel on.
         // Design: docs/design/core/journeys.md#moving-and-waiting
-        let whole = axis.map { HostStorage.bit(of: Value.lanes + $0) } ?? JourneyLanes<Value>.mask(of: .destination)
+        let whole = axis.map { HostStorage.bit(of: Value.lanes + $0) } ?? ChannelLanes<Value>.mask(of: .destination)
         let fresh = lanes.destination == target ? whole : 0
         storage.lay(
             [.destination, .completion, .motion], of: traveling,
-            forcing: fresh | JourneyLanes<Value>.mask(of: .completion))
+            forcing: fresh | ChannelLanes<Value>.mask(of: .completion))
 
         storage.moved(to: target)
         return run
@@ -101,7 +101,7 @@ extension Binding where Value: Walked {
     func halt(_ lanes: [Int]? = nil) throws {
         // Reached once, as a movement's is.
         let storage = storage
-        guard HandlerRun.admits("a stop"), let image = storage.shownChannel, let standing = storage.journeyLanes
+        guard HandlerRun.admits("a stop"), let image = storage.shownChannel, let standing = storage.channelLanes
         else { return }
         guard case .lanes(var numbers) = standing.carried(in: .current) else { return }
 
@@ -126,8 +126,8 @@ extension Binding where Value: Walked {
             numbers[width + lane] = numbers[lane]
             numbers[width * 2 + lane] = 0
         }
-        numbers[JourneyLanes<Value>.range(of: .stopped).lowerBound] += 1
-        guard let stopping = JourneyLanes<Value>(carried: .lanes(numbers)) else { return }
+        numbers[ChannelLanes<Value>.range(of: .stopped).lowerBound] += 1
+        guard let stopping = ChannelLanes<Value>(carried: .lanes(numbers)) else { return }
 
         guard storage.admits(stopping.destination) else {
             throw StateUIError.notPerformed(act: "stop", reason: "`\(name)` refuses the value it stands at")
@@ -146,7 +146,7 @@ extension Binding where Value: Walked {
         Renderer.shared.board.seal(image)
 
         // The lanes named are the ones that stop: the host puts them where the state took them.
-        let named = moving.reduce(into: JourneyLanes<Value>.mask(of: .stopped)) { mask, lane in
+        let named = moving.reduce(into: ChannelLanes<Value>.mask(of: .stopped)) { mask, lane in
             mask |= HostStorage.bit(of: lane) | HostStorage.bit(of: width + lane)
                 | HostStorage.bit(of: width * 2 + lane)
         }
@@ -155,7 +155,7 @@ extension Binding where Value: Walked {
         storage.stoppedWhereItStands()
 
         // A model may take another value than it was handed: the movement ends on what it holds.
-        guard case .lanes(var held)? = storage.journeyLanes?.carried(in: .current),
+        guard case .lanes(var held)? = storage.channelLanes?.carried(in: .current),
               moving.contains(where: { held[width + $0] != numbers[width + $0] })
         else { return }
 
@@ -163,7 +163,7 @@ extension Binding where Value: Walked {
             held[lane] = held[width + lane]
             held[width * 2 + lane] = 0
         }
-        if let landing = JourneyLanes<Value>(carried: .lanes(held)) {
+        if let landing = ChannelLanes<Value>(carried: .lanes(held)) {
             storage.lay([.value, .velocity], of: landing, forcing: named)
         }
     }

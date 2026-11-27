@@ -45,7 +45,7 @@ final class HostStorage: NamedState {
     var targetRevision: Int = 0
 
     /// The lanes whose change is a change of the state's value: a journey's destination, else every lane.
-    var targetMask: UInt64 { journeyWidth == nil ? ~0 : destinationMask }
+    var targetMask: UInt64 { walkedWidth == nil ? ~0 : destinationMask }
 
     /// The number the host quotes it back by, once anything has asked.
     var number: Int32?
@@ -63,7 +63,7 @@ final class HostStorage: NamedState {
     private(set) var generation = 0
 
     /// How wide the value of a journey's image is, in lanes; nil for an image that is the value itself.
-    var journeyWidth: Int?
+    var walkedWidth: Int?
 
     /// The host's last report of where the value stands, whole and of one frame; nil with no channel.
     /// Design: docs/design/core/journeys.md#the-sample
@@ -123,9 +123,9 @@ final class HostStorage: NamedState {
 
     /// The lanes of a journey's destination; nought for an image that is the value itself.
     var destinationMask: UInt64 {
-        guard let journeyWidth else { return 0 }
+        guard let walkedWidth else { return 0 }
 
-        return (journeyWidth..<(journeyWidth * 2)).reduce(into: UInt64(0)) { $0 |= Self.bit(of: $1) }
+        return (walkedWidth..<(walkedWidth * 2)).reduce(into: UInt64(0)) { $0 |= Self.bit(of: $1) }
     }
 
     /// Takes the host's report of where the value stands; the same report again is no change.
@@ -220,7 +220,7 @@ final class HostStorage: NamedState {
     /// crossing is the one it travels under; a command's crossing is sealed with its own.
     /// Design: docs/design/core/journeys.md#a-law-for-a-binding
     func settleLaw() {
-        guard door == .property, let width = journeyWidth, let at = StateLaw.within(.property, lanes: image.count / 8)
+        guard door == .property, let width = walkedWidth, let at = StateLaw.within(.property, lanes: image.count / 8)
         else { return }
 
         let sent = (0..<width).filter { dirty & Self.bit(of: width + $0) != 0 }
@@ -270,11 +270,11 @@ final class HostStorage: NamedState {
     /// bit, so -0.0 and a NaN are what they are.
     /// Design: docs/design/core/cycle.md#where-a-write-lands
     nonisolated static func lay(_ bytes: [UInt8], into slot: inout [UInt8]) -> UInt64 {
-        lay(bytes, into: &slot, journeyWidth: 0).lanes
+        lay(bytes, into: &slot, walkedWidth: 0).lanes
     }
 
     nonisolated static func lay(
-        _ bytes: [UInt8], into slot: inout [UInt8], journeyWidth width: Int
+        _ bytes: [UInt8], into slot: inout [UInt8], walkedWidth width: Int
     ) -> (lanes: UInt64, axes: UInt64) {
         if slot.count != bytes.count {
             slot = bytes

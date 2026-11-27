@@ -78,15 +78,15 @@ final class LayoutHandParametersTests: XCTestCase {
 
         orbit.wrappedValue.zoom = 2
         bench.frames(4)
-        let zoom = try XCTUnwrap(bench.journey?.value[1])
+        let zoom = try XCTUnwrap(bench.standing?.value[1])
         bench.hand(.began)
         bench.hand(.changed, moved: Point(x: -140, y: 0))
 
-        let journey = try XCTUnwrap(bench.journey)
-        XCTAssertEqual(journey.value[0], 1.4, accuracy: 0.000_1, "the turn under the hand")
-        XCTAssertEqual(journey.destination[0], 1, "bound for the snap it passed")
-        XCTAssertEqual(journey.value[1], zoom + 0.1, accuracy: 0.000_1, "the zoom where it has got to")
-        XCTAssertEqual(journey.destination[1], 2, "and still going where it was sent")
+        let standing = try XCTUnwrap(bench.standing)
+        XCTAssertEqual(standing.value[0], 1.4, accuracy: 0.000_1, "the turn under the hand")
+        XCTAssertEqual(standing.destination[0], 1, "bound for the snap it passed")
+        XCTAssertEqual(standing.value[1], zoom + 0.1, accuracy: 0.000_1, "the zoom where it has got to")
+        XCTAssertEqual(standing.destination[1], 2, "and still going where it was sent")
     }
 
     /// PAST ITS RANGE'S END THE HAND MOVES THE RUN LESS AND LESS - a unit past it gives three tenths.
@@ -115,7 +115,7 @@ final class LayoutHandParametersTests: XCTestCase {
         bench.hand(.changed, moved: Point(x: -140, y: 0))
         bench.hand(.ended)
 
-        XCTAssertEqual(try XCTUnwrap(bench.journey).destination, [1, 1.3])
+        XCTAssertEqual(try XCTUnwrap(bench.standing).destination, [1, 1.3])
     }
 
     // MARK: - The field is the layout's axis
@@ -147,10 +147,10 @@ final class LayoutHandParametersTests: XCTestCase {
         orbit.projectedValue.zoom.wrappedValue = 2
         bench.frames(4)
 
-        let journey = try XCTUnwrap(bench.journey)
-        XCTAssertEqual(journey.value[0], 1.4, accuracy: 0.000_1, "the turn under the hand")
-        XCTAssertEqual(journey.destination[1], 2, "the zoom going where it was sent")
-        XCTAssertTrue(journey.value[1] > 1 && journey.value[1] < 2, "on its way: \(journey.value)")
+        let standing = try XCTUnwrap(bench.standing)
+        XCTAssertEqual(standing.value[0], 1.4, accuracy: 0.000_1, "the turn under the hand")
+        XCTAssertEqual(standing.destination[1], 2, "the zoom going where it was sent")
+        XCTAssertTrue(standing.value[1] > 1 && standing.value[1] < 2, "on its way: \(standing.value)")
     }
 
     // MARK: - The bench

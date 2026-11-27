@@ -218,10 +218,10 @@ final class LayoutProgramTests: XCTestCase {
         XCTAssertEqual(read.samples.count, ran, "a destination written is no frame")
 
         let (binding, standing) = try XCTUnwrap(HostAnimatorReport.standing(tilt.number))
-        let journey = HostJourney(
+        let reported = HostChannelLanes(
             value: [12], destination: [40], velocity: [300], motion: standing.motion, completion: standing.completion,
             stopped: standing.stopped)
-        XCTAssertTrue(HostBoundary.report(journey, updating: .frame, through: binding, at: 1_000))
+        XCTAssertTrue(HostBoundary.report(reported, updating: .frame, through: binding, at: 1_000))
         bench.cycle()
 
         XCTAssertEqual(read.samples.count, ran + 1, "the frame ran the arithmetic once")

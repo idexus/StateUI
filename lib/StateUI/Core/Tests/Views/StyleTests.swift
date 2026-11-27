@@ -369,9 +369,9 @@ final class StyleTests: XCTestCase {
     func testAColorPairTheHostCarriesCrossesAsTheHalfInForce() {
         withTheme(.dark) {
             let tint = State(Color(light: .black, dark: .white))
-            _ = tint.projectedValue.journeyImage
+            _ = tint.projectedValue.walkedImage
 
-            XCTAssertEqual(tint.storage.journeyLanes?.destination, Color.white)
+            XCTAssertEqual(tint.storage.channelLanes?.destination, Color.white)
             XCTAssertEqual(tint.wrappedValue, Color(light: .black, dark: .white))
         }
     }
@@ -389,14 +389,14 @@ final class StyleTests: XCTestCase {
         let renders = Renders()
         renders.render(stack([Tinted(tint: tint.projectedValue).node], id: "root"))
 
-        XCTAssertEqual(tint.storage.journeyLanes?.destination, Color.black)
+        XCTAssertEqual(tint.storage.channelLanes?.destination, Color.black)
 
         Renderer.shared.clearInvalidation()
         app.colorScheme = .dark
         renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(
-            tint.storage.journeyLanes?.destination, Color.white,
+            tint.storage.channelLanes?.destination, Color.white,
             "the element handing the state on read the theme, and laid the other half")
     }
 

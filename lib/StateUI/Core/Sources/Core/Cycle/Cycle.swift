@@ -174,14 +174,14 @@ final class CycleBoard {
 
         let engine = cycling ? FrameArithmetic.engine : nil
         let tracks = engine != nil || !storage.writers.isEmpty
-        let width = tracks && !storage.engineAnimates ? storage.journeyWidth ?? 0 : 0
+        let width = tracks && !storage.engineAnimates ? storage.walkedWidth ?? 0 : 0
         let change: (lanes: UInt64, axes: UInt64)
         if cycling {
-            change = HostStorage.lay(bytes, into: &storage.image, journeyWidth: width)
+            change = HostStorage.lay(bytes, into: &storage.image, walkedWidth: width)
             storage.dirty |= change.lanes | forced
         } else {
             var slot = storage.pending ?? storage.image
-            change = HostStorage.lay(bytes, into: &slot, journeyWidth: width)
+            change = HostStorage.lay(bytes, into: &slot, walkedWidth: width)
             storage.pendingMask |= change.lanes | forced
             storage.pending = slot
         }
@@ -266,7 +266,7 @@ final class CycleBoard {
 
         // A journey's frame - where it stands, how fast - is no write of the state: its destination moved is one.
         // Design: docs/design/core/cycle.md#what-wakes-an-engine
-        if storage.journeyWidth == nil || moved & storage.destinationMask != 0 { storage.stamp &+= 1 }
+        if storage.walkedWidth == nil || moved & storage.destinationMask != 0 { storage.stamp &+= 1 }
         if moved & storage.targetMask != 0 { storage.targetRevision &+= 1 }
         return laid
     }

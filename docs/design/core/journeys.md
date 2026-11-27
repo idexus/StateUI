@@ -3,7 +3,7 @@
 A state is discrete: reading `fade` answers the destination at once, and
 writing it sends the value there. Its journey is how a host shows the value
 between two destinations - inside the core, the channel's lanes
-(`JourneyLanes`); an application reaches it through the binding's channel,
+(`ChannelLanes`); an application reaches it through the binding's channel,
 `$fade.motionChannel`, which owns nothing and starts nothing. A value that can have one conforms to `Walked`: a number,
 a point, a rectangle, insets, a color. Text has no half way, a whole number
 animated through rounding stutters, and a truth value has two places and no
@@ -16,7 +16,7 @@ what the host layer reported.
 
 ## The journey lanes
 
-A value the host animates lies on its image as `JourneyLanes`, the shape a
+A value the host animates lies on its image as `ChannelLanes`, the shape a
 host's animation is fed from, read through `HostBoundary.journey(from:)`:
 
 ```text
@@ -54,7 +54,7 @@ speed is a rectangle. `Walked.velocity(lanes:)` and `velocityLanes(_:)` are
 the two ways across, and a type that names no speed of its own has both for
 nothing.
 
-`JourneyLanes.velocity` is therefore the lanes as they lie, never a value: it
+`ChannelLanes.velocity` is therefore the lanes as they lie, never a value: it
 is read from the image and laid back number for number, and where a throw
 reaches (`MotionSample.reach(_:)`) is worked out of the speed the host said
 (`HostSample.velocity`). `EngineMotion.velocity` reads it as the type's
@@ -521,7 +521,7 @@ lies, bit for bit. A value read back through its type is not always the lanes
 it came from - a color is eight bits a channel, and the host reports the
 frames between them - so a stop or a move laying the whole journey again would
 say the value and its speed moved, and the host would start over from them
-(`JourneyTests.testAJourneyWriteLaysOnlyItsPart`).
+(`ChannelCrossingTests.testAChannelWriteLaysOnlyItsPart`).
 
 Only a write of the destination is a write of the state: it alone moves the
 image's stamp, which an engine following the state compares, and the
@@ -764,7 +764,7 @@ The conversions whose results live elements wear form a graph
 that shows it, and by an engine that consumes its channel - one sampling it
 with no view showing it would otherwise be handed its first destination for
 ever (`EngineSamplingTests`). The consumer keeps the conversion
-(`JourneyConsumer`): made where the engine is declared,
+(`ChannelConsumer`): made where the engine is declared,
 `.engine(sampling: $x.convert { … })`, its result has no other holder, and
 the storage knows it weakly. A conversion is stale when a source's
 destination revision moved since it was worked out

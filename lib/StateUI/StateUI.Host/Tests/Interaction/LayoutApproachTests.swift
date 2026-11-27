@@ -70,11 +70,11 @@ final class LayoutApproachTests: XCTestCase {
             bench.laid(built)
 
             bench.step(Point(x: 1, y: 1))
-            let journey = try XCTUnwrap(bench.journey)
-            XCTAssertNotEqual(journey.destination[0], 1, "x was sent (\(noneFirst))")
-            XCTAssertEqual(journey.value[0], journey.destination[0], "x there at once under .none (\(noneFirst))")
-            XCTAssertNotEqual(journey.destination[1], 1, "y was sent (\(noneFirst))")
-            XCTAssertNotEqual(journey.value[1], journey.destination[1], "y on its way under its own (\(noneFirst))")
+            let standing = try XCTUnwrap(bench.standing)
+            XCTAssertNotEqual(standing.destination[0], 1, "x was sent (\(noneFirst))")
+            XCTAssertEqual(standing.value[0], standing.destination[0], "x there at once under .none (\(noneFirst))")
+            XCTAssertNotEqual(standing.destination[1], 1, "y was sent (\(noneFirst))")
+            XCTAssertNotEqual(standing.value[1], standing.destination[1], "y on its way under its own (\(noneFirst))")
         }
     }
 
@@ -228,7 +228,7 @@ final class LayoutApproachTests: XCTestCase {
 
     /// WHILE A THROW GOES ON, ITS JOURNEY SAYS IT: the phase's journey sets out at the hand's speed and slows onto the
     /// target as the host walks it - what a reader of `$phase.journey.velocity` and of its value meets.
-    func testWhileAThrowGoesOnItsJourneySaysWhereAndHowFast() {
+    func testWhileAThrowGoesOnItsChannelSaysWhereAndHowFast() {
         let phase = State(wrappedValue: 0.0)
         let handed = Handed()
         func built() -> Node { tree(phase, handed) }

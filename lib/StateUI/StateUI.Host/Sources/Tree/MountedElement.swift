@@ -1221,9 +1221,9 @@
         guard let binding = driven[property], binding.mode != .in, binding.kind == .property,
               !covered.contains(property),
               let carried = carriedValue(property),
-              let journey = HostBoundary.journey(from: tree?.presentedValue(for: binding, from: carried) ?? carried)
+              let standing = HostBoundary.channelLanes(from: tree?.presentedValue(for: binding, from: carried) ?? carried)
         else { return nil }
-        return Self.value(of: binding.worn(of: journey.destination), as: binding.laneKind)
+        return Self.value(of: binding.worn(of: standing.destination), as: binding.laneKind)
     }
 
     /// The value `property` settles at: the bound state's, else the described one.
@@ -1245,10 +1245,10 @@
 
         case (.property, let carried):
             let presented = tree?.presentedValue(for: binding, from: carried) ?? carried
-            guard let journey = HostBoundary.journey(from: presented) else {
+            guard let standing = HostBoundary.channelLanes(from: presented) else {
                 return properties[property]
             }
-            return Self.value(of: binding.worn(of: journey.value), as: binding.laneKind)
+            return Self.value(of: binding.worn(of: standing.value), as: binding.laneKind)
 
         default:
             return properties[property]

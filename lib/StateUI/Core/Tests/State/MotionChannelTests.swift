@@ -74,7 +74,7 @@ final class MotionChannelTests: XCTestCase {
 
         XCTAssertEqual(model.width, 200)
         XCTAssertNil(run.outcome, "under way until the host says")
-        let lanes = try XCTUnwrap(model.$width.storage.journeyLanes)
+        let lanes = try XCTUnwrap(model.$width.storage.channelLanes)
         XCTAssertEqual(lanes.destination, 200)
         XCTAssertEqual(lanes.motion, eased)
         let id = try XCTUnwrap(Int(exactly: lanes.completion))
@@ -87,10 +87,10 @@ final class MotionChannelTests: XCTestCase {
         let channel = try XCTUnwrap(model.$width.motionChannel)
 
         try channel.move(to: 200)
-        XCTAssertEqual(model.$width.storage.journeyLanes?.motion, Model.law)
+        XCTAssertEqual(model.$width.storage.channelLanes?.motion, Model.law)
 
         try channel.move(to: 220, .inherited)
-        XCTAssertEqual(model.$width.storage.journeyLanes?.motion, Model.law, "`.inherited` is the usual choice")
+        XCTAssertEqual(model.$width.storage.channelLanes?.motion, Model.law, "`.inherited` is the usual choice")
     }
 
     /// A FIELD'S CHANNEL WRITES ITS RECORD, THE REST OF IT STANDING.
@@ -188,7 +188,7 @@ final class MotionChannelTests: XCTestCase {
 
         model.rows = [0.1, 0.4]
         message()
-        let standing = try XCTUnwrap(second.storage.journeyLanes)
+        let standing = try XCTUnwrap(second.storage.channelLanes)
         XCTAssertEqual([standing.value, standing.destination], [0.4, 0.4], "what stands there now, still")
         XCTAssertEqual(try kept.move(to: 0.5).outcome, .notStarted(.noReceiver), "the position back is another's")
         XCTAssertEqual(model.rows, [0.1, 0.4])

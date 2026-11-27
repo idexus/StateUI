@@ -12,17 +12,17 @@
     public let binding: HostStateBinding
 
     /// Where the state's journey stands.
-    public let journey: HostJourney
+    public let standing: HostChannelLanes
 
     /// What the core hears of it; nil where it hears nothing.
-    public let report: HostJourneyUpdate?
+    public let report: HostChannelUpdate?
 
     /// Who moved it: the channel's animation, the user taking the value, the program stopping it.
     public let origin: WriteOrigin
 }
 
 /// How one awaited animation of a state ended.
-@_spi(Host) public struct JourneyCompletion: Equatable {
+@_spi(Host) public struct StateChannelCompletion: Equatable {
     /// The waiter the core is to answer.
     public let id: Int
 
@@ -48,7 +48,7 @@
     /// The states a consumer let go since the last settling, whose channels go if none took them again.
     private var letGo: Set<Int32> = []
     private var outputs: [StateChannelOutput] = []
-    private var completions: [JourneyCompletion] = []
+    private var completions: [StateChannelCompletion] = []
 
     /// The law a number of a state comes to rest under where nothing names one, as the core says it; nil where the
     /// core says none - the channel's own then.
@@ -82,7 +82,7 @@
         reducesMotion: Bool
     ) -> HostStateValue {
         guard binding.kind == .property,
-              let incoming = HostBoundary.journey(from: carried)
+              let incoming = HostBoundary.channelLanes(from: carried)
         else { return carried }
 
         let channel: StateChannel
@@ -98,7 +98,7 @@
             let state = binding.state
             channel = StateChannel(
                 binding: binding.whole,
-                journey: incoming,
+                standing: incoming,
                 animator: animator,
                 now: now,
                 reducesMotion: reducesMotion,
@@ -135,7 +135,7 @@
         reducesMotion: Bool
     ) {
         guard let channel = channels[change.state],
-              let incoming = HostBoundary.journey(from: change.value)
+              let incoming = HostBoundary.channelLanes(from: change.value)
         else { return }
 
         // A program's write of a lane a hand holds takes it from the hand first, unless the hand waits for it; a
@@ -222,7 +222,7 @@
 
     /// Where `state`'s lanes stand: as the last frame showed them, or - given `now` - with its runs brought there
     /// first. Nil for a state with no channel.
-    public func standing(_ state: Int32, now: Double? = nil) -> HostJourney? {
+    public func standing(_ state: Int32, now: Double? = nil) -> HostChannelLanes? {
         guard let channel = channels[state] else { return nil }
 
         if let now { channel.sample(now: now, emit: emit) }
@@ -266,18 +266,18 @@
     }
 
     /// Takes journey completions emitted since the previous take.
-    public func takeCompletions() -> [JourneyCompletion] {
+    public func takeCompletions() -> [StateChannelCompletion] {
         defer { completions.removeAll(keepingCapacity: true) }
         return completions
     }
 
     private func emit(
-        _ channel: StateChannel, report: HostJourneyUpdate?, answered: [JourneyCompletion], origin: WriteOrigin
+        _ channel: StateChannel, report: HostChannelUpdate?, answered: [StateChannelCompletion], origin: WriteOrigin
     ) {
         outputs.append(StateChannelOutput(
             state: channel.binding.state,
             binding: channel.binding,
-            journey: channel.presented,
+            standing: channel.presented,
             report: report,
             origin: origin))
 

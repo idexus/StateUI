@@ -51,18 +51,18 @@ final class EngineEchoTests: XCTestCase {
     /// Says where the host's channel of `state` stands on the frame at `time`, as `origin`'s.
     private func say<Value: Walked>(
         _ state: State<Value>, _ value: [Double], to destination: [Double], at speed: [Double], time: Double,
-        as origin: WriteOrigin = .animation, updating update: HostJourneyUpdate = .position,
+        as origin: WriteOrigin = .animation, updating update: HostChannelUpdate = .position,
         file: StaticString = #filePath, line: UInt = #line
     ) {
         guard let (binding, standing) = HostAnimatorReport.standing(state.number) else {
             return XCTFail("the host carries no journey of that state", file: file, line: line)
         }
 
-        let journey = HostJourney(
+        let lanes = HostChannelLanes(
             value: value, destination: destination, velocity: speed, motion: standing.motion,
             completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(
-            HostBoundary.report(journey, updating: update, through: binding, at: time, origin: origin),
+            HostBoundary.report(lanes, updating: update, through: binding, at: time, origin: origin),
             "the report was refused", file: file, line: line)
     }
 
@@ -598,7 +598,7 @@ final class EngineEchoTests: XCTestCase {
 
         let (binding, standing) = try XCTUnwrap(HostAnimatorReport.standing(other.number))
         inside = {
-            let moved = HostJourney(
+            let moved = HostChannelLanes(
                 value: [3], destination: standing.destination, velocity: [1], motion: standing.motion,
                 completion: standing.completion, stopped: standing.stopped)
             _ = HostBoundary.report(moved, updating: .frame, through: binding, at: 105, origin: .animation)
@@ -625,12 +625,12 @@ final class EngineEchoTests: XCTestCase {
         renders.render(page())
         cycle(at: 0)
         let number = try XCTUnwrap(image()?.number, "nothing keeps the conversion's result")
-        XCTAssertEqual(try XCTUnwrap(HostAnimatorReport.standing(number)).journey.destination, [4])
+        XCTAssertEqual(try XCTUnwrap(HostAnimatorReport.standing(number)).lanes.destination, [4])
 
         source.wrappedValue = 3
         cycle(at: 16)
         XCTAssertEqual(
-            try XCTUnwrap(HostAnimatorReport.standing(number)).journey.destination, [6],
+            try XCTUnwrap(HostAnimatorReport.standing(number)).lanes.destination, [6],
             "the source's write never reached the derived state")
         _ = renders
     }

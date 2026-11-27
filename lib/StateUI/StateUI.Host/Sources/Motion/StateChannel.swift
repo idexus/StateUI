@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 
 /// What a channel says after a change: itself, what the core hears, the waiters answered, and who moved it.
-typealias StateChannelEmit = (StateChannel, HostJourneyUpdate?, [JourneyCompletion], WriteOrigin) -> Void
+typealias StateChannelEmit = (StateChannel, HostChannelUpdate?, [StateChannelCompletion], WriteOrigin) -> Void
 
 /// One state's channel: its animated value, traveling in runs - the lanes one write sent on together, each an
 /// animation of its own - so a write of some lanes leaves the other lanes' travel and their waiter as they were.
@@ -51,7 +51,7 @@ final class StateChannel {
 
     init(
         binding: HostStateBinding,
-        journey: HostJourney,
+        standing: HostChannelLanes,
         animator: Animator,
         now: Double,
         reducesMotion: Bool,
@@ -61,15 +61,15 @@ final class StateChannel {
         self.binding = binding
         self.animator = animator
         self.watch = watch
-        value = journey.value
-        destination = journey.destination
-        velocity = journey.velocity
-        motion = journey.motion
-        stopped = journey.stopped
+        value = standing.value
+        destination = standing.destination
+        velocity = standing.velocity
+        motion = standing.motion
+        stopped = standing.stopped
 
         aim(
             Array(value.indices),
-            at: journey,
+            at: standing,
             stated: Array(value.indices),
             usesCompletion: true,
             now: now,
@@ -78,8 +78,8 @@ final class StateChannel {
     }
 
     /// The journey as it stands; its waiter the newest run's.
-    var presented: HostJourney {
-        HostJourney(
+    var presented: HostChannelLanes {
+        HostChannelLanes(
             value: value,
             destination: destination,
             velocity: velocity,
@@ -89,7 +89,7 @@ final class StateChannel {
     }
 
     func receive(
-        _ incoming: HostJourney,
+        _ incoming: HostChannelLanes,
         changed: UInt64,
         now: Double,
         reducesMotion: Bool,
@@ -116,7 +116,7 @@ final class StateChannel {
         // A lane a hand holds stays under the hand: where the program sent it waits for the hand to let go, and
         // a stop of it lets what waited go.
         if !held.isEmpty {
-            var ended: [JourneyCompletion] = []
+            var ended: [StateChannelCompletion] = []
             for lane in Set(values + destinations).sorted() where held[lane] != nil {
                 let before = deferred[lane]?.completion
                 if stopsNamed {
@@ -130,7 +130,7 @@ final class StateChannel {
                 // A write a later one takes a lane from is answered at once, as a run cut short is; a waiter
                 // answered hears nothing more, so the lanes that write keeps wait on as they are.
                 if let before, before != deferred[lane]?.completion {
-                    ended.append(JourneyCompletion(id: before, outcome: stopsNamed ? .stopped : .superseded))
+                    ended.append(StateChannelCompletion(id: before, outcome: stopsNamed ? .stopped : .superseded))
                 }
             }
             if !ended.isEmpty { emit(self, nil, ended, .program) }
@@ -204,7 +204,7 @@ final class StateChannel {
         let waiting = Set(held.keys.compactMap { deferred[$0]?.completion }).sorted()
         drop(heldLanes)
         if !waiting.isEmpty {
-            emit(self, nil, waiting.map { JourneyCompletion(id: $0, outcome: .superseded) }, .program)
+            emit(self, nil, waiting.map { StateChannelCompletion(id: $0, outcome: .superseded) }, .program)
         }
 
         let walked = Set(runs.values.flatMap(\.lanes)).sorted()
@@ -233,7 +233,7 @@ final class StateChannel {
         _ steps: [(run: Int, step: AnimationStep)], landing: HostMotionOutcome = .animated, emit: StateChannelEmit
     ) {
         var landed = false
-        var answered: [JourneyCompletion] = []
+        var answered: [StateChannelCompletion] = []
 
         for (number, step) in steps {
             guard let run = runs[number] else { continue }
@@ -246,7 +246,7 @@ final class StateChannel {
                     velocity[lane] = 0
                 }
                 landed = true
-                if let completion = run.completion { answered.append(JourneyCompletion(id: completion, outcome: landing)) }
+                if let completion = run.completion { answered.append(StateChannelCompletion(id: completion, outcome: landing)) }
                 watch(number, landing)
                 continue
             }
@@ -291,7 +291,7 @@ final class StateChannel {
     /// stated for a lane `stated` names and at their own otherwise; a run they leave travels on without them.
     func aim(
         _ lanes: [Int],
-        at incoming: HostJourney,
+        at incoming: HostChannelLanes,
         stated: [Int],
         usesCompletion: Bool,
         now: Double,
@@ -346,7 +346,7 @@ final class StateChannel {
                 value[lane] = destination[lane]
                 velocity[lane] = 0
             }
-            let answered = completion.map { [JourneyCompletion(id: $0, outcome: .immediate(immediate))] } ?? []
+            let answered = completion.map { [StateChannelCompletion(id: $0, outcome: .immediate(immediate))] } ?? []
             emit(self, .position, answered, origin)
             return
         }
@@ -368,7 +368,7 @@ final class StateChannel {
             guard kept.count < run.lanes.count else { continue }
 
             if let completion = run.completion {
-                emit(self, nil, [JourneyCompletion(id: completion, outcome: outcome)], .animation)
+                emit(self, nil, [StateChannelCompletion(id: completion, outcome: outcome)], .animation)
             }
             watch(number, outcome)
 

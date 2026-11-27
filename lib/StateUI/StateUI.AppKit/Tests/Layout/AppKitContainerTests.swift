@@ -226,7 +226,7 @@ final class AppKitContainerTests: XCTestCase {
         nativeStack.layoutSubtreeIfNeeded()
         XCTAssertEqual(nativeFrame.frame.height, 90, accuracy: 0.001)
 
-        let arrived = HostJourney(
+        let arrived = HostChannelLanes(
             value: [160],
             destination: [160],
             velocity: [0],
@@ -485,7 +485,7 @@ final class AppKitContainerTests: XCTestCase {
         renderer.applyForTesting(changedTree(layers(front: "blue")))
         XCTAssertEqual(try drawn(), ["red", "bound", "blue"])
 
-        let raised = HostJourney(value: [5], destination: [5], velocity: [0], motion: .none, completion: nil, stopped: 0)
+        let raised = HostChannelLanes(value: [5], destination: [5], velocity: [0], motion: .none, completion: nil, stopped: 0)
         renderer.applyStateForTesting(handMadeState(72), value: HostBoundary.value(of: raised))
         XCTAssertEqual(try drawn(), ["red", "blue", "bound"])
     }

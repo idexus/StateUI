@@ -382,7 +382,7 @@ moves sixty times a second costs a render only where a body prints it.
 ## Two images side by side
 
 An image has one shape: the value's own lanes (a feed, a text, a plain value)
-or a journey's (`JourneyLanes`: a driven property, a slider, a scroller). A
+or a journey's (`ChannelLanes`: a driven property, a slider, a scroller). A
 state the host walks and also sets as it stands - a width a bar travels to
 and a slider's maximum - has both, each with its number: the journey's image,
 which a presentation receiver is tied to, and the value's own beside it

@@ -51,7 +51,7 @@ final class LayoutBench {
     }
 
     /// The journey of the first state `element`'s hand moves, as its channel carries it.
-    func journey(movedOn element: MountedElement) -> HostJourney? {
+    func standing(movedOn element: MountedElement) -> HostChannelLanes? {
         guard let state = element.interactionProgram?.values.first?.state else { return nil }
         return runtime?.stateChannels.standing(state)
     }
@@ -72,7 +72,7 @@ final class LayoutBench {
 
     /// The journey of the layout's parameters as their channel carries it, a lane an axis: where each stands,
     /// where it is going and how fast.
-    var journey: HostJourney? {
+    var standing: HostChannelLanes? {
         guard let runtime, let state = layout?.driven[.parameters]?.state else { return nil }
         return runtime.stateChannels.standing(state)
     }

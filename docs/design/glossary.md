@@ -101,7 +101,7 @@ and this table maps the two.
 | --- | --- | --- |
 | motion law, law (`MotionLaw`) | animation timing | how a change animates: an eased curve over a duration, a spring, a glide, or none - what a view, a binding or the application declares with `.motionLaw`; a state travels under the law declared for its binding (`.motionLaw(_:for:)`), else the application's |
 | law arithmetic (`HostMotionLaw`) | timing function | the value a law's curve, spring or glide gives at a time, worked out once for every host |
-| channel (`$x.motionChannel`, `MotionChannel`) | animated value's handle | how the host shows a state while something shows it: a movement sent (`move(to:_:)`), a stop; inside the core its lanes are the state's journey (`JourneyLanes`) |
+| channel (`$x.motionChannel`, `MotionChannel`) | animated value's handle | how the host shows a state while something shows it: a movement sent (`move(to:_:)`), a stop; inside the core its lanes are the state's journey (`ChannelLanes`) |
 | sample (`MotionSample`) | presentation value | where the host shows a state on its last frame: the value, the destination it is taken to and its speed |
 | movement, run (`MotionRun`) | animation handle | one `move(to:)`, awaited for its result |
 | result (`MotionResult`) | completion status | the one way a movement ended: reached, superseded, stopped, detached, not started |

@@ -50,7 +50,7 @@ final class GeometryBoundsTests: XCTestCase {
         withExtendedLifetime(runtime) {}
     }
 
-    func testAMalformedJourneyKeepsTheDescribedFallback() throws {
+    func testMalformedChannelLanesKeepTheDescribedFallback() throws {
         let runtime = HostRuntime.still()
         var patch = HostPatch(id: .manual("item"), type: .button)
         patch.properties = [.padding: .numbers([2, 4, 6, 8])]
@@ -58,11 +58,11 @@ final class GeometryBoundsTests: XCTestCase {
             .padding: HostStateBinding(state: 900, mode: .inOut, kind: .property, laneKind: .number),
         ])
         runtime.tree.apply(patch, complete: true)
-        let journey = HostJourney(
+        let standing = HostChannelLanes(
             value: [.nan, 8, .infinity, -4], destination: [-12, -.infinity, .nan, 6], velocity: [0, 0, 0, 0],
             motion: .none, completion: nil, stopped: 0)
-        let malformed = HostBoundary.value(of: journey)
-        XCTAssertNil(HostBoundary.journey(from: malformed), "the core refuses nonfinite journey images")
+        let malformed = HostBoundary.value(of: standing)
+        XCTAssertNil(HostBoundary.channelLanes(from: malformed), "the core refuses nonfinite journey images")
         _ = runtime.tree.present(states: [900: malformed], properties: [:])
         let element = try XCTUnwrap(runtime.tree.root)
         XCTAssertEqual(element.value(.padding)?.numbers, [2, 4, 6, 8])
@@ -70,17 +70,17 @@ final class GeometryBoundsTests: XCTestCase {
         withExtendedLifetime(runtime) {}
     }
 
-    func testAValidJourneyKeepsItsSignedDistancesAndDestination() throws {
+    func testValidChannelLanesKeepTheirSignedDistancesAndDestination() throws {
         let runtime = HostRuntime.still()
         var patch = HostPatch(id: .manual("item"), type: .button)
         patch.driven = .replace([
             .padding: HostStateBinding(state: 900, mode: .inOut, kind: .property, laneKind: .number),
         ])
         runtime.tree.apply(patch, complete: true)
-        let journey = HostJourney(
+        let standing = HostChannelLanes(
             value: [-1, 2, 3, -4], destination: [7, -8, 9, 10], velocity: [0, 0, 0, 0],
             motion: .spring(), completion: nil, stopped: 0)
-        _ = runtime.tree.present(states: [900: HostBoundary.value(of: journey)], properties: [:])
+        _ = runtime.tree.present(states: [900: HostBoundary.value(of: standing)], properties: [:])
         let element = try XCTUnwrap(runtime.tree.root)
         XCTAssertEqual(element.value(.padding)?.numbers, [-1, 2, 3, -4])
         XCTAssertEqual(element.destination(.padding)?.numbers, [7, -8, 9, 10])

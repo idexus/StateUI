@@ -33,7 +33,7 @@ final class ProgramNoParametersTests: XCTestCase {
 
         XCTAssertEqual(placed.map(\.bounds.x), [0, 100], "side by side in the wider room")
         XCTAssertNil(layout.driven[.parameters], "no state is tied to its parameters")
-        XCTAssertNil(bench.journey, "and no channel carries any")
+        XCTAssertNil(bench.standing, "and no channel carries any")
         XCTAssertNil(layout.programSamples, "a layout no numbers move")
 
         layout.reportFrame([0, 0, 150, 100, 0, 0, 0, 0], in: runtime)

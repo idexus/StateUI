@@ -10,7 +10,7 @@ struct StateAxis {
     let state: ObjectIdentifier
 
     /// The image the host carries that state on as a journey, made as its consumer mounts.
-    let consumer: JourneyConsumer
+    let consumer: ChannelConsumer
 
     /// The number, from the state's value, and its place among the state's lanes; no place where it is a field
     /// of a state of several numbers whose axes do not name it - nothing the host walks.
@@ -28,7 +28,7 @@ protocol AxisOwner: AnyObject {
     func lane(of keyPath: AnyKeyPath) -> Int?
 
     /// The consumer of the state's channel, whatever number of it is moved.
-    var axisConsumer: JourneyConsumer { get }
+    var axisConsumer: ChannelConsumer { get }
 
     /// The image the host shows the state's journey on, while it has a channel there.
     var shownChannel: HostStorage? { get }
@@ -59,8 +59,8 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
         Value.axes.firstIndex { $0 == keyPath }
     }
 
-    var axisConsumer: JourneyConsumer {
-        JourneyConsumer(image: { [self] in carryAsJourney() }, laneKind: Value.laneKind)
+    var axisConsumer: ChannelConsumer {
+        ChannelConsumer(image: { [self] in carryWalked() }, laneKind: Value.laneKind)
     }
 
     func laneWatch(_ lane: Int) -> LaneWatch {
@@ -81,7 +81,7 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
         guard Value.axes.indices.contains(lane) else { return MotionRun(ended: .notStarted(.noReceiver)) }
 
         // Where the state is going, with that number sent elsewhere: the lanes it changes are the journey.
-        var target = journeyLanes?.destination ?? self.value
+        var target = channelLanes?.destination ?? self.value
         target[keyPath: Value.axes[lane]] = value
 
         return Binding(over: self).send(to: target, under: motion, axis: lane)
@@ -100,7 +100,7 @@ extension Binding where Value == Double {
 
         let storage = storage
         return StateAxis(
-            state: ObjectIdentifier(storage), consumer: JourneyConsumer(of: self), keyPath: \Double.self,
+            state: ObjectIdentifier(storage), consumer: ChannelConsumer(of: self), keyPath: \Double.self,
             lane: Double.axes.firstIndex(of: \.self), owner: storage)
     }
 }

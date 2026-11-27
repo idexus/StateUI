@@ -100,7 +100,7 @@ final class LayoutPanTests: XCTestCase {
     /// AXES LET GO TOGETHER GO ON BY ONE LAW, whatever order they were declared in: across thrown on, down let go
     /// still, the parameters travel alike frame by frame.
     func testAxesLetGoTogetherGoOnByOneLawWhateverTheirOrder() {
-        func journey(downFirst: Bool) -> [Board] {
+        func standing(downFirst: Bool) -> [Board] {
             let (board, handed) = (State(wrappedValue: Board()), Handed())
             func built() -> Node { tree(board, handed, downFirst: downFirst) }
             bench.laid(built)
@@ -111,7 +111,7 @@ final class LayoutPanTests: XCTestCase {
             bench.frames(8)
             return handed.boards
         }
-        let (acrossFirst, downFirst) = (journey(downFirst: false), journey(downFirst: true))
+        let (acrossFirst, downFirst) = (standing(downFirst: false), standing(downFirst: true))
 
         XCTAssertFalse(acrossFirst.isEmpty)
         XCTAssertEqual(acrossFirst.map(\.y), downFirst.map(\.y), "the way down goes as the way across does")

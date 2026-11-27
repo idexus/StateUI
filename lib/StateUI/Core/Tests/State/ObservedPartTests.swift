@@ -190,10 +190,10 @@ final class ObservedPartTests: XCTestCase {
     }
 
     /// The journey of the state carried under `number`, as its lanes lie.
-    private func journey(_ number: Int32) -> JourneyLanes<Double>? {
+    private func standing(_ number: Int32) -> ChannelLanes<Double>? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
-        return JourneyLanes<Double>(carried: Renderer.shared.board.read(image, lanes: JourneyLanes<Double>.lanes))
+        return ChannelLanes<Double>(carried: Renderer.shared.board.read(image, lanes: ChannelLanes<Double>.lanes))
     }
 
     // MARK: - The form
@@ -226,8 +226,8 @@ final class ObservedPartTests: XCTestCase {
 
         model.progress = 0.9
         await settle()
-        XCTAssertEqual(journey(ties.slider)?.destination, 0.9, "the slider is sent where the model's progress is")
-        XCTAssertEqual(journey(ties.slider)?.value, 0.4, "as a program's write: it travels there")
+        XCTAssertEqual(standing(ties.slider)?.destination, 0.9, "the slider is sent where the model's progress is")
+        XCTAssertEqual(standing(ties.slider)?.value, 0.4, "as a program's write: it travels there")
         rendersWhatWasWritten(renders)
         XCTAssertEqual([counts.form, counts.title, counts.progress], [1, 4, 3])
     }
@@ -273,7 +273,7 @@ final class ObservedPartTests: XCTestCase {
 
         player.projectedValue.progress.wrappedValue = 0.56
         XCTAssertEqual(model.progress, 0.6)
-        XCTAssertEqual(journey(ties.slider)?.destination, 0.6, "the program's write: the model's value, not its own")
+        XCTAssertEqual(standing(ties.slider)?.destination, 0.6, "the program's write: the model's value, not its own")
         XCTAssertEqual(model.writes.progress, 1)
 
         // The host reads this side's write, as its frame does, before the user takes the thumb: a report speaks
@@ -282,7 +282,7 @@ final class ObservedPartTests: XCTestCase {
         _ = Renderer.shared.board.dirty()
         dragged(ties.slider, to: 0.32)
         XCTAssertEqual(model.progress, 0.3)
-        XCTAssertEqual(journey(ties.slider)?.destination, 0.3, "the user's report: where the model put it")
+        XCTAssertEqual(standing(ties.slider)?.destination, 0.3, "the user's report: where the model put it")
         XCTAssertEqual(model.writes.progress, 2, "the setter ran once for the report")
     }
 
@@ -302,7 +302,7 @@ final class ObservedPartTests: XCTestCase {
         typed(field, "Hull")
         XCTAssertEqual(model.volume, 0)
         await settle()
-        XCTAssertEqual(journey(volume)?.destination, 0, "the volume's own receiver heard its change")
+        XCTAssertEqual(standing(volume)?.destination, 0, "the volume's own receiver heard its change")
     }
 
     /// A WAY BACK INTO A MODEL'S PROPERTY IS REFUSED BEFORE ITS SETTER RUNS: an object has no record to be asked
@@ -339,11 +339,11 @@ final class ObservedPartTests: XCTestCase {
         // A movement begun on the old model's progress.
         old.progress = 0.6
         await settle()
-        XCTAssertEqual(journey(ties.slider)?.value, 0.2, "traveling")
+        XCTAssertEqual(standing(ties.slider)?.value, 0.2, "traveling")
 
         player.wrappedValue = new
-        XCTAssertEqual(journey(ties.slider)?.destination, 0.8)
-        XCTAssertEqual(journey(ties.slider)?.value, 0.8, "the new model's progress, at once and still")
+        XCTAssertEqual(standing(ties.slider)?.destination, 0.8)
+        XCTAssertEqual(standing(ties.slider)?.value, 0.8, "the new model's progress, at once and still")
         XCTAssertEqual(held(ties.field, as: String.self), "same")
 
         title.wrappedValue = "typed"
@@ -355,7 +355,7 @@ final class ObservedPartTests: XCTestCase {
         old.progress = 0.1
         await settle()
         XCTAssertEqual(held(ties.field, as: String.self), "typed", "the old model's word changes nothing")
-        XCTAssertEqual(journey(ties.slider)?.destination, 0.8)
+        XCTAssertEqual(standing(ties.slider)?.destination, 0.8)
         XCTAssertEqual([new.writes.title, new.writes.progress], [writes.title, writes.progress])
 
         new.title = "heard"
@@ -373,8 +373,8 @@ final class ObservedPartTests: XCTestCase {
         let run = try XCTUnwrap(player.projectedValue.progress.motionChannel).move(to: 0.6, sent)
 
         XCTAssertNil(run.outcome)
-        XCTAssertEqual(journey(ties.slider)?.motion, sent, "the movement's own motion was laid over")
-        XCTAssertEqual(journey(ties.slider)?.destination, 0.6)
+        XCTAssertEqual(standing(ties.slider)?.motion, sent, "the movement's own motion was laid over")
+        XCTAssertEqual(standing(ties.slider)?.destination, 0.6)
         XCTAssertEqual(player.wrappedValue.writes.progress, 1)
     }
 
@@ -386,12 +386,12 @@ final class ObservedPartTests: XCTestCase {
 
         let run = try XCTUnwrap(player.projectedValue.progress.motionChannel).move(to: 0.6, .eased(.milliseconds(300)))
         XCTAssertNil(run.outcome, "the old model's progress travels")
-        XCTAssertEqual(journey(ties.slider)?.value, 0.2)
+        XCTAssertEqual(standing(ties.slider)?.value, 0.2)
 
         player.wrappedValue = Player(progress: 0.6)
         XCTAssertEqual(run.outcome, .detached, "the movement was the old model's")
-        XCTAssertEqual(journey(ties.slider)?.value, 0.6, "the new model's progress, at once")
-        XCTAssertEqual(journey(ties.slider)?.velocity, [0])
+        XCTAssertEqual(standing(ties.slider)?.value, 0.6, "the new model's progress, at once")
+        XCTAssertEqual(standing(ties.slider)?.velocity, [0])
     }
 
     /// A SETTER THAT PUTS ANOTHER MODEL IN ITS OWN PLACE: what was written to the old model ends detached and the
@@ -407,14 +407,14 @@ final class ObservedPartTests: XCTestCase {
         XCTAssertEqual(run.outcome, .detached, "taken for the first model, which is gone")
         XCTAssertEqual(first.progress, 0.6, "the first model took its write")
         XCTAssertEqual([second.progress, Double(second.writes.progress)], [0.9, 0], "the second kept its own")
-        XCTAssertEqual(journey(ties.slider)?.value, 0.9, "and the slider stands where the second does")
+        XCTAssertEqual(standing(ties.slider)?.value, 0.9, "and the slider stands where the second does")
 
         // The host's cycle: it reads this side's writes and hears that the value is another model's.
         _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
         dragged(ties.slider, to: 0.3)
         XCTAssertEqual(second.progress, 0.3, "the user's report reached the model it was made on")
         XCTAssertEqual([third.progress, Double(third.writes.progress)], [0.5, 0], "the third kept its own")
-        XCTAssertEqual(journey(ties.slider)?.destination, 0.5, "and the slider stands where the third does")
+        XCTAssertEqual(standing(ties.slider)?.destination, 0.5, "and the slider stands where the third does")
     }
 
     /// A MODEL WRITTEN OFF THE UI THREAD IS SAID: its word comes before the write is done, on the writer's thread,

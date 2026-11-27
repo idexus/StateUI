@@ -13,7 +13,7 @@ final class AndroidMotionTests: XCTestCase {
             ("testAPropertyTransitionBeginsWhereItStandsAndLandsExactly", testAPropertyTransitionBeginsWhereItStandsAndLandsExactly),
             ("testTheViewIsMovedTurnedAndScaledWhereItsLayoutPutIt", testTheViewIsMovedTurnedAndScaledWhereItsLayoutPutIt),
             ("testPositiveTurnsSendTheTopAndTheRightEdgeAway", testPositiveTurnsSendTheTopAndTheRightEdgeAway),
-            ("testAMoveCarriedByAJourneyTravelsOnTheDisplaysFrames", testAMoveCarriedByAJourneyTravelsOnTheDisplaysFrames),
+            ("testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames", testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames),
         ]
     }
 
@@ -88,7 +88,7 @@ final class AndroidMotionTests: XCTestCase {
         }
     }
 
-    func testAMoveCarriedByAJourneyTravelsOnTheDisplaysFrames() throws {
+    func testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames() throws {
         try onMainActor {
             let clock = TestClock()
             let offset = State(wrappedValue: 0.0)

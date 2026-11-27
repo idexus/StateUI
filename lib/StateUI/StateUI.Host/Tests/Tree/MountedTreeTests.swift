@@ -158,7 +158,7 @@ final class MountedTreeTests: XCTestCase {
         var stack = HostPatch(id: .manual("stack"), type: .vStack)
         stack.children = .arranged([row])
         tree.apply(stack, complete: true)
-        let standing = HostJourney(value: [0], destination: [0], velocity: [0], motion: .none, completion: nil, stopped: 0)
+        let standing = HostChannelLanes(value: [0], destination: [0], velocity: [0], motion: .none, completion: nil, stopped: 0)
         _ = tree.stateChannels.presentedValue(
             for: HostStateBinding(state: 700, mode: .inOut, kind: .property, laneKind: .number),
             from: HostBoundary.value(of: standing),
@@ -1101,7 +1101,7 @@ final class MountedTreeTests: XCTestCase {
         Renderer.shared.motionLaws.declare(
             states.map { $0.projectedValue.law(law) }, by: ObjectIdentifier(self), at: "a test")
         Renderer.shared.motionLaws.settle()
-        let images = try states.map { try XCTUnwrap($0.projectedValue.journeyImage) }
+        let images = try states.map { try XCTUnwrap($0.projectedValue.walkedImage) }
         for image in images {
             // What the differ sets as an element registers the state.
             image.consumers = 1
@@ -1127,7 +1127,7 @@ final class MountedTreeTests: XCTestCase {
         let midway = clock + 100
         tree.stateChannels.follow(animator.advance(to: midway))
         let shown = try bindings.map { binding in
-            HostBoundary.journey(from: tree.stateChannels.presentedValue(
+            HostBoundary.channelLanes(from: tree.stateChannels.presentedValue(
                 for: binding, from: try XCTUnwrap(tree.core.value(for: binding)), now: midway, reducesMotion: false))?
                 .value
         }

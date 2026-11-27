@@ -40,7 +40,7 @@ final class LayoutHandTests: XCTestCase {
         bench.hand(.changed, moved: Point(x: -40, y: 0))
         XCTAssertEqual(handed.phases.last ?? 0, 0.4, accuracy: 0.001, "where the hand holds it: left moves it on")
         XCTAssertEqual(phase.wrappedValue, 0.5, "0.4 is nearer 0.5 than 0.2")
-        let held = try XCTUnwrap(bench.journey)
+        let held = try XCTUnwrap(bench.standing)
         XCTAssertEqual(held.value[0], 0.4, accuracy: 0.000_1, "under the hand")
         XCTAssertEqual(held.destination[0], 0.5, "bound for the snap named, not sent there")
         XCTAssertEqual(held.velocity[0], 0)
@@ -119,8 +119,8 @@ final class LayoutHandTests: XCTestCase {
         bench.hand(.began)
 
         XCTAssertEqual(handed.phases.last ?? 0, shown, accuracy: 0.001, "held where it was shown")
-        let journey = try XCTUnwrap(bench.journey)
-        XCTAssertEqual(journey.destination[0], 0.5, "the program's journey stopped, the nearest target named")
+        let standing = try XCTUnwrap(bench.standing)
+        XCTAssertEqual(standing.destination[0], 0.5, "the program's journey stopped, the nearest target named")
         XCTAssertEqual(phase.wrappedValue, 0.5)
     }
 
@@ -244,7 +244,7 @@ final class LayoutHandTests: XCTestCase {
         XCTAssertEqual(handed.phases.last ?? 0, 1.2143, accuracy: 0.001, "only the way past the end gives")
 
         bench.hand(.ended)
-        XCTAssertEqual(try XCTUnwrap(bench.journey).destination[0], 1)
+        XCTAssertEqual(try XCTUnwrap(bench.standing).destination[0], 1)
     }
 
     /// A RUN THAT COMES ROUND HAS NO END: past the last target is the first again, a turn on, and a throw there
@@ -271,7 +271,7 @@ final class LayoutHandTests: XCTestCase {
         XCTAssertEqual(phase.wrappedValue, 7, "the first card, a turn on")
 
         bench.hand(.ended)
-        XCTAssertEqual(try XCTUnwrap(bench.journey).destination[0], 7)
+        XCTAssertEqual(try XCTUnwrap(bench.standing).destination[0], 7)
     }
 
     /// A layout of one view a hand moves, a hundred points a unit, over `range`, resting on `snaps`.
@@ -300,7 +300,7 @@ final class LayoutHandTests: XCTestCase {
 
         bench.step(Point(x: -1, y: 0))
         XCTAssertEqual(phase.wrappedValue, 0.2, "a notch moving what is under the hand to the left steps it on")
-        let sent = try XCTUnwrap(bench.journey)
+        let sent = try XCTUnwrap(bench.standing)
         XCTAssertEqual(sent.destination[0], 0.2, accuracy: 0.001, "a journey of the phase")
         XCTAssertEqual(sent.value[0], 0, accuracy: 0.001, "from where it stood")
 

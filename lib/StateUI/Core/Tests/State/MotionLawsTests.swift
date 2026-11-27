@@ -27,7 +27,7 @@ final class MotionLawsTests: XCTestCase {
 
     /// The law the state's journey was last laid with, and whether it stands where it is going.
     private func laid(_ fade: State<Double>) throws -> (motion: MotionLaw, landed: Bool) {
-        let lanes = try XCTUnwrap(fade.projectedValue.storage.journeyLanes)
+        let lanes = try XCTUnwrap(fade.projectedValue.storage.channelLanes)
         return (lanes.motion, lanes.value == lanes.destination)
     }
 
@@ -156,11 +156,11 @@ final class MotionLawsTests: XCTestCase {
         renders.render(table(orbit) { $0.motionLaw(quick, for: orbit.projectedValue.zoom) })
 
         orbit.wrappedValue.zoom = 2
-        XCTAssertEqual(orbit.projectedValue.storage.journeyLanes?.motion, quick)
+        XCTAssertEqual(orbit.projectedValue.storage.channelLanes?.motion, quick)
 
         _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
         orbit.wrappedValue.turn = 1
-        XCTAssertEqual(orbit.projectedValue.storage.journeyLanes?.motion, .inherited, "no law names the turn")
+        XCTAssertEqual(orbit.projectedValue.storage.channelLanes?.motion, .inherited, "no law names the turn")
     }
 
     /// A LAW ON THE WHOLE AND ANOTHER ON A FIELD DISAGREE ON THAT FIELD ALONE: the zoom lands at once and its
@@ -172,12 +172,12 @@ final class MotionLawsTests: XCTestCase {
         })
 
         orbit.wrappedValue.zoom = 2
-        var lanes = try XCTUnwrap(orbit.projectedValue.storage.journeyLanes)
+        var lanes = try XCTUnwrap(orbit.projectedValue.storage.channelLanes)
         XCTAssertEqual(lanes.value.zoom, 2, "the zoom lands where it is sent")
 
         _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
         orbit.wrappedValue.turn = 1
-        lanes = try XCTUnwrap(orbit.projectedValue.storage.journeyLanes)
+        lanes = try XCTUnwrap(orbit.projectedValue.storage.channelLanes)
         XCTAssertEqual(lanes.motion, slow, "the turn under the whole state's law")
         XCTAssertEqual(lanes.value.turn, 0, "on its way")
 
@@ -196,7 +196,7 @@ final class MotionLawsTests: XCTestCase {
         let zoom = try XCTUnwrap(orbit.projectedValue.zoom.motionChannel)
 
         XCTAssertNil(try zoom.move(to: 1).outcome)
-        XCTAssertEqual(orbit.projectedValue.storage.journeyLanes?.motion, quick, "the zoom's own law")
+        XCTAssertEqual(orbit.projectedValue.storage.channelLanes?.motion, quick, "the zoom's own law")
 
         renders.render(table(orbit) {
             $0.motionLaw(slow, for: orbit.projectedValue).motionLaw(quick, for: orbit.projectedValue.turn)
@@ -352,7 +352,7 @@ final class MotionLawsTests: XCTestCase {
         level.wrappedValue = 0.5
         Renderer.shared.board.conversions.settle()
 
-        let lanes = try XCTUnwrap(width.storage.journeyLanes)
+        let lanes = try XCTUnwrap(width.storage.channelLanes)
         XCTAssertEqual(lanes.destination, 180)
         XCTAssertEqual(lanes.motion, quick)
     }

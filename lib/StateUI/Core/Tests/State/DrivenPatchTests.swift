@@ -278,7 +278,7 @@ final class DrivenPatchTests: XCTestCase {
     }
 
     /// The two-way inputs, whose value the user can move as well.
-    func testADrivenInputRegistersAJourney() throws {
+    func testADrivenInputRegistersAChannel() throws {
         let level = State(wrappedValue: 0.5)
         let steps = State(wrappedValue: 3.0)
 
@@ -441,8 +441,8 @@ final class DrivenPatchTests: XCTestCase {
     /// the values the host walks by a key of their own stand apart.
     func testEveryTwinIsDecidedByItsContract() throws {
         let ownValues = [
-            "journey(.scrollOffset,", "journey(RangeElementContract.value.token,", "journey(RangeElementContract.value.token,",
-            "journey(ColorPickerContract.color.token,",
+            "walked(.scrollOffset,", "walked(RangeElementContract.value.token,", "walked(RangeElementContract.value.token,",
+            "walked(ColorPickerContract.color.token,",
         ]
         var bypassing: [String] = []
 
@@ -474,7 +474,7 @@ final class DrivenPatchTests: XCTestCase {
     /// Read from the source rather than written out here, because what this
     /// holds is that no SECOND declaration stands - on `Binding`, say, as a
     /// synonym for assignment that answers `true` for a walk nothing walks.
-    func testAValueIsSentOnAJourneyByOneSpellingOnly() throws {
+    func testAValueIsSentThroughItsChannelByOneSpellingOnly() throws {
         let sources = try SourceTree.allSources()
         var declared: [(file: String, line: String)] = []
 

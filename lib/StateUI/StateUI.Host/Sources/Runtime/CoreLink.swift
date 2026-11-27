@@ -105,13 +105,13 @@
     /// Reports where a host-walked journey stands on the frame at `time`, and who moved it.
     @discardableResult
     public func report(
-        _ journey: HostJourney,
-        updating update: HostJourneyUpdate,
+        _ standing: HostChannelLanes,
+        updating update: HostChannelUpdate,
         through binding: HostStateBinding,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
-        HostBoundary.report(journey, updating: update, through: binding, at: time, origin: origin)
+        HostBoundary.report(standing, updating: update, through: binding, at: time, origin: origin)
     }
 
     /// Answers the caller awaiting a journey's end with how its run ended.

@@ -35,10 +35,10 @@ final class ChannelMovementTests: XCTestCase {
     /// The host shows `state` at `value` on its way: a frame's report, as its channel says it.
     private func shown<Value: Walked>(_ state: Binding<Value>, at value: Value) throws {
         let image = try XCTUnwrap(state.storage.shownChannel)
-        var lanes = try XCTUnwrap(state.storage.journeyLanes)
+        var lanes = try XCTUnwrap(state.storage.channelLanes)
         lanes.value = value
         Renderer.shared.board.told(
-            StateImage.bytes(of: lanes.carried(in: .current)), mask: JourneyLanes<Value>.mask(of: .value), to: image)
+            StateImage.bytes(of: lanes.carried(in: .current)), mask: ChannelLanes<Value>.mask(of: .value), to: image)
     }
 
     private let eased = MotionLaw.eased(.milliseconds(260), curve: .linear)
@@ -51,23 +51,23 @@ final class ChannelMovementTests: XCTestCase {
         let channel = try XCTUnwrap(model.$fade.motionChannel)
         try channel.move(to: 0.2, eased)
         try shown(model.$fade, at: 0.6)
-        let before = try XCTUnwrap(model.$fade.storage.journeyLanes).stopped
+        let before = try XCTUnwrap(model.$fade.storage.channelLanes).stopped
 
         try channel.stop()
 
         XCTAssertEqual(model.fade, 0.6, "the state takes where its views stood")
-        let lanes = try XCTUnwrap(model.$fade.storage.journeyLanes)
+        let lanes = try XCTUnwrap(model.$fade.storage.channelLanes)
         XCTAssertEqual([lanes.value, lanes.destination], [0.6, 0.6], "bound for where it stands")
         XCTAssertEqual(lanes.stopped, before + 1)
     }
 
     /// A STOP OF A STATE AT REST WRITES NOTHING: no counter raised, no message asked for.
     func testAStopOfAStateAtRestWritesNothing() throws {
-        let before = try XCTUnwrap(model.$fade.storage.journeyLanes)
+        let before = try XCTUnwrap(model.$fade.storage.channelLanes)
 
         try XCTUnwrap(model.$fade.motionChannel).stop()
 
-        XCTAssertEqual(model.$fade.storage.journeyLanes, before)
+        XCTAssertEqual(model.$fade.storage.channelLanes, before)
         XCTAssertFalse(Renderer.shared.needsRender)
     }
 
@@ -77,7 +77,7 @@ final class ChannelMovementTests: XCTestCase {
         let channel = try XCTUnwrap(model.$fade.motionChannel)
         let run = try channel.move(to: 0.2, eased)
         try shown(model.$fade, at: 0.6)
-        let before = try XCTUnwrap(model.$fade.storage.journeyLanes)
+        let before = try XCTUnwrap(model.$fade.storage.channelLanes)
         model.$fade.storage.refuses = { $0 == 0.6 ? "channels.fade will not stand at 0.6" : nil }
 
         XCTAssertThrowsError(try channel.stop()) { error in
@@ -86,7 +86,7 @@ final class ChannelMovementTests: XCTestCase {
 
         XCTAssertEqual(model.fade, 0.2)
         XCTAssertNil(run.outcome, "the movement goes on")
-        XCTAssertEqual(model.$fade.storage.journeyLanes, before)
+        XCTAssertEqual(model.$fade.storage.channelLanes, before)
     }
 
     /// A STOP OF A CONVERSION'S RESULT GOES BACK TO ITS SOURCE: with no way back it throws and the source stands,
@@ -95,7 +95,7 @@ final class ChannelMovementTests: XCTestCase {
         model.level = 0.9
         message()
         let width = try XCTUnwrap(model.barWidth), span = try XCTUnwrap(model.rodWidth)
-        XCTAssertEqual(width.storage.journeyLanes?.destination, 260, "the result is on its way")
+        XCTAssertEqual(width.storage.channelLanes?.destination, 260, "the result is on its way")
 
         try shown(width, at: 200)
         XCTAssertThrowsError(try XCTUnwrap(width.motionChannel).stop(), "no way back")
@@ -104,7 +104,7 @@ final class ChannelMovementTests: XCTestCase {
         try shown(span, at: 200)
         try XCTUnwrap(span.motionChannel).stop()
         XCTAssertEqual(model.level, 0.6, accuracy: 0.000_1, "written back: (200 - 80) / 200")
-        XCTAssertEqual(span.storage.journeyLanes?.destination, 200)
+        XCTAssertEqual(span.storage.channelLanes?.destination, 200)
     }
 
     // MARK: - A movement
@@ -118,7 +118,7 @@ final class ChannelMovementTests: XCTestCase {
 
         XCTAssertEqual(model.orbit, Orbit(turn: 2, zoom: 0.5))
         XCTAssertNil(run.outcome)
-        XCTAssertEqual(model.$orbit.storage.journeyLanes?.motion, eased)
+        XCTAssertEqual(model.$orbit.storage.channelLanes?.motion, eased)
     }
 
     /// A DESTINATION THE STATE REFUSES IS NO MOVEMENT: the state stands.
@@ -188,7 +188,7 @@ final class ChannelMovementTests: XCTestCase {
         let channel = try XCTUnwrap(model.$fade.motionChannel)
         let turn = try XCTUnwrap(model.$orbit.turn.motionChannel)
         try channel.move(to: 0.4, eased)
-        let before = try XCTUnwrap(model.$fade.storage.journeyLanes)
+        let before = try XCTUnwrap(model.$fade.storage.channelLanes)
         var worked = 0
         let doubled = model.$level.convert { level -> Double in
             worked += 1
@@ -202,7 +202,7 @@ final class ChannelMovementTests: XCTestCase {
 
         XCTAssertTrue(worked > 0, "the arithmetic never ran")
         XCTAssertEqual(model.fade, 0.4)
-        XCTAssertEqual(model.$fade.storage.journeyLanes, before, "the movement under way goes on as it was")
+        XCTAssertEqual(model.$fade.storage.channelLanes, before, "the movement under way goes on as it was")
         XCTAssertEqual(model.orbit.turn, 0)
     }
 
@@ -212,7 +212,7 @@ final class ChannelMovementTests: XCTestCase {
         let channel = try XCTUnwrap(model.$fade.motionChannel)
         let turn = try XCTUnwrap(model.$orbit.turn.motionChannel)
         try channel.move(to: 0.4, eased)
-        let before = try XCTUnwrap(model.$fade.storage.journeyLanes)
+        let before = try XCTUnwrap(model.$fade.storage.channelLanes)
 
         HostTeardown().collect {
             self.refused("closing") { try channel.move(to: 0.2) }
@@ -221,7 +221,7 @@ final class ChannelMovementTests: XCTestCase {
         }
 
         XCTAssertEqual(model.fade, 0.4)
-        XCTAssertEqual(model.$fade.storage.journeyLanes, before, "the movement under way goes on as it was")
+        XCTAssertEqual(model.$fade.storage.channelLanes, before, "the movement under way goes on as it was")
         XCTAssertEqual(model.orbit.turn, 0)
     }
 }

@@ -187,7 +187,7 @@ extension State {
 
         /// Whether the image is a journey's rather than the value's own lanes.
         /// Design: docs/design/core/state.md#two-images-side-by-side
-        private(set) var journeyed = false
+        private(set) var imageIsWalked = false
 
         /// Puts the value there - where it is, where it is going, standing still - and keeps it, as every road a
         /// value comes in by does; for a plain value, a write.
@@ -463,9 +463,9 @@ extension State.Storage where Value: Walked {
     /// the value there; a landing puts both. A value image that stands stays the value's,
     /// beside it. Nothing, said out loud, where the state is a feed.
     /// Design: docs/design/core/state.md#two-images-side-by-side
-    func carryAsJourney() -> HostStorage? {
+    func carryWalked() -> HostStorage? {
         let made: HostStorage? = {
-            if let image, journeyed { return image }
+            if let image, imageIsWalked { return image }
 
             // A feed is the host's to write: it stays the state's one image.
             if let image, image.door == .feed { return nil }
@@ -473,7 +473,7 @@ extension State.Storage where Value: Walked {
             // The value's own image, where one stands, stays the value's: the journey has an image of its own.
             let beside = image
             let initial = beside.map { Self.lifted(from: $0) } ?? settled()
-            let start = JourneyLanes(initial, motion: settled(Array(0..<max(Value.lanes, 1))))
+            let start = ChannelLanes(initial, motion: settled(Array(0..<max(Value.lanes, 1))))
 
             themed = Self.wearsTheTheme(initial) ? initial : nil
             saysWhatItsLanesLose(initial)
@@ -481,7 +481,7 @@ extension State.Storage where Value: Walked {
 
             made.origin = origin
             Renderer.shared.board.hold(made)
-            made.journeyWidth = Value.lanes
+            made.walkedWidth = Value.lanes
             made.presented = { [weak self] in self?.presentationMoved() }
             made.watches = { [weak self] in
                 guard let self else { return [] }
@@ -490,77 +490,77 @@ extension State.Storage where Value: Walked {
             }
             made.closed = { [weak self] in self?.animatorSeat?.end(.detached, afterPresentation: false) }
             image = made
-            journeyed = true
+            imageIsWalked = true
             held = nil
             make = nil
             // The destination this side last knew: the host writes it back on landing, and
             // that asks for nothing.
             let known = Known(start.destination)
 
-            hostRead = { Self.journey(on: made).destination }
+            hostRead = { Self.channelLanes(on: made).destination }
             hostWrite = { [weak self] target in
                 #if DEBUG
                 self?.saysWhatItsLanesLose(target)
                 #endif
-                var journey = Self.journey(on: made)
+                var channel = Self.channelLanes(on: made)
 
-                let changed = Self.lanes(changedFrom: journey.destination, to: target)
-                journey.destination = target
+                let changed = Self.lanes(changedFrom: channel.destination, to: target)
+                channel.destination = target
 
                 // A move's own law ended with it: a write travels under the law declared for the state, else the
                 // application's - and lands at once on the lanes whose laws disagree.
                 // Design: docs/design/core/journeys.md#a-law-for-a-binding
                 let ruled = self?.travelling(changed)
-                let own = ruled?.law ?? journey.motion
-                let lawful: [JourneyPart] = journey.motion == own ? [] : [.motion]
-                journey.motion = own
+                let own = ruled?.law ?? channel.motion
+                let lawful: [ChannelPart] = channel.motion == own ? [] : [.motion]
+                channel.motion = own
 
                 // An engine's state: a newer destination ends the movements handed to the engine before it.
-                let engineAnimates = journey.motion.kind == .custom
+                let engineAnimates = channel.motion.kind == .custom
                 if engineAnimates { self?.animatorSeat?.end(.superseded, afterPresentation: false) }
 
                 // Nobody animates it - no consumer, and no engine: the value lands where it is sent.
                 // Design: docs/design/core/state.md#a-state-nobody-wears
                 if !engineAnimates, made.consumers == 0 {
-                    journey.value = target
-                    journey.velocity = JourneyLanes<Value>.still
+                    channel.value = target
+                    channel.velocity = ChannelLanes<Value>.still
                     known.destination = target
-                    Self.lay([.value, .destination, .velocity] + lawful, of: journey, on: made)
+                    Self.lay([.value, .destination, .velocity] + lawful, of: channel, on: made)
                     return
                 }
 
                 known.destination = target
                 if let landing = ruled?.landing, !landing.isEmpty {
-                    journey.value = Self.laying(landing, of: target, on: journey.value)
-                    journey.rest(landing)
-                    Self.lay([.value, .destination, .velocity] + lawful, of: journey, on: made)
+                    channel.value = Self.laying(landing, of: target, on: channel.value)
+                    channel.rest(landing)
+                    Self.lay([.value, .destination, .velocity] + lawful, of: channel, on: made)
                     return
                 }
-                Self.lay([.destination] + lawful, of: journey, on: made)
+                Self.lay([.destination] + lawful, of: channel, on: made)
             }
             hostLand = { lanes in
-                var journey = Self.journey(on: made)
+                var channel = Self.channelLanes(on: made)
                 let bound = lanes ?? Array(0..<max(Value.lanes, 1))
-                let landed = Self.laying(bound, of: journey.destination, on: journey.value)
-                guard Self.lanes(changedFrom: journey.value, to: landed).isEmpty == false else { return }
+                let landed = Self.laying(bound, of: channel.destination, on: channel.value)
+                guard Self.lanes(changedFrom: channel.value, to: landed).isEmpty == false else { return }
 
-                journey.value = landed
-                journey.rest(bound)
-                Self.lay([.value, .velocity], of: journey, on: made)
+                channel.value = landed
+                channel.rest(bound)
+                Self.lay([.value, .velocity], of: channel, on: made)
             }
             made.restingLaw = { [weak self] lane in self?.restingLaw(lane: lane) }
-            made.settledLaw = { [weak self] lanes in self?.settled(lanes, keeping: self?.journeyLanes?.motion) ?? .inherited }
+            made.settledLaw = { [weak self] lanes in self?.settled(lanes, keeping: self?.channelLanes?.motion) ?? .inherited }
             hostSnap = { [weak self] landed in
-                var journey = Self.journey(on: made)
+                var channel = Self.channelLanes(on: made)
 
                 self?.animatorSeat?.end(.superseded, afterPresentation: false)
 
-                journey.value = landed
-                journey.destination = landed
-                journey.velocity = JourneyLanes<Value>.still
+                channel.value = landed
+                channel.destination = landed
+                channel.velocity = ChannelLanes<Value>.still
 
                 known.destination = landed
-                Self.lay([.value, .destination, .velocity], of: journey, on: made)
+                Self.lay([.value, .destination, .velocity], of: channel, on: made)
             }
             noted = { destination in known.destination = destination }
             hostHeld = {
@@ -571,9 +571,9 @@ extension State.Storage where Value: Walked {
                 }
             }
             made.told = { [weak self, unowned made] mask, origin in
-                let now = Self.journey(on: made)
+                let now = Self.channelLanes(on: made)
 
-                if mask & JourneyLanes<Value>.mask(of: .destination) != 0, !known.stands(at: now.destination) {
+                if mask & ChannelLanes<Value>.mask(of: .destination) != 0, !known.stands(at: now.destination) {
                     // The destination moved - a drag, a press: every reader is asked, and a
                     // kept state keeps where it is going. One the state refuses is put back where
                     // it stood, standing still, which the host hears as any write.
@@ -634,32 +634,32 @@ extension State.Storage where Value: Walked {
     /// The journey image, made now if nothing has yet - or nothing, quietly, where the state is a feed. What
     /// `Journey` reads through.
     func walkedImage() -> HostStorage? {
-        if journeyed { return image }
+        if imageIsWalked { return image }
         if let image, image.door == .feed { return nil }
 
-        return carryAsJourney()
+        return carryWalked()
     }
 
     /// The image the host shows this state's journey on, while it has a channel there; nil where nothing shows
     /// it. Asking carries nothing.
     var shownChannel: HostStorage? {
-        guard journeyed, let image, image.hasChannel else { return nil }
+        guard imageIsWalked, let image, image.hasChannel else { return nil }
 
         return image
     }
 
     /// The journey's lanes as they stand, read without recording.
-    var journeyLanes: JourneyLanes<Value>? {
-        guard journeyed, let image else { return nil }
+    var channelLanes: ChannelLanes<Value>? {
+        guard imageIsWalked, let image else { return nil }
 
-        return Self.journey(on: image)
+        return Self.channelLanes(on: image)
     }
 
     /// Writes `parts` of the journey and leaves every other lane as it lies; the board
     /// finds which moved, and `forcing` marks lanes a write means even unmoved.
     /// Design: docs/design/core/journeys.md#writing-the-parts
-    func lay(_ parts: [JourneyPart], of lanes: JourneyLanes<Value>, forcing: UInt64 = 0) {
-        guard journeyed, let image else { return }
+    func lay(_ parts: [ChannelPart], of lanes: ChannelLanes<Value>, forcing: UInt64 = 0) {
+        guard imageIsWalked, let image else { return }
 
         Self.lay(parts, of: lanes, on: image, forcing: forcing)
     }
@@ -718,10 +718,10 @@ extension State.Storage where Value: Walked {
     }
 
     /// The journey as its lanes stand, or one at nought where they stand for none.
-    private static func journey(on image: HostStorage) -> JourneyLanes<Value> {
-        JourneyLanes<Value>(
-            carried: Renderer.shared.board.read(image, lanes: JourneyLanes<Value>.lanes))
-            ?? JourneyLanes(nothing)
+    private static func channelLanes(on image: HostStorage) -> ChannelLanes<Value> {
+        ChannelLanes<Value>(
+            carried: Renderer.shared.board.read(image, lanes: ChannelLanes<Value>.lanes))
+            ?? ChannelLanes(nothing)
     }
 
     /// Writes `parts` of the journey, each in the theme in force, over the lanes as they
@@ -729,13 +729,13 @@ extension State.Storage where Value: Walked {
     /// always the lanes it was read from, and a lane rewritten so reads as moved.
     /// Design: docs/design/core/journeys.md#writing-the-parts
     private static func lay(
-        _ parts: [JourneyPart], of journey: JourneyLanes<Value>, on image: HostStorage, forcing: UInt64 = 0
+        _ parts: [ChannelPart], of channel: ChannelLanes<Value>, on image: HostStorage, forcing: UInt64 = 0
     ) {
         let board = Renderer.shared.board
-        guard case .lanes(let written) = journey.carried(in: .current) else { return }
+        guard case .lanes(let written) = channel.carried(in: .current) else { return }
         // A write of the destination is a write of the state; any other part moves no stamp.
         let stamping = parts.contains(.destination)
-        guard case .lanes(var lanes) = board.read(image, lanes: JourneyLanes<Value>.lanes),
+        guard case .lanes(var lanes) = board.read(image, lanes: ChannelLanes<Value>.lanes),
               lanes.count == written.count
         else {
             board.write(StateImage.bytes(of: .lanes(written)), to: image, forcing: forcing, stamping: stamping)
@@ -743,7 +743,7 @@ extension State.Storage where Value: Walked {
         }
 
         for part in parts {
-            for lane in JourneyLanes<Value>.range(of: part) { lanes[lane] = written[lane] }
+            for lane in ChannelLanes<Value>.range(of: part) { lanes[lane] = written[lane] }
         }
 
         board.write(StateImage.bytes(of: .lanes(lanes)), to: image, forcing: forcing, stamping: stamping)
@@ -789,7 +789,7 @@ extension State.Storage where Value: StateValue {
     func carry() -> HostStorage? {
         let made: HostStorage? = {
             // A walked state's own image stands beside its journey's.
-            if let image { return journeyed ? standBeside?() : image }
+            if let image { return imageIsWalked ? standBeside?() : image }
 
             let initial = settled()
             let bytes = StateImage.bytes(of: initial.carried(in: .current))

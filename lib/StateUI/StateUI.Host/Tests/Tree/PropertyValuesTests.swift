@@ -23,7 +23,7 @@ final class PropertyValuesTests: XCTestCase {
         var label = HostPatch(id: .manual("label"), type: .text)
         label.driven = .replace(bindings)
         runtime.tree.apply(label, complete: true)
-        let tint = HostJourney(
+        let tint = HostChannelLanes(
             value: [0, 1, 0.2, 1], destination: [0, 1, 0.2, 1], velocity: [0, 0, 0, 0], motion: .none,
             completion: nil, stopped: 0)
 

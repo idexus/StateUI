@@ -109,7 +109,7 @@ final class LayoutHandAxisTests: XCTestCase {
     /// LET GO, EVERY AXIS IS NAMED WHERE IT RESTS AND THE RUN GOES ON THERE AS ONE JOURNEY FROM WHERE THE HANDS LEFT
     /// IT: the host walks it from there, no leap back at the lift, each axis setting out at its hand's speed - one let
     /// go still where it rests standing still.
-    func testLetGoEveryAxisIsNamedWhereItRestsAndOneJourneyGoesOnFromTheHands() throws {
+    func testLetGoEveryAxisIsNamedWhereItRestsAndOneRunGoesOnFromTheHands() throws {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         let built = tree(table, handed, motion: .spring(response: .milliseconds(420), damping: 0.82)) {
             $0.interaction(.simultaneous([
@@ -127,7 +127,7 @@ final class LayoutHandAxisTests: XCTestCase {
         bench.hand(.ended, velocity: Point(x: -300, y: -10))
 
         // The lanes are the axes in their order: x the first, turn the fourth.
-        let lanes = try XCTUnwrap(bench.journey)
+        let lanes = try XCTUnwrap(bench.standing)
         XCTAssertEqual(lanes.value[0], 1.4, accuracy: 0.000_1, "from where the hand left it")
         XCTAssertEqual(lanes.destination[0], table.wrappedValue.x, "to where it rests")
         XCTAssertGreaterThan(lanes.destination[0], 1.4)

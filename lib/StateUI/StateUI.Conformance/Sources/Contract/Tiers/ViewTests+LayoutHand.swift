@@ -35,7 +35,7 @@ extension ViewTests {
 
                 s.expect(phase.wrappedValue, 3, "not the nearest to where the hand let go, but to where the throw ends")
             },
-            ConformanceCase("MotionLayout.aThrowGoesOnAsThePhasesJourney", proves: [
+            ConformanceCase("MotionLayout.aThrowGoesOnAsThePhasesMovement", proves: [
                 Covered(ViewContract.interaction, on: MotionLayoutContract.self),
             ]) { s in
                 let (clock, phase, sampled) = (TestClock(), State(wrappedValue: 0.0), Received<MotionSample<Double>>())

@@ -426,7 +426,7 @@ final class PresentationChangesTests: XCTestCase {
         let change = try aim.presentationChange { phase.wrappedValue = 2 }
         bench.frames(20)
         await bench.settle()
-        XCTAssertEqual(bench.journey?.value, [2], "the parameters arrived")
+        XCTAssertEqual(bench.standing?.value, [2], "the parameters arrived")
         XCTAssertEqual(rested, 0, "its views are still on their way")
         XCTAssertNil(change.answered.settled)
 

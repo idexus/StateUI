@@ -49,7 +49,7 @@ final class ProgramRestTests: XCTestCase {
     }
 
     /// A JOURNEY OF THE PARAMETERS TELLS THE REST ONCE, where they rest: nothing on the way, nothing after.
-    func testAJourneyOfTheParametersTellsTheRestOnce() async {
+    func testAMovementOfTheParametersTellsTheRestOnce() async {
         let (phase, rests) = (State(wrappedValue: 0.0), Rests())
         bench.laid { self.tree(phase, rests, law: .eased(.milliseconds(200))) }
 
@@ -75,7 +75,7 @@ final class ProgramRestTests: XCTestCase {
         bench.hand(.changed, moved: Point(x: -120, y: 0))
         bench.hand(.changed, moved: Point(x: 20, y: 0))
         await rest()
-        let held = try XCTUnwrap(bench.journey)
+        let held = try XCTUnwrap(bench.standing)
         XCTAssertEqual(held.value, [1], "the hand holds it on a whole unit")
         XCTAssertEqual(held.destination, held.value, "where it would rest")
         XCTAssertEqual(rests.at, [], "held: no rest")

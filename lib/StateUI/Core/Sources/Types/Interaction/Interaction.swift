@@ -23,7 +23,7 @@ public struct Interaction {
     struct Leaf {
         let state: ObjectIdentifier
         let image: @MainActor () -> HostStorage?
-        let consumer: JourneyConsumer
+        let consumer: ChannelConsumer
         let axis: AnyKeyPath
         let lane: Int?
         let input: InteractionInput
@@ -265,7 +265,7 @@ extension Interaction {
     }
 
     /// The states the values move, each a consumer of its channel while the view stands.
-    var consumers: [JourneyConsumer] { leaves.map(\.consumer) }
+    var consumers: [ChannelConsumer] { leaves.map(\.consumer) }
 
     /// The interaction as the host is handed it, each state by the number `numbered` gives its image: a value whose
     /// state the host carries as no journey, or that is no number of its state, moves nothing.

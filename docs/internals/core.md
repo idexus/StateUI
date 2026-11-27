@@ -309,7 +309,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   where the host shows the value on one frame - its place, the destination it
   is taken to, its speed and the frame's time - as `engine(sampling:)` is
   handed it, with `reach(_:)`. Inside the core the channel's lanes are a
-  state's journey (`JourneyLanes`), which nothing public reaches.
+  state's journey (`ChannelLanes`), which nothing public reaches.
   *Application.* ([The journey lanes](../design/core/journeys.md#the-journey-lanes),
   [the sample](../design/core/journeys.md#the-sample);
   [a state and its channel](../concepts/motion-and-channels.md#a-state-and-its-channel))
@@ -332,7 +332,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   [readings](../design/core/journeys.md#readings))
 - **`HostMotionLaw`** and **`HostMotionSample`** evaluate the two timing laws
   from the time since an animation began; the host layer's animator alone
-  samples one. *Host.* `JourneyLanes` and `StateLaw`, how a journey and its
+  samples one. *Host.* `ChannelLanes` and `StateLaw`, how a journey and its
   law lie on the image, are internal.
   ([Motion laws](../design/core/journeys.md#motion-laws),
   [the law on the image](../design/core/journeys.md#the-law-on-the-image))
@@ -590,7 +590,7 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
   back, saying who wrote; `complete(_:as:)` answers an awaited movement with
   its `HostMotionOutcome`; `gestureValue(state:)`
   and `moveGestureValue(_:state:)` follow a pan. The codecs `journey(from:)`
-  and `value(of:)` turn an image into a `HostJourney` and back, so no host
+  and `value(of:)` turn an image into a `HostChannelLanes` and back, so no host
   knows a lane.
   ([What the host reports](../design/core/cycle.md#what-the-host-reports))
 - **Handlers and the application's events.** `dispatch(_:payload:)` runs the

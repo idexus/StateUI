@@ -871,7 +871,7 @@ final class SceneTests: XCTestCase {
         XCTAssertTrue(hasComplained("is open for the value 7 already"))
         XCTAssertEqual(try scene("1").windows.compactMap(\.value), [42, 7] as [AnyHashable])
         XCTAssertEqual(texts(in: whole).filter { $0.hasPrefix("Document") }, ["Document 42", "Document 7"])
-        XCTAssertEqual(standing(number, as: JourneyLanes<Double>.self)?.destination, 42,
+        XCTAssertEqual(standing(number, as: ChannelLanes<Double>.self)?.destination, 42,
                        "the slider goes back to its window's value")
     }
 

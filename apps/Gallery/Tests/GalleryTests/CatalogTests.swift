@@ -1801,7 +1801,7 @@ final class CatalogTests: XCTestCase {
     /// forward ON A JOURNEY, the last card of the deck too: there the phase
     /// itself moves to the card behind, under the deck's motion - landed at
     /// once, the card behind jumped to the front.
-    func testRemovingTheLastCardBringsTheOneBehindForwardOnAJourney() throws {
+    func testRemovingTheLastCardBringsTheOneBehindForwardByAMovement() throws {
         let renders = Renders()
         func tree() -> Node { ChangingDeckSample().node }
 
@@ -1820,9 +1820,9 @@ final class CatalogTests: XCTestCase {
         // One frame: what the host is given to show.
         _ = HostBoundary.cycle(now: 16, reducesMotion: false)
 
-        let journey = try XCTUnwrap(HostBoundary.value(for: phase).flatMap(HostBoundary.journey(from:)))
-        XCTAssertEqual(journey.destination, [0], "the card behind, at the front")
-        XCTAssertGreaterThan(journey.value[0], 0.5, "on its way there, from where the deck stood")
+        let standing = try XCTUnwrap(HostBoundary.value(for: phase).flatMap(HostBoundary.channelLanes(from:)))
+        XCTAssertEqual(standing.destination, [0], "the card behind, at the front")
+        XCTAssertGreaterThan(standing.value[0], 0.5, "on its way there, from where the deck stood")
     }
 
     /// MOVING AN ICON BUILDS NO ICON AGAIN: the home screen's new order is one

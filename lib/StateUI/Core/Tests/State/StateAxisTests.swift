@@ -116,7 +116,7 @@ extension StateAxisTests {
 
         let thumb = try XCTUnwrap(tie(of: "thumb", in: patch))
         XCTAssertEqual(thumb.lane, 1)
-        XCTAssertEqual(orbit.projectedValue.storage.journeyLanes?.destination, Orbit(turn: 0, zoom: 2))
+        XCTAssertEqual(orbit.projectedValue.storage.channelLanes?.destination, Orbit(turn: 0, zoom: 2))
         XCTAssertEqual(thumb.state, Renderer.shared.number(for: try XCTUnwrap(orbit.projectedValue.storage.image)))
     }
 

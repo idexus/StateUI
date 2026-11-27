@@ -13,7 +13,7 @@ final class AndroidSliderViewTests: XCTestCase {
             ("testASliderShowsItsRangeAndItsValue", testASliderShowsItsRangeAndItsValue),
             ("testARangeTheTreeChangesKeepsTheThumbsValue", testARangeTheTreeChangesKeepsTheThumbsValue),
             ("testAStateWriteIsNotHeardAsTheUsers", testAStateWriteIsNotHeardAsTheUsers),
-            ("testAUsersDragTakesTheJourneyAndIsHeard", testAUsersDragTakesTheJourneyAndIsHeard),
+            ("testAUsersDragTakesTheMovementAndIsHeard", testAUsersDragTakesTheMovementAndIsHeard),
             ("testAnArrowKeyMovesTheThumbAHundredthOfTheRange", testAnArrowKeyMovesTheThumbAHundredthOfTheRange),
         ]
     }
@@ -95,7 +95,7 @@ final class AndroidSliderViewTests: XCTestCase {
     }
 
     /// A drag reaches both halves: the journey takes the value the hand left, and the handlers hear it.
-    func testAUsersDragTakesTheJourneyAndIsHeard() throws {
+    func testAUsersDragTakesTheMovementAndIsHeard() throws {
         try onMainActor {
             let level = State(wrappedValue: 0.0)
             let moves = Received<Double>()

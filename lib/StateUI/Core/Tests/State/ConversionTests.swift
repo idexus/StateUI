@@ -260,7 +260,7 @@ final class ConversionTests: XCTestCase {
 
         let board = Renderer.shared.board
 
-        return JourneyLanes<Double>(carried: board.read(image, lanes: JourneyLanes<Double>.lanes))?.destination
+        return ChannelLanes<Double>(carried: board.read(image, lanes: ChannelLanes<Double>.lanes))?.destination
     }
 
     /// A converted binding is a second state the host carries: the control is
@@ -730,7 +730,7 @@ final class ConversionTests: XCTestCase {
 
     /// A report that does not land leaves a source it never wrote as it stands - a journey on its way keeps its law
     /// and its way - and puts a source it wrote back whole, the journey it was on included.
-    func testAReportNotLandingLeavesEachJourneyAsItStood() throws {
+    func testAReportNotLandingLeavesEachChannelAsItStood() throws {
         let record = SceneRecord(id: "journeys", declaration: 0)
         let kind = KeyName("conversion.journey")
         record.open(kind, value: AnyHashable(1.0), text: "1")
@@ -750,12 +750,12 @@ final class ConversionTests: XCTestCase {
         _ = try XCTUnwrap(a.projectedValue.motionChannel).move(to: 1, .eased(.seconds(1), curve: .linear))
         b.projectedValue.land(0)
         _ = try XCTUnwrap(b.projectedValue.motionChannel).move(to: 2, .eased(.seconds(2), curve: .linear))
-        let before = try (XCTUnwrap(a.storage.journeyLanes), XCTUnwrap(b.storage.journeyLanes))
+        let before = try (XCTUnwrap(a.storage.channelLanes), XCTUnwrap(b.storage.channelLanes))
 
         dragged(number, to: 33)
         board.cycle(now: 16, reducesMotion: false)
 
-        let after = try (XCTUnwrap(a.storage.journeyLanes), XCTUnwrap(b.storage.journeyLanes))
+        let after = try (XCTUnwrap(a.storage.channelLanes), XCTUnwrap(b.storage.channelLanes))
         XCTAssertEqual(record.windows.compactMap { $0.value?.base as? Double }, [1, 2], "neither window moved")
         for (name, was, now) in [("written", before.0, after.0), ("never written", before.1, after.1)] {
             XCTAssertEqual(now.destination, was.destination, name)
@@ -786,7 +786,7 @@ final class ConversionTests: XCTestCase {
             let board = Renderer.shared.board
             board.cycle(now: 0, reducesMotion: false)
             _ = board.dirty()
-            let number = try XCTUnwrap(a.storage.carryAsJourney()?.number)
+            let number = try XCTUnwrap(a.storage.carryWalked()?.number)
 
             _ = try XCTUnwrap(a.projectedValue.motionChannel).move(to: 1, .eased(.seconds(1), curve: .linear))
             if refused {

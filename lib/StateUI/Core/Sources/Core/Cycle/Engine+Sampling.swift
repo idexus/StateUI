@@ -9,7 +9,7 @@ struct SampledState<Value: Walked> {
     let watch: any FollowedState
 
     /// The state's channel, which the engine is a consumer of while its view stands.
-    let consumer: JourneyConsumer
+    let consumer: ChannelConsumer
 
     /// The host's last word of the channel; nil with none.
     private let said: () -> HostSample?
@@ -35,7 +35,7 @@ struct SampledState<Value: Walked> {
 
         let storage = binding.storage
         watch = storage.presentation
-        consumer = JourneyConsumer(of: binding)
+        consumer = ChannelConsumer(of: binding)
         said = { storage.shownChannel?.sample }
         awaited = { (storage.shownChannel?.awaited ?? 0) != 0 }
     }

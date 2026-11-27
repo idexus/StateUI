@@ -211,8 +211,8 @@ final class HostRenderTests: XCTestCase {
         XCTAssertEqual(State(wrappedValue: 0, persistentKey: PersistentKey<Int>("host.count")).wrappedValue, 4)
     }
 
-    func testANativeHostDecodesAndEncodesAJourneyWithoutItsLaneLayout() throws {
-        let described = HostJourney(
+    func testANativeHostDecodesAndEncodesChannelLanesWithoutTheirLayout() throws {
+        let described = HostChannelLanes(
             value: [0.25, 0.5, 0.75, 1],
             destination: [1, 0.75, 0.5, 0.25],
             velocity: [4, 3, 2, 1],
@@ -220,19 +220,19 @@ final class HostRenderTests: XCTestCase {
             completion: -17,
             stopped: 3)
 
-        let decoded = try XCTUnwrap(HostBoundary.journey(from: HostBoundary.value(of: described)))
+        let decoded = try XCTUnwrap(HostBoundary.channelLanes(from: HostBoundary.value(of: described)))
 
         XCTAssertEqual(decoded, described)
     }
 
-    func testANativeHostRejectsMalformedJourneyBookkeeping() {
-        XCTAssertNil(HostBoundary.journey(from: .lanes([
+    func testANativeHostRejectsMalformedChannelBookkeeping() {
+        XCTAssertNil(HostBoundary.channelLanes(from: .lanes([
             0, 1, 0,
             0, 0, 0,
             0,
             .infinity,
         ])))
-        XCTAssertNil(HostBoundary.journey(from: .lanes([
+        XCTAssertNil(HostBoundary.channelLanes(from: .lanes([
             0, 1, 0,
             0, 0, 0,
             0,
@@ -240,7 +240,7 @@ final class HostRenderTests: XCTestCase {
         ])))
     }
 
-    func testANativeHostReportsOnlyTheJourneyGroupsItWalked() throws {
+    func testANativeHostReportsOnlyTheLaneGroupsItWalked() throws {
         let fade = State(wrappedValue: 0.0)
         let renders = Renders()
         let patch = renders.render(Text("moving").opacity(fade.projectedValue)
@@ -252,14 +252,14 @@ final class HostRenderTests: XCTestCase {
 
         let binding = try XCTUnwrap(driven[.opacity])
         let before = try XCTUnwrap(HostBoundary.value(for: binding))
-        let journey = try XCTUnwrap(HostBoundary.journey(from: before))
-        let frame = HostJourney(
+        let lanes = try XCTUnwrap(HostBoundary.channelLanes(from: before))
+        let frame = HostChannelLanes(
             value: [0.4],
             destination: [0.9],
             velocity: [2.5],
-            motion: journey.motion,
-            completion: journey.completion,
-            stopped: journey.stopped)
+            motion: lanes.motion,
+            completion: lanes.completion,
+            stopped: lanes.stopped)
 
         XCTAssertTrue(HostBoundary.report(frame, updating: .frame, through: binding, at: 16))
         let sample = try XCTUnwrap(fade.projectedValue.channelSample)
@@ -277,7 +277,7 @@ final class HostRenderTests: XCTestCase {
     /// destination speaks of the destination before it: the program's write
     /// stands, and crosses on the next cycle. A snap's value stands against a
     /// frame the same way.
-    func testAJourneyReportLeavesWhatTheProgramWroteSinceTheHostRead() throws {
+    func testAChannelReportLeavesWhatTheProgramWroteSinceTheHostRead() throws {
         let fade = State(wrappedValue: 0.0)
         let renders = Renders()
         let patch = renders.render(Text("moving").opacity(fade.projectedValue)
@@ -288,11 +288,11 @@ final class HostRenderTests: XCTestCase {
         }
 
         let binding = try XCTUnwrap(driven[.opacity])
-        let standing = try XCTUnwrap(HostBoundary.journey(from: XCTUnwrap(HostBoundary.value(for: binding))))
+        let standing = try XCTUnwrap(HostBoundary.channelLanes(from: XCTUnwrap(HostBoundary.value(for: binding))))
         _ = HostBoundary.cycle(now: 0, reducesMotion: false)
 
         fade.wrappedValue = 0.9
-        let landing = HostJourney(
+        let landing = HostChannelLanes(
             value: [0.4], destination: [0.4], velocity: [0],
             motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
 
@@ -301,11 +301,11 @@ final class HostRenderTests: XCTestCase {
         XCTAssertEqual(fade.projectedValue.channelSample?.value, 0.4, "where the host landed")
 
         let crossed = HostBoundary.cycle(now: 16, reducesMotion: false).changes.first { $0.state == binding.state }
-        let journey = try XCTUnwrap(crossed.flatMap { HostBoundary.journey(from: $0.value) })
-        XCTAssertEqual(journey.destination, [0.9], "the host hears it")
+        let lanes = try XCTUnwrap(crossed.flatMap { HostBoundary.channelLanes(from: $0.value) })
+        XCTAssertEqual(lanes.destination, [0.9], "the host hears it")
 
         fade.projectedValue.land(0.2)
-        let frame = HostJourney(
+        let frame = HostChannelLanes(
             value: [0.5], destination: [0.9], velocity: [1],
             motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
 
@@ -316,7 +316,7 @@ final class HostRenderTests: XCTestCase {
 
     /// A host answers a movement's waiter with how its run ended, once: the run hears that very outcome, and a
     /// second word finds nobody waiting.
-    func testANativeHostCompletesAnAwaitedJourneyThroughTheTypedBoundary() {
+    func testANativeHostCompletesAnAwaitedMovementThroughTheTypedBoundary() {
         let run = MotionRun()
         let completion = Renderer.shared.book { run.land($0) }
 

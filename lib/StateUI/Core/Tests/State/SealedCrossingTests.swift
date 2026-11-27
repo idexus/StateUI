@@ -28,7 +28,7 @@ final class SealedCrossingTests: XCTestCase {
     func testTwoMovementsOfOneTurnCrossApartInTheirOrder() throws {
         let offset = State(wrappedValue: Point(x: 0, y: 0))
         let number = try shown(offset)
-        typealias Lanes = JourneyLanes<Point>
+        typealias Lanes = ChannelLanes<Point>
         let (x, y) = (Lanes.range(of: .destination).lowerBound, Lanes.range(of: .destination).lowerBound + 1)
 
         try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 10, y: 0), linear(96))
@@ -36,7 +36,7 @@ final class SealedCrossingTests: XCTestCase {
 
         let changes = Renderer.shared.hostCycle(now: 16, reducesMotion: false).changes.filter { $0.state == number }
         XCTAssertEqual(changes.count, 2, "one change a movement")
-        let journeys = try changes.map { try XCTUnwrap(HostBoundary.journey(from: $0.value)) }
+        let journeys = try changes.map { try XCTUnwrap(HostBoundary.channelLanes(from: $0.value)) }
         XCTAssertEqual(journeys.map(\.destination), [[10, 0], [10, 20]])
         XCTAssertEqual(journeys.map(\.motion), [linear(96), linear(640)])
         XCTAssertNotEqual(journeys[0].completion, journeys[1].completion, "each its own waiter")

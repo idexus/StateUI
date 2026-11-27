@@ -6,7 +6,7 @@
 /// A native host uses this representation instead of knowing how StateUI lays
 /// a journey out in numeric state lanes. Values are arrays because the same
 /// channel may carry a number, point, rectangle, insets or color.
-@_spi(Host) public struct HostJourney: Equatable, Sendable {
+@_spi(Host) public struct HostChannelLanes: Equatable, Sendable {
     /// Where the value stands on the current frame.
     public let value: [Double]
 
@@ -44,7 +44,7 @@
 }
 
 /// Which parts of a journey the host animates are reported back to StateUI.
-@_spi(Host) public struct HostJourneyUpdate: OptionSet, Equatable, Sendable {
+@_spi(Host) public struct HostChannelUpdate: OptionSet, Equatable, Sendable {
     /// The raw option bits.
     public let rawValue: UInt8
 
@@ -54,17 +54,17 @@
     }
 
     /// Where the value currently stands.
-    public static let value = HostJourneyUpdate(rawValue: 1 << 0)
+    public static let value = HostChannelUpdate(rawValue: 1 << 0)
 
     /// Where the value is going.
-    public static let destination = HostJourneyUpdate(rawValue: 1 << 1)
+    public static let destination = HostChannelUpdate(rawValue: 1 << 1)
 
     /// How fast the value currently moves.
-    public static let velocity = HostJourneyUpdate(rawValue: 1 << 2)
+    public static let velocity = HostChannelUpdate(rawValue: 1 << 2)
 
     /// The per-frame report emitted while a host motion is under way.
-    public static let frame: HostJourneyUpdate = [.value, .velocity]
+    public static let frame: HostChannelUpdate = [.value, .velocity]
 
     /// The complete position of a journey when it is aimed, stopped or landed.
-    public static let position: HostJourneyUpdate = [.value, .destination, .velocity]
+    public static let position: HostChannelUpdate = [.value, .destination, .velocity]
 }

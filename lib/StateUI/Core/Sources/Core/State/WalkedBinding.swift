@@ -24,7 +24,7 @@ protocol WalkedBinding<Value> {
 extension Binding: WalkedBinding where Value: Walked {
     var walked: Value {
         let storage = storage
-        guard storage.walkedImage() != nil, let lanes = storage.journeyLanes else { return storage.value }
+        guard storage.walkedImage() != nil, let lanes = storage.channelLanes else { return storage.value }
 
         return lanes.value
     }

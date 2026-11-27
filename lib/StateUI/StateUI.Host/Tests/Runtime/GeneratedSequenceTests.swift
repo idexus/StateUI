@@ -168,8 +168,8 @@ final class GeneratedSequenceTests: XCTestCase {
 
         var words = ["shown \(bench.shown.wrappedValue) shift \(bench.shift.wrappedValue)"]
         if let line = bench.line, let state = line.driven[.translationX]?.state,
-           let journey = runtime.stateChannels.standing(state) {
-            words.append("line \(journey.value) to \(journey.destination) at \(journey.velocity)")
+           let standing = runtime.stateChannels.standing(state) {
+            words.append("line \(standing.value) to \(standing.destination) at \(standing.velocity)")
         }
         for view in bench.holder?.presentedChildren ?? [] {
             let shown = [Prop.opacity, .translationX, .translationY, .scaleX, .scaleY].map { property in

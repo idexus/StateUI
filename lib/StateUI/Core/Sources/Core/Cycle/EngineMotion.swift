@@ -29,14 +29,14 @@ public struct EngineMotion<Value: Walked> {
     let token: Int
 
     /// Where the engine last put the value.
-    public var value: Value { storage.journeyLanes?.value ?? storage.value }
+    public var value: Value { storage.channelLanes?.value ?? storage.value }
 
     /// Where the value is to go: the state's own value.
-    public var destination: Value { storage.journeyLanes?.destination ?? storage.value }
+    public var destination: Value { storage.channelLanes?.destination ?? storage.value }
 
     /// The speed the engine last gave it: signed amounts a second, as the value's type says a speed.
     public var velocity: Value.Velocity {
-        Value.velocity(lanes: storage.journeyLanes?.velocity ?? JourneyLanes<Value>.still)
+        Value.velocity(lanes: storage.channelLanes?.velocity ?? ChannelLanes<Value>.still)
     }
 
     /// Puts the value where this frame shows it, at the speed it now has. It
@@ -50,7 +50,7 @@ public struct EngineMotion<Value: Walked> {
     ///   - value: where the value stands on this frame.
     ///   - velocity: how fast it goes: signed amounts a second.
     public func update(value: Value, velocity: Value.Velocity) {
-        guard let seat = storage.animatorSeat, seat.admits(token), var lanes = storage.journeyLanes else {
+        guard let seat = storage.animatorSeat, seat.admits(token), var lanes = storage.channelLanes else {
             if storage.animatorSeat?.finished == token {
                 complain("An engine moved a value it had finished in the same frame: nothing is written. Return "
                     + "`.again` without `finish()` to go on.")
@@ -85,10 +85,10 @@ public struct EngineMotion<Value: Walked> {
 
     /// Lands the value on its destination and answers the movements handed to the engine `outcome`.
     func finish(as outcome: HostMotionOutcome) {
-        guard let seat = storage.animatorSeat, seat.admits(token), var lanes = storage.journeyLanes else { return }
+        guard let seat = storage.animatorSeat, seat.admits(token), var lanes = storage.channelLanes else { return }
 
         lanes.value = lanes.destination
-        lanes.velocity = JourneyLanes<Value>.still
+        lanes.velocity = ChannelLanes<Value>.still
         storage.lay([.value, .velocity], of: lanes)
         storage.offerSample(of: lanes)
         seat.end(outcome, afterPresentation: true)
@@ -224,11 +224,11 @@ extension State.Storage where Value: Walked {
     /// its destination, and the next destination travels under the state's law.
     /// Design: docs/design/core/journeys.md#an-engine-that-animates
     func animatorChanged(to id: Int?) {
-        guard journeyed, var lanes = journeyLanes else { return }
+        guard imageIsWalked, var lanes = channelLanes else { return }
 
         if id == nil {
             lanes.value = lanes.destination
-            lanes.velocity = JourneyLanes<Value>.still
+            lanes.velocity = ChannelLanes<Value>.still
         } else if let shown = shownChannel?.sample, let value = Value(carried: .lanes(shown.value)),
                   shown.velocity.count == Value.lanes {
             lanes.value = value
@@ -245,7 +245,7 @@ extension State.Storage where Value: Walked {
     func animate(
         _ cycle: EngineCycle, as id: Int, _ run: @MainActor (EngineCycle, EngineMotion<Value>) -> EngineAnswer
     ) -> EngineAnswer {
-        guard journeyed, seat.engine == id, seat.putAt != stamp else { return .wait }
+        guard imageIsWalked, seat.engine == id, seat.putAt != stamp else { return .wait }
 
         let motion = EngineMotion(storage: self, token: seat.open())
         defer { seat.close() }
@@ -259,7 +259,7 @@ extension State.Storage where Value: Walked {
 
     /// Offers where the engine put the value as this frame's sample: published with every animator's, once they
     /// have all run.
-    func offerSample(of lanes: JourneyLanes<Value>) {
+    func offerSample(of lanes: ChannelLanes<Value>) {
         guard let image, case .lanes(let numbers) = lanes.carried(in: .current) else { return }
 
         let width = Value.lanes
@@ -284,7 +284,7 @@ extension State.Storage where Value: Walked {
     func put(_ target: Value) -> MotionRun {
         snap(target)
         seat.putAt = stamp
-        if let lanes = journeyLanes { offerSample(of: lanes) }
+        if let lanes = channelLanes { offerSample(of: lanes) }
         askForRender()
 
         let run = MotionRun()
@@ -305,12 +305,12 @@ extension State.Storage where Value: Walked {
     /// Stops the engine's movement where it stands, still: whoever waits hears `.stopped`, the state is put where
     /// the value is - its fields and whoever keeps it follow - and the engine idles until it is written again.
     func stopTheEngine() {
-        guard let lanes = journeyLanes else { return }
+        guard let lanes = channelLanes else { return }
 
         animatorSeat?.end(.stopped, afterPresentation: false)
         snap(lanes.value)
         seat.putAt = stamp
-        if let stood = journeyLanes { offerSample(of: stood) }
+        if let stood = channelLanes { offerSample(of: stood) }
         askForRender()
     }
 }
@@ -393,7 +393,7 @@ extension ModifiableElement {
         }
 
         let storage = state.storage
-        let consumer = JourneyConsumer(of: state)
+        let consumer = ChannelConsumer(of: state)
         return modified {
             $0.engines.append(EngineDeclaration(
                 follows: [storage], consumes: [consumer], animates: animator, priority: priority, run: { _ in .wait }))

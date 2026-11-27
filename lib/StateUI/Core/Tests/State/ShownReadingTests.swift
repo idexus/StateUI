@@ -96,7 +96,7 @@ final class ShownReadingTests: XCTestCase {
         try shown(.number(180), of: width, on: "panel", at: 16)
 
         XCTAssertEqual(model.shownWidth, 180)
-        let lanes = try XCTUnwrap(model.$shownWidth.storage.journeyLanes, "the bar shows the state read into")
+        let lanes = try XCTUnwrap(model.$shownWidth.storage.channelLanes, "the bar shows the state read into")
         XCTAssertEqual(lanes.value, 180, "the state was sent to the value read instead of put there")
         XCTAssertEqual(lanes.destination, 180)
     }

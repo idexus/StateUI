@@ -414,8 +414,8 @@ final class CycleTests: XCTestCase {
     /// which the host reads as a snap, so a slider that had been touched once
     /// jumped to every value it was sent for the rest of the session.
     func testAShortReportLaysItsLanesAndLeavesTheRestStanding() {
-        let journey = JourneyLanes(0.25, motion: .eased(.milliseconds(400), curve: .cubicIn))
-        var slot = StateImage.bytes(of: journey.carried)
+        let standing = ChannelLanes(0.25, motion: .eased(.milliseconds(400), curve: .cubicIn))
+        var slot = StateImage.bytes(of: standing.carried)
         let whole = slot.count
 
         // Three lanes of a reading, laid into an image of eight.
@@ -425,7 +425,7 @@ final class CycleTests: XCTestCase {
 
         XCTAssertEqual(slot.count, whole, "the shape is the declaration's")
 
-        let read = JourneyLanes<Double>(carried: StateImage.carried(of: slot, lanes: JourneyLanes<Double>.lanes))
+        let read = ChannelLanes<Double>(carried: StateImage.carried(of: slot, lanes: ChannelLanes<Double>.lanes))
 
         XCTAssertEqual(read?.value, 0.75, "the lanes it named are laid")
         XCTAssertEqual(read?.destination, 0.75)

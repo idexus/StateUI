@@ -96,8 +96,8 @@ final class WindowValueTests: XCTestCase {
 
     /// The host reports the stepper landed at `value`: there, going nowhere, standing still.
     private func report(_ value: Double, through channel: HostStateBinding) throws {
-        let standing = try XCTUnwrap(HostBoundary.value(for: channel).flatMap(HostBoundary.journey(from:)))
-        let landed = HostJourney(
+        let standing = try XCTUnwrap(HostBoundary.value(for: channel).flatMap(HostBoundary.channelLanes(from:)))
+        let landed = HostChannelLanes(
             value: [value], destination: [value], velocity: [0],
             motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(HostBoundary.report(landed, updating: .position, through: channel))
@@ -110,7 +110,7 @@ final class WindowValueTests: XCTestCase {
 
     /// The host reporting the first gauge's stepper at 2 - the value the second is open for - is refused: the
     /// state, the windows and their texts stand, and the stepper is put back to 1.
-    func testAHostReportOfAJourneyIsRefusedWhereAnotherWindowIsOpenForIt() async throws {
+    func testAHostReportOfAMovementIsRefusedWhereAnotherWindowIsOpenForIt() async throws {
         let (first, channel) = try await gauges()
         try report(2, through: channel)
         renders.render(tree(), changed: Renderer.shared.pendingChanges)
@@ -124,7 +124,7 @@ final class WindowValueTests: XCTestCase {
     }
 
     /// The same report to a value no window is open for lands: the state, the window and its text all say 3.
-    func testAHostReportOfAJourneyToAFreeValueRetargetsTheWindow() async throws {
+    func testAHostReportOfAMovementToAFreeValueRetargetsTheWindow() async throws {
         let (first, channel) = try await gauges()
         try report(3, through: channel)
         renders.render(tree(), changed: Renderer.shared.pendingChanges)

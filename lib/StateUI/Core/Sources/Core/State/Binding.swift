@@ -259,7 +259,7 @@ extension Binding where Value: StateValue {
 extension Binding where Value: Walked {
     /// The image the host animates this state on as a journey - what a driven
     /// property takes from `$x`.
-    var journeyImage: HostStorage? { storage.carryAsJourney() }
+    var walkedImage: HostStorage? { storage.carryWalked() }
 }
 
 // MARK: - A write that lands

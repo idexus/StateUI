@@ -20,9 +20,9 @@ final class ChannelLanesTests: XCTestCase {
         channels.follow(animator.advance(to: 200))
         let frame = try XCTUnwrap(channels.takeOutputs().last)
 
-        XCTAssertEqual(frame.journey.value[1], 1, "the other lane landed when it was due")
-        XCTAssertGreaterThan(frame.journey.value[0], 0.5, "the lane sent on is on its new way")
-        XCTAssertLessThan(frame.journey.value[0], 2)
+        XCTAssertEqual(frame.standing.value[1], 1, "the other lane landed when it was due")
+        XCTAssertGreaterThan(frame.standing.value[0], 0.5, "the lane sent on is on its new way")
+        XCTAssertLessThan(frame.standing.value[0], 2)
         XCTAssertTrue(channels.isActive)
     }
 
@@ -35,7 +35,7 @@ final class ChannelLanesTests: XCTestCase {
         XCTAssertEqual(channels.takeCompletions(), [], "the second lane's waiter is not the first lane's")
 
         channels.follow(animator.advance(to: 250))
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -51, outcome: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -51, outcome: .animated)])
     }
 
     /// A RUN CUT SHORT ANSWERS ITS WAITER SUPERSEDED, ONCE, and the lanes it keeps travel on to where they were going.
@@ -43,10 +43,10 @@ final class ChannelLanesTests: XCTestCase {
         let (animator, channels) = opened(completion: -52)
 
         aim(channels, destination: [0, 1], changed: Self.destination(0), at: 100)
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -52, outcome: .superseded)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -52, outcome: .superseded)])
 
         channels.follow(animator.advance(to: 200))
-        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).journey.value[1], 1, "the lane it kept, landed")
+        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).standing.value[1], 1, "the lane it kept, landed")
         XCTAssertEqual(channels.takeCompletions(), [], "and nobody answered twice")
     }
 
@@ -54,7 +54,7 @@ final class ChannelLanesTests: XCTestCase {
     func testAValueWrittenToOneLaneStopsItAlone() throws {
         let (animator, channels) = opened(completion: nil)
 
-        let written = HostJourney(
+        let written = HostChannelLanes(
             value: [0.3, 0], destination: [0.3, 1], velocity: [0, 0], motion: Self.law, completion: nil, stopped: 0)
         channels.receive(
             HostStateChange(state: binding.state, changed: Self.value(0) | Self.destination(0),
@@ -63,8 +63,8 @@ final class ChannelLanesTests: XCTestCase {
 
         channels.follow(animator.advance(to: 150))
         let frame = try XCTUnwrap(channels.takeOutputs().last)
-        XCTAssertEqual(frame.journey.value[0], 0.3, "where it was written")
-        XCTAssertEqual(frame.journey.value[1], 0.75, accuracy: 0.000_001, "the other on its way, on time")
+        XCTAssertEqual(frame.standing.value[0], 0.3, "where it was written")
+        XCTAssertEqual(frame.standing.value[1], 0.75, accuracy: 0.000_001, "the other on its way, on time")
     }
 
     /// A WHOLE WRITE IS ONE RUN, as before: both lanes sent on together, under one waiter.
@@ -73,10 +73,10 @@ final class ChannelLanesTests: XCTestCase {
 
         aim(channels, destination: [2, 2], changed: Self.destination(0) | Self.destination(1) | Self.completion,
             completion: -54, at: 100)
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -53, outcome: .superseded)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -53, outcome: .superseded)])
 
         channels.follow(animator.advance(to: 400))
-        XCTAssertEqual(channels.takeCompletions(), [JourneyCompletion(id: -54, outcome: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -54, outcome: .animated)])
         XCTAssertFalse(channels.isActive)
     }
 
@@ -94,11 +94,11 @@ final class ChannelLanesTests: XCTestCase {
     private func opened(completion: Int?) -> (Animator, StateChannels) {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        let journey = HostJourney(
+        let standing = HostChannelLanes(
             value: [0, 0], destination: [1, 1], velocity: [0, 0], motion: Self.law, completion: completion, stopped: 0)
 
         channels.attach(binding.state)
-        _ = channels.presentedValue(for: binding, from: HostBoundary.value(of: journey), now: 0, reducesMotion: false)
+        _ = channels.presentedValue(for: binding, from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
         _ = channels.takeOutputs()
 
         return (animator, channels)
@@ -108,12 +108,12 @@ final class ChannelLanesTests: XCTestCase {
     private func aim(
         _ channels: StateChannels, destination: [Double], changed: UInt64, completion: Int? = nil, at now: Double
     ) {
-        let journey = HostJourney(
+        let standing = HostChannelLanes(
             value: [0, 0], destination: destination, velocity: [0, 0], motion: Self.law, completion: completion,
             stopped: 0)
 
         channels.receive(
-            HostStateChange(state: binding.state, changed: changed, value: HostBoundary.value(of: journey)),
+            HostStateChange(state: binding.state, changed: changed, value: HostBoundary.value(of: standing)),
             now: now, reducesMotion: false)
     }
 }

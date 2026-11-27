@@ -55,7 +55,7 @@ final class LayoutParametersTests: XCTestCase {
         orbit.wrappedValue.zoom = 2
         bench.cycle()
 
-        XCTAssertEqual(try XCTUnwrap(standing(worn, as: JourneyLanes<Orbit>.self)).destination, Orbit(turn: 0, zoom: 2))
+        XCTAssertEqual(try XCTUnwrap(standing(worn, as: ChannelLanes<Orbit>.self)).destination, Orbit(turn: 0, zoom: 2))
     }
 
     /// THE ARITHMETIC IS HANDED EVERY AXIS where the host walks it this frame.

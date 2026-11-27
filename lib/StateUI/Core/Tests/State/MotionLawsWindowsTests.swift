@@ -81,26 +81,26 @@ final class MotionLawsWindowsTests: XCTestCase {
         let key = ObjectIdentifier(width.storage)
 
         let run = try XCTUnwrap(width.motionChannel).move(to: 260)
-        XCTAssertEqual(width.storage.journeyLanes?.motion, Bars.law, "the scene's law is the law")
+        XCTAssertEqual(width.storage.channelLanes?.motion, Bars.law, "the scene's law is the law")
 
         try await application.openWindow(.second)
         renderChanges()
         XCTAssertEqual(OpenScenes.shared.list.first?.windows.count, 2)
         XCTAssertGreaterThanOrEqual(built, 2, "the second window's page was built")
         XCTAssertNil(run.outcome, "a second window agreeing cut the movement")
-        XCTAssertEqual(width.storage.journeyLanes?.destination, 260)
-        XCTAssertNotEqual(width.storage.journeyLanes?.value, 260, "landed where it was bound")
+        XCTAssertEqual(width.storage.channelLanes?.destination, 260)
+        XCTAssertNotEqual(width.storage.channelLanes?.value, 260, "landed where it was bound")
         XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(Bars.law))
 
         try await application.closeWindow(.second)
         renderChanges()
         XCTAssertEqual(OpenScenes.shared.list.first?.windows.count, 1)
         XCTAssertNil(run.outcome, "the window closing cut the movement")
-        XCTAssertNotEqual(width.storage.journeyLanes?.value, 260)
+        XCTAssertNotEqual(width.storage.channelLanes?.value, 260)
         XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(Bars.law))
         XCTAssertFalse(hasComplained("law.second"), "two windows agreeing were said to differ")
 
         width.wrappedValue = 180
-        XCTAssertEqual(width.storage.journeyLanes?.motion, Bars.law, "the next destination under the law still")
+        XCTAssertEqual(width.storage.channelLanes?.motion, Bars.law, "the next destination under the law still")
     }
 }
