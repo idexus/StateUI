@@ -67,6 +67,17 @@ struct StateRegistration {
     var lane: Int? = nil
 }
 
+extension StateRegistration {
+    /// Whether this tie is `other` as a carry weighs it: the same state, on the same lane, through the same door
+    /// and way, for the same values - and no conversion between, whose arithmetic nothing compares. What it reads
+    /// now and which field drives it follow from the state and the lane.
+    /// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
+    func ties(alike other: StateRegistration) -> Bool {
+        state === other.state && lane == other.lane && mode == other.mode && kind == other.kind
+            && laneKind == other.laneKind && values == other.values && conversion == nil && other.conversion == nil
+    }
+}
+
 /// The state driving a property, as a reading of it knows it: one into its field or its sources feeds itself.
 /// Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
 @MainActor

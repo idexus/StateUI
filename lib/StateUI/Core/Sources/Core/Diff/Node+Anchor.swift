@@ -138,9 +138,7 @@ extension Node {
         else { return false }
 
         for (key, fresh) in driven {
-            guard let old = kept.driven[key], fresh.state === old.state, fresh.kind == old.kind,
-                fresh.mode == old.mode, fresh.values == old.values, fresh.conversion == nil, old.conversion == nil
-            else { return false }
+            guard let old = kept.driven[key], fresh.ties(alike: old) else { return false }
         }
         return zip(laws, kept.laws).allSatisfy { $0.key == $1.key && $0.mover == $1.mover }
             && zip(describedReads, kept.describedReads).allSatisfy { $0.source != nil && $0.source === $1.source }

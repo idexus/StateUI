@@ -150,6 +150,35 @@ extension StateAxisTests {
         XCTAssertEqual([first.lane, second.lane], [1, 0])
     }
 
+    /// A COMPOSED VIEW BOUND AGAIN TO ANOTHER AXIS IS TOLD AGAIN: its inputs the same, the tie its parent wrote moved
+    /// to the turn's lane, so it is not carried.
+    func testAComposedViewBoundAgainToAnotherAxisIsToldAgain() throws {
+        let orbit = State(wrappedValue: Orbit(turn: 0, zoom: 2))
+        let renders = Renders()
+        func page(_ field: Binding<Double>) -> Node { stack([Bar().width(field).node], id: "page") }
+        func width(in patch: HostPatch) -> HostStateBinding? {
+            if let tie = patch.driven?.bindings[VisualElementContract.width.token] { return tie }
+            return patch.children.lazy.compactMap(width).first
+        }
+
+        let first = try XCTUnwrap(width(in: renders.render(page(orbit.projectedValue.zoom))))
+        let second = try XCTUnwrap(width(in: renders.render(page(orbit.projectedValue.turn))), "the tie was not said again")
+
+        XCTAssertEqual([first.lane, second.lane], [1, 0])
+    }
+
+    /// EVERY FIELD OF A TIE IS WEIGHED BY A CARRY OR FOLLOWS FROM WHAT IS: a field none names fails here, so a new
+    /// one is placed before a carried view keeps it stale.
+    func testEveryFieldOfATieIsWeighedOrFollows() throws {
+        let orbit = State(wrappedValue: Orbit())
+        let built = try XCTUnwrap(VStack { Bar().width(orbit.projectedValue.zoom) }.node.built.children.first)
+        let tie = try XCTUnwrap(built.driven[VisualElementContract.width.token])
+
+        let weighed: Set = ["state", "lane", "mode", "kind", "laneKind", "values", "conversion"]
+        let follows: Set = ["current", "driving"]
+        XCTAssertEqual(Set(Mirror(reflecting: tie).children.compactMap(\.label)), weighed.union(follows))
+    }
+
     /// The element `id` anywhere in a patch.
     private func find(_ id: String, in patch: HostPatch) -> HostPatch? {
         if patch.id == .manual(id) { return patch }
@@ -187,4 +216,9 @@ private struct Rig: LayoutParameters {
 private struct Draft {
     var title = ""
     var progress = 0.2
+}
+
+/// A bar of its own height whose width its parent says.
+private struct Bar: View {
+    var body: some View { Rectangle().height(10) }
 }
