@@ -94,10 +94,12 @@ final class Conversion {
     /// How many live elements wear the derived state: the graph keeps it up to date while any does.
     var wearers = 0
 
-    /// Whether a source's destination moved since the derived one was worked out.
-    var isStale: Bool {
-        let sources = sources
-        return sources.count != seen.count || sources.contains { seen[ObjectIdentifier($0)] != $0.targetRevision }
+    /// Whether a source's destination moved since the derived one was worked out - a source met twice counted once.
+    var isStale: Bool { standing != seen }
+
+    /// Each source's destination revision as it stands now, by the state's identity.
+    private var standing: [ObjectIdentifier: Int] {
+        Dictionary(sources.map { (ObjectIdentifier($0), $0.targetRevision) }) { _, last in last }
     }
 
     /// Works the derived destination out where a source's moved, and remembers where the sources stand.
@@ -105,7 +107,7 @@ final class Conversion {
         guard isStale else { return }
 
         forward(asking)
-        seen = Dictionary(sources.map { (ObjectIdentifier($0), $0.targetRevision) }) { _, last in last }
+        seen = standing
     }
 
     // MARK: - The way back

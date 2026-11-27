@@ -233,6 +233,21 @@ final class ConversionGraphTests: XCTestCase {
         XCTAssertEqual(other.wrappedValue, 5)
     }
 
+    /// ONE STATE MET TWICE IS WORKED OUT ONCE AND SETTLES: shown, the result is fresh after a cycle and keeps
+    /// nothing awake.
+    func testOneStateMetTwiceSettles() {
+        let side = State(wrappedValue: 2.0)
+        let area = Binding<Double>.multi(side.projectedValue, side.projectedValue).convert { $0 * $1 }
+        let renders = Renders()
+        renders.render(Rectangle().width(area).node)
+        board.cycle(now: 0, reducesMotion: false)
+
+        XCTAssertEqual(area.wrappedValue, 4)
+        XCTAssertFalse(board.conversions.isStale, "the graph settled")
+        XCTAssertFalse(board.awake, "nothing keeps the board awake")
+        _ = renders
+    }
+
     /// A REFUSAL LEAVES NOTHING HALF WRITTEN AND WAKES NOBODY: a source the second refuses with stands as it
     /// stood, its stamp included.
     func testARefusedWriteLeavesNoSourceTouched() {
