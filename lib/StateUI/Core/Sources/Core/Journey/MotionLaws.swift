@@ -122,6 +122,8 @@ final class MotionLaws {
     func settle() {
         guard !touched.isEmpty else { return }
 
+        forgetTheGone()
+
         // Anything declared for a state changed: the whole and every part declared or settled for it are weighed
         // again - a part goes by its whole, and the whole's animator by every part.
         var changed: [Key] = []
@@ -151,6 +153,20 @@ final class MotionLaws {
         // A state nothing declares for any more, and nothing settled for, is forgotten.
         let kept = Set(declared.keys.map(\.state)).union(settled.keys.map(\.state))
         owners = owners.filter { kept.contains($0.key) }
+    }
+
+    /// Forgets every declaration whose state is gone: a tree no walk let go keeps one, and the identity it is keyed
+    /// by may come to be another state's.
+    private func forgetTheGone() {
+        for (element, entry) in declaring where entry.laws.contains(where: { $0.owner == nil }) {
+            for law in entry.laws where law.owner == nil {
+                declared[law.key]?[element] = nil
+                if declared[law.key]?.isEmpty == true { declared[law.key] = nil }
+                touched.append(law.key)
+            }
+            let standing = entry.laws.filter { $0.owner != nil }
+            declaring[element] = standing.isEmpty ? nil : (entry.place, standing)
+        }
     }
 
     /// What the laws for the part `part` of `state` - the whole state where nil - came to as the last render

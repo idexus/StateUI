@@ -214,6 +214,26 @@ final class MotionLawsTests: XCTestCase {
         XCTAssertEqual(Renderer.shared.motionLaws.knownStates, 0, "kept for a state nothing declares for")
     }
 
+    /// A DECLARATION WHOSE STATE IS GONE WEIGHS NOTHING: an element no walk let go - a tree set aside - declares
+    /// for a state that no longer is, and the identity it was keyed by may come to be another state's.
+    func testADeclarationWhoseStateIsGoneWeighsNothing() {
+        let laws = MotionLaws()
+        let standing = State(wrappedValue: 1.0)
+        var gone: State<Double>? = State(wrappedValue: 0.0)
+        let reused = MotionLaws.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
+        var stale = gone!.projectedValue.law(slow)
+        stale = MotionLaws.Declaration(key: reused, mover: stale.mover, owner: stale.owner)
+        laws.declare([stale], by: ObjectIdentifier(Said.shared), at: "a tree set aside")
+        gone = nil
+
+        laws.declare([standing.projectedValue.law(quick)], by: ObjectIdentifier(laws), at: "the view that stands")
+        laws.settle()
+
+        XCTAssertEqual(laws.declared(for: reused.state, part: nil), .one(quick))
+        XCTAssertFalse(Said.shared.said("different motions"), "a state that is gone disagreed")
+        _ = gone
+    }
+
     /// A layout on `orbit`, which carries it, dressed by `declaring`.
     private func table(_ orbit: State<Orbit>, _ declaring: (VStack) -> VStack) -> Node {
         let layout = MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in

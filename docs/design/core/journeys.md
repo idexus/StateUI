@@ -298,7 +298,10 @@ zoom and nowhere else.
 
 The laws are weighed once a render, after the whole walk, never as an
 element declares or lets go: two places that switch together - a setting both
-read - pass through no disagreement. A law settled is laid on nothing: the next
+read - pass through no disagreement. A declaration whose state is gone weighs
+nothing and is forgotten: the identity it was keyed by may come to be another
+state's, and a tree no walk let go keeps its declarations. A law settled is
+laid on nothing: the next
 destination written travels under it, and a command sent in the turn the law
 changes keeps its own, its crossing closed with it (`Board.seal`). What moves
 with no law handed to it - a hand let go still, a wheel's notch, a hand taken
