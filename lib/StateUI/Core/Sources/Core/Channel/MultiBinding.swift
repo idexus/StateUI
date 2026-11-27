@@ -3,7 +3,7 @@
 
 // `.multi($a, $b).convert { … }`: several states read as one on their way to a
 // control - two or more, one declaration over a pack of the sources after the first two.
-// Design: docs/design/core/journeys.md#many-sources
+// Design: docs/design/core/channels.md#many-sources
 
 /// The states a `.multi` conversion reads, waiting for the arithmetic.
 ///

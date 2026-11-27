@@ -3,7 +3,7 @@
 
 // A reading of what a view shows of one of its properties: told by the host as the value it shows changes, taken
 // once the frame showing it is shown, at the rate its author chose.
-// Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
+// Design: docs/design/core/channels.md#a-reading-of-what-a-view-shows
 
 /// What a frame shown may have a reading to take of: one view's reading of a property.
 @MainActor

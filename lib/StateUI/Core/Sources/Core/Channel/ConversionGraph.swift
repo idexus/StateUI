@@ -3,7 +3,7 @@
 
 /// The conversions whose derived states live elements wear: their destinations are worked out from their sources'
 /// before a patch is prepared and in the display's cycle, sources first, each once.
-/// Design: docs/design/core/journeys.md#the-graph-of-destinations
+/// Design: docs/design/core/channels.md#the-graph-of-destinations
 @MainActor
 final class ConversionGraph {
     /// The conversions worn, by their order of declaration.

@@ -13,7 +13,7 @@
 /// Every field is of the same frame, and so is every sample one run is
 /// handed. A sample does not change once handed: the state itself may hold a
 /// newer destination by then.
-/// Design: docs/design/core/journeys.md#an-engines-samples
+/// Design: docs/design/core/channels.md#an-engines-samples
 public struct MotionSample<Value: Walked>: Equatable, Sendable {
     /// Where the value stands on this frame.
     public let value: Value

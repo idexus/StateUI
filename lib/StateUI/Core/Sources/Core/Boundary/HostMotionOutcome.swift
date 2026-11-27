@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// How the host says a channel's run ended - what answers the movement's waiter.
-/// Design: docs/design/core/journeys.md#a-movements-result
+/// Design: docs/design/core/channels.md#a-movements-result
 @_spi(Host) public enum HostMotionOutcome: Equatable, Sendable {
     /// The lanes stand at the destination, having traveled there.
     case animated

@@ -128,7 +128,7 @@ counter. What else the change names says which lanes stop:
 
 The core sends the second form: it stops a state where its views last stood,
 after the state took that value, so the lanes land on what the state holds
-and no other ([stopping](../core/journeys.md#stopping)). A run a stop cuts
+and no other ([stopping](../core/channels.md#stopping)). A run a stop cuts
 short answers its waiter `.stopped` once and goes on with the lanes it keeps.
 
 A movement and a stop sent in one turn reach the host as two changes, in the
@@ -171,7 +171,7 @@ up for it to grow from.
 ## A change and what it started
 
 A render may carry presentation changes
-([the core's half](../core/journeys.md#a-change-and-what-it-started)). The
+([the core's half](../core/channels.md#a-change-and-what-it-started)). The
 host layer keeps one group for each (`PresentationChanges`, the tree's
 `changes`), and no host adds to it:
 

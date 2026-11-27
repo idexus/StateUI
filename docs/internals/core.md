@@ -310,15 +310,15 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   is taken to, its speed and the frame's time - as `engine(sampling:)` is
   handed it, with `reach(_:)`. Inside the core the channel's lanes are a
   state's journey (`ChannelLanes`), which nothing public reaches.
-  *Application.* ([The journey lanes](../design/core/journeys.md#the-journey-lanes),
-  [the sample](../design/core/journeys.md#the-sample);
+  *Application.* ([The journey lanes](../design/core/channels.md#the-channel-lanes),
+  [the sample](../design/core/channels.md#the-sample);
   [a state and its channel](../concepts/motion-and-channels.md#a-state-and-its-channel))
 - **`MotionRun`** is what `move(to:)` answers, and **`MotionResult`** the one
   way it ended - reached (`MotionArrival`, at once for a
   `MotionImmediateReason`), superseded, stopped, detached, or not started for
   a `MotionRefusal`. *Application.* `HostMotionOutcome` is the host's word
   for it. *Host.*
-  ([A movement's result](../design/core/journeys.md#a-movements-result);
+  ([A movement's result](../design/core/channels.md#a-movements-result);
   [a movement and its result](../concepts/motion-and-channels.md#a-movement-and-its-result))
 - **Conversions and readings** - `convert`, `.multi` (`MultiBinding`) and
   `.samples(_:into:_:)` by a view's key at the pace its `Cadence` gives. A conversion is a
@@ -327,15 +327,15 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   **`WriteOrigin`** (*Host*); a reading (`Sampling`, internal) is no engine,
   but held by the element that asked for it.
   *Application.*
-  ([Conversions](../design/core/journeys.md#conversions),
-  [the graph of destinations](../design/core/journeys.md#the-graph-of-destinations),
-  [readings](../design/core/journeys.md#readings))
+  ([Conversions](../design/core/channels.md#conversions),
+  [the graph of destinations](../design/core/channels.md#the-graph-of-destinations),
+  [readings](../design/core/channels.md#readings))
 - **`HostMotionLaw`** and **`HostMotionSample`** evaluate the two timing laws
   from the time since an animation began; the host layer's animator alone
   samples one. *Host.* `ChannelLanes` and `StateLaw`, how a journey and its
   law lie on the image, are internal.
-  ([Motion laws](../design/core/journeys.md#motion-laws),
-  [the law on the image](../design/core/journeys.md#the-law-on-the-image))
+  ([Motion laws](../design/core/channels.md#motion-laws),
+  [the law on the image](../design/core/channels.md#the-law-on-the-image))
 
 ### The cycle
 
@@ -471,8 +471,8 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   **`ParameterLayout`** names a layout's parameters for the key
   `\.parameters`. A movement is commanded through a binding's
   **`MotionChannel`**, never through a key. *Application*.
-  ([A reading of what a view shows](../design/core/journeys.md#a-reading-of-what-a-view-shows),
-  [a binding's channel](../design/core/journeys.md#a-bindings-channel))
+  ([A reading of what a view shows](../design/core/channels.md#a-reading-of-what-a-view-shows),
+  [a binding's channel](../design/core/channels.md#a-bindings-channel))
 - **`ElementProgram`** is the fourth kind, the library's own: code the host
   runs for an element, handed over typed and never a value.
   `MotionLayoutContract.layout` is one, its definition a

@@ -6,7 +6,7 @@ import XCTest
 
 /// How fast a walked value goes, as its type says it: signed amounts a second, which no value of the type need
 /// hold - a channel of a color falling at two a second, a rectangle's width shrinking.
-/// Design: docs/design/core/journeys.md#a-speed
+/// Design: docs/design/core/channels.md#a-speed
 @MainActor
 final class WalkedVelocityTests: XCTestCase {
     override func setUp() async throws {

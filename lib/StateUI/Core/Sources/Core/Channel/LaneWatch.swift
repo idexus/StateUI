@@ -4,7 +4,7 @@
 /// What an engine sampling one number of a state of several follows. The state's own watch moves when any of its
 /// numbers does; this one moves when this number's value, destination or speed did, so another axis moving alone
 /// is no reason to run.
-/// Design: docs/design/core/journeys.md#an-engines-samples
+/// Design: docs/design/core/channels.md#an-engines-samples
 @MainActor
 final class LaneWatch: FollowedState {
     private weak var owner: (any AxisOwner)?

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// Design: docs/design/core/journeys.md#a-bindings-channel
+// Design: docs/design/core/channels.md#a-bindings-channel
 /// The channel a state is shown on, as its movement is commanded - reached as
 /// `$width.motionChannel` while a view shows the state.
 ///

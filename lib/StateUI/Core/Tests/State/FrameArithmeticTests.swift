@@ -6,7 +6,7 @@ import XCTest
 
 /// The arithmetic that works a frame out commands no channel: an engine's run and a layout's placements are
 /// refused, thrown and said, and a handler commands as it did.
-/// Design: docs/design/core/journeys.md#a-bindings-channel
+/// Design: docs/design/core/channels.md#a-bindings-channel
 @MainActor
 final class FrameArithmeticTests: XCTestCase {
     override func setUp() async throws {

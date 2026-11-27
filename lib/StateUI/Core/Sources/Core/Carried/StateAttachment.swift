@@ -79,7 +79,7 @@ extension StateRegistration {
 }
 
 /// The state driving a property, as a reading of it knows it: one into its field or its sources feeds itself.
-/// Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
+/// Design: docs/design/core/channels.md#a-reading-of-what-a-view-shows
 @MainActor
 struct DrivingState {
     /// Which field the state is, as it stands now.

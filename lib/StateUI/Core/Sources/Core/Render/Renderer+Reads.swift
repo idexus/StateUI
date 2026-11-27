@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The readings of what a view shows: which properties the host is to tell of, and what it tells.
-// Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
+// Design: docs/design/core/channels.md#a-reading-of-what-a-view-shows
 
 extension Renderer {
     /// Every property read of what its view shows, in the tree's order - where the set changed in the walk just

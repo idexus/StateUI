@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// Design: docs/design/core/journeys.md#readings
+// Design: docs/design/core/channels.md#readings
 
 /// How often a reading is taken - the cadence of
 /// `.samples(\.opacity, into: $shown, .every(.milliseconds(100)))`. A property itself has no cadence;

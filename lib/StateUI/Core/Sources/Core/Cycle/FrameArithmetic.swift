@@ -3,7 +3,7 @@
 
 /// The arithmetic that works a frame out - an engine's run, a layout's placements and its own size. It reads and
 /// writes states; while one runs, a command to a channel is refused and said: a handler commands a channel.
-/// Design: docs/design/core/journeys.md#a-bindings-channel
+/// Design: docs/design/core/channels.md#a-bindings-channel
 @MainActor
 enum FrameArithmetic {
     /// What works a frame out.

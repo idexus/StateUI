@@ -34,11 +34,11 @@ final class CycleBoard {
     private var engines: [EngineEntry] = []
 
     /// The conversions live elements wear, kept up to date from their sources' destinations.
-    /// Design: docs/design/core/journeys.md#the-graph-of-destinations
+    /// Design: docs/design/core/channels.md#the-graph-of-destinations
     let conversions = ConversionGraph()
 
     /// The movements engines finished this cycle, for the host to answer once it has shown the frame.
-    /// Design: docs/design/core/journeys.md#an-engine-that-animates
+    /// Design: docs/design/core/channels.md#an-engine-that-animates
     var finished: [HostFinishedMotion] = []
 
     /// The layouts whose program was worked out this cycle, for the host to read once the cycle is over.
@@ -54,7 +54,7 @@ final class CycleBoard {
     }
 
     /// The readings booked for the end of their window, known weakly, in the order booked.
-    /// Design: docs/design/core/journeys.md#readings
+    /// Design: docs/design/core/channels.md#readings
     private var readings: [WeakSampling] = []
 
     /// Books `sampling` for the first frame shown at or past the end of its window; `wake` says when that is.
@@ -77,7 +77,7 @@ final class CycleBoard {
 
     /// The host has shown the frame at `now`: the readings of what it shows are taken - of every sample that
     /// changed, and those booked whose window has ended. Answers the earliest time a reading still waits for.
-    /// Design: docs/design/core/journeys.md#readings
+    /// Design: docs/design/core/channels.md#readings
     func applied(at now: Double) -> Double? {
         frame(at: now)
         let changed = sampled
@@ -100,7 +100,7 @@ final class CycleBoard {
 
     /// The time of the display's latest frame this side heard of - a report's or a cycle's - which every sample
     /// read until the next one shares.
-    /// Design: docs/design/core/journeys.md#the-sample
+    /// Design: docs/design/core/channels.md#the-sample
     private(set) var frameTime: Double = 0
 
     /// The display's frame at `time` has begun; time never goes back. What the host says while a cycle runs is
@@ -136,7 +136,7 @@ final class CycleBoard {
 
     /// Puts `storage` back as `held` had it - its image, what waited to be published then and its counts, no
     /// more: writes taken back publish nothing and wake nobody, and what waited before them still does.
-    /// Design: docs/design/core/journeys.md#the-way-back
+    /// Design: docs/design/core/channels.md#the-way-back
     func restore(_ held: Held, to storage: HostStorage) {
         (storage.image, storage.pending) = (held.image, held.pending)
         (storage.pendingMask, storage.dirty) = (held.pendingMask, held.dirty)
@@ -145,7 +145,7 @@ final class CycleBoard {
     }
 
     /// The numbers of the host-carried states written while a presentation change runs its writes; nil while
-    /// none does. Design: docs/design/core/journeys.md#a-change-and-what-it-started
+    /// none does. Design: docs/design/core/channels.md#a-change-and-what-it-started
     var recording: Set<Int32>?
 
     /// Takes a storage into this board's keeping.
@@ -404,7 +404,7 @@ final class CycleBoard {
         }
 
         // The destinations written since, carried to what is derived from them, before anything reads them.
-        // Design: docs/design/core/journeys.md#the-graph-of-destinations
+        // Design: docs/design/core/channels.md#the-graph-of-destinations
         conversions.settle()
 
         // A start moves every engine's clock to now: one with a reason runs, told nought.
@@ -486,7 +486,7 @@ final class CycleBoard {
     private var putOff = false
 
     /// The engine running waits for the host's answer to what another wrote on this cycle: it has not run.
-    /// Design: docs/design/core/journeys.md#an-engines-samples
+    /// Design: docs/design/core/channels.md#an-engines-samples
     func putOffRun() {
         putOff = true
     }

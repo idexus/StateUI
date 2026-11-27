@@ -308,7 +308,7 @@ Everything that would carry the field carries the owner's lane instead:
   following where it stands, and the stop of an axis at rest stops nothing
   (`AxisCommandTests`).
 - **A law**, `.motionLaw(_:for: $table.zoom)`, is that lane's
-  ([a law for a binding](journeys.md#a-law-for-a-binding)).
+  ([a law for a binding](channels.md#a-law-for-a-binding)).
 
 The field has no channel of its own: `$table.zoom.motionChannel` commands that
 lane of its owner's channel, since nothing shows the field apart from its
@@ -451,7 +451,7 @@ the destination it last knew and compares against them.
 On a journey image the host's writes are told apart by lane. A moved
 destination is the state's own value moving (a drag, a press): every reader is
 asked. A frame of an animation moves only the value and velocity lanes: only
-the journey's readers are asked (journeys.md).
+the journey's readers are asked (channels.md).
 
 ## A state nobody wears
 
@@ -468,7 +468,7 @@ the state was shown, whose last consumer leaves before a host walks it, ends
 as the walk that took the consumer away ends - the value at its destination,
 standing still, its waiter told `.detached`: the host's channel went with the
 consumer and would answer nobody. A consumer leaving one place for another in
-the same walk keeps the move walking (journeys.md, a channel's life).
+the same walk keeps the move walking (channels.md, a channel's life).
 
 ## Themed colors on a carried state
 
@@ -559,7 +559,7 @@ write and a post (`admitsWrite`, once the run's admission is answered), a
 movement (`Journey.send`, which starts no journey), a landing
 (`Binding.land`), the host's report, and a conversion's way back - a report
 two sources share lands on both or on neither, and the derived state goes
-back to what they hold (journeys.md#conversions). A setter cannot throw, so the
+back to what they hold (channels.md#conversions). A setter cannot throw, so the
 refusal is said once, and the state, its keep and its readers stand as they
 were. The host's report is on the board before the storage hears it, so a
 reported value the state refuses is put back - the bytes it last knew, a
@@ -673,7 +673,7 @@ A write through the binding, and a control's report, run the property's setter
 once (`ObjectRoad.put`); the source is then sent to what the model kept, which
 is what a setter that rounds is heard by. A way back into a model's property
 is refused before the setter runs: an object has no record to lay the value in
-beforehand ([the way back](journeys.md#the-way-back)).
+beforehand ([the way back](channels.md#the-way-back)).
 
 The state coming to hold another object is the owner's write: the source reads
 the objects its road passes now (`PartRoad.passed`). Where one on the way is

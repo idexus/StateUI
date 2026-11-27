@@ -80,7 +80,7 @@ carries it as a law of its own, `custom`, which only the host's side names;
 the host never sees it: what crosses is `.none` over the value the engine
 wrote, so the host wears each frame as it comes, and the state takes no
 law
-([an engine that animates](../core/journeys.md#an-engine-that-animates)).
+([an engine that animates](../core/channels.md#an-engine-that-animates)).
 
 ## Inherited and none
 

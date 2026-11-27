@@ -61,7 +61,7 @@ A z-index does not animate: an order has no half-way.
 
 A run carries no law: it lands as written. Placements are worked out - from
 the room, the phase, a finger - and a value worked out is written at once
-(journeys.md, writing the parts); what travels is the phase they are worked
+(channels.md, writing the parts); what travels is the phase they are worked
 out from, whose journey a host walks. A host walking places from one to the
 next draws a straight line: a chord across a ring, and for a whole turn
 nothing at all.

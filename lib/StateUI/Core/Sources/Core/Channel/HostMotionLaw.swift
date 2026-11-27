@@ -7,7 +7,7 @@ import StateUIFoundation
 // The motion laws as numbers, in closed form in the time since an animation
 // began. Every runtime animates with these; `HostMotionLawTests` holds them to
 // their promises.
-// Design: docs/design/core/journeys.md#motion-laws
+// Design: docs/design/core/channels.md#motion-laws
 
 /// Where an animation stands at one instant of its law.
 @_spi(Host) public struct HostMotionSample: Equatable, Sendable {
@@ -127,7 +127,7 @@ import StateUIFoundation
 
         // A lane already moving is the curve bent by p(1 - p)²: nothing at either end, its slope at the start the
         // difference between the speed it had and the curve's own.
-        // Design: docs/design/core/journeys.md#motion-laws
+        // Design: docs/design/core/channels.md#motion-laws
         let rest = 1 - progress
         let bend = progress * rest * rest
         let bending = rest * (1 - 3 * progress)

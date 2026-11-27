@@ -6,7 +6,7 @@ extension State.Storage where Value: Walked {
     /// lanes among them whose laws disagree, which land where they are sent. A lane goes by the law views
     /// declare for it, `.motionLaw(_:for:)`, and where none does by the application's. A state an engine
     /// animates takes no law: what the host is handed is the engine's.
-    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    /// Design: docs/design/core/channels.md#a-law-for-a-binding
     func travelling(_ changed: [Int] = []) -> (law: MotionLaw, landing: [Int]) {
         guard !engineAnimates else { return (.custom, []) }
 
@@ -31,7 +31,7 @@ extension State.Storage where Value: Walked {
     /// The law `lanes` travel under as they cross now - `laid`, the law the write was laid under, while any of them
     /// still goes by it, else the first any goes by; said nothing of, a write having said what its lanes disagree
     /// on. An engine's state takes the engine's.
-    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    /// Design: docs/design/core/channels.md#a-law-for-a-binding
     func settled(_ lanes: [Int], keeping laid: MotionLaw? = nil) -> MotionLaw {
         guard !engineAnimates else { return .custom }
         let laws = lanes.compactMap { self.law(on: $0) }
@@ -42,7 +42,7 @@ extension State.Storage where Value: Walked {
     /// The law the number on `lane` comes to rest under where nothing names one - a hand let go still, a wheel's
     /// notch: what views declare for it, `.none` where they disagree, else the application's; nil where an engine
     /// animates the state.
-    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    /// Design: docs/design/core/channels.md#a-law-for-a-binding
     func restingLaw(lane: Int) -> MotionLaw? {
         guard !engineAnimates else { return nil }
 

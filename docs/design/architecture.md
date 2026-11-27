@@ -107,7 +107,7 @@ frame, and never computes again what the core decides.
                                    result
 ```
 
-A state's value is the destination ([journeys](core/journeys.md)): nothing in
+A state's value is the destination ([journeys](core/channels.md)): nothing in
 the core walks a bound state toward it, and what the core knows of where it
 stands is what the host layer reported on its last frame. The host layer owns
 that standing value, its speed and the runs carrying it
@@ -162,7 +162,7 @@ lives, each by tests of its own:
 Two movements are worked out by the application's own code. A state an
 `engine(animating:)` is mounted for is animated by that engine of the
 application, which writes each frame's value and speed, and the host wears
-them as they come ([journeys](core/journeys.md#who-animates-it)). A motion
+them as they come ([journeys](core/channels.md#who-animates-it)). A motion
 layout's places are its arithmetic's, which the host layer asks in its own
 frame, where the parameters' channel shows them
 ([motion layout](views/motion-layout.md#the-run),

@@ -3,7 +3,7 @@
 
 // A binding converted on its way to a control: a second state, whose destination is worked out from its sources'
 // destinations by the conversions' graph, with a way back for a write into it.
-// Design: docs/design/core/journeys.md#conversions
+// Design: docs/design/core/channels.md#conversions
 
 /// One conversion: the sources, the arithmetic each way, and the derived state. A node of the conversions' graph
 /// while an element wears its derived state.
@@ -22,7 +22,7 @@ final class Conversion {
     /// The sources, each as its binding reaches it when asked: the storage it was made from, held, answering the
     /// one it stands for - so a conversion made before its view's adoption, or kept past the box it was made from,
     /// reaches the state as it stands. The derived side knows this conversion weakly, so no ring closes.
-    /// Design: docs/design/core/journeys.md#conversions
+    /// Design: docs/design/core/channels.md#conversions
     private var reaches: [() -> (any AnyStateStorage)?] = []
 
     /// The sources that still exist, for a read at build to record and the way back to write.
@@ -36,7 +36,7 @@ final class Conversion {
 
     /// The conversions this one's sources are the derived side of, held here: the middle of a chain has no binding
     /// of its own once the expression writing it ends, and the chain is worked out from its first sources.
-    /// Design: docs/design/core/journeys.md#a-chain-of-conversions
+    /// Design: docs/design/core/channels.md#a-chain-of-conversions
     var upstream: [Conversion] = []
 
     /// This conversion and every one it is worked out from, the first sources' first, each once.
@@ -76,7 +76,7 @@ final class Conversion {
     var derivedValue: () -> Any? = { nil }
 
     /// Starts a declaration of this conversion: the way back is what the new one writes, none unless it does.
-    /// Design: docs/design/core/journeys.md#a-conversion-declared-again
+    /// Design: docs/design/core/channels.md#a-conversion-declared-again
     func declareAgain() {
         back = nil
     }
@@ -114,7 +114,7 @@ final class Conversion {
 
     /// Writes `requested` into the derived state by its way back - every source it goes back to, up the whole
     /// chain - whole or not at all, and answers how it ended.
-    /// Design: docs/design/core/journeys.md#the-way-back
+    /// Design: docs/design/core/channels.md#the-way-back
     func writeBack(_ requested: Any, origin: WriteOrigin) -> BackOutcome {
         // What the value goes back to, up the chain: a link with no way back makes the whole read-only.
         var candidates: [BackCandidate] = []
@@ -130,7 +130,7 @@ final class Conversion {
         guard gather(self, requested) else { return .readOnly }
 
         // A property of an object has no record to be laid in beforehand: asking would write the object.
-        // Design: docs/design/core/journeys.md#the-way-back
+        // Design: docs/design/core/channels.md#the-way-back
         guard !candidates.contains(where: { $0.part?.pastAnObject == true }) else {
             return .refused("a way back into a property of an object would write the object to ask about it; "
                 + "nothing was written. Edit the property through its own binding.")
@@ -214,7 +214,7 @@ final class Conversion {
 }
 
 /// Who wrote a value: what decides whether a way back runs and whether a handler hears it.
-/// Design: docs/design/core/journeys.md#the-way-back
+/// Design: docs/design/core/channels.md#the-way-back
 @_spi(Host) public enum WriteOrigin: Equatable, Sendable {
     /// The user, through a native control.
     case user
@@ -234,7 +234,7 @@ final class Conversion {
 
 /// The destinations a way back proposes, while it asks whether they may stand together: what a state's refusal
 /// reads of the other states of the same write, where it reads them anywhere but their storages.
-/// Design: docs/design/core/journeys.md#the-way-back
+/// Design: docs/design/core/channels.md#the-way-back
 @MainActor
 enum BackProposal {
     private static var proposed: [ObjectIdentifier: Any] = [:]
@@ -384,12 +384,12 @@ protocol AnyStateStorage: FollowedState, NamedState {
 
     /// The laws views declare for the part `part` of this state - the whole where nil - came to disagree: what
     /// travels of it lands where it is bound.
-    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    /// Design: docs/design/core/channels.md#a-law-for-a-binding
     func lawsDisagree(on part: PartIdentity?)
 
     /// What views declare for this state came to the engine armed as `engine` animating it, or to none - to a
     /// disagreement where `disagreeing`.
-    /// Design: docs/design/core/journeys.md#an-engine-that-animates
+    /// Design: docs/design/core/channels.md#an-engine-that-animates
     func animatorSettled(_ engine: Int?, disagreeing: Bool)
 
     /// The record this state would hold with `parts` laid into it, as one candidate - nil where they cannot stand
@@ -466,7 +466,7 @@ extension Conversion {
     /// Declares this conversion over `derived`: its sources, the conversions they are derived by, how the result
     /// travels, and the arithmetic, which answers nil while a source is gone. A declaration that would close a
     /// ring - a source worked out from this very result - is refused, said once, and the one before stands.
-    /// Design: docs/design/core/journeys.md#conversions
+    /// Design: docs/design/core/channels.md#conversions
     func declare<Out: StateValue>(
         _ derived: State<Out>.Storage,
         from sources: [() -> (any AnyStateStorage)?],
@@ -500,7 +500,7 @@ extension Conversion {
 }
 
 /// The evaluation of a conversion's arithmetic: while one runs, a state written or an act sent is refused and said.
-/// Design: docs/design/core/journeys.md#conversions
+/// Design: docs/design/core/channels.md#conversions
 @MainActor
 enum ConversionEvaluation {
     /// Whether a conversion's arithmetic runs now.

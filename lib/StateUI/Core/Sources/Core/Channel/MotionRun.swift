@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A movement `move(to:)` started: its one result, to be awaited apart from its start.
-// Design: docs/design/core/journeys.md#a-movements-result
+// Design: docs/design/core/channels.md#a-movements-result
 
 /// A movement as `move(to:)` answers it - started already, or refused; `result()`
 /// waits for how it ends.
@@ -52,7 +52,7 @@ public final class MotionRun {
 
     /// Ends it as a host's reply says: how the run ended, by its number. A reply no result answers to - a
     /// number nothing codes, or none - is no success: the movement ends detached, and it is said.
-    /// Design: docs/design/core/journeys.md#a-movements-result
+    /// Design: docs/design/core/channels.md#a-movements-result
     func land(_ reply: Reply) {
         switch reply {
         case .finished(let values):

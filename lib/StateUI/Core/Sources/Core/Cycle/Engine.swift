@@ -82,7 +82,7 @@ struct EngineDeclaration {
 }
 
 /// A journey something mounted consumes with no property showing its state: an engine following it, a reading.
-/// Design: docs/design/core/journeys.md#a-channels-life
+/// Design: docs/design/core/channels.md#a-channels-life
 @MainActor
 struct ChannelConsumer {
     /// The image the host carries the state on as a journey, made as the consumer mounts; nil where the host
@@ -94,7 +94,7 @@ struct ChannelConsumer {
 
     /// The conversion the state is worked out by, where it is a derived one: its consumer keeps the conversion in
     /// the graph, as a property wearing the state does.
-    /// Design: docs/design/core/journeys.md#the-graph-of-destinations
+    /// Design: docs/design/core/channels.md#the-graph-of-destinations
     let conversion: () -> Conversion?
 
     /// The consumer of the channel of the state carried on `image`, its lanes read as `laneKind`.

@@ -240,7 +240,7 @@ public final class Renderer {
         #if DEBUG
         HandlerRun.noteRead(of: state)
         // A conversion is handed its sources' values: a state it reads besides is one it will not follow.
-        // Design: docs/design/core/journeys.md#conversions
+        // Design: docs/design/core/channels.md#conversions
         if ConversionEvaluation.running {
             complain("A conversion's arithmetic read `\(BuildScope.name(of: state))`, which is not one of its "
                 + "sources: the result will not follow it. Name it in `.multi(...)`.")
@@ -332,7 +332,7 @@ public final class Renderer {
 
         // The destinations written since reach what is derived from them before the patch is prepared, so the
         // walk reads every derived state where its sources put it.
-        // Design: docs/design/core/journeys.md#the-graph-of-destinations
+        // Design: docs/design/core/channels.md#the-graph-of-destinations
         board.conversions.settle()
 
         let (writtenNow, untrackedNow, everyViewNow) = takeWritten()

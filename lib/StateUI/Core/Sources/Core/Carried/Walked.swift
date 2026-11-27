@@ -16,7 +16,7 @@
 /// and insets' are insets; a color's is `[Double]` - red, green, blue, alpha -
 /// since a channel falling at two a second is no color, and so is the speed of
 /// a type of the application's unless it names another.
-/// Design: docs/design/core/journeys.md#a-speed
+/// Design: docs/design/core/channels.md#a-speed
 public protocol Walked: LaneValue {
     /// How fast a value of this type goes: signed amounts a second.
     associatedtype Velocity: Equatable & Sendable = [Double]

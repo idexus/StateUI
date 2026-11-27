@@ -233,7 +233,7 @@ what it says until it ends moves nothing of the new one
 ## A state an engine animates
 
 A state an engine of the application animates is one movement, the
-engine's ([an engine that animates](../core/journeys.md#an-engine-that-animates)),
+engine's ([an engine that animates](../core/channels.md#an-engine-that-animates)),
 and the core takes no report of the user's for it - so no hand moves it. A
 view's program naming one of its numbers is refused for that number, and
 said once (`InteractionSessions.axes`): the hand, the wheel and two fingers

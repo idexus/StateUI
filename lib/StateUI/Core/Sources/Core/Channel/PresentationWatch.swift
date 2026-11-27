@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// What an engine sampling a state compares: how many times the sample changed, came or went.
-/// Design: docs/design/core/journeys.md#two-reader-sets
+/// Design: docs/design/core/channels.md#two-reader-sets
 @MainActor
 final class PresentationWatch: FollowedState, NamedState {
     /// How many times the sample changed, came or went, or a run showed the value elsewhere.

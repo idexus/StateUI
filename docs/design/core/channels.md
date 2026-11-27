@@ -1,4 +1,4 @@
-# Journeys
+# Channels
 
 A state is discrete: reading `fade` answers the destination at once, and
 writing it sends the value there. Its journey is how a host shows the value
@@ -14,7 +14,7 @@ Of a moving value's three owners
 is the first: it holds the destination, and of where the value stands only
 what the host layer reported.
 
-## The journey lanes
+## The channel lanes
 
 A value the host animates lies on its image as `ChannelLanes`, the shape a
 host's animation is fed from, read through `HostBoundary.journey(from:)`:

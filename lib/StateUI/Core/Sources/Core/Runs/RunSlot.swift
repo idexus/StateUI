@@ -49,7 +49,7 @@ final class RunSlot {
         let run = entry.run
 
         // Begun wherever its event was raised - inside an engine's run, a layout's arithmetic - it is a handler's.
-        // Design: docs/design/core/journeys.md#a-bindings-channel
+        // Design: docs/design/core/channels.md#a-bindings-channel
         let task = FrameArithmetic.outside {
             Task.immediate { @MainActor in
                 guard await self.admit(entry, policy) else { return }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// One state an engine samples: what wakes the engine, the channel it is a consumer of, and the frame's word.
-/// Design: docs/design/core/journeys.md#an-engines-samples
+/// Design: docs/design/core/channels.md#an-engines-samples
 @MainActor
 struct SampledState<Value: Walked> {
     /// What a changed sample moves: the state's presentation.
@@ -16,7 +16,7 @@ struct SampledState<Value: Walked> {
 
     /// Whether an engine wrote the state - this number of it - on the cycle under way: its sample of the frame
     /// is the host's answer, still to come.
-    /// Design: docs/design/core/journeys.md#an-engines-samples
+    /// Design: docs/design/core/channels.md#an-engines-samples
     private let awaited: () -> Bool
 
     init(_ binding: Binding<Value>) {

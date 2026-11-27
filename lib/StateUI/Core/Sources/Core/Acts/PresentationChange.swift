@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // What a change of the presentation started, awaited apart from the writes that made it.
-// Design: docs/design/core/journeys.md#a-change-and-what-it-started
+// Design: docs/design/core/channels.md#a-change-and-what-it-started
 
 /// A change of the presentation as `Aim.presentationChange(_:)` answers it: `applied()` waits until a host took
 /// its writes, `settled()` for how the movements they started ended.

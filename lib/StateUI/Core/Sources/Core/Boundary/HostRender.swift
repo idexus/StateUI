@@ -19,11 +19,11 @@
 
     /// The presentation changes made since the render before, in the order made: what this render's writes
     /// start under each aimed view is what each waits for.
-    /// Design: docs/design/core/journeys.md#a-change-and-what-it-started
+    /// Design: docs/design/core/channels.md#a-change-and-what-it-started
     public let changes: [HostPresentationChange]
 
     /// Every property of a view that is read as the host shows it, in the tree's order - the whole set, said
     /// where it changed since the render before and by every complete message; nil where it stands as said.
-    /// Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
+    /// Design: docs/design/core/channels.md#a-reading-of-what-a-view-shows
     public let reads: [HostPropertyRead]?
 }

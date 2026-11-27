@@ -28,13 +28,13 @@ extension State {
 
         /// How many times the destination changed - a write this side cannot compare counted too - which is what
         /// a conversion of this state compares.
-        /// Design: docs/design/core/journeys.md#conversions
+        /// Design: docs/design/core/channels.md#conversions
         var targetRevision: Int { written &+ (image?.targetRevision ?? 0) }
 
         /// What follows where the state is shown - a body that read its sample, an engine
         /// sampling it - made at the first such read; it is no image and opens
         /// no channel.
-        /// Design: docs/design/core/journeys.md#two-reader-sets
+        /// Design: docs/design/core/channels.md#two-reader-sets
         var presentation: PresentationWatch {
             if let made = madePresentation { return made }
 
@@ -46,7 +46,7 @@ extension State {
         private var madePresentation: PresentationWatch?
 
         /// What follows one number of a value of several, by its lane - made as an engine first samples it.
-        /// Design: docs/design/core/journeys.md#an-engines-samples
+        /// Design: docs/design/core/channels.md#an-engines-samples
         var laneWatches: [Int: LaneWatch] = [:]
 
         /// The sample changed, came or went, or a run shows the value elsewhere: the engines
@@ -221,7 +221,7 @@ extension State {
 
         /// The seat of the engine that animates this state, made as an `engine(animating:)` is first declared
         /// for it.
-        /// Design: docs/design/core/journeys.md#an-engine-that-animates
+        /// Design: docs/design/core/channels.md#an-engine-that-animates
         var animatorSeat: AnimatorSeat?
 
         /// Whether an engine of the application's animates this state now: one is mounted for it, alone.
@@ -238,7 +238,7 @@ extension State {
 
         /// The conversion this storage is the derived side of, held weakly to break a
         /// ring (Conversion.swift).
-        /// Design: docs/design/core/journeys.md#conversions
+        /// Design: docs/design/core/channels.md#conversions
         weak var conversion: Conversion?
 
         /// The derived states worked out from this one, by the element and the line that
@@ -247,7 +247,7 @@ extension State {
 
         /// The derived state a conversion written at `site` keeps - made once for the
         /// element being built, then kept while the element holds it.
-        /// Design: docs/design/core/journeys.md#conversions
+        /// Design: docs/design/core/channels.md#conversions
         func derived<Out>(_: Out.Type, at site: PathNumber, make: @escaping () -> Out) -> State<Out>.Storage {
             let key = DerivationScope.key(site)
 
@@ -260,7 +260,7 @@ extension State {
             let heldHere = !DerivationScope.hold(made)
 
             // Held by this state, it is worked out at once, so nothing it keeps holds this state.
-            // Design: docs/design/core/journeys.md#conversions
+            // Design: docs/design/core/channels.md#conversions
             if heldHere { _ = made.value }
 
             derivations = derivations.filter { $0.value.state != nil }
@@ -327,7 +327,7 @@ extension State {
         @usableFromInline
         func admitsWrite(_ value: Value) -> Bool {
             // A conversion's arithmetic writes nothing: it is worked out, and may be worked out again.
-            // Design: docs/design/core/journeys.md#conversions
+            // Design: docs/design/core/channels.md#conversions
             guard !ConversionEvaluation.running else {
                 complain("`\(origin ?? "a state")` was written inside a conversion's arithmetic, which reads its "
                     + "sources and writes nothing; the write is refused.")
@@ -352,7 +352,7 @@ extension State {
 
         /// Takes the state as it stands and answers what puts it back so - the value, what the host carries of it
         /// whole and what waited to be published, every count - silently: nobody is asked, nothing is kept.
-        /// Design: docs/design/core/journeys.md#the-way-back
+        /// Design: docs/design/core/channels.md#the-way-back
         func stager() -> () -> Void {
             let (standing, themedStanding, writtenStanding, carried) = (value, themed, written, hostHeld?())
             return { [weak self] in
@@ -371,7 +371,7 @@ extension State {
         /// The program writes `value` into this state: where it is derived, by `conversion`'s way back, its sources
         /// taking what it goes back to whole or not at all - refused, and said, with no way back or where the value
         /// is not what the sources make of it. Answers whether the write may go on; a plain state's always may.
-        /// Design: docs/design/core/journeys.md#the-way-back
+        /// Design: docs/design/core/channels.md#the-way-back
         func writtenBack(_ value: Value, by conversion: Conversion?) -> Bool {
             guard let conversion else { return true }
 
@@ -389,7 +389,7 @@ extension State {
 
         /// The record this state would hold with the parts of one way back laid into it: each laid over the one
         /// before, then every part read again - a record that cannot hold them all together is none.
-        /// Design: docs/design/core/journeys.md#the-way-back
+        /// Design: docs/design/core/channels.md#the-way-back
         func record(laying parts: [BackCandidate]) -> BackCandidate? {
             let restore = stager()
             defer { restore() }
@@ -509,7 +509,7 @@ extension State.Storage where Value: Walked {
 
                 // A move's own law ended with it: a write travels under the law declared for the state, else the
                 // application's - and lands at once on the lanes whose laws disagree.
-                // Design: docs/design/core/journeys.md#a-law-for-a-binding
+                // Design: docs/design/core/channels.md#a-law-for-a-binding
                 let ruled = self?.travelling(changed)
                 let own = ruled?.law ?? lanes.motion
                 let lawful: [ChannelPart] = lanes.motion == own ? [] : [.motion]
@@ -657,7 +657,7 @@ extension State.Storage where Value: Walked {
 
     /// Writes `parts` of the journey and leaves every other lane as it lies; the board
     /// finds which moved, and `forcing` marks lanes a write means even unmoved.
-    /// Design: docs/design/core/journeys.md#writing-the-parts
+    /// Design: docs/design/core/channels.md#writing-the-parts
     func lay(_ parts: [ChannelPart], of lanes: ChannelLanes<Value>, forcing: UInt64 = 0) {
         guard imageIsWalked, let image else { return }
 
@@ -675,7 +675,7 @@ extension State.Storage where Value: Walked {
 
     /// Takes the destination a movement sent as the state's value, as a write does - the readers asked, a kept
     /// state keeping it - its journey laid already, on the movement's own law.
-    /// Design: docs/design/core/journeys.md#moving-and-waiting
+    /// Design: docs/design/core/channels.md#moving-and-waiting
     func moved(to destination: Value) {
         noteDestination(destination)
         askForRender()
@@ -727,7 +727,7 @@ extension State.Storage where Value: Walked {
     /// Writes `parts` of the journey, each in the theme in force, over the lanes as they
     /// lie: a value read back through its type - a color's eight bits a channel - is not
     /// always the lanes it was read from, and a lane rewritten so reads as moved.
-    /// Design: docs/design/core/journeys.md#writing-the-parts
+    /// Design: docs/design/core/channels.md#writing-the-parts
     private static func lay(
         _ parts: [ChannelPart], of lanes: ChannelLanes<Value>, on image: HostStorage, forcing: UInt64 = 0
     ) {
@@ -754,7 +754,7 @@ extension State.Storage where Value: StateValue {
     /// Publishes a destination worked out for a derived state: written where it differs, lane for lane - a
     /// destination alone, so a host showing the state takes it there under the law declared for it - and the
     /// readers asked where `asking` says. An equal one is nothing: no revision, no movement begun again.
-    /// Design: docs/design/core/journeys.md#conversions
+    /// Design: docs/design/core/channels.md#conversions
     func publish(_ destination: Value, asking: Bool) {
         guard StateImage.bytes(of: destination.carried(in: .current)) != StateImage.bytes(of: value.carried(in: .current))
         else { return }
@@ -767,7 +767,7 @@ extension State.Storage where Value: StateValue {
     /// The host wrote `value` into this state. A derived state hands the user's to its way back - the sources take
     /// it whole or not at all - and stands again at what its sources make; no other report goes back. Answers
     /// whether the state is a derived one.
-    /// Design: docs/design/core/journeys.md#the-way-back
+    /// Design: docs/design/core/channels.md#the-way-back
     func reportedToConversion(_ value: Value, by origin: WriteOrigin) -> Bool {
         guard let conversion else { return false }
 

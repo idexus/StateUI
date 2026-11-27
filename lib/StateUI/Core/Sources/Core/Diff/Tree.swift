@@ -153,7 +153,7 @@ final class RenderedNode {
 
     /// The states whose journey it follows with no property - its engines' and its readings' - as the host was
     /// told them, in the states' order.
-    /// Design: docs/design/core/journeys.md#a-channels-life
+    /// Design: docs/design/core/channels.md#a-channels-life
     var followed: [StateEntry] = []
 
     /// The layout program the host was told it runs, by its slot and revision; nil for none.
@@ -166,11 +166,11 @@ final class RenderedNode {
     var pressEffect: HostPressEffect?
 
     /// The conversions whose derived states it wears, held: the graph keeps each up to date while it stands.
-    /// Design: docs/design/core/journeys.md#the-graph-of-destinations
+    /// Design: docs/design/core/channels.md#the-graph-of-destinations
     var conversions: [Conversion] = []
 
     /// The derived states its builds made or found - its conversions' - which it holds while it stands.
-    /// Design: docs/design/core/journeys.md#conversions
+    /// Design: docs/design/core/channels.md#conversions
     let derived: [AnyObject]
 
     /// The elements under it, in the order the host has them.

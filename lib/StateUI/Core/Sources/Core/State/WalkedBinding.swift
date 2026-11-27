@@ -20,7 +20,7 @@ protocol WalkedBinding<Value> {
     ) -> Element.Modified
 }
 
-// Design: docs/design/core/journeys.md#what-a-run-reads
+// Design: docs/design/core/channels.md#what-a-run-reads
 extension Binding: WalkedBinding where Value: Walked {
     var walked: Value {
         let storage = storage

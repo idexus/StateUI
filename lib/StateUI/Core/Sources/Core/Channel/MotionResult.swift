@@ -8,7 +8,7 @@
 ///     case .superseded, .stopped, .detached, .notStarted, nil: break
 ///     }
 ///
-/// Design: docs/design/core/journeys.md#a-movements-result
+/// Design: docs/design/core/channels.md#a-movements-result
 public enum MotionResult: Equatable, Sendable {
     /// The value stands at the destination it was sent to.
     case reached(MotionArrival)

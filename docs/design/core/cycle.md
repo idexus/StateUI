@@ -80,7 +80,7 @@ tell the host it is there.
 Each write bumps the value's stamp, even where the bytes are what they already
 were: an engine following a value a finger is holding still is entitled to hear
 every report. `forcing` marks lanes dirty that a write means even where the bytes
-did not move, such as a fresh destination and waiter (journeys.md).
+did not move, such as a fresh destination and waiter (channels.md).
 
 Lanes are compared bit for bit, not by number: a value carries what a platform
 reported and what arithmetic worked out, where `-0.0` is not `0.0` and a NaN is
@@ -119,9 +119,9 @@ no new destination and is never refused.
 Every report says who made it, a `WriteOrigin`: the user on a control, the
 platform measuring, the host's animation, the program's stop. It is said by
 whoever reports and never worked out from which lanes moved: the user's alone
-runs a conversion's way back (journeys.md, the way back). A journey's report
+runs a conversion's way back (channels.md, the way back). A journey's report
 names the frame's time too, and the whole of it - value, destination, speed -
-is kept as the channel's sample (journeys.md, the sample).
+is kept as the channel's sample (channels.md, the sample).
 
 A journey's report leaves every lane written since the host last read it. The
 host speaks of the journey it was handed: a travel landing in the frame after a
@@ -134,7 +134,7 @@ goes on from where the host landed. A text, a plain value or a gesture lays
 what it reports.
 
 A journey an engine animates takes no report. The host was handed the engine's
-frame as a destination under no law (journeys.md, the law on the image), so it
+frame as a destination under no law (channels.md, the law on the image), so it
 lands there and says so: laid, that landing would put the frame over the
 destination the author wrote and a still speed over the engine's, and the
 engine, reading both back, would stop where it stands.
@@ -149,7 +149,7 @@ no reader, so its bits are cleared unanswered: left standing, they would keep
 the cycle awake and hold the display's clock for good. A read of one state whole
 clears nothing: a registration needs the value and where it is going both.
 Every read goes through `HostStorage.crossing()`, which resolves an inherited
-law (journeys.md).
+law (channels.md).
 
 ## A command's own crossing
 
@@ -235,7 +235,7 @@ destination, an equal one included, and never a frame of where the host shows
 it. `.engine(sampling: $x)` follows where it is shown: a sample that changed,
 came or went (the state's `PresentationWatch`), and never a destination
 written. An engine sampling a state is a consumer of the state's channel while
-its element stands (journeys.md, a channel's life), and every sample it is
+its element stands (channels.md, a channel's life), and every sample it is
 handed in one run is of one frame.
 
 An engine's own write to a state it follows is no reason either: where
@@ -318,7 +318,7 @@ render would be a reason to run.
 ## Engine order
 
 A cycle runs in this order: the writes are latched and the conversions'
-graph carries them to what is derived (journeys.md, the graph of
+graph carries them to what is derived (channels.md, the graph of
 destinations); the readings whose window ended are taken; the animators run -
 the engines of `.engine(animating:)` - each on what the frame before left, and
 the samples they offer are published together; then every other engine; then

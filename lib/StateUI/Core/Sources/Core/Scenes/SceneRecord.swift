@@ -117,7 +117,7 @@ final class SceneRecord {
         guard let window = windows.first(where: { $0.serial == serial }) else { return nil }
 
         // What a window of the kind is proposed in the same write is what it holds, for this asking.
-        // Design: docs/design/core/journeys.md#the-way-back
+        // Design: docs/design/core/channels.md#the-way-back
         let taken = windows.contains { other in
             guard other.serial != serial, other.type == window.type else { return false }
 

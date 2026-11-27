@@ -11,7 +11,7 @@ extension Differ {
         at place: String
     ) -> [Int] {
         // An animator runs as the engine it is armed as; one given what takes no animator stands idle, said once.
-        // Design: docs/design/core/journeys.md#an-engine-that-animates
+        // Design: docs/design/core/channels.md#an-engine-that-animates
         func admitted(_ engine: EngineDeclaration, as id: Int) -> @MainActor (EngineCycle) -> EngineAnswer {
             guard let animator = engine.animates else { return engine.run }
             guard let refused = animator.refused else { return { animator.run(id, $0) } }
@@ -134,7 +134,7 @@ extension Differ {
 
         // The conversions whose derived states this element wears, each chain from its first sources, each
         // conversion once, in property order: the graph keeps them up to date while it stands.
-        // Design: docs/design/core/journeys.md#the-graph-of-destinations
+        // Design: docs/design/core/channels.md#the-graph-of-destinations
         // A derived state an engine alone consumes is worn too: nothing else would work its destination out.
         var convertedOnce = Set<ObjectIdentifier>()
         let converting = (node.driven.keys.sorted().compactMap { node.driven[$0]!.conversion }
@@ -199,7 +199,7 @@ extension Differ {
 
         // The laws it declares for bindings, and the engines it declares their animators, stand while it does,
         // weighed once the walk is done.
-        // Design: docs/design/core/journeys.md#a-law-for-a-binding
+        // Design: docs/design/core/channels.md#a-law-for-a-binding
         let animators = zip(pass.engines, node.engines).compactMap { engine, declared -> MotionLaws.Declaration? in
             guard let animator = declared.animates, animator.refused == nil else { return nil }
 
@@ -216,7 +216,7 @@ extension Differ {
 
         // The journeys its engines and readings follow with no property: each a consumer of its state's channel,
         // carried as a journey from here on, one entry a state.
-        // Design: docs/design/core/journeys.md#a-channels-life
+        // Design: docs/design/core/channels.md#a-channels-life
         var followedStates: [Int32: (state: HostStorage, entry: StateEntry)] = [:]
         // What the hand moves on the element, as it stands there: a state it moves is consumed too, unless the
         // element wears it already.
@@ -420,7 +420,7 @@ extension Differ {
 
             // `.inherited` on a state is the application's motion, whoever shows it: a channel is every receiver's,
             // and no receiver's own `.motionLaw(_:)` decides it.
-            // Design: docs/design/core/journeys.md#which-motion
+            // Design: docs/design/core/channels.md#which-motion
             state.inherited = standing
             state.door = registration.kind
             state.laneKind = registration.laneKind

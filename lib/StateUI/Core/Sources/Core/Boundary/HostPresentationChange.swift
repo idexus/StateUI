@@ -3,7 +3,7 @@
 
 /// A presentation change a render carries to its host: the view it aims at, and the two waiters the host
 /// answers - once its writes are applied, and once every movement they started under that view has ended.
-/// Design: docs/design/core/journeys.md#a-change-and-what-it-started
+/// Design: docs/design/core/channels.md#a-change-and-what-it-started
 @_spi(Host) public struct HostPresentationChange: Equatable, Sendable {
     /// Where the aimed view stands: the keys from the root down.
     public let place: [ElementID]

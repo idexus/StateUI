@@ -3,7 +3,7 @@
 
 /// The derived states the builds open now made or found - a conversion's - which the element being built holds,
 /// as it holds its readings, while the source knows them weakly: one per use, gone with the element.
-/// Design: docs/design/core/journeys.md#conversions
+/// Design: docs/design/core/channels.md#conversions
 @MainActor
 enum DerivationScope {
     /// One build's: what it made or found, and how many times each place was written in it so far.

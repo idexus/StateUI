@@ -70,7 +70,7 @@ final class Differ {
     private var leaving: [EventHandler] = []
 
     /// The states whose consumers this walk changed, for their channels to be settled once it is done.
-    /// Design: docs/design/core/journeys.md#a-channels-life
+    /// Design: docs/design/core/channels.md#a-channels-life
     private var touched: [HostStorage] = []
 
     /// The environments in scope where the walk stands, nearest last.
@@ -181,7 +181,7 @@ final class Differ {
     /// generation; the last one gone closes it: the value stands at its destination, still, its sample goes, and
     /// whoever waits on a movement of it hears `.detached` - the host's channel went with the consumer and
     /// answers nobody.
-    /// Design: docs/design/core/journeys.md#a-channels-life
+    /// Design: docs/design/core/channels.md#a-channels-life
     private func settleChannels() {
         let changed = touched
         touched = []

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// How a law lies on the image: three lanes, the first saying which kind.
-/// Design: docs/design/core/journeys.md#the-law-on-the-image
+/// Design: docs/design/core/channels.md#the-law-on-the-image
 enum StateLaw {
     /// How many lanes a law takes.
     static let lanes = 3

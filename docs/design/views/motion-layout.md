@@ -320,7 +320,7 @@ destination at once, which would make a ring jump. Under the hand, the hand's
 axis stands in the channel where the hand holds it.
 
 The parameters lent are a state, `$turn`, or a conversion of one - a second
-state the host carries (core/journeys.md#conversions), its destination walked as
+state the host carries (core/channels.md#conversions), its destination walked as
 any state's. The layout gives them no motion of its own: a shared channel
 travels under its state's motion, whichever control shows it, and a layout
 is one such control. A hand let go short of a rest comes onto it under the

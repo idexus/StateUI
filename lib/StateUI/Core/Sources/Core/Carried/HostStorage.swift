@@ -41,7 +41,7 @@ final class HostStorage: NamedState {
     var reports: Int = 0
 
     /// How many times the value's bytes changed - a journey's destination lanes - which a conversion compares.
-    /// Design: docs/design/core/journeys.md#conversions
+    /// Design: docs/design/core/channels.md#conversions
     var targetRevision: Int = 0
 
     /// The lanes whose change is a change of the state's value: a journey's destination, else every lane.
@@ -56,7 +56,7 @@ final class HostStorage: NamedState {
     var consumers = 0
 
     /// Whether the host has a channel for it, as the last walk settled: a consumer stood when the walk ended.
-    /// Design: docs/design/core/journeys.md#a-channels-life
+    /// Design: docs/design/core/channels.md#a-channels-life
     private(set) var hasChannel = false
 
     /// How many times what the channel shows began anew: a first consumer after none, another model, a place lost.
@@ -66,7 +66,7 @@ final class HostStorage: NamedState {
     var walkedWidth: Int?
 
     /// The host's last report of where the value stands, whole and of one frame; nil with no channel.
-    /// Design: docs/design/core/journeys.md#the-sample
+    /// Design: docs/design/core/channels.md#the-sample
     private(set) var sample: HostSample?
 
     /// What hears that the sample changed, came or went.
@@ -90,23 +90,23 @@ final class HostStorage: NamedState {
     var laneKind: LaneKind?
 
     /// What `.inherited` means on this state: the application's motion, as the differ last read it.
-    /// Design: docs/design/core/journeys.md#which-motion
+    /// Design: docs/design/core/channels.md#which-motion
     var inherited: MotionLaw = .inherited
 
     /// The law the number on a lane comes to rest under where nothing names one - the state's, set as the image
     /// is made; nil where an engine animates it.
-    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    /// Design: docs/design/core/channels.md#a-law-for-a-binding
     var restingLaw: ((_ lane: Int) -> MotionLaw?)?
 
     /// The law the lanes a write sent travel under as they cross - the state's, set as the image is made.
-    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    /// Design: docs/design/core/channels.md#a-law-for-a-binding
     var settledLaw: ((_ lanes: [Int]) -> MotionLaw)?
 
     /// What runs after the host wrote this value, handed the lanes it wrote.
     var told: ((UInt64, WriteOrigin) -> Void)?
 
     /// Whether any build read the journey off this image.
-    /// Design: docs/design/core/journeys.md#two-reader-sets
+    /// Design: docs/design/core/channels.md#two-reader-sets
     var readAtBuild = false
 
     init(_ bytes: [UInt8]) {
@@ -138,7 +138,7 @@ final class HostStorage: NamedState {
 
     /// Settles the channel after a walk: opened with a first consumer, a new generation; closed with the last one
     /// gone, its sample with it. Answers whether the channel closed.
-    /// Design: docs/design/core/journeys.md#a-channels-life
+    /// Design: docs/design/core/channels.md#a-channels-life
     @discardableResult
     func settleChannel() -> Bool {
         if consumers > 0, !hasChannel {
@@ -160,7 +160,7 @@ final class HostStorage: NamedState {
 
     /// Ends the movement of a journey nobody walks on: the value at its destination, still, its waiter answered
     /// `.detached`. Nothing for an image that is no journey's.
-    /// Design: docs/design/core/journeys.md#a-channels-life
+    /// Design: docs/design/core/channels.md#a-channels-life
     func detachRun() {
         let board = Renderer.shared.board
         guard door == .property, case .lanes(var lanes) = board.read(self, lanes: StateValueLanes.own),
@@ -218,7 +218,7 @@ final class HostStorage: NamedState {
 
     /// Lays on what a write sent, as it crosses, the law settled now: a law changed after the write and before its
     /// crossing is the one it travels under; a command's crossing is sealed with its own.
-    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    /// Design: docs/design/core/channels.md#a-law-for-a-binding
     func settleLaw() {
         guard door == .property, let width = walkedWidth, let at = StateLaw.within(.property, lanes: image.count / 8)
         else { return }
@@ -236,7 +236,7 @@ final class HostStorage: NamedState {
 
     /// The published bytes as the host must read them: an inherited law resolved, and
     /// a `.custom` value handed over as its own destination.
-    /// Design: docs/design/core/journeys.md#the-law-on-the-image
+    /// Design: docs/design/core/channels.md#the-law-on-the-image
     func crossing(of sealed: [UInt8]? = nil) -> [UInt8] {
         let published = sealed ?? self.published
         guard let door = door,

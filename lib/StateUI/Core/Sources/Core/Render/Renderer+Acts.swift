@@ -10,7 +10,7 @@ import Synchronization
 extension Renderer {
     /// Registers a waiter for an animation's end and answers the id written on its
     /// image - the counter every awaited act draws from.
-    /// Design: docs/design/core/journeys.md#moving-and-waiting
+    /// Design: docs/design/core/channels.md#moving-and-waiting
     func book(_ completion: @escaping (Reply) -> Void) -> Int {
         let issued = nextCompletionId
 
@@ -22,7 +22,7 @@ extension Renderer {
 
     /// Books a presentation change aimed at the view standing at `place`: its two waiters, and the record the
     /// next render carries. It asks for that render - a write no view reads, or one a host carries, asks for none.
-    /// Design: docs/design/core/journeys.md#a-change-and-what-it-started
+    /// Design: docs/design/core/channels.md#a-change-and-what-it-started
     func change(aimedAt place: [ElementID], writing states: Set<Int32> = []) -> PresentationChange {
         let change = PresentationChange()
         let applied = book { change.land(applied: $0) }

@@ -6,7 +6,7 @@ import XCTest
 
 /// An engine sampling states: handed each state's sample of one frame as its arguments, once every one has a
 /// sample, and again when one changes.
-/// Design: docs/design/core/journeys.md#an-engines-samples
+/// Design: docs/design/core/channels.md#an-engines-samples
 @MainActor
 final class EngineSamplingTests: XCTestCase {
     override func setUp() async throws {

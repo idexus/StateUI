@@ -193,7 +193,7 @@ private func equatable(_ type: Any.Type) -> (any Equatable.Type)? {
 extension State.Storage {
     /// Brings a part's source up with the model its road passes, where it passes one: a model exchanged since
     /// the source last asked is another's, and what stood for the one before stands for nothing.
-    /// Design: docs/design/core/journeys.md#a-bindings-channel
+    /// Design: docs/design/core/channels.md#a-bindings-channel
     func catchUpWithItsModel() {
         guard let tie = partOf, tie.road.hearing == .object, let owner = tie.owner else { return }
 

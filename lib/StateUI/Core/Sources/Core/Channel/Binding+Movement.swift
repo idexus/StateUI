@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// Design: docs/design/core/journeys.md#who-animates-it
+// Design: docs/design/core/channels.md#who-animates-it
 /// How the core performs what a binding's channel is commanded: a movement sent, a stop. It owns nothing and
 /// starts nothing; nothing public reaches it.
 @MainActor
@@ -10,18 +10,18 @@ extension Binding where Value: Walked {
     /// has admitted the command and found the channel standing. An engine's state takes no motion, and is put
     /// there at once under `.none`. `axis` is the one number moved, where the movement is an axis's: it alone is
     /// weighed for its law, and sent where it is going already, it alone begins again.
-    /// Design: docs/design/core/journeys.md#moving-and-waiting
+    /// Design: docs/design/core/channels.md#moving-and-waiting
     func send(
         to target: Value, under motion: MotionLaw?, axis: Int? = nil
     ) -> MotionRun {
         // Reached once: a model's field is caught up with its model each time it is reached, and between the
         // destination laid and the model told that would put the field back where the model still stands.
-        // Design: docs/design/core/journeys.md#moving-and-waiting
+        // Design: docs/design/core/channels.md#moving-and-waiting
         let storage = storage
 
         // An engine's state takes no motion: refused before anything is written. Through a channel `.none` is
         // no motion but a place to be put at, and a state nothing animates takes no movement at all.
-        // Design: docs/design/core/journeys.md#a-bindings-channel
+        // Design: docs/design/core/channels.md#a-bindings-channel
         let engineAnimates = storage.engineAnimates
         let put = engineAnimates && motion?.kind == MotionLaw.Kind.none
         if engineAnimates, motion != nil, !put { return MotionRun(ended: .notStarted(.incompatibleAnimator)) }
@@ -43,7 +43,7 @@ extension Binding where Value: Walked {
         }
 
         // A derived state goes back to its sources first, whole or not at all: then its own channel travels.
-        // Design: docs/design/core/journeys.md#the-way-back
+        // Design: docs/design/core/channels.md#the-way-back
         if let conversion = storage.conversion {
             switch conversion.writeBack(target, origin: .program) {
             case .landed:
@@ -83,7 +83,7 @@ extension Binding where Value: Walked {
 
         // The waiter forces the destination only where no lane of it changes - a fresh journey even to where it is
         // going; otherwise the lanes it changes are the journey, and the others travel on.
-        // Design: docs/design/core/journeys.md#moving-and-waiting
+        // Design: docs/design/core/channels.md#moving-and-waiting
         let whole = axis.map { HostStorage.bit(of: Value.lanes + $0) } ?? ChannelLanes<Value>.mask(of: .destination)
         let fresh = lanes.destination == target ? whole : 0
         storage.lay(
@@ -97,7 +97,7 @@ extension Binding where Value: Walked {
     /// Stops the movement of `lanes` - of every number where none is named - where the host last showed them:
     /// the state takes that value first, as the program's, so one it refuses, or a derived state with no way
     /// back, throws and the movement goes on. Numbers at rest are left alone, and nothing is written for them.
-    /// Design: docs/design/core/journeys.md#stopping
+    /// Design: docs/design/core/channels.md#stopping
     func halt(_ lanes: [Int]? = nil) throws {
         // Reached once, as a movement's is.
         let storage = storage

@@ -134,7 +134,7 @@ extension Renderer {
         let laid = board.told(StateImage.bytes(of: .lanes(lanes)), mask: mask, to: storage, keepsUnread: true)
 
         // The channel's own word of this frame, whole - what a sample is, whatever this side wrote since.
-        // Design: docs/design/core/journeys.md#the-sample
+        // Design: docs/design/core/channels.md#the-sample
         board.frame(at: time)
         let said = HostSample(value: reported.value, destination: reported.destination, velocity: reported.velocity)
         let (before, echoes) = (storage.sample, origin != .user && !storage.writers.isEmpty)

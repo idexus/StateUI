@@ -650,10 +650,10 @@ that already has a number, which moves in the board's order where the priority
 changed, ties still by number. A different count is a different set of engines and starts over, as
 with watches. An engine that animates a state claims the state's seat as it is
 armed and lets it go as it is forgotten; one a state refuses stands inert
-([an engine that animates](journeys.md#an-engine-that-animates)). The
+([an engine that animates](channels.md#an-engine-that-animates)). The
 conversions whose results the element wears are worn in the conversions'
 graph, every conversion of each chain once, and let go as the element leaves
-([the graph of destinations](journeys.md#the-graph-of-destinations)). A board that has
+([the graph of destinations](channels.md#the-graph-of-destinations)). A board that has
 forgotten an element's engines, as after a session claimed afresh, gets them
 again under fresh numbers, which the element keeps from then on. A replaced
 element arms its engines only after the old one is let go, under fresh
@@ -675,7 +675,7 @@ of the view's values it is - the property's group, plus a color's.
 `.inherited` on a driven state is the application's motion: the differ leaves
 it on the state's storage, which applies it at every crossing. No element
 showing the state answers it - a channel is every receiver's
-([which motion](journeys.md#which-motion)). The journeys an element follows
+([which motion](channels.md#which-motion)). The journeys an element follows
 with no property - its engines', its readings' - are tied the same way and
 told to the host apart (`HostPatch.followed`).
 

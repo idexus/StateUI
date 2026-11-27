@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
+// Design: docs/design/core/channels.md#a-reading-of-what-a-view-shows
 extension VisualElement {
     /// Reads one property of this view as the host shows it - on the way there too - and hands each new value
     /// to `take`, once the frame showing it is shown.

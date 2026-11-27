@@ -4,7 +4,7 @@
 /// What views declare of how a state's destinations travel, by the binding each names: a law,
 /// `.motionLaw(_:for:)`, or the engine that animates the state, `engine(animating:)`. A declaration stands while its
 /// view does, opens no channel, and is weighed with the others once a render.
-/// Design: docs/design/core/journeys.md#a-law-for-a-binding
+/// Design: docs/design/core/channels.md#a-law-for-a-binding
 @MainActor
 final class MotionLaws {
     /// What a declaration is for: a state, or one part of it - what the binding lends.

@@ -3,7 +3,7 @@
 
 /// One end and who waits for it: said once, heard by every waiter, each under a number of its own so one whose
 /// task was cancelled leaves alone.
-/// Design: docs/design/core/journeys.md#a-movements-result
+/// Design: docs/design/core/channels.md#a-movements-result
 @MainActor
 final class Awaited<Value: Sendable> {
     /// The end, or nil while nobody said it.

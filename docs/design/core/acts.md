@@ -55,7 +55,7 @@ waiting saves as work.
 A continuation waiting for an act is registered under a negative id, counting
 down from -1. Element handler ids are positive, so the two kinds stay apart on
 a boundary that carries nothing but a number. The same counter serves an
-animation's waiter (journeys.md), so a completion the host answers can never be
+animation's waiter (channels.md), so a completion the host answers can never be
 read as anything else. Completions belong to no element: they are one-shot,
 outlive the render that created them, and are never swept when the tree is
 rebuilt.

@@ -3,7 +3,7 @@
 
 // The rate of a reading of what a view shows: taken on the display's frames, by the display's time, at most as
 // often as its author chose.
-// Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
+// Design: docs/design/core/channels.md#a-reading-of-what-a-view-shows
 
 /// The window of one reading - held by the reading, known weakly by the board while a reading is booked.
 @MainActor

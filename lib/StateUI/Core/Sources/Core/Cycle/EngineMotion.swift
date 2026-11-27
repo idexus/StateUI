@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // An engine that animates a state: the one `engine(animating:)` mounted for it, while it stands.
-// Design: docs/design/core/journeys.md#an-engine-that-animates
+// Design: docs/design/core/channels.md#an-engine-that-animates
 
 /// What an engine animating a state reads and writes on one of its frames -
 /// handed to the closure of `engine(animating:)`, and good for that call alone.
@@ -98,7 +98,7 @@ public struct EngineMotion<Value: Walked> {
 
 /// What a state keeps of the engine that animates it: which engine the declarations settled on, the call under way,
 /// and the movements handed to it that await their end.
-/// Design: docs/design/core/journeys.md#an-engine-that-animates
+/// Design: docs/design/core/channels.md#an-engine-that-animates
 @MainActor
 final class AnimatorSeat {
     /// The engine that animates the state, by the number it is armed under; nil while none does.
@@ -171,7 +171,7 @@ final class AnimatorSeat {
 
     /// Answers every movement handed to the engine `outcome`: once the host has shown the frame, or at once - and,
     /// superseded or detached, those waiting for a frame that never shows their value.
-    /// Design: docs/design/core/journeys.md#an-engine-that-animates
+    /// Design: docs/design/core/channels.md#an-engine-that-animates
     func end(_ outcome: HostMotionOutcome, afterPresentation: Bool) {
         let board = Renderer.shared.board
         presenting.removeAll { id in !board.finished.contains { $0.completion == id } }
@@ -194,7 +194,7 @@ final class AnimatorSeat {
 
 /// An engine declared a state's animator: what it is weighed by with the laws declared for the state, and its
 /// frame as the engine it is armed as.
-/// Design: docs/design/core/journeys.md#an-engine-that-animates
+/// Design: docs/design/core/channels.md#an-engine-that-animates
 @MainActor
 struct AnimatorDeclaration {
     /// The state it animates, as what views declare for it is keyed, and the state itself, known weakly.
@@ -222,7 +222,7 @@ extension State.Storage where Value: Walked {
     /// where the host shows the value, as fast as it goes there - its law crossing, the host ends what it walks of
     /// the state and leaves a number a hand holds to the hand; one gone leaves whoever still shows the state at
     /// its destination, and the next destination travels under the state's law.
-    /// Design: docs/design/core/journeys.md#an-engine-that-animates
+    /// Design: docs/design/core/channels.md#an-engine-that-animates
     func animatorChanged(to id: Int?) {
         guard imageIsWalked, var lanes = channelLanes else { return }
 

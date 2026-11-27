@@ -289,7 +289,7 @@ wake by the frame the pass asked for.
 
 A key of one number of a frame, `\.layoutFrame.width`, is the same read: the
 core delivers it as that number changes
-([a reading of what a view shows](../core/journeys.md#a-reading-of-what-a-view-shows)).
+([a reading of what a view shows](../core/channels.md#a-reading-of-what-a-view-shows)).
 
 ## One turn
 

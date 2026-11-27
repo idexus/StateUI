@@ -3,7 +3,7 @@
 
 /// How a value the host animates lies on the image - one state channel on the
 /// host however many controls wear it. Internal: an author reaches `Journey`.
-/// Design: docs/design/core/journeys.md#the-journey-lanes
+/// Design: docs/design/core/channels.md#the-channel-lanes
 struct ChannelLanes<Value: Walked>: StateValue {
     /// Where the value is; the host writes it every frame it moves.
     var value: Value
@@ -12,7 +12,7 @@ struct ChannelLanes<Value: Walked>: StateValue {
     var destination: Value
 
     /// How fast it is going: one signed number a lane, a second - the lanes as they lie, read through no value.
-    /// Design: docs/design/core/journeys.md#a-speed
+    /// Design: docs/design/core/channels.md#a-speed
     var velocity: [Double]
 
     /// The law an animation runs under (`StateLaw`).

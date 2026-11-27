@@ -3,7 +3,7 @@
 
 /// One number of a rectangle a property holds, read by a key of its own - `\.layoutFrame.width`: a reading of
 /// it is delivered as that number changes, and another number is another reading.
-/// Design: docs/design/core/journeys.md#a-reading-of-what-a-view-shows
+/// Design: docs/design/core/channels.md#a-reading-of-what-a-view-shows
 enum RectPart: Equatable {
     case x, y, width, height
 
