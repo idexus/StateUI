@@ -185,9 +185,21 @@ import StateUIFoundation
 
     // MARK: - The hold
 
-    /// The numbers of `element`'s program an input `moved` by answers for.
+    /// The numbers of `element`'s program an input `moved` by answers for: none of a state an engine of the
+    /// application's animates, which no hand moves - said once.
+    /// Design: docs/design/host/interaction.md#a-state-an-engine-animates
     private func axes(of element: MountedElement, where moved: (HostInteractionInput) -> Bool) -> [InteractionAxis] {
-        element.interactionProgram?.values.filter { moved($0.input) }.map(InteractionAxis.init) ?? []
+        guard let values = element.interactionProgram?.values else { return [] }
+
+        var axes: [InteractionAxis] = []
+        for value in values where moved(value.input) {
+            guard !channels.engineAnimates(value.state) else {
+                Complaints.say("A hand moves no number of a state an engine animates: its interaction is refused.")
+                continue
+            }
+            axes.append(InteractionAxis(value))
+        }
+        return axes
     }
 
     /// Whether a program's write took `axis`'s number from `element`'s gesture `stream`, still under way.

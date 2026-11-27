@@ -138,20 +138,18 @@
               let incoming = HostBoundary.journey(from: change.value)
         else { return }
 
-        // A program's write of a lane a hand holds takes it from the hand first, unless the hand waits for it;
-        // a value that is another model's now takes every lane, from a hand that waits too.
-        let taken = change.renewed ? channel.heldLanes : channel.interrupted(by: change.changed)
+        // A program's write of a lane a hand holds takes it from the hand first, unless the hand waits for it; a
+        // value that is another model's now, or an engine of the application's taking the state over as its law
+        // crosses, takes every lane, from a hand that waits too - and what the host walks of it ends where it stands.
+        // Design: docs/design/core/journeys.md#an-engine-that-animates
+        let engineTakes = channel.namesTheLaw(change.changed) && engineAnimates(change.state)
+        let taken = change.renewed || engineTakes ? channel.heldLanes : channel.interrupted(by: change.changed)
         if !taken.isEmpty {
             channel.sample(now: now, emit: emit)
             interrupts?(change.state, taken)
             channel.drop(taken)
         }
-        // Its law crossing as an engine of the application's took the state over: what the host walks of it ends
-        // where it stands, and a number a hand holds stays the hand's.
-        // Design: docs/design/core/journeys.md#an-engine-that-animates
-        if channel.namesTheLaw(change.changed), engineAnimates(change.state) {
-            channel.yieldToTheEngine(now: now, emit: emit)
-        }
+        if engineTakes { channel.yieldToTheEngine(now: now, emit: emit) }
 
         channel.receive(
             incoming,

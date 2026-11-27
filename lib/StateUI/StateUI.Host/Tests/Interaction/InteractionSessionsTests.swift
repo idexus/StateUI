@@ -293,9 +293,30 @@ final class InteractionSessionsTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 3, accuracy: 0.000_1, "where the program sent it last")
     }
 
-    /// AN ANIMATOR COMING WHILE THE HAND HOLDS A NUMBER STILL WRITES NOTHING OF IT: under either policy the hand
-    /// keeps the number, and let go it rests where the hand's release says.
-    func testAnAnimatorComingWhileTheHandHoldsStillLeavesTheHandItsNumber() throws {
+    /// A MOVEMENT UNDER NONE OF A NUMBER A HAND THAT WAITS HOLDS waits for the hand: it is answered as the hand lets
+    /// go and the number stands where it was sent, not while the host still shows the hand's.
+    func testAMovementUnderNoneOfANumberAWaitingHandHoldsIsAnsweredAsItIsLetGo() throws {
+        let orbit = State(wrappedValue: Orbit())
+        bench.laid { self.layout(orbit, tilts: false, policy: .deferLatest).node }
+        let runtime = try XCTUnwrap(bench.runtime)
+
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: 140, y: 0))
+        let run = try XCTUnwrap(orbit.projectedValue.turn.motionChannel).move(to: 3, .none)
+        bench.frames(4)
+        XCTAssertNil(run.outcome, "waiting for the hand")
+        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 1.4, accuracy: 0.000_1, "under the hand still")
+        XCTAssertFalse(runtime.stateChannels.isActive)
+
+        bench.hand(.ended)
+        bench.frames(4)
+        XCTAssertNotNil(run.outcome, "answered as it is let go")
+        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 3, accuracy: 0.000_1, "where it was sent")
+    }
+
+    /// AN ANIMATOR COMING TAKES THE NUMBER FROM THE HAND: under either policy the hand holds it no more, its moves
+    /// and its lift move nothing of it, and nothing the host walks is left - the engine's alone.
+    func testAnAnimatorComingTakesTheNumberFromTheHand() throws {
         for policy in [InteractionProgramWrites.interrupt, .deferLatest] {
             let orbit = State(wrappedValue: Orbit())
             let animated = Switched()
@@ -310,6 +331,7 @@ final class InteractionSessionsTests: XCTestCase {
                 return (animated.on ? layout.engine(animating: moved) { _, _ in .wait } : layout).node
             }
             let (layout, runtime) = (try XCTUnwrap(bench.layout), try XCTUnwrap(bench.runtime))
+            let state = try XCTUnwrap(layout.driven[.parameters]?.state)
 
             bench.hand(.began)
             bench.hand(.changed, moved: Point(x: 140, y: 0))
@@ -317,17 +339,55 @@ final class InteractionSessionsTests: XCTestCase {
             animated.on = true
             bench.render()
             bench.cycle()
-            XCTAssertTrue(runtime.interactions.holds(layout), "the hand keeps its number (\(policy))")
+            XCTAssertFalse(runtime.interactions.holds(layout), "the engine's now (\(policy))")
+            XCTAssertEqual(runtime.stateChannels.held(state), [], "no lane held (\(policy))")
+            let shown = try XCTUnwrap(bench.journey).value[0]
 
+            bench.hand(.changed, moved: Point(x: 100, y: 0))
             bench.hand(.ended)
             bench.cycle()
-            XCTAssertEqual(try XCTUnwrap(bench.journey).destination[0], 1, "the channel goes where the release says (\(policy))")
+            XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], shown, "the hand moves it no more (\(policy))")
+            XCTAssertFalse(runtime.stateChannels.isActive, "nothing walked by the host (\(policy))")
         }
     }
 
-    /// AN ANIMATOR COMING ENDS WHAT THE HOST WALKS AND LEAVES THE HAND WHAT IT HOLDS: the tilt's run is superseded,
-    /// the turn under the hand stays the hand's.
-    func testAnAnimatorComingEndsTheRunAndLeavesTheHandItsNumber() throws {
+    /// NO HAND MOVES A NUMBER OF A STATE AN ENGINE ANIMATES: the hand takes the program's other states, and it is
+    /// said.
+    func testNoHandMovesANumberOfAStateAnEngineAnimates() throws {
+        let orbit = State(wrappedValue: Orbit())
+        let lift = State(wrappedValue: 0.0)
+        bench.laid {
+            let moved = orbit.projectedValue
+            return MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+                [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+            }
+            .translationY(lift.projectedValue)
+            .interaction(.simultaneous([
+                .value(moved.turn, input: .translation(.horizontal, unit: .points(100))),
+                .value(lift.projectedValue, input: .translation(.vertical, unit: .points(1))),
+            ]))
+            .engine(animating: moved) { _, _ in .wait }
+            .node
+        }
+        let (layout, runtime) = (try XCTUnwrap(bench.layout), try XCTUnwrap(bench.runtime))
+        let state = try XCTUnwrap(layout.driven[.parameters]?.state)
+        let lifted = try XCTUnwrap(layout.driven[.translationY]?.state)
+
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: 140, y: 60))
+        XCTAssertEqual(runtime.stateChannels.held(state), [], "the engine's state no hand takes")
+        XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 0, "the turn stays")
+        XCTAssertEqual(runtime.stateChannels.held(lifted), [0], "the program's other state under the hand")
+        XCTAssertTrue(hasComplained("animates"), "said")
+
+        bench.hand(.ended)
+        bench.cycle()
+        XCTAssertEqual(lift.wrappedValue, 60, accuracy: 0.000_1)
+    }
+
+    /// AN ANIMATOR COMING ENDS WHAT THE HOST WALKS AND TAKES WHAT THE HAND HOLDS: the tilt's run is superseded, and
+    /// the turn under the hand is the engine's.
+    func testAnAnimatorComingEndsTheRunAndTakesWhatTheHandHolds() throws {
         let orbit = State(wrappedValue: Orbit())
         let animated = Switched()
         bench.laid {
@@ -351,10 +411,9 @@ final class InteractionSessionsTests: XCTestCase {
         bench.cycle()
 
         XCTAssertEqual(run.outcome, .superseded, "the tilt's run the engine's now")
-        XCTAssertTrue(runtime.interactions.holds(layout), "the turn the hand's still")
+        XCTAssertFalse(runtime.interactions.holds(layout), "and the turn")
     }
 
-    /// A PROGRAM DESCRIBED AGAIN LEAVES WHAT IT STILL MOVES UNDER THE HAND: the number it moves no longer goes onto
     /// A PROGRAM DESCRIBED AGAIN LEAVES WHAT IT STILL MOVES UNDER THE HAND: the number it moves no longer goes onto
     /// where it was bound, once - the other stays held.
     func testAProgramDescribedAgainLeavesWhatItStillMovesUnderTheHand() throws {

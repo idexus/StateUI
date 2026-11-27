@@ -549,8 +549,10 @@ way, and the movements handed to it.
                        value, as fast as it goes there; its law crossing, the
                        host asks the core (`HostBoundary.engineAnimates`) and
                        ends `.superseded` what it walked, even while the
-                       animator only waits - a number a hand holds stays the
-                       hand's: the arrival writes nothing
+                       animator only waits, and takes every number a hand
+                       holds: no hand moves a state an engine animates
+                       ([host/interaction.md](../host/interaction.md#a-state-an-engine-animates));
+                       the arrival writes nothing
   leaving              its movements end `.detached`; whoever still shows the
                        state stands at its destination, and the next one
                        travels under the state's law
@@ -583,7 +585,7 @@ the same way, so a newer destination before that frame - a second put in the
 turn - takes it back from the list and ends it `.superseded`, and the last
 receiver leaving ends it `.detached`, while the answer still waits on the
 board. Once the cycle has handed it to the host, a render before the frame is
-shown, or a hand holding the lane, no longer takes it back.
+shown no longer takes it back.
 
 Animators run before every other engine of a cycle, each on what the frame
 before left, and the samples they offer are published together once they have

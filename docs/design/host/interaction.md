@@ -230,6 +230,19 @@ either policy - the gesture began on a model the state no longer holds, and
 what it says until it ends moves nothing of the new one
 (core/state.md#an-observable-model).
 
+## A state an engine animates
+
+A state an engine of the application animates is one movement, the
+engine's ([an engine that animates](../core/journeys.md#an-engine-that-animates)),
+and the core takes no report of the user's for it - so no hand moves it. A
+view's program naming one of its numbers is refused for that number, and
+said once (`InteractionSessions.axes`): the hand, the wheel and two fingers
+take the program's other states as ever. An engine taking a state over as
+its law crosses takes every lane a hand holds of it, under either policy, as
+a renewed value does (`StateChannels.receive`), and ends what the host
+walked of it where it stands; what the gesture says until it ends moves
+nothing of it.
+
 ## A hand taken away
 
 A gesture ends two ways: the hand lets go, or it is taken away - and a
@@ -241,14 +254,18 @@ taking is no letting go. Who takes it decides how a number it held goes on:
   capture lost, its window gone        it was bound for, by its release's approach
   a write of the program               the numbers written are the program's; the hand
                                        holds its others on
+  an engine taking its state over      every number of that state is the engine's; the
+                                       hand holds its others on
   its program described again          a number it moves no longer goes where it was bound
   its element leaving the tree         what its hand held goes where it was bound
 ```
 
 The platform's taking still has the view's program to resolve a rest by
-(`InteractionSessions.letGo`, the speed nought whatever the hand had). The
-other three have none any more, so the number goes where its channel says
-it was bound, under its state's own motion (`cancel`). A hand that waits
+(`InteractionSessions.letGo`, the speed nought whatever the hand had). A
+write of the program and an engine send on the numbers they take
+themselves. A program described again and an element leaving have no
+program to resolve a rest by any more, so the number goes where its channel
+says it was bound, under its state's own motion (`cancel`). A hand that waits
 for the program (`.deferLatest`) goes where the program sent the number,
 taken away as let go.
 
