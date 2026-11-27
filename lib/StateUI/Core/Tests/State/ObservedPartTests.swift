@@ -183,7 +183,7 @@ final class ObservedPartTests: XCTestCase {
     }
 
     /// What the state carried under `number` holds, as this side last wrote it or the host last reported it.
-    private func held<Value: StateValue>(_ number: Int32, as _: Value.Type) -> Value? {
+    private func held<Value: CarriedValue>(_ number: Int32, as _: Value.Type) -> Value? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
         return Value(carried: Renderer.shared.board.read(image, lanes: Value.lanes))
@@ -372,8 +372,8 @@ final class ObservedPartTests: XCTestCase {
 
         let run = try XCTUnwrap(player.projectedValue.progress.motionChannel).move(to: 0.6, sent)
 
-        XCTAssertNil(run.outcome)
-        XCTAssertEqual(standing(ties.slider)?.motion, sent, "the movement's own motion was laid over")
+        XCTAssertNil(run.resultSoFar)
+        XCTAssertEqual(standing(ties.slider)?.law, sent, "the movement's own motion was laid over")
         XCTAssertEqual(standing(ties.slider)?.destination, 0.6)
         XCTAssertEqual(player.wrappedValue.writes.progress, 1)
     }
@@ -385,11 +385,11 @@ final class ObservedPartTests: XCTestCase {
         let ties = try form(over: player, Counts(), renders)
 
         let run = try XCTUnwrap(player.projectedValue.progress.motionChannel).move(to: 0.6, .eased(.milliseconds(300)))
-        XCTAssertNil(run.outcome, "the old model's progress travels")
+        XCTAssertNil(run.resultSoFar, "the old model's progress travels")
         XCTAssertEqual(standing(ties.slider)?.value, 0.2)
 
         player.wrappedValue = Player(progress: 0.6)
-        XCTAssertEqual(run.outcome, .detached, "the movement was the old model's")
+        XCTAssertEqual(run.resultSoFar, .detached, "the movement was the old model's")
         XCTAssertEqual(standing(ties.slider)?.value, 0.6, "the new model's progress, at once")
         XCTAssertEqual(standing(ties.slider)?.velocity, [0])
     }
@@ -404,7 +404,7 @@ final class ObservedPartTests: XCTestCase {
         second.afterProgress = { player.wrappedValue = third }
 
         let run = try XCTUnwrap(player.projectedValue.progress.motionChannel).move(to: 0.6, .eased(.milliseconds(300)))
-        XCTAssertEqual(run.outcome, .detached, "taken for the first model, which is gone")
+        XCTAssertEqual(run.resultSoFar, .detached, "taken for the first model, which is gone")
         XCTAssertEqual(first.progress, 0.6, "the first model took its write")
         XCTAssertEqual([second.progress, Double(second.writes.progress)], [0.9, 0], "the second kept its own")
         XCTAssertEqual(standing(ties.slider)?.value, 0.9, "and the slider stands where the second does")
@@ -453,7 +453,7 @@ final class ObservedPartTests: XCTestCase {
         let (player, renders) = (State(Player(title: "same")), Renders())
         let ties = try form(over: player, Counts(), renders)
         let image = try XCTUnwrap(Renderer.shared.storage(of: ties.field))
-        let field = HostStateBinding(
+        let field = HostStateAttachment(
             state: ties.field, mode: .inOut, kind: try XCTUnwrap(image.door), laneKind: image.laneKind)
         let new = Player(title: "same")
 

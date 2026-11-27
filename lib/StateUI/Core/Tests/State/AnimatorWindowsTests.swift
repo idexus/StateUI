@@ -83,15 +83,15 @@ final class AnimatorWindowsTests: XCTestCase {
         let offset = try XCTUnwrap(borrowed)
         _ = HostBoundary.cycle(now: 0, reducesMotion: false)
         let first = try XCTUnwrap(offset.motionChannel).move(to: 30)
-        HostBoundary.cycle(now: 16, reducesMotion: false).finished.forEach { HostBoundary.complete($0.completion, as: $0.outcome) }
-        XCTAssertEqual(first.outcome, .reached(.animated), "one window's animator animates")
+        HostBoundary.cycle(now: 16, reducesMotion: false).finished.forEach { HostBoundary.complete($0.completion, as: $0.result) }
+        XCTAssertEqual(first.resultSoFar, .reached(.animated), "one window's animator animates")
 
         try await application.openWindow(.secondDot)
         renderChanges()
         XCTAssertEqual(OpenScenes.shared.list.first?.windows.count, 2)
         XCTAssertGreaterThanOrEqual(built, 2, "the second window's page was built")
         let ranBefore = ran
-        XCTAssertEqual(try XCTUnwrap(offset.motionChannel).move(to: 50).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(offset.motionChannel).move(to: 50).resultSoFar, .notStarted(.conflictingMotion))
         _ = HostBoundary.cycle(now: 32, reducesMotion: false)
         XCTAssertEqual(ran, ranBefore, "an animator ran while two windows mounted one")
 
@@ -99,8 +99,8 @@ final class AnimatorWindowsTests: XCTestCase {
         renderChanges()
         XCTAssertEqual(OpenScenes.shared.list.first?.windows.count, 1)
         let again = try XCTUnwrap(offset.motionChannel).move(to: 70)
-        HostBoundary.cycle(now: 48, reducesMotion: false).finished.forEach { HostBoundary.complete($0.completion, as: $0.outcome) }
+        HostBoundary.cycle(now: 48, reducesMotion: false).finished.forEach { HostBoundary.complete($0.completion, as: $0.result) }
         XCTAssertGreaterThan(ran, ranBefore, "the window left alone animates again")
-        XCTAssertEqual(again.outcome, .reached(.animated))
+        XCTAssertEqual(again.resultSoFar, .reached(.animated))
     }
 }

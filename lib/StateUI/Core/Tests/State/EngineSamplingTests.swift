@@ -19,7 +19,7 @@ final class EngineSamplingTests: XCTestCase {
     }
 
     /// Reports where the host's channel of `state` stands on the frame at `time`.
-    private func report<Value: Walked>(
+    private func report<Value: ChannelValue>(
         _ state: State<Value>, value: [Double], destination: [Double], velocity: [Double], at time: Double,
         file: StaticString = #filePath, line: UInt = #line
     ) {
@@ -28,7 +28,7 @@ final class EngineSamplingTests: XCTestCase {
         }
 
         let lanes = HostChannelLanes(
-            value: value, destination: destination, velocity: velocity, motion: standing.motion,
+            value: value, destination: destination, velocity: velocity, law: standing.law,
             completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(
             HostBoundary.report(lanes, updating: .position, through: binding, at: time), "the report was refused",
@@ -84,7 +84,7 @@ final class EngineSamplingTests: XCTestCase {
             return .wait
         }.node)
         cycle(at: 0)
-        XCTAssertEqual(orbit.projectedValue.storage.carryWalked()?.consumers, 1, "a consumer of its state's channel")
+        XCTAssertEqual(orbit.projectedValue.storage.channelImage()?.consumers, 1, "a consumer of its state's channel")
 
         report(orbit, value: [0, 1], destination: [0, 2], velocity: [0, 4], at: 16)
         cycle(at: 16)
@@ -162,7 +162,7 @@ final class EngineSamplingTests: XCTestCase {
         }.node)
         cycle(at: 0)
 
-        let image = try XCTUnwrap(doubled.storage.carryWalked())
+        let image = try XCTUnwrap(doubled.storage.channelImage())
         XCTAssertEqual(image.consumers, 1)
         let number = try XCTUnwrap(image.number)
         let (binding, standing) = try XCTUnwrap(HostAnimatorReport.standing(number))
@@ -205,7 +205,7 @@ final class EngineSamplingTests: XCTestCase {
         let renders = Renders()
         renders.render(Text("at").engine(sampling: doubled) { _, _ in .wait }.node)
         cycle(at: 0)
-        let number = try XCTUnwrap(doubled.storage.carryWalked()?.number)
+        let number = try XCTUnwrap(doubled.storage.channelImage()?.number)
         XCTAssertEqual(try XCTUnwrap(HostAnimatorReport.standing(number)).lanes.destination, [4])
 
         source.wrappedValue = 3
@@ -238,7 +238,7 @@ final class EngineSamplingTests: XCTestCase {
             renders.render(stack(engineFirst ? [engine(), slider()] : [slider(), engine()], id: "root"))
             cycle(at: 16)
 
-            let image = try XCTUnwrap(binding.storage.carryWalked(), "the engine's channel, engine first: \(engineFirst)")
+            let image = try XCTUnwrap(binding.storage.channelImage(), "the engine's channel, engine first: \(engineFirst)")
             XCTAssertEqual(image.consumers, 1, "the engine alone consumes the channel")
             report(limit, value: [0.2], destination: [0.2], velocity: [0], at: 32)
             cycle(at: 32)
@@ -247,7 +247,7 @@ final class EngineSamplingTests: XCTestCase {
             limit.wrappedValue = 0.9
             cycle(at: 48)
             let plain = try XCTUnwrap(binding.image?.number.flatMap(Renderer.shared.board.whole))
-            XCTAssertEqual(StateImage.lane(0, of: plain), 0.9, "the control is handed where the state is going")
+            XCTAssertEqual(ImageBytes.lane(0, of: plain), 0.9, "the control is handed where the state is going")
             XCTAssertEqual(read.last?.value, 0.2, "the engine where the channel stands, engine first: \(engineFirst)")
             _ = renders
         }
@@ -272,8 +272,8 @@ final class EngineSamplingTests: XCTestCase {
         XCTAssertEqual(sample.velocity, [-2, 0.5, 0, 0], "four signed numbers, as the host said them")
         let law = MotionLaw.eased(.milliseconds(300), curve: .linear)
         guard case .lanes(let reached)? = sample.reach(law)?.carried else { return XCTFail("a color lies as lanes") }
-        XCTAssertEqual(reached[0], 0.8 + HostMotionLaw.carried(-2, under: law), accuracy: 0.003, "the red fell on")
-        XCTAssertEqual(reached[1], 0.5 + HostMotionLaw.carried(0.5, under: law), accuracy: 0.003, "the green rose")
+        XCTAssertEqual(reached[0], 0.8 + MotionLawArithmetic.carried(-2, under: law), accuracy: 0.003, "the red fell on")
+        XCTAssertEqual(reached[1], 0.5 + MotionLawArithmetic.carried(0.5, under: law), accuracy: 0.003, "the green rose")
         XCTAssertEqual(sample.reach(.none), sample.value, "no law carries it on")
         XCTAssertNil(sample.reach(.inherited), "a sample knows no law of its state's")
     }

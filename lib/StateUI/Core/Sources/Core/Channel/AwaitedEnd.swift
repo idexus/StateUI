@@ -5,9 +5,9 @@
 /// task was cancelled leaves alone.
 /// Design: docs/design/core/channels.md#a-movements-result
 @MainActor
-final class Awaited<Value: Sendable> {
+final class AwaitedEnd<Value: Sendable> {
     /// The end, or nil while nobody said it.
-    private(set) var outcome: Value?
+    private(set) var ended: Value?
 
     private var waiting: [(number: Int, continuation: CheckedContinuation<Value?, Never>)] = []
     private var nextWaiter = 0
@@ -17,13 +17,13 @@ final class Awaited<Value: Sendable> {
 
     /// An end said already.
     init(ended value: Value) {
-        outcome = value
+        ended = value
     }
 
     /// Waits for the end and answers it; said already, it answers at once, as often as asked.
     /// - Throws: `CancellationError` where the waiting task is cancelled.
     func value() async throws -> Value {
-        if let outcome { return outcome }
+        if let ended { return ended }
 
         let number = nextWaiter
         nextWaiter += 1
@@ -57,9 +57,9 @@ final class Awaited<Value: Sendable> {
     /// Says the end; a second word is no word. Whether this was the first.
     @discardableResult
     func end(_ value: Value) -> Bool {
-        guard outcome == nil else { return false }
+        guard ended == nil else { return false }
 
-        outcome = value
+        ended = value
         let resumed = waiting
         waiting.removeAll()
         Renderer.shared.resumesPending += resumed.count

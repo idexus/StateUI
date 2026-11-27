@@ -5,7 +5,7 @@
 /// reached through another object, from the part as it stood.
 /// Design: docs/design/core/state.md#an-observable-model
 @MainActor
-struct Passage {
+struct PassedObjects {
     private let objects: [Passed]
 
     init(_ objects: [AnyObject] = []) {

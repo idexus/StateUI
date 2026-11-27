@@ -74,7 +74,7 @@ extension AppKitRenderer {
 
     var animatingForTesting: Bool { runtime.animator.isMoving }
 
-    func applyStateForTesting(_ state: Int32, value: HostStateValue) {
+    func applyStateForTesting(_ state: Int32, value: CarriedForm) {
         applyStatesForTesting([state: value])
     }
 
@@ -94,7 +94,7 @@ extension AppKitRenderer {
     }
 
     /// Presents the values as a frame's walk does: in the tree, then the chrome where it moved.
-    func applyStatesForTesting(_ valuesByState: [Int32: HostStateValue]) {
+    func applyStatesForTesting(_ valuesByState: [Int32: CarriedForm]) {
         guard !valuesByState.isEmpty else { return }
         presentFrame(movedChrome: runtime.tree.present(states: valuesByState, properties: [:]).windowChrome)
     }

@@ -272,7 +272,7 @@ private struct Borrowing: View {
 }
 
 /// A followed state with nothing behind it but its count, written by the test.
-private final class Stamped: FollowedState {
+private final class Stamped: EngineWatch {
     private let written = Atomic(0)
 
     var stamp: Int { written.load(ordering: .relaxed) }
@@ -300,11 +300,11 @@ final class CycleTests: XCTestCase {
     // MARK: - The image
 
     /// Every value that can ride a number goes onto the image and comes back the
-    /// same - which is the whole of what a `StateValue` promises.
+    /// same - which is the whole of what a `CarriedValue` promises.
     func testEveryStateValueRoundTrips() {
-        func trip<Value: StateValue>(_ value: Value, _ file: StaticString = #filePath, _ line: UInt = #line) {
-            let bytes = StateImage.bytes(of: value.carried)
-            let back = Value(carried: StateImage.carried(of: bytes, lanes: Value.lanes))
+        func trip<Value: CarriedValue>(_ value: Value, _ file: StaticString = #filePath, _ line: UInt = #line) {
+            let bytes = ImageBytes.bytes(of: value.carried)
+            let back = Value(carried: ImageBytes.carried(of: bytes, lanes: Value.lanes))
 
             XCTAssertEqual(back, value, "\(Value.self)", file: file, line: line)
         }
@@ -372,34 +372,34 @@ final class CycleTests: XCTestCase {
     /// value gets wrong are answered right: minus nought is not nought, and a
     /// NaN is itself.
     func testAWriteIsComparedBitForBit() {
-        var slot = StateImage.bytes(of: StateCarried.lanes([0]))
+        var slot = ImageBytes.bytes(of: CarriedForm.lanes([0]))
 
         XCTAssertEqual(
-            HostStorage.lay(StateImage.bytes(of: .lanes([-0.0])), into: &slot), 1,
+            CarriedImage.lay(ImageBytes.bytes(of: .lanes([-0.0])), into: &slot), 1,
             "minus nought is a different number to write")
 
         XCTAssertEqual(
-            HostStorage.lay(StateImage.bytes(of: .lanes([-0.0])), into: &slot), 0,
+            CarriedImage.lay(ImageBytes.bytes(of: .lanes([-0.0])), into: &slot), 0,
             "and writing it again is no write at all")
 
-        slot = StateImage.bytes(of: .lanes([Double.nan]))
+        slot = ImageBytes.bytes(of: .lanes([Double.nan]))
 
         XCTAssertEqual(
-            HostStorage.lay(StateImage.bytes(of: .lanes([Double.nan])), into: &slot), 0,
+            CarriedImage.lay(ImageBytes.bytes(of: .lanes([Double.nan])), into: &slot), 0,
             "a NaN is the same bits as itself, whatever == says about it")
     }
 
     /// Dirt is per LANE: a rectangle whose width moved says so about the width
     /// and about nothing else.
     func testDirtIsPerLane() {
-        var slot = StateImage.bytes(of: Rect(x: 0, y: 0, width: 10, height: 10).carried)
+        var slot = ImageBytes.bytes(of: Rect(x: 0, y: 0, width: 10, height: 10).carried)
 
         XCTAssertEqual(
-            HostStorage.lay(StateImage.bytes(of: Rect(x: 0, y: 0, width: 20, height: 10).carried), into: &slot),
+            CarriedImage.lay(ImageBytes.bytes(of: Rect(x: 0, y: 0, width: 20, height: 10).carried), into: &slot),
             1 << 2)
 
         XCTAssertEqual(
-            HostStorage.lay(StateImage.bytes(of: Rect(x: 5, y: 0, width: 20, height: 10).carried), into: &slot),
+            CarriedImage.lay(ImageBytes.bytes(of: Rect(x: 5, y: 0, width: 20, height: 10).carried), into: &slot),
             1 << 0)
     }
 
@@ -414,23 +414,23 @@ final class CycleTests: XCTestCase {
     /// which the host reads as a snap, so a slider that had been touched once
     /// jumped to every value it was sent for the rest of the session.
     func testAShortReportLaysItsLanesAndLeavesTheRestStanding() {
-        let standing = ChannelLanes(0.25, motion: .eased(.milliseconds(400), curve: .cubicIn))
-        var slot = StateImage.bytes(of: standing.carried)
+        let standing = ChannelLanes(0.25, law: .eased(.milliseconds(400), curve: .cubicIn))
+        var slot = ImageBytes.bytes(of: standing.carried)
         let whole = slot.count
 
         // Three lanes of a reading, laid into an image of eight.
-        let reading = StateImage.bytes(of: StateCarried.lanes([0.75, 0.75, 0]))
+        let reading = ImageBytes.bytes(of: CarriedForm.lanes([0.75, 0.75, 0]))
 
-        _ = HostStorage.lay(reading, into: &slot, only: 0b111)
+        _ = CarriedImage.lay(reading, into: &slot, only: 0b111)
 
         XCTAssertEqual(slot.count, whole, "the shape is the declaration's")
 
-        let read = ChannelLanes<Double>(carried: StateImage.carried(of: slot, lanes: ChannelLanes<Double>.lanes))
+        let read = ChannelLanes<Double>(carried: ImageBytes.carried(of: slot, lanes: ChannelLanes<Double>.lanes))
 
         XCTAssertEqual(read?.value, 0.75, "the lanes it named are laid")
         XCTAssertEqual(read?.destination, 0.75)
         XCTAssertEqual(
-            read?.motion, MotionLaw.eased(.milliseconds(400), curve: .cubicIn),
+            read?.law, MotionLaw.eased(.milliseconds(400), curve: .cubicIn),
             "and the law it says nothing about stands")
     }
 
@@ -474,7 +474,7 @@ final class CycleTests: XCTestCase {
     func testAStateThatGoesLeavesNoNumberBehind() {
         var number: Int32 = 0
 
-        weak var image: HostStorage?
+        weak var image: CarriedImage?
         do {
             let value = State(wrappedValue: 0.0)
             number = value.number

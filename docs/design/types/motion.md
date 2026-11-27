@@ -57,8 +57,8 @@ setting out flat - every `In` and `InOut` - cannot give.
 ## Where a throw reaches
 
 How far a value going at a speed carries on under a law alone
-(`HostMotionLaw.carried`) is its speed for the law's length over how steeply
-the law sets out (`HostMotionLaw.setsOut`): an eased law on its curve's first
+(`MotionLawArithmetic.carried`) is its speed for the law's length over how steeply
+the law sets out (`MotionLawArithmetic.setsOut`): an eased law on its curve's first
 slope, never under a tenth; a glide and a spring as `cubicOut` does - a
 spring's length its response. A law that does not animate carries it
 nowhere. `MotionSample.reach(_:)` is that, lane by lane, from where the sample

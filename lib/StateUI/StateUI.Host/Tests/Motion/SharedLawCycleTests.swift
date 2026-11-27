@@ -72,7 +72,7 @@ final class SharedLawCycleTests: XCTestCase {
         let run = try XCTUnwrap(model.$width.motionChannel).move(to: 260)
         runtime.pump.turn()
         for _ in 0..<6 { frame(runtime) }
-        XCTAssertNil(run.outcome)
+        XCTAssertNil(run.resultSoFar)
         XCTAssertTrue((slider.number(.value) ?? 0) < 260)
 
         model.differs = true
@@ -80,8 +80,8 @@ final class SharedLawCycleTests: XCTestCase {
         frame(runtime)
 
         XCTAssertEqual(slider.number(.value), 260, "put where it was bound")
-        XCTAssertEqual(run.outcome, .superseded)
-        XCTAssertEqual(try XCTUnwrap(model.$width.motionChannel).move(to: 140).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(run.resultSoFar, .superseded)
+        XCTAssertEqual(try XCTUnwrap(model.$width.motionChannel).move(to: 140).resultSoFar, .notStarted(.conflictingMotion))
     }
 }
 

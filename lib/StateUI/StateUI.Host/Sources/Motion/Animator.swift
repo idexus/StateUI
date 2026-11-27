@@ -51,31 +51,31 @@
     public let velocity: [Double]
 
     /// The timing it runs under.
-    public let motion: MotionLaw
+    public let law: MotionLaw
 
     /// When it began, in the frame clock's milliseconds.
     public let began: Double
 
     /// A animation from `from` to `destination`, begun at `began`.
-    public init(from: [Double], destination: [Double], velocity: [Double], motion: MotionLaw, began: Double) {
+    public init(from: [Double], destination: [Double], velocity: [Double], law: MotionLaw, began: Double) {
         self.from = from
         self.destination = destination
         self.velocity = velocity
-        self.motion = motion
+        self.law = law
         self.began = began
     }
 
     /// Each lane's value and speed at `now`, and whether it has arrived.
     public func position(at now: Double) -> (value: [Double], velocity: [Double], rested: Bool) {
-        let sample = HostMotionLaw.sample(
-            motion, elapsed: max(0, now - began), from: from, destination: destination, velocity: velocity)
+        let sample = MotionLawArithmetic.sample(
+            law, elapsed: max(0, now - began), from: from, destination: destination, velocity: velocity)
         return (sample.value, sample.velocity, sample.rested)
     }
 
     /// Whether it starts where it ends, standing still: nothing to animate.
     public var arrives: Bool {
-        zip(from, destination).allSatisfy { abs($0 - $1) < HostMotionLaw.still }
-            && velocity.allSatisfy { abs($0) < HostMotionLaw.stillSpeed }
+        zip(from, destination).allSatisfy { abs($0 - $1) < MotionLawArithmetic.still }
+            && velocity.allSatisfy { abs($0) < MotionLawArithmetic.stillSpeed }
     }
 }
 

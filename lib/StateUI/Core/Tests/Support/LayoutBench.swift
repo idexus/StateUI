@@ -92,7 +92,7 @@ final class LayoutBench {
         // What the board wrote since, read as a host reads it: a report speaks of the lanes it last read.
         guard let (binding, standing) = HostAnimatorReport.standing(worn) else { return }
 
-        let anew = walk.map { $0.from.destination != standing.destination || $0.from.motion != standing.motion } ?? true
+        let anew = walk.map { $0.from.destination != standing.destination || $0.from.law != standing.law } ?? true
         let written = reported.map { $0.value != standing.value || $0.velocity != standing.velocity } ?? true
         if anew || written {
             let still = standing.value == standing.destination && standing.velocity.allSatisfy { $0 == 0 }
@@ -106,11 +106,11 @@ final class LayoutBench {
             return reported = (standing.value, standing.velocity)
         }
 
-        let law = from.motion.resolved(against: StandardEnvironment.application.motionLaw)
-        let sample = HostMotionLaw.sample(
+        let law = from.law.resolved(against: StandardEnvironment.application.motionLaw)
+        let sample = MotionLawArithmetic.sample(
             law, elapsed: turned - began, from: from.value, destination: from.destination, velocity: from.velocity)
         let lanes = HostChannelLanes(
-            value: sample.value, destination: from.destination, velocity: sample.velocity, motion: from.motion,
+            value: sample.value, destination: from.destination, velocity: sample.velocity, law: from.law,
             completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(
             HostBoundary.report(lanes, updating: [.value, .velocity], through: binding, at: turned), "the walk refused")

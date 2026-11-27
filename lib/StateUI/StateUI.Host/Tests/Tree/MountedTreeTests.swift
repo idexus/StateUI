@@ -82,9 +82,9 @@ final class MountedTreeTests: XCTestCase {
         var label = HostPatch(id: .manual("label"), type: .text)
         label.properties = [.zIndex: .number(1), .background: .string("left over")]
         label.events = .replace([.clicked: 5])
-        label.driven = .replace([.value: HostStateBinding(state: 700, mode: .inOut, kind: .property, laneKind: .number)])
+        label.driven = .replace([.value: HostStateAttachment(state: 700, mode: .inOut, kind: .animated, laneKind: .number)])
         var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        stack.motion = HostLayoutMotion(motion: .none, lanes: .all)
+        stack.motion = HostLayoutMotion(law: .none, lanes: .all)
         stack.children = .arranged([label])
         tree.apply(stack, complete: true)
         let kept = tree.root?.children.first
@@ -110,7 +110,7 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testACompleteMessageChangesNothingItNamesAsItStands() {
         let (tree, log) = Self.tree()
-        let binding = HostStateBinding(state: 700, mode: .inOut, kind: .property, laneKind: .number)
+        let binding = HostStateAttachment(state: 700, mode: .inOut, kind: .animated, laneKind: .number)
         func stack(_ text: String) -> HostPatch {
             var label = HostPatch(id: .manual("label"), type: .text)
             label.properties = [.zIndex: .number(1), .text: .string(text)]
@@ -153,14 +153,14 @@ final class MountedTreeTests: XCTestCase {
         let (tree, log) = Self.tree()
         var row = HostPatch(id: .manual("row"), type: .hStack)
         var bound = HostPatch(id: .manual("bound"), type: .slider)
-        bound.driven = .replace([.value: HostStateBinding(state: 700, mode: .inOut, kind: .property, laneKind: .number)])
+        bound.driven = .replace([.value: HostStateAttachment(state: 700, mode: .inOut, kind: .animated, laneKind: .number)])
         row.children = .arranged([bound])
         var stack = HostPatch(id: .manual("stack"), type: .vStack)
         stack.children = .arranged([row])
         tree.apply(stack, complete: true)
-        let standing = HostChannelLanes(value: [0], destination: [0], velocity: [0], motion: .none, completion: nil, stopped: 0)
+        let standing = HostChannelLanes(value: [0], destination: [0], velocity: [0], law: .none, completion: nil, stopped: 0)
         _ = tree.stateChannels.presentedValue(
-            for: HostStateBinding(state: 700, mode: .inOut, kind: .property, laneKind: .number),
+            for: HostStateAttachment(state: 700, mode: .inOut, kind: .animated, laneKind: .number),
             from: HostBoundary.value(of: standing),
             now: 0,
             reducesMotion: false)
@@ -769,7 +769,7 @@ final class MountedTreeTests: XCTestCase {
     func testAFrameVisitsOnlyWhatItTouches() {
         let (tree, log) = Self.tree()
         var card = HostPatch(id: .manual("card"), type: .text)
-        card.driven = .replace([.opacity: HostStateBinding(state: 800, mode: .out, kind: .plain, laneKind: .number)])
+        card.driven = .replace([.opacity: HostStateAttachment(state: 800, mode: .out, kind: .plain, laneKind: .number)])
         var others = HostPatch(id: .manual("others"), type: .vStack)
         others.children = .arranged((0..<100).map { HostPatch(id: .manual("other \($0)"), type: .text) })
         var page = HostPatch(id: .manual("page"), type: .vStack)
@@ -790,7 +790,7 @@ final class MountedTreeTests: XCTestCase {
     func testABoundZIndexRestacksItsLayoutInAFrame() {
         let (tree, log) = Self.tree()
         var raised = HostPatch(id: .manual("raised"), type: .text)
-        raised.driven = .replace([.zIndex: HostStateBinding(state: 700, mode: .out, kind: .plain, laneKind: .number)])
+        raised.driven = .replace([.zIndex: HostStateAttachment(state: 700, mode: .out, kind: .plain, laneKind: .number)])
         var grid = HostPatch(id: .manual("grid"), type: .grid)
         grid.children = .arranged([raised, Self.layer("still", 1)])
         tree.apply(grid, complete: true)
@@ -1101,18 +1101,18 @@ final class MountedTreeTests: XCTestCase {
         Renderer.shared.motionLaws.declare(
             states.map { $0.projectedValue.law(law) }, by: ObjectIdentifier(self), at: "a test")
         Renderer.shared.motionLaws.settle()
-        let images = try states.map { try XCTUnwrap($0.projectedValue.storage.carryWalked()) }
+        let images = try states.map { try XCTUnwrap($0.projectedValue.storage.channelImage()) }
         for image in images {
             // What the differ sets as an element registers the state.
             image.consumers = 1
             image.settleChannel()
-            image.door = .property
+            image.door = .animated
             image.laneKind = .number
         }
         for state in states { state.wrappedValue = 1 }
         _ = HostBoundary.cycle(now: 0, reducesMotion: false)
         let bindings = images.map {
-            HostStateBinding(state: Renderer.shared.number(for: $0), mode: .out, kind: .property, laneKind: .number)
+            HostStateAttachment(state: Renderer.shared.number(for: $0), mode: .out, kind: .animated, laneKind: .number)
         }
 
         var stack = HostPatch(id: .manual("stack"), type: .vStack)

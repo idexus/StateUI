@@ -3,7 +3,7 @@
 
 /// How a law lies on the image: three lanes, the first saying which kind.
 /// Design: docs/design/core/channels.md#the-law-on-the-image
-enum StateLaw {
+enum LawLanes {
     /// How many lanes a law takes.
     static let lanes = 3
 
@@ -17,21 +17,21 @@ enum StateLaw {
     /// Where a law's three lanes start for a value going through this door: five
     /// lanes from the end of a walked image, nowhere for a placement run, text, a feed or
     /// a plain value.
-    static func within(_ door: StateKind, lanes: Int) -> Int? {
+    static func within(_ door: AttachmentDoor, lanes: Int) -> Int? {
         switch door {
-        case .property: return lanes >= 8 ? lanes - 5 : nil
+        case .animated: return lanes >= 8 ? lanes - 5 : nil
         case .text, .feed, .plain: return nil
         }
     }
 
     /// A law as its lanes.
-    static func lanes(of motion: MotionLaw) -> [Double] {
-        switch motion.kind {
+    static func lanes(of law: MotionLaw) -> [Double] {
+        switch law.kind {
         case .none: [0, 0, 0]
-        case .inherited: [StateLaw.inherited, 0, 0]
+        case .inherited: [LawLanes.inherited, 0, 0]
         case .eased(let milliseconds, let curve): [2, Double(milliseconds), Double(curve.rawValue)]
         case .spring(let milliseconds, let damping): [3, Double(milliseconds), damping]
-        case .custom: [StateLaw.custom, 0, 0]
+        case .custom: [LawLanes.custom, 0, 0]
         case .glide(let milliseconds): [5, Double(milliseconds), 0]
         }
     }

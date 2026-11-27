@@ -73,13 +73,13 @@ final class MotionChannelTests: XCTestCase {
         let run = try channel.move(to: 200, eased)
 
         XCTAssertEqual(model.width, 200)
-        XCTAssertNil(run.outcome, "under way until the host says")
+        XCTAssertNil(run.resultSoFar, "under way until the host says")
         let lanes = try XCTUnwrap(model.$width.storage.channelLanes)
         XCTAssertEqual(lanes.destination, 200)
-        XCTAssertEqual(lanes.motion, eased)
+        XCTAssertEqual(lanes.law, eased)
         let id = try XCTUnwrap(Int(exactly: lanes.completion))
         XCTAssertTrue(HostBoundary.complete(id, as: .animated))
-        XCTAssertEqual(run.outcome, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached(.animated))
     }
 
     /// A COMMAND NAMING NO MOTION, OR `.inherited`, TRAVELS UNDER THE LAW DECLARED FOR THE BINDING.
@@ -87,10 +87,10 @@ final class MotionChannelTests: XCTestCase {
         let channel = try XCTUnwrap(model.$width.motionChannel)
 
         try channel.move(to: 200)
-        XCTAssertEqual(model.$width.storage.channelLanes?.motion, Model.law)
+        XCTAssertEqual(model.$width.storage.channelLanes?.law, Model.law)
 
         try channel.move(to: 220, .inherited)
-        XCTAssertEqual(model.$width.storage.channelLanes?.motion, Model.law, "`.inherited` is the usual choice")
+        XCTAssertEqual(model.$width.storage.channelLanes?.law, Model.law, "`.inherited` is the usual choice")
     }
 
     /// A FIELD'S CHANNEL WRITES ITS RECORD, THE REST OF IT STANDING.
@@ -119,7 +119,7 @@ final class MotionChannelTests: XCTestCase {
         try channel.stop()
         XCTAssertEqual(model.orbit.zoom, 1, "stopped where the host shows it: it never set out")
         XCTAssertEqual(model.orbit.turn, 0)
-        XCTAssertNil(run.outcome, "the host answers the movement it is told was stopped")
+        XCTAssertNil(run.resultSoFar, "the host answers the movement it is told was stopped")
     }
 
     /// A CONVERSION'S RESULT WITH NO WAY BACK HAS A CHANNEL THAT REFUSES: nothing is written.
@@ -128,7 +128,7 @@ final class MotionChannelTests: XCTestCase {
 
         let run = try channel.move(to: 100)
 
-        XCTAssertEqual(run.outcome, .notStarted(.readOnlyDerived))
+        XCTAssertEqual(run.resultSoFar, .notStarted(.readOnlyDerived))
         XCTAssertEqual(model.level, 0.4)
     }
 
@@ -140,9 +140,9 @@ final class MotionChannelTests: XCTestCase {
         let axis = try XCTUnwrap(model.$orbit.zoom.motionChannel)
 
         func refused(_ when: String) throws {
-            XCTAssertEqual(try whole.move(to: 300).outcome, .notStarted(.noReceiver), when)
-            XCTAssertEqual(try field.move(to: 0.9).outcome, .notStarted(.noReceiver), when)
-            XCTAssertEqual(try axis.move(to: 2).outcome, .notStarted(.noReceiver), when)
+            XCTAssertEqual(try whole.move(to: 300).resultSoFar, .notStarted(.noConsumer), when)
+            XCTAssertEqual(try field.move(to: 0.9).resultSoFar, .notStarted(.noConsumer), when)
+            XCTAssertEqual(try axis.move(to: 2).resultSoFar, .notStarted(.noConsumer), when)
             for stop in [whole.stop, field.stop, axis.stop] {
                 XCTAssertThrowsError(try stop(), when) { error in
                     guard case StateUIError.notPerformed = error else { return XCTFail("\(error) \(when)") }
@@ -181,16 +181,16 @@ final class MotionChannelTests: XCTestCase {
         XCTAssertEqual(model.rows, [0.1, 0.9, 0.3])
 
         model.rows = [0.1]
-        XCTAssertEqual(run.outcome, .detached, "what moved there went with the position")
+        XCTAssertEqual(run.resultSoFar, .detached, "what moved there went with the position")
         XCTAssertNil(second.motionChannel, "nothing stands there")
-        XCTAssertEqual(try kept.move(to: 0.5).outcome, .notStarted(.noReceiver))
+        XCTAssertEqual(try kept.move(to: 0.5).resultSoFar, .notStarted(.noConsumer))
         XCTAssertEqual(model.rows, [0.1])
 
         model.rows = [0.1, 0.4]
         message()
         let standing = try XCTUnwrap(second.storage.channelLanes)
         XCTAssertEqual([standing.value, standing.destination], [0.4, 0.4], "what stands there now, still")
-        XCTAssertEqual(try kept.move(to: 0.5).outcome, .notStarted(.noReceiver), "the position back is another's")
+        XCTAssertEqual(try kept.move(to: 0.5).resultSoFar, .notStarted(.noConsumer), "the position back is another's")
         XCTAssertEqual(model.rows, [0.1, 0.4])
 
         try XCTUnwrap(second.motionChannel).move(to: 0.5)
@@ -206,7 +206,7 @@ final class MotionChannelTests: XCTestCase {
 
         model.rig.dial = second
 
-        XCTAssertEqual(try kept.move(to: 0.9).outcome, .notStarted(.noReceiver))
+        XCTAssertEqual(try kept.move(to: 0.9).resultSoFar, .notStarted(.noConsumer))
         XCTAssertEqual([first.sets, second.sets], [0, 0], "a setter ran for a handle of the model before")
     }
 

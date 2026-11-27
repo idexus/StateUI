@@ -54,7 +54,7 @@ final class StoppedMovementTests: XCTestCase {
 
     /// A color as the host draws it in the theme in force.
     private func lanes(_ color: Color) -> [UInt8] {
-        StateImage.bytes(of: color.carried(in: .current))
+        ImageBytes.bytes(of: color.carried(in: .current))
     }
 
     /// The stage shown, with nothing moving yet, on a clock the test turns.

@@ -57,11 +57,11 @@ final class CoveredPropertyCycleTests: XCTestCase {
         let shown = try XCTUnwrap(bar.number(.scale))
         XCTAssertLessThan(shown, 1, "the bar follows the channel")
         XCTAssertEqual(model.sampled.last ?? 0, shown, accuracy: 0.0001, "and the engine reads the channel")
-        XCTAssertNil(run.outcome, "the movement goes on beneath")
+        XCTAssertNil(run.resultSoFar, "the movement goes on beneath")
         XCTAssertNotNil(model.$scale.motionChannel, "the button is still a receiver")
 
         for _ in 0..<12 { frame(runtime) }
-        XCTAssertEqual(run.outcome, .reached(.animated), "the movement ends as it would")
+        XCTAssertEqual(run.resultSoFar, .reached(.animated), "the movement ends as it would")
         XCTAssertEqual(bar.number(.scale), 0.7)
         XCTAssertEqual(button.number(.scale), 0.94)
 

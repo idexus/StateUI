@@ -21,7 +21,7 @@ final class StructuralTransitionsTests: XCTestCase {
         var ended: [(id: ElementID, result: PresentationOperation.Result)] = []
 
         init(
-            keeps: Bool = true, reducesMotion: Bool = false, motion: MotionLaw = .eased(.milliseconds(200), curve: .linear)
+            keeps: Bool = true, reducesMotion: Bool = false, law: MotionLaw = .eased(.milliseconds(200), curve: .linear)
         ) {
             runtime = HostRuntime(
                 clock: clock, reducesMotion: { reducesMotion },
@@ -31,7 +31,7 @@ final class StructuralTransitionsTests: XCTestCase {
                     return view
                 },
                 log: { _ in })
-            runtime.layoutMotion.applicationMotion = motion
+            runtime.layoutMotion.applicationMotion = law
             runtime.tree.exits.onEnded = { [unowned self] element, result in ended.append((element.id, result)) }
         }
 
@@ -142,7 +142,7 @@ final class StructuralTransitionsTests: XCTestCase {
     /// A NUMBER OF AN EXIT THAT LANDED STANDS AT ITS END until the view is released: a spring brings a fade home
     /// sooner than a move, and while the move still travels the view is not drawn as it was declared again.
     func testANumberOfAnExitThatLandedStandsAtItsEnd() {
-        let bench = Bench(motion: .spring(response: .milliseconds(300), damping: 1))
+        let bench = Bench(law: .spring(response: .milliseconds(300), damping: 1))
         bench.show([Bench.text("a"), Bench.text("b", Self.fading)], complete: true)
         let b = bench.root.children[1]
         bench.show([Bench.text("a")])
@@ -173,7 +173,7 @@ final class StructuralTransitionsTests: XCTestCase {
             ("no transition", Bench(), nil),
             ("an exit that changes nothing", Bench(), still),
             ("less motion", Bench(reducesMotion: true), Self.fading),
-            ("nothing to move by", Bench(motion: .none), Self.fading),
+            ("nothing to move by", Bench(law: .none), Self.fading),
         ]
         for (name, bench, transition) in cases {
             bench.show([Bench.text("a"), Bench.text("b", transition)], complete: true)
@@ -357,7 +357,7 @@ final class StructuralTransitionsTests: XCTestCase {
     /// THE BUDGET ENDS THE OLDEST: a window keeps thirty-two views leaving at once, none longer than two seconds,
     /// and a subtree past its whole budget leaves at once.
     func testTheBudgetEndsTheOldest() {
-        let bench = Bench(motion: .eased(.seconds(5), curve: .linear))
+        let bench = Bench(law: .eased(.seconds(5), curve: .linear))
         let many = (0...KeptExits.rootLimit).map { Bench.text("v\($0)", Self.fading) }
         bench.show(many, complete: true)
         let first = bench.root.children[0]
@@ -403,7 +403,7 @@ final class StructuralTransitionsTests: XCTestCase {
         XCTAssertEqual(inner.lifecycle, .released, "its holder went at once, and took it")
         XCTAssertEqual(gone.ended.map(\.result), [.cancelled])
 
-        let kept = Bench(motion: .eased(.milliseconds(400), curve: .linear))
+        let kept = Bench(law: .eased(.milliseconds(400), curve: .linear))
         kept.show([box(Self.fading, [Bench.text("a"), Bench.text("b", Self.fading)])], complete: true)
         let holder = kept.root.children[0]
         inner = holder.children[1]

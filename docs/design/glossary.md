@@ -87,9 +87,9 @@ and this table maps the two.
 | state image, carried value | state buffer | a bound state's value as the host reads and writes it |
 | dirty word | dirty mask | the bits saying which parts of a value changed |
 | board (`CycleBoard`) | per-clock frame state | one clock's images, engines and cycle |
-| image (`HostStorage`) | shared value buffer | the bytes both sides read for a carried state |
+| image (`CarriedImage`) | shared value buffer | the bytes both sides read for a carried state |
 | crossing | boundary encoding | the published bytes, inherited and custom timing resolved |
-| door (`StateKind`) | binding kind | how a carried state reaches a control: text, plain value, animated value, feed |
+| door (`AttachmentDoor`) | binding kind | how a carried state reaches a control: text, plain value, animated value, feed |
 | passage (`StatePassage`) | binding direction | how a state crosses to an extension's control: animated, one way, two ways, a feed |
 | latch, publish | snapshot, commit | the first and the last step of a cycle |
 | stamp | write counter | what an engine compares to know a state changed |
@@ -100,12 +100,12 @@ and this table maps the two.
 | StateUI term | Common term | What it means here |
 | --- | --- | --- |
 | motion law, law (`MotionLaw`) | animation timing | how a change animates: an eased curve over a duration, a spring, a glide, or none - what a view, a binding or the application declares with `.motionLaw`; a state travels under the law declared for its binding (`.motionLaw(_:for:)`), else the application's |
-| law arithmetic (`HostMotionLaw`) | timing function | the value a law's curve, spring or glide gives at a time, worked out once for every host |
+| law arithmetic (`MotionLawArithmetic`) | timing function | the value a law's curve, spring or glide gives at a time, worked out once for every host |
 | channel (`$x.motionChannel`, `MotionChannel`) | animated value's handle | how the host shows a state while something shows it: a movement sent (`move(to:_:)`), a stop; inside the core its lanes are `ChannelLanes`, on the state's walked image |
 | sample (`MotionSample`) | presentation value | where the host shows a state on its last frame: the value, the destination it is taken to and its speed |
 | movement, run (`MotionRun`) | animation handle | one `move(to:)`, awaited for its result |
 | result (`MotionResult`) | completion status | the one way a movement ended: reached, superseded, stopped, detached, not started |
-| key (`PresentationKeys`, `SampleKey`) | property reference | the name a view's property is read by as the host shows it, with the type of its value: `\.width` |
+| key (`SampleKeys`, `SampleKey`) | property reference | the name a view's property is read by as the host shows it, with the type of its value: `\.width` |
 | consumer (of a state channel) | subscriber | what keeps a state's channel alive: a property showing the state, an engine sampling or animating it, a hand moving it |
 | animation (`Animation`) | animation | one running animation of one value |
 | animator (`Animator`), advance | animator, advance a frame | the one place a runtime advances every animation |

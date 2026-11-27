@@ -210,7 +210,7 @@ final class AppKitContainerTests: XCTestCase {
     func testAHostDrivenChildHeightRefreshesItsAncestorLayoutItem() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        let binding = HostStateBinding(state: handMadeState(71), mode: .inOut, kind: .property, laneKind: .number)
+        let binding = HostStateAttachment(state: handMadeState(71), mode: .inOut, kind: .animated, laneKind: .number)
 
         var frame = HostPatch(id: .manual("frame"), type: .zStack)
         frame.properties[VisualElementContract.height.token] = .number(90)
@@ -230,7 +230,7 @@ final class AppKitContainerTests: XCTestCase {
             value: [160],
             destination: [160],
             velocity: [0],
-            motion: .none,
+            law: .none,
             completion: nil,
             stopped: 0)
         renderer.applyStateForTesting(handMadeState(71), value: HostBoundary.value(of: arrived))
@@ -461,7 +461,7 @@ final class AppKitContainerTests: XCTestCase {
     func testAZStacksSubviewsFollowTheDrawingOrder() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        let binding = HostStateBinding(state: handMadeState(72), mode: .inOut, kind: .property, laneKind: .number)
+        let binding = HostStateAttachment(state: handMadeState(72), mode: .inOut, kind: .animated, laneKind: .number)
         func layers(front: String) -> HostPatch {
             var layers = HostPatch(id: .manual("layers"), type: .zStack)
             layers.children = .arranged(["red", "blue", "bound"].map { id in
@@ -485,7 +485,7 @@ final class AppKitContainerTests: XCTestCase {
         renderer.applyForTesting(changedTree(layers(front: "blue")))
         XCTAssertEqual(try drawn(), ["red", "bound", "blue"])
 
-        let raised = HostChannelLanes(value: [5], destination: [5], velocity: [0], motion: .none, completion: nil, stopped: 0)
+        let raised = HostChannelLanes(value: [5], destination: [5], velocity: [0], law: .none, completion: nil, stopped: 0)
         renderer.applyStateForTesting(handMadeState(72), value: HostBoundary.value(of: raised))
         XCTAssertEqual(try drawn(), ["red", "blue", "bound"])
     }

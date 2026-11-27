@@ -266,7 +266,7 @@ public struct Node {
 
     /// The readings of what the view shows asked for with `.samples(key…)`, in the order written: the host is told
     /// which properties are read, never the readings themselves (ShownReading.swift).
-    var reads: [ReadDeclaration] = []
+    var shownReadings: [ShownReadingDeclaration] = []
 
     /// The objects `.environment()` wrote here, in writing order, provided to this
     /// element and its subtree by type. Never crosses.
@@ -337,17 +337,17 @@ public struct Node {
 
     /// The properties driven by a state and how each crosses - what `.opacity($fade)`
     /// records instead of a value (StateAttachment.swift).
-    var driven: [Prop: StateRegistration] = [:]
+    var driven: [Prop: StateAttachment] = [:]
 
     /// How this element's values animate - what `.motionLaw(_:)` wrote - or nil for the
     /// application's. Per node, never inherited (MotionPlan.swift).
     var motion: MotionPlan?
 
-    /// The laws it declares for how states travel - what `.motionLaw(_:for:)` wrote (MotionLaws.swift).
-    var laws: [MotionLaws.Declaration] = []
+    /// The laws it declares for how states travel - what `.motionLaw(_:for:)` wrote (MotionDeclarations.swift).
+    var laws: [MotionDeclarations.Declaration] = []
 
     /// The values `.onChanged` watches, in written order (Changes.swift).
-    var watches: [Watch] = []
+    var watches: [ChangeWatch] = []
 
     /// What `.onCreated` runs, in written order (Lifetime.swift).
     var created: [EventHandler] = []

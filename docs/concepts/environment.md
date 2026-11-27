@@ -294,7 +294,7 @@ VStack {
 ```
 
 Both types are comparable lexicographically by their components. `@State`
-holds any value; these conform to `StateValue`, which lets the host carry
+holds any value; these conform to `CarriedValue`, which lets the host carry
 them, so they bind to a picker without a formatter. Their text forms are
 invariant:
 

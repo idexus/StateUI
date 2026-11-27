@@ -37,7 +37,7 @@ final class LayoutHandAxisTests: XCTestCase {
 
     /// A layout of one view over `table`, traveling under `motion`, its axes as `declared` says.
     private func tree(
-        _ table: State<Table>, _ handed: Handed, motion: MotionLaw = .eased(.milliseconds(160), curve: .linear),
+        _ table: State<Table>, _ handed: Handed, law: MotionLaw = .eased(.milliseconds(160), curve: .linear),
         _ declared: @escaping (MotionLayout<[Int], Int, Table>) -> MotionLayout<[Int], Int, Table>
     ) -> () -> Node {
         {
@@ -47,7 +47,7 @@ final class LayoutHandAxisTests: XCTestCase {
                     return [Placement(Rect(x: 0, y: 0, width: 40, height: 40))]
                 }
             )
-            .motionLaw(motion, for: table.projectedValue)
+            .motionLaw(law, for: table.projectedValue)
             .node
         }
     }
@@ -83,7 +83,7 @@ final class LayoutHandAxisTests: XCTestCase {
         for motion in [MotionLaw.spring(response: .milliseconds(420), damping: 0.82), .eased(.milliseconds(300))] {
             Renderer.shared.clearStates()
             let (table, handed) = (State(wrappedValue: Table()), Handed())
-            let built = tree(table, handed, motion: motion) {
+            let built = tree(table, handed, law: motion) {
                 $0.interaction(.value(table.projectedValue.x, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).release(.projected(.eased(.milliseconds(400)))))
             }
             bench.laid(built)
@@ -111,7 +111,7 @@ final class LayoutHandAxisTests: XCTestCase {
     /// go still where it rests standing still.
     func testLetGoEveryAxisIsNamedWhereItRestsAndOneRunGoesOnFromTheHands() throws {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
-        let built = tree(table, handed, motion: .spring(response: .milliseconds(420), damping: 0.82)) {
+        let built = tree(table, handed, law: .spring(response: .milliseconds(420), damping: 0.82)) {
             $0.interaction(.simultaneous([
                 .value(table.projectedValue.x, input: .translation(.horizontal, unit: .points(100)))
                     .reversed(true).range(0...3),

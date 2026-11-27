@@ -37,7 +37,7 @@ final class StateLanesTests: XCTestCase {
     /// Every member of every library contract whose value lies as lanes arrives from a state as it arrives stated:
     /// the host reads the lanes as their type says and finds the value that type crosses as.
     func testEveryMemberFromAStateArrivesAsItArrivesStated() {
-        var met: Set<HostLaneKind> = []
+        var met: Set<LaneKind> = []
 
         for contract in LibraryContracts.elements.flatMap({ $0.worn }) {
             for case let member as any PropertyMember in contract.members {

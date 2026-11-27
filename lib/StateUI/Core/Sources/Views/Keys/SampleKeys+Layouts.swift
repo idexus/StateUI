@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// The key of a view that pads its content.
-extension PresentationKeys where Target: PaddingElement & VisualElement {
+extension SampleKeys where Target: PaddingElement & VisualElement {
     /// The room it keeps around its content.
     public var padding: SampleKey<Insets> { SampleKey(PaddingElementContract.padding) }
 }
 
 /// The keys of a view with a border.
-extension PresentationKeys where Target: BorderElement & VisualElement {
+extension SampleKeys where Target: BorderElement & VisualElement {
     /// What its border is drawn with.
     public var stroke: SampleKey<Brush> { SampleKey(BorderElementContract.stroke) }
 
@@ -17,19 +17,19 @@ extension PresentationKeys where Target: BorderElement & VisualElement {
 }
 
 /// The key of a stack.
-extension PresentationKeys where Target: Stack {
+extension SampleKeys where Target: Stack {
     /// The room between its children.
     public var spacing: SampleKey<Double> { SampleKey(StackContract.spacing) }
 }
 
 /// The key of a row that wraps.
-extension PresentationKeys where Target: HStackProperties & VisualElement {
+extension SampleKeys where Target: HStackProperties & VisualElement {
     /// The room between its lines.
     public var rowSpacing: SampleKey<Double> { SampleKey(HStackContract.rowSpacing) }
 }
 
 /// The keys of a grid.
-extension PresentationKeys where Target: GridProperties & VisualElement {
+extension SampleKeys where Target: GridProperties & VisualElement {
     /// The room between its rows.
     public var rowSpacing: SampleKey<Double> { SampleKey(GridContract.rowSpacing) }
 

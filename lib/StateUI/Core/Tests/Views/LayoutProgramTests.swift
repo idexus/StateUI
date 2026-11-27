@@ -219,7 +219,7 @@ final class LayoutProgramTests: XCTestCase {
 
         let (binding, standing) = try XCTUnwrap(HostAnimatorReport.standing(tilt.number))
         let reported = HostChannelLanes(
-            value: [12], destination: [40], velocity: [300], motion: standing.motion, completion: standing.completion,
+            value: [12], destination: [40], velocity: [300], law: standing.law, completion: standing.completion,
             stopped: standing.stopped)
         XCTAssertTrue(HostBoundary.report(reported, updating: .frame, through: binding, at: 1_000))
         bench.cycle()

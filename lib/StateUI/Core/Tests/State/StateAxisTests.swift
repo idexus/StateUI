@@ -83,7 +83,7 @@ final class StateAxisTests: XCTestCase {
 
 extension StateAxisTests {
     /// The binding the host is told ties `id`'s value in `patch`.
-    private func tie(of id: String, in patch: HostPatch) -> HostStateBinding? {
+    private func tie(of id: String, in patch: HostPatch) -> HostStateAttachment? {
         if patch.id == .manual(id) { return patch.driven?.bindings[.value] }
 
         return patch.children.lazy.compactMap { self.tie(of: id, in: $0) }.first
@@ -156,7 +156,7 @@ extension StateAxisTests {
         let orbit = State(wrappedValue: Orbit(turn: 0, zoom: 2))
         let renders = Renders()
         func page(_ field: Binding<Double>) -> Node { stack([Bar().width(field).node], id: "page") }
-        func width(in patch: HostPatch) -> HostStateBinding? {
+        func width(in patch: HostPatch) -> HostStateAttachment? {
             if let tie = patch.driven?.bindings[VisualElementContract.width.token] { return tie }
             return patch.children.lazy.compactMap(width).first
         }

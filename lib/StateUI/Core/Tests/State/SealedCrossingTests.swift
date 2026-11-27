@@ -38,12 +38,12 @@ final class SealedCrossingTests: XCTestCase {
         XCTAssertEqual(changes.count, 2, "one change a movement")
         let crossed = try changes.map { try XCTUnwrap(HostBoundary.channelLanes(from: $0.value)) }
         XCTAssertEqual(crossed.map(\.destination), [[10, 0], [10, 20]])
-        XCTAssertEqual(crossed.map(\.motion), [linear(96), linear(640)])
+        XCTAssertEqual(crossed.map(\.law), [linear(96), linear(640)])
         XCTAssertNotEqual(crossed[0].completion, crossed[1].completion, "each its own waiter")
-        XCTAssertNotEqual(changes[0].changed & HostStorage.bit(of: x), 0, "the first names the lane it changed")
-        XCTAssertEqual(changes[0].changed & HostStorage.bit(of: y), 0)
-        XCTAssertNotEqual(changes[1].changed & HostStorage.bit(of: y), 0, "and the second its own")
-        XCTAssertEqual(changes[1].changed & HostStorage.bit(of: x), 0)
+        XCTAssertNotEqual(changes[0].changed & CarriedImage.bit(of: x), 0, "the first names the lane it changed")
+        XCTAssertEqual(changes[0].changed & CarriedImage.bit(of: y), 0)
+        XCTAssertNotEqual(changes[1].changed & CarriedImage.bit(of: y), 0, "and the second its own")
+        XCTAssertEqual(changes[1].changed & CarriedImage.bit(of: x), 0)
     }
 
     /// A HOST'S REPORT LEAVES STANDING A LANE A COMMAND WROTE AND THE HOST HAS NOT READ: the destination the

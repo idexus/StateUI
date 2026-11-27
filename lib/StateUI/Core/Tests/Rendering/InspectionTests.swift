@@ -618,7 +618,7 @@ final class InspectionTests: XCTestCase {
 
         Renderer.name(statesOf: application)
 
-        XCTAssertEqual(application.$menuOpen.storage.origin, "menuOpen")
+        XCTAssertEqual(application.$menuOpen.storage.authorName, "menuOpen")
     }
 
     func testADifferenceIsNamedByItsProperty() {

@@ -264,8 +264,8 @@ the view there ([the answer](../core/layout-program.md#the-answer),
 a mass on a spring to its place, its shift's lanes and how fast each goes
 (`LayoutBodies`), pulled onto nought on its body's spring. The bodies are
 worked out at
-a fixed step - 240 a second, each step `HostMotionLaw`'s own closed form for
-one lane (`HostMotionLaw.spring`), so a step of any spring is where the
+a fixed step - 240 a second, each step `MotionLawArithmetic`'s own closed form for
+one lane (`MotionLawArithmetic.spring`), so a step of any spring is where the
 spring then is and none runs away - with an accumulator, so other frames,
 another host or another rate bring a body to the same place; a frame works
 out at most 32 steps, and bodies further behind let the rest go, slowing
@@ -389,8 +389,8 @@ which the initializer fixes.
 
 ```text
   LayoutAxes         what a layout is placed by: `axes`, `init()` - the struct's constraint
-  LayoutParameters   axes a state carries: `LayoutAxes` and `Walked`; an application's type
-  NoParameters       no axis, and no `Walked`: no state carries one, so a binding of it has
+  LayoutParameters   axes a state carries: `LayoutAxes` and `ChannelValue`; an application's type
+  NoParameters       no axis, and no `ChannelValue`: no state carries one, so a binding of it has
                      no walked image and no channel by its type
 ```
 
@@ -417,7 +417,7 @@ program and the interaction as written on the layout or on a view wrapping
 it (`Interaction.frontComplaint`). Any other value is said and handed to no
 hand: the layout cannot say how far that view goes for it.
 
-Inside, the roads a walked value has are reached through `WalkedBinding`,
+Inside, the roads a walked value has are reached through `ChannelBinding`,
 which `Binding` is where its value is walked: the layout's own code is
 generic over `LayoutAxes`, and asks its binding for where the channel shows
 the parameters, where they are going, and the tie to its element.

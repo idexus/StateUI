@@ -664,7 +664,7 @@ writes the record once.
 
 ## The channel and sampled readings
 
-A state whose value conforms to `Walked` is shown by the host on a channel
+A state whose value conforms to `ChannelValue` is shown by the host on a channel
 while something shows it. The state itself remains discrete and immediately
 holds the destination; where the value stands is the channel's:
 
@@ -797,7 +797,7 @@ offers after `\.` exactly what the view can be read by:
 
 `\.layoutFrame.width` and every other number of a rectangle is a key too, read
 as that number. An application's own control names its own keys in an
-extension of `PresentationKeys` ([extending](../interface/extending.md)).
+extension of `SampleKeys` ([extending](../interface/extending.md)).
 
 The target is ordinary state, so each changed reading rebuilds its readers. The
 reading keeps its cadence across those rebuilds, writes only when the value

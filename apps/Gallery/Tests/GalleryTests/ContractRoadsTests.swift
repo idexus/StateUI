@@ -50,7 +50,7 @@ final class ContractRoadsTests: XCTestCase {
             var node = Node(contract: BeaconContract.self)
         }
 
-        extension PresentationKeys where Target == Beacon {
+        extension SampleKeys where Target == Beacon {
             var glow: SampleKey<Double> { SampleKey(BeaconContract.glow) }
         }
 

@@ -20,7 +20,7 @@ final class Parts {
     private var hearings: [PartIdentity: [ObjectHearing]] = [:]
 
     /// The source standing for the part `identity` names, whatever its type.
-    private func live(_ identity: PartIdentity) -> (any FollowingPart)? {
+    private func live(_ identity: PartIdentity) -> (any AnyPartSource)? {
         guard let place = places[identity], let source = sources[place].source, source.isLive else { return nil }
 
         return source
@@ -138,8 +138,8 @@ final class Parts {
 /// Design: docs/design/core/state.md#a-parts-source
 @MainActor
 private struct StandingPart {
-    private(set) weak var source: (any FollowingPart)?
-    private let kept: (any FollowingPart)?
+    private(set) weak var source: (any AnyPartSource)?
+    private let kept: (any AnyPartSource)?
 
     init<Value>(_ source: PartSource<Value>) {
         self.source = source
@@ -156,7 +156,7 @@ final class ObjectHearing {
     static var armed = 0
 
     let identity: PartIdentity
-    private let passage: Passage
+    private let passage: PassedObjects
     private weak var parts: Parts?
     private weak var owner: (any AnyStateStorage)?
 
@@ -164,7 +164,7 @@ final class ObjectHearing {
         self.identity = identity
         self.parts = parts
         self.owner = owner
-        passage = Passage(passed)
+        passage = PassedObjects(passed)
     }
 
     /// Whether every object it was armed in still lives.

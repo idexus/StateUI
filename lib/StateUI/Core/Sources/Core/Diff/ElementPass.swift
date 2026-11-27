@@ -66,8 +66,8 @@ final class ElementPass {
     var previous: RenderedNode?
     var kept = RunSlots()
     var events: [Event: Int] = [:]
-    var driven: [Prop: StateEntry] = [:]
-    var followed: [StateEntry] = []
+    var driven: [Prop: HostStateAttachment] = [:]
+    var consumed: [HostStateAttachment] = []
     var layout: (slot: UInt64, revision: UInt64)?
     var interaction: HostInteractionProgram?
     var pressEffect: HostPressEffect?

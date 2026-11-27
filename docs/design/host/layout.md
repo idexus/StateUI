@@ -510,7 +510,7 @@ is a shift and how fast each lane goes, pulled onto nought on its spring.
   for a change to be measured from.
 
 The bodies are worked out at a fixed step - 240 a second, each step the
-motion law's own closed form for one lane (`HostMotionLaw.spring`) - with
+motion law's own closed form for one lane (`MotionLawArithmetic.spring`) - with
 an accumulator, so other frames or another rate bring a body to the same
 place; a frame works out at most 32 steps, and bodies further behind let
 the rest go. A body as near and as slow as an animation counts arrived is

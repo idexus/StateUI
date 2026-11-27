@@ -169,16 +169,16 @@
     ///
     /// Returns nil for text, plain values, feeds, placement runs and malformed
     /// images. The lane layout remains an implementation detail of StateUI.
-    public static func channelLanes(from value: HostStateValue) -> HostChannelLanes? {
+    public static func channelLanes(from value: CarriedForm) -> HostChannelLanes? {
         guard case .lanes(let lanes) = value else { return nil }
 
-        let remainder = lanes.count - StateLaw.lanes - 2
+        let remainder = lanes.count - LawLanes.lanes - 2
         guard remainder > 0, remainder.isMultiple(of: 3) else { return nil }
 
         let width = remainder / 3
         let lawStart = width * 3
-        let completionLane = lanes[lawStart + StateLaw.lanes]
-        let stopped = lanes[lawStart + StateLaw.lanes + 1]
+        let completionLane = lanes[lawStart + LawLanes.lanes]
+        let stopped = lanes[lawStart + LawLanes.lanes + 1]
         guard lanes.allSatisfy(\.isFinite),
               let completion = Int(exactly: completionLane),
               let stoppedCount = UInt64(exactly: stopped)
@@ -188,19 +188,19 @@
             value: Array(lanes[0..<width]),
             destination: Array(lanes[width..<(width * 2)]),
             velocity: Array(lanes[(width * 2)..<(width * 3)]),
-            motion: StateLaw.motion(
-                of: Array(lanes[lawStart..<(lawStart + StateLaw.lanes)])),
+            law: LawLanes.motion(
+                of: Array(lanes[lawStart..<(lawStart + LawLanes.lanes)])),
             completion: completion == 0 ? nil : completion,
             stopped: stoppedCount)
     }
 
     /// Encodes typed channel lanes as the complete state image a host applies.
-    public static func value(of lanes: HostChannelLanes) -> HostStateValue {
+    public static func value(of lanes: HostChannelLanes) -> CarriedForm {
         .lanes(
             lanes.value
                 + lanes.destination
                 + lanes.velocity
-                + StateLaw.lanes(of: lanes.motion)
+                + LawLanes.lanes(of: lanes.law)
                 + [Double(lanes.completion ?? 0), Double(lanes.stopped)])
     }
 
@@ -248,7 +248,7 @@
     /// Text and plain values arrive in their declared shape. A moving
     /// property carries its channel's complete lanes so a host can retain one motion
     /// channel for every state number.
-    public static func value(for binding: HostStateBinding) -> HostStateValue? {
+    public static func value(for binding: HostStateAttachment) -> CarriedForm? {
         Renderer.shared.hostValue(for: binding)
     }
 
@@ -269,8 +269,8 @@
     ///   - origin: Who made it: the user on a control, or the platform measuring.
     @discardableResult
     public static func report(
-        _ value: HostStateValue,
-        through binding: HostStateBinding,
+        _ value: CarriedForm,
+        through binding: HostStateAttachment,
         origin: WriteOrigin
     ) -> Bool {
         Renderer.shared.hostReported(value, through: binding, origin: origin)
@@ -294,7 +294,7 @@
     public static func report(
         _ lanes: HostChannelLanes,
         updating groups: HostChannelLaneGroups,
-        through binding: HostStateBinding,
+        through binding: HostStateAttachment,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
@@ -305,12 +305,12 @@
     ///
     /// - Parameters:
     ///   - completion: The negative continuation id carried by the channel's lanes.
-    ///   - outcome: How the run ended.
+    ///   - result: How the run ended.
     /// - Returns: Whether a continuation still waited under that id.
     @discardableResult
-    public static func complete(_ completion: Int, as outcome: HostMotionOutcome) -> Bool {
+    public static func complete(_ completion: Int, as result: HostMotionResult) -> Bool {
         guard completion < 0 else { return false }
-        ReplyBuffer.current = .finished([.number(MotionRun.code(of: outcome))])
+        ReplyBuffer.current = .finished([.number(MotionRun.code(of: result))])
         return Renderer.shared.dispatch(completion)
     }
 

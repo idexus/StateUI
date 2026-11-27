@@ -99,15 +99,15 @@ final class ChannelLifetimeTests: XCTestCase {
 
         let channel = try XCTUnwrap(fade.projectedValue.motionChannel)
         let run = try channel.move(to: 0, .eased(.seconds(1)))
-        XCTAssertNil(run.outcome, "shown, it waits for the host")
+        XCTAssertNil(run.resultSoFar, "shown, it waits for the host")
         report(fade, value: 0.5, destination: 0, velocity: -1, at: 500)
 
         renders.render(stack([], id: "root"))
 
-        XCTAssertEqual(run.outcome, .detached)
+        XCTAssertEqual(run.resultSoFar, .detached)
         XCTAssertNil(fade.projectedValue.channelSample, "no channel, no sample")
         XCTAssertEqual(fade.wrappedValue, 0, "the destination stands")
-        XCTAssertEqual(try channel.move(to: 1).outcome, .notStarted(.noReceiver), "a channel kept past its last view")
+        XCTAssertEqual(try channel.move(to: 1).resultSoFar, .notStarted(.noConsumer), "a channel kept past its last view")
         XCTAssertEqual(fade.wrappedValue, 0, "moves nothing and writes nothing")
     }
 
@@ -150,7 +150,7 @@ final class ChannelLifetimeTests: XCTestCase {
         report(fade, value: 0.5, destination: 0, velocity: -1, at: 500)
         renders.render(stack([stack([], id: "a"), stack([worn()], id: "b")], id: "root"))
 
-        XCTAssertNil(run.outcome, "shown again in the same walk, it is still walked")
+        XCTAssertNil(run.resultSoFar, "shown again in the same walk, it is still walked")
         XCTAssertEqual(image.generation, generation, "the same channel")
         XCTAssertEqual(fade.projectedValue.channelSample?.value, 0.5, "and its sample stands")
     }
@@ -166,7 +166,7 @@ final class ChannelLifetimeTests: XCTestCase {
         report(fade, value: 0.5, destination: 0, velocity: -1, at: 500)
         renders.render(stack([stack([], id: "a"), stack([worn()], id: "b")], id: "root"))
 
-        XCTAssertNil(run.outcome)
+        XCTAssertNil(run.resultSoFar)
         XCTAssertEqual(fade.projectedValue.channelSample?.value, 0.5)
     }
 
@@ -204,7 +204,7 @@ final class ChannelLifetimeTests: XCTestCase {
         }
 
         let lanes = HostChannelLanes(
-            value: [value], destination: [destination], velocity: [velocity], motion: standing.motion,
+            value: [value], destination: [destination], velocity: [velocity], law: standing.law,
             completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(
             HostBoundary.report(lanes, updating: .frame, through: binding, at: time), "the report was refused",

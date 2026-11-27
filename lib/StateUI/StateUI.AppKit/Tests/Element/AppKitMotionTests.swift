@@ -25,7 +25,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("label"), type: .text)
         changed.properties[.opacity] = .number(0.75)
-        changed.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
 
         let label = try XCTUnwrap(renderer.viewForTesting(id: .manual("label")))
@@ -60,7 +60,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("label"), type: .text)
         changed.properties[.opacity] = .number(0)
-        changed.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
 
         let label = try XCTUnwrap(renderer.viewForTesting(id: .manual("label")))
@@ -86,8 +86,8 @@ final class AppKitMotionTests: XCTestCase {
         var changed = HostPatch(id: .manual("label"), type: .text)
         changed.properties[.translationX] = .number(10)
         changed.properties[.scale] = .number(2)
-        changed.transitions[.translationX] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
-        changed.transitions[.scale] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.translationX] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.scale] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
 
         let label = try XCTUnwrap(renderer.viewForTesting(id: .manual("label")))
@@ -117,8 +117,8 @@ final class AppKitMotionTests: XCTestCase {
         var changed = HostPatch(id: .manual("stack"), type: .vStack)
         changed.properties[.padding] = .numbers([20, 40, 60, 80])
         changed.properties[StackContract.spacing.token] = .number(10)
-        changed.transitions[.padding] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
-        changed.transitions[StackContract.spacing.token] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.padding] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[StackContract.spacing.token] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
 
         let stack = try XCTUnwrap(
@@ -160,14 +160,14 @@ final class AppKitMotionTests: XCTestCase {
         var movingLabel = HostPatch(id: .manual("label"), type: .text)
         movingLabel.properties[.opacity] = .number(1)
         movingLabel.properties[.translationX] = .number(10)
-        movingLabel.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        movingLabel.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         movingLabel.transitions[.translationX] = HostTransition(
-            motion: .eased(.milliseconds(200), curve: .linear))
+            law: .eased(.milliseconds(200), curve: .linear))
         var moving = HostPatch(id: .manual("stack"), type: .vStack)
         moving.properties[.padding] = .numbers([20, 40, 60, 80])
         moving.properties[StackContract.spacing.token] = .number(10)
-        moving.transitions[.padding] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
-        moving.transitions[StackContract.spacing.token] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        moving.transitions[.padding] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
+        moving.transitions[StackContract.spacing.token] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         moving.children = .changed([movingLabel])
         renderer.applyForTesting(moving)
 
@@ -219,7 +219,7 @@ final class AppKitMotionTests: XCTestCase {
         var changedBox = HostPatch(id: .manual("box"), type: .rectangle)
         changedBox.properties[VisualElementContract.width.token] = .number(300)
         changedBox.transitions[VisualElementContract.width.token] = HostTransition(
-            motion: .eased(.milliseconds(200), curve: .linear))
+            law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(tree(children: .changed([changedBox])))
         let synchronizationsBeforeFrame = renderer.windowSynchronizationCountForTesting
 
@@ -248,7 +248,7 @@ final class AppKitMotionTests: XCTestCase {
         var changed = HostPatch(id: .manual("box"), type: .rectangle)
         changed.properties[VisualElementContract.width.token] = .number(300)
         changed.transitions[VisualElementContract.width.token] = HostTransition(
-            motion: .eased(.milliseconds(200), curve: .linear))
+            law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
 
         let box = try XCTUnwrap(renderer.viewForTesting(id: .manual("box")))
@@ -276,8 +276,8 @@ final class AppKitMotionTests: XCTestCase {
             var child = HostPatch(id: .manual(id), type: .rectangle)
             child.properties[VisualElementContract.height.token] = .number(40)
             child.driven = .replace([
-                VisualElementContract.height.token: HostStateBinding(
-                    state: state, mode: .inOut, kind: .property, laneKind: .number),
+                VisualElementContract.height.token: HostStateAttachment(
+                    state: state, mode: .inOut, kind: .animated, laneKind: .number),
             ])
             return child
         }
@@ -292,12 +292,12 @@ final class AppKitMotionTests: XCTestCase {
         let nativeStack = try XCTUnwrap(
             renderer.viewForTesting(id: .manual("stack")) as? AppKitStackView)
         let arrangementsBeforeFrame = nativeStack.arrangementCountForTesting
-        func landed(_ value: Double) -> HostStateValue {
+        func landed(_ value: Double) -> CarriedForm {
             HostBoundary.value(of: HostChannelLanes(
                 value: [value],
                 destination: [value],
                 velocity: [0],
-                motion: .none,
+                law: .none,
                 completion: nil,
                 stopped: 0))
         }
@@ -325,7 +325,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var moving = HostPatch(id: .manual("label"), type: .text)
         moving.properties[.opacity] = .number(1)
-        moving.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        moving.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(moving)
 
         now = 50
@@ -373,7 +373,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var moving = HostPatch(id: .manual("scroll"), type: .scrollView)
         moving.properties[.opacity] = .number(1)
-        moving.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        moving.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(moving)
         XCTAssertEqual(scroll.offset.y, 120, accuracy: 0.001)
 
@@ -396,7 +396,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("label"), type: .text)
         changed.properties[.opacity] = .number(1)
-        changed.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
 
         let label = try XCTUnwrap(renderer.viewForTesting(id: .manual("label")))
@@ -421,7 +421,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("label"), type: .text)
         changed.properties[.opacity] = .number(1)
-        changed.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
 
         now = 50
@@ -453,7 +453,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var moving = HostPatch(id: .manual("label"), type: .text)
         moving.properties[.opacity] = .number(1)
-        moving.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        moving.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(moving)
 
         now = 100
@@ -488,7 +488,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var moving = HostPatch(id: .manual("label"), type: .text)
         moving.properties[.opacity] = .number(0.8)
-        moving.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        moving.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(moving)
 
         now = 100
@@ -523,7 +523,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var first = HostPatch(id: .manual("label"), type: .text)
         first.properties[.opacity] = .number(1)
-        first.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        first.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(first)
 
         now = 100
@@ -533,7 +533,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var second = HostPatch(id: .manual("label"), type: .text)
         second.properties[.opacity] = .number(0.2)
-        second.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        second.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(second)
         XCTAssertEqual(label.alphaValue, 0.5, accuracy: 0.000_001)
 
@@ -579,7 +579,7 @@ final class AppKitMotionTests: XCTestCase {
         func changedLabel(opacity: Double) -> HostPatch {
             var label = HostPatch(id: .manual("same"), type: .text)
             label.properties[.opacity] = .number(opacity)
-            label.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+            label.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
             return label
         }
 
@@ -621,7 +621,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var movingLabel = HostPatch(id: .manual("label"), type: .text)
         movingLabel.properties[.opacity] = .number(1)
-        movingLabel.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        movingLabel.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         var moving = HostPatch(id: .manual("root"), type: .vStack)
         moving.children = .changed([movingLabel])
         renderer.applyForTesting(moving)
@@ -649,7 +649,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var moving = HostPatch(id: .manual("label"), type: .text)
         moving.properties[.opacity] = .number(1)
-        moving.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        moving.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(moving)
         XCTAssertTrue(renderer.describedMotionActiveForTesting)
 
@@ -680,7 +680,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("box"), type: .rectangle)
         changed.properties[.cornerRadius] = .numbers([20, 30, 40, 50])
-        changed.transitions[.cornerRadius] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.cornerRadius] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
 
         now = 100
@@ -704,7 +704,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("box"), type: .rectangle)
         changed.properties[.cornerRadius] = .numbers([10, 20, 30, 40])
-        changed.transitions[.cornerRadius] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.cornerRadius] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
 
         let box = try XCTUnwrap(
@@ -736,7 +736,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("slider"), type: .slider)
         changed.properties[.value] = .number(1)
-        changed.transitions[.value] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.value] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
         XCTAssertEqual(slider.doubleValue, 0.8, accuracy: 0.000_001)
 
@@ -761,7 +761,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("progress"), type: .progressBar)
         changed.properties[.progress] = .number(1)
-        changed.transitions[.progress] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.progress] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
 
         let progress = try XCTUnwrap(
@@ -793,7 +793,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("window"), type: .window)
         changed.properties[WindowContract.width.token] = .number(1_000)
-        changed.transitions[WindowContract.width.token] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[WindowContract.width.token] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(windowChange(changed))
 
         XCTAssertEqual(window.contentRect(forFrameRect: window.frame).size.width, 800, accuracy: 0.001)
@@ -825,7 +825,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("window"), type: .window)
         changed.properties[WindowContract.width.token] = .number(800)
-        changed.transitions[WindowContract.width.token] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[WindowContract.width.token] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(windowChange(changed))
         let synchronizations = renderer.windowSynchronizationCountForTesting
 
@@ -853,7 +853,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("window"), type: .window)
         changed.properties[.x] = .number(300)
-        changed.transitions[.x] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.x] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(windowChange(changed))
         XCTAssertEqual(window.frame.minX, 100, accuracy: 0.001)
         XCTAssertEqual(window.frame.maxY, standingTop, accuracy: 0.001)
@@ -889,7 +889,7 @@ final class AppKitMotionTests: XCTestCase {
 
         var changed = HostPatch(id: .manual("line"), type: .line)
         changed.properties[.geometryTransform] = transform(x: 10, y: 20)
-        changed.transitions[.geometryTransform] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+        changed.transitions[.geometryTransform] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         renderer.applyForTesting(changed)
 
         let shape = try XCTUnwrap(
@@ -933,7 +933,7 @@ final class AppKitMotionTests: XCTestCase {
         for property in [
             Prop.to, ShapeContract.lineWidth.token, .dashPhase, .miterLimit,
         ] {
-            changed.transitions[property] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+            changed.transitions[property] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
         }
         renderer.applyForTesting(changed)
 

@@ -30,8 +30,8 @@ final class RefusedReportTests: XCTestCase {
         let arrival = try XCTUnwrap(a.projectedValue.motionChannel).move(to: 1, .eased(.seconds(1), curve: .linear))
         board.cycle(now: 0, reducesMotion: false)
         _ = board.dirty()
-        let image = try XCTUnwrap(a.storage.carryWalked())
-        let binding = HostStateBinding(state: try XCTUnwrap(image.number), mode: .inOut, kind: .property, laneKind: .number)
+        let image = try XCTUnwrap(a.storage.channelImage())
+        let binding = HostStateAttachment(state: try XCTUnwrap(image.number), mode: .inOut, kind: .animated, laneKind: .number)
         let animator = Animator()
         let channels = StateChannels(animator: animator)
         channels.attach(binding.state)
@@ -51,14 +51,14 @@ final class RefusedReportTests: XCTestCase {
         }
         board.cycle(now: 100, reducesMotion: false)
         for change in board.dirty() where change.number == binding.state {
-            let carried = StateImage.carried(of: change.bytes, lanes: StateValueLanes.own)
+            let carried = ImageBytes.carried(of: change.bytes, lanes: LaneCount.own)
             channels.receive(HostStateChange(state: change.number, changed: change.mask, value: carried), now: 100, reducesMotion: false)
         }
         XCTAssertEqual(channels.takeCompletions().count, 0, "no run cut short")
 
         channels.follow(animator.advance(to: 1_000))
         XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last?.standing.value.first), 1, accuracy: 1e-9, "at its own deadline")
-        XCTAssertEqual(channels.takeCompletions().map(\.outcome), [.animated], "its waiter answered as it arrived")
+        XCTAssertEqual(channels.takeCompletions().map(\.result), [.animated], "its waiter answered as it arrived")
         withExtendedLifetime((record, mounted, differ, back, arrival)) {}
     }
 }

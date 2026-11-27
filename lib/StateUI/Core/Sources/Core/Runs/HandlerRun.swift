@@ -38,7 +38,7 @@ final class HandlerRun: Sendable {
 
     /// Notes what `state` stood at as the current run read it.
     @MainActor static func noteRead(of state: AnyObject) {
-        guard let run = current, let stamp = (state as? any FollowedState)?.stamp else { return }
+        guard let run = current, let stamp = (state as? any EngineWatch)?.stamp else { return }
 
         run.read.withLock { $0[ObjectIdentifier(state)] = stamp }
     }
@@ -47,7 +47,7 @@ final class HandlerRun: Sendable {
     /// `await` - a write built on a value gone.
     /// Design: docs/design/core/runs.md#a-write-built-on-a-value-gone
     @MainActor static func noteWrite(of state: AnyObject, named name: @autoclosure () -> String) {
-        guard let run = current, let stamp = (state as? any FollowedState)?.stamp,
+        guard let run = current, let stamp = (state as? any EngineWatch)?.stamp,
               let stood = run.read.withLock({ $0.removeValue(forKey: ObjectIdentifier(state)) }),
               stood != stamp
         else { return }

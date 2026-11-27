@@ -142,7 +142,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     /// A vertical stack of 100 x 40 labels in `order`, traveling on a 200 ms linear law; `hidden` fade out in 100 ms.
     private static func stack(_ order: [String], hidden: Set<String> = []) -> HostPatch {
         var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        stack.motion = HostLayoutMotion(motion: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         stack.children = .arranged(order.map { name in
             var row = HostPatch(id: .manual(name), type: .text)
             row.properties = [
@@ -150,7 +150,7 @@ final class GTKLayoutMotionTests: XCTestCase {
                 VisualElementContract.height.token: .number(40),
             ]
             row.properties[.isVisible] = .bool(!hidden.contains(name))
-            row.motion = HostLayoutMotion(motion: .eased(.milliseconds(100), curve: .linear), lanes: .all)
+            row.motion = HostLayoutMotion(law: .eased(.milliseconds(100), curve: .linear), lanes: .all)
             return row
         })
         return stack
@@ -210,7 +210,7 @@ final class GTKLayoutMotionTests: XCTestCase {
             let clock = TestClock()
             let host = GTKRenderer.bare(clock: clock)
             let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
-            let law = HostLayoutMotion(motion: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+            let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             func rows(_ order: [String]) -> HostPatch {
                 var stack = HostPatch(id: .manual("stack"), type: .vStack)
                 stack.motion = law

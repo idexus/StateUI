@@ -293,7 +293,7 @@ import StateUIFoundation
         guard !lettings.isEmpty else { return }
 
         for state in Set(lettings.map(\.axis.value.state)).sorted() {
-            let shown = channels.standing(state, now: now())?.motion ?? .none
+            let shown = channels.standing(state, now: now())?.law ?? .none
             var released: [ReleasedLane] = []
             var goings: [InteractionAxis.Going] = []
             for (axis, letting) in lettings where axis.value.state == state {

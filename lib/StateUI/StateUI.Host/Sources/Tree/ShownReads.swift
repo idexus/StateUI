@@ -27,7 +27,7 @@ final class ShownReads {
 
     /// The core says the whole set again: a view still read of the same property keeps what was told of it, so
     /// only what it shows anew is told again.
-    func set(_ said: [HostPropertyRead], in root: MountedElement?) {
+    func set(_ said: [HostShownReading], in root: MountedElement?) {
         let before = reads
         reads = said.map { read in
             let element = root?.element(at: read.place)

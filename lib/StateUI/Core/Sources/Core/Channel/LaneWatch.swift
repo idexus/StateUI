@@ -6,12 +6,12 @@
 /// is no reason to run.
 /// Design: docs/design/core/channels.md#an-engines-samples
 @MainActor
-final class LaneWatch: FollowedState {
+final class LaneWatch: EngineWatch {
     private weak var owner: (any AxisOwner)?
     private let lane: Int
 
     /// The number's part of the sample as it was last asked for, and how often it has changed.
-    private var seen: HostSample?
+    private var seen: ChannelSample?
     private var revision = 0
 
     init(of owner: any AxisOwner, lane: Int) {
@@ -20,7 +20,7 @@ final class LaneWatch: FollowedState {
     }
 
     /// The number's part of the channel's last word; nil with no channel, no word yet, or no such lane.
-    var sample: HostSample? { owner?.shownChannel?.sample?.lane(lane) }
+    var sample: ChannelSample? { owner?.shownChannel?.sample?.lane(lane) }
 
     /// Asked as the board decides whether the engine has a reason: it moves where the number's part changed,
     /// came or went since it was last asked.
@@ -36,12 +36,12 @@ final class LaneWatch: FollowedState {
     var reports: Int { 0 }
 }
 
-extension HostSample {
+extension ChannelSample {
     /// One number's part of the sample; nil past its lanes.
-    func lane(_ lane: Int) -> HostSample? {
+    func lane(_ lane: Int) -> ChannelSample? {
         guard value.indices.contains(lane), destination.indices.contains(lane), velocity.indices.contains(lane)
         else { return nil }
 
-        return HostSample(value: [value[lane]], destination: [destination[lane]], velocity: [velocity[lane]])
+        return ChannelSample(value: [value[lane]], destination: [destination[lane]], velocity: [velocity[lane]])
     }
 }

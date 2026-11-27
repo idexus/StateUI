@@ -81,7 +81,7 @@ final class ScrollOffsetChannelCycleTests: XCTestCase {
         for _ in 0..<5 { frame(runtime) }
 
         XCTAssertEqual(down(runtime)[0], 80, accuracy: 12, "half way down")
-        XCTAssertNil(run.outcome)
+        XCTAssertNil(run.resultSoFar)
         XCTAssertEqual(model.a, Point(x: 0, y: 160), "the state holds the destination at once")
     }
 }

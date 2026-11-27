@@ -831,7 +831,7 @@ final class GateTests: XCTestCase {
     func testAWriteBuiltOnAValueGoneIsSaid() async throws {
         let latch = Latch()
         let count = State(wrappedValue: 0)
-        count.storage.origin = "countGone"
+        count.storage.authorName = "countGone"
         let (renders, id) = button(.runConcurrently) {
             let seen = count.wrappedValue
             await latch.wait()
@@ -850,7 +850,7 @@ final class GateTests: XCTestCase {
     func testAWriteAfterReadingAgainSaysNothing() async throws {
         let latch = Latch()
         let count = State(wrappedValue: 0)
-        count.storage.origin = "countReadAgain"
+        count.storage.authorName = "countReadAgain"
         let (renders, id) = button(.runConcurrently) {
             _ = count.wrappedValue
             await latch.wait()
@@ -869,7 +869,7 @@ final class GateTests: XCTestCase {
     func testAWriteOnAValueNobodyChangedSaysNothing() async throws {
         let latch = Latch()
         let count = State(wrappedValue: 0)
-        count.storage.origin = "countKept"
+        count.storage.authorName = "countKept"
         let (renders, id) = button(.runConcurrently) {
             let seen = count.wrappedValue
             await latch.wait()
@@ -962,7 +962,7 @@ final class GateTests: XCTestCase {
     func testAHandlerTheHostBeginsWritesInsideASupersededRun() async throws {
         let latch = Latch()
         let count = State(wrappedValue: 0)
-        count.storage.origin = "countByTheUser"
+        count.storage.authorName = "countByTheUser"
         let (renders, id) = rendered(Button("Go").onClicked { count.wrappedValue += 1 })
 
         let caller = Task(gate: Gate(.runConcurrently)) {

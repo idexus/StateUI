@@ -6,9 +6,9 @@
 /// read, kept as three copies: the image the running cycle works on, the last
 /// completed cycle's, and a write waiting to be latched.
 @MainActor
-final class HostStorage: NamedState {
+final class CarriedImage: AuthorNamed {
     /// What the cycle running now is working on.
-    var image: [UInt8]
+    var working: [UInt8]
 
     /// The last completed cycle's, which is what everything outside reads.
     var published: [UInt8]
@@ -45,7 +45,7 @@ final class HostStorage: NamedState {
     var targetRevision: Int = 0
 
     /// The lanes whose change is a change of the state's value: a walked image's destination, else every lane.
-    var targetMask: UInt64 { walkedWidth == nil ? ~0 : destinationMask }
+    var targetMask: UInt64 { channelWidth == nil ? ~0 : destinationMask }
 
     /// The number the host quotes it back by, once anything has asked.
     var number: Int32?
@@ -63,11 +63,11 @@ final class HostStorage: NamedState {
     private(set) var generation = 0
 
     /// How wide the value of a walked image is, in lanes; nil for an image that is the value itself.
-    var walkedWidth: Int?
+    var channelWidth: Int?
 
     /// The host's last report of where the value stands, whole and of one frame; nil with no channel.
     /// Design: docs/design/core/channels.md#the-sample
-    private(set) var sample: HostSample?
+    private(set) var sample: ChannelSample?
 
     /// What hears that the sample changed, came or went.
     var presented: (() -> Void)?
@@ -75,16 +75,16 @@ final class HostStorage: NamedState {
     /// Axes engines wrote in the cycle under way, each engine's of this frame, and what follows the sample.
     var awaited: UInt64 = 0
     var writers: [Int: UInt64] = [:]
-    var watches: (() -> [(watch: any FollowedState, axes: UInt64)])?
+    var watches: (() -> [(watch: any EngineWatch, axes: UInt64)])?
 
     /// What hears that the channel closed with its last consumer.
     var closed: (() -> Void)?
 
     /// What the author calls it - the reflection walk's, as a state's is.
-    var origin: String?
+    var authorName: String?
 
     /// Which of the host's doors the value goes through, which says where its law lies.
-    var door: StateKind?
+    var door: AttachmentDoor?
 
     /// What the host is told the lanes are read as; nil for text.
     var laneKind: LaneKind?
@@ -110,7 +110,7 @@ final class HostStorage: NamedState {
     var readAtBuild = false
 
     init(_ bytes: [UInt8]) {
-        image = bytes
+        working = bytes
         published = bytes
     }
 
@@ -123,13 +123,13 @@ final class HostStorage: NamedState {
 
     /// The lanes of a walked image's destination; nought for an image that is the value itself.
     var destinationMask: UInt64 {
-        guard let walkedWidth else { return 0 }
+        guard let channelWidth else { return 0 }
 
-        return (walkedWidth..<(walkedWidth * 2)).reduce(into: UInt64(0)) { $0 |= Self.bit(of: $1) }
+        return (channelWidth..<(channelWidth * 2)).reduce(into: UInt64(0)) { $0 |= Self.bit(of: $1) }
     }
 
     /// Takes the host's report of where the value stands; the same report again is no change.
-    func took(_ sample: HostSample) {
+    func took(_ sample: ChannelSample) {
         guard hasChannel, self.sample != sample else { return }
 
         self.sample = sample
@@ -163,17 +163,17 @@ final class HostStorage: NamedState {
     /// Design: docs/design/core/channels.md#a-channels-life
     func detachRun() {
         let board = Renderer.shared.board
-        guard door == .property, case .lanes(var lanes) = board.read(self, lanes: StateValueLanes.own),
-              let law = StateLaw.within(.property, lanes: lanes.count)
+        guard door == .animated, case .lanes(var lanes) = board.read(self, lanes: LaneCount.own),
+              let law = LawLanes.within(.animated, lanes: lanes.count)
         else { return }
 
-        let (width, completion) = (law / 3, lanes[law + StateLaw.lanes])
+        let (width, completion) = (law / 3, lanes[law + LawLanes.lanes])
         for lane in 0..<width {
             lanes[lane] = lanes[width + lane]
             lanes[width * 2 + lane] = 0
         }
-        lanes[law + StateLaw.lanes] = 0
-        board.write(StateImage.bytes(of: .lanes(lanes)), to: self, stamping: false)
+        lanes[law + LawLanes.lanes] = 0
+        board.write(ImageBytes.bytes(of: .lanes(lanes)), to: self, stamping: false)
         if let id = Int(exactly: completion), id != 0 { HostBoundary.complete(id, as: .detached) }
         for id in waiters { HostBoundary.complete(id, as: .detached) }
         waiters = []
@@ -211,27 +211,27 @@ final class HostStorage: NamedState {
     /// Whether an engine of the application's animates this state, which the host
     /// only wears.
     var engineAnimates: Bool {
-        guard door == .property, let at = StateLaw.within(.property, lanes: published.count / 8) else { return false }
+        guard door == .animated, let at = LawLanes.within(.animated, lanes: published.count / 8) else { return false }
 
-        return StateImage.lane(at, of: published) == StateLaw.custom
+        return ImageBytes.lane(at, of: published) == LawLanes.custom
     }
 
     /// Lays on what a write sent, as it crosses, the law settled now: a law changed after the write and before its
     /// crossing is the one it travels under; a command's crossing is sealed with its own.
     /// Design: docs/design/core/channels.md#a-law-for-a-binding
     func settleLaw() {
-        guard door == .property, let width = walkedWidth, let at = StateLaw.within(.property, lanes: image.count / 8)
+        guard door == .animated, let width = channelWidth, let at = LawLanes.within(.animated, lanes: working.count / 8)
         else { return }
 
         let sent = (0..<width).filter { dirty & Self.bit(of: width + $0) != 0 }
         guard !sent.isEmpty, let law = settledLaw?(sent) else { return }
 
-        var bytes = image
-        StateImage.lay(StateLaw.lanes(of: law), at: at, into: &bytes)
-        guard bytes != image else { return }
+        var bytes = working
+        ImageBytes.lay(LawLanes.lanes(of: law), at: at, into: &bytes)
+        guard bytes != working else { return }
 
-        (image, published) = (bytes, bytes)
-        dirty |= (at..<(at + StateLaw.lanes)).reduce(0) { $0 | Self.bit(of: $1) }
+        (working, published) = (bytes, bytes)
+        dirty |= (at..<(at + LawLanes.lanes)).reduce(0) { $0 | Self.bit(of: $1) }
     }
 
     /// The published bytes as the host must read them: an inherited law resolved, and
@@ -240,24 +240,24 @@ final class HostStorage: NamedState {
     func crossing(of sealed: [UInt8]? = nil) -> [UInt8] {
         let published = sealed ?? self.published
         guard let door = door,
-              let at = StateLaw.within(door, lanes: published.count / 8)
+              let at = LawLanes.within(door, lanes: published.count / 8)
         else { return published }
 
-        switch StateImage.lane(at, of: published) {
-        case StateLaw.inherited:
+        switch ImageBytes.lane(at, of: published) {
+        case LawLanes.inherited:
             var bytes = published
 
-            StateImage.lay(StateLaw.lanes(of: inherited), at: at, into: &bytes)
+            ImageBytes.lay(LawLanes.lanes(of: inherited), at: at, into: &bytes)
 
             return bytes
 
-        case StateLaw.custom where door == .property:
+        case LawLanes.custom where door == .animated:
             // Under `.custom` the engine's value is the host's destination, under no law.
-            let width = (published.count / 8 - StateLaw.lanes - 2) / 3
+            let width = (published.count / 8 - LawLanes.lanes - 2) / 3
             var bytes = published
 
-            StateImage.lay((0..<width).map { StateImage.lane($0, of: published) }, at: width, into: &bytes)
-            StateImage.lay(StateLaw.lanes(of: MotionLaw.none), at: at, into: &bytes)
+            ImageBytes.lay((0..<width).map { ImageBytes.lane($0, of: published) }, at: width, into: &bytes)
+            ImageBytes.lay(LawLanes.lanes(of: MotionLaw.none), at: at, into: &bytes)
 
             return bytes
 
@@ -270,11 +270,11 @@ final class HostStorage: NamedState {
     /// bit, so -0.0 and a NaN are what they are.
     /// Design: docs/design/core/cycle.md#where-a-write-lands
     nonisolated static func lay(_ bytes: [UInt8], into slot: inout [UInt8]) -> UInt64 {
-        lay(bytes, into: &slot, walkedWidth: 0).lanes
+        lay(bytes, into: &slot, channelWidth: 0).lanes
     }
 
     nonisolated static func lay(
-        _ bytes: [UInt8], into slot: inout [UInt8], walkedWidth width: Int
+        _ bytes: [UInt8], into slot: inout [UInt8], channelWidth width: Int
     ) -> (lanes: UInt64, axes: UInt64) {
         if slot.count != bytes.count {
             slot = bytes

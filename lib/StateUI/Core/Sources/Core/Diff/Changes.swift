@@ -10,7 +10,7 @@ typealias ErasedChangeHandler = @MainActor (Any, Any) async throws -> Void
 
 /// One value a view watches and what to run when it moves; the comparison is
 /// captured where the value's type was known.
-struct Watch {
+struct ChangeWatch {
     /// The value as this render wrote it.
     let value: Any
 
@@ -63,7 +63,7 @@ extension ModifiableElement {
         _ value: Value,
         _ handler: @escaping @MainActor () throws -> Void
     ) -> Modified {
-        modified { $0.watches.append(Watch(value) { _, _ in try handler() }) }
+        modified { $0.watches.append(ChangeWatch(value) { _, _ in try handler() }) }
     }
 
     /// The same, with a handler that awaits: its `policy` says what another change
@@ -85,7 +85,7 @@ extension ModifiableElement {
         policy: GatePolicy,
         _ handler: @escaping EventHandler
     ) -> Modified {
-        modified { $0.watches.append(Watch(value, gate: .own(policy)) { _, _ in try await handler() }) }
+        modified { $0.watches.append(ChangeWatch(value, gate: .own(policy)) { _, _ in try await handler() }) }
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
@@ -94,7 +94,7 @@ extension ModifiableElement {
         gate: Gate,
         _ handler: @escaping EventHandler
     ) -> Modified {
-        modified { $0.watches.append(Watch(value, gate: .shared(gate)) { _, _ in try await handler() }) }
+        modified { $0.watches.append(ChangeWatch(value, gate: .shared(gate)) { _, _ in try await handler() }) }
     }
 
     /// The same, handed the value it was and the value it now is.
@@ -116,7 +116,7 @@ extension ModifiableElement {
         _ handler: @escaping @MainActor (Value, Value) throws -> Void
     ) -> Modified {
         modified {
-            $0.watches.append(Watch(value) { old, new in
+            $0.watches.append(ChangeWatch(value) { old, new in
                 // Both casts hold by construction: a slot is written by one modifier.
                 guard let old = old as? Value, let new = new as? Value else { return }
 
@@ -139,7 +139,7 @@ extension ModifiableElement {
         _ handler: @escaping ValueEventHandler<Value, Value>
     ) -> Modified {
         modified {
-            $0.watches.append(Watch(value, gate: .own(policy)) { old, new in
+            $0.watches.append(ChangeWatch(value, gate: .own(policy)) { old, new in
                 // Both casts hold by construction: a slot is written by one modifier.
                 guard let old = old as? Value, let new = new as? Value else { return }
 
@@ -155,7 +155,7 @@ extension ModifiableElement {
         _ handler: @escaping ValueEventHandler<Value, Value>
     ) -> Modified {
         modified {
-            $0.watches.append(Watch(value, gate: .shared(gate)) { old, new in
+            $0.watches.append(ChangeWatch(value, gate: .shared(gate)) { old, new in
                 // Both casts hold by construction: a slot is written by one modifier.
                 guard let old = old as? Value, let new = new as? Value else { return }
 

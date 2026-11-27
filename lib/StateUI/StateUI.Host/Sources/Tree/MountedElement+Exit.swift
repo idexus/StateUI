@@ -77,7 +77,7 @@ extension MountedElement {
             if target != declared { exitEnds[property] = target }
             guard standing != target else { continue }
             let started = tree.receiveProperty(
-                mount: mount, property: property, standing: .number(standing), target: .number(target), motion: law,
+                mount: mount, property: property, standing: .number(standing), target: .number(target), law: law,
                 landed: { [weak self] in self?.exitLanded() })
             if started { exitsRunning += 1 }
         }

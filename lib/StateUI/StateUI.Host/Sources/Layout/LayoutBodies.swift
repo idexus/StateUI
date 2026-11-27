@@ -87,17 +87,17 @@ extension LayoutBodies.Body {
     mutating func advance(by milliseconds: Double) {
         moved += milliseconds
         for lane in lanes.indices {
-            let (place, speed) = HostMotionLaw.spring(
+            let (place, speed) = MotionLawArithmetic.spring(
                 response: max(spring.milliseconds, 1), damping: max(spring.damping, 0.01), elapsed: milliseconds,
                 displacement: lanes[lane], speed: velocity[lane] / 1_000)
             let perSecond = speed * 1_000
-            let lands = moved >= HostMotionLaw.longest || !place.isFinite || !perSecond.isFinite
+            let lands = moved >= MotionLawArithmetic.longest || !place.isFinite || !perSecond.isFinite
             (lanes[lane], velocity[lane]) = lands ? (0, 0) : (place, perSecond)
         }
     }
 
     /// Whether the body is at rest on its place: every lane as near and as slow as an animation counts arrived.
     var rests: Bool {
-        lanes.allSatisfy { abs($0) <= HostMotionLaw.still } && velocity.allSatisfy { abs($0) <= HostMotionLaw.stillSpeed }
+        lanes.allSatisfy { abs($0) <= MotionLawArithmetic.still } && velocity.allSatisfy { abs($0) <= MotionLawArithmetic.stillSpeed }
     }
 }

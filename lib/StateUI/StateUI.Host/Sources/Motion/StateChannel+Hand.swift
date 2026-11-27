@@ -80,16 +80,16 @@ extension StateChannel {
         halt(lanes.map(\.lane), as: .superseded, emit: emit)
 
         var thrown: [ReleasedLane] = []
-        var waiting: [(motion: MotionLaw, completion: Int?, lanes: [Int])] = []
+        var waiting: [(law: MotionLaw, completion: Int?, lanes: [Int])] = []
         for each in lanes where value.indices.contains(each.lane) {
             held[each.lane] = nil
             value[each.lane] = each.from
             if let sent = deferred.removeValue(forKey: each.lane) {
                 destination[each.lane] = sent.destination
-                if let group = waiting.firstIndex(where: { $0.completion == sent.completion && $0.motion == sent.motion }) {
+                if let group = waiting.firstIndex(where: { $0.completion == sent.completion && $0.law == sent.law }) {
                     waiting[group].lanes.append(each.lane)
                 } else {
-                    waiting.append((sent.motion, sent.completion, [each.lane]))
+                    waiting.append((sent.law, sent.completion, [each.lane]))
                 }
             } else {
                 destination[each.lane] = each.destination
@@ -99,7 +99,7 @@ extension StateChannel {
 
         var runs: [(law: MotionLaw, lanes: [ReleasedLane])] = []
         for each in thrown {
-            let own = law ?? resting(each.lane) ?? motion
+            let own = law ?? resting(each.lane) ?? self.law
             if let at = runs.firstIndex(where: { $0.law == own }) { runs[at].lanes.append(each) } else { runs.append((own, [each])) }
         }
         for (index, run) in runs.enumerated() {
@@ -109,7 +109,7 @@ extension StateChannel {
         }
         for write in waiting {
             send(
-                write.lanes, at: write.lanes.map { _ in 0 }, under: write.motion, completion: write.completion,
+                write.lanes, at: write.lanes.map { _ in 0 }, under: write.law, completion: write.completion,
                 by: .animation, now: now, reducesMotion: reducesMotion, emit: emit)
         }
     }

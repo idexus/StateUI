@@ -68,7 +68,7 @@
     /// the host carries and reports as for a property.
     ///
     /// Nil means unchanged - none, in a complete message; `.replace([])` lets every one go.
-    public var followed: HostFollowedUpdate?
+    public var consumed: HostConsumedUpdate?
 
     /// The layout program the element runs, sent when its description made another, and `.clear` when it runs
     /// none any more. Nil means unchanged - none, in a complete message.
@@ -97,17 +97,17 @@
 /// A property transition accompanying its target value.
 @_spi(Host) public struct HostTransition: Equatable, Sendable {
     /// How the property moves to its target.
-    public let motion: MotionLaw
+    public let law: MotionLaw
 
-    init(motion: MotionLaw) {
-        self.motion = motion
+    init(law: MotionLaw) {
+        self.law = law
     }
 }
 
 /// A changed movement law for children placed by a layout.
 @_spi(Host) public struct HostLayoutMotion: Equatable, Sendable {
     /// How the child placement moves.
-    public let motion: MotionLaw
+    public let law: MotionLaw
 
     /// Which placement coordinates move under that law.
     public let lanes: MotionLanes
@@ -145,7 +145,7 @@ extension HostChildrenUpdate: RandomAccessCollection {
 @_spi(Host) public indirect enum HostDrivenUpdate: Sendable {
     /// Replaces the complete attachment map, and which of them a state the control is in covers, in name order; an
     /// empty map removes every attachment.
-    case replace([Prop: HostStateBinding], covered: [Prop] = [])
+    case replace([Prop: HostStateAttachment], covered: [Prop] = [])
 
     /// The attachments stand; a state the control is in covers these, in name order, and none of the others. While
     /// covered, the host shows the value in `properties` in place of the state's, and the state's channel goes on.
@@ -160,9 +160,9 @@ extension HostChildrenUpdate: RandomAccessCollection {
 }
 
 /// How a sparse patch changes the channels an element follows with no property.
-@_spi(Host) public enum HostFollowedUpdate: Equatable, Sendable {
+@_spi(Host) public enum HostConsumedUpdate: Equatable, Sendable {
     /// Replaces the complete set, in the states' order; an empty one lets every channel go.
-    case replace([HostStateBinding])
+    case replace([HostStateAttachment])
 }
 
 /// How a sparse patch changes native event handlers.

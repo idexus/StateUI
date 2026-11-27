@@ -131,11 +131,11 @@ public struct ClockTime: Equatable, Hashable, Comparable, Sendable, HostRepresen
 extension ClockTime: LaneValue {
     /// Hour, minute and second as three lanes; the millisecond is not carried
     /// and comes back as 0.
-    public var carried: StateCarried { .lanes([Double(hour), Double(minute), Double(second)]) }
+    public var carried: CarriedForm { .lanes([Double(hour), Double(minute), Double(second)]) }
 
     /// A time from those three lanes. Nil for any other count, so a report
     /// that does not read leaves the state alone.
-    public init?(carried: StateCarried) {
+    public init?(carried: CarriedForm) {
         guard case .lanes(let lanes) = carried, lanes.count == 3,
               let hour = Int(nearest: lanes[0]), let minute = Int(nearest: lanes[1]), let second = Int(nearest: lanes[2])
         else { return nil }

@@ -36,7 +36,7 @@ struct HostPatch {
     var clearedProperties: [Prop] = []
     var transitions: [Prop: HostTransition] = [:]
     var driven: HostDrivenUpdate?
-    var followed: HostFollowedUpdate?
+    var followed: HostConsumedUpdate?
     var layout: HostLayoutUpdate?
     var events: HostEventUpdate?
     var motion: HostLayoutMotion?
@@ -50,11 +50,11 @@ enum HostChildrenUpdate {
 }
 
 enum HostDrivenUpdate {
-    case replace([Prop: HostStateBinding])
+    case replace([Prop: HostStateAttachment])
 }
 
-enum HostFollowedUpdate {
-    case replace([HostStateBinding])
+enum HostConsumedUpdate {
+    case replace([HostStateAttachment])
 }
 
 enum HostLayoutUpdate {
@@ -66,11 +66,11 @@ enum HostEventUpdate {
     case replace([Event: Int32])
 }
 
-struct HostStateBinding {
+struct HostStateAttachment {
     let state: Int32
-    let mode: HostStateMode
-    let kind: HostStateKind
-    let laneKind: HostLaneKind?
+    let mode: AttachmentDirection
+    let kind: AttachmentDoor
+    let laneKind: LaneKind?
 }
 
 struct HostTransition {
@@ -175,8 +175,8 @@ not ask the application to construct a separate recovery tree.
 
 ## State cycles
 
-The host resolves every `HostStateBinding` against the state board owned by
-StateUI. `HostStateMode` states which direction may write. `HostStateKind`
+The host resolves every `HostStateAttachment` against the state board owned by
+StateUI. `AttachmentDirection` states which direction may write. `AttachmentDoor`
 states whether the channel carries a discrete value, channel lanes, text, a
 feed, or another declared host shape.
 

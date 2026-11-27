@@ -36,7 +36,7 @@ final class LayoutAxisTests: XCTestCase {
 
     /// A layout of one view over `table`, traveling under `motion`, its axes as `declared` says.
     private func tree(
-        _ table: State<Table>, _ handed: Handed, motion: MotionLaw = .eased(.milliseconds(160), curve: .linear),
+        _ table: State<Table>, _ handed: Handed, law: MotionLaw = .eased(.milliseconds(160), curve: .linear),
         _ declared: @escaping (MotionLayout<[Int], Int, Table>) -> MotionLayout<[Int], Int, Table>
     ) -> () -> Node {
         {
@@ -46,7 +46,7 @@ final class LayoutAxisTests: XCTestCase {
                     return [Placement(Rect(x: 0, y: 0, width: 40, height: 40))]
                 }
             )
-            .motionLaw(motion, for: table.projectedValue)
+            .motionLaw(law, for: table.projectedValue)
             .node
         }
     }
@@ -247,7 +247,7 @@ final class LayoutAxisTests: XCTestCase {
         let parameters = try XCTUnwrap(layout.driven?[.parameters]?.state)
 
         XCTAssertEqual(layout.moved.map(\.state), [parameters, try XCTUnwrap(other.storage.image?.number)])
-        guard case .replace(let followed)? = layout.followed else { return XCTFail("the other state is not followed") }
+        guard case .replace(let followed)? = layout.consumed else { return XCTFail("the other state is not followed") }
         XCTAssertEqual(followed.map(\.state), [try XCTUnwrap(other.storage.image?.number)], "the other state alone")
     }
 }

@@ -53,7 +53,7 @@ final class DiscreteReceiverCycleTests: XCTestCase {
 
     /// The handle `kept` refuses a movement and a stop, the limit standing at `limit`.
     private func refused(_ kept: MotionChannel<Double>, _ model: Model, at limit: Double, _ when: String) throws {
-        XCTAssertEqual(try kept.move(to: 120).outcome, .notStarted(.noReceiver), when)
+        XCTAssertEqual(try kept.move(to: 120).resultSoFar, .notStarted(.noConsumer), when)
         XCTAssertThrowsError(try kept.stop(), when) { error in
             guard case StateUIError.notPerformed = error else { return XCTFail("\(error) \(when)") }
         }
@@ -84,7 +84,7 @@ final class DiscreteReceiverCycleTests: XCTestCase {
         model.barred = false
         runtime.pump.turn()
         frame(runtime)
-        XCTAssertEqual(run.outcome, .detached)
+        XCTAssertEqual(run.resultSoFar, .detached)
         XCTAssertNil(model.$limit.motionChannel, "the maximum mounted still, and nothing to walk")
         try refused(kept, model, at: 300, "with the bar gone")
 
@@ -116,11 +116,11 @@ final class DiscreteReceiverCycleTests: XCTestCase {
         XCTAssertEqual(try slider(runtime).number(maximum), 300, "the destination, not where the bar has got to")
         let moving = try XCTUnwrap(try bar(runtime).number(width))
         XCTAssertTrue(moving > 200 && moving < 300, "the bar on its way: \(moving)")
-        XCTAssertNil(run.outcome, "the movement goes on")
+        XCTAssertNil(run.resultSoFar, "the movement goes on")
         XCTAssertEqual(runtime.stateChannels.count, 1, "one channel, the bar's")
 
         for _ in 0..<20 { frame(runtime) }
-        XCTAssertEqual(run.outcome, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached(.animated))
         XCTAssertEqual(try bar(runtime).number(width), 300)
     }
 
@@ -138,7 +138,7 @@ final class DiscreteReceiverCycleTests: XCTestCase {
         XCTAssertTrue(moving > 200 && moving < 300, "the bar on its way: \(moving)")
 
         for _ in 0..<20 { frame(runtime) }
-        XCTAssertEqual(run.outcome, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached(.animated))
         XCTAssertEqual(try bar(runtime).number(width), 300)
     }
 
@@ -189,7 +189,7 @@ final class DiscreteReceiverCycleTests: XCTestCase {
 
         runtime.pump.turn()
         frame(runtime)
-        XCTAssertEqual(run.outcome, .superseded, "what moved there ended")
+        XCTAssertEqual(run.resultSoFar, .superseded, "what moved there ended")
         XCTAssertEqual(try bar(runtime).number(width), 240, "the bar stands where the control was put")
         for _ in 0..<6 { frame(runtime) }
         XCTAssertEqual(try bar(runtime).number(width), 240)

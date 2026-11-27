@@ -255,7 +255,7 @@ that advances it by the same steps reads the same values
 ## The channel
 
 A state remains discrete: reading the state answers its destination
-immediately. A `Walked` value is shown by the host on a channel while
+immediately. A `ChannelValue` value is shown by the host on a channel while
 something shows it, and where the value stands between destinations is the
 channel's. Taking the channel starts nothing.
 
@@ -289,7 +289,7 @@ it. Independent motion requires independent state.
 ## Motion
 
 The complete motion contract, including selection precedence, awaited movement
-outcomes, visibility, layout lanes, and the `Walked` value set, is in
+outcomes, visibility, layout lanes, and the `ChannelValue` value set, is in
 [Motion and channels](motion-and-channels.md).
 
 StateUI describes destinations once. A host that implements the corresponding

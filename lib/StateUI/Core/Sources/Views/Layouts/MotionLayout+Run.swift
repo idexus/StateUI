@@ -51,7 +51,7 @@ extension MotionLayout {
         let curve: any LayoutInterpolation
         let readsFrom: Bool
         let kept: LayoutPoses
-        let followed: [any FollowedState]
+        let followed: [any EngineWatch]
 
         let mask: Node?
         let path: KeyPath<Items.Element, ID>
@@ -113,7 +113,7 @@ extension MotionLayout {
         /// hand holds them.
         /// Design: docs/design/views/motion-layout.md#the-parameters
         func live() -> Parameters {
-            (parameters as? any WalkedBinding<Parameters>)?.walked ?? Parameters()
+            (parameters as? any ChannelBinding<Parameters>)?.walked ?? Parameters()
         }
 
         // MARK: - On the cycle
@@ -124,7 +124,7 @@ extension MotionLayout {
         func tellNamed() {
             guard let named else { return }
 
-            guard let going = (parameters as? any WalkedBinding<Parameters>)?.going else { return }
+            guard let going = (parameters as? any ChannelBinding<Parameters>)?.going else { return }
 
             let told = states.lastNamed.wrappedValue
             guard told != going else { return }

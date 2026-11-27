@@ -137,11 +137,11 @@
         ended(.rest(mount), as: .rested)
     }
 
-    /// The run `number` of `state` ended as `outcome`.
-    func runEnded(_ state: Int32, _ number: Int, as outcome: HostMotionOutcome) {
+    /// The run `number` of `state` ended as `result`.
+    func runEnded(_ state: Int32, _ number: Int, as result: HostMotionResult) {
         recent[state]?.remove(number)
         if recent[state]?.isEmpty == true { recent[state] = nil }
-        let end: End = switch outcome {
+        let end: End = switch result {
         case .animated, .immediate: .rested
         case .superseded: .superseded
         case .stopped: .stopped

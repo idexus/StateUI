@@ -53,7 +53,7 @@
 
     /// How much farther a throw at `velocity` units a second carries under `throwing`.
     public static func carried(_ velocity: Double, by throwing: MotionLaw) -> Double {
-        HostMotionLaw.carried(velocity, under: timing(of: throwing))
+        MotionLawArithmetic.carried(velocity, under: timing(of: throwing))
     }
 
     /// The longest a throw under `throwing` flies, in milliseconds: a glide's own longest; an eased motion's
@@ -69,7 +69,7 @@
     /// length that sets it out at the hand's speed, never shorter than `shortest` nor longer than its longest.
     public static func flight(_ left: Double, at velocity: Double, by throwing: MotionLaw) -> Double {
         let setting = velocity == 0
-            ? .infinity : abs(left / velocity) * HostMotionLaw.setsOut(timing(of: throwing)) * 1_000
+            ? .infinity : abs(left / velocity) * MotionLawArithmetic.setsOut(timing(of: throwing)) * 1_000
 
         return min(max(setting, shortest), longest(of: throwing))
     }
@@ -83,10 +83,10 @@
 
     /// `motion` for an approach `left` units long: eased, as long as its share of the motion's length; a spring,
     /// its response cut alike; none for a motion that does not animate.
-    public static func approach(_ motion: MotionLaw, over left: Double) -> MotionLaw {
-        let length = Duration.milliseconds(Int64((share(of: left) * Double(motion.milliseconds)).rounded()))
+    public static func approach(_ law: MotionLaw, over left: Double) -> MotionLaw {
+        let length = Duration.milliseconds(Int64((share(of: left) * Double(law.milliseconds)).rounded()))
 
-        switch motion.kind {
+        switch law.kind {
         case .eased(_, let curve): return .eased(length, curve: curve)
         case .spring(_, let damping): return .spring(response: length, damping: damping)
         case .glide: return .glide(longest: length)

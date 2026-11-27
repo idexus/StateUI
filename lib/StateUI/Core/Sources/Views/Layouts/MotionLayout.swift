@@ -177,7 +177,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     private var curve: (any LayoutInterpolation)?
 
     /// States whose writes run the arithmetic again on the host's frames.
-    private var followed: [any FollowedState] = []
+    private var followed: [any EngineWatch] = []
 
     /// What is drawn over each view at its placement's `shade`, if anything.
     private var mask: Node?
@@ -926,9 +926,9 @@ extension PropertyContainer {
     /// parameters wears nothing, so no channel is made and nothing registered.
     /// Design: docs/design/views/motion-layout.md#the-parameters
     func parameters<Parameters>(_ binding: Binding<Parameters>?) -> Modified {
-        guard let walked = binding as? any WalkedBinding<Parameters> else { return modified { _ in } }
+        guard let walked = binding as? any ChannelBinding<Parameters> else { return modified { _ in } }
 
-        return walked.tie(MotionLayoutContract.parameters.token, of: self, mode: .inOut, kind: .property)
+        return walked.tie(MotionLayoutContract.parameters.token, of: self, mode: .inOut, kind: .animated)
     }
 }
 

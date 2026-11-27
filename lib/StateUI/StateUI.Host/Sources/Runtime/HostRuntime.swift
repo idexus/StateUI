@@ -155,7 +155,7 @@
     /// draws what it moves; whether the state took it.
     @discardableResult
     public func report(
-        _ value: HostStateValue, through binding: HostStateBinding, origin: WriteOrigin = .user
+        _ value: CarriedForm, through binding: HostStateAttachment, origin: WriteOrigin = .user
     ) -> Bool {
         guard core.report(value, through: binding, origin: origin) else { return false }
         displayCycle.drain(now: clock.now(), reported: [binding.state: value])
@@ -164,7 +164,7 @@
 
     /// Takes a channel the host carries at the position the user set; whether it took it.
     @discardableResult
-    public func take(_ value: [Double], through binding: HostStateBinding) -> Bool {
+    public func take(_ value: [Double], through binding: HostStateAttachment) -> Bool {
         guard stateChannels.take(value, through: binding) else { return false }
         displayCycle.drain(now: clock.now())
         return true
@@ -353,7 +353,7 @@ extension HostRuntime: FramePresenter {
         frames.commit(now: now)
     }
 
-    func present(states: [Int32: HostStateValue], properties: [UInt64: Set<Prop>]) {
+    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<Prop>]) {
         guard let presenter else { return }
         presenter.presentFrame(movedChrome: tree.present(states: states, properties: properties).windowChrome)
     }

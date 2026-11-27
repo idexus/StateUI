@@ -48,7 +48,7 @@ The core's sources stand in one folder per topic, one element to a file, and
   |                     RenderedNode tree  +  HostPatch (sparse)      |     |
   |                                                                  |     |
   |   handed on as $x ---------------------------------------------- +     |
-  |     HostStorage image  --  CycleBoard: latch, engines, publish         |
+  |     CarriedImage image  --  CycleBoard: latch, engines, publish         |
   |                                                                        |
   |   act queue, completions        UIThreadExecutor (MainActor), doorbell |
   +------------------------------------------------------------------------+
@@ -121,7 +121,7 @@ relay beneath the Swift host and never calls the core.
 ```text
   host frame tick (now, ms)
      |
-     |  the host animates carried values with HostMotionLaw and reports
+     |  the host animates carried values with MotionLawArithmetic and reports
      |  the user's changes and its frames, lane by lane
      v                                    HostBoundary.report
   CycleBoard.cycle(now:reducesMotion:)
@@ -175,8 +175,8 @@ and stand in the folder of the topic they serve, usually the type's own.
   Core/State        @State and its storage, Binding and its parts,        state
                     posting, kept state, @Environment, the hearing of
                     an @Observable model
-  Core/Carried      what a carried value is: StateValue and its image,    state, cycle
-                    the attachments, HostStorage's three copies
+  Core/Carried      what a carried value is: CarriedValue and its image,    state, cycle
+                    the attachments, CarriedImage's three copies
   Core/Channel      the channel's lanes, the law on the image, the        channels
                     three motion laws, readings, conversions, .multi
   Core/Cycle        the board, engines, the ticker                        cycle

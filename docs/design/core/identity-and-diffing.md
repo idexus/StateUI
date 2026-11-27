@@ -677,7 +677,7 @@ it on the state's storage, which applies it at every crossing. No element
 showing the state answers it - a channel is every receiver's
 ([which motion](channels.md#which-motion)). The channels an element follows
 with no property - its engines', its readings' - are tied the same way and
-told to the host apart (`HostPatch.followed`).
+told to the host apart (`HostPatch.consumed`).
 
 ## Aims and readings on an element
 

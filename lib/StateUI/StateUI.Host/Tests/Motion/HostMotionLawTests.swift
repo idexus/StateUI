@@ -11,29 +11,29 @@ import XCTest
 @MainActor
 final class HostMotionLawTests: XCTestCase {
     func testAnEasedAnimationIsAFunctionOfElapsedTime() {
-        let halfway = HostMotionLaw.sample(
+        let halfway = MotionLawArithmetic.sample(
             .eased(.milliseconds(200)), elapsed: 100, from: [0], destination: [1], velocity: [0])
-        let landed = HostMotionLaw.sample(
+        let landed = MotionLawArithmetic.sample(
             .eased(.milliseconds(200)), elapsed: 200, from: [0], destination: [1], velocity: [0])
 
         XCTAssertEqual(halfway.value[0], 0.875, accuracy: 0.000_001)
         XCTAssertFalse(halfway.rested)
-        XCTAssertEqual(landed, HostMotionSample(value: [1], velocity: [0], rested: true))
+        XCTAssertEqual(landed, MotionLawInstant(value: [1], velocity: [0], rested: true))
     }
 
     func testAnAnimationThatBeganMovingStartsAtItsSpeedAndLandsStill() {
         let motion = MotionLaw.eased(.milliseconds(300))
-        let start = HostMotionLaw.sample(
+        let start = MotionLawArithmetic.sample(
             motion, elapsed: 0, from: [20], destination: [80], velocity: [300])
-        let late = HostMotionLaw.sample(
+        let late = MotionLawArithmetic.sample(
             motion, elapsed: 299.9, from: [20], destination: [80], velocity: [300])
-        let landed = HostMotionLaw.sample(
+        let landed = MotionLawArithmetic.sample(
             motion, elapsed: 300, from: [20], destination: [80], velocity: [300])
 
         XCTAssertEqual(start.value[0], 20, accuracy: 1e-12)
         XCTAssertEqual(start.velocity[0], 300, accuracy: 1e-9)
-        XCTAssertEqual(late.velocity[0], 0, accuracy: HostMotionLaw.stillSpeed)
-        XCTAssertEqual(landed, HostMotionSample(value: [80], velocity: [0], rested: true))
+        XCTAssertEqual(late.velocity[0], 0, accuracy: MotionLawArithmetic.stillSpeed)
+        XCTAssertEqual(landed, MotionLawInstant(value: [80], velocity: [0], rested: true))
     }
 
     /// AN EASED ANIMATION ALREADY MOVING KEEPS ITS CURVE: begun at the curve's own starting speed it follows the curve
@@ -41,7 +41,7 @@ final class HostMotionLawTests: XCTestCase {
     func testAnEasedAnimationAlreadyMovingKeepsItsCurve() {
         let motion = MotionLaw.eased(.milliseconds(400), curve: .backOut)
         let sample = { (elapsed: Double, speed: Double) in
-            HostMotionLaw.sample(motion, elapsed: elapsed, from: [0], destination: [100], velocity: [speed])
+            MotionLawArithmetic.sample(motion, elapsed: elapsed, from: [0], destination: [100], velocity: [speed])
         }
         let curvesOwn = sample(0, 0).velocity[0]
 
@@ -52,7 +52,7 @@ final class HostMotionLawTests: XCTestCase {
         XCTAssertGreaterThan(stride(from: 0.0, to: 400, by: 4).map { sample($0, curvesOwn).value[0] }.max() ?? 0, 105)
         for speed in [-300.0, 50, 2_000] {
             XCTAssertEqual(sample(0, speed).velocity[0], speed, accuracy: 1e-6, "sets out at \(speed)")
-            XCTAssertEqual(sample(400, speed), HostMotionSample(value: [100], velocity: [0], rested: true))
+            XCTAssertEqual(sample(400, speed), MotionLawInstant(value: [100], velocity: [0], rested: true))
         }
     }
 
@@ -60,14 +60,14 @@ final class HostMotionLawTests: XCTestCase {
     /// three times the way over the speed - its curve untouched.
     func testAGlideSetsOutAtItsSpeedAndSlowsOntoItsDestination() {
         let sample = { (elapsed: Double) in
-            HostMotionLaw.sample(
+            MotionLawArithmetic.sample(
                 .glide(longest: .milliseconds(600)), elapsed: elapsed, from: [0], destination: [100], velocity: [1_000])
         }
 
         XCTAssertEqual(sample(0).velocity[0], 1_000, accuracy: 1e-9, "at the speed it had")
         XCTAssertEqual(sample(150).value[0], 87.5, accuracy: 0.01, "on the curve: 100 at 1000 a second is 300 ms")
         XCTAssertFalse(sample(299).rested)
-        XCTAssertEqual(sample(300), HostMotionSample(value: [100], velocity: [0], rested: true))
+        XCTAssertEqual(sample(300), MotionLawInstant(value: [100], velocity: [0], rested: true))
     }
 
     /// A GLIDE IS HELD TO ITS SHORTEST AND ITS LONGEST: thrown too fast for its way it still takes the shortest, too
@@ -76,11 +76,11 @@ final class HostMotionLawTests: XCTestCase {
     func testAGlideIsHeldToItsShortestAndItsLongest() {
         let glide = MotionLaw.glide(longest: .milliseconds(600))
         let sample = { (elapsed: Double, speed: [Double]) in
-            HostMotionLaw.sample(glide, elapsed: elapsed, from: [0, 0], destination: [10, 10], velocity: speed)
+            MotionLawArithmetic.sample(glide, elapsed: elapsed, from: [0, 0], destination: [10, 10], velocity: speed)
         }
 
         XCTAssertEqual(sample(0, [100_000, 10]).velocity, [100_000, 10])
-        XCTAssertEqual(sample(HostMotionLaw.shortestGlide, [100_000, 100_000]).rested, true, "the shortest")
+        XCTAssertEqual(sample(MotionLawArithmetic.shortestGlide, [100_000, 100_000]).rested, true, "the shortest")
         XCTAssertFalse(sample(599, [10, 10]).rested, "the longest")
         XCTAssertTrue(sample(600, [10, 10]).rested)
         XCTAssertFalse(sample(299, [0, -50]).rested, "half the longest")
@@ -90,10 +90,10 @@ final class HostMotionLawTests: XCTestCase {
     }
 
     func testASpringAnswersTheSameValueForTheSameInstant() {
-        let first = HostMotionLaw.sample(
+        let first = MotionLawArithmetic.sample(
             .spring(response: .milliseconds(260), damping: 0.8),
             elapsed: 147, from: [20, -4], destination: [80, 10], velocity: [30, -10])
-        let second = HostMotionLaw.sample(
+        let second = MotionLawArithmetic.sample(
             .spring(response: .milliseconds(260), damping: 0.8),
             elapsed: 147, from: [20, -4], destination: [80, 10], velocity: [30, -10])
 
@@ -102,22 +102,22 @@ final class HostMotionLawTests: XCTestCase {
     }
 
     func testASpringRestsWhenStillAndNeverOutlivesItsLongestWalk() {
-        let settled = HostMotionLaw.sample(
+        let settled = MotionLawArithmetic.sample(
             .spring(response: .milliseconds(260), damping: 0.8),
             elapsed: 3_000, from: [0], destination: [1], velocity: [0])
-        let loose = HostMotionLaw.sample(
+        let loose = MotionLawArithmetic.sample(
             .spring(response: .seconds(100), damping: 0.01),
-            elapsed: HostMotionLaw.longest, from: [0], destination: [1], velocity: [0])
+            elapsed: MotionLawArithmetic.longest, from: [0], destination: [1], velocity: [0])
 
-        XCTAssertEqual(settled, HostMotionSample(value: [1], velocity: [0], rested: true))
-        XCTAssertEqual(loose, HostMotionSample(value: [1], velocity: [0], rested: true))
+        XCTAssertEqual(settled, MotionLawInstant(value: [1], velocity: [0], rested: true))
+        XCTAssertEqual(loose, MotionLawInstant(value: [1], velocity: [0], rested: true))
     }
 
     func testLanesThatDoNotPairUpLandAtOnce() {
-        let sample = HostMotionLaw.sample(
+        let sample = MotionLawArithmetic.sample(
             .eased(.milliseconds(300)), elapsed: 0, from: [0, 1], destination: [5], velocity: [0])
 
-        XCTAssertEqual(sample, HostMotionSample(value: [5], velocity: [0], rested: true))
+        XCTAssertEqual(sample, MotionLawInstant(value: [5], velocity: [0], rested: true))
     }
 
     /// Every animation of the table starts where it began - a lane that was
@@ -127,12 +127,12 @@ final class HostMotionLawTests: XCTestCase {
     /// arrived before it starts.
     func testEveryAnimationStartsWhereItBeganAndLandsAtRest() {
         for animation in Self.animations {
-            let motion = animation.motion
+            let motion = animation.law
             let named = "\(motion) from \(animation.from)"
             let start = Self.sample(animation, at: 0)
 
             if !motion.animates {
-                XCTAssertEqual(start, HostMotionSample(value: animation.destination, velocity: [0], rested: true))
+                XCTAssertEqual(start, MotionLawInstant(value: animation.destination, velocity: [0], rested: true))
                 continue
             }
 
@@ -145,10 +145,10 @@ final class HostMotionLawTests: XCTestCase {
                 }
             }
 
-            let landed = Self.sample(animation, at: eased ? Double(motion.milliseconds) : HostMotionLaw.longest)
+            let landed = Self.sample(animation, at: eased ? Double(motion.milliseconds) : MotionLawArithmetic.longest)
             XCTAssertEqual(
                 landed,
-                HostMotionSample(
+                MotionLawInstant(
                     value: animation.destination,
                     velocity: Array(repeating: 0, count: animation.destination.count), rested: true),
                 named)
@@ -170,10 +170,10 @@ final class HostMotionLawTests: XCTestCase {
     /// round before the longest walk ends it.
     func testASpringRingsOnlyBelowCriticalDamping() {
         for animation in Self.animations {
-            guard case .spring(let response, let damping) = animation.motion.kind,
-                  Double(response) < HostMotionLaw.longest
+            guard case .spring(let response, let damping) = animation.law.kind,
+                  Double(response) < MotionLawArithmetic.longest
             else { continue }
-            let passes = stride(from: 0.0, through: HostMotionLaw.longest, by: 5).contains { instant in
+            let passes = stride(from: 0.0, through: MotionLawArithmetic.longest, by: 5).contains { instant in
                 let sample = Self.sample(animation, at: instant)
                 return animation.from.indices.contains { lane in
                     let span = animation.destination[lane] - animation.from[lane]
@@ -183,14 +183,14 @@ final class HostMotionLawTests: XCTestCase {
 
             XCTAssertEqual(
                 passes, damping < 1,
-                "\(animation.motion) from \(animation.from) passing its destination")
+                "\(animation.law) from \(animation.from) passing its destination")
         }
     }
 
     /// Where one animation of the table stands at an elapsed time.
-    private static func sample(_ animation: Animation, at elapsed: Double) -> HostMotionSample {
-        HostMotionLaw.sample(
-            animation.motion, elapsed: elapsed,
+    private static func sample(_ animation: Animation, at elapsed: Double) -> MotionLawInstant {
+        MotionLawArithmetic.sample(
+            animation.law, elapsed: elapsed,
             from: animation.from, destination: animation.destination, velocity: animation.velocity)
     }
 
@@ -198,7 +198,7 @@ final class HostMotionLawTests: XCTestCase {
 
     /// One animation: a law, where each lane began, and the instants it is read at.
     private struct Animation {
-        let motion: MotionLaw
+        let law: MotionLaw
         let from: [Double]
         let destination: [Double]
         let velocity: [Double]
@@ -214,7 +214,7 @@ final class HostMotionLawTests: XCTestCase {
         var raw: Int32 = 0
         while let curve = Easing(rawValue: raw) {
             animations.append(Animation(
-                motion: .eased(.milliseconds(400), curve: curve),
+                law: .eased(.milliseconds(400), curve: curve),
                 from: [0, 20], destination: [1, -40], velocity: [0, 0],
                 instants: [0, 40, 100, 200, 300, 360, 399, 400, 480]))
             raw += 1
@@ -223,11 +223,11 @@ final class HostMotionLawTests: XCTestCase {
         // An animation that began moving: the Hermite on a lane with speed, the
         // curve on a lane without.
         animations.append(Animation(
-            motion: .eased(.milliseconds(300)),
+            law: .eased(.milliseconds(300)),
             from: [20, -4], destination: [80, 10], velocity: [300, 0],
             instants: [0, 30, 75, 150, 225, 290, 300]))
         animations.append(Animation(
-            motion: .eased(.milliseconds(250), curve: .sineInOut),
+            law: .eased(.milliseconds(250), curve: .sineInOut),
             from: [1], destination: [0], velocity: [-4],
             instants: [0, 25, 125, 249, 250]))
 
@@ -235,34 +235,34 @@ final class HostMotionLawTests: XCTestCase {
         let glide: [Double] = [0, 16, 40, 80, 150, 299, 300, 600, 700]
         for velocity in [[1_000.0, 0], [100_000, -10], [10, 900]] {
             animations.append(Animation(
-                motion: .glide(longest: .milliseconds(600)), from: [0, 50], destination: [100, 0], velocity: velocity,
+                law: .glide(longest: .milliseconds(600)), from: [0, 50], destination: [100, 0], velocity: velocity,
                 instants: glide))
         }
 
         // Springs: critically damped from rest and moving, ringing, crawling.
         let spring: [Double] = [0, 16, 50, 100, 200, 400, 800, 1_600, 3_200]
         animations.append(Animation(
-            motion: .spring(response: .milliseconds(260)),
+            law: .spring(response: .milliseconds(260)),
             from: [0], destination: [100], velocity: [0], instants: spring))
         animations.append(Animation(
-            motion: .spring(response: .milliseconds(260)),
+            law: .spring(response: .milliseconds(260)),
             from: [0, 50], destination: [100, 50], velocity: [500, -200], instants: spring))
         animations.append(Animation(
-            motion: .spring(response: .milliseconds(400), damping: 0.5),
+            law: .spring(response: .milliseconds(400), damping: 0.5),
             from: [0], destination: [1], velocity: [0], instants: spring + [6_400]))
         animations.append(Animation(
-            motion: .spring(response: .milliseconds(200), damping: 1.8),
+            law: .spring(response: .milliseconds(200), damping: 1.8),
             from: [10, 0], destination: [0, 5], velocity: [0, 10], instants: spring))
 
         // A spring too loose to settle is over at the longest walk anyway.
         animations.append(Animation(
-            motion: .spring(response: .seconds(100), damping: 0.05),
+            law: .spring(response: .seconds(100), damping: 0.05),
             from: [0], destination: [1], velocity: [0],
             instants: [0, 5_000, 9_999, 10_000]))
 
         // No motion: the animation has arrived before it starts.
         animations.append(Animation(
-            motion: .none, from: [3], destination: [7], velocity: [0], instants: [0]))
+            law: .none, from: [3], destination: [7], velocity: [0], instants: [0]))
 
         return animations
     }

@@ -29,7 +29,7 @@ final class PresentationEngineTests: XCTestCase {
         XCTAssertTrue(image.hasChannel)
         XCTAssertEqual(
             followed(in: mounted),
-            [HostStateBinding(state: x.number, mode: .inOut, kind: .property, laneKind: .number)])
+            [HostStateAttachment(state: x.number, mode: .inOut, kind: .animated, laneKind: .number)])
 
         let again = renders.render(following())
         XCTAssertEqual(followed(in: again), nil, "described again alike, the host is told nothing")
@@ -93,8 +93,8 @@ final class PresentationEngineTests: XCTestCase {
     }
 
     /// The states an element of `patch` is told it follows the channel of; nil where no element is told.
-    private func followed(in patch: HostPatch) -> [HostStateBinding]? {
-        if case .replace(let followed)? = patch.followed { return followed }
+    private func followed(in patch: HostPatch) -> [HostStateAttachment]? {
+        if case .replace(let followed)? = patch.consumed { return followed }
 
         return patch.children.lazy.compactMap { self.followed(in: $0) }.first
     }
@@ -115,7 +115,7 @@ final class PresentationEngineTests: XCTestCase {
         }
 
         let lanes = HostChannelLanes(
-            value: [value], destination: [destination], velocity: [velocity], motion: standing.motion,
+            value: [value], destination: [destination], velocity: [velocity], law: standing.law,
             completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(
             HostBoundary.report(lanes, updating: .frame, through: binding, at: time), "the report was refused",

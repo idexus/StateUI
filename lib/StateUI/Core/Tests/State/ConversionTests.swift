@@ -759,7 +759,7 @@ final class ConversionTests: XCTestCase {
         XCTAssertEqual(record.windows.compactMap { $0.value?.base as? Double }, [1, 2], "neither window moved")
         for (name, was, now) in [("written", before.0, after.0), ("never written", before.1, after.1)] {
             XCTAssertEqual(now.destination, was.destination, name)
-            XCTAssertEqual(now.motion, was.motion, "\(name): the law it travelled under")
+            XCTAssertEqual(now.law, was.law, "\(name): the law it travelled under")
             XCTAssertEqual(now.value, was.value, name)
             XCTAssertEqual(now.velocity, was.velocity, name)
         }
@@ -786,7 +786,7 @@ final class ConversionTests: XCTestCase {
             let board = Renderer.shared.board
             board.cycle(now: 0, reducesMotion: false)
             _ = board.dirty()
-            let number = try XCTUnwrap(a.storage.carryWalked()?.number)
+            let number = try XCTUnwrap(a.storage.channelImage()?.number)
 
             _ = try XCTUnwrap(a.projectedValue.motionChannel).move(to: 1, .eased(.seconds(1), curve: .linear))
             if refused {

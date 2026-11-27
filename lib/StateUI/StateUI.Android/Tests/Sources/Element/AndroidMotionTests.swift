@@ -27,7 +27,7 @@ final class AndroidMotionTests: XCTestCase {
 
             var changed = HostPatch(id: .manual("label"), type: .text)
             changed.properties[.opacity] = .number(0.75)
-            changed.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+            changed.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
 
             let label = try XCTUnwrap(host.view(id: .manual("label")))

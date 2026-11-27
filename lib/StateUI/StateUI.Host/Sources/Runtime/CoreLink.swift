@@ -92,13 +92,13 @@
     }
 
     /// The complete image of an attached state.
-    public func value(for binding: HostStateBinding) -> HostStateValue? {
+    public func value(for binding: HostStateAttachment) -> CarriedForm? {
         HostBoundary.value(for: binding)
     }
 
     /// Reports a complete text, plain value or feed, and who made it: the user, or the platform measuring.
     @discardableResult
-    public func report(_ value: HostStateValue, through binding: HostStateBinding, origin: WriteOrigin) -> Bool {
+    public func report(_ value: CarriedForm, through binding: HostStateAttachment, origin: WriteOrigin) -> Bool {
         HostBoundary.report(value, through: binding, origin: origin)
     }
 
@@ -107,7 +107,7 @@
     public func report(
         _ standing: HostChannelLanes,
         updating groups: HostChannelLaneGroups,
-        through binding: HostStateBinding,
+        through binding: HostStateAttachment,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
@@ -116,8 +116,8 @@
 
     /// Answers the caller awaiting a movement's end with how its run ended.
     @discardableResult
-    public func complete(_ completion: Int, as outcome: HostMotionOutcome) -> Bool {
-        HostBoundary.complete(completion, as: outcome)
+    public func complete(_ completion: Int, as result: HostMotionResult) -> Bool {
+        HostBoundary.complete(completion, as: result)
     }
 
     /// Answers the caller awaiting a presentation change's application.

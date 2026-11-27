@@ -57,7 +57,7 @@ paths, the channel's animations and the frame they run on.
 | C | reactive path 2: a value reaches a native control with no rebuild, and the user's change comes back | `ProgramWrite` | host layer |
 | | | a user's change carried onto its state and its event (`MountedElement.reportUserChange`), a scroller's move (`reportScrolled`) | host layer |
 | | | the native callback that hears the user | toolkit half |
-| A | a channel's animations, run by the host | `Animator`, `Animation`, `AnimationTarget`; the laws are `HostMotionLaw` in the core | host layer |
+| A | a channel's animations, run by the host | `Animator`, `Animation`, `AnimationTarget`; the laws are `MotionLawArithmetic` in the core | host layer |
 | E | the frame engines and animations run on | `DisplayCycle`; the `FrameClock` protocol | host layer |
 | | | the frame signal: the toolkit's display link | toolkit half |
 | P | presenting what D describes, reporting the user into C | the layout arithmetic: `StackArithmetic`, `GridArithmetic`, `ZStackArithmetic`, `SingleChildArithmetic`, `ScrollArithmetic`, `MeasurementCache` | host layer |
@@ -431,7 +431,7 @@ of full the toolkit hands back, at their nearest channels, and an opaque color
 where the picker does not choose opacity. A toolkit's panel keeps the alpha it
 last held even while its opacity control is hidden, so the rule, not the
 panel, keeps that promise. The chosen color reaches a carried state as the
-four lanes a color state lays (`HostStateValue(carrying:)`), then its event
+four lanes a color state lays (`CarriedForm(carrying:)`), then its event
 runs, as any user's change does.
 
 ## The pull to refresh

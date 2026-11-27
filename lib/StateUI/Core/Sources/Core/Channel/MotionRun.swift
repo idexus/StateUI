@@ -15,20 +15,20 @@
 public final class MotionRun {
     /// How it ended, or nil while it is under way. Read at any time; a body
     /// reading it is not rebuilt when it changes.
-    public var outcome: MotionResult? { awaited.outcome }
+    public var resultSoFar: MotionResult? { awaited.ended }
 
     /// The end, and who waits for it.
-    private let awaited: Awaited<MotionResult>
+    private let awaited: AwaitedEnd<MotionResult>
 
     /// A movement under way, the host to answer its end.
     init() {
-        awaited = Awaited()
+        awaited = AwaitedEnd()
         Self.open += 1
     }
 
     /// A movement that ended as it began: refused, or there already.
     init(ended result: MotionResult) {
-        awaited = Awaited(ended: result)
+        awaited = AwaitedEnd(ended: result)
     }
 
     /// How many movements are under way - what a test of leaks counts.
@@ -68,10 +68,10 @@ public final class MotionRun {
         }
     }
 
-    /// The number an outcome crosses as: its place among every outcome a host can say - written out, so an outcome
+    /// The number an result crosses as: its place among every result a host can say - written out, so an result
     /// added is one the compiler asks for here, and `MotionRunTests` holds it to its place.
-    static func code(of outcome: HostMotionOutcome) -> Double {
-        switch outcome {
+    static func code(of result: HostMotionResult) -> Double {
+        switch result {
         case .animated: 0
         case .immediate(.alreadyAtDestination): 1
         case .immediate(.motionDisabled): 2
@@ -84,8 +84,8 @@ public final class MotionRun {
 
     /// The result a number stands for, or nil for one nothing codes.
     private static func result(coded code: Double) -> MotionResult? {
-        guard let place = Int(exactly: code), HostMotionOutcome.every.indices.contains(place) else { return nil }
+        guard let place = Int(exactly: code), HostMotionResult.every.indices.contains(place) else { return nil }
 
-        return HostMotionOutcome.every[place].result
+        return HostMotionResult.every[place].result
     }
 }

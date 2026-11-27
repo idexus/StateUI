@@ -52,7 +52,7 @@ public struct EngineCycle: Sendable {
 /// What an engine follows: a state's storage, asked how many times it was written -
 /// this side's and the host's, equal bytes included.
 @MainActor
-protocol FollowedState: AnyObject {
+protocol EngineWatch: AnyObject {
     /// How many times the state has been written.
     var stamp: Int { get }
 
@@ -65,10 +65,10 @@ protocol FollowedState: AnyObject {
 @MainActor
 struct EngineDeclaration {
     /// The states whose being written is a reason to run it.
-    let follows: [any FollowedState]
+    let follows: [any EngineWatch]
 
     /// The states it follows by their channels: each state's channel has it for a consumer while its element stands.
-    var consumes: [ChannelConsumer] = []
+    var consumes: [ConsumedChannel] = []
 
     /// The state it animates, where it is declared a state's animator: weighed with what else views declare for
     /// the state, and run as the engine it is armed as.
@@ -84,10 +84,10 @@ struct EngineDeclaration {
 /// A channel something mounted consumes with no property showing its state: an engine following it, a reading.
 /// Design: docs/design/core/channels.md#a-channels-life
 @MainActor
-struct ChannelConsumer {
+struct ConsumedChannel {
     /// The walked image the host carries the state on, made as the consumer mounts; nil where the host
     /// carries the state as the value itself.
-    let image: () -> HostStorage?
+    let image: () -> CarriedImage?
 
     /// What the host reads the value's lanes as.
     let laneKind: LaneKind
@@ -98,19 +98,19 @@ struct ChannelConsumer {
     let conversion: () -> Conversion?
 
     /// The consumer of the channel of the state carried on `image`, its lanes read as `laneKind`.
-    init(image: @escaping () -> HostStorage?, laneKind: LaneKind) {
+    init(image: @escaping () -> CarriedImage?, laneKind: LaneKind) {
         self.image = image
         self.laneKind = laneKind
         conversion = { nil }
     }
 
     /// The consumer of the channel of the state `state` lends.
-    init<Value: Walked>(of state: Binding<Value>) {
+    init<Value: ChannelValue>(of state: Binding<Value>) {
         let storage = state.storage
         // Kept here: the storage knows its conversion weakly, and a result made where its consumer is declared
         // has no other holder.
         let made = storage.conversion
-        image = { storage.carryWalked() }
+        image = { storage.channelImage() }
         laneKind = Value.laneKind
         conversion = { storage.conversion ?? made }
     }
@@ -132,7 +132,7 @@ struct EngineEntry {
     var run: @MainActor (EngineCycle) -> EngineAnswer
 
     /// The states it follows, as the last render that described the view named them.
-    private(set) var follows: [any FollowedState]
+    private(set) var follows: [any EngineWatch]
 
     /// The stamps of everything it follows, as they stood when it last ran.
     private var seen: [ObjectIdentifier: Int] = [:]
@@ -156,7 +156,7 @@ struct EngineEntry {
     init(
         id: Int,
         priority: Double,
-        follows: [any FollowedState],
+        follows: [any EngineWatch],
         run: @escaping @MainActor (EngineCycle) -> EngineAnswer
     ) {
 
@@ -169,7 +169,7 @@ struct EngineEntry {
     /// Takes the states a render named, forgetting every stamp where they differ from
     /// those followed.
     /// Design: docs/design/core/cycle.md#what-wakes-an-engine
-    mutating func follow(_ named: [any FollowedState]) {
+    mutating func follow(_ named: [any EngineWatch]) {
         guard named.count != follows.count
             || zip(named, follows).contains(where: { $0 !== $1 })
         else { return }
@@ -206,7 +206,7 @@ struct EngineEntry {
 
     /// Notes where the watches stand, of those it follows and had seen as they stood `before`: the host's
     /// answer to its own write. One it had not seen keeps its reason.
-    mutating func noticed(_ before: [(watch: any FollowedState, stamp: Int)]) {
+    mutating func noticed(_ before: [(watch: any EngineWatch, stamp: Int)]) {
         for (watch, stamp) in before where seen[ObjectIdentifier(watch)] == stamp {
             if follows.contains(where: { $0 === watch }) { seen[ObjectIdentifier(watch)] = watch.stamp }
         }
@@ -302,7 +302,7 @@ extension ModifiableElement {
         priority: Double = 0,
         _ run: @escaping @MainActor (EngineCycle) -> EngineAnswer
     ) -> Modified {
-        var follows: [any FollowedState] = []
+        var follows: [any EngineWatch] = []
         for storage in repeat (each tracking).followed { follows.append(storage) }
 
         return engine(follows, priority: priority, run)
@@ -310,7 +310,7 @@ extension ModifiableElement {
 
     /// Registers an engine woken by the writes of the states it `follows`, a consumer of the channels it `consumes`.
     func engine(
-        _ follows: [any FollowedState], consuming consumes: [ChannelConsumer] = [], priority: Double,
+        _ follows: [any EngineWatch], consuming consumes: [ConsumedChannel] = [], priority: Double,
         _ run: @escaping @MainActor (EngineCycle) -> EngineAnswer
     ) -> Modified {
         modified {

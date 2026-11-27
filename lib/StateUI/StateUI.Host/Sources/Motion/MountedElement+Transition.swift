@@ -36,7 +36,7 @@ extension MountedElement {
             else { continue }
 
             if tree.receiveProperty(
-                mount: mount, property: property, standing: .number(standing), target: .number(declared), motion: law
+                mount: mount, property: property, standing: .number(standing), target: .number(declared), law: law
             ) { started.insert(property) }
         }
         presentsFromItsFirstFrame(started, on: view)
@@ -61,7 +61,7 @@ extension MountedElement {
             let standing = drawn.value + (property == .translationX ? across : property == .translationY ? down : 0)
             guard standing != declared || !drawn.velocity.isEmpty else { continue }
             if tree.receiveProperty(
-                mount: mount, property: property, standing: .number(standing), target: .number(declared), motion: law,
+                mount: mount, property: property, standing: .number(standing), target: .number(declared), law: law,
                 velocity: drawn.velocity
             ) { started.insert(property) }
         }

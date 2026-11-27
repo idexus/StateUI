@@ -16,7 +16,7 @@ borrowed, carried, kept and provided.
                           object that means "this state" across renders
         |
         v  once a host carries it
-  HostStorage             the value as bytes both sides read (the image)
+  CarriedImage             the value as bytes both sides read (the image)
 ```
 
 The value lives one level deeper than the box, and that is load-bearing. A
@@ -294,7 +294,7 @@ Everything that would carry the field carries the owner's lane instead:
 - **A hand** - `.value($table.zoom, input:)` - holds that lane.
 - **A control or a driven property** - `Slider($table.zoom)`,
   `.width($table.zoom)` - is registered on the owner's image with the lane
-  (`StateRegistration.lane`, told the host as `HostStateBinding.lane`). The
+  (`StateAttachment.lane`, told the host as `HostStateAttachment.lane`). The
   axis is asked before the field's storage is reached: reaching it would make
   the field a source and a channel of its own. The property reads its one
   lane as a number, which is what every lane of such a state is.
@@ -368,7 +368,7 @@ property through the state holding the model: a road past an object
 ## Carried state
 
 A state handed to a driven modifier, a feed or a two-way control is carried by
-the host on an image (`HostStorage`, HostStorage.swift). The image
+the host on an image (`CarriedImage`, CarriedImage.swift). The image
 is made the first time anything asks, from the value as it stands, and kept on
 the storage - a box is remade every render, and the number the host quotes the
 value by is issued against the image. From then on the value lives on the
@@ -429,14 +429,14 @@ never fed.
 ## Three protocols, three capabilities
 
 A value's protocols are what the API refuses it by, each a capability the
-compiler checks: `StateValue` rides a state - lanes or text, what
+compiler checks: `CarriedValue` rides a state - lanes or text, what
 `Binding.convert` makes; `LaneValue` lies as lanes - what a lane property and
-a twin take, so text cannot reach the lane door; `Walked` has a half way -
+a twin take, so text cannot reach the lane door; `ChannelValue` has a half way -
 what a channel (`motionChannel`), `samples` and `.motionLaw(_:for:)` take, so a
 `Bool` asked for its channel does not compile. Folding the first two into one protocol with a
 text kind would leave a generic caller to choose the door at run time, by a
 value a type decides now. An application's own value conforms to `LaneValue`,
-or `Walked` to move on a channel; text is `String`'s alone. Every conversion
+or `ChannelValue` to move on a channel; text is `String`'s alone. Every conversion
 reads alike: `carried` and `init?(carried:)`, `propValue` and
 `init?(propValue:)`, `persistentValue` and `init?(persistentValue:)`.
 
@@ -460,10 +460,10 @@ While a state has no consumer - before the first element shows it, and again
 after the last one leaves - nothing animates it: it has a value and a motion,
 no sample and no speed. A state's number stays once issued, so what counts is
 its consumers: the differ counts every property of a live element driven by
-it and every engine sampling it (`HostStorage.consumers`), one more as each is described, one fewer as it goes
+it and every engine sampling it (`CarriedImage.consumers`), one more as each is described, one fewer as it goes
 or its element leaves. With none, a write puts the value at the destination as
 well, standing still, so a view described later shows it from its first frame,
-and a move answers `.notStarted(.noReceiver)`. A state an engine animates
+and a move answers `.notStarted(.noConsumer)`. A state an engine animates
 lands the same way while no engine is registered for it. A move sent while
 the state was shown, whose last consumer leaves before a host walks it, ends
 as the walk that took the consumer away ends - the value at its destination,
@@ -629,7 +629,7 @@ class declares `@State var note`.
 ## An observable model
 
 A model another package owns - Swift's `@Observable` - is held in a `@State`
-as it is, and a road past it is heard (`PartHearing.object`): the object says
+as it is, and a road past it is heard (`PartSpeaker.object`): the object says
 when a property of its own is about to change. Observation is no second way to
 say which body is built - a scope armed around a build merges every read made
 under it into that build's, so an ancestor would be built for what its
@@ -683,7 +683,7 @@ heard through the new one from then on. Where the model itself is another
 object it stands at the new model's value at once and still, whatever the old
 one held, and hears the new model. The hearing armed on the old model has been
 taken the place of: what the old model says afterwards changes nothing. What
-moved was the old model's too (`HostStorage.renew`): whoever waits on a
+moved was the old model's too (`CarriedImage.renew`): whoever waits on a
 movement of the part hears `.detached` - where the new model stands exactly
 where the old one was going as well - and the cycle's next change of the
 state says `renewed`, on which the host ends its animation unanswered and
@@ -695,7 +695,7 @@ model before and is refused (`Renderer.hostReported`): a gesture's word made
 before the swap and committed with the next frame writes nothing. The host's
 word may arrive before the exchange's own - a model exchanged inside its
 model says so in a job of the UI thread's - so the source is asked for its
-model as the report arrives (`HostStorage.speaksOfTheModelBefore`). A report
+model as the report arrives (`CarriedImage.speaksOfTheModelBefore`). A report
 made once the host was told is the user's on the model the control shows. A
 setter that puts another model in its own place is the same case, met inside
 a write: what was written went to the model it was written to, and the new

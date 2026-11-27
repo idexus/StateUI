@@ -88,10 +88,10 @@ extension PartCycleTests {
         }
         let half = try XCTUnwrap(slider.number(.value))
         XCTAssertTrue(half > 0.2 && half < 0.8, "the channel walks the old model's run: \(half)")
-        XCTAssertNil(run.outcome)
+        XCTAssertNil(run.resultSoFar)
 
         model.player = Player(progress: 0.5)
-        XCTAssertEqual(run.outcome, .detached, "the run was the old model's")
+        XCTAssertEqual(run.resultSoFar, .detached, "the run was the old model's")
         runtime.pump.turn()
 
         for _ in 0..<40 {
@@ -100,7 +100,7 @@ extension PartCycleTests {
             runtime.pump.turn()
         }
         XCTAssertEqual(slider.number(.value), 0.5, "the new model's progress, and nothing of the old run after it")
-        XCTAssertEqual(run.outcome, .detached, "answered once")
+        XCTAssertEqual(run.resultSoFar, .detached, "answered once")
     }
 }
 

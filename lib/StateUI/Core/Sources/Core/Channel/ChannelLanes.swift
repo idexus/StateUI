@@ -4,7 +4,7 @@
 /// How a value the host animates lies on the image - one state channel on the
 /// host however many controls wear it. Internal: an author reaches `MotionChannel`.
 /// Design: docs/design/core/channels.md#the-channel-lanes
-struct ChannelLanes<Value: Walked>: StateValue {
+struct ChannelLanes<Value: ChannelValue>: CarriedValue {
     /// Where the value is; the host writes it every frame it moves.
     var value: Value
 
@@ -15,8 +15,8 @@ struct ChannelLanes<Value: Walked>: StateValue {
     /// Design: docs/design/core/channels.md#a-speed
     var velocity: [Double]
 
-    /// The law an animation runs under (`StateLaw`).
-    var motion: MotionLaw
+    /// The law an animation runs under (`LawLanes`).
+    var law: MotionLaw
 
     /// The negative id a waiter is registered under, or nought for nobody.
     var completion: Double = 0
@@ -26,11 +26,11 @@ struct ChannelLanes<Value: Walked>: StateValue {
     var stopped: Double = 0
 
     /// A value standing still where it says, under the element's law unless said.
-    init(_ value: Value, motion: MotionLaw = .inherited) {
+    init(_ value: Value, law: MotionLaw = .inherited) {
         self.value = value
         self.destination = value
         self.velocity = ChannelLanes.still
-        self.motion = motion
+        self.law = law
     }
 
     /// Every lane at nought - a speed before anything moved.
@@ -43,10 +43,10 @@ struct ChannelLanes<Value: Walked>: StateValue {
 
     /// Every lane: value, destination, velocity, law, waiter, stops - a value that
     /// turns with the theme in the standard one.
-    var carried: StateCarried { carried(wearing: .standard) }
+    var carried: CarriedForm { carried(wearing: .standard) }
 
     /// And back, where the lane count is the one this type takes.
-    init?(carried: StateCarried) {
+    init?(carried: CarriedForm) {
         guard case .lanes(let lanes) = carried, lanes.count == ChannelLanes.lanes else {
             return nil
         }
@@ -60,13 +60,13 @@ struct ChannelLanes<Value: Walked>: StateValue {
         self.value = value
         self.destination = destination
         self.velocity = Array(lanes[(width * 2)..<(width * 3)])
-        self.motion = StateLaw.motion(of: Array(lanes[(width * 3)..<(width * 3 + StateLaw.lanes)]))
-        self.completion = lanes[width * 3 + StateLaw.lanes]
-        self.stopped = lanes[width * 3 + StateLaw.lanes + 1]
+        self.law = LawLanes.motion(of: Array(lanes[(width * 3)..<(width * 3 + LawLanes.lanes)]))
+        self.completion = lanes[width * 3 + LawLanes.lanes]
+        self.stopped = lanes[width * 3 + LawLanes.lanes + 1]
     }
 
     /// Three of the value's widths, the law's three, and the waiter and the stops.
-    static var lanes: Int { Value.lanes * 3 + StateLaw.lanes + 2 }
+    static var lanes: Int { Value.lanes * 3 + LawLanes.lanes + 2 }
 
     /// Whatever the value it carries is in - an animated color is a color.
     static var moving: MotionValues { Value.moving }
@@ -88,15 +88,15 @@ struct ChannelLanes<Value: Walked>: StateValue {
         case .value: return 0..<width
         case .destination: return width..<(width * 2)
         case .velocity: return (width * 2)..<(width * 3)
-        case .motion: return (width * 3)..<(width * 3 + StateLaw.lanes)
-        case .completion: return (width * 3 + StateLaw.lanes)..<(width * 3 + StateLaw.lanes + 1)
-        case .stopped: return (width * 3 + StateLaw.lanes + 1)..<(width * 3 + StateLaw.lanes + 2)
+        case .law: return (width * 3)..<(width * 3 + LawLanes.lanes)
+        case .completion: return (width * 3 + LawLanes.lanes)..<(width * 3 + LawLanes.lanes + 1)
+        case .stopped: return (width * 3 + LawLanes.lanes + 1)..<(width * 3 + LawLanes.lanes + 2)
         }
     }
 
     /// The bits of one group's lanes - what a write that must be seen forces dirty.
     static func mask(of group: ChannelLaneGroup) -> UInt64 {
-        range(of: group).reduce(into: UInt64(0)) { $0 |= HostStorage.bit(of: $1) }
+        range(of: group).reduce(into: UInt64(0)) { $0 |= CarriedImage.bit(of: $1) }
     }
 }
 
@@ -105,7 +105,7 @@ enum ChannelLaneGroup {
     case value
     case destination
     case velocity
-    case motion
+    case law
     case completion
     case stopped
 }
@@ -115,12 +115,12 @@ extension ChannelLanes: ThemeWearing {
     var wearsTheTheme: Bool { (value as? any ThemeWearing)?.wearsTheTheme ?? false }
 
     /// Every lane, the values laid in `theme`.
-    func carried(wearing theme: ThemeInForce) -> StateCarried {
+    func carried(wearing theme: ThemeInForce) -> CarriedForm {
         .lanes(
             ChannelLanes.numbers(of: value, in: theme)
                 + ChannelLanes.numbers(of: destination, in: theme)
                 + velocity
-                + StateLaw.lanes(of: motion)
+                + LawLanes.lanes(of: law)
                 + [completion, stopped])
     }
 }

@@ -68,7 +68,7 @@
         key: DescribedKey,
         standing: HostValue?,
         target: HostValue?,
-        motion: MotionLaw?,
+        law: MotionLaw?,
         landed: (() -> Void)? = nil,
         velocity: [Double] = [],
         now: Double,
@@ -92,8 +92,8 @@
 
         guard let source,
               let target,
-              let motion,
-              motion.animates,
+              let law,
+              law.animates,
               !reducesMotion,
               let plan = MotionValuePlan(
                 from: source,
@@ -108,7 +108,7 @@
             velocity: carriedVelocity.count == plan.from.count
                 ? carriedVelocity
                 : Array(repeating: 0, count: plan.from.count),
-            motion: motion,
+            law: law,
             began: now)
 
         guard !animation.arrives else { return false }

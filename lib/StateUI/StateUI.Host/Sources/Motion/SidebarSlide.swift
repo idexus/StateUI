@@ -53,7 +53,7 @@
         // Either way it slows as it arrives.
         let animation = Animation(
             from: [start], destination: [destination], velocity: [position?.velocity.first ?? 0],
-            motion: toolkit ?? .eased(.milliseconds(Int(Self.milliseconds))), began: now())
+            law: toolkit ?? .eased(.milliseconds(Int(Self.milliseconds))), began: now())
 
         guard !reducesMotion(), !animation.arrives else {
             forget(mount)
@@ -81,7 +81,7 @@
             if late > 0 {
                 animator.start(Animation(
                     from: animation.from, destination: animation.destination, velocity: animation.velocity,
-                    motion: animation.motion, began: animation.began + late), for: key)
+                    law: animation.law, began: animation.began + late), for: key)
             }
             lastFrame[mount] = now
         }

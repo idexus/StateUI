@@ -58,7 +58,7 @@ enum PatchDump {
         }
 
         for key in patch.transitions.keys.sorted() {
-            out += indent + "  \(key.name) \(traveling(patch.transitions[key]!.motion))\n"
+            out += indent + "  \(key.name) \(traveling(patch.transitions[key]!.law))\n"
         }
 
         if case .replace(let driven, _)? = patch.driven {
@@ -114,7 +114,7 @@ enum PatchDump {
             said += " holding \(held.joined(separator: "+")) still"
         }
 
-        switch placement.motion.kind {
+        switch placement.law.kind {
         case .inherited: return said + " moves as the application does"
         case .spring(let milliseconds, _): return said + " moves on a spring over \(milliseconds)ms"
         case .eased(let milliseconds, let curve): return said + " moves over \(milliseconds)ms \(curve)"
@@ -124,8 +124,8 @@ enum PatchDump {
     }
 
     /// How one property travels to the value the line above it states.
-    private static func traveling(_ motion: MotionLaw) -> String {
-        switch motion.kind {
+    private static func traveling(_ law: MotionLaw) -> String {
+        switch law.kind {
         case .spring(let milliseconds, let damping): "springs over \(milliseconds)ms, damping \(damping)"
         case .eased(let milliseconds, let curve): "travels over \(milliseconds)ms \(curve)(\(curve.rawValue))"
         case .glide(let milliseconds): "glides within \(milliseconds)ms"

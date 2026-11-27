@@ -24,7 +24,7 @@
 /// the arithmetic's. The host walks the parameters one lane an axis, in the order `axes` names them, and
 /// carries nothing else of them: every stored property is an axis, and any other number is worked out of them.
 /// Design: docs/design/views/motion-layout.md#parameters-of-many-axes
-public protocol LayoutParameters: LayoutAxes, Walked {}
+public protocol LayoutParameters: LayoutAxes, ChannelValue {}
 
 /// What a motion layout's arithmetic is placed by: its axes, each a number.
 /// `LayoutParameters` are axes a state carries, which the user's hand and the
@@ -59,10 +59,10 @@ public struct NoParameters: LayoutAxes {
 
 extension LayoutParameters {
     /// One lane an axis, in the order `axes` names them.
-    public var carried: StateCarried { .lanes(Self.axes.map { self[keyPath: $0] }) }
+    public var carried: CarriedForm { .lanes(Self.axes.map { self[keyPath: $0] }) }
 
     /// And back, where there is one lane an axis.
-    public init?(carried: StateCarried) {
+    public init?(carried: CarriedForm) {
         guard case .lanes(let lanes) = carried, lanes.count == Self.axes.count else { return nil }
 
         self.init()

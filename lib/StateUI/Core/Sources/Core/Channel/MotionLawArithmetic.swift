@@ -10,7 +10,7 @@ import StateUIFoundation
 // Design: docs/design/core/channels.md#motion-laws
 
 /// Where an animation stands at one instant of its law.
-@_spi(Host) public struct HostMotionSample: Equatable, Sendable {
+@_spi(Host) public struct MotionLawInstant: Equatable, Sendable {
     /// The value of each lane.
     public let value: [Double]
 
@@ -25,7 +25,7 @@ import StateUIFoundation
 ///
 /// Time is in milliseconds, the unit of `MotionLaw`'s numbers; a speed is per
 /// second, as a channel's is, told in and answered.
-@_spi(Host) public enum HostMotionLaw {
+@_spi(Host) public enum MotionLawArithmetic {
     /// How near its destination a lane is when it counts as arrived, in the value's
     /// own units. A thousandth of a color channel or of a point is below any
     /// display's resolution.
@@ -59,20 +59,20 @@ import StateUIFoundation
     /// - Returns: The value and velocity at that instant, and whether the
     ///   animation has arrived. Lanes that do not pair up land at once.
     public static func sample(
-        _ motion: MotionLaw,
+        _ law: MotionLaw,
         elapsed: Double,
         from: [Double],
         destination: [Double],
         velocity: [Double]
-    ) -> HostMotionSample {
+    ) -> MotionLawInstant {
         guard from.count == destination.count, from.count == velocity.count else {
             return landed(destination)
         }
 
         // The arithmetic runs in milliseconds: a speed is told per second and answered so.
         let velocity = velocity.map { $0 / 1_000 }
-        let sample: HostMotionSample
-        switch motion.kind {
+        let sample: MotionLawInstant
+        switch law.kind {
         case .eased(let milliseconds, let curve):
             sample = eased(
                 length: Double(milliseconds),
@@ -100,12 +100,12 @@ import StateUIFoundation
         // included - lands, for every reader alike.
         let perSecond = sample.velocity.map { $0 * 1_000 }
         guard (sample.value + perSecond).allSatisfy(\.isFinite) else { return landed(destination) }
-        return HostMotionSample(value: sample.value, velocity: perSecond, rested: sample.rested)
+        return MotionLawInstant(value: sample.value, velocity: perSecond, rested: sample.rested)
     }
 
     /// An animation at its destination, standing still.
-    private static func landed(_ destination: [Double]) -> HostMotionSample {
-        HostMotionSample(
+    private static func landed(_ destination: [Double]) -> MotionLawInstant {
+        MotionLawInstant(
             value: destination,
             velocity: Array(repeating: 0, count: destination.count),
             rested: true)
@@ -118,7 +118,7 @@ import StateUIFoundation
         from: [Double],
         destination: [Double],
         velocity: [Double]
-    ) -> HostMotionSample {
+    ) -> MotionLawInstant {
         guard length > 0, elapsed < length else { return landed(destination) }
 
         let progress = elapsed / length
@@ -143,7 +143,7 @@ import StateUIFoundation
             speed[lane] = (span * climb + difference * bending) / length
         }
 
-        return HostMotionSample(value: value, velocity: speed, rested: false)
+        return MotionLawInstant(value: value, velocity: speed, rested: false)
     }
 
     /// A glide: each lane on `cubicOut` over the length that sets it out at the speed it had, held to
@@ -152,7 +152,7 @@ import StateUIFoundation
     /// Design: docs/design/types/motion.md#a-glide
     private static func glide(
         longest: Double, elapsed: Double, from: [Double], destination: [Double], velocity: [Double]
-    ) -> HostMotionSample {
+    ) -> MotionLawInstant {
         let setsOut = slope(.cubicOut, at: 0)
         var value = Array(repeating: 0.0, count: from.count)
         var speed = value
@@ -170,7 +170,7 @@ import StateUIFoundation
             rested = rested && one.rested
         }
 
-        return rested ? landed(destination) : HostMotionSample(value: value, velocity: speed, rested: false)
+        return rested ? landed(destination) : MotionLawInstant(value: value, velocity: speed, rested: false)
     }
 
     /// A mass on a spring, in closed form about the distance left rather than
@@ -183,7 +183,7 @@ import StateUIFoundation
         from: [Double],
         destination: [Double],
         velocity: [Double]
-    ) -> HostMotionSample {
+    ) -> MotionLawInstant {
         guard elapsed < longest else { return landed(destination) }
 
         var value = Array(repeating: 0.0, count: from.count)
@@ -208,7 +208,7 @@ import StateUIFoundation
 
         return rested
             ? landed(destination)
-            : HostMotionSample(value: value, velocity: speed, rested: false)
+            : MotionLawInstant(value: value, velocity: speed, rested: false)
     }
 
     /// One lane of a spring `elapsed` milliseconds on, from `displacement` off its destination going `speed` a
@@ -285,18 +285,18 @@ import StateUIFoundation
     /// How steeply `motion` sets out, per unit of its length: eased, its curve's first slope; a glide, `cubicOut`'s;
     /// a spring, as a `cubicOut` of its response does - never under a tenth, so a curve setting out flat reaches a
     /// finite way.
-    public static func setsOut(_ motion: MotionLaw) -> Double {
-        if case .eased(_, let curve) = motion.kind { return max(slope(curve, at: 0), 0.1) }
+    public static func setsOut(_ law: MotionLaw) -> Double {
+        if case .eased(_, let curve) = law.kind { return max(slope(curve, at: 0), 0.1) }
         return slope(.cubicOut, at: 0)
     }
 
     /// How far a value going at `speed` a second carries on under `motion` alone: its speed for the motion's length
     /// over how steeply the motion sets out; none under a motion that does not animate.
     /// Design: docs/design/types/motion.md#where-a-throw-reaches
-    public static func carried(_ speed: Double, under motion: MotionLaw) -> Double {
-        guard motion.animates else { return 0 }
+    public static func carried(_ speed: Double, under law: MotionLaw) -> Double {
+        guard law.animates else { return 0 }
 
-        return speed * Double(motion.milliseconds) / 1_000 / setsOut(motion)
+        return speed * Double(law.milliseconds) / 1_000 / setsOut(law)
     }
 
     /// How steeply `curve` climbs at `progress`, per unit of progress: a central

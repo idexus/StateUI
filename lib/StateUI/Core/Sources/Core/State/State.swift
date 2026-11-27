@@ -227,7 +227,7 @@ extension State {
     /// Design: docs/design/core/state.md#model-state
     @usableFromInline
     func name(within model: AnyObject) {
-        guard storage.origin == nil else { return }
+        guard storage.authorName == nil else { return }
 
         var mirror: Mirror? = Mirror(reflecting: model)
 
@@ -261,11 +261,11 @@ extension State: AnyModelState {
 
 extension State: StateBox {
     /// Whether the storage has its name.
-    var isNamed: Bool { storage.origin != nil }
+    var isNamed: Bool { storage.authorName != nil }
 
     /// Tells the storage what the author calls it, tidied from the walk's path.
     func named(_ path: String) {
-        storage.origin = BuildScope.readable(path)
+        storage.authorName = BuildScope.readable(path)
     }
 
     /// Takes over the other box's storage - how a view's `@State` survives the view
@@ -279,10 +279,10 @@ extension State: StateBox {
     }
 }
 
-extension State where Value: StateValue {
+extension State where Value: CarriedValue {
     /// The image the host carries this state on, whichever shape - what a test
     /// reaches for where an application writes `$x`.
-    var image: HostStorage { storage.image ?? storage.carry()! }
+    var image: CarriedImage { storage.image ?? storage.carry()! }
 
     /// The number the host quotes this state by; asking has the host carry it.
     var number: Int32 { Renderer.shared.number(for: image) }

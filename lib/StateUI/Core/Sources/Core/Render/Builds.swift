@@ -8,9 +8,9 @@
 /// A state that can say what the author calls it - worn by the storage, the one
 /// object that is the state across renders.
 @MainActor
-protocol NamedState: AnyObject {
+protocol AuthorNamed: AnyObject {
     /// What the author calls it, once a reflection walk has said.
-    var origin: String? { get }
+    var authorName: String? { get }
 }
 
 /// Which view is being described now, and what changed that it had read: one
@@ -87,7 +87,7 @@ enum BuildScope {
     static func name(of state: AnyObject?) -> String {
         guard let state else { return "state" }
 
-        return (state as? NamedState)?.origin ?? String(describing: type(of: state))
+        return (state as? AuthorNamed)?.authorName ?? String(describing: type(of: state))
     }
 
     /// A type without its module, which is what an author calls it.

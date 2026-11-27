@@ -73,13 +73,13 @@ extension MountedElement {
         enter(by: transition.enter, on: view)
     }
 
-    /// Fades the element in on `view` under `motion`; an opacity already on its way keeps its motion.
-    private func fadeIn(_ view: some FadingView, under motion: MotionLaw) {
+    /// Fades the element in on `view` under `law`; an opacity already on its way keeps its law.
+    private func fadeIn(_ view: some FadingView, under law: MotionLaw) {
         guard let tree, tree.presentedPropertyValue(mount: mount, property: .opacity) == nil else { return }
 
         tree.receiveProperty(
             mount: mount, property: .opacity, standing: .number(0), target: resolvedValue(.opacity) ?? .number(1),
-            motion: motion)
+            law: law)
         view.setOpacity(value(.opacity)?.number ?? 1)
     }
 
@@ -97,7 +97,7 @@ extension MountedElement {
             isFadingOut = true
             view.setIgnoresInput(true)
             let started = tree.receiveProperty(
-                mount: mount, property: .opacity, standing: .number(view.opacity), target: .number(0), motion: law,
+                mount: mount, property: .opacity, standing: .number(view.opacity), target: .number(0), law: law,
                 landed: { [weak self, weak view, weak places] in
                     guard let self, let view else { return }
                     self.crossed(view, closingIn: places)
@@ -110,9 +110,9 @@ extension MountedElement {
             isFadingOut = false
             view.setIgnoresInput(ignoresInput)
             tree.receiveProperty(
-                mount: mount, property: .opacity, standing: .number(view.opacity), target: opacity, motion: law)
+                mount: mount, property: .opacity, standing: .number(view.opacity), target: opacity, law: law)
         } else if !view.isShown, let law {
-            tree.receiveProperty(mount: mount, property: .opacity, standing: .number(0), target: opacity, motion: law)
+            tree.receiveProperty(mount: mount, property: .opacity, standing: .number(0), target: opacity, law: law)
             view.setOpacity(value(.opacity)?.number ?? 1)
         }
     }

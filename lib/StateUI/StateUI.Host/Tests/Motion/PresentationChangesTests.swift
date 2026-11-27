@@ -78,7 +78,7 @@ final class PresentationChangesTests: XCTestCase {
             var patch = HostPatch(id: .manual(id), type: .text)
             if let opacity { patch.properties = [.opacity: .number(opacity)] }
             if let milliseconds {
-                patch.transitions = [.opacity: HostTransition(motion: .eased(.milliseconds(milliseconds), curve: .linear))]
+                patch.transitions = [.opacity: HostTransition(law: .eased(.milliseconds(milliseconds), curve: .linear))]
             }
             return patch
         }
@@ -93,7 +93,7 @@ final class PresentationChangesTests: XCTestCase {
             var panelPatch = HostPatch(id: .manual("panel"), type: .vStack)
             if let panel { panelPatch.properties = [.opacity: .number(panel)] }
             if let panelTime {
-                panelPatch.transitions = [.opacity: HostTransition(motion: .eased(.milliseconds(panelTime), curve: .linear))]
+                panelPatch.transitions = [.opacity: HostTransition(law: .eased(.milliseconds(panelTime), curve: .linear))]
             }
             if let lines {
                 panelPatch.children = .arranged(lines.map { name in

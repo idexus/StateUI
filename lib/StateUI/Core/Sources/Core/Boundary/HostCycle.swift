@@ -25,7 +25,7 @@
     public let completion: Int
 
     /// How the movement ended.
-    public let outcome: HostMotionOutcome
+    public let result: HostMotionResult
 }
 
 /// One state value published by a completed host cycle.
@@ -37,14 +37,14 @@
     public let changed: UInt64
 
     /// The complete value after the cycle.
-    public let value: HostStateValue
+    public let value: CarriedForm
 
     /// Whether the value is another model's now: every animation of the state ends unanswered and every hand
     /// holding it lets go, whatever the hand's own policy says of a program's write.
     public let renewed: Bool
 
     /// One sparse state change published at the end of a host cycle.
-    public init(state: Int32, changed: UInt64, value: HostStateValue, renewed: Bool = false) {
+    public init(state: Int32, changed: UInt64, value: CarriedForm, renewed: Bool = false) {
         self.state = state
         self.changed = changed
         self.value = value

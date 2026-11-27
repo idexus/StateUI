@@ -398,9 +398,9 @@ final class CarriedStateTests: XCTestCase {
         let grid = Renders().render(Grid {}.rowSpacing(rows.projectedValue).columnSpacing(columns.projectedValue).node)
         let text = Renders().render(Text("Words").lineHeight(line.projectedValue).node)
 
-        XCTAssertEqual(grid.driven?["Grid.rowSpacing"]?.kind, .property)
-        XCTAssertEqual(grid.driven?[.columnSpacing]?.kind, .property)
-        XCTAssertEqual(text.driven?[.lineHeight]?.kind, .property)
+        XCTAssertEqual(grid.driven?["Grid.rowSpacing"]?.kind, .animated)
+        XCTAssertEqual(grid.driven?[.columnSpacing]?.kind, .animated)
+        XCTAssertEqual(text.driven?[.lineHeight]?.kind, .animated)
     }
 
     /// `Slider($volume)` over a plain `Double` is HANDED OVER: the host walks
@@ -415,7 +415,7 @@ final class CarriedStateTests: XCTestCase {
 
         XCTAssertNil(patch.props[.value], "nothing is described: the value rides the image")
         XCTAssertEqual(patch.driven?[.value]?.mode, .inOut)
-        XCTAssertEqual(patch.driven?[.value]?.kind, .property)
+        XCTAssertEqual(patch.driven?[.value]?.kind, .animated)
 
         let board = Renderer.shared.board
         board.cycle(now: 0, reducesMotion: false)
@@ -803,7 +803,7 @@ final class CarriedStateTests: XCTestCase {
 
         XCTAssertEqual(
             patch.driven?[.opacity],
-            HostStateBinding(state: fade.number, mode: .inOut, kind: .property, laneKind: .number))
+            HostStateAttachment(state: fade.number, mode: .inOut, kind: .animated, laneKind: .number))
     }
 
     /// A scroller handed its offset registers it WALKED both ways - one
@@ -821,7 +821,7 @@ final class CarriedStateTests: XCTestCase {
 
         XCTAssertEqual(
             patch.driven?[.scrollOffset],
-            HostStateBinding(state: offset.number, mode: .inOut, kind: .property, laneKind: .number))
+            HostStateAttachment(state: offset.number, mode: .inOut, kind: .animated, laneKind: .number))
         XCTAssertNil(patch.events, "the offset is carried, and nothing hears it besides")
     }
 
@@ -843,7 +843,7 @@ final class CarriedStateTests: XCTestCase {
                 state: state, lane: 0, input: .translation(.horizontal, unit: .points(1), swipes: false),
                 release: .stay),
         ])
-        guard case .replace(let followed)? = patch.followed else { return XCTFail("the state is not followed") }
+        guard case .replace(let followed)? = patch.consumed else { return XCTFail("the state is not followed") }
         XCTAssertEqual(followed.map(\.state), [state], "its channel has a consumer: the view the hand moves it on")
     }
 
@@ -875,7 +875,7 @@ final class CarriedStateTests: XCTestCase {
                 .node)
 
         XCTAssertFalse(patch.moved.isEmpty)
-        XCTAssertNil(patch.followed, "the property carries it")
+        XCTAssertNil(patch.consumed, "the property carries it")
     }
 
     /// THE VIEW IN FRONT IS A LAYOUT'S TO MEASURE: on a view that runs no layout the unit is refused and said, and
@@ -906,10 +906,10 @@ final class CarriedStateTests: XCTestCase {
         renders.render(
             Text("x").motionLaw(.spring(response: .milliseconds(450), damping: 0.7))
                 .opacity(fade.projectedValue).id("one").node,
-            motion: application)
+            law: application)
 
         XCTAssertEqual(
-            standing(fade.number, as: ChannelLanes<Double>.self)?.motion, application,
+            standing(fade.number, as: ChannelLanes<Double>.self)?.law, application,
             "a state that says no motion travels under the application's")
     }
 
@@ -920,11 +920,11 @@ final class CarriedStateTests: XCTestCase {
         let renders = Renders()
         let shown = { Text("x").motionLaw(.spring()).opacity(fade.projectedValue).id("one").node }
 
-        renders.render(shown(), motion: .eased(.milliseconds(90), curve: .linear))
+        renders.render(shown(), law: .eased(.milliseconds(90), curve: .linear))
 
-        renders.render(shown(), motion: .eased(.milliseconds(700), curve: .cubicIn))
+        renders.render(shown(), law: .eased(.milliseconds(700), curve: .cubicIn))
         XCTAssertEqual(
-            standing(fade.number, as: ChannelLanes<Double>.self)?.motion,
+            standing(fade.number, as: ChannelLanes<Double>.self)?.law,
             .eased(.milliseconds(700), curve: .cubicIn))
     }
 
@@ -941,7 +941,7 @@ final class CarriedStateTests: XCTestCase {
         tint.wrappedValue = Color(hex: 0x405060)
         _ = HostBoundary.cycle(now: 0, reducesMotion: false)
 
-        XCTAssertEqual(standing(tint.number, as: ChannelLanes<Color>.self)?.motion, own)
+        XCTAssertEqual(standing(tint.number, as: ChannelLanes<Color>.self)?.law, own)
     }
 
     /// TWO RECEIVERS OF ONE STATE, each with a motion of its own, show it under one: the law declared for the state.
@@ -958,7 +958,7 @@ final class CarriedStateTests: XCTestCase {
         _ = HostBoundary.cycle(now: 0, reducesMotion: false)
 
         XCTAssertEqual(
-            standing(fade.number, as: ChannelLanes<Double>.self)?.motion,
+            standing(fade.number, as: ChannelLanes<Double>.self)?.law,
             .eased(.milliseconds(250), curve: .linear))
         XCTAssertFalse(Said.shared.said("two elements answer differently"), "nothing to disagree about")
     }
@@ -970,13 +970,13 @@ final class CarriedStateTests: XCTestCase {
 
         // The walked image, which is what a number is issued against here:
         // a state nothing has walked has none until something asks.
-        _ = loose.projectedValue.storage.carryWalked()
+        _ = loose.projectedValue.storage.channelImage()
 
         XCTAssertNotNil(Renderer.shared.storage(of: loose.number), "a state rides the number")
         let image = try XCTUnwrap(Renderer.shared.board.whole(loose.number))
 
         XCTAssertEqual(
-            ChannelLanes<Double>(carried: StateImage.carried(of: image, lanes: StateValueLanes.own))?.motion,
+            ChannelLanes<Double>(carried: ImageBytes.carried(of: image, lanes: LaneCount.own))?.law,
             .inherited)
     }
 

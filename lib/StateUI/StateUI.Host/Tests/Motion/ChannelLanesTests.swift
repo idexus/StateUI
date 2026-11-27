@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class ChannelLanesTests: XCTestCase {
     /// The state the tests open, of two lanes.
-    private let binding = HostStateBinding(state: 31, mode: .inOut, kind: .property, laneKind: .number)
+    private let binding = HostStateAttachment(state: 31, mode: .inOut, kind: .animated, laneKind: .number)
 
     /// A NEW DESTINATION OF ONE LANE LEAVES THE OTHER'S TRAVEL AS IT IS: it lands when it would have.
     func testANewDestinationOfOneLaneLeavesTheOthersTravelAsItIs() throws {
@@ -35,7 +35,7 @@ final class ChannelLanesTests: XCTestCase {
         XCTAssertEqual(channels.takeCompletions(), [], "the second lane's waiter is not the first lane's")
 
         channels.follow(animator.advance(to: 250))
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -51, outcome: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -51, result: .animated)])
     }
 
     /// A RUN CUT SHORT ANSWERS ITS WAITER SUPERSEDED, ONCE, and the lanes it keeps travel on to where they were going.
@@ -43,7 +43,7 @@ final class ChannelLanesTests: XCTestCase {
         let (animator, channels) = opened(completion: -52)
 
         aim(channels, destination: [0, 1], changed: Self.destination(0), at: 100)
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -52, outcome: .superseded)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -52, result: .superseded)])
 
         channels.follow(animator.advance(to: 200))
         XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).standing.value[1], 1, "the lane it kept, landed")
@@ -55,7 +55,7 @@ final class ChannelLanesTests: XCTestCase {
         let (animator, channels) = opened(completion: nil)
 
         let written = HostChannelLanes(
-            value: [0.3, 0], destination: [0.3, 1], velocity: [0, 0], motion: Self.law, completion: nil, stopped: 0)
+            value: [0.3, 0], destination: [0.3, 1], velocity: [0, 0], law: Self.law, completion: nil, stopped: 0)
         channels.receive(
             HostStateChange(state: binding.state, changed: Self.value(0) | Self.destination(0),
                             value: HostBoundary.value(of: written)),
@@ -73,10 +73,10 @@ final class ChannelLanesTests: XCTestCase {
 
         aim(channels, destination: [2, 2], changed: Self.destination(0) | Self.destination(1) | Self.completion,
             completion: -54, at: 100)
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -53, outcome: .superseded)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -53, result: .superseded)])
 
         channels.follow(animator.advance(to: 400))
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -54, outcome: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -54, result: .animated)])
         XCTAssertFalse(channels.isActive)
     }
 
@@ -95,7 +95,7 @@ final class ChannelLanesTests: XCTestCase {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
         let standing = HostChannelLanes(
-            value: [0, 0], destination: [1, 1], velocity: [0, 0], motion: Self.law, completion: completion, stopped: 0)
+            value: [0, 0], destination: [1, 1], velocity: [0, 0], law: Self.law, completion: completion, stopped: 0)
 
         channels.attach(binding.state)
         _ = channels.presentedValue(for: binding, from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
@@ -109,7 +109,7 @@ final class ChannelLanesTests: XCTestCase {
         _ channels: StateChannels, destination: [Double], changed: UInt64, completion: Int? = nil, at now: Double
     ) {
         let standing = HostChannelLanes(
-            value: [0, 0], destination: destination, velocity: [0, 0], motion: Self.law, completion: completion,
+            value: [0, 0], destination: destination, velocity: [0, 0], law: Self.law, completion: completion,
             stopped: 0)
 
         channels.receive(

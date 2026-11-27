@@ -112,7 +112,7 @@ extension Interaction {
     ///   - motionLaw: the law a throw is carried by, and the pace of the view's way out; a spring unless said.
     /// - Returns: the interaction; one saying no drag, no direction or no such threshold refuses the dismissal.
     public func dismissal(
-        directions: SwipeDirections, threshold: Double, motionLaw motion: MotionLaw = .spring()
+        directions: SwipeDirections, threshold: Double, motionLaw law: MotionLaw = .spring()
     ) -> Interaction {
         var copy = self
         guard copy.drag != nil, leaves.isEmpty, press == nil else {
@@ -125,7 +125,7 @@ extension Interaction {
                 + "\(directions) and \(threshold) were said. Its view is dismissed no way.")
             return copy
         }
-        copy.drag?.dismissal = HostDismissal(directions: directions, threshold: threshold, motion: motion)
+        copy.drag?.dismissal = HostDismissal(directions: directions, threshold: threshold, law: law)
         return copy
     }
 

@@ -14,14 +14,14 @@
 /// is no part of it, and it ends whether or not anybody waits.
 @MainActor
 public final class PresentationChange {
-    private let application = Awaited<PresentationApplication>()
-    private let result = Awaited<PresentationResult>()
+    private let application = AwaitedEnd<PresentationApplication>()
+    private let result = AwaitedEnd<PresentationResult>()
 
     init() {}
 
     /// What the host answered so far, each nil until it has.
     var answered: (applied: PresentationApplication?, settled: PresentationResult?) {
-        (application.outcome, result.outcome)
+        (application.ended, result.ended)
     }
 
     /// Waits until a host took the change's writes, and answers whether anything shows the aimed view.

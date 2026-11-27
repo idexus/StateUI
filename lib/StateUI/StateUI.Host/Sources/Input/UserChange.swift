@@ -3,7 +3,7 @@
 
 @_spi(Host) import StateUI
 
-@_spi(Host) extension HostStateValue {
+@_spi(Host) extension CarriedForm {
     /// The value a state takes from what a control reported: words as text, a flag, a number, numbers, a choice
     /// or a color's channels as fractions of full as lanes; nil for what no state carries.
     public init?(carrying value: HostValue) {
@@ -90,8 +90,8 @@ extension MountedElement {
     ) {
         guard lifecycle == .active else { return }
         var reported = false
-        if let carried = HostStateValue(carrying: value), let binding = driven[property] {
-            if case .lanes(let lanes) = carried, binding.kind == .property {
+        if let carried = CarriedForm(carrying: value), let binding = driven[property] {
+            if case .lanes(let lanes) = carried, binding.kind == .animated {
                 reported = runtime.take(lanes, through: binding)
             } else {
                 reported = runtime.report(carried, through: binding)

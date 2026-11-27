@@ -11,7 +11,7 @@
 /// one tuple - which `convert` is chosen by, so the closure's arguments arrive with the types the states were
 /// declared with.
 @MainActor
-public struct MultiBinding<Out: StateValue, Sources> {
+public struct ConversionSources<Out: CarriedValue, Sources> {
     /// Every source's value, read afresh when the engine runs - off the storage, so
     /// nothing that reads it at build becomes the sources' reader.
     let values: () -> Sources
@@ -25,7 +25,7 @@ public struct MultiBinding<Out: StateValue, Sources> {
     func made(at key: PathNumber, _ read: @escaping () -> Out) -> Binding<Out> {
         // Every source stands while the bindings `values` reads hold it.
         let parts = reaches.compactMap { $0() }
-        let derived = parts[0].derived(Out.self, at: key) { ConversionEvaluation.run(read) }
+        let derived = parts[0].derived(Out.self, at: key) { ConversionScope.run(read) }
         let conversion = derived.conversion ?? Conversion()
 
         conversion.declare(derived, from: reaches, upstream: parts.compactMap(\.conversion)) { read() }
@@ -34,7 +34,7 @@ public struct MultiBinding<Out: StateValue, Sources> {
     }
 }
 
-extension Binding where Value: StateValue {
+extension Binding where Value: CarriedValue {
     /// States read as one on their way to a control, in the order they are named - two or more. This library's
     /// own.
     ///
@@ -45,17 +45,17 @@ extension Binding where Value: StateValue {
     ///   - b: source 2.
     ///   - more: any others.
     /// - Returns: the sources, waiting for the arithmetic that makes them one.
-    public static func multi<A: StateValue, B: StateValue, each More: StateValue>(
+    public static func multi<A: CarriedValue, B: CarriedValue, each More: CarriedValue>(
         _ a: Binding<A>, _ b: Binding<B>, _ more: repeat Binding<each More>
-    ) -> MultiBinding<Value, (A, B, (repeat each More))> {
+    ) -> ConversionSources<Value, (A, B, (repeat each More))> {
         var reaches = [a.anyReach, b.anyReach]
         for source in repeat each more { reaches.append(source.anyReach) }
 
-        return MultiBinding(values: { (a.standing, b.standing, (repeat (each more).standing)) }, reaches: reaches)
+        return ConversionSources(values: { (a.standing, b.standing, (repeat (each more).standing)) }, reaches: reaches)
     }
 }
 
-extension MultiBinding {
+extension ConversionSources {
     /// The one value the sources make, worked out by an engine the differ writes - so it costs the arithmetic on
     /// the host's own frames and no render.
     ///
@@ -96,7 +96,7 @@ extension MultiBinding {
     ///   - line: the same.
     ///   - column: the same.
     /// - Returns: the derived state, to hand on.
-    public func convert<A: StateValue, B: StateValue>(
+    public func convert<A: CarriedValue, B: CarriedValue>(
         _ transform: @escaping (A, B) -> Out,
         back: @escaping (Out) -> (A, B),
         file: StaticString = #fileID,

@@ -11,10 +11,10 @@ import XCTest
 enum HostAnimatorReport {
     /// The binding a host wears `state` by and the lanes it reads off the board for it - what the board wrote since
     /// read first, as a host reads it; nil for a state the host carries no channel of.
-    static func standing(_ state: Int32) -> (binding: HostStateBinding, lanes: HostChannelLanes)? {
+    static func standing(_ state: Int32) -> (binding: HostStateAttachment, lanes: HostChannelLanes)? {
         guard let storage = Renderer.shared.storage(of: state), let kind = storage.door else { return nil }
 
-        let binding = HostStateBinding(state: state, mode: .inOut, kind: kind, laneKind: storage.laneKind)
+        let binding = HostStateAttachment(state: state, mode: .inOut, kind: kind, laneKind: storage.laneKind)
         _ = Renderer.shared.board.dirty()
         return HostBoundary.value(for: binding).flatMap(HostBoundary.channelLanes(from:)).map { (binding, $0) }
     }
@@ -27,7 +27,7 @@ enum HostAnimatorReport {
 
         let landed = HostChannelLanes(
             value: standing.destination, destination: standing.destination,
-            velocity: standing.velocity.map { _ in 0 }, motion: standing.motion, completion: standing.completion,
+            velocity: standing.velocity.map { _ in 0 }, law: standing.law, completion: standing.completion,
             stopped: standing.stopped)
         XCTAssertTrue(
             HostBoundary.report(landed, updating: [.value, .velocity], through: binding), "the landing refused",
@@ -40,7 +40,7 @@ enum HostAnimatorReport {
 extension HostBoundary {
     /// A whole value the user set on a control.
     @discardableResult
-    static func report(_ value: HostStateValue, through binding: HostStateBinding) -> Bool {
+    static func report(_ value: CarriedForm, through binding: HostStateAttachment) -> Bool {
         report(value, through: binding, origin: .user)
     }
 
@@ -48,7 +48,7 @@ extension HostBoundary {
     /// dragged - the animation's otherwise.
     @discardableResult
     static func report(
-        _ lanes: HostChannelLanes, updating update: HostChannelLaneGroups, through binding: HostStateBinding,
+        _ lanes: HostChannelLanes, updating update: HostChannelLaneGroups, through binding: HostStateAttachment,
         at time: Double = 0
     ) -> Bool {
         report(

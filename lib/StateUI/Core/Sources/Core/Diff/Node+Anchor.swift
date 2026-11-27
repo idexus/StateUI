@@ -101,7 +101,7 @@ extension Node {
         destroying += writing.destroying
         hostEvents += writing.hostEvents
         engines += writing.engines
-        reads += writing.reads
+        shownReadings += writing.shownReadings
         describedReads += writing.describedReads
         controlStates = writing.controlStates.reduce(controlStates, written(_:adding:))
         controlStateListeners += writing.controlStateListeners
@@ -129,7 +129,7 @@ extension Node {
             destroying.count == kept.destroying.count,
             hostEvents.count == kept.hostEvents.count,
             engines.isEmpty, kept.engines.isEmpty,
-            reads.isEmpty, kept.reads.isEmpty,
+            shownReadings.isEmpty, kept.shownReadings.isEmpty,
             describedReads.count == kept.describedReads.count,
             controlStates == kept.controlStates,
             controlStateListeners.isEmpty, kept.controlStateListeners.isEmpty,

@@ -141,7 +141,7 @@ extension PlacedView {
 
     /// The timing `motion` resolves to, or nil where nothing animates.
     public func law(of motion: HostLayoutMotion?) -> MotionLaw? {
-        let law = motion.map { $0.motion.kind == .inherited ? applicationMotion : $0.motion } ?? applicationMotion
+        let law = motion.map { $0.law.kind == .inherited ? applicationMotion : $0.law } ?? applicationMotion
         return law.animates && !reducesMotion() ? law : nil
     }
 
@@ -206,7 +206,7 @@ extension PlacedView {
             velocity[index] = 0
         }
 
-        let animation = Animation(from: start, destination: destination, velocity: velocity, motion: arrangement.law, began: now())
+        let animation = Animation(from: start, destination: destination, velocity: velocity, law: arrangement.law, began: now())
 
         guard !animation.arrives else {
             arrive(view, at: target, mount: mount)

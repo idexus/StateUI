@@ -200,10 +200,10 @@ extension Differ {
         // The laws it declares for bindings, and the engines it declares their animators, stand while it does,
         // weighed once the walk is done.
         // Design: docs/design/core/channels.md#a-law-for-a-binding
-        let animators = zip(pass.engines, node.engines).compactMap { engine, declared -> MotionLaws.Declaration? in
+        let animators = zip(pass.engines, node.engines).compactMap { engine, declared -> MotionDeclarations.Declaration? in
             guard let animator = declared.animates, animator.refused == nil else { return nil }
 
-            return MotionLaws.Declaration(key: animator.key, mover: .animator(engine), owner: animator.owner)
+            return MotionDeclarations.Declaration(key: animator.key, mover: .animator(engine), owner: animator.owner)
         }
         Renderer.shared.motionLaws.declare(
             node.laws + animators, by: ObjectIdentifier(kept), at: "the \(node.type) `\(id)`")
@@ -217,7 +217,7 @@ extension Differ {
         // The channels its engines and readings follow with no property: each a consumer of its state's channel,
         // carried walked from here on, one entry a state.
         // Design: docs/design/core/channels.md#a-channels-life
-        var followedStates: [Int32: (state: HostStorage, entry: StateEntry)] = [:]
+        var followedStates: [Int32: (state: CarriedImage, entry: HostStateAttachment)] = [:]
         // What the hand moves on the element, as it stands there: a state it moves is consumed too, unless the
         // element wears it already.
         // Design: docs/design/views/interaction.md#what-the-host-is-handed
@@ -245,21 +245,21 @@ extension Differ {
         for consumer in node.engines.flatMap(\.consumes) + held {
             guard let state = consumer.image() else { continue }
 
-            if state.door == nil { state.door = .property }
+            if state.door == nil { state.door = .animated }
             if state.laneKind == nil { state.laneKind = consumer.laneKind }
-            state.inherited = motion
+            state.inherited = law
             let number = Renderer.shared.number(for: state)
-            followedStates[number] = (state, StateEntry(number: number, mode: .inOut, kind: .property, laneKind: consumer.laneKind))
+            followedStates[number] = (state, HostStateAttachment(state: number, mode: .inOut, kind: .animated, laneKind: consumer.laneKind))
         }
         let followed = followedStates.keys.sorted().map { followedStates[$0]!.entry }
-        let followedBefore = Set(previous?.followed.map(\.number) ?? [])
+        let followedBefore = Set(previous?.consumed.map(\.state) ?? [])
         for number in followedStates.keys.sorted() where !followedBefore.contains(number) {
             tie(followedStates[number]!.state)
         }
-        for old in previous?.followed ?? [] where followedStates[old.number] == nil {
-            untie(old.number, from: id)
+        for old in previous?.consumed ?? [] where followedStates[old.state] == nil {
+            untie(old.state, from: id)
         }
-        pass.followed = followed
+        pass.consumed = followed
 
         var patch = HostPatch(id: id, type: node.type)
         patch.replace = replace
@@ -267,7 +267,7 @@ extension Differ {
 
         // How this element's values animate: its own plan, or the application's.
         let plan = node.motion
-        let standing = motion
+        let standing = law
         let travel = { (values: MotionValues) in
             (plan?.motion(for: values) ?? .inherited).resolved(against: standing)
         }
@@ -281,13 +281,13 @@ extension Differ {
         if NodeType.saysMotion.contains(node.type)
             || plan?.base != nil {
             let mine = node.type == .application
-                ? motion
+                ? law
                 : (plan?.motion(for: .place) ?? .inherited)
 
             // Inherited until told otherwise; the application says its own once.
             let was: MotionLaw? = node.type == .application
-                ? (describeAll ? nil : previous?.motion)
-                : (describeAll ? .inherited : (previous?.motion ?? .inherited))
+                ? (describeAll ? nil : previous?.law)
+                : (describeAll ? .inherited : (previous?.law ?? .inherited))
 
             // Which parts of a child's place animate.
             var lanes = MotionLanes.all
@@ -299,7 +299,7 @@ extension Differ {
             let stood = describeAll ? MotionLanes.all : (previous?.lanes ?? .all)
 
             if was != mine || stood != lanes {
-                patch.motion = HostLayoutMotion(motion: mine, lanes: lanes)
+                patch.motion = HostLayoutMotion(law: mine, lanes: lanes)
             }
         }
 
@@ -370,7 +370,7 @@ extension Differ {
 
                 if moves.kind == .none { continue }
 
-                patch.transitions[property] = HostTransition(motion: moves)
+                patch.transitions[property] = HostTransition(law: moves)
             }
         }
 
@@ -412,7 +412,7 @@ extension Differ {
         // The properties driven to a state, numbered in walk and name order; the set is
         // sent whenever it changed, an emptied one included.
         // Design: docs/design/core/identity-and-diffing.md#driven-properties
-        var driven: [Prop: StateEntry] = [:]
+        var driven: [Prop: HostStateAttachment] = [:]
 
         for key in node.driven.keys.sorted() {
             let registration = node.driven[key]!
@@ -425,19 +425,19 @@ extension Differ {
             state.door = registration.kind
             state.laneKind = registration.laneKind
 
-            driven[key] = StateEntry(
-                number: Renderer.shared.number(for: state),
+            driven[key] = HostStateAttachment(
+                state: Renderer.shared.number(for: state),
                 mode: registration.mode,
                 kind: registration.kind,
                 laneKind: registration.laneKind,
                 lane: registration.lane)
 
-            if previous?.driven[key]?.number != driven[key]!.number { tie(state) }
+            if previous?.driven[key]?.state != driven[key]!.state { tie(state) }
         }
 
         // A tie this element no longer has is a channel fewer for its state, and an answer fewer.
-        for (key, old) in previous?.driven ?? [:] where driven[key]?.number != old.number {
-            untie(old.number, from: id)
+        for (key, old) in previous?.driven ?? [:] where driven[key]?.state != old.state {
+            untie(old.state, from: id)
         }
 
         let tiesChanged = describeAll || previous == nil
@@ -447,12 +447,12 @@ extension Differ {
         // Which ties a state the control is in covers goes with them, or alone where the ties stand.
         // Design: docs/design/views/styles.md#a-state-over-a-binding
         if tiesChanged {
-            patch.driven = .replace(driven.mapValues(HostStateBinding.init), covered: pass.covered)
+            patch.driven = .replace(driven, covered: pass.covered)
         } else if describeAll || previous == nil ? !pass.covered.isEmpty : pass.covered != previous!.covered {
             patch.driven = .cover(pass.covered)
         }
-        if describeAll || previous == nil ? !followed.isEmpty : followed != previous!.followed {
-            patch.followed = .replace(followed.map(HostStateBinding.init))
+        if describeAll || previous == nil ? !followed.isEmpty : followed != previous!.consumed {
+            patch.consumed = .replace(followed)
         }
         // A program is told again where its description made another; one no longer written is cleared.
         if let program = node.program(MotionLayoutContract.layout)?.host {

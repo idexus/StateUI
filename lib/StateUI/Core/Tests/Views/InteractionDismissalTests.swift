@@ -31,7 +31,7 @@ final class InteractionDismissalTests: XCTestCase {
 
         XCTAssertEqual(drag(patch), HostDrag(
             axes: .vertical, begins: .directional,
-            dismissal: HostDismissal(directions: .up, threshold: 120, motion: .spring())))
+            dismissal: HostDismissal(directions: .up, threshold: 120, law: .spring())))
 
         let eased = Renders().render(
             Rectangle()
@@ -39,7 +39,7 @@ final class InteractionDismissalTests: XCTestCase {
                     directions: [.left, .right], threshold: 80, motionLaw: .eased(.milliseconds(200))))
                 .id("card").node)
         XCTAssertEqual(drag(eased)?.dismissal, HostDismissal(
-            directions: [.left, .right], threshold: 80, motion: .eased(.milliseconds(200))))
+            directions: [.left, .right], threshold: 80, law: .eased(.milliseconds(200))))
     }
 
     /// A DISMISSAL SAID OF NO DRAG, OF NO DIRECTION OR OF NO THRESHOLD IS REFUSED: the drag stands without it.

@@ -15,7 +15,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 @MainActor
-final class WalkedStateTests: XCTestCase {
+final class AnimatedStateTests: XCTestCase {
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
@@ -31,7 +31,7 @@ final class WalkedStateTests: XCTestCase {
 
         let run = width.send(to: 10, under: nil)
 
-        XCTAssertEqual(run.outcome, .notStarted(.noReceiver))
+        XCTAssertEqual(run.resultSoFar, .notStarted(.noConsumer))
         XCTAssertEqual(level.wrappedValue, 1, "nothing written")
     }
 
@@ -45,7 +45,7 @@ final class WalkedStateTests: XCTestCase {
 
         let (_, handed) = try XCTUnwrap(HostAnimatorReport.standing(box.number))
         XCTAssertEqual(handed.destination, [240], "handed where it is put")
-        XCTAssertEqual(handed.motion, MotionLaw.none, "under the law that does not move")
+        XCTAssertEqual(handed.law, MotionLaw.none, "under the law that does not move")
         XCTAssertEqual(box.wrappedValue, 240)
     }
 
@@ -60,7 +60,7 @@ final class WalkedStateTests: XCTestCase {
         let frame = { (velocity: [Double]) in
             HostBoundary.report(
                 HostChannelLanes(
-                    value: [100, 20], destination: [100, 20], velocity: velocity, motion: standing.motion,
+                    value: [100, 20], destination: [100, 20], velocity: velocity, law: standing.law,
                     completion: nil, stopped: 0),
                 updating: .frame, through: binding, at: 16)
         }
@@ -108,7 +108,7 @@ final class WalkedStateTests: XCTestCase {
     func testAChannelWriteLaysOnlyItsGroupOfLanes() throws {
         let wash = State(wrappedValue: Color(hex: 0x7C3AED))
         Renders().render(Rectangle().background(wash.projectedValue).node)
-        let image = try XCTUnwrap(wash.storage.walkedImage())
+        let image = try XCTUnwrap(wash.storage.quietChannelImage())
         let board = Renderer.shared.board
         typealias Lanes = ChannelLanes<Color>
 
@@ -120,7 +120,7 @@ final class WalkedStateTests: XCTestCase {
                 lanes[lane] += 0.0137
             }
             board.told(
-                StateImage.bytes(of: .lanes(lanes)), mask: Lanes.mask(of: .value) | Lanes.mask(of: .velocity), to: image)
+                ImageBytes.bytes(of: .lanes(lanes)), mask: Lanes.mask(of: .value) | Lanes.mask(of: .velocity), to: image)
         }
 
         frame()
@@ -148,9 +148,9 @@ final class WalkedStateTests: XCTestCase {
     func testAMoveLaysOnlyTheLanesItChanges() throws {
         let offset = State(wrappedValue: Point(x: 0, y: 0))
         Renders().render(ScrollView { Text("a") }.scrollOffset(offset.projectedValue).node)
-        let image = try XCTUnwrap(offset.storage.walkedImage())
+        let image = try XCTUnwrap(offset.storage.quietChannelImage())
         typealias Lanes = ChannelLanes<Point>
-        let y = HostStorage.bit(of: Lanes.range(of: .destination).lowerBound + 1)
+        let y = CarriedImage.bit(of: Lanes.range(of: .destination).lowerBound + 1)
 
         try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 10, y: 0))
         XCTAssertEqual((image.sealed.last?.mask ?? 0) & y, 0, "the lane it does not change, left alone")
@@ -168,7 +168,7 @@ final class WalkedStateTests: XCTestCase {
         let renders = Renders()
         renders.render(ScrollView { Text("a") }.scrollOffset(offset.projectedValue)
             .motionLaw(.spring(), for: offset.projectedValue).node)
-        let image = try XCTUnwrap(offset.storage.walkedImage())
+        let image = try XCTUnwrap(offset.storage.quietChannelImage())
         let slow = MotionLaw.eased(.milliseconds(2000))
         var now = 0.0
         let crossing = { () -> MotionLaw? in
@@ -196,7 +196,7 @@ final class WalkedStateTests: XCTestCase {
         let renders = Renders()
         renders.render(ScrollView { Text("a") }.scrollOffset(offset.projectedValue)
             .motionLaw(.spring(), for: offset.projectedValue).node)
-        let image = try XCTUnwrap(offset.storage.walkedImage())
+        let image = try XCTUnwrap(offset.storage.quietChannelImage())
 
         try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 0, y: 5), .none)
         Renderer.shared.board.cycle(now: 16, reducesMotion: false)
@@ -212,12 +212,12 @@ final class WalkedStateTests: XCTestCase {
     /// application's way while a coordinate driven from another, on the SAME
     /// element, travels its own.
     func testAValuesOwnLawSurvivesTheCrossingAndInheritedDoesNot() {
-        let asked = HostStorage(StateImage.bytes(of: ChannelLanes(0.0).carried))
-        let stated = HostStorage(
-            StateImage.bytes(of: ChannelLanes(0.0, motion: .spring()).carried))
+        let asked = CarriedImage(ImageBytes.bytes(of: ChannelLanes(0.0).carried))
+        let stated = CarriedImage(
+            ImageBytes.bytes(of: ChannelLanes(0.0, law: .spring()).carried))
 
         for image in [asked, stated] {
-            image.door = .property
+            image.door = .animated
             image.inherited = .eased(.milliseconds(200))
         }
 
@@ -238,7 +238,7 @@ final class WalkedStateTests: XCTestCase {
         board.cycle(now: 0, reducesMotion: false)
 
         let offset = try XCTUnwrap(handle.offset)
-        let number = try XCTUnwrap(offset.storage.carryWalked()?.number)
+        let number = try XCTUnwrap(offset.storage.channelImage()?.number)
         offset.wrappedValue = 120
         _ = renders.revisit(changed: Renderer.shared.pendingChanges)
         for frame in 1...150 {
@@ -246,7 +246,7 @@ final class WalkedStateTests: XCTestCase {
             let (binding, handed) = try XCTUnwrap(HostAnimatorReport.standing(number))
             let landed = HostChannelLanes(
                 value: handed.destination, destination: handed.destination, velocity: handed.velocity.map { _ in 0 },
-                motion: handed.motion, completion: handed.completion, stopped: handed.stopped)
+                law: handed.law, completion: handed.completion, stopped: handed.stopped)
             XCTAssertFalse(
                 HostBoundary.report(landed, updating: [.value, .destination, .velocity], through: binding),
                 "the engine's state is not the host's to report")
@@ -266,19 +266,19 @@ final class WalkedStateTests: XCTestCase {
 
         XCTAssertNil(room.projectedValue.channelSample)
         XCTAssertNil(room.projectedValue.motionChannel, "nothing is commanded to the host's own measurement")
-        XCTAssertNil(room.projectedValue.storage.carryWalked(), "and it stays the host's to write")
+        XCTAssertNil(room.projectedValue.storage.channelImage(), "and it stays the host's to write")
     }
 
     /// The law lying in a crossing's bytes, read the way the host reads it.
-    private func law(crossing image: HostStorage) -> MotionLaw? {
+    private func law(crossing image: CarriedImage) -> MotionLaw? {
         let bytes = image.crossing()
 
         guard let door = image.door,
-              let at = StateLaw.within(door, lanes: bytes.count / 8)
+              let at = LawLanes.within(door, lanes: bytes.count / 8)
         else { return nil }
 
-        return StateLaw.motion(
-            of: (0..<StateLaw.lanes).map { StateImage.lane(at + $0, of: bytes) })
+        return LawLanes.motion(
+            of: (0..<LawLanes.lanes).map { ImageBytes.lane(at + $0, of: bytes) })
     }
 }
 

@@ -12,7 +12,7 @@ extension State {
     /// Design: docs/design/core/state.md#storage-and-box
     @usableFromInline
     @MainActor
-    final class Storage: NamedState, AnyStateStorage, FollowedState {
+    final class Storage: AuthorNamed, AnyStateStorage, EngineWatch {
         /// How many times this side wrote the value while it lived here.
         /// Design: docs/design/core/cycle.md#what-wakes-an-engine
         @usableFromInline var written = 0
@@ -121,36 +121,36 @@ extension State {
         }
 
         /// What the author calls this state (Builds.swift).
-        var origin: String?
+        var authorName: String?
 
         /// Names this storage where nothing has yet.
         func name(once name: String) {
-            if origin == nil { origin = name }
+            if authorName == nil { authorName = name }
         }
 
         /// The image the host carries this state on, once anything asks; on the storage,
         /// because its number is issued against it.
         /// Design: docs/design/core/state.md#carried-state
-        private(set) var image: HostStorage? {
+        private(set) var image: CarriedImage? {
             didSet { image.map(tieToItsModel) }
         }
 
         /// The value's own image beside the walked one, for what sets the state as it stands; nil with one image.
         /// Design: docs/design/core/state.md#two-images-side-by-side
-        private(set) var standingImage: HostStorage? {
+        private(set) var standingImage: CarriedImage? {
             didSet { standingImage.map(tieToItsModel) }
         }
 
         /// A property of an observable model is asked for its model as the host speaks of it.
         /// Design: docs/design/core/state.md#an-observable-model
-        private func tieToItsModel(_ image: HostStorage) {
+        private func tieToItsModel(_ image: CarriedImage) {
             guard partOf?.road.hearing == .object else { return }
 
             image.catchUp = { [weak self] in self?.catchUpWithItsModel() }
         }
 
         /// What answers the value's own image of a walked state, standing one beside the walked image where none does.
-        var standBeside: (() -> HostStorage)?
+        var standBeside: (() -> CarriedImage)?
 
         /// The value is another model's from here on, on every image the host carries it on.
         func renewImages() {
@@ -159,7 +159,7 @@ extension State {
         }
 
         /// How the value is read and written once carried, installed by `carry()` - only
-        /// a `StateValue` has lanes.
+        /// a `CarriedValue` has lanes.
         @usableFromInline var hostRead: (() -> Value)?
         @usableFromInline var hostWrite: ((Value) -> Void)?
 
@@ -187,7 +187,7 @@ extension State {
 
         /// Whether the image is the walked one rather than the value's own lanes.
         /// Design: docs/design/core/state.md#two-images-side-by-side
-        private(set) var imageIsWalked = false
+        private(set) var imageIsChannel = false
 
         /// Puts the value there - where it is, where it is going, standing still - and keeps it, as every road a
         /// value comes in by does; for a plain value, a write.
@@ -222,7 +222,7 @@ extension State {
         /// The seat of the engine that animates this state, made as an `engine(animating:)` is first declared
         /// for it.
         /// Design: docs/design/core/channels.md#an-engine-that-animates
-        var animatorSeat: AnimatorSeat?
+        var animatorSeat: AnimatingEngine?
 
         /// Whether an engine of the application's animates this state now: one is mounted for it, alone.
         var engineAnimates: Bool { animatorSeat?.engine != nil }
@@ -243,7 +243,7 @@ extension State {
 
         /// The derived states worked out from this one, by the element and the line that
         /// wrote each conversion - known weakly: the element holds them.
-        var derivations: [DerivationKey: Derivation] = [:]
+        var derivations: [DerivationKey: DerivedStateRef] = [:]
 
         /// The derived state a conversion written at `site` keeps - made once for the
         /// element being built, then kept while the element holds it.
@@ -264,7 +264,7 @@ extension State {
             if heldHere { _ = made.value }
 
             derivations = derivations.filter { $0.value.state != nil }
-            derivations[key] = Derivation(made, heldHere: heldHere)
+            derivations[key] = DerivedStateRef(made, heldHere: heldHere)
             return made
         }
 
@@ -328,15 +328,15 @@ extension State {
         func admitsWrite(_ value: Value) -> Bool {
             // A conversion's arithmetic writes nothing: it is worked out, and may be worked out again.
             // Design: docs/design/core/channels.md#conversions
-            guard !ConversionEvaluation.running else {
-                complain("`\(origin ?? "a state")` was written inside a conversion's arithmetic, which reads its "
+            guard !ConversionScope.running else {
+                complain("`\(authorName ?? "a state")` was written inside a conversion's arithmetic, which reads its "
                     + "sources and writes nothing; the write is refused.")
                 return false
             }
             #if DEBUG
-            HandlerRun.noteWrite(of: self, named: "`\(origin ?? "a state")`")
+            HandlerRun.noteWrite(of: self, named: "`\(authorName ?? "a state")`")
             #endif
-            return HandlerRun.admitsWrite(of: origin) && admits(value)
+            return HandlerRun.admitsWrite(of: authorName) && admits(value)
         }
 
         /// Whether the state takes `value` - asked on every road a value comes in by, before it lands: a value
@@ -381,7 +381,7 @@ extension State {
             case .refused(let why):
                 complain(why)
             case .readOnly:
-                complain("`\(origin ?? "a converted state")` is derived with no way back and was written: it is "
+                complain("`\(authorName ?? "a converted state")` is derived with no way back and was written: it is "
                     + "read-only. Write its source, or give the conversion `back:`.")
             }
             return false
@@ -456,16 +456,16 @@ extension State {
     }
 }
 
-extension State.Storage where Value: Walked {
+extension State.Storage where Value: ChannelValue {
     /// The walked image the host carries this state on - a slider's thumb, a
     /// driven property, a scroller's offset, and what a sampling engine reads. A read
     /// answers the destination; a write moves the destination and the host animates
     /// the value there; a landing puts both. A value image that stands stays the value's,
     /// beside it. Nothing, said out loud, where the state is a feed.
     /// Design: docs/design/core/state.md#two-images-side-by-side
-    func carryWalked() -> HostStorage? {
-        let made: HostStorage? = {
-            if let image, imageIsWalked { return image }
+    func channelImage() -> CarriedImage? {
+        let made: CarriedImage? = {
+            if let image, imageIsChannel { return image }
 
             // A feed is the host's to write: it stays the state's one image.
             if let image, image.door == .feed { return nil }
@@ -473,24 +473,24 @@ extension State.Storage where Value: Walked {
             // The value's own image, where one stands, stays the value's: the channel has an image of its own.
             let beside = image
             let initial = beside.map { Self.lifted(from: $0) } ?? settled()
-            let start = ChannelLanes(initial, motion: settled(Array(0..<max(Value.lanes, 1))))
+            let start = ChannelLanes(initial, law: settled(Array(0..<max(Value.lanes, 1))))
 
             themed = Self.wearsTheTheme(initial) ? initial : nil
             saysWhatItsLanesLose(initial)
-            let made = HostStorage(StateImage.bytes(of: start.carried(in: .current)))
+            let made = CarriedImage(ImageBytes.bytes(of: start.carried(in: .current)))
 
-            made.origin = origin
+            made.authorName = authorName
             Renderer.shared.board.hold(made)
-            made.walkedWidth = Value.lanes
+            made.channelWidth = Value.lanes
             made.presented = { [weak self] in self?.presentationMoved() }
             made.watches = { [weak self] in
                 guard let self else { return [] }
                 // What follows the sample, and the axes each asks of: the whole of it, or one number.
-                return [(presentation, ~0)] + laneWatches.map { (watch: $0.value, axes: HostStorage.bit(of: $0.key)) }
+                return [(presentation, ~0)] + laneWatches.map { (watch: $0.value, axes: CarriedImage.bit(of: $0.key)) }
             }
             made.closed = { [weak self] in self?.animatorSeat?.end(.detached, afterPresentation: false) }
             image = made
-            imageIsWalked = true
+            imageIsChannel = true
             held = nil
             make = nil
             // The destination this side last knew: the host writes it back on landing, and
@@ -511,12 +511,12 @@ extension State.Storage where Value: Walked {
                 // application's - and lands at once on the lanes whose laws disagree.
                 // Design: docs/design/core/channels.md#a-law-for-a-binding
                 let ruled = self?.travelling(changed)
-                let own = ruled?.law ?? lanes.motion
-                let lawful: [ChannelLaneGroup] = lanes.motion == own ? [] : [.motion]
-                lanes.motion = own
+                let own = ruled?.law ?? lanes.law
+                let lawful: [ChannelLaneGroup] = lanes.law == own ? [] : [.law]
+                lanes.law = own
 
                 // An engine's state: a newer destination ends the movements handed to the engine before it.
-                let engineAnimates = lanes.motion.kind == .custom
+                let engineAnimates = lanes.law.kind == .custom
                 if engineAnimates { self?.animatorSeat?.end(.superseded, afterPresentation: false) }
 
                 // Nobody animates it - no consumer, and no engine: the value lands where it is sent.
@@ -549,7 +549,7 @@ extension State.Storage where Value: Walked {
                 Self.lay([.value, .velocity], of: lanes, on: made)
             }
             made.restingLaw = { [weak self] lane in self?.restingLaw(lane: lane) }
-            made.settledLaw = { [weak self] lanes in self?.settled(lanes, keeping: self?.channelLanes?.motion) ?? .inherited }
+            made.settledLaw = { [weak self] lanes in self?.settled(lanes, keeping: self?.channelLanes?.law) ?? .inherited }
             hostSnap = { [weak self] landed in
                 var lanes = Self.channelLanes(on: made)
 
@@ -591,10 +591,10 @@ extension State.Storage where Value: Walked {
             // The value's own image stands beside the walked one: handed every destination, and what a control
             // reports through it lands the state, ending what moved.
             // Design: docs/design/core/state.md#two-images-side-by-side
-            let stand: (HostStorage) -> Void = { [weak self] beside in
+            let stand: (CarriedImage) -> Void = { [weak self] beside in
                 self?.standingImage = beside
                 known.followed = { [unowned beside] destination in
-                    Renderer.shared.board.write(StateImage.bytes(of: destination.carried(in: .current)), to: beside)
+                    Renderer.shared.board.write(ImageBytes.bytes(of: destination.carried(in: .current)), to: beside)
                 }
                 beside.told = { [weak self, unowned beside] _, origin in
                     let value = Self.lifted(from: beside)
@@ -611,8 +611,8 @@ extension State.Storage where Value: Walked {
             standBeside = { [weak self] in
                 if let standing = self?.standingImage { return standing }
 
-                let beside = HostStorage(StateImage.bytes(of: known.destination.carried(in: .current)))
-                beside.origin = self?.origin
+                let beside = CarriedImage(ImageBytes.bytes(of: known.destination.carried(in: .current)))
+                beside.authorName = self?.authorName
                 Renderer.shared.board.hold(beside)
                 stand(beside)
                 return beside
@@ -623,7 +623,7 @@ extension State.Storage where Value: Walked {
         }()
 
         if made == nil {
-            complain("`\(origin ?? "a state")` is a feed - the host writes it, what an element's host measures - "
+            complain("`\(authorName ?? "a state")` is a feed - the host writes it, what an element's host measures - "
                 + "and was handed to something that walks it, or its channel was read. Declare a second state for "
                 + "what is walked.")
         }
@@ -633,24 +633,24 @@ extension State.Storage where Value: Walked {
 
     /// The walked image, made now if nothing has yet - or nothing, quietly, where the state is a feed. What
     /// a binding's `walked` reads through.
-    func walkedImage() -> HostStorage? {
-        if imageIsWalked { return image }
+    func quietChannelImage() -> CarriedImage? {
+        if imageIsChannel { return image }
         if let image, image.door == .feed { return nil }
 
-        return carryWalked()
+        return channelImage()
     }
 
     /// The image the host shows this state on, while it has a channel there; nil where nothing shows
     /// it. Asking carries nothing.
-    var shownChannel: HostStorage? {
-        guard imageIsWalked, let image, image.hasChannel else { return nil }
+    var shownChannel: CarriedImage? {
+        guard imageIsChannel, let image, image.hasChannel else { return nil }
 
         return image
     }
 
     /// The channel's lanes as they stand, read without recording.
     var channelLanes: ChannelLanes<Value>? {
-        guard imageIsWalked, let image else { return nil }
+        guard imageIsChannel, let image else { return nil }
 
         return Self.channelLanes(on: image)
     }
@@ -659,7 +659,7 @@ extension State.Storage where Value: Walked {
     /// finds which moved, and `forcing` marks lanes a write means even unmoved.
     /// Design: docs/design/core/channels.md#writing-a-group-of-lanes
     func lay(_ groups: [ChannelLaneGroup], of lanes: ChannelLanes<Value>, forcing: UInt64 = 0) {
-        guard imageIsWalked, let image else { return }
+        guard imageIsChannel, let image else { return }
 
         Self.lay(groups, of: lanes, on: image, forcing: forcing)
     }
@@ -687,7 +687,7 @@ extension State.Storage where Value: Walked {
     func saysWhatItsLanesLose(_ value: Value) {
         guard !Self.wearsTheTheme(value), Value(carried: value.carried(in: .current)) != value else { return }
 
-        complain("`\(origin ?? "a state")` holds something its lanes do not say - of a layout's parameters, a "
+        complain("`\(authorName ?? "a state")` holds something its lanes do not say - of a layout's parameters, a "
             + "stored property no axis names. The host carries the state by its lanes, and the rest is lost. "
             + "Keep the rest in a state of its own.")
     }
@@ -713,12 +713,12 @@ extension State.Storage where Value: Walked {
 
         /// Whether a destination is the one already known, lane for lane.
         func stands(at other: Value) -> Bool {
-            StateImage.bytes(of: destination.carried(in: .current)) == StateImage.bytes(of: other.carried(in: .current))
+            ImageBytes.bytes(of: destination.carried(in: .current)) == ImageBytes.bytes(of: other.carried(in: .current))
         }
     }
 
     /// The channel's lanes as they stand on `image`, or lanes at nought where they stand for none.
-    private static func channelLanes(on image: HostStorage) -> ChannelLanes<Value> {
+    private static func channelLanes(on image: CarriedImage) -> ChannelLanes<Value> {
         ChannelLanes<Value>(
             carried: Renderer.shared.board.read(image, lanes: ChannelLanes<Value>.lanes))
             ?? ChannelLanes(nothing)
@@ -729,7 +729,7 @@ extension State.Storage where Value: Walked {
     /// always the lanes it was read from, and a lane rewritten so reads as moved.
     /// Design: docs/design/core/channels.md#writing-a-group-of-lanes
     private static func lay(
-        _ groups: [ChannelLaneGroup], of lanes: ChannelLanes<Value>, on image: HostStorage, forcing: UInt64 = 0
+        _ groups: [ChannelLaneGroup], of lanes: ChannelLanes<Value>, on image: CarriedImage, forcing: UInt64 = 0
     ) {
         let board = Renderer.shared.board
         guard case .lanes(let written) = lanes.carried(in: .current) else { return }
@@ -738,7 +738,7 @@ extension State.Storage where Value: Walked {
         guard case .lanes(var lanes) = board.read(image, lanes: ChannelLanes<Value>.lanes),
               lanes.count == written.count
         else {
-            board.write(StateImage.bytes(of: .lanes(written)), to: image, forcing: forcing, stamping: stamping)
+            board.write(ImageBytes.bytes(of: .lanes(written)), to: image, forcing: forcing, stamping: stamping)
             return
         }
 
@@ -746,17 +746,17 @@ extension State.Storage where Value: Walked {
             for lane in ChannelLanes<Value>.range(of: group) { lanes[lane] = written[lane] }
         }
 
-        board.write(StateImage.bytes(of: .lanes(lanes)), to: image, forcing: forcing, stamping: stamping)
+        board.write(ImageBytes.bytes(of: .lanes(lanes)), to: image, forcing: forcing, stamping: stamping)
     }
 }
 
-extension State.Storage where Value: StateValue {
+extension State.Storage where Value: CarriedValue {
     /// Publishes a destination worked out for a derived state: written where it differs, lane for lane - a
     /// destination alone, so a host showing the state takes it there under the law declared for it - and the
     /// readers asked where `asking` says. An equal one is nothing: no revision, no movement begun again.
     /// Design: docs/design/core/channels.md#conversions
     func publish(_ destination: Value, asking: Bool) {
-        guard StateImage.bytes(of: destination.carried(in: .current)) != StateImage.bytes(of: value.carried(in: .current))
+        guard ImageBytes.bytes(of: destination.carried(in: .current)) != ImageBytes.bytes(of: value.carried(in: .current))
         else { return }
 
         write(destination)
@@ -786,18 +786,18 @@ extension State.Storage where Value: StateValue {
     /// The image the host carries this state on as its own lanes, made once from the
     /// value as it stands - or nothing, said out loud, where the image is the walked one.
     /// Design: docs/design/core/state.md#carried-state
-    func carry() -> HostStorage? {
-        let made: HostStorage? = {
+    func carry() -> CarriedImage? {
+        let made: CarriedImage? = {
             // A walked state's own image stands beside its walked one.
-            if let image { return imageIsWalked ? standBeside?() : image }
+            if let image { return imageIsChannel ? standBeside?() : image }
 
             let initial = settled()
-            let bytes = StateImage.bytes(of: initial.carried(in: .current))
-            let made = HostStorage(bytes)
+            let bytes = ImageBytes.bytes(of: initial.carried(in: .current))
+            let made = CarriedImage(bytes)
 
             themed = Self.wearsTheTheme(initial) ? initial : nil
 
-            made.origin = origin
+            made.authorName = authorName
             Renderer.shared.board.hold(made)
 
             image = made
@@ -810,7 +810,7 @@ extension State.Storage where Value: StateValue {
 
             hostRead = { Self.lifted(from: made) }
             hostWrite = { value in
-                let bytes = StateImage.bytes(of: value.carried(in: .current))
+                let bytes = ImageBytes.bytes(of: value.carried(in: .current))
                 known.bytes = bytes
                 Renderer.shared.board.write(bytes, to: made)
             }
@@ -826,7 +826,7 @@ extension State.Storage where Value: StateValue {
             // value it refuses is put back, which the host hears as any write.
             made.told = { [weak self, unowned made] _, origin in
                 let value = Self.lifted(from: made)
-                let now = StateImage.bytes(of: value.carried(in: .current))
+                let now = ImageBytes.bytes(of: value.carried(in: .current))
 
                 guard now != known.bytes else { return }
                 guard self?.admits(value) ?? true else {
@@ -864,13 +864,13 @@ extension State.Storage where Value: StateValue {
         _ = StandardEnvironment.application.info.colorScheme
         _ = StandardEnvironment.application.info.accentColor
 
-        guard StateImage.bytes(of: themed.carried(in: .current)) != StateImage.bytes(of: hostRead().carried(in: .current)) else { return }
+        guard ImageBytes.bytes(of: themed.carried(in: .current)) != ImageBytes.bytes(of: hostRead().carried(in: .current)) else { return }
 
         hostWrite(themed)
     }
 
     /// The value as the lanes stand, or `nothing` where they stand for none.
-    static func lifted(from image: HostStorage) -> Value {
+    static func lifted(from image: CarriedImage) -> Value {
         Value(carried: Renderer.shared.board.read(image, lanes: Value.lanes))
             ?? nothing
     }

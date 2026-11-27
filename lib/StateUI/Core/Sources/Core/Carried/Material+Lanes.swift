@@ -9,13 +9,13 @@ extension Material: LaneValue {
     /// The material as lanes: its kind - 0 none, 1 a color, 2 a gradient, 3 a
     /// blur, 4 glass - then what that kind is made of, each color in the standard
     /// theme. The state that carries a material lays it in the theme in force.
-    public var carried: StateCarried {
+    public var carried: CarriedForm {
         .lanes(standingLanes(in: .standard))
     }
 
     /// The material back from its lanes; a pair's half that is none is a pair
     /// of none.
-    public init?(carried: StateCarried) {
+    public init?(carried: CarriedForm) {
         guard case .lanes(let lanes) = carried, let value = Self.propValue(lanes: lanes) else { return nil }
         guard value != .nothing else {
             self.init(light: nil, dark: nil)
@@ -25,7 +25,7 @@ extension Material: LaneValue {
     }
 
     /// As wide as the material is.
-    public static var lanes: Int { StateValueLanes.own }
+    public static var lanes: Int { LaneCount.own }
 
     /// A material.
     public static var laneKind: LaneKind { .material }
@@ -126,7 +126,7 @@ extension Material: ThemeWearing {
     }
 
     /// Each pair's half in force, each color in force.
-    func carried(wearing theme: ThemeInForce) -> StateCarried {
+    func carried(wearing theme: ThemeInForce) -> CarriedForm {
         .lanes(standingLanes(in: theme))
     }
 }

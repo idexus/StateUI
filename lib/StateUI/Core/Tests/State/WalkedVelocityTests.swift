@@ -16,7 +16,7 @@ final class WalkedVelocityTests: XCTestCase {
 
     /// What an engine animating `state` read as its speed on each of its runs, giving `speed` on every one, and
     /// the lanes of speed the host is handed after them.
-    private func walked<Value: Walked>(
+    private func walked<Value: ChannelValue>(
         _ state: State<Value>, to destination: Value, at speed: Value.Velocity
     ) throws -> (read: [Value.Velocity], handed: [Double]) {
         var read: [Value.Velocity] = []
@@ -31,10 +31,10 @@ final class WalkedVelocityTests: XCTestCase {
         _ = HostBoundary.cycle(now: 16, reducesMotion: false)
         _ = HostBoundary.cycle(now: 32, reducesMotion: false)
 
-        let image = try XCTUnwrap(state.projectedValue.storage.carryWalked()?.number.flatMap(Renderer.shared.board.whole))
+        let image = try XCTUnwrap(state.projectedValue.storage.channelImage()?.number.flatMap(Renderer.shared.board.whole))
         let width = Value.lanes
         return withExtendedLifetime(renders) {
-            (read, ((width * 2)..<(width * 3)).map { StateImage.lane($0, of: image) })
+            (read, ((width * 2)..<(width * 3)).map { ImageBytes.lane($0, of: image) })
         }
     }
 
@@ -114,8 +114,8 @@ final class WalkedVelocityTests: XCTestCase {
         level.wrappedValue = 1
         _ = HostBoundary.cycle(now: 16, reducesMotion: false)
 
-        let image = try XCTUnwrap(level.projectedValue.storage.carryWalked()?.number.flatMap(Renderer.shared.board.whole))
-        XCTAssertEqual(StateImage.lane(0, of: image), 0.5, "nothing was written")
+        let image = try XCTUnwrap(level.projectedValue.storage.channelImage()?.number.flatMap(Renderer.shared.board.whole))
+        XCTAssertEqual(ImageBytes.lane(0, of: image), 0.5, "nothing was written")
         XCTAssertTrue(hasComplained("a value that is no number"))
         _ = renders
     }
@@ -131,7 +131,7 @@ final class WalkedVelocityTests: XCTestCase {
         let (binding, standing) = try XCTUnwrap(HostAnimatorReport.standing(tint.number))
         let frame = HostChannelLanes(
             value: standing.value, destination: standing.destination, velocity: [-2, 0, 0, 0],
-            motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
+            law: standing.law, completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(HostBoundary.report(frame, updating: .frame, through: binding, at: 16))
 
         let law = MotionLaw.eased(.milliseconds(300), curve: .linear)
@@ -144,18 +144,18 @@ final class WalkedVelocityTests: XCTestCase {
 }
 
 /// A value of the application's own, of two lanes, which names no speed of its own.
-private struct Warmth: Walked {
+private struct Warmth: ChannelValue {
     var kelvin: Double
     var tint: Double
 
-    var carried: StateCarried { .lanes([kelvin, tint]) }
+    var carried: CarriedForm { .lanes([kelvin, tint]) }
 
     init(kelvin: Double, tint: Double) {
         self.kelvin = kelvin
         self.tint = tint
     }
 
-    init?(carried: StateCarried) {
+    init?(carried: CarriedForm) {
         guard case .lanes(let lanes) = carried, lanes.count == 2 else { return nil }
         self.init(kelvin: lanes[0], tint: lanes[1])
     }

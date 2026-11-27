@@ -82,7 +82,7 @@ final class AppKitElement: NSObject, NativeElement {
     var parent: AppKitElement? { element.parent?.appKit }
     var children: [AppKitElement] { element.children.map(\.appKit) }
     var events: [Event: Int32] { element.events }
-    var driven: [Prop: HostStateBinding] { element.driven }
+    var driven: [Prop: HostStateAttachment] { element.driven }
     var motion: HostLayoutMotion? { element.motion }
     func value(_ property: Prop) -> HostValue? { element.value(property) }
     func resolvedValue(_ property: Prop) -> HostValue? { element.resolvedValue(property) }

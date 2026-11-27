@@ -3,7 +3,7 @@
 
 @_spi(Host) @testable import StateUI
 
-extension Binding where Value: Walked {
+extension Binding where Value: ChannelValue {
     /// Where the host shows the state on its last frame, as an engine sampling it is handed it - nil where nothing
     /// shows it: a test's read of the channel.
     @MainActor

@@ -383,7 +383,7 @@ private final class TurnRuntime: TurnPresenter, FramePresenter, FrameClock {
 
     func commitUserReports(now: Double) {}
 
-    func present(states: [Int32: HostStateValue], properties: [UInt64: Set<Prop>]) {
+    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<Prop>]) {
         _ = tree.present(states: states, properties: properties)
     }
 

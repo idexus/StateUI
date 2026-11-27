@@ -20,10 +20,10 @@ final class StateChannelHandTests: XCTestCase {
         let channels = StateChannels(animator: animator)
         channels.attach(5)
         let standing = HostChannelLanes(
-            value: value, destination: destination, velocity: [0, 0], motion: linear, completion: completion,
+            value: value, destination: destination, velocity: [0, 0], law: linear, completion: completion,
             stopped: 0)
         _ = channels.presentedValue(
-            for: HostStateBinding(state: 5, mode: .inOut, kind: .property, laneKind: .number),
+            for: HostStateAttachment(state: 5, mode: .inOut, kind: .animated, laneKind: .number),
             from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
         _ = channels.takeOutputs()
         _ = channels.takeCompletions()
@@ -38,7 +38,7 @@ final class StateChannelHandTests: XCTestCase {
         for lane in lanes { changed |= 1 << UInt64(2 + lane) }
         if completion != nil { changed |= 1 << UInt64(6 + 3) }
         let standing = HostChannelLanes(
-            value: [0, 0], destination: to, velocity: [0, 0], motion: linear, completion: completion, stopped: 0)
+            value: [0, 0], destination: to, velocity: [0, 0], law: linear, completion: completion, stopped: 0)
         channels.receive(
             HostStateChange(state: 5, changed: changed, value: HostBoundary.value(of: standing)), now: now,
             reducesMotion: false)
@@ -186,7 +186,7 @@ final class StateChannelHandTests: XCTestCase {
             try XCTUnwrap(channels.takeOutputs().last).standing.value[0], 1.35, accuracy: 0.000_001,
             "halfway there under the state's own 200 milliseconds")
         channels.follow(animator.advance(to: 200))
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, outcome: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, result: .animated)])
     }
 
     /// ONE COMMAND THE HAND WAITED FOR ANSWERS ONCE, AS ITS LAST NUMBER ARRIVES: let go with numbers of different
@@ -205,7 +205,7 @@ final class StateChannelHandTests: XCTestCase {
         XCTAssertEqual(channels.takeCompletions(), [], "answered before its last number arrived")
 
         channels.follow(animator.advance(to: 200))
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, outcome: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, result: .animated)])
     }
 
     /// NUMBERS LET GO UNDER LAWS OF THEIR OWN ARE SAID ONCE, as they stand once all set out - no half-way value of

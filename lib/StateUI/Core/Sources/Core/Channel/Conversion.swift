@@ -177,11 +177,11 @@ final class Conversion {
         let restore = touched.map { $0.stager() }
         func takeBack() { restore.reversed().forEach { $0() } }
 
-        let (refused, canonical): (String?, Any?) = BackProposal.standing(roots) {
+        let (refused, canonical): (String?, Any?) = BackProposalScope.standing(roots) {
             roots.forEach { $0.stage() }
             for (place, candidate) in roots.enumerated() {
                 restore[place]()
-                let why = BackProposal.without(candidate.storage) { candidate.refusal() }
+                let why = BackProposalScope.without(candidate.storage) { candidate.refusal() }
                 candidate.stage()
                 if let why { return (why, nil) }
             }
@@ -236,7 +236,7 @@ final class Conversion {
 /// reads of the other states of the same write, where it reads them anywhere but their storages.
 /// Design: docs/design/core/channels.md#the-way-back
 @MainActor
-enum BackProposal {
+enum BackProposalScope {
     private static var proposed: [ObjectIdentifier: Any] = [:]
 
     /// The destination proposed for `storage` in the write being asked about, or nil for none.
@@ -296,7 +296,7 @@ struct BackCandidate {
 
     private let same: (Any) -> Bool
 
-    init<Value: StateValue>(_ storage: State<Value>.Storage, _ value: Value) {
+    init<Value: CarriedValue>(_ storage: State<Value>.Storage, _ value: Value) {
         self.storage = storage
         self.value = value
         same = { ($0 as? Value) == value }
@@ -359,7 +359,7 @@ struct PartCandidate {
 
 /// What a conversion needs of a storage without its type: whether a
 /// build read it, where a derived state is kept, and where its destination stands.
-protocol AnyStateStorage: FollowedState, NamedState {
+protocol AnyStateStorage: EngineWatch, AuthorNamed {
     /// Whether any build has ever read this state.
     var readAtBuild: Bool { get set }
 
@@ -397,7 +397,7 @@ protocol AnyStateStorage: FollowedState, NamedState {
     func record(laying parts: [BackCandidate]) -> BackCandidate?
 }
 
-extension Binding where Value: StateValue {
+extension Binding where Value: CarriedValue {
     /// The conversion this binding is the derived side of, if it is one.
     var conversion: Conversion? { storage.conversion }
 
@@ -430,7 +430,7 @@ extension Binding where Value: StateValue {
     ///   - line: the same.
     ///   - column: the same.
     /// - Returns: the derived state, to hand on.
-    public func convert<Out: StateValue>(
+    public func convert<Out: CarriedValue>(
         _ transform: @escaping (Value) -> Out,
         back: ((Out) -> Value)? = nil,
         file: StaticString = #fileID,
@@ -442,7 +442,7 @@ extension Binding where Value: StateValue {
         let (source, reach) = (storage, reach)
 
         let derived = source.derived(Out.self, at: PathNumber(file: file, line: line, column: column)) {
-            ConversionEvaluation.run { transform(source.value) }
+            ConversionScope.run { transform(source.value) }
         }
         let conversion = derived.conversion ?? Conversion()
 
@@ -467,7 +467,7 @@ extension Conversion {
     /// travels, and the arithmetic, which answers nil while a source is gone. A declaration that would close a
     /// ring - a source worked out from this very result - is refused, said once, and the one before stands.
     /// Design: docs/design/core/channels.md#conversions
-    func declare<Out: StateValue>(
+    func declare<Out: CarriedValue>(
         _ derived: State<Out>.Storage,
         from sources: [() -> (any AnyStateStorage)?],
         upstream: [Conversion],
@@ -483,12 +483,12 @@ extension Conversion {
         reach(sources)
         self.upstream = upstream
         forward = { [weak derived] asking in
-            guard let derived, let value = ConversionEvaluation.run(read) else { return }
+            guard let derived, let value = ConversionScope.run(read) else { return }
 
             derived.publish(value, asking: asking)
         }
         land = { [weak derived] in
-            guard let derived, let value = ConversionEvaluation.run(read) else { return }
+            guard let derived, let value = ConversionScope.run(read) else { return }
 
             derived.snap(value)
             derived.askForRender()
@@ -502,7 +502,7 @@ extension Conversion {
 /// The evaluation of a conversion's arithmetic: while one runs, a state written or an act sent is refused and said.
 /// Design: docs/design/core/channels.md#conversions
 @MainActor
-enum ConversionEvaluation {
+enum ConversionScope {
     /// Whether a conversion's arithmetic runs now.
     private(set) static var running = false
 

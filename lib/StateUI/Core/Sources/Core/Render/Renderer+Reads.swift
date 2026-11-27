@@ -7,16 +7,16 @@
 extension Renderer {
     /// Every property read of what its view shows, in the tree's order - where the set changed in the walk just
     /// made, or `whole` asks for it; nil where the host knows it already.
-    func takeReads(whole: Bool) -> [HostPropertyRead]? {
+    func takeReads(whole: Bool) -> [HostShownReading]? {
         defer { differ.readsChanged = false }
         guard whole || differ.readsChanged, let rendered else { return nil }
 
-        var reads: [HostPropertyRead] = []
+        var reads: [HostShownReading] = []
         func walk(_ node: RenderedNode, _ place: [ElementID]) {
             let here = place + [node.id]
             var said: Set<Prop> = []
             for reading in node.shown where said.insert(reading.property).inserted {
-                reads.append(HostPropertyRead(place: here, property: reading.property))
+                reads.append(HostShownReading(place: here, property: reading.property))
             }
             for child in node.children { walk(child, here) }
         }

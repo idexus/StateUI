@@ -24,7 +24,7 @@ final class MemberMotionTests: XCTestCase {
         let patch = renders.render(slider(0.8, of: 2))
 
         XCTAssertEqual(patch.props[value], .number(0.8))
-        XCTAssertEqual(patch.transitions[value]?.motion, law, "the thumb travels")
+        XCTAssertEqual(patch.transitions[value]?.law, law, "the thumb travels")
         XCTAssertEqual(patch.props[maximum], .number(2))
         XCTAssertNil(patch.transitions[maximum], "the limit arrives")
     }
@@ -43,7 +43,7 @@ final class MemberMotionTests: XCTestCase {
         let patch = renders.render(panel(1.2, 0.5))
 
         XCTAssertEqual(patch.props[scale], .number(1.2))
-        XCTAssertEqual(patch.transitions[scale]?.motion, law, "the scale is a transform")
-        XCTAssertEqual(patch.transitions[.opacity]?.motion, .standard, "the opacity is none")
+        XCTAssertEqual(patch.transitions[scale]?.law, law, "the scale is a transform")
+        XCTAssertEqual(patch.transitions[.opacity]?.law, .standard, "the opacity is none")
     }
 }

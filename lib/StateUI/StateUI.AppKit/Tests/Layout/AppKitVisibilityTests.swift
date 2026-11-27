@@ -14,11 +14,11 @@ import XCTest
 @MainActor
 final class AppKitVisibilityTests: XCTestCase {
     /// A label, visible or not, crossing under `motion`.
-    private func label(visible: Bool, motion: MotionLaw = .eased(.milliseconds(100), curve: .linear)) -> HostPatch {
+    private func label(visible: Bool, law: MotionLaw = .eased(.milliseconds(100), curve: .linear)) -> HostPatch {
         var label = HostPatch(id: .manual("label"), type: .text)
         label.properties[.text] = .string("here")
         label.properties[.isVisible] = .bool(visible)
-        label.motion = HostLayoutMotion(motion: motion, lanes: .all)
+        label.motion = HostLayoutMotion(law: law, lanes: .all)
         return label
     }
 
@@ -87,7 +87,7 @@ final class AppKitVisibilityTests: XCTestCase {
         renderer.applyForTesting(label(visible: false))
         now = 100
         renderer.advanceAnimationsForTesting()
-        renderer.applyForTesting(label(visible: true, motion: MotionLaw.none))
+        renderer.applyForTesting(label(visible: true, law: MotionLaw.none))
 
         XCTAssertFalse(view.isHidden)
         XCTAssertEqual(view.alphaValue, 1, accuracy: 0.001)
@@ -105,12 +105,12 @@ final class AppKitVisibilityTests: XCTestCase {
 
         func rows(firstVisible: Bool) -> HostPatch {
             var stack = HostPatch(id: .manual("stack"), type: .vStack)
-            stack.motion = HostLayoutMotion(motion: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+            stack.motion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             var first = HostPatch(id: .manual("first"), type: .rectangle)
             first.properties = [
                 VisualElementContract.width.token: .number(100), VisualElementContract.height.token: .number(40), .isVisible: .bool(firstVisible),
             ]
-            first.motion = HostLayoutMotion(motion: .eased(.milliseconds(100), curve: .linear), lanes: .all)
+            first.motion = HostLayoutMotion(law: .eased(.milliseconds(100), curve: .linear), lanes: .all)
             var second = HostPatch(id: .manual("second"), type: .rectangle)
             second.properties = [VisualElementContract.width.token: .number(100), VisualElementContract.height.token: .number(40)]
             stack.children = .arranged([first, second])

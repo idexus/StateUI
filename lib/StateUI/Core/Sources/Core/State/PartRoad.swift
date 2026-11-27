@@ -8,7 +8,7 @@
 import Observation
 
 /// Who says that a part changed.
-enum PartHearing {
+enum PartSpeaker {
     /// The owner: every value its record takes is compared with what the part held.
     case owner
 
@@ -43,17 +43,17 @@ class PartRoad<Value> {
     let identity: PartIdentity
 
     /// Who says that the part changed.
-    let hearing: PartHearing
+    let hearing: PartSpeaker
 
     /// The state itself.
-    init(hearing: PartHearing) {
+    init(hearing: PartSpeaker) {
         path = nil
         identity = PartIdentity()
         self.hearing = hearing
     }
 
     /// The part `step` reaches from `whole`.
-    init<Whole>(_ step: any Hashable & Sendable, from whole: PartRoad<Whole>, hearing: PartHearing) {
+    init<Whole>(_ step: any Hashable & Sendable, from whole: PartRoad<Whole>, hearing: PartSpeaker) {
         path = .step(step, from: whole.path)
         identity = whole.identity.stepping(AnyHashable(step))
         self.hearing = hearing
@@ -117,7 +117,7 @@ struct FieldIdentity: Equatable {
 
 /// Where every road starts: the state itself, as its storage holds it.
 final class WholeRoad<Value>: PartRoad<Value> {
-    override init(hearing: PartHearing) {
+    override init(hearing: PartSpeaker) {
         super.init(hearing: hearing)
     }
 

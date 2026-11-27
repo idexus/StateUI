@@ -13,7 +13,7 @@ extension Renderer {
 
     /// The number the host quotes this value by, issued once and kept on it.
     /// Design: docs/design/core/cycle.md#state-numbers
-    func number(for storage: HostStorage) -> Int32 {
+    func number(for storage: CarriedImage) -> Int32 {
         if let issued = storage.number { return issued }
 
         let issued = nextNumber
@@ -27,24 +27,24 @@ extension Renderer {
 
     /// Reads one state attachment for a Swift host: the whole image, or nil for an
     /// inward-only, stale or orphaned attachment.
-    func hostValue(for binding: HostStateBinding) -> HostStateValue? {
+    func hostValue(for binding: HostStateAttachment) -> CarriedForm? {
         guard binding.mode != .in,
               let storage = storage(of: binding.state),
               storage.door == binding.kind,
               let bytes = board.whole(binding.state)
         else { return nil }
 
-        return StateImage.carried(
+        return ImageBytes.carried(
             of: bytes,
-            lanes: binding.kind == .text ? 0 : StateValueLanes.own)
+            lanes: binding.kind == .text ? 0 : LaneCount.own)
     }
 
     /// Takes one native control's report into the state's image, for a Swift host.
     /// Text crosses whole and plain values and feeds name every lane; an animated
     /// property reports through its channel instead.
     func hostReported(
-        _ value: HostStateValue,
-        through binding: HostStateBinding,
+        _ value: CarriedForm,
+        through binding: HostStateAttachment,
         origin: WriteOrigin
     ) -> Bool {
         guard binding.mode != .out,
@@ -61,7 +61,7 @@ extension Renderer {
             mask = ~0
 
         case (.plain, .lanes(let lanes)), (.feed, .lanes(let lanes)):
-            let expected = board.read(storage, lanes: StateValueLanes.own)
+            let expected = board.read(storage, lanes: LaneCount.own)
 
             guard case .lanes(let current) = expected, current.count == lanes.count else {
                 return false
@@ -73,7 +73,7 @@ extension Renderer {
             return false
         }
 
-        board.told(StateImage.bytes(of: value), mask: mask, to: storage)
+        board.told(ImageBytes.bytes(of: value), mask: mask, to: storage)
 
         // After the board holds the reported value, which the callback reads.
         storage.told?(mask, origin)
@@ -87,12 +87,12 @@ extension Renderer {
     func hostReported(
         _ reported: HostChannelLanes,
         updating groups: HostChannelLaneGroups,
-        through binding: HostStateBinding,
+        through binding: HostStateAttachment,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
         guard binding.mode != .out,
-              binding.kind == .property,
+              binding.kind == .animated,
               !groups.isEmpty,
               let storage = storage(of: binding.state),
               storage.door == binding.kind,
@@ -101,7 +101,7 @@ extension Renderer {
               let bytes = board.whole(binding.state)
         else { return false }
 
-        let current = StateImage.carried(of: bytes, lanes: StateValueLanes.own)
+        let current = ImageBytes.carried(of: bytes, lanes: LaneCount.own)
         guard let standing = HostBoundary.channelLanes(from: current),
               reported.value.count == standing.value.count,
               reported.destination.count == standing.destination.count,
@@ -115,14 +115,14 @@ extension Renderer {
         var lanes = standing.value
             + standing.destination
             + standing.velocity
-            + StateLaw.lanes(of: standing.motion)
+            + LawLanes.lanes(of: standing.law)
             + [Double(standing.completion ?? 0), Double(standing.stopped)]
         var mask: UInt64 = 0
 
         func replace(_ values: [Double], at start: Int) {
             for (offset, value) in values.enumerated() {
                 lanes[start + offset] = value
-                mask |= HostStorage.bit(of: start + offset)
+                mask |= CarriedImage.bit(of: start + offset)
             }
         }
 
@@ -131,12 +131,12 @@ extension Renderer {
         if groups.contains(.velocity) { replace(reported.velocity, at: width * 2) }
 
         // The report speaks of the lanes the host last read: a lane written since stands.
-        let laid = board.told(StateImage.bytes(of: .lanes(lanes)), mask: mask, to: storage, keepsUnread: true)
+        let laid = board.told(ImageBytes.bytes(of: .lanes(lanes)), mask: mask, to: storage, keepsUnread: true)
 
         // The channel's own word of this frame, whole - what a sample is, whatever this side wrote since.
         // Design: docs/design/core/channels.md#the-sample
         board.frame(at: time)
-        let said = HostSample(value: reported.value, destination: reported.destination, velocity: reported.velocity)
+        let said = ChannelSample(value: reported.value, destination: reported.destination, velocity: reported.velocity)
         let (before, echoes) = (storage.sample, origin != .user && !storage.writers.isEmpty)
         let stamps = echoes ? (storage.watches?() ?? []).map { (watch: $0.watch, axes: $0.axes, stamp: $0.watch.stamp) } : []
         storage.took(said)
@@ -160,9 +160,9 @@ extension Renderer {
             return HostStateChange(
                 state: entry.number,
                 changed: entry.mask,
-                value: StateImage.carried(
+                value: ImageBytes.carried(
                     of: entry.bytes,
-                    lanes: kind == .text ? 0 : StateValueLanes.own),
+                    lanes: kind == .text ? 0 : LaneCount.own),
                 renewed: renewed)
         }
 
@@ -190,7 +190,7 @@ extension Renderer {
     }
 
     /// A state by its number, or nil where none rides it any more.
-    func storage(of number: Int32) -> HostStorage? {
+    func storage(of number: Int32) -> CarriedImage? {
         let found = states[number]
 
         guard let storage = found?() else {

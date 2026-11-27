@@ -108,11 +108,11 @@ public struct CalendarDate: Equatable, Hashable, Comparable, Sendable, HostRepre
 
 extension CalendarDate: LaneValue {
     /// Year, month and day as three lanes, in that order.
-    public var carried: StateCarried { .lanes([Double(year), Double(month), Double(day)]) }
+    public var carried: CarriedForm { .lanes([Double(year), Double(month), Double(day)]) }
 
     /// A day from those three lanes. Nil for any other count, so a report that
     /// does not read leaves the state alone.
-    public init?(carried: StateCarried) {
+    public init?(carried: CarriedForm) {
         guard case .lanes(let lanes) = carried, lanes.count == 3,
               let year = Int(nearest: lanes[0]), let month = Int(nearest: lanes[1]), let day = Int(nearest: lanes[2])
         else { return nil }

@@ -37,7 +37,7 @@ final class LayoutBodiesTests: XCTestCase {
         for frame in 1...200 {
             world.step(to: Double(frame) * 16)
             guard let body = world[1] else { break }
-            XCTAssertGreaterThanOrEqual(body.lanes[0], -HostMotionLaw.still, "never past its place")
+            XCTAssertGreaterThanOrEqual(body.lanes[0], -MotionLawArithmetic.still, "never past its place")
             XCTAssertLessThanOrEqual(body.lanes[0], nearest + 1e-9, "never back away")
             nearest = body.lanes[0]
         }
@@ -57,7 +57,7 @@ final class LayoutBodiesTests: XCTestCase {
                         let spring = HostLayoutBody(milliseconds: response, damping: damping, follows: false)
                         world.set(1, lanes: [far, -far / 2], velocity: [fast, 0], spring: spring, at: 0)
                         var frame = 0.0
-                        while !world.isEmpty, frame <= HostMotionLaw.longest + 16 {
+                        while !world.isEmpty, frame <= MotionLawArithmetic.longest + 16 {
                             frame += 1_000 / 240
                             world.step(to: frame)
                             if let body = world[1], !(body.lanes + body.velocity).allSatisfy(\.isFinite) {

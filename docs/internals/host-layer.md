@@ -516,7 +516,7 @@ host.
 ## Motion
 
 `Motion/` animates every value a host shows. The timing laws are the core's
-(`HostMotionLaw`), and only the animator samples one.
+(`MotionLawArithmetic`), and only the animator samples one.
 
 - **`Animator`**, **`Animation`**, **`AnimationTarget`** and
   **`AnimationStep`** are the one animator: every animation advanced together

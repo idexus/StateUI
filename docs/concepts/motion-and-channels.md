@@ -210,7 +210,7 @@ library's controls do
 
 ## A state and its channel
 
-A `@State` whose value conforms to `Walked` is shown by the host on a channel
+A `@State` whose value conforms to `ChannelValue` is shown by the host on a channel
 while something shows it. The state itself remains discrete: reading it
 returns the destination immediately. Where the value stands between two
 destinations is the channel's: `$x.motionChannel` is `nil` while nothing shows
@@ -219,7 +219,7 @@ host the destination under the law that does not move, and the host puts the
 value there; `sample.reach(_:)` says where a law would carry the value on
 alone from a sample, at the speed it has.
 
-The built-in `Walked` values are `Double`, `Point`, `Rect`, `Insets`, and
+The built-in `ChannelValue` values are `Double`, `Point`, `Rect`, `Insets`, and
 `Color`. Each has a fixed set of numeric lanes. A field that is an axis of a
 state of several numbers (`$table.zoom`) is one lane of that state's channel;
 its own channel moves and stops that lane alone - where an engine animates the
@@ -284,7 +284,7 @@ Every movement ends exactly once:
 | `.detached` | nothing carries the movement any more: the state's last view left, or the animator that had it left or was replaced |
 | `.notStarted(reason)` | no movement was made |
 
-`.notStarted(.noReceiver)` is the answer of a channel kept past its last
+`.notStarted(.noConsumer)` is the answer of a channel kept past its last
 view: nothing is written. The other reasons say a refusal:
 the state refuses the destination, an engine's state was given a motion, a
 derived state has no way back, what the views declare for the state disagrees
@@ -437,7 +437,7 @@ parameters of a `MotionLayout`, sent whole in the layout's own type -
 | the state refuses the destination | `.notStarted(.invalidDestination)` |
 | an engine animates the state | the engine's movement, answered as it finishes; a motion named at the call, `.notStarted(.incompatibleAnimator)`; `.none` puts it there at once |
 | what views declare for the binding disagrees - laws or animators | `.notStarted(.conflictingMotion)`; `.none` puts it there all the same |
-| the handle was kept past its channel | `.notStarted(.noReceiver)` |
+| the handle was kept past its channel | `.notStarted(.noConsumer)` |
 
 A movement that did not start wrote nothing: the state and every view of it
 stand as they did. A state the host shows as it stands - a material, a
@@ -465,7 +465,7 @@ stops nothing.
 
 A `MotionChannel` stands for the channel it was taken on and keeps nothing
 alive. Kept past the last view showing the state, it refuses - `move` answers
-`.notStarted(.noReceiver)` with nothing written, `stop` throws - and the
+`.notStarted(.noConsumer)` with nothing written, `stop` throws - and the
 channel the state has when it is shown again is asked for again. So it is
 with a field of a model once the model was exchanged for another, though the
 first came back, and with a position of a list once the list lost it: what

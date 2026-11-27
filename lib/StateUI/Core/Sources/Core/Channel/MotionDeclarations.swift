@@ -6,7 +6,7 @@
 /// view does, opens no channel, and is weighed with the others once a render.
 /// Design: docs/design/core/channels.md#a-law-for-a-binding
 @MainActor
-final class MotionLaws {
+final class MotionDeclarations {
     /// What a declaration is for: a state, or one part of it - what the binding lends.
     struct Key: Hashable {
         let state: ObjectIdentifier
@@ -36,14 +36,14 @@ final class MotionLaws {
     }
 
     /// What the declarations for one key come to.
-    enum Declared: Equatable {
+    enum Settled: Equatable {
         case none
         case one(MotionLaw)
         case animator(Int)
         case conflict
 
         /// This and `other` weighed as one: what they share, or a conflict.
-        func with(_ other: Declared) -> Declared {
+        func with(_ other: Settled) -> Settled {
             switch (self, other) {
             case (.none, let declared), (let declared, .none): declared
             default: self == other ? self : .conflict
@@ -67,7 +67,7 @@ final class MotionLaws {
     private var touched: [Key] = []
 
     /// What each key's declarations came to as the last render ended - a part's weighed with its whole state's.
-    private var settled: [Key: Declared] = [:]
+    private var settled: [Key: Settled] = [:]
 
     /// Each state declared for, by its identity - the whole of it and every part.
     private var owners: [ObjectIdentifier: Owner] = [:]
@@ -176,7 +176,7 @@ final class MotionLaws {
 
     /// What the laws for the part `part` of `state` - the whole state where nil - came to as the last render
     /// ended: a part nothing declares for goes by its whole state's.
-    func declared(for state: ObjectIdentifier, part: PartIdentity?) -> Declared {
+    func declared(for state: ObjectIdentifier, part: PartIdentity?) -> Settled {
         if let part, let own = standing(Key(state: state, part: part)) { return own }
 
         return standing(Key(state: state, part: nil)) ?? .none
@@ -184,7 +184,7 @@ final class MotionLaws {
 
     /// The law settled for `key`, while the state it was declared from stands: an identity is another state's
     /// once that one is gone.
-    private func standing(_ key: Key) -> Declared? {
+    private func standing(_ key: Key) -> Settled? {
         guard let law = settled[key] else { return nil }
         guard owners[key.state]?.storage != nil else {
             settled[key] = nil
@@ -195,7 +195,7 @@ final class MotionLaws {
 
     /// The declarations for `key` as they stand now, a part's weighed with its whole state's. An engine animates
     /// a whole state, so a law for any part of it disagrees with the animator.
-    private func weighed(_ key: Key) -> Declared {
+    private func weighed(_ key: Key) -> Settled {
         let own = Self.one(of: declared[key])
         guard key.part != nil else {
             let lawsOfParts = own.engine != nil && declared.keys.contains { $0.state == key.state && $0.part != nil }
@@ -205,7 +205,7 @@ final class MotionLaws {
         return own.with(weighed(Key(state: key.state, part: nil)))
     }
 
-    private static func one(of movers: [ObjectIdentifier: [Mover]]?) -> Declared {
+    private static func one(of movers: [ObjectIdentifier: [Mover]]?) -> Settled {
         let all = (movers ?? [:]).values.flatMap { $0 }
         guard let first = all.first else { return .none }
         guard all.allSatisfy({ $0 == first }) else { return .conflict }
@@ -231,7 +231,7 @@ final class MotionLaws {
         let places = declaring.values
             .filter { place in place.laws.contains { keys.contains($0.key) } }
             .map(\.place).sorted()
-        let name = "`\(owners[key.state]?.storage?.origin ?? "a state")\(key.part.map { "\($0)" } ?? "")`"
+        let name = "`\(owners[key.state]?.storage?.authorName ?? "a state")\(key.part.map { "\($0)" } ?? "")`"
         let ending = ". Until they agree its writes land at once, and a movement of it is refused."
         guard animated else {
             return "Views declare different motions for \(name) with `.motionLaw(_:for:)`: "

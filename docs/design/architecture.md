@@ -127,9 +127,9 @@ lives, each by tests of its own:
 ```text
   one value              State.Storage holds the destination; a frame's report
                          moves the image's standing lanes, never the value
-                         (WalkedStateTests, StateTests)
+                         (AnimatedStateTests, StateTests)
   one sample             StateChannels: one channel a state, one animator;
-                         HostStorage.sample is the host's last report, whole
+                         CarriedImage.sample is the host's last report, whole
                          (StateChannelsTests, ChannelLifetimeTests)
   nothing starts         a binding's getters make no image; a channel is counted
   by being named         by consumers and settled once a walk

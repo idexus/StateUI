@@ -26,18 +26,18 @@ final class MotionTests: XCTestCase {
     /// A law read back from lanes that are no law - not a number, past any whole number, too few - is the plainest
     /// law there is, never a trap.
     func testALawReadFromLanesThatAreNoneStopsNothing() {
-        XCTAssertEqual(StateLaw.motion(of: [2, .nan, .nan]), .eased(.milliseconds(0)))
-        XCTAssertEqual(StateLaw.motion(of: [3, .infinity, 0.5]), .spring(response: .milliseconds(0), damping: 0.5))
-        XCTAssertEqual(StateLaw.motion(of: [2]), MotionLaw.none)
-        XCTAssertEqual(StateLaw.motion(of: [2, 300, 4]), .eased(.milliseconds(300), curve: Easing(rawValue: 4) ?? .cubicOut))
+        XCTAssertEqual(LawLanes.motion(of: [2, .nan, .nan]), .eased(.milliseconds(0)))
+        XCTAssertEqual(LawLanes.motion(of: [3, .infinity, 0.5]), .spring(response: .milliseconds(0), damping: 0.5))
+        XCTAssertEqual(LawLanes.motion(of: [2]), MotionLaw.none)
+        XCTAssertEqual(LawLanes.motion(of: [2, 300, 4]), .eased(.milliseconds(300), curve: Easing(rawValue: 4) ?? .cubicOut))
     }
 
     /// A glide lies on the image as its kind and its longest, and reads back as itself.
     func testAGlideTravelsAsItsLongest() {
         let glide = MotionLaw.glide(longest: .milliseconds(640))
 
-        XCTAssertEqual(StateLaw.lanes(of: glide), [5, 640, 0])
-        XCTAssertEqual(StateLaw.motion(of: StateLaw.lanes(of: glide)), glide)
+        XCTAssertEqual(LawLanes.lanes(of: glide), [5, 640, 0])
+        XCTAssertEqual(LawLanes.motion(of: LawLanes.lanes(of: glide)), glide)
     }
 
     func testAChangedNumberTravelsAtTheApplicationsMotion() {
@@ -48,17 +48,17 @@ final class MotionTests: XCTestCase {
 
         let motion = patch.transitions[.opacity]
         XCTAssertEqual(patch.props[.opacity], .number(0.25), "the target rides as itself")
-        XCTAssertEqual(motion?.motion, .standard)
+        XCTAssertEqual(motion?.law, .standard)
     }
 
     func testTheApplicationSaysHowEverythingTravels() {
         let renders = Renders()
         let own = MotionLaw.spring(response: .milliseconds(260), damping: 0.8)
 
-        renders.render(panel(1), motion: own)
-        let patch = renders.render(panel(0.25), motion: own)
+        renders.render(panel(1), law: own)
+        let patch = renders.render(panel(0.25), law: own)
 
-        XCTAssertEqual(patch.transitions[.opacity]?.motion, own)
+        XCTAssertEqual(patch.transitions[.opacity]?.law, own)
     }
 
     func testAColorTravels() {
@@ -257,12 +257,12 @@ final class MotionTests: XCTestCase {
         let told = renders.render(
             VStack { Text("x") }.motionLaw(.none).id("s").node)
 
-        XCTAssertEqual(told.motion?.motion, MotionLaw.none)
+        XCTAssertEqual(told.motion?.law, MotionLaw.none)
 
         let back = renders.render(VStack { Text("x") }.id("s").node)
 
         XCTAssertEqual(
-            back.motion?.motion, MotionLaw.inherited,
+            back.motion?.law, MotionLaw.inherited,
             "and a layout that STOPS saying so has to be heard saying it")
     }
 
@@ -281,7 +281,7 @@ final class MotionTests: XCTestCase {
         let renders = Renders()
 
         XCTAssertEqual(
-            renders.render(Text("x").motionLaw(.none).id("l").node).motion?.motion,
+            renders.render(Text("x").motionLaw(.none).id("l").node).motion?.law,
             MotionLaw.none)
     }
 
@@ -324,7 +324,7 @@ final class MotionTests: XCTestCase {
         traveling.render(button(false, still: false))
         let left = traveling.render(button(true, still: false))
         XCTAssertEqual(left.clearedProperties, [.scale], "the state's scale taken away")
-        XCTAssertEqual(left.transitions[.scale]?.motion, .standard, "under the control's motion")
+        XCTAssertEqual(left.transitions[.scale]?.law, .standard, "under the control's motion")
 
         let still = Renders()
         still.render(button(false, still: true))
@@ -401,8 +401,8 @@ final class MotionTests: XCTestCase {
         renders.render(panel(1, 100))
         let patch = renders.render(panel(0.2, 300))
 
-        XCTAssertEqual(patch.transitions[.opacity]?.motion, own)
-        XCTAssertEqual(patch.transitions["VisualElement.width"]?.motion, .standard,
+        XCTAssertEqual(patch.transitions[.opacity]?.law, own)
+        XCTAssertEqual(patch.transitions["VisualElement.width"]?.law, .standard,
                        "what no law names travels the way everything else does")
     }
 
@@ -423,7 +423,7 @@ final class MotionTests: XCTestCase {
         renders.render(panel(100))
         let patch = renders.render(panel(300))
 
-        XCTAssertEqual(patch.transitions["VisualElement.width"]?.motion, .eased(.milliseconds(500)))
+        XCTAssertEqual(patch.transitions["VisualElement.width"]?.law, .eased(.milliseconds(500)))
     }
 
     /// A LAYOUT says which parts of a child's place travel, since a place is
@@ -477,7 +477,7 @@ final class MotionTests: XCTestCase {
             let patch = renders.render(room(300))
 
             XCTAssertEqual(patch.child("held")?.props["VisualElement.width"], .number(300), name)
-            XCTAssertEqual(patch.child("held")?.transitions["VisualElement.width"]?.motion, .standard, name)
+            XCTAssertEqual(patch.child("held")?.transitions["VisualElement.width"]?.law, .standard, name)
             XCTAssertEqual(first.lanes, .all, "\(name): every part of a child's place travels")
         }
     }
@@ -617,7 +617,7 @@ final class MotionTests: XCTestCase {
 
         for prop in [Prop.rotation, .scaleX, .scaleY] {
             let travel = patch.transitions[prop]
-            XCTAssertEqual(travel?.motion, .standard, "\(prop) travels")
+            XCTAssertEqual(travel?.law, .standard, "\(prop) travels")
         }
 
         // The moves did not change, so they are not on the message at all.
@@ -724,7 +724,7 @@ final class MotionTests: XCTestCase {
 
         let moved = differ.reconcile(first.node, with: panel(0.25)).patch
         XCTAssertEqual(moved.props, ["opacity": .number(0.25)])
-        XCTAssertEqual(moved.transitions, ["opacity": HostTransition(motion: .standard)])
+        XCTAssertEqual(moved.transitions, ["opacity": HostTransition(law: .standard)])
         XCTAssertTrue(moved.children.isEmpty, "the label under it says nothing")
     }
 
@@ -779,13 +779,13 @@ final class MotionTests: XCTestCase {
                 let motion = MotionLaw.spring(response: response, damping: damping)
                 for span in spans {
                     for speed in speeds {
-                        for elapsed in [0, 16, 250, 1_000, 9_999, HostMotionLaw.longest] {
-                            let sample = HostMotionLaw.sample(
+                        for elapsed in [0, 16, 250, 1_000, 9_999, MotionLawArithmetic.longest] {
+                            let sample = MotionLawArithmetic.sample(
                                 motion, elapsed: elapsed, from: [0, 0], destination: [span, -span], velocity: [speed, -speed])
                             if !(sample.value + sample.velocity).allSatisfy(\.isFinite) {
                                 wrong.append("\(damping) \(response) \(span) \(speed) at \(elapsed): \(sample.velocity)")
                             }
-                            if elapsed == HostMotionLaw.longest, !sample.rested || sample.value != [span, -span] {
+                            if elapsed == MotionLawArithmetic.longest, !sample.rested || sample.value != [span, -span] {
                                 wrong.append("\(damping) \(response) \(span) \(speed) has not landed by the longest")
                             }
                         }
@@ -800,7 +800,7 @@ final class MotionTests: XCTestCase {
     /// past it.
     func testAnOverdampedSpringCreepsMoreSlowlyTheMoreItIsDamped() {
         let reached = [2.0, 10, 1e3, 1e8].map { damping in
-            HostMotionLaw.sample(
+            MotionLawArithmetic.sample(
                 .spring(response: .milliseconds(300), damping: damping), elapsed: 300, from: [0], destination: [100],
                 velocity: [0]).value[0]
         }

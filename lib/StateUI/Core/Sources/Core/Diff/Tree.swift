@@ -149,12 +149,12 @@ final class RenderedNode {
     var pagePlacer: NodeType?
 
     /// The properties driven to a state, as the host was told them.
-    var driven: [Prop: StateEntry] = [:]
+    var driven: [Prop: HostStateAttachment] = [:]
 
     /// The states whose channel it follows with no property - its engines' and its readings' - as the host was
     /// told them, in the states' order.
     /// Design: docs/design/core/channels.md#a-channels-life
-    var followed: [StateEntry] = []
+    var consumed: [HostStateAttachment] = []
 
     /// The layout program the host was told it runs, by its slot and revision; nil for none.
     var layout: (slot: UInt64, revision: UInt64)?
@@ -177,7 +177,7 @@ final class RenderedNode {
     var children: [RenderedNode]
 
     /// How its children were last told to animate; nil until said.
-    var motion: MotionLaw?
+    var law: MotionLaw?
 
     /// And which parts of a child's place animated.
     var lanes: MotionLanes = .all
@@ -199,7 +199,7 @@ final class RenderedNode {
         type: NodeType,
         props: [Prop: PropValue],
         events: [Event: Int],
-        motion: MotionLaw? = nil,
+        law: MotionLaw? = nil,
         lanes: MotionLanes = .all,
         key: PathNumber? = nil,
         views: [BuiltView] = [],
@@ -211,11 +211,11 @@ final class RenderedNode {
         seen: [ObjectIdentifier: ObjectIdentifier] = [:],
         watched: [Any] = [],
         engines: [Int] = [],
-        driven: [Prop: StateEntry] = [:],
+        driven: [Prop: HostStateAttachment] = [:],
         derived: [AnyObject] = [],
         children: [RenderedNode]
     ) {
-        self.motion = motion
+        self.law = law
         self.lanes = lanes
         self.views = views
         self.placeholder = placeholder
@@ -267,7 +267,7 @@ extension HostPatch {
             && layout == nil
             && events == nil
             && driven == nil
-            && followed == nil
+            && consumed == nil
             && interaction == nil
             && !children.hasChange
     }
@@ -304,7 +304,7 @@ extension HostPatch {
         merged.motion = later.motion ?? motion
         merged.menuKey = later.menuKey ?? menuKey
         merged.driven = HostDrivenUpdate.merging(driven, with: later.driven)
-        merged.followed = later.followed ?? followed
+        merged.consumed = later.consumed ?? consumed
         merged.layout = later.layout ?? layout
         merged.interaction = later.interaction ?? interaction
         merged.events = later.events ?? events

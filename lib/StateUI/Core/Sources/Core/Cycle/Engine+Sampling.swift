@@ -4,15 +4,15 @@
 /// One state an engine samples: what wakes the engine, the channel it is a consumer of, and the frame's word.
 /// Design: docs/design/core/channels.md#an-engines-samples
 @MainActor
-struct SampledState<Value: Walked> {
+struct SampledState<Value: ChannelValue> {
     /// What a changed sample moves: the state's presentation.
-    let watch: any FollowedState
+    let watch: any EngineWatch
 
     /// The state's channel, which the engine is a consumer of while its view stands.
-    let consumer: ChannelConsumer
+    let consumer: ConsumedChannel
 
     /// The host's last word of the channel; nil with none.
-    private let said: () -> HostSample?
+    private let said: () -> ChannelSample?
 
     /// Whether an engine wrote the state - this number of it - on the cycle under way: its sample of the frame
     /// is the host's answer, still to come.
@@ -28,14 +28,14 @@ struct SampledState<Value: Walked> {
             consumer = axis.consumer
             said = { lanes.sample }
             awaited = { [weak owner = axis.owner] in
-                (owner?.shownChannel?.awaited ?? 0) & HostStorage.bit(of: lane) != 0
+                (owner?.shownChannel?.awaited ?? 0) & CarriedImage.bit(of: lane) != 0
             }
             return
         }
 
         let storage = binding.storage
         watch = storage.presentation
-        consumer = ChannelConsumer(of: binding)
+        consumer = ConsumedChannel(of: binding)
         said = { storage.shownChannel?.sample }
         awaited = { (storage.shownChannel?.awaited ?? 0) != 0 }
     }
@@ -84,7 +84,7 @@ extension ModifiableElement {
     ///   - priority: where it comes in the order, ascending. 0 unless said.
     ///   - run: the arithmetic, handed the instant and each state's sample,
     ///     answering `.wait` until a sample changes or `.again` for the next frame.
-    public func engine<First: Walked, each More: Walked>(
+    public func engine<First: ChannelValue, each More: ChannelValue>(
         sampling first: Binding<First>,
         _ more: repeat Binding<each More>,
         priority: Double = 0,
@@ -94,7 +94,7 @@ extension ModifiableElement {
         // where its sample is read stand for the life of the declaration.
         let head = SampledState(first)
         let rest = (repeat SampledState(each more))
-        var follows: [any FollowedState] = [head.watch]
+        var follows: [any EngineWatch] = [head.watch]
         var consumes = [head.consumer]
         for state in repeat each rest {
             follows.append(state.watch)

@@ -32,7 +32,7 @@ final class RuntimeArchitectureTests: XCTestCase {
         var found: [String] = []
 
         for (path, text) in try SourceTree.runtimeSources() where !path.hasSuffix("/Animator.swift") {
-            for (number, line) in code(text) where line.contains("HostMotionLaw.sample(") {
+            for (number, line) in code(text) where line.contains("MotionLawArithmetic.sample(") {
                 found.append("\(path):\(number)")
             }
         }

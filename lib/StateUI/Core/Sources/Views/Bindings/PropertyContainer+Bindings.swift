@@ -52,7 +52,7 @@ extension ModifiableElement {
     ///   - state: the state, `$x`.
     ///   - passage: how the value crosses - `.animated`, `.oneWay`, `.twoWay` or `.feed`.
     /// - Returns: the element, with the registration on it.
-    public func setValue<Owner: WornContract, Value: HostRepresentable & Walked>(
+    public func setValue<Owner: WornContract, Value: HostRepresentable & ChannelValue>(
         _ property: ElementProperty<Owner, Value>,
         on state: Binding<Value>,
         as passage: StatePassage<Value>
@@ -68,29 +68,29 @@ extension PropertyContainer {
     func setValue<Value: LaneValue>(
         _ property: Prop,
         on state: Binding<Value>,
-        mode: StateMode,
-        kind: StateKind
+        mode: AttachmentDirection,
+        kind: AttachmentDoor
     ) -> Modified {
         register(property, on: state, mode: mode, kind: kind, laneKind: Value.laneKind)
     }
 
     /// Carries a text property from a state by its token, through the host's one door for words.
-    func setValue(_ property: Prop, on state: Binding<String>, mode: StateMode) -> Modified {
+    func setValue(_ property: Prop, on state: Binding<String>, mode: AttachmentDirection) -> Modified {
         register(property, on: state, mode: mode, kind: .text, laneKind: nil)
     }
 
     /// The registration both are written over.
     /// Design: docs/design/views/bindings.md#the-image-never-the-value
-    private func register<Value: StateValue>(
+    private func register<Value: CarriedValue>(
         _ property: Prop,
         on state: Binding<Value>,
-        mode: StateMode,
-        kind: StateKind,
+        mode: AttachmentDirection,
+        kind: AttachmentDoor,
         laneKind: LaneKind?
     ) -> Modified {
         // The image, never the value: nothing is read at build. A feed is the host's to write, and stands
         // beside no walked image.
-        guard !(kind == .feed && state.storage.imageIsWalked), let image = state.image else {
+        guard !(kind == .feed && state.storage.imageIsChannel), let image = state.image else {
             complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
             return modified { _ in }
         }
@@ -99,7 +99,7 @@ extension PropertyContainer {
         state.storage.wearThemedPair()
 
         return modified {
-            $0.driven[property] = StateRegistration(
+            $0.driven[property] = StateAttachment(
                 state: image,
                 conversion: state.conversion,
                 mode: mode,
@@ -113,16 +113,16 @@ extension PropertyContainer {
 
     /// The same for a value the host can animate, by its token: `.property`
     /// carries it walked, any other kind as itself.
-    func setValue<Value: Walked>(
+    func setValue<Value: ChannelValue>(
         _ property: Prop,
         on state: Binding<Value>,
-        mode: StateMode,
-        kind: StateKind
+        mode: AttachmentDirection,
+        kind: AttachmentDoor
     ) -> Modified {
-        if kind == .property, let worn = onItsOwnersLane(property, state, mode: mode) { return worn }
+        if kind == .animated, let worn = onItsOwnersLane(property, state, mode: mode) { return worn }
 
-        guard kind == .property else {
-            guard !(kind == .feed && state.storage.imageIsWalked), let image = state.image else {
+        guard kind == .animated else {
+            guard !(kind == .feed && state.storage.imageIsChannel), let image = state.image else {
                 complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
                 return modified { _ in }
             }
@@ -135,7 +135,7 @@ extension PropertyContainer {
                             driving: DrivingState(state))
         }
 
-        guard let image = state.storage.carryWalked() else {
+        guard let image = state.storage.channelImage() else {
             complain("`\(property.name)` was handed a state the host feeds, which it cannot walk. Hand it a "
                 + "state of its own.")
             return modified { _ in }
@@ -152,16 +152,16 @@ extension PropertyContainer {
     /// lanes the value animates in - a channel's, for a carried `Double`.
     func setValue(
         _ property: Prop,
-        onImage image: HostStorage,
-        mode: StateMode,
-        kind: StateKind,
+        onImage image: CarriedImage,
+        mode: AttachmentDirection,
+        kind: AttachmentDoor,
         moving: MotionValues,
         laneKind: LaneKind,
         conversion: Conversion? = nil,
         driving: DrivingState
     ) -> Modified {
         modified {
-            $0.driven[property] = StateRegistration(
+            $0.driven[property] = StateAttachment(
                 state: image,
                 conversion: conversion,
                 mode: mode,
@@ -176,18 +176,18 @@ extension PropertyContainer {
     /// field's lane on it - asked before the field's own storage is reached, which would make it a source and
     /// a channel of its own. Nil for any other state.
     /// Design: docs/design/core/state.md#a-field-that-is-an-axis
-    private func onItsOwnersLane<Value: Walked>(
-        _ property: Prop, _ state: Binding<Value>, mode: StateMode
+    private func onItsOwnersLane<Value: ChannelValue>(
+        _ property: Prop, _ state: Binding<Value>, mode: AttachmentDirection
     ) -> Modified? {
         guard let field = state as? Binding<Double>, let axis = field.ownedAxis(), let lane = axis.lane,
               let image = axis.consumer.image()
         else { return nil }
 
         return modified {
-            $0.driven[property] = StateRegistration(
+            $0.driven[property] = StateAttachment(
                 state: image,
                 mode: mode,
-                kind: .property,
+                kind: .animated,
                 laneKind: Double.laneKind,
                 values: property.facts.moves.union(ChannelLanes<Double>.moving),
                 driving: DrivingState(axis: field),
@@ -199,10 +199,10 @@ extension PropertyContainer {
     /// an animatable value, a slider's thumb and a scroller's offset are
     /// written over.
     /// Design: docs/design/views/bindings.md#binding-twins
-    func animated<Value: Walked>(_ property: Prop, by state: Binding<Value>) -> Modified {
+    func animated<Value: ChannelValue>(_ property: Prop, by state: Binding<Value>) -> Modified {
         if let worn = onItsOwnersLane(property, state, mode: .inOut) { return worn }
 
-        guard let image = state.storage.carryWalked() else {
+        guard let image = state.storage.channelImage() else {
             complain("`\(property.name)` was handed a state the host feeds, which it cannot walk. Hand it a "
                 + "state declared for it.")
             return modified { _ in }
@@ -210,20 +210,20 @@ extension PropertyContainer {
 
         state.storage.wearThemedPair()
 
-        return setValue(property, onImage: image, mode: .inOut, kind: .property,
+        return setValue(property, onImage: image, mode: .inOut, kind: .animated,
                         moving: ChannelLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion,
                         driving: DrivingState(state))
     }
 
     /// A property the host sets as the state's value stands, with no animation;
     /// `.inOut` where the control reports it back, as a switch does.
-    func plain<Value: LaneValue>(_ property: Prop, by state: Binding<Value>, mode: StateMode = .out) -> Modified {
+    func plain<Value: LaneValue>(_ property: Prop, by state: Binding<Value>, mode: AttachmentDirection = .out) -> Modified {
         setValue(property, on: state, mode: mode, kind: .plain)
     }
 
     /// Text the host writes into a property as the state changes; `.inOut`
     /// where the user types into it.
-    func words(_ property: Prop, by state: Binding<String>, mode: StateMode = .out) -> Modified {
+    func words(_ property: Prop, by state: Binding<String>, mode: AttachmentDirection = .out) -> Modified {
         setValue(property, on: state, mode: mode)
     }
 
@@ -231,7 +231,7 @@ extension PropertyContainer {
     /// where the member travels, and sets it as it stands where it does not - the contract decides, so a twin never
     /// disagrees with the value it twins.
     /// Design: docs/design/views/bindings.md#binding-twins
-    func twin<Owner: WornContract, Value: Walked & HostRepresentable>(
+    func twin<Owner: WornContract, Value: ChannelValue & HostRepresentable>(
         _ property: ElementProperty<Owner, Value>,
         by state: Binding<Value>
     ) -> Modified {
@@ -248,7 +248,7 @@ extension PropertyContainer {
 
     /// A twin whose state carries another type than its member's - a color into a material, a radius into its
     /// corners: walked where the member travels and the value can be.
-    func twin<Owner: WornContract, Member, Value: Walked>(
+    func twin<Owner: WornContract, Member, Value: ChannelValue>(
         _ property: ElementProperty<Owner, Member>,
         carrying state: Binding<Value>
     ) -> Modified {
@@ -267,7 +267,7 @@ extension PropertyContainer {
     func words<Owner: WornContract>(
         _ property: ElementProperty<Owner, String>,
         by state: Binding<String>,
-        mode: StateMode = .out
+        mode: AttachmentDirection = .out
     ) -> Modified {
         words(property.token, by: state, mode: mode)
     }

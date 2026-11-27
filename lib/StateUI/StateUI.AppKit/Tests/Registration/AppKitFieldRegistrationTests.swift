@@ -36,7 +36,7 @@ final class AppKitFieldRegistrationTests: XCTestCase {
             HostRealizedMember(element: "SearchField", owner: "PlaceholderElement", member: "placeholder")))
     }
 
-    /// `StateMode.in` says the host writes the value and this side only reads
+    /// `AttachmentDirection.in` says the host writes the value and this side only reads
     /// it back - a field fed from the platform. Text described beside such a
     /// binding is not written onto the control: the control is the source.
     @MainActor
@@ -47,7 +47,7 @@ final class AppKitFieldRegistrationTests: XCTestCase {
         var entry = HostPatch(id: .manual("entry"), type: .textField)
         entry.properties[.text] = .string("from the tree")
         entry.driven = .replace([
-            .text: HostStateBinding(state: handMadeState(5), mode: .in, kind: .text, laneKind: nil),
+            .text: HostStateAttachment(state: handMadeState(5), mode: .in, kind: .text, laneKind: nil),
         ])
         renderer.applyForTesting(tree(entry))
 

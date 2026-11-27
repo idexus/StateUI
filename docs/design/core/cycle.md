@@ -148,7 +148,7 @@ the same bytes - and clears the bits it answers. A state with no number has
 no reader, so its bits are cleared unanswered: left standing, they would keep
 the cycle awake and hold the display's clock for good. A read of one state whole
 clears nothing: a registration needs the value and where it is going both.
-Every read goes through `HostStorage.crossing()`, which resolves an inherited
+Every read goes through `CarriedImage.crossing()`, which resolves an inherited
 law (channels.md).
 
 ## A command's own crossing
@@ -161,7 +161,7 @@ their waiter, and a stop followed by a movement are two acts in an order.
 
 So a command closes its crossing (`CycleBoard.seal`): what was written to the
 image since it was last closed becomes a snapshot of its bytes with the lanes
-it named, kept in order on the image (`HostStorage.sealed`). The executor
+it named, kept in order on the image (`CarriedImage.sealed`). The executor
 seals before a command's first lay, so an earlier plain write crosses by
 itself, and after a movement's last, so a later one does. A stop needs none
 after it: what follows it travels on from where it stopped either way. The
@@ -171,7 +171,7 @@ its motion resolved on its own bytes (`crossing(of:)`) - and the host takes
 them one after another, each as it takes any change.
 
 A report from the host leaves standing every lane written and not yet read,
-in whatever crossing it waits (`HostStorage.unread`).
+in whatever crossing it waits (`CarriedImage.unread`).
 
 With several movements alive on one image its one completion lane names the
 last alone. The image keeps the waiters booked on it (`waiters`), so a
@@ -243,7 +243,7 @@ everything it follows stands is noted after the run (`EngineEntry.ran`), so
 what it changed itself is what it has already seen. The same holds for a
 state it samples, whose sample is the host's word and comes after the run.
 The image keeps, for the frame, which axes of a host-walked state each engine
-wrote (`HostStorage.writers`, by the engine whose run it is,
+wrote (`CarriedImage.writers`, by the engine whose run it is,
 `FrameArithmetic.engine`). A sample the host says anew is that engine's own
 making, for each thing the engine follows, where every axis that thing asks
 of and that changed is one the engine wrote (`CycleBoard.answered`): it is
@@ -395,7 +395,7 @@ would take that state's values onto the test's tree.
 ## The image
 
 A value lies on the image as little-endian bit patterns, eight bytes a lane, or
-as a text's own length and UTF-8 (`StateImage`), written by hand because the
+as a text's own length and UTF-8 (`ImageBytes`), written by hand because the
 library imports no Foundation. Lanes are copied whole, as they lie in memory -
 little-endian on every platform StateUI runs on, which the compiler checks - so
 a layout's run of placements, written every frame, costs a copy rather than a

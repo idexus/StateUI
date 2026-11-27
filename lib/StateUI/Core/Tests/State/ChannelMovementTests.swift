@@ -33,12 +33,12 @@ final class ChannelMovementTests: XCTestCase {
     }
 
     /// The host shows `state` at `value` on its way: a frame's report, as its channel says it.
-    private func shown<Value: Walked>(_ state: Binding<Value>, at value: Value) throws {
+    private func shown<Value: ChannelValue>(_ state: Binding<Value>, at value: Value) throws {
         let image = try XCTUnwrap(state.storage.shownChannel)
         var lanes = try XCTUnwrap(state.storage.channelLanes)
         lanes.value = value
         Renderer.shared.board.told(
-            StateImage.bytes(of: lanes.carried(in: .current)), mask: ChannelLanes<Value>.mask(of: .value), to: image)
+            ImageBytes.bytes(of: lanes.carried(in: .current)), mask: ChannelLanes<Value>.mask(of: .value), to: image)
     }
 
     private let eased = MotionLaw.eased(.milliseconds(260), curve: .linear)
@@ -85,7 +85,7 @@ final class ChannelMovementTests: XCTestCase {
         }
 
         XCTAssertEqual(model.fade, 0.2)
-        XCTAssertNil(run.outcome, "the movement goes on")
+        XCTAssertNil(run.resultSoFar, "the movement goes on")
         XCTAssertEqual(model.$fade.storage.channelLanes, before)
     }
 
@@ -117,8 +117,8 @@ final class ChannelMovementTests: XCTestCase {
         let run = try channel.move(to: Orbit(turn: 2, zoom: 0.5), eased)
 
         XCTAssertEqual(model.orbit, Orbit(turn: 2, zoom: 0.5))
-        XCTAssertNil(run.outcome)
-        XCTAssertEqual(model.$orbit.storage.channelLanes?.motion, eased)
+        XCTAssertNil(run.resultSoFar)
+        XCTAssertEqual(model.$orbit.storage.channelLanes?.law, eased)
     }
 
     /// A DESTINATION THE STATE REFUSES IS NO MOVEMENT: the state stands.
@@ -127,7 +127,7 @@ final class ChannelMovementTests: XCTestCase {
 
         let run = try XCTUnwrap(model.$fade.motionChannel).move(to: -1, eased)
 
-        XCTAssertEqual(run.outcome, .notStarted(.invalidDestination))
+        XCTAssertEqual(run.resultSoFar, .notStarted(.invalidDestination))
         XCTAssertEqual(model.fade, 1)
     }
 
@@ -139,7 +139,7 @@ final class ChannelMovementTests: XCTestCase {
         let run = try XCTUnwrap(span.motionChannel).move(to: 180, eased)
 
         XCTAssertEqual(model.level, 0.5, "written back whole: 80 + 200 * 0.5")
-        XCTAssertNil(run.outcome)
+        XCTAssertNil(run.resultSoFar)
     }
 
     /// A RESULT OF SEVERAL SOURCES GOES BACK TO THEM WHOLE OR NOT AT ALL: one source refusing what the destination
@@ -150,12 +150,12 @@ final class ChannelMovementTests: XCTestCase {
         model.$minutes.storage.refuses = { $0 > 45 ? "channels.minutes take no more than 45" : nil }
 
         let refused = try channel.move(to: 170, eased)
-        XCTAssertEqual(refused.outcome, .notStarted(.invalidDestination), "2 hours and 50 minutes")
+        XCTAssertEqual(refused.resultSoFar, .notStarted(.invalidDestination), "2 hours and 50 minutes")
         XCTAssertEqual([model.hours, model.minutes], [1, 30], "the hours were written though the minutes refused")
 
         let run = try channel.move(to: 130, eased)
         XCTAssertEqual([model.hours, model.minutes], [2, 10])
-        XCTAssertNil(run.outcome)
+        XCTAssertNil(run.resultSoFar)
     }
 
     /// LAWS THAT DISAGREE REFUSE A MOVEMENT THAT ANIMATES before anything is written; `.none` goes through.
@@ -164,8 +164,8 @@ final class ChannelMovementTests: XCTestCase {
         message()
         let channel = try XCTUnwrap(model.$fade.motionChannel)
 
-        XCTAssertEqual(try channel.move(to: 0.2, eased).outcome, .notStarted(.conflictingMotion))
-        XCTAssertEqual(try channel.move(to: 0.2).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try channel.move(to: 0.2, eased).resultSoFar, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try channel.move(to: 0.2).resultSoFar, .notStarted(.conflictingMotion))
         XCTAssertEqual(model.fade, 1)
 
         try channel.move(to: 0.2, .none)

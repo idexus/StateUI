@@ -91,7 +91,7 @@ final class SharedPresentation {
         sends += 1
         let send = sends
         return tree.receiveProperty(
-            mount: runMount, property: .area, standing: .numbers(from), target: .numbers(to), motion: law,
+            mount: runMount, property: .area, standing: .numbers(from), target: .numbers(to), law: law,
             landed: { [weak self] in if self?.sends == send { self?.finish() } },
             velocity: runs ? [] : [speed.x, speed.y, speed.width, speed.height])
     }
@@ -106,7 +106,7 @@ final class SharedPresentation {
     func finish() {
         guard let tree, !finished else { return }
         finished = true
-        tree.receiveProperty(mount: runMount, property: .area, standing: nil, target: nil, motion: nil)
+        tree.receiveProperty(mount: runMount, property: .area, standing: nil, target: nil, law: nil)
         let drawn = Self.drawnProperties
         if let element = coming?.element, element.presentation === self {
             element.presentation = nil

@@ -18,17 +18,17 @@ extension VisualElement {
     /// readers as any write does.
     ///
     /// - Parameters:
-    ///   - key: the property, a key of `PresentationKeys`.
+    ///   - key: the property, a key of `SampleKeys`.
     ///   - cadence: how often, at most; every changed frame where left out.
     ///   - take: what is done with each value read.
     /// - Returns: the element, read that way.
     public func samples<Value>(
-        _ key: KeyPath<PresentationKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always,
+        _ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always,
         _ take: @escaping @MainActor (Value) -> Void
     ) -> Modified {
-        let key = PresentationKeys<Self>()[keyPath: key]
+        let key = SampleKeys<Self>()[keyPath: key]
         return modified {
-            $0.reads.append(ReadDeclaration(property: key.property, cadence: cadence, part: key.part) { shown in
+            $0.shownReadings.append(ShownReadingDeclaration(property: key.property, cadence: cadence, part: key.part) { shown in
                 if let value = key.reading(shown) { take(value) }
             })
         }
@@ -48,19 +48,19 @@ extension VisualElement {
     /// worked out of, or a conversion's result: such a reading is said and reads nothing.
     ///
     /// - Parameters:
-    ///   - key: the property, a key of `PresentationKeys`.
+    ///   - key: the property, a key of `SampleKeys`.
     ///   - target: the state the value is read into, `$y`.
     ///   - cadence: how often, at most; every changed frame where left out.
     /// - Returns: the element, read that way.
-    public func samples<Value: StateValue>(
-        _ key: KeyPath<PresentationKeys<Self>, SampleKey<Value>>, into target: Binding<Value>,
+    public func samples<Value: CarriedValue>(
+        _ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, into target: Binding<Value>,
         _ cadence: Cadence = .always
     ) -> Modified {
-        let key = PresentationKeys<Self>()[keyPath: key]
-        let into = ReadInto(
+        let key = SampleKeys<Self>()[keyPath: key]
+        let into = ShownReadingTarget(
             storage: target.storage, derived: target.storage.conversion != nil, field: { target.field })
         return modified {
-            $0.reads.append(ReadDeclaration(
+            $0.shownReadings.append(ShownReadingDeclaration(
                 property: key.property, cadence: cadence, into: into, part: key.part
             ) { shown in
                 guard let value = key.reading(shown), target.wrappedValue != value else { return }

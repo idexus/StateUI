@@ -484,7 +484,7 @@
     /// deepest first, every write in it the program's.
     /// Design: docs/design/host/patches.md#program-write
     @discardableResult
-    public func present(states: [Int32: HostStateValue], properties: [UInt64: Set<Prop>]) -> FrameImpact {
+    public func present(states: [Int32: CarriedForm], properties: [UInt64: Set<Prop>]) -> FrameImpact {
         var properties = properties
         // A shared presentation's run draws every view drawn from it: its move, scale, opacity and corner.
         for mount in properties.keys.sorted() {
@@ -585,7 +585,7 @@
         property: Prop,
         standing: HostValue?,
         target: HostValue?,
-        motion: MotionLaw?,
+        law: MotionLaw?,
         landed: (() -> Void)? = nil,
         velocity: [Double] = []
     ) -> Bool {
@@ -593,7 +593,7 @@
             key: DescribedKey(mount: mount, property: property),
             standing: standing,
             target: target,
-            motion: motion,
+            law: law,
             landed: landed,
             velocity: velocity,
             now: patchTime ?? now(),
@@ -612,7 +612,7 @@
         describedMotion.presentedValue(for: DescribedKey(mount: mount, property: property))
     }
 
-    func presentedValue(for binding: HostStateBinding, from carried: HostStateValue) -> HostStateValue {
+    func presentedValue(for binding: HostStateAttachment, from carried: CarriedForm) -> CarriedForm {
         stateChannels.presentedValue(
             for: binding, from: carried, now: patchTime ?? now(), reducesMotion: patchReducesMotion ?? reducesMotion())
     }

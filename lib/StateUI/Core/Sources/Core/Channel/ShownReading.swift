@@ -7,13 +7,13 @@
 
 /// What a frame shown may have a reading to take of: one view's reading of a property.
 @MainActor
-protocol SampledSource: AnyObject {
+protocol AnyShownReading: AnyObject {
     /// Takes, or books, the readings of what this holds, on the frame shown at `now`.
     func sampleTaken(at now: Double)
 }
 
 /// One reading asked for with `.samples(key…)`, as the node being built says it.
-struct ReadDeclaration {
+struct ShownReadingDeclaration {
     /// The property read.
     let property: Prop
 
@@ -21,7 +21,7 @@ struct ReadDeclaration {
     let cadence: Cadence
 
     /// The state it is read into, where it is read into one.
-    var into: ReadInto? = nil
+    var into: ShownReadingTarget? = nil
 
     /// The number of the rectangle the property holds that is read, where the key reads one.
     var part: RectPart? = nil
@@ -33,7 +33,7 @@ struct ReadDeclaration {
 /// The state a reading is read into, as it is weighed against the state that drives the property read: a reading
 /// into what moves the property would feed the reading its own writes.
 @MainActor
-struct ReadInto {
+struct ShownReadingTarget {
     /// The state's storage.
     let storage: AnyObject
 
@@ -66,7 +66,7 @@ struct ReadInto {
 /// One reading of one property of one element into one receiver - an observation, held by the element while it
 /// asks for it: what the host last told, what was last delivered, and the window of its cadence.
 @MainActor
-final class ShownReading: SampledSource {
+final class ShownReading: AnyShownReading {
     /// The property read.
     let property: Prop
 
@@ -89,7 +89,7 @@ final class ShownReading: SampledSource {
     var deliver: @MainActor (PropValue) -> Void
 
     /// The window of its cadence, kept across the renders its own deliveries ask for.
-    private(set) lazy var sampling = Sampling(window: window) { [weak self] in self?.take() }
+    private(set) lazy var sampling = ReadingBooking(window: window) { [weak self] in self?.take() }
 
     private let window: Int
 
@@ -108,7 +108,7 @@ final class ShownReading: SampledSource {
 
     /// A new observation, which begins with what the view `shows` - what an observation of the same property
     /// before it was told - taken with the next frame shown, at rest too.
-    private init(_ declared: ReadDeclaration, slot: Int, target: FieldIdentity?, shows: PropValue?) {
+    private init(_ declared: ShownReadingDeclaration, slot: Int, target: FieldIdentity?, shows: PropValue?) {
         property = declared.property
         part = declared.part
         window = declared.cadence.window
@@ -124,7 +124,7 @@ final class ShownReading: SampledSource {
     /// the same place into the same receiver - its window and what it last delivered; one the host does not
     /// realize there, or that would feed itself, is said and not kept. What stood and is not kept has ended.
     static func settled(
-        _ declared: [ReadDeclaration], kept: [ShownReading], driving: [Prop: DrivingState], on type: NodeType
+        _ declared: [ShownReadingDeclaration], kept: [ShownReading], driving: [Prop: DrivingState], on type: NodeType
     ) -> [ShownReading] {
         let settled: [ShownReading] = declared.enumerated().compactMap { slot, asked in
             if let unhonored = HostRealizations.unhonored(asked.property.key, on: type) {

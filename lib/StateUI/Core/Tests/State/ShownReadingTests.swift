@@ -59,16 +59,16 @@ final class ShownReadingTests: XCTestCase {
     /// A RENDER NAMES EVERY PROPERTY READ, ONCE: a property two readings read is named once, the set is said again
     /// only where it changed - a view read comes or goes - and by every complete message.
     func testARenderNamesEveryPropertyRead() throws {
-        let first = try XCTUnwrap(Renderer.shared.renderHost(baseline: -1).reads, "a complete message says the set")
+        let first = try XCTUnwrap(Renderer.shared.renderHost(baseline: -1).shownReadings, "a complete message says the set")
         XCTAssertEqual(first.filter { $0.place == (try? place("thumb")) }.map(\.property), [value])
         XCTAssertEqual(first.filter { $0.place == (try? place("panel")) }.map(\.property), [width], "read twice, named once")
         generation = Renderer.shared.renderHost(baseline: -1).generation
 
         model.caption = "another"
-        XCTAssertNil(message().reads, "nothing of what is read changed")
+        XCTAssertNil(message().shownReadings, "nothing of what is read changed")
 
         model.panelShown = false
-        let without = try XCTUnwrap(message().reads, "a view read left")
+        let without = try XCTUnwrap(message().shownReadings, "a view read left")
         XCTAssertFalse(without.contains { $0.property == width })
     }
 
@@ -163,7 +163,7 @@ final class ShownReadingTests: XCTestCase {
         XCTAssertEqual(model.early, 0.4)
 
         model.swapped = true
-        XCTAssertNil(message().reads, "the host reads what it read")
+        XCTAssertNil(message().shownReadings, "the host reads what it read")
         HostBoundary.frameApplied(at: 30)
         XCTAssertEqual(model.late, 0.4, "the state named now was not handed what the view shows at rest")
 
@@ -218,8 +218,8 @@ final class ShownReadingTests: XCTestCase {
     /// worked out of, and into a conversion's result - none is named to the host, and nothing is written.
     func testAReadingThatWouldFeedItselfIsRefused() throws {
         model.feeding = true
-        XCTAssertNil(message().reads, "a refused reading changed what the host is told to read")
-        let reads = try XCTUnwrap(Renderer.shared.renderHost(baseline: -1).reads)
+        XCTAssertNil(message().shownReadings, "a refused reading changed what the host is told to read")
+        let reads = try XCTUnwrap(Renderer.shared.renderHost(baseline: -1).shownReadings)
 
         XCTAssertTrue(hasComplained("into the very state that moves it"))
         XCTAssertTrue(hasComplained("into a state the one moving it is worked out of"))
@@ -235,7 +235,7 @@ final class ShownReadingTests: XCTestCase {
             .unrealized(VisualElementContract.width, on: VStackContract.self, why: "a stack takes no width here"),
         ]))
         model.caption = "again"
-        let reads = try XCTUnwrap(Renderer.shared.renderHost(baseline: -1).reads)
+        let reads = try XCTUnwrap(Renderer.shared.renderHost(baseline: -1).shownReadings)
 
         XCTAssertFalse(reads.contains { $0.property == width })
         XCTAssertTrue(hasComplained("a stack takes no width here"))

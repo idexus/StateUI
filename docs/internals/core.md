@@ -192,7 +192,7 @@ turns the nodes into the patch.
 `Types/` holds the values an application passes, and the providers and
 sessions whose properties are `@State`. A value that crosses is
 `HostRepresentable` - how it becomes a `PropValue` and comes back - or a
-`StateValue`, how it lies on a carried state's image, so no host parses or
+`CarriedValue`, how it lies on a carried state's image, so no host parses or
 guesses anything. A closed vocabulary crosses as a number StateUI owns, an
 author's open vocabulary as a `Name`, and absence as `.nothing`.
 *Application*; a host is handed them as values.
@@ -282,24 +282,24 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 
 ### Carried values
 
-- **`StateValue`**, **`LaneValue`**, **`Walked`** and **`StateChoice`** say
+- **`CarriedValue`**, **`LaneValue`**, **`ChannelValue`** and **`StateChoice`** say
   how a value rides a state and lies on its image, what a host reads its lanes
   as, which values a channel carries lane by lane, and how a closed
   vocabulary rides as its member's number.
   *Application* conforms its own values.
   ([Carried state](../design/core/state.md#carried-state),
   [two images side by side](../design/core/state.md#two-images-side-by-side))
-- **`HostStorage`** is a carried state's value as the bytes both sides
+- **`CarriedImage`** is a carried state's value as the bytes both sides
   rewrite, in three copies: the image, the published copy and a pending
   write. *Internal.*
   ([Three copies of a value](../design/core/cycle.md#three-copies-of-a-value))
-- **`StateCarried`**, **`StateMode`**, **`StateKind`** and **`LaneKind`** are a
+- **`CarriedForm`**, **`AttachmentDirection`**, **`AttachmentDoor`** and **`LaneKind`** are a
   value as the image holds it, the way it crosses at an attachment, the door
   it goes through and what its lanes are read as; a host reads them as
-  `HostStateValue`, `HostStateMode`, `HostStateKind` and `HostLaneKind`. The
+  `CarriedForm`, `AttachmentDirection`, `AttachmentDoor` and `LaneKind`. The
   mode and the door are the host's (`@_spi(Host)`): an application's own
-  control names both at once by a **`StatePassage`**. `StateRegistration` and
-  `StateImage` are internal.
+  control names both at once by a **`StatePassage`**. `StateAttachment` and
+  `ImageBytes` are internal.
   ([A state the host carries](../design/types/README.md#a-state-the-host-carries))
 
 ### Channels
@@ -316,11 +316,11 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 - **`MotionRun`** is what `move(to:)` answers, and **`MotionResult`** the one
   way it ended - reached (`MotionArrival`, at once for a
   `MotionImmediateReason`), superseded, stopped, detached, or not started for
-  a `MotionRefusal`. *Application.* `HostMotionOutcome` is the host's word
+  a `MotionRefusal`. *Application.* `HostMotionResult` is the host's word
   for it. *Host.*
   ([A movement's result](../design/core/channels.md#a-movements-result);
   [a movement and its result](../concepts/motion-and-channels.md#a-movement-and-its-result))
-- **Conversions and readings** - `convert`, `.multi` (`MultiBinding`) and
+- **Conversions and readings** - `convert`, `.multi` (`ConversionSources`) and
   `.samples(_:into:_:)` by a view's key at the pace its `Cadence` gives. A conversion is a
   node of the graph of destinations the board settles (`Conversion`,
   `ConversionGraph`, internal), and a write into its result carries a
@@ -330,9 +330,9 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   ([Conversions](../design/core/channels.md#conversions),
   [the graph of destinations](../design/core/channels.md#the-graph-of-destinations),
   [readings](../design/core/channels.md#readings))
-- **`HostMotionLaw`** and **`HostMotionSample`** evaluate the two timing laws
+- **`MotionLawArithmetic`** and **`MotionLawInstant`** evaluate the two timing laws
   from the time since an animation began; the host layer's animator alone
-  samples one. *Host.* `ChannelLanes` and `StateLaw`, how a channel and its
+  samples one. *Host.* `ChannelLanes` and `LawLanes`, how a channel and its
   law lie on the image, are internal.
   ([Motion laws](../design/core/channels.md#motion-laws),
   [the law on the image](../design/core/channels.md#the-law-on-the-image))
@@ -465,7 +465,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   kinds of `ContractMember` an application declares, each carrying its
   value's types. *Application*; each member's `token` is the host's.
   ([Members are written with their contract](../design/core/contracts.md#members-are-written-with-their-contract))
-- **`PresentationKeys`** names the properties of a view of one type that are
+- **`SampleKeys`** names the properties of a view of one type that are
   read as the host shows them; each key answers a **`SampleKey`**, made of a
   member with its value's type, and `samples(_:)` takes one.
   **`ParameterLayout`** names a layout's parameters for the key
@@ -585,10 +585,10 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
   `cyclesPending` says whether anything waits for one.
   ([State cycles](host-contract.md#state-cycles))
 - **Carried states and channels.** `value(for:)` reads the image a
-  `HostStateBinding` carries out; `report(_:through:origin:)` and
+  `HostStateAttachment` carries out; `report(_:through:origin:)` and
   `report(_:updating:through:at:origin:)` bring a value or a channel's sample
   back, saying who wrote; `complete(_:as:)` answers an awaited movement with
-  its `HostMotionOutcome`; `gestureValue(state:)`
+  its `HostMotionResult`; `gestureValue(state:)`
   and `moveGestureValue(_:state:)` follow a pan. The codecs `channelLanes(from:)`
   and `value(of:)` turn an image into a `HostChannelLanes` and back, so no host
   knows a lane.
@@ -636,7 +636,7 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
 
 Beside the facade, a host reads the other `@_spi(Host)` parts named above:
 the tokens and `Contract.worn`, `MemberValues`, `LibraryContracts`,
-`HostMotionLaw` and the realization types. No closure and no object of the
+`MotionLawArithmetic` and the realization types. No closure and no object of the
 application's crosses: a handler crosses as its id, a drawing as records, a
 carried state as its number and image, and a themed value as the half in
 force ([values a host is handed](host-contract.md#values-a-host-is-handed)).
@@ -685,7 +685,7 @@ never against a stored copy
   `ToolchainTests`, `ReleaseTests`, `AppsTests` and `VsCodeTests` keep one
   Swift release, one version, the applications and the editor.
 - **The host layer's suite**, `swift test --package-path lib/StateUI/StateUI.Host`,
-  proves its rules with no toolkit, the core's `HostMotionLaw` among them
+  proves its rules with no toolkit, the core's `MotionLawArithmetic` among them
   (`HostMotionLawTests`). ([Testing](host-layer.md#testing))
 - **The conformance suite**, `lib/StateUI/StateUI.Conformance`, proves the contract's
   effects through every host's driver; its own tests prove the runner and that

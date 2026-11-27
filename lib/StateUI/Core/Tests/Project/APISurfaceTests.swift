@@ -38,7 +38,7 @@ final class APISurfaceTests: XCTestCase {
         "HostEventSubscription",
         "HostEvents", "HostRepresentable", "ItemsEntries", "LaneKind", "LaneValue", "Name", "Node",
         "NodeType",
-        "PropValue", "StateCarried", "StateChoice", "StatePassage", "StateValue", "Walked",
+        "CarriedForm", "CarriedValue", "ChannelValue", "PropValue", "StateChoice", "StatePassage",
         // Values only a contract's member, a host or a kept value's store takes.
         "CornerRadius", "KeyboardShortcut", "LayoutProgramDefinition", "PersistentKind", "SelectionMode",
         "WebViewSource",

@@ -133,9 +133,9 @@ final class FieldLaneCycleTests: XCTestCase {
     func testTheChannelIsKnownByItsStateWhole() throws {
         let standing = HostChannelLanes(
             value: [1, 2], destination: [1, 4], velocity: [0, 0],
-            motion: .eased(.milliseconds(320), curve: .linear), completion: nil, stopped: 0)
-        let whole = HostStateBinding(state: 7, mode: .inOut, kind: .property, laneKind: .number)
-        let lane = HostStateBinding(state: 7, mode: .inOut, kind: .property, laneKind: .number, lane: 1)
+            law: .eased(.milliseconds(320), curve: .linear), completion: nil, stopped: 0)
+        let whole = HostStateAttachment(state: 7, mode: .inOut, kind: .animated, laneKind: .number)
+        let lane = HostStateAttachment(state: 7, mode: .inOut, kind: .animated, laneKind: .number, lane: 1)
 
         for order in [[whole, lane], [lane, whole], [lane]] {
             let animator = Animator()
@@ -253,7 +253,7 @@ extension FieldLaneCycleTests {
         XCTAssertEqual(orbit.wrappedValue.turn, 3, "the turn's destination stands")
         bench.runtime?.pump.turn()
         bench.cycle()
-        XCTAssertEqual(run.outcome, .stopped)
+        XCTAssertEqual(run.resultSoFar, .stopped)
         XCTAssertEqual(thumb.number(value), stood)
 
         bench.frames(40)
@@ -274,12 +274,12 @@ extension FieldLaneCycleTests {
         bench.frames(10)
         let quarter = try XCTUnwrap(thumb.number(value))
         XCTAssertEqual(quarter, 2.5, accuracy: 0.15, "a quarter of the field's law on, not half the turn's")
-        XCTAssertNil(run.outcome, "under way")
+        XCTAssertNil(run.resultSoFar, "under way")
         XCTAssertEqual(bench.standing?.value[0], 1, "the turn stands")
 
         bench.frames(40)
         XCTAssertEqual(thumb.number(value), 4)
-        XCTAssertEqual(run.outcome, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached(.animated))
     }
 
     /// LAWS THAT DIFFER ON THE STATE AND ON ITS FIELD REFUSE A COMMAND OF THE FIELD THAT ANIMATES, before
@@ -293,7 +293,7 @@ extension FieldLaneCycleTests {
         let thumb = try slider()
         let zoom = try XCTUnwrap(orbit.projectedValue.zoom.motionChannel)
 
-        XCTAssertEqual(try zoom.move(to: 4).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try zoom.move(to: 4).resultSoFar, .notStarted(.conflictingMotion))
         XCTAssertEqual(orbit.wrappedValue.zoom, 2, "refused before anything is written")
 
         bench.hand(.began)
@@ -303,7 +303,7 @@ extension FieldLaneCycleTests {
         bench.cycle()
 
         XCTAssertEqual(thumb.number(value), 4, "put there at once")
-        XCTAssertEqual(put.outcome, .reached(.immediate(.motionDisabled)))
+        XCTAssertEqual(put.resultSoFar, .reached(.immediate(.motionDisabled)))
         XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 2.4, accuracy: 0.000_1, "the turn stays under the hand")
     }
 }

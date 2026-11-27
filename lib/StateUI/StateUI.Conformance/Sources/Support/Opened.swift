@@ -9,7 +9,7 @@
 enum Opened {
     /// `view`, its frame at `stage` read by its key into `room`.
     static func framed<V: View>(_ view: V, into room: Binding<Rect>, stage: GeometryStage = .layout) -> some View {
-        let key: KeyPath<PresentationKeys<V>, SampleKey<Rect>> = stage == .layout ? \.layoutFrame : \.presentationFrame
+        let key: KeyPath<SampleKeys<V>, SampleKey<Rect>> = stage == .layout ? \.layoutFrame : \.presentationFrame
         return view.samples(key, into: room)
     }
 

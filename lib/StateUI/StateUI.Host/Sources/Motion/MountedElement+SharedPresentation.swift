@@ -84,7 +84,7 @@ extension MountedElement {
     /// state's too - before it stops being the application's: what its toolkit shows is what the tree holds.
     private func holdStanding(in tree: MountedTree) {
         for property in Self.travelingProperties {
-            if let binding = driven[property], binding.kind == .property,
+            if let binding = driven[property], binding.kind == .animated,
                let drawn = tree.stateChannels.standing(binding.state), binding.worn(of: drawn.value).count == 1 {
                 standsAt[property] = (binding.worn(of: drawn.value)[0], binding.worn(of: drawn.velocity).first ?? 0)
             } else if let drawn = tree.presentedPropertyValue(mount: mount, property: property)?.number {
@@ -112,7 +112,7 @@ extension MountedElement {
         for property in Self.travelingProperties where property != .opacity {
             guard let value = tree.presentedPropertyValue(mount: mount, property: property)?.number else { continue }
             standsAt[property] = (value, 0)
-            tree.receiveProperty(mount: mount, property: property, standing: nil, target: nil, motion: nil)
+            tree.receiveProperty(mount: mount, property: property, standing: nil, target: nil, law: nil)
         }
     }
 
@@ -131,7 +131,7 @@ extension MountedElement {
                     tree.mounted(child)
                     tree.receiveProperty(
                         mount: child.mount, property: .opacity, standing: .number(standing), target: .number(0),
-                        motion: law)
+                        law: law)
                     child.native.presentFrame([.opacity])
                 }
             }
@@ -147,7 +147,7 @@ extension MountedElement {
     private func standUnfaded(in tree: MountedTree) {
         guard exitEnds[.opacity] == 0 else { return }
         exitEnds[.opacity] = nil
-        tree.receiveProperty(mount: mount, property: .opacity, standing: nil, target: nil, motion: nil)
+        tree.receiveProperty(mount: mount, property: .opacity, standing: nil, target: nil, law: nil)
         native.presentFrame([.opacity])
     }
 }

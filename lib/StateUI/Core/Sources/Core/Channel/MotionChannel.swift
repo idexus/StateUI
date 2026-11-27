@@ -19,7 +19,7 @@
 /// refuses and writes nothing, and the channel the state has when it is shown
 /// again is asked for again.
 @MainActor
-public struct MotionChannel<Value: Walked> {
+public struct MotionChannel<Value: ChannelValue> {
     /// The state's storage - a field's source - known weakly; nil for a field that is an axis of its owner.
     private weak var source: State<Value>.Storage?
 
@@ -57,7 +57,7 @@ public struct MotionChannel<Value: Walked> {
     /// The destination is the state's value at once. A destination the state
     /// refuses, or a conversion's result with no way back, is answered
     /// `.notStarted` with nothing written - and so is a handle kept past the
-    /// channel it was taken on, as `.notStarted(.noReceiver)`.
+    /// channel it was taken on, as `.notStarted(.noConsumer)`.
     ///
     /// - Parameter target: where to send it.
     /// - Returns: the movement, to await its result or leave going.
@@ -83,8 +83,8 @@ public struct MotionChannel<Value: Walked> {
     /// - Returns: the movement, to await its result or leave going.
     /// - Throws: as `move(to:)` does.
     @discardableResult
-    public func move(to target: Value, _ motion: MotionLaw) throws -> MotionRun {
-        try send(to: target, under: motion.kind == .inherited ? nil : motion)
+    public func move(to target: Value, _ law: MotionLaw) throws -> MotionRun {
+        try send(to: target, under: law.kind == .inherited ? nil : law)
     }
 
     /// Stops the state's movement where the host shows it: the state takes
@@ -113,20 +113,20 @@ public struct MotionChannel<Value: Walked> {
     }
 
     /// The state's own movement, where the channel the handle was taken on still stands.
-    private func send(to target: Value, under motion: MotionLaw?) throws -> MotionRun {
+    private func send(to target: Value, under law: MotionLaw?) throws -> MotionRun {
         try Self.admit("move")
 
         if let lane {
             guard let owner, owner.shownChannel?.generation == opened, let number = target as? Double else {
-                return MotionRun(ended: .notStarted(.noReceiver))
+                return MotionRun(ended: .notStarted(.noConsumer))
             }
-            return owner.move(lane: lane, to: number, under: motion)
+            return owner.move(lane: lane, to: number, under: law)
         }
         source?.catchUpWithItsModel()
         guard let source, source.shownChannel?.generation == opened else {
-            return MotionRun(ended: .notStarted(.noReceiver))
+            return MotionRun(ended: .notStarted(.noConsumer))
         }
-        return Binding(over: source).send(to: target, under: motion)
+        return Binding(over: source).send(to: target, under: law)
     }
 
     /// Whether a command is taken at all, before the channel is looked at: thrown in a superseded run, while
@@ -138,7 +138,7 @@ public struct MotionChannel<Value: Walked> {
         guard HostTeardown.current == nil else {
             throw StateUIError.notPerformed(act: act, reason: "the application's host is closing")
         }
-        guard !ConversionEvaluation.running else {
+        guard !ConversionScope.running else {
             throw StateUIError.notPerformed(act: act, reason: "a conversion's arithmetic commands no channel")
         }
         if let place = FrameArithmetic.running {
@@ -149,7 +149,7 @@ public struct MotionChannel<Value: Walked> {
     }
 }
 
-extension Binding where Value: Walked {
+extension Binding where Value: ChannelValue {
     /// The channel the borrowed state is shown on - nil while no view shows
     /// it. Taking it starts nothing, and a body that takes it is no reader of
     /// anything. A field that is an axis of its state has the channel of that

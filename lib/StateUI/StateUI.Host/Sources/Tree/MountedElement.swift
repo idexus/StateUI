@@ -37,11 +37,11 @@
     public private(set) var menuKey: HostMenuKey?
 
     /// The properties bound to states, by property.
-    public private(set) var driven: [Prop: HostStateBinding] = [:]
+    public private(set) var driven: [Prop: HostStateAttachment] = [:]
 
     /// The states whose channel this element follows with no property showing them: each a consumer of its channel.
     /// Design: docs/design/host/motion.md#state-channels
-    public private(set) var followed: [HostStateBinding] = []
+    public private(set) var consumed: [HostStateAttachment] = []
 
     /// The layout program the element runs: the host says it the room, and reads where its children stand.
     /// Design: docs/design/host/layout.md#a-layout-program
@@ -312,7 +312,7 @@
     }
 
     /// Where a split view last said its sidebar stands, and onto which state; nil before it said.
-    var reportedOverlays: (binding: HostStateBinding, over: Bool)?
+    var reportedOverlays: (binding: HostStateAttachment, over: Bool)?
 
     /// A drag between views over the element's view, as the element tells it.
     var dropTarget = DropTarget()
@@ -382,7 +382,7 @@
     private(set) weak var tree: MountedTree?
     private var wornStates: [Int32] = []
     private var presentedStates: [Int32] = []
-    private var drivenValues: [Prop: HostStateValue] = [:]
+    private var drivenValues: [Prop: CarriedForm] = [:]
 
     /// The driven properties a state the control is in sets: shown as set, their channels going on beneath.
     /// Design: docs/design/views/styles.md#a-state-over-a-binding
@@ -448,7 +448,7 @@
             .union(properties.keys.filter { patch.properties[$0] == nil }).sorted()
         if patch.events == nil, !events.isEmpty { whole.events = .replace([:]) }
         if patch.driven == nil, !driven.isEmpty { whole.driven = .replace([:]) }
-        if patch.followed == nil, !followed.isEmpty { whole.followed = .replace([]) }
+        if patch.consumed == nil, !consumed.isEmpty { whole.consumed = .replace([]) }
         if patch.layout == nil, layoutProgram != nil { whole.layout = .clear }
         if patch.interaction == nil, interactionProgram != nil { whole.interaction = .clear }
         return whole
@@ -546,7 +546,7 @@
                 presentedStates = presented
             }
         }
-        if case .replace(let followed) = patch.followed { self.followed = followed }
+        if case .replace(let followed) = patch.consumed { self.consumed = followed }
         switch patch.layout {
         case .replace(let program)?:
             let stood = layoutProgram?.slot == program.slot
@@ -578,8 +578,8 @@
         }
         wear(driven)
         // A state followed with no property has no view to read it: its channel opens here.
-        if patch.followed != nil {
-            for binding in followed {
+        if patch.consumed != nil {
+            for binding in consumed {
                 if let carried = tree.core.value(for: binding) { _ = tree.presentedValue(for: binding, from: carried) }
             }
         }
@@ -595,7 +595,7 @@
         if let motion = patch.motion {
             self.motion = motion
             // The application says its motion once; every layout that says none animates under it.
-            if type == .application { tree.layoutMotion.applicationMotion = motion.motion }
+            if type == .application { tree.layoutMotion.applicationMotion = motion.law }
         } else if tree.appliesCompleteMessage {
             // A complete message that says no motion says the inherited one.
             self.motion = nil
@@ -690,9 +690,9 @@
                 property: property,
                 standing: applying.standing[property],
                 target: resolvedValue(property) ?? identity(of: property),
-                motion: hasDrivenPresentation || !native.animates(property)
+                law: hasDrivenPresentation || !native.animates(property)
                     ? nil
-                    : patch.transitions[property]?.motion)
+                    : patch.transitions[property]?.law)
         }
 
         if restack(), described { reorderedByRender() }
@@ -830,8 +830,8 @@
     }
 
     /// Ties this element to the channels of the states its properties wear and of those whose channel it follows.
-    private func wear(_ driven: [Prop: HostStateBinding]) {
-        let worn = (driven.values.filter { $0.kind == .property } + followed).map(\.state).sorted()
+    private func wear(_ driven: [Prop: HostStateAttachment]) {
+        let worn = (driven.values.filter { $0.kind == .animated } + consumed).map(\.state).sorted()
         guard worn != wornStates, let tree else { return }
 
         for state in wornStates { tree.stateChannels.detach(state) }
@@ -1014,7 +1014,7 @@
     /// Design: docs/design/host/runtime.md#one-frame
     static func presentFrame(
         _ touched: [MountedElement],
-        states valuesByState: [Int32: HostStateValue],
+        states valuesByState: [Int32: CarriedForm],
         properties propertiesByMount: [UInt64: Set<Prop>]
     ) -> FrameImpact {
         struct Waiting {
@@ -1209,7 +1209,7 @@
     }
 
     /// The bound state's value for `property`, as the last frame carried it or the core holds it.
-    public func carriedValue(_ property: Prop) -> HostStateValue? {
+    public func carriedValue(_ property: Prop) -> CarriedForm? {
         guard let binding = driven[property] else { return nil }
         return drivenValues[property] ?? tree?.core.value(for: binding)
     }
@@ -1218,7 +1218,7 @@
     /// or a control state's setter covers it - what it settles at is then the setter, as described.
     /// Design: docs/design/views/styles.md#a-state-over-a-binding
     public func destination(_ property: Prop) -> HostValue? {
-        guard let binding = driven[property], binding.mode != .in, binding.kind == .property,
+        guard let binding = driven[property], binding.mode != .in, binding.kind == .animated,
               !covered.contains(property),
               let carried = carriedValue(property),
               let standing = HostBoundary.channelLanes(from: tree?.presentedValue(for: binding, from: carried) ?? carried)
@@ -1243,7 +1243,7 @@
         case (.plain, .lanes(let lanes)):
             return Self.value(of: lanes, as: binding.laneKind)
 
-        case (.property, let carried):
+        case (.animated, let carried):
             let presented = tree?.presentedValue(for: binding, from: carried) ?? carried
             guard let standing = HostBoundary.channelLanes(from: presented) else {
                 return properties[property]
@@ -1315,7 +1315,7 @@
 
     /// A bound state's lanes as the value its type says they are, each type reading them as it laid them;
     /// nothing for text, which has no lanes.
-    static func value(of lanes: [Double], as kind: HostLaneKind?) -> HostValue? {
+    static func value(of lanes: [Double], as kind: LaneKind?) -> HostValue? {
         guard !lanes.isEmpty, let kind else { return nil }
 
         switch kind {

@@ -148,14 +148,14 @@
 
         tree.returnsAs = rendered.returnsAs
         tree.changes.begin(rendered.changes, in: tree)
-        var reads = rendered.reads
+        var reads = rendered.shownReadings
         if !intake.take(rendered.root, generation: rendered.generation, apply: { patch in
             HostProbe.timed(.apply) { tree.apply(patch, complete: rendered.complete) }
         }) {
             log("the interface drifted and is asked for whole: \(intake.lastDrift ?? "")")
             let complete = core.render(baseline: 0)
             tree.returnsAs = complete.returnsAs
-            reads = complete.reads
+            reads = complete.shownReadings
             intake.take(complete.root, generation: complete.generation, apply: {
                 tree.apply($0, complete: complete.complete)
             })

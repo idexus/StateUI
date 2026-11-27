@@ -7,7 +7,7 @@
 
 /// A part's source as its owner knows it, whatever the part's type.
 @MainActor
-protocol FollowingPart: AnyObject {
+protocol AnyPartSource: AnyObject {
     /// Whether the source still stands.
     var isLive: Bool { get }
 
@@ -23,7 +23,7 @@ protocol FollowingPart: AnyObject {
 
 /// One part's source: the storage its users hold, and the road its value comes by.
 @MainActor
-final class PartSource<Value>: FollowingPart {
+final class PartSource<Value>: AnyPartSource {
     func landWhereBound() {
         storage?.hostLand?(nil)
     }
@@ -43,10 +43,10 @@ final class PartSource<Value>: FollowingPart {
     /// The objects the part was last read past: another last one is another model, and another on the way there
     /// is heard from then on.
     /// Design: docs/design/core/state.md#an-observable-model
-    private var passage = Passage()
+    private var passage = PassedObjects()
 
     /// Who says that the part changed, as the road this source was made for hears it.
-    var hearing: PartHearing { road.hearing }
+    var hearing: PartSpeaker { road.hearing }
 
     /// Whether the owner had nothing where the road leads as it was last asked: a position its collection lost.
     private var lost = false
@@ -61,13 +61,13 @@ final class PartSource<Value>: FollowingPart {
         same = Self.comparison()
 
         let made = State<Value>(making: { road.get(owner) ?? road.gone() }).storage
-        let name = owner.origin ?? "a state"
+        let name = owner.authorName ?? "a state"
 
         // Worked out at once, so nothing it keeps holds its owner.
         _ = made.value
-        made.origin = "\(name)\(road.identity)"
+        made.authorName = "\(name)\(road.identity)"
         storage = made
-        passage = Passage(road.passed(in: owner))
+        passage = PassedObjects(road.passed(in: owner))
         // Held by what uses it, the storage keeps its source; with nobody to hold it, the source keeps both.
         if DerivationScope.hold(made) { made.ofSource = self } else { held = made }
 
@@ -124,7 +124,7 @@ final class PartSource<Value>: FollowingPart {
         let another = passed.last !== passage.model
         let rerouted = another || !passage.passes(passed)
 
-        passage = Passage(passed)
+        passage = PassedObjects(passed)
         // What was moving or held was the model before's: whoever waits on it hears `.detached`, and the host
         // lets go of it.
         if another { storage?.renewImages() }

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-extension State.Storage where Value: Walked {
+extension State.Storage where Value: ChannelValue {
     /// The law the lanes `changed` travel to their destination under - every lane where none is named - and the
     /// lanes among them whose laws disagree, which land where they are sent. A lane goes by the law views
     /// declare for it, `.motionLaw(_:for:)`, and where none does by the application's. A state an engine
@@ -22,7 +22,7 @@ extension State.Storage where Value: Walked {
         }
         // The image holds one law a write: the host hears a state once a cycle.
         if laws.count > 1 {
-            complain("One write of `\(origin ?? "a state")` moved numbers whose `.motionLaw(_:for:)` laws differ: they "
+            complain("One write of `\(authorName ?? "a state")` moved numbers whose `.motionLaw(_:for:)` laws differ: they "
                 + "travel together under the first. Write them apart, a frame between, for each to go its own way.")
         }
         return (laws.first ?? .inherited, landing)
@@ -61,7 +61,7 @@ extension State.Storage where Value: Walked {
 
     /// What the laws views declare for the number on `lane` come to: a field's source asks for its own part and
     /// its whole state, a state of several numbers for that axis.
-    private func declared(for lane: Int) -> MotionLaws.Declared {
+    private func declared(for lane: Int) -> MotionDeclarations.Settled {
         let laws = Renderer.shared.motionLaws
         if let tie = partOf, let owner = tie.owner {
             return laws.declared(for: ObjectIdentifier(owner), part: tie.road.identity)

@@ -517,7 +517,7 @@ final class SharedTransitionsTests: XCTestCase {
         let thumbnail = try XCTUnwrap(bench.element("thumbnail"))
         bench.tree.receiveProperty(
             mount: thumbnail.mount, property: .scaleX, standing: .number(1), target: .number(3),
-            motion: .eased(.milliseconds(1000), curve: .linear))
+            law: .eased(.milliseconds(1000), curve: .linear))
 
         let speed = thumbnail.drawnSpeed(to: bench.root.mount)
         XCTAssertEqual(speed.width, 40, accuracy: 0.5, "40 points grown 2 a second, drawn at half")
@@ -604,7 +604,7 @@ final class SharedTransitionsTests: XCTestCase {
         let thumbnail = try XCTUnwrap(bench.element("thumbnail"))
         bench.runtime.tree.receiveProperty(
             mount: list.mount, property: .translationX, standing: .number(0), target: .number(50),
-            motion: .eased(.milliseconds(200), curve: .linear))
+            law: .eased(.milliseconds(200), curve: .linear))
         bench.frame(at: 50)
         paged(bench)
         bench.stands("detail", at: Point(x: 30, y: 150), size: LayoutSize(width: 200, height: 100))

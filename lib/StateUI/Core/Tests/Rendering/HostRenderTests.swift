@@ -25,11 +25,11 @@ final class HostRenderTests: XCTestCase {
         patch.properties[.text] = .string("Save")
         patch.clearedProperties = [.margin]
         patch.motion = HostLayoutMotion(
-            motion: .spring(response: .milliseconds(240), damping: 0.8),
+            law: .spring(response: .milliseconds(240), damping: 0.8),
             lanes: [.x, .height])
-        patch.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(120), curve: .linear))
+        patch.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(120), curve: .linear))
         patch.driven = .replace([
-            .opacity: HostStateBinding(state: 17, mode: .inOut, kind: .property, laneKind: .number),
+            .opacity: HostStateAttachment(state: 17, mode: .inOut, kind: .animated, laneKind: .number),
         ])
         patch.events = .replace([.clicked: 23])
         patch.children = .arranged([child])
@@ -39,16 +39,16 @@ final class HostRenderTests: XCTestCase {
         XCTAssertTrue(patch.replace)
         XCTAssertEqual(patch.properties[.text], .string("Save"))
         XCTAssertEqual(patch.clearedProperties, [.margin])
-        XCTAssertEqual(patch.motion?.motion.kind, .spring(milliseconds: 240, damping: 0.8))
+        XCTAssertEqual(patch.motion?.law.kind, .spring(milliseconds: 240, damping: 0.8))
         XCTAssertEqual(patch.motion?.lanes, [.x, .height])
-        XCTAssertEqual(patch.transitions[.opacity]?.motion.milliseconds, 120)
+        XCTAssertEqual(patch.transitions[.opacity]?.law.milliseconds, 120)
 
         guard case .replace(let driven, _)? = patch.driven else {
             return XCTFail("expected a complete driven-state replacement")
         }
         XCTAssertEqual(driven[.opacity]?.state, 17)
         XCTAssertEqual(driven[.opacity]?.mode, .inOut)
-        XCTAssertEqual(driven[.opacity]?.kind, .property)
+        XCTAssertEqual(driven[.opacity]?.kind, .animated)
 
         guard case .replace(let events)? = patch.events else {
             return XCTFail("expected a complete event replacement")
@@ -110,7 +110,7 @@ final class HostRenderTests: XCTestCase {
             "properties": { $0.properties[.text] = .string("Ready") },
             "clearedProperties": { $0.clearedProperties = [.text] },
             "driven": { $0.driven = .replace([:]) },
-            "followed": { $0.followed = .replace([]) },
+            "followed": { $0.consumed = .replace([]) },
             "layout": { $0.layout = .clear },
             "interaction": { $0.interaction = .clear },
             "events": { $0.events = .replace([:]) },
@@ -216,7 +216,7 @@ final class HostRenderTests: XCTestCase {
             value: [0.25, 0.5, 0.75, 1],
             destination: [1, 0.75, 0.5, 0.25],
             velocity: [4, 3, 2, 1],
-            motion: .spring(response: .milliseconds(260), damping: 0.82),
+            law: .spring(response: .milliseconds(260), damping: 0.82),
             completion: -17,
             stopped: 3)
 
@@ -257,7 +257,7 @@ final class HostRenderTests: XCTestCase {
             value: [0.4],
             destination: [0.9],
             velocity: [2.5],
-            motion: lanes.motion,
+            law: lanes.law,
             completion: lanes.completion,
             stopped: lanes.stopped)
 
@@ -294,7 +294,7 @@ final class HostRenderTests: XCTestCase {
         fade.wrappedValue = 0.9
         let landing = HostChannelLanes(
             value: [0.4], destination: [0.4], velocity: [0],
-            motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
+            law: standing.law, completion: standing.completion, stopped: standing.stopped)
 
         XCTAssertTrue(HostBoundary.report(landing, updating: .position, through: binding))
         XCTAssertEqual(fade.wrappedValue, 0.9, "the destination the program wrote")
@@ -307,7 +307,7 @@ final class HostRenderTests: XCTestCase {
         fade.projectedValue.land(0.2)
         let frame = HostChannelLanes(
             value: [0.5], destination: [0.9], velocity: [1],
-            motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
+            law: standing.law, completion: standing.completion, stopped: standing.stopped)
 
         XCTAssertTrue(HostBoundary.report(frame, updating: .frame, through: binding))
         XCTAssertEqual(fade.projectedValue.walked, 0.2, "the value the program snapped to")
@@ -321,12 +321,12 @@ final class HostRenderTests: XCTestCase {
         let completion = Renderer.shared.book { run.land($0) }
 
         XCTAssertTrue(HostBoundary.complete(completion, as: .superseded))
-        XCTAssertEqual(run.outcome, .superseded)
+        XCTAssertEqual(run.resultSoFar, .superseded)
         XCTAssertFalse(HostBoundary.complete(completion, as: .animated))
-        XCTAssertEqual(run.outcome, .superseded, "one result, the first")
+        XCTAssertEqual(run.resultSoFar, .superseded, "one result, the first")
 
         for (outcome, result) in [
-            (HostMotionOutcome.animated, MotionResult.reached(.animated)),
+            (HostMotionResult.animated, MotionResult.reached(.animated)),
             (.immediate(.alreadyAtDestination), .reached(.immediate(.alreadyAtDestination))),
             (.immediate(.motionDisabled), .reached(.immediate(.motionDisabled))),
             (.immediate(.reducedMotion), .reached(.immediate(.reducedMotion))),
@@ -334,7 +334,7 @@ final class HostRenderTests: XCTestCase {
         ] {
             let run = MotionRun()
             XCTAssertTrue(HostBoundary.complete(Renderer.shared.book { run.land($0) }, as: outcome))
-            XCTAssertEqual(run.outcome, result)
+            XCTAssertEqual(run.resultSoFar, result)
         }
     }
 

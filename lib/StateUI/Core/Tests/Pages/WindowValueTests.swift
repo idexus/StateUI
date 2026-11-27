@@ -80,14 +80,14 @@ final class WindowValueTests: XCTestCase {
     }
 
     /// The channel the first element of `type` under `patch` is driven on for `key`.
-    private func channel(_ type: NodeType, _ key: Prop, in patch: HostPatch) throws -> HostStateBinding {
+    private func channel(_ type: NodeType, _ key: Prop, in patch: HostPatch) throws -> HostStateAttachment {
         let element = try XCTUnwrap(patch.subtree.first { $0.type == type })
         guard case .replace(let driven, _)? = element.driven else { throw Unexpected() }
         return try XCTUnwrap(driven[key])
     }
 
     /// Opens two gauge windows, for 1 and 2: the first's binding, and the channel its stepper walks.
-    private func gauges() async throws -> (first: Binding<Double>, channel: HostStateBinding) {
+    private func gauges() async throws -> (first: Binding<Double>, channel: HostStateAttachment) {
         try await application.openWindow(.gauge, value: 1)
         try await application.openWindow(.gauge, value: 2)
         let whole = renders.renderFromScratch(tree())
@@ -95,16 +95,16 @@ final class WindowValueTests: XCTestCase {
     }
 
     /// The host reports the stepper landed at `value`: there, going nowhere, standing still.
-    private func report(_ value: Double, through channel: HostStateBinding) throws {
+    private func report(_ value: Double, through channel: HostStateAttachment) throws {
         let standing = try XCTUnwrap(HostBoundary.value(for: channel).flatMap(HostBoundary.channelLanes(from:)))
         let landed = HostChannelLanes(
             value: [value], destination: [value], velocity: [0],
-            motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
+            law: standing.law, completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(HostBoundary.report(landed, updating: .position, through: channel))
     }
 
     /// What the next cycle hands the host for `channel`'s state - where its control is put - or nil for nothing.
-    private func handed(_ channel: HostStateBinding) -> HostStateValue? {
+    private func handed(_ channel: HostStateAttachment) -> CarriedForm? {
         HostBoundary.cycle(now: 0, reducesMotion: false).changes.first { $0.state == channel.state }?.value
     }
 

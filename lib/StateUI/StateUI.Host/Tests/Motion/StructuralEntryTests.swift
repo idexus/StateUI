@@ -27,7 +27,7 @@ final class StructuralEntryTests: XCTestCase {
     /// A runtime on a clock wound by hand, the application moving by a linear 200 ms, holding one label in a stack
     /// with `properties`.
     private func label(
-        _ properties: [Prop: HostValue], driven: [Prop: HostStateBinding] = [:]
+        _ properties: [Prop: HostValue], driven: [Prop: HostStateAttachment] = [:]
     ) -> (HostRuntime, WoundClock, MountedElement) {
         let clock = WoundClock()
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
@@ -256,7 +256,7 @@ final class StructuralEntryTests: XCTestCase {
     /// A NUMBER A STATE OWNS IS LEFT TO ITS STATE: the entry moves the others.
     func testANumberAStateOwnsIsLeftToIt() {
         let transition = Transition.symmetric(.opacity.combined(with: .translation(y: 12)))
-        let owned = HostStateBinding(state: 7, mode: .in, kind: .property, laneKind: nil)
+        let owned = HostStateAttachment(state: 7, mode: .in, kind: .animated, laneKind: nil)
         let (runtime, _, element) = label([.transition: transition.propValue], driven: [.opacity: owned])
         XCTAssertNotNil(element.transition)
 

@@ -11,7 +11,7 @@ extension Differ {
             type: node.type,
             props: node.props,
             events: pass.events,
-            motion: pass.patch.motion?.motion ?? pass.previous?.motion ?? .inherited,
+            law: pass.patch.motion?.law ?? pass.previous?.law ?? .inherited,
             lanes: pass.patch.motion?.lanes ?? pass.previous?.lanes ?? .all,
             key: pass.key,
             views: pass.views,
@@ -27,12 +27,12 @@ extension Differ {
             derived: pass.derived,
             children: children
         )
-        result.followed = pass.followed
+        result.consumed = pass.consumed
         result.layout = pass.layout
         result.interaction = pass.interaction
         result.pressEffect = pass.pressEffect
         result.shown = ShownReading.settled(
-            node.reads, kept: pass.previous?.shown ?? [], driving: node.driven.mapValues(\.driving), on: node.type)
+            node.shownReadings, kept: pass.previous?.shown ?? [], driving: node.driven.mapValues(\.driving), on: node.type)
         if result.shown.map(\.property) != (pass.previous?.shown ?? []).map(\.property) { readsChanged = true }
         result.conversions = pass.conversions
         result.contentAim = node.aim

@@ -10,7 +10,7 @@ struct StateAxis {
     let state: ObjectIdentifier
 
     /// The walked image the host carries that state on, made as its consumer mounts.
-    let consumer: ChannelConsumer
+    let consumer: ConsumedChannel
 
     /// The number, from the state's value, and its place among the state's lanes; no place where it is a field
     /// of a state of several numbers whose axes do not name it - nothing the host walks.
@@ -28,10 +28,10 @@ protocol AxisOwner: AnyObject {
     func lane(of keyPath: AnyKeyPath) -> Int?
 
     /// The consumer of the state's channel, whatever number of it is moved.
-    var axisConsumer: ChannelConsumer { get }
+    var axisConsumer: ConsumedChannel { get }
 
     /// The image the host shows the state on, while it has a channel there.
-    var shownChannel: HostStorage? { get }
+    var shownChannel: CarriedImage? { get }
 
     /// What an engine sampling the number on `lane` follows: one object a lane while the state stands.
     func laneWatch(_ lane: Int) -> LaneWatch
@@ -41,7 +41,7 @@ protocol AxisOwner: AnyObject {
 
     /// Sends the number on `lane` to `value` under `motion` - the state's law where nil - and leaves the
     /// others where they are going: the state's own movement, with that number alone changed.
-    func move(lane: Int, to value: Double, under motion: MotionLaw?) -> MotionRun
+    func move(lane: Int, to value: Double, under law: MotionLaw?) -> MotionRun
 
     /// Stops the number on `lane` where it stands, the state taking that value first.
     func halt(lane: Int) throws
@@ -59,8 +59,8 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
         Value.axes.firstIndex { $0 == keyPath }
     }
 
-    var axisConsumer: ChannelConsumer {
-        ChannelConsumer(image: { [self] in carryWalked() }, laneKind: Value.laneKind)
+    var axisConsumer: ConsumedChannel {
+        ConsumedChannel(image: { [self] in channelImage() }, laneKind: Value.laneKind)
     }
 
     func laneWatch(_ lane: Int) -> LaneWatch {
@@ -77,14 +77,14 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
         return PartIdentity().stepping(AnyHashable(Value.axes[lane] as AnyKeyPath))
     }
 
-    func move(lane: Int, to value: Double, under motion: MotionLaw?) -> MotionRun {
-        guard Value.axes.indices.contains(lane) else { return MotionRun(ended: .notStarted(.noReceiver)) }
+    func move(lane: Int, to value: Double, under law: MotionLaw?) -> MotionRun {
+        guard Value.axes.indices.contains(lane) else { return MotionRun(ended: .notStarted(.noConsumer)) }
 
         // Where the state is going, with that number sent elsewhere: the lanes it changes are the movement.
         var target = channelLanes?.destination ?? self.value
         target[keyPath: Value.axes[lane]] = value
 
-        return Binding(over: self).send(to: target, under: motion, axis: lane)
+        return Binding(over: self).send(to: target, under: law, axis: lane)
     }
 
     func halt(lane: Int) throws {
@@ -100,7 +100,7 @@ extension Binding where Value == Double {
 
         let storage = storage
         return StateAxis(
-            state: ObjectIdentifier(storage), consumer: ChannelConsumer(of: self), keyPath: \Double.self,
+            state: ObjectIdentifier(storage), consumer: ConsumedChannel(of: self), keyPath: \Double.self,
             lane: Double.axes.firstIndex(of: \.self), owner: storage)
     }
 }

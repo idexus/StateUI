@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// The keys every view has: its size, its opacity, its transform and its background.
-extension PresentationKeys where Target: VisualElement {
+extension SampleKeys where Target: VisualElement {
     /// The width it asks for.
     public var width: SampleKey<Double> { SampleKey(VisualElementContract.width) }
 
@@ -67,7 +67,7 @@ extension PresentationKeys where Target: VisualElement {
 }
 
 /// The key of a view placed by a layout.
-extension PresentationKeys where Target: View {
+extension SampleKeys where Target: View {
     /// The room it keeps around itself.
     public var margin: SampleKey<Insets> { SampleKey(ViewContract.margin) }
 }

@@ -9,12 +9,12 @@ struct MotionPlan: Equatable, Sendable {
     var base: MotionLaw?
 
     /// The exceptions, in writing order; the last one naming a value wins.
-    var laws: [(values: MotionValues, motion: MotionLaw)] = []
+    var laws: [(values: MotionValues, law: MotionLaw)] = []
 
     /// How one kind of value animates, or nothing where this plan says.
     func motion(for values: MotionValues) -> MotionLaw? {
         for law in laws.reversed() where !law.values.isDisjoint(with: values) {
-            return law.motion
+            return law.law
         }
 
         return base
@@ -25,7 +25,7 @@ struct MotionPlan: Equatable, Sendable {
         one.base == other.base
             && one.laws.count == other.laws.count
             && zip(one.laws, other.laws).allSatisfy {
-                $0.values == $1.values && $0.motion == $1.motion
+                $0.values == $1.values && $0.law == $1.law
             }
     }
 }

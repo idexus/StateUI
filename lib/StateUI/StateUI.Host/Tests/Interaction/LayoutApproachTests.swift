@@ -25,7 +25,7 @@ final class LayoutApproachTests: XCTestCase {
 
     /// One view moved a hundred points a unit, under a linear motion of 320 milliseconds: a unit a 320 ms, 0.05 a
     /// frame.
-    private func tree(_ phase: State<Double>, _ handed: Handed, _ motion: MotionLaw = .eased(.milliseconds(320), curve: .linear))
+    private func tree(_ phase: State<Double>, _ handed: Handed, _ law: MotionLaw = .eased(.milliseconds(320), curve: .linear))
         -> Node
     {
         MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
@@ -35,7 +35,7 @@ final class LayoutApproachTests: XCTestCase {
         .interaction(
             .value(phase.projectedValue, input: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
-        .motionLaw(motion, for: phase.projectedValue)
+        .motionLaw(law, for: phase.projectedValue)
         .node
     }
 
@@ -135,7 +135,7 @@ final class LayoutApproachTests: XCTestCase {
         bench.render()
         bench.frames(12)
         XCTAssertEqual(handed.phases.last ?? 0, 1, accuracy: 0.000_1, "arrived under its own 160 ms")
-        XCTAssertEqual(run.outcome, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached(.animated))
     }
 
     /// A COMMAND'S OWN LAW IS THAT COMMAND'S ALONE: a hand let go still after a movement under `.none` approaches its

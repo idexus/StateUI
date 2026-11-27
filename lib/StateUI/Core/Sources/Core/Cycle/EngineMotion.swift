@@ -22,7 +22,7 @@
 ///
 /// Kept past its call it writes nothing: a later frame has a token of its own.
 @MainActor
-public struct EngineMotion<Value: Walked> {
+public struct EngineMotion<Value: ChannelValue> {
     let storage: State<Value>.Storage
 
     /// The call it is good for.
@@ -83,15 +83,15 @@ public struct EngineMotion<Value: Walked> {
         finish(as: .animated)
     }
 
-    /// Lands the value on its destination and answers the movements handed to the engine `outcome`.
-    func finish(as outcome: HostMotionOutcome) {
+    /// Lands the value on its destination and answers the movements handed to the engine `result`.
+    func finish(as result: HostMotionResult) {
         guard let seat = storage.animatorSeat, seat.admits(token), var lanes = storage.channelLanes else { return }
 
         lanes.value = lanes.destination
         lanes.velocity = ChannelLanes<Value>.still
         storage.lay([.value, .velocity], of: lanes)
         storage.offerSample(of: lanes)
-        seat.end(outcome, afterPresentation: true)
+        seat.end(result, afterPresentation: true)
         seat.finish(token)
     }
 }
@@ -100,7 +100,7 @@ public struct EngineMotion<Value: Walked> {
 /// and the movements handed to it that await their end.
 /// Design: docs/design/core/channels.md#an-engine-that-animates
 @MainActor
-final class AnimatorSeat {
+final class AnimatingEngine {
     /// The engine that animates the state, by the number it is armed under; nil while none does.
     private(set) var engine: Int?
 
@@ -133,7 +133,7 @@ final class AnimatorSeat {
     /// What views declare for the state came to the engine `id`, or to none: the movements handed to the one
     /// before end `ending` - `.detached` as it left, `.superseded` as a disagreement took them - and the state
     /// takes its movement over or gives it back.
-    func settle(_ id: Int?, ending: HostMotionOutcome) {
+    func settle(_ id: Int?, ending: HostMotionResult) {
         guard engine != id else { return }
 
         end(ending, afterPresentation: false)
@@ -169,24 +169,24 @@ final class AnimatorSeat {
         runs.append(Renderer.shared.book { run.land($0) })
     }
 
-    /// Answers every movement handed to the engine `outcome`: once the host has shown the frame, or at once - and,
+    /// Answers every movement handed to the engine `result`: once the host has shown the frame, or at once - and,
     /// superseded or detached, those waiting for a frame that never shows their value.
     /// Design: docs/design/core/channels.md#an-engine-that-animates
-    func end(_ outcome: HostMotionOutcome, afterPresentation: Bool) {
+    func end(_ result: HostMotionResult, afterPresentation: Bool) {
         let board = Renderer.shared.board
         presenting.removeAll { id in !board.finished.contains { $0.completion == id } }
         var ended = runs
         runs = []
-        if outcome == .superseded || outcome == .detached {
+        if result == .superseded || result == .detached {
             board.finished.removeAll { presenting.contains($0.completion) }
             (ended, presenting) = (presenting + ended, [])
         }
         for id in ended {
             if afterPresentation {
-                board.finished.append(HostFinishedMotion(completion: id, outcome: outcome))
+                board.finished.append(HostFinishedMotion(completion: id, result: result))
                 presenting.append(id)
             } else {
-                HostBoundary.complete(id, as: outcome)
+                HostBoundary.complete(id, as: result)
             }
         }
     }
@@ -198,7 +198,7 @@ final class AnimatorSeat {
 @MainActor
 struct AnimatorDeclaration {
     /// The state it animates, as what views declare for it is keyed, and the state itself, known weakly.
-    let key: MotionLaws.Key
+    let key: MotionDeclarations.Key
     weak var owner: (any AnyStateStorage)?
 
     /// Why what it was given takes no animator, said after where it stands; nil where it takes one.
@@ -208,12 +208,12 @@ struct AnimatorDeclaration {
     let run: @MainActor (Int, EngineCycle) -> EngineAnswer
 }
 
-extension State.Storage where Value: Walked {
+extension State.Storage where Value: ChannelValue {
     /// The seat of this state's animator, made as one is first declared.
-    var seat: AnimatorSeat {
+    var seat: AnimatingEngine {
         if let made = animatorSeat { return made }
 
-        let made = AnimatorSeat { [weak self] id in self?.animatorChanged(to: id) }
+        let made = AnimatingEngine { [weak self] id in self?.animatorChanged(to: id) }
         animatorSeat = made
         return made
     }
@@ -224,7 +224,7 @@ extension State.Storage where Value: Walked {
     /// its destination, and the next destination travels under the state's law.
     /// Design: docs/design/core/channels.md#an-engine-that-animates
     func animatorChanged(to id: Int?) {
-        guard imageIsWalked, var lanes = channelLanes else { return }
+        guard imageIsChannel, var lanes = channelLanes else { return }
 
         if id == nil {
             lanes.value = lanes.destination
@@ -234,8 +234,8 @@ extension State.Storage where Value: Walked {
             lanes.value = value
             lanes.velocity = shown.velocity
         }
-        lanes.motion = settled(Array(0..<max(Value.lanes, 1)))
-        lay([.value, .velocity, .motion], of: lanes)
+        lanes.law = settled(Array(0..<max(Value.lanes, 1)))
+        lay([.value, .velocity, .law], of: lanes)
         askForRender()
     }
 
@@ -245,7 +245,7 @@ extension State.Storage where Value: Walked {
     func animate(
         _ cycle: EngineCycle, as id: Int, _ run: @MainActor (EngineCycle, EngineMotion<Value>) -> EngineAnswer
     ) -> EngineAnswer {
-        guard imageIsWalked, seat.engine == id, seat.putAt != stamp else { return .wait }
+        guard imageIsChannel, seat.engine == id, seat.putAt != stamp else { return .wait }
 
         let motion = EngineMotion(storage: self, token: seat.open())
         defer { seat.close() }
@@ -263,7 +263,7 @@ extension State.Storage where Value: Walked {
         guard let image, case .lanes(let numbers) = lanes.carried(in: .current) else { return }
 
         let width = Value.lanes
-        let sample = HostSample(
+        let sample = ChannelSample(
             value: Array(numbers[0..<width]), destination: Array(numbers[width..<(width * 2)]),
             velocity: Array(numbers[(width * 2)..<(width * 3)]))
         Renderer.shared.board.offer { [weak image] in image?.took(sample) }
@@ -315,7 +315,7 @@ extension State.Storage where Value: Walked {
     }
 }
 
-extension Binding where Value: Walked {
+extension Binding where Value: ChannelValue {
     /// This binding's state declared animated by an engine running `run`. An engine animates a whole state of its
     /// own destinations: a part of one, or a conversion's result, is refused where the engine is armed.
     func animator(
@@ -323,9 +323,9 @@ extension Binding where Value: Walked {
     ) -> AnimatorDeclaration {
         let (lender, lent) = lends
         var declared = AnimatorDeclaration(
-            key: MotionLaws.Key(state: ObjectIdentifier(lender), part: nil), owner: lender as? any AnyStateStorage,
+            key: MotionDeclarations.Key(state: ObjectIdentifier(lender), part: nil), owner: lender as? any AnyStateStorage,
             run: { _, _ in .wait })
-        let name = "`\((lender as? any AnyStateStorage)?.origin ?? "a state")`"
+        let name = "`\((lender as? any AnyStateStorage)?.authorName ?? "a state")`"
 
         if lent != nil {
             declared.refused = "animates a whole state, and was given one part of \(name): it stands idle."
@@ -380,7 +380,7 @@ extension ModifiableElement {
     ///   - state: the state it animates, `$x` - a whole state.
     ///   - priority: where it comes among the animators, ascending. 0 unless said.
     ///   - run: one frame, handed the instant and the movement.
-    public func engine<Value: Walked>(
+    public func engine<Value: ChannelValue>(
         animating state: Binding<Value>,
         priority: Double = 0,
         _ run: @escaping @MainActor (EngineCycle, EngineMotion<Value>) -> EngineAnswer
@@ -393,7 +393,7 @@ extension ModifiableElement {
         }
 
         let storage = state.storage
-        let consumer = ChannelConsumer(of: state)
+        let consumer = ConsumedChannel(of: state)
         return modified {
             $0.engines.append(EngineDeclaration(
                 follows: [storage], consumes: [consumer], animates: animator, priority: priority, run: { _ in .wait }))

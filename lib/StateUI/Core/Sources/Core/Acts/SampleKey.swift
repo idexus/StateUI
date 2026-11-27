@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// One property of a view as it is read while the host shows it, with the
-/// type of its value: what a key of `PresentationKeys` answers, and what
+/// type of its value: what a key of `SampleKeys` answers, and what
 /// `samples(_:)` takes.
 ///
 ///     SampleKey(RatingBarContract.rating)

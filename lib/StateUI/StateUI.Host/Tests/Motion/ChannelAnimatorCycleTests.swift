@@ -44,15 +44,15 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         let stamp = model.$drift.storage.stamp
 
         let run = try channel.move(to: 0.8)
-        XCTAssertNil(run.outcome, "the host has it")
+        XCTAssertNil(run.resultSoFar, "the host has it")
         XCTAssertEqual(model.drift, 0.8)
         XCTAssertEqual(model.$drift.storage.stamp, stamp + 1, "written once")
         runtime.pump.turn()
         for _ in 0..<40 {
-            guard run.outcome == nil else { break }
+            guard run.resultSoFar == nil else { break }
             frame(runtime)
         }
-        XCTAssertEqual(run.outcome, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached(.animated))
         XCTAssertEqual(thumb.number(.value), 0.8)
     }
 
@@ -64,7 +64,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         let stamp = model.$drift.storage.stamp
 
         let curved = try channel.move(to: 0.8, .eased(.milliseconds(200)))
-        XCTAssertEqual(curved.outcome, .notStarted(.incompatibleAnimator))
+        XCTAssertEqual(curved.resultSoFar, .notStarted(.incompatibleAnimator))
         XCTAssertEqual(model.$drift.storage.stamp, stamp, "something was written")
 
         model.asked = 0
@@ -73,14 +73,14 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         XCTAssertEqual(model.$drift.storage.stamp, stamp + 1, "written once")
         runtime.pump.turn()
         frame(runtime)
-        XCTAssertEqual(put.outcome, .reached(.immediate(.motionDisabled)))
+        XCTAssertEqual(put.resultSoFar, .reached(.immediate(.motionDisabled)))
         XCTAssertEqual(thumb.number(.value), 0.8)
         XCTAssertEqual(model.asked, 0, "the animator was asked for a state put there at once")
 
         let handed = try channel.move(to: 0.4)
         runtime.pump.turn()
         for _ in 0..<4 { frame(runtime) }
-        XCTAssertEqual(handed.outcome, .reached(.animated), "the animator finished it")
+        XCTAssertEqual(handed.resultSoFar, .reached(.animated), "the animator finished it")
         XCTAssertEqual(thumb.number(.value), 0.4)
         XCTAssertTrue(model.asked > 0, "a command naming no motion is the animator's")
     }
@@ -93,13 +93,13 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         let run = try XCTUnwrap(model.$drift.motionChannel).move(to: 0.8)
         runtime.pump.turn()
         for _ in 0..<3 { frame(runtime) }
-        XCTAssertNil(run.outcome, "the engine walks on")
+        XCTAssertNil(run.resultSoFar, "the engine walks on")
         XCTAssertLessThan(thumb.number(.value) ?? 0.8, 0.8, "and the thumb shows its frames")
 
         model.animated = false
         runtime.pump.turn()
         frame(runtime)
-        XCTAssertEqual(run.outcome, .detached)
+        XCTAssertEqual(run.resultSoFar, .detached)
         XCTAssertEqual(model.drift, 0.8)
         XCTAssertEqual(thumb.number(.value), 0.8, "the thumb stands at the destination")
 
@@ -126,7 +126,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         model.animated = true
         runtime.pump.turn()
         frame(runtime)
-        XCTAssertEqual(run.outcome, .superseded, "the engine took the state over")
+        XCTAssertEqual(run.resultSoFar, .superseded, "the engine took the state over")
         let first = try XCTUnwrap(thumb.number(.value))
         XCTAssertEqual(first, stood + 0.01, accuracy: 0.02, "the engine went on from where the thumb stood")
         for _ in 0..<5 { frame(runtime) }
@@ -146,7 +146,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         model.animated = true
         runtime.pump.turn()
         frame(runtime)
-        XCTAssertEqual(run.outcome, .superseded, "the engine took the state over")
+        XCTAssertEqual(run.resultSoFar, .superseded, "the engine took the state over")
         for _ in 0..<10 { frame(runtime) }
         XCTAssertEqual(try XCTUnwrap(thumb.number(.value)), stood, accuracy: 0.02, "the host walks no more of it")
         let standing = try XCTUnwrap(thumb.number(.value))

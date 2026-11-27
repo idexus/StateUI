@@ -21,7 +21,7 @@ final class StandingImageTests: XCTestCase {
     /// What the value's own image of `state` holds, as the host is next handed it.
     private func standing(_ state: Binding<Double>) throws -> Double {
         let image = try XCTUnwrap(state.storage.standingImage, "no image stands beside the walked one")
-        guard case .lanes(let lanes) = Renderer.shared.board.read(image, lanes: StateValueLanes.own) else {
+        guard case .lanes(let lanes) = Renderer.shared.board.read(image, lanes: LaneCount.own) else {
             XCTFail("the value's image holds no lanes")
             return .nan
         }
@@ -47,14 +47,14 @@ final class StandingImageTests: XCTestCase {
         let plain = try XCTUnwrap(first.projectedValue.image)
         _ = first.number
 
-        let image = try XCTUnwrap(first.projectedValue.storage.carryWalked(), "walked beside the value's image")
+        let image = try XCTUnwrap(first.projectedValue.storage.channelImage(), "walked beside the value's image")
         XCTAssertFalse(plain === image, "one image wore two shapes")
         XCTAssertTrue(first.projectedValue.image === plain, "the value's image is the one that stood")
         XCTAssertEqual(plain.published.count, 8, "the value's image was reshaped")
-        XCTAssertEqual(image.walkedWidth, 1)
+        XCTAssertEqual(image.channelWidth, 1)
 
         let second = State(wrappedValue: 0.2)
-        let walked = try XCTUnwrap(second.projectedValue.storage.carryWalked())
+        let walked = try XCTUnwrap(second.projectedValue.storage.channelImage())
         XCTAssertNil(second.projectedValue.storage.standingImage, "one image until something sets it as it stands")
 
         let beside = try XCTUnwrap(second.projectedValue.image)
@@ -151,7 +151,7 @@ final class StandingImageTests: XCTestCase {
         let storage = model.$dial.level.storage
         let beside = try XCTUnwrap(storage.standingImage)
         let number = try XCTUnwrap(beside.number)
-        let binding = HostStateBinding(state: number, mode: .inOut, kind: .plain, laneKind: .number, lane: nil)
+        let binding = HostStateAttachment(state: number, mode: .inOut, kind: .plain, laneKind: .number, lane: nil)
         let second = Dial()
 
         model.dial = second
@@ -167,11 +167,11 @@ final class StandingImageTests: XCTestCase {
         let fed = State(wrappedValue: Rect.zero)
         _ = Renders().render(VStack { Caliper().measured(into: fed.projectedValue).id("fed") }.node)
 
-        XCTAssertNil(fed.projectedValue.storage.carryWalked(), "a feed was walked")
+        XCTAssertNil(fed.projectedValue.storage.channelImage(), "a feed was walked")
         XCTAssertNil(fed.projectedValue.storage.standingImage)
 
         let walked = State(wrappedValue: Rect.zero)
-        _ = walked.projectedValue.storage.carryWalked()
+        _ = walked.projectedValue.storage.channelImage()
         let patch = Renders().render(VStack { Caliper().measured(into: walked.projectedValue).id("fed") }.node)
 
         XCTAssertNil(find("fed", in: patch)?.driven?.bindings[measured], "a walked state was fed")

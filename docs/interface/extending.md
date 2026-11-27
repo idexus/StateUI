@@ -187,7 +187,7 @@ one only an element wears on the element side, `FocusElement` or
 
 A property that is read as the host shows it - on its way, where its
 description travels or a state walks it - is named by a key of
-`PresentationKeys` for the control's type. That is all `samples` asks for:
+`SampleKeys` for the control's type. That is all `samples` asks for:
 
 ```swift
 enum GaugeContract: ElementContract {
@@ -209,7 +209,7 @@ struct Gauge: ElementView {
     func level(_ state: Binding<Double>) -> Self { setValue(GaugeContract.level, on: state, as: .animated) }
 }
 
-extension PresentationKeys where Target == Gauge {
+extension SampleKeys where Target == Gauge {
     /// How far the needle stands.
     var level: SampleKey<Double> { SampleKey(GaugeContract.level) }
 }
@@ -232,7 +232,7 @@ struct Dashboard: View {
 }
 ```
 
-A view has the keys its type's `PresentationKeys` declare and no others:
+A view has the keys its type's `SampleKeys` declare and no others:
 `Gauge().samples(\.maximum)` does not compile until the catalog names the
 scale's end, and a key answers its value's type, so `into:` takes a state of
 that type alone. Name a key where the property is a request of how the
@@ -381,23 +381,23 @@ act and raises an event.
 
 ## A value of your own
 
-A state the host carries holds a `StateValue`: a value that lies on the
+A state the host carries holds a `CarriedValue`: a value that lies on the
 state's image and back. An application's own value conforms to `LaneValue`,
-which lies as numbers, one lane each; text is `String`'s alone. `Walked` adds
+which lies as numbers, one lane each; text is `String`'s alone. `ChannelValue` adds
 a half way, which a channel needs, so `$temperature.motionChannel` exists, and a
 speed: its `Velocity` is `[Double]`, one signed number a lane, a second,
 unless the type names another with the two ways across, `velocity(lanes:)`
 and `velocityLanes(_:)`:
 
 ```swift
-public struct Temperature: Walked {
+public struct Temperature: ChannelValue {
     public var degrees: Double
 
     public init(degrees: Double) { self.degrees = degrees }
 
-    public var carried: StateCarried { .lanes([degrees]) }
+    public var carried: CarriedForm { .lanes([degrees]) }
 
-    public init?(carried: StateCarried) {
+    public init?(carried: CarriedForm) {
         guard case .lanes(let lanes) = carried, lanes.count == 1 else { return nil }
         degrees = lanes[0]
     }
@@ -406,7 +406,7 @@ public struct Temperature: Walked {
 }
 ```
 
-- **`StateCarried`** is the image: lanes or text.
+- **`CarriedForm`** is the image: lanes or text.
 - **`LaneKind`** is what a host reads the lanes as - numbers unless the type
   says a Boolean, a choice, a color or a material.
 - **`StateChoice`** is an enum whose `Int32` raw value is its one lane, a

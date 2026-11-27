@@ -12,7 +12,7 @@
     func commitUserReports(now: Double)
 
     /// Presents one frame's batch in one walk: bound states' values and moved properties.
-    func present(states: [Int32: HostStateValue], properties: [UInt64: Set<Prop>])
+    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<Prop>])
 
     /// Renders when the core has changed since the last render.
     func renderIfNeeded()
@@ -86,7 +86,7 @@ extension FramePresenter {
 
     /// The output of the drains contributing to one presentation, detached before the tree calls into native layout.
     private struct Presentation {
-        var states: [Int32: HostStateValue] = [:]
+        var states: [Int32: CarriedForm] = [:]
         var properties: [UInt64: Set<Prop>] = [:]
         var stirred: [UInt64] = []
         var finished: [HostFinishedMotion] = []
@@ -154,7 +154,7 @@ extension FramePresenter {
 
     /// Advances the animations and runs the core's cycle. A display frame gathers every drain into one presentation.
     /// `reported` holds the values the user changed for the other controls showing them.
-    public func drain(now: Double, reported: [Int32: HostStateValue] = [:]) {
+    public func drain(now: Double, reported: [Int32: CarriedForm] = [:]) {
         let now = onward(now)
         pending.states.merge(reported) { _, reported in reported }
         guard !isHearing else { return collectStateChannels() }
@@ -381,13 +381,13 @@ extension FramePresenter {
         }
         if phase == .working { phase = .shown }
         tellReadings()
-        for completion in completions { _ = core.complete(completion.id, as: completion.outcome) }
+        for completion in completions { _ = core.complete(completion.id, as: completion.result) }
         if frame.needsLayout {
             for rested in presenter?.takeRestedLayouts() ?? [] {
                 runtime?.dispatch(rested.handler, payload: [.numbers(rested.parameters)])
             }
         }
-        for motion in frame.finished { _ = core.complete(motion.completion, as: motion.outcome) }
+        for motion in frame.finished { _ = core.complete(motion.completion, as: motion.result) }
         for action in frame.actions { action() }
     }
 }

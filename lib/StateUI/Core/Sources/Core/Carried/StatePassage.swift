@@ -22,7 +22,7 @@ public struct StatePassage<Value>: Equatable, Sendable {
     public static var twoWay: Self { Self(way: .twoWay) }
 
     /// Which way the value crosses at the host.
-    var mode: StateMode {
+    var mode: AttachmentDirection {
         switch way {
         case .oneWay: .out
         case .twoWay, .animated: .inOut
@@ -31,11 +31,11 @@ public struct StatePassage<Value>: Equatable, Sendable {
     }
 
     /// Which of the host's doors a value of numbers goes through.
-    var kind: StateKind {
+    var kind: AttachmentDoor {
         switch way {
         case .oneWay, .twoWay: .plain
         case .feed: .feed
-        case .animated: .property
+        case .animated: .animated
         }
     }
 }
@@ -45,8 +45,8 @@ extension StatePassage where Value: LaneValue {
     public static var feed: Self { Self(way: .feed) }
 }
 
-extension StatePassage where Value: Walked {
-    /// Walked by the host on the state's channel, and what the user moves reported back - so
+extension StatePassage where Value: ChannelValue {
+    /// Animated by the host on the state's channel, and what the user moves reported back - so
     /// `$x.motionChannel?.move(to:)` moves the property, and a native control's report lands on the state.
     public static var animated: Self { Self(way: .animated) }
 }

@@ -7,7 +7,7 @@
 
 /// The window of one reading - held by the reading, known weakly by the board while a reading is booked.
 @MainActor
-final class Sampling {
+final class ReadingBooking {
     /// The earliest frame this reading may be taken again, in the display clock's milliseconds.
     private var next: Double?
 
@@ -66,8 +66,8 @@ final class Sampling {
 
 /// One reading, as the value it reads knows it: weakly.
 @MainActor
-final class WeakSampling {
-    weak var sampling: Sampling?
+final class WeakReadingBooking {
+    weak var sampling: ReadingBooking?
 
-    init(_ sampling: Sampling) { self.sampling = sampling }
+    init(_ sampling: ReadingBooking) { self.sampling = sampling }
 }

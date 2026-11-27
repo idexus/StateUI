@@ -46,14 +46,14 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         let slow = try y.move(to: 2, linear(640))
         bench.frames(10)
 
-        XCTAssertEqual(quick.outcome, .reached(.animated), "the quicker one, under its own motion")
-        XCTAssertNil(slow.outcome, "the slower one goes on")
+        XCTAssertEqual(quick.resultSoFar, .reached(.animated), "the quicker one, under its own motion")
+        XCTAssertNil(slow.resultSoFar, "the slower one goes on")
         let lanes = try XCTUnwrap(bench.standing).value
         XCTAssertEqual(lanes[0], 2)
         XCTAssertTrue(lanes[1] > 0.2 && lanes[1] < 1, "a quarter of its 640 milliseconds on: \(lanes[1])")
 
         bench.frames(40)
-        XCTAssertEqual(slow.outcome, .reached(.animated))
+        XCTAssertEqual(slow.resultSoFar, .reached(.animated))
         XCTAssertEqual(try XCTUnwrap(bench.standing).value, [2, 2])
     }
 
@@ -68,7 +68,7 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
             if !writesFirst { table.wrappedValue.y = 2 }
             bench.frames(10)
 
-            XCTAssertEqual(quick.outcome, .reached(.animated), "under its own motion, write first: \(writesFirst)")
+            XCTAssertEqual(quick.resultSoFar, .reached(.animated), "under its own motion, write first: \(writesFirst)")
             let lanes = try XCTUnwrap(bench.standing).value
             XCTAssertEqual(lanes[0], 2, "write first: \(writesFirst)")
             XCTAssertTrue(lanes[1] > 0.5 && lanes[1] < 1.5, "half the state's 320 milliseconds on: \(lanes[1])")
@@ -90,8 +90,8 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         bench.render()
         bench.cycle()
 
-        XCTAssertEqual(first.outcome, .detached, "the earlier movement was left waiting")
-        XCTAssertEqual(second.outcome, .detached)
+        XCTAssertEqual(first.resultSoFar, .detached, "the earlier movement was left waiting")
+        XCTAssertEqual(second.resultSoFar, .detached)
     }
 
     /// A PLAIN WRITE AND THEN A STOP, IN ONE TURN, ARE HEARD IN THEIR ORDER: the write takes the movement under
@@ -105,7 +105,7 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         try x.stop()
         bench.cycle()
 
-        XCTAssertEqual(run.outcome, .superseded, "the write took it before the stop came")
+        XCTAssertEqual(run.resultSoFar, .superseded, "the write took it before the stop came")
         let stood = try XCTUnwrap(bench.standing).value[0]
         XCTAssertEqual(table.wrappedValue.x, stood, "the state stands where it was stopped")
         bench.frames(10)
@@ -125,8 +125,8 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         let again = try x.move(to: stood)
         bench.cycle()
 
-        XCTAssertEqual(run.outcome, .stopped)
-        XCTAssertEqual(again.outcome, .reached(.immediate(.alreadyAtDestination)))
+        XCTAssertEqual(run.resultSoFar, .stopped)
+        XCTAssertEqual(again.resultSoFar, .reached(.immediate(.alreadyAtDestination)))
         XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], stood)
     }
 
@@ -143,23 +143,23 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         let last = try x.move(to: 2, .none)
         bench.cycle()
 
-        XCTAssertEqual(first.outcome, .superseded, "a later command of its number took it")
-        XCTAssertNil(slow.outcome, "waits for the hand")
-        XCTAssertNil(last.outcome, "waits for the hand")
+        XCTAssertEqual(first.resultSoFar, .superseded, "a later command of its number took it")
+        XCTAssertNil(slow.resultSoFar, "waits for the hand")
+        XCTAssertNil(last.resultSoFar, "waits for the hand")
         XCTAssertEqual([table.wrappedValue.x, table.wrappedValue.y], [2, 3], "the state is going where it was sent")
         XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 0.3, accuracy: 0.000_1, "under the hand still")
 
         bench.hand(.ended)
-        XCTAssertEqual(last.outcome, .reached(.immediate(.motionDisabled)), "put there as the hand let go")
+        XCTAssertEqual(last.resultSoFar, .reached(.immediate(.motionDisabled)), "put there as the hand let go")
         XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 2)
 
         bench.frames(19)
         let half = try XCTUnwrap(bench.standing).value[1]
         XCTAssertTrue(half > 0.6 && half < 2.7, "half its 640 milliseconds on, between where it was held and 3: \(half)")
-        XCTAssertNil(slow.outcome, "on its way")
+        XCTAssertNil(slow.resultSoFar, "on its way")
 
         bench.frames(30)
-        XCTAssertEqual(slow.outcome, .reached(.animated))
+        XCTAssertEqual(slow.resultSoFar, .reached(.animated))
         XCTAssertEqual(try XCTUnwrap(bench.standing).value, [2, 3])
     }
 }
@@ -179,15 +179,15 @@ extension CommandsInOneTurnCycleTests {
 
             let both = try whole.move(to: Table(x: 3, y: 3), linear(320))
             bench.cycle()
-            XCTAssertNil(both.outcome, "waits for the hand, stops: \(stops)")
+            XCTAssertNil(both.resultSoFar, "waits for the hand, stops: \(stops)")
 
             if stops { try x.stop() } else { try x.move(to: 1, linear(320)) }
             bench.cycle()
-            XCTAssertEqual(both.outcome, stops ? .stopped : .superseded, "answered as one of its numbers was taken")
+            XCTAssertEqual(both.resultSoFar, stops ? .stopped : .superseded, "answered as one of its numbers was taken")
 
             bench.hand(.ended)
             bench.frames(40)
-            XCTAssertEqual(both.outcome, stops ? .stopped : .superseded, "answered once, stops: \(stops)")
+            XCTAssertEqual(both.resultSoFar, stops ? .stopped : .superseded, "answered once, stops: \(stops)")
             XCTAssertEqual(try XCTUnwrap(bench.standing).value[1], 3, "the number it kept went where it was sent")
         }
     }

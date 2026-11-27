@@ -68,7 +68,7 @@ struct DerivationKey: Hashable {
 
 /// A derived state as its source knows it: weakly where an element holds it, held here where it was made with no
 /// element being built.
-struct Derivation {
+struct DerivedStateRef {
     private var held: AnyObject?
     private weak var known: AnyObject?
 

@@ -12,9 +12,9 @@ final class SampleKeyCatalogTests: XCTestCase {
             contentsOf: SourceTree.repository.appendingPathComponent("lib/StateUI/exports/api/StateUI.txt"),
             encoding: .utf8)
         let recorded = Set(record.split(separator: "\n").compactMap { line -> String? in
-            guard line.hasPrefix("swift.property PresentationKeys."), line.contains("SampleKey<") else { return nil }
+            guard line.hasPrefix("swift.property SampleKeys."), line.contains("SampleKey<") else { return nil }
 
-            return String(line.dropFirst("swift.property PresentationKeys.".count).prefix { $0 != ":" })
+            return String(line.dropFirst("swift.property SampleKeys.".count).prefix { $0 != ":" })
         })
         let page = try String(
             contentsOf: SourceTree.repository.appendingPathComponent("docs/concepts/state-and-reactivity.md"),

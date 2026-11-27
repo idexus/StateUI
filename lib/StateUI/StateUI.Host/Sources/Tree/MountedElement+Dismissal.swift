@@ -18,7 +18,7 @@ extension MountedElement {
             (.up, -gone.y, -speed.y), (.down, gone.y, speed.y), (.left, -gone.x, -speed.x), (.right, gone.x, speed.x),
         ]
         let reached = ways.filter { rule.directions.contains(SwipeDirections(rawValue: $0.0.rawValue)) }
-            .map { ($0.0, $0.1 + max(HostMotionLaw.carried($0.2, under: rule.motion), 0)) }
+            .map { ($0.0, $0.1 + max(MotionLawArithmetic.carried($0.2, under: rule.law), 0)) }
         return reached.filter { $0.1 > rule.threshold }.max { $0.1 < $1.1 }?.0
     }
 
@@ -35,7 +35,7 @@ extension MountedElement {
             Rect(x: $0.x - offset.x, y: $0.y - offset.y, width: $0.width, height: $0.height)
         } ?? laidOutFrame
         flight = PresentationOperation(
-            .outside(flown), from: offset, speed: speed, pace: Double(rule.motion.milliseconds),
+            .outside(flown), from: offset, speed: speed, pace: Double(rule.law.milliseconds),
             room: dismissalSight?.room ?? LayoutSize(width: 0, height: 0), at: runtime.clock.now())
         dismissing = (way, told)
         runtime.handPace.opened(self)

@@ -51,13 +51,13 @@ final class MotionChannelCycleTests: XCTestCase {
         }
         let half = try XCTUnwrap(slider.number(.value))
         XCTAssertEqual(half, 140 + 120 * 0.5, accuracy: 8, "half the law's 320 milliseconds on: \(half)")
-        XCTAssertNil(run.outcome, "under way")
+        XCTAssertNil(run.resultSoFar, "under way")
         XCTAssertEqual(runtime.stateChannels.count, 2, "the width's channel and the caption's, no second for the bar")
 
         for _ in 0..<20 { frame(runtime) }
         XCTAssertEqual(bar.number(width), 260)
         XCTAssertEqual(slider.number(.value), 260)
-        XCTAssertEqual(run.outcome, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached(.animated))
     }
 
     /// A STOP THROUGH THE CHANNEL STOPS EVERY VIEW OF THE STATE WHERE IT STANDS: the movement ends `.stopped`, and
@@ -76,7 +76,7 @@ final class MotionChannelCycleTests: XCTestCase {
         frame(runtime)
         let stood = try XCTUnwrap(bar.number(width))
 
-        XCTAssertEqual(run.outcome, .stopped)
+        XCTAssertEqual(run.resultSoFar, .stopped)
         XCTAssertTrue(stood > 140 && stood < 260, "stopped on the way: \(stood)")
         XCTAssertEqual(slider.number(.value), stood, "the thumb stands with the bar")
         XCTAssertEqual(model.width, stood, "the state took where they stood")
@@ -97,13 +97,13 @@ final class MotionChannelCycleTests: XCTestCase {
         let rising = try XCTUnwrap(caption.number(scale))
         XCTAssertTrue(rising > 1 && rising < 1.08, "on its way up: \(rising)")
         for _ in 0..<6 { frame(runtime) }
-        XCTAssertEqual(up.outcome, .reached(.animated))
+        XCTAssertEqual(up.resultSoFar, .reached(.animated))
         XCTAssertEqual(caption.number(scale), 1.08)
 
         let down = try channel.move(to: 1, .eased(.milliseconds(96), curve: .linear))
         runtime.pump.turn()
         for _ in 0..<10 { frame(runtime) }
-        XCTAssertEqual(down.outcome, .reached(.animated))
+        XCTAssertEqual(down.resultSoFar, .reached(.animated))
         XCTAssertEqual(caption.number(scale), 1)
         XCTAssertEqual(model.hint, 1)
     }
@@ -116,13 +116,13 @@ final class MotionChannelCycleTests: XCTestCase {
         let run = try channel.move(to: 1.08, .eased(.milliseconds(400), curve: .linear))
         runtime.pump.turn()
         for _ in 0..<4 { frame(runtime) }
-        XCTAssertNil(run.outcome, "under way")
+        XCTAssertNil(run.resultSoFar, "under way")
 
         model.captioned = false
         runtime.pump.turn()
         frame(runtime)
 
-        XCTAssertEqual(run.outcome, .detached)
+        XCTAssertEqual(run.resultSoFar, .detached)
         XCTAssertNil(model.$hint.motionChannel, "nothing shows the scale any more")
         XCTAssertEqual(runtime.stateChannels.count, 1, "the width's channel alone")
         XCTAssertEqual(model.hint, 1.08, "the destination the state was sent to stands")
@@ -147,8 +147,8 @@ extension MotionChannelCycleTests {
         runtime.pump.turn()
         frame(runtime)
 
-        XCTAssertEqual(run.outcome, .stopped)
-        XCTAssertEqual(again.outcome, .reached(.immediate(.alreadyAtDestination)))
+        XCTAssertEqual(run.resultSoFar, .stopped)
+        XCTAssertEqual(again.resultSoFar, .reached(.immediate(.alreadyAtDestination)))
         XCTAssertEqual(bar.number(width), stood)
     }
 
@@ -167,11 +167,11 @@ extension MotionChannelCycleTests {
         let second = try channel.move(to: 100)
         runtime.pump.turn()
         frame(runtime)
-        XCTAssertEqual(first.outcome, .stopped)
-        XCTAssertNil(second.outcome, "the movement sent after the stop is under way")
+        XCTAssertEqual(first.resultSoFar, .stopped)
+        XCTAssertNil(second.resultSoFar, "the movement sent after the stop is under way")
 
         for _ in 0..<30 { frame(runtime) }
-        XCTAssertEqual(second.outcome, .reached(.animated))
+        XCTAssertEqual(second.resultSoFar, .reached(.animated))
         XCTAssertEqual(bar.number(width), 100)
         XCTAssertEqual(slider.number(.value), 100)
     }
@@ -192,8 +192,8 @@ extension MotionChannelCycleTests {
         runtime.pump.turn()
         for _ in 0..<12 { frame(runtime) }
 
-        XCTAssertEqual(first.outcome, .superseded, "the movement the views showed was taken by the one sent")
-        XCTAssertEqual(second.outcome, .stopped)
+        XCTAssertEqual(first.resultSoFar, .superseded, "the movement the views showed was taken by the one sent")
+        XCTAssertEqual(second.resultSoFar, .stopped)
         XCTAssertEqual(bar.number(width), stood, "nothing traveled toward 100")
     }
 
@@ -218,7 +218,7 @@ extension MotionChannelCycleTests {
 
         runtime.pump.turn()
         frame(runtime)
-        XCTAssertEqual(run.outcome, .stopped)
+        XCTAssertEqual(run.resultSoFar, .stopped)
         XCTAssertEqual(thumb.number(.value), took, "the thumb stands at what the model took")
         for _ in 0..<10 { frame(runtime) }
         XCTAssertEqual(thumb.number(.value), took, "and nothing travels on")
@@ -238,12 +238,12 @@ extension MotionChannelCycleTests {
         model.barred = false
         runtime.pump.turn()
         frame(runtime)
-        XCTAssertNil(wide.outcome, "the slider still shows the width")
-        XCTAssertNil(far.outcome, "the slider still shows the field")
+        XCTAssertNil(wide.resultSoFar, "the slider still shows the width")
+        XCTAssertNil(far.resultSoFar, "the slider still shows the field")
 
         for _ in 0..<20 { frame(runtime) }
-        XCTAssertEqual(wide.outcome, .reached(.animated))
-        XCTAssertEqual(far.outcome, .reached(.animated))
+        XCTAssertEqual(wide.resultSoFar, .reached(.animated))
+        XCTAssertEqual(far.resultSoFar, .reached(.animated))
 
         try whole.move(to: 200)
         try field.move(to: 0.5)
@@ -261,7 +261,7 @@ extension MotionChannelCycleTests {
         let kept = try XCTUnwrap(model.$dial.level.motionChannel, "a slider shows the level")
 
         func refused(_ when: String) throws {
-            XCTAssertEqual(try kept.move(to: 0.9).outcome, .notStarted(.noReceiver), when)
+            XCTAssertEqual(try kept.move(to: 0.9).resultSoFar, .notStarted(.noConsumer), when)
             XCTAssertThrowsError(try kept.stop(), when) { error in
                 guard case StateUIError.notPerformed = error else { return XCTFail("\(error) \(when)") }
             }
@@ -284,7 +284,7 @@ extension MotionChannelCycleTests {
         XCTAssertEqual([first.sets, second.sets], [1, 0], "the model that stands, once")
         runtime.pump.turn()
         for _ in 0..<10 { frame(runtime) }
-        XCTAssertEqual(run.outcome, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached(.animated))
         XCTAssertEqual(thumb.number(.value), 0.9)
     }
 }

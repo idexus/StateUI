@@ -1870,7 +1870,7 @@ final class CatalogTests: XCTestCase {
     }
 
     /// The state a patch drives a property with, wherever in the tree it landed.
-    private func driven(_ prop: Prop, in patch: HostPatch) -> HostStateBinding? {
+    private func driven(_ prop: Prop, in patch: HostPatch) -> HostStateAttachment? {
         if case .replace(let map, _)? = patch.driven, let binding = map[prop] { return binding }
 
         for child in patch.children {

@@ -19,16 +19,16 @@ final class MotionLawsTests: XCTestCase {
     }
 
     /// A page showing `fade` on a rectangle, with the views of `laws` beside it, each declaring its motion for it.
-    private func page(_ fade: State<Double>, laws: [(id: String, motion: MotionLaw)]) -> Node {
+    private func page(_ fade: State<Double>, laws: [(id: String, law: MotionLaw)]) -> Node {
         let shown = Rectangle().opacity(fade.projectedValue).node
-        let declaring = laws.map { VStack {}.motionLaw($0.motion, for: fade.projectedValue).id($0.id).node }
+        let declaring = laws.map { VStack {}.motionLaw($0.law, for: fade.projectedValue).id($0.id).node }
         return stack([shown] + declaring, id: "page")
     }
 
     /// The law the state's channel lanes were last laid with, and whether it stands where it is going.
-    private func laid(_ fade: State<Double>) throws -> (motion: MotionLaw, landed: Bool) {
+    private func laid(_ fade: State<Double>) throws -> (law: MotionLaw, landed: Bool) {
         let lanes = try XCTUnwrap(fade.projectedValue.storage.channelLanes)
-        return (lanes.motion, lanes.value == lanes.destination)
+        return (lanes.law, lanes.value == lanes.destination)
     }
 
     // MARK: - The law of a write
@@ -40,13 +40,13 @@ final class MotionLawsTests: XCTestCase {
         renders.render(page(fade, laws: [("law", slow)]))
 
         fade.wrappedValue = 0
-        XCTAssertEqual(try laid(fade).motion, slow)
+        XCTAssertEqual(try laid(fade).law, slow)
         XCTAssertFalse(try laid(fade).landed, "it travels")
 
         try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.5, quick)
-        XCTAssertEqual(try laid(fade).motion, quick, "the call's own")
+        XCTAssertEqual(try laid(fade).law, quick, "the call's own")
         try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.8)
-        XCTAssertEqual(try laid(fade).motion, slow, "the law again")
+        XCTAssertEqual(try laid(fade).law, slow, "the law again")
     }
 
     /// ONE VIEW DECLARING TWO LAWS FOR ONE BINDING DECLARES THE LAST: a modifier written after another takes its
@@ -59,7 +59,7 @@ final class MotionLawsTests: XCTestCase {
         ], id: "page"))
 
         fade.wrappedValue = 0
-        XCTAssertEqual(try laid(fade).motion, quick, "the last law written")
+        XCTAssertEqual(try laid(fade).law, quick, "the last law written")
         XCTAssertFalse(try laid(fade).landed, "it travels: no disagreement")
     }
 
@@ -70,11 +70,11 @@ final class MotionLawsTests: XCTestCase {
         renders.render(page(fade, laws: [("law", slow)]))
 
         fade.wrappedValue = 0
-        XCTAssertEqual(try laid(fade).motion, slow, "the law stands")
+        XCTAssertEqual(try laid(fade).law, slow, "the law stands")
 
         renders.render(page(fade, laws: []))
         fade.wrappedValue = 1
-        XCTAssertEqual(try laid(fade).motion, .inherited, "the law gone, the application's")
+        XCTAssertEqual(try laid(fade).law, .inherited, "the law gone, the application's")
     }
 
     // MARK: - Several places
@@ -87,7 +87,7 @@ final class MotionLawsTests: XCTestCase {
 
         renders.render(page(fade, laws: [("first", slow), ("second", slow)]))
 
-        XCTAssertNil(run.outcome)
+        XCTAssertNil(run.resultSoFar)
         XCTAssertFalse(try laid(fade).landed, "the movement was cut short")
         let key = ObjectIdentifier(fade.projectedValue.storage)
         XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(slow))
@@ -124,12 +124,12 @@ final class MotionLawsTests: XCTestCase {
         fade.wrappedValue = 0.4
         XCTAssertTrue(try laid(fade).landed, "a write lands at once")
 
-        XCTAssertEqual(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9).outcome, .notStarted(.conflictingMotion))
-        XCTAssertEqual(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9, quick).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9).resultSoFar, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9, quick).resultSoFar, .notStarted(.conflictingMotion))
         XCTAssertEqual(fade.wrappedValue, 0.4, "refused before anything is written")
 
         let put = try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9, .none)
-        XCTAssertNil(put.outcome, "the one command that goes through: the host answers it")
+        XCTAssertNil(put.resultSoFar, "the one command that goes through: the host answers it")
         XCTAssertEqual(fade.wrappedValue, 0.9)
     }
 
@@ -143,9 +143,9 @@ final class MotionLawsTests: XCTestCase {
         renders.render(page(fade, laws: [("staying", slow)]))
         fade.wrappedValue = 1
 
-        XCTAssertEqual(try laid(fade).motion, slow)
+        XCTAssertEqual(try laid(fade).law, slow)
         XCTAssertFalse(try laid(fade).landed)
-        XCTAssertNil(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.5).outcome, "and a movement is taken again")
+        XCTAssertNil(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.5).resultSoFar, "and a movement is taken again")
     }
 
     // MARK: - A field beside its whole state
@@ -156,11 +156,11 @@ final class MotionLawsTests: XCTestCase {
         renders.render(table(orbit) { $0.motionLaw(quick, for: orbit.projectedValue.zoom) })
 
         orbit.wrappedValue.zoom = 2
-        XCTAssertEqual(orbit.projectedValue.storage.channelLanes?.motion, quick)
+        XCTAssertEqual(orbit.projectedValue.storage.channelLanes?.law, quick)
 
         _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
         orbit.wrappedValue.turn = 1
-        XCTAssertEqual(orbit.projectedValue.storage.channelLanes?.motion, .inherited, "no law names the turn")
+        XCTAssertEqual(orbit.projectedValue.storage.channelLanes?.law, .inherited, "no law names the turn")
     }
 
     /// A LAW ON THE WHOLE AND ANOTHER ON A FIELD DISAGREE ON THAT FIELD ALONE: the zoom lands at once and its
@@ -178,12 +178,12 @@ final class MotionLawsTests: XCTestCase {
         _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
         orbit.wrappedValue.turn = 1
         lanes = try XCTUnwrap(orbit.projectedValue.storage.channelLanes)
-        XCTAssertEqual(lanes.motion, slow, "the turn under the whole state's law")
+        XCTAssertEqual(lanes.law, slow, "the turn under the whole state's law")
         XCTAssertEqual(lanes.value.turn, 0, "on its way")
 
         var sent = orbit.wrappedValue
         sent.zoom = 3
-        XCTAssertEqual(try XCTUnwrap(orbit.projectedValue.motionChannel).move(to: sent).outcome, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(orbit.projectedValue.motionChannel).move(to: sent).resultSoFar, .notStarted(.conflictingMotion))
     }
 
     /// AN AXIS SENT WHERE IT IS GOING ALREADY IS WEIGHED ALONE: it begins again under its own law, never under the
@@ -195,13 +195,13 @@ final class MotionLawsTests: XCTestCase {
         })
         let zoom = try XCTUnwrap(orbit.projectedValue.zoom.motionChannel)
 
-        XCTAssertNil(try zoom.move(to: 1).outcome)
-        XCTAssertEqual(orbit.projectedValue.storage.channelLanes?.motion, quick, "the zoom's own law")
+        XCTAssertNil(try zoom.move(to: 1).resultSoFar)
+        XCTAssertEqual(orbit.projectedValue.storage.channelLanes?.law, quick, "the zoom's own law")
 
         renders.render(table(orbit) {
             $0.motionLaw(slow, for: orbit.projectedValue).motionLaw(quick, for: orbit.projectedValue.turn)
         })
-        XCTAssertNil(try zoom.move(to: 1).outcome, "the turn's disagreement is the turn's")
+        XCTAssertNil(try zoom.move(to: 1).resultSoFar, "the turn's disagreement is the turn's")
     }
 
     /// A STATE NOTHING DECLARES FOR ANY MORE IS FORGOTTEN: what the laws keep of a state goes with its last law.
@@ -217,12 +217,12 @@ final class MotionLawsTests: XCTestCase {
     /// A DECLARATION WHOSE STATE IS GONE WEIGHS NOTHING: an element no walk let go - a tree set aside - declares
     /// for a state that no longer is, and the identity it was keyed by may come to be another state's.
     func testADeclarationWhoseStateIsGoneWeighsNothing() {
-        let laws = MotionLaws()
+        let laws = MotionDeclarations()
         let standing = State(wrappedValue: 1.0)
         var gone: State<Double>? = State(wrappedValue: 0.0)
-        let reused = MotionLaws.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
+        let reused = MotionDeclarations.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
         var stale = gone!.projectedValue.law(slow)
-        stale = MotionLaws.Declaration(key: reused, mover: stale.mover, owner: stale.owner)
+        stale = MotionDeclarations.Declaration(key: reused, mover: stale.mover, owner: stale.owner)
         laws.declare([stale], by: ObjectIdentifier(Said.shared), at: "a tree set aside")
         gone = nil
 
@@ -268,7 +268,7 @@ final class MotionLawsTests: XCTestCase {
         let image = try XCTUnwrap(fade.projectedValue.storage.image)
         let (_, handed) = try XCTUnwrap(HostAnimatorReport.standing(Renderer.shared.number(for: image)))
         XCTAssertEqual(handed.destination, [0])
-        XCTAssertEqual(handed.motion, MotionLaw.none, "it crossed under the law settled as it crossed")
+        XCTAssertEqual(handed.law, MotionLaw.none, "it crossed under the law settled as it crossed")
     }
 
     /// A STATE FIRST SHOWN UNDER DIFFERENT LAWS FOR ITS AXES IS WRITTEN BY NOBODY: its first image says nothing of
@@ -291,13 +291,13 @@ final class MotionLawsTests: XCTestCase {
     /// A LAW DECLARED AGAIN BY THE SAME PLACE FOR A NEW STATE AT A GONE ONE'S IDENTITY IS THE NEW STATE'S: the same
     /// key and law, another owner, declare it anew - else the gone owner's is forgotten with it.
     func testALawDeclaredAgainForANewStateAtAGoneOnesIdentityStands() {
-        let laws = MotionLaws()
+        let laws = MotionDeclarations()
         let standing = State(wrappedValue: 1.0), elsewhere = State(wrappedValue: 2.0)
         var gone: State<Double>? = State(wrappedValue: 0.0)
-        let reused = MotionLaws.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
+        let reused = MotionDeclarations.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
         let place = ObjectIdentifier(Said.shared)
         let old = gone!.projectedValue.law(slow)
-        laws.declare([MotionLaws.Declaration(key: reused, mover: old.mover, owner: old.owner)], by: place, at: "a place")
+        laws.declare([MotionDeclarations.Declaration(key: reused, mover: old.mover, owner: old.owner)], by: place, at: "a place")
         laws.settle()
         gone = nil
 
@@ -327,7 +327,7 @@ final class MotionLawsTests: XCTestCase {
 
         let image = try XCTUnwrap(pair.projectedValue.storage.image)
         let (_, handed) = try XCTUnwrap(HostAnimatorReport.standing(Renderer.shared.number(for: image)))
-        XCTAssertEqual(handed.motion, slow, "the last write's law")
+        XCTAssertEqual(handed.law, slow, "the last write's law")
     }
 
     /// A layout on `orbit`, which carries it, dressed by `declaring`.
@@ -354,7 +354,7 @@ final class MotionLawsTests: XCTestCase {
 
         let lanes = try XCTUnwrap(width.storage.channelLanes)
         XCTAssertEqual(lanes.destination, 180)
-        XCTAssertEqual(lanes.motion, quick)
+        XCTAssertEqual(lanes.law, quick)
     }
 
     /// A LAW WRITTEN ON A COMPOSED VIEW IS DECLARED: a motion layout folds what is written on it onto the view its
@@ -370,7 +370,7 @@ final class MotionLawsTests: XCTestCase {
         ], id: "page"))
 
         phase.wrappedValue = 1
-        XCTAssertEqual(try laid(phase).motion, slow, "the law written on the layout")
+        XCTAssertEqual(try laid(phase).law, slow, "the law written on the layout")
     }
 
     /// A NUMBER RESTS UNDER THE LAW DECLARED FOR IT FROM THE RENDER THAT DECLARES IT, before any write - what a hand

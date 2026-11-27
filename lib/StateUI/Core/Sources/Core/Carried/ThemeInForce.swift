@@ -22,12 +22,12 @@ protocol ThemeWearing {
     var wearsTheTheme: Bool { get }
 
     /// The value's lanes in `theme`.
-    func carried(wearing theme: ThemeInForce) -> StateCarried
+    func carried(wearing theme: ThemeInForce) -> CarriedForm
 }
 
-extension StateValue {
+extension CarriedValue {
     /// The value's lanes in `theme`: its own, unless it turns with the theme.
-    func carried(in theme: ThemeInForce) -> StateCarried {
+    func carried(in theme: ThemeInForce) -> CarriedForm {
         (self as? any ThemeWearing)?.carried(wearing: theme) ?? carried
     }
 }

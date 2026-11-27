@@ -7,6 +7,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A value's protocols say what carries it.** `Walked` is `ChannelValue`, a value a channel can carry;
+  `StateValue` is `CarriedValue` and `StateCarried` is `CarriedForm`, so a type of the application's own declares
+  `extension Temperature: ChannelValue {}`. `Binding.multi` answers `ConversionSources`, where it answered a
+  `MultiBinding`. Rename the conformances; nothing else changes.
 - **A control's states are `ControlState`.** `VisualState<Target>` is `ControlState<Target>`, `.visualState(_:)` and
   `.visualState(_:_:)` are `.controlState(_:)` and `.controlState(_:_:)`, `.onVisualStateChanged` is
   `.onControlStateChanged` with the same filter, `policy:` and `gate:`, and a style's scope `StyleScope.VisualState`
@@ -40,9 +44,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `move(to:)` answers a `MotionRun`, and `try await run.result()` a `MotionResult`: `.reached(.animated)`,
   `.reached(.immediate(reason))` - already there, motion off, the user asking for less motion - `.superseded` by a
   newer destination or the user's hand, `.stopped`, `.detached` as the last control showing the state went, or
-  `.notStarted(reason)` where no movement was made: a channel kept past its last view (`.noReceiver` - nothing is
+  `.notStarted(reason)` where no movement was made: a channel kept past its last view (`.noConsumer` - nothing is
   written), a destination its validator refused, a conversion with no way back, an engine's state given a motion,
-  laws that disagree. `run.outcome` reads the same without waiting. `try await $x.journey.move(to: 1).arrived()`
+  laws that disagree. `run.resultSoFar` reads the same without waiting. `try await $x.journey.move(to: 1).arrived()`
   becomes `try await $x.motionChannel?.move(to: 1).result()`; code that tested the `Bool` compares with
   `.reached(.animated)` or switches over the result.
 - **A state travels under the law declared for its binding, whichever control shows it.** A write that names no
@@ -107,10 +111,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.superseded`.
   `.engine(following:)` and `.engine(tracking:)` wake an engine as a state they name is written;
   `.engine(sampling: $x, $y)` on every frame a sample of a state it names changes, handed the samples of that frame.
-  The speed an engine reads and gives is its value's `Velocity`, a type `Walked` names: signed amounts a second,
+  The speed an engine reads and gives is its value's `Velocity`, a type `ChannelValue` names: signed amounts a second,
   one for each lane. A number's is a `Double`, a point's a `Point`, a rectangle's a `Rect` and insets' are `Insets`;
   a color's is `[Double]` - red, green, blue, alpha, so `[2, -2, 0, 0]` - where `journey.velocity` was a `Color`,
-  which holds no channel below nought and read a falling one back standing still. An application's own `Walked`
+  which holds no channel below nought and read a falling one back standing still. An application's own `ChannelValue`
   type has `[Double]` too unless it names another with `velocity(lanes:)` and `velocityLanes(_:)`. A speed of
   another count than the value's lanes, or of a number that is none, is refused and said.
 - **A spring's numbers are held alike wherever one runs.** A motion's and a layout body's spring take the same
@@ -204,13 +208,19 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and
-  the frame's time; `complete(_:as:)` takes a `HostMotionOutcome` in place of a `Bool`, and the movements an engine
+  the frame's time; `complete(_:as:)` takes a `HostMotionResult` in place of a `Bool`, and the movements an engine
   ended come in `HostCycle.finished`. A state an engine samples or animates, or a reading reads, with no property
-  showing it, reaches the host in `HostPatch.followed`. The host layer does all of it; a host built on `StateUIHost` changes nothing.
+  showing it, reaches the host in `HostPatch.consumed`. The host layer does all of it; a host built on `StateUIHost` changes nothing.
 - **For a host: a channel's types say channel.** `HostJourney` is `HostChannelLanes`, `HostJourneyUpdate` is
   `HostChannelLaneGroups` and `HostBoundary.journey(from:)` is `channelLanes(from:)`; in the host layer
   `JourneyCompletion` is `StateChannelCompletion`, and what `StateChannelOutput` called `journey` and `report` are
   `standing` and `reported`. The names alone change.
+- **For a host: what an attachment and a law are called.** `HostStateBinding` is `HostStateAttachment`, its
+  `StateKind` is `AttachmentDoor`, whose `.property` is `.animated`, and its `StateMode` is `AttachmentDirection`; the
+  aliases `HostStateMode`, `HostStateKind`, `HostLaneKind` and `HostStateValue` are gone - write `LaneKind` and
+  `CarriedForm`. `HostMotionLaw` is `MotionLawArithmetic` and `HostMotionSample` `MotionLawInstant`. A `MotionLaw`
+  is called a law wherever it is held or handed: `HostChannelLanes.law`, `HostTransition(law:)`,
+  `HostLayoutMotion(law:)`. The host layer does all of it.
 - **For a host: a layout says its room.** `TravelingPlaces.begin(width:)` is `begin(width:height:)`: a view
   entering or leaving wholly out of its room is moved out of sight: past its layout's room where that clips its
   content, else past the nearest scroller or page above, read off the frames the host reports.
@@ -373,7 +383,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.notStarted(.conflictingMotion)`, `.none` alone going through.
 - **A view's property is read by its key: `samples(_:_:_:)` and `samples(_:into:_:)`.** `Slider($level).samples(\.value)
   { shown in … }` hands the closure what the thumb shows, on its way too, and `.samples(\.width, into: $shown,
-  .every(.milliseconds(100)))` reads it into a state at a cadence. The key is a key of `PresentationKeys`, so a
+  .every(.milliseconds(100)))` reads it into a state at a cadence. The key is a key of `SampleKeys`, so a
   key of another kind of view or a value of another type does not compile. A reading begins with what the view
   shows at rest, delivers only a value that changed, and reads what the control shows - a scroller sent past its
   end reads its end. A state read into lands at the value read; naming another state begins the reading again,

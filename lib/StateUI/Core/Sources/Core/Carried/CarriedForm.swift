@@ -3,7 +3,7 @@
 
 /// What one state holds on the image: numbers, one lane each, or text. This
 /// library's own.
-public enum StateCarried: Equatable, Sendable {
+public enum CarriedForm: Equatable, Sendable {
     /// Plain numbers, in a stated order - what almost everything is.
     case lanes([Double])
 

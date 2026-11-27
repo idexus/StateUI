@@ -21,10 +21,10 @@ extension VisualElement {
     ///
     /// - Parameter motion: how its values animate.
     /// - Returns: the view, with the law on it.
-    public func motionLaw(_ motion: MotionLaw) -> Modified {
+    public func motionLaw(_ law: MotionLaw) -> Modified {
         modified { node in
             var plan = node.motion ?? MotionPlan(base: nil)
-            plan.base = motion
+            plan.base = law
             node.motion = plan
         }
     }
@@ -43,10 +43,10 @@ extension VisualElement {
     ///   - motion: how those values animate.
     ///   - values: which of them. See `MotionValues` for what each name covers.
     /// - Returns: the view, with the law on it.
-    public func motionLaw(_ motion: MotionLaw, _ values: MotionValues) -> Modified {
+    public func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Modified {
         modified { node in
             var plan = node.motion ?? MotionPlan(base: nil)
-            plan.laws.append((values: values, motion: motion))
+            plan.laws.append((values: values, law: law))
             node.motion = plan
         }
     }
@@ -69,8 +69,8 @@ extension VisualElement {
     ///   - motion: how its destinations travel.
     ///   - binding: the state, or the part of one, the law is for.
     /// - Returns: the view, with the law declared on it.
-    public func motionLaw<Value: Walked>(_ motion: MotionLaw, for binding: Binding<Value>) -> Modified {
-        modified { node in node.laws.append(binding.law(motion)) }
+    public func motionLaw<Value: ChannelValue>(_ law: MotionLaw, for binding: Binding<Value>) -> Modified {
+        modified { node in node.laws.append(binding.law(law)) }
     }
 
     /// Who this view is among its siblings: its key across renders.

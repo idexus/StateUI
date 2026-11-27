@@ -176,7 +176,7 @@
     /// `member` of a page pushed over the root holds the state its view says it from, and follows the state as it
     /// is written, no view built again.
     @MainActor
-    static func pushedFollows<Value: HostRepresentable & StateValue & Sendable & Equatable>(
+    static func pushedFollows<Value: HostRepresentable & CarriedValue & Sendable & Equatable>(
         _ member: ElementProperty<PageContract, Value>, _ first: Value, then second: Value,
         _ say: @escaping @MainActor (VStack, Binding<Value>) -> VStack
     ) -> ConformanceCase {

@@ -40,19 +40,19 @@ final class MotionRunTests: XCTestCase {
         run.end(.reached(.animated))
         run.land(.finished([.number(MotionRun.code(of: .stopped))]))
 
-        XCTAssertEqual(run.outcome, .superseded)
+        XCTAssertEqual(run.resultSoFar, .superseded)
     }
 
     /// EVERY WORD OF A HOST'S IS ONE RESULT, both ways: each outcome a host can say crosses as its own result.
     func testEveryOutcomeOfAHostsCrossesAsItsOwnResult() {
-        for outcome in HostMotionOutcome.every {
+        for outcome in HostMotionResult.every {
             let run = MotionRun()
             XCTAssertTrue(HostBoundary.complete(Renderer.shared.book { run.land($0) }, as: outcome))
-            XCTAssertEqual(run.outcome, outcome.result, "\(outcome)")
+            XCTAssertEqual(run.resultSoFar, outcome.result, "\(outcome)")
         }
 
         XCTAssertEqual(
-            HostMotionOutcome.every.map(MotionRun.code(of:)), HostMotionOutcome.every.indices.map(Double.init),
+            HostMotionResult.every.map(MotionRun.code(of:)), HostMotionResult.every.indices.map(Double.init),
             "an outcome crosses as its place among them all")
     }
 
@@ -62,7 +62,7 @@ final class MotionRunTests: XCTestCase {
         for answer in [[PropValue.number(99)], [.number(-1)], [.string("done")], []] {
             let run = MotionRun()
             run.land(.finished(answer))
-            XCTAssertEqual(run.outcome, .detached, "\(answer)")
+            XCTAssertEqual(run.resultSoFar, .detached, "\(answer)")
         }
         XCTAssertTrue(hasComplained("A movement was answered by a word no result answers to"))
     }
@@ -89,7 +89,7 @@ final class MotionRunTests: XCTestCase {
         XCTAssertTrue((cancelledEnded.map { if case .failure(let e) = $0 { e is CancellationError } else { false } }) ?? false,
                       "the cancelled waiter stopped with its cancellation: \(String(describing: cancelledEnded))")
         XCTAssertNil(otherEnded, "the other waits on")
-        XCTAssertNil(run.outcome, "the movement goes on")
+        XCTAssertNil(run.resultSoFar, "the movement goes on")
 
         run.end(.reached(.animated))
         await settle { otherEnded != nil }
@@ -135,7 +135,7 @@ final class MotionRunTests: XCTestCase {
     /// NO MOVEMENT IS LEFT OPEN: a run that ended is counted out, whoever ended it.
     func testAnEndedMovementIsCountedOut() {
         let open = MotionRun.open
-        let runs = [MotionRun(), MotionRun(), MotionRun(ended: .notStarted(.noReceiver))]
+        let runs = [MotionRun(), MotionRun(), MotionRun(ended: .notStarted(.noConsumer))]
         XCTAssertEqual(MotionRun.open, open + 2, "a movement refused was never under way")
 
         runs[0].end(.stopped)
@@ -152,7 +152,7 @@ final class MotionRunTests: XCTestCase {
         // The waiter this move books, told from whatever earlier movements left waiting.
         let waitingBefore = Set(Renderer.shared.waiting)
         let run = try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0, .eased(.milliseconds(300)))
-        XCTAssertNil(run.outcome)
+        XCTAssertNil(run.resultSoFar)
         let waiter = Task { @MainActor in try await run.result() }
         await settle { false }
 

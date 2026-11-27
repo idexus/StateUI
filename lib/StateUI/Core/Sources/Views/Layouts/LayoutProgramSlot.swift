@@ -5,7 +5,7 @@
 /// room or a measure said again moves.
 /// Design: docs/design/core/layout-program.md#the-program
 @MainActor
-final class LayoutProgramSlot: FollowedState {
+final class LayoutProgramSlot: EngineWatch {
     let number: UInt64
 
     /// What the layout's views measure as, kept while its arithmetic asked.

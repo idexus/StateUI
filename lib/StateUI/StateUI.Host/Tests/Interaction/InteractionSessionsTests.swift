@@ -304,13 +304,13 @@ final class InteractionSessionsTests: XCTestCase {
         bench.hand(.changed, moved: Point(x: 140, y: 0))
         let run = try XCTUnwrap(orbit.projectedValue.turn.motionChannel).move(to: 3, .none)
         bench.frames(4)
-        XCTAssertNil(run.outcome, "waiting for the hand")
+        XCTAssertNil(run.resultSoFar, "waiting for the hand")
         XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 1.4, accuracy: 0.000_1, "under the hand still")
         XCTAssertFalse(runtime.stateChannels.isActive)
 
         bench.hand(.ended)
         bench.frames(4)
-        XCTAssertNotNil(run.outcome, "answered as it is let go")
+        XCTAssertNotNil(run.resultSoFar, "answered as it is let go")
         XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 3, accuracy: 0.000_1, "where it was sent")
     }
 
@@ -371,13 +371,13 @@ final class InteractionSessionsTests: XCTestCase {
         bench.hand(.changed, moved: Point(x: 140, y: 0))
         let run = try XCTUnwrap(orbit.projectedValue.turn.motionChannel).move(to: 3, linear)
         bench.frames(2)
-        XCTAssertNil(run.outcome, "waiting for the hand")
+        XCTAssertNil(run.resultSoFar, "waiting for the hand")
 
         animated.on = true
         bench.render()
         bench.cycle()
         bench.frames(2)
-        XCTAssertEqual(run.outcome, .superseded, "the engine's now")
+        XCTAssertEqual(run.resultSoFar, .superseded, "the engine's now")
     }
 
     /// NO HAND MOVES A NUMBER OF A STATE AN ENGINE ANIMATES: the hand takes the program's other states, and it is
@@ -484,7 +484,7 @@ final class InteractionSessionsTests: XCTestCase {
         bench.render()
         bench.cycle()
 
-        XCTAssertEqual(run.outcome, .superseded, "the tilt's run the engine's now")
+        XCTAssertEqual(run.resultSoFar, .superseded, "the tilt's run the engine's now")
         XCTAssertFalse(runtime.interactions.holds(layout), "and the turn")
     }
 

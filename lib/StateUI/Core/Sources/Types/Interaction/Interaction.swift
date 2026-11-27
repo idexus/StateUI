@@ -22,8 +22,8 @@ public struct Interaction {
     /// a write of the program does to it under the hand.
     struct Leaf {
         let state: ObjectIdentifier
-        let image: @MainActor () -> HostStorage?
-        let consumer: ChannelConsumer
+        let image: @MainActor () -> CarriedImage?
+        let consumer: ConsumedChannel
         let axis: AnyKeyPath
         let lane: Int?
         let input: InteractionInput
@@ -246,7 +246,7 @@ extension Interaction {
     /// value, and so says how far the view in front goes for it.
     /// Design: docs/design/views/interaction.md#the-unit
     static func frontComplaint(
-        of leaf: Leaf, layout: HostLayoutProgram?, placedBy: (image: HostStorage, lane: Int?)?
+        of leaf: Leaf, layout: HostLayoutProgram?, placedBy: (image: CarriedImage, lane: Int?)?
     ) -> String? {
         guard let layout else {
             return "An interaction's unit is the view in front, and its view runs no layout that draws one: say "
@@ -265,12 +265,12 @@ extension Interaction {
     }
 
     /// The states the values move, each a consumer of its channel while the view stands.
-    var consumers: [ChannelConsumer] { leaves.map(\.consumer) }
+    var consumers: [ConsumedChannel] { leaves.map(\.consumer) }
 
     /// The interaction as the host is handed it, each state by the number `numbered` gives its image: a value whose
     /// state the host does not walk, or that is no number of its state, moves nothing.
     /// Design: docs/design/views/interaction.md#what-the-host-is-handed
-    func program(pressedBy effect: HostPressEffect? = nil, numbered: (HostStorage) -> Int32) -> HostInteractionProgram {
+    func program(pressedBy effect: HostPressEffect? = nil, numbered: (CarriedImage) -> Int32) -> HostInteractionProgram {
         let press = press.flatMap { press in
             effect.map { effect in
                 HostPress(values: press.values, effect: effect, spring: press.spring.map {

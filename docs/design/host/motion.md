@@ -3,7 +3,7 @@
 How a runtime animates: one animator advances every animation, one channel per
 bound state feeds every control tied to it, and the animations a patch
 describes are keyed by element and property. The timing laws are the core's,
-`HostMotionLaw`; [the runtime](runtime.md) draws where these elements sit in a
+`MotionLawArithmetic`; [the runtime](runtime.md) draws where these elements sit in a
 frame. Of a moving value's three owners
 ([architecture](../architecture.md#a-moving-value-has-three-owners)) this is
 the second: where a value stands on a frame, its speed and its runs are owned
@@ -14,7 +14,7 @@ here and nowhere else.
 A value is animated by `Animator` alone. Every running animation is an
 `Animation`: where each lane began, where it is going, its starting speed, its
 timing and when it began. An animation is pure: its position is
-`HostMotionLaw` at the time handed in, so a hand-wound clock reproduces every
+`MotionLawArithmetic` at the time handed in, so a hand-wound clock reproduces every
 frame. One advance moves every animation in `AnimationTarget` order - states
 by number, then described properties by element and property, then layout
 places by element - so two runs of the same frame write in the same order. An
@@ -30,7 +30,7 @@ same speed on the same frame. A control that joins mid-animation joins at the
 value where the channel stands.
 
 The channel is its consumers' together: every control showing the state, and
-every element sampling it with no property (`HostPatch.followed`).
+every element sampling it with no property (`HostPatch.consumed`).
 A state with no consumer has no channel - a value read for it is the state's
 own. When the last consumer lets go the channel goes at once, its runs with
 it, and says nothing: the core counted the same consumers and answers whoever
@@ -40,7 +40,7 @@ consumer that leaves one element for another in one message keeps the channel
 where it stands.
 
 A run's waiter is answered once, with how the run ended
-(`HostMotionOutcome`): it traveled there; it was put there at once - there
+(`HostMotionResult`): it traveled there; it was put there at once - there
 already, under a motion that does not animate, with less motion asked for; a
 newer destination, a written value or the user's hand took its lanes; a stop
 ended it. When the user takes the value on a control that reports it, the
@@ -93,7 +93,7 @@ the lanes no hand holds.
 ## A control on one lane
 
 A property bound to a field that is an axis of a state of several numbers
-wears one lane of that state's channel (`HostStateBinding.lane`): a slider on
+wears one lane of that state's channel (`HostStateAttachment.lane`): a slider on
 `$table.zoom` beside a layout on `$table` is a consumer of the layout's
 channel, not of one of its own.
 
@@ -102,7 +102,7 @@ channel, not of one of its own.
                               replaces the channel's own binding, and a channel a lane
                               opened first is opened whole
   what the property shows     that lane of the channel's value and of where it is going
-                              (HostStateBinding.worn(of:))
+                              (HostStateAttachment.worn(of:))
   the user's change           takes that lane alone where the user put it, as the user's:
                               the run it traveled in goes on with the lanes it keeps
   how fast it goes            that lane of the run it travels in

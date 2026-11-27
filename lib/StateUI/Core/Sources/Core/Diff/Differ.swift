@@ -37,7 +37,7 @@ final class Differ {
     private(set) var styles: StyleSheet?
 
     /// How a changed value animates where its element says nothing else.
-    var motion: MotionLaw = .standard
+    var law: MotionLaw = .standard
 
     /// Whether the sheet moved at the top of this walk, which carries no view.
     /// Design: docs/design/core/identity-and-diffing.md#what-a-carry-cannot-see
@@ -71,7 +71,7 @@ final class Differ {
 
     /// The states whose consumers this walk changed, for their channels to be settled once it is done.
     /// Design: docs/design/core/channels.md#a-channels-life
-    private var touched: [HostStorage] = []
+    private var touched: [CarriedImage] = []
 
     /// The environments in scope where the walk stands, nearest last.
     var scope: [(key: ObjectIdentifier, object: AnyObject)] = []
@@ -163,7 +163,7 @@ final class Differ {
     }
 
     /// A state this element shows: a consumer more, settled once the walk is done.
-    func tie(_ state: HostStorage) {
+    func tie(_ state: CarriedImage) {
         state.consumers += 1
         touched.append(state)
     }
@@ -327,10 +327,10 @@ final class Differ {
 
         // Its ties: the states it showed, and those whose channel it followed, have a consumer fewer.
         for entry in node.driven.values {
-            untie(entry.number, from: node.id)
+            untie(entry.state, from: node.id)
         }
-        for entry in node.followed {
-            untie(entry.number, from: node.id)
+        for entry in node.consumed {
+            untie(entry.state, from: node.id)
         }
 
         // Its conversions: the graph works them out for one wearer fewer.

@@ -14,17 +14,17 @@ final class PropertyValuesTests: XCTestCase {
     /// as they are.
     func testABoundStatesLanesAreTheValueItsPropertyCarries() throws {
         let runtime = HostRuntime.still()
-        let plain: [Prop: (Int32, HostLaneKind)] = [
+        let plain: [Prop: (Int32, LaneKind)] = [
             .background: (811, .color), .isEnabled: (812, .bool), .isVisible: (813, .bool),
             .horizontalAlignment: (814, .choice), .opacity: (815, .number), .margin: (816, .number),
         ]
-        var bindings = plain.mapValues { HostStateBinding(state: $0.0, mode: .out, kind: .plain, laneKind: $0.1) }
-        bindings[.tint] = HostStateBinding(state: 817, mode: .out, kind: .property, laneKind: .color)
+        var bindings = plain.mapValues { HostStateAttachment(state: $0.0, mode: .out, kind: .plain, laneKind: $0.1) }
+        bindings[.tint] = HostStateAttachment(state: 817, mode: .out, kind: .animated, laneKind: .color)
         var label = HostPatch(id: .manual("label"), type: .text)
         label.driven = .replace(bindings)
         runtime.tree.apply(label, complete: true)
         let tint = HostChannelLanes(
-            value: [0, 1, 0.2, 1], destination: [0, 1, 0.2, 1], velocity: [0, 0, 0, 0], motion: .none,
+            value: [0, 1, 0.2, 1], destination: [0, 1, 0.2, 1], velocity: [0, 0, 0, 0], law: .none,
             completion: nil, stopped: 0)
 
         runtime.tree.present(states: [
@@ -59,7 +59,7 @@ final class PropertyValuesTests: XCTestCase {
         ]
         var moved = HostPatch(id: .manual("box"), type: .rectangle)
         moved.properties = targets
-        moved.transitions = targets.mapValues { _ in HostTransition(motion: .eased(.milliseconds(200), curve: .linear)) }
+        moved.transitions = targets.mapValues { _ in HostTransition(law: .eased(.milliseconds(200), curve: .linear)) }
 
         runtime.tree.apply(moved, complete: false)
 
@@ -87,7 +87,7 @@ final class PropertyValuesTests: XCTestCase {
 
         var takenAway = HostPatch(id: .manual("box"), type: .rectangle)
         takenAway.clearedProperties = turned.keys.sorted()
-        takenAway.transitions = turned.mapValues { _ in HostTransition(motion: .eased(.milliseconds(200), curve: .linear)) }
+        takenAway.transitions = turned.mapValues { _ in HostTransition(law: .eased(.milliseconds(200), curve: .linear)) }
         runtime.tree.apply(takenAway, complete: false)
 
         let box = try XCTUnwrap(runtime.tree.root)

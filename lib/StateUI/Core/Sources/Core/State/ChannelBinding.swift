@@ -5,7 +5,7 @@
 /// its state's channel where the value is one.
 /// Design: docs/design/views/motion-layout.md#the-parameters
 @MainActor
-protocol WalkedBinding<Value> {
+protocol ChannelBinding<Value> {
     associatedtype Value
 
     /// Where the host's channel shows the value - under the hand, where a hand holds it.
@@ -16,15 +16,15 @@ protocol WalkedBinding<Value> {
 
     /// Ties `property` of `element` to the state, as a value the host walks.
     func tie<Element: PropertyContainer>(
-        _ property: Prop, of element: Element, mode: StateMode, kind: StateKind
+        _ property: Prop, of element: Element, mode: AttachmentDirection, kind: AttachmentDoor
     ) -> Element.Modified
 }
 
 // Design: docs/design/core/channels.md#what-a-run-reads
-extension Binding: WalkedBinding where Value: Walked {
+extension Binding: ChannelBinding where Value: ChannelValue {
     var walked: Value {
         let storage = storage
-        guard storage.walkedImage() != nil, let lanes = storage.channelLanes else { return storage.value }
+        guard storage.quietChannelImage() != nil, let lanes = storage.channelLanes else { return storage.value }
 
         return lanes.value
     }
@@ -32,7 +32,7 @@ extension Binding: WalkedBinding where Value: Walked {
     var going: Value { storage.value }
 
     func tie<Element: PropertyContainer>(
-        _ property: Prop, of element: Element, mode: StateMode, kind: StateKind
+        _ property: Prop, of element: Element, mode: AttachmentDirection, kind: AttachmentDoor
     ) -> Element.Modified {
         element.setValue(property, on: self, mode: mode, kind: kind)
     }

@@ -49,11 +49,11 @@ public final class TestWindow {
     /// Shows `page` in a window, every change in it animating under `motion` - `.none` for a change shown at once,
     /// where a test reads what it changed with no waiting.
     public convenience init(
-        motionLaw motion: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor () -> some View
+        motionLaw law: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor () -> some View
     )
         async throws {
         try await Self.standing?.close()
-        self.init(driver: CoreDriver(), motionLaw: motion, page)
+        self.init(driver: CoreDriver(), motionLaw: law, page)
         try await settle(since: nil)
     }
 
@@ -68,14 +68,14 @@ public final class TestWindow {
     ///
     /// - Throws: `TestFailure` where `clock` already winds an open window.
     public convenience init(
-        motionLaw motion: MotionLaw = .standard, clock: TestClock,
+        motionLaw law: MotionLaw = .standard, clock: TestClock,
         @ViewBuilder _ page: @escaping @MainActor () -> some View
     ) async throws {
         if let wound = clock.window, wound.isOpen {
             throw TestFailure(description: "the clock already winds an open window: one clock winds one at a time")
         }
         try await Self.standing?.close()
-        self.init(driver: CoreDriver(), motion: motion, clock: clock, page)
+        self.init(driver: CoreDriver(), law: law, clock: clock, page)
         clock.window = self
         try await flush()
     }
@@ -83,23 +83,23 @@ public final class TestWindow {
     /// Shows `page` through `driver` - a host's own, on its toolkit - every change animating under `motion`, a second
     /// of its frames run: what a host's suite walks a window through (`TestWindowWalk`).
     @_spi(Host) public convenience init(
-        driver: any HostDriver, motionLaw motion: MotionLaw = .standard,
+        driver: any HostDriver, motionLaw law: MotionLaw = .standard,
         @ViewBuilder _ page: @escaping @MainActor () -> some View
     ) {
-        self.init(driver: driver, motion: motion, clock: nil, page)
+        self.init(driver: driver, law: law, clock: nil, page)
         // The page's own work - a service begun as it appears - is the page's, not an act's: a second of frames.
         try? settleNow(since: nil)
     }
 
     /// Mounts `page` through `driver`, its frames at `clock`'s time where one is given, and runs none.
     private init(
-        driver: any HostDriver, motion: MotionLaw, clock: TestClock?,
+        driver: any HostDriver, law: MotionLaw, clock: TestClock?,
         @ViewBuilder _ page: @escaping @MainActor () -> some View
     ) {
         self.driver = driver
         self.clock = clock
         Self.standing?.beginClose()
-        HostBoundary.application.motionLaw = motion
+        HostBoundary.application.motionLaw = law
         tree = driver.start(clock: clock?.source, reducesMotion: false) { page() }
         registration = Renderer.shared.applicationRegistration
         Self.standing = self

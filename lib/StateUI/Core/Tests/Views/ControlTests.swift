@@ -1070,7 +1070,7 @@ final class ControlTests: XCTestCase {
         node.readAsDescribed()
 
         let own = Set(node.props.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
-            .union(node.reads.map { $0.property.memberName })
+            .union(node.shownReadings.map { $0.property.memberName })
 
         return node.children.reduce(into: own) { names, child in
             names.formUnion(carriedNames(in: child))
@@ -1450,7 +1450,7 @@ final class ControlTests: XCTestCase {
 
         // A property driven from a state is carried as much as one stated, and so is one read by its key.
         let carried = Set(node.props.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
-            .union(node.reads.map { $0.property.memberName })
+            .union(node.shownReadings.map { $0.property.memberName })
 
         return node.children.reduce(into: carried) { names, child in
             names.formUnion(propNames(in: child))

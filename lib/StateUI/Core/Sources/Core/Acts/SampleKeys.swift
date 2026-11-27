@@ -10,9 +10,9 @@
 /// stack has `\.width` and `\.spacing` and no `\.fontSize`. An application's
 /// own control adds its own:
 ///
-///     extension PresentationKeys where Target == RatingBar {
+///     extension SampleKeys where Target == RatingBar {
 ///         var rating: SampleKey<Double> { SampleKey(RatingBarContract.rating) }
 ///     }
-public struct PresentationKeys<Target> {
+public struct SampleKeys<Target> {
     init() {}
 }

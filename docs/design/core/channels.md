@@ -4,10 +4,10 @@ A state is discrete: reading `fade` answers the destination at once, and
 writing it sends the value there. Its channel is how a host shows the value
 between two destinations - inside the core, the channel's lanes
 (`ChannelLanes`); an application reaches it through the binding's channel,
-`$fade.motionChannel`, which owns nothing and starts nothing. A value that can have one conforms to `Walked`: a number,
+`$fade.motionChannel`, which owns nothing and starts nothing. A value that can have one conforms to `ChannelValue`: a number,
 a point, a rectangle, insets, a color. Text has no half way, a whole number
 animated through rounding stutters, and a truth value has two places and no
-distance, so none of them is `Walked`.
+distance, so none of them is `ChannelValue`.
 
 Of a moving value's three owners
 ([architecture](../architecture.md#a-moving-value-has-three-owners)) the core
@@ -23,7 +23,7 @@ host's animation is fed from, read through `HostBoundary.channelLanes(from:)`:
   value        w lanes   where it stands, as the host last said
   destination  w lanes   where it is going: the state's own value
   velocity     w lanes   signed, per second, lane by lane - kept as numbers (a speed)
-  law          3 lanes   StateLaw: [kind, millis, curve or damping]
+  law          3 lanes   LawLanes: [kind, millis, curve or damping]
   completion   1 lane    the negative id a waiter is registered under, or 0
   stopped      1 lane    how many times an animation stopped - a counter, so two
                          stops in a row are two changes
@@ -37,7 +37,7 @@ places.
 
 ## A speed
 
-How fast a value goes is its type's `Walked.Velocity`: signed amounts a
+How fast a value goes is its type's `ChannelValue.Velocity`: signed amounts a
 second, one for each lane, in the lanes' own order.
 
 ```text
@@ -50,14 +50,14 @@ second, one for each lane, in the lanes' own order.
 A speed is no value of the type it is the speed of. A color's channel falls
 at two a second and no color holds a channel below nought, so a color's speed
 is numbers; a rectangle keeps a negative width as it is, so a rectangle's
-speed is a rectangle. `Walked.velocity(lanes:)` and `velocityLanes(_:)` are
+speed is a rectangle. `ChannelValue.velocity(lanes:)` and `velocityLanes(_:)` are
 the two ways across, and a type that names no speed of its own has both for
 nothing.
 
 `ChannelLanes.velocity` is therefore the lanes as they lie, never a value: it
 is read from the image and laid back number for number, and where a throw
 reaches (`MotionSample.reach(_:)`) is worked out of the speed the host said
-(`HostSample.velocity`). `EngineMotion.velocity` reads it as the type's
+(`ChannelSample.velocity`). `EngineMotion.velocity` reads it as the type's
 `Velocity`, and `update(value:velocity:)` takes one - a speed of another
 count than the value's lanes, or of a number that is none, is refused and
 said, and the frame writes nothing.
@@ -72,7 +72,7 @@ the value's own `Velocity`.
 
 A channel exists while the state has a consumer: a property of a live element
 showing it, an engine sampling or animating it, or a hand moving it. The core
-counts them on the image (`HostStorage.consumers`); the host layer counts the
+counts them on the image (`CarriedImage.consumers`); the host layer counts the
 same ones ([motion in the runtime](../host/motion.md#state-channels)).
 
 ```text
@@ -94,7 +94,7 @@ replays nothing it did not see.
 
 An element's driven properties tie it to their states; the channels its
 engines and readings follow with no property are told to the host apart, in
-`HostPatch.followed`, so the host carries a channel for a state nothing draws.
+`HostPatch.consumed`, so the host carries a channel for a state nothing draws.
 
 The trap is a getter that makes a channel. Taking `$x.motionChannel` makes no
 image and asks for no cycle - it is nil while nothing shows the state - so a
@@ -116,10 +116,10 @@ asked first, for the same reason: its handle is the owner's channel with that
 lane alone. A body that takes a handle records no read.
 
 A handle stands for one channel. It knows the storage weakly and the
-channel's generation (`HostStorage.generation`), so a command through a handle
+channel's generation (`CarriedImage.generation`), so a command through a handle
 whose storage is gone, whose state nothing shows, or whose channel is of
 another generation is refused before anything is written: `move` answers
-`.notStarted(.noReceiver)`, `stop` throws. The generation counts, it does not
+`.notStarted(.noConsumer)`, `stop` throws. The generation counts, it does not
 compare: a model exchanged for another and back again is two generations on,
 though the object is the one the handle was taken on. A field read past an
 object is heard only once the object's setter has returned, so a command first
@@ -132,7 +132,7 @@ A channel's command is the one road to a movement (`Binding.send`, internal).
 On a state an engine of the application animates, `.none` through the channel
 is no motion of the command's own but a place to be put at: the state lands there
 once, the movements handed to the engine end `.superseded`, the engine is not
-asked until the state is written again (`AnimatorSeat.putAt`), and the run is
+asked until the state is written again (`AnimatingEngine.putAt`), and the run is
 answered `.reached(.immediate(.motionDisabled))` once the host has shown it.
 
 A command is admitted before the channel is looked at (`MotionChannel.admit`).
@@ -163,7 +163,7 @@ long as it likes (`MotionChannelTests`).
 
 ## The sample
 
-The sample (`HostSample`, read as a `MotionSample`) is the host's last report of the channel, whole: where the
+The sample (`ChannelSample`, read as a `MotionSample`) is the host's last report of the channel, whole: where the
 value stands, the destination the channel is taking it to, and its speed, with
 the time of the display's frame it is read on. It is nil where the state has no
 channel.
@@ -176,7 +176,7 @@ channel.
   sample.time          the frame's time, shared by every sample read on it
 ```
 
-The core keeps the report as `HostStorage.sample`, set by
+The core keeps the report as `CarriedImage.sample`, set by
 `Renderer.hostReported` from the channel's own word and never pieced together
 from lanes this side wrote since. It carries no time of its own: a channel
 standing still is the same sample on every frame and wakes nobody; the time
@@ -203,7 +203,7 @@ frame's `time`.
                       while the cycle runs moves no clock
   one set a frame     a number another engine wrote on this cycle - where it is
                       going, or where it stands, put there at once - has its sample
-                      of the frame still to come (`HostStorage.awaited`, by axis):
+                      of the frame still to come (`CarriedImage.awaited`, by axis):
                       the run is put off, not made, and comes in the round after
                       the host's answer, handed the whole set once - where the
                       engine that writes says the lower priority
@@ -261,7 +261,7 @@ No receiver decides it: a channel is every receiver's, so an element's
 `.motionLaw(_:)` says how that element's described properties travel and nothing
 about a state it shows. What a view says of a state's travel it says for the
 binding ([a law for a binding](#a-law-for-a-binding)). `.inherited` on the image is a request the crossing
-answers with the application's motion on every read (`HostStorage.crossing()`,
+answers with the application's motion on every read (`CarriedImage.crossing()`,
 `inherited`), so a change of the application's reaches a value already
 standing.
 
@@ -276,11 +276,11 @@ declaring it need not show the state, and declaring it makes no source of a
 field, arms no hearing of a model and opens no channel.
 
 ```text
-  .motionLaw(m, for: binding)     Node.laws: MotionLaws.Declaration
+  .motionLaw(m, for: binding)     Node.laws: MotionDeclarations.Declaration
       key    what the binding lends: (the owner's storage, the part's PartIdentity or none)
       |
-  the differ, describing the element     MotionLaws.declare(_:by:at:)   - gone with the element (retract)
-  the walk done                          MotionLaws.settle()            - beside the channels' settling
+  the differ, describing the element     MotionDeclarations.declare(_:by:at:)   - gone with the element (retract)
+  the walk done                          MotionDeclarations.settle()            - beside the channels' settling
       |
   a write, a move                        State.Storage.travelling(_:) -> (law, the lanes that land)
   a hand let go, a notch                 HostBoundary.restingLaw(of:lane:), asked per number
@@ -300,7 +300,7 @@ read - pass through no disagreement. A declaration whose state is gone weighs
 nothing and is forgotten: the identity it was keyed by may come to be another
 state's, and a tree no walk let go keeps its declarations. A law settled is
 laid on nothing at once: a write crosses under the law settled as it crosses
-(`HostStorage.settleLaw`, as the host reads it) - one written before a render
+(`CarriedImage.settleLaw`, as the host reads it) - one written before a render
 that changed its law travels under the new one - and a command sent in the
 turn the law changes keeps its own, its crossing closed with it (`Board.seal`). What moves
 with no law handed to it - a hand let go still, a wheel's notch, a hand taken
@@ -399,7 +399,7 @@ Every movement ends once, and `MotionRun.result()` answers how:
                                           user's hand
   .stopped                                `stop()`
   .detached                               the last consumer left
-  .notStarted(.noReceiver)                nothing shows the state any more: a
+  .notStarted(.noConsumer)                nothing shows the state any more: a
                                           channel kept past its last view writes
                                           nothing
   .notStarted(.invalidDestination)        the state refuses it; nothing written
@@ -407,11 +407,11 @@ Every movement ends once, and `MotionRun.result()` answers how:
   .notStarted(.readOnlyDerived)           a derived state with no way back
 ```
 
-The host says how a run ended as a `HostMotionOutcome` through
+The host says how a run ended as a `HostMotionResult` through
 `HostBoundary.complete(_:as:)`, after it applied the run's last frame; the
 core answers `.detached` itself as a channel closes, and every `.notStarted`
 before anything is booked. An outcome crosses as its place among every outcome
-a host can say (`HostMotionOutcome.every`, `MotionRun.code`), each one its own
+a host can say (`HostMotionResult.every`, `MotionRun.code`), each one its own
 result; an answer no result answers to - a number nothing codes, or none - is
 never a success: the movement ends `.detached`, and it is said. `.reached` is the boundary's word that the last
 sample was applied, not a frame seen on the glass.
@@ -522,7 +522,7 @@ every other lane as it lies, bit for bit. A value read back through its type is 
 it came from - a color is eight bits a channel, and the host reports the
 frames between them - so a stop or a move laying every lane again would
 say the value and its speed moved, and the host would start over from them
-(`WalkedStateTests.testAChannelWriteLaysOnlyItsGroupOfLanes`).
+(`AnimatedStateTests.testAChannelWriteLaysOnlyItsGroupOfLanes`).
 
 Only a write of the destination is a write of the state: it alone moves the
 image's stamp, which an engine following the state compares, and the
@@ -532,7 +532,7 @@ destination's revision, which a conversion compares.
 
 A state is animated by the engine mounted for it with `engine(animating:)`,
 while that view stands. The engine is a declaration of what moves the state,
-weighed with the laws views declare for it (`MotionLaws`) once a render's
+weighed with the laws views declare for it (`MotionDeclarations`) once a render's
 whole pass is done: one animator alone animates it; two, or an animator
 beside any `.motionLaw(_:for:)` of the state or of a part of it, disagree as
 two laws do - none animates, writes land at once, a movement is refused
@@ -540,7 +540,7 @@ two laws do - none animates, writes land at once, a movement is refused
 render hands the state over with no disagreement between; the new animator is
 another engine, so the movements handed to the one before end `.detached` and
 the state goes on to the same destination under the new one. The state keeps an
-`AnimatorSeat`: which engine the declarations settled on, the call under
+`AnimatingEngine`: which engine the declarations settled on, the call under
 way, and the movements handed to it.
 
 ```text
@@ -596,7 +596,7 @@ half-made frame.
 ## What a run reads
 
 A motion layout's run reads two things of the channel its parameters travel
-on (`WalkedBinding.swift`, which nothing outside the library reaches): where
+on (`ChannelBinding.swift`, which nothing outside the library reaches): where
 the host's channel shows them (`walked`) - the lanes' own value, under the
 hand where a hand holds them - and where they are going (`going`), the
 state's own. It writes neither: the hand's hold and its letting go are the
@@ -647,7 +647,7 @@ each frame and writes a state of its own ([an engine's samples](#an-engines-samp
 `.samples(\.value) { … }` and `.samples(\.width, into: $shown)` read one
 property of one view as the host shows it - a state's value on its way, a
 described change as it travels, what a native control holds within its own
-limits. The key is a key of `PresentationKeys`, the catalog of one view type's
+limits. The key is a key of `SampleKeys`, the catalog of one view type's
 keys, and it reads back what the property holds into the value's own type
 (`SampleKey.reading`). A key is made of any member; the catalog names the
 requests of how a view looks or stands, the values a state bound to a
@@ -656,13 +656,13 @@ control moves, and a view's two rectangles - `\.layoutFrame` and
 ([a frame read by key](../host/runtime.md#a-frame-read-by-key)).
 
 ```text
-  .samples(key, cadence) { … }           a ReadDeclaration on the node: the property, the
+  .samples(key, cadence) { … }           a ShownReadingDeclaration on the node: the property, the
                                          cadence, what one delivery does
       |  the differ: one ShownReading a declaration, held by the element (RenderedNode.shown);
       |  the standing one is kept where the same property is read at the same rate in the
       |  same place into the same receiver - its window, and what it last delivered
       v
-  HostRender.reads                       every (place, property) read, the whole set, said
+  HostRender.shownReadings               every (place, property) read, the whole set, said
                                          where it changed and by every complete message
       |
       |  the host, once a frame is shown or a render applied: HostBoundary.shown(value,
@@ -749,7 +749,7 @@ the value is brought up to the writes made so far on the read
 body becomes every source's reader.
 
 The arithmetic is synchronous and has no effect. While one runs
-(`ConversionEvaluation`), a state written and an act sent are refused and
+(`ConversionScope`), a state written and an act sent are refused and
 said; a state read that is not a source is said, since the result will not
 follow it.
 
@@ -765,7 +765,7 @@ The conversions whose results live elements wear form a graph
 that shows it, and by an engine that consumes its channel - one sampling it
 with no view showing it would otherwise be handed its first destination for
 ever (`EngineSamplingTests`). The consumer keeps the conversion
-(`ChannelConsumer`): made where the engine is declared,
+(`ConsumedChannel`): made where the engine is declared,
 `.engine(sampling: $x.convert { … })`, its result has no other holder, and
 the storage knows it weakly. A conversion is stale when a source's
 destination revision moved since it was worked out
@@ -842,7 +842,7 @@ A refusal leaves nothing written and wakes nobody: staging restores each
 state's value, what the host carries of it and what waited to be published,
 and every count (`Storage.stager`). A refusal that reads the other states
 anywhere but their storages reads what the same write proposes for them
-(`BackProposal`): a window's value does.
+(`BackProposalScope`): a window's value does.
 
 After the user's report the control stands at what its sources make of it
 (`Conversion.land`): the round trip's value where the way back is no exact
@@ -886,7 +886,7 @@ each in its own type.
 
 ## Motion laws
 
-`HostMotionLaw` gives where an animation stands at a time since it began. Every
+`MotionLawArithmetic` gives where an animation stands at a time since it began. Every
 runtime animates with these numbers by calling it, and `HostMotionLawTests` holds
 every animation of its table to where it starts and where it lands.
 

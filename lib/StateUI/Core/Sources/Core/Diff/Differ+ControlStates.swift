@@ -68,7 +68,7 @@ extension Differ {
         // A setter laid over a property a binding carries covers it - Normal's too: the host shows the setter, and
         // the binding's channel goes on.
         // Design: docs/design/views/styles.md#a-state-over-a-binding
-        let covered = node.driven.filter { laid[$0.key] != nil && $0.value.kind == .property }.keys.sorted()
+        let covered = node.driven.filter { laid[$0.key] != nil && $0.value.kind == .animated }.keys.sorted()
 
         guard let previous, previous != state else { return (state, [], covered) }
 
@@ -83,7 +83,7 @@ extension Differ {
 @MainActor
 struct Enablement {
     private let stated: Bool?
-    private let bound: StateRegistration?
+    private let bound: StateAttachment?
 
     /// What `node` says; nil where it says nothing of its enablement.
     init?(_ node: Node) {

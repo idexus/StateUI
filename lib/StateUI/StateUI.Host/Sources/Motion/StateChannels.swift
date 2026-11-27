@@ -9,7 +9,7 @@
     public let state: Int32
 
     /// How the controls wear the state.
-    public let binding: HostStateBinding
+    public let binding: HostStateAttachment
 
     /// Where the state's channel stands.
     public let standing: HostChannelLanes
@@ -27,12 +27,12 @@
     public let id: Int
 
     /// How its run ended.
-    public let outcome: HostMotionOutcome
+    public let result: HostMotionResult
 
-    /// The answer `outcome` for the waiter `id`.
-    public init(id: Int, outcome: HostMotionOutcome) {
+    /// The answer `result` for the waiter `id`.
+    public init(id: Int, result: HostMotionResult) {
         self.id = id
-        self.outcome = outcome
+        self.result = result
     }
 }
 
@@ -71,17 +71,17 @@
     /// How many entries the channels' tables hold.
     var entries: Int { channels.count + wearers.count + letGo.count + outputs.count + completions.count }
 
-    /// Told a state's run as it is born - no outcome - and as it ends: what watches the movements a change started.
-    var watching: ((Int32, Int, HostMotionOutcome?) -> Void)?
+    /// Told a state's run as it is born - no result - and as it ends: what watches the movements a change started.
+    var watching: ((Int32, Int, HostMotionResult?) -> Void)?
 
     /// The value a bound property draws, opening the state's channel for its first consumer.
     public func presentedValue(
-        for binding: HostStateBinding,
-        from carried: HostStateValue,
+        for binding: HostStateAttachment,
+        from carried: CarriedForm,
         now: Double,
         reducesMotion: Bool
-    ) -> HostStateValue {
-        guard binding.kind == .property,
+    ) -> CarriedForm {
+        guard binding.kind == .animated,
               let incoming = HostBoundary.channelLanes(from: carried)
         else { return carried }
 
@@ -208,8 +208,8 @@
     /// The user takes the state at `value` on a two-way control; its animation stops there. A control that
     /// wears one lane takes that lane alone, and the others travel on.
     @discardableResult
-    public func take(_ value: [Double], through binding: HostStateBinding) -> Bool {
-        guard binding.kind == .property, binding.mode != .out, let channel = channels[binding.state] else {
+    public func take(_ value: [Double], through binding: HostStateAttachment) -> Bool {
+        guard binding.kind == .animated, binding.mode != .out, let channel = channels[binding.state] else {
             return false
         }
         if let lane = binding.lane { return channel.take(lane: lane, at: value, emit: emit) }

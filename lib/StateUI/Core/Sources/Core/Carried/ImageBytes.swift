@@ -5,9 +5,9 @@
 /// its length and UTF-8. A lane's bytes are copied as they lie in memory, which
 /// is that order on every platform StateUI runs on.
 /// Design: docs/design/core/cycle.md#the-image
-enum StateImage {
+enum ImageBytes {
     /// The bytes a value lies as.
-    static func bytes(of carried: StateCarried) -> [UInt8] {
+    static func bytes(of carried: CarriedForm) -> [UInt8] {
         switch carried {
         case .lanes(let lanes):
             return lanes.withUnsafeBytes { Array($0) }
@@ -47,7 +47,7 @@ enum StateImage {
     }
 
     /// What those bytes stand for, as `count` lanes or, where that is nought, text.
-    static func carried(of bytes: [UInt8], lanes count: Int) -> StateCarried {
+    static func carried(of bytes: [UInt8], lanes count: Int) -> CarriedForm {
         // Its own width: as many lanes as there are eight-byte numbers.
         let count = count < 0 ? bytes.count / 8 : count
 
@@ -92,5 +92,5 @@ enum StateImage {
 // The image's lanes are copied as they lie in memory: a platform laying a number's
 // bytes highest first would need them turned round.
 #if !_endian(little)
-#error("StateImage copies a lane's bytes as they lie in memory, which it reads as little-endian.")
+#error("ImageBytes copies a lane's bytes as they lie in memory, which it reads as little-endian.")
 #endif

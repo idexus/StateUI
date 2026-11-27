@@ -122,7 +122,7 @@ final class SceneRecord {
             guard other.serial != serial, other.type == window.type else { return false }
 
             let proposed = (windowSessions[other.key]?.value as? State<Value>)
-                .flatMap { BackProposal.value(for: $0.storage) as? Value }
+                .flatMap { BackProposalScope.value(for: $0.storage) as? Value }
             return (proposed.map { AnyHashable($0) } ?? other.value) == AnyHashable(value)
         }
         guard taken else { return nil }

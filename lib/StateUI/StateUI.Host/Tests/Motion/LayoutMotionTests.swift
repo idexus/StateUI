@@ -205,7 +205,7 @@ final class LayoutMotionTests: XCTestCase {
 
     /// A layout told to move nothing places its children at once, and a child that joins it joins under no law.
     func testALayoutToldToMoveNothingPlacesAtOnce() {
-        let layout = HandWoundLayout(motion: HostLayoutMotion(motion: .none, lanes: .all))
+        let layout = HandWoundLayout(motion: HostLayoutMotion(law: .none, lanes: .all))
         let moved = Placed()
         layout.arrange([(moved, 1, Self.row(1))])
 
@@ -218,7 +218,7 @@ final class LayoutMotionTests: XCTestCase {
 
     /// A layout that says nothing of its own, or that inherits, travels the way the application says.
     func testALayoutThatSaysNothingTravelsTheApplicationsWay() {
-        for said in [nil, HostLayoutMotion(motion: .inherited, lanes: .all)] {
+        for said in [nil, HostLayoutMotion(law: .inherited, lanes: .all)] {
             let layout = HandWoundLayout(motion: said)
             layout.motion.applicationMotion = .eased(.milliseconds(200), curve: .linear)
             let moved = Placed()
@@ -288,7 +288,7 @@ final class LayoutMotionTests: XCTestCase {
     /// A CHILD ANSWERING A CHANGE TRAVELS ON ITS OWN SPRING where a patch moved it - in a layout that moves nothing
     /// too - passing its place where its spring is damped below one, and arrives where its place moved otherwise.
     func testAChildAnsweringAChangeTravelsOnItsSpring() {
-        let layout = HandWoundLayout(motion: HostLayoutMotion(motion: .none, lanes: .all))
+        let layout = HandWoundLayout(motion: HostLayoutMotion(law: .none, lanes: .all))
         let body = LayoutBody.onChange(response: .milliseconds(300), damping: 0.4)
         let child = Placed()
         layout.arrange([(child, 2, Self.row(1))], bodies: [2: body])
@@ -391,7 +391,7 @@ private final class HandWoundLayout {
     private var now = 0.0
 
     /// A layout whose patches say `motion`: 200 ms on a linear law, every side of a place.
-    init(motion said: HostLayoutMotion? = HostLayoutMotion(motion: .eased(.milliseconds(200), curve: .linear), lanes: .all)) {
+    init(motion said: HostLayoutMotion? = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)) {
         motion = LayoutMotion(
             animator: animator, now: { [unowned self] in self.now },
             reducesMotion: { [unowned self] in self.reducesMotion })

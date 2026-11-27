@@ -128,11 +128,11 @@ public final class Renderer {
     /// The numbers the identities of shared transitions cross as.
     let sharedIdentities = SharedIdentities()
 
-    /// The laws views declare for how a state's destinations travel (MotionLaws.swift).
-    let motionLaws = MotionLaws()
+    /// The laws views declare for how a state's destinations travel (MotionDeclarations.swift).
+    let motionLaws = MotionDeclarations()
 
     /// Every state issued a number, held weakly: a storage belongs to its view.
-    var states: [Int32: () -> HostStorage?] = [:]
+    var states: [Int32: () -> CarriedImage?] = [:]
 
     /// The next state number, from one.
     var nextNumber: Int32 = 1
@@ -241,7 +241,7 @@ public final class Renderer {
         HandlerRun.noteRead(of: state)
         // A conversion is handed its sources' values: a state it reads besides is one it will not follow.
         // Design: docs/design/core/channels.md#conversions
-        if ConversionEvaluation.running {
+        if ConversionScope.running {
             complain("A conversion's arithmetic read `\(BuildScope.name(of: state))`, which is not one of its "
                 + "sources: the result will not follow it. Name it in `.multi(...)`.")
         }
@@ -373,7 +373,7 @@ public final class Renderer {
             unreading(rootReads)
             reading(reads)
             rootReads = reads
-            differ.motion = built.motion
+            differ.law = built.law
 
             result = differ.reconcile(
                 rendered,
@@ -448,7 +448,7 @@ public final class Renderer {
                 unreading(rootReads)
                 reading(reads)
                 rootReads = reads
-                differ.motion = built.motion
+                differ.law = built.law
 
                 settled = differ.reconcile(
                     rendered, with: built.tree, styles: built.styles, changed: wrote,
@@ -469,7 +469,7 @@ public final class Renderer {
 
         let message = HostRender(
             generation: generation, complete: describeAll, root: patch, returnsAs: differ.departures.returned,
-            changes: takeChanges(), reads: takeReads(whole: describeAll))
+            changes: takeChanges(), shownReadings: takeReads(whole: describeAll))
 
         // A render the inspector's own state alone caused is not kept, whichever road
         // it took.
@@ -493,7 +493,7 @@ public final class Renderer {
 
     /// The whole tree, its styles and its motion, read in one scope, so whatever
     /// they read lands in `rootReads`.
-    private var root: (tree: Node, styles: StyleSheet?, motion: MotionLaw) {
+    private var root: (tree: Node, styles: StyleSheet?, law: MotionLaw) {
         guard let application = madeApplication() else {
             return (Renderer.unregistered, nil, .standard)
         }

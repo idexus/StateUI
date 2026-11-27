@@ -164,7 +164,7 @@ private struct StateParts {
             // An aim the view was handed is compared by its box and never adopted; one it
             // declares is `@Aim`'s underscored backing property, adopted like any state.
             guard declared else {
-                return inputs.append((path: path, input: .borrowed(ObjectIdentifier((value as! Aiming).box), nil)))
+                return inputs.append((path: path, input: .borrowed(ObjectIdentifier((value as! AnyAim).box), nil)))
             }
             mirrored(value, at: path, named: name, declaredAim: true)
         case .box:
@@ -269,13 +269,13 @@ private struct StateParts {
     private static func ownsState(_ value: Any) -> Bool {
         Mirror(reflecting: value).children.contains { part in
             part.value is StateBox || part.value is EnvironmentSlot || part.value is BorrowedState
-                || part.value is Aiming
+                || part.value is AnyAim
         }
     }
 
     /// What `value` is, in the order the walk asks it.
     private static func kind(of value: Any) -> Kind {
-        if value is Aiming { return .aim }
+        if value is AnyAim { return .aim }
         if value is StateBox { return .box }
         if value is EnvironmentSlot { return .slot }
         if value is BorrowedState { return .borrowed }
@@ -288,8 +288,8 @@ private struct StateParts {
     }
 
     /// The parts of a value of a walked type.
-    private static func reader<Walked: WalkedView>(_: Walked.Type) -> (Any) -> [(label: String, value: Any)] {
-        { ($0 as! Walked).walkedParts }
+    private static func reader<Parts: WalkedView>(_: Parts.Type) -> (Any) -> [(label: String, value: Any)] {
+        { ($0 as! Parts).walkedParts }
     }
 
     /// A value of an equatable type, made the existential it is compared as.

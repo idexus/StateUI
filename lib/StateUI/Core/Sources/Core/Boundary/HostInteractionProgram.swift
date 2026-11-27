@@ -113,13 +113,13 @@
     public var threshold: Double
 
     /// The law a throw is carried by, and the pace of the way out.
-    public var motion: MotionLaw
+    public var law: MotionLaw
 
     /// A dismissal `directions`' ways past `threshold` under `motion`.
-    public init(directions: SwipeDirections, threshold: Double, motion: MotionLaw) {
+    public init(directions: SwipeDirections, threshold: Double, law: MotionLaw) {
         self.directions = directions
         self.threshold = threshold
-        self.motion = motion
+        self.law = law
     }
 }
 

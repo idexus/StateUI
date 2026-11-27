@@ -72,11 +72,11 @@ final class ReadingDeliveryCycleTests: XCTestCase {
         let (runtime, _, model) = try mounted(.always)
         let run = try XCTUnwrap(model.$fade.motionChannel).move(to: 0, .eased(.milliseconds(64), curve: .linear))
         var answeredAtTheLast: MotionResult??
-        model.$shown.storage.keep = { read in if read == 0 { answeredAtTheLast = .some(run.outcome) } }
+        model.$shown.storage.keep = { read in if read == 0 { answeredAtTheLast = .some(run.resultSoFar) } }
 
         for _ in 0..<8 { frame(runtime) }
 
-        XCTAssertEqual(run.outcome, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached(.animated))
         XCTAssertEqual(answeredAtTheLast, .some(nil), "the movement was answered before its last reading was taken")
     }
 

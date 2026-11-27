@@ -57,7 +57,7 @@ extension HostPatch {
 
 extension HostDrivenUpdate {
     /// The ties a replacement names; none where it only says which stand covered.
-    var bindings: [Prop: HostStateBinding] {
+    var bindings: [Prop: HostStateAttachment] {
         switch self {
         case .replace(let bindings, _): bindings
         case .cover: [:]
@@ -65,7 +65,7 @@ extension HostDrivenUpdate {
     }
 
     var isEmpty: Bool { bindings.isEmpty }
-    subscript(property: Prop) -> HostStateBinding? { bindings[property] }
+    subscript(property: Prop) -> HostStateAttachment? { bindings[property] }
 }
 
 extension HostEventUpdate {
@@ -149,10 +149,10 @@ final class Renders {
     func render(
         _ tree: Node,
         styles: StyleSheet? = nil,
-        motion: MotionLaw = .standard,
+        law: MotionLaw = .standard,
         changed: Set<ObjectIdentifier> = []
     ) -> HostPatch {
-        differ.motion = motion
+        differ.law = law
         differ.written = Renderer.shared.pendingWrites
 
         let result = differ.reconcile(rendered, with: tree, styles: styles, changed: changed)
@@ -195,7 +195,7 @@ final class Renders {
         styles: StyleSheet? = nil,
         changed: Set<ObjectIdentifier> = []
     ) -> HostPatch {
-        differ.motion = .standard
+        differ.law = .standard
         differ.written = Renderer.shared.pendingWrites
 
         let result = differ.settling(
@@ -1014,7 +1014,7 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
         return XCTFail("state \(number) rides no host channel")
     }
 
-    guard binding.kind == .property else {
+    guard binding.kind == .animated else {
         XCTAssertTrue(
             HostBoundary.report(.lanes(lanes), through: binding),
             "the host's report of state \(number) was refused")
@@ -1051,7 +1051,7 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
 
     let reported = HostChannelLanes(
         value: said[0], destination: said[1], velocity: said[2],
-        motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
+        law: standing.law, completion: standing.completion, stopped: standing.stopped)
 
     XCTAssertTrue(
         HostBoundary.report(reported, updating: update, through: binding),
@@ -1092,10 +1092,10 @@ func typed(_ number: Int32, _ text: String) {
 /// The channel a host would be handed a state on, both ways, or nil where no
 /// host rides it.
 @MainActor
-private func hostBinding(of number: Int32) -> HostStateBinding? {
+private func hostBinding(of number: Int32) -> HostStateAttachment? {
     guard let storage = Renderer.shared.storage(of: number), let kind = storage.door else { return nil }
 
-    return HostStateBinding(state: number, mode: .inOut, kind: kind, laneKind: storage.laneKind)
+    return HostStateAttachment(state: number, mode: .inOut, kind: kind, laneKind: storage.laneKind)
 }
 
 /// The same, for a value of one lane.
@@ -1120,7 +1120,7 @@ func dragged(_ number: Int32, to value: Double) {
 /// - Returns: the value, or nothing where the state has gone, rides no host
 ///   channel, or does not make one.
 @MainActor
-func standing<Value: StateValue>(_ number: Int32, as kind: Value.Type) -> Value? {
+func standing<Value: CarriedValue>(_ number: Int32, as kind: Value.Type) -> Value? {
     hostBinding(of: number)
         .flatMap(HostBoundary.value(for:))
         .flatMap(Value.init(carried:))

@@ -49,7 +49,7 @@ final class EngineEchoTests: XCTestCase {
     }
 
     /// Says where the host's channel of `state` stands on the frame at `time`, as `origin`'s.
-    private func say<Value: Walked>(
+    private func say<Value: ChannelValue>(
         _ state: State<Value>, _ value: [Double], to destination: [Double], at speed: [Double], time: Double,
         as origin: WriteOrigin = .animation, updating update: HostChannelLaneGroups = .position,
         file: StaticString = #filePath, line: UInt = #line
@@ -59,7 +59,7 @@ final class EngineEchoTests: XCTestCase {
         }
 
         let lanes = HostChannelLanes(
-            value: value, destination: destination, velocity: speed, motion: standing.motion,
+            value: value, destination: destination, velocity: speed, law: standing.law,
             completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(
             HostBoundary.report(lanes, updating: update, through: binding, at: time, origin: origin),
@@ -599,7 +599,7 @@ final class EngineEchoTests: XCTestCase {
         let (binding, standing) = try XCTUnwrap(HostAnimatorReport.standing(other.number))
         inside = {
             let moved = HostChannelLanes(
-                value: [3], destination: standing.destination, velocity: [1], motion: standing.motion,
+                value: [3], destination: standing.destination, velocity: [1], law: standing.law,
                 completion: standing.completion, stopped: standing.stopped)
             _ = HostBoundary.report(moved, updating: .frame, through: binding, at: 105, origin: .animation)
         }
@@ -615,7 +615,7 @@ final class EngineEchoTests: XCTestCase {
     /// follows its source all the same.
     func testAConversionMadeInTheDeclarationFollowsItsSource() throws {
         let source = State(wrappedValue: 2.0)
-        var image: () -> HostStorage? = { nil }
+        var image: () -> CarriedImage? = { nil }
         func page() -> Node {
             let doubled = source.projectedValue.convert { $0 * 2 }
             image = { [weak storage = doubled.storage] in storage?.image }

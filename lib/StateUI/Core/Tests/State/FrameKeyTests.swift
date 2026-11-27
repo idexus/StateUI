@@ -51,7 +51,7 @@ final class FrameKeyTests: XCTestCase {
     /// A FRAME KEY NAMES THE CONTRACT'S MEMBER, AND ONE NUMBER OF IT: the whole reads back a rectangle, a number
     /// of it that number - of what is a rectangle alone.
     func testAFrameKeyNamesTheMemberAndANumberOfIt() {
-        let keys = PresentationKeys<Rectangle>()
+        let keys = SampleKeys<Rectangle>()
         let standing = Rect(x: 10, y: 20, width: 100, height: 60)
 
         XCTAssertEqual(keys.layoutFrame.property, layoutFrame)
@@ -75,7 +75,7 @@ final class FrameKeyTests: XCTestCase {
     /// A RENDER NAMES A FRAME READ, ONCE A STAGE, AND DRIVES NOTHING: the whole and its numbers are one read of
     /// the property, and no state stands behind it in the patch.
     func testARenderNamesAFrameReadAndDrivesNothing() throws {
-        let reads = try XCTUnwrap(Renderer.shared.renderHost(baseline: -1).reads, "a complete message says the set")
+        let reads = try XCTUnwrap(Renderer.shared.renderHost(baseline: -1).shownReadings, "a complete message says the set")
         let place = try box()
         XCTAssertEqual(reads.filter { $0.place == place }.map(\.property), [layoutFrame, presentationFrame])
 

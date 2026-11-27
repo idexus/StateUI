@@ -240,7 +240,7 @@ final class ModelStateTests: XCTestCase {
         let holder = Tally()
         let renders = Renders()
 
-        XCTAssertNotNil(cart.$fade.storage.carryWalked(), "a walked state in a model has an image the host walks")
+        XCTAssertNotNil(cart.$fade.storage.channelImage(), "a walked state in a model has an image the host walks")
         XCTAssertEqual(cart.$fade.walked, 1, "and a channel to read")
 
         renders.render(stack([

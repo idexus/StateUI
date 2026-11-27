@@ -116,12 +116,12 @@ extension Aim: StateBox {
 /// declares.
 /// Design: docs/design/core/acts.md#an-aim-a-view-is-handed
 @MainActor
-protocol Aiming: AnyObject {
+protocol AnyAim: AnyObject {
     /// The box it aims through.
     var box: AimBox { get }
 }
 
-extension Aim: Aiming {}
+extension Aim: AnyAim {}
 
 /// The box behind an `Aim`, where the differ leaves where the element stands and
 /// an act reads it.

@@ -234,7 +234,7 @@ extension Binding {
     }
 
     /// The storage an engine follows - the borrowed state's own.
-    var followed: any FollowedState { storage }
+    var followed: any EngineWatch { storage }
 
     /// Whether what it lends still stands - false for an element a list no longer has.
     func reaches() -> Bool {
@@ -244,14 +244,14 @@ extension Binding {
     }
 }
 
-extension Binding where Value: StateValue {
+extension Binding where Value: CarriedValue {
     /// The image the host carries the borrowed state on, made the first time anything
     /// asks and kept for good - what every driven modifier and feed takes from
     /// `$state`. Nothing where the host carries it walked.
-    var image: HostStorage? { storage.carry() }
+    var image: CarriedImage? { storage.carry() }
 }
 
-extension Binding where Value: StateValue {
+extension Binding where Value: CarriedValue {
     /// The number the host quotes the borrowed state by, or nothing.
     var number: Int32? { image.map { Renderer.shared.number(for: $0) } }
 }
@@ -284,11 +284,11 @@ extension Binding {
 
     /// The law `motion` for what this binding lends, as a view declares it: keyed by the owner and the part,
     /// so declaring it makes no source and opens no channel.
-    func law(_ motion: MotionLaw) -> MotionLaws.Declaration {
+    func law(_ law: MotionLaw) -> MotionDeclarations.Declaration {
         let (lender, lent) = lends
-        return MotionLaws.Declaration(
-            key: MotionLaws.Key(state: ObjectIdentifier(lender), part: lent?.base as? PartIdentity),
-            mover: .law(motion), owner: lender as? any AnyStateStorage)
+        return MotionDeclarations.Declaration(
+            key: MotionDeclarations.Key(state: ObjectIdentifier(lender), part: lent?.base as? PartIdentity),
+            mover: .law(law), owner: lender as? any AnyStateStorage)
     }
 }
 

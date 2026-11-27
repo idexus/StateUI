@@ -3,7 +3,7 @@
 
 /// How the host says a channel's run ended - what answers the movement's waiter.
 /// Design: docs/design/core/channels.md#a-movements-result
-@_spi(Host) public enum HostMotionOutcome: Equatable, Sendable {
+@_spi(Host) public enum HostMotionResult: Equatable, Sendable {
     /// The lanes stand at the destination, having traveled there.
     case animated
 
@@ -19,8 +19,8 @@
     /// The channel's last receiver left.
     case detached
 
-    /// Every outcome a host can say, in the order they cross.
-    static let every: [HostMotionOutcome] = [
+    /// Every result a host can say, in the order they cross.
+    static let every: [HostMotionResult] = [
         .animated, .immediate(.alreadyAtDestination), .immediate(.motionDisabled), .immediate(.reducedMotion),
         .superseded, .stopped, .detached,
     ]

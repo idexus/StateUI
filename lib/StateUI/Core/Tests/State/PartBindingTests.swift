@@ -216,7 +216,7 @@ final class PartBindingTests: XCTestCase {
     }
 
     /// What the state carried under `number` holds, as this side last wrote it or the host last reported it.
-    private func held<Value: StateValue>(_ number: Int32, as _: Value.Type) -> Value? {
+    private func held<Value: CarriedValue>(_ number: Int32, as _: Value.Type) -> Value? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
         return Value(carried: Renderer.shared.board.read(image, lanes: Value.lanes))

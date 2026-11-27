@@ -14,7 +14,7 @@
 /// handed. A sample does not change once handed: the state itself may hold a
 /// newer destination by then.
 /// Design: docs/design/core/channels.md#an-engines-samples
-public struct MotionSample<Value: Walked>: Equatable, Sendable {
+public struct MotionSample<Value: ChannelValue>: Equatable, Sendable {
     /// Where the value stands on this frame.
     public let value: Value
 
@@ -41,21 +41,21 @@ public struct MotionSample<Value: Walked>: Equatable, Sendable {
     }
 }
 
-extension Walked {
+extension ChannelValue {
     /// Where `law` alone carries this value, its lanes going at `speed` a second; the value itself where the
     /// speed is of another count than its lanes.
     func reached(under law: MotionLaw, at speed: [Double], in theme: ThemeInForce = .standard) -> Self {
         guard case .lanes(let from) = carried(in: theme), from.count == speed.count else { return self }
 
-        let reached = zip(from, speed).map { $0 + HostMotionLaw.carried($1, under: law) }
+        let reached = zip(from, speed).map { $0 + MotionLawArithmetic.carried($1, under: law) }
         return Self(carried: .lanes(reached)) ?? self
     }
 }
 
-extension HostSample {
+extension ChannelSample {
     /// The sample as an engine is handed it on the frame at `time`, the display clock's milliseconds; nil where
     /// the lanes stand for no value of that type.
-    func motion<Value: Walked>(_: Value.Type, at time: Double) -> MotionSample<Value>? {
+    func motion<Value: ChannelValue>(_: Value.Type, at time: Double) -> MotionSample<Value>? {
         guard velocity.count == Value.lanes, let value = Value(carried: .lanes(value)),
               let destination = Value(carried: .lanes(destination))
         else { return nil }

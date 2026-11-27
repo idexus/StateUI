@@ -4,11 +4,11 @@
 /// A value a channel can carry - a `LaneValue` the host can animate lane by
 /// lane, which says nothing more than that it has a half way:
 ///
-///     extension Temperature: Walked {}
+///     extension Temperature: ChannelValue {}
 ///
 /// `$x.motionChannel` exists on a binding to one, `.motionLaw(_:for:)` is declared
 /// for one, and a driven property animates one. Text, whole numbers and truth values
-/// have no half way and are not `Walked`, so asking for their channel does not
+/// have no half way and are not `ChannelValue`, so asking for their channel does not
 /// compile.
 ///
 /// How fast one goes is its `Velocity`: signed amounts a second, one for each
@@ -17,7 +17,7 @@
 /// since a channel falling at two a second is no color, and so is the speed of
 /// a type of the application's unless it names another.
 /// Design: docs/design/core/channels.md#a-speed
-public protocol Walked: LaneValue {
+public protocol ChannelValue: LaneValue {
     /// How fast a value of this type goes: signed amounts a second.
     associatedtype Velocity: Equatable & Sendable = [Double]
 
@@ -30,7 +30,7 @@ public protocol Walked: LaneValue {
     static func velocityLanes(_ velocity: Velocity) -> [Double]
 }
 
-extension Walked where Velocity == [Double] {
+extension ChannelValue where Velocity == [Double] {
     /// The numbers themselves.
     public static func velocity(lanes: [Double]) -> [Double] { lanes }
 
@@ -38,7 +38,7 @@ extension Walked where Velocity == [Double] {
     public static func velocityLanes(_ velocity: [Double]) -> [Double] { velocity }
 }
 
-extension Double: Walked {
+extension Double: ChannelValue {
     /// A number a second.
     public typealias Velocity = Double
 
@@ -49,7 +49,7 @@ extension Double: Walked {
     public static func velocityLanes(_ velocity: Double) -> [Double] { [velocity] }
 }
 
-extension Point: Walked {
+extension Point: ChannelValue {
     /// Across and down, each a second.
     public typealias Velocity = Point
 
@@ -62,7 +62,7 @@ extension Point: Walked {
     public static func velocityLanes(_ velocity: Point) -> [Double] { [velocity.x, velocity.y] }
 }
 
-extension Rect: Walked {
+extension Rect: ChannelValue {
     /// How fast each of its four numbers goes: a width shrinking is a negative one.
     public typealias Velocity = Rect
 
@@ -78,7 +78,7 @@ extension Rect: Walked {
     }
 }
 
-extension Insets: Walked {
+extension Insets: ChannelValue {
     /// How fast each edge goes: one going in is a negative one.
     public typealias Velocity = Insets
 
@@ -93,4 +93,4 @@ extension Insets: Walked {
     }
 }
 
-extension Color: Walked {}
+extension Color: ChannelValue {}

@@ -27,9 +27,9 @@ final class DisplayCycleTests: XCTestCase {
         cycle.presenter = presenter
 
         let traveling = HostChannelLanes(
-            value: [0], destination: [100], velocity: [0], motion: .eased(.milliseconds(400)), completion: nil, stopped: 0)
+            value: [0], destination: [100], velocity: [0], law: .eased(.milliseconds(400)), completion: nil, stopped: 0)
         _ = channels.presentedValue(
-            for: HostStateBinding(state: 9, mode: .out, kind: .property, laneKind: .number),
+            for: HostStateAttachment(state: 9, mode: .out, kind: .animated, laneKind: .number),
             from: HostBoundary.value(of: traveling),
             now: 0,
             reducesMotion: false)
@@ -37,7 +37,7 @@ final class DisplayCycleTests: XCTestCase {
             key: DescribedKey(mount: 1, property: .opacity),
             standing: .number(0),
             target: .number(1),
-            motion: .eased(.milliseconds(400)),
+            law: .eased(.milliseconds(400)),
             now: 0,
             reducesMotion: false)
         _ = channels.takeOutputs()
@@ -55,7 +55,7 @@ final class DisplayCycleTests: XCTestCase {
         let presenter = CountingPresenter()
         runtime.displayCycle.presenter = presenter
         runtime.tree.receiveProperty(
-            mount: 1, property: .opacity, standing: .number(0), target: .number(1), motion: .eased(.milliseconds(200), curve: .linear))
+            mount: 1, property: .opacity, standing: .number(0), target: .number(1), law: .eased(.milliseconds(200), curve: .linear))
         XCTAssertTrue(runtime.clock.held)
 
         runtime.displayCycle.advanceAnimations(now: 300, reducesMotion: false)
@@ -75,7 +75,7 @@ final class DisplayCycleTests: XCTestCase {
         XCTAssertFalse(runtime.clock.held, "nothing moves")
 
         runtime.tree.receiveProperty(
-            mount: 1, property: .opacity, standing: .number(0), target: .number(1), motion: .eased(.milliseconds(200), curve: .linear))
+            mount: 1, property: .opacity, standing: .number(0), target: .number(1), law: .eased(.milliseconds(200), curve: .linear))
         XCTAssertTrue(runtime.clock.held, "a property's animation holds it as it starts")
         runtime.displayCycle.frame(now: 100)
         XCTAssertTrue(runtime.clock.held, "and while it runs")
@@ -160,7 +160,7 @@ final class DisplayCycleTests: XCTestCase {
 
         var worn: Set<Int32> = []
         func walk(_ element: MountedElement) {
-            for binding in element.driven.values where binding.kind == .property && binding.mode != .in {
+            for binding in element.driven.values where binding.kind == .animated && binding.mode != .in {
                 worn.insert(binding.state)
             }
             element.children.forEach(walk)
@@ -297,7 +297,7 @@ private final class CountingPresenter: FramePresenter {
 
     func commitUserReports(now: Double) {}
 
-    func present(states: [Int32: HostStateValue], properties: [UInt64: Set<Prop>]) {
+    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<Prop>]) {
         walks += 1
     }
 
