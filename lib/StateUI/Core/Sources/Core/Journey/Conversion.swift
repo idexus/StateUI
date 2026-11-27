@@ -385,10 +385,6 @@ protocol AnyStateStorage: FollowedState, NamedState {
     /// Design: docs/design/core/journeys.md#a-law-for-a-binding
     func lawsDisagree(on part: PartIdentity?)
 
-    /// What views declare for this state, or for its part `part`, came to another law.
-    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
-    func lawSettled(on part: PartIdentity?)
-
     /// What views declare for this state came to the engine armed as `engine` animating it, or to none - to a
     /// disagreement where `disagreeing`.
     /// Design: docs/design/core/journeys.md#an-engine-that-animates

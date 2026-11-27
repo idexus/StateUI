@@ -37,17 +37,6 @@ final class Parts {
         }
     }
 
-    /// Lays the law the part `identity` names goes by - every part's where nil - on its image.
-    func lawSettled(_ identity: PartIdentity?) {
-        if let identity {
-            live(identity)?.lawSettled()
-        } else {
-            for standing in sources {
-                if let source = standing.source, source.isLive { source.lawSettled() }
-            }
-        }
-    }
-
     /// The source standing for the part `identity` names, if any of that type does.
     func known<Value>(_: Value.Type, at identity: PartIdentity) -> PartSource<Value>? {
         live(identity) as? PartSource<Value>

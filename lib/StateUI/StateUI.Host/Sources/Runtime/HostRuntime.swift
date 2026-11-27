@@ -82,6 +82,7 @@
         self.reducesMotion = reducesMotion
         core.clockStarted()
         stateChannels = StateChannels(animator: animator)
+        stateChannels.restingLaw = { [core] in core.restingLaw(of: $0, lane: $1) }
         interactions = InteractionSessions(channels: stateChannels, now: clock.now, reducesMotion: reducesMotion)
         describedMotion = DescribedMotion(animator: animator)
         layoutMotion = LayoutMotion(animator: animator, now: clock.now, reducesMotion: reducesMotion)

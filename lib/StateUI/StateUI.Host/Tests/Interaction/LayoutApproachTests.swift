@@ -107,6 +107,24 @@ final class LayoutApproachTests: XCTestCase {
         XCTAssertEqual(run.outcome, .reached(.animated))
     }
 
+    /// A COMMAND'S OWN LAW IS THAT COMMAND'S ALONE: a hand let go still after a movement under `.none` approaches its
+    /// rest under the law declared for the state, never the command's.
+    func testAHandLetGoAfterACommandRestsUnderTheDeclaredLaw() throws {
+        let phase = State(wrappedValue: 0.0)
+        let handed = Handed()
+        func built() -> Node { tree(phase, handed) }
+        bench.laid(built)
+
+        try XCTUnwrap(phase.projectedValue.motionChannel).move(to: 1, .none)
+        bench.frames(4)
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: -40, y: 0))
+        bench.hand(.ended)
+
+        let flown = flight(handed)
+        XCTAssertEqual(flown[3], 1.2, accuracy: 0.001, "a unit in 320 ms, not at once")
+    }
+
     /// A RUN LET GO FAR PAST ITS AXIS - parameters written so by the application - approaches its target in a
     /// motion of numbers, however long the way: the run walks, and the target named stands on the axis.
     func testARunLetGoFarPastItsAxisApproachesInAMotionOfNumbers() {

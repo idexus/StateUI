@@ -50,6 +50,10 @@
     private var outputs: [StateChannelOutput] = []
     private var completions: [JourneyCompletion] = []
 
+    /// The law a number of a state comes to rest under where nothing names one, as the core says it; nil where the
+    /// core says none - the channel's own then.
+    var restingLaw: (_ state: Int32, _ lane: Int) -> MotionLaw? = { _, _ in nil }
+
     /// State channels whose animations `animator` advances.
     public init(animator: Animator) {
         self.animator = animator
@@ -228,15 +232,17 @@
         return true
     }
 
-    /// The hand lets `lanes` of `state` go, on together as one run under `law` - the state's own where none is
-    /// given. Whether the state has a channel.
+    /// The hand lets `lanes` of `state` go, on together as one run under `law` - where none is given, the law the
+    /// core says the first of them rests under, never a command's the channel last carried. Whether the state has
+    /// a channel.
     @discardableResult
     public func release(
         _ state: Int32, _ lanes: [ReleasedLane], under law: MotionLaw? = nil, now: Double, reducesMotion: Bool
     ) -> Bool {
         guard let channel = channels[state] else { return false }
 
-        channel.release(lanes, under: law, now: now, reducesMotion: reducesMotion, emit: emit)
+        let resting = law ?? lanes.first.flatMap { restingLaw(state, $0.lane) }
+        channel.release(lanes, under: resting, now: now, reducesMotion: reducesMotion, emit: emit)
         return true
     }
 

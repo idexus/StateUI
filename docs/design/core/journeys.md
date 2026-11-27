@@ -285,7 +285,7 @@ field, arms no hearing of a model and opens no channel.
   the walk done                          MotionLaws.settle()            - beside the channels' settling
       |
   a write, a move                        State.Storage.travelling(_:) -> (law, the lanes that land)
-  the law settled                        State.Storage.standingLaw() laid on the image
+  a hand let go, a notch                 HostBoundary.restingLaw(of:lane:), asked per number
       a field's source     its own part's law, weighed with its whole state's
       a state of several   the law of each lane changed: the whole state's with that axis's
 ```
@@ -297,15 +297,17 @@ zoom and nowhere else.
 
 The laws are weighed once a render, after the whole walk, never as an
 element declares or lets go: two places that switch together - a setting both
-read - pass through no disagreement. A law settled lays itself on the state's
-image (`State.Storage.lawSettled`) - the first image too, made during the walk
-before any law is weighed - so a hand let go still comes to rest under it. It
-lays the law alone: a movement under way keeps the one it set out under, the
-host's channel planning a run once, and a command sent in the turn the law
-changes keeps its own, its crossing closed with it (`Board.seal`); a plain
-write in that turn travels under the new law, which the image takes before the
-cycle latches. Where no law stands the application's motion is the state's,
-and no law is ever written into the state. An engine's state takes no law, and one declared for
+read - pass through no disagreement. A law settled is laid on nothing: the next
+destination written travels under it, and a command sent in the turn the law
+changes keeps its own, its crossing closed with it (`Board.seal`). What moves
+with no law handed to it - a hand let go still, a wheel's notch, a hand taken
+away - asks the core for the law of the number it moves
+(`HostBoundary.restingLaw`, through the host's `CoreLink`): the one views
+declare for that number, its part's or its whole's, `.none` where they
+disagree, else the application's - never the law of the command that last
+reached the channel, and per number, so two axes of one state rest under their
+own. Where no law stands the application's motion is the state's, and no law
+is ever written into the state. An engine's state takes no law, and one declared for
 it is said.
 
 Declarations of one motion agree, however many places make them. Different

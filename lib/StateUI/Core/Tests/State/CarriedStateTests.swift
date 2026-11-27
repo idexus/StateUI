@@ -937,7 +937,8 @@ final class CarriedStateTests: XCTestCase {
 
         renders.render(Text("x").motionLaw(.none).motionLaw(.spring(), .color)
             .background(tint.projectedValue).motionLaw(own, for: tint.projectedValue).id("one").node)
-        // The law is weighed after the walk and laid on the image the next cycle latches.
+        // The law is weighed after the walk: the next destination travels under it.
+        tint.wrappedValue = Color(hex: 0x405060)
         _ = HostBoundary.cycle(now: 0, reducesMotion: false)
 
         XCTAssertEqual(standing(tint.number, as: JourneyLanes<Color>.self)?.motion, own)
@@ -953,6 +954,7 @@ final class CarriedStateTests: XCTestCase {
             Rectangle().opacity(fade.projectedValue).motionLaw(.eased(.milliseconds(900), curve: .cubicIn)).id("b").node,
             VStack {}.motionLaw(.eased(.milliseconds(250), curve: .linear), for: fade.projectedValue).id("law").node,
         ], id: "root"))
+        fade.wrappedValue = 0.5
         _ = HostBoundary.cycle(now: 0, reducesMotion: false)
 
         XCTAssertEqual(

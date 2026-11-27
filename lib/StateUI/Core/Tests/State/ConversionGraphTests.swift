@@ -102,6 +102,7 @@ final class ConversionGraphTests: XCTestCase {
         renders.render(Rectangle().opacity(area).motionLaw(.spring(), for: area)
             .motionLaw(.eased(.seconds(2)), for: width.projectedValue)
             .motionLaw(.glide(longest: .milliseconds(300)), for: height.projectedValue).node)
+        width.wrappedValue = 200
         board.cycle(now: 0, reducesMotion: false)
 
         XCTAssertEqual(area.storage.journeyLanes?.motion, .spring())

@@ -81,6 +81,11 @@
         HostBoundary.complain(message)
     }
 
+    /// The law the number on `lane` of the state `number` comes to rest under where nothing names one.
+    public func restingLaw(of number: Int32, lane: Int) -> MotionLaw? {
+        HostBoundary.restingLaw(of: number, lane: lane)
+    }
+
     /// The complete image of an attached state.
     public func value(for binding: HostStateBinding) -> HostStateValue? {
         HostBoundary.value(for: binding)

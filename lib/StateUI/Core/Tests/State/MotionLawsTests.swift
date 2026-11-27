@@ -229,19 +229,35 @@ final class MotionLawsTests: XCTestCase {
         XCTAssertEqual(try laid(phase).motion, slow, "the law written on the layout")
     }
 
-    /// A LAW STANDS ON THE STATE'S IMAGE FROM THE RENDER THAT DECLARES IT, before any write - the state first shown
-    /// in that render too - and a law changed reaches it as it settles: what a hand let go still comes to rest under.
-    func testALawStandsOnTheImageFromTheRenderThatDeclaresIt() throws {
+    /// A NUMBER RESTS UNDER THE LAW DECLARED FOR IT FROM THE RENDER THAT DECLARES IT, before any write - what a hand
+    /// let go still comes to rest under - and under the new one once the law changes.
+    func testANumberRestsUnderTheLawDeclaredForIt() throws {
         let fade = State(wrappedValue: 1.0)
         func page(_ law: MotionLaw) -> Node {
             stack([Rectangle().opacity(fade.projectedValue).motionLaw(law, for: fade.projectedValue).node], id: "page")
         }
 
         renders.render(page(slow))
-        XCTAssertEqual(try laid(fade).motion, slow, "on the image before any write")
+        XCTAssertEqual(HostBoundary.restingLaw(of: fade.number, lane: 0), slow, "before any write")
 
         renders.render(page(.spring()))
-        XCTAssertEqual(try laid(fade).motion, .spring(), "a law changed reaches it")
+        XCTAssertEqual(HostBoundary.restingLaw(of: fade.number, lane: 0), .spring(), "a law changed")
+    }
+
+    /// EACH AXIS RESTS UNDER ITS OWN LAW: two numbers of one state with laws of their own are asked apart, so a
+    /// hand let go on one rests under that one's, whatever was written last.
+    func testEachAxisRestsUnderItsOwnLaw() throws {
+        let pair = State(wrappedValue: Pair())
+        renders.render(stack([
+            MotionLayout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+                .motionLaw(slow, for: pair.projectedValue.a)
+                .motionLaw(.spring(), for: pair.projectedValue.b)
+                .node,
+        ], id: "page"))
+        pair.wrappedValue.b = 1
+
+        XCTAssertEqual(HostBoundary.restingLaw(of: pair.number, lane: 0), slow)
+        XCTAssertEqual(HostBoundary.restingLaw(of: pair.number, lane: 1), .spring())
     }
 
     // MARK: - What a declaration costs
@@ -278,4 +294,12 @@ private struct Orbit: LayoutParameters {
 @MainActor @Observable
 private final class Player {
     var progress = 0.2
+}
+
+/// Two numbers a layout's parameters hold.
+private struct Pair: LayoutParameters {
+    var a = 0.0
+    var b = 0.0
+
+    static var axes: [WritableKeyPath<Pair, Double>] { [\.a, \.b] }
 }

@@ -28,15 +28,14 @@ extension State.Storage where Value: Walked {
         return (laws.first ?? .inherited, landing)
     }
 
-    /// The law every lane goes by - what a hand let go still comes to rest under; nil where the lanes' laws differ
-    /// or disagree, or an engine animates the state.
+    /// The law the number on `lane` comes to rest under where nothing names one - a hand let go still, a wheel's
+    /// notch: what views declare for it, `.none` where they disagree, else the application's; nil where an engine
+    /// animates the state.
     /// Design: docs/design/core/journeys.md#a-law-for-a-binding
-    func standingLaw() -> MotionLaw? {
+    func restingLaw(lane: Int) -> MotionLaw? {
         guard !engineAnimates else { return nil }
 
-        let laws = (0..<max(Value.lanes, 1)).map(law(on:))
-        guard let first = laws.first, let law = first, laws.allSatisfy({ $0 == law }) else { return nil }
-        return law
+        return (law(on: lane) ?? .none).resolved(against: image?.inherited ?? .inherited)
     }
 
     /// The law the number on `lane` goes by; nil where the laws declared for it disagree.

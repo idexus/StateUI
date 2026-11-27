@@ -228,6 +228,14 @@
         Renderer.shared.renderHost(baseline: baseline)
     }
 
+    /// The law the number on `lane` of the state `number` comes to rest under where nothing names one - a hand let
+    /// go still, a wheel's notch, a hand taken away: what the views declare for it, else the application's; nil
+    /// where nothing rides the number or an engine animates it.
+    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    public static func restingLaw(of number: Int32, lane: Int) -> MotionLaw? {
+        Renderer.shared.storage(of: number)?.restingLaw?(lane)
+    }
+
     /// Reads the complete image for an outward state attachment.
     ///
     /// Text and plain values arrive in their declared shape. A moving

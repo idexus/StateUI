@@ -93,6 +93,11 @@ final class HostStorage: NamedState {
     /// Design: docs/design/core/journeys.md#which-motion
     var inherited: MotionLaw = .inherited
 
+    /// The law the number on a lane comes to rest under where nothing names one - the state's, set as the image
+    /// is made; nil where an engine animates it.
+    /// Design: docs/design/core/journeys.md#a-law-for-a-binding
+    var restingLaw: ((_ lane: Int) -> MotionLaw?)?
+
     /// What runs after the host wrote this value, handed the lanes it wrote.
     var told: ((UInt64, WriteOrigin) -> Void)?
 

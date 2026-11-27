@@ -139,7 +139,6 @@ final class MotionLaws {
             if key.part == nil, before.engine != law.engine {
                 storage?.animatorSettled(law.engine, disagreeing: law == .conflict)
             }
-            if law != before { storage?.lawSettled(on: key.part) }
             guard law == .conflict, before != .conflict else { continue }
 
             complain(disagreement(on: key))

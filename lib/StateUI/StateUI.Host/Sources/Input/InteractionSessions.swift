@@ -281,10 +281,12 @@ import StateUIFoundation
         guard !lettings.isEmpty else { return }
 
         for state in Set(lettings.map(\.axis.value.state)).sorted() {
-            let own = channels.standing(state, now: now())?.motion ?? .none
+            let shown = channels.standing(state, now: now())?.motion ?? .none
             var released: [ReleasedLane] = []
             var goings: [InteractionAxis.Going] = []
             for (axis, letting) in lettings where axis.value.state == state {
+                // The law the number rests under is the state's, never a command's that last reached the channel.
+                let own = channels.restingLaw(state, axis.value.lane) ?? shown
                 let lane = Lane(state: state, lane: axis.value.lane)
                 let rest = axis.rest(of: letting, grip: held[lane]?.grip?.target)
                 held[lane] = nil

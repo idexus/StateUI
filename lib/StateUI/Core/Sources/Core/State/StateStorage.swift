@@ -208,9 +208,6 @@ extension State {
         /// journey's image.
         var hostLand: ((_ lanes: [Int]?) -> Void)?
 
-        /// Lays the law every lane goes by on the image, for what moves next; nil while there is none.
-        var hostLaw: (() -> Void)?
-
         func lawsDisagree(on part: PartIdentity?) {
             guard let part else {
                 hostLand?(nil)
@@ -220,20 +217,6 @@ extension State {
 
             madeParts?.land(part)
             if let lane = (self as? any AxisOwner)?.lane(of: part) { hostLand?([lane]) }
-        }
-
-        /// What views declare for this state, or for its part `part`, came to another law: the image takes it for
-        /// what moves next - a hand let go still comes to rest under it - and a movement under way keeps its own.
-        /// Design: docs/design/core/journeys.md#a-law-for-a-binding
-        func lawSettled(on part: PartIdentity?) {
-            guard let part else {
-                hostLaw?()
-                madeParts?.lawSettled(nil)
-                return
-            }
-
-            madeParts?.lawSettled(part)
-            if (self as? any AxisOwner)?.lane(of: part) != nil { hostLaw?() }
         }
 
         /// The seat of the engine that animates this state, made as an `engine(animating:)` is first declared
@@ -565,14 +548,7 @@ extension State.Storage where Value: Walked {
                 journey.rest(bound)
                 Self.lay([.value, .velocity], of: journey, on: made)
             }
-            hostLaw = { [weak self] in
-                var journey = Self.journey(on: made)
-                guard let law = self?.standingLaw(), law != journey.motion else { return }
-
-                // The law alone: a movement under way keeps the one it set out under.
-                journey.motion = law
-                Self.lay([.motion], of: journey, on: made)
-            }
+            made.restingLaw = { [weak self] lane in self?.restingLaw(lane: lane) }
             hostSnap = { [weak self] landed in
                 var journey = Self.journey(on: made)
 
