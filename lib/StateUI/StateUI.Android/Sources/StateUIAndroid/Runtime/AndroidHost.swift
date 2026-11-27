@@ -136,12 +136,12 @@ enum JavaNatives {
         }
         let finger: @convention(c) (
             Environment, jclass?, jlong, jint, jint, jfloat, jfloat, jfloat, jfloat, jfloat, jfloat
-        ) -> jboolean = { _, _, number, phase, finger, x, y, inViewX, inViewY, speedX, speedY in
+        ) -> jboolean = { _, _, number, phase, finger, x, y, inViewX, inViewY, velocityX, velocityY in
             MainActor.assumeIsolated {
                 let taken = AndroidView.find(number)?.heardFinger(
                     phase: phase, finger: Int(finger), at: Point(x: Double(x), y: Double(y)),
                     inView: Point(x: Double(inViewX), y: Double(inViewY)),
-                    speed: Point(x: Double(speedX), y: Double(speedY)))
+                    velocity: Point(x: Double(velocityX), y: Double(velocityY)))
                 return taken == true ? 1 : 0
             }
         }

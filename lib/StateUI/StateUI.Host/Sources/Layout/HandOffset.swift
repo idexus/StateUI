@@ -41,10 +41,10 @@ struct HandOffset: Sendable {
     mutating func letGo(from held: Point, velocity: Point, on spring: HostLayoutBody?, now: Double) {
         guard let spring, held != .zero || velocity != .zero else { return }
 
-        var (lanes, speed) = (LayoutShift.none.lanes, LayoutShift.none.lanes)
+        var (lanes, laneVelocity) = (LayoutShift.none.lanes, LayoutShift.none.lanes)
         (lanes[LayoutShift.moveX], lanes[LayoutShift.moveY]) = (held.x, held.y)
-        (speed[LayoutShift.moveX], speed[LayoutShift.moveY]) = (velocity.x, velocity.y)
-        bodies.set(Self.back, lanes: lanes, velocity: speed, spring: spring, at: now)
+        (laneVelocity[LayoutShift.moveX], laneVelocity[LayoutShift.moveY]) = (velocity.x, velocity.y)
+        bodies.set(Self.back, lanes: lanes, velocity: laneVelocity, spring: spring, at: now)
     }
 
     /// Nothing answers a press any longer, and nothing comes back: the view as its layout has it.

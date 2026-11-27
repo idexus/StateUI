@@ -13,7 +13,7 @@ final class UserActTests: XCTestCase {
         .activate, .tap(count: 2), .toggle, .type("Ada"), .submit, .focus, .slide(to: 0.5), .step(up: true),
         .choose("Week"), .pickDate(CalendarDate(year: 2026, month: 11, day: 9)), .pickTime(ClockTime(hour: 10, minute: 30)),
         .pickColor(.blue), .performAccessibilityAction("Archive"), .adjust(.increment),
-        .pressDown(at: Point(x: 10, y: 10)), .drag(to: Point(x: 30, y: 10)), .cancelInteraction,
+        .pressDown(at: Point(x: 10, y: 10)), .drag(to: Point(x: 30, y: 10)), .cancelPress,
         .pressDown(at: Point(x: 10, y: 10)), .lift,
     ]
 
@@ -31,7 +31,7 @@ final class UserActTests: XCTestCase {
         case .pickDate: "acts.date"
         case .pickTime: "acts.time"
         case .pickColor: "acts.color"
-        case .pressDown, .drag, .lift, .cancelInteraction: "acts.pan"
+        case .pressDown, .drag, .lift, .cancelPress: "acts.pan"
         }
     }
 

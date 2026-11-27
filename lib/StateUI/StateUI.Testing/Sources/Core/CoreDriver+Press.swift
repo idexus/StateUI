@@ -29,7 +29,7 @@ extension CoreDriver {
         if hearing.contains(.pointer) { element.hear(.pointer(.pointerPressed, point), in: runtime) }
         if hearing.contains(.drags) { made.drag.pressed(at: point) }
         if hearing.contains(.hand), case .began(let at) = made.hand.down(0, at: point, inView: point) {
-            element.hear(.hand(.began, moved: Point(x: 0, y: 0), speed: nil, point: at), in: runtime)
+            element.hear(.hand(.began, moved: Point(x: 0, y: 0), velocity: nil, point: at), in: runtime)
         }
         press = made
     }
@@ -47,9 +47,9 @@ extension CoreDriver {
         if hearing.contains(.hand) {
             switch made.hand.moved(0, to: point) {
             case .asks(let travel):
-                made.hand.answered(taken: element.hear(.hand(.changed, moved: travel, speed: nil), in: runtime))
+                made.hand.answered(taken: element.hear(.hand(.changed, moved: travel, velocity: nil), in: runtime))
             case .moved(let step):
-                element.hear(.hand(.changed, moved: step, speed: nil), in: runtime)
+                element.hear(.hand(.changed, moved: step, velocity: nil), in: runtime)
             default:
                 break
             }
@@ -62,7 +62,7 @@ extension CoreDriver {
     func endPress(at point: Point?, on element: MountedElement, in runtime: HostRuntime) throws {
         let letGo = point != nil
         guard var made = press, made.element === element else {
-            throw DriverCannot("\(letGo ? "lift" : "cancelInteraction") on \(element.type.name)",
+            throw DriverCannot("\(letGo ? "lift" : "cancelPress") on \(element.type.name)",
                                because: "no press went down on it")
         }
         press = nil
@@ -70,7 +70,7 @@ extension CoreDriver {
         let moved = made.drag.isDragging || made.hand.isTaken
         if let ended = made.drag.ended(letGo: letGo) { element.hear(ended, in: runtime) }
         if case .ended = made.hand.up(0, letGo: letGo) {
-            element.hear(.hand(letGo ? .ended : .cancelled, moved: Point(x: 0, y: 0), speed: nil), in: runtime)
+            element.hear(.hand(letGo ? .ended : .cancelled, moved: Point(x: 0, y: 0), velocity: nil), in: runtime)
         }
         guard let point else { return }
         if hearing.contains(.pointer) { element.hear(.pointer(.pointerReleased, point), in: runtime) }

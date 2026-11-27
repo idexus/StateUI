@@ -10,21 +10,22 @@ extension MountedElement {
     /// Whether the element waits for what its dismissal's handlers do with it: it hears nothing meanwhile.
     var awaitsDismissal: Bool { awaitedDismissals > 0 }
 
-    /// The way letting the view go dismisses it, the hand having taken it `gone` and lifting at `speed`, as the
+    /// The way letting the view go dismisses it, the hand having taken it `gone` and lifting at `velocity`, as the
     /// user sees both: the way its rule names that the view went furthest - where it stands, and what the rule's
     /// law carries a throw - past the threshold; nil where none is.
-    static func dismissed(by rule: HostDismissal, gone: Point, speed: Point) -> SwipeDirection? {
+    static func dismissed(by rule: HostDismissal, gone: Point, velocity: Point) -> SwipeDirection? {
         let ways: [(SwipeDirection, Double, Double)] = [
-            (.up, -gone.y, -speed.y), (.down, gone.y, speed.y), (.left, -gone.x, -speed.x), (.right, gone.x, speed.x),
+            (.up, -gone.y, -velocity.y), (.down, gone.y, velocity.y), (.left, -gone.x, -velocity.x), (.right, gone.x,
+                velocity.x),
         ]
         let reached = ways.filter { rule.directions.contains(SwipeDirections(rawValue: $0.0.rawValue)) }
             .map { ($0.0, $0.1 + max(MotionLawArithmetic.carried($0.2, under: rule.law), 0)) }
         return reached.filter { $0.1 > rule.threshold }.max { $0.1 < $1.1 }?.0
     }
 
-    /// The view flies out `way` as the user sees it, from where the hand left it at `speed` - the drag's own
+    /// The view flies out `way` as the user sees it, from where the hand left it at `velocity` - the drag's own
     /// numbers, mirrored with its layout's run - and its handlers are told the hand's `told` speed once it is out.
-    func dismiss(_ way: SwipeDirection, from offset: Point, speed: Point, told: Point, in runtime: HostRuntime) {
+    func dismiss(_ way: SwipeDirection, from offset: Point, velocity: Point, told: Point, in runtime: HostRuntime) {
         guard let rule = interaction?.drag?.dismissal else { return }
 
         let mirrored = programPlacing?.layout.runDirection == .rightToLeft
@@ -35,7 +36,7 @@ extension MountedElement {
             Rect(x: $0.x - offset.x, y: $0.y - offset.y, width: $0.width, height: $0.height)
         } ?? laidOutFrame
         flight = DismissalFlight(
-            .outside(flown), from: offset, speed: speed, pace: Double(rule.law.milliseconds),
+            .outside(flown), from: offset, velocity: velocity, pace: Double(rule.law.milliseconds),
             room: dismissalSight?.room ?? LayoutSize(width: 0, height: 0), at: runtime.clock.now())
         dismissing = (way, told)
         runtime.framedHands.opened(self)
@@ -89,7 +90,8 @@ extension MountedElement {
     private func tellDismissed(in runtime: HostRuntime) {
         guard let dismissal = dismissing else { return }
 
-        let payload: [MemberValue] = [.enumeration(dismissal.way.rawValue), .numbers([dismissal.speed.x, dismissal.speed.y])]
+        let payload: [MemberValue] = [.enumeration(dismissal.way.rawValue),
+            .numbers([dismissal.velocity.x, dismissal.velocity.y])]
         var told: [(Int32, [MemberValue])] = []
         if let own = handler(.dismissed) { told.append((own, payload)) }
         if let (layout, place) = programPlacing, let layouts = layout.handler(.itemDismissed) {

@@ -524,7 +524,7 @@ class WinUIView {
     /// A press the relay says WinUI held: the long press's where it has not become a drag, by the host layer's rule.
     /// Design: docs/design/host/runtime.md#a-long-press
     func heardLongPress() {
-        guard press.held() else { return }
+        guard press.longPressed() else { return }
         heard(.longPress)
     }
 
@@ -533,14 +533,14 @@ class WinUIView {
     /// as the platform tells it, or read by the host layer from its moves: the host's entry. Whether the layout took
     /// it.
     /// Design: docs/design/platforms/winui/input.md#the-hand-over-a-layout
-    func heardHand(phase: Int32, moved: Point, at time: Double? = nil, speed: Point? = nil) -> Bool {
+    func heardHand(phase: Int32, moved: Point, at time: Double? = nil, velocity: Point? = nil) -> Bool {
         guard let phase = GesturePhase(rawValue: phase) else { return false }
 
         if phase == .began {
             let point = moved.x.isNaN || moved.y.isNaN ? nil : moved
-            return onHeard?(.hand(.began, moved: .zero, speed: nil, at: time, point: point)) ?? false
+            return onHeard?(.hand(.began, moved: .zero, velocity: nil, at: time, point: point)) ?? false
         }
-        return onHeard?(.hand(phase, moved: moved, speed: speed, at: time)) ?? false
+        return onHeard?(.hand(phase, moved: moved, velocity: velocity, at: time)) ?? false
     }
 
     /// A finger over a layout a hand moves, as the relay tells it at `phase` - down, moved, let go or taken away - by
@@ -555,11 +555,11 @@ class WinUIView {
         default: handRecognition.up(pointer, letGo: pressed == .letGo)
         }
         switch step {
-        case .began(let at): _ = onHeard?(.hand(.began, moved: .zero, speed: nil, at: time, point: at))
+        case .began(let at): _ = onHeard?(.hand(.began, moved: .zero, velocity: nil, at: time, point: at))
         case .asks(let travel):
-            handRecognition.answered(taken: onHeard?(.hand(.changed, moved: travel, speed: nil, at: time)) ?? false)
-        case .moved(let moved): _ = onHeard?(.hand(.changed, moved: moved, speed: nil, at: time))
-        case .ended(let letGo): _ = onHeard?(.hand(letGo ? .ended : .cancelled, moved: .zero, speed: nil, at: time))
+            handRecognition.answered(taken: onHeard?(.hand(.changed, moved: travel, velocity: nil, at: time)) ?? false)
+        case .moved(let moved): _ = onHeard?(.hand(.changed, moved: moved, velocity: nil, at: time))
+        case .ended(let letGo): _ = onHeard?(.hand(letGo ? .ended : .cancelled, moved: .zero, velocity: nil, at: time))
         case .nothing: break
         }
         return handRecognition.isTaken ? .taken : handRecognition.isOpen ? .asking : .left

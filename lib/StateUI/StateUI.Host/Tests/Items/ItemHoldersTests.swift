@@ -497,10 +497,10 @@ final class ItemHoldersTests: XCTestCase {
 
     /// The user's choice reaches the page as the item's id; what the program selects is not told.
     func testTheUsersChoiceReachesThePage() {
-        holders.userChose([token(7, in: holders)])
+        holders.userSelected([token(7, in: holders)])
         XCTAssertEqual(Heard.chosen, [7])
 
-        ProgramWrite.perform { holders.userChose([token(8, in: holders)]) }
+        ProgramWrite.perform { holders.userSelected([token(8, in: holders)]) }
         XCTAssertEqual(Heard.chosen, [7], "what the program selects is not the user's")
     }
 

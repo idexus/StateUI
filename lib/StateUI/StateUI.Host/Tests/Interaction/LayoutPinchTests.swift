@@ -158,7 +158,7 @@ final class LayoutPinchTests: XCTestCase {
 
         // A press standing still a long press's time holds the view under it.
         let view = try XCTUnwrap(layout.children.first?.children.first)
-        view.hear(.hand(.began, moved: .zero, speed: nil, point: Point(x: 20, y: 20)), in: runtime)
+        view.hear(.hand(.began, moved: .zero, velocity: nil, point: Point(x: 20, y: 20)), in: runtime)
         bench.frames(40)
         XCTAssertTrue(view.holdsView)
 

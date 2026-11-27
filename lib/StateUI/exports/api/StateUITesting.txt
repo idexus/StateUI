@@ -18,7 +18,7 @@ swift.conformance UserAct: Swift.Sendable
 swift.enum UserAct: enum UserAct
 swift.enum.case UserAct.activate: case activate
 swift.enum.case UserAct.adjust(_:): case adjust(AccessibilityAdjustment)
-swift.enum.case UserAct.cancelInteraction: case cancelInteraction
+swift.enum.case UserAct.cancelPress: case cancelPress
 swift.enum.case UserAct.choose(_:): case choose(String)
 swift.enum.case UserAct.drag(to:): case drag(to: Point)
 swift.enum.case UserAct.focus: case focus

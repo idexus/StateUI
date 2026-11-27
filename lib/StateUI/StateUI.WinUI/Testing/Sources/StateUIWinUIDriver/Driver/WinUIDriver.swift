@@ -198,10 +198,10 @@ final class WinUIDriver: HostDriver {
         case (.lift(let point), let view?) where view.hearing.contains(.hand):
             _ = view.heardFinger(
                 phase: Int32(StateUIPressPhase.letGo.rawValue), pointer: 1, at: point, inView: point, time: nil)
-        case (.cancelInteraction, let view?) where view.hearing.contains(.hand):
+        case (.cancelPress, let view?) where view.hearing.contains(.hand):
             _ = view.heardFinger(
                 phase: Int32(StateUIPressPhase.takenAway.rawValue), pointer: 1, at: .zero, inView: .zero, time: nil)
-        case (.cancelInteraction, let view?): try takeAway(view, element)
+        case (.cancelPress, let view?): try takeAway(view, element)
         case (.pressDown(let point), let view?): try press(view, down: true, at: point, element)
         case (.lift(let point), let view?): try press(view, down: false, at: point, element)
         case (.drag(let point), let view?) where Self.hearsPresses(view) || view.hearing.contains(.pointer):
@@ -237,10 +237,10 @@ final class WinUIDriver: HostDriver {
             view.heardPress(.letGo, at: on(offset), inView: inView(offset))
         // A throw's speed is the pointer's times, which no input a driver sends carries: the hand reaches the
         // host's entry as the relay would hand it, with the speed - ✓.
-        case (.sweep(let offset, let speed), let view?) where view.hearing.contains(.hand):
+        case (.sweep(let offset, let velocity), let view?) where view.hearing.contains(.hand):
             _ = view.heardHand(phase: GesturePhase.began.rawValue, moved: Point(x: 0, y: 0))
             _ = view.heardHand(phase: GesturePhase.changed.rawValue, moved: offset)
-            _ = view.heardHand(phase: GesturePhase.ended.rawValue, moved: Point(x: 0, y: 0), speed: speed)
+            _ = view.heardHand(phase: GesturePhase.ended.rawValue, moved: Point(x: 0, y: 0), velocity: velocity)
         // A view that hears no hand - an axis of keyframes alone - is told none: the relay reports a hand only where
         // the host listens for one, so a user's sweep reaches nothing there.
         case (.sweep, let view?) where !view.hearing.contains(.hand):
@@ -414,7 +414,7 @@ final class WinUIDriver: HostDriver {
             done = true
         default: break
         }
-        if !done { throw DriverCannot(.cancelInteraction, on: element) }
+        if !done { throw DriverCannot(.cancelPress, on: element) }
     }
 
     /// A pointer pressed down or let go: a button held, a slider's thumb taken, and a view that hears the pointer

@@ -326,16 +326,16 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     }
 
     func collectionView(_ collection: NSCollectionView, didSelectItemsAt indexPaths: Set<IndexPath>) {
-        userChose()
+        userSelected()
     }
 
     func collectionView(_ collection: NSCollectionView, didDeselectItemsAt indexPaths: Set<IndexPath>) {
-        userChose()
+        userSelected()
     }
 
     /// Tells the tree every item chosen now.
-    private func userChose() {
-        holders.userChose(collection.selectionIndexPaths.compactMap { source.itemIdentifier(for: $0) })
+    private func userSelected() {
+        holders.userSelected(collection.selectionIndexPaths.compactMap { source.itemIdentifier(for: $0) })
     }
 
     // MARK: - Acts

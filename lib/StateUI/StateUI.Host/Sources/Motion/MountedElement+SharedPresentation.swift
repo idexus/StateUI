@@ -84,9 +84,10 @@ extension MountedElement {
     /// state's too - before it stops being the application's: what its toolkit shows is what the tree holds.
     private func holdStanding(in tree: MountedTree) {
         for property in Self.travelingProperties {
-            if let binding = driven[property], binding.door == .animated,
-               let drawn = tree.stateChannels.standing(binding.state), binding.worn(of: drawn.value).count == 1 {
-                standsAt[property] = (binding.worn(of: drawn.value)[0], binding.worn(of: drawn.velocity).first ?? 0)
+            if let attachment = driven[property], attachment.door == .animated,
+               let drawn = tree.stateChannels.standing(attachment.state), attachment.worn(of: drawn.value).count == 1 {
+                standsAt[property] = (attachment.worn(of: drawn.value)[0],
+                    attachment.worn(of: drawn.velocity).first ?? 0)
             } else if let drawn = tree.presentedPropertyValue(mount: mount, property: property)?.number {
                 standsAt[property] = (drawn, tree.standingProperty(mount: mount, property: property)?.velocity.first ?? 0)
             }

@@ -266,7 +266,7 @@ final class GTKListening {
     /// around it answers it, and no tap as it lets go.
     /// Design: docs/design/platforms/gtk/input.md#a-long-press
     func held(_ gesture: OpaquePointer?) {
-        guard drag.held() else { return }
+        guard drag.longPressed() else { return }
         tapHeld = true
         if let gesture { gtk_gesture_set_state(gesture, GTK_EVENT_SEQUENCE_CLAIMED) }
         tell(.longPress)
@@ -444,13 +444,13 @@ final class GTKListening {
         return [drag, scroll]
     }
 
-    /// The hand at `phase`, having moved what is under it by `moved`, lifting at `speed` where told, at `time` on the
-    /// events' clock, a press going down at `point` of the view: the host's entry. Whether the layout took it.
+    /// The hand at `phase`, having moved what is under it by `moved`, lifting at `velocity` where told, at `time` on
+    /// the events' clock, a press going down at `point` of the view: the host's entry. Whether the layout took it.
     @discardableResult
     func hand(
-        _ phase: GesturePhase, moved: Point, speed: Point? = nil, at time: Double? = nil, point: Point? = nil
+        _ phase: GesturePhase, moved: Point, velocity: Point? = nil, at time: Double? = nil, point: Point? = nil
     ) -> Bool {
-        tell(.hand(phase, moved: moved, speed: speed, at: time, point: point))
+        tell(.hand(phase, moved: moved, velocity: velocity, at: time, point: point))
     }
 
     /// A press going down at `point` of the view: told where at once - a press standing still may hold a view. A

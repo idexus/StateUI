@@ -37,7 +37,7 @@ final class RefusedReportTests: XCTestCase {
         let channels = StateChannels(animator: animator)
         channels.attach(attachment.state)
         let initial = try XCTUnwrap(Renderer.shared.hostValue(for: attachment))
-        _ = channels.presentedValue(for: attachment, from: initial, now: 0, reducesMotion: false)
+        _ = channels.standingValue(for: attachment, from: initial, now: 0, reducesMotion: false)
         _ = (channels.takeOutputs(), channels.takeCompletions())
         // A tenth of the way, the host reports where the value stands.
         channels.follow(animator.advance(to: 100))

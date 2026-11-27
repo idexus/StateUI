@@ -120,12 +120,12 @@ final class FieldLaneCycleTests: XCTestCase {
         orbit.wrappedValue.turn = 3
         bench.runtime?.pump.turn()
         bench.frames(5)
-        XCTAssertEqual(thumb.speed(of: value), 0, "the turn travels, not the thumb's zoom")
+        XCTAssertEqual(thumb.velocity(of: value), 0, "the turn travels, not the thumb's zoom")
 
         orbit.wrappedValue.zoom = 4
         bench.runtime?.pump.turn()
         bench.frames(5)
-        XCTAssertEqual(thumb.speed(of: value), 2 / 0.32, accuracy: 0.01, "two units in 320 milliseconds")
+        XCTAssertEqual(thumb.velocity(of: value), 2 / 0.32, accuracy: 0.01, "two units in 320 milliseconds")
     }
 
     /// WHAT THE CORE HEARS OF THE CHANNEL NAMES THE STATE WHOLE, whichever wore it first or asked last: a property
@@ -141,14 +141,14 @@ final class FieldLaneCycleTests: XCTestCase {
             let animator = Animator()
             let channels = StateChannels(animator: animator)
             channels.attach(7)
-            for binding in order {
-                _ = channels.presentedValue(
-                    for: binding, from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
+            for attachment in order {
+                _ = channels.standingValue(
+                    for: attachment, from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
             }
             channels.follow(animator.advance(to: 100))
 
             let said = try XCTUnwrap(channels.takeOutputs().last)
-            XCTAssertNil(said.attachment.lane, "the channel took a lane's binding for its own: \(order.map(\.lane))")
+            XCTAssertNil(said.attachment.lane, "the channel took a lane's attachment for its own: \(order.map(\.lane))")
             XCTAssertEqual(said.standing.value.count, 2)
         }
     }

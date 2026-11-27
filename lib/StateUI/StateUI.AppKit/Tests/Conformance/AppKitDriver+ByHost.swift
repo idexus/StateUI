@@ -11,7 +11,7 @@ extension AppKitDriver {
         let (act, element) = (Ability(ability).act, Ability(ability).element)
         switch act {
         case "tap", "longPress", "pan", "sweep", "notch", "pinch", "rotate", "hover", "leave", "drag", "pressDown", "lift",
-             "cancelInteraction":
+             "cancelPress":
             return "handed to the host's recognizer or handler, no NSEvent sent"
         case "open" where element == "Picker", "close" where element == "Picker":
             return "the host's menu delegate told, no menu opened"

@@ -381,7 +381,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         let chosen = gtk_selection_model_get_selection(selection)
         defer { gtk_bitset_unref(chosen) }
         let count = gtk_bitset_get_size(chosen)
-        holders.userChose((0..<count).map { identity(at: gtk_bitset_get_nth(chosen, guint($0))) })
+        holders.userSelected((0..<count).map { identity(at: gtk_bitset_get_nth(chosen, guint($0))) })
     }
 
     /// The entries in view, told once GTK has laid the list out: it binds rows far beside the view, and maps some

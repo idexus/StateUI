@@ -27,15 +27,15 @@
     private let latest: Double
 
     /// The operation `effect` begun at `now` on a view standing `offset` from its place, the hand letting it go at
-    /// `speed`: its way out is no slower than `room`'s length in `pace` milliseconds, so it ends.
+    /// `velocity`: its way out is no slower than `room`'s length in `pace` milliseconds, so it ends.
     public init(
-        _ effect: Effect, from offset: Point, speed: Point, pace: Double, room: LayoutSize, at now: Double
+        _ effect: Effect, from offset: Point, velocity: Point, pace: Double, room: LayoutSize, at now: Double
     ) {
         self.effect = effect
         self.offset = offset
         stepped = now
         let length = max(pace, 1) / 1_000
-        var velocity = speed
+        var velocity = velocity
         switch effect {
         case .outside(.up): velocity.y = min(velocity.y, -room.height / length)
         case .outside(.down): velocity.y = max(velocity.y, room.height / length)

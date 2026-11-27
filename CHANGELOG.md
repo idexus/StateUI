@@ -260,6 +260,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `RegisteredActs`, `WebHistory` `WebHistoryWays`, `WebDocument` `WebDocumentAddress`, `RenderTally` `ApplyTally`
   and `FrameDeadline` `FrameWake`; a driver's `Question` and `FileDialog` are `ShownQuestion` and `ShownFileDialog`.
   The names alone change.
+- **For a host: the host layer's members say what they are.** What was a speed is a velocity throughout the host
+  layer: `HandReading.Report.velocity`, `HandReading.lifted(at:velocity:)`,
+  `FingersReading.Report(_:scale:degrees:velocity:)`, `GestureVelocity.velocity(at:)`,
+  `HandHolds.hand(_:moved:velocity:on:)` and `MotionLawArithmetic.spring`'s `velocity:`. `DragRecognition.held()`
+  and `isHeld` are `longPressed()` and `wasLongPressed`, as the platform's long press is never called a hold;
+  `HostQuestion.cancelling` is `cancelCaption`; a driver's `held()` - the requests taken and stopped - is
+  `heldRequests()`, `Session`'s too; `FrameImpact.arrangement` is `arrangesParent`; `ItemsTap.chosen` is `selected`
+  and `ItemHolders.userChose(_:)` `userSelected(_:)`; `StateChannels.presentedValue` is `standingValue`. The names
+  alone change.
 - **For a host: a layout says its room.** `TravelingPlaces.begin(width:)` is `begin(width:height:)`: a view
   entering or leaving wholly out of its room is moved out of sight: past its layout's room where that clips its
   content, else past the nearest scroller or page above, read off the frames the host reports.
@@ -526,7 +535,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   swipe, no throw, no dismissal. It is told once, and nothing more of that touch is heard, though the view be a
   target again before the touch ends. A view's own `.press` effect lets go as the hand takes the layout it stands
   in. A view drawn at no size - its own scale or a holder's nought - is under no hand. In a test,
-  `.cancelInteraction` takes a press away; every host's conformance driver takes one away by its toolkit's own
+  `.cancelPress` takes a press away; every host's conformance driver takes one away by its toolkit's own
   cancel.
 
 - **A view thrown away.** A drag's `.dismissal(directions:threshold:motionLaw:)` lets the hand throw the view out of
@@ -585,7 +594,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   only as far as the test advances the clock, so a test stops half-way, reads, interrupts and goes on, with no
   waiting. `perform(_:)` in such a window fails and names `send(_:)`; an ordinary window works as before, and sends
   and flushes too.
-- **A press in phases.** `UserAct` gains `.pressDown(at:)`, `.drag(to:)`, `.lift` and `.cancelInteraction`: a pan at
+- **A press in phases.** `UserAct` gains `.pressDown(at:)`, `.drag(to:)`, `.lift` and `.cancelPress`: a pan at
   the speed the clock gives its moves, its end or its being taken away, and - let go where it went down - a tap or a
   click.
 - **What a view presents.** `element.presentation()` answers a `TestPresentation`: the view's opacity, translation,

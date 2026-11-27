@@ -18,7 +18,7 @@
         public let moved: Point
 
         /// How fast the hand goes, per second - as it lifts, as fast as it lifted; nought as it begins.
-        public let speed: Point
+        public let velocity: Point
 
         /// Whether the hand holds one view by itself rather than moving the run.
         public let holdsView: Bool
@@ -31,12 +31,12 @@
 
         /// A report of `phase`.
         public init(
-            _ phase: GesturePhase, moved: Point = .zero, speed: Point = .zero, holdsView: Bool = false, at: Point = .zero,
-            still: Double = 0
+            _ phase: GesturePhase, moved: Point = .zero, velocity: Point = .zero, holdsView: Bool = false,
+            at: Point = .zero, still: Double = 0
         ) {
             self.phase = phase
             self.moved = moved
-            self.speed = speed
+            self.velocity = velocity
             self.holdsView = holdsView
             self.at = at
             self.still = still
@@ -44,7 +44,7 @@
 
         /// The same report, of the hand holding a view at `at`.
         func holding(at: Point) -> Report {
-            Report(phase, moved: moved, speed: speed, holdsView: true, at: at, still: still)
+            Report(phase, moved: moved, velocity: velocity, holdsView: true, at: at, still: still)
         }
     }
 
@@ -154,14 +154,14 @@
     }
 
     /// The hand at `phase` - a press dragged or a trackpad's fingers - moving what is under it by `moved` at `time`,
-    /// lifting at `speed` where the platform tells one, a press going down at `point`: a view whose values go `way`
+    /// lifting at `velocity` where the platform tells one, a press going down at `point`: a view whose values go `way`
     /// takes a gesture whose first move goes that way; one taken by itself as `drag` says takes it as its drag
     /// begins - by its first move, or a press standing still `hold` (`.longPress`, by the frames); the rest is left
     /// to whatever stands behind the view. A long press and a held view's standing are measured on the frames' clock,
     /// `now`; the hand's pace on the platform's, `time`. Whether it took this step, and what it says.
     /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
     public mutating func hand(
-        _ phase: GesturePhase, moved: Point, speed: Point?, at time: Double, way: HandWay?,
+        _ phase: GesturePhase, moved: Point, velocity: Point?, at time: Double, way: HandWay?,
         point: Point? = nil, drag: HostDrag? = nil, now: Double? = nil
     ) -> (taken: Bool, reports: [Report]) {
         let now = now ?? time
@@ -198,11 +198,12 @@
             if holdsView {
                 holdsView = false
                 let at = viewAt
-                return (true, (phase == .ended ? lifted(at: time, speed: speed) : cancelled()).map { $0.holding(at: at) })
+                return (true,
+                    (phase == .ended ? lifted(at: time, velocity: velocity) : cancelled()).map { $0.holding(at: at) })
             }
             guard claimed == true else { return (false, []) }
 
-            return (true, phase == .ended ? lifted(at: time, speed: speed) : cancelled())
+            return (true, phase == .ended ? lifted(at: time, velocity: velocity) : cancelled())
         }
     }
 
@@ -251,7 +252,7 @@
 
     /// The hand begins, at `time`: a wheel still open is let go first.
     public mutating func began(at time: Double) -> [Report] {
-        let ended = isWheeling ? lifted(at: time, speed: .zero) : []
+        let ended = isWheeling ? lifted(at: time, velocity: .zero) : []
 
         open = true
         coasting = false
@@ -266,19 +267,19 @@
 
         trail.moved(moved, at: time)
         last = time
-        return [Report(.changed, moved: moved, speed: trail.speed(at: time))]
+        return [Report(.changed, moved: moved, velocity: trail.velocity(at: time))]
     }
 
     /// The hand lifted at `time`, as fast as the platform says, or as its last moves say where it says nothing.
-    public mutating func lifted(at time: Double, speed: Point?) -> [Report] {
+    public mutating func lifted(at time: Double, velocity: Point?) -> [Report] {
         guard open else { return [] }
 
-        let read = trail.speed(at: time)
+        let read = trail.velocity(at: time)
 
         open = false
         isWheeling = false
         trail = GestureVelocity()
-        return [Report(.ended, speed: speed ?? read)]
+        return [Report(.ended, velocity: velocity ?? read)]
     }
 
     /// The platform took the hand away.
@@ -322,7 +323,7 @@
         if size >= Self.least { fading = pace < before ? fading + 1 : pace > before ? 0 : fading }
         guard fading >= Self.fade else { return self.moved(moved, at: time) }
 
-        let lift = lifted(at: time, speed: nil)
+        let lift = lifted(at: time, velocity: nil)
         coasting = true
         trough = pace
         last = time
@@ -343,6 +344,6 @@
         }
         guard isWheeling, time - last >= Self.pause else { return [] }
 
-        return lifted(at: time, speed: .zero)
+        return lifted(at: time, velocity: .zero)
     }
 }

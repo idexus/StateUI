@@ -8,17 +8,17 @@ import XCTest
 /// A continuous gesture as every host tells it: where it stands since it began, and how fast it goes - its end as
 /// fast as it lifted.
 @MainActor
-final class GestureSpeedTests: XCTestCase {
+final class GestureVelocityTests: XCTestCase {
     /// A SPEED IS WHAT MOVED IN THE LAST TENTH OF A SECOND: over the time between its first and last move there, a
     /// frame at least; nought once nothing moved in it.
     func testASpeedIsWhatMovedInTheLastTenthOfASecond() {
         var reading = GestureVelocity()
         reading.moved(Point(x: 10, y: -5), at: 0)
-        XCTAssertEqual(reading.speed(at: 0), Point(x: 625, y: -312.5), "one move, over a frame")
+        XCTAssertEqual(reading.velocity(at: 0), Point(x: 625, y: -312.5), "one move, over a frame")
         reading.moved(Point(x: 10, y: 0), at: 16)
         reading.moved(Point(x: 10, y: 0), at: 32)
-        XCTAssertEqual(reading.speed(at: 32), Point(x: 937.5, y: -156.25), "30 across in 32 milliseconds")
-        XCTAssertEqual(reading.speed(at: 200), Point(x: 0, y: 0), "nothing moved in the last tenth")
+        XCTAssertEqual(reading.velocity(at: 32), Point(x: 937.5, y: -156.25), "30 across in 32 milliseconds")
+        XCTAssertEqual(reading.velocity(at: 200), Point(x: 0, y: 0), "nothing moved in the last tenth")
     }
 
     /// A PAN TELLS ITS TOTALS AND ITS SPEED: each report how far it came and how fast it goes, its end the totals it

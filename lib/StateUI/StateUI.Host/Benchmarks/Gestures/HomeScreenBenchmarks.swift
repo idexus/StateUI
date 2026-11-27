@@ -24,7 +24,7 @@ final class HomeScreenBenchmarks: XCTestCase {
             bench.hand(.changed, on: icon, moved: across ? Point(x: -cell.x * 3, y: cell.y) : Point(x: cell.x, y: 0))
             bench.frames(for: 100)
         }
-        bench.hand(.ended, on: icon, speed: Point(x: 0, y: 0))
+        bench.hand(.ended, on: icon, velocity: Point(x: 0, y: 0))
         bench.frames(for: 1_000)
 
         XCTAssertEqual(work, Work(

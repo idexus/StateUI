@@ -22,11 +22,11 @@ extension MountedElement {
     /// the split view's frame, once laid out (`readsOwnFrame`).
     /// Design: docs/design/host/pages.md#where-a-sidebar-stands
     @MainActor public func reportSidebarOverlays(_ over: Bool, in runtime: HostRuntime) {
-        guard let binding = driven[.sidebarOverlays],
-              reportedOverlays.map({ $0.attachment != binding || $0.over != over }) ?? true
+        guard let attachment = driven[.sidebarOverlays],
+              reportedOverlays.map({ $0.attachment != attachment || $0.over != over }) ?? true
         else { return }
-        reportedOverlays = (binding, over)
-        if !runtime.report(.lanes([over ? 1 : 0]), through: binding, origin: .measurement) { reportedOverlays = nil }
+        reportedOverlays = (attachment, over)
+        if !runtime.report(.lanes([over ? 1 : 0]), through: attachment, origin: .measurement) { reportedOverlays = nil }
     }
 
     /// Whether this split view gives its sidebar a material of its own, beside the detail or over it - the

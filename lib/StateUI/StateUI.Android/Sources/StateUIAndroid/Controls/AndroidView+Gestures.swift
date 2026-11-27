@@ -70,7 +70,7 @@ extension AndroidView {
     /// by its number, where it stands on the screen and in the view, in points, the last lifting at the platform's
     /// speed: read as one hand by the host layer's rule (`HandRecognition`). Whether the layout has the hand now.
     /// Design: docs/design/platforms/android/controls.md#the-hand-over-a-layout
-    func heardFinger(phase: Int32, finger: Int, at point: Point, inView: Point, speed: Point) -> Bool {
+    func heardFinger(phase: Int32, finger: Int, at point: Point, inView: Point, velocity: Point) -> Bool {
         guard let phase = AndroidPressPhase(rawValue: phase) else { return false }
 
         let step = switch phase {
@@ -79,12 +79,12 @@ extension AndroidView {
         case .letGo, .taken: handRecognition.up(finger, letGo: phase == .letGo)
         }
         switch step {
-        case .began(let at): _ = onHeard?(.hand(.began, moved: .zero, speed: nil, point: at))
+        case .began(let at): _ = onHeard?(.hand(.began, moved: .zero, velocity: nil, point: at))
         case .asks(let travel):
-            handRecognition.answered(taken: onHeard?(.hand(.changed, moved: travel, speed: nil)) ?? false)
-        case .moved(let moved): _ = onHeard?(.hand(.changed, moved: moved, speed: nil))
+            handRecognition.answered(taken: onHeard?(.hand(.changed, moved: travel, velocity: nil)) ?? false)
+        case .moved(let moved): _ = onHeard?(.hand(.changed, moved: moved, velocity: nil))
         case .ended(let letGo):
-            _ = onHeard?(.hand(letGo ? .ended : .cancelled, moved: .zero, speed: letGo ? speed : nil))
+            _ = onHeard?(.hand(letGo ? .ended : .cancelled, moved: .zero, velocity: letGo ? velocity : nil))
         case .nothing: break
         }
         return handRecognition.isTaken

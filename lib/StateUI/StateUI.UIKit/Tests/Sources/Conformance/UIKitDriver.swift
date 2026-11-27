@@ -408,11 +408,11 @@ final class UIKitDriver: HostDriver {
         case (.tap(let count), _): try touch(element) { listening, view in Self.tap(listening, on: view, count: count) }
         case (.longPress, _): try touch(element) { listening, view in Self.longPress(listening, on: view) }
         case (.pan(let offset), _): try touch(element) { listening, view in Self.pan(listening, on: view, by: offset) }
-        case (.sweep(let offset, let speed), _):
+        case (.sweep(let offset, let velocity), _):
             try touch(element) { listening, _ in
                 listening?.hand(.began, moved: .zero)
                 listening?.hand(.changed, moved: offset)
-                listening?.hand(.ended, moved: .zero, speed: speed)
+                listening?.hand(.ended, moved: .zero, velocity: velocity)
             }
         case (.notch(let notches), _):
             try touch(element) { listening, _ in listening?.notched(notches) }
@@ -423,7 +423,7 @@ final class UIKitDriver: HostDriver {
         case (.pressDown(let point), _): try touch(element) { listening, view in pressDown(listening, on: view, at: point) }
         case (.drag(let point), _): try touch(element) { listening, _ in drag(listening, to: point) }
         case (.lift(let point), _): try touch(element) { listening, _ in lift(listening, at: point) }
-        case (.cancelInteraction, _): try touch(element) { listening, _ in takeAway(listening) }
+        case (.cancelPress, _): try touch(element) { listening, _ in takeAway(listening) }
         case (.hover(let point), _): try touch(element) { listening, view in Self.hover(listening, on: view, at: point) }
         case (.leave, _): try touch(element) { listening, view in Self.leave(listening, on: view) }
         case (.pickDate(let day), let picker as UIKitDatePickerView):

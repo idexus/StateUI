@@ -494,7 +494,7 @@ final class SharedPresentationsTests: XCTestCase {
         let detail = try XCTUnwrap(bench.element("detail"))
         let shared = try XCTUnwrap(detail.presentation)
         bench.frame(at: 50)
-        let going = detail.drawnSpeed(to: bench.root.mount)
+        let going = detail.drawnVelocity(to: bench.root.mount)
 
         bench.show([Bench.holder("shelf", [Bench.keyed("again", 5)])])
         bench.place("shelf", at: Rect(x: 0, y: 0, width: 300, height: 100))
@@ -502,8 +502,8 @@ final class SharedPresentationsTests: XCTestCase {
         let again = try XCTUnwrap(bench.element("again"))
         XCTAssertTrue(again.presentation === shared, "the same presentation, sent on")
         XCTAssertTrue(detail.presentation === shared, "the detail, leaving, drawn from it")
-        let speed = again.drawnSpeed(to: bench.root.mount)
-        XCTAssertEqual([speed.x, speed.y, speed.width], [going.x, going.y, going.width], "as fast as it went")
+        let velocity = again.drawnVelocity(to: bench.root.mount)
+        XCTAssertEqual([velocity.x, velocity.y, velocity.width], [going.x, going.y, going.width], "as fast as it went")
     }
 
     /// A SPEED IS CARRIED THROUGH WHAT DRAWS IT: a thumbnail growing at 2 a second in a list drawn at half its size is
@@ -520,9 +520,9 @@ final class SharedPresentationsTests: XCTestCase {
             mount: thumbnail.mount, property: .scaleX, standing: .number(1), target: .number(3),
             law: .eased(.milliseconds(1000), curve: .linear))
 
-        let speed = thumbnail.drawnSpeed(to: bench.root.mount)
-        XCTAssertEqual(speed.width, 40, accuracy: 0.5, "40 points grown 2 a second, drawn at half")
-        XCTAssertEqual(speed.x, 0, accuracy: 0.001, "about its middle")
+        let velocity = thumbnail.drawnVelocity(to: bench.root.mount)
+        XCTAssertEqual(velocity.width, 40, accuracy: 0.5, "40 points grown 2 a second, drawn at half")
+        XCTAssertEqual(velocity.x, 0, accuracy: 0.001, "about its middle")
     }
 
     /// AN ID WITH NO PARTNER MOVES NOTHING: a view made with a transition id, its patch dropping none of that
@@ -611,9 +611,9 @@ final class SharedPresentationsTests: XCTestCase {
         bench.stands("detail", at: Point(x: 30, y: 150), size: LayoutSize(width: 200, height: 100))
         let detail = try XCTUnwrap(bench.element("detail"))
         let scope = bench.root.mount
-        XCTAssertEqual(thumbnail.drawnSpeed(to: scope).x, 250, accuracy: 1, "50 points in 200 ms, on its way on")
-        XCTAssertEqual(detail.drawnSpeed(to: scope).x, 250, accuracy: 1, "the detail sets out at it")
-        XCTAssertEqual(list.drawnSpeed(to: scope).x, 0, accuracy: 0.001, "the list stops")
+        XCTAssertEqual(thumbnail.drawnVelocity(to: scope).x, 250, accuracy: 1, "50 points in 200 ms, on its way on")
+        XCTAssertEqual(detail.drawnVelocity(to: scope).x, 250, accuracy: 1, "the detail sets out at it")
+        XCTAssertEqual(list.drawnVelocity(to: scope).x, 0, accuracy: 0.001, "the list stops")
         XCTAssertEqual(list.number(.translationX) ?? .nan, 12.5, accuracy: 0.01, "where it is drawn")
     }
 

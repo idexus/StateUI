@@ -77,7 +77,7 @@ final class CoreDriver: HostDriver {
         // Design: docs/design/host/testing.md#a-window-with-no-toolkit
         guard let runtime else { throw DriverCannot(act, on: element) }
         // A press under way ends whatever became of its view: one disabled since hears it as cancelled.
-        if act == .cancelInteraction { return try endPress(at: nil, on: element, in: runtime) }
+        if act == .cancelPress { return try endPress(at: nil, on: element, in: runtime) }
         if case .lift(let point) = act { return try endPress(at: point, on: element, in: runtime) }
         guard element.isEffectivelyEnabled else { throw DriverCannot("\(act) on \(element.type.name)", because: "it is disabled") }
         switch act {
@@ -148,7 +148,7 @@ final class CoreDriver: HostDriver {
     }
 
     /// None held: the window stands up no server.
-    func held() throws -> (taken: Int, stopped: Int) {
+    func heldRequests() throws -> (taken: Int, stopped: Int) {
         throw DriverCannot("count the requests held")
     }
 

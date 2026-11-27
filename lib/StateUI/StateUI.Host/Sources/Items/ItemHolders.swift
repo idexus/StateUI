@@ -168,7 +168,7 @@
         element?.value(.selectionMode).flatMap(SelectionMode.init(memberValue:)) ?? .none
     }
 
-    /// The chosen identities, in the order they show.
+    /// The selected identities, in the order they show.
     public var selected: [String] {
         element?.value(.selectedItems)?.strings ?? []
     }
@@ -271,11 +271,11 @@
         return MenuEntry.entries(of: menu).filter { $0.kind == .item && $0.isEnabled }
     }
 
-    /// The user chose `chosen` - every item chosen now - told in the order they show; what the program selects is
-    /// not the user's.
-    public func userChose(_ chosen: some Sequence<String>) {
+    /// The user selected `identities` - every item selected now - told in the order they show; what the program
+    /// selects is not the user's.
+    public func userSelected(_ identities: some Sequence<String>) {
         guard !ProgramWrite.isWriting else { return }
-        let ordered = Set(chosen).filter(isItem).sorted { positions[$0, default: 0] < positions[$1, default: 0] }
+        let ordered = Set(identities).filter(isItem).sorted { positions[$0, default: 0] < positions[$1, default: 0] }
         guard ordered != selected, let element, let runtime else { return }
         element.send(.selectedItemsChanged, [.strings(ordered)], in: runtime)
     }
@@ -283,8 +283,8 @@
     /// The user tapped the item of `identity`, where the toolkit's collection decides nothing of a tap (`ItemsTap`).
     public func userTapped(_ identity: String) {
         guard isItem(identity) else { return }
-        let tap = ItemsTap(on: identity, mode: selectionMode, chosen: selected)
-        if let chosen = tap.chosen { userChose(chosen) }
+        let tap = ItemsTap(on: identity, mode: selectionMode, selected: selected)
+        if let selected = tap.selected { userSelected(selected) }
         if tap.opens { userActivated(identity) }
     }
 

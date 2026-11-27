@@ -28,7 +28,7 @@ final class DisplayCycleTests: XCTestCase {
 
         let traveling = HostChannelLanes(
             value: [0], destination: [100], velocity: [0], law: .eased(.milliseconds(400)), completion: nil, stopped: 0)
-        _ = channels.presentedValue(
+        _ = channels.standingValue(
             for: HostStateAttachment(state: 9, direction: .out, door: .animated, laneKind: .number),
             from: HostBoundary.value(of: traveling),
             now: 0,
@@ -160,8 +160,8 @@ final class DisplayCycleTests: XCTestCase {
 
         var worn: Set<Int32> = []
         func walk(_ element: MountedElement) {
-            for binding in element.driven.values where binding.door == .animated && binding.direction != .in {
-                worn.insert(binding.state)
+            for attachment in element.driven.values where attachment.door == .animated && attachment.direction != .in {
+                worn.insert(attachment.state)
             }
             element.children.forEach(walk)
         }

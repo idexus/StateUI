@@ -14,14 +14,15 @@ final class LocalDragTests: XCTestCase {
     private let bench = LayoutBench()
 
     /// The hand at `phase` as a toolkit tells `element` - how far it moved since its last report, a press going
-    /// down at `point`, lifting at `speed` - and a frame after it; whether the element took it.
+    /// down at `point`, lifting at `velocity` - and a frame after it; whether the element took it.
     @discardableResult
     private func hand(
-        _ phase: GesturePhase, moved: Point = .zero, speed: Point? = nil, point: Point? = nil, on element: MountedElement
+        _ phase: GesturePhase, moved: Point = .zero, velocity: Point? = nil, point: Point? = nil,
+        on element: MountedElement
     ) -> Bool {
         var took = false
         bench.cycle(on: element) { runtime, element in
-            took = element.hear(.hand(phase, moved: moved, speed: speed, point: point), in: runtime)
+            took = element.hear(.hand(phase, moved: moved, velocity: velocity, point: point), in: runtime)
         }
         return took
     }
@@ -48,7 +49,7 @@ final class LocalDragTests: XCTestCase {
         hand(.changed, moved: Point(x: -10, y: 0), on: view)
         XCTAssertEqual(view.drawingTransform.translationX, 20)
 
-        hand(.ended, speed: .zero, on: view)
+        hand(.ended, velocity: .zero, on: view)
         XCTAssertEqual(view.drawingTransform.translationX, 0)
     }
 
@@ -60,7 +61,7 @@ final class LocalDragTests: XCTestCase {
         hand(.began, point: Point(x: 10, y: 10), on: view)
         XCTAssertFalse(hand(.changed, moved: Point(x: 30, y: 4), on: view), "across: not the view's")
         XCTAssertEqual(view.drawingTransform.translationY, 0)
-        hand(.ended, speed: .zero, on: view)
+        hand(.ended, velocity: .zero, on: view)
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         XCTAssertTrue(hand(.changed, moved: Point(x: 4, y: 30), on: view), "along its axis")
@@ -75,7 +76,7 @@ final class LocalDragTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         XCTAssertFalse(hand(.changed, moved: Point(x: 30, y: 0), on: view), "moved before it stood its time")
-        hand(.ended, speed: .zero, on: view)
+        hand(.ended, velocity: .zero, on: view)
         XCTAssertEqual(view.drawingTransform.translationX, 0)
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
@@ -101,7 +102,7 @@ final class LocalDragTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 40, y: 20), on: view)
-        hand(.ended, speed: .zero, on: view)
+        hand(.ended, velocity: .zero, on: view)
         XCTAssertEqual(view.drawingTransform.translationX, 40, accuracy: 0.000_1, "the frame it is let go: where it was")
 
         bench.frames(4)
@@ -186,7 +187,7 @@ final class LocalDragTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 25, y: 30), on: view)
-        hand(.ended, speed: Point(x: 300, y: -400), on: view)
+        hand(.ended, velocity: Point(x: 300, y: -400), on: view)
 
         XCTAssertEqual(told.drags.map(\.id), [1, 1, 1])
         XCTAssertEqual(told.drags.map(\.at), [
@@ -204,7 +205,7 @@ final class LocalDragTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: 30), on: view)
-        hand(.ended, speed: Point(x: 0, y: 400), on: view)
+        hand(.ended, velocity: Point(x: 0, y: 400), on: view)
 
         XCTAssertEqual(layout.programPlaces[1].bounds, Rect(x: 120, y: 40, width: 100, height: 40))
         XCTAssertEqual(layout.programPlaces[1].zIndex, layout.programPlaces[0].zIndex)
@@ -220,7 +221,7 @@ final class LocalDragTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: 30), on: view)
-        hand(.ended, speed: Point(x: 0, y: 600), on: view)
+        hand(.ended, velocity: Point(x: 0, y: 600), on: view)
         XCTAssertEqual(layout.programPlaces[1].bounds.y, 70, "the frame it is let go: where the hand left it")
         XCTAssertTrue(layout.programBodiesMove)
 

@@ -18,13 +18,13 @@ final class HandHearingTests: XCTestCase {
         XCTAssertEqual(ring.hearing, [.hand])
         XCTAssertEqual(ring.interaction?.values.count, 1, "it answers the hand by its program")
 
-        ring.hear(.hand(.began, moved: .zero, speed: nil), in: runtime)
-        ring.hear(.hand(.changed, moved: Point(x: -140, y: 0), speed: nil), in: runtime)
+        ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
+        ring.hear(.hand(.changed, moved: Point(x: -140, y: 0), velocity: nil), in: runtime)
         frames(runtime, clock, until: 32)
         XCTAssertEqual(handed.last ?? 0, 1.4, accuracy: 0.001, "the run where the hand holds it")
 
         // 1,000 points a second to the left is 10 cards a second: about a card and a third on.
-        ring.hear(.hand(.ended, moved: .zero, speed: Point(x: -1_000, y: 0)), in: runtime)
+        ring.hear(.hand(.ended, moved: .zero, velocity: Point(x: -1_000, y: 0)), in: runtime)
         frames(runtime, clock, until: 6_000)
         XCTAssertEqual(handed.last ?? 0, 3, accuracy: 0.001, "the target nearest where the throw would end")
     }
@@ -36,19 +36,19 @@ final class HandHearingTests: XCTestCase {
         let (runtime, clock) = running()
         let ring = try ring(in: runtime)
 
-        ring.hear(.hand(.began, moved: .zero, speed: nil), in: runtime)
+        ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
         frames(runtime, clock, until: 32)
 
         // One move, then a frame: what a frame works out.
         var before = handed.count
-        ring.hear(.hand(.changed, moved: Point(x: -3, y: 0), speed: nil), in: runtime)
+        ring.hear(.hand(.changed, moved: Point(x: -3, y: 0), velocity: nil), in: runtime)
         frames(runtime, clock, until: 48)
         let once = handed.count - before
 
         // Ten moves before the next frame, short of halfway to the next card: none worked out until it, and then
         // no more than for one.
         before = handed.count
-        for _ in 0..<10 { ring.hear(.hand(.changed, moved: Point(x: -3, y: 0), speed: nil), in: runtime) }
+        for _ in 0..<10 { ring.hear(.hand(.changed, moved: Point(x: -3, y: 0), velocity: nil), in: runtime) }
         XCTAssertEqual(handed.count, before, "worked out for none of them yet")
 
         frames(runtime, clock, until: 64)
@@ -95,8 +95,8 @@ final class HandHearingTests: XCTestCase {
             let (runtime, clock) = running(RightToLeftApplication(mirrors: mirrors))
             let ring = try ring(in: runtime)
 
-            ring.hear(.hand(.began, moved: .zero, speed: nil), in: runtime)
-            ring.hear(.hand(.changed, moved: Point(x: 140, y: 0), speed: nil), in: runtime)
+            ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
+            ring.hear(.hand(.changed, moved: Point(x: 140, y: 0), velocity: nil), in: runtime)
             frames(runtime, clock, until: 32)
 
             if mirrors {
@@ -114,8 +114,8 @@ final class HandHearingTests: XCTestCase {
         let (runtime, clock) = running(RightToLeftApplication(mirrors: true))
         let view = try XCTUnwrap(ring(in: runtime).children.first?.children.first)
 
-        view.hear(.hand(.began, moved: .zero, speed: nil, point: Point(x: 3, y: 5)), in: runtime)
-        view.hear(.hand(.changed, moved: Point(x: 0, y: 30), speed: nil), in: runtime)
+        view.hear(.hand(.began, moved: .zero, velocity: nil, point: Point(x: 3, y: 5)), in: runtime)
+        view.hear(.hand(.changed, moved: Point(x: 0, y: 30), velocity: nil), in: runtime)
         frames(runtime, clock, until: 64)
 
         let drag = try XCTUnwrap(dragged.last)
@@ -156,10 +156,10 @@ final class HandHearingTests: XCTestCase {
         let size = LayoutSize(width: 10, height: 10)
 
         for pressed in [ring, card] { pressed.hear(.press(.began, at: Point(x: 5, y: 5), size: size, byFinger: true), in: runtime) }
-        ring.hear(.hand(.began, moved: .zero, speed: nil), in: runtime)
-        ring.hear(.hand(.changed, moved: Point(x: -140, y: 0), speed: nil), in: runtime)
+        ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
+        ring.hear(.hand(.changed, moved: Point(x: -140, y: 0), velocity: nil), in: runtime)
         for pressed in [ring, card] { pressed.hear(.press(.ended, at: Point(x: 5, y: 5), size: size, byFinger: true), in: runtime) }
-        ring.hear(.hand(.ended, moved: .zero, speed: nil), in: runtime)
+        ring.hear(.hand(.ended, moved: .zero, velocity: nil), in: runtime)
         frames(runtime, clock, until: 600)
 
         XCTAssertEqual(tapped, 0, "the hand took the presses: no tap")
@@ -174,9 +174,9 @@ final class HandHearingTests: XCTestCase {
         let size = LayoutSize(width: 10, height: 10)
 
         card.hear(.press(.began, at: Point(x: 5, y: 5), size: size, byFinger: true), in: runtime)
-        ring.hear(.hand(.began, moved: .zero, speed: nil), in: runtime)
-        ring.hear(.hand(.changed, moved: .zero, speed: nil), in: runtime)
-        ring.hear(.hand(.ended, moved: .zero, speed: nil), in: runtime)
+        ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
+        ring.hear(.hand(.changed, moved: .zero, velocity: nil), in: runtime)
+        ring.hear(.hand(.ended, moved: .zero, velocity: nil), in: runtime)
         card.hear(.press(.ended, at: Point(x: 5, y: 5), size: size, byFinger: true), in: runtime)
         frames(runtime, clock, until: 600)
 

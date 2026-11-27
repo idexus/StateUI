@@ -32,8 +32,8 @@ final class PressTests: XCTestCase {
         try box.send(.lift)
         try await window.flush()
         XCTAssertEqual(try said.value(TextElementContract.text), "began changed 20 changed 40 ended 40")
-        let speed = try XCTUnwrap(Double(try XCTUnwrap(window.element("pan.speed").value(TextElementContract.text))))
-        XCTAssertEqual(speed, 2_000, accuracy: 700, "some 20 points every 10 milliseconds, as the clock said")
+        let velocity = try XCTUnwrap(Double(try XCTUnwrap(window.element("pan.speed").value(TextElementContract.text))))
+        XCTAssertEqual(velocity, 2_000, accuracy: 700, "some 20 points every 10 milliseconds, as the clock said")
         XCTAssertEqual(clock.now, .milliseconds(30))
         try await window.close()
     }
@@ -56,7 +56,7 @@ final class PressTests: XCTestCase {
         XCTAssertEqual(try said.value(TextElementContract.text), "superseded")
         XCTAssertEqual(try XCTUnwrap(box.value(VisualElementContract.translationX)), 130, accuracy: 0.5)
 
-        try box.send(.cancelInteraction)
+        try box.send(.cancelPress)
         try await window.flush()
         XCTAssertEqual(try said.value(TextElementContract.text), "cancelled")
         XCTAssertEqual(try XCTUnwrap(box.value(VisualElementContract.translationX)), 100, accuracy: 0.5)
@@ -96,13 +96,13 @@ final class PressTests: XCTestCase {
 
         XCTAssertThrowsError(try words.send(.drag(to: Point(x: 9, y: 9))), "no press went down")
         XCTAssertThrowsError(try words.send(.lift))
-        XCTAssertThrowsError(try words.send(.cancelInteraction))
+        XCTAssertThrowsError(try words.send(.cancelPress))
         XCTAssertThrowsError(try window.element("tap.said").send(.pressDown(at: .zero)), "it listens for no press")
 
         try words.send(.pressDown(at: Point(x: 4, y: 4)))
         XCTAssertThrowsError(try window.element("tap.button").send(.pressDown(at: .zero)), "a press is under way")
         XCTAssertThrowsError(try window.element("tap.button").send(.lift), "the press is another view's")
-        try words.send(.cancelInteraction)
+        try words.send(.cancelPress)
         try await window.flush()
         XCTAssertEqual(try window.element("tap.said").value(TextElementContract.text), "", "taken away, it tapped nothing")
         try await window.close()
@@ -112,18 +112,18 @@ final class PressTests: XCTestCase {
 /// A box saying each report of the pan over it and, as it ends, how fast the hand went.
 private struct PanPage: View {
     @State private var said: [String] = []
-    @State private var speed = ""
+    @State private var velocity = ""
 
     var body: some View {
         VStack {
             Rectangle()
                 .onPanUpdated { update in
                     said.append(update.phase == .began ? "began" : "\(update.phase) \(Int(update.total.x))")
-                    if update.phase == .ended { speed = "\(update.velocity.x)" }
+                    if update.phase == .ended { velocity = "\(update.velocity.x)" }
                 }
                 .accessibilityIdentifier("pan.box")
             Text(said.joined(separator: " ")).accessibilityIdentifier("pan.said")
-            Text(speed).accessibilityIdentifier("pan.speed")
+            Text(velocity).accessibilityIdentifier("pan.speed")
         }
     }
 }

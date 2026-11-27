@@ -13,8 +13,10 @@ final class HandReadingTests: XCTestCase {
         var hand = HandReading()
 
         XCTAssertEqual(hand.began(at: 0), [.init(.began)])
-        XCTAssertEqual(hand.moved(Point(x: -10, y: 0), at: 16), [.init(.changed, moved: Point(x: -10, y: 0), speed: Point(x: -625, y: 0))])
-        XCTAssertEqual(hand.lifted(at: 32, speed: Point(x: -600, y: 0)), [.init(.ended, speed: Point(x: -600, y: 0))])
+        XCTAssertEqual(hand.moved(Point(x: -10, y: 0), at: 16),
+            [.init(.changed, moved: Point(x: -10, y: 0), velocity: Point(x: -625, y: 0))])
+        XCTAssertEqual(hand.lifted(at: 32, velocity: Point(x: -600, y: 0)),
+            [.init(.ended, velocity: Point(x: -600, y: 0))])
     }
 
     /// WHERE THE PLATFORM TELLS NO SPEED, THE LAST MOVES SAY IT: how far the hand went in its last tenth of a
@@ -26,9 +28,9 @@ final class HandReadingTests: XCTestCase {
         _ = hand.moved(Point(x: -100, y: 0), at: 10)
         _ = hand.moved(Point(x: -10, y: 0), at: 200)
         _ = hand.moved(Point(x: -10, y: 0), at: 220)
-        let lift = hand.lifted(at: 240, speed: nil)
+        let lift = hand.lifted(at: 240, velocity: nil)
 
-        XCTAssertEqual(lift.last?.speed.x ?? 0, -500, accuracy: 0.001, "20 points in the last 40 ms")
+        XCTAssertEqual(lift.last?.velocity.x ?? 0, -500, accuracy: 0.001, "20 points in the last 40 ms")
     }
 
     /// A HAND HELD STILL BEFORE IT LIFTS THROWS NOTHING: no move in the last tenth of a second is no speed.
@@ -38,15 +40,17 @@ final class HandReadingTests: XCTestCase {
         _ = hand.began(at: 0)
         _ = hand.moved(Point(x: -50, y: 0), at: 10)
 
-        XCTAssertEqual(hand.lifted(at: 400, speed: nil).last?.speed, Point(x: 0, y: 0))
+        XCTAssertEqual(hand.lifted(at: 400, velocity: nil).last?.velocity, Point(x: 0, y: 0))
     }
 
     /// A WHEEL BEGINS AT ITS FIRST NOTCH AND ENDS AFTER A PAUSE, as no lift is told: a notch while open is a move.
     func testAWheelBeginsAtItsFirstNotchAndEndsAfterAPause() {
         var hand = HandReading()
 
-        XCTAssertEqual(hand.notched(Point(x: 0, y: -40), at: 0), [.init(.began), .init(.changed, moved: Point(x: 0, y: -40), speed: Point(x: 0, y: -2_500))])
-        XCTAssertEqual(hand.notched(Point(x: 0, y: -40), at: 50), [.init(.changed, moved: Point(x: 0, y: -40), speed: Point(x: 0, y: -1_600))])
+        XCTAssertEqual(hand.notched(Point(x: 0, y: -40), at: 0),
+            [.init(.began), .init(.changed, moved: Point(x: 0, y: -40), velocity: Point(x: 0, y: -2_500))])
+        XCTAssertEqual(hand.notched(Point(x: 0, y: -40), at: 50),
+            [.init(.changed, moved: Point(x: 0, y: -40), velocity: Point(x: 0, y: -1_600))])
         XCTAssertTrue(hand.isWheeling)
 
         XCTAssertEqual(hand.paced(at: 120), [], "a pause too short to end it")
@@ -63,11 +67,12 @@ final class HandReadingTests: XCTestCase {
         var hand = HandReading()
 
         momentum(&hand)
-        XCTAssertEqual(hand.notched(Point(x: -32, y: 0), at: 80), [.init(.changed, moved: Point(x: -32, y: 0), speed: Point(x: -2_850, y: 0))])
+        XCTAssertEqual(hand.notched(Point(x: -32, y: 0), at: 80),
+            [.init(.changed, moved: Point(x: -32, y: 0), velocity: Point(x: -2_850, y: 0))])
 
         let lift = hand.notched(Point(x: -28, y: 0), at: 96)
         XCTAssertEqual(lift.map(\.phase), [.ended], "the third step slower than the last")
-        XCTAssertEqual(lift.last?.speed.x ?? 0, -228.0 / 96 * 1_000, accuracy: 0.001, "as fast as the moves went")
+        XCTAssertEqual(lift.last?.velocity.x ?? 0, -228.0 / 96 * 1_000, accuracy: 0.001, "as fast as the moves went")
         XCTAssertFalse(hand.isWheeling)
 
         XCTAssertEqual(hand.notched(Point(x: -24, y: 0), at: 112), [], "the momentum after the lift, swallowed")
@@ -240,19 +245,20 @@ final class HandReadingTests: XCTestCase {
     func testAGestureIsTheLayoutsByItsFirstMove() {
         var hand = HandReading()
 
-        XCTAssertTrue(hand.hand(.began, moved: .zero, speed: nil, at: 0, way: .horizontal).taken, "not yet decided")
-        let first = hand.hand(.changed, moved: Point(x: -10, y: 2), speed: nil, at: 16, way: .horizontal)
-        XCTAssertEqual(first.reports, [.init(.began), .init(.changed, moved: Point(x: -10, y: 2), speed: Point(x: -625, y: 125))])
-        XCTAssertTrue(hand.hand(.ended, moved: .zero, speed: Point(x: -300, y: 0), at: 32, way: .horizontal).taken)
+        XCTAssertTrue(hand.hand(.began, moved: .zero, velocity: nil, at: 0, way: .horizontal).taken, "not yet decided")
+        let first = hand.hand(.changed, moved: Point(x: -10, y: 2), velocity: nil, at: 16, way: .horizontal)
+        XCTAssertEqual(first.reports,
+            [.init(.began), .init(.changed, moved: Point(x: -10, y: 2), velocity: Point(x: -625, y: 125))])
+        XCTAssertTrue(hand.hand(.ended, moved: .zero, velocity: Point(x: -300, y: 0), at: 32, way: .horizontal).taken)
         XCTAssertEqual(hand.claimed, true, "kept past the lift, for what the platform tells after it")
 
-        _ = hand.hand(.began, moved: .zero, speed: nil, at: 100, way: .horizontal)
-        let across = hand.hand(.changed, moved: Point(x: 2, y: -10), speed: nil, at: 116, way: .horizontal)
+        _ = hand.hand(.began, moved: .zero, velocity: nil, at: 100, way: .horizontal)
+        let across = hand.hand(.changed, moved: Point(x: 2, y: -10), velocity: nil, at: 116, way: .horizontal)
         XCTAssertFalse(across.taken)
         XCTAssertEqual(across.reports, [])
-        XCTAssertFalse(hand.hand(.changed, moved: Point(x: -30, y: 0), speed: nil, at: 132, way: .horizontal).taken,
+        XCTAssertFalse(hand.hand(.changed, moved: Point(x: -30, y: 0), velocity: nil, at: 132, way: .horizontal).taken,
                        "a gesture left stays left")
-        XCTAssertFalse(hand.hand(.ended, moved: .zero, speed: nil, at: 148, way: .horizontal).taken)
+        XCTAssertFalse(hand.hand(.ended, moved: .zero, velocity: nil, at: 148, way: .horizontal).taken)
     }
 
     /// A LAYOUT CLAIMS THE HAND MOVING MORE ALONG ITS AXIS THAN ACROSS IT: the rest is for whatever holds it.
@@ -268,21 +274,23 @@ final class HandReadingTests: XCTestCase {
     /// it went down, the view's to its lift, whichever way it goes after.
     func testAFirstMoveAcrossHoldsTheViewUnderThePress() {
         var hand = HandReading()
-        func heard(_ phase: GesturePhase, _ moved: Point, at time: Double, speed: Point? = nil, point: Point? = nil)
+        func heard(_ phase: GesturePhase, _ moved: Point, at time: Double, velocity: Point? = nil, point: Point? = nil)
             -> (taken: Bool, reports: [HandReading.Report])
         {
-            hand.hand(phase, moved: moved, speed: speed, at: time, way: .horizontal, point: point, drag: HostDrag(axes: .vertical, begins: .directional))
+            hand.hand(phase, moved: moved, velocity: velocity, at: time, way: .horizontal, point: point,
+                drag: HostDrag(axes: .vertical, begins: .directional))
         }
 
         XCTAssertEqual(heard(.began, .zero, at: 0, point: Point(x: 50, y: 60)).reports, [])
         let first = heard(.changed, Point(x: 2, y: 12), at: 16)
         XCTAssertTrue(first.taken)
         XCTAssertEqual(first.reports, [
-            .init(.began, holdsView: true, at: Point(x: 50, y: 60)), .init(.changed, moved: Point(x: 2, y: 12), speed: Point(x: 125, y: 750), holdsView: true, at: Point(x: 52, y: 72)),
+            .init(.began, holdsView: true, at: Point(x: 50, y: 60)), .init(.changed, moved: Point(x: 2, y: 12),
+                velocity: Point(x: 125, y: 750), holdsView: true, at: Point(x: 52, y: 72)),
         ])
         XCTAssertEqual(heard(.changed, Point(x: 30, y: 0), at: 32).reports.last?.at, Point(x: 82, y: 72), "along it after, still the view's")
-        let lift = heard(.ended, .zero, at: 48, speed: Point(x: 0, y: 600)).reports
-        XCTAssertEqual(lift, [.init(.ended, speed: Point(x: 0, y: 600), holdsView: true, at: Point(x: 82, y: 72))])
+        let lift = heard(.ended, .zero, at: 48, velocity: Point(x: 0, y: 600)).reports
+        XCTAssertEqual(lift, [.init(.ended, velocity: Point(x: 0, y: 600), holdsView: true, at: Point(x: 82, y: 72))])
         XCTAssertFalse(hand.holdsView)
     }
 
@@ -290,13 +298,15 @@ final class HandReadingTests: XCTestCase {
     func testAFirstMoveAlongIsTheRunsAndAcrossThePagesWithNoViewTaken() {
         var hand = HandReading()
 
-        _ = hand.hand(.began, moved: .zero, speed: nil, at: 0, way: .horizontal, point: Point(x: 50, y: 60), drag: HostDrag(axes: .vertical, begins: .directional))
-        let along = hand.hand(.changed, moved: Point(x: 12, y: 2), speed: nil, at: 16, way: .horizontal)
-        XCTAssertEqual(along.reports, [.init(.began), .init(.changed, moved: Point(x: 12, y: 2), speed: Point(x: 750, y: 125))])
+        _ = hand.hand(.began, moved: .zero, velocity: nil, at: 0, way: .horizontal, point: Point(x: 50, y: 60),
+            drag: HostDrag(axes: .vertical, begins: .directional))
+        let along = hand.hand(.changed, moved: Point(x: 12, y: 2), velocity: nil, at: 16, way: .horizontal)
+        XCTAssertEqual(along.reports,
+            [.init(.began), .init(.changed, moved: Point(x: 12, y: 2), velocity: Point(x: 750, y: 125))])
 
-        _ = hand.hand(.ended, moved: .zero, speed: Point(x: 0, y: 0), at: 32, way: .horizontal)
-        _ = hand.hand(.began, moved: .zero, speed: nil, at: 40, way: .horizontal, point: Point(x: 50, y: 60))
-        XCTAssertFalse(hand.hand(.changed, moved: Point(x: 2, y: 12), speed: nil, at: 56, way: .horizontal).taken)
+        _ = hand.hand(.ended, moved: .zero, velocity: Point(x: 0, y: 0), at: 32, way: .horizontal)
+        _ = hand.hand(.began, moved: .zero, velocity: nil, at: 40, way: .horizontal, point: Point(x: 50, y: 60))
+        XCTAssertFalse(hand.hand(.changed, moved: Point(x: 2, y: 12), velocity: nil, at: 56, way: .horizontal).taken)
     }
 
     /// A PRESS STANDING STILL A HOLD HOLDS THE VIEW UNDER IT, where the layout's views are taken so - found by the
@@ -304,17 +314,22 @@ final class HandReadingTests: XCTestCase {
     func testAPressStandingStillALongPressHoldsTheViewUnderIt() {
         var hand = HandReading()
 
-        _ = hand.hand(.began, moved: .zero, speed: nil, at: 0, way: .horizontal, point: Point(x: 40, y: 40), drag: HostDrag(axes: .both, begins: .longPress))
+        _ = hand.hand(.began, moved: .zero, velocity: nil, at: 0, way: .horizontal, point: Point(x: 40, y: 40),
+            drag: HostDrag(axes: .both, begins: .longPress))
         XCTAssertTrue(hand.wantsFrames, "the frames find the long press")
         XCTAssertEqual(hand.paced(at: 480), [])
         XCTAssertEqual(hand.paced(at: 500), [.init(.began, holdsView: true, at: Point(x: 40, y: 40))])
-        XCTAssertEqual(hand.hand(.changed, moved: Point(x: 0, y: 30), speed: nil, at: 520, way: .horizontal).reports,
-                       [.init(.changed, moved: Point(x: 0, y: 30), speed: Point(x: 0, y: 1_875), holdsView: true, at: Point(x: 40, y: 70))], "then any way")
+        XCTAssertEqual(hand.hand(.changed, moved: Point(x: 0, y: 30), velocity: nil, at: 520, way: .horizontal).reports,
+                       [.init(.changed, moved: Point(x: 0, y: 30), velocity: Point(x: 0, y: 1_875), holdsView: true,
+                           at: Point(x: 40, y: 70))], "then any way")
 
-        _ = hand.hand(.ended, moved: .zero, speed: nil, at: 540, way: .horizontal)
-        _ = hand.hand(.began, moved: .zero, speed: nil, at: 600, way: .horizontal, point: Point(x: 40, y: 40), drag: HostDrag(axes: .both, begins: .longPress))
-        XCTAssertEqual(hand.hand(.changed, moved: Point(x: 20, y: 0), speed: nil, at: 700, way: .horizontal).reports,
-                       [.init(.began), .init(.changed, moved: Point(x: 20, y: 0), speed: Point(x: 1_250, y: 0))], "moved before the long press: the run's")
+        _ = hand.hand(.ended, moved: .zero, velocity: nil, at: 540, way: .horizontal)
+        _ = hand.hand(.began, moved: .zero, velocity: nil, at: 600, way: .horizontal, point: Point(x: 40, y: 40),
+            drag: HostDrag(axes: .both, begins: .longPress))
+        XCTAssertEqual(hand.hand(.changed, moved: Point(x: 20, y: 0), velocity: nil, at: 700, way: .horizontal).reports,
+                       [.init(.began),
+                           .init(.changed, moved: Point(x: 20, y: 0),
+                           velocity: Point(x: 1_250, y: 0))], "moved before the long press: the run's")
         XCTAssertEqual(hand.paced(at: 1_200), [], "and no long press after")
     }
 
@@ -322,14 +337,15 @@ final class HandReadingTests: XCTestCase {
     func testAHeldViewStandingStillIsToldEachHold() {
         var hand = HandReading()
 
-        _ = hand.hand(.began, moved: .zero, speed: nil, at: 0, way: .horizontal, point: Point(x: 40, y: 40), drag: HostDrag(axes: .both, begins: .longPress))
+        _ = hand.hand(.began, moved: .zero, velocity: nil, at: 0, way: .horizontal, point: Point(x: 40, y: 40),
+            drag: HostDrag(axes: .both, begins: .longPress))
         _ = hand.paced(at: 500)
         XCTAssertEqual(hand.paced(at: 900), [])
         XCTAssertEqual(hand.paced(at: 1_000), [.init(.changed, holdsView: true, at: Point(x: 40, y: 40), still: 500)])
         XCTAssertEqual(hand.paced(at: 1_200), [])
         XCTAssertEqual(hand.paced(at: 1_500), [.init(.changed, holdsView: true, at: Point(x: 40, y: 40), still: 1_000)])
 
-        _ = hand.hand(.changed, moved: Point(x: 5, y: 0), speed: nil, at: 1_600, way: .horizontal)
+        _ = hand.hand(.changed, moved: Point(x: 5, y: 0), velocity: nil, at: 1_600, way: .horizontal)
         XCTAssertEqual(hand.paced(at: 2_000), [])
         XCTAssertEqual(hand.paced(at: 2_100), [.init(.changed, holdsView: true, at: Point(x: 45, y: 40), still: 500)])
     }

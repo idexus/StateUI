@@ -20,7 +20,7 @@ final class GalleryThrowBenchmarks: XCTestCase {
             bench.frame()
             bench.hand(.changed, on: run, moved: Point(x: -40, y: 0))
         }
-        bench.hand(.ended, on: run, speed: Point(x: -2_400, y: 0))
+        bench.hand(.ended, on: run, velocity: Point(x: -2_400, y: 0))
         let work = bench.measure("gallery, a run of cards thrown, a frame", steps: 30) { _ in
             bench.frame()
         }

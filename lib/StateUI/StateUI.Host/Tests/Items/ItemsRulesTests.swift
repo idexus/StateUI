@@ -50,10 +50,11 @@ final class ItemsRulesTests: XCTestCase {
     /// A tap chooses the item as the list's mode says, and opens it unless it changes a choice of many.
     func testATapChoosesAndOpensAsTheModeSays() {
         let taps = [
-            ItemsTap(on: "b", mode: .none, chosen: []), ItemsTap(on: "b", mode: .single, chosen: ["a"]),
-            ItemsTap(on: "b", mode: .multiple, chosen: ["a"]), ItemsTap(on: "a", mode: .multiple, chosen: ["a", "b"]),
+            ItemsTap(on: "b", mode: .none, selected: []), ItemsTap(on: "b", mode: .single, selected: ["a"]),
+            ItemsTap(on: "b", mode: .multiple, selected: ["a"]),
+            ItemsTap(on: "a", mode: .multiple, selected: ["a", "b"]),
         ]
-        XCTAssertEqual(taps.map(\.chosen), [nil, ["b"], ["a", "b"], ["b"]])
+        XCTAssertEqual(taps.map(\.selected), [nil, ["b"], ["a", "b"], ["b"]])
         XCTAssertEqual(taps.map(\.opens), [true, true, false, false])
         XCTAssertEqual([.none, .single, .multiple].map(ItemsTap.opens(in:)), [true, true, false], "a toolkit's own tap")
     }

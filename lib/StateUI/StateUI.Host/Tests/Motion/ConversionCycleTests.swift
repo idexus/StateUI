@@ -21,7 +21,7 @@ final class ConversionCycleTests: XCTestCase {
         runtime.connectWindow()
         runtime.pump.turn()
         let slider = try XCTUnwrap(runtime.tree.root?.first(type: .slider))
-        let binding = try XCTUnwrap(slider.driven[.value])
+        let attachment = try XCTUnwrap(slider.driven[.value])
         XCTAssertEqual(slider.number(.value), 12, "0.123 in rounded hundredths")
         XCTAssertEqual(runtime.stateChannels.count, 1, "the result has a channel; its source is plain data")
 
@@ -38,7 +38,7 @@ final class ConversionCycleTests: XCTestCase {
         XCTAssertTrue(shown.contains { $0 > 12 && $0 < 50 }, "the result traveled: \(shown.prefix(6))")
         XCTAssertEqual(shown.last, 50)
 
-        XCTAssertTrue(runtime.take([40], through: binding))
+        XCTAssertTrue(runtime.take([40], through: attachment))
         runtime.pump.turn()
         XCTAssertEqual(model.volume, 0.4, "the user's take landed on the source")
         XCTAssertEqual(slider.number(.value), 40)

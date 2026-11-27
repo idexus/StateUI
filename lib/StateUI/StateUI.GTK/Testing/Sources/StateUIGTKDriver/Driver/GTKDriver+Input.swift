@@ -15,10 +15,11 @@ extension GTKDriver {
     func input(_ act: UserAct, on view: GTKView) -> Bool {
         if let button = view as? GTKButtonView, case .pressDown = act { pressButton(button, act) }
         if let button = view as? GTKButtonView, case .lift = act { pressButton(button, act) }
-        if let button = view as? GTKButtonView, case .cancelInteraction = act { pressButton(button, act) }
+        if let button = view as? GTKButtonView, case .cancelPress = act { pressButton(button, act) }
         // A view that hears no hand - an axis of keyframes alone - holds no drag of the host's: a sweep reaches nothing.
         if case .sweep = act, !view.hearing.contains(.hand) { return true }
-        guard let listening = view.listening else { return view is GTKButtonView && ["pressDown", "lift", "cancelInteraction"].contains(act.description) }
+        guard let listening = view.listening else { return view is GTKButtonView && ["pressDown", "lift",
+            "cancelPress"].contains(act.description) }
         let controllers = { (kind: Hearing) in listening.controllers[kind] ?? [] }
         // The press a tap is made of, or the one a view hears with no tap.
         let press = controllers(.taps).last ?? controllers(.presses).last
@@ -51,10 +52,10 @@ extension GTKDriver {
             GTKTestHost.emit(drag, "drag-end", [offset.x, offset.y])
         // A throw's speed is the events' times, which a signal emitted here carries none of: the hand reaches the
         // host's entry as the drag would hand it, with the speed - ✓.
-        case .sweep(let offset, let speed):
+        case .sweep(let offset, let velocity):
             listening.hand(.began, moved: .zero)
             listening.hand(.changed, moved: offset)
-            listening.hand(.ended, moved: .zero, speed: speed)
+            listening.hand(.ended, moved: .zero, velocity: velocity)
         // A wheel's notches reach the host's entry as the scroll controller would hand them - ✓.
         case .notch(let notches):
             guard view.hearing.contains(.hand) else { return false }
@@ -90,10 +91,10 @@ extension GTKDriver {
             guard let drag = controllers(.hand).first else { return false }
             GTKTestHost.emit(drag, "drag-end", [point.x - pressed.at.x, point.y - pressed.at.y])
         // GTK taking the press away: its gesture's own `cancel`, of the hand's drag or of each press.
-        case .cancelInteraction where view.hearing.contains(.hand):
+        case .cancelPress where view.hearing.contains(.hand):
             guard let drag = controllers(.hand).first else { return false }
             GTKTestHost.emit(drag, "cancel")
-        case .cancelInteraction:
+        case .cancelPress:
             let presses = [controllers(.pointer).last, press].compactMap { $0 }
             guard !presses.isEmpty else { return view is GTKButtonView }
             for press in presses { GTKTestHost.emit(press, "cancel") }
@@ -122,7 +123,7 @@ extension GTKDriver {
     private func pressButton(_ button: GTKButtonView, _ act: UserAct) {
         if case .pressDown = act { GTKTestHost.emit(button.press, "drag-begin", [0, 0]) }
         if case .lift = act { GTKTestHost.emit(button.press, "drag-end", [0, 0]) }
-        if case .cancelInteraction = act { GTKTestHost.emit(button.press, "cancel") }
+        if case .cancelPress = act { GTKTestHost.emit(button.press, "cancel") }
     }
 
     /// How many taps an act is: a tap's count, one for activating a view that hears taps.

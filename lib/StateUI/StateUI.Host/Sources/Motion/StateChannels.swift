@@ -43,7 +43,7 @@
     private var channels: [Int32: StateChannel] = [:]
 
     /// How many consumers each state has: a channel lives while any does.
-    private var wearers: [Int32: Int] = [:]
+    private var consumers: [Int32: Int] = [:]
 
     /// The states a consumer let go since the last settling, whose channels go if none took them again.
     private var letGo: Set<Int32> = []
@@ -69,13 +69,13 @@
     public var count: Int { channels.count }
 
     /// How many entries the channels' tables hold.
-    var entries: Int { channels.count + wearers.count + letGo.count + outputs.count + completions.count }
+    var entries: Int { channels.count + consumers.count + letGo.count + outputs.count + completions.count }
 
     /// Told a state's run as it is born - no result - and as it ends: what watches the movements a change started.
     var watching: ((Int32, Int, HostMotionResult?) -> Void)?
 
     /// The value a bound property draws, opening the state's channel for its first consumer.
-    public func presentedValue(
+    public func standingValue(
         for attachment: HostStateAttachment,
         from carried: CarriedForm,
         now: Double,
@@ -91,7 +91,7 @@
         if let existing = channels[attachment.state] {
             if attachment.lane == nil { existing.attachment = attachment }
             channel = existing
-        } else if wearers[attachment.state] == nil {
+        } else if consumers[attachment.state] == nil {
             // No consumer, no channel: a value read for an element that wears nothing is the state's own.
             return carried
         } else {
@@ -107,7 +107,7 @@
             channels[attachment.state] = channel
         }
 
-        return HostBoundary.value(of: channel.presented)
+        return HostBoundary.value(of: channel.standing)
     }
 
     /// Where one lane of the state `state` stands at `now`, and how fast it goes - `lane`, or the only one where
@@ -178,19 +178,19 @@
 
     /// A consumer takes `state`: a control tying one of its properties to it.
     public func attach(_ state: Int32) {
-        wearers[state, default: 0] += 1
+        consumers[state, default: 0] += 1
     }
 
     /// A consumer lets go of `state`. Its channel goes with the last one as the change that took it is settled
     /// (`settle()`), so a consumer that leaves one element for another in one patch never ends it.
     /// Design: docs/design/host/motion.md#state-channels
     public func detach(_ state: Int32) {
-        guard let count = wearers[state] else { return }
+        guard let count = consumers[state] else { return }
 
         if count > 1 {
-            wearers[state] = count - 1
+            consumers[state] = count - 1
         } else {
-            wearers[state] = nil
+            consumers[state] = nil
             letGo.insert(state)
         }
     }
@@ -199,7 +199,7 @@
     /// its runs with it and nothing said - the core, which counted the same consumers, answers their waiters.
     /// Design: docs/design/host/motion.md#state-channels
     public func settle() {
-        for state in letGo.sorted() where wearers[state] == nil {
+        for state in letGo.sorted() where consumers[state] == nil {
             channels.removeValue(forKey: state)?.end()
         }
         letGo.removeAll(keepingCapacity: true)
@@ -226,7 +226,7 @@
         guard let channel = channels[state] else { return nil }
 
         if let now { channel.sample(now: now, emit: emit) }
-        return channel.presented
+        return channel.standing
     }
 
     /// A hand holds `lanes` of `state`, each shown where the hand holds it; `defers` says a program's write of one
@@ -277,7 +277,7 @@
         outputs.append(StateChannelOutput(
             state: channel.attachment.state,
             attachment: channel.attachment,
-            standing: channel.presented,
+            standing: channel.standing,
             reported: reported,
             origin: origin))
 

@@ -35,7 +35,7 @@ public enum UserAct: Equatable, Sendable, CustomStringConvertible {
     /// The view stepped up or down as a screen reader steps it.
     case adjust(AccessibilityAdjustment)
     /// A press going down on the view, at a point of the view as its layout placed it: a transform moving the view
-    /// moves no point. It stays down until `lift` or `cancelInteraction`.
+    /// moves no point. It stays down until `lift` or `cancelPress`.
     case pressDown(at: Point)
     /// The press under way moved to a point: past where it went down it is a drag, at the speed the window's clock
     /// gives its moves.
@@ -43,7 +43,7 @@ public enum UserAct: Equatable, Sendable, CustomStringConvertible {
     /// The press under way let go where it stands: a drag's end, or - never moved - a tap or a click.
     case lift
     /// The press under way taken away, as a call arriving takes it: what it began ends as cancelled.
-    case cancelInteraction
+    case cancelPress
 
     /// The act's name, as a failure says what cannot be done.
     public var description: String {
@@ -65,7 +65,7 @@ public enum UserAct: Equatable, Sendable, CustomStringConvertible {
         case .pressDown: "pressDown"
         case .drag: "drag"
         case .lift: "lift"
-        case .cancelInteraction: "cancelInteraction"
+        case .cancelPress: "cancelPress"
         }
     }
 
@@ -100,7 +100,7 @@ public enum UserAct: Equatable, Sendable, CustomStringConvertible {
         case .pressDown(let point): return .pressDown(at: point)
         case .drag(let point): return .drag(to: point)
         case .lift: return .lift(at: pressedAt ?? Point(x: 0, y: 0))
-        case .cancelInteraction: return .cancelInteraction
+        case .cancelPress: return .cancelPress
         }
     }
 }

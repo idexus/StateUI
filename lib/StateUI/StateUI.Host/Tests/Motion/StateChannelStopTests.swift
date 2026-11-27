@@ -19,7 +19,7 @@ final class StateChannelStopTests: XCTestCase {
         let standing = HostChannelLanes(
             value: [0, 0], destination: destination, velocity: [0, 0], law: linear, completion: completion,
             stopped: 0)
-        _ = channels.presentedValue(
+        _ = channels.standingValue(
             for: HostStateAttachment(state: 5, direction: .inOut, door: .animated, laneKind: .number),
             from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
         _ = channels.takeOutputs()

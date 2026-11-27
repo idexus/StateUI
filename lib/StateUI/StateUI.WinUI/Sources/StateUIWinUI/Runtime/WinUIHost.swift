@@ -233,10 +233,11 @@ enum WinUICallbacks {
                     (WinUIView.find(view) as? WinUITitleBarView)?.takesKey(key: key, modifiers: modifiers) == true
                 }
             },
-            hand: { view, phase, x, y, time, speedX, speedY in
+            hand: { view, phase, x, y, time, velocityX, velocityY in
                 MainActor.assumeIsolated {
-                    let speed = speedX.isNaN || speedY.isNaN ? nil : Point(x: speedX, y: speedY)
-                    return WinUIView.find(view)?.heardHand(phase: phase, moved: Point(x: x, y: y), at: time, speed: speed)
+                    let velocity = velocityX.isNaN || velocityY.isNaN ? nil : Point(x: velocityX, y: velocityY)
+                    return WinUIView.find(view)?.heardHand(phase: phase, moved: Point(x: x, y: y), at: time,
+                        velocity: velocity)
                         == true
                 }
             },

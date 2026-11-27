@@ -21,11 +21,12 @@ final class DismissalTests: XCTestCase {
     /// The hand at `phase` as a toolkit tells `element`, and a frame after it; whether the element took it.
     @discardableResult
     private func hand(
-        _ phase: GesturePhase, moved: Point = .zero, speed: Point? = nil, point: Point? = nil, on element: MountedElement
+        _ phase: GesturePhase, moved: Point = .zero, velocity: Point? = nil, point: Point? = nil,
+        on element: MountedElement
     ) -> Bool {
         var took = false
         bench.cycle(on: element) { runtime, element in
-            took = element.hear(.hand(phase, moved: moved, speed: speed, point: point), in: runtime)
+            took = element.hear(.hand(phase, moved: moved, velocity: velocity, point: point), in: runtime)
         }
         return took
     }
@@ -63,7 +64,7 @@ final class DismissalTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: -40), on: view)
-        hand(.ended, speed: Point(x: 0, y: -200), on: view)
+        hand(.ended, velocity: Point(x: 0, y: -200), on: view)
         XCTAssertEqual(told.dismissals, [], "still in its room")
         XCTAssertNotNil(view.flight)
 
@@ -105,7 +106,7 @@ final class DismissalTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: -40), on: view)
-        hand(.ended, speed: Point(x: 0, y: -200), on: view)
+        hand(.ended, velocity: Point(x: 0, y: -200), on: view)
         var frames = 0
         while told.dismissals.isEmpty, frames < 300 {
             bench.frames(1)
@@ -123,14 +124,14 @@ final class DismissalTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: -10), on: view)
-        hand(.ended, speed: Point(x: 0, y: -40), on: view)
+        hand(.ended, velocity: Point(x: 0, y: -40), on: view)
         bench.frames(60)
         XCTAssertEqual(told.dismissals, [], "ten points and a slow hand")
         XCTAssertEqual(view.drawingTransform.translationY, 0, accuracy: 0.01)
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: -10), on: view)
-        hand(.ended, speed: Point(x: 0, y: -1_500), on: view)
+        hand(.ended, velocity: Point(x: 0, y: -1_500), on: view)
         bench.frames(40)
         XCTAssertEqual(told.dismissals.map(\.direction), [.up], "thrown")
 
@@ -139,7 +140,7 @@ final class DismissalTests: XCTestCase {
         bench.frames(120)
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: 90), on: view)
-        hand(.ended, speed: Point(x: 0, y: 900), on: view)
+        hand(.ended, velocity: Point(x: 0, y: 900), on: view)
         bench.frames(60)
         XCTAssertEqual(told.dismissals.count, 1)
     }
@@ -151,7 +152,7 @@ final class DismissalTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: -40), on: view)
-        hand(.ended, speed: Point(x: 0, y: -200), on: view)
+        hand(.ended, velocity: Point(x: 0, y: -200), on: view)
         bench.frames(2)
         let stood = view.drawingTransform.translationY
         XCTAssertLessThan(stood, -40, "on its way")
@@ -174,7 +175,7 @@ final class DismissalTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: -40), on: view)
-        hand(.ended, speed: Point(x: 0, y: -200), on: view)
+        hand(.ended, velocity: Point(x: 0, y: -200), on: view)
         bench.frames(40)
         await bench.settle()
         XCTAssertEqual(told.dismissals.count, 1)
@@ -204,7 +205,7 @@ final class DismissalTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: -40), on: view)
-        hand(.ended, speed: Point(x: 0, y: -200), on: view)
+        hand(.ended, velocity: Point(x: 0, y: -200), on: view)
         bench.frames(40)
         XCTAssertTrue(view.awaitsDismissal)
 
@@ -235,7 +236,7 @@ final class DismissalTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: -40), on: view)
-        hand(.ended, speed: Point(x: 0, y: -200), on: view)
+        hand(.ended, velocity: Point(x: 0, y: -200), on: view)
         bench.frames(200)
 
         XCTAssertFalse(view.awaitsDismissal)
@@ -261,7 +262,7 @@ final class DismissalTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: -30), on: view)
-        hand(.ended, speed: Point(x: 0, y: -300), on: view)
+        hand(.ended, velocity: Point(x: 0, y: -300), on: view)
         XCTAssertEqual(told.dismissed, [], "still in the room")
 
         bench.frames(60)
@@ -283,7 +284,7 @@ final class DismissalTests: XCTestCase {
     func testAnOperationOutOfARoomIsFinite() {
         let room = LayoutSize(width: 300, height: 200)
         var slow = DismissalFlight(
-            .outside(.up), from: Point(x: 0, y: -40), speed: .zero, pace: 300, room: room, at: 0)
+            .outside(.up), from: Point(x: 0, y: -40), velocity: .zero, pace: 300, room: room, at: 0)
         XCTAssertEqual(slow.velocity.y, -200 / 0.3, accuracy: 0.001, "no slower than the room in its law's time")
         var frames = 0
         while !slow.step(to: Double(frames + 1) * 16, frame: Rect(x: 0, y: 80, width: 100, height: 40), room: room) {
@@ -293,10 +294,10 @@ final class DismissalTests: XCTestCase {
         XCTAssertLessThanOrEqual(80 + slow.offset.y + 40, 0, "wholly out")
 
         let fast = DismissalFlight(
-            .outside(.left), from: .zero, speed: Point(x: -3_000, y: 0), pace: 300, room: room, at: 0)
+            .outside(.left), from: .zero, velocity: Point(x: -3_000, y: 0), pace: 300, room: room, at: 0)
         XCTAssertEqual(fast.velocity.x, -3_000, "the hand's speed where it is the faster")
 
-        var unlaid = DismissalFlight(.outside(.down), from: .zero, speed: .zero, pace: 300,
+        var unlaid = DismissalFlight(.outside(.down), from: .zero, velocity: .zero, pace: 300,
             room: .init(width: 0, height: 0), at: 0)
         XCTAssertFalse(unlaid.step(to: 500, frame: nil, room: nil))
         XCTAssertTrue(unlaid.step(to: 600, frame: nil, room: nil), "out after twice its time")

@@ -181,9 +181,9 @@ final class DiscreteReceiverCycleTests: XCTestCase {
         runtime.pump.turn()
         for _ in 0..<8 { frame(runtime) }
         let stamp = model.$limit.storage.stamp
-        let binding = try XCTUnwrap(try slider(runtime).driven[maximum], "the reporting slider's maximum")
+        let attachment = try XCTUnwrap(try slider(runtime).driven[maximum], "the reporting slider's maximum")
 
-        XCTAssertTrue(HostBoundary.report(.lanes([240]), through: binding, origin: .user))
+        XCTAssertTrue(HostBoundary.report(.lanes([240]), through: attachment, origin: .user))
         XCTAssertEqual(model.limit, 240)
         XCTAssertEqual(model.$limit.storage.stamp, stamp + 1, "written once")
 

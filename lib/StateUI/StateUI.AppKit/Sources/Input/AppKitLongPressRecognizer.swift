@@ -41,11 +41,11 @@ final class AppKitLongPressRecognizer: NSPressGestureRecognizer {
     /// none where the view is flattened by its drawing.
     func recognized(_ state: NSGestureRecognizer.State, at point: NSPoint) {
         guard state == .began, let view, view.drawnPoint(fromWindow: point) != nil else { return }
-        held()
+        longPressed()
     }
 
-    /// The press was held.
-    func held() {
+    /// The platform's long press came.
+    func longPressed() {
         hearing(.longPress)
     }
 }

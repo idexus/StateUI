@@ -162,7 +162,7 @@ stopped, detached with the last view showing the state - is the page's to
 hear as the clock comes to it.
 
 A press is told in phases: `.pressDown(at:)`, `.drag(to:)`, then `.lift`
-or `.cancelInteraction`, the press taken away as a call arriving takes it.
+or `.cancelPress`, the press taken away as a call arriving takes it.
 A point is the view's own, in the rectangle its layout put it in. Past
 where it went down the press is a pan, at the speed the clock gives its
 moves - twenty points in ten milliseconds is two thousand a second; let go
@@ -200,7 +200,7 @@ try await window.flush()
 let dragged = try box.presentation()
 assert(dragged.translation.x == 30)
 
-try box.send(.cancelInteraction)
+try box.send(.cancelPress)
 try await window.flush()
 let back = try box.presentation()
 assert(back.translation.x == 0)

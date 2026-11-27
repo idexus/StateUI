@@ -133,7 +133,7 @@ final class LayoutBench {
         _ phase: GesturePhase, moved: Point = .zero, velocity: Point = .zero, on element: MountedElement? = nil
     ) {
         cycle(on: element) { runtime, layout in
-            runtime.holds.hand(phase, moved: moved, speed: velocity, on: layout)
+            runtime.holds.hand(phase, moved: moved, velocity: velocity, on: layout)
         }
     }
 
@@ -141,7 +141,7 @@ final class LayoutBench {
     /// last report, and their speed as they lift - and a frame after them.
     func pinch(_ phase: GesturePhase, scale: Double = 1, degrees: Double = 0, velocity: Point = .zero) {
         cycle { runtime, layout in
-            runtime.holds.fingers(phase, scale: scale, degrees: degrees, speed: velocity, on: layout)
+            runtime.holds.fingers(phase, scale: scale, degrees: degrees, velocity: velocity, on: layout)
         }
     }
 

@@ -71,8 +71,8 @@ extension MountedElement {
     public func reportScrolled(from old: Point, to new: Point, in runtime: HostRuntime) {
         guard lifecycle == .active else { return }
         runtime.performUserTransaction {
-            if old != new, let binding = driven[.scrollOffset] {
-                runtime.take([new.x, new.y], through: binding)
+            if old != new, let attachment = driven[.scrollOffset] {
+                runtime.take([new.x, new.y], through: attachment)
             }
             if old != new, tree?.shownReads.reads(.scrollOffset, of: self) == true {
                 runtime.displayCycle.tellReadings()
@@ -90,11 +90,11 @@ extension MountedElement {
     ) {
         guard lifecycle == .active else { return }
         var reported = false
-        if let carried = CarriedForm(carrying: value), let binding = driven[property] {
-            if case .lanes(let lanes) = carried, binding.door == .animated {
-                reported = runtime.take(lanes, through: binding)
+        if let carried = CarriedForm(carrying: value), let attachment = driven[property] {
+            if case .lanes(let lanes) = carried, attachment.door == .animated {
+                reported = runtime.take(lanes, through: attachment)
             } else {
-                reported = runtime.report(carried, through: binding)
+                reported = runtime.report(carried, through: attachment)
             }
         }
 

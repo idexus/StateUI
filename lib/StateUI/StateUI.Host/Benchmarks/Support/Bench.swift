@@ -67,12 +67,13 @@ final class Bench {
         while clock.time < end { frame() }
     }
 
-    /// The hand over `element` at `phase`, moving what is under it by `moved` - lifted at `speed`, pressed at `point`.
+    /// The hand over `element` at `phase`, moving what is under it by `moved` - lifted at `velocity`, pressed at
+    /// `point`.
     func hand(
-        _ phase: GesturePhase, on element: MountedElement, moved: Point = Point(x: 0, y: 0), speed: Point? = nil,
+        _ phase: GesturePhase, on element: MountedElement, moved: Point = Point(x: 0, y: 0), velocity: Point? = nil,
         at point: Point? = nil
     ) {
-        element.hear(.hand(phase, moved: moved, speed: speed, at: clock.time, point: point), in: runtime)
+        element.hear(.hand(phase, moved: moved, velocity: velocity, at: clock.time, point: point), in: runtime)
     }
 
     /// Runs `steps` steps of a gesture, each timed: the work they cost, written out with their times as a trend.

@@ -214,9 +214,9 @@ extension ScrolledFrameCycleTests {
         let tile = try XCTUnwrap(layout.children.first?.children.first)
         layout.reportFrame([0, 0, 300, 200, 0, 0, 0, 0], in: runtime)
         frame(runtime)
-        tile.hear(.hand(.began, moved: .zero, speed: nil, point: Point(x: 10, y: 10)), in: runtime)
+        tile.hear(.hand(.began, moved: .zero, velocity: nil, point: Point(x: 10, y: 10)), in: runtime)
         frame(runtime)
-        tile.hear(.hand(.changed, moved: Point(x: 30, y: 0), speed: nil), in: runtime)
+        tile.hear(.hand(.changed, moved: Point(x: 30, y: 0), velocity: nil), in: runtime)
         XCTAssertEqual(model.draggedTo, 0, "the handler waits for the display's callback")
         var places: [[Double]] = []
         toolkit.onFrame = { places.append(layout.programPlaces.map(\.bounds.x)) }

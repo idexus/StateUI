@@ -20,7 +20,7 @@
     }
 
     /// How fast the gesture goes at `time`, a second; nought where it moved in none of the time read.
-    public func speed(at time: Double) -> Point {
+    public func velocity(at time: Double) -> Point {
         let recent = moves.filter { time - $0.time <= HandReading.reading }
         guard let first = recent.first else { return .zero }
 

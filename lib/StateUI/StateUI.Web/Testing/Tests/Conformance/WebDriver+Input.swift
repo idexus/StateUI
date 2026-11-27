@@ -113,7 +113,7 @@ extension WebDriver {
         case (.pressDown(let point), _): try mouse("mousePressed", at: point, on: e)
         case (.drag(let point), _): try mouse("mouseMoved", at: point, on: e, held: true)
         case (.lift(let point), _): try mouse("mouseReleased", at: point, on: e)
-        case (.cancelInteraction, _): try takeAway(e)
+        case (.cancelPress, _): try takeAway(e)
         case (.hover(let point), _): try mouse("mouseMoved", at: point, on: e)
         case (.leave, _): try leave(e)
         case (.pan(let offset), _): try pan(e, by: offset)
@@ -122,12 +122,12 @@ extension WebDriver {
         case (.sweep(let offset, _), _) where !element.hearing.contains(.hand): try pan(e, by: offset)
         // A throw's speed is the events' times, which input the driver sends carries as the browser receives it:
         // the hand reaches the host's entry as the pointer would hand it, with the speed - ✓.
-        case (.sweep(let offset, let speed), _):
+        case (.sweep(let offset, let velocity), _):
             guard let web = element.native as? WebElement, web.hand(.began, moved: .zero, at: nil) else {
                 throw DriverCannot(act, on: element)
             }
             web.hand(.changed, moved: offset, at: nil)
-            web.hand(.ended, moved: .zero, speed: speed, at: nil)
+            web.hand(.ended, moved: .zero, velocity: velocity, at: nil)
         // A wheel's notches reach the host's entry as a wheel measured in lines would hand them - ✓.
         case (.notch(let notches), _):
             guard let web = element.native as? WebElement, web.notched(notches) else { throw DriverCannot(act, on: element) }

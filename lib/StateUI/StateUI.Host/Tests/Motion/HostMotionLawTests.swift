@@ -40,8 +40,8 @@ final class HostMotionLawTests: XCTestCase {
     /// exactly - overshoot and all - and begun at any other it sets out at that speed and lands where the curve does.
     func testAnEasedAnimationAlreadyMovingKeepsItsCurve() {
         let motion = MotionLaw.eased(.milliseconds(400), curve: .backOut)
-        let sample = { (elapsed: Double, speed: Double) in
-            MotionLawArithmetic.sample(motion, elapsed: elapsed, from: [0], destination: [100], velocity: [speed])
+        let sample = { (elapsed: Double, velocity: Double) in
+            MotionLawArithmetic.sample(motion, elapsed: elapsed, from: [0], destination: [100], velocity: [velocity])
         }
         let curvesOwn = sample(0, 0).velocity[0]
 
@@ -50,9 +50,9 @@ final class HostMotionLawTests: XCTestCase {
                            "the curve itself at \(elapsed)")
         }
         XCTAssertGreaterThan(stride(from: 0.0, to: 400, by: 4).map { sample($0, curvesOwn).value[0] }.max() ?? 0, 105)
-        for speed in [-300.0, 50, 2_000] {
-            XCTAssertEqual(sample(0, speed).velocity[0], speed, accuracy: 1e-6, "sets out at \(speed)")
-            XCTAssertEqual(sample(400, speed), MotionLawInstant(value: [100], velocity: [0], rested: true))
+        for velocity in [-300.0, 50, 2_000] {
+            XCTAssertEqual(sample(0, velocity).velocity[0], velocity, accuracy: 1e-6, "sets out at \(velocity)")
+            XCTAssertEqual(sample(400, velocity), MotionLawInstant(value: [100], velocity: [0], rested: true))
         }
     }
 
@@ -75,8 +75,8 @@ final class HostMotionLawTests: XCTestCase {
     /// lane by its own way, the glide at rest when the last is.
     func testAGlideIsHeldToItsShortestAndItsLongest() {
         let glide = MotionLaw.glide(longest: .milliseconds(600))
-        let sample = { (elapsed: Double, speed: [Double]) in
-            MotionLawArithmetic.sample(glide, elapsed: elapsed, from: [0, 0], destination: [10, 10], velocity: speed)
+        let sample = { (elapsed: Double, velocity: [Double]) in
+            MotionLawArithmetic.sample(glide, elapsed: elapsed, from: [0, 0], destination: [10, 10], velocity: velocity)
         }
 
         XCTAssertEqual(sample(0, [100_000, 10]).velocity, [100_000, 10])

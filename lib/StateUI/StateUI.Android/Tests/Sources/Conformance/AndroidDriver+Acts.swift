@@ -99,17 +99,17 @@ extension AndroidDriver {
         case (.tap(let count), let view?): Self.tap(view, count: count)
         case (.longPress, let view?): Self.longPress(view)
         case (.pan(let offset), let view?): Self.pan(view, by: offset)
-        case (.sweep(let offset, let speed), let view?):
-            // One finger as the listener tells it, lifted at `speed`: a sweep shorter than the slop goes past it its
+        case (.sweep(let offset, let velocity), let view?):
+            // One finger as the listener tells it, lifted at `velocity`: a sweep shorter than the slop goes past it its
             // way first, as a finger begins a hand only there, and back.
             let (down, move, up) = (AndroidPressPhase.down, AndroidPressPhase.move, AndroidPressPhase.letGo)
             let length = (offset.x * offset.x + offset.y * offset.y).squareRoot()
             let past = Self.pastTheSlop(offset, length: length, of: view)
-            _ = view.heardFinger(phase: down.rawValue, finger: 0, at: .zero, inView: .zero, speed: .zero)
+            _ = view.heardFinger(phase: down.rawValue, finger: 0, at: .zero, inView: .zero, velocity: .zero)
             for point in past == offset ? [offset] : [past, offset] {
-                _ = view.heardFinger(phase: move.rawValue, finger: 0, at: point, inView: point, speed: .zero)
+                _ = view.heardFinger(phase: move.rawValue, finger: 0, at: point, inView: point, velocity: .zero)
             }
-            _ = view.heardFinger(phase: up.rawValue, finger: 0, at: offset, inView: offset, speed: speed)
+            _ = view.heardFinger(phase: up.rawValue, finger: 0, at: offset, inView: offset, velocity: velocity)
         case (.notch(let notches), let view?):
             _ = view.heardNotches(notches)
         case (.pinch(let scale, let point), let view?):
@@ -122,7 +122,7 @@ extension AndroidDriver {
         case (.drag(let point), let view?): view.touch(Self.move, x: Self.pixels(point.x), y: Self.pixels(point.y))
         case (.lift(let point), let view?): view.touch(Self.up, x: Self.pixels(point.x), y: Self.pixels(point.y))
         // Android taking the touch away: its own cancel, dispatched as a parent taking the touch dispatches it.
-        case (.cancelInteraction, let view?): view.touch(Self.takenAway, x: 0, y: 0)
+        case (.cancelPress, let view?): view.touch(Self.takenAway, x: 0, y: 0)
         case (.hover(let point), let view?):
             TestTouches.hover(view, action: Self.hoverEnter, x: Self.pixels(point.x), y: Self.pixels(point.y))
             TestTouches.hover(view, action: Self.hoverMove, x: Self.pixels(point.x), y: Self.pixels(point.y))

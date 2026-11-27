@@ -52,7 +52,7 @@ final class WoundSequenceTests: XCTestCase {
                 try box?.send(.drag(to: Point(x: Double(10 + draw.next(120)), y: 10)))
                 did = "drag"
             case 5 where box != nil && pressed:
-                try box?.send(draw.next(2) == 0 ? .lift : .cancelInteraction)
+                try box?.send(draw.next(2) == 0 ? .lift : .cancelPress)
                 pressed = false
                 did = "let go"
             case 6 where !pressed:

@@ -25,9 +25,9 @@ final class StateChannelsTests: XCTestCase {
             stopped: 0)
         let carried = HostBoundary.value(of: standing)
 
-        _ = channels.presentedValue(
+        _ = channels.standingValue(
             for: attachment, from: carried, now: 0, reducesMotion: false)
-        _ = channels.presentedValue(
+        _ = channels.standingValue(
             for: attachment, from: carried, now: 0, reducesMotion: false)
         XCTAssertEqual(channels.takeOutputs().count, 1, "the second wearer reuses the channel")
 
@@ -52,7 +52,7 @@ final class StateChannelsTests: XCTestCase {
             law: .eased(.milliseconds(200)),
             completion: nil,
             stopped: 0)
-        _ = channels.presentedValue(
+        _ = channels.standingValue(
             for: attachment,
             from: HostBoundary.value(of: first),
             now: 0,
@@ -96,7 +96,7 @@ final class StateChannelsTests: XCTestCase {
             law: .eased(.milliseconds(100), curve: .linear),
             completion: -23,
             stopped: 0)
-        _ = channels.presentedValue(
+        _ = channels.standingValue(
             for: attachment,
             from: HostBoundary.value(of: standing),
             now: 0,
@@ -131,7 +131,7 @@ final class StateChannelsTests: XCTestCase {
             law: .eased(.milliseconds(200), curve: .linear),
             completion: -29,
             stopped: 0)
-        _ = channels.presentedValue(
+        _ = channels.standingValue(
             for: attachment,
             from: HostBoundary.value(of: standing),
             now: 0,
@@ -164,7 +164,7 @@ final class StateChannelsTests: XCTestCase {
             law: .eased(.milliseconds(200)),
             completion: -31,
             stopped: 0)
-        _ = channels.presentedValue(
+        _ = channels.standingValue(
             for: attachment,
             from: HostBoundary.value(of: standing),
             now: 0,
@@ -197,7 +197,7 @@ final class StateChannelsTests: XCTestCase {
             law: .eased(.milliseconds(200), curve: .linear),
             completion: nil,
             stopped: 0)
-        _ = channels.presentedValue(
+        _ = channels.standingValue(
             for: attachment,
             from: HostBoundary.value(of: standing),
             now: 0,
@@ -222,7 +222,7 @@ final class StateChannelsTests: XCTestCase {
             law: .eased(.milliseconds(100), curve: .linear),
             completion: -41,
             stopped: 0)
-        _ = channels.presentedValue(
+        _ = channels.standingValue(
             for: attachment,
             from: HostBoundary.value(of: moving),
             now: 0,
@@ -272,7 +272,7 @@ final class StateChannelsTests: XCTestCase {
             law: .eased(.milliseconds(100), curve: .linear),
             completion: -41,
             stopped: 0)
-        _ = channels.presentedValue(
+        _ = channels.standingValue(
             for: attachment,
             from: HostBoundary.value(of: first),
             now: 0,
@@ -363,7 +363,8 @@ final class StateChannelsTests: XCTestCase {
             value: [0], destination: [1], velocity: [0], law: .eased(.milliseconds(200), curve: .linear),
             completion: nil, stopped: 0)
 
-        let shown = channels.presentedValue(for: attachment, from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
+        let shown = channels.standingValue(for: attachment, from: HostBoundary.value(of: standing), now: 0,
+            reducesMotion: false)
 
         XCTAssertEqual(shown, HostBoundary.value(of: standing))
         XCTAssertEqual(channels.count, 0)
@@ -380,7 +381,8 @@ final class StateChannelsTests: XCTestCase {
         let standing = HostChannelLanes(
             value: [0], destination: [0], velocity: [0], law: .eased(.milliseconds(200), curve: .linear),
             completion: nil, stopped: 0)
-        _ = channels.presentedValue(for: attachment, from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
+        _ = channels.standingValue(for: attachment, from: HostBoundary.value(of: standing), now: 0,
+            reducesMotion: false)
 
         func send(to destination: Double, _ law: MotionLaw, waiter: Int, reducesMotion: Bool = false) -> [StateChannelCompletion] {
             let standing = HostChannelLanes(
@@ -409,7 +411,7 @@ final class StateChannelsTests: XCTestCase {
         let moving = HostChannelLanes(
             value: [0], destination: [1], velocity: [0], law: .eased(.milliseconds(200), curve: .linear),
             completion: -9, stopped: 0)
-        _ = channels.presentedValue(for: attachment, from: HostBoundary.value(of: moving), now: 0, reducesMotion: false)
+        _ = channels.standingValue(for: attachment, from: HostBoundary.value(of: moving), now: 0, reducesMotion: false)
         _ = channels.takeOutputs()
 
         let stopped = HostChannelLanes(
@@ -472,7 +474,7 @@ final class StateChannelsTests: XCTestCase {
         let standing = HostChannelLanes(
             value: [value], destination: [destination], velocity: [0], law: .eased(.milliseconds(200), curve: .linear),
             completion: completion, stopped: 0)
-        _ = runtime.stateChannels.presentedValue(
+        _ = runtime.stateChannels.standingValue(
             for: HostStateAttachment(state: state, direction: .out, door: .animated, laneKind: .number),
             from: HostBoundary.value(of: standing),
             now: 0,

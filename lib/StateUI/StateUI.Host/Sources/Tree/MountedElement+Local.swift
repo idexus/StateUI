@@ -114,13 +114,15 @@ extension MountedElement {
                 Point(x: drag.axes == .vertical ? 0 : move.x, y: drag.axes == .horizontal ? 0 : move.y)
             }
             let gone = seen(Point(x: report.at.x - dragFrom.x, y: report.at.y - dragFrom.y))
-            if let rule = drag.dismissal, let way = Self.dismissed(by: rule, gone: gone, speed: seen(report.speed)) {
+            if let rule = drag.dismissal, let way = Self.dismissed(by: rule, gone: gone,
+                velocity: seen(report.velocity)) {
                 tellLayout(of: report, in: runtime)
                 return dismiss(
-                    way, from: local.held ?? .zero, speed: along(report.speed), told: seen(report.speed), in: runtime)
+                    way, from: local.held ?? .zero, velocity: along(report.velocity), told: seen(report.velocity),
+                    in: runtime)
             }
             moved.held = nil
-            moved.letGo = along(report.speed)
+            moved.letGo = along(report.velocity)
         case .cancelled:
             moved.held = nil
             moved.letGo = .zero
@@ -177,7 +179,7 @@ extension MountedElement {
         layout.send(.itemDragUpdated, [
             .enumeration(report.phase.rawValue),
             .numbers([dragOrigin.x + across, dragOrigin.y + at.y]),
-            .numbers(layout.alongRun(along(report.speed))),
+            .numbers(layout.alongRun(along(report.velocity))),
             .number(report.still),
             .number(Double(place)),
         ], in: runtime)

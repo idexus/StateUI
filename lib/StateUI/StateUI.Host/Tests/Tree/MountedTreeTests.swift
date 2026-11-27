@@ -159,7 +159,7 @@ final class MountedTreeTests: XCTestCase {
         stack.children = .arranged([row])
         tree.apply(stack, complete: true)
         let standing = HostChannelLanes(value: [0], destination: [0], velocity: [0], law: .none, completion: nil, stopped: 0)
-        _ = tree.stateChannels.presentedValue(
+        _ = tree.stateChannels.standingValue(
             for: HostStateAttachment(state: 700, direction: .inOut, door: .animated, laneKind: .number),
             from: HostBoundary.value(of: standing),
             now: 0,
@@ -1129,7 +1129,7 @@ final class MountedTreeTests: XCTestCase {
         let midway = clock + 100
         tree.stateChannels.follow(animator.advance(to: midway))
         let shown = try bindings.map { binding in
-            HostBoundary.channelLanes(from: tree.stateChannels.presentedValue(
+            HostBoundary.channelLanes(from: tree.stateChannels.standingValue(
                 for: binding, from: try XCTUnwrap(tree.core.value(for: binding)), now: midway, reducesMotion: false))?
                 .value
         }

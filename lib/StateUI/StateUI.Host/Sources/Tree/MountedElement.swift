@@ -175,7 +175,7 @@
     /// Design: docs/design/host/interaction.md#a-view-thrown-away
     var flight: DismissalFlight?
     var flownFrom: Rect?
-    var dismissing: (way: SwipeDirection, speed: Point)?
+    var dismissing: (way: SwipeDirection, velocity: Point)?
     var awaitedDismissals = 0
 
     /// How far from its place a press caught the view on its way out; nil once a hand moved it or let it go.
@@ -360,9 +360,9 @@
     var takenAway: Set<HeardGesture> = []
 
     /// How fast the pan, the pinch and the rotation heard on the element go (`GestureVelocity`).
-    var panSpeed = GestureVelocity()
-    var pinchSpeed = GestureVelocity()
-    var rotationSpeed = GestureVelocity()
+    var panVelocity = GestureVelocity()
+    var pinchVelocity = GestureVelocity()
+    var rotationVelocity = GestureVelocity()
 
     /// The toolkit's half of the element.
     public private(set) var native: (any NativeElement)!
@@ -579,15 +579,16 @@
         wear(driven)
         // A state followed with no property has no view to read it: its channel opens here.
         if patch.consumed != nil {
-            for binding in consumed {
-                if let carried = tree.core.value(for: binding) { _ = tree.presentedValue(for: binding, from: carried) }
+            for attachment in consumed {
+                if let carried = tree.core.value(for: attachment) { _ = tree.standingValue(for: attachment,
+                    from: carried) }
             }
         }
         // A reader of where the element stands come since hears the standing report (MountedElement+Frames.swift).
         settleViewFrameReaders(from: readFrameBefore)
 
-        for (property, binding) in driven where binding.direction != .in {
-            drivenValues[property] = tree.core.value(for: binding)
+        for (property, attachment) in driven where attachment.direction != .in {
+            drivenValues[property] = tree.core.value(for: attachment)
         }
         // What hears the pull changed: the offer its view is given follows (`offeredRefresh`).
         if hearsPull != heardPull { changed.insert(.isRefreshEnabled) }
@@ -1048,8 +1049,8 @@
                 element.tree?.frameVisits += 1
 
                 var changed = propertiesByMount[mount] ?? []
-                for (property, binding) in element.driven where binding.direction != .in {
-                    guard let value = valuesByState[binding.state] else { continue }
+                for (property, attachment) in element.driven where attachment.direction != .in {
+                    guard let value = valuesByState[attachment.state] else { continue }
                     element.drivenValues[property] = value
                     changed.insert(property)
                 }
@@ -1059,30 +1060,30 @@
                 // Design: docs/design/host/runtime.md#a-disabled-branch
                 if changed.contains(.isEnabled) { element.enablementTurned() }
                 // An element sized anew on a frame measures otherwise for the layout program placing it.
-                if own.arrangement { element.parent?.measuredAgainForItsLayout() }
+                if own.arrangesParent { element.parent?.measuredAgainForItsLayout() }
                 // A child's place is its parent's business; an element with no view passes it up.
                 let restacked = entry.restacks && element.restack()
-                if own.arrangesChildren || entry.descendants.arrangement || restacked {
+                if own.arrangesChildren || entry.descendants.arrangesParent || restacked {
                     element.native.arrangeChildren()
                 }
                 var passed = entry.descendants
-                if element.native.presentsView { passed.arrangement = false }
+                if element.native.presentsView { passed.arrangesParent = false }
                 let said = own.union(passed)
                 impact.arrangesChildren = impact.arrangesChildren || said.arrangesChildren
                 impact.windowChrome = impact.windowChrome || said.windowChrome
 
                 guard let parent = element.parent else {
-                    impact.arrangement = said.arrangement
+                    impact.arrangesParent = said.arrangesParent
                     continue
                 }
                 let ordered = changed.contains(.zIndex)
-                guard said.arrangement || ordered else { continue }
+                guard said.arrangesParent || ordered else { continue }
 
                 if waiting[parent.mount] == nil {
                     waiting[parent.mount] = Waiting(element: parent)
                     byDepth[level - 1, default: []].append(parent.mount)
                 }
-                if said.arrangement { waiting[parent.mount]?.descendants.arrangement = true }
+                if said.arrangesParent { waiting[parent.mount]?.descendants.arrangesParent = true }
                 if ordered { waiting[parent.mount]?.restacks = true }
             }
         }
@@ -1099,7 +1100,7 @@
         let moved = changed.subtracting(ownPlacementRun).subtracting([.parameters])
         return FrameImpact(
             arrangesChildren: !moved.subtracting(Self.drawnOverProperties).isEmpty,
-            arrangement: !native.presentsView || !moved.isDisjoint(with: Self.arrangedProperties),
+            arrangesParent: !native.presentsView || !moved.isDisjoint(with: Self.arrangedProperties),
             windowChrome: WindowChrome.follows(type, changed: changed))
     }
 
@@ -1210,45 +1211,46 @@
 
     /// The bound state's value for `property`, as the last frame carried it or the core holds it.
     public func carriedValue(_ property: PropertyKey) -> CarriedForm? {
-        guard let binding = driven[property] else { return nil }
-        return drivenValues[property] ?? tree?.core.value(for: binding)
+        guard let attachment = driven[property] else { return nil }
+        return drivenValues[property] ?? tree?.core.value(for: attachment)
     }
 
     /// Where `property` is headed: the destination of the channel its state carries it on; nil where no state does,
     /// or a control state's setter covers it - what it settles at is then the setter, as described.
     /// Design: docs/design/views/styles.md#a-state-over-a-binding
     public func destination(_ property: PropertyKey) -> MemberValue? {
-        guard let binding = driven[property], binding.direction != .in, binding.door == .animated,
+        guard let attachment = driven[property], attachment.direction != .in, attachment.door == .animated,
               !covered.contains(property),
               let carried = carriedValue(property),
-              let standing = HostBoundary.channelLanes(from: tree?.presentedValue(for: binding, from: carried) ?? carried)
+              let standing = HostBoundary.channelLanes(from: tree?.standingValue(for: attachment,
+                  from: carried) ?? carried)
         else { return nil }
-        return Self.value(of: binding.worn(of: standing.destination), as: binding.laneKind)
+        return Self.value(of: attachment.worn(of: standing.destination), as: attachment.laneKind)
     }
 
     /// The value `property` settles at: the bound state's, else the described one.
     public func resolvedValue(_ property: PropertyKey) -> MemberValue? {
-        guard let binding = driven[property], binding.direction != .in, !covered.contains(property) else {
+        guard let attachment = driven[property], attachment.direction != .in, !covered.contains(property) else {
             return properties[property]
         }
 
-        guard let state = drivenValues[property] ?? tree?.core.value(for: binding) else {
+        guard let state = drivenValues[property] ?? tree?.core.value(for: attachment) else {
             return properties[property]
         }
 
-        switch (binding.door, state) {
+        switch (attachment.door, state) {
         case (.text, .string(let text)):
             return .string(text)
 
         case (.plain, .lanes(let lanes)):
-            return Self.value(of: lanes, as: binding.laneKind)
+            return Self.value(of: lanes, as: attachment.laneKind)
 
         case (.animated, let carried):
-            let presented = tree?.presentedValue(for: binding, from: carried) ?? carried
+            let presented = tree?.standingValue(for: attachment, from: carried) ?? carried
             guard let standing = HostBoundary.channelLanes(from: presented) else {
                 return properties[property]
             }
-            return Self.value(of: binding.worn(of: standing.value), as: binding.laneKind)
+            return Self.value(of: attachment.worn(of: standing.value), as: attachment.laneKind)
 
         default:
             return properties[property]

@@ -526,7 +526,7 @@
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase, mirrored: true)
 
                 // 140 points to the right is 1.4 targets on in the mirror: let go still, it rests on the nearest.
-                try s.perform(.sweep(by: Point(x: 140, y: 0), speed: .zero), on: layout)
+                try s.perform(.sweep(by: Point(x: 140, y: 0), velocity: .zero), on: layout)
                 s.frames(of: clock, until: 1_600)
 
                 s.expect(phase.wrappedValue, 1, "on, the hand going the mirror's way")
@@ -558,7 +558,7 @@
                 let layout = try s.element(ofType: .motionLayout)
 
                 // Declared with keyframes and no input: the hand passes it by, the program moves it.
-                try s.perform(.sweep(by: Point(x: -140, y: 0), speed: Point(x: -600, y: 0)), on: layout)
+                try s.perform(.sweep(by: Point(x: -140, y: 0), velocity: Point(x: -600, y: 0)), on: layout)
                 s.frames(of: clock, until: 1_600)
                 s.expect(arrangement.wrappedValue, 0, "no hand moves an axis of keyframes alone")
 

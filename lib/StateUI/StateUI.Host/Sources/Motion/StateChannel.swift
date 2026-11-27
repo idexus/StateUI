@@ -78,7 +78,7 @@ final class StateChannel {
     }
 
     /// The channel's lanes as they stand; the waiter the newest run's.
-    var presented: HostChannelLanes {
+    var standing: HostChannelLanes {
         HostChannelLanes(
             value: value,
             destination: destination,
@@ -317,10 +317,10 @@ final class StateChannel {
     }
 
     /// Sends `lanes`, out of every run, on from where they stand to their destinations as one run under `law`,
-    /// each setting out at its speed in `speeds`, and says so as `origin`'s.
+    /// each setting out at its speed in `velocities`, and says so as `origin`'s.
     func send(
         _ lanes: [Int],
-        at speeds: [Double],
+        at velocities: [Double],
         under law: MotionLaw,
         completion: Int?,
         by origin: WriteOrigin,
@@ -331,7 +331,7 @@ final class StateChannel {
         let animation = Animation(
             from: lanes.map { value[$0] },
             destination: lanes.map { destination[$0] },
-            velocity: speeds,
+            velocity: velocities,
             law: law,
             began: now)
         for (index, lane) in lanes.enumerated() { velocity[lane] = animation.velocity[index] }

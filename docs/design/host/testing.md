@@ -134,7 +134,7 @@ window with a clock never does, and a test of it never sleeps.
 
 ## A press in phases
 
-`pressDown(at:)`, `drag(to:)`, `lift` and `cancelInteraction` are one press
+`pressDown(at:)`, `drag(to:)`, `lift` and `cancelPress` are one press
 told as a host's toolkit tells it: down, its moves, let go or taken away.
 With no toolkit the window reads them by the host layer's own recognition -
 a drag (`DragRecognition`), the hand over a layout (`HandRecognition`) - with

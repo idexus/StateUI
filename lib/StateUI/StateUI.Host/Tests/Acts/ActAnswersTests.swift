@@ -15,13 +15,13 @@ final class ActAnswersTests: XCTestCase {
         XCTAssertEqual(confirm.title, "Delete?")
         XCTAssertEqual(confirm.accept, "OK")
         XCTAssertEqual(confirm.cancel, "Cancel")
-        XCTAssertEqual(confirm.cancelling, "Cancel", "a confirmation always offers its cancel")
+        XCTAssertEqual(confirm.cancelCaption, "Cancel", "a confirmation always offers its cancel")
 
         let choose = try XCTUnwrap(HostQuestion(HostActCall(
             act: .chooseAction,
             arguments: HostActCall.usersWindow + [.string("Share"), ["Mail", "Copy", "Delete"].memberValue, .number(2)],
             completion: 2)))
-        XCTAssertEqual(choose.cancelling, "Cancel", "a choice always offers its cancel")
+        XCTAssertEqual(choose.cancelCaption, "Cancel", "a choice always offers its cancel")
         XCTAssertEqual(choose.choices, ["Mail", "Copy", "Delete"])
         XCTAssertEqual(choose.destructive, 2)
         let beyond = try XCTUnwrap(HostQuestion(HostActCall(
@@ -36,7 +36,7 @@ final class ActAnswersTests: XCTestCase {
         XCTAssertEqual(prompt.maximumLength, 8)
         XCTAssertEqual(prompt.purpose, .email)
         XCTAssertEqual(prompt.words, "ada@")
-        XCTAssertEqual(prompt.cancelling, "Cancel", "and so does a prompt")
+        XCTAssertEqual(prompt.cancelCaption, "Cancel", "and so does a prompt")
         XCTAssertNil(HostQuestion(HostActCall(act: .announce, arguments: [], completion: nil)))
     }
 

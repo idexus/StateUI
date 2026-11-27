@@ -89,7 +89,7 @@ final class AppKitWebViewTests: XCTestCase {
     func testReloadAfterCommitWhileResourcesLoadKeepsTheDocumentAndItsCause() throws {
         let driver = AppKitDriver()
         let address = try driver.served()
-        let heldBefore = try driver.held().taken
+        let heldBefore = try driver.heldRequests().taken
         try Self.withPage { web, heard in
             let observer = CommitObserver(web)
             web.navigationDelegate = observer
@@ -101,7 +101,8 @@ final class AppKitWebViewTests: XCTestCase {
             let current = "<html><body>CURRENT_DOCUMENT<img src=\"\(address)/held\" width=\"1\" height=\"1\" alt=\"\"></body></html>"
             web.show(.html(current, baseAddress: address + "/document/"), userAgent: nil)
             try Self.wait(until: {
-                observer.commits > commits && web.isLoading && ((try? driver.held().taken) ?? heldBefore) > heldBefore
+                observer.commits > commits && web.isLoading
+                    && ((try? driver.heldRequests().taken) ?? heldBefore) > heldBefore
             }, stage: "a committed main document with its loopback resource still loading")
             XCTAssertEqual(try Self.body(of: web), "CURRENT_DOCUMENT")
             XCTAssertTrue(web.isLoading, "the delayed resource keeps the committed document loading")

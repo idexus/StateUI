@@ -45,7 +45,7 @@ private final class RegisterOnly: HostDriver {
 
     /// The page's own server, as a host whose page answers requests names it.
     func served() throws -> String { "/the page's own" }
-    func held() throws -> (taken: Int, stopped: Int) { (2, 1) }
+    func heldRequests() throws -> (taken: Int, stopped: Int) { (2, 1) }
 }
 
 /// A family of the cases a test hands it.
@@ -71,8 +71,8 @@ final class ConformanceRunnerTests: XCTestCase {
     func testACaseAsksTheDriversOwnServer() throws {
         let session = Session(driver: RegisterOnly(realizing: []), case: "served", report: { _ in })
         XCTAssertEqual(try session.served(), "/the page's own")
-        XCTAssertEqual(try session.held().taken, 2)
-        XCTAssertEqual(try session.held().stopped, 1)
+        XCTAssertEqual(try session.heldRequests().taken, 2)
+        XCTAssertEqual(try session.heldRequests().stopped, 1)
     }
 
     /// A case runs only where the host realizes every member it proves and everything it needs; the register says

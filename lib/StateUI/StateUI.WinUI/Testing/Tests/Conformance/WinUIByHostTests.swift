@@ -17,7 +17,7 @@ final class WinUIByHostTests: XCTestCase {
         ("close", "Popover"), ("activate", "ToolbarButton"), ("activate", "ToolbarToggle"),
         ("minimize", "Window"), ("restore", "Window"), ("switchAway", "Window"), ("switchBack", "Window"),
         ("bringToFront", "Window"), ("openLink", "Link"), ("dragAndDrop", "Text"), ("dropFiles", "VStack"),
-        ("pressDown", "Rectangle"), ("drag", "Rectangle"), ("lift", "Rectangle"), ("cancelInteraction", "Rectangle"),
+        ("pressDown", "Rectangle"), ("drag", "Rectangle"), ("lift", "Rectangle"), ("cancelPress", "Rectangle"),
         ("hover", "Rectangle"),
         ("leave", "Rectangle"), ("tap", "Rectangle"), ("longPress", "Rectangle"), ("pan", "Rectangle"),
         ("sweep", "MotionLayout"), ("pinch", "Rectangle"), ("rotate", "Rectangle"), ("answerShare", "Window"),

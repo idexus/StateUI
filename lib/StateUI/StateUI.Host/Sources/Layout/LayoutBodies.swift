@@ -87,10 +87,10 @@ extension LayoutBodies.Body {
     mutating func advance(by milliseconds: Double) {
         moved += milliseconds
         for lane in lanes.indices {
-            let (place, speed) = MotionLawArithmetic.spring(
+            let (place, rate) = MotionLawArithmetic.spring(
                 response: max(spring.milliseconds, 1), damping: max(spring.damping, 0.01), elapsed: milliseconds,
-                displacement: lanes[lane], speed: velocity[lane] / 1_000)
-            let perSecond = speed * 1_000
+                displacement: lanes[lane], velocity: velocity[lane] / 1_000)
+            let perSecond = rate * 1_000
             let lands = moved >= MotionLawArithmetic.longest || !place.isFinite || !perSecond.isFinite
             (lanes[lane], velocity[lane]) = lands ? (0, 0) : (place, perSecond)
         }

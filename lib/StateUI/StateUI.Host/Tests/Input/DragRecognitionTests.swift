@@ -72,26 +72,26 @@ final class DragRecognitionTests: XCTestCase {
         drag.pressed(at: Point(x: 0, y: 0))
         _ = drag.moved(to: Point(x: 2, y: 2))
 
-        XCTAssertTrue(drag.held(), "still within the distance")
-        XCTAssertTrue(drag.isHeld)
+        XCTAssertTrue(drag.longPressed(), "still within the distance")
+        XCTAssertTrue(drag.wasLongPressed)
         XCTAssertEqual(drag.moved(to: Point(x: 40, y: 0)), [], "a press held drags nothing")
         XCTAssertNil(drag.ended(letGo: true))
-        XCTAssertTrue(drag.isHeld, "its release is no tap")
+        XCTAssertTrue(drag.wasLongPressed, "its release is no tap")
 
         drag.pressed(at: Point(x: 0, y: 0))
-        XCTAssertFalse(drag.isHeld, "the next press is no long press yet")
+        XCTAssertFalse(drag.wasLongPressed, "the next press is no long press yet")
     }
 
     /// A press that became a drag is no long press; where no press is followed, nothing stops the platform's long press.
     func testAPressDraggedIsNoLongPress() {
         var drag = DragRecognition(distance: .radius(4))
-        XCTAssertTrue(drag.held(), "no press followed: the platform's long press stands")
-        XCTAssertFalse(drag.isHeld)
+        XCTAssertTrue(drag.longPressed(), "no press followed: the platform's long press stands")
+        XCTAssertFalse(drag.wasLongPressed)
 
         drag.pressed(at: Point(x: 0, y: 0))
         _ = drag.moved(to: Point(x: 10, y: 0))
-        XCTAssertFalse(drag.held())
-        XCTAssertFalse(drag.isHeld)
+        XCTAssertFalse(drag.longPressed())
+        XCTAssertFalse(drag.wasLongPressed)
         XCTAssertEqual(drag.moved(to: Point(x: 12, y: 0)), [.drag(.changed, x: 12, y: 0, from: Point(x: 0, y: 0))],
                        "the drag goes on")
     }

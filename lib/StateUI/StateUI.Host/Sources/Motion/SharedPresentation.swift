@@ -64,10 +64,10 @@ final class SharedPresentation {
     // MARK: - Sending
 
     /// Sends the run onto where `coming` lands as drawn, `target`, under `law`: from where it is drawn now, as fast
-    /// as it goes, where it already runs - else from `source`, at `speed`, its corner from `cornerFrom` - with
+    /// as it goes, where it already runs - else from `source`, at `velocity`, its corner from `cornerFrom` - with
     /// `keyed`, kept for it as it left, the newest leaving view. False where nothing moves.
     func send(
-        coming new: Wearer, to target: Rect, from source: Rect, speed: RectVelocity, cornerFrom: Double?,
+        coming new: Wearer, to target: Rect, from source: Rect, velocity: RectVelocity, cornerFrom: Double?,
         leaving keyed: Wearer?, under law: MotionLaw
     ) -> Bool {
         guard let tree, !finished, let element = new.element else { return false }
@@ -93,7 +93,7 @@ final class SharedPresentation {
         return tree.receiveProperty(
             mount: runMount, property: .area, standing: .numbers(from), target: .numbers(to), law: law,
             landed: { [weak self] in if self?.sends == send { self?.finish() } },
-            velocity: runs ? [] : [speed.x, speed.y, speed.width, speed.height])
+            velocity: runs ? [] : [velocity.x, velocity.y, velocity.width, velocity.height])
     }
 
     /// `root`, kept as it left, waits for the landing to be released.
@@ -141,7 +141,7 @@ final class SharedPresentation {
     }
 
     /// How fast the rectangle drawn moves and grows; still where nothing runs.
-    var speed: RectVelocity {
+    var velocity: RectVelocity {
         guard let lanes = tree?.standingProperty(mount: runMount, property: .area)?.velocity, lanes.count == 4
         else { return .still }
         return RectVelocity(x: lanes[0], y: lanes[1], width: lanes[2], height: lanes[3])

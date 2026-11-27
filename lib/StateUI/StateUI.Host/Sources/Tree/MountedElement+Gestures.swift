@@ -80,7 +80,7 @@ extension MountedElement {
         case .mirrored(let phase, let at, let middle) where phase != .began:
             return .mirrored(.cancelled, at: at, middle: middle)
         case .hand(let phase, let moved, _, let at, let point) where phase != .began:
-            return .hand(.cancelled, moved: moved, speed: nil, at: at, point: point)
+            return .hand(.cancelled, moved: moved, velocity: nil, at: at, point: point)
         case .pointer(.pointerExited, _, _) where pointerIsOver, .dragEnded, .dragLeft:
             return input
         default:
@@ -146,15 +146,15 @@ extension MountedElement {
             guard hearsMirroredFingers else { return false }
 
             mirrored(phase, at: at, middle: middle, in: runtime)
-        case .hand(let phase, let moved, let speed, let time, let point):
+        case .hand(let phase, let moved, let velocity, let time, let point):
             // When the platform says the hand moved, where it says: input that waited for a busy thread comes in a
             // burst its arrival would read as a throw.
             let now = runtime.clock.now()
             // A press on a view on its way out catches it where it stands: its flight ends, and nothing is told.
             if phase == .began, let stood = interruptFlight() { caught = stood }
             let heard = handReading.hand(
-                phase, moved: moved, speed: speed, at: time ?? now, way: claimingWay, point: point, drag: handDrag,
-                now: now)
+                phase, moved: moved, velocity: velocity, at: time ?? now, way: claimingWay, point: point,
+                drag: handDrag, now: now)
             // Caught and let go with no move, the view goes back to its place.
             if phase == .ended || phase == .cancelled, caught != nil, heard.reports.isEmpty {
                 caught = nil
@@ -217,13 +217,13 @@ extension MountedElement {
         if Self.ends(phase), pinchFromStart == nil { return }
         if phase != .began, pinchFromStart == nil { pinched(.began, scale: 1, at: at, in: runtime) }
         let now = runtime.clock.now()
-        if phase == .began { pinchSpeed = GestureVelocity() }
+        if phase == .began { pinchVelocity = GestureVelocity() }
         let before = phase == .began ? 1 : pinchFromStart ?? 1
         let spread = before * scale
-        pinchSpeed.moved(Point(x: spread - before, y: 0), at: now)
-        let speed = phase == .cancelled ? 0 : pinchSpeed.speed(at: now).x
+        pinchVelocity.moved(Point(x: spread - before, y: 0), at: now)
+        let velocity = phase == .cancelled ? 0 : pinchVelocity.velocity(at: now).x
         pinchFromStart = phase == .ended || phase == .cancelled ? nil : spread
-        send(.pinchUpdated, [.enumeration(phase.rawValue), .number(spread), .numbers([at.x, at.y]), .number(speed)],
+        send(.pinchUpdated, [.enumeration(phase.rawValue), .number(spread), .numbers([at.x, at.y]), .number(velocity)],
              in: runtime)
     }
 
@@ -234,12 +234,12 @@ extension MountedElement {
         if Self.ends(phase), rotationFromStart == nil { return }
         if phase != .began, rotationFromStart == nil { rotated(.began, degrees: 0, in: runtime) }
         let now = runtime.clock.now()
-        if phase == .began { rotationSpeed = GestureVelocity() }
+        if phase == .began { rotationVelocity = GestureVelocity() }
         let angle = (phase == .began ? 0 : rotationFromStart ?? 0) + degrees
-        rotationSpeed.moved(Point(x: degrees, y: 0), at: now)
-        let speed = phase == .cancelled ? 0 : rotationSpeed.speed(at: now).x
+        rotationVelocity.moved(Point(x: degrees, y: 0), at: now)
+        let velocity = phase == .cancelled ? 0 : rotationVelocity.velocity(at: now).x
         rotationFromStart = phase == .ended || phase == .cancelled ? nil : angle
-        send(.rotationUpdated, [.enumeration(phase.rawValue), .number(angle), .number(speed)], in: runtime)
+        send(.rotationUpdated, [.enumeration(phase.rawValue), .number(angle), .number(velocity)], in: runtime)
     }
 
     /// Whether two fingers spreading or turning move the layout this element is.
@@ -351,7 +351,7 @@ extension MountedElement {
         for report in fingers {
             runtime.holds.fingers(
                 report.phase, scale: report.scale, degrees: report.degrees * turn,
-                speed: Point(x: report.speed.x, y: report.speed.y * turn), on: self)
+                velocity: Point(x: report.velocity.x, y: report.velocity.y * turn), on: self)
         }
     }
 
@@ -365,7 +365,8 @@ extension MountedElement {
             if report.phase == .changed, let last = handOutbox.last, last.phase == .changed, last.holdsView == report.holdsView {
                 handOutbox[handOutbox.count - 1] = HandReading.Report(
                     .changed, moved: Point(x: last.moved.x + report.moved.x, y: last.moved.y + report.moved.y),
-                    speed: report.speed, holdsView: report.holdsView, at: report.at, still: max(last.still, report.still))
+                    velocity: report.velocity, holdsView: report.holdsView, at: report.at, still: max(last.still,
+                        report.still))
             } else {
                 handOutbox.append(report)
             }
@@ -381,9 +382,10 @@ extension MountedElement {
                 draggedLocally(report, in: runtime)
                 continue
             }
-            let (moved, speed) = (alongRun(report.moved), alongRun(report.speed))
+            let (moved, velocity) = (alongRun(report.moved), alongRun(report.velocity))
             runtime.holds.hand(
-                report.phase, moved: Point(x: moved[0], y: moved[1]), speed: Point(x: speed[0], y: speed[1]), on: self)
+                report.phase, moved: Point(x: moved[0], y: moved[1]), velocity: Point(x: velocity[0],
+                    y: velocity[1]), on: self)
         }
     }
 
@@ -474,16 +476,17 @@ extension MountedElement {
         // Every report tells how far the pan came since it began and how fast it goes - its end as fast as it lifted.
         // Design: docs/design/types/gestures.md#a-gestures-speed
         let now = runtime.clock.now()
-        if phase == .began { (panFromStart, panSpeed) = (Point(x: 0, y: 0), GestureVelocity()) }
+        if phase == .began { (panFromStart, panVelocity) = (Point(x: 0, y: 0), GestureVelocity()) }
         panUnderWay = !Self.ends(phase)
         if phase == .changed {
-            panSpeed.moved(Point(x: x - panFromStart.x, y: y - panFromStart.y), at: now)
+            panVelocity.moved(Point(x: x - panFromStart.x, y: y - panFromStart.y), at: now)
             panFromStart = Point(x: x, y: y)
         }
-        let speed = phase == .began || phase == .cancelled ? Point(x: 0, y: 0) : panSpeed.speed(at: now)
+        let velocity = phase == .began || phase == .cancelled ? Point(x: 0, y: 0) : panVelocity.velocity(at: now)
         runtime.performUserTransaction {
             send(.panUpdated, [
-                .enumeration(phase.rawValue), .numbers([panFromStart.x, panFromStart.y]), .numbers([speed.x, speed.y]),
+                .enumeration(phase.rawValue), .numbers([panFromStart.x, panFromStart.y]), .numbers([velocity.x,
+                    velocity.y]),
                 .numbers([from.x + panFromStart.x, from.y + panFromStart.y]),
             ], in: runtime)
         }

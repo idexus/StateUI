@@ -227,8 +227,8 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
             hand(.changed, moved: Point(x: total.x - handLast.x, y: total.y - handLast.y))
             handLast = total
         case .ended:
-            let speed = recognizer.velocity(in: measured)
-            hand(.ended, moved: .zero, speed: Point(x: speed.x, y: speed.y))
+            let velocity = recognizer.velocity(in: measured)
+            hand(.ended, moved: .zero, velocity: Point(x: velocity.x, y: velocity.y))
         case .cancelled, .failed:
             hand(.cancelled, moved: .zero)
         default: break
@@ -254,11 +254,11 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         onHeard?(.notch(notches)) ?? false
     }
 
-    /// The hand at `phase`, having moved what is under it by `moved`, lifting at `speed`: the host's entry. Whether
+    /// The hand at `phase`, having moved what is under it by `moved`, lifting at `velocity`: the host's entry. Whether
     /// the layout took it.
     @discardableResult
-    func hand(_ phase: GesturePhase, moved: Point, speed: Point? = nil, point: Point? = nil) -> Bool {
-        onHeard?(.hand(phase, moved: moved, speed: speed, point: point)) ?? false
+    func hand(_ phase: GesturePhase, moved: Point, velocity: Point? = nil, point: Point? = nil) -> Bool {
+        onHeard?(.hand(phase, moved: moved, velocity: velocity, point: point)) ?? false
     }
 
     /// The hand over a layout begins only where the host layer's rule takes its first move or, from a trackpad or a

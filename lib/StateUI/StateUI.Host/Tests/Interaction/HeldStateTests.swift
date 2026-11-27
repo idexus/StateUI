@@ -42,10 +42,11 @@ final class HeldStateTests: XCTestCase {
 
     /// The hand at `phase` on `element`, and a frame after it.
     private func hand(
-        _ phase: GesturePhase, moved: Point = .zero, speed: Point? = nil, point: Point? = nil, on element: MountedElement
+        _ phase: GesturePhase, moved: Point = .zero, velocity: Point? = nil, point: Point? = nil,
+        on element: MountedElement
     ) {
         bench.cycle(on: element) { runtime, element in
-            _ = element.hear(.hand(phase, moved: moved, speed: speed, point: point), in: runtime)
+            _ = element.hear(.hand(phase, moved: moved, velocity: velocity, point: point), in: runtime)
         }
     }
 
@@ -66,7 +67,7 @@ final class HeldStateTests: XCTestCase {
         for _ in 0..<5 { hand(.changed, moved: Point(x: 3, y: 4), on: view) }
         XCTAssertEqual(card.heard, ["Dragging"], "the hand's moves tell nothing")
 
-        hand(.ended, speed: .zero, on: view)
+        hand(.ended, velocity: .zero, on: view)
         XCTAssertEqual(card.heard, ["Dragging", "Normal"])
         XCTAssertEqual(view.number(.scale) ?? 1, 1, "its own size let go")
     }
@@ -90,7 +91,7 @@ final class HeldStateTests: XCTestCase {
 
         hand(.began, point: Point(x: 10, y: 10), on: view)
         hand(.changed, moved: Point(x: 0, y: -40), on: view)
-        hand(.ended, speed: Point(x: 0, y: -900), on: view)
+        hand(.ended, velocity: Point(x: 0, y: -900), on: view)
         XCTAssertEqual(card.heard, ["Dragging", "Normal"])
     }
 
@@ -106,7 +107,7 @@ final class HeldStateTests: XCTestCase {
         bench.cycle()
         XCTAssertEqual(card.heard, ["Dragging", "Normal"], "no drag, no Dragging")
 
-        hand(.ended, speed: .zero, on: view)
+        hand(.ended, velocity: .zero, on: view)
         bench.cycle()
         XCTAssertEqual(card.heard, ["Dragging", "Normal"], "the lift told nothing more")
     }
@@ -124,7 +125,7 @@ final class HeldStateTests: XCTestCase {
         bench.cycle()
         XCTAssertEqual(card.held, [true, false], "let go as its drag went")
 
-        hand(.ended, speed: .zero, on: view)
+        hand(.ended, velocity: .zero, on: view)
         bench.cycle()
         XCTAssertEqual(card.held, [true, false], "the lift told nothing more")
     }
@@ -149,7 +150,7 @@ final class HeldStateTests: XCTestCase {
         bench.render()
         bench.cycle()
         hand(.changed, moved: Point(x: 0, y: 50), on: view)
-        hand(.ended, speed: .zero, on: view)
+        hand(.ended, velocity: .zero, on: view)
         XCTAssertEqual(card.held, [true, false], "the same hand takes it no more")
         XCTAssertEqual(card.heard, ["Dragging", "Normal"])
         XCTAssertEqual(view.number(.scale) ?? 1, 1, "not Dragging again")
@@ -182,7 +183,7 @@ final class HeldStateTests: XCTestCase {
         card.declares = false
         bench.render()
         bench.cycle()
-        hand(.ended, speed: .zero, on: view)
+        hand(.ended, velocity: .zero, on: view)
         card.declares = true
         bench.render()
         bench.cycle()
@@ -202,7 +203,7 @@ final class HeldStateTests: XCTestCase {
         bench.frames(Int(HandReading.longPress / 16) + 2)
         hand(.changed, moved: Point(x: 20, y: 0), on: view)
         XCTAssertEqual(card.heard, ["Dragging"])
-        hand(.ended, speed: .zero, on: view)
+        hand(.ended, velocity: .zero, on: view)
         XCTAssertEqual(card.heard, ["Dragging", "Normal"])
     }
 }

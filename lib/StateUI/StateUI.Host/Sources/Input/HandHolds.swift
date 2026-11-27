@@ -61,15 +61,15 @@ import StateUIFoundation
     // MARK: - One hand
 
     /// The hand over `element` at `phase`, having moved what is under it by `moved` since its last report, lifting
-    /// at `speed` a second - both as the element's run reads them: each number it moves goes with it, and let go
+    /// at `velocity` a second - both as the element's run reads them: each number it moves goes with it, and let go
     /// they go on together.
     /// Design: docs/design/host/interaction.md#the-hold
-    public func hand(_ phase: GesturePhase, moved: Point, speed: Point, on element: MountedElement) {
+    public func hand(_ phase: GesturePhase, moved: Point, velocity: Point, on element: MountedElement) {
         let axes = axes(of: element) { if case .translation = $0 { true } else { false } }
         guard !axes.isEmpty else { return }
 
         // What a toolkit tells as no number moves nothing.
-        let (moved, speed) = (Self.told(moved), Self.told(speed))
+        let (moved, velocity) = (Self.told(moved), Self.told(velocity))
         switch phase {
         case .began:
             over(.hand, on: element.mount)
@@ -94,7 +94,7 @@ import StateUIFoundation
                 let measured = unit(of: axis, at: hold.value, on: element)
                 let per = measured ?? 1
                 let thrown = phase == .ended && measured != nil
-                    ? axis.sense * (axis.across ? speed.x : speed.y) / per : 0
+                    ? axis.sense * (axis.across ? velocity.x : velocity.y) / per : 0
                 return (axis, axis.release(at: hold.value, per: per, velocity: thrown))
             }, on: element)
         }
@@ -136,17 +136,18 @@ import StateUIFoundation
     // MARK: - Two fingers
 
     /// Two fingers over `element` at `phase`, a pinch and a rotation as one: since their last report they spread
-    /// by `scale` and turned `degrees`; lifting, they go at `speed` a second - the scale's logarithm across, the
+    /// by `scale` and turned `degrees`; lifting, they go at `velocity` a second - the scale's logarithm across, the
     /// degrees down. Each number they move goes by its own input, and let go they go on together.
     /// Design: docs/design/host/interaction.md#two-fingers
     public func fingers(
-        _ phase: GesturePhase, scale: Double, degrees: Double, speed: Point, on element: MountedElement
+        _ phase: GesturePhase, scale: Double, degrees: Double, velocity: Point, on element: MountedElement
     ) {
         let axes = axes(of: element) { if case .translation = $0 { false } else { true } }
         guard !axes.isEmpty else { return }
         if phase == .began || phase == .ended || phase == .cancelled { over(.fingers, on: element.mount) }
 
-        let (scale, degrees, speed) = (scale.isFinite && scale > 0 ? scale : 1, degrees.isFinite ? degrees : 0, Self.told(speed))
+        let (scale, degrees, velocity) = (scale.isFinite && scale > 0 ? scale : 1, degrees.isFinite ? degrees : 0,
+            Self.told(velocity))
         var shown: [(InteractionAxis, Double)] = []
         var releases: [(InteractionAxis, InteractionAxis.Release)] = []
         for axis in axes {
@@ -154,9 +155,9 @@ import StateUIFoundation
             let (step, rate, per): (Double, Double, Double)
             switch axis.value.input {
             case .magnification:
-                (step, rate, per) = (axis.sense * (scale > 0 ? log(scale) : 0), axis.sense * speed.x, 100)
+                (step, rate, per) = (axis.sense * (scale > 0 ? log(scale) : 0), axis.sense * velocity.x, 100)
             case .rotation(let unit):
-                (step, rate, per) = (axis.sense * degrees / unit, axis.sense * speed.y / unit, unit)
+                (step, rate, per) = (axis.sense * degrees / unit, axis.sense * velocity.y / unit, unit)
             case .translation:
                 continue
             }

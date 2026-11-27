@@ -284,11 +284,11 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     }
 
     func collectionView(_ collection: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        userChose()
+        userSelected()
     }
 
     func collectionView(_ collection: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
-        userChose()
+        userSelected()
     }
 
     /// A tap extends a choice of many: UIKit chooses the item alone where it performs a primary action.
@@ -306,8 +306,9 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     }
 
     /// Tells the tree every item chosen now.
-    private func userChose() {
-        holders.userChose((collection.indexPathsForSelectedItems ?? []).compactMap { source.itemIdentifier(for: $0) })
+    private func userSelected() {
+        let identities = (collection.indexPathsForSelectedItems ?? []).compactMap { source.itemIdentifier(for: $0) }
+        holders.userSelected(identities)
     }
 
     // MARK: - Acts

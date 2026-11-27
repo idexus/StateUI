@@ -46,9 +46,10 @@ struct WebPress {
         .radius(kind == .touch ? finger : pointer)
     }
 
-    /// The page held the press: the long press's, unless it is a drag already, by the host layer's rule. Whether it is.
-    mutating func held() -> Bool {
-        drag.held()
+    /// The page told the press is a long press: the long press's, unless it is a drag already, by the host layer's
+    /// rule. Whether it is.
+    mutating func longPressed() -> Bool {
+        drag.longPressed()
     }
 
     /// A pointer of `kind` went down at `point` on the page: the first a press that may become a drag; a second

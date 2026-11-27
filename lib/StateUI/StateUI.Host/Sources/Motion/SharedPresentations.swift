@@ -21,7 +21,7 @@
     private struct Presence {
         let patch: Int
         let drawn: Rect
-        let speed: RectVelocity
+        let velocity: RectVelocity
         let corner: Double?
         let window: UInt64?
         let page: UInt64?
@@ -40,7 +40,7 @@
         let scope: UInt64
         weak var leaving: MountedElement?
         weak var kept: MountedElement?
-        let speed: RectVelocity
+        let velocity: RectVelocity
         let corner: Double?
     }
 
@@ -97,7 +97,7 @@
             let drawn = Self.drawn(own, above: element, to: key.page)
             let scale = numbers[2] > 0 && numbers[3] > 0 ? (drawn.width / numbers[2] * drawn.height / numbers[3]).squareRoot() : 1
             presences[key, default: []].append(Presence(
-                patch: patch, drawn: drawn, speed: element.drawnSpeed(to: key.page),
+                patch: patch, drawn: drawn, velocity: element.drawnVelocity(to: key.page),
                 corner: element.ownCorner.map { $0 * scale },
                 window: element.enclosing(type: .window)?.mount, page: element.enclosing(type: .page)?.mount,
                 element: element))
@@ -195,7 +195,7 @@
         let landsDrawn = Self.drawn(element.drawnTransform.bounds(of: destination), above: element, to: key.page)
         return Pair(
             from: source.drawn, to: landsDrawn, setsOut: Self.undrawn(source.drawn, above: element, to: key.page),
-            lands: destination, scope: key.page, leaving: source.element, kept: kept, speed: source.speed,
+            lands: destination, scope: key.page, leaving: source.element, kept: kept, velocity: source.velocity,
             corner: source.corner)
     }
 
@@ -298,7 +298,7 @@
             return entry
         }()
         let sent = entry.send(
-            coming: coming, to: pair.to, from: pair.from, speed: pair.speed, cornerFrom: pair.corner,
+            coming: coming, to: pair.to, from: pair.from, velocity: pair.velocity, cornerFrom: pair.corner,
             leaving: leaving, under: law)
         guard sent else {
             entry.finish()

@@ -38,7 +38,7 @@ extension WebElement {
             view.longPressTime = element.longPressDuration ?? HandReading.longPress
             if !listening.contains(.longPresses) {
                 listening.insert(.longPresses)
-                view.listenForLongPress { [weak self] in self?.held() }
+                view.listenForLongPress { [weak self] in self?.longPressed() }
             }
         }
         if !hearing.isDisjoint(with: Self.presses), listening.isDisjoint(with: Self.presses) {
@@ -223,12 +223,12 @@ extension WebElement {
     /// where one is heard: the host's entry. Whether the layout took it.
     @discardableResult
     func hand(
-        _ phase: GesturePhase, moved: Point, speed: Point? = nil, at time: Double? = WebRelay.eventTime,
+        _ phase: GesturePhase, moved: Point, velocity: Point? = nil, at time: Double? = WebRelay.eventTime,
         point: Point? = nil
     ) -> Bool {
         guard let host, element.hearing.contains(.hand) else { return false }
         let told = time.flatMap { $0 > 0 ? $0 : nil }
-        return element.hear(.hand(phase, moved: moved, speed: speed, at: told, point: point), in: host.runtime)
+        return element.hear(.hand(phase, moved: moved, velocity: velocity, at: told, point: point), in: host.runtime)
     }
 
     /// Where the view's top left corner stands on the page, by the event being heard.
@@ -260,9 +260,9 @@ extension WebElement {
             in: host.runtime)
     }
 
-    /// The relay held a press: the long press's where it has not become a drag, by the host layer's rule.
-    private func held() {
-        guard press.held() else { return }
+    /// The relay told a long press: the press's where it has not become a drag, by the host layer's rule.
+    private func longPressed() {
+        guard press.longPressed() else { return }
         heard(.longPresses, .longPress)
     }
 

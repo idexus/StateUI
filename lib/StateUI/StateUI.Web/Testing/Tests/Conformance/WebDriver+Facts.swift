@@ -179,7 +179,7 @@ extension WebDriver {
     }
 
     /// The requests for `/held` the page's server took and those stopped, asked of it as the page asks.
-    func held() throws -> (taken: Int, stopped: Int) {
+    func heldRequests() throws -> (taken: Int, stopped: Int) {
         let said = try WebBrowser.evaluate(
             "(() => { const asked = new XMLHttpRequest(); asked.open('GET', '/stateui-held', false); asked.send(); "
                 + "return asked.responseText; })()", on: 0) ?? ""

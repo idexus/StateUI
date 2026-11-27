@@ -74,10 +74,10 @@ final class GeneratedSequenceTests: XCTestCase {
                 bench.hand(.changed, moved: Point(x: moved, y: 0))
                 did = "drag \(moved)"
             case 5 where pressed:
-                let speed = Double(draw.next(900) - 300)
-                bench.hand(.ended, velocity: Point(x: speed, y: 0))
+                let velocity = Double(draw.next(900) - 300)
+                bench.hand(.ended, velocity: Point(x: velocity, y: 0))
                 pressed = false
-                did = "lift \(speed)"
+                did = "lift \(velocity)"
             case 6 where pressed:
                 bench.hand(.cancelled)
                 pressed = false

@@ -52,12 +52,12 @@ final class GestureCancellationTests: XCTestCase {
             let value = State(wrappedValue: 0.0)
             bench.mounted(bar(value))
             let view = try XCTUnwrap(bench.element(.rectangle))
-            hear(.hand(.began, moved: .zero, speed: nil), on: view)
-            hear(.hand(.changed, moved: Point(x: 60, y: 0), speed: nil), on: view)
-            hear(.hand(.changed, moved: Point(x: 60, y: 0), speed: nil), on: view)
+            hear(.hand(.began, moved: .zero, velocity: nil), on: view)
+            hear(.hand(.changed, moved: Point(x: 60, y: 0), velocity: nil), on: view)
+            hear(.hand(.changed, moved: Point(x: 60, y: 0), velocity: nil), on: view)
             XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: view)).value[0], 1.2, accuracy: 0.001, "under the hand")
 
-            hear(.hand(last, moved: .zero, speed: Point(x: 4_000, y: 0)), on: view)
+            hear(.hand(last, moved: .zero, velocity: Point(x: 4_000, y: 0)), on: view)
             bench.frames(80)
             return value.wrappedValue
         }
@@ -71,14 +71,14 @@ final class GestureCancellationTests: XCTestCase {
         let value = State(wrappedValue: 0.0)
         bench.mounted(bar(value, waits: true))
         let view = try XCTUnwrap(bench.element(.rectangle))
-        hear(.hand(.began, moved: .zero, speed: nil), on: view)
-        hear(.hand(.changed, moved: Point(x: 120, y: 0), speed: nil), on: view)
+        hear(.hand(.began, moved: .zero, velocity: nil), on: view)
+        hear(.hand(.changed, moved: Point(x: 120, y: 0), velocity: nil), on: view)
 
         value.wrappedValue = 3
         bench.cycle()
         XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: view)).value[0], 1.2, accuracy: 0.001, "the hand keeps it")
 
-        hear(.hand(.cancelled, moved: .zero, speed: nil), on: view)
+        hear(.hand(.cancelled, moved: .zero, velocity: nil), on: view)
         bench.frames(80)
         XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: view)).value[0], 3, accuracy: 0.001)
         XCTAssertEqual(value.wrappedValue, 3)
@@ -124,16 +124,16 @@ final class GestureCancellationTests: XCTestCase {
         let value = State(wrappedValue: 0.0)
         bench.mounted(bar(value))
         let view = try XCTUnwrap(bench.element(.rectangle))
-        hear(.hand(.began, moved: .zero, speed: nil), on: view)
-        hear(.hand(.changed, moved: Point(x: 120, y: 0), speed: nil), on: view)
-        hear(.hand(.cancelled, moved: .zero, speed: nil), on: view)
+        hear(.hand(.began, moved: .zero, velocity: nil), on: view)
+        hear(.hand(.changed, moved: Point(x: 120, y: 0), velocity: nil), on: view)
+        hear(.hand(.cancelled, moved: .zero, velocity: nil), on: view)
         let going = try XCTUnwrap(bench.standing(movedOn: view))
         XCTAssertEqual(going.destination, [1], "bound for its rest")
         bench.cycle()
         let onItsWay = try XCTUnwrap(bench.standing(movedOn: view)).value[0]
         XCTAssertLessThan(onItsWay, 1.2, "on its way there")
 
-        hear(.hand(.cancelled, moved: .zero, speed: nil), on: view)
+        hear(.hand(.cancelled, moved: .zero, velocity: nil), on: view)
 
         let after = try XCTUnwrap(bench.standing(movedOn: view))
         XCTAssertEqual(after.destination, going.destination)
@@ -159,11 +159,11 @@ final class GestureCancellationTests: XCTestCase {
                 .node
             }
             let view = try XCTUnwrap(bench.element(.rectangle))
-            hear(.hand(.began, moved: .zero, speed: nil, point: Point(x: 10, y: 10)), on: view)
-            hear(.hand(.changed, moved: Point(x: 0, y: -60), speed: nil), on: view)
+            hear(.hand(.began, moved: .zero, velocity: nil, point: Point(x: 10, y: 10)), on: view)
+            hear(.hand(.changed, moved: Point(x: 0, y: -60), velocity: nil), on: view)
             XCTAssertEqual(view.drawingTransform.translationY, -60, "under the hand, past its threshold")
 
-            hear(.hand(last, moved: .zero, speed: last == .ended ? Point(x: 0, y: 0) : nil), on: view)
+            hear(.hand(last, moved: .zero, velocity: last == .ended ? Point(x: 0, y: 0) : nil), on: view)
             bench.frames(120)
             await_(told)
             return (told.said.count, view.drawingTransform.translationY)

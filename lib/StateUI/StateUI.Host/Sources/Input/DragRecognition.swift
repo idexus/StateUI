@@ -32,8 +32,9 @@
     /// Whether the press is a drag now.
     public private(set) var isDragging = false
 
-    /// Whether the press was held before it became a drag - until the next press: its release is no tap.
-    public private(set) var isHeld = false
+    /// Whether the platform's long press came before the press became a drag - until the next press: its release is
+    /// no tap.
+    public private(set) var wasLongPressed = false
 
     private var start: Point?
     private var moved = Point(x: 0, y: 0)
@@ -54,14 +55,14 @@
         origin = inView ?? point
         moved = Point(x: 0, y: 0)
         isDragging = false
-        isHeld = false
+        wasLongPressed = false
     }
 
-    /// The platform's long press came: a press not yet a drag is the long press's, and drags nothing after. Whether the long press
-    /// stands - none once the press is a drag.
-    public mutating func held() -> Bool {
+    /// The platform's long press came: a press not yet a drag is the long press's, and drags nothing after. Whether
+    /// the long press stands - none once the press is a drag.
+    public mutating func longPressed() -> Bool {
         guard !isDragging else { return false }
-        if start != nil { isHeld = true }
+        if start != nil { wasLongPressed = true }
         return true
     }
 
@@ -73,7 +74,7 @@
         moved = Point(x: point.x - start.x, y: point.y - start.y)
         let running = HeardInput.drag(.changed, x: moved.x, y: moved.y, from: origin)
         if isDragging { return [running] }
-        guard !isHeld, distance.isPassed(by: moved) else { return [] }
+        guard !wasLongPressed, distance.isPassed(by: moved) else { return [] }
 
         isDragging = true
         return [.drag(.began, x: 0, y: 0, from: origin), running]

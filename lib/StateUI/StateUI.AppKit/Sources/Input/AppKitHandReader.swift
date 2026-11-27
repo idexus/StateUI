@@ -43,14 +43,14 @@ final class AppKitHandReader {
         return begins
     }
 
-    /// The hand at `phase`, having moved what is under it by `moved` since the last, lifting at `speed` where the
+    /// The hand at `phase`, having moved what is under it by `moved` since the last, lifting at `velocity` where the
     /// platform tells one, at `time` where it says when, a press going down at `point` of the view: the host's entry,
     /// the pointer's and the trackpad's alike. Whether the layout took it.
     @discardableResult
     func hand(
-        _ phase: GesturePhase, moved: Point, speed: Point? = nil, at time: Double? = nil, point: Point? = nil
+        _ phase: GesturePhase, moved: Point, velocity: Point? = nil, at time: Double? = nil, point: Point? = nil
     ) -> Bool {
-        let took = taking(.hand(phase, moved: moved, speed: speed, at: time, point: point))
+        let took = taking(.hand(phase, moved: moved, velocity: velocity, at: time, point: point))
         if phase == .ended || phase == .cancelled { tookLast = took }
         return took
     }
@@ -185,9 +185,9 @@ final class AppKitHandDrag: NSPanGestureRecognizer, NSGestureRecognizerDelegate 
     }
 
     /// The pointer pressed let go, at the speed the drag read where it moved.
-    func released(speed: Point? = nil) {
+    func released(velocity: Point? = nil) {
         gesture.told(.ended)
-        reader?.hand(.ended, moved: .zero, speed: speed)
+        reader?.hand(.ended, moved: .zero, velocity: velocity)
     }
 
     /// Where `event` happened in `space`, where it is drawn, from its top left; nil where no point lands in it,
@@ -198,12 +198,12 @@ final class AppKitHandDrag: NSPanGestureRecognizer, NSGestureRecognizerDelegate 
     }
 
     @objc private func recognized(_ recognizer: NSPanGestureRecognizer) {
-        recognized(state, at: location(in: nil), moved: translation(in: nil), speed: velocity(in: measured))
+        recognized(state, at: location(in: nil), moved: translation(in: nil), velocity: velocity(in: measured))
     }
 
     /// AppKit's drag at `state`, the press at `now` of the window, having moved by `moved` there since it began, at
-    /// `speed` in the points of the view the hand is measured in.
-    func recognized(_ state: NSGestureRecognizer.State, at now: NSPoint, moved: NSPoint, speed: NSPoint = .zero) {
+    /// `velocity` in the points of the view the hand is measured in.
+    func recognized(_ state: NSGestureRecognizer.State, at now: NSPoint, moved: NSPoint, velocity: NSPoint = .zero) {
         // The press began the hand: the drag's beginning is a step of it.
         guard let view, let space = measured,
               let phase = GesturePhase(state).map({ $0 == .began ? GesturePhase.changed : $0 }), gesture.tells(phase)
@@ -223,7 +223,7 @@ final class AppKitHandDrag: NSPanGestureRecognizer, NSGestureRecognizerDelegate 
             reader?.hand(.changed, moved: Point(x: total.x - last.x, y: total.y - last.y))
             last = total
         case .ended:
-            released(speed: Point(x: Double(speed.x), y: Double(space.isFlipped ? speed.y : -speed.y)))
+            released(velocity: Point(x: Double(velocity.x), y: Double(space.isFlipped ? velocity.y : -velocity.y)))
         case .cancelled, .failed:
             gesture.told(.cancelled)
             reader?.hand(.cancelled, moved: .zero)

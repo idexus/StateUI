@@ -7,18 +7,19 @@
 /// list chooses - adding it to a choice of many or taking it away - and opens it, unless it changes a choice of many.
 /// Design: docs/design/host/items.md#a-tap
 @_spi(Host) public struct ItemsTap: Equatable, Sendable {
-    /// The items chosen after the tap; nil where the choice stays as it was.
-    public let chosen: [String]?
+    /// The items selected after the tap; nil where the selection stays as it was.
+    public let selected: [String]?
 
     /// Whether the tap opens the item.
     public let opens: Bool
 
-    /// A tap on the item of `identity` in a list choosing as `mode` says, `chosen` chosen before it.
-    public init(on identity: String, mode: SelectionMode, chosen: [String]) {
+    /// A tap on the item of `identity` in a list choosing as `mode` says, `selected` selected before it.
+    public init(on identity: String, mode: SelectionMode, selected: [String]) {
         switch mode {
-        case .none: self.chosen = nil
-        case .single: self.chosen = [identity]
-        case .multiple: self.chosen = chosen.contains(identity) ? chosen.filter { $0 != identity } : chosen + [identity]
+        case .none: self.selected = nil
+        case .single: self.selected = [identity]
+        case .multiple:
+            self.selected = selected.contains(identity) ? selected.filter { $0 != identity } : selected + [identity]
         }
         opens = Self.opens(in: mode)
     }

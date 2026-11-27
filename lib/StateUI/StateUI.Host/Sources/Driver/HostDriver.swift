@@ -125,7 +125,7 @@
 
     /// How many requests for `/held` the driver's server took, and how many of them their client stopped - the
     /// connection closed before the answer.
-    func held() throws -> (taken: Int, stopped: Int)
+    func heldRequests() throws -> (taken: Int, stopped: Int)
 
     /// The file dialog the window of `element` shows now; nil where it shows none.
     func fileDialog(over element: MountedElement) throws -> ShownFileDialog?

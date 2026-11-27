@@ -98,7 +98,8 @@ final class ChannelLanesTests: XCTestCase {
             value: [0, 0], destination: [1, 1], velocity: [0, 0], law: Self.law, completion: completion, stopped: 0)
 
         channels.attach(attachment.state)
-        _ = channels.presentedValue(for: attachment, from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
+        _ = channels.standingValue(for: attachment, from: HostBoundary.value(of: standing), now: 0,
+            reducesMotion: false)
         _ = channels.takeOutputs()
 
         return (animator, channels)

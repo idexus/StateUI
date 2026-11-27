@@ -11,16 +11,16 @@
     public var arrangesChildren: Bool
 
     /// The element's place in its parent changed, so the parent arranges again.
-    public var arrangement: Bool
+    public var arrangesParent: Bool
 
     /// The window's chrome shows what moved: a window's frame, a bar's colors, a page's words on its bar
     /// (`WindowChrome.follows`).
     public var windowChrome: Bool
 
     /// An impact of the parts named.
-    public init(arrangesChildren: Bool = false, arrangement: Bool = false, windowChrome: Bool = false) {
+    public init(arrangesChildren: Bool = false, arrangesParent: Bool = false, windowChrome: Bool = false) {
         self.arrangesChildren = arrangesChildren
-        self.arrangement = arrangement
+        self.arrangesParent = arrangesParent
         self.windowChrome = windowChrome
     }
 
@@ -31,7 +31,7 @@
     public func union(_ other: FrameImpact) -> FrameImpact {
         FrameImpact(
             arrangesChildren: arrangesChildren || other.arrangesChildren,
-            arrangement: arrangement || other.arrangement,
+            arrangesParent: arrangesParent || other.arrangesParent,
             windowChrome: windowChrome || other.windowChrome)
     }
 }
@@ -612,8 +612,8 @@
         describedMotions.presentedValue(for: DescribedMotionKey(mount: mount, property: property))
     }
 
-    func presentedValue(for attachment: HostStateAttachment, from carried: CarriedForm) -> CarriedForm {
-        stateChannels.presentedValue(
+    func standingValue(for attachment: HostStateAttachment, from carried: CarriedForm) -> CarriedForm {
+        stateChannels.standingValue(
             for: attachment, from: carried, now: patchTime ?? now(), reducesMotion: patchReducesMotion ?? reducesMotion())
     }
 

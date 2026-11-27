@@ -48,11 +48,11 @@ final class InteractionArbitrationTests: XCTestCase {
         let at = Point(x: 10, y: 10)
 
         hear(.press(.began, at: at, size: size, byFinger: false), on: view)
-        hear(.hand(.began, moved: .zero, speed: nil, point: at), on: view)
+        hear(.hand(.began, moved: .zero, velocity: nil, point: at), on: view)
         bench.frames(Int(HandReading.longPress / 16) + 4)
         XCTAssertNotNil(view.local.held, "held still its time: the hand's")
         XCTAssertFalse(view.buttonPress.isPressed, "the drag took the press")
-        hear(.hand(.ended, moved: .zero, speed: .zero, point: at), on: view)
+        hear(.hand(.ended, moved: .zero, velocity: .zero, point: at), on: view)
         hear(.press(.ended, at: at, size: size, byFinger: false), on: view)
         hear(.tap(run: 1), on: view)
         XCTAssertEqual(told.said, [], "let go unmoved, it taps nothing")
@@ -108,10 +108,10 @@ final class InteractionArbitrationTests: XCTestCase {
         let view = try XCTUnwrap(layout.children.first?.children.first)
 
         hear(.press(.began, at: Point(x: 50, y: 20), size: size, byFinger: true), on: view)
-        hear(.hand(.began, moved: .zero, speed: nil), on: layout)
+        hear(.hand(.began, moved: .zero, velocity: nil), on: layout)
         XCTAssertEqual(layout.programPlaces.first?.scaleX, 0.9, "pressed, under a hand that stands still")
 
-        hear(.hand(.changed, moved: Point(x: -40, y: 0), speed: nil), on: layout)
+        hear(.hand(.changed, moved: Point(x: -40, y: 0), velocity: nil), on: layout)
         bench.cycle()
         XCTAssertEqual(layout.programPlaces.first?.scaleX, 1, "the hand took the run: the press let go")
 
@@ -141,12 +141,12 @@ final class InteractionArbitrationTests: XCTestCase {
         let view = try XCTUnwrap(layout.children.first?.children.first)
         let at = Point(x: 50, y: 20)
 
-        hear(.hand(.began, moved: .zero, speed: nil, point: at), on: layout)
-        hear(.hand(.began, moved: .zero, speed: nil, point: at), on: view)
+        hear(.hand(.began, moved: .zero, velocity: nil, point: at), on: layout)
+        hear(.hand(.began, moved: .zero, velocity: nil, point: at), on: view)
         bench.frames(Int(HandReading.longPress / 16) + 4)
         XCTAssertTrue(view.handReading.holdsView, "held still its time: the view's")
-        let layoutTook = hear(.hand(.changed, moved: Point(x: 40, y: 0), speed: nil), on: layout)
-        hear(.hand(.changed, moved: Point(x: 40, y: 0), speed: nil), on: view)
+        let layoutTook = hear(.hand(.changed, moved: Point(x: 40, y: 0), velocity: nil), on: layout)
+        hear(.hand(.changed, moved: Point(x: 40, y: 0), velocity: nil), on: view)
         bench.cycle()
 
         XCTAssertFalse(layoutTook, "the layout leaves a hand its view holds")
@@ -174,8 +174,8 @@ final class InteractionArbitrationTests: XCTestCase {
         let (at, across, down) = (Point(x: 50, y: 20), Point(x: 40, y: 0), Point(x: 0, y: 40))
         XCTAssertTrue(layout.takesHand(first: across), "no view held: the layout's way")
 
-        hear(.hand(.began, moved: .zero, speed: nil, point: at), on: layout)
-        hear(.hand(.began, moved: .zero, speed: nil, point: at), on: view)
+        hear(.hand(.began, moved: .zero, velocity: nil, point: at), on: layout)
+        hear(.hand(.began, moved: .zero, velocity: nil, point: at), on: view)
         bench.frames(Int(HandReading.longPress / 16) + 4)
 
         XCTAssertTrue(view.takesHand(first: down), "held, the view's any way")
@@ -197,8 +197,8 @@ final class InteractionArbitrationTests: XCTestCase {
         let at = Point(x: 50, y: 20)
 
         hear(.press(.began, at: at, size: size, byFinger: false), on: view)
-        hear(.hand(.began, moved: .zero, speed: nil, point: at), on: view)
-        hear(.hand(.changed, moved: Point(x: 30, y: 10), speed: nil), on: view)
+        hear(.hand(.began, moved: .zero, velocity: nil, point: at), on: view)
+        hear(.hand(.changed, moved: Point(x: 30, y: 10), velocity: nil), on: view)
         XCTAssertEqual(view.drawingTransform.scaleX, 0.9, accuracy: 0.001, "shrunk by its press")
         XCTAssertEqual(view.drawingTransform.translationX, 30, accuracy: 0.001, "and carried by the hand")
 
@@ -206,7 +206,7 @@ final class InteractionArbitrationTests: XCTestCase {
         XCTAssertEqual(view.drawingTransform.scaleX, 1, accuracy: 0.001, "the press taken away lets its numbers go")
         XCTAssertEqual(view.drawingTransform.translationX, 30, accuracy: 0.001, "the hand keeps its own")
 
-        hear(.hand(.ended, moved: .zero, speed: .zero), on: view)
+        hear(.hand(.ended, moved: .zero, velocity: .zero), on: view)
         XCTAssertEqual(view.drawingTransform.translationX, 0, accuracy: 0.001)
     }
 }

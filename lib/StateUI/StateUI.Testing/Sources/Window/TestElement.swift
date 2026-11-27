@@ -62,7 +62,7 @@ public struct TestElement {
             try window.driver.perform(act.driven(on: element, pressedAt: window.pressedAt), on: element)
             switch act {
             case .pressDown(let point), .drag(let point): window.pressedAt = point
-            case .lift, .cancelInteraction: window.pressedAt = nil
+            case .lift, .cancelPress: window.pressedAt = nil
             default: break
             }
         } catch let cannot as DriverCannot {

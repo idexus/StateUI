@@ -186,7 +186,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
             write(Choice(chosen: holders.selected, mode: choice.mode, invokable: choice.invokable), again: true)
             return
         }
-        holders.userChose(identities)
+        holders.userSelected(identities)
     }
 
     func invoked(_ identity: String) {

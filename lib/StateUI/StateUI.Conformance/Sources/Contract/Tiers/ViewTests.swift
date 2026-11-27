@@ -1162,7 +1162,7 @@
             }
             s.frames(of: clock, until: 64)
 
-            try s.perform(.sweep(by: Point(x: -60, y: 0), speed: .zero), on: s.element("specimen"))
+            try s.perform(.sweep(by: Point(x: -60, y: 0), velocity: .zero), on: s.element("specimen"))
             s.frames(of: clock, until: clock.now + 320)
             s.expect(x.wrappedValue, -50, "the state moved as far as the hand went, and left there")
             s.expect(shown.values.last?.value, -50, "shown there, standing still")
@@ -1334,7 +1334,7 @@
             let view = try s.element("specimen")
 
             try s.perform(.pressDown(at: Point(x: 40, y: 20)), on: view)
-            try s.perform(.cancelInteraction, on: view)
+            try s.perform(.cancelPress, on: view)
             s.turn()
             s.expect(heard.values, [], "taken away over the view: no tap")
 
@@ -1376,7 +1376,7 @@
             s.settle { drawn.values.last.map(FrameReport.place) == [0, -40, 100, 100] }
             s.expect(drawn.values.last.map(FrameReport.place), [0, -40, 100, 100], "under the hand, past its threshold")
 
-            try s.perform(.cancelInteraction, on: view)
+            try s.perform(.cancelPress, on: view)
             s.frames(of: clock, until: clock.now + 1_000)
             s.settle { drawn.values.last.map(FrameReport.place) == [0, 0, 100, 100] }
             s.turn()

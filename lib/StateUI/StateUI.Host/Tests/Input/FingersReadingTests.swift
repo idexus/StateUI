@@ -34,12 +34,12 @@ final class FingersReadingTests: XCTestCase {
 
         XCTAssertEqual(reading.pinch(.ended, scale: 1, at: 100), [], "the rotation still under way")
         let lift = reading.rotation(.ended, degrees: 0, at: 100)
-        XCTAssertEqual(lift.first?.speed.x ?? 0, 2, accuracy: 1e-9, "0.2 of the logarithm in 100 ms")
-        XCTAssertEqual(lift.first?.speed.y ?? 0, 50, accuracy: 1e-9, "5 degrees in 100 ms")
+        XCTAssertEqual(lift.first?.velocity.x ?? 0, 2, accuracy: 1e-9, "0.2 of the logarithm in 100 ms")
+        XCTAssertEqual(lift.first?.velocity.y ?? 0, 50, accuracy: 1e-9, "5 degrees in 100 ms")
 
         _ = reading.pinch(.began, scale: 1, at: 1_000)
         _ = reading.pinch(.changed, scale: 1.5, at: 1_016)
-        XCTAssertEqual(reading.pinch(.ended, scale: 1, at: 1_500).first?.speed, .zero, "stood still, then lifted")
+        XCTAssertEqual(reading.pinch(.ended, scale: 1, at: 1_500).first?.velocity, .zero, "stood still, then lifted")
     }
 
     /// A MOVE WITH NO BEGINNING HEARD BEGINS THE FINGERS, and a cancel of the last gesture cancels them.

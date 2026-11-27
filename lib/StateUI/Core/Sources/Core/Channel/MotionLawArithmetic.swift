@@ -194,7 +194,7 @@ import StateUIFoundation
             let target = destination[lane]
             let (remaining, derivative) = spring(
                 response: response, damping: damping, elapsed: elapsed, displacement: from[lane] - target,
-                speed: velocity[lane])
+                velocity: velocity[lane])
 
             if abs(remaining) <= still && abs(derivative) * 1_000 <= stillSpeed {
                 value[lane] = target
@@ -211,22 +211,22 @@ import StateUIFoundation
             : MotionLawInstant(value: value, velocity: speed, rested: false)
     }
 
-    /// One lane of a spring `elapsed` milliseconds on, from `displacement` off its destination going `speed` a
-    /// millisecond: how far off it stands and how fast it goes - in closed form for every damping, the one answer
+    /// One lane of a spring `elapsed` milliseconds on, from `displacement` off its destination going `velocity`
+    /// a millisecond: how far off it stands and how fast it goes - in closed form for every damping, the one answer
     /// an animation and a layout's body both move by.
     public static func spring(
-        response: Double, damping: Double, elapsed: Double, displacement: Double, speed initialSpeed: Double
+        response: Double, damping: Double, elapsed: Double, displacement: Double, velocity initialVelocity: Double
     ) -> (remaining: Double, derivative: Double) {
         let frequency = 2 * Double.pi / response
         if abs(damping - 1) < 1e-6 {
-            let b = initialSpeed + (frequency * displacement)
+            let b = initialVelocity + (frequency * displacement)
             let decay = exp(-frequency * elapsed)
             return ((displacement + (b * elapsed)) * decay, (b - (frequency * (displacement + (b * elapsed)))) * decay)
         }
         if damping < 1 {
             let damped = frequency * sqrt(1 - (damping * damping))
             let a = displacement
-            let b = (initialSpeed + (damping * frequency * displacement)) / damped
+            let b = (initialVelocity + (damping * frequency * displacement)) / damped
             let decay = exp(-damping * frequency * elapsed)
             let cosine = cos(damped * elapsed)
             let sine = sin(damped * elapsed)
@@ -239,7 +239,7 @@ import StateUIFoundation
         let spread = damping * sqrt(1 - (1 / damping) / damping)
         let first = -frequency / (damping + spread)
         let second = -frequency * (damping + spread)
-        let c1 = (displacement - (initialSpeed / second)) / (1 - (first / second))
+        let c1 = (displacement - (initialVelocity / second)) / (1 - (first / second))
         let c2 = displacement - c1
         return (
             (c1 * exp(first * elapsed)) + (c2 * exp(second * elapsed)),

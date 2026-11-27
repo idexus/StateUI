@@ -39,7 +39,7 @@ import StateUI
     /// The pointer pressed down let go, at a point of the element's.
     case lift(at: Point)
     /// The press under way taken away by the platform: what it began on the element ends as cancelled.
-    case cancelInteraction
+    case cancelPress
     /// The pointer moved over the element to a point of its own, coming in first where it was not over it.
     case hover(at: Point)
     /// The pointer left the element.
@@ -52,7 +52,7 @@ import StateUI
     case pan(by: Point)
     /// The hand swept over a layout - a press dragged, a trackpad's fingers - moving what is under it by an offset,
     /// and let go at a speed, per second.
-    case sweep(by: Point, speed: Point)
+    case sweep(by: Point, velocity: Point)
     /// A wheel turned notch by notch over a layout, as many notches across and down as given, the way they move what
     /// is under the hand.
     case notch(by: Point)
@@ -130,7 +130,7 @@ import StateUI
         case .pressDown: "pressDown"
         case .drag: "drag"
         case .lift: "lift"
-        case .cancelInteraction: "cancelInteraction"
+        case .cancelPress: "cancelPress"
         case .hover: "hover"
         case .leave: "leave"
         case .tap: "tap"

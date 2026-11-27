@@ -18,7 +18,7 @@ extension ViewTests {
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase)
 
                 // 140 points to the left is 1.4 targets on: let go still, it rests on the nearest.
-                try s.perform(.sweep(by: Point(x: -140, y: 0), speed: .zero), on: layout)
+                try s.perform(.sweep(by: Point(x: -140, y: 0), velocity: .zero), on: layout)
                 s.frames(of: clock, until: 1_600)
 
                 s.expect(phase.wrappedValue, 1, "the target nearest where the hand let it go")
@@ -30,7 +30,7 @@ extension ViewTests {
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase)
 
                 // Let go at 2,250 points a second, 22.5 targets a second, the throw carries it three targets on.
-                try s.perform(.sweep(by: Point(x: -10, y: 0), speed: Point(x: -2_250, y: 0)), on: layout)
+                try s.perform(.sweep(by: Point(x: -10, y: 0), velocity: Point(x: -2_250, y: 0)), on: layout)
                 s.frames(of: clock, until: 1_600)
 
                 s.expect(phase.wrappedValue, 3, "not the nearest to where the hand let go, but to where the throw ends")
@@ -41,7 +41,7 @@ extension ViewTests {
                 let (clock, phase, sampled) = (TestClock(), State(wrappedValue: 0.0), Received<MotionSample<Double>>())
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase, sampled: sampled)
 
-                try s.perform(.sweep(by: Point(x: -10, y: 0), speed: Point(x: -2_250, y: 0)), on: layout)
+                try s.perform(.sweep(by: Point(x: -10, y: 0), velocity: Point(x: -2_250, y: 0)), on: layout)
                 // Each frame read as the host walks it: on its way to the target named already, going on.
                 var (fastest, onItsWay) = (0.0, false)
                 while clock.now < 1_600 {
@@ -101,7 +101,7 @@ extension ViewTests {
                 let (clock, phase) = (TestClock(), State(wrappedValue: 0.0))
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase)
 
-                try s.perform(.sweep(by: Point(x: 0, y: -140), speed: Point(x: 0, y: -600)), on: layout)
+                try s.perform(.sweep(by: Point(x: 0, y: -140), velocity: Point(x: 0, y: -600)), on: layout)
                 s.frames(of: clock, until: 1_600)
 
                 s.expect(phase.wrappedValue, 0, "a hand moving down is not the run's, which moves across")
@@ -113,7 +113,7 @@ extension ViewTests {
                 let layout = try HandLayouts.pan(s, clock: clock, square: square)
 
                 // 140 points to the left and 60 up are 1.4 squares on across and 0.6 down: let go still, the nearest.
-                try s.perform(.sweep(by: Point(x: -140, y: -60), speed: .zero), on: layout)
+                try s.perform(.sweep(by: Point(x: -140, y: -60), velocity: .zero), on: layout)
                 s.frames(of: clock, until: clock.now + 1_600)
                 s.expect(square.wrappedValue, HandLayouts.Square(x: 1, y: 1), "both axes on the square nearest")
             },

@@ -72,11 +72,11 @@ extension AppKitDriver {
         case (.drag(let point), _) where native?.handReader != nil: native?.handReader?.dragging.moved(to: point)
         case (.lift, _) where native?.handReader != nil: native?.handReader?.dragging.released()
         // AppKit taking the drag away: its recognizer's cancelled state, as its action tells it.
-        case (.cancelInteraction, _) where native?.handReader != nil:
+        case (.cancelPress, _) where native?.handReader != nil:
             native?.handReader?.dragging.recognized(.cancelled, at: .zero, moved: .zero)
         case (.pressDown(let point), let view?): try press(view, native, down: true, at: point, element)
         case (.lift(let point), let view?): try press(view, native, down: false, at: point, element)
-        case (.cancelInteraction, let view?): try takeAway(view, native, element)
+        case (.cancelPress, let view?): try takeAway(view, native, element)
         case (.drag(let point), _) where native?.pressRecognizer != nil || native?.pointerRecognizer != nil:
             native?.pressRecognizer?.press(.changed, at: point)
             native?.pointerRecognizer?.pointed(.pointerMoved, at: point)
@@ -87,7 +87,7 @@ extension AppKitDriver {
             native?.pointerRecognizer?.pointed(.pointerExited, at: Point(x: 0, y: 0))
         case (.tap(let count), let view?) where native?.tapRecognizer != nil: tap(native, view, count: count)
         case (.longPress, _) where native?.longPressRecognizer != nil:
-            native?.longPressRecognizer?.held()
+            native?.longPressRecognizer?.longPressed()
         case (.pan(let offset), _) where native?.panRecognizer != nil:
             // Pressed in the view's middle, as a hand does.
             let size = native?.view?.bounds.size ?? .zero
@@ -95,10 +95,10 @@ extension AppKitDriver {
             native?.panRecognizer?.dragged(.began, x: 0, y: 0, from: middle)
             native?.panRecognizer?.dragged(.changed, x: offset.x, y: offset.y, from: middle)
             native?.panRecognizer?.dragged(.ended, x: offset.x, y: offset.y, from: middle)
-        case (.sweep(let offset, let speed), _) where native?.handReader != nil:
+        case (.sweep(let offset, let velocity), _) where native?.handReader != nil:
             native?.handReader?.hand(.began, moved: .zero)
             native?.handReader?.hand(.changed, moved: offset)
-            native?.handReader?.hand(.ended, moved: .zero, speed: speed)
+            native?.handReader?.hand(.ended, moved: .zero, velocity: velocity)
         // A view that hears no hand - an axis of keyframes alone - holds no reader of the host's: a sweep reaches
         // nothing, as AppKit hands it to no one.
         case (.sweep, _) where !element.hearing.contains(.hand):
@@ -277,7 +277,7 @@ extension AppKitDriver {
             done = true
         default: break
         }
-        if !done { throw DriverCannot(.cancelInteraction, on: element) }
+        if !done { throw DriverCannot(.cancelPress, on: element) }
     }
 
     /// Chooses the tab at `place`: in the row beneath the window's toolbar where the window shows the tabs, else in

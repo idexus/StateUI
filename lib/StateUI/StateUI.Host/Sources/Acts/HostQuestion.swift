@@ -37,7 +37,7 @@
     public let cancel: String?
 
     /// The caption of the button cancelling a confirmation, a choice or a prompt, which always offer one: `cancel`.
-    public var cancelling: String { cancel ?? standingCancel }
+    public var cancelCaption: String { cancel ?? standingCancel }
 
     /// The library's own cancelling word, as the question was asked.
     private let standingCancel: String
@@ -108,8 +108,8 @@
     public var buttons: [(caption: String, role: QuestionButton)] {
         switch kind {
         case .alert: [(accept, .accept)]
-        case .confirm, .prompt: [(accept, .accept), (cancelling, .cancel)]
-        case .chooseAction: choices.enumerated().map { ($1, .action($0)) } + [(cancelling, .cancel)]
+        case .confirm, .prompt: [(accept, .accept), (cancelCaption, .cancel)]
+        case .chooseAction: choices.enumerated().map { ($1, .action($0)) } + [(cancelCaption, .cancel)]
         }
     }
 

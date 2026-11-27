@@ -65,7 +65,7 @@ final class PresentationLifetimeTests: XCTestCase {
 
         XCTAssertEqual(link.lifecycle, .exiting)
         XCTAssertFalse(link.hear(.press(.began, at: Point(x: 5, y: 5), size: size, byFinger: false), in: runtime))
-        XCTAssertFalse(link.hear(.hand(.began, moved: .zero, speed: nil), in: runtime))
+        XCTAssertFalse(link.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime))
         link.reportFrame([0, 0, 80, 20, 0, 0, 0, 0], in: runtime)
         XCTAssertNil(link.laidOutRoom, "a frame it says late is nobody's")
     }

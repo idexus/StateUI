@@ -278,9 +278,9 @@
     }
 
     /// The requests for `/held` the driver's server took, and those stopped (`HostDriver.held()`).
-    public func held() throws -> (taken: Int, stopped: Int) {
+    public func heldRequests() throws -> (taken: Int, stopped: Int) {
         note("count the requests held")
-        return try driven { try driver.held() }
+        return try driven { try driver.heldRequests() }
     }
 
     /// The file dialog the window shows now; nil where it shows none.

@@ -24,14 +24,14 @@ import StateUIFoundation
 
         /// How fast they went as they lifted, per second - the scale's logarithm across, the degrees down; nought
         /// before.
-        public let speed: Point
+        public let velocity: Point
 
         /// A report of `phase`.
-        public init(_ phase: GesturePhase, scale: Double = 1, degrees: Double = 0, speed: Point = .zero) {
+        public init(_ phase: GesturePhase, scale: Double = 1, degrees: Double = 0, velocity: Point = .zero) {
             self.phase = phase
             self.scale = scale
             self.degrees = degrees
-            self.speed = speed
+            self.velocity = velocity
         }
     }
 
@@ -100,7 +100,8 @@ import StateUIFoundation
             let spread = recent.reduce(0) { $0 + $1.spread }
             let turned = recent.reduce(0) { $0 + $1.degrees }
             moves = []
-            return [Report(.ended, speed: recent.isEmpty ? .zero : Point(x: spread / span * 1_000, y: turned / span * 1_000))]
+            return [Report(.ended,
+                velocity: recent.isEmpty ? .zero : Point(x: spread / span * 1_000, y: turned / span * 1_000))]
         }
     }
 }

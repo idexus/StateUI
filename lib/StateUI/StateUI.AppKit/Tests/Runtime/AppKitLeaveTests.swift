@@ -63,7 +63,7 @@ private final class LosingClicks: HostDriver {
     func turn() { driver.turn() }
     func frame() { driver.frame() }
     func served() throws -> String { try driver.served() }
-    func held() throws -> (taken: Int, stopped: Int) { try driver.held() }
+    func heldRequests() throws -> (taken: Int, stopped: Int) { try driver.heldRequests() }
 }
 
 @MainActor

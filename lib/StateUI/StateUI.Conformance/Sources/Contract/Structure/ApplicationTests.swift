@@ -404,7 +404,7 @@
                 Covered(ApplicationContract.cancelCall),
             ], needs: [Covered(ClickElementContract.clicked, on: ButtonContract.self), Covered(ApplicationContract.sendRequest)]) { s in
                 let address = try s.served()
-                let before = try s.held()
+                let before = try s.heldRequests()
                 let said = Received<String>()
                 let presses = Received<Int>()
                 s.start {
@@ -422,14 +422,15 @@
                 }
 
                 try s.perform(.activate, on: s.element("send"))
-                try s.settle { try s.held().taken > before.taken }
+                try s.settle { try s.heldRequests().taken > before.taken }
                 try s.perform(.activate, on: s.element("send"))
                 try s.settle {
-                    let stopped = try s.held().stopped
+                    let stopped = try s.heldRequests().stopped
                     return !said.values.isEmpty && stopped > before.stopped
                 }
                 s.expect(said.values, ["/parcels 201"], "the first run ended with no answer; the second's came")
-                s.expect(try s.held().stopped - before.stopped, 1, "the first run's request stopped as the run ended")
+                s.expect(try s.heldRequests().stopped - before.stopped, 1,
+                    "the first run's request stopped as the run ended")
             },
             ConformanceCase("anAddressAndAFileAreLaunched", proves: [
                 Covered(ApplicationContract.launchAddress), Covered(ApplicationContract.launchFile),
