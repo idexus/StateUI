@@ -11,7 +11,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.visualState(_:_:)` are `.controlState(_:)` and `.controlState(_:_:)`, `.onVisualStateChanged` is
   `.onControlStateChanged` with the same filter, `policy:` and `gate:`, and a style's scope `StyleScope.VisualState`
   is `StyleScope.ControlState`; `.pointerOver` is `.hovered`, its name `"Hovered"`, the events it follows still
-  `pointerEntered` and `pointerExited`. What the states are and how they hold is unchanged: rename the calls.
+  `pointerEntered` and `pointerExited`. What the states are and how they hold is unchanged: rename the calls. A
+  state that sets nothing, or one only `.onControlStateChanged` names, never changes the look: Normal's values
+  show while no state with values holds.
 - **A state's value is where it is going; the host shows it on a channel, and `$x.journey` is gone.** The state is
   the destination. Where it stands, how fast and its movement are the channel's, which stands while something shows
   the state: `$x.motionChannel` is nil until then, and taking it starts nothing. `journey.move(to:)` is
@@ -100,6 +102,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.notStarted(.incompatibleAnimator)`, and `move(to:)` hands the destination to the engine. Its view gone, the
   movements handed to it end `.detached` and the state is the host's to move again. `@State(animatedBy: .engine)`,
   `AnimationOwner` and `MotionResult`'s `.notStarted(.noAnimator)` are gone: drop `animatedBy:` from the declaration.
+  No hand moves a state an engine animates: an `.interaction` naming it moves the program's other states and is
+  said once, and an engine mounted while a hand holds the state takes it, a movement waiting for the hand ending
+  `.superseded`.
   `.engine(following:)` and `.engine(tracking:)` wake an engine as a state they name is written;
   `.engine(sampling: $x, $y)` on every frame a sample of a state it names changes, handed the samples of that frame.
   The speed an engine reads and gives is its value's `Velocity`, a type `Walked` names: signed amounts a second,

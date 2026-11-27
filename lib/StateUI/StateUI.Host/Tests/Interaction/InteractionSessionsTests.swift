@@ -407,7 +407,8 @@ final class InteractionSessionsTests: XCTestCase {
         XCTAssertEqual(runtime.stateChannels.held(state), [], "the engine's state no hand takes")
         XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 0, "the turn stays")
         XCTAssertEqual(runtime.stateChannels.held(lifted), [0], "the program's other state under the hand")
-        XCTAssertTrue(hasComplained("animates"), "said")
+        XCTAssertTrue(
+            hasComplained("A hand moves no number of a state an engine animates: its interaction is refused."), "said")
 
         bench.hand(.ended)
         bench.cycle()

@@ -14,8 +14,8 @@ public enum MotionResult: Equatable, Sendable {
     case reached(MotionArrival)
 
     /// Something newer took the value over: another destination, a movement
-    /// under `.none`, the user's hand, or what views declare for the state
-    /// coming to disagree.
+    /// under `.none`, the user's hand, an engine taking the state over, or
+    /// what views declare for the state coming to disagree.
     case superseded
 
     /// `stop()` ended it where it stood.

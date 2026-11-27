@@ -10,7 +10,7 @@
     /// The lanes were put at the destination at once, for the reason given.
     case immediate(MotionImmediateReason)
 
-    /// A newer destination, a written value or the user's hand took the lanes.
+    /// A newer destination, a written value, the user's hand or an engine taking the state over took the lanes.
     case superseded
 
     /// A stop ended it.

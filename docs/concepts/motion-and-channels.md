@@ -279,7 +279,7 @@ Every movement ends exactly once:
 | --- | --- |
 | `.reached(.animated)` | it traveled to its destination |
 | `.reached(.immediate(reason))` | it was put there at once: it stood there already, its motion does not animate, or the user asks for less motion |
-| `.superseded` | a newer destination, a movement under `.none`, the user's hand, or what the views declare for the state coming to disagree took the value |
+| `.superseded` | a newer destination, a movement under `.none`, the user's hand, an engine taking the state over - a movement waiting for the hand included - or what the views declare for the state coming to disagree took the value |
 | `.stopped` | `stop()` ended it |
 | `.detached` | nothing carries the movement any more: the state's last view left, or the animator that had it left or was replaced |
 | `.notStarted(reason)` | no movement was made |
