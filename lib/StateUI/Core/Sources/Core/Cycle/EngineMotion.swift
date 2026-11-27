@@ -50,7 +50,13 @@ public struct EngineMotion<Value: Walked> {
     ///   - value: where the value stands on this frame.
     ///   - velocity: how fast it goes: signed amounts a second.
     public func update(value: Value, velocity: Value.Velocity) {
-        guard let seat = storage.animatorSeat, seat.admits(token), var lanes = storage.journeyLanes else { return }
+        guard let seat = storage.animatorSeat, seat.admits(token), var lanes = storage.journeyLanes else {
+            if storage.animatorSeat?.finished == token {
+                complain("An engine moved a value it had finished in the same frame: nothing is written. Return "
+                    + "`.again` without `finish()` to go on.")
+            }
+            return
+        }
 
         let speed = Value.velocityLanes(velocity)
         guard speed.count == Value.lanes else {
@@ -86,6 +92,7 @@ public struct EngineMotion<Value: Walked> {
         storage.lay([.value, .velocity], of: lanes)
         storage.offerSample(of: lanes)
         seat.end(outcome, afterPresentation: true)
+        seat.finish(token)
     }
 }
 
@@ -108,6 +115,12 @@ final class AnimatorSeat {
 
     /// The waiters of the movements handed to the engine, by the ids they were booked under.
     private var runs: [Int] = []
+
+    /// The waiters answered with the next frame the host shows: a newer destination before it supersedes them.
+    private var presenting: [Int] = []
+
+    /// The call whose movement finished: nothing more of it is written.
+    private(set) var finished: Int?
 
     /// The state's count of writes as it was put somewhere at once: until it is written again, nothing is the
     /// animator's to do.
@@ -140,6 +153,11 @@ final class AnimatorSeat {
         live = nil
     }
 
+    /// Closes the call `token` as its movement finished.
+    func finish(_ token: Int) {
+        if live == token { (live, finished) = (nil, token) }
+    }
+
     /// Whether `token` is the call under way.
     func admits(_ token: Int) -> Bool { live == token }
 
@@ -148,13 +166,22 @@ final class AnimatorSeat {
         runs.append(Renderer.shared.book { run.land($0) })
     }
 
-    /// Answers every movement handed to the engine `outcome`: once the host has shown the frame, or at once.
+    /// Answers every movement handed to the engine `outcome`: once the host has shown the frame, or at once - and,
+    /// superseded, those waiting for a frame that never shows their value.
+    /// Design: docs/design/core/journeys.md#an-engine-that-animates
     func end(_ outcome: HostMotionOutcome, afterPresentation: Bool) {
-        let ended = runs
+        let board = Renderer.shared.board
+        presenting.removeAll { id in !board.finished.contains { $0.completion == id } }
+        var ended = runs
         runs = []
+        if outcome == .superseded {
+            board.finished.removeAll { presenting.contains($0.completion) }
+            (ended, presenting) = (presenting + ended, [])
+        }
         for id in ended {
             if afterPresentation {
-                Renderer.shared.board.finished.append(HostFinishedMotion(completion: id, outcome: outcome))
+                board.finished.append(HostFinishedMotion(completion: id, outcome: outcome))
+                presenting.append(id)
             } else {
                 HostBoundary.complete(id, as: outcome)
             }
@@ -256,9 +283,8 @@ extension State.Storage where Value: Walked {
         askForRender()
 
         let run = MotionRun()
-        let id = Renderer.shared.book { run.land($0) }
-        Renderer.shared.board.finished.append(
-            HostFinishedMotion(completion: id, outcome: .immediate(.motionDisabled)))
+        seat.book(run)
+        seat.end(.immediate(.motionDisabled), afterPresentation: true)
         return run
     }
 

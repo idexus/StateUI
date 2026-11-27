@@ -99,6 +99,39 @@ final class EngineMotionTests: XCTestCase {
         _ = renders
     }
 
+    /// TWO PUTS IN ONE TURN: THE FIRST IS SUPERSEDED, its value never shown; the second is answered with the frame.
+    func testTheFirstOfTwoPutsInOneTurnIsSuperseded() throws {
+        let handle = Handle()
+        let renders = Renders()
+        renders.render(stack([Dot(handle: handle).node], id: "root"))
+        let channel = try XCTUnwrap(handle.offset?.motionChannel)
+        cycle(at: 0)
+
+        let first = try channel.move(to: 10, .none)
+        let second = try channel.move(to: 20, .none)
+        XCTAssertEqual(first.outcome, .superseded, "a newer destination took it before any frame showed it")
+
+        for finished in cycle(at: 16) { HostBoundary.complete(finished.completion, as: finished.outcome) }
+        XCTAssertEqual(first.outcome, .superseded)
+        XCTAssertEqual(second.outcome, .reached(.immediate(.motionDisabled)))
+        _ = renders
+    }
+
+    /// A FINISHED MOVEMENT TAKES NO UPDATE IN ITS FRAME: what is answered reached is what the frame shows.
+    func testAFinishedMovementTakesNoUpdateInItsFrame() throws {
+        let handle = Handle()
+        let renders = Renders()
+        renders.render(stack([Overshooting(handle: handle).node], id: "root"))
+        let offset = try XCTUnwrap(handle.offset)
+        cycle(at: 0)
+
+        _ = try XCTUnwrap(offset.motionChannel).move(to: 50)
+        cycle(at: 16)
+
+        XCTAssertEqual(offset.storage.journeyLanes?.value, 50, "the frame shows where it was answered reached")
+        _ = renders
+    }
+
     /// AN ENGINE'S STATE TAKES NO MOTION: a move naming one is refused before anything is written.
     func testAnEnginesStateTakesNoMotion() throws {
         let handle = Handle()
@@ -519,6 +552,23 @@ private struct Dot: View {
                 }
                 motion.update(value: value, velocity: velocity)
                 return .again
+            }
+    }
+}
+
+/// A dot whose engine finishes and then, wrongly, moves the value on in the same frame.
+private struct Overshooting: View {
+    @State private var offset = 0.0
+    let handle: Handle
+
+    var body: some View {
+        handle.offset = $offset
+        return Rectangle()
+            .translationX($offset)
+            .engine(animating: $offset) { _, motion in
+                motion.finish()
+                motion.update(value: motion.destination + 10, velocity: 0)
+                return .wait
             }
     }
 }

@@ -553,7 +553,8 @@ way, and the movements handed to it.
   update               lays where the value stands and its speed (a speed),
                        and offers them as the frame's sample; no destination
   finish               lays the value on its destination, still, and ends the
-                       movements handed over `.reached(.animated)`
+                       movements handed over `.reached(.animated)`; the call is
+                       over - an update after it writes nothing and is said
   .wait                waits for the next destination; it is no arrival
   less motion          the value is landed for the engine and the author's
                        arithmetic is not run: `.reached(.immediate(.reducedMotion))`
@@ -563,7 +564,10 @@ way, and the movements handed to it.
 with the seat. A newer destination ends it `.superseded`, a stop `.stopped`,
 the animator or the last consumer leaving `.detached`. A finished movement is
 answered by the host once it has shown the frame: the cycle hands the ids over
-in `HostCycle.finished`.
+in `HostCycle.finished`. A `.none` move is booked with the seat and answered
+the same way, so a newer destination before that frame - a second put in the
+turn - takes it back from the list and ends it `.superseded`: nothing answers
+reached for a value no frame showed.
 
 Animators run before every other engine of a cycle, each on what the frame
 before left, and the samples they offer are published together once they have
