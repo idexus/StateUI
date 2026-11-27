@@ -22,6 +22,7 @@ final class HeldStateTests: XCTestCase {
         var declares = true
         var hearsHeld = false
         var keepsNormal = false
+        var enabled = true
     }
 
     /// A card 100 by 40, larger while the hand holds it, its drag as `drag` says while `card` takes one.
@@ -29,6 +30,7 @@ final class HeldStateTests: XCTestCase {
         {
             VStack {
                 let shown = Rectangle().width(100).height(40).interaction(card.draggable ? drag : nil)
+                    .isEnabled(card.enabled)
                 let heard = card.hearsHeld ? shown.onEvent(ViewContract.heldChanged) { card.held.append($0) } : shown
                 let normal = card.keepsNormal ? heard.controlState(.normal) : heard
                 (card.declares ? normal.controlState(.dragging) { $0.scale(1.18) } : normal)
@@ -125,6 +127,32 @@ final class HeldStateTests: XCTestCase {
         hand(.ended, speed: .zero, on: view)
         bench.cycle()
         XCTAssertEqual(card.held, [true, false], "the lift told nothing more")
+    }
+
+    /// DISABLED WHILE HELD: the hand ends at its next step, cancelled - the card is told it is let go and is Normal -
+    /// and enabled again under the same hand it is not Dragging again.
+    func testACardDisabledWhileHeldIsLetGoAtTheHandsNextStep() throws {
+        let card = Card()
+        card.hearsHeld = true
+        bench.mounted(page(card, .drag(.both)))
+        let view = try XCTUnwrap(bench.element(.rectangle))
+
+        taken(view)
+        card.enabled = false
+        bench.render()
+        bench.cycle()
+        hand(.changed, moved: Point(x: 0, y: 40), on: view)
+        XCTAssertEqual(card.held, [true, false], "let go at the hand's next step")
+        XCTAssertEqual(card.heard, ["Dragging", "Normal"])
+
+        card.enabled = true
+        bench.render()
+        bench.cycle()
+        hand(.changed, moved: Point(x: 0, y: 50), on: view)
+        hand(.ended, speed: .zero, on: view)
+        XCTAssertEqual(card.held, [true, false], "the same hand takes it no more")
+        XCTAssertEqual(card.heard, ["Dragging", "Normal"])
+        XCTAssertEqual(view.number(.scale) ?? 1, 1, "not Dragging again")
     }
 
     /// DRAGGING DECLARED WHILE THE HAND HOLDS THE CARD holds at once: the hand took it before anything heard it.
