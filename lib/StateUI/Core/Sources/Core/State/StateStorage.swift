@@ -549,7 +549,7 @@ extension State.Storage where Value: Walked {
                 Self.lay([.value, .velocity], of: journey, on: made)
             }
             made.restingLaw = { [weak self] lane in self?.restingLaw(lane: lane) }
-            made.settledLaw = { [weak self] lanes in self?.settled(lanes) ?? .inherited }
+            made.settledLaw = { [weak self] lanes in self?.settled(lanes, keeping: self?.journeyLanes?.motion) ?? .inherited }
             hostSnap = { [weak self] landed in
                 var journey = Self.journey(on: made)
 

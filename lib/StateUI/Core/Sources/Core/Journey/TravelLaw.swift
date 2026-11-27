@@ -28,12 +28,15 @@ extension State.Storage where Value: Walked {
         return (laws.first ?? .inherited, landing)
     }
 
-    /// The law `lanes` travel under as they cross now - the first any of them goes by; said nothing of, a write
-    /// having said what its lanes disagree on. An engine's state takes the engine's.
+    /// The law `lanes` travel under as they cross now - `laid`, the law the write was laid under, while any of them
+    /// still goes by it, else the first any goes by; said nothing of, a write having said what its lanes disagree
+    /// on. An engine's state takes the engine's.
     /// Design: docs/design/core/journeys.md#a-law-for-a-binding
-    func settled(_ lanes: [Int]) -> MotionLaw {
+    func settled(_ lanes: [Int], keeping laid: MotionLaw? = nil) -> MotionLaw {
         guard !engineAnimates else { return .custom }
-        return lanes.lazy.compactMap { self.law(on: $0) }.first ?? .inherited
+        let laws = lanes.compactMap { self.law(on: $0) }
+        if let laid, laws.contains(laid) { return laid }
+        return laws.first ?? .inherited
     }
 
     /// The law the number on `lane` comes to rest under where nothing names one - a hand let go still, a wheel's

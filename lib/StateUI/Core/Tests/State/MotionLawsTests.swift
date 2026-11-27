@@ -309,6 +309,27 @@ final class MotionLawsTests: XCTestCase {
         _ = gone
     }
 
+    /// THE LAST WRITE'S LAW CROSSES: two numbers written in one turn under laws of their own cross under the law the
+    /// last was written under, while it still stands.
+    func testTheLastWritesLawCrosses() throws {
+        let pair = State(wrappedValue: Pair())
+        renders.render(stack([
+            MotionLayout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+                .motionLaw(.none, for: pair.projectedValue.a)
+                .motionLaw(slow, for: pair.projectedValue.b)
+                .node,
+        ], id: "page"))
+        _ = Renderer.shared.hostCycle(now: 0, reducesMotion: false)
+
+        pair.wrappedValue.a = 1
+        pair.wrappedValue.b = 1
+        _ = Renderer.shared.hostCycle(now: 16, reducesMotion: false)
+
+        let image = try XCTUnwrap(pair.projectedValue.storage.image)
+        let (_, handed) = try XCTUnwrap(HostAnimatorReport.standing(Renderer.shared.number(for: image)))
+        XCTAssertEqual(handed.motion, slow, "the last write's law")
+    }
+
     /// A layout on `orbit`, which carries it, dressed by `declaring`.
     private func table(_ orbit: State<Orbit>, _ declaring: (VStack) -> VStack) -> Node {
         let layout = MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
