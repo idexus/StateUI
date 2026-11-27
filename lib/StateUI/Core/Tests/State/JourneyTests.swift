@@ -29,7 +29,7 @@ final class JourneyTests: XCTestCase {
         let level = State(wrappedValue: 1.0)
         let width = level.projectedValue.convert({ $0 * 2 }, back: { $0 / 2 })
 
-        let run = Journey(of: width).send(to: 10, under: nil)
+        let run = width.send(to: 10, under: nil)
 
         XCTAssertEqual(run.outcome, .notStarted(.noReceiver))
         XCTAssertEqual(level.wrappedValue, 1, "nothing written")

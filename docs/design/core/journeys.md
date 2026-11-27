@@ -595,7 +595,7 @@ half-made frame.
 ## What a run reads
 
 A motion layout's run reads two things of the journey its parameters travel
-on (`Journey+Run.swift`, which nothing outside the library reaches): where
+on (`WalkedBinding.swift`, which nothing outside the library reaches): where
 the host's channel shows them (`walked`) - the lanes' own value, under the
 hand where a hand holds them - and where they are going (`going`), the
 state's own. It writes neither: the hand's hold and its letting go are the

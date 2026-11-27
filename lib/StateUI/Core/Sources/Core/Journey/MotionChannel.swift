@@ -109,7 +109,7 @@ public struct MotionChannel<Value: Walked> {
         }
         source?.catchUpWithItsModel()
         guard let source, source.shownChannel?.generation == opened else { throw gone }
-        try Journey(of: Binding(over: source)).halt()
+        try Binding(over: source).halt()
     }
 
     /// The state's own movement, where the channel the handle was taken on still stands.
@@ -126,7 +126,7 @@ public struct MotionChannel<Value: Walked> {
         guard let source, source.shownChannel?.generation == opened else {
             return MotionRun(ended: .notStarted(.noReceiver))
         }
-        return Journey(of: Binding(over: source)).send(to: target, under: motion)
+        return Binding(over: source).send(to: target, under: motion)
     }
 
     /// Whether a command is taken at all, before the channel is looked at: thrown in a superseded run, while

@@ -35,7 +35,7 @@ struct SampledState<Value: Walked> {
 
         let storage = binding.storage
         watch = storage.presentation
-        consumer = JourneyConsumer(of: Journey(of: binding))
+        consumer = JourneyConsumer(of: binding)
         said = { storage.shownChannel?.sample }
         awaited = { (storage.shownChannel?.awaited ?? 0) != 0 }
     }

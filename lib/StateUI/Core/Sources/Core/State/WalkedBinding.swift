@@ -20,10 +20,16 @@ protocol WalkedBinding<Value> {
     ) -> Element.Modified
 }
 
+// Design: docs/design/core/journeys.md#what-a-run-reads
 extension Binding: WalkedBinding where Value: Walked {
-    var walked: Value { Journey(of: self).walked }
+    var walked: Value {
+        let storage = storage
+        guard storage.walkedImage() != nil, let lanes = storage.journeyLanes else { return storage.value }
 
-    var going: Value { Journey(of: self).going }
+        return lanes.value
+    }
+
+    var going: Value { storage.value }
 
     func tie<Element: PropertyContainer>(
         _ property: Prop, of element: Element, mode: StateMode, kind: StateKind

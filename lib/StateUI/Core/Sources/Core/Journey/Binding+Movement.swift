@@ -2,22 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Design: docs/design/core/journeys.md#who-animates-it
-/// The core's handle to how the host shows a state between two destinations: what a binding's channel sends a
-/// movement and a stop by. It owns nothing and starts nothing; nothing public reaches it.
+/// How the core performs what a binding's channel is commanded: a movement sent, a stop. It owns nothing and
+/// starts nothing; nothing public reaches it.
 @MainActor
-struct Journey<Value: Walked> {
-    /// The state this is the journey of.
-    private let state: Binding<Value>
-
-    /// The storage behind the state.
-    var storage: State<Value>.Storage { state.storage }
-
-    /// The storage as the state's binding reaches it when asked.
-    var anyReach: () -> (any AnyStateStorage)? { state.anyReach }
-
-    /// The journey of the state `state` lends.
-    init(of state: Binding<Value>) { self.state = state }
-
+extension Binding where Value: Walked {
     /// Sends the value there under `motion`, or its law where none is given - a binding's channel's movement, which
     /// has admitted the command and found the channel standing. An engine's state takes no motion, and is put
     /// there at once under `.none`. `axis` is the one number moved, where the movement is an axis's: it alone is
@@ -39,7 +27,7 @@ struct Journey<Value: Walked> {
         if engineAnimates, motion != nil, !put { return MotionRun(ended: .notStarted(.incompatibleAnimator)) }
 
         // The laws views declare for it disagree: only a movement that does not animate goes through.
-        let standing = storage.journeyLanes?.destination ?? state.wrappedValue
+        let standing = storage.journeyLanes?.destination ?? wrappedValue
         let moved = axis.map { [$0] } ?? State<Value>.Storage.lanes(changedFrom: standing, to: target)
         let ruled = storage.travelling(moved)
         if !ruled.landing.isEmpty, motion?.kind != MotionLaw.Kind.none {

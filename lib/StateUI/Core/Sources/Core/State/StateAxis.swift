@@ -84,11 +84,11 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
         var target = journeyLanes?.destination ?? self.value
         target[keyPath: Value.axes[lane]] = value
 
-        return Journey(of: Binding(over: self)).send(to: target, under: motion, axis: lane)
+        return Binding(over: self).send(to: target, under: motion, axis: lane)
     }
 
     func halt(lane: Int) throws {
-        try Journey(of: Binding(over: self)).halt([lane])
+        try Binding(over: self).halt([lane])
     }
 }
 
@@ -100,7 +100,7 @@ extension Binding where Value == Double {
 
         let storage = storage
         return StateAxis(
-            state: ObjectIdentifier(storage), consumer: JourneyConsumer(of: Journey(of: self)), keyPath: \Double.self,
+            state: ObjectIdentifier(storage), consumer: JourneyConsumer(of: self), keyPath: \Double.self,
             lane: Double.axes.firstIndex(of: \.self), owner: storage)
     }
 }

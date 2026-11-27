@@ -104,9 +104,9 @@ struct JourneyConsumer {
         conversion = { nil }
     }
 
-    /// The consumer of `journey`'s channel.
-    init<Value: Walked>(of journey: Journey<Value>) {
-        let storage = journey.storage
+    /// The consumer of the channel of the state `state` lends.
+    init<Value: Walked>(of state: Binding<Value>) {
+        let storage = state.storage
         // Kept here: the storage knows its conversion weakly, and a result made where its consumer is declared
         // has no other holder.
         let made = storage.conversion
