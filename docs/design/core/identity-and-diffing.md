@@ -424,9 +424,13 @@ it keeps: the parent's closure ran again, so what those handlers captured is
 what the parent computed this time. Its body's own handlers of the same event
 stand before them and stay, with their runs: the carry replaces only as many
 as the parent wrote last time, counted on the kept placeholder, because the
-names are compared and the counts are not. The placeholder is kept fresh for the same
-reason, so a later clean walk that builds the view from it runs the newest
-inputs.
+names are compared and the counts are not. What the element hears of a fact
+itself - a control state's press, hover, hold or focus - stands before what
+was written on it (`Node.heedFirst`), so the parent's are always the last and
+a carry takes exactly those. A phase the view says of its page refuses the
+carry: the page takes its handlers from what its view built, which a carry
+builds nothing of. The placeholder is kept fresh for the same reason, so a
+later clean walk that builds the view from it runs the newest inputs.
 
 ## A view's anchor
 
