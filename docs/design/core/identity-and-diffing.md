@@ -413,8 +413,9 @@ compared by the one object it reads - the language an `.environment()`
 localization speaks - so a view handed the same object is carried with it.
 What a carry can neither compare nor take fresh makes the view build as it
 always did, written at all: a slot child, an engine, a reading, a program of
-the hand, a listener of control states, a closure read as the element is
-described of no one object, a driven tie through a conversion.
+the hand, a listener of control states, a handler of a control state's fact,
+a closure read as the element is described of no one object, a driven tie
+through a conversion.
 `AnchorTests` names every field of a node by its road - landed and weighed,
 kept on an anchor, or the element's own - so a new one is placed before it
 can be carried stale.
@@ -426,8 +427,9 @@ stand before them and stay, with their runs: the carry replaces only as many
 as the parent wrote last time, counted on the kept placeholder, because the
 names are compared and the counts are not. What the element hears of a fact
 itself - a control state's press, hover, hold or focus - comes after what was
-written on it, and a carry counting from the end takes those in their place:
-a handler written beside a control state's fact is carried stale. A phase the
+written on it, so a handler the parent writes for one of those events
+(`Event.controlStateFacts`) refuses the carry, whoever declared the state: a
+count from the end would take the fact's handler in its place. A phase the
 view says of its page refuses the carry: the page takes its handlers from what
 its view built, which a carry builds nothing of. The placeholder is kept fresh for the same reason, so a
 later clean walk that builds the view from it runs the newest inputs.

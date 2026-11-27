@@ -1,6 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+extension Event {
+    /// What a control's declared states follow of the user: the events the element hears for them.
+    static let controlStateFacts: Set<Event> = [
+        .pressed, .released, .pointerEntered, .pointerExited, .heldChanged, .isFocusedChanged,
+    ]
+}
+
 extension Differ {
     /// Lays the setters of the states that hold over the element's values and hears what the user does that they
     /// follow; answers the state it is in, and the `.onControlStateChanged` listeners that hear it where its state

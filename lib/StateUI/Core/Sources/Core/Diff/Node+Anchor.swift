@@ -113,11 +113,12 @@ extension Node {
 
     /// Whether this writing of a view says what `kept`, its writing last render, said: each field `land` carries
     /// compared by value, by count where the carry takes its closures fresh, a read as the view is described by
-    /// the one object it reads, and - a program, an engine, a closure of no object - refusing the carry wherever
-    /// it is written at all.
+    /// the one object it reads, and - a program, an engine, a closure of no object, a handler of a control state's
+    /// fact - refusing the carry wherever it is written at all.
     /// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
     func sameWriting(as kept: Node) -> Bool {
-        guard props == kept.props,
+        guard !events.keys.contains(where: Event.controlStateFacts.contains),
+            props == kept.props,
             driven.count == kept.driven.count,
             motion == kept.motion,
             laws.count == kept.laws.count,

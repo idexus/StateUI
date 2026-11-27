@@ -100,6 +100,32 @@ private struct Badge: View, StyleTarget {
     }
 }
 
+/// The same, its own body declaring the state a pointer over it holds.
+private struct HoveredBadge: View, StyleTarget {
+    static var nodeType: NodeType { .text }
+
+    let builds: Builds
+
+    var body: some View {
+        builds.count += 1
+        return Text("badge").controlState(.hovered) { $0.opacity(0.5) }
+    }
+}
+
+/// A composed view that may show one root or another, so what outlives its branch stands on an anchor.
+private struct Branching: View {
+    let builds: Builds
+
+    var body: some View {
+        builds.count += 1
+        return shown
+    }
+
+    @ViewBuilder private var shown: some View {
+        if builds.count > 0 { Text("either") } else { Text("or") }
+    }
+}
+
 /// One element of a list a view is lent a property of.
 private struct Row: Equatable, Sendable {
     var title: String
@@ -419,6 +445,67 @@ final class CarriedViewTests: XCTestCase {
         XCTAssertTrue(renders.fire(pressed))
         renders.revisit(changed: Renderer.shared.pendingChanges)
         XCTAssertEqual(heard, [2], "the listener the parent wrote last is the one that hears")
+    }
+
+    func testAHandlerWrittenBesideAStatesFactIsTheNewestOne() throws {
+        let renders = Renders()
+        let builds = Builds()
+        var heard: [Int] = []
+
+        func tree(_ n: Int) -> Node {
+            VStack {
+                Badge(builds: builds).controlState(.hovered) { $0.opacity(0.5) }.onPointerEntered { heard.append(n) }
+            }.node
+        }
+
+        let first = renders.render(tree(1))
+        let entered = try XCTUnwrap(first.children.first?.events?[.pointerEntered])
+        renders.render(tree(2))
+
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(entered))
+        let hovered = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(heard, [2], "the parent's newest handler, once")
+        XCTAssertEqual(hovered.children.first?.props["opacity"], .number(0.5), "and the view hovered")
+    }
+
+    func testAHandlerWrittenOnAViewWhoseBodyDeclaresTheStateIsTheNewestOne() throws {
+        let renders = Renders()
+        let builds = Builds()
+        var heard: [Int] = []
+
+        func tree(_ n: Int) -> Node {
+            VStack { HoveredBadge(builds: builds).onPointerEntered { heard.append(n) } }.node
+        }
+
+        let first = renders.render(tree(1))
+        let entered = try XCTUnwrap(first.children.first?.events?[.pointerEntered])
+        renders.render(tree(2))
+
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(entered))
+        let hovered = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(heard, [2], "the parent's newest handler, once")
+        XCTAssertEqual(hovered.children.first?.props["opacity"], .number(0.5), "and the view hovered")
+    }
+
+    func testAHandlerWrittenOnACarriedViewStandingOnAnAnchorIsTheNewestOne() throws {
+        let renders = Renders()
+        let builds = Builds()
+        var heard: [Int] = []
+
+        func tree(_ n: Int) -> Node {
+            VStack { Branching(builds: builds).onDestroying {}.onTapped { heard.append(n) } }.node
+        }
+
+        let first = renders.render(tree(1))
+        XCTAssertEqual(first.children.first?.type, .anchor)
+        let tapped = try XCTUnwrap(first.children.first?.children.first?.events?["tapped"])
+        renders.render(tree(2))
+        XCTAssertEqual(builds.count, 1, "carried")
+
+        XCTAssertTrue(renders.fire(tapped))
+        XCTAssertEqual(heard, [2], "the handler the parent wrote last")
     }
 
     func testAPhaseWrittenOnACarriedPageViewIsTheNewestOne() throws {
