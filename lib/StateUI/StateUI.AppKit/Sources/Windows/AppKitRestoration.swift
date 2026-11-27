@@ -17,25 +17,25 @@ final class AppKitRestorationBroker {
 
     private init() {}
 
-    func restore(_ record: WindowRecord) -> NSWindow? {
-        host?.acceptRestoredWindow(record)
+    func restore(_ keptWindow: KeptWindow) -> NSWindow? {
+        host?.acceptRestoredWindow(keptWindow)
     }
 }
 
 /// Restores a window AppKit kept: its record, read from the text the window wrote, handed to the renderer.
 @MainActor
 final class AppKitWindowRestorer: NSObject, NSWindowRestoration {
-    static let recordKey = "StateUI.RestorationRecord"
+    static let keptWindowKey = "StateUI.RestorationRecord"
 
     static func restoreWindow(
         withIdentifier identifier: NSUserInterfaceItemIdentifier,
         state: NSCoder,
         completionHandler: @escaping (NSWindow?, (any Error)?) -> Void
     ) {
-        guard let text = state.decodeObject(of: NSString.self, forKey: recordKey) as String?,
-              let record = WindowRecord(text),
-              record.identifier == identifier.rawValue,
-              let window = AppKitRestorationBroker.shared.restore(record)
+        guard let text = state.decodeObject(of: NSString.self, forKey: keptWindowKey) as String?,
+              let keptWindow = KeptWindow(text),
+              keptWindow.identifier == identifier.rawValue,
+              let window = AppKitRestorationBroker.shared.restore(keptWindow)
         else {
             completionHandler(nil, nil)
             return

@@ -35,10 +35,10 @@ final class WinUITitleBarView: WinUIView {
         // The bar's material: a color, or the in-app acrylic for a blur.
         let ground = WinUIGround(chrome.material)
         // Words on a bar the tree paints - its title and its actions: the color written, else light on a dark one
-        // and dark on a light one (`BandWords`).
-        let foreground = BandWords.color(on: chrome.background, written: chrome.foreground)?.argb
+        // and dark on a light one (`BandTextColor`).
+        let foreground = BandTextColor.color(on: chrome.background, written: chrome.foreground)?.argb
         // The bar's own theme: dark for light words on a dark bar.
-        let theme: ColorScheme? = chrome.background.flatMap(BandWords.light(on:)).map { $0 ? .dark : .light }
+        let theme: ColorScheme? = chrome.background.flatMap(BandTextColor.light(on:)).map { $0 ? .dark : .light }
         // A title area stands in the title's place, as an application names itself on WinUI's title bar; else the
         // page's title.
         let area = chrome.titleArea

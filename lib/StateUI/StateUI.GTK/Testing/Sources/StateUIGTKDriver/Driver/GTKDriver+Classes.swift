@@ -156,7 +156,7 @@ extension GTKDriver {
     }
 
     /// The kind and the value the host keeps the window `element` by for the next start.
-    private func keptWindow(_ element: MountedElement) throws -> KeptScenes.Window {
+    private func keptWindow(_ element: MountedElement) throws -> KeptScenes.SceneWindow {
         let scenes = element.enclosing(type: .application)?.children.filter { $0.type == .scene } ?? []
         guard let scene = element.enclosing(type: .scene), let sceneIndex = scenes.firstIndex(where: { $0 === scene }),
               let index = scene.windows.firstIndex(where: { $0 === element })

@@ -12,11 +12,14 @@ final class TextRulesTests: XCTestCase {
     /// Words stand beside a picture as the element says - unsaid, a button's do and a bar's item's do not - and
     /// always where there is no picture.
     func testWordsStandBesideAPictureAsTheElementSays() {
-        XCTAssertTrue(TextAndIcon.showsText(nil, hasPicture: true, byDefault: true), "a button's words, unsaid")
-        XCTAssertFalse(TextAndIcon.showsText(nil, hasPicture: true, byDefault: false), "a bar's item's, unsaid")
-        XCTAssertFalse(TextAndIcon.showsText(false, hasPicture: true, byDefault: true))
-        XCTAssertTrue(TextAndIcon.showsText(true, hasPicture: true, byDefault: false))
-        XCTAssertTrue(TextAndIcon.showsText(false, hasPicture: false, byDefault: true), "no picture to stand alone")
+        XCTAssertTrue(TextAndIconArithmetic.showsText(nil, hasPicture: true, byDefault: true),
+            "a button's words, unsaid")
+        XCTAssertFalse(TextAndIconArithmetic.showsText(nil, hasPicture: true, byDefault: false),
+            "a bar's item's, unsaid")
+        XCTAssertFalse(TextAndIconArithmetic.showsText(false, hasPicture: true, byDefault: true))
+        XCTAssertTrue(TextAndIconArithmetic.showsText(true, hasPicture: true, byDefault: false))
+        XCTAssertTrue(TextAndIconArithmetic.showsText(false, hasPicture: false, byDefault: true),
+            "no picture to stand alone")
     }
 
     /// The words are given in their case where the words or the case changed, and the look where the font or the
@@ -214,22 +217,22 @@ final class TextRulesTests: XCTestCase {
     /// Words past their bound are cut to the characters that fit - an emoji one character - and words within it,
     /// or with no bound, are left.
     func testTypedWordsAreCutToTheirBound() {
-        XCTAssertEqual(InputWords.cut("Adam", toBound: 3), "Ada")
-        XCTAssertEqual(InputWords.cut("a👍🏽b", toBound: 2), "a👍🏽")
-        XCTAssertNil(InputWords.cut("Ada", toBound: 3))
-        XCTAssertNil(InputWords.cut("Ada", toBound: nil))
+        XCTAssertEqual(InputWordsArithmetic.cut("Adam", toBound: 3), "Ada")
+        XCTAssertEqual(InputWordsArithmetic.cut("a👍🏽b", toBound: 2), "a👍🏽")
+        XCTAssertNil(InputWordsArithmetic.cut("Ada", toBound: 3))
+        XCTAssertNil(InputWordsArithmetic.cut("Ada", toBound: nil))
     }
 
     /// A field holds what the user typed in its case, then cut to its bound; words already so, or still being composed,
     /// are held as typed.
     func testAFieldHoldsTypedWordsInItsCaseWithinItsBound() {
-        XCTAssertEqual(InputWords.held("Mixed", in: .uppercase, toBound: nil, composing: false), "MIXED")
-        XCTAssertEqual(InputWords.held("Mixed", in: .lowercase, toBound: 3, composing: false), "mix")
-        XCTAssertEqual(InputWords.held("Mixed", in: nil, toBound: 3, composing: false), "Mix")
-        XCTAssertNil(InputWords.held("MIXED", in: .uppercase, toBound: 5, composing: false))
-        XCTAssertNil(InputWords.held("Mixed", in: TextCase.none, toBound: nil, composing: false))
+        XCTAssertEqual(InputWordsArithmetic.held("Mixed", in: .uppercase, toBound: nil, composing: false), "MIXED")
+        XCTAssertEqual(InputWordsArithmetic.held("Mixed", in: .lowercase, toBound: 3, composing: false), "mix")
+        XCTAssertEqual(InputWordsArithmetic.held("Mixed", in: nil, toBound: 3, composing: false), "Mix")
+        XCTAssertNil(InputWordsArithmetic.held("MIXED", in: .uppercase, toBound: 5, composing: false))
+        XCTAssertNil(InputWordsArithmetic.held("Mixed", in: TextCase.none, toBound: nil, composing: false))
         XCTAssertNil(
-            InputWords.held("zhongguo", in: .uppercase, toBound: 4, composing: true),
+            InputWordsArithmetic.held("zhongguo", in: .uppercase, toBound: 4, composing: true),
             "words an input method still composes are held as typed, until they are committed")
     }
 
@@ -237,26 +240,29 @@ final class TextRulesTests: XCTestCase {
     /// case, cut to the characters that fit beside the words held: an emoji whole or not at all, none where the bound
     /// is reached.
     func testWordsGoingInAreCasedAndCutToWhatFitsBesideTheHeld() {
-        XCTAssertEqual(InputWords.fitting("👍🏽b", beside: "a", toBound: 2), "👍🏽")
-        XCTAssertEqual(InputWords.fitting("m", beside: "Ada", toBound: 3), "")
-        XCTAssertNil(InputWords.fitting("d", beside: "A", toBound: 3))
-        XCTAssertNil(InputWords.fitting("Adam", beside: "", toBound: nil))
-        XCTAssertEqual(InputWords.fitting("ab", beside: "X", in: .uppercase, toBound: 2), "A")
-        XCTAssertEqual(InputWords.fitting("Ada", beside: "", in: .lowercase, toBound: nil), "ada")
-        XCTAssertNil(InputWords.fitting("ADA", beside: "", in: .uppercase, toBound: 5))
+        XCTAssertEqual(InputWordsArithmetic.fitting("👍🏽b", beside: "a", toBound: 2), "👍🏽")
+        XCTAssertEqual(InputWordsArithmetic.fitting("m", beside: "Ada", toBound: 3), "")
+        XCTAssertNil(InputWordsArithmetic.fitting("d", beside: "A", toBound: 3))
+        XCTAssertNil(InputWordsArithmetic.fitting("Adam", beside: "", toBound: nil))
+        XCTAssertEqual(InputWordsArithmetic.fitting("ab", beside: "X", in: .uppercase, toBound: 2), "A")
+        XCTAssertEqual(InputWordsArithmetic.fitting("Ada", beside: "", in: .lowercase, toBound: nil), "ada")
+        XCTAssertNil(InputWordsArithmetic.fitting("ADA", beside: "", in: .uppercase, toBound: 5))
     }
 
     /// Words going in are measured as they will stand at the place they go in - a mark joining the letter before
     /// it, a flag's second half joining its first - not as characters of their own beside the held: what joins fits
     /// at the bound, and what stands alone does not.
     func testWordsGoingInAreMeasuredAsTheyJoinWhereTheyGoIn() {
-        XCTAssertNil(InputWords.fitting("\u{301}", beside: "e", toBound: 1), "a mark joins the e before it")
-        XCTAssertNil(InputWords.fitting("🇱", beside: "🇵", toBound: 1), "a flag's second half joins its first")
-        XCTAssertEqual(InputWords.fitting("x", beside: "e", toBound: 1), "", "a letter of its own")
-        XCTAssertNil(InputWords.fitting("\u{301}", beside: "ex", atScalar: 1, toBound: 2), "joining the e inside")
-        XCTAssertEqual(InputWords.fitting("\u{301}y", beside: "ex", atScalar: 1, toBound: 2), "\u{301}", "the mark joins, the y stands alone")
-        XCTAssertEqual(InputWords.fitting("yz", beside: "ab", atScalar: 0, toBound: 3), "y", "at the start")
-        XCTAssertNil(InputWords.fitting("x", beside: "ab", atScalar: 9, toBound: 3), "a place past the words is their end")
+        XCTAssertNil(InputWordsArithmetic.fitting("\u{301}", beside: "e", toBound: 1), "a mark joins the e before it")
+        XCTAssertNil(InputWordsArithmetic.fitting("🇱", beside: "🇵", toBound: 1), "a flag's second half joins its first")
+        XCTAssertEqual(InputWordsArithmetic.fitting("x", beside: "e", toBound: 1), "", "a letter of its own")
+        XCTAssertNil(InputWordsArithmetic.fitting("\u{301}", beside: "ex", atScalar: 1, toBound: 2),
+            "joining the e inside")
+        XCTAssertEqual(InputWordsArithmetic.fitting("\u{301}y", beside: "ex", atScalar: 1, toBound: 2), "\u{301}",
+            "the mark joins, the y stands alone")
+        XCTAssertEqual(InputWordsArithmetic.fitting("yz", beside: "ab", atScalar: 0, toBound: 3), "y", "at the start")
+        XCTAssertNil(InputWordsArithmetic.fitting("x", beside: "ab", atScalar: 9, toBound: 3),
+            "a place past the words is their end")
     }
 
     /// What goes in is the longest first part of the words that fits beside the held, as the joined words count,
@@ -272,7 +278,8 @@ final class TextRulesTests: XCTestCase {
                     for bound in 0...3 {
                         let parts = (0...inserted.count).map { String(inserted.prefix($0)) }
                         let longest = parts.last { (before + $0 + after).count <= bound } ?? ""
-                        let going = InputWords.fitting(inserted, beside: held, atScalar: place, toBound: bound) ?? inserted
+                        let going = InputWordsArithmetic.fitting(inserted, beside: held, atScalar: place,
+                            toBound: bound) ?? inserted
                         XCTAssertEqual(
                             going, longest,
                             "\(inserted.debugDescription) into \(held.debugDescription) at \(place) within \(bound)")
@@ -286,19 +293,19 @@ final class TextRulesTests: XCTestCase {
     /// the words.
     func testASelectionIsCountedInUTF16Units() {
         let words = "👍🏽ab"
-        XCTAssertTrue(InputWords.utf16Selection(start: 1, length: 1, in: words) == (4, 1))
-        XCTAssertTrue(InputWords.utf16Selection(start: 0, length: 9, in: words) == (0, 6))
-        XCTAssertTrue(InputWords.utf16Selection(start: -2, length: 0, in: words) == (0, 0))
+        XCTAssertTrue(InputWordsArithmetic.utf16Selection(start: 1, length: 1, in: words) == (4, 1))
+        XCTAssertTrue(InputWordsArithmetic.utf16Selection(start: 0, length: 9, in: words) == (0, 6))
+        XCTAssertTrue(InputWordsArithmetic.utf16Selection(start: -2, length: 0, in: words) == (0, 0))
     }
 
     /// A selection in characters reaches a toolkit counting Unicode scalars in the scalars those characters take:
     /// an emoji of several scalars is one character, and the one after it is not inside it.
     func testASelectionIsCountedInScalars() {
         let words = "👩🏽‍💻x"
-        XCTAssertTrue(InputWords.scalarSelection(start: 1, length: 1, in: words) == (4, 1))
-        XCTAssertTrue(InputWords.scalarSelection(start: 0, length: 1, in: words) == (0, 4))
-        XCTAssertTrue(InputWords.scalarSelection(start: 0, length: 9, in: words) == (0, 5))
-        XCTAssertTrue(InputWords.scalarSelection(start: -2, length: 0, in: words) == (0, 0))
+        XCTAssertTrue(InputWordsArithmetic.scalarSelection(start: 1, length: 1, in: words) == (4, 1))
+        XCTAssertTrue(InputWordsArithmetic.scalarSelection(start: 0, length: 1, in: words) == (0, 4))
+        XCTAssertTrue(InputWordsArithmetic.scalarSelection(start: 0, length: 9, in: words) == (0, 5))
+        XCTAssertTrue(InputWordsArithmetic.scalarSelection(start: -2, length: 0, in: words) == (0, 0))
     }
 
     /// A selection a toolkit tells in its own units reads back in characters: every selection in characters comes
@@ -309,17 +316,22 @@ final class TextRulesTests: XCTestCase {
         let count = words.count
         for start in 0...count {
             for length in 0...(count - start) {
-                let utf16 = InputWords.utf16Selection(start: start, length: length, in: words)
-                let scalars = InputWords.scalarSelection(start: start, length: length, in: words)
-                XCTAssertTrue(InputWords.characterSelection(utf16Start: utf16.start, length: utf16.length, in: words)
+                let utf16 = InputWordsArithmetic.utf16Selection(start: start, length: length, in: words)
+                let scalars = InputWordsArithmetic.scalarSelection(start: start, length: length, in: words)
+                XCTAssertTrue(InputWordsArithmetic.characterSelection(utf16Start: utf16.start, length: utf16.length,
+                    in: words)
                     == (start, length), "\(start) \(length) in UTF-16")
-                XCTAssertTrue(InputWords.characterSelection(scalarStart: scalars.start, length: scalars.length, in: words)
+                XCTAssertTrue(InputWordsArithmetic.characterSelection(scalarStart: scalars.start,
+                    length: scalars.length, in: words)
                     == (start, length), "\(start) \(length) in scalars")
             }
         }
-        XCTAssertTrue(InputWords.characterSelection(scalarStart: 2, length: 0, in: words) == (0, 0), "inside the emoji")
-        XCTAssertTrue(InputWords.characterSelection(scalarStart: 2, length: 3, in: words) == (0, 2), "into the a")
-        XCTAssertTrue(InputWords.characterSelection(utf16Start: 99, length: 5, in: words) == (count, 0), "past the end")
+        XCTAssertTrue(InputWordsArithmetic.characterSelection(scalarStart: 2, length: 0, in: words) == (0, 0),
+            "inside the emoji")
+        XCTAssertTrue(InputWordsArithmetic.characterSelection(scalarStart: 2, length: 3, in: words) == (0, 2),
+            "into the a")
+        XCTAssertTrue(InputWordsArithmetic.characterSelection(utf16Start: 99, length: 5, in: words) == (count, 0),
+            "past the end")
     }
 
     /// Each end of a selection is kept within the words before any arithmetic: a start or a length as large as a
@@ -330,8 +342,8 @@ final class TextRulesTests: XCTestCase {
             (Int.min, Int.min, (0, 0)),
         ]
         for (start, length, selects) in cases {
-            let utf16 = InputWords.utf16Selection(start: start, length: length, in: "abc")
-            let scalars = InputWords.scalarSelection(start: start, length: length, in: "abc")
+            let utf16 = InputWordsArithmetic.utf16Selection(start: start, length: length, in: "abc")
+            let scalars = InputWordsArithmetic.scalarSelection(start: start, length: length, in: "abc")
             XCTAssertTrue(utf16 == selects, "\(start), \(length): \(utf16)")
             XCTAssertTrue(scalars == selects, "\(start), \(length): \(scalars)")
         }

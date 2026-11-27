@@ -106,7 +106,7 @@ class AndroidView {
     var fingers = TwoFingers()
 
     /// What the view offers and takes of a drag between views, as last told to its drag listener.
-    var offered = DragAndDrop.none
+    var offered = DragAndDropOffer.none
 
     /// What hears a drag between views the view heard.
     var onDragHeard: ((HeardInput) -> Void)?
@@ -265,12 +265,12 @@ class AndroidView {
     /// its steps where it is adjustable, told to `heard`, whether it is a heading, and whether it, or it and its
     /// children, are met at all: none, as the view is of itself.
     /// Design: docs/design/platforms/android/controls.md#what-assistive-technology-meets
-    func setAccessibility(_ words: AccessibilityWords, heard: @escaping (HeardInput) -> Bool) {
+    func setAccessibility(_ description: AccessibilityDescription, heard: @escaping (HeardInput) -> Bool) {
         readerHeard = heard
         let own = ownPresence ?? Java.callInt(reference, JavaAPI.getImportantForAccessibility)
         ownPresence = own
         // Android numbers a view's presence: met 1, hidden 2, hidden with everything in it 4.
-        let presence: Int32 = switch words.presence {
+        let presence: Int32 = switch description.presence {
         case .element?: 1
         case .hidden?: 2
         case .hiddenWithContents?: 4
@@ -279,11 +279,11 @@ class AndroidView {
         Java.frame {
             Java.callStatic(
                 JavaAPI.views, JavaAPI.setAccessibility, .object(reference), .long(number),
-                .object(words.identifier.flatMap(Java.string)), .object(words.label.flatMap(Java.string)),
-                .object(words.hint.flatMap(Java.string)),
-                .object(words.role.flatMap(Self.accessibilityClass).flatMap(Java.string)),
-                .object(words.value.flatMap(Java.string)), .object(Java.strings(words.actions)),
-                .bool(words.role == .adjustable), .bool(words.headingLevel > 0), .int(presence))
+                .object(description.identifier.flatMap(Java.string)), .object(description.label.flatMap(Java.string)),
+                .object(description.hint.flatMap(Java.string)),
+                .object(description.role.flatMap(Self.accessibilityClass).flatMap(Java.string)),
+                .object(description.value.flatMap(Java.string)), .object(Java.strings(description.actions)),
+                .bool(description.role == .adjustable), .bool(description.headingLevel > 0), .int(presence))
         }
     }
 

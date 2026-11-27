@@ -11,7 +11,7 @@ import CStateUIGTK
 @MainActor
 enum GTKInterop {
     /// The application's acts, performed where no act of the library's answers the call.
-    static let acts = InteropActs<GTKView>()
+    static let acts = RegisteredActs<GTKView>()
 }
 
 /// A control of the application's own on this host: an object that makes and holds the GTK widget it shows.

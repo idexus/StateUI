@@ -27,7 +27,7 @@ final class AppKitProgressView: NSProgressIndicator {
     }
 
     func apply(progress: Double) {
-        doubleValue = ValueArithmetic.share(progress)
+        doubleValue = RangeArithmetic.share(progress)
     }
 }
 

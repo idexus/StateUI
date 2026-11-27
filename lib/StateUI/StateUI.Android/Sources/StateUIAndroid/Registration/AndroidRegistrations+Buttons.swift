@@ -23,7 +23,7 @@ extension AndroidRegistrations {
                 view.setIcon(
                     icon, position: values[ButtonContract.iconPosition] ?? .start,
                     spacing: values[ButtonContract.iconSpacing], aspect: values[ContentModeElementContract.contentMode] ?? .fit,
-                    showsText: TextAndIcon.showsText(
+                    showsText: TextAndIconArithmetic.showsText(
                         values[TextAndIconElementContract.showsText], hasPicture: icon != nil, byDefault: true))
             }
             button.applies(

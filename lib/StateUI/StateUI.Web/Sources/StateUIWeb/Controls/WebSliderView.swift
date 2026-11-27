@@ -39,11 +39,11 @@ final class WebSliderView: WebDOMView {
 
     /// The range, then the value inside it.
     func apply(value: Double, minimum: Double, maximum: Double) {
-        let (low, high) = ValueArithmetic.range(minimum, maximum)
+        let (low, high) = RangeArithmetic.range(minimum, maximum)
         attribute("min", WebCSS.number(low))
         attribute("max", WebCSS.number(high))
         WebRelay.setNumber(node, "valueAsNumber", value)
-        written = (ValueArithmetic.clamped(value, lower: low, upper: high), WebRelay.number(of: node, "valueAsNumber"))
+        written = (RangeArithmetic.clamped(value, lower: low, upper: high), WebRelay.number(of: node, "valueAsNumber"))
     }
 
     override func setEnabled(_ enabled: Bool) {

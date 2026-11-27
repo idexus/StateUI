@@ -181,7 +181,7 @@ extension GTKRenderer {
     /// Ends this test host without changing its kept values or another host's windows.
     func finish() {
         runtime.tree.root?.leave()
-        runtime.presenter = nil
+        runtime.toolkit = nil
         frameClock.held = false
         frameClock.widget = nil
         if Self.shared === self { Self.shared = nil }

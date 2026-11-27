@@ -9,8 +9,8 @@ import XCTest
 /// user's hand, a control in it is presented disabled, and the views in a branch enabled again are told so.
 @MainActor
 final class DisabledBranchTests: XCTestCase {
-    /// A host's presenter, which a frame shows its batch through.
-    private final class Presenting: HostPresenter {
+    /// A host's toolkit, which a frame shows its batch through.
+    private final class Presenting: RuntimeToolkit {
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
@@ -18,7 +18,7 @@ final class DisabledBranchTests: XCTestCase {
         func focus(_ element: MountedElement) {}
     }
 
-    private let presenter = Presenting()
+    private let toolkit = Presenting()
 
     func testAViewInADisabledBranchHearsNoHand() throws {
         let runtime = running()
@@ -61,7 +61,7 @@ final class DisabledBranchTests: XCTestCase {
         for reads in [true, false] {
             bindingReads = reads
             let runtime = running(BoundBranchApplication.self)
-            runtime.presenter = presenter
+            runtime.toolkit = toolkit
             let turn = try element("turn", in: runtime)
             told = []
 
@@ -94,7 +94,7 @@ final class DisabledBranchTests: XCTestCase {
         for (stated, byHand) in [(false, false), (false, true), (true, false)] {
             pressStated = stated
             let runtime = running(PressBranchApplication.self)
-            runtime.presenter = presenter
+            runtime.toolkit = toolkit
             let pressed = byHand ? "tile" : "hold"
             let hold = try element(pressed, in: runtime)
             if byHand {

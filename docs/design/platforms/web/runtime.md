@@ -14,7 +14,7 @@ frames, the DOM elements, the browser's layout, and the window.
 elements every runtime holds alike: the core link, the intake, the mounted
 tree whose native halves are `WebElement`s, the pump, the animator and what
 follows it, and the display cycle on the page's frame clock. It is the
-runtime's `HostPresenter` - after a render that touched the chrome it shows
+runtime's `RuntimeToolkit` - after a render that touched the chrome it shows
 the window, and after every render and a frame's walk it says the page may
 have moved. An act the host does not perform yet
 fails at once, so a handler awaiting it goes on.
@@ -267,7 +267,7 @@ to answer from its own files, by name, and records what it would open.
 ## Motion
 
 A property travels on the page where its view presents it: the host layer's
-surface (`TransitionSurface`) names what, element type by element type, and
+surface (`TravelingProperties`) names what, element type by element type, and
 each frame's value is written as the element's style like any other. A
 window's place and size arrive at once - the browser keeps its window. Where
 the user asks for less motion (`prefers-reduced-motion`), everything arrives
@@ -280,7 +280,7 @@ shown in the page's whole room, a grid of one cell that the page's arrangement
 fills, and the page the user sees names the browser's tab.
 
 The window's phases are the page's, told to the host layer's lifecycle
-(`ApplicationLifecycle`) as the browser tells them: the window is put away
+(`SessionPhases`) as the browser tells them: the window is put away
 while the page's tab hides - it stops, and resumes as the tab shows - and it
 is in front while the page holds the keyboard; the browser leaving the page
 ends it - but a page the browser keeps to come back to, its back-forward

@@ -73,8 +73,8 @@ private final class DrawingView: NativeElement {
 /// Design: docs/design/host/motion.md#a-shared-presentation-drawn-by-both
 @MainActor
 final class KeptViewDrawingTests: XCTestCase {
-    /// A host's presenter, so its frames present what moves, as a toolkit's do.
-    private final class Presenting: HostPresenter {
+    /// A host's toolkit, so its frames present what moves, as a toolkit's do.
+    private final class Presenting: RuntimeToolkit {
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
@@ -83,7 +83,7 @@ final class KeptViewDrawingTests: XCTestCase {
     }
 
     private let clock = WoundClock()
-    private let presenter = Presenting()
+    private let toolkit = Presenting()
     private var runtime: HostRuntime?
     private var views: [ObjectIdentifier: DrawingView] = [:]
 
@@ -103,7 +103,7 @@ final class KeptViewDrawingTests: XCTestCase {
             views[ObjectIdentifier(element)] = view
             return view
         }, log: { _ in })
-        runtime?.presenter = presenter
+        runtime?.toolkit = toolkit
         runtime?.connectWindow()
         step(0)
     }

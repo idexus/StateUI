@@ -9,8 +9,8 @@
 /// Design: docs/design/platforms/android/runtime.md#the-applications-own-acts
 @MainActor
 enum AndroidInterop {
-    /// The application's acts, performed where no act of the library's answers the call (`InteropActs`).
-    static let acts = InteropActs<AndroidView>()
+    /// The application's acts, performed where no act of the library's answers the call (`RegisteredActs`).
+    static let acts = RegisteredActs<AndroidView>()
 }
 
 /// A control of the application's own on this host: an object that holds the Android view it shows.

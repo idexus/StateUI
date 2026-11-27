@@ -155,10 +155,10 @@ final class GTKMenu {
     }
 
     /// Every item's element, by the number its action's signal carries, one across the process.
-    private static let chosen = Numbered<() -> MountedElement?>()
+    private static let chosen = NumberedTable<() -> MountedElement?>()
 
     /// What each of the Edit menu's own entries does, by the number its action's signal carries.
-    private static let edited = Numbered<EditCommand>()
+    private static let edited = NumberedTable<EditCommand>()
 }
 
 /// The model of a `GMenu`, as GTK's menus take it.

@@ -11,7 +11,7 @@ extension UIKitRegistrations {
     static func indicators(_ registry: Registry<UIView>) {
         registry.add(ProgressBarContract.self, create: { _ in UIKitProgressBarView() }) { bar in
             bar.property(ProgressBarContract.progress) { view, progress in
-                view.bar.progress = Float(ValueArithmetic.share(progress ?? 0))
+                view.bar.progress = Float(RangeArithmetic.share(progress ?? 0))
             }
             bar.property(TintElementContract.tint) { view, tint in
                 view.bar.progressTintColor = tint.flatMap { UIColor(stateUI: $0.memberValue) }

@@ -98,7 +98,7 @@
     /// What reads where the element stands changed outside a patch - a reading of its frame by key began or
     /// ended: its host follows where its view stands, or lets go, as it does once a patch is in.
     /// Design: docs/design/host/runtime.md#a-frame-read-by-key
-    func frameReadersChanged()
+    func viewFrameReadersChanged()
 
     /// Whether the element's view keeps a child that left - drawn where it stood, out of its layout - until that
     /// child's presentation is released.
@@ -132,7 +132,7 @@
     public func frameNumbers() -> [Double]? { nil }
 
     /// And follows no frame.
-    public func frameReadersChanged() {}
+    public func viewFrameReadersChanged() {}
 }
 
 /// The runtime's mounted tree: its root, its elements' numbers, and the animations its patches start.
@@ -164,17 +164,17 @@
     public let stateChannels: StateChannels
 
     /// The animations the patches describe.
-    public let describedMotion: DescribedMotion
+    public let describedMotions: DescribedMotions
 
     /// The properties the application reads as views show them.
     /// Design: docs/design/host/runtime.md#what-a-view-shows-read
     let shownReads = ShownReads()
 
     /// The animations of the layouts' places.
-    public let layoutMotion: LayoutMotion
+    public let travelingLayouts: TravelingLayouts
 
     /// The views kept as they leave, and the budget of them.
-    public let exits = KeptExits()
+    public let exits = RetainedExits()
 
     /// The elements that came back where one of their authored identity left, each with the id that one is known
     /// by: the render's table, set before its patch is applied and read as an element is made.
@@ -185,13 +185,13 @@
     public let changes: PresentationChanges
 
     /// The views a patch dropped and made under one key of a shared transition.
-    public let shared = SharedTransitions()
+    public let shared = SharedPresentations()
 
     /// Called when a property animation starts, so the frame clock is held while it runs.
     public var onAnimation: () -> Void = {}
 
     /// What the runtime writes out for its log: the running tally and the inspected passes.
-    public private(set) var diagnostics: DiagnosticText
+    public private(set) var diagnostics: Diagnostics
 
     private let now: () -> Double
     private let reducesMotion: () -> Bool
@@ -348,45 +348,45 @@
     private(set) var remakes = false
 
     /// What the message being applied costs, while an inspector records or the tally is written; nil otherwise.
-    var tally: RenderTally?
+    var tally: ApplyTally?
 
     /// A tree whose elements' native halves `makeNative` makes, on `now`'s time.
     public init(
         core: CoreLink,
         intake: PatchIntake,
         stateChannels: StateChannels,
-        describedMotion: DescribedMotion,
-        layoutMotion: LayoutMotion,
+        describedMotions: DescribedMotions,
+        travelingLayouts: TravelingLayouts,
         now: @escaping () -> Double,
         reducesMotion: @escaping () -> Bool,
-        diagnostics: DiagnosticText = .environment,
+        diagnostics: Diagnostics = .environment,
         makeNative: @escaping (MountedElement) -> any NativeElement
     ) {
         self.core = core
         self.intake = intake
         self.stateChannels = stateChannels
-        self.describedMotion = describedMotion
-        self.layoutMotion = layoutMotion
+        self.describedMotions = describedMotions
+        self.travelingLayouts = travelingLayouts
         self.now = now
         self.reducesMotion = reducesMotion
         self.makeNative = makeNative
         self.diagnostics = diagnostics
         changes = PresentationChanges(core: core)
-        describedMotion.born = { [weak self] key in
+        describedMotions.born = { [weak self] key in
             guard let self, let element = byMount[key.mount]?.element ?? shared.entry(run: key.mount)?.coming?.element
             else { return }
             changes.born(.described(key), on: element, inLayoutPass: patchTime == nil)
         }
-        describedMotion.ended = { [weak self] key, end in self?.changes.ended(.described(key), as: end) }
-        layoutMotion.placing = { [weak self] mount in
+        describedMotions.ended = { [weak self] key, end in self?.changes.ended(.described(key), as: end) }
+        travelingLayouts.placing = { [weak self] mount in
             guard let self, let element = byMount[mount]?.element else { return }
             changes.placing(element)
         }
-        layoutMotion.born = { [weak self] mount in
+        travelingLayouts.born = { [weak self] mount in
             guard let self, let element = byMount[mount]?.element else { return }
             changes.born(.placed(mount), on: element, inLayoutPass: patchTime == nil)
         }
-        layoutMotion.ended = { [weak self] mount, end in self?.changes.ended(.placed(mount), as: end) }
+        travelingLayouts.ended = { [weak self] mount, end in self?.changes.ended(.placed(mount), as: end) }
         stateChannels.watching = { [weak self] state, run, ended in
             if let ended { self?.changes.runEnded(state, run, as: ended) } else { self?.changes.runBorn(state, run) }
         }
@@ -415,7 +415,7 @@
         }
         if patchReducesMotion == nil { patchReducesMotion = reducesMotion() }
         let inspecting = core.inspecting
-        tally = inspecting || diagnostics.tallies ? RenderTally() : nil
+        tally = inspecting || diagnostics.tallies ? ApplyTally() : nil
         defer {
             if previousPatchTime == nil { shared.patchApplied() }
             if let tally {
@@ -491,7 +491,7 @@
             guard let entry = shared.entry(run: mount) else { continue }
             properties[mount] = nil
             for wearer in entry.wearers {
-                properties[wearer.mount, default: []].formUnion(SharedTransitions.drawn(by: wearer, of: entry))
+                properties[wearer.mount, default: []].formUnion(SharedPresentations.drawn(by: wearer, of: entry))
             }
         }
         return ProgramWrite.perform {
@@ -565,14 +565,14 @@
         presents(element, [], before: states)
         left(element.mount)
         changes.left(element.mount)
-        layoutMotion.remove(mount: element.mount)
+        travelingLayouts.remove(mount: element.mount)
         if !kept { released(element) }
     }
 
     /// Nothing of `element` is drawn any more: no frame finds it again.
     func released(_ element: MountedElement) {
         byMount[element.mount] = nil
-        describedMotion.remove(mount: element.mount)
+        describedMotions.remove(mount: element.mount)
     }
 
     /// The time the message being applied stands at, else now.
@@ -589,8 +589,8 @@
         landed: (() -> Void)? = nil,
         velocity: [Double] = []
     ) -> Bool {
-        let started = describedMotion.receive(
-            key: DescribedKey(mount: mount, property: property),
+        let started = describedMotions.receive(
+            key: DescribedMotionKey(mount: mount, property: property),
             standing: standing,
             target: target,
             law: law,
@@ -604,12 +604,12 @@
 
     /// Where a running animation of `property` on the element `mount` stands now, and how fast; nil where none runs.
     func standingProperty(mount: UInt64, property: PropertyKey) -> (value: MemberValue, velocity: [Double])? {
-        describedMotion.standing(of: DescribedKey(mount: mount, property: property), now: time)
+        describedMotions.standing(of: DescribedMotionKey(mount: mount, property: property), now: time)
     }
 
     /// The value a running animation draws for `property` on the element `mount`.
     public func presentedPropertyValue(mount: UInt64, property: PropertyKey) -> MemberValue? {
-        describedMotion.presentedValue(for: DescribedKey(mount: mount, property: property))
+        describedMotions.presentedValue(for: DescribedMotionKey(mount: mount, property: property))
     }
 
     func presentedValue(for attachment: HostStateAttachment, from carried: CarriedForm) -> CarriedForm {

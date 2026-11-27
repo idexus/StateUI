@@ -10,7 +10,8 @@ extension MountedElement {
     /// The element's views in the order they stand natively and are drawn: its arranged children, and those kept
     /// as they leave where they left from. What is measured, laid out and reached is `arrangedChildren` alone.
     public var presentedChildren: [MountedElement] {
-        keptExits.isEmpty ? arrangedChildren : Self.order(arrangedChildren, keeping: keptExits, asIn: presentedOrder ?? [])
+        retainedExits.isEmpty ? arrangedChildren : Self.order(arrangedChildren, keeping: retainedExits,
+            asIn: presentedOrder ?? [])
     }
 
     /// The views the element presents in the order they stand, each by the mount its layout knows it by - an
@@ -44,7 +45,7 @@ extension MountedElement {
     /// at once.
     func exit(from parent: MountedElement) -> Bool {
         guard lifecycle == .active, let tree, !tree.remakes, let effect = transition?.host.exit, !effect.isIdentity,
-              let law = tree.layoutMotion.law(of: layoutMotion)
+              let law = tree.travelingLayouts.law(of: layoutMotion)
         else { return false }
         // An exit declared and not drawn is said to whoever waits for what the patch started.
         // Design: docs/design/host/motion.md#a-change-and-what-it-started
@@ -59,7 +60,7 @@ extension MountedElement {
 
         // Where each number is drawn now is where it sets out: a motion on its way goes on from there. The place
         // its layout gave it is read here, before it is that layout's no more.
-        exitPlace = tree.layoutMotion.placed(mount)?.place
+        exitPlace = tree.travelingLayouts.placed(mount)?.place
         let sight = effect.outside == nil ? nil : placeInWhatShowsIt()
         let moved = effect.move(of: sight?.place, in: sight?.room)
         let ends: [(PropertyKey, Double, Double)] = [
@@ -70,7 +71,7 @@ extension MountedElement {
             return (property, declared, property == .opacity || property == .scale ? declared * part : declared + part)
         }
         deactivate(kept: true)
-        parent.keptExits.append(self)
+        parent.retainedExits.append(self)
         for (property, declared, target) in ends {
             let standing = tree.presentedPropertyValue(mount: mount, property: property)?.number ?? declared
             // A number that landed stands at its end while the others travel, not as the view declared it.
@@ -94,11 +95,11 @@ extension MountedElement {
     /// The exit ends as `result`, once: the element is released, what kept it forgets it and arranges its views
     /// without it - the arrangement that takes its view out, left to the patch arranging it where `arranging` is
     /// false.
-    func endExit(_ result: PresentationOperation.Result, arranging: Bool) {
-        guard lifecycle == .exiting, let parent, parent.keptExits.contains(where: { $0 === self }) else { return }
+    func endExit(_ result: ExitResult, arranging: Bool) {
+        guard lifecycle == .exiting, let parent, parent.retainedExits.contains(where: { $0 === self }) else { return }
 
         let presented = parent.presentedChildren
-        parent.keptExits.removeAll { $0 === self }
+        parent.retainedExits.removeAll { $0 === self }
         parent.orderPresented(after: presented)
         tree?.exits.ended(self, as: result)
         tree?.changes.exitEnds(mount, as: result)
@@ -125,11 +126,11 @@ extension MountedElement {
     /// shared presentation is met through it instead.
     /// Design: docs/design/host/tree.md#the-same-view-coming-back
     func takeBack(_ children: [MountedElement], heldBefore before: [MountedElement]) {
-        guard !keptExits.isEmpty, let tree else { return }
+        guard !retainedExits.isEmpty, let tree else { return }
 
         for child in children where !before.contains(where: { $0 === child }) {
             let known = child.returnID
-            guard let leaving = keptExits.first(where: {
+            guard let leaving = retainedExits.first(where: {
                 $0.returnID == known && $0.type == child.type && !$0.isAbsorbed && $0.presentation == nil
             })
             else { continue }
@@ -157,7 +158,8 @@ extension MountedElement {
 
     /// Remembers the order the views stand in, from how they stood - `previous` - and what is arranged now.
     func orderPresented(after previous: [MountedElement]) {
-        presentedOrder = keptExits.isEmpty ? nil : Self.order(arrangedChildren, keeping: keptExits, asIn: previous)
+        presentedOrder = retainedExits.isEmpty ? nil : Self.order(arrangedChildren, keeping: retainedExits,
+            asIn: previous)
     }
 
     /// `arranged` with each of `kept` after the view it stood after in `previous`; one `previous` never held

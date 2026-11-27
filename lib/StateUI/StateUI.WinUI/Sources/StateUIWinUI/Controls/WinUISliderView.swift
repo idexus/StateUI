@@ -28,8 +28,8 @@ final class WinUISliderView: WinUIValueView {
 
     /// The range, then `value`, kept inside it.
     func apply(value: Double, minimum: Double, maximum: Double) {
-        (self.minimum, self.maximum) = ValueArithmetic.range(minimum, maximum)
-        let steps = ValueArithmetic.sliderSteps(lower: self.minimum, upper: self.maximum)
+        (self.minimum, self.maximum) = RangeArithmetic.range(minimum, maximum)
+        let steps = RangeArithmetic.sliderSteps(lower: self.minimum, upper: self.maximum)
         // A drag lands on a ten-thousandth of the range.
         let drag = self.maximum > self.minimum ? (self.maximum - self.minimum) / 10000 : 1
         stateui_winui_slider_set(handle, value, self.minimum, self.maximum, steps.key, steps.page, drag)

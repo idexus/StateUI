@@ -35,7 +35,7 @@ public final class WebKitView: WKWebView, WKNavigationDelegate {
     private var requested: Set<ObjectIdentifier> = []
 
     /// The way back and forward as last said.
-    private var history = StateUIHost.WebHistory()
+    private var history = StateUIHost.WebHistoryWays()
 
     /// A web view of WebKit's own configuration, its own navigations' delegate.
     public init() {
@@ -51,7 +51,7 @@ public final class WebKitView: WKWebView, WKNavigationDelegate {
 
     /// Shows the page at an address, or a document written in place, asking as `agent` - the platform's own where
     /// none; no source leaves the page as it is. A document with no address of its own is gone to as a `data:`
-    /// address (`WebDocument`).
+    /// address (`WebDocumentAddress`).
     public func show(_ source: WebViewSource?, userAgent agent: String?) {
         customUserAgent = agent
         if let source { request(source) }
@@ -66,7 +66,7 @@ public final class WebKitView: WKWebView, WKNavigationDelegate {
         case .html(let document, let base?):
             navigation = loadHTMLString(document, baseURL: URL(string: base))
         case .html(let document, nil):
-            guard let url = URL(string: WebDocument.address(of: document)) else { return }
+            guard let url = URL(string: WebDocumentAddress.address(of: document)) else { return }
             navigation = load(URLRequest(url: url))
         }
         if let navigation {
@@ -131,9 +131,9 @@ public final class WebKitView: WKWebView, WKNavigationDelegate {
         decisionHandler(.allow)
     }
 
-    /// Whether a step through the history goes back or forward, by where it lands (`WebHistory.step`).
+    /// Whether a step through the history goes back or forward, by where it lands (`WebHistoryWays.step`).
     private func backForward(to address: URL?) -> StateUI.WebNavigationKind {
-        WebHistory.step(
+        WebHistoryWays.step(
             landingOn: address?.absoluteString ?? "", behind: backForwardList.backList.map(\.url.absoluteString))
     }
 

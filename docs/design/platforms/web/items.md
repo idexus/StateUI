@@ -3,9 +3,9 @@
 An ItemsView is a scroller over one cell for each of its entries, laid out by
 the browser: a column down, a row across, or a grid of as many columns as fit
 items at least the narrowest width - CSS's `auto-fill` over `minmax`, the
-host layer's rule (`ItemsGrid`) in the browser's own terms - with a header
+host layer's rule (`ItemsGridArithmetic`) in the browser's own terms - with a header
 and a footer across the whole grid. What a cell holds, which entries the
-tree builds and what the user chose are the host layer's (`ItemsCells`,
+tree builds and what the user chose are the host layer's (`ItemHolders`,
 `ItemsTap`); the browser scrolls, and says which cells are near the view. The
 list is a room: it asks for none (`contain: size`), and stands where its
 layout puts it.

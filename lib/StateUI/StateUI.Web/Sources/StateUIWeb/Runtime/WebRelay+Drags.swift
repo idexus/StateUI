@@ -10,7 +10,7 @@ import CStateUIWeb
 extension WebRelay {
     /// The element `element`'s drag carries `offered`'s words, and it takes drops as `offered` says; `listener`
     /// hears it.
-    static func offerDrag(_ element: Int32, _ offered: DragAndDrop, _ listener: Int32) {
+    static func offerDrag(_ element: Int32, _ offered: DragAndDropOffer, _ listener: Int32) {
         utf8(offered.words ?? "") {
             stateui_web_offer_drag(
                 element, $0, $1, offered.words == nil ? 0 : 1, offered.takesWords ? 1 : 0, offered.takesFiles ? 1 : 0,

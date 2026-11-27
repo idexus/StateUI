@@ -65,7 +65,7 @@ struct UIKitPageChrome {
         item.leftItemsSupplementBackButton = true
         // Words on a painted bar: the color written, else light on a dark bar and dark on a light one.
         let painted = barBackground != nil || barForeground != nil
-        let words = painted ? BandWords.color(on: barBackground, written: barForeground) : nil
+        let words = painted ? BandTextColor.color(on: barBackground, written: barForeground) : nil
         let foreground = words.flatMap(UIColor.init(stateUI:))
         if buttonsSaid != standing {
             standing = buttonsSaid

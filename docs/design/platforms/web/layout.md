@@ -93,7 +93,7 @@ order, which leaves the same order.
 ## Places that travel
 
 A stack's, a grid's and a ZStack's children travel to their places by the
-host layer's layout motion (`TravelingPlaces`, `LayoutMotion`): what the
+host layer's layout motion (`TravelingPlaces`, `TravelingLayouts`): what the
 layout says - travel, arrive, fade in as it joins - is the host layer's; the
 browser only lays out. So the places are read around each call from the page.
 Before a change - a patch reaching an element, an element leaving, a view
@@ -193,7 +193,7 @@ opacity. The matrix turns and scales the child about the middle of the place
 the run gives it, so it is written again whenever that place's size changes,
 not only its turn: a run worked out before its room was measured - a card half
 a point wide - leaves nothing of itself behind once the next one sizes it. A ZStack draws its children back to front in the run's order
-(`DrawingOrder`) - each child, placed or not, takes its
+(`DrawingOrderArithmetic`) - each child, placed or not, takes its
 z-index from it - so a child the run places never rises over a later one it
 places none of. A stack writes a z-index only while a shared entry carries
 one of its children in front, and takes it away as that one lands. A grid, whose children share a cell, draws them back to front
@@ -221,7 +221,7 @@ making, as an applier runs only for a member the tree states.
 Bars always shown are `overflow: scroll`, standing whether or not there is
 anything to scroll to; bars never shown are hidden by the page's style.
 
-The user's movement is the host layer's (`ScrollMovement`): each `scroll` the
+The user's movement is the host layer's (`UserScroll`): each `scroll` the
 page raises moves it, a pointer down holds it, and the display's frames report
 where it went and that it came to rest. An offset the tree writes moves the
 element as the host layer's rule says (`ScrollerOffset`) - at once where

@@ -13,12 +13,12 @@ extension AppKitRenderer {
     func readKeptFromPreferences() {
         let preferences = preferences
         runtime.core.readsKept { name, kind in
-            preferences.string(forKey: name).flatMap { KeptWord.restored($0, as: kind) }
+            preferences.string(forKey: name).flatMap { KeptValueWord.restored($0, as: kind) }
         }
     }
 
     func savePersistent(_ call: HostActCall) {
-        guard let kept = KeptWord.kept(call.arguments) else { return }
+        guard let kept = KeptValueWord.kept(call.arguments) else { return }
         preferences.set(kept.word, forKey: kept.name)
     }
 }

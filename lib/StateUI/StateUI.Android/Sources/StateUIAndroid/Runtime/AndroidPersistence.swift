@@ -16,7 +16,7 @@ enum AndroidPersistence {
         guard let local = Java.callObject(context, JavaAPI.getApplicationContext) else { return }
         let application = JavaObject(local)
         core.readsKept { name, kind in
-            word(name, context: application.reference).flatMap { KeptWord.restored($0, as: kind) }
+            word(name, context: application.reference).flatMap { KeptValueWord.restored($0, as: kind) }
         }
     }
 
@@ -47,7 +47,7 @@ enum AndroidPersistence {
 
     /// Keeps a key's new value, as the act `persistValue` carries it.
     static func keep(_ call: HostActCall, context: jobject) {
-        guard let kept = KeptWord.kept(call.arguments) else { return }
+        guard let kept = KeptValueWord.kept(call.arguments) else { return }
         Java.frame {
             Java.callStatic(
                 JavaAPI.store, JavaAPI.writeStore, .object(context), .object(Java.string(kept.name)),

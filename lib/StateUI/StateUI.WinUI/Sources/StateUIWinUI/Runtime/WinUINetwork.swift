@@ -11,7 +11,7 @@ import CStateUIWinUI
 @MainActor
 final class WinUINetwork: NetworkToolkit {
     /// What hears each request's answer, by ticket.
-    private let requests = Numbered<(Result<HostResponse, ActFailure>) -> Void>()
+    private let requests = NumberedTable<(Result<HostResponse, ActFailure>) -> Void>()
 
     func send(
         _ request: HostRequest, answered: @escaping (Result<HostResponse, ActFailure>) -> Void

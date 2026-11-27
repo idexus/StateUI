@@ -5,7 +5,7 @@
 
 /// The hand over a motion layout, read alike on every host: a press dragged or a trackpad's fingers reported as they
 /// move, a wheel's notches with no lift - ended after a pause on the frame clock - and the speed at the lift where
-/// the platform tells none. What it answers the sessions say to the numbers the hand moves (`InteractionSessions.hand`).
+/// the platform tells none. What it answers the sessions say to the numbers the hand moves (`HandHolds.hand`).
 /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
 @_spi(Host) public struct HandReading: Sendable {
     /// One report of the hand: its phase, how far it moved what is under it since the last, and how fast it goes,
@@ -105,7 +105,7 @@
     }
 
     /// How fast the hand goes, by its moves of the last `reading` milliseconds.
-    private var trail = SpeedReading()
+    private var trail = GestureVelocity()
 
     /// When the hand last moved.
     private var last = 0.0
@@ -255,7 +255,7 @@
 
         open = true
         coasting = false
-        trail = SpeedReading()
+        trail = GestureVelocity()
         last = time
         return ended + [Report(.began)]
     }
@@ -277,7 +277,7 @@
 
         open = false
         isWheeling = false
-        trail = SpeedReading()
+        trail = GestureVelocity()
         return [Report(.ended, speed: speed ?? read)]
     }
 
@@ -287,7 +287,7 @@
 
         open = false
         isWheeling = false
-        trail = SpeedReading()
+        trail = GestureVelocity()
         return [Report(.cancelled)]
     }
 

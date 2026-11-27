@@ -62,7 +62,7 @@ extension WebRenderer {
     /// page's listeners are let go of.
     func finish() {
         runtime.tree.root?.leave()
-        runtime.presenter = nil
+        runtime.toolkit = nil
         frameClock.held = false
         if Self.shared === self { Self.shared = nil }
         for controller in roster.controllers { controller.close() }

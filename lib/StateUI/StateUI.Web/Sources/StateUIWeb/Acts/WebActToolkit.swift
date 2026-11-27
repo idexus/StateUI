@@ -19,8 +19,8 @@ final class WebActToolkit: ActToolkit {
 
     let host = "Web"
 
-    func localTime() -> LocalTime {
-        WebRelay.localTime
+    func localDateTime() -> LocalDateTime {
+        WebRelay.localDateTime
     }
 
     func utcOffset(of zone: String?, on day: CalendarDate?) -> Int? {

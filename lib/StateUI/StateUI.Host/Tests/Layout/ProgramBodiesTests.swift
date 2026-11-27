@@ -182,12 +182,12 @@ final class ProgramBodiesTests: XCTestCase {
         scene.gap.wrappedValue = 50
         bench.frames(2)
         var presented: [Double] = []
-        let presenter = OnPresentation {
+        let toolkit = OnPresentation {
             presented = bench.shown
             bench.clock.time += 8
             visible.wrappedValue = true
         }
-        bench.runtime.presenter = presenter
+        bench.runtime.toolkit = toolkit
         bench.frames(1)
 
         let place = try XCTUnwrap(presented.last)
@@ -199,7 +199,7 @@ final class ProgramBodiesTests: XCTestCase {
         XCTAssertLessThan(try XCTUnwrap(bench.shown.last), place)
     }
 
-    private final class OnPresentation: HostPresenter {
+    private final class OnPresentation: RuntimeToolkit {
         var shown: (() -> Void)?
         init(_ shown: @escaping () -> Void) { self.shown = shown }
         func presentFrame(movedChrome: Bool) {

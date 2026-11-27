@@ -6,12 +6,12 @@
 import CStateUIAndroid
 
 /// An ItemsView: AndroidX's recycler over the list's identities, in the relay's `StateUIItemsView`, a cell holding
-/// each entry's subtree as the recycler binds it (`ItemsCells`). The recycler scrolls, reuses its cells and tells
+/// each entry's subtree as the recycler binds it (`ItemHolders`). The recycler scrolls, reuses its cells and tells
 /// TalkBack; StateUI builds what a cell holds and decides what a tap chooses and opens (`ItemsTap`).
 /// Design: docs/design/platforms/android/items.md
 @MainActor
 final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScroller {
-    let cells: ItemsCells
+    let holders: ItemHolders
 
     private var layout = ItemsLayout.list()
     private var placement: AndroidItemsPlacement?
@@ -47,8 +47,8 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
         var tappable: Bool
     }
 
-    init(cells: ItemsCells, reducesMotion: @escaping () -> Bool) {
-        self.cells = cells
+    init(holders: ItemHolders, reducesMotion: @escaping () -> Bool) {
+        self.holders = holders
         self.reducesMotion = reducesMotion
         super.init { number in
             Java.new(JavaAPI.itemsView, JavaAPI.newItemsView, .object(AndroidRenderer.context), .long(number))
@@ -59,8 +59,8 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
 
     /// The entries, the layout, how many may be chosen and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
-        let old = cells.identities.count
-        let changes = cells.takeEntries()
+        let old = holders.identities.count
+        let changes = holders.takeEntries()
         self.layout = layout
         let placement = place()
         if let changes {
@@ -71,8 +71,8 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
         self.placement = placement
 
         let choice = Choice(
-            chosen: cells.selected, mode: mode,
-            tappable: mode != .none || cells.element?.handler(.itemActivated) != nil)
+            chosen: holders.selected, mode: mode,
+            tappable: mode != .none || holders.element?.handler(.itemActivated) != nil)
         guard choice != self.choice else { return }
         self.choice = choice
         Java.frame {
@@ -110,7 +110,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     private var width = 0.0
 
     private func place() -> AndroidItemsPlacement {
-        AndroidItemsPlacement(cells.entries, layout: layout, width: width, density: density)
+        AndroidItemsPlacement(holders.entries, layout: layout, width: width, density: density)
     }
 
     /// The identities with their kinds, columns and room, and the changes as runs.
@@ -119,7 +119,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
             writePlacement(placement)
         }
         Java.frame {
-            let identities = Java.strings(cells.identities)
+            let identities = Java.strings(holders.identities)
             let runs = { (runs: [Range<Int>]) in Java.ints(runs.flatMap { [Int32($0.lowerBound), Int32($0.count)] }) }
             Java.call(
                 reference, JavaAPI.setItemsEntries, .object(identities), .object(Java.ints(placement.kinds)),
@@ -136,15 +136,15 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
         }
     }
 
-    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemsCells.childrenChanged`).
+    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemHolders.childrenChanged`).
     func childrenChanged() {
-        cells.childrenChanged()
+        holders.childrenChanged()
     }
 
     /// An entry's size would change: the cell holding it is measured again.
     func remeasure(_ item: MountedElement) {
-        guard let identity = cells.identity(of: item) else { return }
-        (cells.holding(of: identity) as? AndroidItemCell)?.invalidateMeasurements()
+        guard let identity = holders.identity(of: item) else { return }
+        (holders.holder(of: identity) as? AndroidItemCell)?.invalidateMeasurements()
     }
 
     // MARK: - What the recycler says
@@ -161,26 +161,26 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     func held(_ identity: String, in cell: AndroidItemCell) {
         guard !released else { return }
         cell.across = layout.isAcross
-        cells.hold(identity, in: cell)
+        holders.hold(identity, in: cell)
     }
 
     /// `cell` came on screen showing the entry of `identity`: the recycler shows a cell it kept aside again without
     /// binding it.
     func shown(_ identity: String, in cell: AndroidItemCell) {
         guard !released else { return }
-        cells.show(identity, in: cell)
+        holders.show(identity, in: cell)
     }
 
     /// The recycler let `cell` go into its pool.
     func letGo(_ cell: AndroidItemCell) {
         guard !released else { return }
-        cells.endShowing(in: cell)
+        holders.endShowing(in: cell)
     }
 
     /// The items in view, told once a scroll or a layout is over: a bottom bar over the list follows them.
     func showing(_ identities: [String]) {
         guard !released else { return }
-        cells.showing(identities)
+        holders.showing(identities)
         standingChanged?()
     }
 
@@ -212,7 +212,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     /// The user tapped the item of `identity`.
     func tapped(_ identity: String) {
         guard !released else { return }
-        cells.userTapped(identity)
+        holders.userTapped(identity)
     }
 
     /// How far the recycler moves an item from `start` to `end`, in the room from `boxStart` to `boxEnd`, to stand
@@ -258,7 +258,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
 
     /// The cell showing the entry of `identity`, where one does.
     func cellForTesting(_ identity: String) -> AndroidItemCell? {
-        guard let cell = cells.holding(of: identity) as? AndroidItemCell, cell.identity == identity else { return nil }
+        guard let cell = holders.holder(of: identity) as? AndroidItemCell, cell.identity == identity else { return nil }
         return cell
     }
 

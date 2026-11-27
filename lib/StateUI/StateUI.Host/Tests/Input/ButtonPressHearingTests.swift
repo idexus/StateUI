@@ -62,7 +62,7 @@ final class ButtonPressHearingTests: XCTestCase {
         row.hear(.press(.began, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
         settle(runtime)
         XCTAssertEqual(states, [], "not lit at once")
-        runtime.handPace.pace(now: now + ButtonPress.scrollerWait, in: runtime)
+        runtime.framedHands.pace(now: now + ButtonPress.scrollerWait, in: runtime)
         settle(runtime)
         XCTAssertEqual(states, ["Pressed"], "lit once it stood")
         row.hear(.press(.ended, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
@@ -72,7 +72,7 @@ final class ButtonPressHearingTests: XCTestCase {
         states = []
         row.hear(.press(.began, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
         row.hear(.press(.cancelled, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
-        runtime.handPace.pace(now: now + 1, in: runtime)
+        runtime.framedHands.pace(now: now + 1, in: runtime)
         settle(runtime)
         XCTAssertEqual(states, [], "a scroll took it before it lit")
 

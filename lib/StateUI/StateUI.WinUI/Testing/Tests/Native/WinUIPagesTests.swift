@@ -200,7 +200,7 @@ final class WinUIPagesTests: XCTestCase {
             for _ in 0..<20 { host.step() }
             host.layOut()
             let window = try XCTUnwrap(host.window)
-            window.request(WindowFrame(width: WinUITestHost.wideRoom.width, height: 400))
+            window.request(WindowFrameRequest(width: WinUITestHost.wideRoom.width, height: 400))
             for _ in 0..<20 { host.step() }
             host.layOut()
 
@@ -317,9 +317,9 @@ final class WinUIPagesTests: XCTestCase {
         return Double(words).map { Int($0) } ?? -1
     }
 
-    /// Words on a bar the tree paints stand light on a dark bar and dark on a light one, where the tree writes no
-    /// color for them (`BandWords`) - the title, the way back and the actions alike: the bar stands in the dark theme
-    /// or the light one, said as a window's theme is (`ColorScheme`).
+    /// Words on a bar the tree paints stand light on a dark bar and dark on a light one, where the tree writes no color
+    /// for them (`BandTextColor`) - the title, the way back and the actions alike: the bar stands in the dark theme or
+    /// the light one, said as a window's theme is (`ColorScheme`).
     func testWordsOnAPaintedBarFollowHowDarkItIs() throws {
         try onUIThread {
             let dark = State(wrappedValue: true)

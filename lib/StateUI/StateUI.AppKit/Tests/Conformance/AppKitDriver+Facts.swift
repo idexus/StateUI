@@ -131,8 +131,8 @@ extension AppKitDriver {
         case .isMinimizable: return window.styleMask.contains(.miniaturizable).memberValue
         case .background: return Self.ground(of: window)
         case .floatsOnTop: return (window.level == .floating).memberValue
-        case .windowKind: return controller.restorationRecordForTesting.kind.map { .name($0) }
-        case .windowValue: return controller.restorationRecordForTesting.value.map { .string($0) }
+        case .windowKind: return controller.keptWindowForTesting.kind.map { .name($0) }
+        case .windowValue: return controller.keptWindowForTesting.value.map { .string($0) }
         default: throw DriverCannot(reading: property, of: element)
         }
     }
@@ -188,17 +188,17 @@ extension AppKitDriver {
     /// driver's preferences; one of the first scene from its first window's restoration record.
     func kept(_ key: String, inScene: Bool) throws -> String? {
         guard let renderer else { throw DriverCannot("read what is kept before a host runs") }
-        if inScene { return renderer.windowsForTesting.first?.restorationRecordForTesting.kept[key]?.string }
+        if inScene { return renderer.windowsForTesting.first?.keptWindowForTesting.kept[key]?.string }
         return store.string(forKey: key)
     }
 
     /// The question AppKit's alert shows now, as it shows it.
-    func question(over element: MountedElement) throws -> Question? {
+    func question(over element: MountedElement) throws -> ShownQuestion? {
         guard let showing = renderer?.actToolkit.showing else { return nil }
         // A question stands as a sheet on the window that asked it: over another window, none.
         if element.type == .window, showing.window !== (try? window(of: element)) { return nil }
         let shown = showing.shownForTesting
-        return Question(title: shown.title, message: shown.message, buttons: shown.buttons, field: shown.field)
+        return ShownQuestion(title: shown.title, message: shown.message, buttons: shown.buttons, field: shown.field)
     }
 
     /// What the host told the screen reader, in order, as it posted it.
@@ -212,7 +212,7 @@ extension AppKitDriver {
     }
 
     /// The file dialog AppKit's panel shows now: one that opens or one that saves.
-    func fileDialog(over element: MountedElement) throws -> FileDialog? {
+    func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
         renderer?.fileToolkit.showing.map { $0.dialog.kind == .save ? .save : .open }
     }
 

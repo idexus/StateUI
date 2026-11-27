@@ -7,7 +7,7 @@ import UIKit
 @testable import StateUIUIKit
 import XCTest
 
-/// A value in a range on UIKit's controls, by the host layer's arithmetic (`ValueArithmetic`).
+/// A value in a range on UIKit's controls, by the host layer's arithmetic (`RangeArithmetic`).
 @MainActor
 final class UIKitValueControlsTests: XCTestCase {
     /// A range the tree gives the wrong way round stands the lower end first, and a step that is no positive number

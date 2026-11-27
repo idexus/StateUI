@@ -21,7 +21,7 @@ final class WinUIImageView: WinUIView {
     private var declared: LayoutSize?
 
     /// The drawings of an SVG by their DIPs: the one shown and the one on its way.
-    private var drawings = PictureDrawings()
+    private var rasters = PictureRasters()
 
     init() {
         super.init { _ in stateui_winui_image_make() }
@@ -39,7 +39,7 @@ final class WinUIImageView: WinUIView {
         }
         if !found { WinUIRenderer.log.error("no picture \(picture?.identity ?? "") among the application's pictures") }
         declared = size[0] > 0 && size[1] > 0 ? LayoutSize(width: size[0], height: size[1]) : nil
-        drawings = PictureDrawings()
+        rasters = PictureRasters()
         if let placed { draw(in: placed) }
         placingLayout?.invalidateMeasurements()
     }
@@ -62,7 +62,7 @@ final class WinUIImageView: WinUIView {
 
     /// Draws an SVG at the size it shows at in `room` - in its own proportions, or, stretched, at the room's - so
     /// WinUI fills the room from it; again only as it crosses a step of its pixels, so a size in motion does not
-    /// draw it every frame (`PictureArithmetic.vectorPixels`, `PictureDrawings`). A later drawing is made under the
+    /// draw it every frame (`PictureArithmetic.vectorPixels`, `PictureRasters`). A later drawing is made under the
     /// one shown, which stays until it is: WinUI stands an image blank through each drawing it is given.
     /// Design: docs/design/platforms/winui/controls.md#pictures
     private func draw(in room: Rect) {
@@ -70,14 +70,14 @@ final class WinUIImageView: WinUIView {
 
         let wanted = PictureArithmetic.vectorPixels(
             declared, in: LayoutSize(width: room.width, height: room.height), aspect: aspect, scale: 1)
-        guard wanted.width > 0, wanted.height > 0, let size = drawings.asks(for: wanted) else { return }
+        guard wanted.width > 0, wanted.height > 0, let size = rasters.asks(for: wanted) else { return }
 
-        if stateui_winui_image_draw(handle, number, size.width, size.height) { _ = drawings.landed(size) }
+        if stateui_winui_image_draw(handle, number, size.width, size.height) { _ = rasters.landed(size) }
     }
 
     /// The drawing asked at `size` was `made`, or cannot be: shown where it is still the one on its way.
     func drawn(_ size: LayoutSize, made: Bool) {
-        guard made else { return drawings.lost(size) }
-        if drawings.landed(size) { stateui_winui_image_take(handle) }
+        guard made else { return rasters.lost(size) }
+        if rasters.landed(size) { stateui_winui_image_take(handle) }
     }
 }

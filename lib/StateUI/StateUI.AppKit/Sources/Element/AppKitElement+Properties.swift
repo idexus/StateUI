@@ -53,7 +53,7 @@ extension AppKitElement {
 
         case .itemsView:
             guard let host else { return nil }
-            return AppKitItemsView(cells: ItemsCells(element, in: host.runtime), reducesMotion: { [weak host] in
+            return AppKitItemsView(holders: ItemHolders(element, in: host.runtime), reducesMotion: { [weak host] in
                 host?.runtime.reducesMotion() ?? false
             })
 
@@ -154,13 +154,15 @@ extension AppKitElement {
         widthConstraint = reconciledConstraint(
             widthConstraint,
             value: requested(VisualElementContract.width.token).map {
-                CGFloat(Extent.bounded(Double($0), minimum: minimumWidth.map(Double.init), maximum: maximumWidth.map(Double.init)))
+                CGFloat(ExtentArithmetic.bounded(Double($0), minimum: minimumWidth.map(Double.init),
+                    maximum: maximumWidth.map(Double.init)))
             },
             make: { view.widthAnchor.constraint(equalToConstant: $0).stated })
         heightConstraint = reconciledConstraint(
             heightConstraint,
             value: requested(VisualElementContract.height.token).map {
-                CGFloat(Extent.bounded(Double($0), minimum: minimumHeight.map(Double.init), maximum: maximumHeight.map(Double.init)))
+                CGFloat(ExtentArithmetic.bounded(Double($0), minimum: minimumHeight.map(Double.init),
+                    maximum: maximumHeight.map(Double.init)))
             },
             make: { view.heightAnchor.constraint(equalToConstant: $0).stated })
         minimumWidthConstraint = reconciledConstraint(

@@ -10,7 +10,7 @@ import AppKit
 /// for across the cell's fixed side.
 /// Design: docs/design/platforms/appkit/items.md#a-cell
 @MainActor
-final class AppKitItemHolding: ItemsHolding {
+final class AppKitItemHolding: ItemHolder {
     /// The identity held, where the cell holds one.
     private(set) var identity: String?
 
@@ -80,10 +80,10 @@ final class AppKitItemCellView: NSView {
         didSet { if chosen != oldValue { needsDisplay = true } }
     }
 
-    /// What the cell lays over the page: the platform's accent as the band of a chosen item (`ChosenBand`) where its
-    /// item is chosen; nothing at rest.
+    /// What the cell lays over the page: the platform's accent as the band of a chosen item (`SelectionHighlight`)
+    /// where its item is chosen; nothing at rest.
     var fill: NSColor? {
-        chosen ? NSColor.controlAccentColor.withAlphaComponent(ChosenBand.opacity) : nil
+        chosen ? NSColor.controlAccentColor.withAlphaComponent(SelectionHighlight.opacity) : nil
     }
 
     override var isFlipped: Bool { true }

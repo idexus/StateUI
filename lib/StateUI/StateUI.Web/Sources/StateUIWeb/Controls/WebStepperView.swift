@@ -50,9 +50,9 @@ final class WebStepperView: WebDOMView {
 
     /// The range and the step, then `value`, kept inside the range; written with as many decimals as they take.
     func apply(value: Double, minimum: Double, maximum: Double, step: Double) {
-        range = ValueArithmetic.range(minimum, maximum)
-        self.step = ValueArithmetic.step(step)
-        decimals = ValueArithmetic.decimals(of: [self.step, range.lower, range.upper, value])
+        range = RangeArithmetic.range(minimum, maximum)
+        self.step = RangeArithmetic.step(step)
+        decimals = RangeArithmetic.decimals(of: [self.step, range.lower, range.upper, value])
         field.attribute("aria-valuemin", WebCSS.number(range.lower))
         field.attribute("aria-valuemax", WebCSS.number(range.upper))
         show(within(value))
@@ -71,17 +71,17 @@ final class WebStepperView: WebDOMView {
 
     /// Each button is on while the stepper is and its way is not at the range's end.
     private func showEnds() {
-        let ways = ValueArithmetic.stepsWay(value, lower: range.lower, upper: range.upper)
+        let ways = RangeArithmetic.stepsWay(value, lower: range.lower, upper: range.upper)
         down.attribute("disabled", enabled && ways.down ? nil : "")
         up.attribute("disabled", enabled && ways.up ? nil : "")
     }
 
     private func within(_ number: Double) -> Double {
-        ValueArithmetic.clamped(number, lower: range.lower, upper: range.upper)
+        RangeArithmetic.clamped(number, lower: range.lower, upper: range.upper)
     }
 
     private func stepped(up: Bool) {
-        moved(to: ValueArithmetic.step(from: value, up: up, step: step, lower: range.lower, upper: range.upper))
+        moved(to: RangeArithmetic.step(from: value, up: up, step: step, lower: range.lower, upper: range.upper))
     }
 
     /// The user typed: words wholly a number stand inside the range, anything else gives way to the number before.

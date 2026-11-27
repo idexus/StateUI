@@ -32,7 +32,7 @@ final class AppKitActsTests: XCTestCase {
         defer { renderer.finish() }
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = .current
-        let read = renderer.actToolkit.localTime()
+        let read = renderer.actToolkit.localDateTime()
         let now = gregorian.dateComponents([.year, .month, .day], from: Date())
         XCTAssertEqual([read.year, read.month, read.day], [now.year, now.month, now.day])
     }
@@ -42,8 +42,8 @@ final class AppKitActsTests: XCTestCase {
         let instant = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-11-09T12:30:15Z"))
         let tokyo = try XCTUnwrap(TimeZone(identifier: "Asia/Tokyo"))
         XCTAssertEqual(
-            SystemFacts.localTime(at: instant, in: tokyo),
-            LocalTime(year: 2026, month: 11, day: 9, hour: 21, minute: 30, second: 15, millisecond: 0))
+            SystemFacts.localDateTime(at: instant, in: tokyo),
+            LocalDateTime(year: 2026, month: 11, day: 9, hour: 21, minute: 30, second: 15, millisecond: 0))
         XCTAssertEqual(SystemFacts.utcOffset(of: "Asia/Tokyo", on: CalendarDate(year: 2026, month: 11, day: 9)), 540)
     }
 

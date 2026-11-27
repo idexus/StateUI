@@ -11,7 +11,7 @@
     var host: String { get }
 
     /// The local day and time of day.
-    func localTime() -> LocalTime
+    func localDateTime() -> LocalDateTime
 
     /// How far `zone` - the local one where nil - is from UTC at `day`'s noon - now where nil - in minutes; nil for a
     /// zone the platform does not know.
@@ -66,7 +66,7 @@
     /// Performs an act this host's own controls answer, as a web view goes back; whether it did.
     func performOwn(_ call: HostActCall) -> Bool
 
-    /// Performs an act the application registered (`InteropActs`); whether it did.
+    /// Performs an act the application registered (`RegisteredActs`); whether it did.
     func performRegistered(_ call: HostActCall) -> Bool
 
     /// Writes `message` to the host's log.

@@ -66,5 +66,5 @@ final class GTKWindowShortcuts {
     }
 
     /// Each window's choice, by the number its shortcuts' actions carry.
-    private static let pressed = Numbered<(Int) -> Bool>()
+    private static let pressed = NumberedTable<(Int) -> Bool>()
 }

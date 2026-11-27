@@ -21,7 +21,7 @@ extension WinUIElement {
 
     func makeView() -> WinUIView? {
         if type == .itemsView, let host {
-            return WinUIItemsView(cells: ItemsCells(element, in: host.runtime), reducesMotion: { [weak host] in
+            return WinUIItemsView(holders: ItemHolders(element, in: host.runtime), reducesMotion: { [weak host] in
                 host?.runtime.reducesMotion() ?? false
             })
         }
@@ -85,7 +85,7 @@ extension WinUIElement {
         }
         if !own.isDisjoint(with: MountedElement.transformProperties) { view.setTransform(element.drawingTransform) }
         if element.changesAccessibility(changed) {
-            view.setAccessibility(element.accessibilityWords)
+            view.setAccessibility(element.accessibilityDescription)
         }
         if let layers = view as? WinUIZStackView {
             layers.placements = element.placements

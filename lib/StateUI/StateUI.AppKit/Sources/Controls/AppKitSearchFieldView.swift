@@ -141,7 +141,7 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
 
     func controlTextDidChange(_ notification: Notification) {
         guard !ProgramWrite.isWriting else { return }
-        let typed = InputWords.held(
+        let typed = InputWordsArithmetic.held(
             stringValue, in: textCase, toBound: maximumLength,
             composing: (currentEditor() as? NSTextView)?.hasMarkedText() == true) ?? stringValue
 
@@ -185,7 +185,7 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
         else { return }
 
         let words = editor.string
-        let selection = InputWords.utf16Selection(
+        let selection = InputWordsArithmetic.utf16Selection(
             start: cursorPosition ?? 0, length: selectionLength ?? 0, in: words)
         editor.selectedRange = NSRange(location: selection.start, length: selection.length)
     }

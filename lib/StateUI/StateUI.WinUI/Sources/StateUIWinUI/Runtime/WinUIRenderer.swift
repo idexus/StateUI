@@ -59,7 +59,7 @@ final class WinUIRenderer {
 
     /// The window the user is in: the one activated last, else the first.
     var userWindow: WinUIWindow? {
-        let front = runtime.lifecycle.activatedLast(among: roster.windows.map(\.0))
+        let front = runtime.sessionPhases.activatedLast(among: roster.windows.map(\.0))
         return front.flatMap { controller(of: $0)?.window } ?? window
     }
 
@@ -80,7 +80,7 @@ final class WinUIRenderer {
     init(clock: (() -> Double)? = nil, reducesMotion: @escaping () -> Bool = { !stateui_winui_animations_enabled() }) {
         frameClock = clock.map { WinUIFrameClock(now: $0, ticksWithWinUI: false) } ?? WinUIFrameClock()
         self.reducesMotion = reducesMotion
-        runtime.presenter = self
+        runtime.toolkit = self
         // A pass is over in the next turn posted: WinUI lays out before the queue's next message.
         runtime.afterLayout.askForPassEnd = { stateui_winui_post_turn() }
     }
@@ -206,7 +206,7 @@ final class WinUIRenderer {
     }
 }
 
-extension WinUIRenderer: HostPresenter {
+extension WinUIRenderer: RuntimeToolkit {
     /// The zone and the languages Windows tells no change of, read again as the application comes back to the front.
     /// Design: docs/design/host/runtime.md#facts-read-again-at-the-front
     func readEnvironmentAgain() {

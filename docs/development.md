@@ -548,7 +548,7 @@ an Android application sends to logcat:
   second by second, as `?STATEUI_PROBE=1` in its address.
 
 The host layer's runtime reads them from the process's environment as it
-starts (`DiagnosticText`), so they hold on every host. `stateui run` hands
+starts (`Diagnostics`), so they hold on every host. `stateui run` hands
 every `STATEUI_` variable of the shell that runs it to the application on
 every host - on a simulator, a device, Android and the Web too, the Web's as a
 parameter of the page's address:

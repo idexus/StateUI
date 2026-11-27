@@ -7,7 +7,8 @@ import AppKit
 @_spi(Host) import StateUIHost
 
 /// An ItemsView's layout as AppKit's compositional layout: a list down, a row across, or a grid of the columns its
-/// width holds (`ItemsGrid`); each entry sized by what it asks for, headers and footers standing before and after.
+/// width holds (`ItemsGridArithmetic`); each entry sized by what it asks for, headers and footers standing before and
+/// after.
 /// Design: docs/design/platforms/appkit/items.md#the-layout
 @MainActor
 enum AppKitItemsLayout {
@@ -16,9 +17,9 @@ enum AppKitItemsLayout {
     static let listHeader = "StateUI.listHeader"
     static let listFooter = "StateUI.listFooter"
 
-    /// The room an entry keeps along the list before it is measured, down and across (`ItemsCells.estimatedExtent`).
-    private static let estimateDown = ItemsCells.estimatedExtent(across: false)
-    private static let estimateAcross = ItemsCells.estimatedExtent(across: true)
+    /// The room an entry keeps along the list before it is measured, down and across (`ItemHolders.estimatedExtent`).
+    private static let estimateDown = ItemHolders.estimatedExtent(across: false)
+    private static let estimateAcross = ItemHolders.estimatedExtent(across: true)
     static let kinds = [header, footer, listHeader, listFooter]
 
     /// What one of the collection's sections holds: the list's own header or footer of an identity, each alone in a
@@ -77,7 +78,7 @@ enum AppKitItemsLayout {
             section.interGroupSpacing = spacing
             return section
         case .grid(let minimum, let spacing):
-            let columns = ItemsGrid.columns(width: width, minimumItemWidth: minimum, spacing: spacing)
+            let columns = ItemsGridArithmetic.columns(width: width, minimumItemWidth: minimum, spacing: spacing)
             let item = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1 / CGFloat(columns)), heightDimension: .estimated(estimateDown)))
             let group = NSCollectionLayoutGroup.horizontal(

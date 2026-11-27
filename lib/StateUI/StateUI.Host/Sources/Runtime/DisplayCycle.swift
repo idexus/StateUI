@@ -59,10 +59,10 @@ extension FramePresenter {
     private let clock: any FrameClock
     private let animator: Animator
     private let stateChannels: StateChannels
-    private let describedMotion: DescribedMotion
-    private let layoutMotion: LayoutMotion
-    private let sidebarSlide: SidebarSlide
-    private let handPace: HandPace
+    private let describedMotions: DescribedMotions
+    private let travelingLayouts: TravelingLayouts
+    private let sidebarSlides: SidebarSlides
+    private let framedHands: FramedHands
     private let reducesMotion: () -> Bool
 
     /// Whether the core's last cycle said it has more to do.
@@ -103,7 +103,7 @@ extension FramePresenter {
     /// The time a reading held back by its cadence waits for; nil where none does.
     /// Design: docs/design/host/runtime.md#a-wake-at-a-time
     private var wakes: Double?
-    let deadline = FrameDeadline()
+    let wake = FrameWake()
 
     /// A cycle over the runtime's elements, on `clock`.
     public init(
@@ -111,20 +111,20 @@ extension FramePresenter {
         clock: any FrameClock,
         animator: Animator,
         stateChannels: StateChannels,
-        describedMotion: DescribedMotion,
-        layoutMotion: LayoutMotion,
-        sidebarSlide: SidebarSlide,
-        handPace: HandPace = HandPace(),
+        describedMotions: DescribedMotions,
+        travelingLayouts: TravelingLayouts,
+        sidebarSlides: SidebarSlides,
+        framedHands: FramedHands = FramedHands(),
         reducesMotion: @escaping () -> Bool
     ) {
         self.core = core
         self.clock = clock
         self.animator = animator
         self.stateChannels = stateChannels
-        self.describedMotion = describedMotion
-        self.layoutMotion = layoutMotion
-        self.sidebarSlide = sidebarSlide
-        self.handPace = handPace
+        self.describedMotions = describedMotions
+        self.travelingLayouts = travelingLayouts
+        self.sidebarSlides = sidebarSlides
+        self.framedHands = framedHands
         self.reducesMotion = reducesMotion
     }
 
@@ -134,7 +134,7 @@ extension FramePresenter {
         let outer = phase
         phase = .hearing
         HostProbe.timed(.events) { presenter?.commitUserReports(now: now) }
-        if let runtime { handPace.pace(now: now, in: runtime) }
+        if let runtime { framedHands.pace(now: now, in: runtime) }
         if let outer {
             phase = outer
             return
@@ -167,7 +167,7 @@ extension FramePresenter {
     private func work(now: Double, settling: Bool) {
         let reducesMotion = reducesMotion()
         if !settling {
-            sidebarSlide.pace(now: now)
+            sidebarSlides.pace(now: now)
             HostProbe.timed(.animations) {
                 follow(animator.advance(to: now, reducesMotion: reducesMotion), reducedMotion: reducesMotion)
             }
@@ -241,7 +241,7 @@ extension FramePresenter {
     /// Advances every animation to `now` and presents what moved.
     public func advanceAnimations(now: Double, reducesMotion: Bool) {
         let now = onward(now)
-        sidebarSlide.pace(now: now)
+        sidebarSlides.pace(now: now)
         follow(animator.advance(to: now, reducesMotion: reducesMotion), reducedMotion: reducesMotion)
         showIfBetweenFrames()
     }
@@ -277,7 +277,7 @@ extension FramePresenter {
         clock.held = continues
             || pending.waits
             || animator.isMoving
-            || handPace.isOpen
+            || framedHands.isOpen
             || core.cyclesPending
             || presenter?.wantsFrames == true
             || presenter?.layoutBodiesMove == true
@@ -285,16 +285,16 @@ extension FramePresenter {
 
         // A reading that waits for its window's end asks for one frame then, and for none meanwhile.
         if let wakes, !clock.held {
-            deadline.arm(at: wakes, from: clock.now()) { [weak self] in self?.clock.held = true }
+            wake.arm(at: wakes, from: clock.now()) { [weak self] in self?.clock.held = true }
         } else {
-            deadline.cancel()
+            wake.cancel()
         }
     }
 
     /// Has whoever reads a frame say it again where this frame draws a view elsewhere than the last did with no
     /// toolkit laying anything out: a place its layout's run moved, a transform presented.
     /// Design: docs/design/host/runtime.md#two-rectangles
-    private func tellFrameReaders(_ frame: Presentation) {
+    private func tellViewFrameReaders(_ frame: Presentation) {
         let moved = frame.properties.values.contains { !$0.isDisjoint(with: Self.presentedGeometry) }
         if moved || frame.placesTraveled { runtime?.frames.laidOut() }
     }
@@ -304,13 +304,13 @@ extension FramePresenter {
 
     private func follow(_ steps: [AnimationStep], reducedMotion: Bool) {
         stateChannels.follow(steps, reducedMotion: reducedMotion)
-        describedMotion.follow(steps)
-        layoutMotion.follow(steps)
+        describedMotions.follow(steps)
+        travelingLayouts.follow(steps)
         if steps.contains(where: { if case .placed = $0.target { true } else { false } }) { pending.placesTraveled = true }
-        sidebarSlide.follow(steps)
+        sidebarSlides.follow(steps)
         collectStateChannels()
 
-        for output in describedMotion.takeOutputs() {
+        for output in describedMotions.takeOutputs() {
             pending.properties[output.key.mount, default: []].insert(output.key.property)
         }
     }
@@ -375,7 +375,7 @@ extension FramePresenter {
         pending = Presentation()
         let completions = stateChannels.takeCompletions()
         if frame.needsLayout { prepareLayouts(&frame) }
-        tellFrameReaders(frame)
+        tellViewFrameReaders(frame)
         if !frame.states.isEmpty || !frame.properties.isEmpty {
             HostProbe.timed(.present) { presenter?.present(states: frame.states, properties: frame.properties) }
         }

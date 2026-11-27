@@ -67,7 +67,7 @@ enum AndroidPictures {
     }
 
     /// The readings on their way beside the UI thread, by ticket, and the views waiting for each.
-    private static let onTheirWay = Numbered<Reading>()
+    private static let onTheirWay = NumberedTable<Reading>()
     private static var waiting: [Reading: [Waiting]] = [:]
 
     /// How many readings are on their way.

@@ -57,7 +57,7 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
         fatalError("UIKitNavigationController is made in code")
     }
 
-    /// Shows `pages`, the last on top: moving there as a push or a pop as the host layer says (`PathChange`).
+    /// Shows `pages`, the last on top: moving there as a push or a pop as the host layer says (`StackPathChange`).
     /// Design: docs/design/host/pages.md#a-path-that-changes
     func setPages(_ pages: [UIViewController], reducingMotion: Bool) {
         defer { showTopsBar() }
@@ -70,7 +70,7 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
         guard !pages.elementsEqual(self.pages, by: ===) || !viewControllers.elementsEqual(pages, by: ===) else {
             return
         }
-        let change = PathChange.of(from: viewControllers, to: pages, same: ===)
+        let change = StackPathChange.of(from: viewControllers, to: pages, same: ===)
         self.pages = pages
         let moves = (change?.moves(reducingMotion: reducingMotion) ?? false) && view.window != nil
         setViewControllers(pages, animated: moves)

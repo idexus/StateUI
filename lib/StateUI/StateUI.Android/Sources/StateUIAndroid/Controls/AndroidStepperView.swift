@@ -49,17 +49,17 @@ final class AndroidStepperView: AndroidView {
     /// The range, the step and whether it can be stepped - the stepper itself on or off, as its buttons are - then
     /// the value, held in the range.
     func apply(value: Double, minimum: Double, maximum: Double, step: Double, enabled: Bool) {
-        (lowest, highest) = ValueArithmetic.range(minimum, maximum)
+        (lowest, highest) = RangeArithmetic.range(minimum, maximum)
         self.step = step
         self.enabled = enabled
-        self.value = ValueArithmetic.clamped(value, lower: lowest, upper: highest)
+        self.value = RangeArithmetic.clamped(value, lower: lowest, upper: highest)
         setEnabled(enabled)
         showEnds()
     }
 
     /// The user stepped once, down or up.
     private func stepped(up: Bool) {
-        let stepped = ValueArithmetic.step(from: value, up: up, step: step, lower: lowest, upper: highest)
+        let stepped = RangeArithmetic.step(from: value, up: up, step: step, lower: lowest, upper: highest)
         guard stepped != value else { return }
 
         value = stepped
@@ -69,7 +69,7 @@ final class AndroidStepperView: AndroidView {
 
     /// Each button is on while the stepper is and its way is not at the range's end.
     private func showEnds() {
-        let ways = ValueArithmetic.stepsWay(value, lower: lowest, upper: highest)
+        let ways = RangeArithmetic.stepsWay(value, lower: lowest, upper: highest)
         down.setEnabled(enabled && ways.down)
         up.setEnabled(enabled && ways.up)
     }

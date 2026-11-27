@@ -17,7 +17,7 @@ extension UIKitElement {
 
     private func makeOwnView() -> UIView? {
         if type == .itemsView, let host {
-            return UIKitItemsView(cells: ItemsCells(element, in: host.runtime), reducesMotion: { [weak host] in
+            return UIKitItemsView(holders: ItemHolders(element, in: host.runtime), reducesMotion: { [weak host] in
                 host?.runtime.reducesMotion() ?? false
             })
         }
@@ -122,7 +122,7 @@ extension UIKitElement {
         guard let view else { return }
         let target = (view as? UIKitAccessibilityPresenting)?.presentedControl ?? view
         if accessibilityStanding == nil { accessibilityStanding = target.isAccessibilityElement }
-        let words = element.accessibilityWords
+        let words = element.accessibilityDescription
         target.accessibility(words, holdingNoChildren: element.children.isEmpty, standing: accessibilityStanding ?? false)
         (view as? UIKitSwitchView)?.authoredLabel = words.label
         // A kind said stands in place of the view's own kind, and a value said over its own: unsaid again, the view's
@@ -148,18 +148,18 @@ extension UIKitElement {
     /// The actions VoiceOver offers on the view, and its steps of a view StateUI draws that says it is adjustable -
     /// each heard by the host layer's rule.
     /// Design: docs/design/platforms/uikit/controls.md#accessibility
-    private func applyReaderActions(_ words: AccessibilityWords, to target: UIView) {
+    private func applyReaderActions(_ description: AccessibilityDescription, to target: UIView) {
         let heard: (HeardInput) -> Bool = { [weak self] heard in
             guard let self, let host else { return false }
             return element.hear(heard, in: host.runtime)
         }
-        if !words.actions.isEmpty || accessibilityActionsSaid {
-            target.accessibilityCustomActions = words.actions.isEmpty ? nil : words.actions.map { name in
+        if !description.actions.isEmpty || accessibilityActionsSaid {
+            target.accessibilityCustomActions = description.actions.isEmpty ? nil : description.actions.map { name in
                 UIAccessibilityCustomAction(name: name) { _ in heard(.accessibilityAction(name)) }
             }
         }
-        accessibilityActionsSaid = !words.actions.isEmpty
-        (target as? UIKitSteppable)?.stepAction = words.role == .adjustable
+        accessibilityActionsSaid = !description.actions.isEmpty
+        (target as? UIKitSteppable)?.stepAction = description.role == .adjustable
             ? { step in _ = heard(.accessibilityAdjustment(step)) }
             : nil
     }
@@ -185,19 +185,24 @@ extension UIView {
     /// falls back to the view's own - whether it is met, as it `standing`. A view `holdingNoChildren` of the tree's -
     /// a picker, a spinner - is one thing to the user, so hidden it hides the parts UIKit offers VoiceOver inside it.
     /// Design: docs/design/platforms/uikit/controls.md#accessibility
-    func accessibility(_ words: AccessibilityWords, holdingNoChildren: Bool, standing: Bool) {
-        accessibilityIdentifier = words.identifier
-        accessibilityLabel = words.label
-        accessibilityHint = words.hint
-        if words.headingLevel > 0 { accessibilityTraits.insert(.header) } else { accessibilityTraits.remove(.header) }
-        let hidesItsElements = words.presence == .hiddenWithContents || (words.presence == .hidden && holdingNoChildren)
-        let isElement = words.isElement(standing: standing)
+    func accessibility(_ description: AccessibilityDescription, holdingNoChildren: Bool, standing: Bool) {
+        accessibilityIdentifier = description.identifier
+        accessibilityLabel = description.label
+        accessibilityHint = description.hint
+        if description.headingLevel > 0 {
+            accessibilityTraits.insert(.header)
+        } else {
+            accessibilityTraits.remove(.header)
+        }
+        let hidesItsElements = description.presence == .hiddenWithContents
+            || (description.presence == .hidden && holdingNoChildren)
+        let isElement = description.isElement(standing: standing)
         accessibilityElementsHidden = hidesItsElements
         isAccessibilityElement = isElement
         if let authoring = self as? UIKitAccessibilityAuthoring {
-            authoring.authored.label = words.label
-            authoring.authored.hint = words.hint
-            authoring.authored.isHeading = words.headingLevel > 0
+            authoring.authored.label = description.label
+            authoring.authored.hint = description.hint
+            authoring.authored.isHeading = description.headingLevel > 0
             authoring.authored.isElement = isElement
             authoring.authored.hidesItsElements = hidesItsElements
         }

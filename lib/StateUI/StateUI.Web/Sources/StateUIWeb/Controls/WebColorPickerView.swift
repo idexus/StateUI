@@ -36,6 +36,6 @@ final class WebColorPickerView: WebDOMView {
     /// The color the input holds now, told.
     private func picked() {
         guard let held = Color(parsing: WebRelay.value(of: node))?.memberValue.fractions else { return }
-        onChosen(ColorChoice.reported(held, choosesOpacity: false))
+        onChosen(ColorChoiceArithmetic.reported(held, choosesOpacity: false))
     }
 }

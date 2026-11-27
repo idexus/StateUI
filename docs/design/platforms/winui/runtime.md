@@ -19,7 +19,7 @@ when the core needs one, the handlers the render created, and then the acts -
 on the interface their handler has just changed. A turn asked for inside a
 turn runs when it ends, and an event raised while a patch applies waits for
 the patch. What the renderer adds is WinUI's, as the runtime's
-`HostPresenter`: the window, its sheets and its chrome shown after a render
+`RuntimeToolkit`: the window, its sheets and its chrome shown after a render
 that touched the chrome and after a frame that moved it, and the acts
 performed.
 
@@ -103,7 +103,7 @@ arrangement of pages is its window's content, under the window's chrome, which
 names it after the visible page, else after the element's title
 ([the window's chrome](pages.md#the-windows-chrome)); the window is activated
 the first time it shows a page, and told it was made once, in its turn
-(`WindowPresentation`); the pages the window's views present stand on sheets
+(`ShownWindow`); the pages the window's views present stand on sheets
 over it.
 
 ## A window's frame
@@ -266,7 +266,7 @@ any other way, Escape among them, answer that nothing was chosen. A prompt's fie
 placeholder and the keyboard its purpose asks for; the most it may hold is
 counted in characters, as a field of the tree counts them: WinUI's
 `MaxLength` counts UTF-16 units, so the field tells each change of its words
-and the host holds them (`InputWords.held`), whole while an input method
+and the host holds them (`InputWordsArithmetic.held`), whole while an input method
 composes them ([controls](controls.md)).
 
 A dialog needs its window's `XamlRoot`, which a window opened a moment ago -

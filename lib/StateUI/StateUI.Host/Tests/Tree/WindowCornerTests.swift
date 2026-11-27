@@ -114,11 +114,11 @@ final class WindowCornerTests: XCTestCase {
             core: CoreLink(),
             intake: PatchIntake(),
             stateChannels: StateChannels(animator: animator),
-            describedMotion: DescribedMotion(animator: animator),
-            layoutMotion: LayoutMotion(animator: animator, now: { 0 }, reducesMotion: { false }),
+            describedMotions: DescribedMotions(animator: animator),
+            travelingLayouts: TravelingLayouts(animator: animator, now: { 0 }, reducesMotion: { false }),
             now: { 0 },
             reducesMotion: { false },
-            diagnostics: DiagnosticText(tallies: false, inspects: false) { _ in },
+            diagnostics: Diagnostics(tallies: false, inspects: false) { _ in },
             makeNative: { PlainView($0) })
     }
 

@@ -13,20 +13,20 @@ extension UIKitElement {
     /// Hands a layout what its children travel under, and tells it a patch reached it.
     func configureLayoutMotion() {
         guard let layout = view as? UIKitLayoutView else { return }
-        layout.places.layoutMotion = host?.runtime.layoutMotion
-        layout.places.motion = element.layoutMotion
+        layout.places.travelingLayouts = host?.runtime.travelingLayouts
+        layout.places.layoutMotion = element.layoutMotion
         layout.places.patchArrived()
     }
 
     /// Whether the element may come moving as it is given its first place, by the host layer's rule.
     var entersMoving: Bool {
-        drawing != nil && element.entersMoving(presentsOpacity: TransitionSurface.presents(.opacity, on: type))
+        drawing != nil && element.entersMoving(presentsOpacity: TravelingProperties.presents(.opacity, on: type))
     }
 
     /// Brings the element in as it is given its first place, by the host layer's rule.
     func enter(_ entry: LayoutEntry) {
         guard entersMoving, let drawing else { return }
-        element.enter(drawing, as: entry, presentsOpacity: TransitionSurface.presents(.opacity, on: type))
+        element.enter(drawing, as: entry, presentsOpacity: TravelingProperties.presents(.opacity, on: type))
     }
 
     /// Crosses a change of visibility by the host layer's rule; as a fade out ends, the layout closes over it.

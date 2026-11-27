@@ -16,13 +16,13 @@ final class RestoredWindowsTests: XCTestCase {
     /// A record reads back from its text - with values of each kind and words holding a tab - and the same record
     /// writes the same text; a text naming no window is no record.
     func testARecordReadsBackFromItsText() {
-        let note = WindowRecord(
+        let note = KeptWindow(
             identifier: "n1", kind: "restored.note", value: "7",
             kept: ["open": .bool(true), "draft": .string("a\tb"), "section": .number(2)])
-        let window = WindowRecord(identifier: "w1")
+        let window = KeptWindow(identifier: "w1")
 
-        XCTAssertEqual(WindowRecord(note.text), note)
-        XCTAssertEqual(WindowRecord(window.text), window)
+        XCTAssertEqual(KeptWindow(note.text), note)
+        XCTAssertEqual(KeptWindow(window.text), window)
         XCTAssertEqual(note.text, """
             window\tn1
             kind\trestored.note
@@ -32,7 +32,7 @@ final class RestoredWindowsTests: XCTestCase {
             kept\tsection\tn2.0
 
             """)
-        XCTAssertNil(WindowRecord("kind\tnote\n"), "a text naming no window is no record")
+        XCTAssertNil(KeptWindow("kind\tnote\n"), "a text naming no window is no record")
     }
 
     /// The record of a window is what the tree says of it - its kind and its value - with the values its scene keeps.
@@ -46,10 +46,10 @@ final class RestoredWindowsTests: XCTestCase {
         let windows = try XCTUnwrap(runtime.tree.root?.windows)
 
         XCTAssertEqual(
-            windows.map { WindowRecord(of: $0, identifier: "x", kept: ["section": .number(2)]) },
+            windows.map { KeptWindow(of: $0, identifier: "x", kept: ["section": .number(2)]) },
             [
-                WindowRecord(identifier: "x", kept: ["section": .number(2)]),
-                WindowRecord(identifier: "x", kind: "restored.note", value: "7", kept: ["section": .number(2)]),
+                KeptWindow(identifier: "x", kept: ["section": .number(2)]),
+                KeptWindow(identifier: "x", kind: "restored.note", value: "7", kept: ["section": .number(2)]),
             ])
     }
 
@@ -66,16 +66,16 @@ final class RestoredWindowsTests: XCTestCase {
         let section: [String: MemberValue] = ["restored.section": .string("2")]
 
         for (record, native) in [
-            (WindowRecord(identifier: "n7", kind: "restored.note", value: "7", kept: section), seven),
-            (WindowRecord(identifier: "t1", kind: "restored.tool", kept: section), tool),
-            (WindowRecord(identifier: "n8", kind: "restored.note", value: "8", kept: section), eight),
-            (WindowRecord(identifier: "w1", kept: ["restored.section": .string("5")]), window),
-            (WindowRecord(identifier: "a1", kind: "restored.about"), about),
+            (KeptWindow(identifier: "n7", kind: "restored.note", value: "7", kept: section), seven),
+            (KeptWindow(identifier: "t1", kind: "restored.tool", kept: section), tool),
+            (KeptWindow(identifier: "n8", kind: "restored.note", value: "8", kept: section), eight),
+            (KeptWindow(identifier: "w1", kept: ["restored.section": .string("5")]), window),
+            (KeptWindow(identifier: "a1", kind: "restored.about"), about),
         ] {
             XCTAssertTrue(restored.accept(record, native: native, values: &values, in: runtime))
         }
         XCTAssertFalse(restored.accept(
-            WindowRecord(identifier: "g1", kind: "restored.gone"), native: Shown(), values: &values, in: runtime))
+            KeptWindow(identifier: "g1", kind: "restored.gone"), native: Shown(), values: &values, in: runtime))
         runtime.pump.turn()
 
         let windows = try XCTUnwrap(runtime.tree.root?.windows)
@@ -110,7 +110,7 @@ final class RestoredWindowsTests: XCTestCase {
         XCTAssertNil(runtime.tree.root, "nothing rendered before the first window")
 
         XCTAssertTrue(restored.accept(
-            WindowRecord(identifier: "w1", kept: ["restored.section": .string("2")]),
+            KeptWindow(identifier: "w1", kept: ["restored.section": .string("2")]),
             native: Shown(), values: &values, in: runtime))
         runtime.pump.turn()
 

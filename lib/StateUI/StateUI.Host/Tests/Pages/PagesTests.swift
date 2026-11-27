@@ -112,7 +112,7 @@ final class PagesTests: XCTestCase {
             told.append($0)
         }
 
-        _ = WindowPresentation().show(try XCTUnwrap(runtime.tree.root), in: runtime.lifecycle)
+        _ = ShownWindow().show(try XCTUnwrap(runtime.tree.root), in: runtime.sessionPhases)
 
         XCTAssertEqual(told, [4, 5, 1])
     }
@@ -123,7 +123,7 @@ final class PagesTests: XCTestCase {
         let runtime = runtime(stackWindow([node("a", .page, events: first), node("b", .page, events: second)])) {
             told.append($0)
         }
-        _ = WindowPresentation().show(try XCTUnwrap(runtime.tree.root), in: runtime.lifecycle)
+        _ = ShownWindow().show(try XCTUnwrap(runtime.tree.root), in: runtime.sessionPhases)
         told = []
 
         runtime.tree.apply(stackWindow([node("a", .page, events: first)]), complete: false)
@@ -136,7 +136,7 @@ final class PagesTests: XCTestCase {
     func testAPageMadeAnewInItsPlaceIsShown() throws {
         var told: [Int32] = []
         let runtime = runtime(stackWindow([node("a", .page, events: first)])) { told.append($0) }
-        _ = WindowPresentation().show(try XCTUnwrap(runtime.tree.root), in: runtime.lifecycle)
+        _ = ShownWindow().show(try XCTUnwrap(runtime.tree.root), in: runtime.sessionPhases)
         told = []
 
         var anew = node("a", .page, events: [.appearing: 9, .navigatedTo: 10])
@@ -254,7 +254,7 @@ final class PagesTests: XCTestCase {
             node("a", .page, events: [.appearing: 2, .disappearing: 3]),
             node("b", .page, events: [.appearing: 4, .disappearing: 5]),
         ])]), complete: true)
-        _ = WindowPresentation().show(try XCTUnwrap(runtime.tree.root), in: runtime.lifecycle)
+        _ = ShownWindow().show(try XCTUnwrap(runtime.tree.root), in: runtime.sessionPhases)
 
         let tabs = try XCTUnwrap(runtime.tree.root?.first(id: .named("tabs")))
         runtime.tabChosen(tabs, from: 0, to: 1)
@@ -271,7 +271,7 @@ final class PagesTests: XCTestCase {
         ])]), complete: true)
         _ = runtime.tree.takeChromeTouched()
         let presented = Presented()
-        runtime.presenter = presented
+        runtime.toolkit = presented
 
         runtime.tabChosen(try XCTUnwrap(runtime.tree.root?.first(id: .named("tabs"))), from: 0, to: 1)
 
@@ -316,7 +316,7 @@ final class PagesTests: XCTestCase {
     }
 
     /// What the host was asked to show of the chrome, in turn.
-    private final class Presented: HostPresenter {
+    private final class Presented: RuntimeToolkit {
         var chrome: [Bool] = []
         func presentRendered(touchedChrome: Bool) { chrome.append(touchedChrome) }
         func presentFrame(movedChrome: Bool) {}
@@ -1280,10 +1280,10 @@ final class PagesTests: XCTestCase {
         let runtime = runtime(node("window", .window, children: [
             node("main", .navigationStack, children: [node("main.a", .page), node("main.b", .page)]),
         ])) { _ in }
-        let presentation = WindowPresentation()
-        _ = presentation.show(try XCTUnwrap(runtime.tree.root), in: runtime.lifecycle)
+        let shownWindow = ShownWindow()
+        _ = shownWindow.show(try XCTUnwrap(runtime.tree.root), in: runtime.sessionPhases)
 
-        guard case .pop(let main) = presentation.wayBack else { return XCTFail("the arrangement's stack") }
+        guard case .pop(let main) = shownWindow.backNavigation else { return XCTFail("the arrangement's stack") }
         XCTAssertEqual(main.id, .named("main"))
     }
 

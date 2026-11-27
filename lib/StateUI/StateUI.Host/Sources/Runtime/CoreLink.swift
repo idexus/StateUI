@@ -32,13 +32,13 @@
 
     /// Tells the inspector what applying the message of `generation` cost: every scene's part by its key, then the
     /// whole.
-    func inspected(_ tally: RenderTally, generation: Int32) {
+    func inspected(_ tally: ApplyTally, generation: Int32) {
         var scenes: [String: Double] = [:]
         for (scene, spent) in tally.scenes {
-            if case .named(let name) = scene { scenes[name] = RenderTally.micros(spent) }
+            if case .named(let name) = scene { scenes[name] = ApplyTally.micros(spent) }
         }
         HostBoundary.inspected(
-            generation: generation, scenes: scenes, apply: RenderTally.micros(ContinuousClock.now - tally.began),
+            generation: generation, scenes: scenes, apply: ApplyTally.micros(ContinuousClock.now - tally.began),
             nodes: tally.nodes, made: tally.made)
     }
 
@@ -221,20 +221,20 @@
 
     // MARK: - The application, its scenes and its kept values
 
-    /// Reports the theme the system asks for; themed values resolve against the theme in force (`HostThemes`).
+    /// Reports the theme the system asks for; themed values resolve against the theme in force (`HostTheme`).
     public func setColorScheme(_ theme: ColorScheme) {
-        HostBoundary.setColorScheme(HostThemes.report(system: theme))
+        HostBoundary.setColorScheme(HostTheme.report(system: theme))
     }
 
     /// Reports the accent the platform draws in: the user's, or its own where the user chooses none.
-    public func setAccentColor(_ color: Color) { HostBoundary.setAccentColor(HostAccents.report(system: color)) }
+    public func setAccentColor(_ color: Color) { HostBoundary.setAccentColor(HostAccent.report(system: color)) }
 
     /// Takes the application's accent its platform took, nil for none.
-    public func holdAccentColor(_ accent: Color?) { HostBoundary.setAccentColor(HostAccents.hold(accent)) }
+    public func holdAccentColor(_ accent: Color?) { HostBoundary.setAccentColor(HostAccent.hold(accent)) }
 
     /// Takes the theme the application holds, nil for the system's; themed values resolve against the theme in force.
     public func holdColorScheme(_ theme: ColorScheme?) {
-        HostBoundary.setColorScheme(HostThemes.hold(theme))
+        HostBoundary.setColorScheme(HostTheme.hold(theme))
     }
 
     /// Reports the device the application runs on.

@@ -40,7 +40,7 @@ final class AndroidMotionTests: XCTestCase {
             clock.now = 200
             host.frame()
             XCTAssertEqual(label.opacity, 0.75, accuracy: 1e-6)
-            XCTAssertFalse(host.runtime.describedMotion.isActive)
+            XCTAssertFalse(host.runtime.describedMotions.isActive)
         }
     }
 

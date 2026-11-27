@@ -118,7 +118,7 @@ final class LayoutBench {
     }
 
     /// The last change of the layout's description its element measured.
-    var change: ProgramChange { layout?.programAsking.change ?? ProgramChange() }
+    var change: LayoutProgramChange { layout?.programRequest.change ?? LayoutProgramChange() }
 
     /// Says the layout another room, as a toolkit laying it out anew does.
     func room(_ width: Double, _ height: Double) {
@@ -133,7 +133,7 @@ final class LayoutBench {
         _ phase: GesturePhase, moved: Point = .zero, velocity: Point = .zero, on element: MountedElement? = nil
     ) {
         cycle(on: element) { runtime, layout in
-            runtime.interactions.hand(phase, moved: moved, speed: velocity, on: layout)
+            runtime.holds.hand(phase, moved: moved, speed: velocity, on: layout)
         }
     }
 
@@ -141,13 +141,13 @@ final class LayoutBench {
     /// last report, and their speed as they lift - and a frame after them.
     func pinch(_ phase: GesturePhase, scale: Double = 1, degrees: Double = 0, velocity: Point = .zero) {
         cycle { runtime, layout in
-            runtime.interactions.fingers(phase, scale: scale, degrees: degrees, speed: velocity, on: layout)
+            runtime.holds.fingers(phase, scale: scale, degrees: degrees, speed: velocity, on: layout)
         }
     }
 
     /// A wheel's whole notches over the layout - across and down - and a frame after them.
     func step(_ notches: Point) {
-        cycle { runtime, layout in runtime.interactions.notches(notches, on: layout) }
+        cycle { runtime, layout in runtime.holds.notches(notches, on: layout) }
     }
 }
 

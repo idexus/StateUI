@@ -39,7 +39,7 @@ final class WebTabView: WebDOMView {
     func showColors(background: MemberValue?, foreground: MemberValue?) {
         strip.styleBackground("--stateui-bar-background", background.map { WebBox(fill: $0) })
         strip.style("--stateui-bar-filter", HostBrush(background).isClear ? "none" : nil)
-        strip.style("--stateui-bar-foreground", WebCSS.color(BandWords.color(on: background, written: foreground)))
+        strip.style("--stateui-bar-foreground", WebCSS.color(BandTextColor.color(on: background, written: foreground)))
     }
 
     /// The tabs' pages, in order.

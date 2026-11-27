@@ -25,7 +25,7 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
     var offset: Point { scrollerOffset.standing }
 
     /// The user's movement, and its rest.
-    private let movement = ScrollMovement()
+    private let userScroll = UserScroll()
 
     private let document = AndroidScrollDocument()
 
@@ -65,7 +65,7 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
     override init() {
         super.init()
         Java.call(reference, JavaAPI.setClipChildren, .bool(true))
-        movement.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
+        userScroll.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
         build()
     }
 
@@ -193,25 +193,25 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
     func scrolled() {
         standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: standingOffset) else { return }
-        movement.userMoved(from: moved.from, to: moved.to)
+        userScroll.userMoved(from: moved.from, to: moved.to)
     }
 
     /// A finger took hold of the scroller, or let go of it and left it to throw on.
     override func held(_ holding: Bool) {
         if holding {
             scrollerOffset.userTookHold()
-            movement.holdBegan()
+            userScroll.holdBegan()
         } else {
-            movement.holdEnded(rests: false)
+            userScroll.holdEnded(rests: false)
         }
     }
 
     /// Whether the scroller needs the display's frames.
-    var wantsFrames: Bool { movement.wantsFrames }
+    var wantsFrames: Bool { userScroll.wantsFrames }
 
     /// One frame of the display: what the scroller has to say, said here and nowhere else.
     func frame(now: Double) {
-        for report in movement.frame(now: now) {
+        for report in userScroll.frame(now: now) {
             switch report {
             case .moved(let from, let to): onOffsetChanged?(from, to)
             case .rested: onScrollStopped?()

@@ -20,7 +20,7 @@ extension AppKitWindowController {
     /// Design: docs/design/host/pages.md#the-windows-chrome
     func refreshVisiblePageChrome() {
         guard let element, let window else { return }
-        let arrangement = presentation.arrangement
+        let arrangement = shownWindow.arrangement
         let chrome = WindowChrome(window: element, arrangement: arrangement)
         let titleView = arrangement?.visiblePage?.chromeTitleView?.appKit.view
         let bar = AppKitBrush(chrome.background)
@@ -131,7 +131,7 @@ extension AppKitWindowController {
     /// The menus of the page the user sees - the top sheet's, else the arrangement's - as the host layer composes
     /// them from its path.
     var pageMenus: [MenuEntry] {
-        (presentation.sheets.last ?? presentation.arrangement)?.visiblePage?.chromeMenus.menus ?? []
+        (shownWindow.sheets.last ?? shownWindow.arrangement)?.visiblePage?.chromeMenus.menus ?? []
     }
 
     /// A window's tabs stand beneath its toolbar: across the split view detail
@@ -173,11 +173,11 @@ extension AppKitWindowController {
     }
 
     /// What stands on a painted band: the color written for it, else white on
-    /// a dark band and black on a light one (`BandWords`).
+    /// a dark band and black on a light one (`BandTextColor`).
     /// Design: docs/design/host/layout.md#words-on-a-painted-band
     private static func foreground(on band: MemberValue, written: NSColor?) -> NSColor {
         if let written { return written }
-        guard let light = BandWords.light(on: band) else { return .labelColor }
+        guard let light = BandTextColor.light(on: band) else { return .labelColor }
         return light ? .white : .black
     }
 

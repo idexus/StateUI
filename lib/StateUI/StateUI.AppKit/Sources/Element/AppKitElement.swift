@@ -118,7 +118,7 @@ final class AppKitElement: NSObject, NativeElement {
     }
 
     func animates(_ property: PropertyKey) -> Bool {
-        TransitionSurface.presents(property, on: type)
+        TravelingProperties.presents(property, on: type)
     }
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
@@ -142,7 +142,7 @@ final class AppKitElement: NSObject, NativeElement {
         configureLayoutMotion()
         arrangeChildren()
         configurePopover()
-        frameReadersChanged()
+        viewFrameReadersChanged()
     }
 
     func deactivate() {
@@ -217,20 +217,20 @@ final class AppKitElement: NSObject, NativeElement {
     /// same children in a room that is moving, and they follow it.
     func configureLayoutMotion() {
         guard let layout = view as? AppKitTravelingLayout else { return }
-        layout.places.layoutMotion = host?.runtime.layoutMotion
-        layout.places.motion = layoutMotion
+        layout.places.travelingLayouts = host?.runtime.travelingLayouts
+        layout.places.layoutMotion = layoutMotion
         layout.places.patchArrived()
     }
 
     /// Whether this element may come moving as it is given its first place, by the host layer's rule.
     var entersMoving: Bool {
-        view != nil && element.entersMoving(presentsOpacity: TransitionSurface.presents(.opacity, on: type))
+        view != nil && element.entersMoving(presentsOpacity: TravelingProperties.presents(.opacity, on: type))
     }
 
     /// Brings this element in as it is given its first place, by the host layer's rule.
     func enter(_ entry: LayoutEntry) {
         guard entersMoving else { return }
-        element.enter(self, as: entry, presentsOpacity: TransitionSurface.presents(.opacity, on: type))
+        element.enter(self, as: entry, presentsOpacity: TravelingProperties.presents(.opacity, on: type))
     }
 
     /// Presents one display frame of this element's own changed properties.

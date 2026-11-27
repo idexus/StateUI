@@ -10,8 +10,8 @@ import XCTest
 /// in whichever order they mount, and the channel is the second's alone.
 @MainActor
 final class DiscreteReceiverCycleTests: XCTestCase {
-    /// A presenter, so a frame presents what the cycle changed to the views bound to it.
-    private final class Presenting: HostPresenter {
+    /// A toolkit, so a frame presents what the cycle changed to the views bound to it.
+    private final class Presenting: RuntimeToolkit {
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
@@ -20,7 +20,7 @@ final class DiscreteReceiverCycleTests: XCTestCase {
     }
 
     private let clock = WoundClock()
-    private let presenter = Presenting()
+    private let toolkit = Presenting()
     private let width = VisualElementContract.width.token
     private let maximum = RangeElementContract.maximum.token
 
@@ -31,7 +31,7 @@ final class DiscreteReceiverCycleTests: XCTestCase {
         Renderer.shared.clearStates()
         Renderer.shared.setApplication(BoundedApplication())
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
-        runtime.presenter = presenter
+        runtime.toolkit = toolkit
         runtime.connectWindow()
         runtime.pump.turn()
         return (runtime, model)

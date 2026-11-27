@@ -26,8 +26,8 @@ final class UIKitActToolkit: ActToolkit {
 
     let host = "UIKit"
 
-    func localTime() -> LocalTime {
-        SystemFacts.localTime()
+    func localDateTime() -> LocalDateTime {
+        SystemFacts.localDateTime()
     }
 
     func utcOffset(of name: String?, on day: CalendarDate?) -> Int? {

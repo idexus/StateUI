@@ -78,7 +78,7 @@ extension MountedElement {
     }
 
     /// The way back closing the sheet this element stands in - what its bar's close button takes; nil outside one.
-    public var closingItsSheet: WayBack? {
+    public var closingItsSheet: BackNavigation? {
         enclosing(type: .sheet)?.children.first.map { .dismissSheets([$0]) }
     }
 

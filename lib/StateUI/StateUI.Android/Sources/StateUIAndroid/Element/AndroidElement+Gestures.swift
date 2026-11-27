@@ -19,6 +19,6 @@ extension AndroidElement {
         }
         view.setTapped(hearing.contains(.taps) && count == 1 ? { _ = heard(.tap(run: 0)) } : nil)
         view.hear(hearing, countsTaps: count > 1, heard)
-        view.offer(element.dragAndDrop) { _ = heard($0) }
+        view.offer(element.dragAndDropOffer) { _ = heard($0) }
     }
 }

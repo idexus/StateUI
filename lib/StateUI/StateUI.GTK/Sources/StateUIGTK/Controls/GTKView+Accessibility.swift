@@ -10,13 +10,13 @@ extension GTKView {
     /// Puts the element's words on the widget: its label and its hint - its own where nil - its level as a heading,
     /// and whether it is left out.
     /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
-    func setAccessibility(_ words: AccessibilityWords) {
-        accessibility = words
+    func setAccessibility(_ description: AccessibilityDescription) {
+        accessibility = description
         let accessible = presentedControl.opaque
         // GTK names a view by its own words only in its own role: a heading says them as its label.
-        let label = words.label ?? (words.headingLevel > 0 ? shownWords : nil)
+        let label = description.label ?? (description.headingLevel > 0 ? shownWords : nil)
         for (property, text) in [(GTK_ACCESSIBLE_PROPERTY_LABEL, label),
-                                 (GTK_ACCESSIBLE_PROPERTY_DESCRIPTION, words.hint)] {
+                                 (GTK_ACCESSIBLE_PROPERTY_DESCRIPTION, description.hint)] {
             guard let text else {
                 gtk_accessible_reset_property(accessible, property)
                 continue
@@ -30,7 +30,7 @@ extension GTKView {
         }
 
         var states = [GTK_ACCESSIBLE_STATE_HIDDEN]
-        if words.presence == .hidden || words.presence == .hiddenWithContents {
+        if description.presence == .hidden || description.presence == .hiddenWithContents {
             var hidden = GValue()
             g_value_init(&hidden, g_type_from_name("gboolean"))
             g_value_set_boolean(&hidden, 1)
@@ -39,12 +39,12 @@ extension GTKView {
         } else {
             gtk_accessible_reset_state(accessible, GTK_ACCESSIBLE_STATE_HIDDEN)
         }
-        (self as? GTKSwitchView)?.authoredLabel = words.label
+        (self as? GTKSwitchView)?.authoredLabel = description.label
 
-        guard words.headingLevel > 0, becomeHeading() else { return }
+        guard description.headingLevel > 0, becomeHeading() else { return }
         var level = GValue()
         g_value_init(&level, g_type_from_name("gint"))
-        g_value_set_int(&level, words.headingLevel)
+        g_value_set_int(&level, description.headingLevel)
         var properties = [GTK_ACCESSIBLE_PROPERTY_LEVEL]
         gtk_accessible_update_property_value(accessible, 1, &properties, &level)
         g_value_unset(&level)

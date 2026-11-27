@@ -45,8 +45,8 @@ final class NextFieldTests: XCTestCase {
 
     private let runtime = HostRuntime.still()
 
-    /// A presenter recording where it put the keyboard.
-    private final class Focusing: HostPresenter {
+    /// A toolkit recording where it put the keyboard.
+    private final class Focusing: RuntimeToolkit {
         var focused: [ElementID] = []
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
@@ -84,12 +84,12 @@ final class NextFieldTests: XCTestCase {
     /// says no Next leaves it where it is.
     func testASubmittedFieldHandsTheKeyboardOn() throws {
         let page = try page()
-        let presenter = Focusing()
-        runtime.presenter = presenter
+        let toolkit = Focusing()
+        runtime.toolkit = toolkit
 
         try named("name", in: page).send(.submitted, [], in: runtime)
         try named("note", in: page).send(.submitted, [], in: runtime)
 
-        XCTAssertEqual(presenter.focused, [.named("street")])
+        XCTAssertEqual(toolkit.focused, [.named("street")])
     }
 }

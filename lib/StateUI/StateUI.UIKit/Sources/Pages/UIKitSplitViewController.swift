@@ -39,7 +39,7 @@ final class UIKitSplitViewController: UISplitViewController, UISplitViewControll
 
     /// UIKit's slide of the sidebar beside the detail, which the detail's pages follow; nil before the split is
     /// mounted.
-    private(set) var slide: SplitSlide?
+    private(set) var slide: SidebarSlide?
 
     /// The pages a slide stood apart from the sidebar, cleared as it rests.
     private let slidPages = NSHashTable<UIKitPageController>.weakObjects()
@@ -193,9 +193,9 @@ extension UIKitSplitViewController {
     /// at once the safe area of where the sidebar is going, the detail's shown pages stand as far from their leading
     /// edge as the sidebar has come, frame by frame in UIKit's motion, so they narrow and widen with it.
     /// Design: docs/design/platforms/uikit/pages.md#a-split-view
-    func slide(on sidebarSlide: SidebarSlide, mount: UInt64) {
+    func slide(on sidebarSlides: SidebarSlides, mount: UInt64) {
         guard slide == nil else { return }
-        let slide = SplitSlide(slide: sidebarSlide, mount: mount, width: 320, following: Self.sidebarMotion)
+        let slide = SidebarSlide(slides: sidebarSlides, mount: mount, width: 320, following: Self.sidebarMotion)
         slide.stand = { [weak self] pane, _ in self?.standTheDetail(pane, rested: false) }
         slide.rest = { [weak self] _ in self?.standTheDetail(0, rested: true) }
         self.slide = slide

@@ -128,7 +128,7 @@ final class BoardBench {
     func hand(_ phase: GesturePhase, moved: Point = .zero, velocity: Point = .zero) {
         guard let runtime, let line else { return }
 
-        runtime.interactions.hand(phase, moved: moved, speed: velocity, on: line)
+        runtime.holds.hand(phase, moved: moved, speed: velocity, on: line)
         step(0)
     }
 

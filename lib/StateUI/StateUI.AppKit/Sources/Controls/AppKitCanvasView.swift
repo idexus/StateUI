@@ -6,8 +6,8 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A Canvas: its drawing replayed in order - the instructions and the pen the host layer reads
-/// (`CanvasInstruction`, `CanvasPen`), its arcs the host layer's curves - within its own frame.
+/// A Canvas: its drawing replayed in order - the instructions and the settings the host layer reads
+/// (`CanvasInstruction`, `CanvasSettings`), its arcs the host layer's curves - within its own frame.
 @MainActor
 final class AppKitCanvasView: AppKitHitTestView {
     private var instructions: [CanvasInstruction] = []
@@ -33,38 +33,38 @@ final class AppKitCanvasView: AppKitHitTestView {
         // the views beside it.
         bounds.clip()
 
-        CanvasPen.replay(
+        CanvasSettings.replay(
             instructions, save: { NSGraphicsContext.saveGraphicsState() },
             restore: { NSGraphicsContext.restoreGraphicsState() },
-            draw: { instruction, pen in draw(instruction, pen: pen, in: context.cgContext) })
+            draw: { instruction, settings in draw(instruction, settings: settings, in: context.cgContext) })
     }
 
-    private func draw(_ instruction: CanvasInstruction, pen: CanvasPen, in context: CGContext) {
+    private func draw(_ instruction: CanvasInstruction, settings: CanvasSettings, in context: CGContext) {
         switch instruction {
         case .strokeLine(let from, let to):
             let path = NSBezierPath()
             path.move(to: NSPoint(x: from.x, y: from.y))
             path.line(to: NSPoint(x: to.x, y: to.y))
-            stroke(path, pen)
-        case .strokeRectangle(let room): stroke(NSBezierPath(rect: Self.rect(room)), pen)
-        case .strokeRoundedRectangle(let room, let radius): stroke(Self.rounded(room, radius), pen)
-        case .strokeEllipse(let room): stroke(NSBezierPath(ovalIn: Self.rect(room)), pen)
+            stroke(path, settings)
+        case .strokeRectangle(let room): stroke(NSBezierPath(rect: Self.rect(room)), settings)
+        case .strokeRoundedRectangle(let room, let radius): stroke(Self.rounded(room, radius), settings)
+        case .strokeEllipse(let room): stroke(NSBezierPath(ovalIn: Self.rect(room)), settings)
         case .strokeArc(let room, let start, let end, let clockwise, let closed):
             stroke(Self.path(CanvasArithmetic.arc(
-                in: room, start: start, end: end, clockwise: clockwise, closed: closed, wedge: false)), pen)
-        case .strokePath(let curves): stroke(Self.path(curves), pen)
-        case .fillRectangle(let room): fill(NSBezierPath(rect: Self.rect(room)), pen)
-        case .fillRoundedRectangle(let room, let radius): fill(Self.rounded(room, radius), pen)
-        case .fillEllipse(let room): fill(NSBezierPath(ovalIn: Self.rect(room)), pen)
+                in: room, start: start, end: end, clockwise: clockwise, closed: closed, wedge: false)), settings)
+        case .strokePath(let curves): stroke(Self.path(curves), settings)
+        case .fillRectangle(let room): fill(NSBezierPath(rect: Self.rect(room)), settings)
+        case .fillRoundedRectangle(let room, let radius): fill(Self.rounded(room, radius), settings)
+        case .fillEllipse(let room): fill(NSBezierPath(ovalIn: Self.rect(room)), settings)
         case .fillArc(let room, let start, let end, let clockwise):
             fill(Self.path(CanvasArithmetic.arc(
-                in: room, start: start, end: end, clockwise: clockwise, closed: true, wedge: true)), pen)
+                in: room, start: start, end: end, clockwise: clockwise, closed: true, wedge: true)), settings)
         case .fillPath(let curves):
             let path = Self.path(curves)
             path.windingRule = .nonZero
-            fill(path, pen)
+            fill(path, settings)
         case .text(let text, let room, let across, let down):
-            draw(text: text, in: Self.rect(room), horizontal: across, vertical: down, pen: pen)
+            draw(text: text, in: Self.rect(room), horizontal: across, vertical: down, settings: settings)
         case .translate(let x, let y): context.translateBy(x: x, y: y)
         case .rotate(let degrees): context.rotate(by: degrees * .pi / 180)
         case .scale(let x, let y): context.scaleBy(x: x, y: y)
@@ -103,31 +103,31 @@ final class AppKitCanvasView: AppKitHitTestView {
         return path
     }
 
-    private static func color(_ value: MemberValue, _ pen: CanvasPen) -> NSColor? {
-        nsColor(value).map { $0.withAlphaComponent($0.alphaComponent * pen.alpha) }
+    private static func color(_ value: MemberValue, _ settings: CanvasSettings) -> NSColor? {
+        nsColor(value).map { $0.withAlphaComponent($0.alphaComponent * settings.alpha) }
     }
 
-    private func stroke(_ path: NSBezierPath, _ pen: CanvasPen) {
-        guard pen.lineWidth > 0, let color = Self.color(pen.stroke, pen) else { return }
+    private func stroke(_ path: NSBezierPath, _ settings: CanvasSettings) {
+        guard settings.lineWidth > 0, let color = Self.color(settings.stroke, settings) else { return }
         color.setStroke()
-        path.lineWidth = pen.lineWidth
+        path.lineWidth = settings.lineWidth
         path.stroke()
     }
 
-    private func fill(_ path: NSBezierPath, _ pen: CanvasPen) {
-        guard let color = Self.color(pen.fill, pen) else { return }
+    private func fill(_ path: NSBezierPath, _ settings: CanvasSettings) {
+        guard let color = Self.color(settings.fill, settings) else { return }
         color.setFill()
         path.fill()
     }
 
     private func draw(
-        text: String, in rectangle: NSRect, horizontal: TextAlignment, vertical: TextAlignment, pen: CanvasPen
+        text: String, in rectangle: NSRect, horizontal: TextAlignment, vertical: TextAlignment, settings: CanvasSettings
     ) {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = NSTextAlignment(CanvasArithmetic.wordsEdge(horizontal))
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: pen.fontSize ?? NSFont.systemFontSize),
-            .foregroundColor: Self.color(pen.text, pen) ?? .black,
+            .font: NSFont.systemFont(ofSize: settings.fontSize ?? NSFont.systemFontSize),
+            .foregroundColor: Self.color(settings.text, settings) ?? .black,
             .paragraphStyle: paragraph,
         ]
         let measured = (text as NSString).boundingRect(

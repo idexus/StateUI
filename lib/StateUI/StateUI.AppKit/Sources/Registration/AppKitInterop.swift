@@ -19,8 +19,8 @@ import AppKit
 /// what turns an aimed act's identity back into a view.
 @MainActor
 enum AppKitInterop {
-    /// The application's acts, performed where no act of the library's answers the call (`InteropActs`).
-    static let acts = InteropActs<NSView>()
+    /// The application's acts, performed where no act of the library's answers the call (`RegisteredActs`).
+    static let acts = RegisteredActs<NSView>()
 }
 
 /// The acts an application performs on this host - what its own calls,

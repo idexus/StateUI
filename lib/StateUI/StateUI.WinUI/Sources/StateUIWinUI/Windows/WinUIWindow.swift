@@ -64,15 +64,15 @@ final class WinUIWindow {
     /// Moves and sizes the window as `frame` asks, each request alone: a place from the corner of the screen's work
     /// area, a size the content's, in DIPs - one Windows' 32-bit pixels cannot hold not asked.
     /// Design: docs/design/platforms/winui/runtime.md#a-windows-frame
-    func request(_ frame: WindowFrame) {
+    func request(_ frame: WindowFrameRequest) {
         let requests = [frame.x, frame.y, frame.width, frame.height].map(pixels)
         stateui_winui_window_set_frame(handle, requests.map { $0 != nil }, requests.map { $0 ?? 0 })
     }
 
-    /// Bounds the content's size as `bounds` says; one it leaves unsaid, or Windows' pixels cannot hold, is WinUI's
+    /// Bounds the content's size as `limits` says; one it leaves unsaid, or Windows' pixels cannot hold, is WinUI's
     /// own.
-    func bound(_ bounds: WindowBounds) {
-        let limits = [bounds.minimumWidth, bounds.minimumHeight, bounds.maximumWidth, bounds.maximumHeight]
+    func bound(_ limits: WindowSizeLimits) {
+        let limits = [limits.minimumWidth, limits.minimumHeight, limits.maximumWidth, limits.maximumHeight]
         stateui_winui_window_set_limits(handle, limits.map { $0.flatMap(pixels) ?? 0 })
     }
 

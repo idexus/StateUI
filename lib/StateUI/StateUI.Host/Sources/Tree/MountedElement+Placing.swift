@@ -22,7 +22,7 @@ extension MountedElement {
     /// passes one of its marks: the motion sets out from the last it passed, either way.
     /// Design: docs/design/views/motion-layout.md#where-a-motion-set-out
     func programSetOut(at samples: [Double], axes: [HostLayoutAxis]) -> [Double] {
-        var from = programAsking.from.flatMap { $0.count == samples.count ? $0 : nil } ?? samples
+        var from = programRequest.from.flatMap { $0.count == samples.count ? $0 : nil } ?? samples
         if programRests(at: samples) {
             from = samples
         } else {
@@ -30,7 +30,7 @@ extension MountedElement {
                 if let passed = axis.passed(from: from[axis.lane], to: samples[axis.lane]) { from[axis.lane] = passed }
             }
         }
-        programAsking.from = from
+        programRequest.from = from
         return from
     }
 
@@ -95,7 +95,7 @@ extension MountedElement {
         else { return nil }
 
         let from = programSetOut(at: samples, axes: program.axes)
-        return programAsking.ask(
+        return programRequest.ask(
             program, at: samples, from: from, in: LayoutSize(width: room.width, height: room.height))
     }
 }

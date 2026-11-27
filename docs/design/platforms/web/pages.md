@@ -202,7 +202,7 @@ page's title.
 
 The browser's own way back - its button, a swipe on a phone - goes back a
 step in the window, as the bar's does: while the window offers a way back
-(`WindowPresentation.wayBack`) one entry of the page's own stands on the
+(`ShownWindow.backNavigation`) one entry of the page's own stands on the
 browser's history, and the browser taking it back takes the window a step
 back; where a way back still stands after it, the entry is put back. Where
 the window offers none any more - the bar's way back, the program's own -
@@ -224,7 +224,7 @@ modal dialog of the page's, which would hold every page after it still.
 ## Overlays
 
 What a window lays over its pages - the overlays its pages declare and the
-library's own, in the host layer's order (`WindowPresentation`) - stands in
+library's own, in the host layer's order (`ShownWindow`) - stands in
 one layer over the window's room, each overlay the room whole, the first
 lowest. A touch beside what they hold goes on to the pages: the layer, each
 overlay and the layout in it take no touch of their own
@@ -304,7 +304,7 @@ ground](../../host/pages.md#a-pages-ground)): an opaque color as its own, any
 other laid over the browser's dialog background as an image layer; the
 browser's own where the window says none. A sheet has no bar of its own: a stack in it brings one
 (`bringsABar`), the chrome of the sheet's page (`WindowChrome`), its way back
-the window's (`WindowPresentation.wayBack`), ending with a button closing the
+the window's (`ShownWindow.backNavigation`), ending with a button closing the
 sheet unless the page says it offers none. The bar stands over the top of
 the sheet's room as the window's stands over its room, the room running
 under it, the bar's depth the top of the room's safe area. Escape is the user's dismissal as that button is: the browser does not
@@ -375,7 +375,7 @@ the color of the bars on its path (`barColors`), and no blur under a clear
 one - the window bar's own look where nothing is said - so under the window's
 bar it stands as one with it; its words, as the window bar's, are the color
 the tree writes, else light on a dark band and dark on a light one
-(`BandWords`). Each tab is a button with the role of a tab - its page's picture, where
+(`BandTextColor`). Each tab is a button with the role of a tab - its page's picture, where
 it has one, beside its name - the chosen one selected; the chosen page shows and the others stand beside it covered, kept
 as they stood, scrolled where the user left them. A covered page is laid out
 unseen - it takes no touch, no keyboard and no assistive technology - so a

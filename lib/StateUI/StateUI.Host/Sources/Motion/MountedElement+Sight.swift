@@ -9,7 +9,7 @@ extension MountedElement {
     /// The element's place and room in what shows its layout; its layout's where that cuts what it holds or the
     /// toolkit says no rectangle. Nil where no layout placed it.
     func placeInWhatShowsIt() -> (place: Rect, room: LayoutSize)? {
-        guard let placed = tree?.layoutMotion.placed(mount), let room = placed.room else { return nil }
+        guard let placed = tree?.travelingLayouts.placed(mount), let room = placed.room else { return nil }
         guard let sight = layoutParent?.standingInWhatShowsIt() else { return (placed.place, room) }
 
         let place = placed.place

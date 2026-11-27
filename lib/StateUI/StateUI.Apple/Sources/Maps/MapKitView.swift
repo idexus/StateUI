@@ -40,8 +40,8 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
 
     /// Shows `region`, sliding to it where `sliding`: the circle its shorter side spans.
     public func show(_ region: MapRegion, sliding: Bool) {
-        guard let region = MapFraming.shown(region) else { return }
-        let side = MapFraming.side(of: region)
+        guard let region = MapFramingArithmetic.shown(region) else { return }
+        let side = MapFramingArithmetic.side(of: region)
         let center = CLLocationCoordinate2D(latitude: region.center.latitude, longitude: region.center.longitude)
         var shown = MKCoordinateRegion(center: center, latitudinalMeters: side, longitudinalMeters: side)
         // MapKit raises on a span past its own: a pole's longitudes reach without end.
@@ -105,7 +105,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         let rect = visibleMapRect
         let width = MKMapPoint(x: rect.minX, y: rect.midY).distance(to: MKMapPoint(x: rect.maxX, y: rect.midY))
         let height = MKMapPoint(x: rect.midX, y: rect.minY).distance(to: MKMapPoint(x: rect.midX, y: rect.maxY))
-        return MapFraming.region(
+        return MapFramingArithmetic.region(
             center: Location(latitude: centerCoordinate.latitude, longitude: centerCoordinate.longitude),
             width: width, height: height)
     }

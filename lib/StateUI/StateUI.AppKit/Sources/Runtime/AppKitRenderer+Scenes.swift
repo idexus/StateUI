@@ -76,8 +76,9 @@ extension AppKitRenderer {
         return AppKitWindowController(
             element,
             host: self,
-            record: WindowRecord(
-                of: element, identifier: restored?.record.identifier ?? UUID().uuidString, kept: sceneValues[scene]),
+            keptWindow: KeptWindow(
+                of: element, identifier: restored?.keptWindow.identifier ?? UUID().uuidString,
+                kept: sceneValues[scene]),
             nativeWindow: restored?.native,
             presentsWindow: presentsWindows)
     }
@@ -94,14 +95,14 @@ extension AppKitRenderer {
 
     /// A window the system restored, in a window of its own, as its kind for its value - nil where no scene declares
     /// it, and the system restores nothing.
-    func acceptRestoredWindow(_ record: WindowRecord) -> NSWindow? {
+    func acceptRestoredWindow(_ keptWindow: KeptWindow) -> NSWindow? {
         let window = AppKitWindowController.makeWindow()
         window.isReleasedWhenClosed = false
-        window.identifier = NSUserInterfaceItemIdentifier(record.identifier)
+        window.identifier = NSUserInterfaceItemIdentifier(keptWindow.identifier)
         window.isRestorable = true
         window.restorationClass = AppKitWindowRestorer.self
 
-        guard restored.accept(record, native: window, values: &sceneValues, in: runtime) else { return nil }
+        guard restored.accept(keptWindow, native: window, values: &sceneValues, in: runtime) else { return nil }
 
         connectedFirstWindow = true
         if started { runtime.pump.turn() }
@@ -126,11 +127,11 @@ extension AppKitRenderer {
     }
 
     /// Takes the display's frames from a window the screen shows, by the host layer's rule
-    /// (`ApplicationLifecycle.framesWindow`) - never from `closing`.
+    /// (`SessionPhases.framesWindow`) - never from `closing`.
     /// Design: docs/design/host/runtime.md#one-frame
     func followFrames(leaving closing: AppKitWindowController? = nil) {
         let open = roster.windows.filter { $0.controller !== closing && $0.controller.window != nil }
-        let element = runtime.lifecycle.framesWindow(among: open.map(\.element))
+        let element = runtime.sessionPhases.framesWindow(among: open.map(\.element))
         frameClock.follow(open.first { $0.element === element }?.controller.window)
     }
 

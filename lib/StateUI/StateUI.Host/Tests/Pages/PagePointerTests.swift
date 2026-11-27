@@ -19,7 +19,7 @@ final class PagePointerTests: XCTestCase {
         runtime.connectWindow()
         runtime.pump.turn()
         // The window shown, as its host shows it: its pages are on the screen.
-        _ = WindowPresentation().show(try XCTUnwrap(runtime.tree.root?.windows.first), in: runtime.lifecycle)
+        _ = ShownWindow().show(try XCTUnwrap(runtime.tree.root?.windows.first), in: runtime.sessionPhases)
         let element = { (id: String) in try XCTUnwrap(runtime.tree.root?.first(id: .named(id))) }
         let (row, left) = (try element("row"), try element("left"))
         row.hear(.pointer(.pointerEntered, Point(x: 1, y: 1)), in: runtime)

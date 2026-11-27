@@ -248,7 +248,7 @@ extension AndroidRenderer {
         AndroidRenderer.endActs()
         _ = Java.callStaticBool(JavaAPI.environment, JavaAPI.hideKeyboard, .object(root.reference))
         Java.call(root.reference, AndroidDriver.clearFocus)
-        runtime.presenter = nil
+        runtime.toolkit = nil
         runtime.tree.root?.leave()
         frameClock.held = false
         if AndroidRenderer.shared === self { AndroidRenderer.shared = nil }

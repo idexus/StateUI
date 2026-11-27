@@ -30,8 +30,8 @@ private final class Toolkit: ActToolkit {
     var registered: Set<ActKey> = []
     var logged: [String] = []
 
-    func localTime() -> LocalTime {
-        LocalTime(year: 2026, month: 11, day: 1, hour: 9, minute: 30, second: 5, millisecond: 250)
+    func localDateTime() -> LocalDateTime {
+        LocalDateTime(year: 2026, month: 11, day: 1, hour: 9, minute: 30, second: 5, millisecond: 250)
     }
     func utcOffset(of zone: String?, on day: CalendarDate?) -> Int? { zones[zone ?? "Europe/Warsaw"] }
 
@@ -362,7 +362,7 @@ final class HostActPerformerTests: XCTestCase {
         acts.perform(HostActCall(act: .focus, arguments: [.string("gone")], completion: 4))
 
         XCTAssertEqual(answers.replies[1], [.bool(true)])
-        XCTAssertEqual(answers.failures[2], "manual(\"label\") has no view")
+        XCTAssertEqual(answers.failures[2], "named(\"label\") has no view")
         XCTAssertEqual(answers.replies[3], [])
         XCTAssertNotNil(answers.failures[4])
     }
@@ -390,7 +390,7 @@ final class HostActPerformerTests: XCTestCase {
         XCTAssertEqual(sample.frame, Rect(x: -20, y: 10, width: 200, height: 80), "twice as large about its middle, ten across")
         XCTAssertEqual(sample.translation, Point(x: 10, y: 0))
         XCTAssertEqual([sample.scaleX, sample.scaleY, sample.rotation, sample.opacity], [2, 2, 0, 0.5])
-        XCTAssertEqual(answers.failures[2], "manual(\"unplaced\") stands nowhere on a page yet")
+        XCTAssertEqual(answers.failures[2], "named(\"unplaced\") stands nowhere on a page yet")
 
         placed.deactivate()
         XCTAssertNil(placed.presentationSample, "a view that left is asked nothing")

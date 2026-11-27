@@ -142,7 +142,7 @@ lane stays under the hand, which sends it where it will as it lets go.
 ## Described motion
 
 A patch can describe how a property of an element moves to its new value.
-`HostPatch.properties` stays the committed value; `DescribedMotion` owns only
+`HostPatch.properties` stays the committed value; `DescribedMotions` owns only
 the value drawn on the current frame, keyed by element and property. A new
 animation of a property starts from where the running one stands, with its
 speed.
@@ -160,7 +160,7 @@ at once, where no motion is said or the one said does not animate, where less
 motion is asked for, where the property has no value to start from or stands
 at the target already, where its toolkit does not animate it
 (`NativeElement.animates`), and where nothing walks from the one value to the
-other (`DescribedMotion.receive`).
+other (`DescribedMotions.receive`).
 
 Where a property starts is `standingValue`: the value an animation of it
 draws, else the toolkit's, else the tree's, else the value a property nothing
@@ -200,7 +200,7 @@ host layer keeps one group for each (`PresentationChanges`, the tree's
 
 A member is a described motion - a property the patch moved under the
 view's motion, an entry's numbers and a kept exit's among them - or a place
-on its way (`LayoutMotion`), a run of a state's channel, or the rest of a
+on its way (`TravelingLayouts`), a run of a state's channel, or the rest of a
 layout whose program that state runs. Each tells its birth and its end
 (`born`, `ended`), which is all a group hears. A kept exit's numbers are born as the
 patch drops the view, so the view that left is waited for until its exit
@@ -248,7 +248,7 @@ view it aims at; the group holds its mount from before.
 ## What travels
 
 A host moves frame by frame only what its views present and whose values
-travel: `TransitionSurface` names them, element type by element type - a
+travel: `TravelingProperties` names them, element type by element type - a
 view's opacity, background, size and transform; a rectangle's corners; a
 label's size and color of type; a layout's padding and spacing;
 a shape's fill and stroke; a window's place. A host's element answers
@@ -264,7 +264,7 @@ again on the frames that move them (`WindowChrome.follows`).
 
 ## Layout motion
 
-A layout works out where each child goes; `LayoutMotion` decides where the
+A layout works out where each child goes; `TravelingLayouts` decides where the
 child stands on the way. Why an arrangement happens decides everything:
 
 - A patch reached the layout since its last arrangement: it holds something
@@ -306,7 +306,7 @@ says one, the arrangement above stands.
   .followsLayout(s)   travels on the spring s          travels on the spring s
 ```
 
-`LayoutMotion.arrangement(of:said:resized:among:)` is the rule.
+`TravelingLayouts.arrangement(of:said:resized:among:)` is the rule.
 A body's spring is the child's law whatever the layout's own motion - a
 layout told to move nothing still brings a body onto its place - and the
 place travels by the one animation a place has (`AnimationTarget.placed`):
@@ -329,7 +329,7 @@ its place, chosen once as it is placed.
 
 A host whose toolkit moves a split view's pane by itself - the detail beside it
 laid out once at its end width - slides the sidebar on the runtime's frames
-instead (`SidebarSlide`): how far it has come, 0 hidden and 1 shown, over
+instead (`SidebarSlides`): how far it has come, 0 hidden and 1 shown, over
 320 milliseconds - the Web's columns' time - slowing as it arrives either
 way, the pane that wide each frame and the detail
 taking every width between, as a sidebar beside its detail slides where the
@@ -344,7 +344,7 @@ Where the toolkit slides the sidebar itself but gives the detail its end
 width at once, the slide follows the toolkit's own motion and keeps its
 time - never slowed, as the toolkit's sidebar is not - and the detail's
 page stands as far from its edge as the sidebar has come. One split's slide
-is a `SplitSlide`: the width its column last stood at, where it is going,
+is a `SidebarSlide`: the width its column last stood at, where it is going,
 and three steps a host fills in with its toolkit's calls - as it begins, at
 each frame the pane's width and the page's, and where it rests. A toggle
 asked while it slides turns it back from where it is going, not from where
@@ -358,7 +358,7 @@ A child that lays out words - a label, a button (`NodeType.wordsTypes`,
 `LayoutValues.laysOutWords`) - travels its size as any child does, but never
 stands narrower than its words need where it is bound: their natural size,
 measured with no width offered as its place sets out, or the destination's
-size where they wrap there (`LayoutMotion.room`). A button a wider cell takes
+size where they wrap there (`TravelingLayouts.room`). A button a wider cell takes
 grows the whole way; a caption made bold stands at its new width from the
 start, so its words never break onto a second line; words that wrap where
 they are bound stand at the destination's width and height until the place
@@ -389,7 +389,7 @@ the widths the layout passes through.
 ## A view that enters
 
 A layout tells every child it gives a first place how the child comes
-(`LayoutMotion.place`, a `LayoutEntry`), and the element decides what that
+(`TravelingLayouts.place`, a `LayoutEntry`), and the element decides what that
 means for it, once for every host (`MountedElement.enter(_:as:)`):
 
 ```text
@@ -399,7 +399,7 @@ means for it, once for every host (`MountedElement.enter(_:as:)`):
 ```
 
 A child joins where a patch reached its layout as it stood
-(`Arrangement.joins`), and is told the law that layout's children animate
+(`ArrangementMotion.joins`), and is told the law that layout's children animate
 under - none where they arrive. One given its first place by any other
 arrangement - its layout's first, a room that moved - appears with it. A
 host asks `entersMoving(presentsOpacity:)` whether the element may come
@@ -417,7 +417,7 @@ first place once more - as children joining, where the pass animates. Entered
 then, a keyed view going along with its partner would fade in from nothing and
 vanish at the start of its way: an app closing onto its icon was gone at once.
 So only an active element enters; one leaving is drawn as it leaves
-(`SharedTransitionsTests.testAViewLeavingEntersNoMore`).
+(`SharedPresentationsTests.testAViewLeavingEntersNoMore`).
 
 An element declaring a transition
 ([a transition](../views/transitions.md#a-transition)) comes from its
@@ -434,7 +434,7 @@ puts it and brought onto what the element declares.
 Each goes by the road a property's own animation takes
 (`receiveProperty`), so no host draws an entry by anything it did not draw
 by already. The law is the element's own motion, else the application's
-(`LayoutMotion.law(of:)`) - never the layout's, which says how its children
+(`TravelingLayouts.law(of:)`) - never the layout's, which says how its children
 change places. An effect out of its room moves the element as far as takes
 it wholly out of sight ([out of sight](#out-of-sight)); a view no layout
 placed has no room to stand out of, and moves by nothing that way. A
@@ -470,7 +470,7 @@ the layout that placed it that draws nothing beyond its own rectangle - that
 layout where it clips its content, else a scroller or a page above
 (`MountedElement.placeInWhatShowsIt`, `standingInWhatShowsIt`). A layout says
 its room as it begins an arrangement (`TravelingPlaces.begin(width:height:)`),
-and layout motion keeps it with the child's place (`LayoutMotion.placed`);
+and layout motion keeps it with the child's place (`TravelingLayouts.placed`);
 the layout's corner in what shows it, and that view's size, are read off the
 frames the toolkit reports. Where the toolkit says no rectangle, the room is
 the layout's.
@@ -488,7 +488,7 @@ presentation, held by the host layer, which the one dropped was drawn as and
 the one made lands as - where they are drawn, how fast that moves, their
 corner ([the declaration](../views/transitions.md#a-shared-presentation)),
 whatever kind of view either is. The host layer keeps the notes of one patch
-and the presentations shared now (`SharedTransitions`, the tree's `shared`),
+and the presentations shared now (`SharedPresentations`, the tree's `shared`),
 and no host adds to them:
 
 ```text
@@ -589,7 +589,7 @@ row a thumbnail comes back in - joins a layout that stands, and would fade in
 from nothing under the application's law: the view setting out inside it,
 whole where its partner was drawn, would be drawn at none of its opacity,
 the partner already gone. So a holder of a view that sets out from its
-partner comes as it stands (`SharedTransitions.holdsAPartner`); a transition
+partner comes as it stands (`SharedPresentations.holdsAPartner`); a transition
 it declares is its own still. A layout places a holder before what it holds,
 so the holder is decided first, by what is known before the view is placed
 - the one partner, drawn, in one window and page, no place unknown on the
@@ -666,7 +666,7 @@ The trap is the space a rectangle stands in. A host says each corner with no
 transform in it, a layout program's placement is drawn over its child's own
 transform, and what holds the entering view may be scaled - an icon enlarged
 with its cell. So the presentation's rectangle stands in the window, as
-drawn (`SharedTransitions.drawn`): where the leaving view is drawn, and where
+drawn (`SharedPresentations.drawn`): where the leaving view is drawn, and where
 the entering one lands as drawn; each view drawn from it reads it back with the
 transforms of what holds it undone (`HostDrawingTransform.place(drawnAs:within:)`),
 as its own transform is drawn under them.
@@ -696,7 +696,7 @@ already stand there, and its keyed view, noted as it is dropped, would set out
 from a place no frame drew. So while a patch changes a number of an element's
 transform and has not set it moving, the element is drawn where that number
 stood on the last frame (`MountedElement.stoodAt`,
-`SharedTransitionsTests.testAViewSetsOutFromWhereItWasDrawnAsItsHolderMoves`).
+`SharedPresentationsTests.testAViewSetsOutFromWhereItWasDrawnAsItsHolderMoves`).
 
 ## Drawn in front
 
@@ -710,9 +710,9 @@ gave them, so an app's surface stays under its own words. As the entry's
 last number lands, or the view leaves first, each layout draws its children
 in its own order again.
 
-The host layer keeps who is in front (`LayoutMotion.drawsInFront`) and tells
+The host layer keeps who is in front (`TravelingLayouts.drawsInFront`) and tells
 each layout to draw its children again (`NativeElement.orderChildren`); a
-host draws them in the order `DrawingOrder` gives
+host draws them in the order `DrawingOrderArithmetic` gives
 ([drawing order](layout.md#drawing-order)), by its toolkit's own way of
 ordering what it draws, with nothing placed again.
 

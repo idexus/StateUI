@@ -10,7 +10,7 @@ import UIKit
 /// for across the cell's fixed side.
 /// Design: docs/design/platforms/uikit/items.md#a-cell
 @MainActor
-final class UIKitItemHolding: ItemsHolding {
+final class UIKitItemHolding: ItemHolder {
     /// The identity held, where the cell holds one.
     private(set) var identity: String?
 
@@ -86,7 +86,7 @@ final class UIKitItemCell: UICollectionViewListCell {
     override func updateConfiguration(using state: UICellConfigurationState) {
         var background = UIBackgroundConfiguration.listCell().updated(for: state)
         if state.isSelected || state.isHighlighted {
-            background.backgroundColor = tintColor.withAlphaComponent(ChosenBand.opacity)
+            background.backgroundColor = tintColor.withAlphaComponent(SelectionHighlight.opacity)
         } else if !state.isFocused {
             background.backgroundColor = .clear
         }

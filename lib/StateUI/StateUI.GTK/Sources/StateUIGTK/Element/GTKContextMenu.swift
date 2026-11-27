@@ -19,7 +19,7 @@ final class GTKContextMenu {
     private let widget: GTKWidget
     private let number: Int64
     private var controllers: [OpaquePointer] = []
-    private static let shown = Numbered<GTKContextMenu>()
+    private static let shown = NumberedTable<GTKContextMenu>()
 
     /// How many menus stand on widgets now - what a test counts to see every one let go.
     static var shownCount: Int { shown.count }

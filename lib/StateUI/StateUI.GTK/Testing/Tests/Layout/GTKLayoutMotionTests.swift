@@ -213,7 +213,7 @@ final class GTKLayoutMotionTests: XCTestCase {
             let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             func rows(_ order: [String]) -> HostPatch {
                 var stack = HostPatch(id: .named("stack"), type: .vStack)
-                stack.motion = law
+                stack.layoutMotion = law
                 stack.children = .arranged(order.map { name in
                     var row = HostPatch(id: .named(name), type: .text)
                     row.properties = [
@@ -221,7 +221,7 @@ final class GTKLayoutMotionTests: XCTestCase {
                         VisualElementContract.height.token: .number(40),
                     ]
                     if name == "b" { row.properties[.transition] = leaving.memberValue }
-                    row.motion = law
+                    row.layoutMotion = law
                     return row
                 })
                 return stack

@@ -39,7 +39,7 @@ final class DrivenPatchTests: XCTestCase {
     }
 
     /// The page of a first render of `content`: what stands under it is the
-    /// content, `.auto(3)` first.
+    /// content, `.numbered(3)` first.
     private func page(_ content: Node) throws -> HostPatch {
         try XCTUnwrap(Differ().reconcile(nil, with: rooted(content)).patch
             .at(.scene("1"), .window(1), .numbered(2)))

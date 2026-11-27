@@ -96,7 +96,7 @@
     func isHeading(_ element: MountedElement) throws -> Bool
 
     /// The question the window of `element` shows now; nil where it shows none.
-    func question(over element: MountedElement) throws -> Question?
+    func question(over element: MountedElement) throws -> ShownQuestion?
 
     /// What the platform's screen reader was told to say, in order, since the host started.
     func announced() throws -> [String]
@@ -128,7 +128,7 @@
     func held() throws -> (taken: Int, stopped: Int)
 
     /// The file dialog the window of `element` shows now; nil where it shows none.
-    func fileDialog(over element: MountedElement) throws -> FileDialog?
+    func fileDialog(over element: MountedElement) throws -> ShownFileDialog?
 
     /// What the share sheet over the window of `element` offers now - its words, then its address on a line of its
     /// own; nil where none shows.
@@ -242,7 +242,7 @@ extension HostDriver {
     }
 
     /// None read: the driver has no path for it yet.
-    public func question(over element: MountedElement) throws -> Question? {
+    public func question(over element: MountedElement) throws -> ShownQuestion? {
         throw DriverCannot("read a question")
     }
 
@@ -270,7 +270,7 @@ extension HostDriver {
     }
 
     /// None read: the driver has no path for it yet.
-    public func fileDialog(over element: MountedElement) throws -> FileDialog? {
+    public func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
         throw DriverCannot("read a file dialog")
     }
 
@@ -321,7 +321,7 @@ extension HostDriver {
 }
 
 /// A question a window shows the user: its words, and its buttons' captions.
-@_spi(Host) public struct Question: Equatable, Sendable {
+@_spi(Host) public struct ShownQuestion: Equatable, Sendable {
     /// Its title.
     public var title: String
 
@@ -344,7 +344,7 @@ extension HostDriver {
 }
 
 /// A file dialog a window shows the user: one that opens files, or one that saves.
-@_spi(Host) public enum FileDialog: Equatable, Sendable {
+@_spi(Host) public enum ShownFileDialog: Equatable, Sendable {
     /// It asks for files to open.
     case open
     /// It asks for a place to save.

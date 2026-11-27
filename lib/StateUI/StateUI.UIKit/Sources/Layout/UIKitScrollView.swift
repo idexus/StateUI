@@ -7,7 +7,7 @@ import UIKit
 @_spi(Host) import StateUIHost
 
 /// A ScrollView: a StateUI layout holding UIKit's own scroll view around the document it moves. What the user does
-/// to it is said on the display's frames, by the host layer's reading of it (`ScrollMovement`).
+/// to it is said on the display's frames, by the host layer's reading of it (`UserScroll`).
 /// Design: docs/design/platforms/uikit/layout.md#scrolling
 @MainActor
 final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefreshing, UIKitPageScroller {
@@ -26,7 +26,7 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
     var offset: Point { scrollerOffset.standing }
 
     /// The user's movement, and its rest.
-    private let movement = ScrollMovement()
+    private let userScroll = UserScroll()
 
     let scroller = UIScrollView()
     private(set) lazy var refresh = UIKitRefresh(scroller)
@@ -50,7 +50,7 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
 
     override init() {
         super.init()
-        movement.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
+        userScroll.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
         scroller.delegate = self
         scroller.contentInsetAdjustmentBehavior = .never
         // A drag takes the keyboard down with the finger. Design: docs/design/types/keyboard.md#the-keyboard-down
@@ -145,28 +145,28 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
         // A scroll moves whatever stands in the scroller, whoever moved it: a frame read under it is said again.
         laidOut?()
         guard let moved = scrollerOffset.toolkitMoved(to: toolkitStanding) else { return }
-        movement.userMoved(from: moved.from, to: moved.to)
+        userScroll.userMoved(from: moved.from, to: moved.to)
     }
 
     func scrollViewWillBeginDragging(_ scroller: UIScrollView) {
         scrollerOffset.userTookHold()
-        movement.holdBegan()
+        userScroll.holdBegan()
     }
 
     func scrollViewDidEndDragging(_ scroller: UIScrollView, willDecelerate decelerate: Bool) {
-        movement.holdEnded(rests: !decelerate)
+        userScroll.holdEnded(rests: !decelerate)
     }
 
     func scrollViewDidEndDecelerating(_ scroller: UIScrollView) {
-        movement.rest()
+        userScroll.rest()
     }
 
     /// Whether the scroller needs the display's frames.
-    var wantsFrames: Bool { movement.wantsFrames }
+    var wantsFrames: Bool { userScroll.wantsFrames }
 
     /// One frame of the display: what the scroller has to say, said here and nowhere else.
     func frame(now: Double) {
-        for report in movement.frame(now: now) {
+        for report in userScroll.frame(now: now) {
             switch report {
             case .moved(let from, let to): onOffsetChanged?(from, to)
             case .rested: onScrollStopped?()

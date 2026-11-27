@@ -36,7 +36,7 @@ extension WinUIRegistrations {
                 view.setIcon(
                     WinUIPictures.lines(picture), position: values[ButtonContract.iconPosition] ?? .start,
                     spacing: values[ButtonContract.iconSpacing], aspect: values[ContentModeElementContract.contentMode] ?? .fit,
-                    showsText: TextAndIcon.showsText(
+                    showsText: TextAndIconArithmetic.showsText(
                         values[TextAndIconElementContract.showsText], hasPicture: picture != nil, byDefault: true))
             }
             button.property(LineBreakElementContract.lineBreak) { view, lineBreak in view.setLineBreak(lineBreak) }

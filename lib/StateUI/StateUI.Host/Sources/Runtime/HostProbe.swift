@@ -46,7 +46,7 @@ final class HostProbe {
 
     /// Starts probing this process where its environment asks, its lines handed to `write`.
     static func start(
-        where diagnostics: DiagnosticText, write: @escaping (String) -> Void = writeStandardError
+        where diagnostics: Diagnostics, write: @escaping (String) -> Void = writeStandardError
     ) {
         running = diagnostics.probes ? HostProbe(write: write) : nil
     }

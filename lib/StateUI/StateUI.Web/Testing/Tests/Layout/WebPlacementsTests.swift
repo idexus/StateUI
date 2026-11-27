@@ -11,16 +11,17 @@ import XCTest
 final class WebPlacementsTests: XCTestCase {
     private var now = 0.0
     private let animator = Animator()
-    private lazy var motion = LayoutMotion(animator: animator, now: { [unowned self] in now }, reducesMotion: { false })
+    private lazy var travelingLayouts = TravelingLayouts(animator: animator, now: { [unowned self] in now },
+        reducesMotion: { false })
     private let placements = WebPlacements()
 
     /// A stack of two children, standing where the page laid them out, under a motion of 200 ms.
     private func stack() -> (WebLayoutView, WebDOMView, WebDOMView) {
         let layout = WebLayoutView(arrangement: .stack(.vertical))
         let (first, second) = (WebDOMView(tag: "div"), WebDOMView(tag: "div"))
-        motion.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
         layout.placing = placements
-        layout.places.layoutMotion = motion
+        layout.places.travelingLayouts = travelingLayouts
         placements.follow(layout)
         WebPage.layOut(layout.node, at: Rect(x: 0, y: 0, width: 100, height: 100))
         layout.setItems([first, second].map { ($0, { LayoutValues() }) }, travelers: [(1, nil), (2, nil)])
@@ -32,7 +33,7 @@ final class WebPlacementsTests: XCTestCase {
 
     private func frame(at time: Double) {
         now = time
-        motion.follow(animator.advance(to: time))
+        travelingLayouts.follow(animator.advance(to: time))
         placements.settle()
     }
 

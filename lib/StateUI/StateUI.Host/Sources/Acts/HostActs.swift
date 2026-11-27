@@ -36,7 +36,7 @@
 
     /// The answer to `currentTime`: the local day - its year, month and day - and the hour, the minute, the second
     /// and the millisecond of the local time.
-    public static func currentTime(_ now: LocalTime) -> [MemberValue] {
+    public static func currentTime(_ now: LocalDateTime) -> [MemberValue] {
         [[now.year, now.month, now.day, now.hour, now.minute, now.second, now.millisecond].map(Double.init).memberValue]
     }
 

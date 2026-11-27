@@ -87,7 +87,7 @@ A field whose return says Next (`SubmitLabel.next`) hands the keyboard on as
 it is submitted: the host layer finds the field (`NextField`) - the first text
 field, search field or editor after it on its page, in the order the page is
 written, in sight and enabled - and the host puts the keyboard there with its
-focus act (`HostPresenter.focus`). The order is the tree's, not the screen's:
+focus act (`RuntimeToolkit.focus`). The order is the tree's, not the screen's:
 it reads a row across and a stack down whatever the language's direction, and
 a page standing inside the field's page is read by none but itself. After the
 last field nothing moves. The submission is raised first, so a handler moving

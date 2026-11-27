@@ -41,7 +41,7 @@ final class GTKItemsViewTests: XCTestCase {
             let list = try XCTUnwrap(host.views(GTKItemsView.self).first)
             host.settle { list.shownRows.count > 4 }
             let row = Double(try XCTUnwrap(list.shownRows.first))
-            let ids = list.cells.entries.sections.flatMap(\.items)
+            let ids = list.holders.entries.sections.flatMap(\.items)
             XCTAssertEqual(ids.count, 100)
             guard ids.count == 100 else { return }
 

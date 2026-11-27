@@ -52,8 +52,8 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
 
     /// The press dragged, by the host layer's rule, on the window; and the pinch's steps.
     private var drag = DragRecognition(distance: .eachAxis(x: 0, y: 0))
-    private var pinch = PinchStep()
-    private var rotation = RotationStep()
+    private var pinch = PinchSteps()
+    private var rotation = RotationSteps()
 
     init(view: UIView) {
         self.view = view
@@ -300,7 +300,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         }
         let step = pinch.step(phase, scale: phase == .changed ? recognizer.scale : 1)
         let size = view?.bounds.size ?? .zero
-        let at = PinchStep.share(of: location(of: recognizer), width: size.width, height: size.height)
+        let at = PinchSteps.share(of: location(of: recognizer), width: size.width, height: size.height)
         tell(.pinch(phase, scale: step, at: at))
     }
 

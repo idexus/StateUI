@@ -13,15 +13,15 @@ final class DisplayCycleTests: XCTestCase {
     func testAFramePresentsEverythingItMovedInOneWalk() {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        let described = DescribedMotion(animator: animator)
+        let described = DescribedMotions(animator: animator)
         let cycle = DisplayCycle(
             core: CoreLink(),
             clock: HandClock(),
             animator: animator,
             stateChannels: channels,
-            describedMotion: described,
-            layoutMotion: LayoutMotion(animator: animator, now: { 0 }, reducesMotion: { false }),
-            sidebarSlide: SidebarSlide(animator: animator, now: { 0 }, reducesMotion: { false }),
+            describedMotions: described,
+            travelingLayouts: TravelingLayouts(animator: animator, now: { 0 }, reducesMotion: { false }),
+            sidebarSlides: SidebarSlides(animator: animator, now: { 0 }, reducesMotion: { false }),
             reducesMotion: { false })
         let presenter = CountingPresenter()
         cycle.presenter = presenter
@@ -34,7 +34,7 @@ final class DisplayCycleTests: XCTestCase {
             now: 0,
             reducesMotion: false)
         described.receive(
-            key: DescribedKey(mount: 1, property: .opacity),
+            key: DescribedMotionKey(mount: 1, property: .opacity),
             standing: .number(0),
             target: .number(1),
             law: .eased(.milliseconds(400)),
@@ -83,12 +83,12 @@ final class DisplayCycleTests: XCTestCase {
         XCTAssertFalse(runtime.clock.held, "and lets go on the frame it lands")
 
         let child = Placed()
-        let travels = Arrangement(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-        runtime.layoutMotion.place(
+        let travels = ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        runtime.travelingLayouts.place(
             child, mount: 2, at: Rect(x: 0, y: 0, width: 10, height: 10), stated: [], words: .none, natural: { .zero },
             enter: nil, in: travels, room: nil)
         XCTAssertFalse(runtime.clock.held, "a child standing at its place does not move")
-        runtime.layoutMotion.place(
+        runtime.travelingLayouts.place(
             child, mount: 2, at: Rect(x: 0, y: 50, width: 10, height: 10), stated: [], words: .none, natural: { .zero },
             enter: nil, in: travels, room: nil)
         XCTAssertTrue(runtime.clock.held, "a child on its way to its place holds it")
@@ -109,7 +109,7 @@ final class DisplayCycleTests: XCTestCase {
     func testTheCyclesTimeNeverRunsBack() {
         let runtime = HostRuntime.still()
         var seen: [Double] = []
-        runtime.sidebarSlide.slide(1, from: 0, shown: true) { shown, _ in seen.append(shown) }
+        runtime.sidebarSlides.slide(1, from: 0, shown: true) { shown, _ in seen.append(shown) }
         runtime.displayCycle.frame(now: 100)
         runtime.displayCycle.drain(now: 130)
         runtime.displayCycle.frame(now: 116)
@@ -257,7 +257,7 @@ private struct ReadTravelPage: View {
 
 /// An element's view a test lays out by hand, saying where it stands.
 @MainActor
-private final class LaidOut: FrameReporter {
+private final class LaidOut: ViewFrameReporter {
     let element: MountedElement
     unowned let runtime: HostRuntime
     var width = 100.0

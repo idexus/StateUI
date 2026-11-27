@@ -60,7 +60,7 @@ final class AndroidBarView: AndroidView {
     private(set) weak var titleView: AndroidView?
 
     /// The theme the bar's actions take their words from: Android's overlay for a dark bar - light words - or a
-    /// light one, by the host layer's reading of the bar's color (`BandWords.light`); the activity's where the tree
+    /// light one, by the host layer's reading of the bar's color (`BandTextColor.light`); the activity's where the tree
     /// paints no bar.
     /// Design: docs/design/platforms/android/pages.md#the-bar
     enum Words: Int32 {
@@ -68,7 +68,7 @@ final class AndroidBarView: AndroidView {
 
         /// The words a bar painted `background` takes.
         init(on background: MemberValue?) {
-            self = background.flatMap(BandWords.light(on:)).map { $0 ? .light : .dark } ?? .platform
+            self = background.flatMap(BandTextColor.light(on:)).map { $0 ? .light : .dark } ?? .platform
         }
     }
 

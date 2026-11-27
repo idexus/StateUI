@@ -18,7 +18,7 @@ extension AppKitElement {
                 role: target.accessibilityRole())
         }
         guard let defaults = accessibilityDefaults else { return }
-        let words = element.accessibilityWords
+        let words = element.accessibilityDescription
 
         target.setAccessibilityIdentifier(string(.accessibilityIdentifier))
         if let toggle = view as? AppKitSwitchView {
@@ -63,14 +63,15 @@ extension AppKitElement {
     /// The actions VoiceOver offers on the view, and its steps of a view that says it is adjustable - each heard by
     /// the host layer's rule.
     /// Design: docs/design/platforms/appkit/views.md#accessibility-on-the-control
-    private func applyReaderActions(_ words: AccessibilityWords, to target: NSAccessibilityProtocol, of view: NSView) {
-        if !words.actions.isEmpty || accessibilityActionsSaid {
-            target.setAccessibilityCustomActions(words.actions.isEmpty ? nil : words.actions.map { name in
+    private func applyReaderActions(_ description: AccessibilityDescription, to target: NSAccessibilityProtocol,
+        of view: NSView) {
+        if !description.actions.isEmpty || accessibilityActionsSaid {
+            target.setAccessibilityCustomActions(description.actions.isEmpty ? nil : description.actions.map { name in
                 NSAccessibilityCustomAction(name: name) { [weak self] in self?.hear(.accessibilityAction(name)) ?? false }
             })
         }
-        accessibilityActionsSaid = !words.actions.isEmpty
-        (view as? AppKitHitTestView)?.stepAction = words.role == .adjustable
+        accessibilityActionsSaid = !description.actions.isEmpty
+        (view as? AppKitHitTestView)?.stepAction = description.role == .adjustable
             ? { [weak self] step in self?.hear(.accessibilityAdjustment(step)) ?? false }
             : nil
     }

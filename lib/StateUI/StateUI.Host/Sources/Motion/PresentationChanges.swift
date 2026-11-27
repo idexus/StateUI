@@ -25,7 +25,7 @@
     /// A movement a change watches: a property on its way, an element's place, a run of a state's channel, or
     /// the rest of a layout whose program that state runs.
     enum Member: Hashable {
-        case described(DescribedKey)
+        case described(DescribedMotionKey)
         case placed(UInt64)
         case run(state: Int32, number: Int)
         case rest(UInt64)
@@ -212,7 +212,7 @@
 
     /// The exit of the element `mount` ends as `result`, before the element is released: what its movements
     /// still under way end as. `released` says the release is over.
-    func exitEnds(_ mount: UInt64, as result: PresentationOperation.Result) {
+    func exitEnds(_ mount: UInt64, as result: ExitResult) {
         switch result {
         case .finished: exits[mount] = .rested
         case .interrupted: exits[mount] = .superseded

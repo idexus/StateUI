@@ -200,7 +200,7 @@ Beside a wide detail the detail's column spans the whole room under the
 sidebar and never moves, and UIKit gives its page the safe area of where the
 sidebar is going at once. So the detail's shown pages follow the slide
 themselves ([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)): as
-the display mode changes, a `SplitSlide` follows UIKit's own spring - its
+the display mode changes, a `SidebarSlide` follows UIKit's own spring - its
 time, never slowed - and each frame stands every shown page's content as far
 from its leading edge as the sidebar has come, in place of the safe area's
 inset; resting, the page takes its safe area again. The sidebar's column

@@ -96,7 +96,7 @@ final class AppKitModalWindowController: NSWindowController, NSWindowDelegate {
     private var asked: LayoutSize?
 
     /// Stands the sheet as large as its page asks, within the room an AppKit sheet has - at least 320 x 180, 560 x 480
-    /// for a page asking none, at most the window it hangs from less 24 points a side (`SheetSize`).
+    /// for a page asking none, at most the window it hangs from less 24 points a side (`SheetSizeArithmetic`).
     /// Design: docs/design/platforms/appkit/runtime.md#sheets
     private func standAtItsSize(_ node: AppKitElement, in window: NSWindow) {
         guard let parent = window.sheetParent ?? stateUIOwner?.window else { return }
@@ -104,7 +104,7 @@ final class AppKitModalWindowController: NSWindowController, NSWindowDelegate {
         let room = SheetRoom(
             least: LayoutSize(width: 320, height: 180), standard: LayoutSize(width: 560, height: 480),
             most: LayoutSize(width: Double(around.width) - 48, height: Double(around.height) - 48))
-        let size = SheetSize.size(of: element, in: room) { node.layoutItem?.size(offered: $0) ?? room.least }
+        let size = SheetSizeArithmetic.size(of: element, in: room) { node.layoutItem?.size(offered: $0) ?? room.least }
         // The content runs under the title bar and the toolbar: the page's room is what they leave of it.
         let over = content.frame.height - window.contentLayoutRect.height
         let standing = LayoutSize(width: size.width, height: size.height + Double(over))

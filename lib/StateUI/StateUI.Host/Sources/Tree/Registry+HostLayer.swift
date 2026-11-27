@@ -51,7 +51,7 @@ extension Registry {
 
     /// A view coming by the transition it declares as its layout gives it its first place (`MountedElement.enter`)
     /// - or, sharing a key with one view its patch dropped, from where that one was drawn in the layout that is
-    /// their scope (`SharedTransitions`) - drawn by the opacity, the move and the scales the host already presents.
+    /// their scope (`SharedPresentations`) - drawn by the opacity, the move and the scales the host already presents.
     /// Design: docs/design/host/motion.md#a-view-that-enters
     public func everyElementEntersByItsTransition() {
         everyElementRealizes(ViewContract.transition)
@@ -59,7 +59,7 @@ extension Registry {
         everyElementRealizes(ViewContract.transitionScope)
     }
 
-    /// What assistive technology meets of a view, put together by one rule (`MountedElement.accessibilityWords`):
+    /// What assistive technology meets of a view, put together by one rule (`MountedElement.accessibilityDescription`):
     /// its identifier where the toolkit gives an accessible one - `identifying` - its label and hint, its kind and
     /// value where a view may say a kind not its own - `sayingKinds` - its heading level, and whether it is met at all.
     public func everyElementMeetsAssistiveTechnology(identifying: Bool = true, sayingKinds: Bool = true) {
@@ -125,7 +125,7 @@ extension Registry {
     }
 
     /// Every element's view is dragged between views and takes what is dropped on it, by the host layer's rules
-    /// (`DragAndDrop`, `DropTarget`).
+    /// (`DragAndDropOffer`, `DragOver`).
     /// Design: docs/design/host/runtime.md#a-drag-between-views
     public func everyElementDragsAndDrops() {
         everyElementRealizes(ViewContract.isDraggable)
@@ -138,7 +138,8 @@ extension Registry {
         everyElementRaises(ViewContract.dropped)
     }
 
-    /// Every element's view takes files dropped on it from the system, of the kinds it lists (`DragAndDrop.taken`).
+    /// Every element's view takes files dropped on it from the system, of the kinds it lists
+    /// (`DragAndDropOffer.taken`).
     /// Design: docs/design/host/runtime.md#files-dropped-on-a-view
     public func everyElementTakesDroppedFiles() {
         everyElementRealizes(ViewContract.droppedFileTypes)

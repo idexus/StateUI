@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 
 /// The fingers on a layout a hand moves, as a toolkit tells each - down, moved, up, by its number and where it stands
-/// - read as one hand at their middle (`PointerMiddle`), the same on every host whose toolkit tells fingers and no
+/// - read as one hand at their middle (`FingersMiddle`), the same on every host whose toolkit tells fingers and no
 /// pan of its own: the first finger down begins it where it went down in the view; its first move past the
 /// platform's distance asks the layout whether it takes the hand; a hand taken says every move after; the last finger
 /// up ends it, taken or not.
@@ -38,7 +38,7 @@
     /// Whether the hand is the layout's, or may yet be: it took it, or the hand has not asked yet.
     public var isOpen: Bool { asking || isTaken }
 
-    private var fingers = PointerMiddle()
+    private var fingers = FingersMiddle()
     private var travel = Point(x: 0, y: 0)
     private var asking = false
 

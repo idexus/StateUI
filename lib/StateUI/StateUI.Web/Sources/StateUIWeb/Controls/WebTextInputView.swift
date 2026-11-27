@@ -102,10 +102,10 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     var textCase: TextCase?
 
     /// The user changed the words: held in the field's case within `maximumLength` - as typed while an input method
-    /// is `composing` them (`InputWords.held`) - then handed on where they differ from what the field said.
+    /// is `composing` them (`InputWordsArithmetic.held`) - then handed on where they differ from what the field said.
     private func typed(composing: Bool) {
         var words = WebRelay.value(of: node)
-        if let held = InputWords.held(words, in: textCase, toBound: maximumLength, composing: composing) {
+        if let held = InputWordsArithmetic.held(words, in: textCase, toBound: maximumLength, composing: composing) {
             words = held
             WebRelay.setValue(node, held)
         }
@@ -171,9 +171,9 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     }
 
     /// Puts the caret `start` characters in and selects `length` from it, in the UTF-16 units the browser counts
-    /// (`InputWords.utf16Selection`).
+    /// (`InputWordsArithmetic.utf16Selection`).
     func select(start: Int, length: Int) {
-        let units = InputWords.utf16Selection(start: start, length: length, in: WebRelay.value(of: node))
+        let units = InputWordsArithmetic.utf16Selection(start: start, length: length, in: WebRelay.value(of: node))
         WebRelay.select(node, from: units.start, length: units.length)
     }
 
@@ -191,7 +191,7 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     /// as they are.
     private func fit() {
         // A field is as wide as its words or its placeholder, and the stylesheet's twenty digits at least
-        // (FieldWidth): where the browser sizes no field by its content, the characters it counts say it.
+        // (FieldWidthArithmetic): where the browser sizes no field by its content, the characters it counts say it.
         if kind != .editor {
             return attribute("size", String(max(1, WebRelay.value(of: node).count, placeholder.count)))
         }

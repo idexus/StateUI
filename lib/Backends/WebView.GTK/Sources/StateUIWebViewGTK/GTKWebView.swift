@@ -24,7 +24,7 @@ final class GTKWebView: GTKControl {
     /// The page last asked for, which WebKit gives back as an address alone.
     private(set) var source: WebViewSource?
 
-    private var history = WebHistory()
+    private var history = WebHistoryWays()
     private var cause = WebNavigationCause()
     private var reloadSource = WebReloadSource()
     private var requestedLoad = false
@@ -68,7 +68,7 @@ final class GTKWebView: GTKControl {
         switch source {
         case .address(let address): webkit_web_view_load_uri(webView, address)
         case .html(let document, let baseURL?): webkit_web_view_load_html(webView, document, baseURL)
-        case .html(let document, nil): webkit_web_view_load_uri(webView, WebDocument.address(of: document))
+        case .html(let document, nil): webkit_web_view_load_uri(webView, WebDocumentAddress.address(of: document))
         }
     }
 
@@ -121,11 +121,11 @@ final class GTKWebView: GTKControl {
     // MARK: - What WebKit tells
 
     /// WebKit decides on a navigation to `address`: what its action says it is - a step through the history back or
-    /// forward by where it lands (`WebHistory.step`).
+    /// forward by where it lands (`WebHistoryWays.step`).
     func decided(_ navigationType: Int32, landingOn address: String) {
         told = switch navigationType {
         case NavigationType.reload: .reload
-        case NavigationType.backForward: WebHistory.step(landingOn: address, behind: behind)
+        case NavigationType.backForward: WebHistoryWays.step(landingOn: address, behind: behind)
         default: .newPage
         }
     }
@@ -174,7 +174,7 @@ final class GTKWebView: GTKControl {
         onNavigated?(cancelled ? .cancelled : .failure, cause.current, address)
     }
 
-    /// The pages behind and ahead may have changed: each way said as it changes (`WebHistory`).
+    /// The pages behind and ahead may have changed: each way said as it changes (`WebHistoryWays`).
     func historyChanged() {
         let changes = history.changes(
             back: webkit_web_view_can_go_back(webView) != 0, forward: webkit_web_view_can_go_forward(webView) != 0)

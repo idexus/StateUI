@@ -20,7 +20,7 @@ its parts; [the host layer](../../internals/host-layer.md) maps them.
   host layer               CoreLink        PatchIntake
   StateUIHost             MountedTree     MountedElement
   lib/StateUI/StateUI.Host         Animator        StateChannels
-                           DescribedMotion LayoutMotion
+                           DescribedMotions TravelingLayouts
                            DisplayCycle    ProgramWrite
                            Pump            HandlerDispatch
        |
@@ -51,7 +51,7 @@ paths, the channel's animations and the frame they run on.
 | Part | What it is | Elements | Home |
 | --- | --- | --- | --- |
 | S | one `@State` is one state channel, shared by every control bound to it | `StateChannels` | host layer |
-| D | reactive path 1: a body rebuilds, is diffed, arrives as a patch | `PatchIntake`, `MountedTree`, `MountedElement`, `DescribedMotion`, `LayoutMotion` | host layer |
+| D | reactive path 1: a body rebuilds, is diffed, arrives as a patch | `PatchIntake`, `MountedTree`, `MountedElement`, `DescribedMotions`, `TravelingLayouts` | host layer |
 | | | `HandlerDispatch` | host layer |
 | | | each element's native half (`NativeElement`), one realization per control family | toolkit half |
 | C | reactive path 2: a value reaches a native control with no rebuild, and the user's change comes back | `ProgramWrite` | host layer |
@@ -77,7 +77,7 @@ even where rendering takes longer than the interval between ticks.
   1  Hear input. Scrollers report their moves, the hand reports its paced
      input, and their handlers run. The states take the user's values.
   2  Advance the animations (`Animator.advance(to:)`): `StateChannels`,
-     `DescribedMotion` and `LayoutMotion` follow them, and each channel
+     `DescribedMotions` and `TravelingLayouts` follow them, and each channel
      reports its sample to the core.
   3  Run the engines and settle their writes. Apply a pending render, then
      run the round it asks for. Keep the resulting states, properties,
@@ -150,7 +150,7 @@ a sequence two engines step through on purpose reaches it too, and goes on.
 
 Where a toolkit gives frames one window at a time - AppKit's display link,
 GTK's frame clock - the clock takes them from a window the screen shows
-(`ApplicationLifecycle.framesWindow`): the one the user is in, else the
+(`SessionPhases.framesWindow`): the one the user is in, else the
 first that stands on the screen, else the first. A window minimized, or
 hidden by its scene, draws nothing, and its frames stop; held there, every
 other window's motion would stand still. The host follows the rule after
@@ -196,7 +196,7 @@ question.
 
 A reading held back by its cadence holds no frames. `frameApplied` answers the
 earliest time such a reading waits for; when nothing else holds the clock the
-cycle lets it go and arms one deadline for that time (`FrameDeadline`: a task
+cycle lets it go and arms one deadline for that time (`FrameWake`: a task
 of the UI thread that sleeps to it), cancelled as soon as frames run again or
 nothing waits. At the deadline the clock is held for one frame, which shows
 nothing new and takes the reading; the clock is let go again in its step 5.
@@ -263,8 +263,8 @@ in the reading that frame hands over; a place the toolkit lays out is in it
 once the host has said so.
 
 ```text
-  a render names the read          ShownReads.set: the element's ReadFrames, a `reading` among
-      |                            its FrameReaders; NativeElement.frameReadersChanged() - its
+  a render names the read          ShownReads.set: the element's ViewFrameReads, a `reading` among
+      |                            its ViewFrameReaders; NativeElement.viewFrameReadersChanged() - its
       v                            host follows the view
   the host says where it stands    MountedElement.reportFrame keeps the numbers (standingNumbers);
       |                            a reading is said nothing
@@ -278,7 +278,7 @@ once the host has said so.
 ```
 
 No patch says a reading began or ended, so the tree tells the element's native
-half (`frameReadersChanged`), which follows its view as it does once a patch
+half (`viewFrameReadersChanged`), which follows its view as it does once a patch
 is in. With no reader left the numbers are kept no more: a reading that begins
 later is handed where the view stands then, never where it stood. The
 toolkit's layout pass ends with the readings told, in the transaction its
@@ -325,7 +325,7 @@ would stand where the one now after it is, and the last in no place at all,
 drawn by its own values. A cycle it wakes in turn waits for the frame, so a turn ends.
 
 `Pump` is that turn, once for every runtime. A toolkit gives the runtime one
-`HostPresenter`: what a render changed around the tree - the windows, their
+`RuntimeToolkit`: what a render changed around the tree - the windows, their
 pages, their chrome - what a frame's walk moved of the chrome, and the
 performer of an act; the rest of a turn and a frame is the runtime's. A turn asked for while one
 runs runs when it ends; the handlers a render created run and the turn goes
@@ -426,7 +426,7 @@ native callback hands the value on.
 
 A color picker shows the tree's color - black where the tree gives none - and
 opens its toolkit's own panel for the user to choose another. What it reports
-is the host layer's, alike on every host (`ColorChoice`): the four fractions
+is the host layer's, alike on every host (`ColorChoiceArithmetic`): the four fractions
 of full the toolkit hands back, at their nearest channels, and an opaque color
 where the picker does not choose opacity. A toolkit's panel keeps the alpha it
 last held even while its opacity control is hidden, so the rule, not the
@@ -457,12 +457,12 @@ shows or ends the spinner and reports nothing back.
 Some of the environment's facts change with no notice a host can hear: the
 time zone on GTK, WinUI and the Web, and the languages on WinUI. As the
 application comes back to the front from behind another or out of sight, the
-host layer asks its presenter to read the environment again
-(`HostPresenter.readEnvironmentAgain`), so a zone the user changed meanwhile
+host layer asks its toolkit to read the environment again
+(`RuntimeToolkit.readEnvironmentAgain`), so a zone the user changed meanwhile
 stands before they look; its first activation reads nothing, the host having
 reported every fact as it started. A host whose platform tells each change -
 AppKit, UIKit and Android watch the zone and the locale, the Web hears
-`languagechange` - reports it as it comes, and the presenter's default reads
+`languagechange` - reports it as it comes, and the toolkit's default reads
 nothing. The core writes only what differs, so a fact read again unchanged
 renders nothing.
 
@@ -488,9 +488,9 @@ the windows, the pages, the layout, drawing, text and input rules, the acts
 and the environment's words, which [the host layer](../../internals/host-layer.md) maps
 part by part. A toolkit gives the layer
 each element's native half through `NativeElement`, its frame signal through
-`FrameClock`, presents a turn and a frame through one `HostPresenter`, and
+`FrameClock`, presents a turn and a frame through one `RuntimeToolkit`, and
 hands
-`LayoutMotion` the views it places as `PlacedView`. The host layer's own suite
+`TravelingLayouts` the views it places as `PlacedView`. The host layer's own suite
 tests them on every platform it builds on, and `RuntimeArchitectureTests` holds
 every Swift runtime to them: only `Animator` samples a timing law, only
 `DisplayCycle` advances the animator and runs the core's cycle, only `Pump`
@@ -641,7 +641,7 @@ Each stage is said where it differs from what that stage last said. A frame
 of the display cycle that draws a view elsewhere with no toolkit laying
 anything out - a place its layout's run moved, a transform presented - has
 the readers say again before it is presented
-(`DisplayCycle.tellFrameReaders`), so a reader of the presentation hears a
+(`DisplayCycle.tellViewFrameReaders`), so a reader of the presentation hears a
 rectangle in the frame that draws it.
 
 What reads a frame decides nothing about motion. A layout whose frame is
@@ -677,7 +677,7 @@ transform, so its own corner is the rule's answer and AppKit reads it alone.
 
 The scrolling is the platform's: a drag, a throw, a wheel and a key move a
 scroller under its toolkit's own physics, and nothing in a host aims,
-shortens or corrects them. `ScrollMovement` adds what no toolkit says in one
+shortens or corrects them. `UserScroll` adds what no toolkit says in one
 shape: where a movement went, frame by frame, and when it is over.
 
 Reports wait for the display's frame. A toolkit moves a scroller from inside
@@ -708,7 +708,7 @@ press](#a-long-press)); the pointer says where it is, but not as it enters or le
 dragged moves the states it carries by how far it has come from where they
 stood as it began, in one user's transaction, and is a swipe as it ends far
 enough ([a swipe](#a-swipe)); a pinch says each step's scale since the last
-and where, as shares of the view (`PinchStep`). A host's toolkit hears the
+and where, as shares of the view (`PinchSteps`). A host's toolkit hears the
 input and says it as `HeardInput`.
 
 ## A press as a button takes it
@@ -820,7 +820,7 @@ its start](../types/gestures.md#a-pinch-from-its-start)).
 ## A gesture's speed
 
 How fast a gesture goes is read by one rule on every host
-(`SpeedReading`): what it moved over the last tenth of a second
+(`GestureVelocity`): what it moved over the last tenth of a second
 (`HandReading.reading`), divided by the time between its first move there and
 now, a display frame at least (`HandReading.frame`), so moves a busy thread
 glued into one step read no faster than a frame allows, and a gesture that
@@ -869,7 +869,7 @@ notch is no stream: it is said as notches (`HeardInput.notch`), a fine
 wheel's parts adding up to whole ones (`HandReading.notches`), each a step
 of the value to its next snap. What the hand says is kept
 for the next frame and said at its start, before the cycle - its moves since
-the last frame as one (`HandPace`): a toolkit telling the hand faster than
+the last frame as one (`FramedHands`): a toolkit telling the hand faster than
 the display draws, 120 times a second or in a burst a busy thread held back,
 moves the run once a frame. A layout claims a hand
 whose first move is more along its axis than across it; the rest is left to
@@ -877,7 +877,7 @@ whatever holds the layout, a page's scroller. Where the toolkit tells fingers
 and no pan of its own - Android's touches, WinUI's pointers, the browser's -
 the host layer reads them as that hand (`HandRecognition`): the first finger
 down begins it where it went down in the view, the fingers' middle moving it
-(`PointerMiddle`); its first move past the platform's distance - Android's
+(`FingersMiddle`); its first move past the platform's distance - Android's
 slop all round, WinUI's drag rectangle and the browser's four points along
 either axis (`DragRecognition.Distance`) - asks the layout; a hand taken says
 every move after; the last finger up ends it, taken or not. What the hand does to the value -
@@ -907,7 +907,7 @@ a pinch and a rotation, each as
 the platform tells it - its own gesture where the toolkit has one, two
 pointers where it tells only pointers (`TwoFingers`: how far apart they
 stand and which way the line between them turns, clockwise in a view whose
-y grows down, the short way round). `PinchReading` makes the two one stream:
+y grows down, the short way round). `FingersReading` makes the two one stream:
 begun with the first, ended with the last -
 a move with no beginning heard begins it, a cancel of the last cancels it -
 each move a scale and degrees since the last, said at the next frame's
@@ -916,7 +916,7 @@ tenth of a second: the scale's logarithm across, the degrees down.
 
 The rule for gestures at once is one, every host's: the hand and the two
 fingers move together. While two fingers spread and turn, the hand - a pan,
-a scroll - goes on with their middle (`PointerMiddle`): each finger's step
+a scroll - goes on with their middle (`FingersMiddle`): each finger's step
 moves it by that step over how many fingers are down, and a finger landing
 or lifting moves it nowhere, so fingers turning about their middle hold the
 run still and moving together carry it. A toolkit whose pan already follows
@@ -948,7 +948,7 @@ the press with Alt as `HeardInput.mirrored(phase, at:, middle:)` - where the
 press stands and the view's middle, in its points - and the host layer reads
 the two (`MirroredFingers`, by `TwoFingers`) and tells their steps as a
 pinch's and a rotation's, so they go on as the one stream two fingers are
-(`PinchReading`): thrown on as they lift, the hand standing still, as their
+(`FingersReading`): thrown on as they lift, the hand standing still, as their
 middle does. The press is the fingers' alone - a layout's hand leaves it, a
 press without Alt goes on as before. Where no trackpad tells a rotation -
 any mouse, and Chrome and Firefox on a Mac, which tell a trackpad's pinch as
@@ -993,11 +993,11 @@ along the other axis: the dominant way decides, never a second one.
 
 A view offers a drag where it carries `dragText` and `isDraggable` does not
 say false, and takes one where `allowsDrop` holds
-(`DragAndDrop`): what travels is fixed before the drag starts, as a native
+(`DragAndDropOffer`): what travels is fixed before the drag starts, as a native
 drag needs its payload at once. A toolkit tells a drag over a view in its
 own way - again and again while it moves, a leave after a drop on some, a
 leave for each child on others - so the element hears it through one rule
-(`DropTarget`): over once as a drag comes, left as it goes without being
+(`DragOver`): over once as a drag comes, left as it goes without being
 let go and never after a drop, dropped with its words as it is let go. The
 view dragged hears its drag start, and end once wherever it ended. A host
 that realizes it declares `everyElementDragsAndDrops`.
@@ -1005,10 +1005,10 @@ that realizes it declares `everyElementDragsAndDrops`.
 ## Files dropped on a view
 
 A view takes files dragged from the system where `droppedFileTypes` is
-written: the kinds it lists, any file where it lists none (`DragAndDrop`).
+written: the kinds it lists, any file where it lists none (`DragAndDropOffer`).
 A toolkit seldom says a dragged file's name before the drop, so a drag of
 files is taken over any view taking files, and the drop decides
-(`DragAndDrop.taken`): the files of its kinds - by their names' extensions -
+(`DragAndDropOffer.taken`): the files of its kinds - by their names' extensions -
 are heard, in order; a drop holding none of them is heard by nobody. A
 dropped file is a `ChosenFile`, read and launched as one opened, its address
 the platform's own. A host that realizes it declares
@@ -1054,7 +1054,7 @@ whatever moves once more.
 An application may hold a theme of its own (`application.colorScheme`), and
 its act shows every window in it with the toolkit's own call. The theme the
 core resolves color pairs against is then the theme in force, the same on
-every host (`HostThemes`): the application's while it holds one, the
+every host (`HostTheme`): the application's while it holds one, the
 system's while it follows the system. A host reports the system's theme as
 its toolkit tells it, and the host layer passes on the theme in force - so a
 toolkit that tells the system's alone, a browser's media query, reports the
@@ -1069,7 +1069,7 @@ Web, UIKit, GNOME before libadwaita 1.6 - draws its controls in it and says it
 took it; one whose user chose one - AppKit, WinUI, Android, GNOME 47 on -
 keeps the user's and says it did not. The accent the core resolves
 `Color.accent` against is then the accent in force, the same on every host
-(`HostAccents`): the application's where its platform took it, else the one
+(`HostAccent`): the application's where its platform took it, else the one
 the platform reports - so a platform's later report leaves the application's
 in force. The core hands on a pair's half in force, again as the theme turns.
 
@@ -1091,7 +1091,7 @@ popover's, a sheet's page); none where its view's parent holds it already.
 
 A toolkit tells what each window does - whether it is minimized, and whether
 it is activated - and whether the whole application is hidden, and every host
-tells it on alike (`ApplicationLifecycle`, `HostRuntime.windowStateChanged`);
+tells it on alike (`SessionPhases`, `HostRuntime.windowStateChanged`);
 whether a scene hides a window is the host layer's (`hidesWhenInactive`).
 What it tells settles a turn later, with whatever else it tells in the same
 one: a toolkit tells a window deactivated before it tells another activated,
@@ -1153,7 +1153,7 @@ the application registered - and nothing more.
 
 An act the application performs itself on its host - one no control stands
 behind, or one aimed at an element of its own - is registered by its member
-and performed the same way on every host (`InteropActs`): handed the values
+and performed the same way on every host (`RegisteredActs`): handed the values
 its contract declares, an aimed one also the control of the element its first
 argument names, and answered once it returns, or failed with why - a call
 carrying other values than its act declares, an element the host shows
@@ -1270,7 +1270,7 @@ thread (`CoreLink.claimUIThread`).
 
 ## Kept values
 
-Every host keeps a value as its words, by one rule (`KeptWord`): a save
+Every host keeps a value as its words, by one rule (`KeptValueWord`): a save
 carries no kind, so a value is written as the words of its own kind - true or
 false, a number (a whole one whole), words - and read back as the kind of the
 key that reads it, which the core asks for by name and kind through the
@@ -1321,7 +1321,7 @@ application's, and the next start finds the scenes as they stood before it.
 
 A platform that restores windows itself - AppKit's restorable state, iOS's
 scene sessions - hands each back with what the window kept of itself, its
-record (`WindowRecord`): the window's identity, its kind, the text of its
+record (`KeptWindow`): the window's identity, its kind, the text of its
 value and the values its scene keeps - every window carries them, since any
 may be the one that opens its scene again. One text holds the record, written
 by the host layer for every such platform, so a record reads back the same on
@@ -1340,16 +1340,16 @@ element it opened, which takes it by its kind and value
 
 A field holds its words in its case: the program's are written so, and what
 a user types is turned into it, then cut past the field's bound to its first
-characters that fit, as the contract counts characters (`InputWords.held`,
-`InputWords.cut`), and written back as the program's - but not while an
+characters that fit, as the contract counts characters (`InputWordsArithmetic.held`,
+`InputWordsArithmetic.cut`), and written back as the program's - but not while an
 input method still composes them: changed under it, the composition is lost,
 so they stand as typed until it commits them (`composing`), which each host
 reads from its toolkit's marked text or composing span; a toolkit that asks
 before it inserts takes what goes in, in the case and within the bound, in
-the same terms (`InputWords.fitting`). A caret and a selection the tree
+the same terms (`InputWordsArithmetic.fitting`). A caret and a selection the tree
 puts, in characters, reach a toolkit in the units it counts in - UTF-16
-units (`InputWords.utf16Selection`) or Unicode scalars
-(`InputWords.scalarSelection`, GTK's) - as the units those characters take,
+units (`InputWordsArithmetic.utf16Selection`) or Unicode scalars
+(`InputWordsArithmetic.scalarSelection`, GTK's) - as the units those characters take,
 so a character of several units - an emoji, a letter and its mark - is never
 split; each end is kept within the words before any arithmetic, as a number
 a program hands may be any, and a start past the words selects nothing at
@@ -1378,15 +1378,15 @@ take the keys and the checking alone.
 ## A value in a range
 
 A value a control holds inside a range - a slider's, a stepper's, a progress
-bar's - follows one arithmetic on every host (`ValueArithmetic`): the range's
+bar's - follows one arithmetic on every host (`RangeArithmetic`): the range's
 ends stand in order whichever the tree gave first, each within half the reach
 of a 32-bit float - so the span is a number to every toolkit: UIKit's slider
 counts in floats, and a slider whose span is none draws its thumb at NaN,
 which stops the application - and where it gives none
 they are the control's kind's - from 0 to a slider's 1, a share, or a
-stepper's 100, a count (`ValueArithmetic.ends`, which every host's
+stepper's 100, a count (`RangeArithmetic.ends`, which every host's
 registration reads through `ElementValues.ends`); a value past an end stands
-at that end, one that is no number at the lower (`ValueArithmetic.clamped`,
+at that end, one that is no number at the lower (`RangeArithmetic.clamped`,
 which a host's stepper, slider, grid shade and list offset take rather than
 their own `min(max(...))` - `RuntimeArchitectureTests` reads their sources);
 a step that does not move, or none given, is 1; a share of work past an end stands at that
@@ -1394,11 +1394,11 @@ end, one that is no number at the start; a slider's key moves a hundredth of its
 tenth; a stepped number is written with as many decimals as its step,
 its ends and its value take, so each reads exactly, and no more than six;
 and a stepper's step moves only away from the range's end it stands at
-(`ValueArithmetic.stepsWay`), its button of that way standing disabled where
+(`RangeArithmetic.stepsWay`), its button of that way standing disabled where
 the host draws the buttons itself. Where it does, one step moves a whole step
-from the value and stops at the range's end (`ValueArithmetic.step(from:)`).
+from the value and stops at the range's end (`RangeArithmetic.step(from:)`).
 A step lands on the decimals of its step and the value it left
-(`ValueArithmetic.landed`): a tenth from 0.2 is 0.3, not what binary arithmetic
+(`RangeArithmetic.landed`): a tenth from 0.2 is 0.3, not what binary arithmetic
 adds up to, on every host - a native stepper's report is held there too, and a
 number the user typed with more decimals keeps them.
 
@@ -1411,7 +1411,7 @@ outside it, or one traveling to the value written with the range - and a
 range widened over that value shows it rather than the end it stood at.
 
 A stepper shows its steps alone (`ElementValues.shownStep`,
-`ValueArithmetic.stepped`). Its presentation is discrete; the channel a state
+`RangeArithmetic.stepped`). Its presentation is discrete; the channel a state
 carries its value on is not. So it shows a step of where its value is headed
 - the destination and every step from it within the range - the nearest to
 where the channel stands, between there and the destination: never a value

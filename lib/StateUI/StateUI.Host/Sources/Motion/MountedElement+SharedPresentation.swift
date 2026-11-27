@@ -67,7 +67,7 @@ extension MountedElement {
               tree.exits.admit(self, at: tree.time)
         else { return false }
 
-        exitPlace = tree.layoutMotion.placed(mount)?.place
+        exitPlace = tree.travelingLayouts.placed(mount)?.place
         holdStanding(in: tree)
         var under = held
         while let each = under.popLast() {
@@ -75,7 +75,7 @@ extension MountedElement {
             under += each.held
         }
         deactivate(kept: true)
-        parent.keptExits.append(self)
+        parent.retainedExits.append(self)
         tree.shared.awaits(self)
         return true
     }

@@ -83,7 +83,7 @@
 
     /// Which of its two rectangles the application reads by key, and what its host last said of where it stands,
     /// kept while anything reads it (MountedElement+Frames.swift).
-    var readFrames = ReadFrames()
+    var viewFrameReads = ViewFrameReads()
     var standingNumbers: [Double]?
 
     /// The room the toolkit last laid the element out in, and where it put it in what holds it; nil before it
@@ -148,22 +148,22 @@
     }
 
     /// What the element shows of its program's answers: the children's bodies on their way.
-    private var programPresentation = ProgramPresentation()
+    private var programPresentation = LayoutProgramPresentation()
 
     /// What the element keeps to ask its layout program in its own frame, and whether the layout stood at rest
     /// when it was last asked.
-    var programAsking = ProgramAsking()
+    var programRequest = LayoutProgramRequest()
     var programRested = true
 
     /// What the user's hand does to the element's own presentation, and whether a child's changed since the
     /// element last stepped its program's places.
     /// Design: docs/design/host/interaction.md#a-views-own-press-and-drag
-    var local = LocalPresentation()
+    var local = HandOffsetSprings()
     var childrenMovedLocally = false
 
     /// The view's own press as its effect is handed it, and where the hand took the view it holds by itself.
-    var pressReading = PressReading()
-    var localFollow = LocalFollow()
+    var framedPress = FramedPress()
+    var handOffset = HandOffset()
     var dragFrom = Point.zero
     var dragOrigin = Rect.zero
 
@@ -173,7 +173,7 @@
     /// The view's way out once the user threw it away, what its handlers are told when it is out, and how many
     /// of the runs they started have not ended yet.
     /// Design: docs/design/host/interaction.md#a-view-thrown-away
-    var flight: PresentationOperation?
+    var flight: DismissalFlight?
     var flownFrom: Rect?
     var dismissing: (way: SwipeDirection, speed: Point)?
     var awaitedDismissals = 0
@@ -191,7 +191,7 @@
 
     /// The children kept as they leave, each drawn until its exit ends, and the order the element's views stand in
     /// with them - nil while it keeps none. Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
-    var keptExits: [MountedElement] = []
+    var retainedExits: [MountedElement] = []
     var presentedOrder: [MountedElement]?
 
     /// How many of the numbers its exit moves are still on their way; whether an element leaving above it took
@@ -264,7 +264,7 @@
         programPlacedChildren = children.map(\.mount)
         let answer = askProgram(program) ?? program.answered()
         let placed = programPresentation.take(
-            answer, change: programAsking.change, layoutBodies: bodies, locals: children.map(\.placedLocal),
+            answer, change: programRequest.change, layoutBodies: bodies, locals: children.map(\.placedLocal),
             at: now, reducesMotion: reducesMotion)
         return presents(placed)
     }
@@ -315,7 +315,7 @@
     var reportedOverlays: (attachment: HostStateAttachment, over: Bool)?
 
     /// A drag between views over the element's view, as the element tells it.
-    var dropTarget = DropTarget()
+    var dragOver = DragOver()
 
     /// The hand over the element, where it is a layout a hand moves.
     var handReading = HandReading()
@@ -324,8 +324,8 @@
     var handOutbox: [HandReading.Report] = []
 
     /// Two fingers over the element, where it is a layout they move, and what they said since the last frame.
-    var pinchReading = PinchReading()
-    var pinchOutbox: [PinchReading.Report] = []
+    var fingersReading = FingersReading()
+    var pinchOutbox: [FingersReading.Report] = []
 
     /// A wheel turned as a pinch over the element, while one is under way.
     var wheelPinch = WheelPinch()
@@ -357,12 +357,12 @@
 
     /// The runs of input taken away from the element while their platform's goes on: heard no more until each ends.
     /// Design: docs/design/host/interaction.md#a-hand-taken-away
-    var takenAway: Set<HeardStream> = []
+    var takenAway: Set<HeardGesture> = []
 
-    /// How fast the pan, the pinch and the rotation heard on the element go (`SpeedReading`).
-    var panSpeed = SpeedReading()
-    var pinchSpeed = SpeedReading()
-    var rotationSpeed = SpeedReading()
+    /// How fast the pan, the pinch and the rotation heard on the element go (`GestureVelocity`).
+    var panSpeed = GestureVelocity()
+    var pinchSpeed = GestureVelocity()
+    var rotationSpeed = GestureVelocity()
 
     /// The toolkit's half of the element.
     public private(set) var native: (any NativeElement)!
@@ -488,7 +488,7 @@
 
         let previouslyShown = isPagePresented ? shownChildren : []
         let heardPull = hearsPull
-        let readFrameBefore = frameReaders
+        let readFrameBefore = viewFrameReaders
         // A complete message names what stands as well as what changed: only what it names otherwise is a change.
         // Design: docs/design/host/patches.md#a-complete-message
         let complete = tree.appliesCompleteMessage
@@ -565,7 +565,7 @@
             layoutProgram = nil
             programPlaces = []
             programPlacedChildren = []
-            programPresentation = ProgramPresentation()
+            programPresentation = LayoutProgramPresentation()
         case nil:
             break
         }
@@ -584,7 +584,7 @@
             }
         }
         // A reader of where the element stands come since hears the standing report (MountedElement+Frames.swift).
-        settleFrameReaders(from: readFrameBefore)
+        settleViewFrameReaders(from: readFrameBefore)
 
         for (property, binding) in driven where binding.direction != .in {
             drivenValues[property] = tree.core.value(for: binding)
@@ -595,7 +595,7 @@
         if let motion = patch.layoutMotion {
             self.layoutMotion = motion
             // The application says its motion once; every layout that says none animates under it.
-            if type == .application { tree.layoutMotion.applicationMotion = motion.law }
+            if type == .application { tree.travelingLayouts.applicationMotion = motion.law }
         } else if tree.appliesCompleteMessage {
             // A complete message that says no motion says the inherited one.
             self.layoutMotion = nil
@@ -872,9 +872,9 @@
         deactivate()
         lowerEntry()
         lifecycle = .released
-        for child in held + keptExits { child.release() }
+        for child in held + retainedExits { child.release() }
         if staysDrawn { native.releasePresentation() }
-        keptExits = []
+        retainedExits = []
         presentedOrder = nil
         tree?.released(self)
         tree?.exits.ended(self, as: .cancelled)
@@ -905,7 +905,7 @@
         isFadingOut = false
         native.deactivate()
         for child in held { child.detach(kept: false) }
-        for exit in keptExits { exit.absorbed() }
+        for exit in retainedExits { exit.absorbed() }
     }
 
     /// The first element of `type` in this subtree, this one first.

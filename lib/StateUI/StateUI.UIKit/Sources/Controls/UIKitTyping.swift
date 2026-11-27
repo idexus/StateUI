@@ -6,9 +6,9 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// What every view the user types in does with the words: the user's reported in the view's case and cut to its
-/// bound (`InputWords`); none taken while it is read only; the return key heard as submitting a field. The delegate of a
-/// field and of an editor alike.
+/// What every view the user types in does with the words: the user's reported in the view's case and cut to its bound
+/// (`InputWordsArithmetic`); none taken while it is read only; the return key heard as submitting a field. The delegate
+/// of a field and of an editor alike.
 /// Design: docs/design/platforms/uikit/controls.md#a-field-and-its-words
 @MainActor
 final class UIKitTyping: NSObject, UITextFieldDelegate, UITextViewDelegate {
@@ -32,7 +32,7 @@ final class UIKitTyping: NSObject, UITextFieldDelegate, UITextViewDelegate {
     /// Reports the words the user left: the view's own, or what it holds of them in its case and bound - which the
     /// view shows instead, handed back - none while an input method is `composing` them.
     func heard(_ typed: String, composing: Bool) -> String? {
-        let held = InputWords.held(typed, in: textCase, toBound: maximumLength, composing: composing)
+        let held = InputWordsArithmetic.held(typed, in: textCase, toBound: maximumLength, composing: composing)
         onTextChanged?(held ?? typed)
         return held
     }

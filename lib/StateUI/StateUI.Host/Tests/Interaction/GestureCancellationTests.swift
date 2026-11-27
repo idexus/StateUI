@@ -138,7 +138,7 @@ final class GestureCancellationTests: XCTestCase {
         let after = try XCTUnwrap(bench.standing(movedOn: view))
         XCTAssertEqual(after.destination, going.destination)
         XCTAssertLessThanOrEqual(after.value[0], onItsWay, "gone on: not set out anew from under the hand")
-        XCTAssertEqual(bench.runtime?.interactions.holds(view), false)
+        XCTAssertEqual(bench.runtime?.holds.holds(view), false)
     }
 
     // MARK: - A view of its own

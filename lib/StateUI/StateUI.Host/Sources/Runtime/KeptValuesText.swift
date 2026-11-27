@@ -26,16 +26,16 @@ public struct KeptValuesText: Equatable, Sendable {
         words.keys.sorted().map { "\(Self.escaped($0))\t\(Self.escaped(words[$0]!))\n" }.joined()
     }
 
-    /// The value kept under `name`, read as `kind` (`KeptWord`); nil where none is, or it reads as none.
+    /// The value kept under `name`, read as `kind` (`KeptValueWord`); nil where none is, or it reads as none.
     public func value(named name: String, as kind: PersistentKind) -> MemberValue? {
-        words[name].flatMap { KeptWord.restored($0, as: kind) }
+        words[name].flatMap { KeptValueWord.restored($0, as: kind) }
     }
 
     /// Keeps a key's new value as the act `persistValue` carries it - the key's name, then its value - by the rule
-    /// every host keeps a value by (`KeptWord`); whether it was kept.
+    /// every host keeps a value by (`KeptValueWord`); whether it was kept.
     @discardableResult
     public mutating func keep(_ arguments: [MemberValue]) -> Bool {
-        guard let kept = KeptWord.kept(arguments) else { return false }
+        guard let kept = KeptValueWord.kept(arguments) else { return false }
 
         words[kept.name] = kept.word
         return true

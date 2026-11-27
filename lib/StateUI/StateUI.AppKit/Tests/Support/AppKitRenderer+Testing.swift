@@ -22,7 +22,7 @@ extension AppKitRenderer {
 
     var frameClockWindowForTesting: NSWindow? { frameClock.window }
 
-    var describedMotionActiveForTesting: Bool { runtime.describedMotion.isActive }
+    var describedMotionActiveForTesting: Bool { runtime.describedMotions.isActive }
 
     /// The AppKit half of the mounted root.
     var rootElementForTesting: AppKitElement? { (runtime.tree.root?.native as? AppKitElement) }
@@ -101,7 +101,7 @@ extension AppKitRenderer {
 
     /// Ends the host: no presenter answers for it, its windows close, its tree leaves and its clocks stop.
     func finish() {
-        runtime.presenter = nil
+        runtime.toolkit = nil
         roster.update(root: nil, make: { _ in fatalError("no window comes while closing") }, close: { $0.closeFromTree() })
         runtime.tree.root?.leave()
         frameClock.stop()

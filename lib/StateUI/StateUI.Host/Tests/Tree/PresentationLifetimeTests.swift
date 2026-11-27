@@ -10,8 +10,8 @@ import XCTest
 /// Design: docs/design/host/tree.md#leaving
 @MainActor
 final class PresentationLifetimeTests: XCTestCase {
-    /// A presenter recording the addresses it opened and the elements it handed the keyboard.
-    private final class Presenting: HostPresenter {
+    /// A toolkit recording the addresses it opened and the elements it handed the keyboard.
+    private final class Presenting: RuntimeToolkit {
         var opened: [String] = []
         var focused: [ElementID] = []
         func presentRendered(touchedChrome: Bool) {}
@@ -37,21 +37,21 @@ final class PresentationLifetimeTests: XCTestCase {
     /// A VIEW THAT LEFT OPENS NO LINK AND MOVES NO FOCUS, though its toolkit tells it a click or a return late: the
     /// host's own answer to either is the element's while it is active, and nobody's after.
     func testAViewThatLeftOpensNoLinkAndMovesNoFocus() {
-        let (runtime, presenter) = (HostRuntime.still(), Presenting())
-        runtime.presenter = presenter
+        let (runtime, toolkit) = (HostRuntime.still(), Presenting())
+        runtime.toolkit = toolkit
         let (link, field) = mounted(runtime)
 
         link.send(.clicked, [], in: runtime)
         field.send(.submitted, [], in: runtime)
-        XCTAssertEqual(presenter.opened, ["https://www.swift.org"], "active: its address opens")
-        XCTAssertEqual(presenter.focused, [.named("second")], "and its return hands the keyboard on")
+        XCTAssertEqual(toolkit.opened, ["https://www.swift.org"], "active: its address opens")
+        XCTAssertEqual(toolkit.focused, [.named("second")], "and its return hands the keyboard on")
 
         runtime.tree.root?.leave()
         link.send(.clicked, [], in: runtime)
         field.send(.submitted, [], in: runtime)
 
-        XCTAssertEqual(presenter.opened.count, 1, "left: nothing opens")
-        XCTAssertEqual(presenter.focused.count, 1, "and no focus moves")
+        XCTAssertEqual(toolkit.opened.count, 1, "left: nothing opens")
+        XCTAssertEqual(toolkit.focused.count, 1, "and no focus moves")
     }
 
     /// A VIEW DEACTIVATED HEARS NO INPUT AND REPORTS NOTHING, before its presentation is released: exiting is

@@ -1,0 +1,607 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+import XCTest
+
+/// What the page's list heard, in order.
+private enum Heard {
+    nonisolated(unsafe) static var chosen: [Int?] = []
+    nonisolated(unsafe) static var ends = 0
+    nonisolated(unsafe) static var opened: [Int] = []
+}
+
+private struct ListApplication: Application {
+    var body: some Scene { WindowGroup { ListPage() } }
+}
+
+/// A hundred numbered items, one chosen at a time, more asked for near the end.
+private struct ListPage: View {
+    @State private var chosen: Int?
+
+    var body: some View {
+        ItemsView(0..<100) { Text("\($0)") }
+            .selection($chosen)
+            .onItemActivated { Heard.opened.append($0) }
+            .onEndReached(within: 5) { Heard.ends += 1 }
+            .onChanged(chosen) { Heard.chosen.append(chosen) }
+    }
+}
+
+/// How many items the shrinking list shows, which a test lowers.
+private enum Shrinking {
+    nonisolated(unsafe) static var count = 10
+}
+
+private struct ShrinkingApplication: Application {
+    var body: some Scene { WindowGroup { ShrinkingPage() } }
+}
+
+private struct ShrinkingPage: View {
+    var body: some View { ItemsView(0..<Shrinking.count) { Text("\($0)") } }
+}
+
+/// The items a changing list shows and the header it has, which a test replaces, and how often its end was told.
+private enum Changing {
+    nonisolated(unsafe) static var items = Array(0..<10)
+    nonisolated(unsafe) static var header: String?
+    nonisolated(unsafe) static var ends = 0
+}
+
+private struct ChangingApplication: Application {
+    var body: some Scene { WindowGroup { ChangingPage() } }
+}
+
+private struct ChangingPage: View {
+    var body: some View {
+        var list = ItemsView(Changing.items) { Text("\($0)") }
+        if let header = Changing.header { list = list.header { Text(header) } }
+        return list.onEndReached(within: 0) { Changing.ends += 1 }
+    }
+}
+
+/// A native cell as the host layer holds it.
+@MainActor
+private final class Cell: ItemHolder {
+    var identity: String?
+    var shown: MountedElement?
+
+    func hold(_ identity: String, _ item: MountedElement?) {
+        self.identity = identity
+        shown = item
+    }
+
+    func letGo() {
+        identity = nil
+        shown = nil
+    }
+}
+
+/// A list whose mail item offers its actions in a context menu, and whose other item offers none.
+private struct ActionsApplication: Application {
+    var body: some Scene { WindowGroup { ActionsPage() } }
+}
+
+private struct ActionsPage: View {
+    var body: some View {
+        ItemsView(["mail", "plain", "pinned"]) { item in
+            if item == "pinned" {
+                Flipping(word: item).onChanged(item) {}.contextMenu { MenuItem("Unpin").onClicked {} }
+            } else if item == "mail" {
+                Text(item).contextMenu {
+                    MenuItem("Archive").onClicked {}
+                    MenuSeparator()
+                    Menu("Move") { MenuItem("Inbox").onClicked {} }
+                    MenuItem("Flag").isEnabled(false).onClicked {}
+                    MenuItem("Delete").role(.destructive).onClicked {}
+                }
+            } else {
+                Text(item)
+            }
+        }
+    }
+}
+
+/// A view building one root or another, which a watch written on it anchors.
+private struct Flipping: View {
+    let word: String
+
+    var body: some View {
+        if word.isEmpty { Text("-") } else { Text(word) }
+    }
+}
+
+/// A platform's collection over the real core: what it holds is built at once, what it lets go leaves, and what the
+/// user does reaches the page in the list's order.
+@MainActor
+final class ItemHoldersTests: XCTestCase {
+    private var runtime: HostRuntime!
+    private var holders: ItemHolders!
+
+    override func setUp() async throws {
+        Heard.chosen = []
+        Heard.ends = 0
+        Heard.opened = []
+        ListApplication.register()
+        runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        holders = ItemHolders(list, in: runtime)
+        holders.takeEntries()
+    }
+
+    private func token(_ position: Int, in holders: ItemHolders, file: StaticString = #filePath,
+        line: UInt = #line) -> String {
+        let items = holders.entries.sections.flatMap(\.items)
+        guard items.indices.contains(position) else {
+            XCTFail("no emitted item token at position \(position)", file: file, line: line)
+            return "<missing item \(position)>"
+        }
+        return items[position]
+    }
+
+    /// A cell shows an entry anew where it is another than the one it shows, or where its view and the entry
+    /// disagree on whether there is a subtree to show; the same entry already in its view is left alone.
+    func testACellShowsAnEntryAnewOnlyWhereItChanges() throws {
+        let item = try XCTUnwrap(holders.element)
+        let cell = Cell()
+        XCTAssertTrue(cell.showsAnew(item, viewShowing: false), "an entry where none is shown")
+        cell.hold("0", item)
+        XCTAssertFalse(cell.showsAnew(item, viewShowing: true), "the same entry, shown")
+        XCTAssertTrue(cell.showsAnew(item, viewShowing: false), "the same entry, its view emptied")
+        XCTAssertTrue(cell.showsAnew(nil, viewShowing: true), "nothing where a subtree is shown")
+        cell.letGo()
+        XCTAssertFalse(cell.showsAnew(nil, viewShowing: false), "nothing, and nothing shown")
+    }
+
+    /// A cell keeps, before its entry is measured, the room of a row down a list and of an item across a row - one
+    /// estimate for every host, wide enough across that a row asks for about as many entries as it shows.
+    func testACellKeepsOneEstimateBeforeItsEntryIsMeasured() {
+        XCTAssertEqual(ItemHolders.estimatedExtent(across: false), 44)
+        XCTAssertEqual(ItemHolders.estimatedExtent(across: true), 100)
+    }
+
+    /// A cell before its entry keeps the room the list's items last took along it - the estimate before any - so a
+    /// cell given another entry answers as the one before it did; a header's room is not an item's, nor one axis's
+    /// the other's.
+    func testACellBeforeItsEntryKeepsTheRoomTheItemsTook() throws {
+        Changing.items = Array(0..<10)
+        Changing.header = "Header"
+        ChangingApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
+        holders.takeEntries()
+        let (cell, heading) = (Cell(), Cell())
+        let header = try XCTUnwrap(holders.identities.first { !holders.isItem($0) })
+        func waiting(across: Bool = false) -> LayoutSize {
+            holders.contentSize(of: Cell(), across: across, width: 300, showing: false) { LayoutSize(width: 1,
+                height: 1) }
+        }
+        func shows(_ holder: Cell, _ identity: String, _ size: LayoutSize) {
+            holder.hold(identity, nil)
+            XCTAssertEqual(holders.contentSize(of: holder, across: false, width: 300, showing: true) { size }, size)
+        }
+
+        XCTAssertEqual(waiting(), LayoutSize(width: 300, height: 44), "the estimate before any item")
+        shows(cell, token(3, in: holders), LayoutSize(width: 300, height: 43.2))
+        XCTAssertEqual(waiting(), LayoutSize(width: 300, height: 43.2), "the room the items last took")
+        shows(heading, header, LayoutSize(width: 300, height: 120))
+        XCTAssertEqual(waiting(), LayoutSize(width: 300, height: 43.2), "a header's room is not an item's")
+        XCTAssertEqual(waiting(across: true), LayoutSize(width: 100, height: 0), "across, its own estimate")
+    }
+
+    /// A size changing inside an entry is measured again from there up to the entry, whose cell measures it - the
+    /// list's own size never follows its items; outside a list every layout up to the root measures again.
+    func testMeasuringAgainStopsAtTheEntryACellMeasures() throws {
+        let cell = Cell()
+        holders.hold(token(42, in: holders), in: cell)
+        let entry = try XCTUnwrap(cell.shown)
+
+        let inside = entry.measuredUpward()
+        XCTAssertTrue(inside.layouts.isEmpty, "the entry is its cell's to measure")
+        XCTAssertTrue(inside.entry === entry)
+
+        let list = try XCTUnwrap(holders.element)
+        let outside = list.measuredUpward()
+        XCTAssertNil(outside.entry)
+        XCTAssertTrue(outside.layouts.first === list)
+        XCTAssertTrue(outside.layouts.last === runtime.tree.root, "up to the root")
+    }
+
+    /// A scroll to an item glides there, unless the user asked for less motion.
+    func testAScrollToAnItemGlidesUnlessTheUserAsksForLessMotion() {
+        XCTAssertTrue(ItemsScrollTarget.glides(reducingMotion: false))
+        XCTAssertFalse(ItemsScrollTarget.glides(reducingMotion: true))
+    }
+
+    /// Every identity is taken in order, and nothing is built before a cell holds it.
+    func testTheEntriesAreTakenAndNothingIsBuiltUnasked() {
+        XCTAssertEqual(holders.identities.count, 100)
+        XCTAssertEqual(Set(holders.identities).count, 100)
+        XCTAssertEqual(holders.identities, holders.entries.identities, "in the described order")
+        XCTAssertEqual(holders.element?.children.count, 0)
+        XCTAssertNil(holders.takeEntries(), "the same entries change nothing")
+    }
+
+    /// A cell asked for an entry shows its subtree at once, and the tree builds the entries within reach of the
+    /// cells with it - eight before and after a single cell - and nothing further.
+    func testAnEntryHeldIsBuiltAtOnceWithThoseWithinReach() throws {
+        let cell = Cell()
+        holders.hold(token(42, in: holders), in: cell)
+        let item = try XCTUnwrap(cell.shown, "built while the cell waits")
+        XCTAssertEqual(item.type, .text)
+        XCTAssertEqual(item.value(.text), .string("42"))
+        XCTAssertNotNil(holders.item(token(34, in: holders)))
+        XCTAssertNotNil(holders.item(token(50, in: holders)))
+        XCTAssertNil(holders.item(token(33, in: holders)), "nothing beyond reach")
+        XCTAssertNil(holders.item(token(51, in: holders)))
+    }
+
+    /// A cell asked for an entry already built, half a reach from the built end, takes it without a render: a scroll
+    /// costs a render a half reach, not one a cell.
+    func testAnEntryWithinReachIsHeldWithoutARender() {
+        holders.hold(token(0, in: holders), in: Cell())
+        let renders = runtime.core.tally.renders
+        for identity in 1...4 { holders.hold(token(identity, in: holders), in: Cell()) }
+        XCTAssertEqual(runtime.core.tally.renders, renders)
+    }
+
+    /// A cell coming within half a reach of the entries built asks for the next ones before it finds one unbuilt:
+    /// each render builds half a reach, twice as often, rather than a whole reach at once.
+    func testACellHalfAReachFromTheBuiltEndBuildsTheNext() {
+        holders.hold(token(0, in: holders), in: Cell())
+        for identity in 1...4 { holders.hold(token(identity, in: holders), in: Cell()) }
+        XCTAssertNil(holders.item(token(9, in: holders)), "a reach of eight around the first cell")
+        let renders = runtime.core.tally.renders
+
+        holders.hold(token(5, in: holders), in: Cell())
+
+        XCTAssertEqual(runtime.core.tally.renders, renders + 1, "built already, and half a reach from the end")
+        XCTAssertNotNil(holders.item(token(13, in: holders)), "a reach around every cell held")
+    }
+
+    /// Cells coming near and going away in one batch - a fast scroll seen in one frame - are told together: the ones
+    /// gone let their entries go first, the tree is told once, and builds around the cells near now alone.
+    func testCellsComingAndGoingTogetherTellTheTreeOnce() {
+        let gone = (60..<70).map { _ in Cell() }
+        for (offset, cell) in gone.enumerated() { holders.hold(token(60 + offset, in: holders), in: cell) }
+        let coming = (0..<10).map { (identity: token($0, in: holders), value: $0, holder: Cell()) }
+        let renders = runtime.core.tally.renders
+
+        holders.hold(coming.map { ($0.identity, $0.holder as any ItemHolder) }, endingShowing: gone)
+
+        XCTAssertEqual(runtime.core.tally.renders, renders + 1, "one render for the batch")
+        XCTAssertNotNil(holders.item(token(19, in: holders)), "a reach of ten after the last cell near")
+        XCTAssertNil(holders.item(token(20, in: holders)))
+        XCTAssertNil(holders.item(token(65, in: holders)), "nothing kept around the holders gone")
+        for item in coming { XCTAssertEqual(item.holder.shown?.value(.text), .string(String(item.value))) }
+        XCTAssertTrue(gone.allSatisfy { $0.identity == nil })
+    }
+
+    /// A cell that ended showing its entry tells the tree nothing at once; the entry leaves once the cells moved out
+    /// of its reach.
+    func testAnEntryLetGoLeavesOnceTheCellsMoveAway() {
+        let cell = Cell()
+        holders.hold(token(0, in: holders), in: cell)
+        let renders = runtime.core.tally.renders
+        holders.endShowing(in: cell)
+        XCTAssertEqual(runtime.core.tally.renders, renders, "a cell leaving costs no render")
+        XCTAssertNil(cell.identity)
+        XCTAssertNotNil(holders.item(token(0, in: holders)), "within reach still")
+
+        holders.hold(token(60, in: holders), in: Cell())
+        XCTAssertNil(holders.item(token(0, in: holders)), "gone once the holders moved away")
+        XCTAssertNotNil(holders.item(token(60, in: holders)))
+    }
+
+    /// The item the program scrolled to is stood again after every pass while a cell waits for its entry - one
+    /// measured as it comes moves the items after it - once more as the last entry comes, and then let go.
+    func testAnItemScrolledToStandsAgainWhileACellWaitsForItsEntry() {
+        let waiting = Cell()
+        holders.hold(token(79, in: holders), in: waiting)
+        holders.hold(token(80, in: holders), in: Cell())
+        waiting.shown = nil
+        holders.scroll(to: token(80, in: holders), anchor: .start)
+
+        XCTAssertEqual(holders.laidOut(), ItemsScrollTarget(identity: token(80, in: holders), anchor: .start),
+            "a cell waits")
+        XCTAssertEqual(holders.laidOut(), ItemsScrollTarget(identity: token(80, in: holders), anchor: .start),
+            "and waits still")
+        holders.childrenChanged()
+        XCTAssertEqual(holders.laidOut(), ItemsScrollTarget(identity: token(80, in: holders), anchor: .start),
+            "its entry came")
+        XCTAssertNil(holders.laidOut(), "none waits any more")
+    }
+
+    /// The item scrolled to is held until a cell shows its own entry, though no cell waits for one: the cells near
+    /// the place it was scrolled to may come after the pass.
+    func testAnItemScrolledToIsHeldUntilItsOwnCellShowsIt() {
+        holders.hold(token(0, in: holders), in: Cell())
+        holders.scroll(to: token(90, in: holders), anchor: .start)
+        XCTAssertEqual(holders.laidOut(), ItemsScrollTarget(identity: token(90, in: holders), anchor: .start),
+            "no cell holds it yet")
+
+        holders.hold(token(90, in: holders), in: Cell())
+        XCTAssertEqual(holders.laidOut(), ItemsScrollTarget(identity: token(90, in: holders), anchor: .start),
+            "its cell shows it")
+        XCTAssertNil(holders.laidOut())
+    }
+
+    /// The user moving the list lets the item the program scrolled to go, and so does the next scroll: the last
+    /// word on where the list stands is theirs.
+    func testTheUsersMoveAndTheNextScrollLetTheItemScrolledToGo() {
+        let waiting = Cell()
+        holders.hold(token(10, in: holders), in: waiting)
+        waiting.shown = nil
+        holders.scroll(to: token(10, in: holders), anchor: .center)
+        holders.userScrolled()
+        XCTAssertNil(holders.laidOut(), "the user moved the list")
+
+        holders.scroll(to: token(10, in: holders), anchor: .center)
+        holders.scroll(to: token(20, in: holders), anchor: .end)
+        XCTAssertEqual(holders.laidOut(), ItemsScrollTarget(identity: token(20, in: holders), anchor: .end),
+            "the next scroll's")
+    }
+
+    /// The item the program scrolled to stands again as its list's room changes - a sheet laid out at the screen's
+    /// size first, then at its own - stood or held, until anything else moves the list: the user, the next scroll.
+    func testAnItemScrolledToStandsAgainAsItsListsRoomChanges() {
+        let end = ItemsScrollTarget(identity: token(19, in: holders), anchor: .end)
+        holders.hold(token(19, in: holders), in: Cell())
+        holders.scroll(to: token(19, in: holders), anchor: .end)
+        XCTAssertEqual(holders.roomChanged(), end, "held")
+        XCTAssertEqual(holders.laidOut(), end)
+        XCTAssertNil(holders.laidOut(), "let go of as its cell shows it")
+        XCTAssertEqual(holders.roomChanged(), end, "stood: its room changed")
+        XCTAssertEqual(holders.roomChanged(), end, "and changed again")
+
+        holders.userScrolled()
+        XCTAssertNil(holders.roomChanged(), "the user moved the list")
+
+        holders.scroll(to: token(19, in: holders), anchor: .end)
+        _ = holders.laidOut()
+        holders.scroll(to: token(5, in: holders), anchor: .start)
+        XCTAssertEqual(holders.roomChanged(), ItemsScrollTarget(identity: token(5, in: holders), anchor: .start),
+            "the next scroll's")
+    }
+
+    /// The item stood is let go of as the list's entries change: an item come or gone moves what stands where.
+    func testAnItemStoodIsLetGoAsTheEntriesChange() throws {
+        Shrinking.count = 10
+        ShrinkingApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
+        holders.takeEntries()
+        holders.hold(token(2, in: holders), in: Cell())
+        holders.scroll(to: token(2, in: holders), anchor: .end)
+        _ = holders.laidOut()
+        XCTAssertNotNil(holders.roomChanged())
+
+        Shrinking.count = 5
+        Renderer.shared.setNeedsRender()
+        runtime.pump.turn()
+        holders.takeEntries()
+        XCTAssertNil(holders.roomChanged())
+    }
+
+    /// Cells far apart - a jump to another place in the list - build what is within reach of each, nothing between.
+    func testCellsFarApartBuildOnlyAroundThemselves() {
+        holders.hold(token(0, in: holders), in: Cell())
+        holders.hold(token(90, in: holders), in: Cell())
+        XCTAssertNotNil(holders.item(token(8, in: holders)))
+        XCTAssertNotNil(holders.item(token(82, in: holders)))
+        XCTAssertNotNil(holders.item(token(98, in: holders)))
+        XCTAssertNil(holders.item(token(45, in: holders)))
+    }
+
+    /// A second cell asked for an entry takes it from the first, which shows nothing; the first ending showing lets
+    /// nothing go - only the cell holding the entry does.
+    /// An entry the list no longer has is let go of by the cell holding it: the cells keep nothing of what went.
+    func testACellOfAnEntryThatWentLetsItGo() throws {
+        Shrinking.count = 10
+        ShrinkingApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
+        holders.takeEntries()
+        let cell = Cell()
+        let removed = token(7, in: holders)
+        holders.hold(removed, in: cell)
+
+        Shrinking.count = 5
+        Renderer.shared.setNeedsRender()
+        runtime.pump.turn()
+        holders.takeEntries()
+
+        XCTAssertNil(holders.holder(of: removed))
+        XCTAssertNil(cell.identity, "the cell let the entry go")
+    }
+
+    /// An item's actions as a swipe shows them are its context menu's items the user can choose, in order - a line,
+    /// a submenu and an item turned off left out, a destructive one marked; an item with no menu offers none.
+    func testAnItemsActionsAreTheItemsOfItsContextMenuASwipeShows() throws {
+        ActionsApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
+        holders.takeEntries()
+        holders.hold("mail", in: Cell())
+        holders.hold("plain", in: Cell())
+
+        let actions = holders.actions(of: "mail")
+        XCTAssertEqual(actions.map(\.title), ["Archive", "Delete"])
+        XCTAssertEqual(actions.map(\.isDestructive), [false, true])
+        XCTAssertEqual(holders.actions(of: "plain").count, 0)
+    }
+
+    /// An item whose view stands in an anchor offers the actions of that view's context menu.
+    func testAnAnchoredItemOffersItsViewsActions() throws {
+        ActionsApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
+        holders.takeEntries()
+        holders.hold("pinned", in: Cell())
+
+        XCTAssertEqual(holders.item("pinned")?.type, .anchor, "the item's view stands in an anchor")
+        XCTAssertEqual(holders.actions(of: "pinned").map(\.title), ["Unpin"])
+    }
+
+    func testOnlyTheCellHoldingAnEntryLetsItGo() {
+        let (first, second) = (Cell(), Cell())
+        holders.hold(token(5, in: holders), in: first)
+        holders.hold(token(5, in: holders), in: second)
+        XCTAssertNil(first.identity, "the first cell shows nothing")
+        XCTAssertTrue(second.shown === holders.item(token(5, in: holders)))
+
+        holders.endShowing(in: first)
+        XCTAssertTrue(holders.holder(of: token(5, in: holders)) === second, "the second cell still holds it")
+        holders.endShowing(in: second)
+        XCTAssertNil(holders.holder(of: token(5, in: holders)))
+    }
+
+    /// A cell shown again after it ended showing its entry - a collection keeps recent cells aside and shows them
+    /// without asking - takes its entry back.
+    func testACellShownAgainTakesItsEntryBack() {
+        let cell = Cell()
+        holders.hold(token(7, in: holders), in: cell)
+        holders.endShowing(in: cell)
+        XCTAssertNil(cell.identity)
+
+        holders.show(token(7, in: holders), in: cell)
+        XCTAssertEqual(cell.identity, token(7, in: holders))
+        XCTAssertNotNil(cell.shown)
+        XCTAssertTrue(cell.shown === holders.item(token(7, in: holders)))
+    }
+
+    /// After the tree's entries change, every cell shows the subtree its entry has now.
+    func testEveryCellShowsItsEntrysSubtreeAfterAChange() {
+        let cell = Cell()
+        holders.hold(token(3, in: holders), in: cell)
+        cell.shown = nil
+
+        let changed = holders.childrenChanged()
+        XCTAssertTrue(cell.shown === holders.item(token(3, in: holders)))
+        XCTAssertEqual(changed.count, 1)
+        XCTAssertTrue(holders.childrenChanged().isEmpty, "nothing more to change")
+    }
+
+    /// The user's choice reaches the page as the item's id; what the program selects is not told.
+    func testTheUsersChoiceReachesThePage() {
+        holders.userChose([token(7, in: holders)])
+        XCTAssertEqual(Heard.chosen, [7])
+
+        ProgramWrite.perform { holders.userChose([token(8, in: holders)]) }
+        XCTAssertEqual(Heard.chosen, [7], "what the program selects is not the user's")
+    }
+
+    /// An item opened is handed over as its id; a header or none is not.
+    func testAnItemOpenedIsHandedOver() {
+        holders.userActivated(token(12, in: holders))
+        holders.userActivated("no such item")
+        XCTAssertEqual(Heard.opened, [12])
+    }
+
+    /// A tap on an item of a list choosing one chooses it and opens it; a tap on a header or on nothing does nothing.
+    func testATapChoosesTheItemAndOpensIt() {
+        holders.userTapped(token(4, in: holders))
+        holders.userTapped("no such item")
+        XCTAssertEqual(Heard.chosen, [4])
+        XCTAssertEqual(Heard.opened, [4])
+    }
+
+    /// The end is told as the last item in view comes within five of the last, once.
+    func testTheEndIsToldOnce() {
+        holders.showing([token(90, in: holders), token(93, in: holders)])
+        XCTAssertEqual(Heard.ends, 0)
+        holders.showing([token(94, in: holders), token(95, in: holders)])
+        holders.showing([token(96, in: holders), token(99, in: holders)])
+        XCTAssertEqual(Heard.ends, 1)
+    }
+
+    /// The end is told again once items came or went - the items replaced by as many others, one more added - and
+    /// not as the same items stand in another order or a header comes, the view staying at the end throughout.
+    func testTheEndIsToldAgainOnceItemsCameOrWent() throws {
+        Changing.items = Array(0..<10)
+        Changing.header = nil
+        Changing.ends = 0
+        ChangingApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
+        holders.takeEntries()
+        func replace(_ items: [Int], header: String? = nil) {
+            Changing.items = items
+            Changing.header = header
+            Renderer.shared.setNeedsRender()
+            runtime.pump.turn()
+            holders.takeEntries()
+        }
+
+        holders.showing([token(9, in: holders)])
+        XCTAssertEqual(Changing.ends, 1)
+        replace(Array((0..<10).reversed()))
+        holders.showing([token(9, in: holders)])
+        XCTAssertEqual(Changing.ends, 1, "the same items in another order")
+        replace(Array(0..<10), header: "Header")
+        holders.showing([token(9, in: holders)])
+        XCTAssertEqual(Changing.ends, 1, "a header is no item")
+        replace(Array(10..<20), header: "Header")
+        holders.showing([token(9, in: holders)])
+        XCTAssertEqual(Changing.ends, 2, "others came, as many as went")
+        replace(Array(10..<21), header: "Header")
+        holders.showing([token(10, in: holders)])
+        XCTAssertEqual(Changing.ends, 3, "one more came")
+    }
+
+    /// A list's view moving moves its items in the window though nothing is laid out: whoever reads a frame says it
+    /// on the display's next frame, whatever the list hears.
+    func testAListsViewMovingSaysWhereItsItemsStand() throws {
+        PlainListApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
+        holders.takeEntries()
+        let reader = Reader()
+        runtime.frames.follow(reader, of: try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), reads: true)
+        runtime.frames.commit(now: 16)
+        reader.said = 0
+
+        holders.showing([token(3, in: holders), token(4, in: holders), token(5, in: holders)])
+        runtime.frames.commit(now: 32)
+
+        XCTAssertEqual(reader.said, 1)
+    }
+
+    /// The band behind a chosen item is the accent's hue at a fifth of its strength, packed as a toolkit takes it.
+    func testAChosenItemsBandIsTheAccentAtAFifth() {
+        XCTAssertEqual(SelectionHighlight.opacity, 0.2)
+        XCTAssertEqual(SelectionHighlight.argb(over: 0xFF0A_84FF), 0x330A_84FF)
+        XCTAssertEqual(SelectionHighlight.argb(over: 0x8012_3456), 0x3312_3456, "the accent's own alpha gives way")
+    }
+}
+
+private struct PlainListApplication: Application {
+    var body: some Scene { WindowGroup { ItemsView(0..<100) { Text("\($0)") } } }
+}
+
+/// An element whose frame the tree reads, counting how often it said where it stands.
+@MainActor
+private final class Reader: ViewFrameReporter {
+    var said = 0
+
+    func reportFrame() {
+        said += 1
+    }
+}

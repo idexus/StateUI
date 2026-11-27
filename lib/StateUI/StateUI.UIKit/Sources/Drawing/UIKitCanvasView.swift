@@ -6,8 +6,8 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A Canvas: its drawing replayed in order on Core Graphics - the instructions and the pen the host layer reads
-/// (`CanvasInstruction`, `CanvasPen`), its arcs the host layer's curves - within its own bounds; a finger on it is
+/// A Canvas: its drawing replayed in order on Core Graphics - the instructions and the settings the host layer reads
+/// (`CanvasInstruction`, `CanvasSettings`), its arcs the host layer's curves - within its own bounds; a finger on it is
 /// heard as it goes down, moves and lifts.
 /// Design: docs/design/platforms/uikit/drawing.md#a-canvas
 @MainActor
@@ -47,33 +47,34 @@ final class UIKitCanvasView: UIView, UIKitSteppable {
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
         context.clip(to: bounds)
-        CanvasPen.replay(
+        CanvasSettings.replay(
             instructions, save: { context.saveGState() }, restore: { context.restoreGState() },
-            draw: { instruction, pen in draw(instruction, pen: pen, in: context) })
+            draw: { instruction, settings in draw(instruction, settings: settings, in: context) })
     }
 
-    private func draw(_ instruction: CanvasInstruction, pen: CanvasPen, in context: CGContext) {
+    private func draw(_ instruction: CanvasInstruction, settings: CanvasSettings, in context: CGContext) {
         switch instruction {
         case .strokeLine(let from, let to):
             let path = CGMutablePath()
             path.move(to: CGPoint(x: from.x, y: from.y))
             path.addLine(to: CGPoint(x: to.x, y: to.y))
-            stroke(path, pen, context)
-        case .strokeRectangle(let room): stroke(CGPath(rect: Self.rect(room), transform: nil), pen, context)
-        case .strokeRoundedRectangle(let room, let radius): stroke(Self.rounded(room, radius), pen, context)
-        case .strokeEllipse(let room): stroke(CGPath(ellipseIn: Self.rect(room), transform: nil), pen, context)
+            stroke(path, settings, context)
+        case .strokeRectangle(let room): stroke(CGPath(rect: Self.rect(room), transform: nil), settings, context)
+        case .strokeRoundedRectangle(let room, let radius): stroke(Self.rounded(room, radius), settings, context)
+        case .strokeEllipse(let room): stroke(CGPath(ellipseIn: Self.rect(room), transform: nil), settings, context)
         case .strokeArc(let room, let start, let end, let clockwise, let closed):
-            stroke(UIKitShapeView.path(CanvasArithmetic.arc(
-                in: room, start: start, end: end, clockwise: clockwise, closed: closed, wedge: false)), pen, context)
-        case .strokePath(let curves): stroke(UIKitShapeView.path(curves), pen, context)
-        case .fillRectangle(let room): fill(CGPath(rect: Self.rect(room), transform: nil), pen, context)
-        case .fillRoundedRectangle(let room, let radius): fill(Self.rounded(room, radius), pen, context)
-        case .fillEllipse(let room): fill(CGPath(ellipseIn: Self.rect(room), transform: nil), pen, context)
+            let arc = CanvasArithmetic.arc(
+                in: room, start: start, end: end, clockwise: clockwise, closed: closed, wedge: false)
+            stroke(UIKitShapeView.path(arc), settings, context)
+        case .strokePath(let curves): stroke(UIKitShapeView.path(curves), settings, context)
+        case .fillRectangle(let room): fill(CGPath(rect: Self.rect(room), transform: nil), settings, context)
+        case .fillRoundedRectangle(let room, let radius): fill(Self.rounded(room, radius), settings, context)
+        case .fillEllipse(let room): fill(CGPath(ellipseIn: Self.rect(room), transform: nil), settings, context)
         case .fillArc(let room, let start, let end, let clockwise):
             fill(UIKitShapeView.path(CanvasArithmetic.arc(
-                in: room, start: start, end: end, clockwise: clockwise, closed: true, wedge: true)), pen, context)
-        case .fillPath(let curves): fill(UIKitShapeView.path(curves), pen, context)
-        case .text(let text, let room, let across, let down): write(text, in: room, across, down, pen, context)
+                in: room, start: start, end: end, clockwise: clockwise, closed: true, wedge: true)), settings, context)
+        case .fillPath(let curves): fill(UIKitShapeView.path(curves), settings, context)
+        case .text(let text, let room, let across, let down): write(text, in: room, across, down, settings, context)
         case .translate(let x, let y): context.translateBy(x: x, y: y)
         case .rotate(let degrees): context.rotate(by: degrees * .pi / 180)
         case .scale(let x, let y): context.scaleBy(x: x, y: y)
@@ -81,16 +82,16 @@ final class UIKitCanvasView: UIView, UIKitSteppable {
         }
     }
 
-    private func stroke(_ path: CGPath, _ pen: CanvasPen, _ context: CGContext) {
-        guard pen.lineWidth > 0, let color = Self.color(pen.stroke, pen) else { return }
+    private func stroke(_ path: CGPath, _ settings: CanvasSettings, _ context: CGContext) {
+        guard settings.lineWidth > 0, let color = Self.color(settings.stroke, settings) else { return }
         context.addPath(path)
         context.setStrokeColor(color.cgColor)
-        context.setLineWidth(pen.lineWidth)
+        context.setLineWidth(settings.lineWidth)
         context.strokePath()
     }
 
-    private func fill(_ path: CGPath, _ pen: CanvasPen, _ context: CGContext) {
-        guard let color = Self.color(pen.fill, pen) else { return }
+    private func fill(_ path: CGPath, _ settings: CanvasSettings, _ context: CGContext) {
+        guard let color = Self.color(settings.fill, settings) else { return }
         context.addPath(path)
         context.setFillColor(color.cgColor)
         context.fillPath()
@@ -98,15 +99,15 @@ final class UIKitCanvasView: UIView, UIKitSteppable {
 
     /// Text in its box: placed by the box's two alignments, and cut to it.
     private func write(
-        _ text: String, in room: Rect, _ across: TextAlignment, _ down: TextAlignment, _ pen: CanvasPen,
+        _ text: String, in room: Rect, _ across: TextAlignment, _ down: TextAlignment, _ settings: CanvasSettings,
         _ context: CGContext
     ) {
         let box = Self.rect(room)
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = NSTextAlignment(CanvasArithmetic.wordsEdge(across))
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: pen.fontSize ?? UIFont.body.pointSize),
-            .foregroundColor: Self.color(pen.text, pen) ?? .black,
+            .font: UIFont.systemFont(ofSize: settings.fontSize ?? UIFont.body.pointSize),
+            .foregroundColor: Self.color(settings.text, settings) ?? .black,
             .paragraphStyle: paragraph,
         ]
         let measured = (text as NSString).boundingRect(
@@ -119,11 +120,11 @@ final class UIKitCanvasView: UIView, UIKitSteppable {
         context.restoreGState()
     }
 
-    private static func color(_ value: MemberValue, _ pen: CanvasPen) -> UIColor? {
+    private static func color(_ value: MemberValue, _ settings: CanvasSettings) -> UIColor? {
         guard let color = UIColor(stateUI: value) else { return nil }
         var alpha: CGFloat = 0
         color.getRed(nil, green: nil, blue: nil, alpha: &alpha)
-        return color.withAlphaComponent(alpha * pen.alpha)
+        return color.withAlphaComponent(alpha * settings.alpha)
     }
 
     private static func rect(_ room: Rect) -> CGRect {

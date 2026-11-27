@@ -20,7 +20,7 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     private var drop: UIDropInteraction?
 
     /// What a drag of the view carries and whether it takes drops, as it stands.
-    private(set) var offered = DragAndDrop.none
+    private(set) var offered = DragAndDropOffer.none
 
     init(view: UIView, heard: @escaping (HeardInput) -> Void) {
         self.view = view
@@ -28,7 +28,7 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     }
 
     /// Puts on the view the interactions `offered` asks for, and takes away those it no longer does.
-    func offer(_ offered: DragAndDrop) {
+    func offer(_ offered: DragAndDropOffer) {
         guard let view else { return }
         self.offered = offered
         if offered.words != nil, drag == nil {

@@ -70,7 +70,7 @@ final class AppKitRenderer {
         self.preferences = preferences
         frameClock = clock.map { AppKitFrameClock(now: $0) } ?? AppKitFrameClock()
         self.reducesMotion = reducesMotion
-        runtime.presenter = self
+        runtime.toolkit = self
         pictures.letGoOfKeptWhenMemoryRunsShort()
     }
 
@@ -244,7 +244,7 @@ extension AppKitElement: PlacedView {
     }
 }
 
-extension AppKitRenderer: HostPresenter {
+extension AppKitRenderer: RuntimeToolkit {
     func presentRendered(touchedChrome: Bool) {
         if touchedChrome { synchronizeWindows() }
         for popover in runtime.tree.takeWaitingPopovers() { popover.appKit.configurePopover() }

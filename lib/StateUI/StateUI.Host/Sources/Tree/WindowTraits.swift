@@ -23,10 +23,10 @@
 
     /// What `window` says now, standing in `lifecycle`; a trait it leaves unsaid is false, but for the two the
     /// toolkit keeps.
-    @MainActor public init(of window: MountedElement, in lifecycle: ApplicationLifecycle) {
+    @MainActor public init(of window: MountedElement, in sessionPhases: SessionPhases) {
         isMaximizable = window.value(.isMaximizable)?.bool
         isMinimizable = window.value(.isMinimizable)?.bool
         background = HostMaterial(window.value(.background))
-        floatsOnTop = lifecycle.floats(window)
+        floatsOnTop = sessionPhases.floats(window)
     }
 }

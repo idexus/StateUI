@@ -18,9 +18,10 @@ final class PlacingRunTests: XCTestCase {
     /// none of after them - and last, in that order, those a shared entry draws in front.
     func testChildrenAreDrawnByTheirZIndexThenInTheirOrder() {
         let placements = [placed(z: 2), placed(z: 0), placed(z: 2)]
-        XCTAssertEqual(DrawingOrder.of(5, placedBy: placements, inFront: { _ in false }), [1, 0, 2, 3, 4])
-        XCTAssertEqual(DrawingOrder.of(2, placedBy: [], inFront: { _ in false }), [0, 1])
-        XCTAssertEqual(DrawingOrder.of(5, placedBy: placements, inFront: { [1, 3].contains($0) }), [0, 2, 4, 1, 3])
+        XCTAssertEqual(DrawingOrderArithmetic.of(5, placedBy: placements, inFront: { _ in false }), [1, 0, 2, 3, 4])
+        XCTAssertEqual(DrawingOrderArithmetic.of(2, placedBy: [], inFront: { _ in false }), [0, 1])
+        XCTAssertEqual(DrawingOrderArithmetic.of(5, placedBy: placements, inFront: { [1, 3].contains($0) }),
+            [0, 2, 4, 1, 3])
     }
 
     /// A view kept as it leaves is drawn after the view it stood after, whatever order the arranged ones are drawn
@@ -29,11 +30,14 @@ final class PlacingRunTests: XCTestCase {
         // Standing: a, kept b, c, kept d - the run drawing c under a.
         let kept = [false, true, false, true]
         let placements = [placed(z: 2), placed(z: 0)]
-        XCTAssertEqual(DrawingOrder.of(presented: kept, placedBy: placements, inFront: { _ in false }), [2, 3, 0, 1])
-        XCTAssertEqual(DrawingOrder.of(presented: kept, placedBy: [], inFront: { _ in false }), [0, 1, 2, 3])
-        XCTAssertEqual(DrawingOrder.of(presented: [true, false], placedBy: [], inFront: { _ in false }), [0, 1])
-        XCTAssertEqual(DrawingOrder.of(presented: kept, placedBy: [], inFront: { $0 == 1 }), [0, 2, 3, 1], "the kept b carried")
-        XCTAssertEqual(DrawingOrder.of(presented: kept, placedBy: [], inFront: { $0 == 0 }), [1, 2, 3, 0])
+        XCTAssertEqual(DrawingOrderArithmetic.of(presented: kept, placedBy: placements, inFront: { _ in false }),
+            [2, 3, 0, 1])
+        XCTAssertEqual(DrawingOrderArithmetic.of(presented: kept, placedBy: [], inFront: { _ in false }), [0, 1, 2, 3])
+        XCTAssertEqual(DrawingOrderArithmetic.of(presented: [true, false], placedBy: [], inFront: { _ in false }),
+            [0, 1])
+        XCTAssertEqual(DrawingOrderArithmetic.of(presented: kept, placedBy: [], inFront: { $0 == 1 }), [0, 2, 3, 1],
+            "the kept b carried")
+        XCTAssertEqual(DrawingOrderArithmetic.of(presented: kept, placedBy: [], inFront: { $0 == 0 }), [1, 2, 3, 0])
     }
 
     /// A placed child has no size below nothing, and its opacity stands between 0 and 1.

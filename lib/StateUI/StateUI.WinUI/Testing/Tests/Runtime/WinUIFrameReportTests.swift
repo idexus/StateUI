@@ -116,7 +116,7 @@ final class WinUIFrameReportTests: XCTestCase {
             let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
             host.settle { !heard.values.isEmpty }
             let before = try XCTUnwrap(heard.values.last)
-            let target = try XCTUnwrap(list.cells.entries.sections.flatMap(\.items).dropFirst(5).first)
+            let target = try XCTUnwrap(list.holders.entries.sections.flatMap(\.items).dropFirst(5).first)
 
             // A list asked to move before its first frames are composed stays: asked until it starts moving.
             host.settle {

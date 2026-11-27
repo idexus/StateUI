@@ -52,7 +52,7 @@ final class UIKitRenderer {
         tree: { [unowned self] in runtime.tree })
 
     /// The key a scene's session keeps its window's record under, for iOS to hand back as it restores the scene.
-    static let recordKey = "StateUI.Window"
+    static let keptWindowKey = "StateUI.Window"
 
     /// The scenes iOS connected that no StateUI window stands in yet, each as the window it came in as.
     let restored = RestoredWindows<UIWindowScene>()
@@ -78,7 +78,7 @@ final class UIKitRenderer {
         frameClock = clock.map { UIKitFrameClock(now: $0, ticksWithTheDisplay: false) } ?? UIKitFrameClock()
         self.preferences = preferences
         self.reducesMotion = reducesMotion
-        runtime.presenter = self
+        runtime.toolkit = self
         // Nothing renders before iOS connects the first scene: a window it kept opens its StateUI scene with what
         // that kept.
         runtime.pump.waitsForFirstWindow = true
@@ -192,7 +192,7 @@ final class UIKitRenderer {
             standing.stand(in: scene)
             return synchronizeWindows()
         }
-        let kept = (scene.session.userInfo?[Self.recordKey] as? String).flatMap(WindowRecord.init)
+        let kept = (scene.session.userInfo?[Self.keptWindowKey] as? String).flatMap(KeptWindow.init)
         if let kept, restored.accept(kept, native: scene, values: &sceneValues, in: runtime) {
             return runtime.pump.turn()
         }
@@ -202,7 +202,7 @@ final class UIKitRenderer {
         }
         // The first is the window launch opens; any other, one more of the group with no name. A kept window no
         // scene declares now is a new one: iOS connected its scene, and the user is to see something in it.
-        let new = WindowRecord(identifier: scene.session.persistentIdentifier)
+        let new = KeptWindow(identifier: scene.session.persistentIdentifier)
         _ = restored.accept(new, native: scene, values: &sceneValues, in: runtime)
         runtime.pump.turn()
     }
@@ -235,7 +235,7 @@ final class UIKitRenderer {
     private func keepRecords() {
         for (element, controller) in roster.windows {
             let scene = element.enclosing(type: .scene).map(SceneValues.key(of:)) ?? ""
-            controller.keep { WindowRecord(of: element, identifier: $0, kept: sceneValues[scene]) }
+            controller.keep { KeptWindow(of: element, identifier: $0, kept: sceneValues[scene]) }
         }
     }
 
@@ -284,7 +284,7 @@ final class UIKitRenderer {
     /// under it - iPadOS shows the home screen once the scene in front goes.
     /// Design: docs/design/platforms/uikit/runtime.md#scenes
     private func bringBack(insteadOf closing: UIKitWindowController, staying: [MountedElement]) {
-        guard let back = runtime.lifecycle.activatedLast(among: staying) ?? staying.first,
+        guard let back = runtime.sessionPhases.activatedLast(among: staying) ?? staying.first,
               let controller = roster.windows.first(where: { $0.0 === back })?.1,
               let session = controller.session,
               Self.bringsBack(closing: closing.window?.windowScene?.activationState,
@@ -418,7 +418,7 @@ final class UIKitRenderer {
     }
 }
 
-extension UIKitRenderer: HostPresenter {
+extension UIKitRenderer: RuntimeToolkit {
     func presentRendered(touchedChrome: Bool) {
         if touchedChrome { synchronizeWindows() } else { tellStandingPhases() }
         for popover in runtime.tree.takeWaitingPopovers() { popover.uiKit.configurePopover() }

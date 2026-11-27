@@ -9,8 +9,8 @@ import XCTest
 /// frame is presented, never ahead of it - and, held back by its cadence, without a frame asked for meanwhile.
 @MainActor
 final class ReadingDeliveryCycleTests: XCTestCase {
-    /// A host's presenter, so its frames present what moves, as a toolkit's do.
-    private final class Presenting: HostPresenter {
+    /// A host's toolkit, so its frames present what moves, as a toolkit's do.
+    private final class Presenting: RuntimeToolkit {
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
@@ -19,7 +19,7 @@ final class ReadingDeliveryCycleTests: XCTestCase {
     }
 
     private let clock = WoundClock()
-    private let presenter = Presenting()
+    private let toolkit = Presenting()
     private var views: [ObjectIdentifier: ShowingView] = [:]
 
     private func mounted(
@@ -35,7 +35,7 @@ final class ReadingDeliveryCycleTests: XCTestCase {
             views[ObjectIdentifier(element)] = view
             return view
         }, log: { _ in })
-        runtime.presenter = presenter
+        runtime.toolkit = toolkit
         runtime.connectWindow()
         frame(runtime)
         let box = try XCTUnwrap(runtime.tree.root?.first(type: .rectangle))
@@ -107,7 +107,7 @@ final class ReadingDeliveryCycleTests: XCTestCase {
             views[ObjectIdentifier(element)] = view
             return view
         }, log: { _ in })
-        runtime.presenter = presenter
+        runtime.toolkit = toolkit
         runtime.connectWindow()
         frame(runtime)
         var taken: [Double] = []
@@ -137,16 +137,16 @@ final class ReadingDeliveryCycleTests: XCTestCase {
         XCTAssertEqual(taken, [], "the window holds the movement's readings back")
         XCTAssertFalse(clock.held, "a reading that waits ten seconds held the display's frames")
         // The window began with the first reading, on a frame soon after the mount.
-        let wake = try XCTUnwrap(runtime.displayCycle.deadline.time, "no wake was armed for the window's end")
+        let wake = try XCTUnwrap(runtime.displayCycle.wake.time, "no wake was armed for the window's end")
         XCTAssertEqual(wake, mountedAt + 10_000, accuracy: 40, "ten seconds after the first reading")
 
         clock.time = wake
-        runtime.displayCycle.deadline.fire()
+        runtime.displayCycle.wake.fire()
         XCTAssertTrue(clock.held, "the deadline asks for a frame")
         frame(runtime, 0)
         XCTAssertEqual(taken, [0], "the last value arrives, once, on the frame the deadline asked for")
         XCTAssertFalse(clock.held, "and the clock is let go again")
-        XCTAssertNil(runtime.displayCycle.deadline.time)
+        XCTAssertNil(runtime.displayCycle.wake.time)
     }
 
     /// A MOVEMENT THAT BEGINS WHILE A READING WAITS TAKES THE WAKE'S PLACE: frames run again, so no deadline is
@@ -155,13 +155,13 @@ final class ReadingDeliveryCycleTests: XCTestCase {
         let (runtime, _, model) = try mounted(.every(.seconds(1)))
         _ = try XCTUnwrap(model.$fade.motionChannel).move(to: 0.5, .eased(.milliseconds(32), curve: .linear))
         for _ in 0..<6 { frame(runtime) }
-        XCTAssertNotNil(runtime.displayCycle.deadline.time)
+        XCTAssertNotNil(runtime.displayCycle.wake.time)
 
         _ = try XCTUnwrap(model.$fade.motionChannel).move(to: 0, .eased(.milliseconds(2_000), curve: .linear))
         frame(runtime)
         frame(runtime)
         XCTAssertTrue(clock.held, "the movement holds the clock")
-        XCTAssertNil(runtime.displayCycle.deadline.time, "a deadline was kept beside running frames")
+        XCTAssertNil(runtime.displayCycle.wake.time, "a deadline was kept beside running frames")
 
         var taken: [Double] = []
         model.$shown.storage.keep = { taken.append($0) }

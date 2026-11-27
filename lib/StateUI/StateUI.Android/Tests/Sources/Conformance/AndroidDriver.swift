@@ -184,7 +184,7 @@ final class AndroidDriver: HostDriver {
         Java.callStatic(looper, runLooperFor, .long(millis))
     }
 
-    func question(over element: MountedElement) throws -> Question? {
+    func question(over element: MountedElement) throws -> ShownQuestion? {
         let words = Java.frame { () -> [String?]? in
             guard let asked = Java.callStaticObject(Self.dialogs, Self.question) else { return nil }
             let count = Java.jni.GetArrayLength(Java.env, asked)
@@ -193,13 +193,13 @@ final class AndroidDriver: HostDriver {
             }
         }
         guard let words, words.count >= 3 else { return nil }
-        return Question(
+        return ShownQuestion(
             title: words[0] ?? "", message: words[1] ?? "", buttons: words.dropFirst(3).compactMap { $0 },
             field: words[2])
     }
 
     /// The document picker the relay holds: one that opens or one that saves.
-    func fileDialog(over element: MountedElement) throws -> FileDialog? {
+    func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
         switch Java.callStaticInt(Self.files, Self.heldForTesting) {
         case 0: .open
         case 1: .save

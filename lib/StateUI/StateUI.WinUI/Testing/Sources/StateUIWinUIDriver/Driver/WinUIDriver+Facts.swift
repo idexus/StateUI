@@ -75,10 +75,10 @@ extension WinUIDriver {
         .sorted { ($0.1, $0.2) < ($1.1, $1.2) }.map(\.0)
     }
 
-    func question(over element: MountedElement) throws -> Question? {
+    func question(over element: MountedElement) throws -> ShownQuestion? {
         for content in contents(asked: element) {
             guard let asked = asked(over: content.handle) else { continue }
-            return Question(
+            return ShownQuestion(
                 title: asked.title, message: asked.message,
                 buttons: ([asked.accept, asked.cancel] + asked.choices).filter { !$0.isEmpty },
                 field: asked.field)
@@ -108,7 +108,7 @@ extension WinUIDriver {
         renderer?.actToolkit.sharing?.shared.together
     }
 
-    func fileDialog(over element: MountedElement) throws -> FileDialog? {
+    func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
         switch stateui_winui_file_dialog() {
         case 0: .open
         case 1: .save

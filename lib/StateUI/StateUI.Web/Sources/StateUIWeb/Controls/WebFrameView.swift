@@ -24,7 +24,7 @@ final class WebFrameView: WebDOMView {
 
     /// The address the frame told last it stands at.
     private var shown = ""
-    private var history = WebHistory()
+    private var history = WebHistoryWays()
     private var cause = WebNavigationCause()
     private var reloadSource = WebReloadSource()
 
@@ -54,7 +54,7 @@ final class WebFrameView: WebDOMView {
         requestedLoad = true
         given = switch source {
         case .address(let address): address
-        case .html(let document, _): WebDocument.address(of: document)
+        case .html(let document, _): WebDocumentAddress.address(of: document)
         }
         onNavigating(cause.begin(told: told), given)
         if let made = WebRelay.showInFrame(frame.node, source) { written[made] = given }

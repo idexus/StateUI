@@ -5,7 +5,7 @@ list's identities, one of its sections for each of the list's, known by its
 name - a section added before the others is a new one, its header its own - and a compositional
 layout. The host
 makes the view itself, since each cell asks the tree for what it holds
-through the host layer's `ItemsCells` ([items](../../host/items.md)).
+through the host layer's `ItemHolders` ([items](../../host/items.md)).
 UIKit scrolls, reuses its cells, shows the user's choice and touch - each
 cell wears UIKit's list cell background
 (`UIBackgroundConfiguration.listCell`) - and tells VoiceOver about the items.
@@ -27,7 +27,7 @@ scrolls and lays out.
 
 A list is one full-width item under another, a row one item beside another
 as tall as the list, scrolling across, and a grid a group of as many
-columns as the width holds (`ItemsGrid`) sharing it, `spacing` apart both
+columns as the width holds (`ItemsGridArithmetic`) sharing it, `spacing` apart both
 ways. Every item's size along the list is estimated and then asked of the
 entry. A section's header and footer are its supplementary views,
 and the list's own header and footer are the layout's; UIKit fixes the
@@ -43,7 +43,7 @@ travel towards places estimated, then jump to the places measured.
 A list lays its items out as UIKit's own list (`UICollectionLayoutListConfiguration`,
 plain, without separators, on the page's background), so its cells - UIKit's
 list cells - swipe: the trailing swipe shows the item's actions, the items of
-its context menu the user can choose (`ItemsCells.actions(of:)`), a
+its context menu the user can choose (`ItemHolders.actions(of:)`), a
 destructive one UIKit's destructive style, each running the menu item's
 handler. The context menu itself stays the item's long press. A row or a grid
 lays out on a composed layout of its own and offers the menu alone.
@@ -118,7 +118,7 @@ is the collection's content inset (`UIKitScrollClearance`, the one rule both
 share), its first and last items scroll out from under the bars, and its end
 is kept where they grow. A room that changes - the collection's size, or
 the inset - stands the item the program scrolled to again where it put it,
-held or stood since (`ItemsCells.roomChanged`): a sheet lays its list out at
+held or stood since (`ItemHolders.roomChanged`): a sheet lays its list out at
 the screen's size first, where a conversation's messages all fit and its
 last stands at the top, then at its own, and the conversation opened at its
 top. Setting the offset for a new inset cuts a glide short where it is and

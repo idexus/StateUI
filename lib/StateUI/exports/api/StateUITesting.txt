@@ -35,8 +35,8 @@ swift.enum.case UserAct.tap(count:): case tap(count: Int)
 swift.enum.case UserAct.toggle: case toggle
 swift.enum.case UserAct.type(_:): case type(String)
 swift.init TestClock.init(): @MainActor init()
-swift.init TestWindow.init(motionLaw:_:): @MainActor convenience init(motionLaw motion: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
-swift.init TestWindow.init(motionLaw:clock:_:): @MainActor convenience init(motionLaw motion: MotionLaw = .standard, clock: TestClock, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
+swift.init TestWindow.init(motionLaw:_:): @MainActor convenience init(motionLaw law: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
+swift.init TestWindow.init(motionLaw:clock:_:): @MainActor convenience init(motionLaw law: MotionLaw = .standard, clock: TestClock, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
 swift.method TestClock.advance(by:step:): @MainActor func advance(by duration: Duration, step: Duration = .milliseconds(10)) async throws
 swift.method TestElement.perform(_:): @MainActor func perform(_ act: UserAct) async throws
 swift.method TestElement.presentation(): @MainActor func presentation() throws -> TestPresentation

@@ -24,7 +24,7 @@ says how a child travels to the place this arithmetic gives it.
           |
           v
   the toolkit's layout view        stands each child there, or on its way
-                                   there through LayoutMotion
+                                   there through TravelingLayouts
 ```
 
 A layout's values are read off the element once, by the host layer
@@ -328,7 +328,7 @@ A layout program's answer for a ZStack's children - a placing run - stands
 each child where the run says, no size below nothing, drawn at the run's opacity within
 0 and 1, and draws them back to front by their z-index, the earlier first
 among equals, the children it places none of after them in their order
-(`DrawingOrder`, `HostPlacement.place`, `drawnOpacity`).
+(`DrawingOrderArithmetic`, `HostPlacement.place`, `drawnOpacity`).
 
 ## A layout program
 
@@ -386,7 +386,7 @@ them, not a frame behind. A program that places by no numbers, a layout
 whose parameters have no channel yet and one with no room are read at no
 parameters (`answered`).
 
-Where the motion set out is kept on the element (`ProgramAsking.from`,
+Where the motion set out is kept on the element (`LayoutProgramRequest.from`,
 `programSetOut`). While nothing moves the parameters - no hand holds one
 of their numbers, and their channel shows them where they are going - it
 is where they stand. While something does it stands, until an axis passes
@@ -394,7 +394,7 @@ one of the marks its program names (`HostLayoutAxis.passed`): then the
 motion sets out from that mark, either way
 ([where a motion set out](../views/motion-layout.md#where-a-motion-set-out)).
 
-A change of the layout is measured as the element asks (`ProgramAsking`).
+A change of the layout is measured as the element asks (`LayoutProgramRequest`).
 It keeps what it last asked - the build, the samples, the place set out
 from, the room - and each child's place by key. Handed a program of
 another build, or another place the motion set out from, it first asks
@@ -407,7 +407,7 @@ where the last frame stood - those samples, that room:
   no key the change's                    no change: the one before it stands
 ```
 
-A change that moved a child has a number of its own (`ProgramChange`),
+A change that moved a child has a number of its own (`LayoutProgramChange`),
 which the presentation sets out once ([bodies](#bodies)). Then the frame's
 own places are asked, so the arithmetic is asked last where the parameters
 stand. The parameters moving and a new room are asked once and are no
@@ -479,7 +479,7 @@ kept with the room it was offered, and asked again in that room.
 A layout program answers where each child goes
 ([the answer](../core/layout-program.md#the-answer)); the element running
 it shows the child there, shifted by its body
-(`ProgramPresentation`, a value the element keeps):
+(`LayoutProgramPresentation`, a value the element keeps):
 
 ```text
   shown = held                      where the hand holds the child
@@ -496,9 +496,9 @@ is a shift and how fast each lane goes, pulled onto nought on its spring.
 - A child is the body it says itself (`HostLayoutChild.body`), else its
   layout's for every child (`LayoutContract.layoutBodies`, read off the
   element), else a spring answering a change.
-- A change the element has not set out yet (`ProgramChange.number`) sets
+- A change the element has not set out yet (`LayoutProgramChange.number`) sets
   each child it names out: its shift is where the element showed it against
-  the place the change measures to (`ProgramChange.places`) - a child never
+  the place the change measures to (`LayoutProgramChange.places`) - a child never
   shown joins from nothing, its opacity from nought - at the speed its body
   had, or the hand's.
 - A child that follows its place is carried: the place having moved under
@@ -568,7 +568,7 @@ once; a runtime hands `children` to its toolkit in that order and needs no
 `zIndex` of its own. A stack's children never overlap and keep the order
 written.
 
-A host draws what a layout presents in the order `DrawingOrder` gives, back
+A host draws what a layout presents in the order `DrawingOrderArithmetic` gives, back
 to front: its children by a placing run's ranks where the layout runs one,
 the tree's order otherwise; each view kept as it leaves after the view it
 stood after ([a view kept as it leaves](tree.md#a-view-kept-as-it-leaves));
@@ -594,7 +594,7 @@ A container with no shown child takes no room.
 A one-line field nothing sizes - a `TextField` or a `SearchField` in a row -
 asks for at least the width of twenty digits and of its placeholder, each
 measured in the field's own font with what it draws around its words
-(`FieldWidth`). A platform whose field asks for more keeps its own width -
+(`FieldWidthArithmetic`). A platform whose field asks for more keeps its own width -
 one growing with its words grows on. Twenty characters is what GTK's entry
 and the Web's input ask for by themselves; an editable `NSTextField` asks for
 no width, and a field two points wide is never what an author meant. Where
@@ -649,7 +649,7 @@ nothing - whatever a toolkit makes of one that short. A line drawn in one
 color takes the brush's first.
 A fill a host draws for a control itself - a button's background, an accent -
 keeps nine tenths of its opacity under the pointer and eight tenths pressed
-(`PressedFill`), as the platforms' own controls fade theirs.
+(`PressedFillArithmetic`), as the platforms' own controls fade theirs.
 
 ## A button's role
 
@@ -771,7 +771,7 @@ Words on a band the tree paints - a bar, a row of tabs - take the color the
 tree writes for them; where it writes none, a band is dark where its relative
 luminance, by Rec. 709's weights, is below a half - a gradient's band the
 mean of its stops' - and its words are white on a dark band, black on a light
-one (`BandWords.color`). Every host decides it alike, whatever
+one (`BandTextColor.color`). Every host decides it alike, whatever
 its toolkit's own idea of a dark color.
 
 ## A picture
@@ -794,7 +794,7 @@ way to the next of four steps that double its own size
 (`PictureArithmetic.vectorPixels`): a growing picture is drawn as it crosses
 a step, a few times on its way, and covered by its drawing a step over at
 most. A view holds the drawing it shows and the one on its way
-(`PictureDrawings`): it asks again only for more pixels than either holds,
+(`PictureRasters`): it asks again only for more pixels than either holds,
 shows what it holds while one is on its way, and takes a drawing that lands
 only while it is the one on its way. The trap: drawn for every pixel more, a
 ring of eight cards growing under two fingers on WinUI was drawn eight times

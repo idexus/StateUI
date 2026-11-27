@@ -21,17 +21,17 @@ final class WinUIStepperView: WinUIValueView {
 
     /// The range and the step, then `value`, kept inside the range; written with as many decimals as they take.
     func apply(value: Double, minimum: Double, maximum: Double, step: Double) {
-        let (low, high) = ValueArithmetic.range(minimum, maximum)
-        let step = ValueArithmetic.step(step)
+        let (low, high) = RangeArithmetic.range(minimum, maximum)
+        let step = RangeArithmetic.step(step)
         self.step = step
-        shown = ValueArithmetic.clamped(value, lower: low, upper: high)
+        shown = RangeArithmetic.clamped(value, lower: low, upper: high)
         stateui_winui_stepper_set(
-            handle, value, low, high, step, Int32(ValueArithmetic.decimals(of: [step, low, high, value])))
+            handle, value, low, high, step, Int32(RangeArithmetic.decimals(of: [step, low, high, value])))
     }
 
-    /// Where the user's step to `reported` lands: on its decimals (`ValueArithmetic.landed`).
+    /// Where the user's step to `reported` lands: on its decimals (`RangeArithmetic.landed`).
     func landed(_ reported: Double) -> Double {
-        shown = ValueArithmetic.landed(reported, from: shown, step: step)
+        shown = RangeArithmetic.landed(reported, from: shown, step: step)
         return shown
     }
 }

@@ -10,7 +10,7 @@ import XCTest
 /// begins, and what it stands at is delivered once the frame showing it is shown, or its layout pass is done.
 @MainActor
 final class FrameReadingCycleTests: XCTestCase {
-    private final class Presenting: HostPresenter {
+    private final class Presenting: RuntimeToolkit {
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
@@ -19,7 +19,7 @@ final class FrameReadingCycleTests: XCTestCase {
     }
 
     private let clock = WoundClock()
-    private let presenter = Presenting()
+    private let toolkit = Presenting()
     private let room = Room()
     private let standing = Rect(x: 10, y: 20, width: 100, height: 60)
 
@@ -35,7 +35,7 @@ final class FrameReadingCycleTests: XCTestCase {
             StandingView(element, in: room)
         }, log: { _ in })
         room.runtime = runtime
-        runtime.presenter = presenter
+        runtime.toolkit = toolkit
         runtime.connectWindow()
         runtime.pump.turn()
         return (runtime, model, try XCTUnwrap(runtime.tree.root?.first(id: .named("measured"))))
@@ -111,7 +111,7 @@ final class FrameReadingCycleTests: XCTestCase {
         XCTAssertEqual(model.room.x, 30, "the whole frame is read")
         XCTAssertEqual(model.sides, [100], "its width stands")
         XCTAssertEqual(model.paced, [100])
-        XCTAssertNil(runtime.displayCycle.deadline.time, "a part that stands waits for nothing")
+        XCTAssertNil(runtime.displayCycle.wake.time, "a part that stands waits for nothing")
         XCTAssertFalse(clock.held)
     }
 
@@ -138,15 +138,15 @@ final class FrameReadingCycleTests: XCTestCase {
         stands(runtime, at: [10, 20, 140, 60, 10, 20, 10, 20])
         XCTAssertEqual(model.paced, [100], "inside the window")
         XCTAssertFalse(clock.held, "no frame runs while the reading waits")
-        let wake = try XCTUnwrap(runtime.displayCycle.deadline.time, "no wake was armed for the window's end")
+        let wake = try XCTUnwrap(runtime.displayCycle.wake.time, "no wake was armed for the window's end")
 
         clock.time = wake
-        runtime.displayCycle.deadline.fire()
+        runtime.displayCycle.wake.fire()
         XCTAssertTrue(clock.held, "the deadline asks for a frame")
         frame(runtime, 0)
         XCTAssertEqual(model.paced, [100, 140], "the last value arrives, once")
         XCTAssertFalse(clock.held)
-        XCTAssertNil(runtime.displayCycle.deadline.time)
+        XCTAssertNil(runtime.displayCycle.wake.time)
     }
 
     /// A LAST VALUE READ IN A LAYOUT PASS WAITS FOR ITS WINDOW TOO: the frame the pass asked for arms the one wake,
@@ -164,12 +164,12 @@ final class FrameReadingCycleTests: XCTestCase {
 
         frame(runtime, 0)
         XCTAssertFalse(clock.held, "no frame runs while the reading waits")
-        let wake = try XCTUnwrap(runtime.displayCycle.deadline.time, "no wake was armed for the window's end")
+        let wake = try XCTUnwrap(runtime.displayCycle.wake.time, "no wake was armed for the window's end")
         clock.time = wake
-        runtime.displayCycle.deadline.fire()
+        runtime.displayCycle.wake.fire()
         frame(runtime, 0)
         XCTAssertEqual(model.paced, [100, 140])
-        XCTAssertNil(runtime.displayCycle.deadline.time)
+        XCTAssertNil(runtime.displayCycle.wake.time)
     }
 
     /// A READING THAT ENDS WHILE IT WAITS TAKES ITS WAKE WITH IT: what waited for its window is delivered to
@@ -179,16 +179,16 @@ final class FrameReadingCycleTests: XCTestCase {
         frame(runtime)
         stands(runtime, at: [10, 20, 140, 60, 10, 20, 10, 20])
         XCTAssertEqual(model.paced, [100], "inside the window")
-        let wake = try XCTUnwrap(runtime.displayCycle.deadline.time, "no wake was armed for the window's end")
+        let wake = try XCTUnwrap(runtime.displayCycle.wake.time, "no wake was armed for the window's end")
 
         model.reads = false
         runtime.pump.turn()
         clock.time = wake
-        if runtime.displayCycle.deadline.time != nil { runtime.displayCycle.deadline.fire() }
+        if runtime.displayCycle.wake.time != nil { runtime.displayCycle.wake.fire() }
         frame(runtime, 0)
 
         XCTAssertEqual(model.paced, [100], "what waited as its reading ended is delivered to nobody")
-        XCTAssertNil(runtime.displayCycle.deadline.time, "no wake stands for a reading that ended")
+        XCTAssertNil(runtime.displayCycle.wake.time, "no wake stands for a reading that ended")
         XCTAssertFalse(clock.held)
     }
 
@@ -276,7 +276,7 @@ private final class Room {
 
 /// A native half that follows its view while the tree reads where it stands, as every host's does.
 @MainActor
-private final class StandingView: NativeElement, FrameReporter {
+private final class StandingView: NativeElement, ViewFrameReporter {
     weak var element: MountedElement?
     let room: Room
     let presentsView = true
@@ -289,7 +289,7 @@ private final class StandingView: NativeElement, FrameReporter {
     func measured(width: Double?, height: Double?) -> HostChildSize { HostChildSize(size: .zero, firstBaseline: nil) }
     func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
     func animates(_ property: PropertyKey) -> Bool { true }
-    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) { frameReadersChanged() }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) { viewFrameReadersChanged() }
     func presentFrame(_ changed: Set<PropertyKey>) {}
     func deactivate() {}
     func arrangeChildren() {}
@@ -298,7 +298,7 @@ private final class StandingView: NativeElement, FrameReporter {
     func configureLayoutMotion() {}
     func frameNumbers() -> [Double]? { room.numbers }
 
-    func frameReadersChanged() {
+    func viewFrameReadersChanged() {
         guard let element, let runtime = room.runtime else { return }
         runtime.frames.follow(self, of: element, reads: element.readsOwnFrame)
     }

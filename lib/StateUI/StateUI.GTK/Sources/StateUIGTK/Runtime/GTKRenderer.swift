@@ -67,7 +67,7 @@ final class GTKRenderer {
 
     /// The window the user is in: the one activated last, else the first.
     var userWindow: GTKWindow? {
-        let front = runtime.lifecycle.activatedLast(among: roster.windows.map(\.element))
+        let front = runtime.sessionPhases.activatedLast(among: roster.windows.map(\.element))
         return front.flatMap { roster.controller(of: $0)?.window } ?? window
     }
 
@@ -100,7 +100,7 @@ final class GTKRenderer {
         let frameClock = clock.map { GTKFrameClock(now: $0, ticksWithGTK: false) } ?? GTKFrameClock()
         self.frameClock = frameClock
         self.reducesMotion = reducesMotion
-        runtime.presenter = self
+        runtime.toolkit = self
         // A pass is over at the priority after GTK's layout and paint.
         runtime.afterLayout.askForPassEnd = {
             g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, { _ in
@@ -189,10 +189,10 @@ final class GTKRenderer {
     }
 
     /// Ticks the display cycle with a window GTK draws - one hidden by its scene or minimized stops its frames - by
-    /// the host layer's rule (`ApplicationLifecycle.framesWindow`).
+    /// the host layer's rule (`SessionPhases.framesWindow`).
     /// Design: docs/design/host/runtime.md#one-frame
     private func followFrames() {
-        let element = runtime.lifecycle.framesWindow(among: roster.windows.map(\.element))
+        let element = runtime.sessionPhases.framesWindow(among: roster.windows.map(\.element))
         let widget = element.flatMap { roster.controller(of: $0)?.window.widget }
         if frameClock.widget != widget { frameClock.widget = widget }
     }
@@ -212,7 +212,7 @@ final class GTKRenderer {
 
     /// Goes the way back the window the user is in offers, as the user does; whether there was one.
     func goBack() -> Bool {
-        let front = runtime.lifecycle.activatedLast(among: roster.windows.map(\.element))
+        let front = runtime.sessionPhases.activatedLast(among: roster.windows.map(\.element))
         let controller = front.flatMap { roster.controller(of: $0) } ?? windows.first
         return controller?.goBack(in: runtime) ?? false
     }
@@ -240,7 +240,7 @@ final class GTKRenderer {
     }
 }
 
-extension GTKRenderer: HostPresenter {
+extension GTKRenderer: RuntimeToolkit {
     /// The zone the desktop tells no change of, read again as the application comes back to the front.
     /// Design: docs/design/host/runtime.md#facts-read-again-at-the-front
     func readEnvironmentAgain() {

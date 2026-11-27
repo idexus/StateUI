@@ -82,7 +82,7 @@ final class AppKitDriver: HostDriver {
 
     /// What the system restores at the next launch: the windows open when the last host ended, each as its delegate
     /// encoded it.
-    private var restorable: [KeptWindow] = []
+    private var restorable: [ArchivedWindow] = []
 
     func start(
         clock: TestClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
@@ -131,19 +131,19 @@ final class AppKitDriver: HostDriver {
     }
 
     /// Each window's restorable state as the system keeps it: what its delegate encodes, and its frame.
-    private static func encoded(_ controllers: [AppKitWindowController]) -> [KeptWindow] {
+    private static func encoded(_ controllers: [AppKitWindowController]) -> [ArchivedWindow] {
         controllers.compactMap { controller in
             guard let window = controller.window, let identifier = window.identifier?.rawValue else { return nil }
             let archiver = NSKeyedArchiver(requiringSecureCoding: true)
             controller.window(window, willEncodeRestorableState: archiver)
             archiver.finishEncoding()
-            return KeptWindow(identifier: identifier, state: archiver.encodedData, frame: window.frame)
+            return ArchivedWindow(identifier: identifier, state: archiver.encodedData, frame: window.frame)
         }
     }
 
     /// Restores a window as the system does at launch: its restoration class hears its identifier and its state,
     /// and the window it gives back stands where it stood.
-    private static func restore(_ window: KeptWindow) {
+    private static func restore(_ window: ArchivedWindow) {
         guard let state = try? NSKeyedUnarchiver(forReadingFrom: window.state) else { return }
         AppKitWindowRestorer.restoreWindow(
             withIdentifier: NSUserInterfaceItemIdentifier(window.identifier), state: state) { restored, _ in
@@ -152,7 +152,7 @@ final class AppKitDriver: HostDriver {
     }
 
     /// What the system keeps of a window between launches.
-    struct KeptWindow {
+    struct ArchivedWindow {
         let identifier: String
         let state: Data
         let frame: NSRect

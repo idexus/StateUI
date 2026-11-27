@@ -15,9 +15,9 @@ final class AndroidFileToolkit: FileToolkit {
     private var context: jobject { AndroidRenderer.context }
 
     /// What hears each picker's documents, each document's bytes and each launch's answer, by ticket.
-    private let dialogs = Numbered<(Result<[ChosenFile], ActFailure>) -> Void>()
-    private let reads = Numbered<(Result<[UInt8], ActFailure>) -> Void>()
-    private let launches = Numbered<(Bool) -> Void>()
+    private let dialogs = NumberedTable<(Result<[ChosenFile], ActFailure>) -> Void>()
+    private let reads = NumberedTable<(Result<[UInt8], ActFailure>) -> Void>()
+    private let launches = NumberedTable<(Bool) -> Void>()
 
 
     /// Lets go of the pickers still waiting: their questions were answered as dismissed.

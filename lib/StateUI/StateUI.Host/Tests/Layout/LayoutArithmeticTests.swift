@@ -32,10 +32,10 @@ final class LayoutArithmeticTests: XCTestCase {
 
     /// A contradiction between a least and a most size is settled by the least; the room caps both.
     func testTheLeastSizeWinsAndTheRoomCaps() {
-        XCTAssertEqual(Extent.bounded(10, minimum: 40, maximum: 20), 40)
-        XCTAssertEqual(Extent.bounded(90, minimum: nil, maximum: 50), 50)
-        XCTAssertEqual(Extent.bounded(90, minimum: nil, maximum: nil, available: 30), 30)
-        XCTAssertEqual(Extent.bounded(.nan, minimum: 5, maximum: nil), 5)
+        XCTAssertEqual(ExtentArithmetic.bounded(10, minimum: 40, maximum: 20), 40)
+        XCTAssertEqual(ExtentArithmetic.bounded(90, minimum: nil, maximum: 50), 50)
+        XCTAssertEqual(ExtentArithmetic.bounded(90, minimum: nil, maximum: nil, available: 30), 30)
+        XCTAssertEqual(ExtentArithmetic.bounded(.nan, minimum: 5, maximum: nil), 5)
     }
 
     /// A growing child - a space - takes the room its siblings leave along the stack, shared alike among several,

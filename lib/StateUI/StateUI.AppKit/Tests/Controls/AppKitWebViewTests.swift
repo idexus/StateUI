@@ -16,7 +16,7 @@ final class AppKitWebViewTests: XCTestCase {
         let before = "<html><body>OLD_DOCUMENT</body></html>"
         let current = "<html><body>CURRENT_DOCUMENT</body></html>"
         let sources: [(String, StateUI.WebViewSource)] = [
-            ("address", .address(WebDocument.address(of: current))),
+            ("address", .address(WebDocumentAddress.address(of: current))),
             ("HTML without base", .html(current, baseAddress: nil)),
             ("HTML with base", .html(current, baseAddress: "file:///tmp/stateui-webkit-tests/")),
         ]
@@ -63,7 +63,7 @@ final class AppKitWebViewTests: XCTestCase {
             web.show(.html("<html><body>AUTHORED_DOCUMENT</body></html>", baseAddress: nil), userAgent: nil)
             try Self.wait(until: { !heard.arrived.isEmpty && !web.isLoading }, stage: "the authored page")
 
-            let visited = WebDocument.address(of: "<html><body>VISITED_DOCUMENT</body></html>")
+            let visited = WebDocumentAddress.address(of: "<html><body>VISITED_DOCUMENT</body></html>")
             let address = try XCTUnwrap(URL(string: visited))
             let before = heard.arrived.count
             web.load(URLRequest(url: address))

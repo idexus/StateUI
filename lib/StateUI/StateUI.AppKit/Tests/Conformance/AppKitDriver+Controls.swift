@@ -131,7 +131,8 @@ extension AppKitDriver {
             // AppKit counts in UTF-16 units; the characters they cover are read back.
             case .cursorPosition, .selectionLength:
                 let range = text.selectedRange()
-                let selection = InputWords.characterSelection(utf16Start: range.location, length: range.length, in: text.string)
+                let selection = InputWordsArithmetic.characterSelection(utf16Start: range.location,
+                    length: range.length, in: text.string)
                 return (property == .cursorPosition ? selection.start : selection.length).memberValue
             case .inputPurpose: return (filled(text.contentType) ?? purpose(of: editor.traits)).memberValue
             default: return nil

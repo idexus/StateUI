@@ -10,16 +10,16 @@ import XCTest
 
 @MainActor
 final class GTKMotionTests: XCTestCase {
-    func testTheTransitionSurfaceIsClosedAroundWhatTheHostPresents() {
+    func testTheTravelingPropertiesAreClosedAroundWhatTheHostPresents() {
         onUIThread {
-            XCTAssertTrue(GTKTransitionSurface.presents(.opacity, on: .text))
-            XCTAssertTrue(GTKTransitionSurface.presents(.translationX, on: .button))
-            XCTAssertTrue(GTKTransitionSurface.presents(.value, on: .slider))
-            XCTAssertTrue(GTKTransitionSurface.presents(StackContract.spacing.token, on: .vStack))
-            XCTAssertFalse(GTKTransitionSurface.presents(.value, on: .text))
-            XCTAssertTrue(GTKTransitionSurface.presents(.opacity, on: .switch), "every registered view")
-            XCTAssertFalse(GTKTransitionSurface.presents(.opacity, on: .map))
-            XCTAssertFalse(GTKTransitionSurface.presents(PropertyKey("custom"), on: .text))
+            XCTAssertTrue(GTKTravelingProperties.presents(.opacity, on: .text))
+            XCTAssertTrue(GTKTravelingProperties.presents(.translationX, on: .button))
+            XCTAssertTrue(GTKTravelingProperties.presents(.value, on: .slider))
+            XCTAssertTrue(GTKTravelingProperties.presents(StackContract.spacing.token, on: .vStack))
+            XCTAssertFalse(GTKTravelingProperties.presents(.value, on: .text))
+            XCTAssertTrue(GTKTravelingProperties.presents(.opacity, on: .switch), "every registered view")
+            XCTAssertFalse(GTKTravelingProperties.presents(.opacity, on: .map))
+            XCTAssertFalse(GTKTravelingProperties.presents(PropertyKey("custom"), on: .text))
         }
     }
 
@@ -46,7 +46,7 @@ final class GTKMotionTests: XCTestCase {
             clock.now = 200
             host.frame()
             XCTAssertEqual(label.drawnOpacity, 0.75, accuracy: GTKView.opacityStep)
-            XCTAssertFalse(host.runtime.describedMotion.isActive)
+            XCTAssertFalse(host.runtime.describedMotions.isActive)
         }
     }
 
@@ -71,9 +71,9 @@ final class GTKMotionTests: XCTestCase {
             }
 
             XCTAssertLessThanOrEqual(GTKStyleSheet.ruleCount, rules + 1, "a rule for each color on its way")
-            XCTAssertFalse(GTKTransitionSurface.presents(.background, on: .image))
-            XCTAssertFalse(GTKTransitionSurface.presents(.tint, on: .checkBox))
-            XCTAssertTrue(GTKTransitionSurface.presents(.background, on: .vStack), "a layout draws its own box")
+            XCTAssertFalse(GTKTravelingProperties.presents(.background, on: .image))
+            XCTAssertFalse(GTKTravelingProperties.presents(.tint, on: .checkBox))
+            XCTAssertTrue(GTKTravelingProperties.presents(.background, on: .vStack), "a layout draws its own box")
         }
     }
 

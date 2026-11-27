@@ -49,7 +49,7 @@ extension AppKitElement {
     /// Follows where the view stands while the tree reads it (`MountedElement.readsOwnFrame`): the host layer asks
     /// the view on the display's frames after anything moved, and the view's ancestors are watched for moving.
     /// Design: docs/design/platforms/appkit/input.md#where-a-view-stands
-    func frameReadersChanged() {
+    func viewFrameReadersChanged() {
         guard view != nil, let host else { return }
         let reads = element.readsOwnFrame
         host.runtime.frames.follow(self, of: element, reads: reads)
@@ -144,7 +144,7 @@ extension AppKitElement {
         }
         configureHand(hearing.contains(.hand), on: view, heard: heard)
 
-        let offered = element.dragAndDrop
+        let offered = element.dragAndDropOffer
         dragSource = installed(dragSource, offered.words != nil, on: view) { AppKitDragSource(hearing: heard) }
         dragSource?.words = offered.words ?? ""
 
@@ -229,7 +229,7 @@ extension AppKitElement {
     }
 }
 
-extension AppKitElement: FrameReporter {
+extension AppKitElement: ViewFrameReporter {
     /// Says where the element stands, where that changed (`MountedElement.reportFrame`).
     func reportFrame() {
         guard let host, let numbers = frameNumbers() else { return }

@@ -136,7 +136,7 @@ Japanese candidate chosen would submit half a word. The tree writes its words on
 field holds: writing the same words again would move the user's caret to
 their end. The most a field holds is counted in characters, as on every host:
 the browser's `maxlength` counts UTF-16 units, two to an emoji, so the field
-has none and the host holds the words as they are typed (`InputWords.held`),
+has none and the host holds the words as they are typed (`InputWordsArithmetic.held`),
 whole while an input method composes them and once it commits them - a
 prompt's field the same. The keyboard and the help the user's typing gets are the host
 layer's traits (`InputTraits`): `inputmode`, `autocapitalize`, `spellcheck`,
@@ -174,7 +174,7 @@ A Slider is the browser's range, which says each move of its thumb as it goes
 (`input`). Its step is `any`, so a drag stands where the hand leaves it, and
 for such a range Blink and WebKit move the thumb a hundredth of the range for
 an arrow key and a tenth for a page key - the host layer's rule
-(`ValueArithmetic.sliderSteps`) already. A Stepper is a field of words with the role of a spin button
+(`RangeArithmetic.sliderSteps`) already. A Stepper is a field of words with the role of a spin button
 between a button taking a step down and one taking a step up, each named in
 the library's words (`ControlWords`) in the system's language, the keyboard's
 arrows a step too. A step is a whole step from where the number stands, kept
@@ -184,7 +184,7 @@ words that move nothing are heard by nobody. The trap: the browser's number
 field drops what it takes for no number as it is typed, so `5x` stood as 5,
 and its own steps snap to a grid counted from the minimum, so 1 stepped by
 2.5 stood at 2.5. The range, the step
-and the number of decimals are the host layer's (`ValueArithmetic`), and a
+and the number of decimals are the host layer's (`RangeArithmetic`), and a
 value the tree writes reaches the control only where the tree changed it or
 its ends (`ElementValues.written`), so a hand on the thumb is never argued
 with. The value standing on the page is where an animation of it starts.
@@ -241,7 +241,7 @@ written in place shown at a `blob:` address of the page's own made for it -
 of the page's own site, a `<base>` in it where the document says where its
 links resolve, placed by the host layer
 ([a document with no address](../../host/web.md#a-document-with-no-address)) - and reported by the `data:` address that holds it
-(`WebDocument`). The frame holds the address of each document it was
+(`WebDocumentAddress`). The frame holds the address of each document it was
 written while its history may lead back to it, and lets them all go as it
 leaves - an address keeps its document alive while it stands. The trap: the browser takes a `srcdoc` written again in place
 of the one before, so a frame of documents written in place would have no way

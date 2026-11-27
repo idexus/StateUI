@@ -161,39 +161,40 @@
         case .chooseAction:
             [(given.accepted ? given.chosen.flatMap { choices.indices.contains($0) ? $0 : nil } : nil).memberValue]
         case .prompt:
-            [(given.accepted ? given.words.map { InputWords.cut($0, toBound: maximumLength) ?? $0 } : nil).memberValue]
+            [(given.accepted ? given.words.map { InputWordsArithmetic.cut($0,
+                toBound: maximumLength) ?? $0 } : nil).memberValue]
         }
     }
 }
 
 /// Questions for the user, one at a time: each under a ticket of its own across the process - so an answer after
 /// its runtime has gone answers nothing of another's - the first asked showing, the next once it is answered.
-@_spi(Host) @MainActor public final class QuestionQueue<Question> {
-    private var waiting: [(ticket: Int64, question: Question)] = []
+@_spi(Host) @MainActor public final class QuestionQueue<ShownQuestion> {
+    private var waiting: [(ticket: Int64, question: ShownQuestion)] = []
 
     /// No question waiting.
     public init() {}
 
     /// Asks `question`: its ticket, and whether it shows now - none before it waits.
-    public func ask(_ question: Question) -> (ticket: Int64, showsNow: Bool) {
+    public func ask(_ question: ShownQuestion) -> (ticket: Int64, showsNow: Bool) {
         let ticket = HostNumbers.next()
         waiting.append((ticket, question))
         return (ticket, waiting.count == 1)
     }
 
     /// The question showing now - the first waiting - with its ticket; nil where none waits.
-    public var first: (ticket: Int64, question: Question)? {
+    public var first: (ticket: Int64, question: ShownQuestion)? {
         waiting.first
     }
 
     /// The ticket of the first question waiting that `matches` picks; nil where none does.
-    public func ticket(where matches: (Question) -> Bool) -> Int64? {
+    public func ticket(where matches: (ShownQuestion) -> Bool) -> Int64? {
         waiting.first { matches($0.question) }?.ticket
     }
 
     /// The question under `ticket` was answered: it, and the next question to show now; nil where none waits under
     /// that ticket.
-    public func answered(_ ticket: Int64) -> (question: Question, next: Question?)? {
+    public func answered(_ ticket: Int64) -> (question: ShownQuestion, next: ShownQuestion?)? {
         guard let index = waiting.firstIndex(where: { $0.ticket == ticket }) else { return nil }
         let question = waiting.remove(at: index).question
         return (question, index == 0 ? waiting.first?.question : nil)

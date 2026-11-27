@@ -12,7 +12,7 @@ final class GestureSpeedTests: XCTestCase {
     /// A SPEED IS WHAT MOVED IN THE LAST TENTH OF A SECOND: over the time between its first and last move there, a
     /// frame at least; nought once nothing moved in it.
     func testASpeedIsWhatMovedInTheLastTenthOfASecond() {
-        var reading = SpeedReading()
+        var reading = GestureVelocity()
         reading.moved(Point(x: 10, y: -5), at: 0)
         XCTAssertEqual(reading.speed(at: 0), Point(x: 625, y: -312.5), "one move, over a frame")
         reading.moved(Point(x: 10, y: 0), at: 16)

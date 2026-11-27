@@ -7,7 +7,7 @@ import XCTest
 
 /// Something the display's frames serve, saying when they did.
 @MainActor
-private final class Said: FramedScroller, FrameReporter {
+private final class Said: FramedScroller, ViewFrameReporter {
     let name: String
     let log: Received
     var wantsFrames = true
@@ -36,7 +36,7 @@ private final class Received {
 /// An element's view standing where it is, saying so through the element - and to the log where that reached a
 /// reader.
 @MainActor
-private final class Standing: FrameReporter {
+private final class Standing: ViewFrameReporter {
     let element: MountedElement
     unowned let runtime: HostRuntime
     let log: Received

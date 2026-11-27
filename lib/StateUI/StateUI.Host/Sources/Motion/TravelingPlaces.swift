@@ -9,10 +9,10 @@
 /// Design: docs/design/host/motion.md#layout-motion
 @_spi(Host) @MainActor public final class TravelingPlaces {
     /// Where the children's places animate; nil places them at once.
-    public weak var layoutMotion: LayoutMotion?
+    public weak var travelingLayouts: TravelingLayouts?
 
     /// The layout's own motion, as its patches said it; nil while it says nothing of its own.
-    public var motion: HostLayoutMotion?
+    public var layoutMotion: HostLayoutMotion?
 
     /// Whether a patch reached the layout since its last arrangement.
     private(set) var patched = false
@@ -24,7 +24,7 @@
     private var said = false
     private var resized = false
 
-    private var arrangement = Arrangement()
+    private var arrangement = ArrangementMotion()
 
     /// A layout not arranged yet.
     public init() {}
@@ -46,8 +46,8 @@
         patched = false
         arrangedWidth = width
 
-        arrangement = layoutMotion?.arrangement(
-            said: said, resized: resized, layoutMotion: motion) ?? Arrangement()
+        arrangement = travelingLayouts?.arrangement(
+            said: said, resized: resized, layoutMotion: layoutMotion) ?? ArrangementMotion()
     }
 
     /// Stands `view`, the mounted element `mount`'s, at `place`, or on its way there; its `values` say which sides
@@ -57,7 +57,7 @@
         _ view: any PlacedView, mount: UInt64, at place: Rect, values: LayoutValues,
         natural: () -> LayoutSize, enter: ((LayoutEntry) -> Void)?
     ) {
-        guard let layoutMotion else {
+        guard let travelingLayouts else {
             view.placedFrame = place
             return
         }
@@ -67,19 +67,19 @@
         if values.height != nil { stated.insert(.height) }
         // A child that is a body - its own, or its layout's for every child - comes onto its place as its body says.
         let arrangement = values.body.map {
-            layoutMotion.arrangement(of: $0, said: said, resized: resized, among: arrangement)
+            travelingLayouts.arrangement(of: $0, said: said, resized: resized, among: arrangement)
         } ?? arrangement
-        layoutMotion.place(
+        travelingLayouts.place(
             view, mount: mount, at: place, stated: stated, words: values.words, natural: natural,
             enter: enter, in: arrangement, room: room)
     }
 
     /// The views of `presented` - the layout's items and those kept as they leave, `kept`, by their mounts, in the
-    /// order they stand - back to front as the layout draws them, run by `placements` (`DrawingOrder`), by their
-    /// place in `presented`.
+    /// order they stand - back to front as the layout draws them, run by `placements` (`DrawingOrderArithmetic`), by
+    /// their place in `presented`.
     public func drawingOrder(of presented: [UInt64], kept: Set<UInt64> = [], placedBy placements: [HostPlacement]) -> [Int] {
-        DrawingOrder.of(presented: presented.map(kept.contains), placedBy: placements) {
-            layoutMotion?.drawsInFront(presented[$0]) == true
+        DrawingOrderArithmetic.of(presented: presented.map(kept.contains), placedBy: placements) {
+            travelingLayouts?.drawsInFront(presented[$0]) == true
         }
     }
 }

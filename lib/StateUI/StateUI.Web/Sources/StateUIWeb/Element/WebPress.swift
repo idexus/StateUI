@@ -21,14 +21,14 @@ struct WebPress {
 
     /// How far apart the two pointers began, and the pinch's steps, while two pinch.
     private var pinchSpan: Double?
-    private var steps = PinchStep()
+    private var steps = PinchSteps()
 
     /// The two pointers' turn, by the host layer's reading of two pointers.
     private var fingers = TwoFingers()
 
     /// A trackpad's pinch under way, its scale from 1, and its rotation's steps.
     private var turning: Double?
-    private var rotation = RotationStep()
+    private var rotation = RotationSteps()
 
     /// What presses: a pointer's kind, as the page tells it.
     enum Pointer: Int32 {
@@ -100,7 +100,7 @@ struct WebPress {
         scale next: Double, degrees: Double = 0, at point: Point, size: LayoutSize
     ) -> [HeardInput] {
         guard pinchSpan == nil else { return [] }
-        let at = PinchStep.share(of: point, width: size.width, height: size.height)
+        let at = PinchSteps.share(of: point, width: size.width, height: size.height)
         var heard: [HeardInput] = []
         if turning == nil {
             turning = 1
@@ -117,7 +117,7 @@ struct WebPress {
     mutating func trackpadEnded(at point: Point, size: LayoutSize) -> [HeardInput] {
         guard turning != nil else { return [] }
         turning = nil
-        let at = PinchStep.share(of: point, width: size.width, height: size.height)
+        let at = PinchSteps.share(of: point, width: size.width, height: size.height)
         return [
             .pinch(.ended, scale: steps.step(.ended, scale: 1), at: at),
             .rotation(.ended, degrees: rotation.step(.ended, degrees: 0)),
@@ -156,6 +156,6 @@ struct WebPress {
         let two = pressed.sorted { $0.key < $1.key }.prefix(2).map(\.value)
         guard two.count == 2 else { return Point(x: 0.5, y: 0.5) }
         let middle = Point(x: (two[0].x + two[1].x) / 2 - origin.x, y: (two[0].y + two[1].y) / 2 - origin.y)
-        return PinchStep.share(of: middle, width: size.width, height: size.height)
+        return PinchSteps.share(of: middle, width: size.width, height: size.height)
     }
 }

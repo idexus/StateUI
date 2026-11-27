@@ -7,12 +7,12 @@ import CStateUIGTK
 
 /// An ItemsView: a StateUI layout holding GTK's own list view - a `GtkListView` down or across, a `GtkGridView` in
 /// columns - in a scrolled window, over a string list of the list's identities; a cell holds each entry's subtree as
-/// the list binds it (`ItemsCells`). GTK scrolls, reuses its rows, chooses, activates and tells the screen reader;
+/// the list binds it (`ItemHolders`). GTK scrolls, reuses its rows, chooses, activates and tells the screen reader;
 /// StateUI builds what a cell holds. The list is a room: it asks for none, and stands where it is put.
 /// Design: docs/design/platforms/gtk/items.md
 @MainActor
 final class GTKItemsView: GTKLayoutView, GTKPageScroller {
-    let cells: ItemsCells
+    let holders: ItemHolders
 
     private let scroller = GTKWidgetView { gtk_scrolled_window_new() }
 
@@ -26,7 +26,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     private var shape = ItemsLayout.list()
     private var mode = SelectionMode.none
-    private var placement: ItemsPlacement?
+    private var itemsSpans: ItemsSpans?
 
     /// The width the list was last given.
     private var width = 0.0
@@ -50,8 +50,8 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     /// The glide under way to the item scrolled to, where one is.
     private var glide: UnsafeMutablePointer<AdwAnimation>?
 
-    init(cells: ItemsCells, reducesMotion: @escaping () -> Bool) {
-        self.cells = cells
+    init(holders: ItemHolders, reducesMotion: @escaping () -> Bool) {
+        self.holders = holders
         self.reducesMotion = reducesMotion
         model = gtk_string_list_new(nil)
         factory = gtk_signal_list_item_factory_new()
@@ -103,7 +103,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     /// The entries, the layout, how many may be chosen and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
-        let changes = cells.takeEntries()
+        let changes = holders.takeEntries()
         if Self.kind(of: layout) != Self.kind(of: shape) || layout.isAcross != shape.isAcross {
             shape = layout
             makeList()
@@ -116,7 +116,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
             self.mode = mode
             choose(mode)
         }
-        select(cells.selected)
+        select(holders.selected)
     }
 
     /// Whether `layout` is a grid, which a list view does not stand.
@@ -154,7 +154,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         listenToChoice()
         gtk_scrolled_window_set_child(scroller.widget.opaque, made)
         list = made
-        placement = nil
+        itemsSpans = nil
     }
 
     /// A choice over the identities as `mode` says: none, one the user may take back, or many.
@@ -196,7 +196,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     /// The identities, changed run by run, once the list is done binding its rows.
     private func writeEntries(_ changes: ItemsChanges) {
-        let identities = cells.identities
+        let identities = holders.identities
         change { [model] in
             for run in changes.removedRuns {
                 gtk_string_list_splice(model, guint(run.lowerBound), guint(run.count), nil)
@@ -207,19 +207,19 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         }
     }
 
-    /// Stands each entry as the host layer places it (`ItemsPlacement`): a grid's columns from the width it is given,
+    /// Stands each entry as the host layer places it (`ItemsSpans`): a grid's columns from the width it is given,
     /// and each bound cell's room.
     private func place() {
-        let placement = ItemsPlacement(cells.entries, layout: shape, width: width, spanning: false)
-        guard placement != self.placement else { return }
-        self.placement = placement
+        let itemsSpans = ItemsSpans(holders.entries, layout: shape, width: width, spanning: false)
+        guard itemsSpans != self.itemsSpans else { return }
+        self.itemsSpans = itemsSpans
         if case .grid = shape, let list {
-            gtk_grid_view_set_min_columns(list.opaque, guint(placement.columns))
-            gtk_grid_view_set_max_columns(list.opaque, guint(placement.columns))
+            gtk_grid_view_set_min_columns(list.opaque, guint(itemsSpans.columns))
+            gtk_grid_view_set_max_columns(list.opaque, guint(itemsSpans.columns))
         }
         for cell in made.values {
-            guard let place = cell.place, placement.rooms.indices.contains(place) else { continue }
-            cell.keep(placement.rooms[place])
+            guard let place = cell.place, itemsSpans.margins.indices.contains(place) else { continue }
+            cell.keep(itemsSpans.margins[place])
         }
     }
 
@@ -258,16 +258,16 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         }
     }
 
-    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemsCells.childrenChanged`).
+    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemHolders.childrenChanged`).
     func childrenChanged() {
-        cells.childrenChanged()
-        if cells.scrollTarget != nil { settle() }
+        holders.childrenChanged()
+        if holders.scrollTarget != nil { settle() }
     }
 
     /// An entry's size would change: the cell holding it is measured again.
     func remeasure(_ item: MountedElement) {
-        guard let identity = cells.identity(of: item) else { return }
-        (cells.holding(of: identity) as? GTKItemCell)?.invalidateMeasurements()
+        guard let identity = holders.identity(of: item) else { return }
+        (holders.holder(of: identity) as? GTKItemCell)?.invalidateMeasurements()
     }
 
     // MARK: - Its room
@@ -279,7 +279,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     /// Stands the scrolled window over the whole room; a grid's columns follow the width. As the room changes - a
     /// bottom bar growing beside it - a list at its end stays at its end, its reach grown by what the room lost
-    /// (`ScrollArithmetic.keptAtEnd`), and the item the program scrolled to stands again (`ItemsCells.roomChanged`).
+    /// (`ScrollArithmetic.keptAtEnd`), and the item the program scrolled to stands again (`ItemHolders.roomChanged`).
     /// Design: docs/design/platforms/gtk/items.md#scrolling-to-an-item
     override func arrange(in bounds: Rect) {
         if bounds.width != width {
@@ -301,7 +301,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
             if let across = gtk_scrolled_window_get_hadjustment(scrolled) { gtk_adjustment_set_value(across, end.x) }
             if let down = gtk_scrolled_window_get_vadjustment(scrolled) { gtk_adjustment_set_value(down, end.y) }
         }
-        if let target = cells.roomChanged() { _ = stand(target.identity, anchor: target.anchor) }
+        if let target = holders.roomChanged() { _ = stand(target.identity, anchor: target.anchor) }
     }
 
     /// The room the list last stood in; nil before its first arrangement.
@@ -336,7 +336,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         guard let row, !released else { return }
         let cell = GTKItemCell()
         cell.row = OpaquePointer(row)
-        cell.cells = cells
+        cell.holders = holders
         cell.across = shape.isAcross
         made[OpaquePointer(row)] = cell
         gtk_list_item_set_child(OpaquePointer(row), cell.widget)
@@ -347,22 +347,22 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         guard let row, !released, let cell = made[OpaquePointer(row)] else { return }
         let place = Int(gtk_list_item_get_position(OpaquePointer(row)))
         let identity = identity(at: guint(place))
-        let isItem = cells.isItem(identity)
+        let isItem = holders.isItem(identity)
         gtk_list_item_set_selectable(OpaquePointer(row), isItem ? 1 : 0)
         gtk_list_item_set_activatable(OpaquePointer(row), isItem ? 1 : 0)
         cell.place = place
         cell.across = shape.isAcross
-        if let placement, placement.rooms.indices.contains(place) { cell.keep(placement.rooms[place]) }
+        if let itemsSpans, itemsSpans.margins.indices.contains(place) { cell.keep(itemsSpans.margins[place]) }
         binding += 1
         defer { binding -= 1 }
-        cells.hold(identity, in: cell)
+        holders.hold(identity, in: cell)
         tellShowing()
     }
 
     private func unbind(_ row: UnsafeMutableRawPointer?) {
         guard let row, !released, let cell = made[OpaquePointer(row)] else { return }
         cell.place = nil
-        cells.endShowing(in: cell)
+        holders.endShowing(in: cell)
     }
 
     private func tearDown(_ row: UnsafeMutableRawPointer?) {
@@ -372,7 +372,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     private func activated(_ place: Int) {
         guard !released else { return }
-        cells.userActivated(identity(at: guint(place)))
+        holders.userActivated(identity(at: guint(place)))
     }
 
     /// Tells the tree every item chosen now.
@@ -381,7 +381,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         let chosen = gtk_selection_model_get_selection(selection)
         defer { gtk_bitset_unref(chosen) }
         let count = gtk_bitset_get_size(chosen)
-        cells.userChose((0..<count).map { identity(at: gtk_bitset_get_nth(chosen, guint($0))) })
+        holders.userChose((0..<count).map { identity(at: gtk_bitset_get_nth(chosen, guint($0))) })
     }
 
     /// The entries in view, told once GTK has laid the list out: it binds rows far beside the view, and maps some
@@ -393,7 +393,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
             guard let self else { return }
             tellsShowing = false
             guard !released, let list else { return }
-            cells.showing(made.values.filter { Self.stands($0, inViewOf: list) }.compactMap(\.identity))
+            holders.showing(made.values.filter { Self.stands($0, inViewOf: list) }.compactMap(\.identity))
         }
     }
 
@@ -421,9 +421,9 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     /// are laid out, while the host layer holds it. A list not given its room yet brings it once it is.
     /// Design: docs/design/platforms/gtk/items.md#scrolling-to-an-item
     func scroll(to identity: String, anchor: ScrollAnchor) {
-        guard list != nil, cells.identities.contains(identity) else { return }
+        guard list != nil, holders.identities.contains(identity) else { return }
         stopGliding()
-        cells.scroll(to: identity, anchor: anchor)
+        holders.scroll(to: identity, anchor: anchor)
         guard laidOutIn != nil else { return owesScroll = true }
         bring(glides: ItemsScrollTarget.glides(reducingMotion: reducesMotion()))
     }
@@ -433,7 +433,8 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     /// Brings the item the host layer holds scrolled to into view, gliding there where it is laid out and `glides`.
     private func bring(glides: Bool) {
-        guard let list, let target = cells.scrollTarget, let place = cells.identities.firstIndex(of: target.identity)
+        guard let list, let target = holders.scrollTarget,
+              let place = holders.identities.firstIndex(of: target.identity)
         else { return }
         if glides, let standing = standing(of: target.identity, anchor: target.anchor), let to = standing.to {
             glide(standing.adjustment, to: to)
@@ -495,7 +496,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     /// The user took the list: a glide stops, and where it stands is theirs.
     private func userScrolled() {
         stopGliding()
-        cells.userScrolled()
+        holders.userScrolled()
     }
 
     /// Waits the frames GTK takes to lay the item out, standing it on each it is laid out on.
@@ -519,12 +520,12 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     /// measured; whether to wait a frame more.
     private func settleAFrame() -> Bool {
         settlingFrames -= 1
-        guard !released, let target = cells.scrollTarget else {
+        guard !released, let target = holders.scrollTarget else {
             settlingFrames = 0
             return false
         }
-        if stand(target.identity, anchor: target.anchor) { _ = cells.laidOut() }
-        guard settlingFrames > 0, cells.scrollTarget != nil else {
+        if stand(target.identity, anchor: target.anchor) { _ = holders.laidOut() }
+        guard settlingFrames > 0, holders.scrollTarget != nil else {
             settlingFrames = 0
             return false
         }
@@ -542,7 +543,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     /// `anchor` says - nil where it stands there already; nil whole where the item is not laid out.
     private func standing(of identity: String, anchor: ScrollAnchor)
         -> (adjustment: UnsafeMutablePointer<GtkAdjustment>, to: Double?)? {
-        guard let list, let cell = cells.holding(of: identity) as? GTKItemCell else { return nil }
+        guard let list, let cell = holders.holder(of: identity) as? GTKItemCell else { return nil }
         var bounds = graphene_rect_t()
         guard gtk_widget_compute_bounds(cell.widget, list, &bounds) != 0, bounds.size.width > 0, bounds.size.height > 0
         else { return nil }

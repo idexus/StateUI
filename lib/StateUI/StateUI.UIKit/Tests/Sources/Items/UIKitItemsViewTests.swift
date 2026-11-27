@@ -106,20 +106,20 @@ final class UIKitItemsViewTests: XCTestCase {
         let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
         host.settle { items.collection.visibleCells.count == 3 }
 
-        let cells = items.collection.visibleCells.sorted { $0.frame.minY < $1.frame.minY }
-        XCTAssertEqual(cells.count, 3)
+        let holders = items.collection.visibleCells.sorted { $0.frame.minY < $1.frame.minY }
+        XCTAssertEqual(holders.count, 3)
         func alpha(_ cell: UICollectionViewCell) -> CGFloat {
             var alpha: CGFloat = 0
             cell.backgroundConfiguration?.resolvedBackgroundColor(for: cell.tintColor)
                 .resolvedColor(with: cell.traitCollection).getRed(nil, green: nil, blue: nil, alpha: &alpha)
             return alpha
         }
-        XCTAssertGreaterThan(alpha(cells[0]), 0, "the chosen item shows the choice")
+        XCTAssertGreaterThan(alpha(holders[0]), 0, "the chosen item shows the choice")
         XCTAssertEqual(
-            cells[0].backgroundConfiguration?.backgroundColor, cells[0].tintColor.withAlphaComponent(0.2),
+            holders[0].backgroundConfiguration?.backgroundColor, holders[0].tintColor.withAlphaComponent(0.2),
             "the choice in the accent")
-        XCTAssertEqual(alpha(cells[1]), 0, "an item at rest draws a background")
-        XCTAssertEqual(alpha(cells[2]), 0, "an item at rest draws a background")
+        XCTAssertEqual(alpha(holders[1]), 0, "an item at rest draws a background")
+        XCTAssertEqual(alpha(holders[2]), 0, "an item at rest draws a background")
     }
 
     /// A section added before the others brings its own header, and every other section keeps its own: a section is
@@ -170,12 +170,12 @@ final class UIKitItemsViewTests: XCTestCase {
                 && collection.visibleCells.allSatisfy { ($0 as? UIKitItemCell)?.holding.shown != nil }
         }
 
-        let lastIdentity = try XCTUnwrap(items.cells.entries.sections.first?.items.last)
+        let lastIdentity = try XCTUnwrap(items.holders.entries.sections.first?.items.last)
         let renders = host.runtime.core.tally.renders
         numbers.wrappedValue = [999] + Array(0..<999)
         collection.setContentOffset(CGPoint(x: 0, y: 600), animated: false)
         collection.layoutIfNeeded()
-        XCTAssertGreaterThan(host.runtime.core.tally.renders, renders, "the cells asked for rendered the tree")
+        XCTAssertGreaterThan(host.runtime.core.tally.renders, renders, "the holders asked for rendered the tree")
         XCTAssertEqual(items.appliedWhileAskingForTesting, 0, "no snapshot while the collection asked for a cell")
         host.settle { collection.visibleCells.contains { ($0 as? UIKitItemCell)?.holding.shown != nil } }
         collection.setContentOffset(.zero, animated: false)
@@ -205,7 +205,7 @@ final class UIKitItemsViewTests: XCTestCase {
         let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
         host.settle { items.collection.visibleCells.count > 5 }
 
-        items.scroll(to: try XCTUnwrap(items.cells.entries.sections.first?.items.last), anchor: .end)
+        items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items.last), anchor: .end)
         items.keepClear(Clearance(top: 50, left: 0, bottom: 60, right: 0))
         let collection = items.collection
         let foot = { (collection.layoutAttributesForItem(at: IndexPath(item: 99, section: 0))?.frame.maxY ?? 0)
@@ -244,7 +244,7 @@ final class UIKitItemsViewTests: XCTestCase {
         let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
         let collection = items.collection
         host.settle { collection.visibleCells.count == 15 }
-        items.scroll(to: try XCTUnwrap(items.cells.entries.sections.first?.items.last), anchor: .end)
+        items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items.last), anchor: .end)
         host.settle { collection.contentOffset.y == 0 }
 
         tall.wrappedValue = 300
@@ -275,7 +275,7 @@ final class UIKitItemsViewTests: XCTestCase {
 
         numbers.wrappedValue.append(30)
         host.runtime.pump.turn()
-        items.scroll(to: try XCTUnwrap(items.cells.entries.sections.first?.items.last), anchor: .end)
+        items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items.last), anchor: .end)
         items.keepClear(Clearance(top: 0, left: 0, bottom: 40, right: 0))
         collection.layoutIfNeeded()
         // The end as the cells measure it: the layout's estimates give way as the cells take their entries.
@@ -312,7 +312,7 @@ final class UIKitItemsViewTests: XCTestCase {
                 && collection.visibleCells.allSatisfy { ($0 as? UIKitItemCell)?.holding.shown != nil }
         }
         collection.layoutIfNeeded()
-        let ids = Array(items.cells.entries.sections.flatMap(\.items).prefix(6))
+        let ids = Array(items.holders.entries.sections.flatMap(\.items).prefix(6))
         XCTAssertEqual(ids.count, 6)
         guard ids.count == 6 else { return }
         let firstRows = Set(ids)

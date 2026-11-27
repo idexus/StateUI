@@ -28,13 +28,13 @@ final class AppKitCollection: NSCollectionView {
 }
 
 /// An ItemsView: AppKit's own collection view over the list's identities, a cell holding each entry's subtree as the
-/// collection asks for it (`ItemsCells`). AppKit scrolls, reuses its cells, selects and tells VoiceOver; StateUI
+/// collection asks for it (`ItemHolders`). AppKit scrolls, reuses its cells, selects and tells VoiceOver; StateUI
 /// builds what a cell holds.
 /// Design: docs/design/platforms/appkit/items.md
 @MainActor
 final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring, NSCollectionViewDelegate,
     AppKitPageScroller {
-    let cells: ItemsCells
+    let holders: ItemHolders
     let collection = AppKitCollection()
     private let scroller = NSScrollView()
     private var source: NSCollectionViewDiffableDataSource<String, String>!
@@ -46,8 +46,8 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
 
     override var isFlipped: Bool { true }
 
-    init(cells: ItemsCells, reducesMotion: @escaping () -> Bool) {
-        self.cells = cells
+    init(holders: ItemHolders, reducesMotion: @escaping () -> Bool) {
+        self.holders = holders
         self.reducesMotion = reducesMotion
         super.init(frame: .zero)
         collection.isSelectable = false
@@ -57,7 +57,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         lay(layoutShape)
         collection.onActivated = { [weak self] indexPath in
             guard let identity = self?.source.itemIdentifier(for: indexPath) else { return }
-            self?.cells.userActivated(identity)
+            self?.holders.userActivated(identity)
         }
         // Design: docs/design/platforms/appkit/views.md#scroll-bars
         scroller.scrollerStyle = .overlay
@@ -91,7 +91,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         let resized = scroller.frame.size != bounds.size
         if scroller.frame != bounds { scroller.frame = bounds }
         measureResized()
-        cells.showing(shownIdentities)
+        holders.showing(shownIdentities)
         if resized { roomChanged() }
     }
 
@@ -136,10 +136,10 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     }
 
     /// The list's room changed - its size, or what it keeps clear of the bars over it: the item the program scrolled
-    /// to stands again where it put it (`ItemsCells.roomChanged`), a glide going on there.
+    /// to stands again where it put it (`ItemHolders.roomChanged`), a glide going on there.
     /// Design: docs/design/platforms/appkit/items.md#scrolling-to-an-item
     private func roomChanged() {
-        guard let target = cells.roomChanged(), let indexPath = source.indexPath(for: target.identity) else { return }
+        guard let target = holders.roomChanged(), let indexPath = source.indexPath(for: target.identity) else { return }
         layoutSubtreeIfNeeded()
         guard let point = self.target(of: indexPath, anchor: target.anchor) else { return }
         if gliding { glide(to: point) } else {
@@ -152,7 +152,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
 
     /// The entries, the layout, how many may be chosen and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
-        let changes = cells.takeEntries()
+        let changes = holders.takeEntries()
         if layout != layoutShape {
             layoutShape = layout
             scroller.hasVerticalScroller = !layout.isAcross
@@ -162,7 +162,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         if changes != nil {
             // The list's own header and footer each stand alone in a section of its own, known by their identities.
             // Design: docs/design/platforms/appkit/items.md#the-layout
-            let entries = cells.entries
+            let entries = holders.entries
             var snapshot = NSDiffableDataSourceSnapshot<String, String>()
             for content in AppKitItemsLayout.sections(of: entries) {
                 switch content {
@@ -179,14 +179,14 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
             collection.isSelectable = mode != .none
             collection.allowsMultipleSelection = mode == .multiple
         }
-        select(cells.selected)
+        select(holders.selected)
     }
 
     /// Lays the collection out as `layout` says, and tells it the cells it makes: a new layout forgets the
     /// registrations made before it.
     /// Design: docs/design/platforms/appkit/items.md#the-layout
     private func lay(_ layout: ItemsLayout) {
-        collection.collectionViewLayout = AppKitItemsLayout.make(layout) { [cells] in cells.entries }
+        collection.collectionViewLayout = AppKitItemsLayout.make(layout) { [holders] in holders.entries }
         collection.register(AppKitItemCell.self, forItemWithIdentifier: Self.item)
         for kind in AppKitItemsLayout.kinds {
             collection.register(
@@ -202,11 +202,11 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         ProgramWrite.perform { collection.selectionIndexPaths = wanted }
     }
 
-    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemsCells.childrenChanged`), and
+    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemHolders.childrenChanged`), and
     /// the item the program scrolled to stands again from the cells measured.
     func childrenChanged() {
-        for case let holding as AppKitItemHolding in cells.childrenChanged() { resized(holding) }
-        guard cells.scrollTarget != nil, !gliding else { return }
+        for case let holding as AppKitItemHolding in holders.childrenChanged() { resized(holding) }
+        guard holders.scrollTarget != nil, !gliding else { return }
         layoutSubtreeIfNeeded()
         settle()
     }
@@ -262,12 +262,12 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
             cellView.holding = holding
             cellView.resized = { [weak self] in self?.resized(holding) }
         }
-        cells.hold(identity, in: holding)
+        holders.hold(identity, in: holding)
     }
 
     /// The identity of the header or footer of `kind` at `indexPath`.
     private func supplement(_ kind: String, at indexPath: IndexPath) -> String? {
-        let entries = cells.entries
+        let entries = holders.entries
         let contents = AppKitItemsLayout.sections(of: entries)
         guard contents.indices.contains(indexPath.section) else { return nil }
         switch (kind, contents[indexPath.section]) {
@@ -285,7 +285,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     }
 
     @objc private func scrolled() {
-        cells.showing(shownIdentities)
+        holders.showing(shownIdentities)
         standingChanged?()
     }
 
@@ -296,8 +296,8 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     ) {
         guard let identity = source.itemIdentifier(for: indexPath), let cell = item as? AppKitItemCell else { return }
         cell.holding.across = layoutShape.isAcross
-        cells.show(identity, in: cell.holding)
-        cells.showing(shownIdentities + [identity])
+        holders.show(identity, in: cell.holding)
+        holders.showing(shownIdentities + [identity])
     }
 
     func collectionView(
@@ -305,7 +305,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         forRepresentedObjectAt indexPath: IndexPath
     ) {
         guard let cell = item as? AppKitItemCell else { return }
-        cells.endShowing(in: cell.holding)
+        holders.endShowing(in: cell.holding)
     }
 
     func collectionView(
@@ -314,7 +314,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     ) {
         guard let holding = (view as? AppKitItemSupplement)?.holding, let identity = supplement(kind, at: indexPath)
         else { return }
-        cells.show(identity, in: holding)
+        holders.show(identity, in: holding)
     }
 
     func collectionView(
@@ -322,7 +322,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         forElementOfKind kind: NSCollectionView.SupplementaryElementKind, at indexPath: IndexPath
     ) {
         guard let holding = (view as? AppKitItemSupplement)?.holding else { return }
-        cells.endShowing(in: holding)
+        holders.endShowing(in: holding)
     }
 
     func collectionView(_ collection: NSCollectionView, didSelectItemsAt indexPaths: Set<IndexPath>) {
@@ -335,7 +335,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
 
     /// Tells the tree every item chosen now.
     private func userChose() {
-        cells.userChose(collection.selectionIndexPaths.compactMap { source.itemIdentifier(for: $0) })
+        holders.userChose(collection.selectionIndexPaths.compactMap { source.itemIdentifier(for: $0) })
     }
 
     // MARK: - Acts
@@ -346,7 +346,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     /// Design: docs/design/platforms/appkit/items.md#scrolling-to-an-item
     func scroll(to identity: String, anchor: ScrollAnchor) {
         guard let indexPath = source.indexPath(for: identity) else { return }
-        cells.scroll(to: identity, anchor: anchor)
+        holders.scroll(to: identity, anchor: anchor)
         glides += 1
         gliding = false
         guard !ItemsScrollTarget.glides(reducingMotion: reducesMotion()) else {
@@ -385,7 +385,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     /// so after every pass that brings cells their entries, while the host layer holds it.
     /// Design: docs/design/platforms/appkit/items.md#scrolling-to-an-item
     private func settle() {
-        guard !gliding, let scrolledTo = cells.laidOut(), let indexPath = source.indexPath(for: scrolledTo.identity),
+        guard !gliding, let scrolledTo = holders.laidOut(), let indexPath = source.indexPath(for: scrolledTo.identity),
               let target = target(of: indexPath, anchor: scrolledTo.anchor)
         else { return }
         scroller.contentView.scroll(to: target)
@@ -398,7 +398,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     @objc private func userScrolls() {
         glides += 1
         gliding = false
-        cells.userScrolled()
+        holders.userScrolled()
     }
 
     /// Where the clip view stands for the item at `indexPath` to stand where `anchor` says, within reach; nil where
@@ -425,7 +425,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     /// The items AppKit holds selected, in the order they show.
     var selectedForTesting: [String] {
         let chosen = Set(collection.selectionIndexPaths.compactMap { source.itemIdentifier(for: $0) })
-        return cells.identities.filter(chosen.contains)
+        return holders.identities.filter(chosen.contains)
     }
 
     /// How many items AppKit lets the user choose.
@@ -435,7 +435,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
 
     /// The item at `place` among all the items chosen, or let go where it was chosen and many may be - as a click does.
     func chooseForTesting(_ place: Int) {
-        let items = cells.entries.sections.flatMap(\.items)
+        let items = holders.entries.sections.flatMap(\.items)
         guard collection.isSelectable, items.indices.contains(place),
               let indexPath = source.indexPath(for: items[place]) else { return }
         if collection.selectionIndexPaths.contains(indexPath), collection.allowsMultipleSelection {
@@ -460,8 +460,8 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         let size = collection.frame.size
         let visible = scroller.contentView.bounds.size
         scroller.contentView.scroll(to: NSPoint(
-            x: ValueArithmetic.clamped(target.x, lower: 0, upper: max(0, size.width - visible.width)),
-            y: ValueArithmetic.clamped(target.y, lower: 0, upper: max(0, size.height - visible.height))))
+            x: RangeArithmetic.clamped(target.x, lower: 0, upper: max(0, size.width - visible.width)),
+            y: RangeArithmetic.clamped(target.y, lower: 0, upper: max(0, size.height - visible.height))))
         scroller.reflectScrolledClipView(scroller.contentView)
         layoutSubtreeIfNeeded()
         scrolled()

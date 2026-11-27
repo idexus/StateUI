@@ -13,7 +13,7 @@ A `TestWindow` stands over StateUI's core and the host layer where `swift test`
 runs, with no platform's toolkit: each view's native half keeps nothing, so
 what a view holds is what the tree gave it, and measures nought, so a layout
 program reading its views' sizes reads none; the page hears it is shown as a
-host's window tells it (`WindowPresentation`), so what it does on appearing
+host's window tells it (`ShownWindow`), so what it does on appearing
 is done as the window opens; and a user's act is the report a
 host makes of it - a click the button's `clicked`, words typed the field's
 `textChanged` with its words, a switch turned its `toggled` with the value
@@ -22,13 +22,13 @@ user can, no further: an act the window cannot make of a view - one its
 contract does not take - fails naming the view, and so does one the user
 cannot make, on a view in a disabled branch or words into a read-only field,
 saying why; words typed are held as the field holds them, in its case and to
-its bound, by the host layer's one rule (`InputWords.held`); a slider's
+its bound, by the host layer's one rule (`InputWordsArithmetic.held`); a slider's
 thumb let go past an end stands at that end, and one at no number is no
-slide (`ValueArithmetic.clamped`); a stepper takes
-a step its buttons take (`ValueArithmetic.step`), none past an end; a day is
+slide (`RangeArithmetic.clamped`); a stepper takes
+a step its buttons take (`RangeArithmetic.step`), none past an end; a day is
 one its calendar offers and a time one a clock shows (`CalendarArithmetic`);
 a color keeps its opacity only where the picker chooses it
-(`ColorChoice.reported`); and the keyboard moved to a view leaves the last,
+(`ColorChoiceArithmetic.reported`); and the keyboard moved to a view leaves the last,
 each element following the focus told where it now is, as a host tells it.
 A question or a
 file the page asks for is answered as a host answers an act it cannot
@@ -152,7 +152,7 @@ listens for (`MountedElement.hearing`) says what a press becomes:
 A point is the view's own, in the rectangle its layout put it in: a
 transform the drag itself changes moves no point, which is what every
 host's driver measures in. A pan's speed is the host layer's
-(`SpeedReading`) from the frame clock, so on a clock wound by hand a test
+(`GestureVelocity`) from the frame clock, so on a clock wound by hand a test
 gives the hand its speed by the time it lets pass between two moves. One
 press stands at a time, a move and a lift are a press's own view's, and a
 view that listens for no press takes none - each a failure naming the

@@ -9,7 +9,7 @@ import UIKit
 /// Where the element stands, said to the tree that reads it by the host layer's rule: after anything was laid out,
 /// on the display's next frame.
 /// Design: docs/design/host/runtime.md#where-a-view-stands
-extension UIKitElement: FrameReporter {
+extension UIKitElement: ViewFrameReporter {
     /// Whether the tree reads where this element stands, and it has a view to stand.
     var readsFrame: Bool {
         view != nil && element.readsOwnFrame
@@ -17,7 +17,7 @@ extension UIKitElement: FrameReporter {
 
     /// Follows where the view stands while the tree reads it, and lets go once it reads it no more: as a patch
     /// is in, and as a reading of its frame by key begins or ends.
-    func frameReadersChanged() {
+    func viewFrameReadersChanged() {
         host?.runtime.frames.follow(self, of: element, reads: readsFrame)
     }
 

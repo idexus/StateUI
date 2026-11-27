@@ -32,7 +32,7 @@ final class AndroidSliderView: AndroidView {
         super.init { _ in Java.new(JavaAPI.seekBar, JavaAPI.newSeekBar, .object(AndroidRenderer.context)) }
         Java.call(reference, JavaAPI.setMax, .int(Self.steps))
         // An arrow key moves a hundredth of the range, as on every host; set after the steps, which reset it.
-        let key = ValueArithmetic.sliderSteps(lower: 0, upper: Double(Self.steps)).key
+        let key = RangeArithmetic.sliderSteps(lower: 0, upper: Double(Self.steps)).key
         Java.call(reference, JavaAPI.setKeyProgressIncrement, .int(Int32(key.rounded())))
         listen(JavaAPI.setOnSeekBarChangeListener)
     }
@@ -55,9 +55,9 @@ final class AndroidSliderView: AndroidView {
 
     /// The range, then the value, kept inside the range.
     func apply(value: Double, minimum: Double, maximum: Double) {
-        (self.minimum, self.maximum) = ValueArithmetic.range(minimum, maximum)
+        (self.minimum, self.maximum) = RangeArithmetic.range(minimum, maximum)
 
-        let clamped = ValueArithmetic.clamped(value, lower: self.minimum, upper: self.maximum)
+        let clamped = RangeArithmetic.clamped(value, lower: self.minimum, upper: self.maximum)
         written = clamped
         let progress = progress(of: clamped)
         if progress != Java.callInt(reference, JavaAPI.getProgress) {
@@ -68,7 +68,7 @@ final class AndroidSliderView: AndroidView {
     /// The step nearest to `value`, a value inside the range.
     private func progress(of value: Double) -> Int32 {
         let span = maximum - minimum
-        let share = span > 0 ? ValueArithmetic.share((value - minimum) / span) : 0
+        let share = span > 0 ? RangeArithmetic.share((value - minimum) / span) : 0
         return Int32((share * Double(Self.steps)).rounded())
     }
 

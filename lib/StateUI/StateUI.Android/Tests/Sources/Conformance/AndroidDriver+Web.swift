@@ -24,7 +24,8 @@ extension AndroidDriver {
             // A document with no address of its own from the `data:` address holding it.
             let address = Java.frame { onWeb(view) { web in Java.callObject(web, getUrl).map { Java.text($0) } } ?? nil }
             guard let address else { return .some(nil) }
-            let shown = WebDocument.document(at: address).map { WebViewSource.html($0, baseAddress: nil) } ?? .address(address)
+            let shown = WebDocumentAddress.document(at: address).map { WebViewSource.html($0,
+                baseAddress: nil) } ?? .address(address)
             return .some(shown.memberValue)
         default: return nil
         }

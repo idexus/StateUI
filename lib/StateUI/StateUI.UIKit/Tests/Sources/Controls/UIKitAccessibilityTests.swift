@@ -54,12 +54,12 @@ final class UIKitAccessibilityTests: XCTestCase {
         let view = UIView()
         let own = view.isAccessibilityElement
         view.accessibility(
-            AccessibilityWords(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: .element),
+            AccessibilityDescription(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: .element),
             holdingNoChildren: false, standing: own)
         XCTAssertTrue(view.isAccessibilityElement)
 
         view.accessibility(
-            AccessibilityWords(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: nil),
+            AccessibilityDescription(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: nil),
             holdingNoChildren: false, standing: own)
         XCTAssertEqual(view.isAccessibilityElement, own)
     }

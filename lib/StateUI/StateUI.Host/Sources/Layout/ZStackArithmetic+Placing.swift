@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 
 /// Where a placing run stands a ZStack's children, the same on every host; the order it draws them in is
-/// `DrawingOrder`'s.
+/// `DrawingOrderArithmetic`'s.
 /// Design: docs/design/host/layout.md#a-placing-run
 extension HostPlacements {
     /// Where the run stands child `index` in `room`, no size below nothing: right to left, turned about the room's

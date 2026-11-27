@@ -39,7 +39,7 @@ final class GTKColorPickerView: GTKView {
 
     private func chosen() {
         let held = rgba
-        onChosen?(ColorChoice.reported(
+        onChosen?(ColorChoiceArithmetic.reported(
             (Double(held.red), Double(held.green), Double(held.blue), Double(held.alpha)), choosesOpacity: choosesOpacity))
     }
 

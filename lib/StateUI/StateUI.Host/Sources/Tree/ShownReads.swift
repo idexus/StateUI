@@ -41,11 +41,11 @@ final class ShownReads {
     /// patch says it, so the element's native half is told.
     /// Design: docs/design/host/runtime.md#a-frame-read-by-key
     private func followFrames(readBefore before: [Read]) {
-        var read: [ObjectIdentifier: (element: MountedElement, frames: ReadFrames)] = [:]
+        var read: [ObjectIdentifier: (element: MountedElement, frames: ViewFrameReads)] = [:]
         for one in before + reads {
             guard let element = one.element, one.property == .layoutFrame || one.property == .presentationFrame
             else { continue }
-            read[ObjectIdentifier(element)] = (element, ReadFrames())
+            read[ObjectIdentifier(element)] = (element, ViewFrameReads())
         }
         for one in reads {
             guard let element = one.element else { continue }
@@ -53,12 +53,12 @@ final class ShownReads {
             if one.property == .presentationFrame { read[ObjectIdentifier(element)]?.frames.presentation = true }
         }
         for (element, frames) in read.values.sorted(by: { $0.element.mount < $1.element.mount })
-        where element.readFrames != frames {
-            let readers = element.frameReaders
-            element.readFrames = frames
-            element.settleFrameReaders(from: readers)
+        where element.viewFrameReads != frames {
+            let readers = element.viewFrameReaders
+            element.viewFrameReads = frames
+            element.settleViewFrameReaders(from: readers)
             // One that is the application's no more is followed no more, whatever keeps it a while.
-            if element.lifecycle == .active { element.native.frameReadersChanged() }
+            if element.lifecycle == .active { element.native.viewFrameReadersChanged() }
         }
     }
 

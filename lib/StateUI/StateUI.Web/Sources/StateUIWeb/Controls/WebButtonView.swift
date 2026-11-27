@@ -44,7 +44,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
     }
 
     /// Whether the words stand beside the picture; out of sight, they name the button through the host layer's
-    /// words (`AccessibilityWords`).
+    /// words (`AccessibilityDescription`).
     private var showsWords = true
 
     /// The button's words; new ones while some are held back show at once.

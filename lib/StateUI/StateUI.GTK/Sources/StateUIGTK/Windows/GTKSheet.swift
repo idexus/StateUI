@@ -31,14 +31,14 @@ final class GTKSheet {
 
     /// The number its dialog's signal carries, one across the process.
     private let number: Int64
-    private static let shown = Numbered<GTKSheet>()
+    private static let shown = NumberedTable<GTKSheet>()
 
     /// Whether the dialog has closed, or is closing as the program closes it.
     private var isClosed = false
 
-    /// The room a sheet stands in on a wide window (`SheetSize`): at least 320 x 180, 560 x 480 for a page asking
-    /// none, at most the window less 24 pixels a side; libadwaita fits it to the window - from the bottom where it is
-    /// narrow.
+    /// The room a sheet stands in on a wide window (`SheetSizeArithmetic`): at least 320 x 180, 560 x 480 for a page
+    /// asking none, at most the window less 24 pixels a side; libadwaita fits it to the window - from the bottom where
+    /// it is narrow.
     static func room(in window: GTKWindow) -> SheetRoom {
         // A window not laid out yet stands at the size it asks for.
         var (width, height) = (gtk_widget_get_width(window.widget), gtk_widget_get_height(window.widget))

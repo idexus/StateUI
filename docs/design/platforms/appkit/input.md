@@ -99,7 +99,7 @@ alone in its own - Tab then selects the field's words instead of moving on.
 ## A slider and its keys
 
 An arrow key moves a slider's thumb a hundredth of its range and Page Up or
-Page Down a tenth, as on every host (`ValueArithmetic.sliderSteps`). AppKit's
+Page Down a tenth, as on every host (`RangeArithmetic.sliderSteps`). AppKit's
 own slider moves a twentieth for an arrow and goes to an end for a page key,
 and holds no step to set, so the host's slider answers the responder's own
 actions - `moveRight:`, `moveUp:`, `pageUp:` and their opposites, which the
@@ -108,7 +108,7 @@ arrow follows the direction the layout reads in.
 
 ## Scrolling
 
-The scrolling is the platform's, and the host layer's `ScrollMovement` says
+The scrolling is the platform's, and the host layer's `UserScroll` says
 where a movement went and when it is over
 ([a scroller's movement](../../host/runtime.md#a-scrollers-movement)). AppKit
 tells it a live scroll's beginning and end - the end with its momentum run
@@ -118,7 +118,7 @@ out, so the movement rests there - and every move of the clip view.
   AppKit moves the clip view            (inside its own frame step)
         |
         v
-  ScrollMovement.userMoved              joins the move before it: one move
+  UserScroll.userMoved              joins the move before it: one move
         |                               per frame, from where it began
         v
   the display's next frame              frame(now:) hands the reports over:

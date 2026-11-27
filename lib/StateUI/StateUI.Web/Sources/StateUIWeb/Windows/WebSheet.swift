@@ -52,7 +52,8 @@ final class WebSheet {
         overlays.setItems(layers.map { ($0, { LayoutValues() }) })
     }
 
-    /// Stands the sheet as large as its page where it `fits`, at the dialog's standard size otherwise (`SheetSize`).
+    /// Stands the sheet as large as its page where it `fits`, at the dialog's standard size otherwise
+    /// (`SheetSizeArithmetic`).
     func fits(_ fits: Bool) {
         dialog.attribute("data-fits", fits ? "" : nil)
     }

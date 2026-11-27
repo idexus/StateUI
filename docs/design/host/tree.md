@@ -174,7 +174,7 @@ Whether a child is kept is decided once, as it is dropped
   its own motion, else the application's, animates - and the user asked for no less
   the message makes nothing again           MountedTree.remakes
   no engine of its own runs under it        NodeType.engineTypes: a web view, a map
-  the window's budget holds                 KeptExits
+  the window's budget holds                 RetainedExits
 ```
 
 Else it leaves at once, as ever. A view keeps none unless it says so: a
@@ -195,7 +195,7 @@ lands its exit ends: what kept it forgets it, the element is released, and
 what kept it arranges its views without it - the arrangement that takes its
 view out, so a host has nothing more to be told.
 
-An exit ends once, as one of (`PresentationOperation.Result`):
+An exit ends once, as one of (`DismissalFlight.ExitResult`):
 
 ```text
   finished      it came where its effect leads
@@ -218,7 +218,7 @@ them as a stack does, every child across the whole room. So a kept layout
 keeps the places its program last showed, and its children stand and are
 drawn there until it is released.
 
-The budget is a window's (`KeptExits`): thirty-two views leaving at once,
+The budget is a window's (`RetainedExits`): thirty-two views leaving at once,
 two thousand and forty-eight mounted elements under them, two seconds a
 view. Past it the oldest end as limited until it holds, a view past its
 time ends on the frame that finds it so, and a subtree larger than the
@@ -255,7 +255,7 @@ the app closes before it lands, would be taken back - comes back by its own
 numbers, asks no partner - and the app, its partner, would wait for one that
 never comes and go at once. So a leaving view drawn from a presentation is
 never taken back: the new one meets it through the presentation, which is sent
-on from where it is (`SharedTransitionsTests.testAViewClosedAsItOpensGoesBackAlong`).
+on from where it is (`SharedPresentationsTests.testAViewClosedAsItOpensGoesBackAlong`).
 
 A view is known by the id its render says it returns as, else by its own
 (`MountedElement.returnID`, read off `MountedTree.returnsAs` as the element
@@ -331,7 +331,7 @@ every host alike.
 What crosses C, Java or JavaScript by number - a view a toolkit's callback
 names, the callback a signal carries, the answer a dialog or a script hands
 back - is held by its number in the host layer: a view weakly (`LiveViews`),
-anything else until it is taken out or let go (`Numbered`). Every number comes
+anything else until it is taken out or let go (`NumberedTable`). Every number comes
 from the process's one count (`HostNumbers`): none is given twice, a number
 left over from one table finds nothing in another, and a number given later is
 greater, so a view's number is also the order the display's frames serve it
@@ -349,7 +349,7 @@ standing in the anchor's place, as the window's does; the overlays laid over
 them ([the overlays of a window](pages.md#the-overlays-of-a-window)); and
 whether its scene hides it ([the
 application's phase](runtime.md#the-applications-phase)), and says each to
-its host only when it changed (`WindowPresentation`). Every window is one
+its host only when it changed (`ShownWindow`). Every window is one
 of its own: none belongs to another. The page the user sees hears it is
 shown
 ([a page's phases](pages.md#a-pages-phases)), then the window hears, once,
@@ -360,11 +360,11 @@ toolkit's window.
 ## A window's frame
 
 A window's place and size are four requests in DIPs, each alone
-(`WindowFrame`): one the tree changes is said, and one it keeps or takes away
+(`WindowFrameRequest`): one the tree changes is said, and one it keeps or takes away
 says nothing, so the window stays where the user put it or sized it. A place
 is counted from the corner of the work area of the screen the window stands
 on; a size that is not a finite number of at least nothing asks for none.
-Its bounds (`WindowBounds`) are said the first time and where they change:
+Its bounds (`WindowSizeLimits`) are said the first time and where they change:
 nil leaves the toolkit's own, and a greatest size below the least is the
 least. The host turns each into its toolkit's units and calls.
 
@@ -449,7 +449,7 @@ same rule (`MountedElement.hear`): an action it performs reaches the element
 only where the element offers one of those words, a step only where it hears
 steps, and neither reaches a disabled branch.
 Whether a view is an element to assistive technology is one rule
-(`AccessibilityWords.isElement(standing:)`): as its presence says, else as
+(`AccessibilityDescription.isElement(standing:)`): as its presence says, else as
 the view stood of itself before any word reached it - never as the last word
 left it.
 

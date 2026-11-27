@@ -17,7 +17,7 @@ final class KeptScenesTests: XCTestCase {
         let scenes = KeptScenes(scenes: [
             KeptScenes.Scene(
                 values: ["draft": .string("a\n\u{0301}b\r\n")],
-                windows: [KeptScenes.Window(kind: "note", value: "x\t\u{0301}y")]),
+                windows: [KeptScenes.SceneWindow(kind: "note", value: "x\t\u{0301}y")]),
         ])
 
         XCTAssertEqual(KeptScenes(scenes.text), scenes)
@@ -31,10 +31,10 @@ final class KeptScenesTests: XCTestCase {
             KeptScenes.Scene(
                 values: ["section": .number(2), "draft": .string("a\tb\nc"), "open": .bool(true)],
                 windows: [
-                    KeptScenes.Window(kind: nil, value: nil), KeptScenes.Window(kind: "note", value: "7"),
-                    KeptScenes.Window(kind: "fonts", value: nil),
+                    KeptScenes.SceneWindow(kind: nil, value: nil), KeptScenes.SceneWindow(kind: "note", value: "7"),
+                    KeptScenes.SceneWindow(kind: "fonts", value: nil),
                 ]),
-            KeptScenes.Scene(windows: [KeptScenes.Window(kind: "about", value: nil)]),
+            KeptScenes.Scene(windows: [KeptScenes.SceneWindow(kind: "about", value: nil)]),
         ])
 
         XCTAssertEqual(KeptScenes(scenes.text), scenes)
@@ -79,8 +79,9 @@ final class KeptScenesTests: XCTestCase {
             KeptScenes(scenes: [
                 KeptScenes.Scene(
                     values: ["section": .number(2)],
-                    windows: [KeptScenes.Window(kind: nil, value: nil), KeptScenes.Window(kind: "note", value: "7")]),
-                KeptScenes.Scene(windows: [KeptScenes.Window(kind: "about", value: nil)]),
+                    windows: [KeptScenes.SceneWindow(kind: nil, value: nil),
+                        KeptScenes.SceneWindow(kind: "note", value: "7")]),
+                KeptScenes.Scene(windows: [KeptScenes.SceneWindow(kind: "about", value: nil)]),
             ]))
     }
 
@@ -95,10 +96,11 @@ final class KeptScenesTests: XCTestCase {
             KeptScenes.Scene(
                 values: ["kept.section": .string("2")],
                 windows: [
-                    KeptScenes.Window(kind: nil, value: nil), KeptScenes.Window(kind: "kept.note", value: "7"),
-                    KeptScenes.Window(kind: "gone", value: nil),
+                    KeptScenes.SceneWindow(kind: nil, value: nil), KeptScenes.SceneWindow(kind: "kept.note",
+                        value: "7"),
+                    KeptScenes.SceneWindow(kind: "gone", value: nil),
                 ]),
-            KeptScenes.Scene(windows: [KeptScenes.Window(kind: "kept.about", value: nil)]),
+            KeptScenes.Scene(windows: [KeptScenes.SceneWindow(kind: "kept.about", value: nil)]),
         ])
 
         keeper.restore(kept, in: runtime)
@@ -110,8 +112,9 @@ final class KeptScenesTests: XCTestCase {
         XCTAssertEqual(KeptScenes(try XCTUnwrap(keeper.changed(root: runtime.tree.root))), KeptScenes(scenes: [
             KeptScenes.Scene(
                 values: ["kept.section": .string("2")],
-                windows: [KeptScenes.Window(kind: nil, value: nil), KeptScenes.Window(kind: "kept.note", value: "7")]),
-            KeptScenes.Scene(windows: [KeptScenes.Window(kind: "kept.about", value: nil)]),
+                windows: [KeptScenes.SceneWindow(kind: nil, value: nil),
+                    KeptScenes.SceneWindow(kind: "kept.note", value: "7")]),
+            KeptScenes.Scene(windows: [KeptScenes.SceneWindow(kind: "kept.about", value: nil)]),
         ]))
         XCTAssertNil(keeper.changed(root: runtime.tree.root), "kept already")
 

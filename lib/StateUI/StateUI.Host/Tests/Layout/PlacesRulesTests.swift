@@ -54,17 +54,19 @@ final class PlacesRulesTests: XCTestCase {
     /// shows.
     func testAGrowingVectorPictureIsDrawnAFewTimes() {
         let picture = LayoutSize(width: 30, height: 40)
-        var drawings = PictureDrawings()
+        var rasters = PictureRasters()
         var made = 0
         for side in stride(from: 100.0, through: 400, by: 1) {
             let room = LayoutSize(width: side, height: side)
-            if let pixels = drawings.asks(for: PictureArithmetic.vectorPixels(picture, in: room, aspect: .fit, scale: 1)) {
-                XCTAssertTrue(drawings.landed(pixels))
+            if let pixels = rasters.asks(for: PictureArithmetic.vectorPixels(picture, in: room, aspect: .fit,
+                scale: 1)) {
+                XCTAssertTrue(rasters.landed(pixels))
                 made += 1
             }
             let shown = PictureArithmetic.place(picture, in: room, aspect: .fit)
-            XCTAssertGreaterThanOrEqual(drawings.shown?.height ?? 0, shown.height.rounded(.up), "covers at \(side)")
-            XCTAssertLessThanOrEqual(drawings.shown?.height ?? 0, shown.height * 1.19 + 1, "no more than a step at \(side)")
+            XCTAssertGreaterThanOrEqual(rasters.shown?.height ?? 0, shown.height.rounded(.up), "covers at \(side)")
+            XCTAssertLessThanOrEqual(rasters.shown?.height ?? 0, shown.height * 1.19 + 1,
+                "no more than a step at \(side)")
         }
         XCTAssertLessThanOrEqual(made, 9, "drawn \(made) times over a growth of four times")
     }
@@ -72,23 +74,23 @@ final class PlacesRulesTests: XCTestCase {
     /// A drawing on its way is asked again only for more pixels than it holds; one that lands is shown only while
     /// it is the one on its way, and one not made leaves the next asking free to draw again.
     func testAPictureShowsWhatItHoldsUntilTheDrawingOnItsWayLands() {
-        var drawings = PictureDrawings()
+        var rasters = PictureRasters()
         let small = LayoutSize(width: 40, height: 40), large = LayoutSize(width: 80, height: 80)
-        XCTAssertEqual(drawings.asks(for: small), small, "the first drawing")
-        XCTAssertNil(drawings.asks(for: small), "on its way already")
-        XCTAssertTrue(drawings.landed(small))
-        XCTAssertNil(drawings.asks(for: LayoutSize(width: 30, height: 40)), "fewer pixels")
+        XCTAssertEqual(rasters.asks(for: small), small, "the first drawing")
+        XCTAssertNil(rasters.asks(for: small), "on its way already")
+        XCTAssertTrue(rasters.landed(small))
+        XCTAssertNil(rasters.asks(for: LayoutSize(width: 30, height: 40)), "fewer pixels")
 
-        XCTAssertEqual(drawings.asks(for: LayoutSize(width: 60, height: 60)), LayoutSize(width: 60, height: 60))
-        XCTAssertEqual(drawings.asks(for: large), large, "grown past the one on its way")
-        XCTAssertFalse(drawings.landed(LayoutSize(width: 60, height: 60)), "no longer the one on its way")
-        XCTAssertEqual(drawings.shown, small, "what it held stays shown")
-        XCTAssertTrue(drawings.landed(large))
-        XCTAssertEqual(drawings.shown, large)
+        XCTAssertEqual(rasters.asks(for: LayoutSize(width: 60, height: 60)), LayoutSize(width: 60, height: 60))
+        XCTAssertEqual(rasters.asks(for: large), large, "grown past the one on its way")
+        XCTAssertFalse(rasters.landed(LayoutSize(width: 60, height: 60)), "no longer the one on its way")
+        XCTAssertEqual(rasters.shown, small, "what it held stays shown")
+        XCTAssertTrue(rasters.landed(large))
+        XCTAssertEqual(rasters.shown, large)
 
-        XCTAssertNotNil(drawings.asks(for: LayoutSize(width: 90, height: 90)))
-        drawings.lost(LayoutSize(width: 90, height: 90))
-        XCTAssertEqual(drawings.asks(for: LayoutSize(width: 90, height: 90)), LayoutSize(width: 90, height: 90),
+        XCTAssertNotNil(rasters.asks(for: LayoutSize(width: 90, height: 90)))
+        rasters.lost(LayoutSize(width: 90, height: 90))
+        XCTAssertEqual(rasters.asks(for: LayoutSize(width: 90, height: 90)), LayoutSize(width: 90, height: 90),
                        "asked again once the one on its way was not made")
     }
 
@@ -107,8 +109,8 @@ final class PlacesRulesTests: XCTestCase {
     /// arrangement after a patch sends them on their way.
     func testALayoutsChildrenTravelOnlyWhereAPatchSentThem() {
         let animator = Animator()
-        let motion = LayoutMotion(animator: animator, now: { 0 }, reducesMotion: { false })
-        motion.applicationMotion = .spring(response: .milliseconds(240))
+        let travelingLayouts = TravelingLayouts(animator: animator, now: { 0 }, reducesMotion: { false })
+        travelingLayouts.applicationMotion = .spring(response: .milliseconds(240))
         let places = TravelingPlaces()
         let child = Placed()
         var values = LayoutValues()
@@ -120,7 +122,7 @@ final class PlacesRulesTests: XCTestCase {
             enter: nil)
         XCTAssertEqual(child.placedFrame, Rect(x: 0, y: 0, width: 10, height: 10), "no motion: at once")
 
-        places.layoutMotion = motion
+        places.travelingLayouts = travelingLayouts
         places.begin(width: 100, height: 100)
         places.place(
             child, mount: 1, at: Rect(x: 0, y: 0, width: 10, height: 10), values: values, natural: { .zero },

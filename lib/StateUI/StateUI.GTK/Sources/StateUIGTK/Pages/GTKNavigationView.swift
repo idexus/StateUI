@@ -37,13 +37,13 @@ final class GTKNavigationView: GTKLayoutView {
     /// The frame of every page, bottom first.
     var frames: [GTKPageFrame] { stack.map(\.frame) }
 
-    /// The pages as the host layer says they change (`PathChange`) - pushed, the last arriving; popped to the
+    /// The pages as the host layer says they change (`StackPathChange`) - pushed, the last arriving; popped to the
     /// pages that stay; replaced otherwise - each as the program's move.
     /// Design: docs/design/host/pages.md#a-path-that-changes
     @discardableResult
     override func setItems(_ items: [GTKLayoutItem]) -> Bool {
         let pages = items.map(\.view)
-        guard let change = PathChange.of(from: stack.map(\.frame.page), to: pages, same: ===) else { return false }
+        guard let change = StackPathChange.of(from: stack.map(\.frame.page), to: pages, same: ===) else { return false }
         for page in pages { page.placingLayout = nil }
 
         ProgramWrite.perform {

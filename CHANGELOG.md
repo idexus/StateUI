@@ -167,7 +167,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **What the hand moves is every view's `interaction` program.** `ViewContract.interaction` takes the place of a
   motion layout's `translationOrientation`, `pans`, `magnifies`, `rotates`, `translationUpdated`, `wheelStepped`
   and `pinchRotationUpdated`: the hand's hold, its move and its release are the host layer's
-  (`InteractionSessions`), on the state's own channel, and the core hears their reports. A host goes on handing
+  (`HandHolds`), on the state's own channel, and the core hears their reports. A host goes on handing
   what its toolkit tells to `MountedElement.hear` and reading `hearing` and `handWay`; the host layer registers
   the program for every element (`everyElementRuns`), and a realization records `ViewContract.interaction` only
   where its toolkit tells less of the hand. `HostPatch.interaction` carries the program, and a layout program
@@ -234,13 +234,39 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.unrealized` says its `reason:`. The host layer does all of it.
 - **For a host: a key says it is one.** `Prop`, `Event` and `Act` are `PropertyKey`, `EventKey` and `ActKey`, and
   `KeyName` is `InternedName`; the alias `HostValue` is gone - its type is `MemberValue`. The host layer does all of it.
+- **For a host: the host layer's types say what they are.** `HostPresenter` is `RuntimeToolkit`
+  (`HostRuntime.toolkit`), `ApplicationLifecycle` `SessionPhases` (`HostRuntime.sessionPhases`, its `Told` and
+  `Moves` now `Heard` and `Changes`), `InteractionSessions` `HandHolds` (`holds`), `HandPace` `FramedHands`
+  (`framedHands`) and `LayoutMotion` `TravelingLayouts` (`travelingLayouts`, while `TravelingPlaces.layoutMotion`
+  holds the layout's own motion). `DescribedMotion` is `DescribedMotions` and `DescribedTransition` `DescribedMotion`
+  (`DescribedMotionKey`, `DescribedMotionFrame`); `SidebarSlide` is `SidebarSlides` and `SplitSlide` `SidebarSlide`;
+  `Arrangement` is `ArrangementMotion`, `TransitionSurface` `TravelingProperties`, `SharedTransitions`
+  `SharedPresentations`, `KeptExits` `RetainedExits` and `PresentationOperation` `DismissalFlight`, how an exit ends
+  the type `ExitResult`. `WindowPresentation` is `ShownWindow` (its `sizeLimits`, its `backNavigation`),
+  `WindowFrame` `WindowFrameRequest`, `WindowBounds` `WindowSizeLimits`, `WayBack` `BackNavigation` and
+  `WindowRecord` `KeptWindow`; `ItemsCells` is `ItemHolders`, `ItemsHolding` `ItemHolder` and `ItemsPlacement`
+  `ItemsSpans` (its `margins`). A space of pure functions says so: `RangeArithmetic`, `ExtentArithmetic`,
+  `ItemsGridArithmetic`, `FieldWidthArithmetic`, `SheetSizeArithmetic`, `PressedFillArithmetic`,
+  `ColorChoiceArithmetic`, `TextAndIconArithmetic`, `InputWordsArithmetic`, `MapFramingArithmetic` and
+  `DrawingOrderArithmetic`. The rest: `FrameReporter` is `ViewFrameReporter`, `PinchReading` `FingersReading`,
+  `PointerMiddle` `FingersMiddle`, `ScrollMovement` `UserScroll`, `PinchStep` and `RotationStep` `PinchSteps` and
+  `RotationSteps`, `SpeedReading` `GestureVelocity`, `PressReading` `FramedPress`, `RectSpeed` `RectVelocity`,
+  `CanvasPen` `CanvasSettings`, `LocalTime` `LocalDateTime` (`ActToolkit.localDateTime()`), `ChosenBand`
+  `SelectionHighlight`, `BarCapsule` `CapsulePlace`, `TextEdge` `TextSide`, `AccessibilityWords`
+  `AccessibilityDescription` (`MountedElement.accessibilityDescription`), `DragAndDrop` `DragAndDropOffer`
+  (`MountedElement.dragAndDropOffer`), `DropTarget` `DragOver`, `BandWords` `BandTextColor`, `KeptWord`
+  `KeptValueWord`, `HostAccents` `HostAccent`, `HostThemes` `HostTheme`, `DiagnosticText` `Diagnostics`,
+  `PictureDrawings` `PictureRasters`, `PathChange` `StackPathChange`, `Numbered` `NumberedTable`, `InteropActs`
+  `RegisteredActs`, `WebHistory` `WebHistoryWays`, `WebDocument` `WebDocumentAddress`, `RenderTally` `ApplyTally`
+  and `FrameDeadline` `FrameWake`; a driver's `Question` and `FileDialog` are `ShownQuestion` and `ShownFileDialog`.
+  The names alone change.
 - **For a host: a layout says its room.** `TravelingPlaces.begin(width:)` is `begin(width:height:)`: a view
   entering or leaving wholly out of its room is moved out of sight: past its layout's room where that clips its
   content, else past the nearest scroller or page above, read off the frames the host reports.
-- **For a host: a layout says how a child comes.** `LayoutMotion.place` and `TravelingPlaces.place` take `enter:`
+- **For a host: a layout says how a child comes.** `TravelingLayouts.place` and `TravelingPlaces.place` take `enter:`
   in place of `fadeIn:`, handed a `LayoutEntry` - `.joining(under:)` a layout already standing, under the law its
   children animate by, or `.appearing` with its layout - for every child given its first place;
-  `Arrangement.fades` is `joins`. `MountedElement.fadesIn(presentsOpacity:)` and `fadeIn(_:under:)` are
+  `ArrangementMotion.fades` is `joins`. `MountedElement.fadesIn(presentsOpacity:)` and `fadeIn(_:under:)` are
   `entersMoving(presentsOpacity:)` and `enter(_:as:)`, which decides the entry: by the view's transition, else the
   fade. A host built on `StateUIHost` hands the entry on as it handed the law.
 - **For a host: a view may be kept as it leaves.** `NativeElement` gains `keepsExits` - whether the view keeps a
@@ -248,8 +274,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `MountedElement.presentedChildren` is what stands in the native view, the active and the kept, beside
   `arrangedChildren`, the active alone: a host takes a kept view out as it arranges its holder again, which the
   tree asks as the exit ends. The
-  tree keeps a dropped child that declares an exit, within a window's budget (`MountedTree.exits`, a `KeptExits`),
-  and `PresentationOperation.Result` gains `.limited` and `.detached`. `MountedTree.removeMotions` and `unmounted`
+  tree keeps a dropped child that declares an exit, within a window's budget (`MountedTree.exits`, a
+  `RetainedExits`), and `ExitResult` gains `.limited` and `.detached`. `MountedTree.removeMotions` and `unmounted`
   are gone.
 - **For a host: an element leaves in two steps.** `NativeElement.leave()` is `deactivate()`: the element stops
   being the application's, and everything its native half attached outside the tree lets go. A mounted element has
@@ -447,16 +473,16 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the one in front, the larger, fades, so the two never let through what lies under them. What goes along is the
   view with the transition id, with what it holds: anything else that left with it - a caption under a picture -
   stands where it is drawn and fades out there, so a view meant to travel whole has the id itself.
-- **For a host: a layout draws its children in one order.** `DrawingOrder.of(_:placedBy:inFront:)`, and
+- **For a host: a layout draws its children in one order.** `DrawingOrderArithmetic.of(_:placedBy:inFront:)`, and
   `TravelingPlaces.drawingOrder(of:placedBy:)` over the children's mounts, replace
   `ZStackArithmetic.drawingOrder(of:placedBy:)`: a run's ranks, else the tree's order, and last a child a shared
-  entry carries in front (`LayoutMotion.drawsInFront`). `NativeElement` gains `orderChildren()` - draw the
+  entry carries in front (`TravelingLayouts.drawsInFront`). `NativeElement` gains `orderChildren()` - draw the
   children again in that order, at once, with nothing placed again. The order covers the views kept as they
   leave too: `TravelingPlaces.drawingOrder(of:kept:placedBy:)` takes every view a layout presents by its mount,
   in the order they stand (`MountedElement.presentedMounts(item:)`), and stands each kept one after the view it
-  stood after (`DrawingOrder.of(presented:placedBy:inFront:)`) - one place on every host, where each drew it its
-  own way before; a host's layout is told its kept views with their mounts. A driver's `drawingOrder(of:)` reads
-  the views a layout presents, the kept ones among them.
+  stood after (`DrawingOrderArithmetic.of(presented:placedBy:inFront:)`) - one place on every host, where each
+  drew it its own way before; a host's layout is told its kept views with their mounts. A driver's
+  `drawingOrder(of:)` reads the views a layout presents, the kept ones among them.
 - **For a host: a motion layout's first pass asks its program.** A host's motion layout view stands its children
   by `MountedElement.placementInRoom` in the room of the pass that lays it out - the run shown where it places
   every child the layout holds, else its program asked then - and takes that run without asking for another

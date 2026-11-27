@@ -23,7 +23,7 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
     var shownImage: NSImage? { imageView.image }
 
     /// The drawings of the picture shown and on their way, by their pixels across and down.
-    private var drawings = PictureDrawings()
+    private var rasters = PictureRasters()
 
     var animationPlaying: Bool { imageView.animates }
     var renderedImageFrame: NSRect { imageView.frame }
@@ -56,7 +56,7 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
         let imageChanged = self.image !== image
         self.image = image
         if imageChanged {
-            drawings = PictureDrawings()
+            rasters = PictureRasters()
             imageView.image = image
         }
         imageView.animates = animationPlaying
@@ -115,7 +115,7 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
 
     /// A drawing stands as pixels of the size it is shown at, made away from the main thread - the picture standing as
     /// it is meanwhile - and again only as it crosses a step of its pixels, by the host layer's rules
-    /// (`PictureArithmetic.vectorPixels`, `PictureDrawings`): AppKit draws an image view again whenever a transform
+    /// (`PictureArithmetic.vectorPixels`, `PictureRasters`): AppKit draws an image view again whenever a transform
     /// above it moves, and a drawing made anew each time, or on the main thread, drops frames.
     /// Design: docs/design/platforms/appkit/views.md#a-drawn-picture
     private func showPixels() {
@@ -125,7 +125,7 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
         let wanted = PictureArithmetic.vectorPixels(
             LayoutSize(width: Double(image.size.width), height: Double(image.size.height)),
             in: LayoutSize(width: Double(room.width), height: Double(room.height)), aspect: aspect, scale: Double(scale))
-        guard wanted.width >= 1, wanted.height >= 1, let pixels = drawings.asks(for: wanted) else { return }
+        guard wanted.width >= 1, wanted.height >= 1, let pixels = rasters.asks(for: wanted) else { return }
 
         let size = NSSize(width: pixels.width / Double(scale), height: pixels.height / Double(scale))
         let picture = SendableDrawing(image: image)
@@ -139,8 +139,8 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
     /// The pixels made for `image`, shown where they are still the ones on their way.
     private func take(_ made: NSImage?, of image: NSImage?, pixels: LayoutSize) {
         guard image === self.image else { return }
-        guard let made else { return drawings.lost(pixels) }
-        guard drawings.landed(pixels) else { return }
+        guard let made else { return rasters.lost(pixels) }
+        guard rasters.landed(pixels) else { return }
         imageView.image = made
     }
 

@@ -245,10 +245,10 @@ class WinUILayoutView: WinUIView {
 
     /// A layout skipped with its children hides from assistive technology all that stands in it; the kind and the
     /// value its element says, its panel's peer tells.
-    override func setAccessibility(_ words: AccessibilityWords) {
-        super.setAccessibility(words)
-        stateui_winui_panel_hide_children(handle, words.presence == .hiddenWithContents)
-        stateui_winui_panel_set_kind(handle, words.role.map(Self.controlType) ?? -1, words.value)
+    override func setAccessibility(_ description: AccessibilityDescription) {
+        super.setAccessibility(description)
+        stateui_winui_panel_hide_children(handle, description.presence == .hiddenWithContents)
+        stateui_winui_panel_set_kind(handle, description.role.map(Self.controlType) ?? -1, description.value)
     }
 
     /// WinUI's `AutomationControlType` for a kind: a button, a check box for a toggle, a slider for something

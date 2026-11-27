@@ -300,7 +300,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     override func mouseEntered(with event: NSEvent) {
         super.mouseEntered(with: event)
         guard isEnabled else { return }
-        reach = PressedFill.underPointer
+        reach = PressedFillArithmetic.underPointer
     }
 
     override func mouseExited(with event: NSEvent) {
@@ -312,7 +312,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         // A disabled button hears nothing: AppKit's own check, which this override would otherwise step past.
         guard isEnabled else { return super.mouseDown(with: event) }
         onPressed?()
-        reach = PressedFill.pressed
+        reach = PressedFillArithmetic.pressed
         switch opening {
         // The menu opens as the button is pressed, and stays pressed while it is open.
         case .click: pressed(showMenu)
@@ -321,7 +321,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         case .none, .arrow: super.mouseDown(with: event)
         }
         let inside = window.flatMap { drawnPoint(fromWindow: $0.mouseLocationOutsideOfEventStream) }.map(bounds.contains) ?? false
-        reach = inside ? PressedFill.underPointer : 1
+        reach = inside ? PressedFillArithmetic.underPointer : 1
         onReleased?()
     }
 

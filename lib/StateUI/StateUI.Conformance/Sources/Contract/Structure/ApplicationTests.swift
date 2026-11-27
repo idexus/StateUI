@@ -40,7 +40,8 @@
 
                 try s.perform(.activate, on: s.element("ask"))
                 try s.settle { try s.question() != nil }
-                s.expect(try s.question(), Question(title: "Saved", message: "The draft is kept", buttons: ["Fine"]))
+                s.expect(try s.question(),
+                    ShownQuestion(title: "Saved", message: "The draft is kept", buttons: ["Fine"]))
                 s.turn()
                 s.expect(said.values, [], "the handler waits for the answer")
 
@@ -68,7 +69,8 @@
                 try s.perform(.activate, on: s.element("ask"))
                 try s.settle { try s.question() != nil }
                 s.expect(try s.question(),
-                         Question(title: "Delete draft?", message: "It goes for good", buttons: ["Delete", "Keep"]))
+                         ShownQuestion(title: "Delete draft?", message: "It goes for good",
+                             buttons: ["Delete", "Keep"]))
                 try s.perform(.answer(.accept), on: window)
                 s.settle { said.values == [true] }
 
@@ -133,7 +135,7 @@
 
                 try s.perform(.activate, on: s.element("ask"))
                 try s.settle { try s.question() != nil }
-                s.expect(try s.question(), Question(
+                s.expect(try s.question(), ShownQuestion(
                     title: "Rename", message: "A new name", buttons: ["Cancel", "Save"], field: "Draft"))
                 try s.perform(.answer(.accept, typing: "Ada"), on: window)
                 s.settle { said.values == ["Ada"] }

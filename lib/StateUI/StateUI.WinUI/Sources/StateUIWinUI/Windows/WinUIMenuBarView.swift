@@ -30,13 +30,13 @@ final class WinUIMenuBarView: WinUIView {
     }
 
     /// Paints the bar as one of the window's bars: in the bars' color, its menus' words in theirs - the color
-    /// written, else light on a dark bar and dark on a light one (`BandWords`).
+    /// written, else light on a dark bar and dark on a light one (`BandTextColor`).
     func paint(background: MemberValue?, foreground: MemberValue?) {
         guard painted.map({ $0 != background || $1 != foreground }) ?? true else { return }
 
         painted = (background, foreground)
-        let words = BandWords.color(on: background, written: foreground)?.argb
-        let theme: ColorScheme? = background.flatMap(BandWords.light(on:)).map { $0 ? .dark : .light }
+        let words = BandTextColor.color(on: background, written: foreground)?.argb
+        let theme: ColorScheme? = background.flatMap(BandTextColor.light(on:)).map { $0 ? .dark : .light }
         // A color or a gradient over the bar's box.
         WinUIBrush(background).withRelayBrush(over: LayoutSize(width: 0, height: 0)) { painted in
             stateui_winui_menu_bar_set_colors(handle, painted, words != nil, words ?? 0, theme?.rawValue ?? 0)

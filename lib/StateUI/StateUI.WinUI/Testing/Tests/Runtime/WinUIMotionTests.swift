@@ -90,7 +90,7 @@ final class WinUIMotionTests: XCTestCase {
             clock.now = 200
             host.frame()
             XCTAssertEqual(label.drawnOpacity, 0.75, accuracy: 1e-6)
-            XCTAssertFalse(host.runtime.describedMotion.isActive)
+            XCTAssertFalse(host.runtime.describedMotions.isActive)
         }
     }
 

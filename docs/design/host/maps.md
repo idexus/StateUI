@@ -7,14 +7,14 @@ How a map shows a region and its markers alike on every host that draws one.
 A region is a center and a radius in meters: the circle around the center
 that the map shows whole. Whatever the map's proportions, its shorter side
 spans the circle's width, twice the radius, and the longer side shows more
-ground around it (`MapFraming.side(of:)`). A map read back says the same:
+ground around it (`MapFramingArithmetic.side(of:)`). A map read back says the same:
 the circle its shorter side holds, from the ground its sides span
-(`MapFraming.region(center:width:height:)`).
+(`MapFramingArithmetic.region(center:width:height:)`).
 
 A map shows a region whose center stands on the globe - a latitude within
 90° each way - and whose radius is a number above nought: a longitude is
 taken round to within 180°, and a radius past a quarter of the way round the
-globe is held there (`MapFraming.shown`). A region whose center is off the
+globe is held there (`MapFramingArithmetic.shown`). A region whose center is off the
 globe or whose numbers are none is not shown: the map keeps what it shows,
 as the engines raise on such a region rather than refuse it. An engine
 holding a span to its own bounds - MapKit's 180° of latitude and 360° of

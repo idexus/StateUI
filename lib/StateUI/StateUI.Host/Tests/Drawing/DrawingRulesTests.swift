@@ -96,9 +96,10 @@ final class DrawingRulesTests: XCTestCase {
         guard case .themed(let light, let dark) = Blur.Thickness.thin.standIn.memberValue else {
             return XCTFail("a blur's stand-in is a pair")
         }
-        XCTAssertEqual(HostMaterial(Material.blur(.thin).memberValue).standIn, HostThemes.current == .dark ? dark : light)
+        XCTAssertEqual(HostMaterial(Material.blur(.thin).memberValue).standIn,
+            HostTheme.current == .dark ? dark : light)
         let night = HostMaterial(Material(light: nil, dark: .blur(.thick)).memberValue)
-        XCTAssertEqual(night.isEmpty, HostThemes.current != .dark, "a nil half is the platform's own")
+        XCTAssertEqual(night.isEmpty, HostTheme.current != .dark, "a nil half is the platform's own")
     }
 
     /// A gradient of one stop paints its one color; of none, nothing - on every host, whatever its toolkit makes of
@@ -226,11 +227,12 @@ final class DrawingRulesTests: XCTestCase {
 
     /// Words on a dark band are light, on a light band dark; a value that is no color decides nothing.
     func testWordsOnABandAreLightOnADarkOne() {
-        XCTAssertEqual(BandWords.light(on: .color(red: 0, green: 0, blue: 128, alpha: 255)), true, "navy")
-        XCTAssertEqual(BandWords.light(on: .color(red: 255, green: 0, blue: 0, alpha: 255)), true, "red")
-        XCTAssertEqual(BandWords.light(on: .color(red: 255, green: 255, blue: 0, alpha: 255)), false, "yellow")
-        XCTAssertEqual(BandWords.light(on: .color(red: 240, green: 240, blue: 240, alpha: 255)), false, "light gray")
-        XCTAssertNil(BandWords.light(on: .number(1)))
+        XCTAssertEqual(BandTextColor.light(on: .color(red: 0, green: 0, blue: 128, alpha: 255)), true, "navy")
+        XCTAssertEqual(BandTextColor.light(on: .color(red: 255, green: 0, blue: 0, alpha: 255)), true, "red")
+        XCTAssertEqual(BandTextColor.light(on: .color(red: 255, green: 255, blue: 0, alpha: 255)), false, "yellow")
+        XCTAssertEqual(BandTextColor.light(on: .color(red: 240, green: 240, blue: 240, alpha: 255)), false,
+            "light gray")
+        XCTAssertNil(BandTextColor.light(on: .number(1)))
     }
 
     /// A line's gradient as CSS draws it over a box: the angle of its two points in the box's pixels, clockwise from
@@ -263,10 +265,11 @@ final class DrawingRulesTests: XCTestCase {
             return Material.gradient(radial ? .radialGradient(stops) : .linearGradient(stops, to: Point(x: 1, y: 0)))
                 .memberValue
         }
-        XCTAssertEqual(BandWords.light(on: gradient([.purple, .orange])), true)
-        XCTAssertEqual(BandWords.light(on: gradient([.white, .yellow])), false)
-        XCTAssertEqual(BandWords.light(on: gradient([.navy, .white, .navy], radial: true)), true)
-        XCTAssertEqual(BandWords.color(on: gradient([.purple, .orange]), written: nil), .color(red: 255, green: 255, blue: 255, alpha: 255))
+        XCTAssertEqual(BandTextColor.light(on: gradient([.purple, .orange])), true)
+        XCTAssertEqual(BandTextColor.light(on: gradient([.white, .yellow])), false)
+        XCTAssertEqual(BandTextColor.light(on: gradient([.navy, .white, .navy], radial: true)), true)
+        XCTAssertEqual(BandTextColor.color(on: gradient([.purple, .orange]), written: nil),
+            .color(red: 255, green: 255, blue: 255, alpha: 255))
     }
 
     /// Words on a band take the color written for them, else white on a dark band and black on a light one; with
@@ -275,11 +278,11 @@ final class DrawingRulesTests: XCTestCase {
         let navy = MemberValue.color(red: 0, green: 0, blue: 128, alpha: 255)
         let yellow = MemberValue.color(red: 255, green: 230, blue: 0, alpha: 255)
         let red = MemberValue.color(red: 255, green: 0, blue: 0, alpha: 255)
-        XCTAssertEqual(BandWords.color(on: navy, written: nil), .color(red: 255, green: 255, blue: 255, alpha: 255))
-        XCTAssertEqual(BandWords.color(on: yellow, written: nil), .color(red: 0, green: 0, blue: 0, alpha: 255))
-        XCTAssertEqual(BandWords.color(on: navy, written: red), red)
-        XCTAssertEqual(BandWords.color(on: nil, written: red), red)
-        XCTAssertNil(BandWords.color(on: nil, written: nil))
+        XCTAssertEqual(BandTextColor.color(on: navy, written: nil), .color(red: 255, green: 255, blue: 255, alpha: 255))
+        XCTAssertEqual(BandTextColor.color(on: yellow, written: nil), .color(red: 0, green: 0, blue: 0, alpha: 255))
+        XCTAssertEqual(BandTextColor.color(on: navy, written: red), red)
+        XCTAssertEqual(BandTextColor.color(on: nil, written: red), red)
+        XCTAssertNil(BandTextColor.color(on: nil, written: nil))
     }
 
     /// A view's own move, turn and scale drawn under a placing run's: the move turned and scaled by the run's, the

@@ -305,7 +305,7 @@ final class MountedTreeTests: XCTestCase {
         var written: [String] = []
         var clock = 0.0
         let (tree, _) = Self.tree(
-            diagnostics: DiagnosticText(tallies: true, inspects: false) { written.append($0) }, now: { clock })
+            diagnostics: Diagnostics(tallies: true, inspects: false) { written.append($0) }, now: { clock })
 
         tree.apply(Self.stack("stack", ["a", "b"]), complete: true)
         tree.apply(Self.stack("stack", ["a", "b", "c"]), complete: false)
@@ -323,7 +323,7 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     func testTheTallyWritesTheViewsAHostCountsAlive() {
         var written: [String] = []
-        var diagnostics = DiagnosticText(tallies: true, inspects: false) { written.append($0) }
+        var diagnostics = Diagnostics(tallies: true, inspects: false) { written.append($0) }
         diagnostics.views = { 7 }
         let (tree, _) = Self.tree(diagnostics: diagnostics)
 
@@ -361,7 +361,7 @@ final class MountedTreeTests: XCTestCase {
             Inspection.stop()
         }
         var written: [String] = []
-        let (tree, _) = Self.tree(diagnostics: DiagnosticText(tallies: false, inspects: true) { written.append($0) })
+        let (tree, _) = Self.tree(diagnostics: Diagnostics(tallies: false, inspects: true) { written.append($0) })
         XCTAssertTrue(Inspection.recording, "the tree starts the recording itself")
 
         Inspection.begin(road: .build, causes: ["count"])
@@ -379,10 +379,10 @@ final class MountedTreeTests: XCTestCase {
         defer { Self.setEnvironment("STATEUI_TALLY", nil) }
 
         Self.setEnvironment("STATEUI_TALLY", "1")
-        XCTAssertTrue(DiagnosticText.environment.tallies)
+        XCTAssertTrue(Diagnostics.environment.tallies)
 
         Self.setEnvironment("STATEUI_TALLY", "0")
-        XCTAssertFalse(DiagnosticText.environment.tallies)
+        XCTAssertFalse(Diagnostics.environment.tallies)
     }
 
     /// A frame arranges a parent once when a child's place changed; an element without a view passes it up.
@@ -837,7 +837,7 @@ final class MountedTreeTests: XCTestCase {
     /// What assistive technology meets of an element is its words and its presence: left out with its children
     /// before hidden, hidden before met, and nothing said where the element says nothing.
     @MainActor
-    func testAnElementsAccessibilityWordsAreItsOwn() {
+    func testAnElementsAccessibilityDescriptionIsItsOwn() {
         let (tree, _) = Self.tree()
         func label(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {
             var label = HostPatch(id: .named(id), type: .text)
@@ -861,17 +861,19 @@ final class MountedTreeTests: XCTestCase {
             label("silent", [:]),
         ])
         tree.apply(root, complete: true)
-        func words(_ id: String) -> AccessibilityWords? { tree.root?.first(id: .named(id))?.accessibilityWords }
+        func description(_ id: String) -> AccessibilityDescription? {
+            tree.root?.first(id: .named(id))?.accessibilityDescription
+        }
 
-        XCTAssertEqual(words("said"), AccessibilityWords(
+        XCTAssertEqual(description("said"), AccessibilityDescription(
             identifier: "greeting", label: "Hello", hint: "Says hello", headingLevel: 2, presence: .element))
-        XCTAssertEqual(words("rated"), AccessibilityWords(
+        XCTAssertEqual(description("rated"), AccessibilityDescription(
             identifier: nil, label: "Rating", hint: nil, role: .adjustable, value: "3 of 5", headingLevel: 0,
             presence: .element))
-        XCTAssertEqual(words("kind")?.presence, .element, "a kind of its own said is words of its own")
-        XCTAssertEqual(words("both")?.presence, .hiddenWithContents)
-        XCTAssertEqual(words("hidden")?.presence, .hidden)
-        XCTAssertEqual(words("silent"), AccessibilityWords(
+        XCTAssertEqual(description("kind")?.presence, .element, "a kind of its own said is words of its own")
+        XCTAssertEqual(description("both")?.presence, .hiddenWithContents)
+        XCTAssertEqual(description("hidden")?.presence, .hidden)
+        XCTAssertEqual(description("silent"), AccessibilityDescription(
             identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: nil))
     }
 
@@ -898,7 +900,7 @@ final class MountedTreeTests: XCTestCase {
         ])
         tree.apply(root, complete: true)
         func presence(_ id: String) -> AccessibilityPresence? {
-            tree.root?.first(id: .named(id))?.accessibilityWords.presence
+            tree.root?.first(id: .named(id))?.accessibilityDescription.presence
         }
 
         XCTAssertEqual(
@@ -930,10 +932,10 @@ final class MountedTreeTests: XCTestCase {
         tree.apply(root, complete: true)
         func element(_ id: String) throws -> MountedElement { try XCTUnwrap(tree.root?.first(id: .named(id))) }
 
-        XCTAssertEqual(try element("alone").accessibilityWords.label, "Delete")
-        XCTAssertEqual(try element("named").accessibilityWords.label, "Bin", "the author's words first")
-        XCTAssertNil(try element("beside").accessibilityWords.label, "words in sight name it themselves")
-        XCTAssertNil(try element("bare").accessibilityWords.label, "with no picture its words show")
+        XCTAssertEqual(try element("alone").accessibilityDescription.label, "Delete")
+        XCTAssertEqual(try element("named").accessibilityDescription.label, "Bin", "the author's words first")
+        XCTAssertNil(try element("beside").accessibilityDescription.label, "words in sight name it themselves")
+        XCTAssertNil(try element("bare").accessibilityDescription.label, "with no picture its words show")
         XCTAssertTrue(try element("alone").changesAccessibility([.text]))
         XCTAssertTrue(try element("beside").changesAccessibility([.showsText]))
         XCTAssertFalse(try element("beside").changesAccessibility([.text]), "words in sight change nothing of it")
@@ -942,14 +944,14 @@ final class MountedTreeTests: XCTestCase {
     /// Whether a view is an element to assistive technology: as its presence says, else as the view stood of itself
     /// before any word reached it - never as the last word left it.
     func testAViewIsAnElementAsItsPresenceSaysElseAsItStoodOfItself() {
-        func words(_ presence: AccessibilityPresence?) -> AccessibilityWords {
-            AccessibilityWords(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: presence)
+        func description(_ presence: AccessibilityPresence?) -> AccessibilityDescription {
+            AccessibilityDescription(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: presence)
         }
-        XCTAssertTrue(words(.element).isElement(standing: false))
-        XCTAssertFalse(words(.hidden).isElement(standing: true))
-        XCTAssertFalse(words(.hiddenWithContents).isElement(standing: true))
-        XCTAssertTrue(words(nil).isElement(standing: true))
-        XCTAssertFalse(words(nil).isElement(standing: false))
+        XCTAssertTrue(description(.element).isElement(standing: false))
+        XCTAssertFalse(description(.hidden).isElement(standing: true))
+        XCTAssertFalse(description(.hiddenWithContents).isElement(standing: true))
+        XCTAssertTrue(description(nil).isElement(standing: true))
+        XCTAssertFalse(description(nil).isElement(standing: false))
     }
 
     /// An element is drawn moved, turned and scaled as it says: `scale` on top of each axis's own, about its middle
@@ -1088,10 +1090,10 @@ final class MountedTreeTests: XCTestCase {
         let animator = Animator()
         let tree = MountedTree(
             core: CoreLink(), intake: PatchIntake(), stateChannels: StateChannels(animator: animator),
-            describedMotion: DescribedMotion(animator: animator),
-            layoutMotion: LayoutMotion(animator: animator, now: { 0 }, reducesMotion: { false }),
+            describedMotions: DescribedMotions(animator: animator),
+            travelingLayouts: TravelingLayouts(animator: animator, now: { 0 }, reducesMotion: { false }),
             now: { clock += 40; return clock }, reducesMotion: { false },
-            diagnostics: DiagnosticText(tallies: false, inspects: false) { _ in },
+            diagnostics: Diagnostics(tallies: false, inspects: false) { _ in },
             makeNative: { ReadingNative($0) })
         defer { Renderer.shared.clearStates() }
 
@@ -1182,7 +1184,7 @@ final class MountedTreeTests: XCTestCase {
     @MainActor
     private static func tree(
         viewless: Set<String> = [],
-        diagnostics: DiagnosticText = DiagnosticText(tallies: false, inspects: false) { _ in },
+        diagnostics: Diagnostics = Diagnostics(tallies: false, inspects: false) { _ in },
         now: @escaping () -> Double = { 0 }
     ) -> (MountedTree, NativeLog) {
         let animator = Animator()
@@ -1191,8 +1193,8 @@ final class MountedTreeTests: XCTestCase {
             core: CoreLink(),
             intake: PatchIntake(),
             stateChannels: StateChannels(animator: animator),
-            describedMotion: DescribedMotion(animator: animator),
-            layoutMotion: LayoutMotion(animator: animator, now: { 0 }, reducesMotion: { false }),
+            describedMotions: DescribedMotions(animator: animator),
+            travelingLayouts: TravelingLayouts(animator: animator, now: { 0 }, reducesMotion: { false }),
             now: now,
             reducesMotion: { false },
             diagnostics: diagnostics,

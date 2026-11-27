@@ -182,7 +182,7 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
 
     func textDidChange(_ notification: Notification) {
         guard !ProgramWrite.isWriting else { return }
-        let typed = InputWords.held(
+        let typed = InputWordsArithmetic.held(
             textView.string, in: textCase, toBound: maximumLength, composing: textView.hasMarkedText()) ?? textView.string
 
         if typed != textView.string {
@@ -215,7 +215,7 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
     private func applySelection() {
         guard cursorPosition != nil || selectionLength != nil else { return }
         let words = textView.string
-        let selection = InputWords.utf16Selection(
+        let selection = InputWordsArithmetic.utf16Selection(
             start: cursorPosition ?? 0, length: selectionLength ?? 0, in: words)
         textView.selectedRange = NSRange(location: selection.start, length: selection.length)
     }

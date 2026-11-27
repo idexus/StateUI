@@ -161,7 +161,7 @@ extension UIKitElement {
             guard let split = controller as? UIKitSplitViewController else { return }
             split.show(sidebar: arranged.first?.controller, detail: arranged.dropFirst().first?.controller)
             split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
-            if let host { split.slide(on: host.runtime.sidebarSlide, mount: element.mount) }
+            if let host { split.slide(on: host.runtime.sidebarSlides, mount: element.mount) }
             if changed.contains(.showsSidebar) { split.present(value(.showsSidebar)?.bool == true) }
             offerSidebarToggle()
             if !changed.isDisjoint(with: MountedElement.sidebarMaterials) {

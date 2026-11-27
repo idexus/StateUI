@@ -6,7 +6,7 @@
 
 /// A WebView: Android's own web view, in the host's `StateUIWebView`, which makes it again should its web
 /// process die. What the page does comes back as the element's events, by the host layer's web rules: why a
-/// navigation began (`WebNavigationCause`), a way back or forward only as it changes (`WebHistory`).
+/// navigation began (`WebNavigationCause`), a way back or forward only as it changes (`WebHistoryWays`).
 /// Design: docs/design/platforms/android/controls.md#a-web-view
 @MainActor
 final class AndroidWebView: AndroidView {
@@ -30,7 +30,7 @@ final class AndroidWebView: AndroidView {
     private var requestedAddress: String?
 
     /// The way back and forward as last said.
-    private var history = WebHistory()
+    private var history = WebHistoryWays()
 
     /// The page's own touches and hovering are seen by its element's gestures before the page gets them.
     override func watchTouches(_ hearing: Hearing) {
@@ -45,7 +45,7 @@ final class AndroidWebView: AndroidView {
 
     /// Shows the page at an address, or a document written in place, asking as `agent`; none leaves the view
     /// as it is. The page and its agent cross together, the agent first. A document with no address of its own
-    /// is gone to as a `data:` address (`WebDocument`).
+    /// is gone to as a `data:` address (`WebDocumentAddress`).
     /// Design: docs/design/platforms/android/controls.md#a-web-view
     func show(_ source: WebViewSource?, userAgent agent: String?) {
         setUserAgent(agent)
@@ -60,7 +60,7 @@ final class AndroidWebView: AndroidView {
                 requestedAddress = address
                 Java.call(reference, JavaAPI.loadWeb, .object(Java.string(address)))
             case .html(let document, nil):
-                let address = WebDocument.address(of: document)
+                let address = WebDocumentAddress.address(of: document)
                 requestedAddress = address
                 Java.call(reference, JavaAPI.loadWeb, .object(Java.string(address)))
             case .html(let document, let base?):

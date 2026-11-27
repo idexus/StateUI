@@ -14,7 +14,7 @@ final class WinUIActToolkit: ActToolkit {
     private unowned let renderer: WinUIRenderer
 
     /// What hears each dialog's answer, by the ticket the dialog hands back.
-    private let dialogs = Numbered<(Result<HostQuestion.Given, ActFailure>) -> Void>()
+    private let dialogs = NumberedTable<(Result<HostQuestion.Given, ActFailure>) -> Void>()
 
     /// The dialog showing: its ticket, the window it stands over, and the most characters its field takes.
     private var showing: Showing?
@@ -31,11 +31,11 @@ final class WinUIActToolkit: ActToolkit {
 
     let host = "WinUI"
 
-    func localTime() -> LocalTime {
+    func localDateTime() -> LocalDateTime {
         var time = [Int32](repeating: 0, count: 7)
         stateui_winui_clock(&time)
         let read = time.map(Int.init)
-        return LocalTime(
+        return LocalDateTime(
             year: read[0], month: read[1], day: read[2], hour: read[3], minute: read[4], second: read[5],
             millisecond: read[6])
     }
@@ -86,11 +86,11 @@ final class WinUIActToolkit: ActToolkit {
     }
 
     /// The words of the prompt asked under `ticket` changed: held within its bound in characters, whole while an input
-    /// method is `composing` them (`InputWords.held`) - WinUI's own bound counts UTF-16 units.
+    /// method is `composing` them (`InputWordsArithmetic.held`) - WinUI's own bound counts UTF-16 units.
     /// Design: docs/design/platforms/winui/runtime.md#questions-for-the-user
     func typed(ticket: Int64, _ words: String, composing: Bool) {
         guard let showing, showing.ticket == ticket, let content = showing.window?.content,
-              let held = InputWords.held(words, in: nil, toBound: showing.bound, composing: composing)
+              let held = InputWordsArithmetic.held(words, in: nil, toBound: showing.bound, composing: composing)
         else { return }
         stateui_winui_prompt_write(content.handle, held)
     }

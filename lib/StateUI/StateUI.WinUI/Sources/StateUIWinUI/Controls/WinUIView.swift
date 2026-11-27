@@ -361,21 +361,23 @@ class WinUIView {
     /// Design: docs/design/platforms/winui/controls.md#a-controls-accent
     func setTint(_ tint: MemberValue?) {
         let argb = tint?.argb
-        stateui_winui_set_tint(handle, argb ?? 0, argb != nil, PressedFill.underPointer, PressedFill.pressed)
+        stateui_winui_set_tint(handle, argb ?? 0, argb != nil, PressedFillArithmetic.underPointer,
+            PressedFillArithmetic.pressed)
     }
 
     /// What assistive technology meets of the view: nil words and presence for the control's own, a heading level
     /// of 0 for none.
     /// Design: docs/design/platforms/winui/controls.md#what-assistive-technology-meets
-    func setAccessibility(_ words: AccessibilityWords) {
-        let met: StateUIPresence = switch words.presence {
+    func setAccessibility(_ description: AccessibilityDescription) {
+        let met: StateUIPresence = switch description.presence {
         case nil: .own
         case .element: .met
         case .hidden: .skipped
         // A control's parts are its template's, left out with it; a layout holds its children back itself.
         case .hiddenWithContents: self is WinUILayoutView ? .skipped : .skippedWithParts
         }
-        stateui_winui_set_accessibility(handle, words.identifier, words.label, words.hint, words.headingLevel, met)
+        stateui_winui_set_accessibility(handle, description.identifier, description.label, description.hint,
+            description.headingLevel, met)
     }
 
     /// The user clicked the view.
@@ -442,7 +444,7 @@ class WinUIView {
     private var onHeard: ((HeardInput) -> Bool)?
 
     /// What the view offers and takes of a drag, as last told to the relay; what hears it.
-    private(set) var offered = DragAndDrop.none
+    private(set) var offered = DragAndDropOffer.none
     private var onDragHeard: ((HeardInput) -> Void)?
 
     /// The press the view heard, on its way to a drag by the host layer's rule.
@@ -574,7 +576,7 @@ class WinUIView {
 
     /// Offers and takes what `offered` says of a drag, `heard` hearing it; the relay is told only a change.
     /// Design: docs/design/platforms/winui/input.md#a-drag-between-views
-    func offer(_ offered: DragAndDrop, _ heard: @escaping (HeardInput) -> Void) {
+    func offer(_ offered: DragAndDropOffer, _ heard: @escaping (HeardInput) -> Void) {
         onDragHeard = offered == .none ? nil : heard
         guard offered != self.offered else { return }
         self.offered = offered

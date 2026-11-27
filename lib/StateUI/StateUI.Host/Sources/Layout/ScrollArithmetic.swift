@@ -43,16 +43,16 @@
             y: padding.top + margin.top,
             width: max(0, document.width - across),
             height: max(0, document.height - down))
-        let width = Extent.of(
+        let width = ExtentArithmetic.of(
             option: values.horizontal, stated: values.width, natural: natural.width,
             available: room.width, minimum: values.minimumWidth, maximum: values.maximumWidth)
-        let height = Extent.of(
+        let height = ExtentArithmetic.of(
             option: values.vertical, stated: values.height, natural: natural.height,
             available: room.height, minimum: values.minimumHeight, maximum: values.maximumHeight)
 
         let place = Rect(
-            x: Extent.start(option: values.horizontal, extent: width, start: room.x, available: room.width),
-            y: Extent.start(option: values.vertical, extent: height, start: room.y, available: room.height),
+            x: ExtentArithmetic.start(option: values.horizontal, extent: width, start: room.x, available: room.width),
+            y: ExtentArithmetic.start(option: values.vertical, extent: height, start: room.y, available: room.height),
             width: max(0, width),
             height: max(0, height))
         return (document, direction.places(place, in: Rect(x: 0, y: 0, width: document.width, height: document.height)))

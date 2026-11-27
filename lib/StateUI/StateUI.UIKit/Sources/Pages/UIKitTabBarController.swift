@@ -114,7 +114,7 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
         appearance.stand(on: material, size: tabBar.bounds.size)
         // Words on a painted bar: the color written, else light on a dark bar and dark on a light one.
         // In every layout: stacked, and inline on an iPad and a phone turned.
-        if let color = BandWords.color(on: background, written: foreground).flatMap(UIColor.init(stateUI:)) {
+        if let color = BandTextColor.color(on: background, written: foreground).flatMap(UIColor.init(stateUI:)) {
             for layout in [
                 appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance,
                 appearance.compactInlineLayoutAppearance,

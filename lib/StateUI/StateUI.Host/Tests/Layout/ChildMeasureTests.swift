@@ -34,7 +34,7 @@ final class ChildMeasureTests: XCTestCase {
                     values.width = stated
                     values.minimumWidth = minimum
                     values.maximumWidth = maximum
-                    let placed = Extent.of(
+                    let placed = ExtentArithmetic.of(
                         option: values.horizontal, stated: stated, natural: 0, available: room,
                         minimum: minimum, maximum: maximum)
                     XCTAssertEqual(values.offer(room), placed, "\(stated) stated, \(room) offered")

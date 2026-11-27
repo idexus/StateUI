@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// How an ItemsView's entries stand in AndroidX's recycler, as the host layer places them in a collection without
-/// sections (`ItemsPlacement`), in the relay's numbers: its shape, each entry's kind and columns, and its room in pixels.
+/// sections (`ItemsSpans`), in the relay's numbers: its shape, each entry's kind and columns, and its room in pixels.
 /// Design: docs/design/platforms/android/items.md#the-layout
 struct AndroidItemsPlacement: Equatable {
     /// The relay's shape: down, across, or in columns (`AndroidItemsShape`).
@@ -24,7 +24,7 @@ struct AndroidItemsPlacement: Equatable {
 
     /// How `entries` stand as `layout` says in `width` points, `density` pixels a point.
     init(_ entries: ItemsEntries, layout: ItemsLayout, width: Double, density: Double) {
-        let placement = ItemsPlacement(entries, layout: layout, width: width, spanning: true)
+        let placement = ItemsSpans(entries, layout: layout, width: width, spanning: true)
         shape = switch layout {
         case .list: AndroidItemsShape.list.rawValue
         case .row: AndroidItemsShape.row.rawValue
@@ -33,8 +33,8 @@ struct AndroidItemsPlacement: Equatable {
         columns = placement.columns
         kinds = placement.edges.map { ($0 ? AndroidItemKind.edge : .item).rawValue }
         spans = placement.spans.map { Int32(exactly: $0) ?? 1 }
-        insets = placement.rooms.flatMap { room in
-            [room.start, room.top, room.end, 0].map { AndroidPixels.distance($0, density: density) }
+        insets = placement.margins.flatMap { margin in
+            [margin.start, margin.top, margin.end, 0].map { AndroidPixels.distance($0, density: density) }
         }
     }
 }

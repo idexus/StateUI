@@ -33,7 +33,7 @@ final class WinUIColorPickerView: WinUIView {
 
     override func colorChosen(_ argb: UInt32) {
         guard let held = Color(argb: argb).memberValue.fractions else { return }
-        onChosen?(ColorChoice.reported(held, choosesOpacity: choosesOpacity))
+        onChosen?(ColorChoiceArithmetic.reported(held, choosesOpacity: choosesOpacity))
     }
 
     override func detach() {

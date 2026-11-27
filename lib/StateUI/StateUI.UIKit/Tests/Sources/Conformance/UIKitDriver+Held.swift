@@ -51,7 +51,7 @@ extension UIKitDriver {
             guard !met(view).isAccessibilityElement, !metInside else { return AccessibilityPresence.element.memberValue }
             guard met(view).accessibilityElementsHidden else { return AccessibilityPresence.hidden.memberValue }
             // Holding nothing of the tree's, a view hidden alone hides its own parts too: the two read alike, as said.
-            let alone = alike && native?.element.accessibilityWords.presence == .hidden
+            let alone = alike && native?.element.accessibilityDescription.presence == .hidden
             return (alone ? AccessibilityPresence.hidden : .hiddenWithContents).memberValue
         case .accessibilityHeading:
             throw DriverCannot("read a heading's level", because: "UIKit marks a heading, not its level")

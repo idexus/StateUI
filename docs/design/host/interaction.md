@@ -5,15 +5,15 @@ for every host: the hold, the move under the hand, the rest it is bound
 for, the throw. A view says what the hand moves
 ([views/interaction.md](../views/interaction.md)); the core hands that to
 the host as plain values (`HostInteraction`); the host's toolkit
-tells the hand; and the sessions (`InteractionSessions`) write the state's
+tells the hand; and the sessions (`HandHolds`) write the state's
 channel. The core runs none of it.
 
 ```text
   toolkit ── a press dragged, a trackpad, a wheel, two fingers
      │
-  HandReading / PinchReading / HandRecognition      one stream a gesture,
+  HandReading / FingersReading / HandRecognition      one stream a gesture,
      │                                              said at a frame's start
-  InteractionSessions ── one hand a number
+  HandHolds ── one hand a number
      │   InteractionAxis        one number's ends, snaps, turn, release
      │   InteractionArithmetic  the numbers every value goes by
      ▼
@@ -41,11 +41,11 @@ The hand takes a number where the last frame showed it - not where its run
 would stand by now - so what the user pressed stays under the hand; a run
 under way stops there for that lane, and the lanes beside it travel on. One
 hand holds a number: across every view and window, a second hand on a number
-another holds moves nothing of it (`InteractionSessions.take`), and takes it
+another holds moves nothing of it (`HandHolds.take`), and takes it
 once the first lets go. A view that leaves the tree lets go of what its hand
 held.
 
-What the hand says is said at a frame's start (`HandPace`), so the lane
+What the hand says is said at a frame's start (`FramedHands`), so the lane
 moves once a frame however often the toolkit tells the hand, and the frame
 that hears a move draws it. What a toolkit tells as no number - a move that
 is not finite, a scale of nought - moves nothing.
@@ -135,7 +135,7 @@ A view held by itself keeps the hand, and the fingers move nothing.
 ## Letting go
 
 Every number a gesture lets go at once is resolved together
-(`InteractionSessions.letGo`), a run a state:
+(`HandHolds.letGo`), a run a state:
 
 ```text
   release        where it rests                       how it goes on
@@ -236,7 +236,7 @@ A state an engine of the application animates is one movement, the
 engine's ([an engine that animates](../core/channels.md#an-engine-that-animates)),
 and the core takes no report of the user's for it - so no hand moves it. A
 view's program naming one of its numbers is refused for that number, and
-said once (`InteractionSessions.axes`): the hand, the wheel and two fingers
+said once (`HandHolds.axes`): the hand, the wheel and two fingers
 take the program's other states as ever. An engine taking a state over as
 its law crosses takes every lane a hand holds of it, under either policy, as
 a renewed value does (`StateChannels.receive`), and ends what the host
@@ -263,7 +263,7 @@ taking is no letting go. Who takes it decides how a number it held goes on:
 ```
 
 The platform's taking still has the view's program to resolve a rest by
-(`InteractionSessions.letGo`, the speed nought whatever the hand had). A
+(`HandHolds.letGo`, the speed nought whatever the hand had). A
 write of the program and an engine send on the numbers they take
 themselves. A program described again and an element leaving have no
 program to resolve a rest by any more, so the number goes where its channel
@@ -284,7 +284,7 @@ goes on - its view stopped being a target on the way
 ([a disabled branch](runtime.md#a-disabled-branch),
 [a view drawn at no size](runtime.md#a-view-drawn-at-no-size)) - ends at
 the first step heard after, and is marked (`MountedElement.takenAway`, a
-`HeardStream` each): nothing more of it is heard, though the view be a
+`HeardGesture` each): nothing more of it is heard, though the view be a
 target again, until the run's own end or the next beginning closes the
 mark. A program's write marks the hand the same way in the sessions
 (`lost`).
@@ -303,7 +303,7 @@ what follows of the decision is the same on every host:
 - A hand taking the touch over a layout - once it moves the run, or holds a
   view - takes every press under way in the views it holds
   (`takePresses`): a button's goes out, and a view's own press lets its
-  effect go where it last stood (`PressReading.takenAway`), the rest of
+  effect go where it last stood (`FramedPress.takenAway`), the rest of
   that press being nobody's. A press on the very element the hand is over
   keeps its effect: the two are one touch on one view.
 - A native scroller taking the touch is the platform's cancel of the
@@ -331,11 +331,11 @@ what follows of the decision is the same on every host:
 ## A view's own press and drag
 
 What the hand does to a view itself - its press's offset, its drag's hold -
-is one thing kept on the view's element, `LocalPresentation`, and read by
+is one thing kept on the view's element, `HandOffsetSprings`, and read by
 whoever places the view:
 
 ```text
-  a layout program places it     ProgramPresentation lays it over the
+  a layout program places it     LayoutProgramPresentation lays it over the
                                  child's place
   nothing of the kind does       the element lays it over its own transform
                                  (MountedElement.drawingTransform)
@@ -373,7 +373,7 @@ property every host already presents on a frame (`presentFrame`), so no
 host draws a press of its own.
 
 A press is told as often as the toolkit tells it and asked of its effect
-once a frame, of where it last stood (`PressReading`): how far it has gone
+once a frame, of where it last stood (`FramedPress`): how far it has gone
 since it went down, and how fast, by the reading every gesture's speed is
 read by. An element answering a press listens for `Hearing.presses`, which
 a host hears as it hears a tap's press and tells with no tap.
@@ -394,7 +394,7 @@ only its tap is taken, until the next press begins.
 ## A press with a spring of its own
 
 A press that says a spring (`HostPress.spring` - the elastic press's) is not
-drawn where its effect answers but on its way there (`LocalFollow`): what
+drawn where its effect answers but on its way there (`HandOffset`): what
 the effect answers is where the view is bound, and what is laid over the
 view is a body behind it - the solver every layout's children move by,
 carried by each move of the answer, stepped on the frames the hand's pace
@@ -459,7 +459,7 @@ dragged view is.
 ```
 
 Dismissing is one finite operation on the view's own presentation
-(`PresentationOperation`, its effect `.outside(direction)`): the view goes on
+(`DismissalFlight`, its effect `.outside(direction)`): the view goes on
 from where the hand left it at the hand's speed, its way out no slower than
 the room's length in the law's time, until none of it stands in the room -
 its layout's room for a view a program places, else the room of what holds

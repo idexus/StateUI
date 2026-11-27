@@ -65,7 +65,7 @@ final class WebElement: NativeElement {
     }
 
     func animates(_ property: PropertyKey) -> Bool {
-        WebTransitionSurface.presents(property, on: type)
+        WebTravelingProperties.presents(property, on: type)
     }
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
@@ -96,7 +96,7 @@ final class WebElement: NativeElement {
         offerContextMenu()
         offerButtonMenu()
         configurePopover()
-        frameReadersChanged()
+        viewFrameReadersChanged()
         if let picture = view as? WebImageView, picture.onSized == nil {
             picture.onSized = { [weak self] in
                 guard let self, let host else { return }

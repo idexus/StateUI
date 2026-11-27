@@ -9,7 +9,7 @@
     case state(Int32, run: Int)
 
     /// A property a patch described, on one mounted element.
-    case described(DescribedKey)
+    case described(DescribedMotionKey)
 
     /// The place a layout gave the mounted element with this key.
     case placed(UInt64)

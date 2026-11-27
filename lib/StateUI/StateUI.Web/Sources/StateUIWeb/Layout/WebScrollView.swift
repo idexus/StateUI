@@ -17,7 +17,7 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     var onScrollStopped: () -> Void = {}
 
     /// The movement under way, and what it says on the display's frames.
-    let movement = ScrollMovement()
+    let userScroll = UserScroll()
 
     /// Where the document stands as the host knows it, the program's move on its way, and the offset the tree
     /// writes (`ScrollerOffset`).
@@ -33,10 +33,10 @@ final class WebScrollView: WebLayoutView, FramedScroller {
         followSize { [weak self] in self?.laidOut() }
         listen("pointerdown") { [weak self] in
             self?.scrollerOffset.userTookHold()
-            self?.movement.holdBegan()
+            self?.userScroll.holdBegan()
         }
-        listen("pointerup") { [weak self] in self?.movement.holdEnded(rests: false) }
-        listen("pointercancel") { [weak self] in self?.movement.holdEnded(rests: false) }
+        listen("pointerup") { [weak self] in self?.userScroll.holdEnded(rests: false) }
+        listen("pointercancel") { [weak self] in self?.userScroll.holdEnded(rests: false) }
         apply(axes: .vertical, bars: .automatic, offset: nil)
     }
 
@@ -80,13 +80,13 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     /// The element scrolled: the user's movement, unless it is the program's move arriving.
     private func scrolled() {
         guard let moved = scrollerOffset.toolkitMoved(to: WebRelay.scroll(of: node)) else { return }
-        movement.userMoved(from: moved.from, to: moved.to)
+        userScroll.userMoved(from: moved.from, to: moved.to)
     }
 
-    var wantsFrames: Bool { movement.wantsFrames }
+    var wantsFrames: Bool { userScroll.wantsFrames }
 
     func frame(now: Double) {
-        for report in movement.frame(now: now) {
+        for report in userScroll.frame(now: now) {
             switch report {
             case .moved(let from, let to): onOffsetChanged(from, to)
             case .rested: onScrollStopped()

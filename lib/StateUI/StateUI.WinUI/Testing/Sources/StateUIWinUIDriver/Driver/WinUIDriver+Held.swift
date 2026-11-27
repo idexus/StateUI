@@ -136,7 +136,7 @@ extension WinUIDriver {
     }
 
     /// The window `element` is, as the host keeps it for the next start.
-    private func keptWindow(_ element: MountedElement) throws -> KeptScenes.Window {
+    private func keptWindow(_ element: MountedElement) throws -> KeptScenes.SceneWindow {
         let scenes = element.enclosing(type: .application)?.children.filter { $0.type == .scene } ?? []
         guard let scene = element.enclosing(type: .scene), let sceneIndex = scenes.firstIndex(where: { $0 === scene }),
               let index = scene.windows.firstIndex(where: { $0 === element })
@@ -190,7 +190,7 @@ extension WinUIDriver {
         let partsStay = if case .partial? = judgment { true } else { false }
         // Nothing it holds met, or parts the register records staying either way: the two read alike, as said.
         let alike = facts.children == 0 || partsStay
-        let alone = alike ? element.accessibilityWords.presence == .hidden : true
+        let alone = alike ? element.accessibilityDescription.presence == .hidden : true
         return (alone ? AccessibilityPresence.hidden : .hiddenWithContents).memberValue
     }
 
@@ -384,7 +384,8 @@ extension WinUIDriver {
         // WinUI counts in UTF-16 units; the characters they cover are read back.
         case "cursorPosition", "selectionLength":
             let words = (view as? WinUITextInputView)?.text ?? ""
-            let selection = InputWords.characterSelection(utf16Start: Int(facts[5]), length: Int(facts[6]), in: words)
+            let selection = InputWordsArithmetic.characterSelection(utf16Start: Int(facts[5]), length: Int(facts[6]),
+                in: words)
             return (name == "cursorPosition" ? selection.start : selection.length).memberValue
         default: return nil
         }

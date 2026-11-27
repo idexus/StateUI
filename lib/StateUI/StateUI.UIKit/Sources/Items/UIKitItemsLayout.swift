@@ -6,8 +6,8 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// An ItemsView's layout as UIKit's compositional layout: a list down, a row across, or a grid of the columns its
-/// width holds (`ItemsGrid`); each entry sized by what it asks for, headers and footers standing before and after.
+/// An ItemsView's layout as UIKit's compositional layout: a list down, a row across, or a grid of the columns its width
+/// holds (`ItemsGridArithmetic`); each entry sized by what it asks for, headers and footers standing before and after.
 /// Design: docs/design/platforms/uikit/items.md#the-layout
 @MainActor
 enum UIKitItemsLayout {
@@ -16,9 +16,9 @@ enum UIKitItemsLayout {
     static let listHeader = "StateUI.listHeader"
     static let listFooter = "StateUI.listFooter"
 
-    /// The room an entry keeps along the list before it is measured, down and across (`ItemsCells.estimatedExtent`).
-    private static let estimateDown = ItemsCells.estimatedExtent(across: false)
-    private static let estimateAcross = ItemsCells.estimatedExtent(across: true)
+    /// The room an entry keeps along the list before it is measured, down and across (`ItemHolders.estimatedExtent`).
+    private static let estimateDown = ItemHolders.estimatedExtent(across: false)
+    private static let estimateAcross = ItemHolders.estimatedExtent(across: true)
 
     /// The layout `layout` says, over the entries `entries` answers as UIKit asks; a list's item swipes to the actions
     /// `swipe` answers for it.
@@ -68,7 +68,7 @@ enum UIKitItemsLayout {
             section.interGroupSpacing = spacing
             return section
         case .grid(let minimum, let spacing):
-            let columns = ItemsGrid.columns(width: width, minimumItemWidth: minimum, spacing: spacing)
+            let columns = ItemsGridArithmetic.columns(width: width, minimumItemWidth: minimum, spacing: spacing)
             let item = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1 / CGFloat(columns)), heightDimension: .estimated(estimateDown)))
             let group = NSCollectionLayoutGroup.horizontal(

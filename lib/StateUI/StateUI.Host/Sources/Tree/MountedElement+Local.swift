@@ -36,7 +36,7 @@ extension MountedElement {
 
     /// What the hand does to the view the element is as a layout program's child: its own, or - a holder that
     /// lets input through - its view's.
-    var placedLocal: LocalPresentation {
+    var placedLocal: HandOffsetSprings {
         guard local.isIdle, bool(.letsInputThrough) == true, let view = children.first else { return local }
         return view.local
     }
@@ -49,13 +49,13 @@ extension MountedElement {
     /// The view's own press at `phase`, standing at `point` of a view `size` large: kept for the next frame, which
     /// asks its effect.
     func pressedLocally(_ phase: GesturePhase, at point: Point, size: LayoutSize, in runtime: HostRuntime) {
-        guard interaction?.press != nil || pressReading.isDown else { return }
+        guard interaction?.press != nil || framedPress.isDown else { return }
 
         // A layout program moves the view it holds by its place, which moves no point of the view itself.
         var drawn = local
         if programPlacing != nil { drawn.held = nil }
-        pressReading.told(phase, at: drawn.placed(point, in: size), size: size, time: runtime.clock.now())
-        if pressReading.waiting != nil { runtime.handPace.opened(self) }
+        framedPress.told(phase, at: drawn.placed(point, in: size), size: size, time: runtime.clock.now())
+        if framedPress.waiting != nil { runtime.framedHands.opened(self) }
     }
 
     /// A frame: the press that waited is asked of its effect, and what it answers - the numbers the press names -
@@ -65,14 +65,14 @@ extension MountedElement {
     func pacedLocally(in runtime: HostRuntime) {
         flown(in: runtime)
         let now = runtime.clock.now()
-        if let press = pressReading.taken() {
+        if let press = framedPress.taken() {
             let ends = press.phase == .ended || press.phase == .cancelled
             let answered = interaction?.press.flatMap { ends ? nil : $0.effect.offset(press).kept($0.values) }
             let spring = runtime.reducesMotion() ? nil : interaction?.press?.spring
-            localFollow.aim(at: answered ?? .identity, on: spring, now: now)
+            handOffset.aim(at: answered ?? .identity, on: spring, now: now)
         }
-        present(pressed: localFollow.step(to: now), in: runtime)
-        if localFollow.moves { runtime.handPace.opened(self) }
+        present(pressed: handOffset.step(to: now), in: runtime)
+        if handOffset.moves { runtime.framedHands.opened(self) }
     }
 
     /// The spring a view no layout program places comes back on once the hand lets it go: the body it says
@@ -129,9 +129,9 @@ extension MountedElement {
         // body of its own where it is one.
         if let held = local.held, moved.held == nil, programPlacing == nil, !runtime.reducesMotion() {
             let now = runtime.clock.now()
-            localFollow.letGo(from: held, velocity: moved.letGo, on: bodyOfItsOwn, now: now)
-            moved.pressed = localFollow.step(to: now)
-            if localFollow.moves { runtime.handPace.opened(self) }
+            handOffset.letGo(from: held, velocity: moved.letGo, on: bodyOfItsOwn, now: now)
+            moved.pressed = handOffset.step(to: now)
+            if handOffset.moves { runtime.framedHands.opened(self) }
         }
         if moved != local {
             local = moved
@@ -187,7 +187,7 @@ extension MountedElement {
     func localInteractionChanged(in tree: MountedTree) {
         var kept = local
         if interaction?.press == nil, interaction?.drag == nil {
-            localFollow.stop()
+            handOffset.stop()
             kept.pressed = .identity
         }
         if interaction?.drag == nil {

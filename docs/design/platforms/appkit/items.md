@@ -4,7 +4,7 @@ An ItemsView is AppKit's collection view in a scroll view: a diffable data
 source over the list's identities, one of its sections for each of the
 list's, known by its name,
 and a compositional layout. The host makes the view itself, since each cell asks the tree for
-what it holds through the host layer's `ItemsCells`
+what it holds through the host layer's `ItemHolders`
 ([items](../../host/items.md)). AppKit scrolls, reuses its items, holds the
 selection and tells VoiceOver about the items. The list is a room: nothing
 inside it changes what its own layout measures.
@@ -26,7 +26,7 @@ color.
 
 A list is one full-width item under another, a row one item beside another
 as tall as the list, scrolling across, and a grid a group of as many
-columns as the width holds (`ItemsGrid`) sharing it, `spacing` apart both
+columns as the width holds (`ItemsGridArithmetic`) sharing it, `spacing` apart both
 ways. A section's header and footer are its supplementary views,
 and the list's own header and footer each the one supplementary view of a
 section of its own, which holds no items and is known by their identity:
@@ -80,5 +80,5 @@ offsets counted from its first item clear and its end kept where the bars
 grow (`ScrollArithmetic.keptAtEnd`); it says where it stands, so a bottom bar
 over it shows its ground while items pass under. An item is scrolled to
 within the room the insets leave, and a room that changes - size or inset -
-stands the item the program scrolled to again (`ItemsCells.roomChanged`), a
+stands the item the program scrolled to again (`ItemHolders.roomChanged`), a
 glide going on there.

@@ -14,7 +14,7 @@ extension AndroidElement {
 
     private func makeOwnView() -> AndroidView? {
         if type == .itemsView, let host {
-            return AndroidItemsView(cells: ItemsCells(element, in: host.runtime), reducesMotion: { [weak host] in
+            return AndroidItemsView(holders: ItemHolders(element, in: host.runtime), reducesMotion: { [weak host] in
                 host?.runtime.reducesMotion() ?? false
             })
         }
@@ -83,7 +83,7 @@ extension AndroidElement {
             }
             if !own.isDisjoint(with: MountedElement.transformProperties) { view.setTransform(element.drawingTransform) }
             if element.changesAccessibility(changed) {
-                view.setAccessibility(element.accessibilityWords) { [weak self] heard in
+                view.setAccessibility(element.accessibilityDescription) { [weak self] heard in
                     guard let self, let host else { return false }
                     return element.hear(heard, in: host.runtime)
                 }

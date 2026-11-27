@@ -61,7 +61,7 @@
     public func perform(_ call: HostActCall) {
         switch call.act {
         case .currentTime:
-            reply(call, HostActs.currentTime(toolkit.localTime()))
+            reply(call, HostActs.currentTime(toolkit.localDateTime()))
         case .utcOffset:
             let (zone, day) = HostActs.utcOffsetQuestion(call)
             if let day, !CalendarArithmetic.exists(day) { return fail(call, HostActs.noDay(day).reason) }

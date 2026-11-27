@@ -412,7 +412,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         let renderer = testRenderer(
             resourceDirectory: nil, presentsWindows: false, clock: { 0 }, reducesMotion: { false })
         defer { renderer.finish() }
-        renderer.runtime.layoutMotion.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        renderer.runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
         let law = HostLayoutMotion(law: .eased(.milliseconds(700), curve: .linear), lanes: .all)
         func keyed(_ id: String, _ key: Int, width: Double?, height: Double) -> HostPatch {
             var box = HostPatch(id: .named(id), type: .rectangle)
@@ -456,7 +456,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
             shown = view.superview
         }
         XCTAssertEqual(thumbnail.alphaValue, 1, accuracy: 0.001, "behind the picture, whole")
-        let kept = renderer.runtime.tree.root?.keptExits.first { $0.id == .named("picture") }
+        let kept = renderer.runtime.tree.root?.retainedExits.first { $0.id == .named("picture") }
         let picture = try XCTUnwrap((kept?.native as? AppKitElement)?.view)
         XCTAssertTrue(picture.superview === native, "the picture kept as it goes along")
         XCTAssertEqual(picture.alphaValue, 1, accuracy: 0.001, "drawn whole as it sets out")

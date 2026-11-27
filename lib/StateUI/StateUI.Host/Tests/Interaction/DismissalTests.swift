@@ -282,7 +282,7 @@ final class DismissalTests: XCTestCase {
     /// view whose room nothing laid out is out once that time has run twice.
     func testAnOperationOutOfARoomIsFinite() {
         let room = LayoutSize(width: 300, height: 200)
-        var slow = PresentationOperation(
+        var slow = DismissalFlight(
             .outside(.up), from: Point(x: 0, y: -40), speed: .zero, pace: 300, room: room, at: 0)
         XCTAssertEqual(slow.velocity.y, -200 / 0.3, accuracy: 0.001, "no slower than the room in its law's time")
         var frames = 0
@@ -292,11 +292,12 @@ final class DismissalTests: XCTestCase {
         }
         XCTAssertLessThanOrEqual(80 + slow.offset.y + 40, 0, "wholly out")
 
-        let fast = PresentationOperation(
+        let fast = DismissalFlight(
             .outside(.left), from: .zero, speed: Point(x: -3_000, y: 0), pace: 300, room: room, at: 0)
         XCTAssertEqual(fast.velocity.x, -3_000, "the hand's speed where it is the faster")
 
-        var unlaid = PresentationOperation(.outside(.down), from: .zero, speed: .zero, pace: 300, room: .init(width: 0, height: 0), at: 0)
+        var unlaid = DismissalFlight(.outside(.down), from: .zero, speed: .zero, pace: 300,
+            room: .init(width: 0, height: 0), at: 0)
         XCTAssertFalse(unlaid.step(to: 500, frame: nil, room: nil))
         XCTAssertTrue(unlaid.step(to: 600, frame: nil, room: nil), "out after twice its time")
     }

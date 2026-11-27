@@ -182,10 +182,10 @@
             case .vertical:
                 offset += margin.top
                 let available = max(0, content.width - margin.start - margin.end)
-                let width = Extent.of(
+                let width = ExtentArithmetic.of(
                     option: values.horizontal, stated: values.width, natural: natural.width,
                     available: available, minimum: values.minimumWidth, maximum: values.maximumWidth)
-                let x = Extent.start(
+                let x = ExtentArithmetic.start(
                     option: values.horizontal, extent: width, start: content.x + margin.start, available: available)
                 let height = values.boundedHeight(values.grows(along: axis) ? share : natural.height)
                 let place = Rect(x: x, y: offset, width: width, height: height)
@@ -195,10 +195,10 @@
             case .horizontal:
                 offset += margin.start
                 let available = max(0, content.height - margin.top - margin.bottom)
-                let height = Extent.of(
+                let height = ExtentArithmetic.of(
                     option: values.vertical, stated: values.height, natural: natural.height,
                     available: available, minimum: values.minimumHeight, maximum: values.maximumHeight)
-                let y = baselines[index].map { content.y + line - $0 } ?? Extent.start(
+                let y = baselines[index].map { content.y + line - $0 } ?? ExtentArithmetic.start(
                     option: values.vertical, extent: height, start: content.y + margin.top, available: available)
                 let width = values.grows(along: axis)
                     ? values.boundedWidth(share) : row?.widths[index] ?? values.boundedWidth(natural.width)

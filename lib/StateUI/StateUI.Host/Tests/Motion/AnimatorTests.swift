@@ -14,8 +14,8 @@ final class AnimatorTests: XCTestCase {
     @MainActor
     func testAnAdvanceMovesEveryAnimationInTargetOrder() {
         let animator = Animator()
-        let near = DescribedKey(mount: 1, property: .opacity)
-        let far = DescribedKey(mount: 2, property: .opacity)
+        let near = DescribedMotionKey(mount: 1, property: .opacity)
+        let far = DescribedMotionKey(mount: 2, property: .opacity)
         let animation = Animation(
             from: [0], destination: [1], velocity: [0], law: .eased(.milliseconds(200), curve: .linear), began: 0)
 

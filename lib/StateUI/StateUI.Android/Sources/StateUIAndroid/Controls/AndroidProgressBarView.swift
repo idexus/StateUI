@@ -28,7 +28,7 @@ final class AndroidProgressBarView: AndroidView {
 
     /// How much of the work is done, from 0 to 1.
     func setProgress(_ progress: Double) {
-        let share = ValueArithmetic.share(progress)
+        let share = RangeArithmetic.share(progress)
         Java.call(reference, JavaAPI.setProgress, .int(Int32((share * Double(Self.steps)).rounded())), .bool(false))
     }
 

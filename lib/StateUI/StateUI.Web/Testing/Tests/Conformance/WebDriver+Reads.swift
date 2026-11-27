@@ -64,7 +64,7 @@ extension WebDriver {
         case (.verticalScrollIndicator, is WebScrollView): return try bars("overflowY", on: e)
         case (.horizontalScrollIndicator, is WebScrollView): return try bars("overflowX", on: e)
         case (WebViewContract.source.token, let frame as WebFrameView): return .some(try source(of: frame))
-        case (.selectedItems, let items as WebItemsView): return .strings(items.cells.selected)
+        case (.selectedItems, let items as WebItemsView): return .strings(items.holders.selected)
         case (.progress, is WebProgressView):
             let bar = view.named.node
             return .some(try WebBrowser.evaluate("e.hasAttribute('value') ? e.value : null", on: bar).flatMap(Double.init)?.memberValue)
@@ -402,8 +402,9 @@ extension WebDriver {
                   let end = try WebBrowser.number("e.selectionEnd", on: e),
                   let words = try WebBrowser.evaluate("e.value", on: e)
             else { return nil }
-            let caret = InputWords.characterSelection(utf16Start: Int(end), length: 0, in: words).start
-            let selection = InputWords.characterSelection(utf16Start: Int(start), length: Int(end - start), in: words)
+            let caret = InputWordsArithmetic.characterSelection(utf16Start: Int(end), length: 0, in: words).start
+            let selection = InputWordsArithmetic.characterSelection(utf16Start: Int(start), length: Int(end - start),
+                in: words)
             return (property == .cursorPosition ? caret : selection.length).memberValue
         case .isSpellCheckEnabled: return try WebBrowser.truth("e.spellcheck", on: e).memberValue
         case .isTextPredictionEnabled: return try WebBrowser.truth("e.autocomplete !== 'off'", on: e).memberValue

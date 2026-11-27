@@ -56,12 +56,13 @@ final class AppKitItemsViewTests: XCTestCase {
             renderer.windowsForTesting.first?.window?.layoutIfNeeded()
         }
 
-        let cells = items.collection.visibleItems()
+        let holders = items.collection.visibleItems()
             .compactMap { $0.view as? AppKitItemCellView }
             .sorted { $0.frame.minY < $1.frame.minY }
-        XCTAssertEqual(cells.count, 3)
-        XCTAssertEqual(cells.first?.fill, NSColor.controlAccentColor.withAlphaComponent(0.2), "the choice in the accent")
-        XCTAssertEqual(cells.dropFirst().map(\.fill), [nil, nil], "an item at rest lays a color")
+        XCTAssertEqual(holders.count, 3)
+        XCTAssertEqual(holders.first?.fill, NSColor.controlAccentColor.withAlphaComponent(0.2),
+            "the choice in the accent")
+        XCTAssertEqual(holders.dropFirst().map(\.fill), [nil, nil], "an item at rest lays a color")
     }
     /// Every row's words stand in the list's accessibility tree, below the list - what VoiceOver reads of a row, and
     /// what a row is pressed by its name with - and no row stands there twice.
@@ -235,11 +236,11 @@ final class AppKitItemsViewTests: XCTestCase {
             renderer.windowsForTesting.first?.window?.layoutIfNeeded()
         }
         for _ in 0..<100 {
-            let cells = items.collection.visibleItems().compactMap { $0 as? AppKitItemCell }
-            guard cells.count < 5 || cells.contains(where: { $0.holding.shown == nil }) else { break }
+            let holders = items.collection.visibleItems().compactMap { $0 as? AppKitItemCell }
+            guard holders.count < 5 || holders.contains(where: { $0.holding.shown == nil }) else { break }
             step()
         }
-        let ids = Array(items.cells.entries.sections.flatMap(\.items).prefix(6))
+        let ids = Array(items.holders.entries.sections.flatMap(\.items).prefix(6))
         XCTAssertEqual(ids.count, 6)
         guard ids.count == 6 else { return }
         let firstRows = Set(ids)

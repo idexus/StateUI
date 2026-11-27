@@ -8,7 +8,7 @@
 /// subtree placed by the layer's arithmetic. A tap on an item's cell goes to its list.
 /// Design: docs/design/platforms/android/items.md#a-cell
 @MainActor
-final class AndroidItemCell: AndroidSingleChildView, ItemsHolding {
+final class AndroidItemCell: AndroidSingleChildView, ItemHolder {
     /// The view's click is its own - its list's choice - which a press on it leaves be.
     override var ownsClick: Bool { true }
 
@@ -24,15 +24,15 @@ final class AndroidItemCell: AndroidSingleChildView, ItemsHolding {
     /// Whether the cell is as tall as the list, and asks for its width - in a row.
     var across = false
 
-    /// A cell of an item, shown chosen on the theme's accent as the band of a chosen item (`ChosenBand`), or of a
-    /// header or a footer.
+    /// A cell of an item, shown chosen on the theme's accent as the band of a chosen item (`SelectionHighlight`), or of
+    /// a header or a footer.
     init(item: Bool) {
         super.init(making: { number in
             let context = AndroidRenderer.context
             let accent = UInt32(bitPattern: Java.callStaticInt(JavaAPI.environment, JavaAPI.accent, .object(context)))
             return Java.new(
                 JavaAPI.itemCell, JavaAPI.newItemCell, .object(context), .long(number), .bool(item),
-                .int(Int32(bitPattern: ChosenBand.argb(over: accent))))
+                .int(Int32(bitPattern: SelectionHighlight.argb(over: accent))))
         })
         if item { listen(JavaAPI.setOnClickListener) }
     }
@@ -51,10 +51,10 @@ final class AndroidItemCell: AndroidSingleChildView, ItemsHolding {
     }
 
     /// A cell whose entry is still on its way keeps the room the list's items last took: measured of nothing, every
-    /// cell would fit in view at once, and the recycler would ask for every entry (`ItemsCells.contentSize`).
+    /// cell would fit in view at once, and the recycler would ask for every entry (`ItemHolders.contentSize`).
     override func contentSize(width: Double?) -> LayoutSize {
-        guard let cells = list?.cells else { return super.contentSize(width: width) }
-        return cells.contentSize(of: self, across: across, width: width, showing: shown != nil && !items.isEmpty) {
+        guard let holders = list?.holders else { return super.contentSize(width: width) }
+        return holders.contentSize(of: self, across: across, width: width, showing: shown != nil && !items.isEmpty) {
             super.contentSize(width: width)
         }
     }

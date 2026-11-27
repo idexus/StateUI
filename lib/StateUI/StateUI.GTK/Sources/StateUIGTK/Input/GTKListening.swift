@@ -44,8 +44,8 @@ final class GTKListening {
     private var drag = DragRecognition(distance: .eachAxis(x: 0, y: 0))
 
     /// The scale the pinch last said, since it began.
-    private var pinch = PinchStep()
-    private var rotation = RotationStep()
+    private var pinch = PinchSteps()
+    private var rotation = RotationSteps()
 
     /// The drag a press with Alt is, read as two fingers, while the view hears a pinch or a rotation; where that
     /// press went down, and whether one is under way.
@@ -597,7 +597,7 @@ final class GTKListening {
         var y = 0.0
         let center: Point? = if let gesture, gtk_gesture_is_active(gesture) != 0,
                                 gtk_gesture_get_bounding_box_center(gesture, &x, &y) != 0 { Point(x: x, y: y) } else { nil }
-        let at = PinchStep.share(
+        let at = PinchSteps.share(
             of: center, width: Double(gtk_widget_get_width(widget)), height: Double(gtk_widget_get_height(widget)))
         tell(.pinch(phase, scale: step, at: at))
     }

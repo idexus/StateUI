@@ -218,13 +218,13 @@ extension UIKitDriver {
         guard let controller = renderer?.roster.windows.first(where: { $0.0 === window })?.1 else {
             throw DriverCannot("go back in a window the host does not show")
         }
-        guard let way = controller.presentation.wayBack else {
+        guard let way = controller.shownWindow.backNavigation else {
             throw DriverCannot("go back in a window offering no way back")
         }
         switch way {
         case .dismissSheets:
             // A user swipes a sheet down once UIKit shows it.
-            let asked = controller.presentation.sheets.count
+            let asked = controller.shownWindow.sheets.count
             if let root = controller.window?.rootViewController {
                 for _ in 0..<150 {
                     guard Self.presented(over: root) < asked || root.transitionCoordinator != nil else { break }

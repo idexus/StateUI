@@ -355,7 +355,7 @@ enum WebRelay {
             utf8(address) { _ = stateui_web_frame_show(element, FrameSource.address.rawValue, $0, $1) }
             return nil
         case .html(let words, let base):
-            let length = utf8(WebDocument.document(words, base: base)) {
+            let length = utf8(WebDocumentAddress.document(words, base: base)) {
                 stateui_web_frame_show(element, FrameSource.document.rawValue, $0, $1)
             }
             return copyRead(length: length)
@@ -573,9 +573,9 @@ enum WebRelay {
     }
 
     /// The local day and time of day.
-    static var localTime: LocalTime {
+    static var localDateTime: LocalDateTime {
         let read = numbers(7) { stateui_web_local_time($0) }.map { Int($0) }
-        return LocalTime(
+        return LocalDateTime(
             year: read[0], month: read[1], day: read[2], hour: read[3], minute: read[4], second: read[5],
             millisecond: read[6])
     }

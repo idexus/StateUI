@@ -68,14 +68,16 @@ extension GTKDriver {
         let words = UnsafeMutablePointer<GtkText>(gtk_editable_get_delegate(editable))!
         switch property {
         case .placeholder: return .some(gtk_text_get_placeholder_text(words).map { String(cString: $0).memberValue })
-        // GTK counts in Unicode scalars; the characters they cover are read back (`InputWords.characterSelection`).
+        // GTK counts in Unicode scalars; the characters they cover are read back
+        // (`InputWordsArithmetic.characterSelection`).
         case .cursorPosition, .selectionLength:
             let words = gtk_editable_get_text(editable).map { String(cString: $0) } ?? ""
             var (start, end): (Int32, Int32) = (0, 0)
             _ = gtk_editable_get_selection_bounds(editable, &start, &end)
-            let caret = InputWords.characterSelection(
+            let caret = InputWordsArithmetic.characterSelection(
                 scalarStart: Int(gtk_editable_get_position(editable)), length: 0, in: words).start
-            let selection = InputWords.characterSelection(scalarStart: Int(start), length: Int(end - start), in: words)
+            let selection = InputWordsArithmetic.characterSelection(scalarStart: Int(start), length: Int(end - start),
+                in: words)
             return (property == .cursorPosition ? caret : selection.length).memberValue
         case .isReadOnly: return (gtk_editable_get_editable(editable) == 0).memberValue
         case .isPassword: return (gtk_text_get_visibility(words) == 0).memberValue
@@ -110,10 +112,10 @@ extension GTKDriver {
             var (cursor, start, end) = (GtkTextIter(), GtkTextIter(), GtkTextIter())
             gtk_text_buffer_get_iter_at_mark(buffer, &cursor, gtk_text_buffer_get_insert(buffer))
             _ = gtk_text_buffer_get_selection_bounds(buffer, &start, &end)
-            let caret = InputWords.characterSelection(
+            let caret = InputWordsArithmetic.characterSelection(
                 scalarStart: Int(gtk_text_iter_get_offset(&cursor)), length: 0, in: words).start
             let (from, to) = (Int(gtk_text_iter_get_offset(&start)), Int(gtk_text_iter_get_offset(&end)))
-            let selection = InputWords.characterSelection(scalarStart: from, length: to - from, in: words)
+            let selection = InputWordsArithmetic.characterSelection(scalarStart: from, length: to - from, in: words)
             return (property == .cursorPosition ? caret : selection.length).memberValue
         case .isReadOnly: return (gtk_text_view_get_editable(text) == 0).memberValue
         case .horizontalTextAlignment:
@@ -390,7 +392,8 @@ extension GTKDriver {
         guard let view = (items.native as? GTKElement)?.view as? GTKItemsView, let list = view.list else { return false }
         var item = element
         while let parent = item.parent, parent !== items { item = parent }
-        guard let identity = view.cells.identity(of: item), let place = view.cells.identities.firstIndex(of: identity)
+        guard let identity = view.holders.identity(of: item),
+              let place = view.holders.identities.firstIndex(of: identity)
         else { return false }
         GTKTestHost.emit(list.opaque, "activate", [Double(place)])
         return true
@@ -412,7 +415,7 @@ extension GTKDriver {
             let property = property == .accessibilityLabel ? GTK_ACCESSIBLE_PROPERTY_LABEL : GTK_ACCESSIBLE_PROPERTY_DESCRIPTION
             guard gtk_test_accessible_has_property(accessible, property) != 0 else { return .some(nil) }
             // The words the host layer gives: the author's, or a button's words out of sight.
-            let words = element.accessibilityWords
+            let words = element.accessibilityDescription
             let given = (property == GTK_ACCESSIBLE_PROPERTY_LABEL ? words.label : words.hint) ?? ""
             return differs(stateui_test_accessible_property_is_words(UnsafeMutableRawPointer(accessible), Int32(property.rawValue), given))
                 ? "(GTK holds other words)".memberValue : given.memberValue
@@ -433,7 +436,7 @@ extension GTKDriver {
             let hidden = !differs(stateui_test_accessible_state_is(
                 UnsafeMutableRawPointer(accessible), Int32(GTK_ACCESSIBLE_STATE_HIDDEN.rawValue), 1))
             guard hidden else { return AccessibilityPresence.element.memberValue }
-            let alone = element.accessibilityWords.presence == .hidden
+            let alone = element.accessibilityDescription.presence == .hidden
                 && register.judgment(of: "accessibilityPresence", on: element.type.name, from: "VisualElement")
                     .map { if case .partial = $0 { true } else { false } } == true
             return (alone ? AccessibilityPresence.hidden : .hiddenWithContents).memberValue

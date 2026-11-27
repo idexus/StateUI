@@ -139,7 +139,7 @@ them.
 The host layer reads it (`HostMaterial`): the paint - the color, the
 gradient, or the tint over a blur or glass - the blur behind, the glass, and
 the stand-in, taking a pair a typed member encoded again as the half of the
-theme in force (`HostThemes.current`). Each host draws the first its toolkit
+theme in force (`HostTheme.current`). Each host draws the first its toolkit
 has - glass, the blur, the color - and one that blurs nothing paints the
 paint laid over the stand-in as a color with an alpha lies over another
 (`painted`); where a figure is one its glass cannot take, a host draws the

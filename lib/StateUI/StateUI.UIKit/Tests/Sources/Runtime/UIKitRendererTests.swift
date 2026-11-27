@@ -138,8 +138,9 @@ final class UIKitRendererTests: XCTestCase {
     func testASceneIOSKeptComesBackAsTheWindowItKept() throws {
         let scene = try XCTUnwrap(TestScene.scene)
         KeptApplication.register()
-        let kept = WindowRecord(identifier: "kept", kind: "uikit.kept.note", value: "7", kept: ["uikit.section": .string("2")])
-        scene.session.userInfo = [UIKitRenderer.recordKey: kept.text]
+        let kept = KeptWindow(identifier: "kept", kind: "uikit.kept.note", value: "7",
+            kept: ["uikit.section": .string("2")])
+        scene.session.userInfo = [UIKitRenderer.keptWindowKey: kept.text]
         let host = UIKitRenderer(preferences: TestScene.preferences, reducesMotion: { true })
         host.ownsScenes = false
         defer {
@@ -153,12 +154,12 @@ final class UIKitRendererTests: XCTestCase {
         XCTAssertEqual(host.roster.windows.map(\.0.id), [.window(1, kind: "uikit.kept.note")])
         XCTAssertTrue(controller.window?.windowScene === scene)
         XCTAssertEqual(element.first(type: .text)?.value(.text)?.string, "note 7, section 2")
-        XCTAssertEqual(Self.record(in: scene)?.kind, "uikit.kept.note")
-        XCTAssertEqual(Self.record(in: scene)?.value, "7")
+        XCTAssertEqual(Self.keptWindow(in: scene)?.kind, "uikit.kept.note")
+        XCTAssertEqual(Self.keptWindow(in: scene)?.value, "7")
 
         host.runtime.pump.dispatch(try XCTUnwrap(element.first(type: .button)?.handler(.clicked)))
-        host.settle { Self.record(in: scene)?.kept == ["uikit.section": .string("3")] }
-        XCTAssertEqual(Self.record(in: scene)?.kept, ["uikit.section": .string("3")])
+        host.settle { Self.keptWindow(in: scene)?.kept == ["uikit.section": .string("3")] }
+        XCTAssertEqual(Self.keptWindow(in: scene)?.kept, ["uikit.section": .string("3")])
     }
 
     /// A window iOS kept of a kind no scene declares now comes as a new window: iOS connected its scene, and the user
@@ -167,7 +168,7 @@ final class UIKitRendererTests: XCTestCase {
     func testAKeptWindowNoSceneDeclaresComesAsANewWindow() throws {
         let scene = try XCTUnwrap(TestScene.scene)
         KeptApplication.register()
-        scene.session.userInfo = [UIKitRenderer.recordKey: WindowRecord(identifier: "gone", kind: "uikit.gone").text]
+        scene.session.userInfo = [UIKitRenderer.keptWindowKey: KeptWindow(identifier: "gone", kind: "uikit.gone").text]
         let host = UIKitRenderer(preferences: TestScene.preferences, reducesMotion: { true })
         host.ownsScenes = false
         defer {
@@ -179,7 +180,7 @@ final class UIKitRendererTests: XCTestCase {
 
         XCTAssertEqual(host.roster.windows.map(\.0.id), [.window(1)])
         XCTAssertTrue(host.roster.windows.first?.1.window?.windowScene === scene)
-        XCTAssertNil(Self.record(in: scene)?.kind)
+        XCTAssertNil(Self.keptWindow(in: scene)?.kind)
     }
 
     /// A scene iOS lets go of in the background and connects again brings its window back - the same StateUI
@@ -202,8 +203,8 @@ final class UIKitRendererTests: XCTestCase {
 
     /// The record `scene`'s session keeps.
     @MainActor
-    private static func record(in scene: UIWindowScene) -> WindowRecord? {
-        (scene.session.userInfo?[UIKitRenderer.recordKey] as? String).flatMap(WindowRecord.init)
+    private static func keptWindow(in scene: UIWindowScene) -> KeptWindow? {
+        (scene.session.userInfo?[UIKitRenderer.keptWindowKey] as? String).flatMap(KeptWindow.init)
     }
 
     /// A picture asked for by no name - a menu entry's with no icon - is none, and nothing is said of it; one the

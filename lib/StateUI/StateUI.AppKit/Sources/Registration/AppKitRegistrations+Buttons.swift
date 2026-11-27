@@ -41,7 +41,7 @@ extension AppKitRegistrations {
                 let source = values[IconElementContract.icon].flatMap { HostPicture($0.memberValue) }
                 let icon: NSImage? = source.flatMap { view.picture?($0) }
                 // Words left out of sight stay the title, which names the button to assistive technology.
-                let alone = caption.isEmpty || !TextAndIcon.showsText(
+                let alone = caption.isEmpty || !TextAndIconArithmetic.showsText(
                     values[TextAndIconElementContract.showsText], hasPicture: icon != nil, byDefault: true)
                 let position: NSControl.ImagePosition = alone
                     ? .imageOnly

@@ -20,11 +20,11 @@ extension ElementValues {
 }
 
 extension ElementValues {
-    /// The ends of the range the control stands in: the tree's, else its kind's (`ValueArithmetic.ends`).
+    /// The ends of the range the control stands in: the tree's, else its kind's (`RangeArithmetic.ends`).
     /// Design: docs/design/host/runtime.md#a-value-in-a-range
     @MainActor
     public var ends: (minimum: Double, maximum: Double) {
-        ValueArithmetic.ends(
+        RangeArithmetic.ends(
             of: Realized.nodeType, minimum: self[RangeElementContract.minimum], maximum: self[RangeElementContract.maximum])
     }
 }
@@ -32,17 +32,17 @@ extension ElementValues {
 extension ElementValues where Realized == StepperContract {
     /// How far one of the stepper's steps moves: the tree's step where it moves, else 1.
     @MainActor
-    public var step: Double { ValueArithmetic.step(self[StepperContract.step]) }
+    public var step: Double { RangeArithmetic.step(self[StepperContract.step]) }
 
     /// The value a stepper shows - the tree's where it changed, else `standing` - as one of its steps alone: a step
-    /// of where its value is headed (`ValueArithmetic.stepped`), never what a movement stands at between two.
+    /// of where its value is headed (`RangeArithmetic.stepped`), never what a movement stands at between two.
     /// Design: docs/design/host/runtime.md#a-value-in-a-range
     @MainActor
     public func shownStep(standing: Double) -> Double {
-        let ends = ValueArithmetic.range(self.ends.minimum, self.ends.maximum)
+        let ends = RangeArithmetic.range(self.ends.minimum, self.ends.maximum)
         let value = written(
             RangeElementContract.value, within: [RangeElementContract.minimum, RangeElementContract.maximum], standing: standing)
-        return ValueArithmetic.stepped(
+        return RangeArithmetic.stepped(
             value, toward: destination(RangeElementContract.value) ?? value, step: step, lower: ends.lower, upper: ends.upper)
     }
 }

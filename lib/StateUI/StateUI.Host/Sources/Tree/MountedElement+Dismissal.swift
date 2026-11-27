@@ -34,11 +34,11 @@ extension MountedElement {
         flownFrom = programPlacing.flatMap { layout, place in layout.programPlace(at: place)?.bounds }.map {
             Rect(x: $0.x - offset.x, y: $0.y - offset.y, width: $0.width, height: $0.height)
         } ?? laidOutFrame
-        flight = PresentationOperation(
+        flight = DismissalFlight(
             .outside(flown), from: offset, speed: speed, pace: Double(rule.law.milliseconds),
             room: dismissalSight?.room ?? LayoutSize(width: 0, height: 0), at: runtime.clock.now())
         dismissing = (way, told)
-        runtime.handPace.opened(self)
+        runtime.framedHands.opened(self)
     }
 
     /// A frame of the view's way out: it goes on, and once it has left the room its handlers are told.
@@ -52,7 +52,7 @@ extension MountedElement {
             local.held = flying.offset
             runtime.tree.movedLocally(self)
         }
-        if out { tellDismissed(in: runtime) } else { runtime.handPace.opened(self) }
+        if out { tellDismissed(in: runtime) } else { runtime.framedHands.opened(self) }
     }
 
     /// A hand took the view on its way out: the flight ends where it stands, and nothing is told. How far the
@@ -124,11 +124,11 @@ extension MountedElement {
         local.letGo = .zero
         if programPlacing == nil, !runtime.reducesMotion() {
             let now = runtime.clock.now()
-            localFollow.letGo(from: held, velocity: .zero, on: bodyOfItsOwn, now: now)
-            local.pressed = localFollow.step(to: now)
+            handOffset.letGo(from: held, velocity: .zero, on: bodyOfItsOwn, now: now)
+            local.pressed = handOffset.step(to: now)
         }
         runtime.tree.movedLocally(self)
         // Said out of any frame, as the handlers end: the next one shows the view where it stands again.
-        runtime.handPace.opened(self)
+        runtime.framedHands.opened(self)
     }
 }

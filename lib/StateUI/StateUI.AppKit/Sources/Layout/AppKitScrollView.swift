@@ -44,7 +44,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     private var gestureScroller: WheelScroller?
 
     /// The user's movement of this scroller, and its rest.
-    private let movement = ScrollMovement()
+    private let userScroll = UserScroll()
 
     var offset: NSPoint { reachable(standing(contentView.bounds.origin)) }
 
@@ -100,7 +100,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
         scrollerStyle = .overlay
         contentView.postsBoundsChangedNotifications = true
         documentView = documentSurface
-        movement.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
+        userScroll.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
 
         // BORN IN ITS CONTRACT'S DEFAULT STATE. A registration applies on
         // CHANGE, so a scroller nothing describes would otherwise keep
@@ -264,7 +264,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
 
         if let target = scrollerOffset.laidOutNow() {
             move(to: NSPoint(x: target.x, y: target.y))
-        } else if !movement.isMoving, reachable(normalized(standing(contentView.bounds.origin)))
+        } else if !userScroll.isMoving, reachable(normalized(standing(contentView.bounds.origin)))
             != standing(contentView.bounds.origin) {
             // Only a scroller the content left off its reach: a move stops a throw and cuts the stretch past an edge.
             scrollClip(to: reachable(normalized(standing(contentView.bounds.origin))))
@@ -328,12 +328,12 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
 
     @objc private func willStartLiveScroll(_ notification: Notification) {
         scrollerOffset.userTookHold()
-        movement.holdBegan()
+        userScroll.holdBegan()
     }
 
     /// A live scroll ends when the movement it began has run out.
     @objc private func didEndLiveScroll(_ notification: Notification) {
-        movement.holdEnded(rests: true)
+        userScroll.holdEnded(rests: true)
     }
 
     /// What runs as where the scroller stands, or how far it reaches, changes - whoever moved it, or its content laid
@@ -350,7 +350,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     @objc private func clipBoundsChanged(_ notification: Notification) {
         standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: Point(offset)) else { return }
-        movement.userMoved(from: moved.from, to: moved.to)
+        userScroll.userMoved(from: moved.from, to: moved.to)
     }
 
     /// How many times something other than the user moved the scroller.
@@ -375,13 +375,13 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
 
     /// Whether the scroller needs the display's frames: it is moving, or it
     /// has something to say.
-    var wantsFrames: Bool { movement.wantsFrames }
+    var wantsFrames: Bool { userScroll.wantsFrames }
 
     /// One frame of the display's clock. What the scroller has to say is said
     /// here and nowhere else, in order: where it went, and that it came to
     /// rest.
     func frame(now: Double) {
-        for report in movement.frame(now: now) {
+        for report in userScroll.frame(now: now) {
             switch report {
             case .moved(let from, let to):
                 onOffsetChanged?(NSPoint(x: from.x, y: from.y), NSPoint(x: to.x, y: to.y))
@@ -415,7 +415,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     }
 
     func beginMovementForTesting() {
-        movement.begin()
+        userScroll.begin()
     }
 
     func moveAsUserForTesting(to point: NSPoint) {
@@ -424,7 +424,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     }
 
     func restForTesting() {
-        movement.rest()
+        userScroll.rest()
     }
 }
 

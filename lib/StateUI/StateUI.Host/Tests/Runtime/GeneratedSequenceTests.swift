@@ -140,7 +140,7 @@ final class GeneratedSequenceTests: XCTestCase {
     private func rules(of bench: BoardBench, after did: String, closed: Bool = false) throws {
         let runtime = try XCTUnwrap(bench.runtime)
         let held = runtime.holdings
-        XCTAssertLessThanOrEqual(held.leaving, KeptExits.rootLimit, did)
+        XCTAssertLessThanOrEqual(held.leaving, RetainedExits.rootLimit, did)
         if bench.reducesMotion || closed {
             XCTAssertEqual([held.leaving, held.animations], [0, 0], "\(did): \(held)")
         }
@@ -155,9 +155,9 @@ final class GeneratedSequenceTests: XCTestCase {
             guard view.lifecycle == .exiting else { continue }
             XCTAssertEqual((view.native as? NoView)?.deactivated, 1, "\(did): a view that leaves is deaf, told once")
             XCTAssertFalse(holder.children.contains { $0 === view }, "\(did): and is no child of its holder")
-            XCTAssertFalse(runtime.interactions.holds(view), "\(did): no hand holds it")
+            XCTAssertFalse(runtime.holds.holds(view), "\(did): no hand holds it")
             XCTAssertTrue(view.ignoresInput, "\(did): it ignores input")
-            XCTAssertEqual(view.accessibilityWords.presence, .hiddenWithContents, "\(did): and is met no more")
+            XCTAssertEqual(view.accessibilityDescription.presence, .hiddenWithContents, "\(did): and is met no more")
         }
     }
 

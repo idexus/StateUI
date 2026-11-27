@@ -8,7 +8,7 @@ the package they share, `lib/StateUI/StateUI.Apple`, writes it once
 
 A Map is MapKit's own map ([the host layer's map rules](../../host/maps.md)).
 It shows the region the tree gives it or an act slides it to - the circle its
-shorter side spans (`MapFraming`) - the kind of map, traffic where the map has
+shorter side spans (`MapFramingArithmetic`) - the kind of map, traffic where the map has
 roads, the user's own place once the user lets it be known, and its markers as
 MapKit's markers: one kept for each child for as long as the child lives, its
 values taken again as they change, chosen and opened on the marker. What the

@@ -5,7 +5,7 @@
 /// an object cannot - and what a test counts to see every view let go.
 /// Design: docs/design/host/tree.md#held-by-number
 @_spi(Host) @MainActor public final class LiveViews<View: AnyObject> {
-    private let live = Numbered<Held>()
+    private let live = NumberedTable<Held>()
 
     private struct Held {
         weak var view: View?

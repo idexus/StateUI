@@ -65,13 +65,13 @@ final class WindowRosterTests: XCTestCase {
         var window = HostPatch(id: .named("window"), type: .window)
         window.properties = [.isMinimizable: .bool(false), .floatsOnTop: .bool(true)]
         runtime.tree.apply(window, complete: true)
-        let presentation = WindowPresentation()
+        let shownWindow = ShownWindow()
         let root = try XCTUnwrap(runtime.tree.root)
 
-        let traits = try XCTUnwrap(presentation.show(root, in: runtime.lifecycle).traits)
+        let traits = try XCTUnwrap(shownWindow.show(root, in: runtime.sessionPhases).traits)
         XCTAssertNil(traits.isMaximizable, "unsaid: the toolkit's own")
         XCTAssertEqual(traits.isMinimizable, false)
         XCTAssertTrue(traits.floatsOnTop)
-        XCTAssertNil(presentation.show(root, in: runtime.lifecycle).traits, "said once until they change")
+        XCTAssertNil(shownWindow.show(root, in: runtime.sessionPhases).traits, "said once until they change")
     }
 }

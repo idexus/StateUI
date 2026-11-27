@@ -89,12 +89,12 @@
 
     /// `proposed`, held within the child's least and most width and the room `available`.
     public func boundedWidth(_ proposed: Double, available: Double? = nil) -> Double {
-        Extent.bounded(proposed, minimum: minimumWidth, maximum: maximumWidth, available: available)
+        ExtentArithmetic.bounded(proposed, minimum: minimumWidth, maximum: maximumWidth, available: available)
     }
 
     /// `proposed`, held within the child's least and most height and the room `available`.
     public func boundedHeight(_ proposed: Double, available: Double? = nil) -> Double {
-        Extent.bounded(proposed, minimum: minimumHeight, maximum: maximumHeight, available: available)
+        ExtentArithmetic.bounded(proposed, minimum: minimumHeight, maximum: maximumHeight, available: available)
     }
 }
 
@@ -118,7 +118,7 @@
 
 /// The arithmetic of one child's extent and place along one axis of its slot.
 /// Design: docs/design/host/layout.md#one-axis-of-a-slot
-@_spi(Host) public enum Extent {
+@_spi(Host) public enum ExtentArithmetic {
     /// `proposed` within `minimum`, `maximum` and the room `available`; the minimum wins a contradiction.
     public static func bounded(_ proposed: Double, minimum: Double?, maximum: Double?, available: Double? = nil) -> Double {
         let lower = max(0, minimum ?? 0)

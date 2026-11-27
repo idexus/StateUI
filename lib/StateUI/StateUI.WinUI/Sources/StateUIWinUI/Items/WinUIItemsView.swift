@@ -6,12 +6,12 @@
 import CStateUIWinUI
 
 /// An ItemsView: a StateUI layout holding WinUI's own ItemsView over the list's identities, a cell holding each
-/// entry's subtree as the list asks for it (`ItemsCells`). WinUI scrolls, reuses its containers, chooses, invokes and
+/// entry's subtree as the list asks for it (`ItemHolders`). WinUI scrolls, reuses its containers, chooses, invokes and
 /// tells Narrator; StateUI builds what a cell holds. The list is a room: it asks for none, and stands where it is put.
 /// Design: docs/design/platforms/winui/items.md
 @MainActor
 final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
-    let cells: ItemsCells
+    let holders: ItemHolders
 
     /// WinUI's own list, which the relay's callbacks name.
     let list = WinUIItemsList()
@@ -36,8 +36,8 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         var invokable: Bool
     }
 
-    init(cells: ItemsCells, reducesMotion: @escaping () -> Bool) {
-        self.cells = cells
+    init(holders: ItemHolders, reducesMotion: @escaping () -> Bool) {
+        self.holders = holders
         self.reducesMotion = reducesMotion
         super.init()
         list.owner = self
@@ -49,7 +49,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
     /// The entries, the layout, how many may be chosen and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
-        if let changes = cells.takeEntries() { writeEntries(changes) }
+        if let changes = holders.takeEntries() { writeEntries(changes) }
         if layout != shape {
             shape = layout
             let (kind, spacing, minimum): (StateUIItemsShape, Double, Double) = switch layout {
@@ -60,7 +60,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
             stateui_winui_items_set_layout(list.handle, kind, spacing, minimum)
             invalidateMeasurements()
         }
-        write(Choice(chosen: cells.selected, mode: mode, invokable: cells.element?.handler(.itemActivated) != nil))
+        write(Choice(chosen: holders.selected, mode: mode, invokable: holders.element?.handler(.itemActivated) != nil))
     }
 
     /// Shows `choice` where it differs from what WinUI was last given, or always when `again`.
@@ -75,10 +75,10 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
     /// The identities with their kinds, and the changes as runs.
     private func writeEntries(_ changes: ItemsChanges) {
-        let entries = cells.entries
+        let entries = holders.entries
         var edges = Set([entries.header, entries.footer].compactMap(\.self))
         for section in entries.sections { edges.formUnion([section.header, section.footer].compactMap(\.self)) }
-        let identities = cells.identities
+        let identities = holders.identities
         let kinds = identities.map { (edges.contains($0) ? StateUIItemKind.edge : .item).rawValue }
         let runs = { (runs: [Range<Int>]) in runs.flatMap { [Int32($0.lowerBound), Int32($0.count)] } }
         let (removed, inserted) = (runs(changes.removedRuns), runs(changes.insertedRuns))
@@ -89,9 +89,9 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         }
     }
 
-    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemsCells.childrenChanged`).
+    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemHolders.childrenChanged`).
     func childrenChanged() {
-        cells.childrenChanged()
+        holders.childrenChanged()
     }
 
     /// WinUI's list places the items, so it takes the element's direction; this layout stands left to right.
@@ -106,8 +106,8 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
     /// An entry's size would change: the cell holding it is measured again.
     func remeasure(_ item: MountedElement) {
-        guard let identity = cells.identity(of: item) else { return }
-        (cells.holding(of: identity) as? WinUIItemCell)?.invalidateMeasurements()
+        guard let identity = holders.identity(of: item) else { return }
+        (holders.holder(of: identity) as? WinUIItemCell)?.invalidateMeasurements()
     }
 
     // MARK: - Its room
@@ -169,37 +169,37 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     func held(_ identity: String, in number: Int64) {
         guard !released, let cell = WinUIView.find(number) as? WinUIItemCell else { return }
         cell.across = shape.isAcross
-        cells.hold(identity, in: cell)
+        holders.hold(identity, in: cell)
     }
 
     func letGo(_ number: Int64) {
         guard !released, let cell = WinUIView.find(number) as? WinUIItemCell else { return }
-        cells.endShowing(in: cell)
+        holders.endShowing(in: cell)
     }
 
     /// What the user chose. WinUI's container cannot refuse a header's or a footer's choosing, so a choice holding one
     /// is not the user's: WinUI shows the tree's choice again.
     func chose(_ identities: [String]) {
         guard !released else { return }
-        guard identities.allSatisfy(cells.isItem) else {
+        guard identities.allSatisfy(holders.isItem) else {
             guard let choice else { return }
-            write(Choice(chosen: cells.selected, mode: choice.mode, invokable: choice.invokable), again: true)
+            write(Choice(chosen: holders.selected, mode: choice.mode, invokable: choice.invokable), again: true)
             return
         }
-        cells.userChose(identities)
+        holders.userChose(identities)
     }
 
     func invoked(_ identity: String) {
         guard !released else { return }
-        cells.userActivated(identity)
+        holders.userActivated(identity)
     }
 
     /// The entries in view, told as the view or its extent changes: a bottom bar beside the page follows them.
     func showing(_ places: ClosedRange<Int>) {
         guard !released else { return }
         standingChanged?()
-        let identities = cells.identities
-        cells.showing(places.clamped(to: 0...max(identities.count - 1, 0)).compactMap {
+        let identities = holders.identities
+        holders.showing(places.clamped(to: 0...max(identities.count - 1, 0)).compactMap {
             identities.indices.contains($0) ? identities[$0] : nil
         })
     }
@@ -208,7 +208,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
     /// Brings the item of `identity` where `anchor` says.
     func scroll(to identity: String, anchor: ScrollAnchor) {
-        guard let place = cells.identities.firstIndex(of: identity) else { return }
+        guard let place = holders.identities.firstIndex(of: identity) else { return }
         stateui_winui_items_scroll_to(
             list.handle, Int32(place), anchor.rawValue, ItemsScrollTarget.glides(reducingMotion: reducesMotion()))
     }
@@ -229,7 +229,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         let chosen = Set((0..<count).map { index in
             WinUIStrings.read { stateui_winui_items_chosen_at(list.handle, index, $0, $1) }
         })
-        return cells.identities.filter(chosen.contains)
+        return holders.identities.filter(chosen.contains)
     }
 
     /// How many items WinUI lets the user choose.
@@ -239,14 +239,14 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
     /// The item at `place` among all the items chosen, or let go where it was chosen and many may be - as a click does.
     func chooseForTesting(_ place: Int) {
-        let items = cells.entries.sections.flatMap(\.items)
-        guard items.indices.contains(place), let index = cells.identities.firstIndex(of: items[place]) else { return }
+        let items = holders.entries.sections.flatMap(\.items)
+        guard items.indices.contains(place), let index = holders.identities.firstIndex(of: items[place]) else { return }
         stateui_winui_items_choose_as_user(list.handle, Int32(index))
     }
 
     /// Opens the item of `identity` as Narrator does; false where no cell holds it.
     func activateForTesting(_ identity: String) -> Bool {
-        guard let cell = cells.holding(of: identity) as? WinUIItemCell else { return false }
+        guard let cell = holders.holder(of: identity) as? WinUIItemCell else { return false }
         return stateui_winui_items_invoke_as_user(cell.handle)
     }
 

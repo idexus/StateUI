@@ -8,7 +8,7 @@
 /// keeping the room it took while it holds none - a row's before its entry first comes.
 /// Design: docs/design/platforms/web/items.md#a-cell-an-entry
 @MainActor
-final class WebItemCell: WebLayoutView, ItemsHolding {
+final class WebItemCell: WebLayoutView, ItemHolder {
     /// The identity held, where the cell holds one.
     private(set) var identity: String?
 

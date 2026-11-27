@@ -30,7 +30,7 @@ final class AndroidSliderViewTests: XCTestCase {
         }
     }
 
-    /// An arrow key moves the thumb a hundredth of the range, as on every host (`ValueArithmetic.sliderSteps`).
+    /// An arrow key moves the thumb a hundredth of the range, as on every host (`RangeArithmetic.sliderSteps`).
     func testAnArrowKeyMovesTheThumbAHundredthOfTheRange() throws {
         try onMainActor {
             let level = State(wrappedValue: 5.0)

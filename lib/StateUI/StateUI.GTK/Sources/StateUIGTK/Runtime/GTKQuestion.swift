@@ -17,7 +17,7 @@ final class GTKQuestion {
     private let answered: (HostQuestion.Given) -> Void
 
     /// The questions showing, by the number their dialog's answer comes back under.
-    private static let showing = Numbered<GTKQuestion>()
+    private static let showing = NumberedTable<GTKQuestion>()
 
     /// A prompt's field, while its dialog shows.
     private var field: GTKWidget?
@@ -71,13 +71,13 @@ final class GTKQuestion {
     }
 
     /// Words going in at `place`, a scalar's offset: where they would take the field past its bound, only the first
-    /// characters that fit there (`InputWords.fitting`) - from the first words, a key and a paste alike.
+    /// characters that fit there (`InputWordsArithmetic.fitting`) - from the first words, a key and a paste alike.
     private func inserting(_ typed: UnsafePointer<CChar>?, _ bytes: Int32, at place: UnsafeMutablePointer<Int32>?) {
         guard let typed, let field, let text = gtk_editable_get_delegate(field.opaque) else { return }
         let inserted = bytes < 0
             ? String(cString: typed) : String(decoding: UnsafeRawBufferPointer(start: typed, count: Int(bytes)), as: UTF8.self)
         let held = String(cString: gtk_editable_get_text(field.opaque))
-        guard let fitting = InputWords.fitting(
+        guard let fitting = InputWordsArithmetic.fitting(
             inserted, beside: held, atScalar: place.map { Int($0.pointee) }, in: nil, toBound: question.maximumLength)
         else { return }
         g_signal_stop_emission_by_name(UnsafeMutableRawPointer(text), "insert-text")

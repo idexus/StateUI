@@ -6,11 +6,11 @@
 
 /// An ItemsView: a scroller over a cell for each entry, laid out by CSS as a list down, a row across or a grid of
 /// columns as wide as fit, a header and a footer across the whole grid; a cell holds its entry's subtree while the
-/// browser says it is near the view (`ItemsCells`). The list is a room: it asks for none, and stands where it is put.
+/// browser says it is near the view (`ItemHolders`). The list is a room: it asks for none, and stands where it is put.
 /// Design: docs/design/platforms/web/items.md
 @MainActor
 final class WebItemsView: WebDOMView {
-    let cells: ItemsCells
+    let holders: ItemHolders
 
     private let content = WebDOMView(tag: "div")
     private var made: [String: WebItemCell] = [:]
@@ -25,20 +25,20 @@ final class WebItemsView: WebDOMView {
     /// The entries near the view now, which the end reached is told from.
     private var near: Set<String> = []
 
-    init(cells: ItemsCells) {
-        self.cells = cells
+    init(holders: ItemHolders) {
+        self.holders = holders
         super.init(tag: "div")
         attribute("class", "stateui-items")
-        // The room an empty cell keeps, down and across, as every host's does (`ItemsCells.estimatedExtent`).
-        style("--stateui-item-down", WebCSS.pixels(ItemsCells.estimatedExtent(across: false)))
-        style("--stateui-item-across", WebCSS.pixels(ItemsCells.estimatedExtent(across: true)))
-        style("--stateui-chosen-band", WebCSS.number(ChosenBand.opacity * 100) + "%")
+        // The room an empty cell keeps, down and across, as every host's does (`ItemHolders.estimatedExtent`).
+        style("--stateui-item-down", WebCSS.pixels(ItemHolders.estimatedExtent(across: false)))
+        style("--stateui-item-across", WebCSS.pixels(ItemHolders.estimatedExtent(across: true)))
+        style("--stateui-chosen-band", WebCSS.number(SelectionHighlight.opacity * 100) + "%")
         content.attribute("class", "stateui-items-content")
         WebRelay.insert(content.node, into: node, at: 0)
         lay(.list())
         // The user taking the list: where it stands is theirs.
         for event in ["wheel", "touchstart", "pointerdown", "keydown"] {
-            listen(event) { [weak self] in self?.cells.userScrolled() }
+            listen(event) { [weak self] in self?.holders.userScrolled() }
         }
         nearness = held(WebRelay.listener { [weak self] in self?.nearnessChanged() })
     }
@@ -50,13 +50,13 @@ final class WebItemsView: WebDOMView {
         if layout != shape { lay(layout) }
         let turned = mode != self.mode
         self.mode = mode
-        let entriesChanged = cells.takeEntries() != nil
+        let entriesChanged = holders.takeEntries() != nil
         if entriesChanged { writeEntries() }
         if entriesChanged || turned { writeRoles() }
         attribute("role", mode == .none ? "list" : "listbox")
         attribute("aria-multiselectable", mode == .multiple ? "true" : nil)
-        let chosen = Set(cells.selected)
-        for cell in order where cells.isItem(cell.entry) {
+        let chosen = Set(holders.selected)
+        for cell in order where holders.isItem(cell.entry) {
             cell.attribute("aria-selected", mode == .none ? nil : chosen.contains(cell.entry) ? "true" : "false")
         }
     }
@@ -64,8 +64,8 @@ final class WebItemsView: WebDOMView {
     /// The tree's entries changed: every cell shows the subtree its entry has now, and the entry the program scrolled
     /// to stands again from the cells built.
     func childrenChanged() {
-        cells.childrenChanged()
-        stand(cells.laidOut())
+        holders.childrenChanged()
+        stand(holders.laidOut())
     }
 
     /// A cell for each entry, in order: one already made keeps its room, one new is watched for coming near; the
@@ -73,13 +73,13 @@ final class WebItemsView: WebDOMView {
     private func writeEntries() {
         var kept: [String: WebItemCell] = [:]
         let before = order
-        order = cells.identities.map { identity in
+        order = holders.identities.map { identity in
             let cell = made[identity] ?? makeCell(identity)
             kept[identity] = cell
             return cell
         }
         for cell in before where kept[cell.entry] !== cell {
-            cells.endShowing(in: cell)
+            holders.endShowing(in: cell)
             cell.release()
         }
         made = kept
@@ -87,14 +87,15 @@ final class WebItemsView: WebDOMView {
         near = near.filter { kept[$0] != nil }
         for (index, cell) in order.enumerated() {
             WebRelay.insert(cell.node, into: content.node, at: index)
-            cell.attribute("data-part", cells.isItem(cell.entry) ? nil : "")
+            cell.attribute("data-part", holders.isItem(cell.entry) ? nil : "")
         }
     }
 
     /// Each cell's role: an item, an option where the user chooses, or nothing for a header's or a footer's.
     private func writeRoles() {
         for cell in order {
-            cell.attribute("role", cells.isItem(cell.entry) ? (mode == .none ? "listitem" : "option") : "presentation")
+            cell.attribute("role",
+                holders.isItem(cell.entry) ? (mode == .none ? "listitem" : "option") : "presentation")
         }
     }
 
@@ -105,11 +106,11 @@ final class WebItemsView: WebDOMView {
         cell.hearPress { [weak self, weak cell] phase, at, size, byFinger in
             guard let self, let cell else { return }
             let over = ButtonPress.isOver(at, in: size, byFinger: byFinger)
-            if cell.press.step(phase, over: over).contains(.tapped) { cells.userTapped(cell.entry) }
+            if cell.press.step(phase, over: over).contains(.tapped) { holders.userTapped(cell.entry) }
         }
         cell.hear(.itemTap) { [weak self, weak cell] in
             guard let self, let cell, WebRelay.eventClicks == 0 else { return }
-            cells.userTapped(cell.entry)
+            holders.userTapped(cell.entry)
         }
         WebRelay.watchNearness(cell.node, of: node, nearness)
         return cell
@@ -120,7 +121,7 @@ final class WebItemsView: WebDOMView {
     /// scrolled to stands again once they all have.
     /// Design: docs/design/platforms/web/items.md#a-cell-an-entry
     private func nearnessChanged() {
-        var coming: [(identity: String, holding: any ItemsHolding)] = []
+        var coming: [(identity: String, holder: any ItemHolder)] = []
         var going: [WebItemCell] = []
         for (element, isNear) in WebRelay.eventNearness {
             guard let cell = byNode[element] else { continue }
@@ -133,9 +134,9 @@ final class WebItemsView: WebDOMView {
             }
         }
         for cell in going { cell.measureRoom() }
-        cells.hold(coming, endingShowing: going)
-        stand(cells.laidOut())
-        cells.showing(near)
+        holders.hold(coming, endingShowing: going)
+        stand(holders.laidOut())
+        holders.showing(near)
     }
 
     /// The layout as CSS: a column, a row, or a grid of as many columns as fit the narrowest width.
@@ -165,8 +166,8 @@ final class WebItemsView: WebDOMView {
     /// Design: docs/design/platforms/web/items.md#scrolling-to-an-item
     func scroll(to identity: String, anchor: ScrollAnchor) {
         guard made[identity] != nil else { return }
-        cells.scroll(to: identity, anchor: anchor)
-        stand(cells.scrollTarget)
+        holders.scroll(to: identity, anchor: anchor)
+        stand(holders.scrollTarget)
     }
 
     /// Scrolls the entry `target` names into view, standing where its anchor says.

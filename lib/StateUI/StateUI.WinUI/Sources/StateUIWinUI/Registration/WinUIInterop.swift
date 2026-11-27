@@ -11,7 +11,7 @@ import CStateUIWinUI
 @MainActor
 enum WinUIInterop {
     /// The application's acts, performed where no act of the library's answers the call.
-    static let acts = InteropActs<WinUIView>()
+    static let acts = RegisteredActs<WinUIView>()
 }
 
 /// A control of the application's own on this host: an object that holds the WinUI element it shows.

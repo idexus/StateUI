@@ -54,9 +54,9 @@ a host pays for, whatever its toolkit.
 
 The bench's native half (`CountedView`) does with the host layer what every
 host's does, and nothing more: it places a run's children in drawing order
-by the shared arithmetic, keeps an ItemsView's cells (`ItemsCells`), and says
+by the shared arithmetic, keeps an ItemsView's cells (`ItemHolders`), and says
 where it stands, in the bench's room, wherever the tree reads it. Its runtime
-has a presenter that shows no window: a runtime without one presents no
+has a toolkit that shows no window: a runtime without one presents no
 frame.
 
 ## The gestures
@@ -96,7 +96,7 @@ what stood on the group's page before the visit:
 The group's page is read at rest, its frame clock free, so a sample that
 leaves the clock held fails the walk as one that leaves an element does.
 
-Its presenter shows the windows by the host layer's own presentation, so a
+Its toolkit shows the windows by the host layer's own presentation, so a
 page hears its phases as on a host, and answers every act as a host answers
 what it cannot perform - with a failure - since a run awaiting an act no one
 answers stays under way. A tap that opened no page fails the walk too, so a
@@ -110,15 +110,15 @@ A runtime answers for everything it keeps for what it shows and moves
 
 ```text
   tree        elements mounted, the tree's indexes     MountedTree
-  leaving     views kept as they leave                 KeptExits
+  leaving     views kept as they leave                 RetainedExits
   animations  animations under way                     Animator
-  motions     described properties moving,             DescribedMotion,
-              places a layout's motion seats           LayoutMotion
+  motions     described properties moving,             DescribedMotions,
+              places a layout's motion seats           TravelingLayouts
   channels    state channels, what stands beside them  StateChannels
   changes     presentation changes open or waiting,    PresentationChanges,
-              views a shared presentation noted        SharedTransitions
-  hands       numbers a hand holds, wheels open,       InteractionSessions,
-              sidebars sliding                         HandPace, SidebarSlide
+              views a shared presentation noted        SharedPresentations
+  hands       numbers a hand holds, wheels open,       HandHolds,
+              sidebars sliding                         FramedHands, SidebarSlides
   followers   scrollers and frame reporters served     FrameFollowers
   clock       whether the frame clock is held          FrameClock
 ```

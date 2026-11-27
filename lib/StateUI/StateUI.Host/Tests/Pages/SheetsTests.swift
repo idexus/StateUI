@@ -96,7 +96,7 @@ final class SheetsTests: XCTestCase {
     func testSheetsGoingTogetherGoInOneRender() throws {
         let runtime = runtime()
         let rendered = Rendered { [unowned self] in (try? self.shown(runtime).count) ?? -1 }
-        runtime.presenter = rendered
+        runtime.toolkit = rendered
         let going = try [page(holding: "note", in: runtime), page(holding: "picker", in: runtime), page(holding: "pick", in: runtime)]
 
         runtime.goBack(.dismissSheets(going), in: try window(runtime))
@@ -106,7 +106,7 @@ final class SheetsTests: XCTestCase {
     }
 
     /// How many sheets the window showed at each render.
-    private final class Rendered: HostPresenter {
+    private final class Rendered: RuntimeToolkit {
         let count: () -> Int
         var sheets: [Int] = []
         init(_ count: @escaping () -> Int) { self.count = count }
@@ -156,15 +156,15 @@ final class SheetsTests: XCTestCase {
     func testASheetsArrangementAnAnchorHoldsStandsInFront() throws {
         AnchoredSheetApplication.register()
         let runtime = runtime()
-        let presentation = WindowPresentation()
-        _ = presentation.show(try window(runtime), in: runtime.lifecycle)
+        let shownWindow = ShownWindow()
+        _ = shownWindow.show(try window(runtime), in: runtime.sessionPhases)
 
         XCTAssertEqual(try window(runtime).first(type: .sheet)?.children.first?.type, .anchor, "the sheet holds an anchor")
         XCTAssertEqual(try shown(runtime).map(\.type), [.navigationStack], "its page is the arrangement the anchor holds")
-        let front = try XCTUnwrap(presentation.frontPage, "a page in front")
+        let front = try XCTUnwrap(shownWindow.frontPage, "a page in front")
         XCTAssertNotNil(front.first(id: .named("flow")))
         XCTAssertTrue(front.isPagePresented, "told it appears")
-        guard case .dismissSheets = presentation.wayBack else { return XCTFail("back closes the sheet") }
+        guard case .dismissSheets = shownWindow.backNavigation else { return XCTFail("back closes the sheet") }
     }
 
     /// Back in a window takes the top sheet's own stack first, then the top sheet.
@@ -172,16 +172,16 @@ final class SheetsTests: XCTestCase {
         Sheets.stackPath.wrappedValue = [1]
         StackSheetApplication.register()
         let runtime = runtime()
-        let presentation = WindowPresentation()
+        let shownWindow = ShownWindow()
         let window = try window(runtime)
-        _ = presentation.show(window, in: runtime.lifecycle)
+        _ = shownWindow.show(window, in: runtime.sessionPhases)
 
-        guard case .pop(let stack) = presentation.wayBack else { return XCTFail("the sheet's stack first") }
+        guard case .pop(let stack) = shownWindow.backNavigation else { return XCTFail("the sheet's stack first") }
         XCTAssertEqual(stack.type, .navigationStack)
         Sheets.stackPath.wrappedValue = []
         runtime.pump.turn()
-        _ = presentation.show(window, in: runtime.lifecycle)
-        guard case .dismissSheets(let pages) = presentation.wayBack else { return XCTFail("then the top sheet") }
+        _ = shownWindow.show(window, in: runtime.sessionPhases)
+        guard case .dismissSheets(let pages) = shownWindow.backNavigation else { return XCTFail("then the top sheet") }
         XCTAssertEqual(pages.map(\.type), [.navigationStack])
     }
 }

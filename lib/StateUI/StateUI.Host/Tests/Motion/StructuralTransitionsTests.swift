@@ -18,7 +18,7 @@ final class StructuralTransitionsTests: XCTestCase {
     private final class Bench {
         let clock = WoundClock()
         let runtime: HostRuntime
-        var ended: [(id: ElementID, result: PresentationOperation.Result)] = []
+        var ended: [(id: ElementID, result: ExitResult)] = []
 
         init(
             keeps: Bool = true, reducesMotion: Bool = false, law: MotionLaw = .eased(.milliseconds(200), curve: .linear)
@@ -31,7 +31,7 @@ final class StructuralTransitionsTests: XCTestCase {
                     return view
                 },
                 log: { _ in })
-            runtime.layoutMotion.applicationMotion = law
+            runtime.travelingLayouts.applicationMotion = law
             runtime.tree.exits.onEnded = { [unowned self] element, result in ended.append((element.id, result)) }
         }
 
@@ -107,15 +107,16 @@ final class StructuralTransitionsTests: XCTestCase {
         bench.show([Bench.text("a"), Bench.text("b", Self.fading)], complete: true)
         let (a, b) = (bench.root.children[0], bench.root.children[1])
         XCTAssertFalse(b.ignoresInput)
-        XCTAssertEqual(b.accessibilityWords.presence, a.accessibilityWords.presence, "standing, as any view")
+        XCTAssertEqual(b.accessibilityDescription.presence, a.accessibilityDescription.presence,
+            "standing, as any view")
 
         bench.show([Bench.text("a")])
         bench.frame(at: 100)
         XCTAssertEqual(b.lifecycle, .exiting)
         XCTAssertTrue(b.ignoresInput, "deaf to input while it is drawn")
-        XCTAssertEqual(b.accessibilityWords.presence, .hiddenWithContents, "and met no more")
+        XCTAssertEqual(b.accessibilityDescription.presence, .hiddenWithContents, "and met no more")
         XCTAssertFalse(a.ignoresInput)
-        XCTAssertNotEqual(a.accessibilityWords.presence, .hiddenWithContents)
+        XCTAssertNotEqual(a.accessibilityDescription.presence, .hiddenWithContents)
     }
 
     /// A VIEW KEPT AS IT LEAVES SAYS, WITH EVERYTHING UNDER IT, THAT IT STAYS DRAWN, and each is told once that
@@ -148,7 +149,7 @@ final class StructuralTransitionsTests: XCTestCase {
         bench.show([Bench.text("a")])
 
         var time = 0.0
-        while bench.shown(.opacity, of: b) != nil, time < KeptExits.timeLimit {
+        while bench.shown(.opacity, of: b) != nil, time < RetainedExits.timeLimit {
             time += 16
             bench.frame(at: time)
         }
@@ -156,7 +157,7 @@ final class StructuralTransitionsTests: XCTestCase {
         XCTAssertNotNil(bench.shown(.translationY, of: b))
         XCTAssertEqual(b.number(.opacity), 0, "and the fade stands where it landed")
 
-        while b.lifecycle == .exiting, time < KeptExits.timeLimit {
+        while b.lifecycle == .exiting, time < RetainedExits.timeLimit {
             XCTAssertEqual(b.number(.opacity), 0, "at \(time) ms")
             time += 16
             bench.frame(at: time)
@@ -202,7 +203,7 @@ final class StructuralTransitionsTests: XCTestCase {
         bench.show([Bench.text("a"), Bench.text("b", leaving)], complete: true)
         let b = bench.root.children[1]
         let places = TravelingPlaces()
-        places.layoutMotion = bench.runtime.layoutMotion
+        places.travelingLayouts = bench.runtime.travelingLayouts
         places.begin(width: 300, height: 200)
         places.place(
             Seated(), mount: b.mount, at: Rect(x: 20, y: 30, width: 100, height: 40), values: LayoutValues(),
@@ -358,25 +359,25 @@ final class StructuralTransitionsTests: XCTestCase {
     /// and a subtree past its whole budget leaves at once.
     func testTheBudgetEndsTheOldest() {
         let bench = Bench(law: .eased(.seconds(5), curve: .linear))
-        let many = (0...KeptExits.rootLimit).map { Bench.text("v\($0)", Self.fading) }
+        let many = (0...RetainedExits.rootLimit).map { Bench.text("v\($0)", Self.fading) }
         bench.show(many, complete: true)
         let first = bench.root.children[0]
 
         bench.show([])
-        XCTAssertEqual(bench.runtime.tree.exits.count, KeptExits.rootLimit)
+        XCTAssertEqual(bench.runtime.tree.exits.count, RetainedExits.rootLimit)
         XCTAssertEqual(first.lifecycle, .released, "the oldest made room")
         XCTAssertEqual(bench.ended.map(\.result), [.limited])
         XCTAssertEqual("\(bench.ended[0].id)", "\(ElementID.named("v0"))")
 
-        bench.frame(at: KeptExits.timeLimit - 1)
-        XCTAssertEqual(bench.runtime.tree.exits.count, KeptExits.rootLimit, "still within their time")
-        bench.frame(at: KeptExits.timeLimit)
+        bench.frame(at: RetainedExits.timeLimit - 1)
+        XCTAssertEqual(bench.runtime.tree.exits.count, RetainedExits.rootLimit, "still within their time")
+        bench.frame(at: RetainedExits.timeLimit)
         XCTAssertEqual(bench.runtime.tree.exits.count, 0, "none is kept past it")
         XCTAssertEqual(Set(bench.ended.map(\.result)), [.limited])
 
         var large = HostPatch(id: .named("large"), type: .vStack)
         large.properties = [.transition: Self.fading.memberValue]
-        large.children = .arranged((0..<KeptExits.mountLimit).map { Bench.text("leaf\($0)") })
+        large.children = .arranged((0..<RetainedExits.mountLimit).map { Bench.text("leaf\($0)") })
         bench.show([large])
         let held = bench.root.children[0]
         bench.show([])

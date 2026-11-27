@@ -31,16 +31,18 @@
         let availableWidth = max(0, content.width - margin.start - margin.end)
         let availableHeight = max(0, content.height - margin.top - margin.bottom)
         let natural = placesByNaturalSize(values) ? item.size(offered: availableWidth) : .zero
-        let width = Extent.of(
+        let width = ExtentArithmetic.of(
             option: values.horizontal, stated: values.width, natural: natural.width,
             available: availableWidth, minimum: values.minimumWidth, maximum: values.maximumWidth)
-        let height = Extent.of(
+        let height = ExtentArithmetic.of(
             option: values.vertical, stated: values.height, natural: natural.height,
             available: availableHeight, minimum: values.minimumHeight, maximum: values.maximumHeight)
 
         return Rect(
-            x: Extent.start(option: values.horizontal, extent: width, start: content.x + margin.start, available: availableWidth),
-            y: Extent.start(option: values.vertical, extent: height, start: content.y + margin.top, available: availableHeight),
+            x: ExtentArithmetic.start(option: values.horizontal, extent: width, start: content.x + margin.start,
+                available: availableWidth),
+            y: ExtentArithmetic.start(option: values.vertical, extent: height, start: content.y + margin.top,
+                available: availableHeight),
             width: width,
             height: height)
     }

@@ -257,7 +257,7 @@ them.
 
 An act no control of the library's stands behind - one the application's
 contract declares - is performed by what the application registered for it
-(`StateUIActs`, the host layer's `InteropActs`), handed the values its
+(`StateUIActs`, the host layer's `RegisteredActs`), handed the values its
 contract declares and answered with those it returns, once the performer
 returns; an act nothing registered is refused by its name. An event the
 application raises (`StateUIEvents`) reaches every listener to it. Both are

@@ -30,8 +30,8 @@ final class AppKitActToolkit: ActToolkit {
 
     let host = "AppKit"
 
-    func localTime() -> LocalTime {
-        SystemFacts.localTime()
+    func localDateTime() -> LocalDateTime {
+        SystemFacts.localDateTime()
     }
 
     func utcOffset(of name: String?, on day: CalendarDate?) -> Int? {

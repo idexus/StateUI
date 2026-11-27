@@ -74,10 +74,10 @@ private struct Alive: Equatable, CustomStringConvertible {
 /// The gallery running over the core and the host layer on a clock wound by hand, its windows shown by the host
 /// layer's own presentation and its native halves counted.
 @MainActor
-private final class Walk: HostPresenter {
+private final class Walk: RuntimeToolkit {
     private(set) var runtime: HostRuntime!
     private let clock = WalkClock()
-    private let roster = WindowRoster<WindowPresentation>()
+    private let roster = WindowRoster<ShownWindow>()
     fileprivate var halves = 0
 
     init() {
@@ -85,7 +85,7 @@ private final class Walk: HostPresenter {
         runtime = HostRuntime(
             clock: clock, reducesMotion: { false }, makeNative: { [unowned self] _ in WalkedHalf(self) },
             log: { _ in })
-        runtime.presenter = self
+        runtime.toolkit = self
         runtime.connectWindow()
         runtime.pump.turn()
     }
@@ -114,8 +114,8 @@ private final class Walk: HostPresenter {
 
     /// The user goes back the way the window offers.
     func back() throws {
-        let (window, presentation) = try XCTUnwrap(roster.windows.first)
-        runtime.goBack(try XCTUnwrap(presentation.wayBack, "no way back"), in: window)
+        let (window, shownWindow) = try XCTUnwrap(roster.windows.first)
+        runtime.goBack(try XCTUnwrap(shownWindow.backNavigation, "no way back"), in: window)
     }
 
     /// A second of frames, each with its turn, and the UI thread's work run between them.
@@ -130,8 +130,8 @@ private final class Walk: HostPresenter {
 
     func presentRendered(touchedChrome: Bool) {
         guard touchedChrome else { return }
-        roster.update(root: runtime.tree.root, make: { _ in WindowPresentation() }, close: { _ in })
-        for (window, presentation) in roster.windows { _ = presentation.show(window, in: runtime.lifecycle) }
+        roster.update(root: runtime.tree.root, make: { _ in ShownWindow() }, close: { _ in })
+        for (window, shownWindow) in roster.windows { _ = shownWindow.show(window, in: runtime.sessionPhases) }
     }
 
     func presentFrame(movedChrome: Bool) {}

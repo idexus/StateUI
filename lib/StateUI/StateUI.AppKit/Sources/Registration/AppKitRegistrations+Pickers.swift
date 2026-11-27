@@ -91,7 +91,7 @@ extension AppKitRegistrations {
                 ColorPickerContract.color, ColorPickerContract.choosesOpacity, EnabledElementContract.isEnabled
             ) { view, values in
                 view.apply(
-                    color: values[ColorPickerContract.color] ?? ColorChoice.unset,
+                    color: values[ColorPickerContract.color] ?? ColorChoiceArithmetic.unset,
                     write: values.changed(ColorPickerContract.color),
                     choosesOpacity: values[ColorPickerContract.choosesOpacity] ?? false,
                     enabled: values[EnabledElementContract.isEnabled] ?? true)

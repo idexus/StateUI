@@ -15,7 +15,7 @@ extension GTKDriver {
     /// main menu of the page it shows holds them.
     func menu(of element: MountedElement) throws -> String {
         if element.type == .window {
-            guard let page = renderer?.windows.first(where: { $0.element === element })?.presentation.arrangement?
+            guard let page = renderer?.windows.first(where: { $0.element === element })?.shownWindow.arrangement?
                 .visiblePage
             else { throw DriverCannot("read the menu of \(element.type.name)") }
             guard let main = try frame(of: page).mainMenu,

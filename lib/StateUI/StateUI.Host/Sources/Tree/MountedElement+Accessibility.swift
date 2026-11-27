@@ -5,7 +5,7 @@
 
 /// What assistive technology meets of an element: its words, its heading level, and whether it is met at all.
 /// Design: docs/design/host/tree.md#what-assistive-technology-meets
-@_spi(Host) public struct AccessibilityWords: Equatable, Sendable {
+@_spi(Host) public struct AccessibilityDescription: Equatable, Sendable {
     /// The identifier whatever drives the application finds the element by; nil where it gives none.
     public var identifier: String?
 
@@ -66,7 +66,7 @@ extension MountedElement {
     /// and saying nothing of it, met where it says words of its own - a label standing for all it holds, a hint, a
     /// kind, a value, an action, a heading - or answers a tap; else as its view stands of itself.
     /// Design: docs/design/host/tree.md#what-assistive-technology-meets
-    public var accessibilityWords: AccessibilityWords {
+    public var accessibilityDescription: AccessibilityDescription {
         let (label, hint) = (string(.accessibilityLabel) ?? wordsOutOfSight, string(.accessibilityHint))
         let (role, said) = (value(.accessibilityRole).flatMap(AccessibilityRole.init(memberValue:)), string(.accessibilityValue))
         let actions = value(.accessibilityActions).flatMap([String].init(memberValue:)) ?? []
@@ -77,13 +77,13 @@ extension MountedElement {
         let presence = lifecycle == .exiting ? .hiddenWithContents
             : value(.accessibilityPresence).flatMap(AccessibilityPresence.init(memberValue:))
                 ?? (saysWords ? .element : nil)
-        return AccessibilityWords(
+        return AccessibilityDescription(
             identifier: string(.accessibilityIdentifier), label: label, hint: hint, role: role, value: said,
             actions: actions, headingLevel: headingLevel, presence: presence)
     }
 
-    /// The words an element showing words and a picture leaves out of sight (`TextAndIcon`), which name it; nil where
-    /// they show, or it has none.
+    /// The words an element showing words and a picture leaves out of sight (`TextAndIconArithmetic`), which name it;
+    /// nil where they show, or it has none.
     var wordsOutOfSight: String? {
         guard value(.showsText)?.bool == false, HostPicture(value(.icon)) != nil, let words = string(.text),
               !words.isEmpty
@@ -105,7 +105,7 @@ extension MountedElement {
     /// is left out, and nothing of a hidden element's own while what it holds still speaks.
     /// Design: docs/design/host/tree.md#what-assistive-technology-meets
     public var spokenWords: String {
-        let words = accessibilityWords
+        let words = accessibilityDescription
         guard words.presence != .hiddenWithContents, bool(.isVisible) != false else { return "" }
         let hidden = words.presence == .hidden
         if !hidden, let label = words.label, !label.isEmpty { return label }

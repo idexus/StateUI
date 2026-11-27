@@ -101,8 +101,8 @@ frame, and never computes again what the core decides.
                                    what refuses a value, what derives from it
   StateUIHost    StateChannels     a bound state's value on this frame, its
                  Animator          speed and its runs; a described property's
-                 DescribedMotion   and a child's place on the way
-                 LayoutMotion
+                 DescribedMotions   and a child's place on the way
+                 TravelingLayouts
   a host         NativeElement     the toolkit's property set to the frame's
                                    result
 ```
@@ -149,7 +149,7 @@ lives, each by tests of its own:
                          running a layout program moves its children by its
                          own presentation alone - a motion layout's view is
                          no body a second time inside its holder
-                         (LayoutMotionTests, ProgramBodiesTests,
+                         (TravelingLayoutsTests, ProgramBodiesTests,
                          MountedTreeTests)
   one result             MotionRun ends once; a channel's generation and a
                          run's number keep an old one from a new

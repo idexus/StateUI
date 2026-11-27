@@ -17,7 +17,7 @@ final class WinUIWindowController {
     let window = WinUIWindow()
 
     /// What the window shows, by the host layer's rule.
-    private let presentation = WindowPresentation()
+    private let shownWindow = ShownWindow()
 
     /// The sheets the window shows, one for each page its views present, the last shown on top.
     private var sheets: [(element: MountedElement, sheet: WinUISheetView)] = []
@@ -39,22 +39,22 @@ final class WinUIWindowController {
 
     init(_ element: MountedElement) {
         self.element = element
-        window.useTheme(HostThemes.held)
+        window.useTheme(HostTheme.held)
     }
 
     /// Shows what the element asks for now. The host layer tells the page the user sees and the window made before
     /// the window is first shown, and so before it hears it came to the front.
     func present(_ element: MountedElement, in runtime: HostRuntime) {
         self.element = element
-        let changes = presentation.show(element, in: runtime.lifecycle)
+        let changes = shownWindow.show(element, in: runtime.sessionPhases)
         stand(changes)
         // The sidebars over the detail stand on the window's background too; the sheets do as they are shown.
         if changes.traits != nil { for split in element.splitViews { split.winUI.groundSidebar() } }
         if let (_, arrangement) = changes.arrangement { window.show(arrangement?.winUI.view) }
-        showSheets(presentation.sheets, in: runtime)
+        showSheets(shownWindow.sheets, in: runtime)
         if let overlays = changes.overlays { window.showOverlays(overlays.compactMap(\.winUI.view)) }
         for (page, sheet) in sheets {
-            let overlays = presentation.sheetOverlays.first { $0.sheet === page }?.overlays ?? []
+            let overlays = shownWindow.sheetOverlays.first { $0.sheet === page }?.overlays ?? []
             sheet.showOverlays(overlays.compactMap(\.winUI.view))
         }
         // The pages losing their bottom bar let go of it before the one shown takes it: one view stands in one place.
@@ -71,9 +71,9 @@ final class WinUIWindowController {
     /// Stands the window as the element asks: the place, the size, the bounds and the traits the tree changed, and
     /// whether its scene hides it.
     /// Design: docs/design/platforms/winui/runtime.md#a-windows-frame
-    private func stand(_ changes: WindowPresentation.Changes) {
+    private func stand(_ changes: ShownWindow.Changes) {
         if let frame = changes.frame { window.request(frame) }
-        if let bounds = changes.bounds { window.bound(bounds) }
+        if let sizeLimits = changes.sizeLimits { window.bound(sizeLimits) }
         if let traits = changes.traits { window.apply(traits) }
         if let hidden = changes.hidden { window.setHidden(hidden) }
     }
@@ -102,7 +102,7 @@ final class WinUIWindowController {
     /// back, the page's actions and, where the page offers it, the close button.
     private func show(_ page: MountedElement, on sheet: WinUISheetView, in runtime: HostRuntime) {
         sheet.stand(on: page.overlaidGround)
-        let fits = SheetSize.asks(page)
+        let fits = SheetSizeArithmetic.asks(page)
         guard let element, page.bringsABar else {
             return sheet.show(
                 title: "", page: page.winUI.view, back: nil, close: nil, words: CoreLink().chromeWords, fits: fits)
@@ -128,15 +128,15 @@ final class WinUIWindowController {
 
     /// The user took the top sheet away - Escape, its dismissing: the window is told how many remain.
     func dismissTopSheet(in runtime: HostRuntime) {
-        guard let element, !presentation.sheets.isEmpty else { return }
+        guard let element, !shownWindow.sheets.isEmpty else { return }
 
-        runtime.goBack(.dismissSheets(Array(presentation.sheets.suffix(1))), in: element)
+        runtime.goBack(.dismissSheets(Array(shownWindow.sheets.suffix(1))), in: element)
     }
 
     /// Goes the way back the window offers: the top sheet's, else the arrangement's.
     /// Design: docs/design/host/pages.md#the-way-back
     private func goBack(in runtime: HostRuntime) {
-        guard let element, let way = presentation.wayBack else { return }
+        guard let element, let way = shownWindow.backNavigation else { return }
 
         runtime.goBack(way, in: element)
     }
@@ -148,7 +148,7 @@ final class WinUIWindowController {
     func refreshChrome(in runtime: HostRuntime) {
         guard let element else { return }
 
-        let composed = WindowChrome(window: element, arrangement: presentation.arrangement)
+        let composed = WindowChrome(window: element, arrangement: shownWindow.arrangement)
         var chrome = WinUIWindowChrome()
         chrome.title = composed.title ?? ""
         chrome.titleArea = composed.titleArea
@@ -186,14 +186,14 @@ final class WinUIWindowController {
                 (held.native as? WinUIElement)?.view.map { stateui_winui_focused($0.handle) } ?? false
             }
             return KeyPresses.press(
-                pressed.key, modifiers: pressed.modifiers, focused: holder, front: presentation.frontPage, in: runtime)
+                pressed.key, modifiers: pressed.modifiers, focused: holder, front: shownWindow.frontPage, in: runtime)
         }
         chrome.escape = { [weak element] in
             element.map { KeyboardShortcuts.press(KeyboardShortcut(.escape, modifiers: []), under: $0, in: runtime) } ?? false
         }
         let headed = composed.titleArea != nil && composed.showsTitle
-        head(headed ? presentation.arrangement?.titledPage : nil)
-        if !presentation.sheets.isEmpty {
+        head(headed ? shownWindow.arrangement?.titledPage : nil)
+        if !shownWindow.sheets.isEmpty {
             chrome.sheet = (
                 back: { [weak self] in self?.goBack(in: runtime) },
                 dismiss: { [weak self] in self?.dismissTopSheet(in: runtime) })
@@ -225,7 +225,7 @@ final class WinUIWindowController {
     /// The tabs the window shows - the visible tabbed view's, where its tabs stand in the window and no heading
     /// stands over them - and the split view whose detail they stand across, if any.
     private var windowTabs: WinUIWindowTabs? {
-        guard let tabbed = presentation.arrangement?.visibleTabView, tabbed.tabsStandInWindow,
+        guard let tabbed = shownWindow.arrangement?.visibleTabView, tabbed.tabsStandInWindow,
               let tabs = tabbed.winUI.view as? WinUITabView, !tabs.showsOwnRow
         else { return nil }
 

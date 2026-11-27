@@ -8,7 +8,7 @@
 extension GTKElement {
     func makeView() -> GTKView? {
         if type == .itemsView, let host {
-            return GTKItemsView(cells: ItemsCells(element, in: host.runtime), reducesMotion: { [weak host] in
+            return GTKItemsView(holders: ItemHolders(element, in: host.runtime), reducesMotion: { [weak host] in
                 host?.runtime.reducesMotion() ?? false
             })
         }
@@ -55,7 +55,7 @@ extension GTKElement {
         // Design: docs/design/platforms/gtk/motion.md#what-moves
         let type = self.type
         let taken = GTKRegistrations.registry.apply(changed, to: view, presenting: element) {
-            GTKTransitionSurface.paintsOnlyAtRest($0, on: type)
+            GTKTravelingProperties.paintsOnlyAtRest($0, on: type)
         }
 
         let own = changed.subtracting(taken)
@@ -68,14 +68,15 @@ extension GTKElement {
             case .tooltip: view.setTooltip(element.string(.tooltip))
             // GTK blurs nothing behind a widget: a blur's or glass's color stands in, its tint over it.
             case .background:
-                let resting = GTKTransitionSurface.presents(.background, on: type) ? nil : element.destination(.background)
+                let resting = GTKTravelingProperties.presents(.background,
+                    on: type) ? nil : element.destination(.background)
                 view.setBackground(HostMaterial(resting ?? element.drawnBackground).painted)
             default: break
             }
         }
         if !own.isDisjoint(with: MountedElement.transformProperties) { view.setTransform(element.drawingTransform) }
         if element.changesAccessibility(changed) {
-            view.setAccessibility(element.accessibilityWords)
+            view.setAccessibility(element.accessibilityDescription)
         }
         if let layers = view as? GTKZStackView {
             layers.placements = element.placements

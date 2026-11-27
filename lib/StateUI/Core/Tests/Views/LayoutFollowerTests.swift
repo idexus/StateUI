@@ -6,7 +6,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 /// A view of a motion layout following its place as a body: the layout answers the host which views follow, on
-/// which spring, as each view's own closure says now. The lag itself is the host's (`ProgramPresentationTests`).
+/// which spring, as each view's own closure says now. The lag itself is the host's (`LayoutProgramPresentationTests`).
 @MainActor
 final class LayoutFollowerTests: XCTestCase {
     override func setUp() async throws {

@@ -169,9 +169,9 @@ enum GTKStyleSheet {
         if var fill {
             let alpha = fill.alpha
             states += "\(split):hover, \(split):active { background: \(css(fill)); }\n"
-            fill.alpha = alpha * Float(PressedFill.underPointer)
+            fill.alpha = alpha * Float(PressedFillArithmetic.underPointer)
             states += ".\(name):hover, \(menu) > button:hover { background: \(css(fill)); }\n"
-            fill.alpha = alpha * Float(PressedFill.pressed)
+            fill.alpha = alpha * Float(PressedFillArithmetic.pressed)
             states += ".\(name):active, \(menu) > button:active { background: \(css(fill)); }\n"
         }
         write(name, face + (corners.map { "border-radius: \($0); " } ?? ""), states: states)

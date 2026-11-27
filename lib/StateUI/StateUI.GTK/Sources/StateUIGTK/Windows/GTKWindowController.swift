@@ -18,7 +18,7 @@ final class GTKWindowController {
     let window: GTKWindow
 
     /// What the window shows, by the host layer's rule.
-    let presentation = WindowPresentation()
+    let shownWindow = ShownWindow()
 
     /// A sheet for each page the window's views present, the last shown on top.
     private(set) var sheets: [(element: MountedElement, sheet: GTKSheet)] = []
@@ -45,7 +45,7 @@ final class GTKWindowController {
     func present(_ element: MountedElement, in runtime: HostRuntime) {
         self.element = element
         self.runtime = runtime
-        let changes = presentation.show(element, in: runtime.lifecycle)
+        let changes = shownWindow.show(element, in: runtime.sessionPhases)
         if let traits = changes.traits {
             window.setBackground(traits.background.painted)
             // The surfaces over the page stand on it too: the sheets, and the sidebars over the detail.
@@ -53,7 +53,7 @@ final class GTKWindowController {
             for split in element.splitViews { (split.native as? GTKElement)?.groundSidebar() }
         }
         if let frame = changes.frame { window.request(frame) }
-        if let bounds = changes.bounds { window.bound(bounds) }
+        if let sizeLimits = changes.sizeLimits { window.bound(sizeLimits) }
         if let hidden = changes.hidden { window.setHidden(hidden) }
         if let (_, arrangement) = changes.arrangement {
             if let arrangement, GTKElement.framedTypes.contains(arrangement.type) {
@@ -73,7 +73,7 @@ final class GTKWindowController {
     /// Design: docs/design/platforms/gtk/pages.md#sheets
     func fitSheets() {
         for (page, sheet) in sheets {
-            sheet.stand(at: SheetSize.size(of: page, in: GTKSheet.room(in: window)) { width in
+            sheet.stand(at: SheetSizeArithmetic.size(of: page, in: GTKSheet.room(in: window)) { width in
                 page.gtk.layoutItem?.size(offered: width) ?? LayoutSize(width: 0, height: 0)
             })
         }
@@ -102,15 +102,15 @@ final class GTKWindowController {
     /// Design: docs/design/platforms/gtk/pages.md#the-windows-overlays
     private func laySheetOverlays() {
         for (page, sheet) in sheets {
-            let overlays = presentation.sheetOverlays.first { $0.sheet === page }?.overlays ?? []
+            let overlays = shownWindow.sheetOverlays.first { $0.sheet === page }?.overlays ?? []
             sheet.showOverlays(overlays.compactMap(\.gtk.view))
         }
     }
 
     /// The user took the top sheet away - Escape, its close button: false is written onto its state.
     private func dismissTopSheet(in runtime: HostRuntime) {
-        guard let element, !presentation.sheets.isEmpty else { return }
-        runtime.goBack(.dismissSheets(Array(presentation.sheets.suffix(1))), in: element)
+        guard let element, !shownWindow.sheets.isEmpty else { return }
+        runtime.goBack(.dismissSheets(Array(shownWindow.sheets.suffix(1))), in: element)
     }
 
     /// Writes every shown page's chrome on its header bar, and names the window after the page the user sees.
@@ -118,7 +118,7 @@ final class GTKWindowController {
     func refreshChrome() {
         guard let element else { return }
 
-        let arrangement = presentation.arrangement?.gtk
+        let arrangement = shownWindow.arrangement?.gtk
         if let arrangement, GTKElement.framedTypes.contains(arrangement.type) {
             window.pageFrame?.show(arrangement.chrome)
         }
@@ -129,7 +129,7 @@ final class GTKWindowController {
             sheet.setTitle(page.visiblePage?.value(PageElementContract.title.token)?.string ?? chrome.title)
             page.gtk.composeChrome()
         }
-        let title = WindowChrome(window: element, arrangement: presentation.arrangement).title
+        let title = WindowChrome(window: element, arrangement: shownWindow.arrangement).title
         window.setTitle(title.flatMap { $0.isEmpty ? nil : $0 } ?? element.value(WindowContract.title.token)?.string)
         shortcuts.hold(KeyboardShortcuts.stated(under: element))
     }
@@ -144,7 +144,7 @@ final class GTKWindowController {
             return focus == widget || gtk_widget_is_ancestor(focus, widget) != 0
         }
         return KeyPresses.press(
-            pressed.key, modifiers: pressed.modifiers, focused: holder, front: presentation.frontPage, in: runtime)
+            pressed.key, modifiers: pressed.modifiers, focused: holder, front: shownWindow.frontPage, in: runtime)
     }
 
     /// A bar's item or a menu bar's entry chosen by a shortcut pressed in the window, unless it gives way to typing
@@ -158,11 +158,11 @@ final class GTKWindowController {
         return true
     }
 
-    /// Goes the way back the window offers (`WindowPresentation.wayBack`), as the user does: a stack's top page goes
+    /// Goes the way back the window offers (`ShownWindow.backNavigation`), as the user does: a stack's top page goes
     /// in GTK first, the path then told; a sheet goes through the host layer. Whether there was one.
     /// Design: docs/design/host/pages.md#the-way-back
     func goBack(in runtime: HostRuntime) -> Bool {
-        guard let element, let way = presentation.wayBack else { return false }
+        guard let element, let way = shownWindow.backNavigation else { return false }
         switch way {
         case .pop(let stack):
             return (stack.gtk.view as? GTKNavigationView)?.popByUser() ?? false

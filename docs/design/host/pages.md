@@ -55,7 +55,7 @@ with no selection bound tells its pages at once, on every host.
 
 A window's page - its top sheet, else its arrangement - hears it is shown as
 the window presents it, and the one before it that it is not: a move where a
-sheet came or went, the window's coming otherwise (`WindowPresentation`).
+sheet came or went, the window's coming otherwise (`ShownWindow`).
 The window then hears that it was made, before the host shows it.
 
 ## A page that leaves the tree
@@ -130,7 +130,7 @@ sidebar stands beside the detail alone, so it says beside.
 
 ## The way back
 
-A window's way back (`WindowPresentation.wayBack`) takes the top sheet first:
+A window's way back (`ShownWindow.backNavigation`) takes the top sheet first:
 its own stack's top page where it can go back, else the sheet itself; with no
 sheet, the arrangement's stack. A stack can go back where it holds more than
 one page and its top page shows its bar and its way back. Going back tells the
@@ -141,7 +141,7 @@ for a sheet already gone, which a toolkit shows again.
 
 ## A path that changes
 
-A navigation stack's pages change one way on every host (`PathChange`):
+A navigation stack's pages change one way on every host (`StackPathChange`):
 pages joining on top of every page that stays are a push, the last of them
 arriving, however many join; pages taken from the top are a pop, one move
 back to the page on top of those that stay, however many go; anything else -
@@ -192,7 +192,7 @@ the same native page - and presents and dismisses as its toolkit does.
 
 ## A sheet's size
 
-On a wide screen a sheet stands as large as its page asks (`SheetSize`): the
+On a wide screen a sheet stands as large as its page asks (`SheetSizeArithmetic`): the
 page's natural size for the most width the platform gives a sheet, held
 between the least and the most of that room (`SheetRoom`) - a page taller than
 the most scrolls inside it. A stack, tabs and a split view ask nothing, as
@@ -327,7 +327,7 @@ and keeps the first that crowds nothing.
 
 A button and a bar's item show words and may show a picture
 (`TextAndIconElement`); whether the words stand beside the picture is one
-rule on every host (`TextAndIcon.showsText`): always where there is no
+rule on every host (`TextAndIconArithmetic.showsText`): always where there is no
 picture, else as the element says - unsaid, a button's words show and a bar's
 item's do not, as each platform's bar shows its items' pictures alone. Words
 left out still name the element to assistive technology, and a bar's item's
@@ -339,7 +339,7 @@ show, and asked of what is left over they never name the button.
 ## A bar's capsules
 
 Where a host draws a capsule behind its bar's buttons, which buttons stand on
-one is decided once (`BarCapsule.places(of:)`): the buttons of a group its
+one is decided once (`CapsulePlace.places(of:)`): the buttons of a group its
 author declares stand on one capsule - its first at the start, its last at
 the end, any between in the middle, one alone on the whole of it. A button
 declared alone stands bare: StateUI stands it in a group of its own, which
@@ -430,10 +430,10 @@ frame moving it - the host paints each tabbed view its arrangements show
 ## The overlays of a window
 
 A window lays over its pages the overlays declared along the arrangement's
-visible path (`WindowPresentation.overlays`), the outer under the inner, then
+visible path (`ShownWindow.overlays`), the outer under the inner, then
 the window's own - the library's docked inspector - over them; all of them
 stand under the window's sheets. Each sheet lays over itself the overlays
-declared along its own visible path (`WindowPresentation.sheetOverlays`), a
+declared along its own visible path (`ShownWindow.sheetOverlays`), a
 pair for every sheet in order, so a sheet's notice stands over that sheet and
 a sheet over the window's notices. The host lays a sheet's in the sheet's own
 surface - its dialog, card or window - as it lays the window's in the

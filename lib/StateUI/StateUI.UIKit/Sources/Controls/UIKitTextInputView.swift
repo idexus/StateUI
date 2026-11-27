@@ -40,19 +40,19 @@ protocol UIKitTextInputView: UIView, UITextInput {
 extension UIKitTextInputView {
     /// Puts the caret `start` characters in and selects `length` from it.
     func select(start: Int, length: Int) {
-        let units = InputWords.utf16Selection(start: start, length: length, in: words)
+        let units = InputWordsArithmetic.utf16Selection(start: start, length: length, in: words)
         guard let from = position(from: beginningOfDocument, offset: units.start),
               let to = position(from: from, offset: units.length)
         else { return }
         selectedTextRange = textRange(from: from, to: to)
     }
 
-    /// How many characters stand before the caret, and how many it selects (`InputWords.characterSelection`).
+    /// How many characters stand before the caret, and how many it selects (`InputWordsArithmetic.characterSelection`).
     var selection: (start: Int, length: Int) {
         guard let range = selectedTextRange else { return (0, 0) }
         let start = offset(from: beginningOfDocument, to: range.start)
         let end = offset(from: beginningOfDocument, to: range.end)
-        return InputWords.characterSelection(utf16Start: start, length: end - start, in: words)
+        return InputWordsArithmetic.characterSelection(utf16Start: start, length: end - start, in: words)
     }
 
     /// A line's start and end as the view's own direction says them.

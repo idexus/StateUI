@@ -13,7 +13,7 @@
 }
 
 /// An element whose frame the tree reads.
-@_spi(Host) @MainActor public protocol FrameReporter: AnyObject {
+@_spi(Host) @MainActor public protocol ViewFrameReporter: AnyObject {
     /// Says where it stands, where that changed.
     func reportFrame()
 }
@@ -36,7 +36,7 @@
     }
 
     private struct HeldReporter {
-        weak var reporter: (any FrameReporter)?
+        weak var reporter: (any ViewFrameReporter)?
     }
 
     init(runtime: HostRuntime) {
@@ -52,7 +52,7 @@
     /// Follows where `reporter`, the view of `element`, stands while `reads`, in the order the element was made:
     /// it says where it stands on the next frame as it comes to be read, and again while a reader come since waits
     /// for it; let go once the tree reads it no more, or the element leaves.
-    public func follow(_ reporter: any FrameReporter, of element: MountedElement, reads: Bool) {
+    public func follow(_ reporter: any ViewFrameReporter, of element: MountedElement, reads: Bool) {
         let mount = element.mount
         guard reads else { return reporters[mount] = nil }
         let followed = reporters[mount] != nil
@@ -91,7 +91,7 @@
                 if !scroller.wantsFrames { scrollers[order] = nil }
             }
 
-            reportEveryFrame()
+            reportEveryViewFrame()
         }
     }
 
@@ -105,7 +105,7 @@
         guard moved else { return false }
         runtime.displayCycle.inLayoutPass {
             runtime.performUserTransaction {
-                reportEveryFrame()
+                reportEveryViewFrame()
                 runtime.displayCycle.readLayoutWhenShown()
             }
         }
@@ -113,7 +113,7 @@
     }
 
     /// Every element whose frame is read says where it stands, in the order it was made, where something moved.
-    private func reportEveryFrame() {
+    private func reportEveryViewFrame() {
         guard moved else { return }
         moved = false
         for order in reporters.keys.sorted() {

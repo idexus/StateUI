@@ -42,7 +42,7 @@ import StateUIFoundation
     /// The pixels a vector picture `size` across is drawn at to stand in `room` as `aspect` says, at `scale` pixels
     /// a point: the size it shows at - the room's where it is stretched, so it is sharp both ways - taken up either
     /// way to the next of the `drawingSteps` steps that double its own size, and rounded up. A size in motion is
-    /// drawn as it crosses a step, never in every frame (`PictureDrawings`).
+    /// drawn as it crosses a step, never in every frame (`PictureRasters`).
     /// Design: docs/design/host/layout.md#a-picture
     public static func vectorPixels(_ size: LayoutSize, in room: LayoutSize, aspect: ContentMode, scale: Double)
         -> LayoutSize {

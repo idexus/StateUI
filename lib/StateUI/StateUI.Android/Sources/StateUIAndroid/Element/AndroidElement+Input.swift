@@ -44,7 +44,7 @@ extension AndroidElement {
 
     /// Follows where the view stands while the tree reads it, and lets go once it reads it no more: as a patch
     /// is in, and as a reading of its frame by key begins or ends.
-    func frameReadersChanged() {
+    func viewFrameReadersChanged() {
         host?.runtime.frames.follow(self, of: element, reads: readsFrame)
     }
 }
@@ -60,7 +60,7 @@ extension AndroidElement {
     }
 }
 
-extension AndroidElement: FrameReporter {
+extension AndroidElement: ViewFrameReporter {
     /// Says where the element stands, where that changed (`MountedElement.reportFrame`): its place in its parent as
     /// Android holds it, its corner in the window, and that corner from the page's - under its stack's bar - or the
     /// window's content where no page holds it; nothing before a layout placed it - a split view, where its sidebar

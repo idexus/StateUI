@@ -19,13 +19,13 @@ final class AndroidNavigationView: AndroidLayoutView {
         super.init()
     }
 
-    /// The pages, moving as the host layer says the path changed (`PathChange`): a page pushed slides in from the
+    /// The pages, moving as the host layer says the path changed (`StackPathChange`): a page pushed slides in from the
     /// end over the one it covers going toward the start, one popped back to the other way - Android's own
     /// transition; any other change shows at once.
     /// Design: docs/design/host/pages.md#a-path-that-changes
     @discardableResult
     override func setItems(_ items: [AndroidLayoutItem]) -> Bool {
-        let change = PathChange.of(from: self.items.map(\.view), to: items.map(\.view), same: ===)
+        let change = StackPathChange.of(from: self.items.map(\.view), to: items.map(\.view), same: ===)
         if let change, change.moves(reducingMotion: reducesMotion()) { slide(pushed: change == .push) }
         return super.setItems(items)
     }

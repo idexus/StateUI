@@ -56,7 +56,7 @@ final class AppKitDrops {
     func dropped(_ carried: Carried) -> Bool {
         guard let target = over else { return false }
         over = nil
-        if !carried.files.isEmpty, target.element.dragAndDrop.takesFiles {
+        if !carried.files.isEmpty, target.element.dragAndDropOffer.takesFiles {
             target.hear(.filesDropped(carried.files.map(ChosenFile.init)))
         } else if let words = carried.words {
             target.hear(.dropped(words))
@@ -72,7 +72,7 @@ final class AppKitDrops {
         var view = root.hitTest(root.superview?.convert(location, from: nil) ?? location)
         while let each = view, each !== root.superview {
             if let element = targets[ObjectIdentifier(each)] {
-                let taking = element.element.dragAndDrop
+                let taking = element.element.dragAndDropOffer
                 if (!carried.files.isEmpty && taking.takesFiles) || (carried.words != nil && taking.takesWords) {
                     return element
                 }

@@ -48,7 +48,7 @@ enum WinUITestHost {
     /// The window a bare host's root stands in, made once.
     @MainActor static let window: WinUIWindow = {
         let window = WinUIWindow()
-        window.request(WindowFrame(width: room.width, height: room.height))
+        window.request(WindowFrameRequest(width: room.width, height: room.height))
         return window
     }()
 }
@@ -85,8 +85,8 @@ extension WinUIRenderer {
         let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
         renderer.start()
         for controller in renderer.windows {
-            let asked = controller.element.map { WindowFrame(of: $0) } ?? WindowFrame()
-            controller.window.request(WindowFrame(
+            let asked = controller.element.map { WindowFrameRequest(of: $0) } ?? WindowFrameRequest()
+            controller.window.request(WindowFrameRequest(
                 width: asked.width == nil ? room.width : nil, height: asked.height == nil ? room.height : nil))
         }
         renderer.waitForFirstLayout()
@@ -125,7 +125,7 @@ extension WinUIRenderer {
     func finish() {
         WinUITestHost.closeFileDialogs()
         runtime.tree.root?.leave()
-        runtime.presenter = nil
+        runtime.toolkit = nil
         frameClock.held = false
         if Self.shared === self { Self.shared = nil }
         for controller in windows.reversed() { controller.window.close() }

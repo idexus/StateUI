@@ -40,5 +40,5 @@ final class GTKWindowKeys {
     }
 
     /// Each window's keys, by the number its controller's signal carries.
-    private static let pressed = Numbered<(guint, GdkModifierType) -> Bool>()
+    private static let pressed = NumberedTable<(guint, GdkModifierType) -> Bool>()
 }

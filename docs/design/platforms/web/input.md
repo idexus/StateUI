@@ -80,7 +80,7 @@ heard as one. A view that stops hearing them gives the page its touch and its
 selection back - the selection its own words keep - and captures no pointer.
 
 Two fingers are a pinch: its scale each step is how far apart they stand
-against the step before (`PinchStep`), where their middle is in the view; a
+against the step before (`PinchSteps`), where their middle is in the view; a
 second finger ends the drag the first began, cancelled. A trackpad's pinch
 reaches the page as a wheel turned with a key held - each turn of a hundred
 points a step of e - or, in Safari, as its gesture, whose scale it carries;

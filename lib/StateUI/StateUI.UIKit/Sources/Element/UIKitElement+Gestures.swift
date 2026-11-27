@@ -32,7 +32,7 @@ extension UIKitElement {
 
     /// The drag between views the view offers and takes (`MountedElement.dragAndDrop`).
     private func configureDragAndDrop(on view: UIView) {
-        let offered = element.dragAndDrop
+        let offered = element.dragAndDropOffer
         guard offered != (dragAndDrop?.offered ?? .none) else { return }
         let dragAndDrop = dragAndDrop ?? UIKitDragAndDrop(view: view) { [weak self] heard in
             guard let self, let host else { return }

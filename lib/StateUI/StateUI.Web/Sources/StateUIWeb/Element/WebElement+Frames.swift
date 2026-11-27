@@ -6,9 +6,9 @@
 
 /// Where the element's view stands, said to the tree that reads it on the display's frame after the page moved.
 /// Design: docs/design/platforms/web/layout.md#where-a-view-stands
-extension WebElement: FrameReporter {
+extension WebElement: ViewFrameReporter {
     /// Follows the view while the tree reads where it stands: its size changing moves it, and so does the page.
-    func frameReadersChanged() {
+    func viewFrameReadersChanged() {
         guard let view, let host else { return }
         let reads = element.readsOwnFrame
         host.runtime.frames.follow(self, of: element, reads: reads)

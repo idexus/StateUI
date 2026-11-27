@@ -20,12 +20,12 @@ final class GTKActToolkit: ActToolkit {
 
     let host = "GTK"
 
-    func localTime() -> LocalTime {
+    func localDateTime() -> LocalDateTime {
         let zone = GTKEnvironment.localZone()
         defer { g_time_zone_unref(zone) }
         let now = g_date_time_new_now(zone)!
         defer { g_date_time_unref(now) }
-        return LocalTime(
+        return LocalDateTime(
             year: Int(g_date_time_get_year(now)), month: Int(g_date_time_get_month(now)),
             day: Int(g_date_time_get_day_of_month(now)), hour: Int(g_date_time_get_hour(now)),
             minute: Int(g_date_time_get_minute(now)), second: Int(g_date_time_get_second(now)),

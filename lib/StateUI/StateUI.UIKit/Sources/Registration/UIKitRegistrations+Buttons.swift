@@ -37,7 +37,7 @@ extension UIKitRegistrations {
                 view.setIcon(
                     icon, position: values[ButtonContract.iconPosition] ?? .start,
                     spacing: values[ButtonContract.iconSpacing],
-                    showsText: TextAndIcon.showsText(
+                    showsText: TextAndIconArithmetic.showsText(
                         values[TextAndIconElementContract.showsText], hasPicture: icon != nil, byDefault: true))
             }
             // The box, and the role's look where the tree draws nothing of its own: the main action filled in the

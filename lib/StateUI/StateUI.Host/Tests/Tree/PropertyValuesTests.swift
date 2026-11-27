@@ -69,7 +69,7 @@ final class PropertyValuesTests: XCTestCase {
         XCTAssertEqual(box.value(.scale), .number(1))
         XCTAssertEqual(box.value(.cornerRadius), .numbers([0, 0, 0, 0]))
 
-        runtime.describedMotion.follow(runtime.animator.advance(to: 100))
+        runtime.describedMotions.follow(runtime.animator.advance(to: 100))
         XCTAssertEqual(box.value(.margin), .numbers([4, 4, 4, 4]), "and moves from there")
         XCTAssertEqual(box.value(.scale), .number(2))
     }
@@ -92,11 +92,11 @@ final class PropertyValuesTests: XCTestCase {
 
         let box = try XCTUnwrap(runtime.tree.root)
         XCTAssertEqual(box.value(.scale), .number(1.5), "from where it stood")
-        runtime.describedMotion.follow(runtime.animator.advance(to: 100))
+        runtime.describedMotions.follow(runtime.animator.advance(to: 100))
         XCTAssertEqual(box.value(.scale), .number(1.25), "on its way back")
         XCTAssertEqual(box.value(.rotation), .number(45))
         XCTAssertEqual(box.value(.translationX), .number(5))
-        runtime.describedMotion.follow(runtime.animator.advance(to: 200))
+        runtime.describedMotions.follow(runtime.animator.advance(to: 200))
         XCTAssertNil(box.value(.scale), "and untold once there")
     }
 }

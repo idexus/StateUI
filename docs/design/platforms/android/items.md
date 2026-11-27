@@ -3,7 +3,7 @@
 An ItemsView is AndroidX's `RecyclerView` in the relay's
 `StateUIItemsView`, its adapter over the list's identities. The recycler
 scrolls, reuses its cells and tells TalkBack; each cell holds one entry's
-subtree, which it asks the tree for through the host layer's `ItemsCells`
+subtree, which it asks the tree for through the host layer's `ItemHolders`
 ([items](../../host/items.md)). The list is a room: it measures as wide as
 it is offered and as tall as it is given, never by its items, so the
 recycler never lays out every item to learn its size.

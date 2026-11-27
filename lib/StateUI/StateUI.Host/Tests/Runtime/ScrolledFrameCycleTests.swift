@@ -10,7 +10,7 @@ import XCTest
 /// Design: docs/design/host/runtime.md#one-frame
 @MainActor
 final class ScrolledFrameCycleTests: XCTestCase {
-    private final class Presenting: HostPresenter, FrameReporter {
+    private final class Presenting: RuntimeToolkit, ViewFrameReporter {
         var onRendered: (() -> Void)?
         func presentRendered(touchedChrome: Bool) { onRendered?() }
         var report: (() -> Void)?
@@ -24,7 +24,7 @@ final class ScrolledFrameCycleTests: XCTestCase {
     }
 
     private let clock = WoundClock()
-    private let presenter = Presenting()
+    private let toolkit = Presenting()
 
     /// The scroller under the user's hand, kept as its host's view keeps it: the frames know it weakly.
     private var scroller: Scrolling?
@@ -38,7 +38,7 @@ final class ScrolledFrameCycleTests: XCTestCase {
         held = model
         Renderer.shared.setApplication(ScrolledApplication())
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
-        runtime.presenter = presenter
+        runtime.toolkit = toolkit
         runtime.connectWindow()
         frame(runtime)
         guard saying != .drags else { return (runtime, model) }
@@ -131,7 +131,7 @@ final class ScrolledFrameCycleTests: XCTestCase {
 
         frame(runtime)
         _ = pad.buttonPress.step(.began, over: true, waits: true, at: clock.time - 1000)
-        runtime.handPace.opened(pad)
+        runtime.framedHands.opened(pad)
         XCTAssertEqual(frame(runtime), 1, "an engine going on ran again in the display's callback")
         XCTAssertEqual(model.presses, 1, "the press was lit on that frame")
     }
@@ -181,19 +181,19 @@ extension ScrolledFrameCycleTests {
     func testAScrollAndTheWriterItMountsPresentOneFrame() throws {
         let (runtime, model) = try mounted(.readsMotion)
         let measured = try XCTUnwrap(runtime.tree.root?.first(id: .named("measured")))
-        presenter.report = {
+        toolkit.report = {
             guard let width = measured.number(VisualElementContract.width.token) else { return XCTFail("no declared width") }
             measured.reportFrame([0, 0, width, 40, 0, 0, 0, 0], in: runtime)
         }
-        runtime.frames.follow(presenter, of: measured, reads: measured.readsOwnFrame)
+        runtime.frames.follow(toolkit, of: measured, reads: measured.readsOwnFrame)
         XCTAssertTrue(runtime.frames.reportLaidOut())
         XCTAssertEqual(model.readWidth, 100)
-        presenter.onRendered = {
+        toolkit.onRendered = {
             runtime.frames.laidOut()
             XCTAssertTrue(runtime.frames.reportLaidOut())
         }
         var targets: [Double] = []
-        presenter.onFrame = {
+        toolkit.onFrame = {
             targets.append(model.target)
             XCTAssertEqual(model.readWidth, 100, "the new width is read after the frame is shown")
         }
@@ -219,7 +219,7 @@ extension ScrolledFrameCycleTests {
         tile.hear(.hand(.changed, moved: Point(x: 30, y: 0), speed: nil), in: runtime)
         XCTAssertEqual(model.draggedTo, 0, "the handler waits for the display's callback")
         var places: [[Double]] = []
-        presenter.onFrame = { places.append(layout.programPlaces.map(\.bounds.x)) }
+        toolkit.onFrame = { places.append(layout.programPlaces.map(\.bounds.x)) }
 
         clock.time += 16
         runtime.displayCycle.frame(now: clock.time)
@@ -234,7 +234,7 @@ extension ScrolledFrameCycleTests {
         let (runtime, model) = try mounted(.movesWithPress)
         let pad = try XCTUnwrap(runtime.tree.root?.first(id: .named("pad")))
         _ = pad.buttonPress.step(.began, over: true, waits: true, at: clock.time - 1000)
-        runtime.handPace.opened(pad)
+        runtime.framedHands.opened(pad)
 
         XCTAssertEqual(frame(runtime), 1)
         XCTAssertEqual(model.presses, 1)
@@ -264,7 +264,7 @@ extension ScrolledFrameCycleTests {
         let pad = try XCTUnwrap(runtime.tree.root?.first(id: .named("pad")))
         (pad.native as? NoView)?.frame = [0, 0, 100, 40, 0, 0, 0, 0]
         var answered: [Double] = []
-        presenter.onAct = { call in
+        toolkit.onAct = { call in
             guard call.act == .presentationSample, let completion = call.completion else { return }
             guard let sample = try? runtime.tree.aimed(call).presentationSample else {
                 runtime.core.fail(completion, reason: "the pad stands nowhere")
@@ -288,7 +288,7 @@ extension ScrolledFrameCycleTests {
         let pad = try XCTUnwrap(runtime.tree.root?.first(id: .named("pad")))
         (pad.native as? NoView)?.frame = [0, 0, 100, 40, 0, 0, 0, 0]
         var answered = 0
-        presenter.onAct = { call in
+        toolkit.onAct = { call in
             guard call.act == .presentationSample, let completion = call.completion else { return }
             answered += 1
             if let sample = try? runtime.tree.aimed(call).presentationSample {

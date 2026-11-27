@@ -38,8 +38,8 @@ final class GTKSliderView: GTKView {
 
     /// The range, then `value`, kept inside it.
     func apply(value: Double, minimum: Double, maximum: Double) {
-        (self.minimum, self.maximum) = ValueArithmetic.range(minimum, maximum)
-        let steps = ValueArithmetic.sliderSteps(lower: self.minimum, upper: self.maximum)
+        (self.minimum, self.maximum) = RangeArithmetic.range(minimum, maximum)
+        let steps = RangeArithmetic.sliderSteps(lower: self.minimum, upper: self.maximum)
         gtk_range_set_range(range, self.minimum, self.maximum)
         gtk_range_set_increments(range, steps.key, steps.page)
         gtk_range_set_value(range, value)

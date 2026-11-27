@@ -29,12 +29,12 @@ extension AppKitWindowController: NSWindowDelegate {
     }
 
     func keepSceneValues(_ values: [String: MemberValue]) {
-        record.kept = values
+        keptWindow.kept = values
         window?.invalidateRestorableState()
     }
 
     func window(_ window: NSWindow, willEncodeRestorableState state: NSCoder) {
-        state.encode(record.text as NSString, forKey: AppKitWindowRestorer.recordKey)
+        state.encode(keptWindow.text as NSString, forKey: AppKitWindowRestorer.keptWindowKey)
     }
 
     func windowDidBecomeKey(_ notification: Notification) {

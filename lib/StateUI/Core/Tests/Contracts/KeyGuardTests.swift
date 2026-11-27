@@ -128,12 +128,12 @@ final class KeyGuardTests: XCTestCase {
     private static let keyedByWords: [String: String] = [
         // Identities.
         "ItemsSource.swift": identity,
-        "ItemsCells.swift": identity, "AppKitItemsView.swift": identity, "WebItemsView.swift": identity,
+        "ItemHolders.swift": identity, "AppKitItemsView.swift": identity, "WebItemsView.swift": identity,
         "OpenScene.swift": identity + ", and " + file,
         // Files.
         "HostBoundary.swift": file, "OpenScenes.swift": file,
         "JSONText+Reading.swift": file, "KeptScenes.swift": file, "KeptValuesText.swift": file,
-        "SceneValues.swift": file, "WindowRecord.swift": file,
+        "SceneValues.swift": file, "KeptWindow.swift": file,
         "AppKitWindowController+Lifecycle.swift": file, "HostRuntime.swift": file + ", and " + register,
         // The register and its exports.
         "HostDeclaration.swift": register, "HostRegister.swift": register, "HostVerdict.swift": register,

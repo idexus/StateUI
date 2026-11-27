@@ -96,7 +96,7 @@ final class WinUIButtonView: WinUIView {
     }
 
     /// Whether the caption stands beside the picture: out of sight, it names the button to Narrator through the host
-    /// layer's words (`AccessibilityWords`).
+    /// layer's words (`AccessibilityDescription`).
     private var showsWords = true
 
     /// The picture beside the caption - the files it may stand in (`PictureArithmetic.files`), none for none -
@@ -189,7 +189,7 @@ final class WinUIButtonView: WinUIView {
                 outline.withRelayBrush(over: size) { outline in
                     stateui_winui_button_set_look(
                         handle, fill, outline, width, radius, outlined == .ellipse, size.width, size.height,
-                        PressedFill.underPointer, PressedFill.pressed)
+                        PressedFillArithmetic.underPointer, PressedFillArithmetic.pressed)
                 }
             }
         }

@@ -14,7 +14,7 @@ final class ProgramFrameReadersTests: XCTestCase {
     private let bench = LayoutBench()
 
     /// A view whose frame is read.
-    private final class Reader: FrameReporter {
+    private final class Reader: ViewFrameReporter {
         func reportFrame() {}
     }
 

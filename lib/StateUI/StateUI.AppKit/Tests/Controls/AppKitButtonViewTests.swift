@@ -194,7 +194,7 @@ final class AppKitButtonViewTests: XCTestCase {
         }
 
         button.mouseEntered(with: try crossing(.mouseEntered))
-        XCTAssertEqual(alpha(), PressedFill.underPointer, accuracy: 0.001)
+        XCTAssertEqual(alpha(), PressedFillArithmetic.underPointer, accuracy: 0.001)
 
         button.mouseExited(with: try crossing(.mouseExited))
         XCTAssertEqual(alpha(), 1, accuracy: 0.001)

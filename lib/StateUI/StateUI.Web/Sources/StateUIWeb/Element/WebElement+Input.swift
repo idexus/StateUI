@@ -69,7 +69,7 @@ extension WebElement {
             : hearing.isDisjoint(with: Self.presses) ? nil : "none"
         view.style("-webkit-touch-callout", hearing.contains(.hand) ? "none" : nil)
         view.isTapped = hearing.contains(.taps) && !view.isControl
-        view.offerDrag(element.dragAndDrop) { [weak self] heard in
+        view.offerDrag(element.dragAndDropOffer) { [weak self] heard in
             guard let self, let host else { return }
             element.hear(heard, in: host.runtime)
         }
@@ -126,7 +126,7 @@ extension WebElement {
             // The browser tells a trackpad's pinch as a wheel turned with Control, its turn a hundredth of the
             // scale's logarithm, in pixels; the host layer lets it go once the wheel stands still.
             let size = WebRelay.eventSize
-            let at = PinchStep.share(of: WebRelay.eventPoint, width: size.width, height: size.height)
+            let at = PinchSteps.share(of: WebRelay.eventPoint, width: size.width, height: size.height)
             heard(.pinches, .wheelPinch(scale: exp(-wheel.down / 100), at: at))
         }
         for event in ["gesturestart", "gesturechange"] {

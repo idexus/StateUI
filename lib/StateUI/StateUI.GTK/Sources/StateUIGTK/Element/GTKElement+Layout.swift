@@ -41,7 +41,7 @@ extension GTKElement {
         element.presentedChildren.filter { $0.lifecycle == .exiting }.compactMap { child in
             guard let view = child.gtk.view else { return nil }
             view.setIgnoresInput(child.ignoresInput)
-            view.setAccessibility(child.accessibilityWords)
+            view.setAccessibility(child.accessibilityDescription)
             return (child.mount, view)
         }
     }

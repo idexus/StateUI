@@ -211,7 +211,8 @@ enum JavaNatives {
             nonisolated(unsafe) let text = text
             nonisolated(unsafe) var held: jstring?
             MainActor.assumeIsolated {
-                held = InputWords.held(Java.text(text), in: nil, toBound: Int(bound), composing: composing != 0)
+                held = InputWordsArithmetic.held(Java.text(text), in: nil, toBound: Int(bound),
+                    composing: composing != 0)
                     .flatMap(Java.string)
             }
             return held

@@ -5,12 +5,12 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// A link the user chose opens its address on every host alike, through the presenter's acts; a click of anything
+/// A link the user chose opens its address on every host alike, through the toolkit's acts; a click of anything
 /// else opens nothing.
 @MainActor
 final class LinkOpeningTests: XCTestCase {
-    /// A presenter recording the addresses it opened.
-    private final class Opening: HostPresenter {
+    /// A toolkit recording the addresses it opened.
+    private final class Opening: RuntimeToolkit {
         var opened: [String] = []
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
@@ -20,8 +20,8 @@ final class LinkOpeningTests: XCTestCase {
     }
 
     func testAChosenLinkOpensItsAddress() throws {
-        let (runtime, presenter) = (HostRuntime.still(), Opening())
-        runtime.presenter = presenter
+        let (runtime, toolkit) = (HostRuntime.still(), Opening())
+        runtime.toolkit = toolkit
         var root = HostPatch(id: .named("root"), type: .vStack)
         var link = HostPatch(id: .named("link"), type: .link)
         link.properties = [.address: .string("https://www.swift.org"), .text: .string("Swift")]
@@ -33,6 +33,6 @@ final class LinkOpeningTests: XCTestCase {
         try XCTUnwrap(runtime.tree.root?.first(id: .named("link"))).send(.clicked, [], in: runtime)
         try XCTUnwrap(runtime.tree.root?.first(id: .named("button"))).send(.clicked, [], in: runtime)
 
-        XCTAssertEqual(presenter.opened, ["https://www.swift.org"], "the link's address, and nothing for the button")
+        XCTAssertEqual(toolkit.opened, ["https://www.swift.org"], "the link's address, and nothing for the button")
     }
 }

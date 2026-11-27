@@ -47,7 +47,7 @@ extension MountedElement {
             let shared = theirs.remove(ObjectIdentifier(layout)) != nil
             if shared { theirs = [] }
             if (!shared || leads), !Self.layered.contains(layout.type) || !tree.shared.isNew(layout) {
-                tree.layoutMotion.raise(child.mount)
+                tree.travelingLayouts.raise(child.mount)
                 raisedByEntry.append(RaisedChild(mount: child.mount, layout: layout))
                 layout.native.orderChildren()
             }
@@ -69,7 +69,7 @@ extension MountedElement {
 
         let raised = raisedByEntry
         (raisedByEntry, entryRunsLeft) = ([], 0)
-        for each in raised { tree.layoutMotion.lower(each.mount) }
+        for each in raised { tree.travelingLayouts.lower(each.mount) }
         for each in raised where each.layout?.lifecycle != .released { each.layout?.native.orderChildren() }
     }
 }

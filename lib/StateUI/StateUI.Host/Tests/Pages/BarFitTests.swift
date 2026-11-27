@@ -40,10 +40,10 @@ final class BarFitTests: XCTestCase {
 
         XCTAssertEqual(
             said(BarFit.behind(left: [[items[0], items[1]], [items[2]]], placed: [[items[3]]])),
-            ["manual(\"a\")", "manual(\"b\")", "-", "manual(\"c\")", "-", "manual(\"d\")"])
+            ["named(\"a\")", "named(\"b\")", "-", "named(\"c\")", "-", "named(\"d\")"])
         XCTAssertEqual(
-            said(BarFit.behind(left: [], placed: [[items[2]], [items[3]]])), ["manual(\"c\")", "-", "manual(\"d\")"],
+            said(BarFit.behind(left: [], placed: [[items[2]], [items[3]]])), ["named(\"c\")", "-", "named(\"d\")"],
             "none left: each group placed a section")
-        XCTAssertEqual(said(BarFit.behind(left: [[items[0]]], placed: [[]])), ["manual(\"a\")"], "none placed")
+        XCTAssertEqual(said(BarFit.behind(left: [[items[0]]], placed: [[]])), ["named(\"a\")"], "none placed")
     }
 }

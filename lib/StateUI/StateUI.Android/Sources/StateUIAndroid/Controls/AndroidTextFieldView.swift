@@ -196,13 +196,13 @@ final class AndroidTextFieldView: AndroidTextualView {
         Java.call(reference, JavaAPI.setSelection, .int(end), .int(end))
     }
 
-    /// The user changed the words: held in the field's case within `maximumLength` (`InputWords.held`) - as typed
-    /// while an input method is `composing` them - then handed on.
+    /// The user changed the words: held in the field's case within `maximumLength` (`InputWordsArithmetic.held`) - as
+    /// typed while an input method is `composing` them - then handed on.
     func typed(_ text: String, composing: Bool) {
         guard !ProgramWrite.isWriting else { return }
 
         var kept = text
-        if let held = InputWords.held(text, in: textCase, toBound: maximumLength, composing: composing) {
+        if let held = InputWordsArithmetic.held(text, in: textCase, toBound: maximumLength, composing: composing) {
             kept = held
             ProgramWrite.perform { setText(kept) }
         }
@@ -216,7 +216,7 @@ final class AndroidTextFieldView: AndroidTextualView {
         guard ViewConstants.mode(width) != ViewConstants.exactly else { return own }
         let (measured, chrome) = Java.frame { () -> ([Double], Double) in
             guard let paint = Java.callObject(reference, JavaAPI.getPaint) else { return ([], 0) }
-            let measured = FieldWidth.leastWords(placeholder: placeholder).map { words -> Double in
+            let measured = FieldWidthArithmetic.leastWords(placeholder: placeholder).map { words -> Double in
                 let string = Java.string(words)
                 defer { Java.release(local: string) }
                 return Double(Java.callFloat(paint, JavaAPI.measureText, .object(string))).rounded(.up)
@@ -225,7 +225,8 @@ final class AndroidTextFieldView: AndroidTextualView {
                 + Java.callInt(reference, JavaAPI.getCompoundPaddingRight)
             return (measured, Double(padding))
         }
-        let least = AndroidPixels.size(FieldWidth.width(own: Double(own), measured: measured, chrome: chrome), rounding: .up)
+        let least = AndroidPixels.size(FieldWidthArithmetic.width(own: Double(own), measured: measured, chrome: chrome),
+            rounding: .up)
         return ViewConstants.mode(width) == ViewConstants.atMost ? min(least, ViewConstants.size(width)) : least
     }
 
@@ -292,7 +293,7 @@ final class AndroidTextFieldView: AndroidTextualView {
 
     /// Selects `length` characters from `position`: a caret where `length` is zero.
     func select(from position: Int, length: Int) {
-        let selection = InputWords.utf16Selection(start: position, length: length, in: text)
+        let selection = InputWordsArithmetic.utf16Selection(start: position, length: length, in: text)
         Java.call(
             reference, JavaAPI.setSelection, .int(Int32(selection.start)),
             .int(Int32(selection.start + selection.length)))

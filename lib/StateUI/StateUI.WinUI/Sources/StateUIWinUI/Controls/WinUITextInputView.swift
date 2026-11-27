@@ -64,14 +64,15 @@ class WinUITextInputView: WinUIView {
     private var placeholder: String?
 
     /// A one-line field as WinUI measures it, at least twenty digits and its placeholder wide in its font, with its
-    /// padding and border (`FieldWidth`); no wider than offered.
+    /// padding and border (`FieldWidthArithmetic`); no wider than offered.
     /// Design: docs/design/host/layout.md#a-fields-own-width
     func measuredOnOneLine(width: Double?, height: Double?) -> LayoutSize {
         let own = super.measure(width: nil, height: height)
-        let measured = FieldWidth.leastWords(placeholder: placeholder).map {
+        let measured = FieldWidthArithmetic.leastWords(placeholder: placeholder).map {
             stateui_winui_field_words_width(handle, $0).rounded(.up)
         }
-        let wide = FieldWidth.width(own: own.width, measured: measured, chrome: stateui_winui_field_chrome(handle))
+        let wide = FieldWidthArithmetic.width(own: own.width, measured: measured,
+            chrome: stateui_winui_field_chrome(handle))
         return LayoutSize(width: width.map { min(wide, $0) } ?? wide, height: own.height)
     }
 
@@ -98,19 +99,19 @@ class WinUITextInputView: WinUIView {
     }
 
     /// Puts the caret `start` characters in and selects `length` from it, in the UTF-16 units WinUI counts
-    /// (`InputWords.utf16Selection`).
+    /// (`InputWordsArithmetic.utf16Selection`).
     func select(start: Int, length: Int) {
-        let units = InputWords.utf16Selection(start: start, length: length, in: text)
+        let units = InputWordsArithmetic.utf16Selection(start: start, length: length, in: text)
         stateui_winui_field_select(handle, Int32(clamping: units.start), Int32(clamping: units.length))
     }
 
     /// The words changed: kept in the field's case within `maximumLength` - as typed while an input method is
-    /// `composing` them (`InputWords.held`) - then handed on; a program's own write says nothing.
+    /// `composing` them (`InputWordsArithmetic.held`) - then handed on; a program's own write says nothing.
     func typed(_ text: String, composing: Bool) {
         guard !ProgramWrite.isWriting else { return }
 
         var kept = Self.lines(text)
-        if let cut = InputWords.held(kept, in: textCase, toBound: maximumLength, composing: composing) {
+        if let cut = InputWordsArithmetic.held(kept, in: textCase, toBound: maximumLength, composing: composing) {
             kept = cut
             ProgramWrite.perform { setText(cut) }
         }

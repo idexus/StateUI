@@ -10,7 +10,7 @@
     public static let pageTypes: Set<NodeType> = [.page, .navigationStack, .tabView, .splitView]
 
     /// The views that take the room they are given rather than asking one: a list, a motion layout, a map, a web
-    /// view - a sheet holding one stands at its platform's standard size (`SheetSize`).
+    /// view - a sheet holding one stands at its platform's standard size (`SheetSizeArithmetic`).
     public static let roomTakingTypes: Set<NodeType> = [.itemsView, .motionLayout, .map, .webView]
 
     /// What runs an engine of its own - a web view's, a map's - which would run on for as long as its view is

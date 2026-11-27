@@ -21,9 +21,9 @@ private struct Tile: View {
     }
 }
 
-/// A change of a motion layout's description - a view joining or leaving, a new order, a value read in the body -
-/// is another program, which answers each view under its item's own key at its new place, and builds no view
-/// again. Measuring each view's way by those keys, and bringing it there, is the host's (`ProgramAskingTests` and
+/// A change of a motion layout's description - a view joining or leaving, a new order, a value read in the body - is
+/// another program, which answers each view under its item's own key at its new place, and builds no view again.
+/// Measuring each view's way by those keys, and bringing it there, is the host's (`LayoutProgramRequestTests` and
 /// `ProgramBodiesTests` in the host layer).
 @MainActor
 final class LayoutChangeTests: XCTestCase {

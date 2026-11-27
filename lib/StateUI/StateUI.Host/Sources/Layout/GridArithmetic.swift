@@ -83,18 +83,18 @@
             let availableWidth = max(0, cellWidth - margin.start - margin.end)
             let availableHeight = max(0, cellHeight - margin.top - margin.bottom)
             let natural = item.size(offered: availableWidth)
-            let width = Extent.of(
+            let width = ExtentArithmetic.of(
                 option: values.horizontal, stated: values.width, natural: natural.width,
                 available: availableWidth, minimum: values.minimumWidth, maximum: values.maximumWidth)
-            let height = Extent.of(
+            let height = ExtentArithmetic.of(
                 option: values.vertical, stated: values.height, natural: natural.height,
                 available: availableHeight, minimum: values.minimumHeight, maximum: values.maximumHeight)
 
             return Rect(
-                x: Extent.start(
+                x: ExtentArithmetic.start(
                     option: values.horizontal, extent: width,
                     start: columnOrigins[column] + margin.start, available: availableWidth),
-                y: Extent.start(
+                y: ExtentArithmetic.start(
                     option: values.vertical, extent: height,
                     start: rowOrigins[row] + margin.top, available: availableHeight),
                 width: width,

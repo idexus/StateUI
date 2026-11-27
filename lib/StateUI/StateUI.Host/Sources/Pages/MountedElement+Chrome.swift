@@ -107,7 +107,8 @@ extension MountedElement {
 
     /// Whether this action's words stand on its bar: beside its picture where it says so, and always where it has none.
     public var showsActionWords: Bool {
-        TextAndIcon.showsText(value(.showsText)?.bool, hasPicture: HostPicture(value(.icon)) != nil, byDefault: false)
+        TextAndIconArithmetic.showsText(value(.showsText)?.bool, hasPicture: HostPicture(value(.icon)) != nil,
+            byDefault: false)
     }
 
     /// The colors this element's bar is painted in - its material as a host that blurs nothing paints it - and what

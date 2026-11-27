@@ -17,7 +17,7 @@ final class GTKDragAndDrop {
     private var target: OpaquePointer?
 
     /// What a drag of the view carries and what it takes, as it stands.
-    private(set) var offered = DragAndDrop.none
+    private(set) var offered = DragAndDropOffer.none
 
     /// What hears what the view heard of a drag.
     var heard: ((HeardInput) -> Void)?
@@ -28,7 +28,7 @@ final class GTKDragAndDrop {
     }
 
     /// Puts on the view the controllers `offered` asks for, and takes away those it no longer does.
-    func offer(_ offered: DragAndDrop) {
+    func offer(_ offered: DragAndDropOffer) {
         let before = self.offered
         self.offered = offered
         if (offered.words != nil) != (source != nil) {
@@ -82,7 +82,7 @@ final class GTKDragAndDrop {
     }
 
     /// The drop target: a string where the view takes words, a list of files where it takes files.
-    private func makeTarget(_ offered: DragAndDrop) -> OpaquePointer {
+    private func makeTarget(_ offered: DragAndDropOffer) -> OpaquePointer {
         let target = gtk_drop_target_new(0, GDK_ACTION_COPY)!
         var types: [GType] = []
         if offered.takesWords { types.append(g_type_from_name("gchararray")) }

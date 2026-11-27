@@ -30,7 +30,7 @@ final class AndroidButtonView: AndroidTextualView {
     private var hasWords = false
 
     /// The button's words, and whether they stand beside its icon: out of sight, they name it to TalkBack through
-    /// the host layer's words (`AccessibilityWords`).
+    /// the host layer's words (`AccessibilityDescription`).
     private var words = ""
     private var showsWords = true
 

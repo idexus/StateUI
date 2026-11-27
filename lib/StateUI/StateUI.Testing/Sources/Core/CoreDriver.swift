@@ -18,7 +18,7 @@ final class CoreDriver: HostDriver {
     private let clock = CoreClock()
 
     /// The window's presentation: what a host's window controller keeps, so the page hears it is shown.
-    private var presentation = WindowPresentation()
+    private var shownWindow = ShownWindow()
 
     /// The element holding the keyboard; nil for none.
     private weak var focused: MountedElement?
@@ -33,9 +33,9 @@ final class CoreDriver: HostDriver {
         Renderer.shared.setApplication(OneWindowApplication(page: page))
         let runtime = HostRuntime(
             clock: self.clock, reducesMotion: { reducesMotion }, makeNative: { _ in CoreView() }, log: { _ in })
-        runtime.presenter = self
+        runtime.toolkit = self
         self.runtime = runtime
-        presentation = WindowPresentation()
+        shownWindow = ShownWindow()
         runtime.connectWindow()
         runtime.pump.turn()
         return runtime.tree
@@ -65,7 +65,7 @@ final class CoreDriver: HostDriver {
         runtime = nil
         clock.held = false
         clock.onFrame = nil
-        presentation = WindowPresentation()
+        shownWindow = ShownWindow()
         focused = nil
         press = nil
     }
@@ -98,7 +98,7 @@ final class CoreDriver: HostDriver {
             guard element.value(.isReadOnly)?.bool != true else {
                 throw DriverCannot("\(act) on \(element.type.name)", because: "it is read-only")
             }
-            let held = InputWords.held(
+            let held = InputWordsArithmetic.held(
                 words, in: element.value(.textCase)?.enumeration.flatMap(TextCase.init(rawValue:)),
                 toBound: element.whole(.maximumLength), composing: false)
             element.reportUserChange(.text, .textChanged, .string(held ?? words), in: runtime)
@@ -123,7 +123,7 @@ final class CoreDriver: HostDriver {
             }
             element.reportUserChange(.time, .timeChanged, time.memberValue, in: runtime)
         case .pickColor(let color) where element.type == .colorPicker:
-            let chosen = ColorChoice.reported(
+            let chosen = ColorChoiceArithmetic.reported(
                 color.memberValue.fractions ?? (0, 0, 0, 1),
                 choosesOpacity: element.bool(ColorPickerContract.choosesOpacity.token) ?? false)
             element.reportUserChange(.color, .colorChanged, chosen.memberValue, in: runtime)
@@ -158,28 +158,28 @@ final class CoreDriver: HostDriver {
         guard value.isFinite else {
             throw DriverCannot("slide on \(element.type.name)", because: "its thumb reaches no such value")
         }
-        let given = ValueArithmetic.ends(
+        let given = RangeArithmetic.ends(
             of: element.type, minimum: element.number(RangeElementContract.minimum.token),
             maximum: element.number(RangeElementContract.maximum.token))
-        let ends = ValueArithmetic.range(given.minimum, given.maximum)
-        let reached = ValueArithmetic.clamped(value, lower: ends.lower, upper: ends.upper)
+        let ends = RangeArithmetic.range(given.minimum, given.maximum)
+        let reached = RangeArithmetic.clamped(value, lower: ends.lower, upper: ends.upper)
         element.reportUserChange(RangeElementContract.value.token, .valueChanged, .number(reached), in: runtime)
     }
 
     /// One step of a stepper, as its buttons take it: none where its way is at the range's end.
     private func step(up: Bool, on element: MountedElement, in runtime: HostRuntime) throws {
-        let given = ValueArithmetic.ends(
+        let given = RangeArithmetic.ends(
             of: element.type, minimum: element.number(RangeElementContract.minimum.token),
             maximum: element.number(RangeElementContract.maximum.token))
-        let ends = ValueArithmetic.range(given.minimum, given.maximum)
+        let ends = RangeArithmetic.range(given.minimum, given.maximum)
         let value = element.number(RangeElementContract.value.token) ?? ends.lower
-        let ways = ValueArithmetic.stepsWay(value, lower: ends.lower, upper: ends.upper)
+        let ways = RangeArithmetic.stepsWay(value, lower: ends.lower, upper: ends.upper)
         guard up ? ways.up : ways.down else {
             throw DriverCannot("step on \(element.type.name)", because: "it stands at the end of its range")
         }
-        let stepped = ValueArithmetic.step(
-            from: value, up: up, step: ValueArithmetic.step(element.number(StepperContract.step.token)), lower: ends.lower,
-            upper: ends.upper)
+        let stepped = RangeArithmetic.step(
+            from: value, up: up, step: RangeArithmetic.step(element.number(StepperContract.step.token)),
+            lower: ends.lower, upper: ends.upper)
         element.reportUserChange(RangeElementContract.value.token, .valueChanged, .number(stepped), in: runtime)
     }
 
@@ -193,10 +193,10 @@ final class CoreDriver: HostDriver {
 
 /// No windows around the tree: the one window's page hears it is shown as a host's window shows it, what a test
 /// reads is the tree's, and an act - a question, a file - is answered as a host answers one it cannot perform.
-extension CoreDriver: HostPresenter {
+extension CoreDriver: RuntimeToolkit {
     func presentRendered(touchedChrome: Bool) {
         guard let runtime, let window = runtime.tree.root?.windows.first else { return }
-        _ = presentation.show(window, in: runtime.lifecycle)
+        _ = shownWindow.show(window, in: runtime.sessionPhases)
     }
 
     func presentFrame(movedChrome: Bool) {}

@@ -22,19 +22,19 @@
     public let stateChannels: StateChannels
 
     /// The animations the tree describes: a property's transition.
-    public let describedMotion: DescribedMotion
+    public let describedMotions: DescribedMotions
 
     /// A layout's children traveling to their new places.
-    public let layoutMotion: LayoutMotion
+    public let travelingLayouts: TravelingLayouts
 
     /// Split views' sidebars sliding in and out, where a host slides them itself.
-    public let sidebarSlide: SidebarSlide
+    public let sidebarSlides: SidebarSlides
 
     /// The hands holding numbers of states: one hand a number, across every view and window.
-    public let interactions: InteractionSessions
+    public let holds: HandHolds
 
     /// The wheels open over layouts, which its frames let go.
-    public let handPace = HandPace()
+    public let framedHands = FramedHands()
 
     /// One display frame's order: the user's reports, the animations, the core's cycle, a walk, a render.
     public let displayCycle: DisplayCycle
@@ -55,10 +55,10 @@
     public let reducesMotion: () -> Bool
 
     /// Where the application, its scenes and its windows stand, as the toolkit told it.
-    public let lifecycle = ApplicationLifecycle()
+    public let sessionPhases = SessionPhases()
 
     /// What the runtime shows and performs through: the toolkit's windows and its acts.
-    public weak var presenter: (any HostPresenter)?
+    public weak var toolkit: (any RuntimeToolkit)?
 
     /// Work that waits for the layout pass under way to end.
     public let afterLayout = AfterLayout()
@@ -84,20 +84,20 @@
         stateChannels = StateChannels(animator: animator)
         stateChannels.restingLaw = { [core] in core.restingLaw(of: $0, lane: $1) }
         stateChannels.engineAnimates = { [core] in core.engineAnimates($0) }
-        interactions = InteractionSessions(channels: stateChannels, now: clock.now, reducesMotion: reducesMotion)
-        describedMotion = DescribedMotion(animator: animator)
-        layoutMotion = LayoutMotion(animator: animator, now: clock.now, reducesMotion: reducesMotion)
-        sidebarSlide = SidebarSlide(animator: animator, now: clock.now, reducesMotion: reducesMotion)
+        holds = HandHolds(channels: stateChannels, now: clock.now, reducesMotion: reducesMotion)
+        describedMotions = DescribedMotions(animator: animator)
+        travelingLayouts = TravelingLayouts(animator: animator, now: clock.now, reducesMotion: reducesMotion)
+        sidebarSlides = SidebarSlides(animator: animator, now: clock.now, reducesMotion: reducesMotion)
         displayCycle = DisplayCycle(
             core: core, clock: clock, animator: animator, stateChannels: stateChannels,
-            describedMotion: describedMotion, layoutMotion: layoutMotion, sidebarSlide: sidebarSlide,
-            handPace: handPace, reducesMotion: reducesMotion)
-        var diagnostics = DiagnosticText.environment
+            describedMotions: describedMotions, travelingLayouts: travelingLayouts, sidebarSlides: sidebarSlides,
+            framedHands: framedHands, reducesMotion: reducesMotion)
+        var diagnostics = Diagnostics.environment
         diagnostics.views = views
         HostProbe.start(where: diagnostics)
         tree = MountedTree(
-            core: core, intake: intake, stateChannels: stateChannels, describedMotion: describedMotion,
-            layoutMotion: layoutMotion, now: displayCycle.presentationTime, reducesMotion: reducesMotion,
+            core: core, intake: intake, stateChannels: stateChannels, describedMotions: describedMotions,
+            travelingLayouts: travelingLayouts, now: displayCycle.presentationTime, reducesMotion: reducesMotion,
             diagnostics: diagnostics, makeNative: makeNative)
         pump = Pump(core: core, intake: intake, tree: tree, displayCycle: displayCycle, now: clock.now, log: log)
 
@@ -107,16 +107,16 @@
         tree.raise = { [weak pump] handler, payload in pump?.dispatch(handler, payload: payload) }
         tree.left = { [weak self] mount in
             self?.frames.forget(mount)
-            self?.sidebarSlide.forget(mount)
-            self?.interactions.left(mount)
+            self?.sidebarSlides.forget(mount)
+            self?.holds.left(mount)
         }
         tree.interactionChanged = { [weak self] element, before in
-            self?.interactions.programChanged(on: element, from: before)
+            self?.holds.programChanged(on: element, from: before)
         }
         clock.onFrame = { [weak self] now in self?.displayCycle.frame(now: now) }
-        layoutMotion.onStart = { [weak self] in self?.displayCycle.hold() }
-        sidebarSlide.onStart = { [weak self] in self?.displayCycle.hold() }
-        handPace.onOpen = { [weak self] in self?.displayCycle.hold() }
+        travelingLayouts.onStart = { [weak self] in self?.displayCycle.hold() }
+        sidebarSlides.onStart = { [weak self] in self?.displayCycle.hold() }
+        framedHands.onOpen = { [weak self] in self?.displayCycle.hold() }
         displayCycle.runtime = self
         tree.onAnimation = { [weak self] in self?.displayCycle.hold() }
     }
@@ -188,13 +188,13 @@
     /// this one: a window deactivated as another is activated is one move.
     /// Design: docs/design/host/runtime.md#the-applications-phase
     public func windowStateChanged(_ window: MountedElement, minimized: Bool, activated: Bool) {
-        lifecycle.report(window, minimized: minimized, activated: activated)
+        sessionPhases.report(window, minimized: minimized, activated: activated)
         settleLater()
     }
 
     /// The toolkit hid the whole application, or showed it again; it settles a turn later.
     public func applicationHidden(_ hidden: Bool) {
-        lifecycle.isHidden = hidden
+        sessionPhases.isHidden = hidden
         settleLater()
     }
 
@@ -202,14 +202,14 @@
     /// means for them, each rendered before the next, and the windows stand again where their standing moved.
     public func settlePhases() {
         settling = false
-        let before = lifecycle.phase
-        let moves = lifecycle.settle(windows: tree.root?.windows ?? [])
-        if let phase = moves.phase { core.setApplicationPhase(phase) }
+        let before = sessionPhases.phase
+        let changes = sessionPhases.settle(windows: tree.root?.windows ?? [])
+        if let phase = changes.phase { core.setApplicationPhase(phase) }
         // Back at the front from behind or out of sight: what changed meanwhile is read before the user looks.
         // Design: docs/design/host/runtime.md#facts-read-again-at-the-front
-        if moves.phase == .active, let before, before != .active { presenter?.readEnvironmentAgain() }
-        tell(moves.told)
-        if moves.standing { presenter?.presentRendered(touchedChrome: true) }
+        if changes.phase == .active, let before, before != .active { toolkit?.readEnvironmentAgain() }
+        tell(changes.heard)
+        if changes.standing { toolkit?.presentRendered(touchedChrome: true) }
     }
 
     /// Hands the core a window the platform made - its first, a new one of no kind, or one it kept, of `kind`, for
@@ -235,7 +235,7 @@
     /// Gives the waiting links to the views of the windows the rule chooses, each rendered before the next.
     private func giveLinks() {
         givingLinks = false
-        let given = links.deliver(to: tree.root?.windows ?? [], activatedLast: lifecycle.activatedLast(among:))
+        let given = links.deliver(to: tree.root?.windows ?? [], activatedLast: sessionPhases.activatedLast(among:))
         guard !given.isEmpty else { return }
         for each in given {
             if let handler = each.view.handler(.linkOpened) {
@@ -247,7 +247,7 @@
 
     /// The application is ending: every window hears it is going.
     public func ending() {
-        tell(ApplicationLifecycle.ending(windows: tree.root?.windows ?? []))
+        tell(SessionPhases.ending(windows: tree.root?.windows ?? []))
     }
 
     /// The user chose tab `selected` of `tabbed`, which showed `previous`: the pages hear it, then the state the
@@ -265,7 +265,7 @@
         tabbed.reportUserChange(.selectedTab, .selectedTabChanged, .number(Double(selected)), in: self)
         tree.chromeTouched = true
         pump.turnIfWanted()
-        if tree.takeChromeTouched() { presenter?.presentRendered(touchedChrome: true) }
+        if tree.takeChromeTouched() { toolkit?.presentRendered(touchedChrome: true) }
     }
 
     /// The sidebar of `split` showed or hid on screen: its page hears it, then the state its binding carries.
@@ -286,7 +286,7 @@
     /// Goes `way` back in `window`: a stack's top page goes, the path told it is one shorter, or sheets go, the
     /// state of each told it closed - the user's dismissal, written onto it.
     /// Design: docs/design/host/pages.md#the-way-back
-    public func goBack(_ way: WayBack, in window: MountedElement) {
+    public func goBack(_ way: BackNavigation, in window: MountedElement) {
         switch way {
         case .pop(let stack):
             guard stack.children.count > 1 else { return }
@@ -318,8 +318,8 @@
         return told.compactMap { each in each.handler.map { (handler: $0, payload: each.payload) } }
     }
 
-    private func tell(_ told: [ApplicationLifecycle.Told]) {
-        for each in told {
+    private func tell(_ heard: [SessionPhases.Heard]) {
+        for each in heard {
             if let handler = each.element.handler(each.event) { pump.handlers.enqueuePhase(handler) }
         }
         pump.turn()
@@ -334,32 +334,32 @@
 
 extension HostRuntime: TurnPresenter {
     func presentRendered(touchedChrome: Bool) {
-        presenter?.presentRendered(touchedChrome: touchedChrome)
+        toolkit?.presentRendered(touchedChrome: touchedChrome)
         // A window that hears links may stand now: what waits for one is given a turn later.
         guard links.isWaiting, !givingLinks else { return }
         givingLinks = true
         Task { @MainActor [weak self] in self?.giveLinks() }
     }
 
-    func perform(_ call: HostActCall) { presenter?.perform(call) }
+    func perform(_ call: HostActCall) { toolkit?.perform(call) }
 }
 
 /// A runtime with no presenter - its host gone, a test's host replaced - presents and renders nothing on its frames.
 extension HostRuntime: FramePresenter {
-    var wantsFrames: Bool { presenter != nil && frames.wantsFrames }
+    var wantsFrames: Bool { toolkit != nil && frames.wantsFrames }
 
     func commitUserReports(now: Double) {
-        guard presenter != nil else { return }
+        guard toolkit != nil else { return }
         frames.commit(now: now)
     }
 
     func present(states: [Int32: CarriedForm], properties: [UInt64: Set<PropertyKey>]) {
-        guard let presenter else { return }
-        presenter.presentFrame(movedChrome: tree.present(states: states, properties: properties).windowChrome)
+        guard let toolkit else { return }
+        toolkit.presentFrame(movedChrome: tree.present(states: states, properties: properties).windowChrome)
     }
 
     func renderIfNeeded() {
-        guard presenter != nil, core.needsRender else { return }
+        guard toolkit != nil, core.needsRender else { return }
         pump.turn()
     }
 

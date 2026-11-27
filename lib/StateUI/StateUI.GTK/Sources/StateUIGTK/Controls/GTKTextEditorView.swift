@@ -155,11 +155,11 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
     }
 
     /// Puts the caret `start` characters in and selects `length` from it, in the scalars GTK counts
-    /// (`InputWords.scalarSelection`).
+    /// (`InputWordsArithmetic.scalarSelection`).
     func select(start: Int, length: Int) {
         var from = GtkTextIter()
         var to = GtkTextIter()
-        let scalars = InputWords.scalarSelection(start: start, length: length, in: text)
+        let scalars = InputWordsArithmetic.scalarSelection(start: start, length: length, in: text)
         gtk_text_buffer_get_iter_at_offset(buffer, &from, Int32(clamping: scalars.start))
         gtk_text_buffer_get_iter_at_offset(buffer, &to, Int32(clamping: scalars.start + scalars.length))
         gtk_text_buffer_select_range(buffer, &to, &from)
@@ -208,11 +208,12 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
     }
 
     /// Words going in at `place`: in the editor's case, and where they would take the editor past its bound only the
-    /// first characters that fit there (`InputWords.fitting`) - from a key, a paste and a program's write alike.
+    /// first characters that fit there (`InputWordsArithmetic.fitting`) - from a key, a paste and a program's write
+    /// alike.
     private func inserting(_ words: UnsafePointer<CChar>?, _ bytes: Int32, at place: UnsafeMutablePointer<GtkTextIter>?) {
         guard let words, bytes > 0 else { return }
         let inserted = String(decoding: UnsafeRawBufferPointer(start: words, count: Int(bytes)), as: UTF8.self)
-        guard let fitting = InputWords.fitting(
+        guard let fitting = InputWordsArithmetic.fitting(
             inserted, beside: text, atScalar: place.map { Int(gtk_text_iter_get_offset($0)) }, in: textCase,
             toBound: maximumLength)
         else { return }

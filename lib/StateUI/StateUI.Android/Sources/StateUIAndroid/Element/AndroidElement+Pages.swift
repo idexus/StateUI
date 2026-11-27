@@ -71,9 +71,9 @@ extension AndroidElement {
         }
         let colors = element.barColors
         row.background = colors.background
-        // Words on a written color: white on a dark one, the text's own on a light one (`BandWords`); the chosen
+        // Words on a written color: white on a dark one, the text's own on a light one (`BandTextColor`); the chosen
         // tab's in the color written for them.
-        if let background = row.background, BandWords.light(on: background) == true {
+        if let background = row.background, BandTextColor.light(on: background) == true {
             row.chosenColor = .color(red: 255, green: 255, blue: 255, alpha: 255)
             row.color = .color(red: 255, green: 255, blue: 255, alpha: 170)
         }
@@ -139,7 +139,7 @@ extension AndroidElement {
         let titled = element.titledPage
         content.title = titled?.value(.showsTitle)?.bool == false ? nil : titled?.value(PageElementContract.title.token)?.string ?? ""
         content.background = colors.background
-        content.foreground = BandWords.color(on: colors.background, written: colors.foreground)
+        content.foreground = BandTextColor.color(on: colors.background, written: colors.foreground)
         let items = Self.fill(&content, with: page?.chromeActions ?? ChromeActions(), menus: page?.chromeMenus.menus ?? [])
         // The sidebar's toggle first while the sidebar does not stand beside the detail shown, then the way back -
         // where the split view offers the toggle.
@@ -241,7 +241,7 @@ extension AndroidElement {
         content.title = area.title ?? ""
         content.mark = area.icon
         content.background = colors.background
-        content.foreground = BandWords.color(on: colors.background, written: colors.foreground)
+        content.foreground = BandTextColor.color(on: colors.background, written: colors.foreground)
         content.endButton = element.offersSidebarToggle ? .sidebar : .none
         let items = Self.fill(&content, with: page.chromeActions, menus: [])
         let bar = split.drawer.bar(taking: AndroidBarView.Words(on: colors.background))
@@ -264,7 +264,7 @@ extension AndroidElement {
         let titled = page.value(.showsTitle)?.bool != false
         content.title = titled ? page.value(PageElementContract.title.token)?.string ?? "" : nil
         content.background = colors.background
-        content.foreground = BandWords.color(on: colors.background, written: colors.foreground)
+        content.foreground = BandTextColor.color(on: colors.background, written: colors.foreground)
         let items = Self.fill(&content, with: page.chromeActions, menus: page.chromeMenus.menus)
         content.navigation = !sidebarStandsBeside && element.offersSidebarToggle ? .sidebar : .none
 

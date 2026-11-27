@@ -53,7 +53,7 @@ final class WinUIElement: NativeElement {
     }
 
     func animates(_ property: PropertyKey) -> Bool {
-        TransitionSurface.presents(property, on: type)
+        TravelingProperties.presents(property, on: type)
     }
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
@@ -73,7 +73,7 @@ final class WinUIElement: NativeElement {
         if changed.contains(.isEnabled), hadContextMenu { contextMenuChanged = true }
         refreshContextMenu()
         configurePopover()
-        frameReadersChanged()
+        viewFrameReadersChanged()
     }
 
     func presentFrame(_ changed: Set<PropertyKey>) {

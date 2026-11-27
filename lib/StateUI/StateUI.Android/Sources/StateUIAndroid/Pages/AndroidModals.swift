@@ -7,7 +7,7 @@ import CStateUIAndroid
 
 /// The pages a window presents over its page, in order, the top one in front - each in a holder on the theme's
 /// window background, rising from the bottom as it comes and going down as it leaves. The pages hear it from the
-/// host layer (`WindowPresentation`).
+/// host layer (`ShownWindow`).
 /// Design: docs/design/platforms/android/pages.md#sheets
 @MainActor
 final class AndroidModals {
@@ -132,16 +132,17 @@ final class AndroidModals {
             height: Double(Java.callStaticInt(JavaAPI.views, JavaAPI.windowDp, .object(context), .bool(false))))
     }
 
-    /// The card a sheet stands on in a `window` wide from 600 points on, in pixels (`SheetSize`): at least 280 x 180
-    /// points, 560 x 640 for a page asking none, at most a dialog's 560 wide and the window less 24 a side; none in
-    /// a narrower one, where the sheet fills the window.
+    /// The card a sheet stands on in a `window` wide from 600 points on, in pixels (`SheetSizeArithmetic`): at least
+    /// 280 x 180 points, 560 x 640 for a page asking none, at most a dialog's 560 wide and the window less 24 a side;
+    /// none in a narrower one, where the sheet fills the window.
     /// Design: docs/design/platforms/android/pages.md#sheets
     static func card(for element: MountedElement, in window: LayoutSize) -> (width: Int32, height: Int32) {
         guard window.width >= 600 else { return (0, 0) }
         let room = SheetRoom(
             least: LayoutSize(width: 280, height: 180), standard: LayoutSize(width: 560, height: 640),
             most: LayoutSize(width: min(560, window.width - 48), height: window.height - 48))
-        let size = SheetSize.size(of: element, in: room) { element.android.layoutItem?.size(offered: $0) ?? room.least }
+        let size = SheetSizeArithmetic.size(of: element,
+            in: room) { element.android.layoutItem?.size(offered: $0) ?? room.least }
         let density = AndroidRenderer.density
         return (AndroidPixels.size(size.width, density: density), AndroidPixels.size(size.height, density: density))
     }

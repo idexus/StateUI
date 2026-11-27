@@ -117,7 +117,7 @@ final class VisibilityCrossingTests: XCTestCase {
     /// Where nothing moves, nothing crosses: the host shows or hides the view itself.
     func testWhereNothingMovesNothingCrosses() throws {
         let (runtime, _, element) = Self.label(visible: true)
-        runtime.layoutMotion.applicationMotion = .none
+        runtime.travelingLayouts.applicationMotion = .none
         let view = Faded()
 
         Self.show(false, in: runtime)
@@ -132,7 +132,7 @@ final class VisibilityCrossingTests: XCTestCase {
     private static func label(visible: Bool, ignoresInput: Bool = false) -> (HostRuntime, WoundClock, MountedElement) {
         let clock = WoundClock()
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
-        runtime.layoutMotion.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
         runtime.tree.apply(stack(visible, ignoresInput: ignoresInput), complete: true)
         (runtime.tree.root?.native as? NoView)?.arranged = 0
         return (runtime, clock, runtime.tree.root!.children[0])

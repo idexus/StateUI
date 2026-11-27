@@ -8,7 +8,7 @@ import AppKit
 
 extension AppKitRegistrations {
     /// An ItemsView: AppKit's collection view, which the host makes itself - its cells ask the tree for what they
-    /// hold (`ItemsCells`). Its entries, layout and choice; the user's choosing, opening and reaching the end; the
+    /// hold (`ItemHolders`). Its entries, layout and choice; the user's choosing, opening and reaching the end; the
     /// cells it holds; and scrolling to an item.
     static func items(_ registry: Registry<NSView>) {
         registry.add(ItemsViewContract.self, madeByHost: AppKitItemsView.self) { list in

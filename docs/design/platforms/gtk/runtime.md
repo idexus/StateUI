@@ -14,7 +14,7 @@ API is C, and Swift calls it as it stands ([the C API](c-api.md)).
 elements every runtime holds alike: the core link, the intake, the mounted
 tree whose native halves are `GTKElement`s, the pump, the animator and what
 follows it, and the display cycle on GTK's frame clock. It is the runtime's
-`HostPresenter` - after a render that touched the chrome, and a frame that
+`RuntimeToolkit` - after a render that touched the chrome, and a frame that
 moved it, it shows the window.
 
 A view is let go of in the turn after its element left: its `deinit` is
@@ -214,7 +214,7 @@ that nothing was chosen. Each response is named by what it answers
 prompt's field takes the placeholder, the most characters and the keyboard
 its purpose asks for, holds the keyboard as the dialog shows, and Enter in
 it accepts. Its bound counts characters, as a field's does - only those that
-fit go in, from its first words, a key and a paste alike (`InputWords.fitting`)
+fit go in, from its first words, a key and a paste alike (`InputWordsArithmetic.fitting`)
 - never GTK's own `max-length`, which counts Unicode scalars and would cut an
 accent from its letter.
 

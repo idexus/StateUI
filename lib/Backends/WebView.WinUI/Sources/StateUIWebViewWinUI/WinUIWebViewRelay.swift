@@ -10,7 +10,7 @@ import StateUI
 @MainActor
 enum WinUIWebViewRelay {
     private static let views = LiveViews<WinUIWebView>()
-    private static let scripts = Numbered<CheckedContinuation<String?, any Error>>()
+    private static let scripts = NumberedTable<CheckedContinuation<String?, any Error>>()
     private static var listening = false
 
     /// What a script that did not run throws.

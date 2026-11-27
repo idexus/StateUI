@@ -10,7 +10,7 @@ import XCTest
 /// delivered once its frame is shown.
 @MainActor
 final class ShownReadingCycleTests: XCTestCase {
-    private final class Presenting: HostPresenter {
+    private final class Presenting: RuntimeToolkit {
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
@@ -19,7 +19,7 @@ final class ShownReadingCycleTests: XCTestCase {
     }
 
     private let clock = WoundClock()
-    private let presenter = Presenting()
+    private let toolkit = Presenting()
     private let hand = Hand()
 
     private func mounted(reach: Double? = nil, frames: Bool = true) -> (runtime: HostRuntime, model: Model) {
@@ -32,7 +32,7 @@ final class ShownReadingCycleTests: XCTestCase {
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { element in
             ReachingView(element, reach: reach, hand: hand)
         }, log: { _ in })
-        runtime.presenter = presenter
+        runtime.toolkit = toolkit
         runtime.connectWindow()
         // With no frame asked for, a turn alone runs: the render that mounts the page.
         if frames { frame(runtime) } else { runtime.pump.turn() }

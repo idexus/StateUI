@@ -7,7 +7,7 @@ import UIKit
 @_spi(Host) import StateUIHost
 
 /// One StateUI window in a window scene of its own: its arrangement of pages in the scene's window, within the safe
-/// area, its title the scene's, as the host layer presents a window (`WindowPresentation`).
+/// area, its title the scene's, as the host layer presents a window (`ShownWindow`).
 /// Design: docs/design/platforms/uikit/runtime.md#scenes
 @MainActor
 final class UIKitWindowController {
@@ -24,7 +24,7 @@ final class UIKitWindowController {
     var toldPhase: SessionPhase?
 
     /// The record its session keeps, for iOS to hand back as it restores the scene.
-    private(set) var record: WindowRecord?
+    private(set) var keptWindow: KeptWindow?
 
     /// What the window does as the user comes to it or goes to another: iPadOS keeps every window on screen active
     /// and dims those the user is not in, which their scene's active appearance tells.
@@ -39,7 +39,7 @@ final class UIKitWindowController {
     private var frontWatch: (scene: UIWindowScene, registration: UITraitChangeRegistration)?
 
     private let root = UIKitRootViewController()
-    let presentation = WindowPresentation()
+    let shownWindow = ShownWindow()
 
     init(_ element: MountedElement, scene: UIWindowScene?) {
         if let scene { stand(in: scene) }
@@ -52,12 +52,12 @@ final class UIKitWindowController {
 
     /// Writes the record `make` makes of the window, given its session's identity, in the session - where it
     /// changed.
-    func keep(_ make: (String) -> WindowRecord) {
+    func keep(_ make: (String) -> KeptWindow) {
         guard let session else { return }
-        let record = make(session.persistentIdentifier)
-        guard record != self.record else { return }
-        self.record = record
-        session.userInfo = (session.userInfo ?? [:]).merging([UIKitRenderer.recordKey: record.text]) { $1 }
+        let keptWindow = make(session.persistentIdentifier)
+        guard keptWindow != self.keptWindow else { return }
+        self.keptWindow = keptWindow
+        session.userInfo = (session.userInfo ?? [:]).merging([UIKitRenderer.keptWindowKey: keptWindow.text]) { $1 }
     }
 
     /// iOS let the scene go, and its window with it; the session stays, for the scene to come back.
@@ -74,8 +74,8 @@ final class UIKitWindowController {
         guard window == nil else { return }
         let window = UIWindow(windowScene: scene)
         window.backgroundColor = background
-        window.overrideUserInterfaceStyle = UIKitActToolkit.style(HostThemes.held)
-        window.tintColor = UIKitActToolkit.tint(HostAccents.held)
+        window.overrideUserInterfaceStyle = UIKitActToolkit.style(HostTheme.held)
+        window.tintColor = UIKitActToolkit.tint(HostAccent.held)
         window.rootViewController = root
         root.onResizing = { [weak self, weak scene] in
             guard let scene else { return }
@@ -101,7 +101,7 @@ final class UIKitWindowController {
     /// Shows what the window holds now: the arrangement of pages it shows, and the title of the page the user
     /// sees.
     func present(_ element: MountedElement, in runtime: HostRuntime) {
-        let changes = presentation.show(element, in: runtime.lifecycle)
+        let changes = shownWindow.show(element, in: runtime.sessionPhases)
         root.shortcuts = { [weak element] typing in
             guard let element else { return [] }
             let onMenuBar = KeyboardShortcuts.onMenuBar(under: element)
@@ -113,13 +113,13 @@ final class UIKitWindowController {
         }
         root.keys = { [weak self, weak element] in
             guard let self, let element else { return [] }
-            return KeyPresses.taken(focused: Self.keyboardHolder(under: element), front: presentation.frontPage)
+            return KeyPresses.taken(focused: Self.keyboardHolder(under: element), front: shownWindow.frontPage)
         }
         root.onKey = { [weak self, weak runtime, weak element] pressed in
             guard let self, let runtime, let element else { return }
             KeyPresses.press(
                 pressed.key, modifiers: pressed.modifiers, focused: Self.keyboardHolder(under: element),
-                front: presentation.frontPage, in: runtime)
+                front: shownWindow.frontPage, in: runtime)
         }
         root.onMenuEntry = { [weak runtime, weak element] mount in
             guard let runtime, let entry = element?.first(mount: mount), entry.isEffectivelyEnabled else { return }
@@ -140,29 +140,30 @@ final class UIKitWindowController {
             // The sheets over the `remaining` that stay go, the top first.
             root.onSheetDismissed = { [weak self, weak runtime, weak element] remaining in
                 guard let self, let runtime, let element else { return }
-                runtime.goBack(.dismissSheets(presentation.sheets.dropFirst(remaining).reversed()), in: element)
+                runtime.goBack(.dismissSheets(shownWindow.sheets.dropFirst(remaining).reversed()), in: element)
             }
             root.present(sheets.compactMap(\.uiKit.controller), animated: !runtime.reducesMotion())
         }
-        presentation.arrangement?.uiKit.composeChrome()
-        presentation.sheets.forEach { $0.uiKit.composeChrome() }
-        presentation.sheets.forEach(askSize)
-        let title = presentation.arrangement?.titledPage?.value(PageElementContract.title.token)?.string
+        shownWindow.arrangement?.uiKit.composeChrome()
+        shownWindow.sheets.forEach { $0.uiKit.composeChrome() }
+        shownWindow.sheets.forEach(askSize)
+        let title = shownWindow.arrangement?.titledPage?.value(PageElementContract.title.token)?.string
         window?.windowScene?.title = title.flatMap { $0.isEmpty ? nil : $0 } ?? element.value(WindowContract.title.token)?.string
         // Every page shows the window's background where it paints none of its own, the arrangement in place.
         if changes.traits != nil { window?.rootViewController?.showPageBackgrounds() }
     }
 
     /// Asks UIKit to stand `sheet` as large as its page asks, within a form sheet's room on the window - which a wide
-    /// screen keeps and a narrow one passes over - and at UIKit's own size where the page asks none (`SheetSize`).
+    /// screen keeps and a narrow one passes over - and at UIKit's own size where the page asks none
+    /// (`SheetSizeArithmetic`).
     /// Design: docs/design/platforms/uikit/pages.md#sheets
     private func askSize(of sheet: MountedElement) {
         guard let controller = sheet.uiKit.controller, let bounds = window?.bounds.size else { return }
         let room = SheetRoom(
             least: Self.leastSheet, standard: LayoutSize(width: 0, height: 0),
             most: LayoutSize(width: Double(bounds.width) - 64, height: Double(bounds.height) - 64))
-        let size = SheetSize.asks(sheet)
-            ? SheetSize.size(of: sheet, in: room) { sheet.uiKit.layoutItem?.size(offered: $0) ?? room.least }
+        let size = SheetSizeArithmetic.asks(sheet)
+            ? SheetSizeArithmetic.size(of: sheet, in: room) { sheet.uiKit.layoutItem?.size(offered: $0) ?? room.least }
             : room.standard
         let asked = CGSize(width: size.width, height: size.height)
         if controller.preferredContentSize != asked { controller.preferredContentSize = asked }
@@ -182,7 +183,7 @@ final class UIKitWindowController {
     /// The menus of the page the user sees - the top sheet's, else the arrangement's - as the host layer composes
     /// them from its path.
     var pageMenus: [MenuEntry] {
-        (presentation.sheets.last ?? presentation.arrangement)?.visiblePage?.chromeMenus.menus ?? []
+        (shownWindow.sheets.last ?? shownWindow.arrangement)?.visiblePage?.chromeMenus.menus ?? []
     }
 
     /// The tree let the window go: its scene goes with it.

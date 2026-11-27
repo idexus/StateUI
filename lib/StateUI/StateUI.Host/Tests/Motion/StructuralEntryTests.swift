@@ -31,7 +31,7 @@ final class StructuralEntryTests: XCTestCase {
     ) -> (HostRuntime, WoundClock, MountedElement) {
         let clock = WoundClock()
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
-        runtime.layoutMotion.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
         var root = HostPatch(id: .named("root"), type: .vStack)
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = properties
@@ -160,7 +160,7 @@ final class StructuralEntryTests: XCTestCase {
 
         let (placing, _, placed) = label([.transition: transition.memberValue])
         let places = TravelingPlaces()
-        places.layoutMotion = placing.layoutMotion
+        places.travelingLayouts = placing.travelingLayouts
         places.begin(width: 300, height: 200)
         places.place(
             Seated(), mount: placed.mount, at: Rect(x: 20, y: 30, width: 100, height: 40), values: LayoutValues(),
@@ -176,7 +176,7 @@ final class StructuralEntryTests: XCTestCase {
         _ transition: Transition, clips: Bool
     ) throws -> (runtime: HostRuntime, label: MountedElement, stack: MountedElement, tree: HostPatch) {
         let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
-        runtime.layoutMotion.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [.transition: transition.memberValue]
         var stack = HostPatch(id: .named("stack"), type: .vStack)
@@ -191,7 +191,7 @@ final class StructuralEntryTests: XCTestCase {
         (root.native as? NoView)?.frame = [0, 0, 400, 800, 0, 0, 0, 0]
         (holder.native as? NoView)?.frame = [20, 100, 300, 200, 20, 100, 20, 100]
         let places = TravelingPlaces()
-        places.layoutMotion = runtime.layoutMotion
+        places.travelingLayouts = runtime.travelingLayouts
         places.begin(width: 300, height: 200)
         places.place(
             Seated(), mount: placed.mount, at: Rect(x: 20, y: 30, width: 100, height: 40), values: LayoutValues(),
@@ -245,7 +245,7 @@ final class StructuralEntryTests: XCTestCase {
     func testWhereNothingMovesAChildStandsAtOnce() {
         let transition = Transition.symmetric(.opacity.combined(with: .translation(y: 12)))
         let (runtime, _, element) = label([.transition: transition.memberValue])
-        runtime.layoutMotion.applicationMotion = .none
+        runtime.travelingLayouts.applicationMotion = .none
 
         element.enter(Joining(), as: .joining(under: .eased(.milliseconds(200), curve: .linear)), presentsOpacity: true)
 

@@ -68,7 +68,7 @@ final class WebRenderer {
         self.application = application
         frameClock = clock.map { WebFrameClock(now: $0, ticksWithBrowser: false) } ?? WebFrameClock()
         self.reducesMotion = reducesMotion
-        runtime.presenter = self
+        runtime.toolkit = self
     }
 
     /// Starts the host in the page: told what the page stands on, the application rendered in one new scene, and a
@@ -141,7 +141,7 @@ final class WebRenderer {
             (held.native as? WebElement)?.view.map { WebRelay.holdsFocus($0.node) } ?? false
         }
         guard KeyPresses.press(
-            pressed.key, modifiers: pressed.modifiers, focused: holder, front: controller.presentation.frontPage,
+            pressed.key, modifiers: pressed.modifiers, focused: holder, front: controller.shownWindow.frontPage,
             in: runtime)
         else { return }
         WebRelay.takeEvent()
@@ -228,7 +228,7 @@ final class WebRenderer {
     }
 }
 
-extension WebRenderer: HostPresenter {
+extension WebRenderer: RuntimeToolkit {
     /// The zone a browser tells no change of, read again as the page comes back to the front; the languages it
     /// tells (`languagechange`).
     /// Design: docs/design/host/runtime.md#facts-read-again-at-the-front

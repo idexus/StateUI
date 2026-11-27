@@ -44,12 +44,12 @@ final class GestureRulesTests: XCTestCase {
     /// Each step of a pinch is its scale since the last, 1 as it begins and ends; where it stands is a share of the
     /// view, its middle where the toolkit says no point.
     func testAPinchSaysEachStepsScaleSinceTheLast() {
-        var pinch = PinchStep()
+        var pinch = PinchSteps()
         XCTAssertEqual(pinch.step(.began, scale: 1), 1)
         XCTAssertEqual(pinch.step(.changed, scale: 2), 2)
         XCTAssertEqual(pinch.step(.changed, scale: 3), 1.5)
         XCTAssertEqual(pinch.step(.ended, scale: 3), 1)
-        XCTAssertEqual(PinchStep.share(of: Point(x: 50, y: 10), width: 100, height: 40), Point(x: 0.5, y: 0.25))
-        XCTAssertEqual(PinchStep.share(of: nil, width: 100, height: 40), Point(x: 0.5, y: 0.5))
+        XCTAssertEqual(PinchSteps.share(of: Point(x: 50, y: 10), width: 100, height: 40), Point(x: 0.5, y: 0.25))
+        XCTAssertEqual(PinchSteps.share(of: nil, width: 100, height: 40), Point(x: 0.5, y: 0.5))
     }
 }

@@ -92,7 +92,7 @@
     /// `value` with every pair in it taken as the half the theme in force wears.
     @MainActor static func wearing(_ value: MemberValue) -> MemberValue {
         switch value {
-        case .themed(let light, let dark): wearing(HostThemes.current == .dark ? dark : light)
+        case .themed(let light, let dark): wearing(HostTheme.current == .dark ? dark : light)
         case .values(let parts): .values(parts.map(wearing))
         default: value
         }

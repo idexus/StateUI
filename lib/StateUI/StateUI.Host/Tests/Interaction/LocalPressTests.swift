@@ -213,7 +213,7 @@ final class LocalPressTests: XCTestCase {
         bench.frames(90)
         XCTAssertEqual(view.drawingTransform.translationX, 0, accuracy: 0.01)
         XCTAssertEqual(view.drawingTransform.scaleX, 1, accuracy: 0.001)
-        XCTAssertFalse(view.localFollow.moves, "at rest: nothing asks for a frame")
+        XCTAssertFalse(view.handOffset.moves, "at rest: nothing asks for a frame")
     }
 
     // MARK: - A view a layout program places

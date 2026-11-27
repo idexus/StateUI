@@ -203,7 +203,7 @@ final class GTKWindow {
     /// The size the tree asks the window for, each side alone; a window already open takes it too. Its place is the
     /// desktop's: GNOME places its windows itself.
     /// Design: docs/design/platforms/gtk/runtime.md#a-windows-frame
-    func request(_ frame: WindowFrame) {
+    func request(_ frame: WindowFrameRequest) {
         guard frame.width != nil || frame.height != nil else { return }
         var current: (width: Int32, height: Int32) = (0, 0)
         gtk_window_get_default_size(widget.of(GtkWindow.self), &current.width, &current.height)
@@ -215,10 +215,10 @@ final class GTKWindow {
 
     /// How small the user may make the window; GNOME's smallest where the element says none. GTK bounds no window
     /// from above.
-    func bound(_ bounds: WindowBounds) {
+    func bound(_ limits: WindowSizeLimits) {
         gtk_widget_set_size_request(
-            widget, bounds.minimumWidth.flatMap { GeometryArithmetic.pixels($0, rounding: .down) } ?? 360,
-            bounds.minimumHeight.flatMap { GeometryArithmetic.pixels($0, rounding: .down) } ?? 294)
+            widget, limits.minimumWidth.flatMap { GeometryArithmetic.pixels($0, rounding: .down) } ?? 360,
+            limits.minimumHeight.flatMap { GeometryArithmetic.pixels($0, rounding: .down) } ?? 294)
     }
 
     /// Hides the window while its scene hides it, and shows it again.

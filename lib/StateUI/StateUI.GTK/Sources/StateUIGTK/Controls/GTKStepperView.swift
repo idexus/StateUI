@@ -46,19 +46,19 @@ final class GTKStepperView: GTKView {
     private var shown = 0.0
     private var step = 1.0
 
-    /// Where the user's move lands: a step on its decimals, a number typed as typed (`ValueArithmetic.landed`).
+    /// Where the user's move lands: a step on its decimals, a number typed as typed (`RangeArithmetic.landed`).
     func landed() -> Double {
-        shown = ValueArithmetic.landed(value, from: shown, step: step)
+        shown = RangeArithmetic.landed(value, from: shown, step: step)
         return shown
     }
 
     /// The range and the step, then `value`, kept inside the range; written with as many decimals as they take.
     func apply(value: Double, minimum: Double, maximum: Double, step: Double) {
-        let (low, high) = ValueArithmetic.range(minimum, maximum)
-        let step = ValueArithmetic.step(step)
+        let (low, high) = RangeArithmetic.range(minimum, maximum)
+        let step = RangeArithmetic.step(step)
         self.step = step
-        shown = ValueArithmetic.clamped(value, lower: low, upper: high)
-        gtk_spin_button_set_digits(button, guint(ValueArithmetic.decimals(of: [step, low, high, value])))
+        shown = RangeArithmetic.clamped(value, lower: low, upper: high)
+        gtk_spin_button_set_digits(button, guint(RangeArithmetic.decimals(of: [step, low, high, value])))
         gtk_spin_button_set_range(button, low, high)
         gtk_spin_button_set_increments(button, step, step * 10)
         gtk_spin_button_set_value(button, value)

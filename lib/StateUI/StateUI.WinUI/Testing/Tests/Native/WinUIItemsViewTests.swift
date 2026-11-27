@@ -34,7 +34,7 @@ final class WinUIItemsViewTests: XCTestCase {
             let window = try XCTUnwrap(host.window)
 
             for (width, height) in [(750.0, 600.0), (1000.0, 700.0), (650.0, 500.0), (900.0, 650.0)] {
-                window.request(WindowFrame(width: width, height: height))
+                window.request(WindowFrameRequest(width: width, height: height))
                 host.settle(until: { abs(list.laidOutFrame.width - width) < 0.5 })
                 XCTAssertEqual(list.laidOutFrame.width, width, accuracy: 0.5, "the list stands as wide as its window")
             }
@@ -152,7 +152,8 @@ final class WinUIItemsViewTests: XCTestCase {
             }
             let host = try XCTUnwrap(driver.renderer)
             let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
-            XCTAssertEqual(list.cells.identities, Self.choiceIdentities, "distinct authored strings reached the host whole")
+            XCTAssertEqual(list.holders.identities, Self.choiceIdentities,
+                "distinct authored strings reached the host whole")
 
             let choices: [[String]] = [["ordinary"], ["a\nb"], [""], ["a\nb", ""], []]
             for wanted in choices {
@@ -182,7 +183,7 @@ final class WinUIItemsViewTests: XCTestCase {
             }
             let host = try XCTUnwrap(driver.renderer)
             let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
-            XCTAssertEqual(list.cells.identities, Self.choiceIdentities)
+            XCTAssertEqual(list.holders.identities, Self.choiceIdentities)
 
             for place in 0..<3 {
                 chosen.wrappedValue = []
@@ -205,8 +206,9 @@ final class WinUIItemsViewTests: XCTestCase {
     /// What Narrator calls the row at `position`; nil where no cell holds it.
     @MainActor
     private static func rowName(_ list: WinUIItemsView, _ position: Int) -> String? {
-        let ids = list.cells.entries.sections.flatMap(\.items)
-        guard ids.indices.contains(position), let cell = list.cells.holding(of: ids[position]) as? WinUIItemCell else { return nil }
+        let ids = list.holders.entries.sections.flatMap(\.items)
+        guard ids.indices.contains(position), let cell = list.holders.holder(of: ids[position]) as? WinUIItemCell
+        else { return nil }
         var bytes = [CChar](repeating: 0, count: 256)
         let length = stateui_winui_items_row_name(list.list.handle, cell.number, &bytes, Int32(bytes.count))
         return String(decoding: bytes.prefix(Int(max(length, 0))).map { UInt8(bitPattern: $0) }, as: UTF8.self)

@@ -18,9 +18,9 @@ final class WebNavigationView: WebLayoutView {
     }
 
     /// Stands the pages in the cell, the top one alone shown: one pushed arrives, one popped back to returns, as
-    /// the host layer says the path changed (`PathChange`).
+    /// the host layer says the path changed (`StackPathChange`).
     func show(_ pages: [WebDOMView]) {
-        let change = PathChange.of(from: self.pages, to: pages, same: ===)
+        let change = StackPathChange.of(from: self.pages, to: pages, same: ===)
         let returning = if case .pop? = change { true } else { false }
         setItems(pages.map { ($0, { LayoutValues() }) })
         for (index, page) in pages.enumerated() {

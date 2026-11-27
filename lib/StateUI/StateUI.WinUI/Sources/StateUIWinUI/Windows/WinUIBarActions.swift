@@ -59,9 +59,9 @@ struct WinUIBarActions {
         // Each button's place on a capsule, its group's on the bar; none behind "more".
         // Design: docs/design/platforms/winui/pages.md#a-bars-buttons
         let capsules = Dictionary(grouping: actions.indices.filter { places[$0] >= 0 }) { places[$0] }
-            .reduce(into: [Int32](repeating: BarCapsule.none.rawValue, count: actions.count)) { capsules, group in
+            .reduce(into: [Int32](repeating: CapsulePlace.none.rawValue, count: actions.count)) { capsules, group in
                 let indices = group.value.sorted()
-                let standing = BarCapsule.places(count: indices.count, standsAlone: actions[indices[0]].standsAlone)
+                let standing = CapsulePlace.places(count: indices.count, standsAlone: actions[indices[0]].standsAlone)
                 for (index, place) in zip(indices, standing) { capsules[index] = place.rawValue }
             }
         WinUIStrings.withCStrings(actions.map(\.title)) { titles in

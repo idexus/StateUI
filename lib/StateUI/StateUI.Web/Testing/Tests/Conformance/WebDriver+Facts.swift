@@ -86,14 +86,14 @@ extension WebDriver {
         return Color(red: channels[0], green: channels[1], blue: channels[2], opacity: Double(channels[3]) / 255)
     }
 
-    func question(over element: MountedElement) throws -> Question? {
+    func question(over element: MountedElement) throws -> ShownQuestion? {
         let shown = "document.querySelector('dialog.stateui-question[open]')"
         guard try WebBrowser.truth("!!\(shown)", on: 0) else { return nil }
         let title = try WebBrowser.evaluate("\(shown).querySelector('h2')?.textContent ?? ''", on: 0) ?? ""
         let message = try WebBrowser.evaluate("\(shown).querySelector('p')?.textContent ?? ''", on: 0) ?? ""
         let buttons = try words("[...\(shown).querySelectorAll('button')].map((b) => b.textContent)", on: 0)
         let field = try WebBrowser.evaluate("\(shown).querySelector('input')?.value", on: 0)
-        return Question(title: title, message: message, buttons: buttons, field: field)
+        return ShownQuestion(title: title, message: message, buttons: buttons, field: field)
     }
 
     /// The question showing answered by its button doing `button`, its field first holding `typing`.
@@ -114,7 +114,7 @@ extension WebDriver {
     }
 
     /// The file dialog the relay holds: one that opens or one that saves.
-    func fileDialog(over element: MountedElement) throws -> FileDialog? {
+    func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
         switch try WebBrowser.evaluate("stateui.fileDialog?.kind ?? ''", on: 0) {
         case "open": .open
         case "save": .save

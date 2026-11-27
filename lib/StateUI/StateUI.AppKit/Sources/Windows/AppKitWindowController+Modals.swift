@@ -32,7 +32,7 @@ extension AppKitWindowController {
     /// What the sheet `sheet` lays over itself, the first lowest: a sheet's own overlays stand in its window.
     /// Design: docs/design/host/pages.md#the-overlays-of-a-window
     func overlays(ofSheet sheet: MountedElement) -> [AppKitLayoutItem] {
-        let declared = presentation.sheetOverlays.first { $0.sheet === sheet }?.overlays ?? []
+        let declared = shownWindow.sheetOverlays.first { $0.sheet === sheet }?.overlays ?? []
         return declared.compactMap { $0.children.first?.appKit.layoutItem }
     }
 
@@ -45,7 +45,7 @@ extension AppKitWindowController {
     }
 
     /// Goes `way` back in the window - a way back a sheet's bar offers.
-    func goBack(_ way: WayBack) {
+    func goBack(_ way: BackNavigation) {
         guard let element else { return }
         host?.runtime.goBack(way, in: element)
     }

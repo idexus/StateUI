@@ -156,10 +156,10 @@ extension UIKitDriver {
     }
 
     /// The question UIKit's alert shows now, as it shows it.
-    func question(over element: MountedElement) throws -> Question? {
+    func question(over element: MountedElement) throws -> ShownQuestion? {
         guard let shown = renderer?.actToolkit.showing else { return nil }
         let field = shown.question.kind == .prompt ? shown.alert.textFields?.first?.text ?? "" : nil
-        return Question(
+        return ShownQuestion(
             title: shown.alert.title ?? "", message: shown.alert.message ?? "", buttons: shown.buttons.map(\.caption),
             field: field)
     }
@@ -171,7 +171,7 @@ extension UIKitDriver {
     }
 
     /// The file dialog UIKit's document picker shows now: one that opens or one that exports.
-    func fileDialog(over element: MountedElement) throws -> FileDialog? {
+    func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
         guard let shown = renderer?.fileToolkit.showing, shown.picker != nil else { return nil }
         return shown.dialog.kind == .save ? .save : .open
     }
@@ -205,8 +205,8 @@ extension UIKitDriver {
     /// The words the host keeps under `key` for the next launch.
     func kept(_ key: String, inScene: Bool) throws -> String? {
         if inScene {
-            let record = TestScene.scene?.session.userInfo?[UIKitRenderer.recordKey] as? String
-            return record.flatMap(WindowRecord.init)?.kept[key]?.string
+            let keptWindow = TestScene.scene?.session.userInfo?[UIKitRenderer.keptWindowKey] as? String
+            return keptWindow.flatMap(KeptWindow.init)?.kept[key]?.string
         }
         return TestScene.preferences.string(forKey: key)
     }

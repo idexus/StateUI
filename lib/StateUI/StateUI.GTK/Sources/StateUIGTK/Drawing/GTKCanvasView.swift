@@ -5,8 +5,8 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// A Canvas: a panel replaying its drawing in order on GTK's snapshot - the instructions and the pen the host layer
-/// reads (`CanvasInstruction`, `CanvasPen`), its arcs the host layer's curves - within its own room.
+/// A Canvas: a panel replaying its drawing in order on GTK's snapshot - the instructions and the settings the host
+/// layer reads (`CanvasInstruction`, `CanvasSettings`), its arcs the host layer's curves - within its own room.
 /// Design: docs/design/platforms/gtk/drawing.md#a-canvas
 @MainActor
 final class GTKCanvasView: GTKPanelView {
@@ -28,32 +28,36 @@ final class GTKCanvasView: GTKPanelView {
         var room = graphene_rect_t(
             origin: graphene_point_t(x: 0, y: 0), size: graphene_size_t(width: Float(width), height: Float(height)))
         gtk_snapshot_push_clip(snapshot, &room)
-        CanvasPen.replay(
+        CanvasSettings.replay(
             instructions, save: { gtk_snapshot_save(snapshot) }, restore: { gtk_snapshot_restore(snapshot) },
-            draw: { instruction, pen in draw(instruction, pen: pen, on: snapshot) })
+            draw: { instruction, settings in draw(instruction, settings: settings, on: snapshot) })
         gtk_snapshot_pop(snapshot)
     }
 
-    private func draw(_ instruction: CanvasInstruction, pen: CanvasPen, on snapshot: OpaquePointer) {
+    private func draw(_ instruction: CanvasInstruction, settings: CanvasSettings, on snapshot: OpaquePointer) {
         switch instruction {
         case .strokeLine(let from, let to):
-            stroke(Self.path(of: [.move(from), .line(to)]), pen, on: snapshot)
-        case .strokeRectangle(let room): stroke(Self.rounded(room, radius: 0), pen, on: snapshot)
-        case .strokeRoundedRectangle(let room, let radius): stroke(Self.rounded(room, radius: radius), pen, on: snapshot)
-        case .strokeEllipse(let room): stroke(Self.oval(room), pen, on: snapshot)
+            stroke(Self.path(of: [.move(from), .line(to)]), settings, on: snapshot)
+        case .strokeRectangle(let room): stroke(Self.rounded(room, radius: 0), settings, on: snapshot)
+        case .strokeRoundedRectangle(let room, let radius): stroke(Self.rounded(room, radius: radius), settings,
+            on: snapshot)
+        case .strokeEllipse(let room): stroke(Self.oval(room), settings, on: snapshot)
         case .strokeArc(let room, let start, let end, let clockwise, let closed):
-            stroke(Self.path(of: CanvasArithmetic.arc(
-                in: room, start: start, end: end, clockwise: clockwise, closed: closed, wedge: false)), pen, on: snapshot)
-        case .strokePath(let curves): stroke(Self.path(of: curves), pen, on: snapshot)
-        case .fillRectangle(let room): fill(Self.rounded(room, radius: 0), pen, on: snapshot)
-        case .fillRoundedRectangle(let room, let radius): fill(Self.rounded(room, radius: radius), pen, on: snapshot)
-        case .fillEllipse(let room): fill(Self.oval(room), pen, on: snapshot)
+            let arc = CanvasArithmetic.arc(
+                in: room, start: start, end: end, clockwise: clockwise, closed: closed, wedge: false)
+            stroke(Self.path(of: arc), settings, on: snapshot)
+        case .strokePath(let curves): stroke(Self.path(of: curves), settings, on: snapshot)
+        case .fillRectangle(let room): fill(Self.rounded(room, radius: 0), settings, on: snapshot)
+        case .fillRoundedRectangle(let room, let radius):
+            fill(Self.rounded(room, radius: radius), settings, on: snapshot)
+        case .fillEllipse(let room): fill(Self.oval(room), settings, on: snapshot)
         case .fillArc(let room, let start, let end, let clockwise):
-            fill(Self.path(of: CanvasArithmetic.arc(
-                in: room, start: start, end: end, clockwise: clockwise, closed: true, wedge: true)), pen, on: snapshot)
-        case .fillPath(let curves): fill(Self.path(of: curves), pen, on: snapshot)
+            let arc = CanvasArithmetic.arc(
+                in: room, start: start, end: end, clockwise: clockwise, closed: true, wedge: true)
+            fill(Self.path(of: arc), settings, on: snapshot)
+        case .fillPath(let curves): fill(Self.path(of: curves), settings, on: snapshot)
         case .text(let text, let room, let across, let down):
-            write(text, in: room, horizontal: across, vertical: down, pen: pen, on: snapshot)
+            write(text, in: room, horizontal: across, vertical: down, settings: settings, on: snapshot)
         case .translate(let x, let y):
             var by = graphene_point_t(x: Float(x), y: Float(y))
             gtk_snapshot_translate(snapshot, &by)
@@ -63,37 +67,38 @@ final class GTKCanvasView: GTKPanelView {
         }
     }
 
-    /// `value` drawn at the pen's opacity; nil for no color.
-    private static func color(_ value: MemberValue, _ pen: CanvasPen) -> GdkRGBA? {
+    /// `value` drawn at the settings' opacity; nil for no color.
+    private static func color(_ value: MemberValue, _ settings: CanvasSettings) -> GdkRGBA? {
         guard var color = GTKBrush.rgba(value) else { return nil }
-        color.alpha *= Float(pen.alpha)
+        color.alpha *= Float(settings.alpha)
         return color
     }
 
-    private func stroke(_ path: OpaquePointer, _ pen: CanvasPen, on snapshot: OpaquePointer) {
+    private func stroke(_ path: OpaquePointer, _ settings: CanvasSettings, on snapshot: OpaquePointer) {
         defer { gsk_path_unref(path) }
-        guard pen.lineWidth > 0, var color = Self.color(pen.stroke, pen) else { return }
-        let outline = gsk_stroke_new(Float(pen.lineWidth))
+        guard settings.lineWidth > 0, var color = Self.color(settings.stroke, settings) else { return }
+        let outline = gsk_stroke_new(Float(settings.lineWidth))
         defer { gsk_stroke_free(outline) }
         gtk_snapshot_append_stroke(snapshot, path, outline, &color)
     }
 
-    private func fill(_ path: OpaquePointer, _ pen: CanvasPen, on snapshot: OpaquePointer) {
+    private func fill(_ path: OpaquePointer, _ settings: CanvasSettings, on snapshot: OpaquePointer) {
         defer { gsk_path_unref(path) }
-        guard var color = Self.color(pen.fill, pen) else { return }
+        guard var color = Self.color(settings.fill, settings) else { return }
         gtk_snapshot_append_fill(snapshot, path, GSK_FILL_RULE_WINDING, &color)
     }
 
     /// Writes `text` in `room`, across it and down it as the alignments say, cut to the room.
     private func write(
-        _ text: String, in room: Rect, horizontal: TextAlignment, vertical: TextAlignment, pen: CanvasPen,
+        _ text: String, in room: Rect, horizontal: TextAlignment, vertical: TextAlignment, settings: CanvasSettings,
         on snapshot: OpaquePointer
     ) {
-        guard var color = Self.color(pen.text, pen), let layout = gtk_widget_create_pango_layout(widget, text) else {
+        guard var color = Self.color(settings.text, settings), let layout = gtk_widget_create_pango_layout(widget,
+            text) else {
             return
         }
         defer { g_object_unref(UnsafeMutableRawPointer(layout)) }
-        if let size = pen.fontSize {
+        if let size = settings.fontSize {
             let font = pango_font_description_new()
             pango_font_description_set_absolute_size(font, size * Double(PANGO_SCALE))
             pango_layout_set_font_description(layout, font)

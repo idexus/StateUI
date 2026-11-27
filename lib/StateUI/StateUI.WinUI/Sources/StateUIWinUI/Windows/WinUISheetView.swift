@@ -21,8 +21,8 @@ final class WinUISheetView: WinUIView {
         super.init { number in stateui_winui_sheet_make(number) }
     }
 
-    /// The room a card stands in, a dialog's (`SheetSize`): at least 320 x 184, 548 x 640 for a page asking none;
-    /// at most the window less the card's 48 a side, which WinUI's layout holds it to.
+    /// The room a card stands in, a dialog's (`SheetSizeArithmetic`): at least 320 x 184, 548 x 640 for a page asking
+    /// none; at most the window less the card's 48 a side, which WinUI's layout holds it to.
     static let room = SheetRoom(
         least: LayoutSize(width: 320, height: 184), standard: LayoutSize(width: 548, height: 640),
         most: LayoutSize(width: 548, height: .infinity))
@@ -45,8 +45,8 @@ final class WinUISheetView: WinUIView {
         // Words on a band the tree paints: the color written, else light on a dark band and dark on a light one.
         let band = WinUIGround(material)
         let background = material.painted
-        let written = BandWords.color(on: background, written: foreground)?.argb
-        let theme: ColorScheme? = background.flatMap(BandWords.light(on:)).map { $0 ? .dark : .light }
+        let written = BandTextColor.color(on: background, written: foreground)?.argb
+        let theme: ColorScheme? = background.flatMap(BandTextColor.light(on:)).map { $0 ? .dark : .light }
         let gradient = HostBrush(background).isGradient ? WinUIBrush(background) : .none
         gradient.withRelayBrush(over: LayoutSize(width: 0, height: 0)) { painted in
             stateui_winui_sheet_set_bar(

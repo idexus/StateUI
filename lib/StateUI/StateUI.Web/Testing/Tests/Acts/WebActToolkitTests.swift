@@ -52,7 +52,7 @@ final class WebActToolkitTests: XCTestCase {
 
     /// The local time of day stands within its day, and the day within its year.
     func testTheLocalTimeStandsWithinItsDay() {
-        let now = WebRelay.localTime
+        let now = WebRelay.localDateTime
         XCTAssertTrue((0..<24).contains(now.hour) && (0..<60).contains(now.minute) && (0..<60).contains(now.second))
         XCTAssertTrue((0..<1000).contains(now.millisecond))
         XCTAssertTrue(now.year >= 2026 && (1...12).contains(now.month) && (1...31).contains(now.day))

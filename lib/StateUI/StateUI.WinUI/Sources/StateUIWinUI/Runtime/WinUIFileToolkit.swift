@@ -14,9 +14,9 @@ final class WinUIFileToolkit: FileToolkit {
     private unowned let renderer: WinUIRenderer
 
     /// What hears each dialog's files, each file's bytes and each launch's answer, by the ticket the relay hands back.
-    private let dialogs = Numbered<(Result<[ChosenFile], ActFailure>) -> Void>()
-    private let reads = Numbered<(Result<[UInt8], ActFailure>) -> Void>()
-    private let launches = Numbered<(Bool) -> Void>()
+    private let dialogs = NumberedTable<(Result<[ChosenFile], ActFailure>) -> Void>()
+    private let reads = NumberedTable<(Result<[UInt8], ActFailure>) -> Void>()
+    private let launches = NumberedTable<(Bool) -> Void>()
 
     /// Whether a launch is only held, never handed to Windows: a test's, which answers it as taken.
     var holdsLaunchesForTesting = false

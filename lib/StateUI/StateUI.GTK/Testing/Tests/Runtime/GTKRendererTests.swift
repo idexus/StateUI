@@ -26,7 +26,7 @@ struct CounterPage: View {
 @MainActor
 final class GTKRendererTests: XCTestCase {
     /// The display cycle ticks with a window GTK draws: a window hidden by its scene stops its frames, and another
-    /// scene's window in front gives them (`ApplicationLifecycle.framesWindow`).
+    /// scene's window in front gives them (`SessionPhases.framesWindow`).
     func testTheFramesComeFromAWindowTheScreenShows() throws {
         try onUIThread {
             let host = GTKRenderer.running(application: { TwoScenesApplication() })

@@ -227,14 +227,14 @@
     }
 
     /// The question the window shows now; nil where it shows none.
-    public func question() throws -> Question? {
+    public func question() throws -> ShownQuestion? {
         guard let root = tree?.root else { return nil }
         note("read a question")
         return try driven { try driver.question(over: root) }
     }
 
     /// The question the window `window` shows now; nil where it shows none - whatever another window shows.
-    public func question(over window: MountedElement) throws -> Question? {
+    public func question(over window: MountedElement) throws -> ShownQuestion? {
         note("read a question over a window")
         return try driven { try driver.question(over: window) }
     }
@@ -284,7 +284,7 @@
     }
 
     /// The file dialog the window shows now; nil where it shows none.
-    public func fileDialog() throws -> FileDialog? {
+    public func fileDialog() throws -> ShownFileDialog? {
         guard let root = tree?.root else { return nil }
         note("read a file dialog")
         return try driven { try driver.fileDialog(over: root) }

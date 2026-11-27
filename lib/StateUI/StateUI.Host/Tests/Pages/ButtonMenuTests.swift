@@ -96,10 +96,10 @@ final class ButtonMenuTests: XCTestCase {
         }
         XCTAssertEqual(
             try offered(button(menu: true, clicks: true, type: .toolbarButton)),
-            ["manual(\"button\")", "-", "manual(\"mail\")", "-", "manual(\"link\")"])
+            ["named(\"button\")", "-", "named(\"mail\")", "-", "named(\"link\")"])
         XCTAssertEqual(
             try offered(button(menu: true, clicks: false, type: .toolbarButton)),
-            ["manual(\"mail\")", "-", "manual(\"link\")"])
+            ["named(\"mail\")", "-", "named(\"link\")"])
         XCTAssertEqual(try offered(button(menu: false, clicks: true, type: .toolbarButton)), [])
     }
 }

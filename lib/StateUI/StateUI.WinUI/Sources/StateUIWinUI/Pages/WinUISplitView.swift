@@ -85,16 +85,16 @@ final class WinUISplitView: WinUILayoutView {
 
     /// The sidebar's slide on the runtime's frames; nil before the split is in the tree, when it shows and hides at
     /// once.
-    private(set) var slide: SplitSlide?
+    private(set) var slide: SidebarSlide?
 
     /// The pane's whole width: the theme's, as WinUI opens it, read before anything changes it.
     private var paneWidth = 0.0
 
     /// Slides the sidebar on `sidebarSlide`, the split mounted as `mount`: in, its pane opens at none wide; each frame
     /// it stands as wide as the slide has come, the detail beside it taking every width between; out, it closes.
-    func slide(on sidebarSlide: SidebarSlide, mount: UInt64) {
+    func slide(on sidebarSlides: SidebarSlides, mount: UInt64) {
         guard slide == nil else { return }
-        let slide = SplitSlide(slide: sidebarSlide, mount: mount, width: paneWidth)
+        let slide = SidebarSlide(slides: sidebarSlides, mount: mount, width: paneWidth)
         slide.begin = { [weak self] shows in if shows { self?.configure() } }
         slide.stand = { [weak self] pane, page in self?.sidebar.slide(pane: pane, width: page) }
         slide.rest = { [weak self] shown in if !shown { self?.configure() } }

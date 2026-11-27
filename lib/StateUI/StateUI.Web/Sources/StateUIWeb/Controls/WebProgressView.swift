@@ -22,7 +22,7 @@ final class WebProgressView: WebDOMView {
     override var named: WebDOMView { bar }
 
     func setProgress(_ progress: Double) {
-        WebRelay.setNumber(bar.node, "value", ValueArithmetic.share(progress))
+        WebRelay.setNumber(bar.node, "value", RangeArithmetic.share(progress))
     }
 
     /// The color of the work done; nil for the page's accent.

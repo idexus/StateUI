@@ -156,7 +156,7 @@ keep its room until the exit ended, and the stack would jump as it did.
 
 A ZStack whose run turns its drawing order - two cards swapping ranks as a
 motion layout's run passes halfway between them - sets its `subviews` in the
-new order (`DrawingOrder`), which moves each child it keeps
+new order (`DrawingOrderArithmetic`), which moves each child it keeps
 without taking it out. A child taken out and added again leaves the window
 for a moment, and AppKit cancels a gesture under way on it: a pointer drag of
 the scroller lying over the cards would end at the first swap, and the run go
@@ -206,7 +206,7 @@ text).
 
 A picture that is a file's drawing - an SVG's, a PDF's - stands in the
 image view as pixels of the size it is shown at (`AppKitImageView`), by
-the host layer's rules (`PictureArithmetic.vectorPixels`, `PictureDrawings`):
+the host layer's rules (`PictureArithmetic.vectorPixels`, `PictureRasters`):
 made again only as they cross a step of their pixels, so a size in motion does not draw it
 every frame. They are made away from the main thread, the picture
 standing as it is meanwhile; the work holds the drawing and never the view,

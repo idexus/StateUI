@@ -14,17 +14,17 @@
         public var values: [String: MemberValue]
 
         /// Its windows, in order.
-        public var windows: [Window]
+        public var windows: [SceneWindow]
 
         /// A scene keeping `values`, with `windows` open.
-        public init(values: [String: MemberValue] = [:], windows: [Window] = []) {
+        public init(values: [String: MemberValue] = [:], windows: [SceneWindow] = []) {
             self.values = values
             self.windows = windows
         }
     }
 
     /// A window: its kind, and the text of the value it was opened for, where it was.
-    public struct Window: Equatable, Sendable {
+    public struct SceneWindow: Equatable, Sendable {
         /// The kind a scene declares it under; nil for the group with no name.
         public let kind: String?
 
@@ -57,7 +57,7 @@
             case ("value", 3) where !scenes.isEmpty:
                 if let value = SceneValueWord.value(fields[2]) { scenes[scenes.count - 1].values[fields[1]] = value }
             case ("window", 1...3) where !scenes.isEmpty:
-                let window = Window(kind: fields.dropFirst().first, value: fields.dropFirst(2).first)
+                let window = SceneWindow(kind: fields.dropFirst().first, value: fields.dropFirst(2).first)
                 scenes[scenes.count - 1].windows.append(window)
             default:
                 continue
@@ -71,7 +71,7 @@
             Scene(
                 values: values[SceneValues.key(of: scene)],
                 windows: scene.windows.map {
-                    Window(kind: $0.value(.windowKind)?.name, value: $0.value(.windowValue)?.string)
+                    SceneWindow(kind: $0.value(.windowKind)?.name, value: $0.value(.windowValue)?.string)
                 })
         }
     }

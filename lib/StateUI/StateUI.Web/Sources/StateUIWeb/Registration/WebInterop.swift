@@ -10,7 +10,7 @@
 @MainActor
 enum WebInterop {
     /// The application's acts, performed where no act of the library's answers the call.
-    static let acts = InteropActs<WebDOMView>()
+    static let acts = RegisteredActs<WebDOMView>()
 }
 
 /// A control of the application's own on this host: an object that makes and holds the page's element it shows.

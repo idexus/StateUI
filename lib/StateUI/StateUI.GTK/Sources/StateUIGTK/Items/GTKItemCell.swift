@@ -7,10 +7,10 @@ import CStateUIGTK
 
 /// A cell of an ItemsView: a StateUI panel set as a list item's child, holding one entry's subtree placed by the
 /// layer's arithmetic; GTK measures it, and it answers with the room its entry takes. Its margins are the room the
-/// host layer gives its entry (`ItemsPlacement`).
+/// host layer gives its entry (`ItemsSpans`).
 /// Design: docs/design/platforms/gtk/items.md#a-cell
 @MainActor
-final class GTKItemCell: GTKSingleChildView, ItemsHolding {
+final class GTKItemCell: GTKSingleChildView, ItemHolder {
     /// The identity held, where the cell holds one.
     private(set) var identity: String?
 
@@ -27,7 +27,7 @@ final class GTKItemCell: GTKSingleChildView, ItemsHolding {
     var row: OpaquePointer?
 
     /// The cells of the list the cell stands in.
-    weak var cells: ItemsCells?
+    weak var holders: ItemHolders?
     private var named = ""
 
     func hold(_ identity: String, _ item: MountedElement?) {
@@ -54,17 +54,17 @@ final class GTKItemCell: GTKSingleChildView, ItemsHolding {
     }
 
     /// The room around the entry, in the reading direction.
-    func keep(_ room: ItemsPlacement.Room) {
-        gtk_widget_set_margin_start(widget, GTKPixels.margin(room.start))
-        gtk_widget_set_margin_top(widget, GTKPixels.margin(room.top))
-        gtk_widget_set_margin_end(widget, GTKPixels.margin(room.end))
+    func keep(_ margin: ItemsSpans.Margin) {
+        gtk_widget_set_margin_start(widget, GTKPixels.margin(margin.start))
+        gtk_widget_set_margin_top(widget, GTKPixels.margin(margin.top))
+        gtk_widget_set_margin_end(widget, GTKPixels.margin(margin.end))
     }
 
     /// A cell whose entry is still on its way keeps the room the list's items last took: measured of nothing, every
-    /// cell would fit in view at once, and the list would ask for every entry (`ItemsCells.contentSize`).
+    /// cell would fit in view at once, and the list would ask for every entry (`ItemHolders.contentSize`).
     override func contentSize(width: Double?) -> LayoutSize {
-        guard let cells = cells else { return super.contentSize(width: width) }
-        return cells.contentSize(of: self, across: across, width: width, showing: shown != nil && !items.isEmpty) {
+        guard let holders = holders else { return super.contentSize(width: width) }
+        return holders.contentSize(of: self, across: across, width: width, showing: shown != nil && !items.isEmpty) {
             super.contentSize(width: width)
         }
     }

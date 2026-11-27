@@ -9,13 +9,13 @@
 /// room - where the tree reads it.
 /// Design: docs/design/host/benchmarks.md#a-native-half-with-no-toolkit
 @MainActor
-final class CountedView: NativeElement, FrameReporter {
+final class CountedView: NativeElement, ViewFrameReporter {
     func measured(width: Double?, height: Double?) -> HostChildSize {
         HostChildSize(size: .zero, firstBaseline: nil)
     }
     let element: MountedElement
     private unowned let bench: Bench
-    private(set) var cells: ItemsCells?
+    private(set) var holders: ItemHolders?
 
     let presentsView = true
 
@@ -32,15 +32,15 @@ final class CountedView: NativeElement, FrameReporter {
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         bench.calls.applied += 1
         if element.type == .itemsView {
-            if cells == nil { cells = ItemsCells(element, in: bench.runtime) }
-            if !wasDescribed || changed.contains(.items) { cells?.takeEntries() }
-            cells?.childrenChanged()
+            if holders == nil { holders = ItemHolders(element, in: bench.runtime) }
+            if !wasDescribed || changed.contains(.items) { holders?.takeEntries() }
+            holders?.childrenChanged()
         }
-        frameReadersChanged()
+        viewFrameReadersChanged()
         if !changed.isDisjoint(with: element.ownPlacementRun) { place() }
     }
 
-    func frameReadersChanged() {
+    func viewFrameReadersChanged() {
         if element.readsOwnFrame { bench.runtime.frames.follow(self, of: element, reads: true) }
     }
 
@@ -53,7 +53,7 @@ final class CountedView: NativeElement, FrameReporter {
 
     func arrangeChildren() {
         bench.calls.arranged += 1
-        cells?.childrenChanged()
+        holders?.childrenChanged()
     }
 
     func invalidateMeasurements() {}
@@ -75,7 +75,7 @@ final class CountedView: NativeElement, FrameReporter {
     /// The run's places, put as a host's layout puts them: in drawing order, each child at its place.
     private func place() {
         guard let run = element.placements else { return }
-        for index in DrawingOrder.of(run.places.count, placedBy: run.places, inFront: { _ in false }) {
+        for index in DrawingOrderArithmetic.of(run.places.count, placedBy: run.places, inFront: { _ in false }) {
             bench.placedAt = run.place(of: index, in: bench.room)
             bench.calls.placed += 1
         }

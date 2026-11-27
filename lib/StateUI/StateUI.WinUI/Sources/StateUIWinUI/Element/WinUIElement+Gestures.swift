@@ -15,6 +15,6 @@ extension WinUIElement {
         }
         view.countsRuns = (element.number(.tapCount) ?? 1) > 1
         view.hear(element.hearing, way: element.handWay, heard)
-        view.offer(element.dragAndDrop) { _ = heard($0) }
+        view.offer(element.dragAndDropOffer) { _ = heard($0) }
     }
 }

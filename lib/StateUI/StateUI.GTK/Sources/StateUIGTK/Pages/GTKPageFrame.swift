@@ -156,7 +156,7 @@ final class GTKPageFrame {
     }
 
     /// Paints the header bar and what stands on it - a color or a gradient, its words in the color written, else
-    /// light on a dark band and dark on a light one (`BandWords`) - as a class of the host's style sheet; nil keeps
+    /// light on a dark band and dark on a light one (`BandTextColor`) - as a class of the host's style sheet; nil keeps
     /// the platform's. A gradient is drawn for the header bar's size as it stands, again once it has one.
     /// Design: docs/design/platforms/gtk/pages.md#the-bars-look
     private func paintBar(background: MemberValue?, foreground: MemberValue?) {
@@ -164,7 +164,7 @@ final class GTKPageFrame {
         paintsAgainWhenSized = HostBrush(background).isGradient && (size.width <= 0 || size.height <= 0)
         let painted = GTKStyleSheet.bar(
             background: background, over: size,
-            foreground: BandWords.color(on: background, written: foreground).flatMap(GTKBrush.rgba))
+            foreground: BandTextColor.color(on: background, written: foreground).flatMap(GTKBrush.rgba))
         for bar in [header] + (tabsBar.map { [$0] } ?? []) {
             if let barClass { gtk_widget_remove_css_class(bar, barClass) }
             if let painted { gtk_widget_add_css_class(bar, painted) }

@@ -27,7 +27,7 @@ final class Bench {
         runtime = HostRuntime(
             clock: clock, reducesMotion: { false },
             makeNative: { [unowned self] element in CountedView(element, in: self) }, log: { _ in })
-        runtime.presenter = self
+        runtime.toolkit = self
         runtime.connectWindow()
         runtime.pump.turn()
         laidOut()
@@ -107,7 +107,7 @@ final class Bench {
 }
 
 /// No windows around the tree, and no acts performed: what a bench counts is the tree's.
-extension Bench: HostPresenter {
+extension Bench: RuntimeToolkit {
     func presentRendered(touchedChrome: Bool) {}
     func presentFrame(movedChrome: Bool) {}
     func perform(_ call: HostActCall) {}

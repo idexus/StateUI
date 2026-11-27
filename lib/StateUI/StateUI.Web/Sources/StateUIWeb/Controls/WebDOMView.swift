@@ -27,7 +27,7 @@ class WebDOMView {
 
     /// The listeners hung on the element, let go of with it.
     private var listeners: [Int32] = []
-    private var offered = DragAndDrop.none
+    private var offered = DragAndDropOffer.none
     private var dragListener: Int32?
 
     /// What runs as the element's size changes, every one, by the number it is followed under: its box drawn again,
@@ -142,7 +142,7 @@ class WebDOMView {
 
     /// What the element's drag carries and whether it takes drops, as last told; `action` hears each drag.
     /// Design: docs/design/platforms/web/input.md#a-drag-between-views
-    func offerDrag(_ offered: DragAndDrop, _ action: @escaping @MainActor (HeardInput) -> Void) {
+    func offerDrag(_ offered: DragAndDropOffer, _ action: @escaping @MainActor (HeardInput) -> Void) {
         guard offered != self.offered else { return }
         self.offered = offered
         if let told = dragListener {
@@ -404,15 +404,15 @@ class WebDOMView {
     /// What assistive technology meets of the view: its name and what it does, its level as a heading, whether it
     /// is met at all, and the identifier a driver finds it by.
     /// Design: docs/design/platforms/web/controls.md#what-assistive-technology-meets
-    func setAccessibility(_ words: AccessibilityWords) {
-        attribute("data-identifier", words.identifier)
-        named.attribute("aria-label", words.label?.isEmpty == false ? words.label : nil)
-        named.attribute("aria-description", words.hint?.isEmpty == false ? words.hint : nil)
-        spoken = (words.headingLevel > 0, words.presence == .hidden, words.role)
+    func setAccessibility(_ description: AccessibilityDescription) {
+        attribute("data-identifier", description.identifier)
+        named.attribute("aria-label", description.label?.isEmpty == false ? description.label : nil)
+        named.attribute("aria-description", description.hint?.isEmpty == false ? description.hint : nil)
+        spoken = (description.headingLevel > 0, description.presence == .hidden, description.role)
         writeRole()
-        attribute("aria-valuetext", words.value)
-        attribute("aria-level", spoken.heading ? String(words.headingLevel) : nil)
-        attribute("aria-hidden", words.presence == .hiddenWithContents ? "true" : nil)
+        attribute("aria-valuetext", description.value)
+        attribute("aria-level", spoken.heading ? String(description.headingLevel) : nil)
+        attribute("aria-hidden", description.presence == .hiddenWithContents ? "true" : nil)
     }
 
     /// The element assistive technology names the view by: its own, or the browser's control it stands around.

@@ -86,10 +86,10 @@ final class InteractionAxisTests: XCTestCase {
     /// A THROW UNDER AN EASED MOTION FLIES AS A GLIDE NO LONGER THAN TWICE ITS LENGTH; under a glide, as that glide,
     /// its longest the longest; under a spring, as the spring.
     func testAThrowFliesByItsReleasesKind() throws {
-        let hand = InteractionAxis.Letting(point: 0.1, per: 100, velocity: 12, end: 1.7)
+        let hand = InteractionAxis.Release(point: 0.1, per: 100, velocity: 12, end: 1.7)
         func law(_ release: InteractionRelease) throws -> MotionLaw {
             let thrown = axis(low: 0, high: 6, snaps: .at([0, 1, 2, 3, 4, 5, 6]), release: release)
-            return try XCTUnwrap(thrown.going(hand, to: 2, under: .eased(.milliseconds(160)))).law
+            return try XCTUnwrap(thrown.continuation(hand, to: 2, under: .eased(.milliseconds(160)))).law
         }
 
         XCTAssertEqual(try law(.projected(cubicOut)), .glide(longest: .milliseconds(800)))
@@ -103,14 +103,15 @@ final class InteractionAxisTests: XCTestCase {
     func testOnlyAProjectedReleaseThrows() throws {
         let fast = 30.0
         let nearest = axis(low: 0, high: 6, snaps: .at([0, 1, 2, 3, 4, 5, 6]), release: .nearest(.eased(.milliseconds(200))))
-        let let1 = nearest.letting(at: 1.2, per: 100, velocity: fast)
+        let let1 = nearest.release(at: 1.2, per: 100, velocity: fast)
         XCTAssertEqual(nearest.rest(of: let1), 1, "the nearest, however fast")
-        let going = try XCTUnwrap(nearest.going(let1, to: 1, under: .eased(.milliseconds(900))))
-        XCTAssertFalse(going.thrown)
-        XCTAssertEqual(going.law, .eased(.milliseconds(40)), "a fifth of a unit, a fifth of its own 200 milliseconds")
+        let continuation = try XCTUnwrap(nearest.continuation(let1, to: 1, under: .eased(.milliseconds(900))))
+        XCTAssertFalse(continuation.thrown)
+        XCTAssertEqual(continuation.law, .eased(.milliseconds(40)),
+            "a fifth of a unit, a fifth of its own 200 milliseconds")
 
         let thrown = axis(low: 0, high: 6, snaps: .at([0, 1, 2, 3, 4, 5, 6]))
-        XCTAssertEqual(thrown.rest(of: thrown.letting(at: 1.2, per: 100, velocity: fast)), 5, "thrown on")
+        XCTAssertEqual(thrown.rest(of: thrown.release(at: 1.2, per: 100, velocity: fast)), 5, "thrown on")
         XCTAssertTrue(axis(release: .stay).stays)
     }
 
@@ -125,7 +126,7 @@ final class InteractionAxisTests: XCTestCase {
         XCTAssertEqual(InteractionArithmetic.approach(motion, over: .nan), .eased(.milliseconds(0), curve: .linear))
 
         let panel = axis(low: 0, high: 240, snaps: .at([0, 120, 240]), release: .nearest(motion))
-        let let1 = panel.letting(at: 60.5, per: 1, velocity: 0)
-        XCTAssertEqual(try XCTUnwrap(panel.going(let1, to: 120, under: .eased(.milliseconds(900)))).law, motion)
+        let let1 = panel.release(at: 60.5, per: 1, velocity: 0)
+        XCTAssertEqual(try XCTUnwrap(panel.continuation(let1, to: 120, under: .eased(.milliseconds(900)))).law, motion)
     }
 }

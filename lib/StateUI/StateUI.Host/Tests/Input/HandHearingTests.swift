@@ -64,11 +64,11 @@ final class HandHearingTests: XCTestCase {
 
         ring.hear(.wheel(Point(x: -140, y: 0)), in: runtime)
         frames(runtime, clock, until: 64)
-        XCTAssertTrue(runtime.handPace.isOpen, "a wheel moving is open")
+        XCTAssertTrue(runtime.framedHands.isOpen, "a wheel moving is open")
         XCTAssertEqual(handed.last ?? 0, 1.4, accuracy: 0.001)
 
         frames(runtime, clock, until: 1_000)
-        XCTAssertFalse(runtime.handPace.isOpen, "let go once it stood still")
+        XCTAssertFalse(runtime.framedHands.isOpen, "let go once it stood still")
         XCTAssertEqual(handed.last ?? 0, 1, accuracy: 0.001, "and the run on the nearest card")
     }
 

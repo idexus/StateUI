@@ -22,7 +22,7 @@ final class WinUIWebView: WinUIControl {
     var onProcessGone: (() -> Void)?
 
     private var cause = WebNavigationCause()
-    private var history = WebHistory()
+    private var history = WebHistoryWays()
     private var reloadSource = WebReloadSource()
     private let number: Int64
 

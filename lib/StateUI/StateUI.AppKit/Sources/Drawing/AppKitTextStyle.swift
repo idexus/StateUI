@@ -111,8 +111,8 @@ extension NSTextAlignment {
     }
 
     /// Text standing at `edge` of its room.
-    init(_ edge: TextEdge) {
-        self = switch edge {
+    init(_ side: TextSide) {
+        self = switch side {
         case .left: .left
         case .center: .center
         case .right: .right

@@ -108,7 +108,7 @@ final class GeometryStageTests: XCTestCase {
     func testATravellingViewIsAtItsDestinationForTheLayoutStage() throws {
         let (runtime, view, _) = try staged()
         let (places, seat) = (TravelingPlaces(), Seated())
-        places.layoutMotion = runtime.layoutMotion
+        places.travelingLayouts = runtime.travelingLayouts
         places.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func arrange(at place: Rect) {
             places.patchArrived()
@@ -140,7 +140,7 @@ final class GeometryStageTests: XCTestCase {
     func testTheLayoutStageSaysNothingOfTheWay() throws {
         let (runtime, view, _) = try staged()
         let (places, seat) = (TravelingPlaces(), Seated())
-        places.layoutMotion = runtime.layoutMotion
+        places.travelingLayouts = runtime.travelingLayouts
         places.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func arrange(at place: Rect) {
             places.patchArrived()
@@ -168,7 +168,7 @@ final class GeometryStageTests: XCTestCase {
 
         // At rest the toolkit's own numbers stand, the corner as it is: the same place, said no second time.
         places.patchArrived()
-        runtime.layoutMotion.remove(mount: view.mount)
+        runtime.travelingLayouts.remove(mount: view.mount)
         view.reportFrame([10, 60, 100, 60, 110, 160, 110, 120], in: runtime)
         settle(runtime)
         XCTAssertEqual(Staged.heardLayout.count, said, "come to rest: nothing new for the layout's stage")
@@ -206,7 +206,7 @@ final class GeometryStageTests: XCTestCase {
     func testALayoutOnItsWayCarriesItsViewsCorners() throws {
         let (runtime, view, stack) = try staged()
         let (places, seat) = (TravelingPlaces(), Seated())
-        places.layoutMotion = runtime.layoutMotion
+        places.travelingLayouts = runtime.travelingLayouts
         places.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func arrange(at place: Rect) {
             places.patchArrived()

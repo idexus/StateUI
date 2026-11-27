@@ -49,7 +49,7 @@ final class GTKElement: NativeElement {
     }
 
     func animates(_ property: PropertyKey) -> Bool {
-        GTKTransitionSurface.presents(property, on: type)
+        GTKTravelingProperties.presents(property, on: type)
     }
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
@@ -67,7 +67,7 @@ final class GTKElement: NativeElement {
         offerContextMenu()
         offerButtonMenu()
         configurePopover()
-        frameReadersChanged()
+        viewFrameReadersChanged()
     }
 
     func presentFrame(_ changed: Set<PropertyKey>) {

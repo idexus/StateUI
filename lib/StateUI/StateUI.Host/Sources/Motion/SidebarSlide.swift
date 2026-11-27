@@ -3,116 +3,71 @@
 
 @_spi(Host) import StateUI
 
-/// Split views' sidebars sliding in and out on the runtime's frames, the same on every host that slides one itself:
-/// how far each has come - 0 hidden, 1 shown - so its pane stands that wide each frame, the detail beside it taking
-/// every width between, and its page at its whole width, the pane's trailing edge at the page's.
+/// One split view's sidebar sliding in and out on the runtime's frames, the same on every host that slides it itself:
+/// a slide sets out once, stands the sidebar's column each frame as far as it has come - its page at the whole width,
+/// the detail beside it taking every width between - and rests shown or folded away; toggled amid its slide, it turns
+/// back from where it stands. What the tree says of the sidebar while it slides is the slide's own.
 /// Design: docs/design/host/motion.md#a-sidebar-sliding
 @_spi(Host) @MainActor public final class SidebarSlide {
-    private let animator: Animator
-    private let now: () -> Double
-    private let reducesMotion: () -> Bool
+    private let slides: SidebarSlides
+    private let mount: UInt64
 
-    /// What each sliding split does with how far its sidebar has come and whether it rests there, by its mount.
-    private var followers: [UInt64: (_ shown: Double, _ rested: Bool) -> Void] = [:]
+    /// The toolkit's own motion where it slides the sidebar itself and the split follows it; nil for the runtime's.
+    private let toolkit: MotionLaw?
 
-    /// How far each sliding sidebar stood at its last frame, and when that frame was.
-    private var standing: [UInt64: Double] = [:]
-    private var lastFrame: [UInt64: Double] = [:]
+    /// The column's whole width: as it last stood beside the detail.
+    public private(set) var width: Double
 
-    /// How many entries the slides' tables hold.
-    var entries: Int { followers.count + standing.count + lastFrame.count }
+    /// Where the sidebar is going while it slides; nil while it stands.
+    public private(set) var target: Bool?
 
-    /// Called when a slide starts, so the frame clock is held while it runs.
-    public var onStart: () -> Void = {}
+    /// What the host does as a slide sets out from rest, the sidebar going in where `shows` - the slide already
+    /// under way, so what it lays out then stands the column where the slide will.
+    public var begin: (_ shows: Bool) -> Void = { _ in }
 
-    /// How long a sidebar takes to slide in or out, in milliseconds: as long as the Web's columns take.
-    public static let milliseconds = 320.0
+    /// What the host does each frame: stands the column `pane` wide and the sidebar's page `page` wide, its trailing
+    /// edge at the column's.
+    public var stand: (_ pane: Double, _ page: Double) -> Void = { _, _ in }
 
-    /// The longest time one frame moves a slide, in milliseconds: a later frame - the first ones of a page measured
-    /// at new widths - slows the slide rather than skipping it.
-    public static let longestFrame = 50.0
+    /// What the host does as the slide rests: the sidebar shown at its whole width, or folded away.
+    public var rest: (_ shown: Bool) -> Void = { _ in }
 
-    /// Slides on `animator`, on `now`'s time; with less motion each slide arrives at once.
-    public init(animator: Animator, now: @escaping () -> Double, reducesMotion: @escaping () -> Bool) {
-        self.animator = animator
-        self.now = now
-        self.reducesMotion = reducesMotion
+    /// A split's slide on the runtime's `slides`, the split mounted as `mount`, its column `width` wide - `following`
+    /// the toolkit's motion where the toolkit slides the sidebar itself.
+    public init(slides: SidebarSlides, mount: UInt64, width: Double, following toolkit: MotionLaw? = nil) {
+        self.slides = slides
+        self.mount = mount
+        self.width = width
+        self.toolkit = toolkit
     }
 
-    /// Slides the sidebar of the split mounted as `mount` in where `shown`, else out, from where it stands - `from`
-    /// where it stands still - telling `follow` at once and each frame how far it has come and whether it rests.
-    /// Where the toolkit slides the sidebar itself, the slide `following` its motion keeps the toolkit's time.
-    public func slide(
-        _ mount: UInt64, from: Double, shown: Bool, following toolkit: MotionLaw? = nil,
-        follow: @escaping (Double, Bool) -> Void
-    ) {
-        let key = AnimationTarget.slide(mount)
-        let destination = shown ? 1.0 : 0.0
-        let position = animator.animation(for: key)?.position(at: now())
-        let start = position?.value.first ?? standing[mount] ?? from
-        // Either way it slows as it arrives.
-        let animation = Animation(
-            from: [start], destination: [destination], velocity: [position?.velocity.first ?? 0],
-            law: toolkit ?? .eased(.milliseconds(Int(Self.milliseconds))), began: now())
+    /// Where a toggle sends the sidebar, `shown` as it stands at rest: the other way from where a slide goes.
+    public func toggled(shown: Bool) -> Bool {
+        !(target ?? shown)
+    }
 
-        guard !reducesMotion(), !animation.arrives else {
-            forget(mount)
-            follow(destination, true)
-            return
+    /// Whether `shown` is where the slide goes: the tree saying so is the slide's own.
+    public func carries(_ shown: Bool) -> Bool {
+        target == shown
+    }
+
+    /// Notes that the column stood `width` wide - unless it slides, passing through every width.
+    public func columnStood(_ width: Double) {
+        if target == nil, width > 0 { self.width = width }
+    }
+
+    /// Slides the sidebar in where `shown`, else out, from where it stands.
+    public func slide(to shown: Bool) {
+        let setsOut = target == nil
+        target = shown
+        if setsOut { begin(shown) }
+        let width = width
+        slides.slide(mount, from: shown ? 0 : 1, shown: shown, following: toolkit) { [weak self] progress, rested in
+            guard let self else { return }
+            stand(SidebarSlides.paneWidth(progress, of: width), width)
+            guard rested else { return }
+            target = nil
+            rest(shown)
         }
-        animator.start(animation, for: key)
-        followers[mount] = follow
-        standing[mount] = start
-        lastFrame[mount] = toolkit == nil ? animation.began : nil
-        follow(start, false)
-        onStart()
-    }
-
-    /// Holds each slide to at most one longest frame's way since its last frame, as a frame comes at `now` and
-    /// before the animator advances.
-    public func pace(now: Double) {
-        for (mount, last) in lastFrame {
-            let key = AnimationTarget.slide(mount)
-            guard let animation = animator.animation(for: key) else {
-                lastFrame[mount] = nil
-                continue
-            }
-            let late = now - last - Self.longestFrame
-            if late > 0 {
-                animator.start(Animation(
-                    from: animation.from, destination: animation.destination, velocity: animation.velocity,
-                    law: animation.law, began: animation.began + late), for: key)
-            }
-            lastFrame[mount] = now
-        }
-    }
-
-    /// Tells each sliding split how far its sidebar has come.
-    public func follow(_ steps: [AnimationStep]) {
-        for step in steps {
-            guard case .slide(let mount) = step.target, let shown = step.value.first else { continue }
-            let follow = followers[mount]
-            standing[mount] = step.rested ? nil : shown
-            if step.rested { followers[mount] = nil }
-            follow?(shown, step.rested)
-        }
-    }
-
-    /// Ends the slide of the split mounted as `mount` where it stands, telling it nothing more.
-    public func forget(_ mount: UInt64) {
-        animator.halt(.slide(mount))
-        followers[mount] = nil
-        standing[mount] = nil
-        lastFrame[mount] = nil
-    }
-
-    /// The pane's width `shown` of the way to its whole `width`.
-    public static func paneWidth(_ shown: Double, of width: Double) -> Double {
-        width * min(max(shown, 0), 1)
-    }
-
-    /// Where the sidebar's page stands in a pane `pane` wide: at its whole `width`, its trailing edge at the pane's.
-    public static func page(inPane pane: Double, width: Double, height: Double) -> Rect {
-        Rect(x: pane - width, y: 0, width: width, height: height)
     }
 }

@@ -7,12 +7,12 @@ import UIKit
 @_spi(Host) import StateUIHost
 
 /// An ItemsView: UIKit's own collection view over the list's identities, a cell holding each entry's subtree as the
-/// collection asks for it (`ItemsCells`). UIKit scrolls, reuses its cells, selects and tells VoiceOver; StateUI
+/// collection asks for it (`ItemHolders`). UIKit scrolls, reuses its cells, selects and tells VoiceOver; StateUI
 /// builds what a cell holds.
 /// Design: docs/design/platforms/uikit/items.md
 @MainActor
 final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, UIKitPageScroller {
-    let cells: ItemsCells
+    let holders: ItemHolders
     private(set) var collection: UICollectionView
     private(set) lazy var refresh = UIKitRefresh(collection)
     private var source: UICollectionViewDiffableDataSource<String, String>!
@@ -28,8 +28,8 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// Whether the motion of a scroll the tree asks for is left out.
     private let reducesMotion: () -> Bool
 
-    init(cells: ItemsCells, reducesMotion: @escaping () -> Bool) {
-        self.cells = cells
+    init(holders: ItemHolders, reducesMotion: @escaping () -> Bool) {
+        self.holders = holders
         self.reducesMotion = reducesMotion
         collection = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
         super.init(frame: .zero)
@@ -54,7 +54,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         super.layoutSubviews()
         let resized = collection.frame.size != bounds.size
         if collection.frame != bounds { collection.frame = bounds }
-        cells.showing(shownIdentities)
+        holders.showing(shownIdentities)
         if resized { roomChanged() }
     }
 
@@ -88,11 +88,11 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     private var keeping = false
 
     /// The list's room changed - its size, or what it keeps clear of the bars over it: the item the program scrolled
-    /// to stands again where it put it (`ItemsCells.roomChanged`), a glide the change cut short going on from where it
+    /// to stands again where it put it (`ItemHolders.roomChanged`), a glide the change cut short going on from where it
     /// stopped.
     /// Design: docs/design/platforms/uikit/items.md#scrolling-to-an-item
     private func roomChanged() {
-        guard let target = cells.roomChanged() else { return }
+        guard let target = holders.roomChanged() else { return }
         guard !gliding, !glideOwed else { return glide(to: target) }
         collection.layoutIfNeeded()
         stand(target, animated: false)
@@ -105,8 +105,8 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         // UIKit takes no snapshot while it asks for a view: a change rendered meanwhile stands once it has the view.
         // Design: docs/design/platforms/uikit/items.md#a-cell-asked-for
         guard !asking else { return wait(applying: (layout, mode)) }
-        let changes = cells.takeEntries()
-        let framed = (header: cells.entries.header != nil, footer: cells.entries.footer != nil)
+        let changes = holders.takeEntries()
+        let framed = (header: holders.entries.header != nil, footer: holders.entries.footer != nil)
         if layout != self.layout || framed != self.framed {
             self.layout = layout
             self.framed = framed
@@ -120,20 +120,20 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
             collection.allowsSelection = mode != .none
             collection.allowsMultipleSelection = mode == .multiple
         }
-        select(cells.selected)
+        select(holders.selected)
     }
 
     /// The identities as UIKit's snapshot, one section a group known by its name; a header or a footer is the
     /// section's own.
     private func applyEntries(_ changes: ItemsChanges) {
         var snapshot = NSDiffableDataSourceSnapshot<String, String>()
-        for section in cells.entries.sections {
+        for section in holders.entries.sections {
             snapshot.appendSections([section.identity])
             snapshot.appendItems(section.items, toSection: section.identity)
         }
         // A group's header or footer added or taken away changes the layout's shape; nothing else drops what the
         // layout measured. Design: docs/design/platforms/uikit/items.md#the-layout
-        let groupsFramed = cells.entries.sections.flatMap { [$0.header != nil, $0.footer != nil] }
+        let groupsFramed = holders.entries.sections.flatMap { [$0.header != nil, $0.footer != nil] }
         if groupsFramed != self.groupsFramed {
             self.groupsFramed = groupsFramed
             collection.collectionViewLayout.invalidateLayout()
@@ -153,10 +153,10 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         }
     }
 
-    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemsCells.childrenChanged`), and
+    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemHolders.childrenChanged`), and
     /// the item the program scrolled to stands again from the cells measured.
     func childrenChanged() {
-        cells.childrenChanged()
+        holders.childrenChanged()
         settle()
     }
 
@@ -164,8 +164,8 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// into a cell, which measures it as it takes it.
     /// Design: docs/design/platforms/uikit/items.md#a-cell
     func remeasure(_ item: MountedElement) {
-        guard let identity = cells.identity(of: item) else { return }
-        (cells.holding(of: identity) as? UIKitItemHolding)?.forget()
+        guard let identity = holders.identity(of: item) else { return }
+        (holders.holder(of: identity) as? UIKitItemHolding)?.forget()
     }
 
     // MARK: - The cells
@@ -182,7 +182,8 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
                      UIKitItemsLayout.listFooter]
         let registrations = kinds.map { kind in
             UICollectionView.SupplementaryRegistration<UIKitItemSupplement>(elementKind: kind) { [weak self] view, kind, indexPath in
-                guard let self, let identity = self.supplement(kind, at: indexPath) else { return self?.cells.endShowing(in: view.holding) ?? () }
+                guard let self, let identity = self.supplement(kind,
+                    at: indexPath) else { return self?.holders.endShowing(in: view.holding) ?? () }
                 self.hold(identity, in: view.holding)
             }
         }
@@ -197,7 +198,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     private func hold(_ identity: String, in holding: UIKitItemHolding) {
         holding.across = layout.isAcross
         asking = true
-        cells.hold(identity, in: holding)
+        holders.hold(identity, in: holding)
         asking = false
     }
 
@@ -225,7 +226,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     /// The identity of the header or footer of `kind` at `indexPath`.
     private func supplement(_ kind: String, at indexPath: IndexPath) -> String? {
-        let entries = cells.entries
+        let entries = holders.entries
         switch kind {
         case UIKitItemsLayout.listHeader: return entries.header
         case UIKitItemsLayout.listFooter: return entries.footer
@@ -252,9 +253,9 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         guard let identity = source.itemIdentifier(for: indexPath) else { return }
         if let holding = (cell as? UIKitItemCell)?.holding {
             holding.across = layout.isAcross
-            cells.show(identity, in: holding)
+            holders.show(identity, in: holding)
         }
-        cells.showing(shownIdentities + [identity])
+        holders.showing(shownIdentities + [identity])
     }
 
     func collectionView(
@@ -264,14 +265,14 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         guard let holding = (view as? UIKitItemSupplement)?.holding, let identity = supplement(kind, at: indexPath)
         else { return }
         holding.across = layout.isAcross
-        cells.show(identity, in: holding)
+        holders.show(identity, in: holding)
     }
 
     func collectionView(
         _ collection: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath
     ) {
         guard let holding = (cell as? UIKitItemCell)?.holding else { return }
-        cells.endShowing(in: holding)
+        holders.endShowing(in: holding)
     }
 
     func collectionView(
@@ -279,7 +280,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         forElementOfKind kind: String, at indexPath: IndexPath
     ) {
         guard let holding = (view as? UIKitItemSupplement)?.holding else { return }
-        cells.endShowing(in: holding)
+        holders.endShowing(in: holding)
     }
 
     func collectionView(_ collection: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -297,16 +298,16 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     func collectionView(_ collection: UICollectionView, performPrimaryActionForItemAt indexPath: IndexPath) {
         guard let identity = source.itemIdentifier(for: indexPath) else { return }
-        cells.userActivated(identity)
+        holders.userActivated(identity)
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        cells.showing(shownIdentities)
+        holders.showing(shownIdentities)
     }
 
     /// Tells the tree every item chosen now.
     private func userChose() {
-        cells.userChose((collection.indexPathsForSelectedItems ?? []).compactMap { source.itemIdentifier(for: $0) })
+        holders.userChose((collection.indexPathsForSelectedItems ?? []).compactMap { source.itemIdentifier(for: $0) })
     }
 
     // MARK: - Acts
@@ -316,7 +317,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// unless the user asks for less motion.
     /// Design: docs/design/platforms/uikit/items.md#scrolling-to-an-item
     func scroll(to identity: String, anchor: ScrollAnchor) {
-        cells.scroll(to: identity, anchor: anchor)
+        holders.scroll(to: identity, anchor: anchor)
         gliding = false
         glideOwed = ItemsScrollTarget.glides(reducingMotion: reducesMotion())
         settle()
@@ -328,11 +329,11 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// Design: docs/design/platforms/uikit/items.md#scrolling-to-an-item
     private func settle() {
         guard !asking else { return wait(settles: true) }
-        guard !gliding, let target = cells.scrollTarget else { return }
+        guard !gliding, let target = holders.scrollTarget else { return }
         guard !glideOwed else { return glide(to: target) }
         stand(target, animated: false)
         collection.layoutIfNeeded()
-        if let target = cells.laidOut() { stand(target, animated: false) }
+        if let target = holders.laidOut() { stand(target, animated: false) }
     }
 
     /// Glides to `target` where it can stand now; owed still where it cannot - an item come a moment ago and not
@@ -351,7 +352,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         (gliding, glideOwed) = (false, false)
-        cells.userScrolled()
+        holders.userScrolled()
     }
 
     func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
@@ -389,14 +390,14 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// The layout `layout` says, over the cells' entries, a list's item swiping to its actions.
     private func madeLayout(_ layout: ItemsLayout) -> UICollectionViewCompositionalLayout {
         UIKitItemsLayout.make(
-            layout, entries: { [cells] in cells.entries }, swipe: { [weak self] in self?.swipeActions(at: $0) })
+            layout, entries: { [holders] in holders.entries }, swipe: { [weak self] in self?.swipeActions(at: $0) })
     }
 
-    /// The item's actions at `indexPath` as its swipe shows them: its context menu's (`ItemsCells.actions`); nil for
+    /// The item's actions at `indexPath` as its swipe shows them: its context menu's (`ItemHolders.actions`); nil for
     /// none.
     private func swipeActions(at indexPath: IndexPath) -> UISwipeActionsConfiguration? {
         guard let identity = source.itemIdentifier(for: indexPath) else { return nil }
-        let actions = cells.actions(of: identity).map { entry in
+        let actions = holders.actions(of: identity).map { entry in
             let action = UIContextualAction(style: entry.isDestructive ? .destructive : .normal, title: entry.title) {
                 [weak element = entry.element] _, _, done in
                 element?.uiKit.choose()
@@ -418,7 +419,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// The items UIKit holds selected, in the order they show.
     var selectedForTesting: [String] {
         let chosen = Set((collection.indexPathsForSelectedItems ?? []).compactMap { source.itemIdentifier(for: $0) })
-        return cells.identities.filter(chosen.contains)
+        return holders.identities.filter(chosen.contains)
     }
 
     /// How many items UIKit lets the user choose.
@@ -428,7 +429,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     /// The item at `place` among all the items chosen, or let go where it was chosen and many may be - as a tap does.
     func chooseForTesting(_ place: Int) {
-        let items = cells.entries.sections.flatMap(\.items)
+        let items = holders.entries.sections.flatMap(\.items)
         guard collection.allowsSelection, items.indices.contains(place),
               let indexPath = source.indexPath(for: items[place]) else { return }
         if collection.indexPathsForSelectedItems?.contains(indexPath) == true, collection.allowsMultipleSelection {
@@ -452,8 +453,9 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         let size = collection.contentSize
         let bounds = collection.bounds.size
         collection.setContentOffset(CGPoint(
-            x: ValueArithmetic.clamped(target.x, lower: 0, upper: max(0, size.width - bounds.width)),
-            y: ValueArithmetic.clamped(target.y, lower: 0, upper: max(0, size.height - bounds.height))), animated: false)
+            x: RangeArithmetic.clamped(target.x, lower: 0, upper: max(0, size.width - bounds.width)),
+            y: RangeArithmetic.clamped(target.y, lower: 0,
+                upper: max(0, size.height - bounds.height))), animated: false)
         collection.layoutIfNeeded()
     }
 }

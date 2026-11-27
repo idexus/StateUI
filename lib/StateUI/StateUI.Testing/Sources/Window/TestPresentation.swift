@@ -63,7 +63,7 @@ public struct TestPresentation: Equatable, Sendable {
         scaleY = drawn.scaleY
         rotation = drawn.rotation
         takesInput = element.isEffectivelyEnabled && element.presented(.ignoresInput)?.bool != true
-        accessibilityPresence = element.accessibilityWords.presence
+        accessibilityPresence = element.accessibilityDescription.presence
     }
 }
 

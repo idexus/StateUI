@@ -277,7 +277,7 @@ final class UIKitSheetsTests: XCTestCase {
         host.settle { root.presentedViewController?.presentedViewController != nil }
         let top = try XCTUnwrap(root.presentedViewController?.presentedViewController)
         let presentation = try XCTUnwrap(top.presentationController)
-        guard case .dismissSheets(let pages)? = host.roster.windows.first?.1.presentation.wayBack else {
+        guard case .dismissSheets(let pages)? = host.roster.windows.first?.1.shownWindow.backNavigation else {
             return XCTFail("the window's way back is its top sheet")
         }
         XCTAssertEqual(pages.count, 1)

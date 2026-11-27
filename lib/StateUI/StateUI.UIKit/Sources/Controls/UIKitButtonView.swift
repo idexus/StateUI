@@ -58,7 +58,7 @@ final class UIKitButtonView: UIButton {
     }
 
     /// The button's words, and whether they stand beside its picture: out of sight, they name it to VoiceOver
-    /// through the host layer's words (`AccessibilityWords`).
+    /// through the host layer's words (`AccessibilityDescription`).
     private var words = ""
     private var showsWords = true
 

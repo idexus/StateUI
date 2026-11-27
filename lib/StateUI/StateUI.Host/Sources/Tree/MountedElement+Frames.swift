@@ -5,7 +5,7 @@
 
 /// What reads one of an element's two rectangles: the handler of its changes, and a reading of it by key - which
 /// is said nothing, and asks what the element shows once the frame is shown.
-struct FrameReader: Equatable {
+struct ViewFrameReader: Equatable {
     let handler: Int32?
     let reading: Bool
 
@@ -18,15 +18,15 @@ struct FrameReader: Equatable {
 }
 
 /// Which of an element's two rectangles the application reads by key.
-struct ReadFrames: Equatable {
+struct ViewFrameReads: Equatable {
     var layout = false
     var presentation = false
 }
 
 /// What reads where an element stands, a stage each.
-struct FrameReaders: Equatable {
-    let layout: FrameReader?
-    let presentation: FrameReader?
+struct ViewFrameReaders: Equatable {
+    let layout: ViewFrameReader?
+    let presentation: ViewFrameReader?
 }
 
 /// Where an element stands, said to the tree that reads it, the same on every host.
@@ -36,7 +36,7 @@ extension MountedElement {
     /// frame by key, a layout's program or a hand's unit worked out of its room, or - a split view - the state its
     /// sidebar's place drives (`reportSidebarOverlays(_:in:)`), said with it once laid out.
     public var readsOwnFrame: Bool {
-        frameReaders != nil || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength
+        viewFrameReaders != nil || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength
             || holdsDismissing || interaction?.drag?.dismissal != nil
     }
 
@@ -50,11 +50,11 @@ extension MountedElement {
 
     /// What reads this element's frame itself, a stage each - a handler of its changes, a reading by key - or nil
     /// for nothing.
-    var frameReaders: FrameReaders? {
-        let layout = FrameReader(handler: events[.layoutFrameChanged], reading: readFrames.layout)
-        let presentation = FrameReader(
-            handler: events[.presentationFrameChanged], reading: readFrames.presentation)
-        return layout == nil && presentation == nil ? nil : FrameReaders(layout: layout, presentation: presentation)
+    var viewFrameReaders: ViewFrameReaders? {
+        let layout = ViewFrameReader(handler: events[.layoutFrameChanged], reading: viewFrameReads.layout)
+        let presentation = ViewFrameReader(
+            handler: events[.presentationFrameChanged], reading: viewFrameReads.presentation)
+        return layout == nil && presentation == nil ? nil : ViewFrameReaders(layout: layout, presentation: presentation)
     }
 
     /// Says where the element stands, as its host read it off the toolkit - `numbers`, a frame report's eight, the
@@ -71,7 +71,7 @@ extension MountedElement {
             laidOutRoom = (numbers[2], numbers[3])
             layoutProgram?.layOut(numbers[2], numbers[3])
         }
-        guard let readers = frameReaders else { return }
+        guard let readers = viewFrameReaders else { return }
 
         standingNumbers = numbers
         let due = frameReportDue
@@ -106,10 +106,10 @@ extension MountedElement {
 
     /// What reads the element's frame was `before`: a reader come since hears the standing report, and with none
     /// left what the host last said is kept no more - a reader that comes later is said where the view stands then.
-    func settleFrameReaders(from before: FrameReaders?) {
-        guard frameReaders != before else { return }
-        frameReportDue = frameReaders != nil
-        if frameReaders == nil { standingNumbers = nil }
+    func settleViewFrameReaders(from before: ViewFrameReaders?) {
+        guard viewFrameReaders != before else { return }
+        frameReportDue = viewFrameReaders != nil
+        if viewFrameReaders == nil { standingNumbers = nil }
     }
 
     /// The rectangle a key reads of the element - `.layoutFrame` or `.presentationFrame` - from what its host
@@ -122,7 +122,7 @@ extension MountedElement {
         return Rect(x: frame[0], y: frame[1], width: frame[2], height: frame[3]).memberValue
     }
 
-    private func say(_ numbers: [Double], to reader: FrameReader, in runtime: HostRuntime) {
+    private func say(_ numbers: [Double], to reader: ViewFrameReader, in runtime: HostRuntime) {
         if let handler = reader.handler {
             runtime.dispatch(handler, payload: [.numbers(numbers)])
         }
@@ -131,7 +131,7 @@ extension MountedElement {
     /// Where the element's place stands now and where its layout puts it, while the two differ: a child its
     /// layout's motion carries, or one a layout program's body brings onto its place.
     var travel: (standing: Rect, destination: Rect)? {
-        tree?.layoutMotion.travel(of: mount) ?? parent?.programTravel(of: self)
+        tree?.travelingLayouts.travel(of: mount) ?? parent?.programTravel(of: self)
     }
 
     /// The layout stage's report from the host's: the element where its layout puts it - at its destination where

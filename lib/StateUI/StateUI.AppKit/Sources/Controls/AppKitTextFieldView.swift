@@ -174,7 +174,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
     func controlTextDidChange(_ notification: Notification) {
         guard !ProgramWrite.isWriting else { return }
 
-        let typed = InputWords.held(
+        let typed = InputWordsArithmetic.held(
             textField.stringValue, in: textCase, toBound: maximumLength,
             composing: (textField.currentEditor() as? NSTextView)?.hasMarkedText() == true) ?? textField.stringValue
 
@@ -241,7 +241,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
         else { return }
 
         let text = editor.string
-        let selection = InputWords.utf16Selection(
+        let selection = InputWordsArithmetic.utf16Selection(
             start: cursorPosition ?? 0, length: selectionLength ?? 0, in: text)
         editor.selectedRange = NSRange(location: selection.start, length: selection.length)
     }

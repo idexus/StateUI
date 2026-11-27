@@ -67,7 +67,7 @@ final class SharedPresentation {
     /// as it goes, where it already runs - else from `source`, at `speed`, its corner from `cornerFrom` - with
     /// `keyed`, kept for it as it left, the newest leaving view. False where nothing moves.
     func send(
-        coming new: Wearer, to target: Rect, from source: Rect, speed: RectSpeed, cornerFrom: Double?,
+        coming new: Wearer, to target: Rect, from source: Rect, speed: RectVelocity, cornerFrom: Double?,
         leaving keyed: Wearer?, under law: MotionLaw
     ) -> Bool {
         guard let tree, !finished, let element = new.element else { return false }
@@ -141,10 +141,10 @@ final class SharedPresentation {
     }
 
     /// How fast the rectangle drawn moves and grows; still where nothing runs.
-    var speed: RectSpeed {
+    var speed: RectVelocity {
         guard let lanes = tree?.standingProperty(mount: runMount, property: .area)?.velocity, lanes.count == 4
         else { return .still }
-        return RectSpeed(x: lanes[0], y: lanes[1], width: lanes[2], height: lanes[3])
+        return RectVelocity(x: lanes[0], y: lanes[1], width: lanes[2], height: lanes[3])
     }
 
     /// How far the way has got, from 0 to 1: read off the size that changes most, else the middle that does.

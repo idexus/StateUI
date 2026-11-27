@@ -29,6 +29,7 @@ extension ScrollAnchor {
         guard let place = place(of: start, length: length, in: side - before - after, at: now + before) else {
             return nil
         }
-        return ValueArithmetic.clamped(place - before, lower: -before, upper: Swift.max(-before, content + after - side))
+        return RangeArithmetic.clamped(place - before, lower: -before,
+            upper: Swift.max(-before, content + after - side))
     }
 }

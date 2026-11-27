@@ -85,7 +85,7 @@ A Canvas is a `<div>` taking the room its layout gives it, with a `<canvas>`
 laid over it whole: the surface's bitmap - the room at the screen's own
 density - takes no room of its own, which a canvas standing in the layout
 itself would, growing each time its bitmap followed its size. The drawing
-is the host layer's instructions and pen (`CanvasInstruction`, `CanvasPen`),
+is the host layer's instructions and pen (`CanvasInstruction`, `CanvasSettings`),
 its arcs the host layer's curves (`CanvasArithmetic.arc`), its rounded
 rectangles' corners fitted as a box's are; Swift turns them into one list of
 numbers and words (`WebCanvasStroke`) the relay replays on the 2D context in

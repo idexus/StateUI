@@ -4,7 +4,7 @@ An ItemsView is a StateUI layout holding GTK's own list view in a scrolled
 window - a `GtkListView` down or across, a `GtkGridView` in columns - over a
 `GtkStringList` of the list's identities, its rows made by a signal factory.
 Each row's child is a panel of the host's, holding the entry's subtree it
-asks the tree for through the host layer's `ItemsCells`
+asks the tree for through the host layer's `ItemHolders`
 ([items](../../host/items.md)). GTK scrolls, reuses its rows, chooses,
 activates and tells the screen reader. The list is a room: it asks for
 none, and stands the scrolled window over the place it is given.

@@ -66,7 +66,7 @@ button the theme's picture, kept untinted - Android keeps a color otherwise.
 The actions' words follow the bar's theme, as Android's own bars do: the
 toolbar is made in Android's overlay for a dark bar, its action words light,
 or for a light one, their words dark - by the host layer's reading of the
-bar's color (`BandWords.light`), as a desktop host picks its bar's theme -
+bar's color (`BandTextColor.light`), as a desktop host picks its bar's theme -
 and in the activity's theme where the tree paints no bar. A view's theme is fixed as it is made, so a bar painted again in the
 other shade is made again. A page without a navigation bar hides it. The bar
 shows only what changed since it last showed.
@@ -86,7 +86,7 @@ it opens there, and the overflow's menus after every action.
 
 The window draws edge to edge, so the status bar stands over the band the
 window's bar paints under it, and its words follow that band as the bar's
-own words do (`BandWords.light`): light over a dark bar, dark over a light
+own words do (`BandTextColor.light`): light over a dark bar, dark over a light
 one, the theme's where the window's visible stack paints none or shows no
 bar (`AndroidRenderer.showStatusWords`, as the window shows and as a bar is
 shown again).

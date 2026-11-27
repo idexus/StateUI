@@ -5,126 +5,77 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// A sidebar sliding in and out frame by frame: how far it has come climbs to where it is going and rests there, a
-/// slide turned back bends from where it stands, one following a toolkit's slide keeps its motion and its time, less
-/// motion arrives at once, and the pane and the page stand as far as it has come.
+/// One split view's sidebar sliding on the runtime's frames: it sets out once, stands its column each frame with its
+/// page at the whole width, rests shown or folded, turns back from where it stands, carries what the tree says of
+/// it, and keeps the column's width only while it stands.
 @MainActor
 final class SidebarSlideTests: XCTestCase {
     private var clock = 0.0
     private let animator = Animator()
-    private lazy var slide = SidebarSlide(animator: animator, now: { self.clock }, reducesMotion: { false })
+    private lazy var runtimeSlides = SidebarSlides(animator: animator, now: { self.clock }, reducesMotion: { false })
+    private var events: [String] = []
 
-    private func frame(at time: Double) {
-        clock = time
-        slide.follow(animator.advance(to: time))
+    private func split(width: Double = 260) -> SidebarSlide {
+        let split = SidebarSlide(slides: runtimeSlides, mount: 1, width: width)
+        split.begin = { [unowned self] shows in events.append("begin \(shows)") }
+        split.stand = { [unowned self] pane, page in events.append("stand \(Int(pane.rounded())) \(Int(page))") }
+        split.rest = { [unowned self] shown in events.append("rest \(shown)") }
+        return split
     }
 
-    func testASidebarSlidesInFrameByFrameAndRests() {
-        var seen: [(Double, Bool)] = []
-        slide.slide(1, from: 0, shown: true) { seen.append(($0, $1)) }
-        XCTAssertEqual(seen.map(\.0), [0], "it sets out from where it stands")
-
-        frame(at: SidebarSlide.milliseconds / 2)
-        frame(at: SidebarSlide.milliseconds)
-        XCTAssertEqual(seen.count, 3)
-        XCTAssertGreaterThan(seen[1].0, 0, "on its way")
-        XCTAssertLessThan(seen[1].0, 1)
-        XCTAssertEqual(seen.last?.0, 1)
-        XCTAssertEqual(seen.last?.1, true, "it rests where it was going")
-        XCTAssertFalse(animator.isMoving)
+    /// The display's frames, one each 16 ms, until `time`.
+    private func frames(until time: Double) {
+        while clock < time {
+            clock = min(clock + 16, time)
+            runtimeSlides.pace(now: clock)
+            runtimeSlides.follow(animator.advance(to: clock))
+        }
     }
 
-    func testASlideTurnedBackBendsFromWhereItStands() {
-        var seen: [Double] = []
-        slide.slide(1, from: 0, shown: true) { shown, _ in seen.append(shown) }
-        frame(at: SidebarSlide.milliseconds / 2)
-        let halfway = try? XCTUnwrap(seen.last)
+    func testASlideSetsOutStandsEachFrameAndRests() {
+        let split = split()
+        split.slide(to: true)
+        XCTAssertEqual(events, ["begin true", "stand 0 260"], "it sets out from where it stands")
+        XCTAssertTrue(split.carries(true), "the tree saying it shows is the slide's own")
+        XCTAssertFalse(split.carries(false))
 
-        slide.slide(1, from: 0, shown: false) { shown, _ in seen.append(shown) }
-        XCTAssertEqual(seen.last, halfway, "it turns back from where it stands, not from where it began")
-        frame(at: SidebarSlide.milliseconds * 2)
-        XCTAssertEqual(seen.last, 0)
+        frames(until: 48)
+        frames(until: SidebarSlides.milliseconds + 48)
+        XCTAssertEqual(events.last, "rest true")
+        XCTAssertEqual(events.filter { $0.hasPrefix("begin") }.count, 1)
+        XCTAssertTrue(events.dropLast().last?.hasPrefix("stand 260") == true, "the last frame stands it whole")
+        XCTAssertFalse(split.carries(true), "at rest the tree says what it says")
     }
 
-    /// Either way it eases out: fast first, slow as it arrives.
-    func testItEasesOutEitherWay() {
-        var opening: [Double] = []
-        slide.slide(1, from: 0, shown: true) { shown, _ in opening.append(shown) }
-        frame(at: SidebarSlide.milliseconds / 2)
-        XCTAssertGreaterThan(opening.last ?? 0, 0.5, "in, more than half the way at half the time")
-
-        frame(at: SidebarSlide.milliseconds * 2)
-        var closing: [Double] = []
-        slide.slide(1, from: 1, shown: false) { shown, _ in closing.append(shown) }
-        frame(at: SidebarSlide.milliseconds * 2.5)
-        XCTAssertLessThan(closing.last ?? 1, 0.5, "out, more than half the way at half the time")
+    /// A host setting out finds the slide already under way, so what it lays out then stands the column where the
+    /// slide will, not at rest.
+    func testAHostSettingOutFindsTheSlideUnderWay() {
+        let split = split()
+        var underWay: Bool?
+        split.begin = { _ in underWay = split.carries(true) }
+        split.slide(to: true)
+        XCTAssertEqual(underWay, true)
     }
 
-    /// A frame coming late - the first ones of a page measured at new widths - moves a slide one longest frame's
-    /// way, not the whole time it was late: the slide slows rather than skipping.
-    func testALateFrameSlowsTheSlideRatherThanSkippingIt() {
-        var seen: [Double] = []
-        slide.slide(1, from: 0, shown: true) { shown, _ in seen.append(shown) }
-        clock = SidebarSlide.milliseconds * 3
-        slide.pace(now: clock)
-        slide.follow(animator.advance(to: clock))
-
-        let expected = Animation(
-            from: [0], destination: [1], velocity: [0], law: .eased(.milliseconds(Int(SidebarSlide.milliseconds))),
-            began: 0).position(at: SidebarSlide.longestFrame).value[0]
-        XCTAssertEqual(seen.last ?? 0, expected, accuracy: 1e-9, "one longest frame's way")
-        XCTAssertTrue(animator.isMoving, "still on its way")
+    func testASlideTurnedBackGoesTheOtherWayFromWhereItStands() {
+        let split = split()
+        XCTAssertTrue(split.toggled(shown: false), "a folded sidebar toggles in")
+        split.slide(to: true)
+        frames(until: 48)
+        XCTAssertFalse(split.toggled(shown: false), "toggled again amid its slide in, it goes out")
+        split.slide(to: false)
+        XCTAssertEqual(events.filter { $0.hasPrefix("begin") }.count, 1, "a slide under way sets out no more")
+        frames(until: clock + 2000)
+        XCTAssertEqual(events.last, "rest false")
     }
 
-    /// Following a toolkit's own slide, it moves by the toolkit's motion and keeps its time: a late frame is not
-    /// slowed, as the toolkit's sidebar is not.
-    func testASlideFollowingAToolkitKeepsItsMotionAndItsTime() {
-        let toolkit = MotionLaw.spring(response: .milliseconds(340))
-        var seen: [Double] = []
-        slide.slide(1, from: 0, shown: true, following: toolkit) { shown, _ in seen.append(shown) }
-        clock = 120
-        slide.pace(now: clock)
-        slide.follow(animator.advance(to: clock))
-
-        let expected = Animation(from: [0], destination: [1], velocity: [0], law: toolkit, began: 0)
-            .position(at: 120).value[0]
-        XCTAssertEqual(seen.last ?? 0, expected, accuracy: 1e-9, "where the toolkit's sidebar stands")
-    }
-
-    func testLessMotionArrivesAtOnce() {
-        let still = SidebarSlide(animator: animator, now: { 0 }, reducesMotion: { true })
-        var seen: [(Double, Bool)] = []
-        still.slide(1, from: 0, shown: true) { seen.append(($0, $1)) }
-        XCTAssertEqual(seen.map(\.0), [1])
-        XCTAssertEqual(seen.map(\.1), [true])
-        XCTAssertFalse(animator.isMoving)
-    }
-
-    func testThePaneAndThePageStandAsFarAsItHasCome() {
-        XCTAssertEqual(SidebarSlide.paneWidth(0.25, of: 320), 80)
-        XCTAssertEqual(SidebarSlide.paneWidth(1.5, of: 320), 320, "never past its width")
-        XCTAssertEqual(
-            SidebarSlide.page(inPane: 80, width: 320, height: 600), Rect(x: -240, y: 0, width: 320, height: 600),
-            "the page at its whole width, its trailing edge at the pane's")
-    }
-
-    /// A split that leaves the tree takes its sidebar's slide with it: it stops where it stands and tells nothing
-    /// more, whatever host showed it.
-    func testASplitThatLeavesTakesItsSlide() throws {
-        let clock = WoundClock()
-        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
-        var split = HostPatch(id: .named("split"), type: .splitView)
-        split.children = .arranged([HostPatch(id: .named("menu"), type: .page)])
-        runtime.tree.apply(split, complete: true)
-        let mount = try XCTUnwrap(runtime.tree.root?.mount)
-        var told: [Double] = []
-        runtime.sidebarSlide.slide(mount, from: 0, shown: true) { shown, _ in told.append(shown) }
-
-        runtime.tree.apply(HostPatch(id: .named("label"), type: .text), complete: true)
-        told = []
-        clock.time = SidebarSlide.milliseconds / 2
-        runtime.displayCycle.frame(now: clock.time)
-
-        XCTAssertEqual(told, [], "the slide went with its split")
+    func testTheColumnsWidthIsKeptOnlyWhileItStands() {
+        let split = split(width: 260)
+        split.columnStood(300)
+        split.slide(to: false)
+        split.columnStood(120)
+        frames(until: clock + 2000)
+        split.slide(to: true)
+        XCTAssertEqual(events.last, "stand 0 300", "the width it last stood at, not one it slid through")
     }
 }

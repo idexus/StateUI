@@ -46,9 +46,9 @@ extension HostRuntime {
     public var holdings: RuntimeHoldings {
         RuntimeHoldings(
             tree: tree.entries, leaving: tree.exits.count, animations: animator.entries,
-            motions: describedMotion.entries + layoutMotion.entries, channels: stateChannels.entries,
+            motions: describedMotions.entries + travelingLayouts.entries, channels: stateChannels.entries,
             changes: tree.changes.entries + tree.shared.entries,
-            hands: interactions.entries + handPace.entries + sidebarSlide.entries, followers: frames.entries,
+            hands: holds.entries + framedHands.entries + sidebarSlides.entries, followers: frames.entries,
             holdsClock: clock.held)
     }
 }

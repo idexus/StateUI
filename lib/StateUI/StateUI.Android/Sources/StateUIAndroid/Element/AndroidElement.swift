@@ -53,7 +53,7 @@ final class AndroidElement: NativeElement {
     }
 
     func animates(_ property: PropertyKey) -> Bool {
-        TransitionSurface.presents(property, on: type)
+        TravelingProperties.presents(property, on: type)
     }
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
@@ -72,7 +72,7 @@ final class AndroidElement: NativeElement {
         configureContextMenu()
         configureButtonMenu()
         configurePopover()
-        frameReadersChanged()
+        viewFrameReadersChanged()
     }
 
     func presentFrame(_ changed: Set<PropertyKey>) {

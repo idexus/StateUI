@@ -48,7 +48,7 @@ final class AnchorsTests: XCTestCase {
             ]),
         ]))
 
-        let shown = WindowPresentation().show(window, in: runtime.lifecycle)
+        let shown = ShownWindow().show(window, in: runtime.sessionPhases)
         XCTAssertEqual(shown.arrangement?.shown?.id, .named("split"))
         let chrome = WindowChrome(window: window, arrangement: shown.arrangement?.shown)
         XCTAssertEqual(chrome.title, "Inbox")
@@ -114,7 +114,7 @@ final class AnchorsTests: XCTestCase {
             ]),
         ]))
 
-        let shown = WindowPresentation().show(window, in: runtime.lifecycle)
+        let shown = ShownWindow().show(window, in: runtime.sessionPhases)
         let chrome = WindowChrome(window: window, arrangement: shown.arrangement?.shown)
         XCTAssertEqual(chrome.back?.stack.id, .named("stack"))
         XCTAssertEqual(chrome.back?.title, "Inbox")

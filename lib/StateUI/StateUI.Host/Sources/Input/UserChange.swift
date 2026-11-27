@@ -38,9 +38,9 @@ extension MountedElement {
         // a release still ends a press begun before.
         // Design: docs/design/host/runtime.md#a-disabled-branch
         guard isTarget || !Self.handBeginnings.contains(event) else { return }
-        if event == .clicked, type == .link { runtime.presenter?.open(link: string(.address) ?? "") }
+        if event == .clicked, type == .link { runtime.toolkit?.open(link: string(.address) ?? "") }
         if let handler = handler(event) { runtime.dispatch(handler, payload: values) }
-        if event == .submitted, let next = NextField.after(self) { runtime.presenter?.focus(next) }
+        if event == .submitted, let next = NextField.after(self) { runtime.toolkit?.focus(next) }
     }
 
     /// Tells every element this one holds that follows its focus - the sheet an arrangement keeps apart from its

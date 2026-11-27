@@ -87,37 +87,37 @@ final class ItemsRulesTests: XCTestCase {
         let entries = ItemsEntries(sections: [
             .init("0", header: "h", items: ["a", "b"]), .init("1", items: ["c", "d"]),
         ])
-        let list = ItemsPlacement(entries, layout: .list(spacing: 6), width: 300, spanning: true)
+        let list = ItemsSpans(entries, layout: .list(spacing: 6), width: 300, spanning: true)
         XCTAssertEqual(list.edges, [true, false, false, false, false])
-        XCTAssertEqual(list.rooms.map(\.top), [0, 0, 6, 0, 6])
+        XCTAssertEqual(list.margins.map(\.top), [0, 0, 6, 0, 6])
         XCTAssertEqual(list.spans, [1, 1, 1, 1, 1])
-        let row = ItemsPlacement(entries, layout: .row(spacing: 8), width: 300, spanning: true)
-        XCTAssertEqual(row.rooms.map(\.start), [0, 0, 8, 0, 8])
+        let row = ItemsSpans(entries, layout: .row(spacing: 8), width: 300, spanning: true)
+        XCTAssertEqual(row.margins.map(\.start), [0, 0, 8, 0, 8])
     }
 
     /// Spanning, a grid's header spans every column and a group's last item what its row has left; each item is a
     /// column's width, `spacing` from the next.
     func testAGridGroupStartsARowWhereEntriesSpan() {
         let entries = ItemsEntries(sections: [.init("0", items: ["a", "b", "c", "d"]), .init("1", header: "h", items: ["e"])])
-        let grid = ItemsPlacement(entries, layout: .grid(minimumItemWidth: 90, spacing: 10), width: 300, spanning: true)
+        let grid = ItemsSpans(entries, layout: .grid(minimumItemWidth: 90, spacing: 10), width: 300, spanning: true)
         XCTAssertEqual(grid.columns, 3)
         XCTAssertEqual(grid.spans, [1, 1, 1, 3, 3, 3], "the fourth fills its row; the header all; the last its row")
         let itemWidth = (300.0 - 20) / 3
-        for (place, room) in grid.rooms.enumerated() where !grid.edges[place] {
-            let width = Double(grid.spans[place]) * 100 - room.start - room.end
+        for (place, margin) in grid.margins.enumerated() where !grid.edges[place] {
+            let width = Double(grid.spans[place]) * 100 - margin.start - margin.end
             XCTAssertEqual(width, itemWidth, accuracy: 0.001, "entry \(place) a column's width")
         }
-        XCTAssertEqual(grid.rooms[1].start, 10.0 / 3, accuracy: 0.001, "ten from the first")
-        XCTAssertEqual(grid.rooms.map(\.top), [0, 0, 0, 10, 0, 0])
+        XCTAssertEqual(grid.margins[1].start, 10.0 / 3, accuracy: 0.001, "ten from the first")
+        XCTAssertEqual(grid.margins.map(\.top), [0, 0, 0, 10, 0, 0])
     }
 
     /// Without spanning, every entry takes the next cell, a header too.
     func testAGridWithoutSpanningTakesTheNextCell() {
         let entries = ItemsEntries(sections: [.init("0", header: "h", items: ["a", "b", "c"])])
-        let grid = ItemsPlacement(entries, layout: .grid(minimumItemWidth: 90, spacing: 10), width: 300, spanning: false)
+        let grid = ItemsSpans(entries, layout: .grid(minimumItemWidth: 90, spacing: 10), width: 300, spanning: false)
         XCTAssertEqual(grid.spans, [1, 1, 1, 1])
-        XCTAssertEqual(grid.rooms.map(\.top), [0, 0, 0, 10])
-        XCTAssertEqual(grid.rooms[3].start, 0, "the fourth cell starts the second row")
+        XCTAssertEqual(grid.margins.map(\.top), [0, 0, 0, 10])
+        XCTAssertEqual(grid.margins[3].start, 0, "the fourth cell starts the second row")
     }
 
     /// The end is told once as the last item in view comes within reach of the last of all; again only after the
@@ -147,21 +147,23 @@ final class ItemsRulesTests: XCTestCase {
 
     /// A grid holds as many columns as fit its narrowest item, one at least, the columns sharing the rest.
     func testAGridHoldsTheColumnsItsWidthFits() {
-        XCTAssertEqual(ItemsGrid.columns(width: 400, minimumItemWidth: 120, spacing: 8), 3)
-        XCTAssertEqual(ItemsGrid.columns(width: 376, minimumItemWidth: 120, spacing: 8), 3, "exactly three")
-        XCTAssertEqual(ItemsGrid.columns(width: 375, minimumItemWidth: 120, spacing: 8), 2)
-        XCTAssertEqual(ItemsGrid.columns(width: 80, minimumItemWidth: 120, spacing: 8), 1, "one at least")
-        XCTAssertEqual(ItemsGrid.columnWidth(width: 400, columns: 3, spacing: 8), 128)
+        XCTAssertEqual(ItemsGridArithmetic.columns(width: 400, minimumItemWidth: 120, spacing: 8), 3)
+        XCTAssertEqual(ItemsGridArithmetic.columns(width: 376, minimumItemWidth: 120, spacing: 8), 3, "exactly three")
+        XCTAssertEqual(ItemsGridArithmetic.columns(width: 375, minimumItemWidth: 120, spacing: 8), 2)
+        XCTAssertEqual(ItemsGridArithmetic.columns(width: 80, minimumItemWidth: 120, spacing: 8), 1, "one at least")
+        XCTAssertEqual(ItemsGridArithmetic.columnWidth(width: 400, columns: 3, spacing: 8), 128)
     }
 
     /// Any numbers count the columns, and none traps: a spacing below nought or not finite is nought, a width not
     /// finite holds one column, and no column is narrower than a point.
     func testAGridCountsItsColumnsForAnyNumbers() {
-        XCTAssertEqual(ItemsGrid.columns(width: 400, minimumItemWidth: 100, spacing: -100), 4, "below nought is nought")
-        XCTAssertEqual(ItemsGrid.columns(width: 400, minimumItemWidth: 100, spacing: .nan), 4)
-        XCTAssertEqual(ItemsGrid.columns(width: 400, minimumItemWidth: 100, spacing: .infinity), 4)
-        XCTAssertEqual(ItemsGrid.columns(width: .infinity, minimumItemWidth: 100, spacing: 8), 1)
-        XCTAssertEqual(ItemsGrid.columns(width: 400, minimumItemWidth: 1e-300, spacing: 0), 400, "a point at least")
-        XCTAssertEqual(ItemsGrid.columnWidth(width: 400, columns: 4, spacing: -100), 100)
+        XCTAssertEqual(ItemsGridArithmetic.columns(width: 400, minimumItemWidth: 100, spacing: -100), 4,
+            "below nought is nought")
+        XCTAssertEqual(ItemsGridArithmetic.columns(width: 400, minimumItemWidth: 100, spacing: .nan), 4)
+        XCTAssertEqual(ItemsGridArithmetic.columns(width: 400, minimumItemWidth: 100, spacing: .infinity), 4)
+        XCTAssertEqual(ItemsGridArithmetic.columns(width: .infinity, minimumItemWidth: 100, spacing: 8), 1)
+        XCTAssertEqual(ItemsGridArithmetic.columns(width: 400, minimumItemWidth: 1e-300, spacing: 0), 400,
+            "a point at least")
+        XCTAssertEqual(ItemsGridArithmetic.columnWidth(width: 400, columns: 4, spacing: -100), 100)
     }
 }

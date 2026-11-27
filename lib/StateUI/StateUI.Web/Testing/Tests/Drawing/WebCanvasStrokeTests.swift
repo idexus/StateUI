@@ -6,7 +6,7 @@
 @testable import StateUIWeb
 import XCTest
 
-/// A canvas's drawing as the relay replays it: what the pen holds reaches each operation, and a state put back
+/// A canvas's drawing as the relay replays it: what the settings hold reaches each operation, and a state put back
 /// with none saved does nothing.
 @MainActor
 final class WebCanvasStrokeTests: XCTestCase {
@@ -14,7 +14,7 @@ final class WebCanvasStrokeTests: XCTestCase {
         WebCanvasStroke(instructions)
     }
 
-    /// A rectangle filled in the pen's color at the pen's opacity: its path, then the fill.
+    /// A rectangle filled in the settings's color at the settings' opacity: its path, then the fill.
     func testAFillTakesThePensColorAtItsOpacity() {
         let drawn = stroke([
             .fillColor(.color(red: 255, green: 0, blue: 0, alpha: 255)), .opacity(0.5),

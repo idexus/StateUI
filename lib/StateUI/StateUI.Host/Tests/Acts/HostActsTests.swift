@@ -13,7 +13,8 @@ final class HostActsTests: XCTestCase {
     /// answered in minutes, and a zone nobody knows fails with its name.
     func testTheTimeIsAskedAndAnsweredAlike() {
         XCTAssertEqual(
-            HostActs.currentTime(LocalTime(year: 2026, month: 7, day: 1, hour: 9, minute: 5, second: 30, millisecond: 250)),
+            HostActs.currentTime(LocalDateTime(year: 2026, month: 7, day: 1, hour: 9, minute: 5, second: 30,
+                millisecond: 250)),
             [.numbers([2026, 7, 1, 9, 5, 30, 250])])
         let asked = HostActs.utcOffsetQuestion(HostActCall(
             act: .utcOffset, arguments: [.string("Europe/Warsaw"), CalendarDate(year: 2026, month: 7, day: 1).memberValue],
@@ -36,7 +37,7 @@ final class HostActsTests: XCTestCase {
     /// An application's own act is handed the values its contract declares and answers its own; a call carrying
     /// others fails with what the contract declares.
     func testAnApplicationsActTakesTheValuesItsContractDeclares() async throws {
-        let acts = InteropActs<String>()
+        let acts = RegisteredActs<String>()
         acts.add(InteropTestActs.greet) { name in "Hello, \(name)" }
         guard case .application(let perform)? = acts.performers[InteropTestActs.greet.token] else {
             return XCTFail("the act is not the application's")
@@ -55,7 +56,7 @@ final class HostActsTests: XCTestCase {
     /// An aimed act is handed the control the host finds for the element named; an element the host shows
     /// otherwise, or one not on screen, fails with why, and an act nobody registered is not performed.
     func testAnAimedActIsHandedItsElementsControl() async throws {
-        let acts = InteropActs<String>()
+        let acts = RegisteredActs<String>()
         acts.add(InteropWheelContract.shake, control: { view in view == "wheel" ? 7 : nil }) { control in "shook \(control)" }
         guard case .aimed(let perform)? = acts.performers[InteropWheelContract.shake.token] else {
             return XCTFail("the act is not aimed")
@@ -85,7 +86,7 @@ final class HostActsTests: XCTestCase {
     func testAQueuedAimedActBeginsOnlyWhereItsControlStillStands() async throws {
         let runtime = HostRuntime.still()
         runtime.tree.apply(HostPatch(id: .named("wheel"), type: .vStack), complete: true)
-        let acts = InteropActs<Wheel>()
+        let acts = RegisteredActs<Wheel>()
         var spun = 0
         acts.add(InteropWheelContract.shake, control: { $0 }) { _ in spun += 1; return "spun" }
         var wheel: Wheel? = Wheel()
@@ -113,7 +114,7 @@ final class HostActsTests: XCTestCase {
     /// An act forgotten is not performed, and every other registration stands - a backend's acts, which a host's
     /// tests register once for the whole run, among them.
     func testAnActForgottenLeavesTheOthersStanding() {
-        let acts = InteropActs<String>()
+        let acts = RegisteredActs<String>()
         acts.add(InteropTestActs.greet) { name in "Hello, (name)" }
         acts.add(InteropWheelContract.shake, control: { _ in 7 }) { control in "\(control)" }
 
@@ -126,7 +127,7 @@ final class HostActsTests: XCTestCase {
     /// A second performer of one act is said: the first is replaced, which an application registering its act
     /// twice did not mean.
     func testASecondPerformerOfOneActIsSaid() {
-        let acts = InteropActs<String>()
+        let acts = RegisteredActs<String>()
         acts.add(InteropTestActs.greet) { name in "Hello, \(name)" }
         XCTAssertFalse(hasComplained("`\(InteropTestActs.greet.token)` was registered twice"))
 

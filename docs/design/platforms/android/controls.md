@@ -95,7 +95,7 @@ and name.
 `SeekBar` moves in whole steps from zero. The host gives it ten thousand steps
 across the range and turns a step into a value and back, so a value the user
 reports has the range's ten-thousandth as its finest step. An arrow key moves
-it a hundredth of the range, as on every host (`ValueArithmetic.sliderSteps`);
+it a hundredth of the range, as on every host (`RangeArithmetic.sliderSteps`);
 the `SeekBar`'s own is a twentieth, and setting its steps sets that again, so
 the host gives the key's step after them. A new range keeps
 the value the thumb stands at, inside the range, unless the tree wrote a new
@@ -367,7 +367,7 @@ first: written while a page loads, Android leaves that page out of the
 history, and there is no way back to it. A document written in place with
 no address of its own is gone to as a `data:` address by the host layer's
 rule ([a document with no address](../../host/web.md#a-document-with-no-address),
-`WebDocument`) - Android's web view takes an address of at most 2 MB, so such
+`WebDocumentAddress`) - Android's web view takes an address of at most 2 MB, so such
 a document stays under about 1.5 MB, or is given an address. Whether there
 is a page behind and ahead is said when it changes. A script runs in the page
 and answers later, by ticket, with the JSON Android hands back read as text

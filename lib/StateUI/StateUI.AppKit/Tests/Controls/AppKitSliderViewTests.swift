@@ -63,7 +63,7 @@ final class AppKitSliderViewTests: XCTestCase {
     }
 
     /// An arrow key moves the thumb a hundredth of the range and a page key a tenth, as on every host
-    /// (`ValueArithmetic.sliderSteps`), and each move is the user's.
+    /// (`RangeArithmetic.sliderSteps`), and each move is the user's.
     @MainActor
     func testTheKeysMoveTheThumbAHundredthAndATenthOfTheRange() {
         let view = AppKitSliderView()

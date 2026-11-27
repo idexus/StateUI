@@ -20,12 +20,12 @@ final class WinUINavigationView: WinUILayoutView {
         super.init()
     }
 
-    /// The pages, the top one entering as the host layer says the path changed (`PathChange`): a page pushed from
+    /// The pages, the top one entering as the host layer says the path changed (`StackPathChange`): a page pushed from
     /// the end, one popped back to from the start, WinUI's own entrance; any other change with none.
     /// Design: docs/design/host/pages.md#a-path-that-changes
     @discardableResult
     override func setItems(_ items: [WinUILayoutItem]) -> Bool {
-        let change = PathChange.of(from: self.items.map(\.view), to: items.map(\.view), same: ===)
+        let change = StackPathChange.of(from: self.items.map(\.view), to: items.map(\.view), same: ===)
         let moves = change?.moves(reducingMotion: reducesMotion()) ?? false
         stateui_winui_panel_set_entrance(handle, !moves ? 0 : change == .push ? Self.entrance : -Self.entrance)
         return super.setItems(items)

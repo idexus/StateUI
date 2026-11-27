@@ -23,7 +23,7 @@ final class GTKScrollView: GTKLayoutView {
     var offset: Point { scrollerOffset.standing }
 
     /// The user's movement, and its rest.
-    private let movement = ScrollMovement()
+    private let userScroll = UserScroll()
 
     let scroller = GTKScrollerView()
     private let document = GTKScrollDocument()
@@ -48,7 +48,7 @@ final class GTKScrollView: GTKLayoutView {
 
     override init() {
         super.init()
-        movement.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
+        userScroll.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
         scroller.onScrolled = { [weak self] standing in self?.scrolled(to: standing) }
         scroller.onHeld = { [weak self] holding in self?.scrollerHeld(holding) }
         scroller.placingLayout = self
@@ -126,25 +126,25 @@ final class GTKScrollView: GTKLayoutView {
     private func scrolled(to standing: Point) {
         standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: standing) else { return }
-        movement.userMoved(from: moved.from, to: moved.to)
+        userScroll.userMoved(from: moved.from, to: moved.to)
     }
 
     /// The user took hold of the scroller, or let go of it and left it to throw on.
     private func scrollerHeld(_ holding: Bool) {
         if holding {
             scrollerOffset.userTookHold()
-            movement.holdBegan()
+            userScroll.holdBegan()
         } else {
-            movement.holdEnded(rests: false)
+            userScroll.holdEnded(rests: false)
         }
     }
 
     /// Whether the scroller needs the display's frames.
-    var wantsFrames: Bool { movement.wantsFrames }
+    var wantsFrames: Bool { userScroll.wantsFrames }
 
     /// One frame of the display: what the scroller has to say, said here and nowhere else.
     func frame(now: Double) {
-        for report in movement.frame(now: now) {
+        for report in userScroll.frame(now: now) {
             switch report {
             case .moved(let from, let to): onOffsetChanged?(from, to)
             case .rested: onScrollStopped?()

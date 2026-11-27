@@ -9,7 +9,7 @@ import CStateUIWinUI
 /// by the layer's arithmetic. WinUI measures it, and it answers with the room its entry takes.
 /// Design: docs/design/platforms/winui/items.md#a-cell
 @MainActor
-final class WinUIItemCell: WinUISingleChildView, ItemsHolding {
+final class WinUIItemCell: WinUISingleChildView, ItemHolder {
     /// The identity held, where the cell holds one.
     private(set) var identity: String?
 
@@ -56,10 +56,10 @@ final class WinUIItemCell: WinUISingleChildView, ItemsHolding {
     }
 
     /// A cell whose entry is still on its way keeps the room the list's items last took: measured of nothing, every
-    /// cell would fit in view at once, and the list would ask for every entry (`ItemsCells.contentSize`).
+    /// cell would fit in view at once, and the list would ask for every entry (`ItemHolders.contentSize`).
     override func contentSize(width: Double?) -> LayoutSize {
-        guard let cells = owner?.cells else { return super.contentSize(width: width) }
-        return cells.contentSize(of: self, across: across, width: width, showing: shown != nil && !items.isEmpty) {
+        guard let holders = owner?.holders else { return super.contentSize(width: width) }
+        return holders.contentSize(of: self, across: across, width: width, showing: shown != nil && !items.isEmpty) {
             super.contentSize(width: width)
         }
     }

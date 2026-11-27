@@ -56,7 +56,7 @@ While an inspector records, the runtime tells it its half of every message,
 on the pass of the message's generation: how long applying it took, the
 elements it walked, how many it mounted anew and how many it found standing -
 the rest - and how long each scene's part took, by the scene's place in the application's list. The
-mounted tree keeps that tally, `RenderTally`, for the message the intake is
+mounted tree keeps that tally, `ApplyTally`, for the message the intake is
 applying, and tells it through the core link once the message is in. A typed
 patch is read off no buffer, so its read time is nothing. While no inspector
 records and `STATEUI_TALLY` is off there is no tally: each count is one test
@@ -81,5 +81,5 @@ which is what one action earns - and at most every tenth of a second in a
 burst, since writing after every message moves the timing it measures.
 `STATEUI_INSPECT=1` starts the inspector's recording with the tree and writes
 every pass once the host has reported on it, the way the inspector shows it.
-`DiagnosticText` reads both switches, keeps the totals and writes; the tree
+`Diagnostics` reads both switches, keeps the totals and writes; the tree
 hands it each message's tally.

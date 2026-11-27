@@ -14,8 +14,8 @@ final class ItemsScrollBenchmarks: XCTestCase {
     /// and let go of the rows they leave behind.
     func testAThousandRowsScrolledToTheEnd() throws {
         let bench = Bench(ItemsApplication())
-        let cells = try XCTUnwrap(bench.element(.itemsView).native as? CountedView).cells
-        let list = try XCTUnwrap(cells)
+        let holders = try XCTUnwrap(bench.element(.itemsView).native as? CountedView).holders
+        let list = try XCTUnwrap(holders)
         let identities = list.identities.filter(list.isItem)
         let screen = (0..<16).map { _ in Cell() }
         for (cell, identity) in zip(screen, identities) { list.hold(identity, in: cell) }
@@ -64,7 +64,7 @@ private struct NumbersPage: View {
 
 /// A platform's cell, holding the entry it shows.
 @MainActor
-private final class Cell: ItemsHolding {
+private final class Cell: ItemHolder {
     var identity: String?
     var shown: MountedElement?
 

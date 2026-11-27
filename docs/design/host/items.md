@@ -1,7 +1,7 @@
 # Items
 
 What a platform's collection holds of one ItemsView, and what it tells the
-tree, is decided once in the host layer (`ItemsCells`); a host's half is the
+tree, is decided once in the host layer (`ItemHolders`); a host's half is the
 toolkit's collection and its calls. A collection paints nothing of its own
 behind its rows, so what it stands on shows through: AppKit, UIKit and GTK
 clear the background their toolkit paints there; Android, WinUI and the Web
@@ -28,8 +28,8 @@ A subtree stands in one cell at a time, and a collection does not promise
 one cell an item: it may ask a second cell for an item before the first has
 ended showing it - a row measured again, an item fetched ahead - and it
 shows again, without asking, a cell that ended showing its item a moment
-before, when the user scrolls back. So `ItemsCells` keeps the one cell
-holding each entry (`ItemsHolding`), and three moments decide it:
+before, when the user scrolls back. So `ItemHolders` keeps the one cell
+holding each entry (`ItemHolder`), and three moments decide it:
 
 - `hold` - the collection asked a cell for an entry: the cell takes it,
   from a cell before, which then shows nothing;
@@ -48,7 +48,7 @@ again after the one before was let go.
 A cell keeps, before its entry is measured, the room the list's items last
 took along it - their height down a list and a grid, their width across a
 row - and before any item was measured the room the host layer says
-(`ItemsCells.estimatedExtent`): a row's 44 points down, an item's 100 points
+(`ItemHolders.estimatedExtent`): a row's 44 points down, an item's 100 points
 across. Measured of nothing, every cell would fit in view at once and the
 collection would ask for every entry; an estimate too narrow across would
 make a row ask for more entries than it shows.
@@ -59,11 +59,11 @@ anything but what the items take changes its size under the collection's
 estimate of its extent, which moves the view under the collection's own
 scroll: at 125% on WinUI, a row of 43 points answering 44 lost a scroll to
 the list's end. So a cell the host measures answers through
-`ItemsCells.contentSize`, which keeps the room an item - not a header or a
+`ItemHolders.contentSize`, which keeps the room an item - not a header or a
 footer - measured, on its own axis. UIKit's and AppKit's layouts keep the
 estimate for an entry not yet measured, and the Web's cells, each its own
 entry's, keep the room their entry took. A cell
-shows its entry anew (`ItemsHolding.showsAnew`) only where it is another
+shows its entry anew (`ItemHolder.showsAnew`) only where it is another
 entry, or where its view and the entry disagree on whether there is a
 subtree to show.
 
@@ -85,7 +85,7 @@ Cells far apart, after a jump, build around each and nothing between.
 
 A collection that learns which cells came near its view and which went away
 once a frame - a browser - tells them all at once
-(`ItemsCells.hold(_:endingShowing:)`): the cells gone let their entries go
+(`ItemHolders.hold(_:endingShowing:)`): the cells gone let their entries go
 first, the cells near take theirs, and the tree is told once, for where the
 cells stand now. A collection asking for a cell in its own layout pass tells
 one at a time, a batch of one.
@@ -132,7 +132,7 @@ road of its own for it.
 
 ## A grid
 
-`ItemsGrid`: a grid holds as many columns as fit items at least the
+`ItemsGridArithmetic`: a grid holds as many columns as fit items at least the
 narrowest width, `spacing` apart, and one at least; the columns share what
 is left of the width. A spacing or a width below nought, or not finite, is
 nought (`ItemsLayout.length`) - the layout crosses so, and every host reads
@@ -142,7 +142,7 @@ count traps.
 ## A collection without sections
 
 A recycler and a grid view know no sections, and share a grid's width equally
-among their columns. `ItemsPlacement` stands the entries in one run for
+among their columns. `ItemsSpans` stands the entries in one run for
 them: in a list or a row the items of a section stand `spacing` apart and a
 header or a footer keeps no room; in a grid each entry keeps room beside it
 that makes it a column's width, `spacing` from the next, and a row after the
@@ -163,7 +163,7 @@ holds its choice itself tells what it holds (`userChose`) and what it opens
 ## The chosen band
 
 Where a host draws the band behind an item the user chose from the accent, it
-draws the accent's hue at a fifth of its strength (`ChosenBand`): AppKit over
+draws the accent's hue at a fifth of its strength (`SelectionHighlight`): AppKit over
 the platform's accent, UIKit over the cell's tint, Android over the theme's
 accent, the Web over its own. GTK shades a chosen row in the color of its
 words, as GNOME's sidebars do, and WinUI's item container draws its own.
@@ -180,7 +180,7 @@ A host that works the place out itself does so from the frames its layout
 holds, and those are estimates for the cells not measured yet. The cells a
 scroll brings into view take their entries a turn later - the tree builds
 them - and a cell measured as its entry comes moves the items after it. So
-the host layer holds the item scrolled to (`ItemsCells.scrollTarget`) until a
+the host layer holds the item scrolled to (`ItemHolders.scrollTarget`) until a
 cell shows its own entry and no cell waits for one - the cells near the place
 it was scrolled to may come after a pass, as a browser tells them: the host
 stands it again after every pass that brought entries (`laidOut`), once more
@@ -194,7 +194,7 @@ for less motion, and stands there at once when they do.
 
 Once let go, the item stands where the program put it while nothing else
 moves the list: a room that changes - the list's size, or what it keeps
-clear of the bars over it - stands it again (`ItemsCells.roomChanged`), until
+clear of the bars over it - stands it again (`ItemHolders.roomChanged`), until
 the user scrolls, the program scrolls elsewhere, or an entry comes or goes.
 ## An item's actions
 
@@ -203,5 +203,5 @@ declared once, offered where the platform offers an item's actions. Every
 host offers the menu as it offers any view's; a list whose platform swipes an
 item - UIKit's - offers the menu's items the user can choose as the item's
 swipe actions too, in order, a destructive one marked
-(`ItemsCells.actions(of:)`). A line and a submenu stand in the menu alone: a
+(`ItemHolders.actions(of:)`). A line and a submenu stand in the menu alone: a
 swipe shows neither.

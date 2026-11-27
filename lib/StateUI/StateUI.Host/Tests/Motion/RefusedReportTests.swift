@@ -10,11 +10,12 @@ import XCTest
 @MainActor
 final class RefusedReportTests: XCTestCase {
     func testARefusedReportLeavesTheHostsRunOnItsWay() throws {
-        let record = OpenScene(id: "refused", declaration: 0)
+        let openScene = OpenScene(id: "refused", declaration: 0)
         let kind = InternedName("refused.document")
-        record.open(kind, value: AnyHashable(1.0), text: "1")
-        record.open(kind, value: AnyHashable(2.0), text: "2")
-        let (a, b) = (record.windowValue(record.windows[0], as: Double.self), record.windowValue(record.windows[1], as: Double.self))
+        openScene.open(kind, value: AnyHashable(1.0), text: "1")
+        openScene.open(kind, value: AnyHashable(2.0), text: "2")
+        let (a, b) = (openScene.windowValue(openScene.windows[0], as: Double.self),
+            openScene.windowValue(openScene.windows[1], as: Double.self))
         let sum = Binding<Double>.multi(a.projectedValue, b.projectedValue).convert({ $0 + $1 }, back: { _ in (3, 3) })
         let back = try XCTUnwrap(sum.storage.conversion)
         let differ = Differ()
@@ -59,6 +60,6 @@ final class RefusedReportTests: XCTestCase {
         channels.follow(animator.advance(to: 1_000))
         XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last?.standing.value.first), 1, accuracy: 1e-9, "at its own deadline")
         XCTAssertEqual(channels.takeCompletions().map(\.result), [.animated], "its waiter answered as it arrived")
-        withExtendedLifetime((record, mounted, differ, back, arrival)) {}
+        withExtendedLifetime((openScene, mounted, differ, back, arrival)) {}
     }
 }

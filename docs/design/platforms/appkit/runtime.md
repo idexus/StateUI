@@ -9,7 +9,7 @@ every runtime.
 `AppKitRenderer` holds the host layer's runtime (`HostRuntime`) and adds what
 is AppKit's: the windows, native window restoration, the page menus in the
 application's menu bar, the pictures, the turn after every pass of the main run loop. It presents what a turn rendered as the runtime's
-`HostPresenter`: the windows kept in step with the tree, a window element
+`RuntimeToolkit`: the windows kept in step with the tree, a window element
 new to it taking the window the system restored for it where one waits - and
 it performs the acts the application calls. A window's or a scene's phase,
 and what the user settled on a native control after the phases it moved, wait
@@ -21,7 +21,7 @@ in the host layer's queue of handlers - a phase through
 Each window element the tree holds is shown in an `NSWindow` of its own, kept
 by a window controller in the tree's order (`WindowRoster`); a window the
 tree no longer holds closes, the last first, telling nothing. What a window
-shows comes from the host layer (`WindowPresentation`): its arrangement of
+shows comes from the host layer (`ShownWindow`): its arrangement of
 pages is the window's content under one unified toolbar ([the window's
 chrome](../../host/pages.md#the-windows-chrome)), the pages its views
 present are sheets, and the page the user sees and the window made are told
@@ -83,7 +83,7 @@ Dock with no window open, open one more window of the group with no name.
 ## Restored windows
 
 The system restores a Mac's windows itself: each window encodes its record's
-text (`WindowRecord`) as its restorable state, and the system hands it back
+text (`KeptWindow`) as its restorable state, and the system hands it back
 to the restoration class before the application finishes launching, which
 gives it to the renderer (`AppKitRestorationBroker`). What happens to it then
 is the host layer's, the same on every host whose platform restores windows
@@ -231,7 +231,7 @@ of day and the zone from the system's calendar, a zone's distance from UTC
 on the day asked - a zone the system does not know fails the act - a word to
 the screen reader as an announcement over whatever it was saying, and the
 focus through the window's first responder. An act of the application's own
-is its registered performer's (`InteropActs`), handed the view an aimed act
+is its registered performer's (`RegisteredActs`), handed the view an aimed act
 names; a performer may await.
 
 ## A link opened
@@ -263,7 +263,7 @@ button first, a choice's actions, its dangerous one marked, then its cancel.
 A choice answers the place of the action pressed, nothing for its cancel; a
 prompt its field's words, which hold no more than their bound as the user
 types - in characters as the user sees them, by the host layer's rule
-(`InputWords.held`), as a text field's do. A host that shows no window holds the
+(`InputWordsArithmetic.held`), as a text field's do. A host that shows no window holds the
 alert unshown, answered as a press answers it.
 
 ## Files

@@ -35,10 +35,10 @@ final class HostDrawingTests: XCTestCase {
             13,
             11, Int32(outline.count),
             16, Int32(wedge.count),
-            17, TextEdge.center.rawValue, TextAlignment.start.rawValue, 0,
+            17, TextSide.center.rawValue, TextAlignment.start.rawValue, 0,
             21,
             18,
-            17, TextEdge.left.rawValue, TextAlignment.end.rawValue, 1,
+            17, TextSide.left.rawValue, TextAlignment.end.rawValue, 1,
             22,
         ])
         XCTAssertEqual(drawing.numbers, [

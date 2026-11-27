@@ -33,7 +33,7 @@ class GTKView {
     private(set) var isShown = true
 
     /// What assistive technology meets of the view, as the host last wrote it; nil before the element said any.
-    var accessibility: AccessibilityWords?
+    var accessibility: AccessibilityDescription?
 
     /// The words the view shows of itself, which name it where it is a heading; nil where it shows none.
     var shownWords: String? { nil }
@@ -320,7 +320,7 @@ class GTKView {
 
     /// Offers and takes what `offered` says of a drag, `heard` hearing it.
     /// Design: docs/design/platforms/gtk/input.md#a-drag-between-views
-    func offer(_ offered: DragAndDrop, _ heard: @escaping (HeardInput) -> Void) {
+    func offer(_ offered: DragAndDropOffer, _ heard: @escaping (HeardInput) -> Void) {
         guard offered != (dragAndDrop?.offered ?? .none) || dragAndDrop != nil else { return }
         let dragAndDrop = dragAndDrop ?? GTKDragAndDrop(widget: widget, number: number)
         dragAndDrop.heard = heard

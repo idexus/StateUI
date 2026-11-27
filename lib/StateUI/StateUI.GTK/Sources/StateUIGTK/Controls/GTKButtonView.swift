@@ -213,7 +213,7 @@ final class GTKButtonView: GTKView {
     }
 
     /// Whether the caption stands beside the picture: out of sight, it names the button to assistive technology
-    /// through the host layer's words (`AccessibilityWords`).
+    /// through the host layer's words (`AccessibilityDescription`).
     private var showsWords = true
 
     /// Whether the button shows its caption beside its picture.

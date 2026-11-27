@@ -9,7 +9,7 @@
 /// Design: docs/design/types/drawing.md#three-lists-for-a-relay
 @_spi(Host) public struct HostDrawing: Equatable, Sendable {
     /// Each instruction's kind, as `DrawCommand` numbers it, then its whole numbers: a color as ARGB, words' edge
-    /// across their box (`TextEdge`) and their alignment down it as its member's number, a text's index in
+    /// across their box (`TextSide`) and their alignment down it as its member's number, a text's index in
     /// `strings`, a path's count of curves.
     public private(set) var ints: [Int32] = []
 

@@ -48,7 +48,7 @@ final class AppKitColorPickerView: NSColorWell {
 
     @objc private func chosen() {
         let chosen = color.usingColorSpace(.sRGB) ?? color
-        onChosen?(ColorChoice.reported(
+        onChosen?(ColorChoiceArithmetic.reported(
             (Double(chosen.redComponent), Double(chosen.greenComponent), Double(chosen.blueComponent),
              Double(chosen.alphaComponent)),
             choosesOpacity: supportsAlpha))

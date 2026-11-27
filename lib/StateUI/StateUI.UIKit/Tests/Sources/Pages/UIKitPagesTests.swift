@@ -438,7 +438,7 @@ final class UIKitPagesTests: XCTestCase {
     }
 
     /// Words on a bar the tree paints stand light on a dark bar and dark on a light one, where the tree writes no
-    /// color for them (`BandWords`).
+    /// color for them (`BandTextColor`).
     @MainActor
     func testWordsOnAPaintedBarFollowHowDarkItIs() throws {
         let dark = State(wrappedValue: true)

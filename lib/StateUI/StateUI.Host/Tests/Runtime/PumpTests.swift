@@ -337,16 +337,17 @@ private final class TurnRuntime: TurnPresenter, FramePresenter, FrameClock {
         Renderer.shared.setApplication(application)
         let animator = Animator()
         let stateChannels = StateChannels(animator: animator)
-        let describedMotion = DescribedMotion(animator: animator)
-        let layoutMotion = LayoutMotion(animator: animator, now: now, reducesMotion: { false })
+        let describedMotions = DescribedMotions(animator: animator)
+        let travelingLayouts = TravelingLayouts(animator: animator, now: now, reducesMotion: { false })
         displayCycle = DisplayCycle(
             core: core, clock: self, animator: animator, stateChannels: stateChannels,
-            describedMotion: describedMotion, layoutMotion: layoutMotion,
-            sidebarSlide: SidebarSlide(animator: animator, now: now, reducesMotion: { false }), reducesMotion: { false })
+            describedMotions: describedMotions, travelingLayouts: travelingLayouts,
+            sidebarSlides: SidebarSlides(animator: animator, now: now,
+                reducesMotion: { false }), reducesMotion: { false })
         tree = MountedTree(
-            core: core, intake: intake, stateChannels: stateChannels, describedMotion: describedMotion,
-            layoutMotion: layoutMotion, now: now, reducesMotion: { false },
-            diagnostics: DiagnosticText(tallies: false, inspects: false) { _ in },
+            core: core, intake: intake, stateChannels: stateChannels, describedMotions: describedMotions,
+            travelingLayouts: travelingLayouts, now: now, reducesMotion: { false },
+            diagnostics: Diagnostics(tallies: false, inspects: false) { _ in },
             makeNative: { [unowned self] in HeldNative($0, runtime: self) })
         pump = Pump(
             core: core, intake: intake, tree: tree, displayCycle: displayCycle, now: now,

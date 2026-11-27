@@ -78,16 +78,16 @@ final class AppKitSessionTests: XCTestCase {
         firstHost.runtime.pump.turn()
         firstHost.keepSceneValue(HostActCall(
             act: .persistSceneValue, arguments: [.name("1"), .name("shade"), .string("dusk")], completion: nil))
-        let records = firstHost.windowsForTesting.map(\.restorationRecordForTesting)
+        let keptWindows = firstHost.windowsForTesting.map(\.keptWindowForTesting)
         firstHost.finish()
-        XCTAssertEqual(records.map(\.kind), [nil, "appkit.test.tool"])
+        XCTAssertEqual(keptWindows.map(\.kind), [nil, "appkit.test.tool"])
 
         AppKitSessionApp.register()
         let restoredHost = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { restoredHost.finish() }
-        let tool = try XCTUnwrap(restoredHost.acceptRestoredWindow(records[1]))
-        let window = try XCTUnwrap(restoredHost.acceptRestoredWindow(records[0]))
-        XCTAssertNil(restoredHost.acceptRestoredWindow(WindowRecord(identifier: "gone", kind: "appkit.test.gone")))
+        let tool = try XCTUnwrap(restoredHost.acceptRestoredWindow(keptWindows[1]))
+        let window = try XCTUnwrap(restoredHost.acceptRestoredWindow(keptWindows[0]))
+        XCTAssertNil(restoredHost.acceptRestoredWindow(KeptWindow(identifier: "gone", kind: "appkit.test.gone")))
         restoredHost.startForTesting()
 
         let controllers = restoredHost.windowsForTesting
@@ -95,8 +95,10 @@ final class AppKitSessionTests: XCTestCase {
         XCTAssertEqual(restoredHost.sceneCountForTesting, 1)
         XCTAssertTrue(controllers[0].window === tool)
         XCTAssertTrue(controllers[1].window === window)
-        XCTAssertEqual(controllers.map(\.restorationRecordForTesting.identifier), [records[1].identifier, records[0].identifier])
-        XCTAssertEqual(controllers.map(\.restorationRecordForTesting.kept), [["shade": .string("dusk")], ["shade": .string("dusk")]])
+        XCTAssertEqual(controllers.map(\.keptWindowForTesting.identifier),
+            [keptWindows[1].identifier, keptWindows[0].identifier])
+        XCTAssertEqual(controllers.map(\.keptWindowForTesting.kept),
+            [["shade": .string("dusk")], ["shade": .string("dusk")]])
     }
 
     @MainActor
@@ -104,8 +106,8 @@ final class AppKitSessionTests: XCTestCase {
         AppKitSessionApp.register()
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        let record = WindowRecord(identifier: UUID().uuidString)
-        let restored = try XCTUnwrap(renderer.acceptRestoredWindow(record))
+        let keptWindow = KeptWindow(identifier: UUID().uuidString)
+        let restored = try XCTUnwrap(renderer.acceptRestoredWindow(keptWindow))
         restored.setFrame(
             NSRect(x: 137, y: 211, width: 733, height: 577),
             display: false)
@@ -266,8 +268,8 @@ final class AppKitSessionTests: XCTestCase {
         let controller = try XCTUnwrap(renderer.windowsForTesting.dropFirst().first)
         let native = try XCTUnwrap(controller.window)
 
-        XCTAssertEqual(controller.restorationRecordForTesting.kind, "notes.inspector")
-        XCTAssertEqual(controller.restorationRecordForTesting.value, "selection-7")
+        XCTAssertEqual(controller.keptWindowForTesting.kind, "notes.inspector")
+        XCTAssertEqual(controller.keptWindowForTesting.value, "selection-7")
         XCTAssertEqual(native.level, .floating)
 
         var cleared = HostPatch(id: .named("tool"), type: .window)
@@ -277,8 +279,8 @@ final class AppKitSessionTests: XCTestCase {
             scene("2", windows: [window("window 1")])
         ))
 
-        XCTAssertEqual(controller.restorationRecordForTesting.kind, "notes.inspector")
-        XCTAssertNil(controller.restorationRecordForTesting.value)
+        XCTAssertEqual(controller.keptWindowForTesting.kind, "notes.inspector")
+        XCTAssertNil(controller.keptWindowForTesting.value)
         XCTAssertEqual(native.level, .normal)
     }
 
@@ -302,7 +304,7 @@ final class AppKitSessionTests: XCTestCase {
             scene("2", windows: [window("window 1")])
         ))
 
-        XCTAssertEqual(renderer.windowsForTesting.map(\.restorationRecordForTesting.kept), [
+        XCTAssertEqual(renderer.windowsForTesting.map(\.keptWindowForTesting.kept), [
             ["shade": .string("dusk")], ["shade": .string("dusk")], ["shade": .string("dusk")], [:],
         ])
     }
@@ -315,14 +317,14 @@ final class AppKitSessionTests: XCTestCase {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         let restored = renderer.acceptRestoredWindow(
-            WindowRecord(identifier: "restored-editor", kind: "appkit.test.editor"))
+            KeptWindow(identifier: "restored-editor", kind: "appkit.test.editor"))
         renderer.startForTesting()
 
         let controller = try XCTUnwrap(renderer.windowsForTesting.first)
         XCTAssertEqual(renderer.windowsForTesting.count, 1)
         XCTAssertTrue(controller.window === restored)
         XCTAssertEqual(controller.element?.value(.windowKind)?.name, "appkit.test.editor")
-        XCTAssertEqual(controller.restorationRecordForTesting.kind, "appkit.test.editor")
+        XCTAssertEqual(controller.keptWindowForTesting.kind, "appkit.test.editor")
     }
 
     /// *File ▸ New Window* and `openWindow()` each open one more window of the group with no name, in the scene
@@ -465,7 +467,7 @@ final class AppKitSessionTests: XCTestCase {
         XCTAssertTrue(renderer.frameClockWindowForTesting === second)
     }
 
-    /// The display's frames come from a window the screen shows (`ApplicationLifecycle.framesWindow`): a window hidden
+    /// The display's frames come from a window the screen shows (`SessionPhases.framesWindow`): a window hidden
     /// by its scene, or minimized, hands them to one shown.
     @MainActor
     func testDisplayClockFollowsAWindowTheScreenShows() throws {

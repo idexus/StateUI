@@ -19,7 +19,7 @@ extension MountedElement {
 
     /// How fast the rectangle the element is drawn in moves in its window, as every view up to the scope `scope`
     /// draws it - as its presentation moves, where it is drawn from one.
-    func drawnSpeed(to scope: UInt64) -> RectSpeed {
+    func drawnSpeed(to scope: UInt64) -> RectVelocity {
         if let presentation { return presentation.speed }
         guard let numbers = native.frameNumbers(), numbers.count >= 8 else { return .still }
         let frame = Rect(x: numbers[4], y: numbers[5], width: numbers[2], height: numbers[3])
@@ -44,16 +44,16 @@ extension MountedElement {
     /// `rect`, moving at `speed`, as `transform` draws it within `frame` - and its speed then, the numbers of
     /// `running` moving the transform as fast as they run.
     private static func carried(
-        _ rect: Rect, _ speed: RectSpeed, by transform: HostDrawingTransform, within frame: Rect,
+        _ rect: Rect, _ speed: RectVelocity, by transform: HostDrawingTransform, within frame: Rect,
         running: MountedElement?
-    ) -> (Rect, RectSpeed) {
+    ) -> (Rect, RectVelocity) {
         let pivot = Point(x: frame.x + frame.width * transform.pivotX, y: frame.y + frame.height * transform.pivotY)
         let scaling = running.map { view in
             (x: view.speed(of: .scale) * (view.number(.scaleX) ?? 1) + (view.number(.scale) ?? 1) * view.speed(of: .scaleX),
              y: view.speed(of: .scale) * (view.number(.scaleY) ?? 1) + (view.number(.scale) ?? 1) * view.speed(of: .scaleY))
         } ?? (x: 0, y: 0)
         let moving = (x: running?.speed(of: .translationX) ?? 0, y: running?.speed(of: .translationY) ?? 0)
-        let carried = RectSpeed(
+        let carried = RectVelocity(
             x: transform.scaleX * speed.x + moving.x + scaling.x * (rect.x + rect.width / 2 - pivot.x),
             y: transform.scaleY * speed.y + moving.y + scaling.y * (rect.y + rect.height / 2 - pivot.y),
             width: transform.scaleX * speed.width + scaling.x * rect.width,

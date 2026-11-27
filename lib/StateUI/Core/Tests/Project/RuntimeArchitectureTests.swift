@@ -121,7 +121,7 @@ final class RuntimeArchitectureTests: XCTestCase {
             .filter { $0.text.contains("min(max(") }
             .map(\.path)
 
-        XCTAssertEqual(found, [], "ValueArithmetic.clamped holds a value in its range")
+        XCTAssertEqual(found, [], "RangeArithmetic.clamped holds a value in its range")
     }
 
     /// The ends of a range the tree gives none, and a step it gives none, are the host layer's alone: no host's
@@ -135,7 +135,7 @@ final class RuntimeArchitectureTests: XCTestCase {
             .filter { filled.firstMatch(in: $0.text, range: NSRange($0.text.startIndex..., in: $0.text)) != nil }
             .map(\.path)
 
-        XCTAssertEqual(found, [], "ValueArithmetic.ends and .step fill in what the tree leaves out")
+        XCTAssertEqual(found, [], "RangeArithmetic.ends and .step fill in what the tree leaves out")
     }
 
     /// A scroller rests on the frame clock's time alone: no timer and no second clock in any runtime's scrolling
@@ -153,7 +153,7 @@ final class RuntimeArchitectureTests: XCTestCase {
             }
         }
 
-        XCTAssertTrue(scrolling.contains { $0.path.hasSuffix("ScrollMovement.swift") }, "the movement is read")
+        XCTAssertTrue(scrolling.contains { $0.path.hasSuffix("UserScroll.swift") }, "the movement is read")
         XCTAssertEqual(found, [], "a scroller rests on the frame clock's time")
     }
 

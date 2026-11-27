@@ -10,7 +10,7 @@ import XCTest
 /// the host's own animator and the observer an engine following the channel.
 @MainActor
 final class FrameOrderCycleTests: XCTestCase {
-    private final class Presenting: HostPresenter {
+    private final class Presenting: RuntimeToolkit {
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
@@ -19,7 +19,7 @@ final class FrameOrderCycleTests: XCTestCase {
     }
 
     private let clock = WoundClock()
-    private let presenter = Presenting()
+    private let toolkit = Presenting()
     private let hand = Hand()
 
     private func mounted(with extra: Extra? = nil) -> (runtime: HostRuntime, model: Model) {
@@ -33,7 +33,7 @@ final class FrameOrderCycleTests: XCTestCase {
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { element in
             SayingView(element, to: model, hand: hand)
         }, log: { _ in })
-        runtime.presenter = presenter
+        runtime.toolkit = toolkit
         runtime.connectWindow()
         frame(runtime)
         turnBetweenFrames(runtime)

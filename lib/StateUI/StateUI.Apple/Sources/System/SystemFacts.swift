@@ -31,10 +31,10 @@ public enum SystemFacts {
     /// The wall clock at `instant` in `zone`, on the civil calendar - the Gregorian, whatever calendar the user reads
     /// days in - as `currentTime` answers it.
     /// Design: docs/design/platforms/apple/system.md#the-clock
-    public static func localTime(at instant: Date = Date(), in zone: TimeZone = .current) -> LocalTime {
+    public static func localDateTime(at instant: Date = Date(), in zone: TimeZone = .current) -> LocalDateTime {
         let now = civil(in: zone).dateComponents(
             [.year, .month, .day, .hour, .minute, .second, .nanosecond], from: instant)
-        return LocalTime(
+        return LocalDateTime(
             year: now.year ?? 0, month: now.month ?? 0, day: now.day ?? 0, hour: now.hour ?? 0,
             minute: now.minute ?? 0, second: now.second ?? 0, millisecond: (now.nanosecond ?? 0) / 1_000_000)
     }

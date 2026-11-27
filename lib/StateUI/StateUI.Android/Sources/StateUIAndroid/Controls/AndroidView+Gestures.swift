@@ -53,7 +53,7 @@ extension AndroidView {
         }
         case .pinched: GesturePhase(rawValue: phase).map { phase in
             let size = standingFrame
-            let at = PinchStep.share(of: Point(x: y, y: z), width: size.width, height: size.height)
+            let at = PinchSteps.share(of: Point(x: y, y: z), width: size.width, height: size.height)
             return .pinch(phase, scale: x, at: at)
         }
         case .entered: .pointer(.pointerEntered, point)
@@ -117,7 +117,7 @@ extension AndroidView {
 
     /// Tells the view's drag listener what a drag of it carries and whether it takes drops, `heard` hearing them.
     /// Design: docs/design/platforms/android/controls.md#a-drag-between-views
-    func offer(_ offered: DragAndDrop, _ heard: @escaping (HeardInput) -> Void) {
+    func offer(_ offered: DragAndDropOffer, _ heard: @escaping (HeardInput) -> Void) {
         onDragHeard = offered == .none ? nil : heard
         guard offered != self.offered else { return }
         self.offered = offered

@@ -54,7 +54,7 @@ final class WinUIGridViewTests: XCTestCase {
 
             let window = try XCTUnwrap(host.window)
             for width in stride(from: 1400.0, through: 480, by: -23) {
-                window.request(WindowFrame(width: width, height: 440))
+                window.request(WindowFrameRequest(width: width, height: 440))
                 host.step()
                 host.layOut()
             }
@@ -81,7 +81,7 @@ final class WinUIGridViewTests: XCTestCase {
             let words = try XCTUnwrap(host.views(WinUITextView.self).first)
             let window = try XCTUnwrap(host.window)
             for width in stride(from: 1400.0, through: 300, by: -23) {
-                window.request(WindowFrame(width: width, height: 440))
+                window.request(WindowFrameRequest(width: width, height: 440))
                 host.step()
                 host.layOut()
             }

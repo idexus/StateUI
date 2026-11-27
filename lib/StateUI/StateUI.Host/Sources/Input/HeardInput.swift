@@ -114,7 +114,7 @@
 }
 
 /// A pinch's steps: each step's scale since the last, of a pinch a toolkit tells as its whole scale.
-@_spi(Host) public struct PinchStep: Sendable {
+@_spi(Host) public struct PinchSteps: Sendable {
     private var last = 1.0
 
     /// A pinch not begun.

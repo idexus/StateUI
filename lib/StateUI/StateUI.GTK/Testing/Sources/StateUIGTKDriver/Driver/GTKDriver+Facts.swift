@@ -36,7 +36,7 @@ extension GTKDriver {
     }
 
     /// The file dialog the host holds: one that opens or one that saves.
-    func fileDialog(over element: MountedElement) throws -> FileDialog? {
+    func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
         renderer?.fileToolkit.held.map { $0.dialog.kind == .save ? .save : .open }
     }
 
@@ -92,7 +92,7 @@ extension GTKDriver {
             height: Double(bounds.size.height))
     }
 
-    func question(over element: MountedElement) throws -> Question? {
+    func question(over element: MountedElement) throws -> ShownQuestion? {
         let window = try? self.window(of: element)
         guard let dialog = renderer?.visibleDialog(over: window),
               GTKTestHost.holds(dialog, adw_alert_dialog_get_type())
@@ -103,7 +103,7 @@ extension GTKDriver {
             .compactMap { gtk_button_get_label($0.of(GtkButton.self)).map { String(cString: $0) } }
         let field = widgets.first { GTKTestHost.holds($0, gtk_entry_get_type()) }
             .map { String(cString: gtk_editable_get_text($0.opaque)) }
-        return Question(
+        return ShownQuestion(
             title: adw_alert_dialog_get_heading(alert).map { String(cString: $0) } ?? "",
             message: adw_alert_dialog_get_body(alert).map { String(cString: $0) } ?? "",
             buttons: buttons, field: field)

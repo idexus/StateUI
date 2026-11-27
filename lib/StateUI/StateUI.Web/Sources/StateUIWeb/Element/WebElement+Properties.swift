@@ -8,7 +8,7 @@
 extension WebElement {
     func makeView() -> WebDOMView? {
         if type == .itemsView, let host {
-            let items = WebItemsView(cells: ItemsCells(element, in: host.runtime))
+            let items = WebItemsView(holders: ItemHolders(element, in: host.runtime))
             // Scrolled, every item moves in the window, which no observer of the page tells.
             items.listen("scroll") { [weak host] in host?.runtime.frames.laidOut() }
             return items
@@ -66,7 +66,7 @@ extension WebElement {
             }
         }
         if !own.isDisjoint(with: MountedElement.transformProperties) { view.setTransform(element.drawingTransform) }
-        if element.changesAccessibility(changed) { view.setAccessibility(element.accessibilityWords) }
+        if element.changesAccessibility(changed) { view.setAccessibility(element.accessibilityDescription) }
         if let layers = view as? WebLayoutView, layers.arrangement == .layers {
             if layers.placementInRoom == nil, element.type == .motionLayout {
                 layers.placementInRoom = element.placementInRoom
@@ -84,7 +84,7 @@ extension WebElement {
             host.runtime.frames.laidOut()
         }
         scroll.onScrollStopped = { [weak self] in self?.send(.scrollStopped, []) }
-        scroll.movement.onFramesWanted = { [weak self, weak scroll] in
+        scroll.userScroll.onFramesWanted = { [weak self, weak scroll] in
             if let scroll { self?.host?.runtime.frames.serve(scroll, order: scroll.serial) }
         }
     }

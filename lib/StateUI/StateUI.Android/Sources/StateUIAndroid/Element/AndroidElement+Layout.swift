@@ -40,7 +40,7 @@ extension AndroidElement {
         element.presentedChildren.filter { $0.lifecycle == .exiting }.compactMap { child in
             guard let view = child.android.view else { return nil }
             view.setIgnoresInput(child.ignoresInput)
-            view.setAccessibility(child.accessibilityWords) { _ in false }
+            view.setAccessibility(child.accessibilityDescription) { _ in false }
             return (child.mount, view)
         }
     }

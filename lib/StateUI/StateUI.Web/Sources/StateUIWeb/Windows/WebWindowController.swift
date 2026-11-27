@@ -15,7 +15,7 @@ final class WebWindowController {
     let window = WebWindow()
 
     /// What the window shows, by the host layer's rule.
-    let presentation = WindowPresentation()
+    let shownWindow = ShownWindow()
 
     /// A sheet for each page the window's views present, the last shown on top.
     private(set) var sheets: [(element: MountedElement, sheet: WebSheet)] = []
@@ -46,7 +46,7 @@ final class WebWindowController {
     /// Keeps the page's own entry on the browser's history while the window offers a way back, and none while not.
     /// Design: docs/design/platforms/web/pages.md#the-browsers-way-back
     private func followHistory() {
-        let offers = presentation.wayBack != nil
+        let offers = shownWindow.backNavigation != nil
         if offers, !holdsHistory {
             holdsHistory = true
             WebRelay.pushHistory()
@@ -79,7 +79,7 @@ final class WebWindowController {
     /// Shows what the element asks for now; a split view shown is given its first room.
     func present(_ element: MountedElement, in runtime: HostRuntime) {
         self.element = element
-        let changes = presentation.show(element, in: runtime.lifecycle)
+        let changes = shownWindow.show(element, in: runtime.sessionPhases)
         if let traits = changes.traits {
             window.frame.setBackground(traits.background.painted)
             WebRelay.keepPageColor(Self.pageColor(traits.background))
@@ -97,14 +97,14 @@ final class WebWindowController {
     /// Design: docs/design/platforms/web/pages.md#overlays
     private func laySheetOverlays() {
         for (page, sheet) in sheets {
-            let overlays = presentation.sheetOverlays.first { $0.sheet === page }?.overlays ?? []
+            let overlays = shownWindow.sheetOverlays.first { $0.sheet === page }?.overlays ?? []
             sheet.showOverlays(overlays.compactMap(\.web.view))
         }
     }
 
     /// The split view shown is given its first room, where it has not had one.
     func adaptSidebar() {
-        (presentation.arrangement?.web.view as? WebSplitView)?.adapt()
+        (shownWindow.arrangement?.web.view as? WebSplitView)?.adapt()
     }
 
     /// The color the page wears under the window, and keeps for its next start: the window's own where it is one
@@ -162,8 +162,8 @@ final class WebWindowController {
 
     /// The user took the top sheet away: false is written onto its state.
     private func dismissTopSheet() {
-        guard let element, !presentation.sheets.isEmpty else { return }
-        runtime.goBack(.dismissSheets(Array(presentation.sheets.suffix(1))), in: element)
+        guard let element, !shownWindow.sheets.isEmpty else { return }
+        runtime.goBack(.dismissSheets(Array(shownWindow.sheets.suffix(1))), in: element)
     }
 
     /// Writes the window's chrome on its bar and each sheet's on the sheet's - their tabbed views' strips in their
@@ -171,14 +171,14 @@ final class WebWindowController {
     /// Design: docs/design/platforms/web/pages.md#the-windows-bar
     func refreshChrome() {
         guard let element else { return }
-        let chrome = WindowChrome(window: element, arrangement: presentation.arrangement)
+        let chrome = WindowChrome(window: element, arrangement: shownWindow.arrangement)
         var title = chrome.title.flatMap { $0.isEmpty ? nil : $0 } ?? element.value(WindowContract.title.token)?.string ?? ""
         let split = chrome.splitView?.web.view as? WebSplitView
         window.bar.show(chrome, title: title, sidebar: split?.isPresented, split: split)
-        window.bar.follow(page: presentation.arrangement?.visiblePage, sidebar: presentation.arrangement?.sidebarPage)
+        window.bar.follow(page: shownWindow.arrangement?.visiblePage, sidebar: shownWindow.arrangement?.sidebarPage)
         // The page the user sees may stand with no bar over it.
-        window.bar.setShown(presentation.arrangement?.visiblePage?.value(.showsNavigationBar)?.bool != false)
-        for tabs in presentation.arrangement?.tabViewsShown ?? [] { tabs.web.showBarColors() }
+        window.bar.setShown(shownWindow.arrangement?.visiblePage?.value(.showsNavigationBar)?.bool != false)
+        for tabs in shownWindow.arrangement?.tabViewsShown ?? [] { tabs.web.showBarColors() }
         for (page, sheet) in sheets {
             for tabs in page.tabViewsShown { tabs.web.showBarColors() }
             let own = WindowChrome(window: element, arrangement: page)
@@ -188,7 +188,7 @@ final class WebWindowController {
             // A sheet has no bar of its own: a stack in it brings one, offering the close unless its page says not.
             sheet.bar.setShown(page.bringsABar)
             sheet.offersClose(page.offersClose)
-            sheet.fits(SheetSize.asks(page))
+            sheet.fits(SheetSizeArithmetic.asks(page))
             if !named.isEmpty { title = named }
         }
         WebRelay.setTitle(Self.tab(page: title, site: WebRelay.siteName))
@@ -207,13 +207,13 @@ final class WebWindowController {
     /// Goes the way back the window offers: a stack's top page, or the top sheet.
     /// Design: docs/design/host/pages.md#the-way-back
     func goBack(in runtime: HostRuntime) {
-        guard let element, let way = presentation.wayBack else { return }
+        guard let element, let way = shownWindow.backNavigation else { return }
         runtime.goBack(way, in: element)
     }
 
     /// Shows or hides the sidebar of the split view the window shows, as the user does.
     private func toggleSidebar() {
-        guard let split = WindowChrome(window: element!, arrangement: presentation.arrangement).splitView,
+        guard let split = WindowChrome(window: element!, arrangement: shownWindow.arrangement).splitView,
               let view = split.web.view as? WebSplitView
         else { return }
         view.userPresents(!view.isPresented)

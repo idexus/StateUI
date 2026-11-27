@@ -53,7 +53,7 @@ final class AndroidRenderer {
     private(set) var density: Double
 
     /// What the first window shows, by the host layer's rule: its arrangement of pages, its sheets, its overlays.
-    private let presentation = WindowPresentation()
+    private let shownWindow = ShownWindow()
 
     /// The words the status bar shows over the window's top: those of the bar the window's visible stack paints
     /// under it - light on a dark band - else the theme's.
@@ -63,7 +63,7 @@ final class AndroidRenderer {
     /// Gives the status bar the words of the bar under it - the window's visible stack's, where it shows one - as
     /// the window shows and as a bar is shown again.
     func showStatusWords() {
-        let words = presentation.arrangement?.visibleNavigationStack.map { stack -> AndroidBarView.Words in
+        let words = shownWindow.arrangement?.visibleNavigationStack.map { stack -> AndroidBarView.Words in
             guard stack.arrangedChildren.last?.showsTheStacksBar ?? true else { return .platform }
             return AndroidBarView.Words(on: (stack.visiblePage?.barColors ?? stack.barColors).background)
         } ?? .platform
@@ -93,7 +93,7 @@ final class AndroidRenderer {
         self.density = density
         frameClock = clock.map { AndroidFrameClock(now: $0, ticksWithTheDisplay: false) } ?? AndroidFrameClock()
         self.reducesMotion = reducesMotion
-        runtime.presenter = self
+        runtime.toolkit = self
     }
 
     /// Whether the user turned the system's animations off, which StateUI reads as asking for less motion.
@@ -314,7 +314,7 @@ final class AndroidRenderer {
 
     /// Names the activity after the first window: the title its chrome shows, the visible page's that names it first.
     private func showTitle(of window: MountedElement) {
-        let title = WindowChrome(window: window, arrangement: presentation.arrangement).title
+        let title = WindowChrome(window: window, arrangement: shownWindow.arrangement).title
         guard windowTitle != .some(title) else { return }
 
         windowTitle = .some(title)
@@ -331,7 +331,7 @@ final class AndroidRenderer {
     /// Design: docs/design/platforms/android/pages.md#the-windows-overlays
     private func showWindow() {
         guard let window = runtime.tree.root?.first(type: .window) else { return }
-        let changes = presentation.show(window, in: runtime.lifecycle)
+        let changes = shownWindow.show(window, in: runtime.sessionPhases)
         showTitle(of: window)
         if let traits = changes.traits {
             showBackground(traits.background.painted)
@@ -362,7 +362,7 @@ final class AndroidRenderer {
 
         // The window's overlays lie over its arrangement and under its sheets, the first lowest; they take no touch
         // beside what they hold, which goes on to the page under them.
-        let overlays = presentation.overlays.compactMap(\.android.view)
+        let overlays = shownWindow.overlays.compactMap(\.android.view)
         if !overlays.elementsEqual(shownOverlays, by: ===) {
             for leaving in shownOverlays { Java.call(root.reference, JavaAPI.removeView, .object(leaving.reference)) }
             let first: Int32 = shownArrangement == nil ? 0 : 1
@@ -399,8 +399,8 @@ final class AndroidRenderer {
     /// Hands what stands over the root to every arrangement standing in it - the window's, a full sheet's page - and
     /// to the overlays.
     private func standUnderTheWindowsInsets() {
-        (presentation.arrangement?.android.view as? AndroidLayoutView)?.roomInsets = windowInsets
-        for overlay in presentation.overlays { (overlay.android.view as? AndroidLayoutView)?.roomInsets = windowInsets }
+        (shownWindow.arrangement?.android.view as? AndroidLayoutView)?.roomInsets = windowInsets
+        for overlay in shownWindow.overlays { (overlay.android.view as? AndroidLayoutView)?.roomInsets = windowInsets }
         modals.standUnder(windowInsets)
     }
 
@@ -409,29 +409,29 @@ final class AndroidRenderer {
     private func showChrome() {
         guard let window = runtime.tree.root?.first(type: .window) else { return }
         showTitle(of: window)
-        presentation.arrangement?.android.refreshBars()
-        presentation.sheets.forEach { $0.android.refreshBars() }
+        shownWindow.arrangement?.android.refreshBars()
+        shownWindow.sheets.forEach { $0.android.refreshBars() }
         refreshBack()
     }
 
     /// Goes the way back the window offers the user - a sidebar sliding over the page closing first, then the host
-    /// layer's (`WindowPresentation.wayBack`); whether there was one.
+    /// layer's (`ShownWindow.backNavigation`); whether there was one.
     /// Design: docs/design/host/pages.md#the-way-back
     func goBack() -> Bool {
-        if let close = (presentation.sheets.last ?? presentation.arrangement)?.android.drawerBack {
+        if let close = (shownWindow.sheets.last ?? shownWindow.arrangement)?.android.drawerBack {
             close()
             return true
         }
-        guard let way = systemWayBack else { return false }
+        guard let way = systemBackNavigation else { return false }
         goBack(way)
         return true
     }
 
     /// The way back the system's back takes: the host layer's, and a stack's top page going where the page hides its
     /// bar but keeps its way back - Android's back is the system's, not the bar's.
-    private var systemWayBack: WayBack? {
-        if let way = presentation.wayBack { return way }
-        guard let stack = (presentation.sheets.last ?? presentation.arrangement)?.visibleNavigationStack,
+    private var systemBackNavigation: BackNavigation? {
+        if let way = shownWindow.backNavigation { return way }
+        guard let stack = (shownWindow.sheets.last ?? shownWindow.arrangement)?.visibleNavigationStack,
               stack.children.count > 1, stack.arrangedChildren.last?.value(.showsBackButton)?.bool != false
         else { return nil }
         return .pop(stack)
@@ -449,7 +449,7 @@ final class AndroidRenderer {
             (held.native as? AndroidElement)?.view.map { Java.callBool($0.reference, JavaAPI.hasFocus) } ?? false
         }
         guard KeyPresses.press(
-            pressed.key, modifiers: pressed.modifiers, focused: holder, front: presentation.frontPage, in: runtime)
+            pressed.key, modifiers: pressed.modifiers, focused: holder, front: shownWindow.frontPage, in: runtime)
         else { return false }
         takenKeys.insert(code)
         return true
@@ -468,15 +468,15 @@ final class AndroidRenderer {
     }
 
     /// Goes `way` back in the first window.
-    func goBack(_ way: WayBack) {
+    func goBack(_ way: BackNavigation) {
         guard let window = runtime.tree.root?.first(type: .window) else { return }
         runtime.goBack(way, in: window)
     }
 
     /// Tells the activity whether there is a way back, so the system's own back gesture knows whose it is.
     func refreshBack() {
-        let handles = systemWayBack != nil
-            || (presentation.sheets.last ?? presentation.arrangement)?.android.drawerBack != nil
+        let handles = systemBackNavigation != nil
+            || (shownWindow.sheets.last ?? shownWindow.arrangement)?.android.drawerBack != nil
         guard handles != handlesBack else { return }
 
         handlesBack = handles
@@ -485,7 +485,7 @@ final class AndroidRenderer {
     }
 }
 
-extension AndroidRenderer: HostPresenter {
+extension AndroidRenderer: RuntimeToolkit {
     /// Shows what a render changed: the activity's title, the window's pages, its sheets and its overlays, and
     /// whether there is a way back - where it changed what they are made of; the scenes it keeps, always.
     func presentRendered(touchedChrome: Bool) {

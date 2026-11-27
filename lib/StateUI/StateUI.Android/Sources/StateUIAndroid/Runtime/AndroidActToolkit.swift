@@ -20,10 +20,10 @@ final class AndroidActToolkit: ActToolkit {
     private func tree() -> MountedTree { AndroidRenderer.shared!.runtime.tree }
 
     /// The dialogs showing, by ticket, each with what hears its answer.
-    private let dialogs = Numbered<(Result<HostQuestion.Given, ActFailure>) -> Void>()
+    private let dialogs = NumberedTable<(Result<HostQuestion.Given, ActFailure>) -> Void>()
 
     /// The scripts not answered yet, by ticket.
-    private let scripts = Numbered<HostActCall>()
+    private let scripts = NumberedTable<HostActCall>()
 
     /// The tickets of the scripts waiting for their answer, oldest first.
     var waitingScripts: [Int64] { scripts.numbers }
@@ -39,10 +39,10 @@ final class AndroidActToolkit: ActToolkit {
 
     let host = "Android Views"
 
-    func localTime() -> LocalTime {
+    func localDateTime() -> LocalDateTime {
         let clock = (Java.frame { Java.callStaticObject(JavaAPI.environment, JavaAPI.clock).map(Java.intsOf) } ?? [])
             .map(Int.init) + Array(repeating: 0, count: 7)
-        return LocalTime(
+        return LocalDateTime(
             year: clock[0], month: clock[1], day: clock[2],
             hour: clock[3], minute: clock[4], second: clock[5], millisecond: clock[6])
     }

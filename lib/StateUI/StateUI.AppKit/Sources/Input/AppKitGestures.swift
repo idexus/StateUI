@@ -94,13 +94,13 @@ final class AppKitPanRecognizer: NSPanGestureRecognizer {
     }
 }
 
-/// AppKit's trackpad pinch, each step told by the scale since the last - the host layer's `PinchStep` - and where it
+/// AppKit's trackpad pinch, each step told by the scale since the last - the host layer's `PinchSteps` - and where it
 /// is, as shares of the view's size.
 @MainActor
 final class AppKitPinchRecognizer: NSMagnificationGestureRecognizer {
     private let hearing: AppKitHearing
     private let actionTarget: AppKitGestureAction
-    private var steps = PinchStep()
+    private var steps = PinchSteps()
 
     /// The pinch as the host was told it.
     private var gesture = ToldGesture()
@@ -141,18 +141,18 @@ final class AppKitPinchRecognizer: NSMagnificationGestureRecognizer {
             if gesture.takeAway(at: phase) { pinched(.cancelled, scale: 1, at: Point(x: 0.5, y: 0.5)) }
             return
         }
-        let at = PinchStep.share(of: drawn.map { view?.topLeft($0) ?? .zero }, width: width, height: height)
+        let at = PinchSteps.share(of: drawn.map { view?.topLeft($0) ?? .zero }, width: width, height: height)
         pinched(phase, scale: 1 + magnification, at: at)
     }
 }
 
 /// AppKit's trackpad rotation, each step told by the degrees clockwise since the last - the host layer's
-/// `RotationStep`: AppKit measures it counterclockwise, in radians.
+/// `RotationSteps`: AppKit measures it counterclockwise, in radians.
 @MainActor
 final class AppKitRotationRecognizer: NSRotationGestureRecognizer {
     private let hearing: AppKitHearing
     private let actionTarget: AppKitGestureAction
-    private var steps = RotationStep()
+    private var steps = RotationSteps()
 
     /// The rotation as the host was told it.
     private var gesture = ToldGesture()

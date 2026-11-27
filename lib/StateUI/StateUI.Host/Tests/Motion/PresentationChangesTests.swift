@@ -66,7 +66,7 @@ final class PresentationChangesTests: XCTestCase {
                 view.keepsExits = keeps
                 return view
             }, log: { _ in })
-            runtime.layoutMotion.applicationMotion = .eased(.milliseconds(milliseconds), curve: .linear)
+            runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(milliseconds), curve: .linear)
             show(panel: 1, beside: 1, lines: ["line"], complete: true)
             place("line", at: 0)
         }
@@ -121,11 +121,11 @@ final class PresentationChangesTests: XCTestCase {
             let view = views[name, default: Placed()]
             views[name] = view
             let law = MotionLaw.eased(.milliseconds(200), curve: .linear)
-            runtime.layoutMotion.place(
+            runtime.travelingLayouts.place(
                 view, mount: line.mount, at: Rect(x: 0, y: y, width: 100, height: 20), stated: [], words: .none,
                 natural: { LayoutSize(width: 100, height: 20) },
                 enter: entering ? { entry in line.enter(Shown(), as: entry, presentsOpacity: true) } : nil,
-                in: Arrangement(law: law, lanes: .all, joins: true), room: nil)
+                in: ArrangementMotion(law: law, lanes: .all, joins: true), room: nil)
         }
 
         /// A change aimed at the panel - or at a view that stands nowhere - whose render `apply` applies.
@@ -194,7 +194,7 @@ final class PresentationChangesTests: XCTestCase {
             bench.tree.apply(root, complete: false)
         }
         bench.place("coming", at: 20, entering: true)
-        XCTAssertTrue(bench.tree.describedMotion.isActive, "the entry is under way")
+        XCTAssertTrue(bench.tree.describedMotions.isActive, "the entry is under way")
         bench.frame(at: 50)
         bench.frame(at: 100)
         XCTAssertNil(change.answered.settled, "the view is fading in")
@@ -234,7 +234,7 @@ final class PresentationChangesTests: XCTestCase {
         let limited = slow.change { slow.show(panel: nil, beside: nil, lines: ["line"]) }
         slow.frame(at: 1_000)
         XCTAssertNil(limited.answered.settled, "kept, and fading")
-        slow.frame(at: KeptExits.timeLimit + 100)
+        slow.frame(at: RetainedExits.timeLimit + 100)
         XCTAssertEqual(limited.answered.settled, .interrupted([.limited]))
 
         let returning = Bench()
@@ -305,7 +305,7 @@ final class PresentationChangesTests: XCTestCase {
         bench.frame(at: 200)
         XCTAssertEqual(bench.tree.changes.waitingCount, 0)
         XCTAssertEqual(change.answered.settled, .settled)
-        XCTAssertTrue(bench.tree.describedMotion.isActive, "the movement beside it goes on, and was never waited for")
+        XCTAssertTrue(bench.tree.describedMotions.isActive, "the movement beside it goes on, and was never waited for")
     }
 
     /// THE CORE AND THE HOST LAYER TOGETHER: a change an application makes through its aim is carried by the next

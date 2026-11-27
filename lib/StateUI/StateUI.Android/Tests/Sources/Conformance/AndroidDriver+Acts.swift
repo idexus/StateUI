@@ -24,7 +24,7 @@ extension AndroidDriver {
             else { throw DriverCannot(act, on: element) }
             _ = Java.callBool(cell.reference, JavaAPI.performClick)
         case (.choose(let place), let items as AndroidItemsView):
-            let identities = items.cells.entries.sections.flatMap(\.items)
+            let identities = items.holders.entries.sections.flatMap(\.items)
             guard identities.indices.contains(place), let cell = items.cellForTesting(identities[place]) else {
                 throw DriverCannot(act, on: element)
             }
