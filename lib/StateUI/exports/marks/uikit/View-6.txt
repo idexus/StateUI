@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 51.1
 Button.dismissed: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
 Button.gridColumn: ✅
 Button.gridRow: ✅
@@ -78,7 +78,7 @@ Map.transition: ✅
 MotionLayout.dismissed: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.gridColumn: ✅
 MotionLayout.gridRow: ✅
-MotionLayout.interaction: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ notch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.layoutFrameChanged: ✅
 MotionLayout.transition: ✅
 Path.dismissed: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent

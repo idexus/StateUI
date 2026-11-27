@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 51.1
 Button.longPressDuration: ✅
 Button.rotationUpdated: ✓ rotate on Button: the view's listening handed the recognizer's states, no touch sent
 Button.transitionScope: ✅
@@ -45,6 +45,7 @@ Link.transitionScope: ✅
 Map.longPressDuration: ✅
 Map.rotationUpdated: ✓ rotate on Map: the view's listening handed the recognizer's states, no touch sent
 Map.transitionScope: ✅
+MotionLayout.interaction: ✓ rotate on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.longPressDuration: ✅
 MotionLayout.rotationUpdated: ✓ rotate on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.transitionScope: ✅

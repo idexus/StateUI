@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 51.1
 Button.longPressed: ✓ longPress on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pinchUpdated: ✓ pinch on Button: the view's listening handed the recognizer's states, no touch sent
 Button.transitionID: ✅
@@ -44,7 +44,7 @@ Link.transitionID: ✅
 Map.longPressed: ✓ longPress on Map: the view's listening handed the recognizer's states, no touch sent
 Map.pinchUpdated: ✓ pinch on Map: the view's listening handed the recognizer's states, no touch sent
 Map.transitionID: ✅
-MotionLayout.interaction: ✓ rotate on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ pinch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.longPressed: ✓ longPress on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.pinchUpdated: ✓ pinch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.transitionID: ✅

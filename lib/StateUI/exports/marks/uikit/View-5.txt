@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 51.1
 Button.area: ✅
 Button.heldChanged: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
 Button.layoutBody: ✅
@@ -62,7 +62,7 @@ Map.layoutBody: ✅
 Map.layoutFrameChanged: ✅
 MotionLayout.area: ✅
 MotionLayout.heldChanged: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.interaction: ✓ notch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.layoutBody: ✅
 MotionLayout.layoutFrameChanged: ✅
 MotionLayout.transitionID: ✅

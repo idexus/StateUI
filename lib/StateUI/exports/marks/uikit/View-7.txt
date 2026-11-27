@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 51.1
 Button.gridColumnSpan: ✅
 Button.gridRowSpan: ✅
 Button.layoutFrameChanged: ✅
@@ -62,7 +62,7 @@ Map.layoutFrameChanged: ✅
 Map.tapped: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.gridColumnSpan: ✅
 MotionLayout.gridRowSpan: ✅
-MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.layoutFrameChanged: ✅
 MotionLayout.tapped: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 Path.gridColumnSpan: ✅

@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 51.1
 Button.swipeDirections: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
 Button.swipeThreshold: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
 Button.swiped: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
@@ -75,7 +75,7 @@ Map.swipeThreshold: ✓ pan on Map: the view's listening handed the recognizer's
 Map.swiped: ✓ pan on Map: the view's listening handed the recognizer's states, no touch sent
 Map.tapped: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
 Map.transition: ✅
-MotionLayout.interaction: ✓ pinch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.swipeDirections: ✓ pan on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.swipeThreshold: ✓ pan on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.swiped: ✓ pan on MotionLayout: the view's listening handed the recognizer's states, no touch sent

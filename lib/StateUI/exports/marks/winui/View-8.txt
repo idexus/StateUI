@@ -1,4 +1,4 @@
-# revision 48.2
+# revision 51.2
 Button.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Button.pointerMoved: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Button.pointerPressed: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
@@ -41,6 +41,7 @@ HStack.droppedFileTypes: ✓ dropFiles on HStack: the relay's drop report told t
 HStack.filesDropped: ✓ dropFiles on HStack: the relay's drop report told the driver's files, no drag WinUI began
 HStack.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 HStack.presentationFrameChanged: ✅
+HStack.tapped: ✅
 HStack.transitionID: ✅
 Image.area: ✅
 Image.dismissed: ✓ pressDown on Image: the relay's report of the press handed to the host, no pointer sent
