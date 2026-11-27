@@ -13,7 +13,7 @@
 enum WinUIBackends {
     /// Every backend registered, once.
     @MainActor static let registered: Void = {
-        WebViewWinUI.register()
+        WinUIWebViewBackend.register()
         WinUIDriver.backends[WebViewContract.nodeType] = WinUIBackendDriving(
             contract: WebViewContract.self,
             held: { property, view in

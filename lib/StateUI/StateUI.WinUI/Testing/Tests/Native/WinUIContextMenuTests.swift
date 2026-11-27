@@ -37,7 +37,7 @@ final class WinUIContextMenuTests: XCTestCase {
     /// once the menu goes, it is hit there only while it still hears taps.
     func testAStackOfferingAMenuIsHitWhereItDrawsNothing() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { MenuStacksPage() }
+            let host = WinUIRuntime.running { MenuStacksPage() }
             let stacks = host.views(WinUIStackView.self).filter { $0.menus == "Open" }
             XCTAssertEqual(stacks.count, 2)
             XCTAssertTrue(stacks[0].hits(190, 20))

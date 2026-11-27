@@ -92,7 +92,7 @@ final class GTKGesturesTests: XCTestCase {
     /// are gone.
     func testAControllerTakenOffStaysUntilGTKHasEndedItsEvent() throws {
         try onUIThread {
-            _ = GTKRenderer.running { TapsPage(count: 1) }
+            _ = GTKRuntime.running { TapsPage(count: 1) }
             let widget = try XCTUnwrap(gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
             g_object_ref_sink(UnsafeMutableRawPointer(widget))
             defer { g_object_unref(UnsafeMutableRawPointer(widget)) }
@@ -120,7 +120,7 @@ final class GTKGesturesTests: XCTestCase {
     /// the row it taps, let go away it taps nothing, and back over the row before it lets go it taps.
     func testAPressTapsAsAButtonDoes() throws {
         try onUIThread {
-            let host = GTKRenderer.running { TapsPage(count: 1) }
+            let host = GTKRuntime.running { TapsPage(count: 1) }
             let row = try XCTUnwrap(host.views(GTKStackView.self).dropFirst().first)
             let press = try XCTUnwrap(row.listening?.controllers[.taps]?.last)
 
@@ -148,7 +148,7 @@ final class GTKGesturesTests: XCTestCase {
     func testAPressStandsOverTheWidgetsWholeBox() throws {
         try onUIThread {
             var taps = 0
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { Slider(0.5).onTapped { taps += 1 }.width(80).height(40) }.horizontalAlignment(.start)
             }
             let slider = try XCTUnwrap(host.views(GTKSliderView.self).first)
@@ -168,7 +168,7 @@ final class GTKGesturesTests: XCTestCase {
     /// either stands at that end. A press held is no tap as it lets go; the next press taps again.
     func testALongPressWaitsWithinGTKsRangeAndIsNoTap() throws {
         try onUIThread {
-            let host = GTKRenderer.running { LongPressPage() }
+            let host = GTKRuntime.running { LongPressPage() }
             let rows = Array(host.views(GTKStackView.self).dropFirst())
             let listening = try XCTUnwrap(rows.first?.listening)
             let time = try XCTUnwrap(listening.longPressTime)
@@ -194,7 +194,7 @@ final class GTKGesturesTests: XCTestCase {
     /// GTK hits a row across its bounds, past its words, where it draws nothing.
     func testARowIsHitWhereItDrawsNothing() throws {
         try onUIThread {
-            let host = GTKRenderer.running { TapsPage(count: 1) }
+            let host = GTKRuntime.running { TapsPage(count: 1) }
             let row = try XCTUnwrap(host.views(GTKStackView.self).dropFirst().first)
 
             XCTAssertEqual(gtk_widget_pick(row.widget, 190, 20, GTK_PICK_DEFAULT), row.widget)
@@ -204,7 +204,7 @@ final class GTKGesturesTests: XCTestCase {
     /// A row that answers a tap is pressed by assistive technology as a tap; a stack that answers nothing is not.
     func testATappedRowIsPressedByAssistiveTechnology() throws {
         try onUIThread {
-            let host = GTKRenderer.running { TapsPage(count: 2) }
+            let host = GTKRuntime.running { TapsPage(count: 2) }
             let rows = host.views(GTKStackView.self)
             let row = try XCTUnwrap(rows.dropFirst().first)
             let plain = try XCTUnwrap(rows.last)
@@ -222,7 +222,7 @@ final class GTKGesturesTests: XCTestCase {
     /// A quick run of taps answers each time it reaches the count asked for.
     func testARunOfTapsAnswersAtItsCount() throws {
         try onUIThread {
-            let host = GTKRenderer.running { TapsPage(count: 2) }
+            let host = GTKRuntime.running { TapsPage(count: 2) }
             let row = try XCTUnwrap(host.views(GTKStackView.self).dropFirst().first)
             let taps = try XCTUnwrap(row.listening?.controllers[.taps]?.first)
 
@@ -241,7 +241,7 @@ final class GTKGesturesTests: XCTestCase {
     /// press says where it went down and where it was let go.
     func testADragMovesItsStateAndEndsAsASwipe() throws {
         try onUIThread {
-            let host = GTKRenderer.running { DragPage() }
+            let host = GTKRuntime.running { DragPage() }
             let box = try XCTUnwrap(host.views(GTKShapeView.self).first)
             let drag = try XCTUnwrap(box.listening?.controllers[.drags]?.first)
             let press = try XCTUnwrap(box.listening?.controllers[.pointer]?.last)
@@ -262,7 +262,7 @@ final class GTKGesturesTests: XCTestCase {
     /// is no swipe.
     func testADragThatWentNowhereItListensForIsNoSwipe() throws {
         try onUIThread {
-            let host = GTKRenderer.running { DragPage() }
+            let host = GTKRuntime.running { DragPage() }
             let box = try XCTUnwrap(host.views(GTKShapeView.self).first)
             let drag = try XCTUnwrap(box.listening?.controllers[.drags]?.first)
 
@@ -284,7 +284,7 @@ final class GTKGesturesTests: XCTestCase {
     /// points is thirty points on, though the widget's own offset is nought again.
     func testAViewTheHandTakesStaysUnderAPointerStandingStill() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.red)
@@ -317,7 +317,7 @@ final class GTKGesturesTests: XCTestCase {
     /// has it, and the drag's end GTK tells after a cancel says nothing more.
     func testAHandGTKTakesAwayEndsOnceAsCancelled() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.red)
@@ -353,7 +353,7 @@ final class GTKGesturesTests: XCTestCase {
     /// says where it moved.
     func testAPinchAndThePointerSayWhereTheyAre() throws {
         try onUIThread {
-            let host = GTKRenderer.running { DragPage() }
+            let host = GTKRuntime.running { DragPage() }
             let box = try XCTUnwrap(host.views(GTKShapeView.self).first)
             let zoom = try XCTUnwrap(box.listening?.controllers[.pinches]?.first)
             let motion = try XCTUnwrap(box.listening?.controllers[.pointer]?.first)
@@ -372,7 +372,7 @@ final class GTKGesturesTests: XCTestCase {
     /// leaves - as the press and its mirror about its middle: twice as far from the middle, twice the spread.
     func testAnAltDragIsTwoFingers() throws {
         try onUIThread {
-            let host = GTKRenderer.running { DragPage() }
+            let host = GTKRuntime.running { DragPage() }
             let box = try XCTUnwrap(host.views(GTKShapeView.self).first)
             let listening = try XCTUnwrap(box.listening)
             XCTAssertNotNil(listening.mirroredDrag, "a drag of its own for the press with Alt")
@@ -391,7 +391,7 @@ final class GTKGesturesTests: XCTestCase {
     /// A view listens for what its handlers ask, and its controllers come off once it leaves the tree.
     func testAViewListensForWhatItsHandlersAskAndStopsAsItLeaves() throws {
         try onUIThread {
-            let host = GTKRenderer.running { TapsPage(count: 1) }
+            let host = GTKRuntime.running { TapsPage(count: 1) }
             let rows = host.views(GTKStackView.self)
             let row = try XCTUnwrap(rows.dropFirst().first)
             let before = row.controllerCount
@@ -408,7 +408,7 @@ final class GTKGesturesTests: XCTestCase {
     }
 }
 
-private extension GTKRenderer {
+private extension GTKRuntime {
     /// The words every label shows, in order.
     var texts: [String] {
         views(GTKTextView.self).map(\.text)

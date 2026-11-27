@@ -47,7 +47,7 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
     static final int PLATFORM = 0, LIGHT = 1, DARK = 2;
 
     /** The bar's own buttons apart from its navigation button, by the place each tells the host. */
-    // Swift: AndroidBarButton
+    // Swift: AndroidBarButtonPlace
     static final int AFTER_NAVIGATION = 0, AT_END = 1;
 
     /** The button after the navigation button - the way back where the sidebar's toggle takes that button. */

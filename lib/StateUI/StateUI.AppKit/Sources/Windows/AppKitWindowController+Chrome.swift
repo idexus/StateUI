@@ -158,11 +158,11 @@ extension AppKitWindowController {
 
         guard placement != nil else { return }
         if let column {
-            tabRow.insets = AppKitTabRow.columnInsets
+            tabRow.insets = AppKitTabsView.columnInsets
             column.setDetailRow(tabRow)
             tabRowSplit = column
         } else {
-            tabRow.insets = AppKitTabRow.titleBarInsets
+            tabRow.insets = AppKitTabsView.titleBarInsets
             let accessory = NSTitlebarAccessoryViewController()
             accessory.layoutAttribute = .bottom
             accessory.view = tabRow

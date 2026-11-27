@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class AppKitIntegerBoundsTests: XCTestCase {
     func testATextsUnrepresentableLineLimitUsesItsUnboundedDefault() {
-        let host = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Text("Unbounded").maximumLines(Int.max)
                 Text("Three").maximumLines(3)

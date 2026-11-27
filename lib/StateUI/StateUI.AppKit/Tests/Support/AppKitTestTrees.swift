@@ -37,7 +37,7 @@ func changedTree(_ content: HostPatch) -> HostPatch {
     return application
 }
 
-extension AppKitRenderer {
+extension AppKitRuntime {
     /// A host running the application whose only window shows what `page`
     /// builds, registered and started as an application is: what the page
     /// says in Swift reaches the native views through the host, and what a
@@ -47,9 +47,9 @@ extension AppKitRenderer {
     /// the main actor as its event is dispatched, as an application's does,
     /// and has run by the time the native control's report returns.
     @MainActor
-    static func running(@ViewBuilder _ page: @escaping @MainActor () -> any View) -> AppKitRenderer {
+    static func running(@ViewBuilder _ page: @escaping @MainActor () -> any View) -> AppKitRuntime {
         Renderer.shared.setApplication(OneWindowApplication(page: page))
-        let renderer = testRenderer(resourceDirectory: TestPictures.directory, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: false)
         renderer.startForTesting()
         return renderer
     }

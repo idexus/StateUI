@@ -158,7 +158,7 @@ class WinUIView {
 
     /// The keys pressing the view while its window is in front: WinUI's own accelerator on it; nil for none.
     func setShortcut(_ shortcut: KeyboardShortcut?) {
-        let spelled = shortcut.flatMap(WinUIKeys.spelled) ?? (key: 0, modifiers: 0)
+        let spelled = shortcut.flatMap(WinUIShortcuts.spelled) ?? (key: 0, modifiers: 0)
         let givesWay = shortcut.map(KeyboardShortcuts.givesWayToTyping) ?? false
         stateui_winui_set_shortcut(handle, spelled.key, spelled.modifiers, givesWay)
     }
@@ -414,7 +414,7 @@ class WinUIView {
     private var onFocusChanged: ((Bool) -> Void)?
 
     /// Whether the view hears the keyboard come into it whatever the tree hears: a field, the last of which the user
-    /// typed into an Edit menu's own entries act on (`WinUIEditing`).
+    /// typed into an Edit menu's own entries act on (`WinUIEditCommands`).
     var keepsTyping: Bool { false }
 
     /// Whether the relay tells the view of the keyboard coming and going.
@@ -429,7 +429,7 @@ class WinUIView {
 
     /// The keyboard came into the view or left it.
     func focusChanged(_ focused: Bool) {
-        if focused, keepsTyping { WinUIEditing.typed = self }
+        if focused, keepsTyping { WinUIEditCommands.typed = self }
         onFocusChanged?(focused)
     }
 

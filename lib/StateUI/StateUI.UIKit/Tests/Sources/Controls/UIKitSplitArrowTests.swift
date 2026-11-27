@@ -23,7 +23,7 @@ final class UIKitSplitArrowTests: XCTestCase {
     /// a screen reader hears it dimmed with its button; enabled again, it is a button opening the menu.
     func testADisabledSplitButtonsArrowOpensNoMenu() throws {
         let enabled = State(wrappedValue: false)
-        let host = UIKitRenderer.running(reducesMotion: false) { SplitPage(enabled: enabled) }
+        let host = UIKitRuntime.running(reducesMotion: false) { SplitPage(enabled: enabled) }
         defer { host.finish() }
         let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
         host.layOut()

@@ -167,7 +167,7 @@ final class AndroidInteropTests: XCTestCase {
     func testTheApplicationsOwnElementIsMadeAndTakesItsProperty() throws {
         try onMainActor {
             Self.registerLamp()
-            let host = AndroidRenderer.running { Pulling() }
+            let host = AndroidRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(AndroidHostedView<LampControl>.self).first)
             host.layOut()
 
@@ -181,7 +181,7 @@ final class AndroidInteropTests: XCTestCase {
     func testAnEventTheApplicationsControlRaisesReachesItsHandler() throws {
         try onMainActor {
             Self.registerLamp()
-            let host = AndroidRenderer.running { Pulling() }
+            let host = AndroidRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(AndroidHostedView<LampControl>.self).first)
 
             lamp.control.pull()
@@ -195,7 +195,7 @@ final class AndroidInteropTests: XCTestCase {
     func testAnAimedActIsHandedTheApplicationsOwnControl() throws {
         try onMainActor {
             Self.registerLamp()
-            let host = AndroidRenderer.running { Pulling() }
+            let host = AndroidRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(AndroidHostedView<LampControl>.self).first)
 
             try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
@@ -212,7 +212,7 @@ final class AndroidInteropTests: XCTestCase {
             defer { AndroidInterop.acts.forget(InteropTestContract.doubled.token) }
             StateUIActs.add(InteropTestContract.doubled) { number in number * 2 }
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = AndroidRenderer.running { Calling() }
+            let host = AndroidRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
             host.settle { host.views(AndroidTextView.self).first?.text != "-" }
@@ -225,7 +225,7 @@ final class AndroidInteropTests: XCTestCase {
     func testAnActNobodyRegisteredIsRefusedByName() throws {
         try onMainActor {
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = AndroidRenderer.running { Calling() }
+            let host = AndroidRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(AndroidButtonView.self).last).click()
             host.settle { host.views(AndroidTextView.self).first?.text != "-" }
@@ -240,7 +240,7 @@ final class AndroidInteropTests: XCTestCase {
     func testAnEventTheApplicationRaisesReachesItsSubscriptions() {
         onMainActor {
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = AndroidRenderer.running { Calling() }
+            let host = AndroidRuntime.running { Calling() }
 
             StateUIEvents.raise(InteropTestContract.spoke, "hello")
             host.settle { host.views(AndroidTextView.self).first?.text != "-" }

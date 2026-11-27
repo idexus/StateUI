@@ -55,7 +55,7 @@ The host builds on Windows 10 1809 or newer, on arm64 or x64:
 The web view is a backend, `lib/Backends/WebView.WinUI` - WinUI's `WebView2`
 over the system's WebView2 runtime, which WinUI does not ship: an application
 showing a web view depends on it from its WinUI head and calls
-`WebViewWinUI.register()` before the host runs.
+`WinUIWebViewBackend.register()` before the host runs.
 
 ## Architectures and a deployed head
 
@@ -104,7 +104,7 @@ GalleryActs.register()
 // Before WinUIHost.run(): the pushes this host raises, their source wired.
 GalleryEventSources.start()
 // The backends the Gallery shows a library element through: the web view, over WebView2.
-WebViewWinUI.register()
+WinUIWebViewBackend.register()
 WinUIHost.run(linkSchemes: ["stateui-gallery"])
 ```
 
@@ -248,7 +248,7 @@ What the user sees there is the application's own registration. The
 `WebView` is a backend, as [Requirements](#requirements) says: the
 application's manifest depends on the package `lib/Backends/WebView.WinUI` by
 its path and its WinUI head on that package's `StateUIWebViewWinUI`, and the
-head calls `WebViewWinUI.register()` before `WinUIHost.run()`, as
+head calls `WinUIWebViewBackend.register()` before `WinUIHost.run()`, as
 the Gallery's does. Until then the host realizes no web view.
 
 ### An act

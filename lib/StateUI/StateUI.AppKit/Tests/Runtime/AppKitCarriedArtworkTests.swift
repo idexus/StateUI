@@ -20,7 +20,7 @@ final class AppKitCarriedArtworkTests: XCTestCase {
             at: resources.appendingPathComponent("AppIcon"), withIntermediateDirectories: true)
         try Data().write(to: resources.appendingPathComponent("AppIcon/appicon_macos.svg"))
 
-        let artwork = CarriedArtwork(program: folder.appendingPathComponent("NotesAppKit"), bundleResources: folder)
+        let artwork = AppKitCarriedArtwork(program: folder.appendingPathComponent("NotesAppKit"), bundleResources: folder)
 
         XCTAssertEqual(artwork.images?.standardizedFileURL, resources.appendingPathComponent("Images").standardizedFileURL)
         XCTAssertEqual(
@@ -36,7 +36,7 @@ final class AppKitCarriedArtworkTests: XCTestCase {
         try FileManager.default.createDirectory(
             at: bundled.appendingPathComponent("Images"), withIntermediateDirectories: true)
 
-        let artwork = CarriedArtwork(
+        let artwork = AppKitCarriedArtwork(
             program: folder.appendingPathComponent("Notes.app/Contents/MacOS/Notes"), bundleResources: bundled)
 
         XCTAssertEqual(artwork.images?.standardizedFileURL, bundled.appendingPathComponent("Images").standardizedFileURL)
@@ -48,7 +48,7 @@ final class AppKitCarriedArtworkTests: XCTestCase {
         let folder = try Self.folder()
         defer { try? FileManager.default.removeItem(at: folder) }
 
-        let artwork = CarriedArtwork(program: folder.appendingPathComponent("NotesAppKit"), bundleResources: folder)
+        let artwork = AppKitCarriedArtwork(program: folder.appendingPathComponent("NotesAppKit"), bundleResources: folder)
 
         XCTAssertNil(artwork.images)
         XCTAssertNil(artwork.icon)

@@ -12,12 +12,12 @@ import XCTest
 /// Every test case the runner runs. A case missing here never runs, so
 /// the stateui tool refuses a `func test` that no `allTests` lists.
 nonisolated(unsafe) let testCases: [XCTestCaseEntry] = [
-    testCase(AndroidRendererTests.allTests),
+    testCase(AndroidRuntimeTests.allTests),
     testCase(AndroidActTests.allTests),
     testCase(AndroidDoorbellTests.allTests),
     testCase(AndroidMainQueueTests.allTests),
     testCase(AndroidFrameClockTests.allTests),
-    testCase(AndroidStandardStreamsTests.allTests),
+    testCase(AndroidLogTests.allTests),
     testCase(AndroidThreadNumberTests.allTests),
     testCase(AndroidFileTests.allTests),
     testCase(AndroidRequestTests.allTests),
@@ -43,7 +43,7 @@ nonisolated(unsafe) let testCases: [XCTestCaseEntry] = [
     testCase(AndroidFrameReportTests.allTests),
     testCase(AndroidWebViewTests.allTests),
     testCase(AndroidSliderViewTests.allTests),
-    testCase(AndroidTextFieldViewTests.allTests),
+    testCase(AndroidTextInputViewTests.allTests),
     testCase(AndroidStackViewTests.allTests),
     testCase(AndroidGridViewTests.allTests),
     testCase(AndroidZStackViewTests.allTests),
@@ -142,7 +142,7 @@ enum AndroidTestRunner {
         nonisolated(unsafe) let filter = filter
 
         let items = MainActor.assumeIsolated { () -> [String] in
-            AndroidStandardStreams.redirect()
+            AndroidLog.redirect()
             Java.env = env
             // The application's class loader, as the activity's start keeps it: a turn the doorbell runs from the
             // looper has no Java frame to find the application's classes by.

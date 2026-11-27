@@ -33,7 +33,7 @@ final class GTKDirectionTests: XCTestCase {
     func testTheWritingPartsTakeTheElementsDirection() throws {
         try onUIThread {
             let direction = State(wrappedValue: LayoutDirection.rightToLeft)
-            let host = GTKRenderer.running { WritingControls(direction: direction.projectedValue) }
+            let host = GTKRuntime.running { WritingControls(direction: direction.projectedValue) }
             XCTAssertEqual(try Self.parts(in: host), Array(repeating: GTK_TEXT_DIR_RTL, count: 5))
 
             direction.wrappedValue = .leftToRight
@@ -45,7 +45,7 @@ final class GTKDirectionTests: XCTestCase {
 
     /// The direction of each part that writes: the fields' and the stepper's text, the editor's, the button's box.
     @MainActor
-    private static func parts(in host: GTKRenderer) throws -> [GtkTextDirection] {
+    private static func parts(in host: GTKRuntime) throws -> [GtkTextDirection] {
         let editables = host.views(GTKTextFieldView.self).map { $0.widget } + host.views(GTKStepperView.self).map { $0.widget }
         let words = try editables.map { try XCTUnwrap(gtk_editable_get_delegate($0.opaque)) }
         let editor = try XCTUnwrap(host.views(GTKTextEditorView.self).first)

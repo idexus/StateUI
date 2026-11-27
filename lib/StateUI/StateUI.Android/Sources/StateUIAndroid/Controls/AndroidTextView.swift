@@ -13,9 +13,9 @@ final class AndroidTextView: AndroidTextualView {
     /// Design: docs/design/platforms/android/controls.md#a-labels-words
     init() {
         super.init { _ in
-            let label = Java.new(JavaAPI.textView, JavaAPI.newTextView, .object(AndroidRenderer.context))
+            let label = Java.new(JavaAPI.textView, JavaAPI.newTextView, .object(AndroidRuntime.context))
             Java.frame {
-                let words = Java.callStaticObject(JavaAPI.views, JavaAPI.primaryWords, .object(AndroidRenderer.context))
+                let words = Java.callStaticObject(JavaAPI.views, JavaAPI.primaryWords, .object(AndroidRuntime.context))
                 Java.call(label.reference, JavaAPI.setTextColors, .object(words))
             }
             return label
@@ -61,11 +61,11 @@ final class AndroidTextView: AndroidTextualView {
             spans.append(Java.new(JavaAPI.sizeSpan, JavaAPI.newSizeSpan, .int(held), .bool(!runScales)))
         }
         let italic = look.attributes.contains(.italic)
-        if let face = AndroidTypeface.local(family: look.family, weight: weight, italic: italic) {
+        if let face = AndroidTypeRamp.local(family: look.family, weight: weight, italic: italic) {
             spans.append(Java.new(JavaAPI.typefaceSpan, JavaAPI.newTypefaceSpan, .object(face)))
         }
         if weight == nil, italic {
-            spans.append(Java.new(JavaAPI.styleSpan, JavaAPI.newStyleSpan, .int(AndroidTypeface.italicStyle)))
+            spans.append(Java.new(JavaAPI.styleSpan, JavaAPI.newStyleSpan, .int(AndroidTypeRamp.italicStyle)))
         }
         if look.attributes.contains(.monospacedDigits) {
             spans.append(Java.new(JavaAPI.digitsSpan, JavaAPI.newDigitsSpan))
@@ -86,7 +86,7 @@ final class AndroidTextView: AndroidTextualView {
     func setAlignment(horizontal: TextAlignment, vertical: TextAlignment) {
         Java.call(
             reference, JavaAPI.setGravity,
-            .int(ViewConstants.gravity(across: horizontal) | ViewConstants.gravity(down: vertical)))
+            .int(AndroidViewConstants.gravity(across: horizontal) | AndroidViewConstants.gravity(down: vertical)))
     }
 
     /// The height of a line, as a multiple of the font's own; nil for the font's.

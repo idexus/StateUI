@@ -34,7 +34,7 @@ extension UIKitDriver {
             case ActionElementContract.role.token: return (command.attributes.contains(.destructive) ? ActionRole.destructive : .normal).memberValue
             case .isOn: return (command.state == .on).memberValue
             case .accessibilityIdentifier: return command.accessibilityIdentifier.map { .string($0) }
-            case .keyboardShortcut: return UIKitKeys.shortcut(of: command)?.memberValue
+            case .keyboardShortcut: return UIKitShortcuts.shortcut(of: command)?.memberValue
             default: break
             }
         }

@@ -11,7 +11,7 @@ import CStateUIGTK
 /// Design: docs/design/platforms/gtk/runtime.md#files
 @MainActor
 final class GTKFileToolkit: FileToolkit {
-    private unowned let renderer: GTKRenderer
+    private unowned let renderer: GTKRuntime
 
     /// Whether a dialog and a launch are only held, never shown or handed to the desktop: a test's.
     var holdsForTesting = false
@@ -23,7 +23,7 @@ final class GTKFileToolkit: FileToolkit {
     /// test holds the files.
     private(set) var launchedForTesting: [String] = []
 
-    init(renderer: GTKRenderer) {
+    init(renderer: GTKRuntime) {
         self.renderer = renderer
     }
 

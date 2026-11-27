@@ -15,9 +15,9 @@ final class WebPointerTests: XCTestCase {
     }
 
     func testAFingerHoversOverNothing() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         var heard: [String] = []
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Text("Over")
                 .onPointerEntered { heard.append("entered") }
                 .onPointerExited { heard.append("exited") }
@@ -40,9 +40,9 @@ final class WebPointerTests: XCTestCase {
     /// back over the view before it lets go taps; the view is pressed while the press stands over it. The page's
     /// click of a press is no second tap; a click no pointer made - the keyboard's, a screen reader's - taps.
     func testAPressTapsAsAButtonDoes() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         var taps = 0
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 ZStack { Text("Row") }
                     .width(200).height(40)
@@ -104,9 +104,9 @@ final class WebPointerTests: XCTestCase {
     /// A SCROLL UNDER A PRESS TAKES IT: a row the finger pressed and the list scrolled under it taps nothing as the
     /// finger lets go over it, as iOS's WebKit tells the page no cancel of the press.
     func testAScrollUnderAPressTakesIt() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         var taps = 0
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             ScrollView {
                 VStack {
                     ZStack { Text("Row") }
@@ -142,9 +142,9 @@ final class WebPointerTests: XCTestCase {
 
     /// A list's item is tapped by the same press: let go away from it, nothing opens.
     func testAnItemIsTappedByThePress() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         var opened: [String] = []
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             ItemsView(["one", "two"]) { Text($0) }.onItemActivated { opened.append($0) }.height(200)
         }
         let item = "document.querySelector('[role=listitem]')"
@@ -173,9 +173,9 @@ final class WebPointerTests: XCTestCase {
     /// fingers leaves one finger's to the page, which scrolls under it, and its words stand as a label's - which
     /// selects nothing where it does not say so.
     func testAViewThatStopsHearingADragGivesThePageItsTouchBack() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let fingers = State(wrappedValue: 1)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 Text("Row").width(200).height(40).onPanUpdated(touchCount: fingers.wrappedValue) { _ in }.id("row")
                 Text("Plain").id("plain")
@@ -201,9 +201,9 @@ final class WebPointerTests: XCTestCase {
     /// A view let go of while it is pressed takes off what its press hung on the page: the scroll it waits on to be
     /// taken by one.
     func testAViewLetGoOfWhilePressedLeavesNothingOnThePage() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let shown = State(wrappedValue: true)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 if shown.wrappedValue { ZStack { Text("Row") }.width(200).height(40).onTapped {}.id("row") }
             }

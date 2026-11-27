@@ -14,7 +14,7 @@ final class WinUIItemsViewTests: XCTestCase {
     /// process. Every width fits a screen of 1024 x 768, where a larger window is cut to the screen.
     func testAListWhoseWindowChangesItsWidthSettles() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Grid {
                     ItemsView(0..<1_000) { number in
                         HStack {
@@ -86,7 +86,7 @@ final class WinUIItemsViewTests: XCTestCase {
     func testARowIsNamedByWhatItsItemSays() throws {
         try onUIThread {
             let doubled = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 ItemsView(0..<50) { number in
                     HStack {
                         Text("\(number)")
@@ -110,7 +110,7 @@ final class WinUIItemsViewTests: XCTestCase {
     func testAListHearsItsScrollerOnceHoweverOftenItComesBack() throws {
         try onUIThread {
             let tab = State(wrappedValue: 0)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 TabView([0, 1]) { number in
                     if number == 0 {
                         ItemsView(0..<50) { Text("\($0)") }.pageTitle("List")

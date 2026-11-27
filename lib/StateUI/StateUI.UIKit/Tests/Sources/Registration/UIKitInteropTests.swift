@@ -138,15 +138,15 @@ final class UIKitInteropTests: XCTestCase {
 
     /// A host running the calling page, the lamp registered.
     @MainActor
-    private func running() -> UIKitRenderer {
+    private func running() -> UIKitRuntime {
         Self.registerLamp()
         StateUIEvents.declares(InteropTestContract.spoke)
-        return UIKitRenderer.running { Calling() }
+        return UIKitRuntime.running { Calling() }
     }
 
     /// Presses the button captioned `caption` as a tap does, and waits until the page said something.
     @MainActor
-    private func press(_ caption: String, on host: UIKitRenderer) throws {
+    private func press(_ caption: String, on host: UIKitRuntime) throws {
         let button = try XCTUnwrap(host.views(UIKitButtonView.self).first { $0.configuration?.title == caption })
         button.sendActions(for: .primaryActionTriggered)
         host.settle { said(host) != "-" }
@@ -154,7 +154,7 @@ final class UIKitInteropTests: XCTestCase {
 
     /// The last thing the page said.
     @MainActor
-    private func said(_ host: UIKitRenderer) -> String? {
+    private func said(_ host: UIKitRuntime) -> String? {
         host.views(UIKitTextView.self).last?.attributedText?.string
     }
 

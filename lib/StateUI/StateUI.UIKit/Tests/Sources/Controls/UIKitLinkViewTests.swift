@@ -13,7 +13,7 @@ final class UIKitLinkViewTests: XCTestCase {
     /// A touch on each link's words reaches that link where links stand with other controls in a scrolled page.
     func testATouchOnEachLinksWordsReachesItInAPage() throws {
         let page = State(wrappedValue: "https://www.swift.org")
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             ScrollView {
                 VStack {
                     Link("Swift's home page", address: "https://www.swift.org")
@@ -42,7 +42,7 @@ final class UIKitLinkViewTests: XCTestCase {
     /// A link that cannot be chosen shows its words in another color than the link color.
     func testALinkThatCannotBeChosenIsGrayed() throws {
         let enabled = State(wrappedValue: true)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack { Link("Swift's home page", address: "https://www.swift.org").isEnabled(enabled.wrappedValue) }
         }
         defer { host.finish() }

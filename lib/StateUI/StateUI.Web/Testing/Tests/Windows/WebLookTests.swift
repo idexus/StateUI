@@ -16,7 +16,7 @@ final class WebLookTests: XCTestCase {
     }
 
     func testAControlOnASheetWearsTheStylesheet() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                 VStack { Switch(true); Button("Done") }
             }
@@ -28,7 +28,7 @@ final class WebLookTests: XCTestCase {
     }
 
     func testAControlInAPopoverWearsTheStylesheet() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Button("Filters").popover(isPresented: State(wrappedValue: true).projectedValue) {
                 VStack { Switch(true); Button("Done") }
             }
@@ -42,7 +42,7 @@ final class WebLookTests: XCTestCase {
     /// A question stands as tall as what it says, its buttons side by side at their own height - also where the
     /// browser stretches a modal dialog with no height of its own over the window, as WebKit does.
     func testAQuestionStandsAsTallAsWhatItSays() throws {
-        _ = WebRenderer.running { Text("Beneath") }
+        _ = WebRuntime.running { Text("Beneath") }
         let call = HostActCall(
             act: .confirm,
             arguments: [
@@ -70,7 +70,7 @@ final class WebLookTests: XCTestCase {
     /// A popover stands as tall as what it holds: its height is the page's `auto`, never the browser's own
     /// `fit-content`, which WebKit stretches over the whole window.
     func testAPopoverStandsAsTallAsWhatItHolds() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Button("Filters").popover(isPresented: State(wrappedValue: true).projectedValue) {
                 VStack { Switch(true); Button("Done") }
             }
@@ -92,7 +92,7 @@ final class WebLookTests: XCTestCase {
     /// go, at the dialog's standard size. Its parts stand in a column: WebKit stretches a modal dialog laid out as a
     /// grid over the window, whatever height it asks.
     func testASheetStandsAsLargeAsItsPageAndAStacksAtTheStandardSize() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                 VStack { Text("A short note"); Button("Done") }.padding(24)
             }
@@ -108,7 +108,7 @@ final class WebLookTests: XCTestCase {
         XCTAssertLessThan(fitted[1], 300, "as tall as its page")
         XCTAssertEqual(try WebBrowser.evaluate("getComputedStyle(\(dialog)).display", on: 0), "flex", "a column")
 
-        let stacked = WebRenderer.running {
+        let stacked = WebRuntime.running {
             Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Root") } destination: { _ in Text("Next") }
             }
@@ -126,7 +126,7 @@ final class WebLookTests: XCTestCase {
         WebBrowser.ask([("safeTop", .number(47)), ("safeBottom", .number(34))])
         defer { WebBrowser.ask([("safeTop", .number(0)), ("safeBottom", .number(0))]) }
         let under = State(wrappedValue: false)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             ZStack {}.ignoresSafeArea(under.wrappedValue ? .all : []).id("content")
         }
         let content = { (host.runtime.tree.root?.first(id: .named("content"))?.native as? WebElement)?.view?.node }
@@ -148,7 +148,7 @@ final class WebLookTests: XCTestCase {
     /// let under it scroll under it, the first clear of it.
     func testAPagesRowsScrollUnderTheWindowsBar() throws {
         let under = State(wrappedValue: false)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Grid { ScrollView { Text("rows").height(2000) }.id("rows") }
                 .ignoresSafeArea(under.wrappedValue ? .all : [])
         }
@@ -178,7 +178,7 @@ final class WebLookTests: XCTestCase {
     func testABarOnANarrowWindowOverlapsNothing() throws {
         WebBrowser.ask([("density", .number(3)), ("width", .number(430))])
         defer { WebBrowser.ask([("density", .number(1))]) }
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Toolbar and menus").toolbar {
                     ToolbarGroup {
@@ -237,7 +237,7 @@ final class WebLookTests: XCTestCase {
     func testACrowdedBarHoldsStill() throws {
         WebBrowser.ask([("density", .number(3)), ("width", .number(430))])
         defer { WebBrowser.ask([("density", .number(1))]) }
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             SplitView {
                 Text("Samples").pageTitle("Gallery")
             } detail: {
@@ -271,7 +271,7 @@ final class WebLookTests: XCTestCase {
     /// A held button selects no words: a finger held on a button - the page's, the bar's, a tab's - presses it, and
     /// the browser's selection never takes its words.
     func testALongPressButtonSelectsNoWords() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             TabView([0, 1]) { tab in
                 VStack { Button("Reset") }
                     .pageTitle("Tab \(tab)")
@@ -302,7 +302,7 @@ final class WebLookTests: XCTestCase {
     /// own light over it - as a button standing alone lights.
     func testAGroupedButtonLightsUnderThePointerInEveryStyle() throws {
         let style = State(wrappedValue: ToolbarStyle.glass)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
                     ToolbarGroup {
@@ -346,7 +346,7 @@ final class WebLookTests: XCTestCase {
     /// menu's entry that cannot be chosen.
     func testADisabledBarButtonLightsUnderNoPointer() throws {
         let style = State(wrappedValue: ToolbarStyle.glass)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
                     ToolbarGroup {
@@ -394,7 +394,7 @@ final class WebLookTests: XCTestCase {
     /// A setting standing on keeps its tint under the pointer on glass: the light a pointer brings a bar's button
     /// gives way to the tint saying it is on.
     func testASettingStandingOnKeepsItsTintUnderThePointer() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar { ToolbarToggle("Pin", isOn: true) }
             } destination: { _ in Text("Pushed") }
@@ -425,7 +425,7 @@ final class WebLookTests: XCTestCase {
     /// A bar's button saying the room inside it is as tall as its words and that room, as a control is - lower than
     /// the bar's own buttons stand where it says none.
     func testABarButtonSayingItsRoomIsAsTallAsItsWordsAndRoom() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
                     ToolbarButton("Save").padding(horizontal: 10, vertical: 4)
@@ -447,7 +447,7 @@ final class WebLookTests: XCTestCase {
     /// The application's name over a sidebar beside the page stands at the start of its part, in line with the
     /// content of the rows under it - 20 from the edge - the toggle at the part's end.
     func testTheApplicationsNameStandsAtTheStartOverTheSidebar() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             SplitView {
                 Text("Samples").pageTitle("Gallery")
             } detail: {
@@ -470,7 +470,7 @@ final class WebLookTests: XCTestCase {
     /// The application's mark - the sidebar's page's picture - stands before its name over the sidebar, 32 high and
     /// as wide as its picture is at that height.
     func testTheApplicationsMarkStandsBeforeItsNameOverTheSidebar() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             SplitView {
                 Text("Samples").pageTitle("Gallery").pageIcon("test_dot.png")
             } detail: {
@@ -499,7 +499,7 @@ final class WebLookTests: XCTestCase {
     /// paints itself instead.
     func testAClearBarShowsItsEdgeWhileRowsPassUnderIt() throws {
         let clear = State(wrappedValue: true)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Grid { ScrollView { Text("rows").height(2000) }.id("rows") }.ignoresSafeArea(.all).pageTitle("Clear")
             } destination: { _ in Text("Pushed") }
@@ -535,7 +535,7 @@ final class WebLookTests: XCTestCase {
     /// none draws nothing even then.
     func testABarsEdgeIsTheOneItsArrangementSays() throws {
         let edge = State(wrappedValue: ScrollEdge.hard)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Grid { ScrollView { Text("rows").height(2000) }.id("rows") }.ignoresSafeArea(.all).pageTitle("Edge")
             } destination: { _ in Text("Pushed") }
@@ -561,7 +561,7 @@ final class WebLookTests: XCTestCase {
     /// rows let under it scroll under it, the bar showing its edge once they pass under it.
     func testASheetsRowsScrollUnderItsBar() throws {
         let under = State(wrappedValue: false)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Grid { ScrollView { Text("rows").height(2000) }.id("rows") }
@@ -592,7 +592,7 @@ final class WebLookTests: XCTestCase {
     /// An editor given a ground of its own stands in it with no frame of the page's look, focused or not - the
     /// platforms' editors draw none; one given none keeps the frame.
     func testAnEditorGivenItsOwnGroundStandsWithNoFrame() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 TextEditor(State(wrappedValue: "").projectedValue).id("plain")
                 TextEditor(State(wrappedValue: "").projectedValue).background(Color.transparent).id("grounded")
@@ -614,7 +614,7 @@ final class WebLookTests: XCTestCase {
     /// Segments stand in one frame, rounded at its ends and split by lines: a segment draws no frame, corners or
     /// ground of its own, but the chosen one's accent, and the segments share the room the picker is given.
     func testSegmentsStandInOneFrame() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Picker(["Small", "Medium", "Large"], selection: State(wrappedValue: "Medium").projectedValue) { $0 }
                 .presentation(.segmented)
                 .width(300)
@@ -642,7 +642,7 @@ final class WebLookTests: XCTestCase {
 
     /// A picker's menu stands on a ground that lets what lies behind it through, as the platforms' pickers do.
     func testAPickersMenuLetsWhatLiesBehindThrough() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Picker(["Small", "Large"], selection: State(wrappedValue: "Small").projectedValue) { $0 }
         }
         host.settle { (try? WebBrowser.number("document.querySelectorAll('.stateui-room select').length", on: 0)) == 1 }
@@ -651,7 +651,7 @@ final class WebLookTests: XCTestCase {
     }
 
     func testAControlOverEveryPageWearsTheStylesheet() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Text("Beneath").overlays { VStack { Switch(true); Button("Over") } }
         }
         host.settle { (try? WebBrowser.number("document.querySelectorAll('.stateui-overlays input').length", on: 0)) == 1 }
@@ -664,7 +664,7 @@ final class WebLookTests: XCTestCase {
     /// question, a menu, a page arriving, a drawer, a switch's knob, a bar's value, the loading screen fading - moves:
     /// each part it animates, or moves by a transition, stands in the less-motion rules.
     func testLessMotionStillsEveryPartTheStylesheetMoves() throws {
-        _ = WebRenderer.running { Text("Still") }
+        _ = WebRuntime.running { Text("Still") }
         let moving = try WebBrowser.evaluate("""
             (() => {
               const rules = [];
@@ -728,7 +728,7 @@ final class WebLookTests: XCTestCase {
     /// The sidebar stands beside the detail from the split view's breakpoint on, and over it below: the stylesheet's
     /// drawer stops short of the width the host layer's rule shows the sidebar at, and its bar starts there.
     func testTheDrawerStopsWhereTheSidebarStandsBeside() throws {
-        _ = WebRenderer.running { Text("Wide") }
+        _ = WebRuntime.running { Text("Wide") }
         let widths = try WebBrowser.evaluate("""
             [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } })
               .filter(r => r.media && /(max|min)-width/.test(r.media.mediaText) && /stateui-split|data-sidebar/.test(r.cssText))
@@ -746,7 +746,7 @@ final class WebLookTests: XCTestCase {
     /// Words on a band the tree paints and gives no color for them stand dark on a light band, whatever the page's
     /// own scheme - the window's bar's and a strip of tabs' alike, as the host layer's rule says.
     func testWordsOnALightBandStandDark() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             TabView([0, 1]) { tab in Text("Tab \(tab)").pageTitle("Tab \(tab)") }
                 .pageTitle("Light")
                 .barBackground(.white)
@@ -762,7 +762,7 @@ final class WebLookTests: XCTestCase {
     /// The page itself holds still under a finger: the window stands over the browser's, and a finger pulling past a
     /// view that does not scroll would pull the browser's page after it - bounced back, it takes the next tap to stop.
     func testThePageItselfNeverBounces() throws {
-        let host = WebRenderer.running { Text("Still") }
+        let host = WebRuntime.running { Text("Still") }
         host.settle { (try? self.look(".stateui-window", "position")) != nil }
 
         XCTAssertEqual(try look("html", "overscrollBehaviorY"), "none", "the document")
@@ -773,7 +773,7 @@ final class WebLookTests: XCTestCase {
     /// where it stood, as the sidebar slides.
     func testAButtonMovingBetweenTheBarsPartsSlidesThere() throws {
         let shows = State(wrappedValue: true)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             SplitView {
                 Text("Folders").pageTitle("Library")
             } detail: {
@@ -798,7 +798,7 @@ final class WebLookTests: XCTestCase {
     /// as the user hides it the widths of the bar's first and last columns move with it, and nothing else of them.
     func testABarsColumnsMoveAsTheSidebarDoes() throws {
         let shows = State(wrappedValue: true)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             SplitView {
                 Text("Folders").pageTitle("Library")
             } detail: {

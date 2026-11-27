@@ -10,7 +10,7 @@ extension AndroidRegistrations {
     /// changed it, which keeps the user's typing and caret their own.
     static func fields(_ registry: Registry<AndroidView>) {
         registry.add(TextFieldContract.self, create: { reports in
-            let field = AndroidTextFieldView(.field)
+            let field = AndroidTextInputView(.field)
             field.onTextChanged = { typed in
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
@@ -25,7 +25,7 @@ extension AndroidRegistrations {
         })
 
         registry.add(SearchFieldContract.self, create: { reports in
-            let search = AndroidTextFieldView(.search)
+            let search = AndroidTextInputView(.search)
             search.onTextChanged = { typed in
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
@@ -40,7 +40,7 @@ extension AndroidRegistrations {
         })
 
         registry.add(TextEditorContract.self, create: { reports in
-            let editor = AndroidTextFieldView(.editor)
+            let editor = AndroidTextInputView(.editor)
             editor.onTextChanged = { typed in
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
@@ -58,7 +58,7 @@ extension AndroidRegistrations {
         BorderElementContract.stroke, BorderElementContract.lineWidth, BorderElementContract.shape)
 
     private static func applyOutline<Realized: ElementContract>(
-        _ view: AndroidTextFieldView, _ values: ElementValues<Realized>
+        _ view: AndroidTextInputView, _ values: ElementValues<Realized>
     ) {
         view.setOutline(
             stroke: values[BorderElementContract.stroke]?.memberValue, width: values[BorderElementContract.lineWidth],
@@ -76,7 +76,7 @@ extension AndroidRegistrations {
             EnabledElementContract.isEnabled)
 
     private static func applyField<Realized: ElementContract>(
-        _ view: AndroidTextFieldView, _ values: ElementValues<Realized>
+        _ view: AndroidTextInputView, _ values: ElementValues<Realized>
     ) {
         if values.changed(TextFieldContract.isPassword) {
             view.setPassword(values[TextFieldContract.isPassword] ?? false)

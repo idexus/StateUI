@@ -46,7 +46,7 @@ final class AndroidButtonView: AndroidTextualView {
     private var sideRoom: Int32 = 0
 
     init() {
-        super.init { _ in Java.new(JavaAPI.button, JavaAPI.newButton, .object(AndroidRenderer.context)) }
+        super.init { _ in Java.new(JavaAPI.button, JavaAPI.newButton, .object(AndroidRuntime.context)) }
         Java.call(reference, JavaAPI.setAllCaps, .bool(false))
         setLeastSize(width: 0, height: 0)
 
@@ -176,7 +176,7 @@ final class AndroidButtonView: AndroidTextualView {
         guard colors || words else { return }
         if colors {
             colored = look.fillsInAccent ? Java.frame {
-                let context = AndroidRenderer.context
+                let context = AndroidRuntime.context
                 let background = Java.callStaticObject(JavaAPI.views, JavaAPI.coloredBackground, .object(context))
                 let words = Java.callStaticObject(JavaAPI.views, JavaAPI.coloredWords, .object(context))
                 return background.flatMap { background in words.map { (JavaObject(background), JavaObject($0)) } }
@@ -184,7 +184,7 @@ final class AndroidButtonView: AndroidTextualView {
         }
         if words {
             critical = look.wordsInCritical ? Java.frame {
-                Java.callStaticObject(JavaAPI.views, JavaAPI.errorWords, .object(AndroidRenderer.context))
+                Java.callStaticObject(JavaAPI.views, JavaAPI.errorWords, .object(AndroidRuntime.context))
                     .map(JavaObject.init)
             } : nil
         }
@@ -227,7 +227,7 @@ final class AndroidButtonView: AndroidTextualView {
         let pressable = withExtendedLifetime((shape, mask)) {
             Java.callStaticObject(
                 JavaAPI.views, JavaAPI.pressable,
-                .object(AndroidRenderer.context), .object(shape.reference), .object(mask.reference))
+                .object(AndroidRuntime.context), .object(shape.reference), .object(mask.reference))
         }
         showBackground(pressable.map(JavaObject.init))
     }
@@ -300,9 +300,9 @@ final class AndroidButtonView: AndroidTextualView {
     override func measure(width: Int32, height: Int32) -> (width: Int32, height: Int32) {
         let measured: (width: Int32, height: Int32)
         if sideRoom > 0 {
-            let mode = width & ViewConstants.modes
-            let wider = AndroidPixels.size(Double(Int64(ViewConstants.size(width)) + 2 * Int64(sideRoom)))
-            let widened = mode == ViewConstants.unspecified ? width : ViewConstants.spec(mode, wider)
+            let mode = width & AndroidViewConstants.modes
+            let wider = AndroidPixels.size(Double(Int64(AndroidViewConstants.size(width)) + 2 * Int64(sideRoom)))
+            let widened = mode == AndroidViewConstants.unspecified ? width : AndroidViewConstants.spec(mode, wider)
             let wide = super.measure(width: widened, height: height)
             measured = (AndroidPixels.size(Double(Int64(wide.width) - 2 * Int64(sideRoom))), wide.height)
         } else {
@@ -311,9 +311,9 @@ final class AndroidButtonView: AndroidTextualView {
         guard !hasWords, let size = icon.size else { return measured }
 
         func holding(_ spec: Int32, _ measured: Int32, _ least: Int32) -> Int32 {
-            switch ViewConstants.mode(spec) {
-            case ViewConstants.exactly: measured
-            case ViewConstants.atMost: min(max(measured, least), ViewConstants.size(spec))
+            switch AndroidViewConstants.mode(spec) {
+            case AndroidViewConstants.exactly: measured
+            case AndroidViewConstants.atMost: min(max(measured, least), AndroidViewConstants.size(spec))
             default: max(measured, least)
             }
         }

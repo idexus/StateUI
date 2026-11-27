@@ -16,14 +16,14 @@ class WinUITravelingLayout: WinUILayoutView {
     }
 
     /// Stands `item` at `place`, or on its way there.
-    func place(_ item: WinUILayoutItem, at place: Rect) {
+    func place(_ item: WinUILayoutChild, at place: Rect) {
         places.place(
             item.view, mount: item.mount, at: place, values: item.values, natural: { item.size(offered: nil) },
             enter: item.enter)
     }
 
     @discardableResult
-    override func setItems(_ items: [WinUILayoutItem]) -> Bool {
+    override func setItems(_ items: [WinUILayoutChild]) -> Bool {
         defer { orderChildren() }
         return super.setItems(items)
     }

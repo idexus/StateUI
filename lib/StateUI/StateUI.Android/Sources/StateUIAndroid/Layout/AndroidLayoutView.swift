@@ -13,15 +13,15 @@ class AndroidLayoutView: AndroidView {
     let measurements = MeasurementCache()
 
     /// The children, in order.
-    private(set) var items: [AndroidLayoutItem] = []
+    private(set) var items: [AndroidLayoutChild] = []
 
     /// What the layout paints its own box with once it has an outline, a shape or a cut; nil while it has none.
     private var box: AndroidShapeDrawable?
     private var fill: MemberValue?
-    private var outline = Outline()
+    private var outline = Box()
 
     /// The layout's outline, its shape, and whether it cuts what it holds to that shape.
-    struct Outline: Equatable {
+    struct Box: Equatable {
         var stroke: MemberValue?
         var width: Double?
         var shape: MemberValue?
@@ -51,7 +51,7 @@ class AndroidLayoutView: AndroidView {
         super.init { number in
             Java.new(
                 JavaAPI.viewGroupHost, JavaAPI.newViewGroupHost,
-                .object(AndroidRenderer.context), .long(number))
+                .object(AndroidRuntime.context), .long(number))
         }
     }
 
@@ -81,7 +81,7 @@ class AndroidLayoutView: AndroidView {
 
     /// Puts `items` in the group, in order, where they differ from the children it holds; whether they did.
     @discardableResult
-    func setItems(_ items: [AndroidLayoutItem]) -> Bool {
+    func setItems(_ items: [AndroidLayoutChild]) -> Bool {
         let changed = items.count != self.items.count
             || !zip(items, self.items).allSatisfy({ $0.arranges(like: $1) })
         guard changed || keptChanged else { return false }
@@ -138,7 +138,7 @@ class AndroidLayoutView: AndroidView {
     /// The layout's own box: a plain color where it has no outline, shape or cut, and a drawable on its shape
     /// where it has.
     /// Design: docs/design/platforms/android/drawing.md#a-layouts-own-box
-    func setOutline(_ outline: Outline) {
+    func setOutline(_ outline: Box) {
         guard outline != self.outline else { return }
         self.outline = outline
         paintBox()
@@ -185,9 +185,9 @@ class AndroidLayoutView: AndroidView {
 
     /// Answers Android's measure: the size in pixels for the specs given.
     func measure(widthSpec: Int32, heightSpec: Int32) -> (width: Int32, height: Int32) {
-        let offered = ViewConstants.mode(widthSpec) == ViewConstants.unspecified
+        let offered = AndroidViewConstants.mode(widthSpec) == AndroidViewConstants.unspecified
             ? nil
-            : Double(ViewConstants.size(widthSpec)) / density
+            : Double(AndroidViewConstants.size(widthSpec)) / density
         let natural = measurements.size(offering: offered) { contentSize(width: offered) }
 
         return (resolve(widthSpec, natural.width), resolve(heightSpec, natural.height))
@@ -243,9 +243,9 @@ class AndroidLayoutView: AndroidView {
 
     /// A measured extent within what `spec` allows.
     private func resolve(_ spec: Int32, _ natural: Double) -> Int32 {
-        switch ViewConstants.mode(spec) {
-        case ViewConstants.exactly: ViewConstants.size(spec)
-        case ViewConstants.atMost: min(AndroidPixels.size(natural, density: density), ViewConstants.size(spec))
+        switch AndroidViewConstants.mode(spec) {
+        case AndroidViewConstants.exactly: AndroidViewConstants.size(spec)
+        case AndroidViewConstants.atMost: min(AndroidPixels.size(natural, density: density), AndroidViewConstants.size(spec))
         default: AndroidPixels.size(natural, density: density)
         }
     }

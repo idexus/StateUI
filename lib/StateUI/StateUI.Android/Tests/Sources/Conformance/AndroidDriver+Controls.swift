@@ -15,7 +15,7 @@ import CStateUIAndroid
 extension AndroidDriver {
     static func controlHolds(_ property: PropertyKey, _ view: AndroidView) -> MemberValue? {
         // A field's outline as the box it draws in place of the theme's underline holds it: none while it draws none.
-        if let field = view as? AndroidTextFieldView, [BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape].contains(property) {
+        if let field = view as? AndroidTextInputView, [BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape].contains(property) {
             let drawn = field.drawnOutline
             switch property {
             case BorderElementContract.stroke.token: return drawn?.stroke.flatMap { HostBrush($0).firstColor }.flatMap(Color.init(memberValue:))
@@ -61,20 +61,20 @@ extension AndroidDriver {
             if flags & 8 != 0 { decorations.insert(.underline) }
             if flags & 16 != 0 { decorations.insert(.strikethrough) }
             return decorations.memberValue
-        case .placeholder where view is AndroidTextFieldView: return read("hint")?.memberValue
-        case .placeholderColor where view is AndroidTextFieldView:
+        case .placeholder where view is AndroidTextInputView: return read("hint")?.memberValue
+        case .placeholderColor where view is AndroidTextInputView:
             return number("hintColor").map { color(UInt32(bitPattern: Int32(truncatingIfNeeded: Int($0)))).memberValue }
         // Android counts in UTF-16 units; the characters they cover are read back
         // (`InputWordsArithmetic.characterSelection`).
-        case .cursorPosition where view is AndroidTextFieldView, .selectionLength where view is AndroidTextFieldView:
+        case .cursorPosition where view is AndroidTextInputView, .selectionLength where view is AndroidTextInputView:
             guard let start = number("selectionStart"), let end = number("selectionEnd"), let words = read("words")
             else { return nil }
             let selection = InputWordsArithmetic.characterSelection(utf16Start: Int(start), length: Int(end - start),
                 in: words)
             return (property == .cursorPosition ? selection.start : selection.length).memberValue
-        case .isPassword where view is AndroidTextFieldView:
+        case .isPassword where view is AndroidTextInputView:
             return number("inputType").map { (Int($0) & 0x80 != 0).memberValue }
-        case .inputPurpose where view is AndroidTextFieldView:
+        case .inputPurpose where view is AndroidTextInputView:
             let filled: [String: InputPurpose] = [
                 "username": .username, "newPassword": .newPassword, "smsOTPCode": .oneTimeCode,
             ]
@@ -82,7 +82,7 @@ extension AndroidDriver {
                 return hint.memberValue
             }
             return number("inputType").map { purpose(of: Int($0)).memberValue }
-        case .isTextPredictionEnabled where view is AndroidTextFieldView:
+        case .isTextPredictionEnabled where view is AndroidTextInputView:
             return number("inputType").map { (Int($0) & 0x80000 == 0).memberValue }
         case .padding where !(view is AndroidLayoutView):
             // Whole pixels on Android: a fraction of a point off, back to the whole points the tree gives.

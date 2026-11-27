@@ -16,7 +16,7 @@ final class WebLinksTests: XCTestCase {
     func testALinkIsThePagesAddressWithAFragment() throws {
         try WebBrowser.run("history.replaceState(null, '', location.pathname + location.search)")
         let heard = Heard()
-        let host = WebRenderer.running(application: { LinkedApplication(heard: heard) })
+        let host = WebRuntime.running(application: { LinkedApplication(heard: heard) })
         defer {
             host.finish()
             try? WebBrowser.run("history.replaceState(null, '', location.pathname + location.search)")
@@ -38,7 +38,7 @@ final class WebLinksTests: XCTestCase {
     /// way back.
     func testAFragmentMovedIsNoWayBack() throws {
         try WebBrowser.run("history.replaceState(null, '', location.pathname + location.search)")
-        let host = WebRenderer.running { Text("Page") }
+        let host = WebRuntime.running { Text("Page") }
         var back = 0
         let listener = WebRelay.listener { back += 1 }
         defer {
@@ -64,7 +64,7 @@ final class WebLinksTests: XCTestCase {
     }
 
     /// Steps the page until `done`, a few seconds at most.
-    private func settle(_ host: WebRenderer, until done: () throws -> Bool) throws {
+    private func settle(_ host: WebRuntime, until done: () throws -> Bool) throws {
         for _ in 0..<100 {
             guard try !done() else { break }
             host.step()

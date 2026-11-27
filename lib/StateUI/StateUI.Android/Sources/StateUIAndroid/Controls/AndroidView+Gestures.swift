@@ -175,7 +175,7 @@ extension AndroidView {
         let timeout = Java.callStaticInt(JavaAPI.viewConfiguration, JavaAPI.doubleTapTimeout)
         let slop = Java.frame {
             guard let configuration = Java.callStaticObject(
-                JavaAPI.viewConfiguration, JavaAPI.viewConfigurationOf, .object(AndroidRenderer.context))
+                JavaAPI.viewConfiguration, JavaAPI.viewConfigurationOf, .object(AndroidRuntime.context))
             else { return 100.0 }
             return Double(Java.callInt(configuration, JavaAPI.scaledDoubleTapSlop)) / density
         }
@@ -186,7 +186,7 @@ extension AndroidView {
     private static func touchSlop(density: Double) -> Double {
         Java.frame {
             guard let configuration = Java.callStaticObject(
-                JavaAPI.viewConfiguration, JavaAPI.viewConfigurationOf, .object(AndroidRenderer.context))
+                JavaAPI.viewConfiguration, JavaAPI.viewConfigurationOf, .object(AndroidRuntime.context))
             else { return 8 }
             return Double(Java.callInt(configuration, JavaAPI.scaledTouchSlop)) / density
         }

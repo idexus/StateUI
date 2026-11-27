@@ -22,7 +22,7 @@ final class UIKitPopover: NSObject, UIPopoverPresentationControllerDelegate {
     init(content: UIView, of element: MountedElement, onClosed: @escaping () -> Void) {
         self.onClosed = onClosed
         super.init()
-        controller.view = UIKitPopoverRoom(content: content, of: element)
+        controller.view = UIKitPopoverView(content: content, of: element)
         controller.modalPresentationStyle = .popover
     }
 
@@ -66,7 +66,7 @@ final class UIKitPopover: NSObject, UIPopoverPresentationControllerDelegate {
 /// on iOS 26, or under it where its content says so - by the rule every room keeps.
 /// Design: docs/design/host/layout.md#the-safe-area
 @MainActor
-private final class UIKitPopoverRoom: UIView {
+private final class UIKitPopoverView: UIView {
     private let content: UIView
     private weak var element: MountedElement?
 

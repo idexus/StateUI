@@ -15,10 +15,10 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
     /// The words a drag of the view carries.
     var words = ""
 
-    private let hearing: AppKitHearing
+    private let onHeard: (HeardInput) -> Void
 
-    init(hearing: @escaping AppKitHearing) {
-        self.hearing = hearing
+    init(onHeard: @escaping (HeardInput) -> Void) {
+        self.onHeard = onHeard
         super.init(target: nil, action: nil)
         target = self
         action = #selector(recognized)
@@ -62,12 +62,12 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
 
     /// The drag of the view started.
     func started() {
-        hearing(.dragStarted)
+        onHeard(.dragStarted)
     }
 
     /// The drag of the view ended, wherever it ended.
     func ended() {
-        hearing(.dragEnded)
+        onHeard(.dragEnded)
     }
 }
 #endif

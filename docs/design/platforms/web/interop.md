@@ -1,7 +1,7 @@
 # Interop on the Web
 
 An application's own control on the Web is an object holding the page's
-element it shows (`WebControl`, `WebPageElement`), registered with the
+element it shows (`WebControl`, `WebDOMElement`), registered with the
 host's registry as every host registers one (`StateUIControls.add`): the
 host makes a view of its own around the element (`WebHostedView`), which
 holds the control as long as the element stands in the tree, places it as

@@ -15,7 +15,7 @@ final class UIKitImageViewTests: XCTestCase {
     /// with no picture, which takes no room.
     @MainActor
     func testAPictureIsMeasuredAtItsOwnSizeInPoints() {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Image("test_wide.png").horizontalAlignment(.start)
                 Image("test_dot.png").horizontalAlignment(.start)
@@ -36,7 +36,7 @@ final class UIKitImageViewTests: XCTestCase {
     /// An icon is the SF Symbol drawn in the color of the words around it, not the accent; a file keeps its own.
     @MainActor
     func testAnIconIsDrawnInTheWordsColor() {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Image(.platform(.add))
                 Image("test_dot.png")
@@ -53,7 +53,7 @@ final class UIKitImageViewTests: XCTestCase {
     /// A button's icon is drawn in its words' color where the tree writes one - with its words or alone.
     @MainActor
     func testAButtonsIconTakesItsWordsColor() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Button("Share").icon(.platform(.share)).textColor(Color(hex: 0xFF0000))
                 Button().icon(.platform(.settings)).textColor(Color(hex: 0xFF0000))
@@ -77,7 +77,7 @@ final class UIKitImageViewTests: XCTestCase {
     @MainActor
     func testASecondWindowShowingSVGsCostsLittle() throws {
         guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("an iPhone shows one window") }
-        let host = UIKitRenderer.running { PicturesApplication() }
+        let host = UIKitRuntime.running { PicturesApplication() }
         host.ownsScenes = true
         TestScene.connecting = { host.connect($0) }
         defer {
@@ -115,12 +115,12 @@ final class UIKitImageViewTests: XCTestCase {
     /// reads no file and finds its button's picture unchanged.
     @MainActor
     func testEveryPictureIsMadeOnce() throws {
-        UIKitRenderer.resourceDirectory = Bundle.main.resourceURL?.appendingPathComponent("Images", isDirectory: true)
+        UIKitRuntime.resourceDirectory = Bundle.main.resourceURL?.appendingPathComponent("Images", isDirectory: true)
         for picture in [HostPicture.icon(.add), .file("test_dot.png")] {
-            let first = try XCTUnwrap(UIKitRenderer.image(picture))
-            XCTAssertTrue(UIKitRenderer.image(picture) === first, "\(picture) made again")
-            let glyph = try XCTUnwrap(UIKitRenderer.glyph(picture, height: 20))
-            XCTAssertTrue(UIKitRenderer.glyph(picture, height: 20) === glyph, "its glyph made again")
+            let first = try XCTUnwrap(UIKitRuntime.image(picture))
+            XCTAssertTrue(UIKitRuntime.image(picture) === first, "\(picture) made again")
+            let glyph = try XCTUnwrap(UIKitRuntime.glyph(picture, height: 20))
+            XCTAssertTrue(UIKitRuntime.glyph(picture, height: 20) === glyph, "its glyph made again")
         }
     }
 
@@ -132,19 +132,19 @@ final class UIKitImageViewTests: XCTestCase {
             context.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
         }
         let picture = HostPicture.bytes(Array(dot))
-        let shown = try XCTUnwrap(UIKitRenderer.image(picture))
-        let glyph = try XCTUnwrap(UIKitRenderer.glyph(picture, height: 20))
+        let shown = try XCTUnwrap(UIKitRuntime.image(picture))
+        let glyph = try XCTUnwrap(UIKitRuntime.glyph(picture, height: 20))
 
-        UIKitRenderer.pictures.letGoOfKept()
+        UIKitRuntime.pictures.letGoOfKept()
 
-        XCTAssertTrue(UIKitRenderer.image(picture) === shown, "made again while shown")
-        XCTAssertTrue(UIKitRenderer.glyph(picture, height: 20) === glyph, "its glyph made again while shown")
+        XCTAssertTrue(UIKitRuntime.image(picture) === shown, "made again while shown")
+        XCTAssertTrue(UIKitRuntime.glyph(picture, height: 20) === glyph, "its glyph made again while shown")
     }
 
     /// The renderer's pictures hear the system say memory runs short.
     @MainActor
     func testTheRenderersPicturesHearMemoryRunShort() {
-        XCTAssertTrue(UIKitRenderer.pictures.hearsMemoryPressure)
+        XCTAssertTrue(UIKitRuntime.pictures.hearsMemoryPressure)
     }
 
     /// A PICTURE THAT ARRIVES IS PLACED AGAIN BY THE LAYOUT MEASURING IT, with no patch behind it: told to its view
@@ -152,7 +152,7 @@ final class UIKitImageViewTests: XCTestCase {
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     @MainActor
     func testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             MotionLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                 if index == 0 { Image("nowhere.png") } else { Text("after") }
             } placements: { context, _ in

@@ -34,7 +34,7 @@ final class UIKitHandTests: XCTestCase {
     /// taken away; a press lifted is told its lift and nothing more at the reset that follows.
     @MainActor
     func testAPressEndsOnceHoweverItsPanEnds() {
-        let pan = UIKitHandPan(target: nil, action: nil)
+        let pan = UIKitHandPanRecognizer(target: nil, action: nil)
         var (presses, lifts) = (0, [Bool]())
         pan.onPress = { _ in presses += 1 }
         pan.onLift = { lifts.append($0) }
@@ -62,7 +62,7 @@ final class UIKitHandTests: XCTestCase {
     /// host layer names, the stack the view stands in.
     @MainActor
     func testAViewsOwnDragIsReadInAViewTheHandDoesNotMove() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Rectangle()
                     .fill(.red)
@@ -90,7 +90,7 @@ final class UIKitHandTests: XCTestCase {
     @MainActor
     func testAFirstMoveLeftToThePageIsNoLongPress() throws {
         let (clock, told, turn) = (TestClock(), Told(), State(wrappedValue: 0.0))
-        let host = UIKitRenderer.running(clock: clock) {
+        let host = UIKitRuntime.running(clock: clock) {
             MotionLayout([0, 1, 2], parameters: turn.projectedValue) { _ in
                 Rectangle()
                     .fill(.red)
@@ -126,7 +126,7 @@ final class UIKitHandTests: XCTestCase {
     @MainActor
     func testAViewHeldByItsLongPressKeepsTheFirstMoveFromItsLayout() throws {
         let (clock, told, turn) = (TestClock(), Told(), State(wrappedValue: 0.0))
-        let host = UIKitRenderer.running(clock: clock) {
+        let host = UIKitRuntime.running(clock: clock) {
             MotionLayout([0, 1, 2], parameters: turn.projectedValue) { _ in
                 Rectangle()
                     .fill(.red)

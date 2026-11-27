@@ -12,7 +12,7 @@ import XCTest
 final class AppKitAccessibilityTests: XCTestCase {
     @MainActor
     func testAuthoredIdentityWordsAndHeadingReachTheNativeElement() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var label = HostPatch(id: .named("heading"), type: .text)
         label.properties = [
@@ -43,7 +43,7 @@ final class AppKitAccessibilityTests: XCTestCase {
         let originalHelp = untouched.accessibilityHelp()
         let originalRole = untouched.accessibilityRole()
         let originalElement = untouched.isAccessibilityElement()
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var box = HostPatch(id: .named("box"), type: .rectangle)
         box.properties = [
@@ -75,7 +75,7 @@ final class AppKitAccessibilityTests: XCTestCase {
 
     @MainActor
     func testExplicitExclusionWinsOverWordsAndCanHideAWholeNativeSubtree() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var child = HostPatch(id: .named("child"), type: .text)
         child.properties[.text] = .string("Skipped child")
@@ -95,7 +95,7 @@ final class AppKitAccessibilityTests: XCTestCase {
 
     @MainActor
     func testAViewThatAnswersATapIsPressedByAssistiveTechnology() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -126,7 +126,7 @@ final class AppKitAccessibilityTests: XCTestCase {
 
     @MainActor
     func testAButtonIsAButtonToAssistiveTechnologyWithOrWithoutAuthoredWords() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var captioned = HostPatch(id: .named("captioned"), type: .button)
         captioned.properties = [
@@ -156,7 +156,7 @@ final class AppKitAccessibilityTests: XCTestCase {
 
     @MainActor
     func testAWrappedControlCarriesItsWordsOnTheControlItWraps() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         func described(_ identifier: String, _ type: NodeType, _ words: String) -> HostPatch {
             var patch = HostPatch(id: .named(identifier), type: type)
@@ -191,7 +191,7 @@ final class AppKitAccessibilityTests: XCTestCase {
 
     @MainActor
     func testAPasswordFieldKeepsItsWordsWhenItsNativeFieldIsReplaced() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties = [
@@ -213,7 +213,7 @@ final class AppKitAccessibilityTests: XCTestCase {
 
     @MainActor
     func testAHiddenViewIsNoElementAndAnUnhiddenContainerIsOne() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var hidden = HostPatch(id: .named("hidden"), type: .rectangle)
         hidden.properties = [

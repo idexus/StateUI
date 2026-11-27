@@ -23,7 +23,7 @@ final class GTKBrushTests: XCTestCase {
     /// middle is red.
     func testARadialGradientIsACircleOnABoxNotSquare() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ZStack {}.background(circle).width(200).height(100)
                     Rectangle()

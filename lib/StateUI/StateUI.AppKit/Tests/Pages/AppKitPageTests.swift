@@ -15,7 +15,7 @@ final class AppKitPageTests: XCTestCase {
     /// navigational toolbar item, labeled by the page it returns to.
     @MainActor
     func testTheWindowToolbarCarriesTheTopPageAndTheWayBack() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -54,7 +54,7 @@ final class AppKitPageTests: XCTestCase {
         HostBoundary.setLocaleInfo(HostLocaleInfo(
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var delete = HostPatch(id: .named("delete"), type: .toolbarButton)
@@ -80,7 +80,7 @@ final class AppKitPageTests: XCTestCase {
     /// material.
     @MainActor
     func testANavigationStackStandsUnderTheWindowsNativeToolbar() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -91,7 +91,7 @@ final class AppKitPageTests: XCTestCase {
         let window = try XCTUnwrap(controller.window)
         let content = try XCTUnwrap(window.contentView)
         let navigation = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("navigation")) as? AppKitNavigationView)
+            renderer.viewForTesting(id: .named("navigation")) as? AppKitNavigationStackView)
         content.layoutSubtreeIfNeeded()
         XCTAssertTrue(window.toolbar === controller.toolbarForTesting.toolbar)
         XCTAssertTrue(window.styleMask.contains(.fullSizeContentView))
@@ -110,7 +110,7 @@ final class AppKitPageTests: XCTestCase {
     /// background stands, and a color taken away gives the material back.
     @MainActor
     func testAWrittenBarColorPaintsTheBandAboveThePage() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -155,7 +155,7 @@ final class AppKitPageTests: XCTestCase {
     /// foreground the stack writes for its bars.
     @MainActor
     func testAWrittenBarForegroundColorsThePagesTitleOnTheBand() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -178,7 +178,7 @@ final class AppKitPageTests: XCTestCase {
     /// paints; the sidebar keeps its own glass.
     @MainActor
     func testAWrittenBarColorPaintsTheBandsUnderTheSplitView() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -209,7 +209,7 @@ final class AppKitPageTests: XCTestCase {
     /// shows the color the window's band shows there, not the gradient's start.
     @MainActor
     func testABarsGradientRunsAcrossTheWindowsOneBand() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -249,7 +249,7 @@ final class AppKitPageTests: XCTestCase {
     /// and once it goes.
     @MainActor
     func testAWrittenBarColorLeavesTheWindowsBackground() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -282,7 +282,7 @@ final class AppKitPageTests: XCTestCase {
     /// goes when nothing asks for it any more.
     @MainActor
     func testATranslucentWindowLaysItsMaterialUnderThePage() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -311,7 +311,7 @@ final class AppKitPageTests: XCTestCase {
     /// keeps the system's background.
     @MainActor
     func testATranslucentWindowsBarColorPaintsTheBarsAlone() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -355,7 +355,7 @@ final class AppKitPageTests: XCTestCase {
     /// it.
     @MainActor
     func testATranslucentWindowsMaterialStaysTheSystems() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -381,7 +381,7 @@ final class AppKitPageTests: XCTestCase {
     /// desktop through is no longer opaque.
     @MainActor
     func testAWindowsBackgroundTintsItsMaterial() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -419,7 +419,7 @@ final class AppKitPageTests: XCTestCase {
     /// sidebar and the window's own edges.
     @MainActor
     func testTheDetailMeetsAFloatingSidebar() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -461,7 +461,7 @@ final class AppKitPageTests: XCTestCase {
     @MainActor
     func testAColumnsPageRunsUnderTheBarWhereItIgnoresTheSafeArea() throws {
         func top(ignoring edges: SafeAreaEdges) throws -> CGFloat {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             var column = HostPatch(id: .named("column"), type: .vStack)
             column.properties[.ignoresSafeArea] = edges.memberValue
@@ -484,7 +484,7 @@ final class AppKitPageTests: XCTestCase {
 
     @MainActor
     func testUserTabSelectionReportsTheSelectedIndexOnce() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -508,7 +508,7 @@ final class AppKitPageTests: XCTestCase {
     /// the row is the user choosing.
     @MainActor
     func testAWindowsTabViewSelectsFromTheRowBeneathItsToolbar() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -550,7 +550,7 @@ final class AppKitPageTests: XCTestCase {
     /// and renders again.
     @MainActor
     func testAUserChosenTabRenamesTheWindowAtOnce() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -580,7 +580,7 @@ final class AppKitPageTests: XCTestCase {
     /// safe area, and the detail lays its page out again in it.
     @MainActor
     func testATabbedPageOnTheDetailsStackKeepsBelowItsTabRow() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -627,7 +627,7 @@ final class AppKitPageTests: XCTestCase {
     /// sidebar keeps its tabs on its content.
     @MainActor
     func testATabbedDetailShowsItsTabsBeneathTheToolbar() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -671,7 +671,7 @@ final class AppKitPageTests: XCTestCase {
 
     @MainActor
     func testATabViewInsideATabShowsItsTabsOnItsContent() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -703,7 +703,7 @@ final class AppKitPageTests: XCTestCase {
     @MainActor
     func testATabShowsItsGlyphBesideItsTitle() {
         let picture = NSImage(size: NSSize(width: 48, height: 48))
-        let row = AppKitTabRow(frame: NSRect(x: 0, y: 0, width: 600, height: 40))
+        let row = AppKitTabsView(frame: NSRect(x: 0, y: 0, width: 600, height: 40))
         row.apply(AppKitWindowTabs(
             titles: ["Home", "Browse"],
             images: [picture, nil],
@@ -726,7 +726,7 @@ final class AppKitPageTests: XCTestCase {
     /// or an arrangement of pages: its caption and its glyph.
     @MainActor
     func testATabIsNamedByTheTitleAndIconOfWhatItShows() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: TestPictures.directory,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -765,7 +765,7 @@ final class AppKitPageTests: XCTestCase {
     /// accessibility identifier on the native view that presents them.
     @MainActor
     func testAnArrangementCarriesItsAccessibilityIdentifier() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -796,7 +796,7 @@ final class AppKitPageTests: XCTestCase {
     /// background color behind it.
     @MainActor
     func testAPagesContentFillsItAndItsBackgroundReachesItsView() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -817,7 +817,7 @@ final class AppKitPageTests: XCTestCase {
 
     @MainActor
     func testUserFlyoutToggleReportsItsSettledValueOnce() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -837,7 +837,7 @@ final class AppKitPageTests: XCTestCase {
 
     @MainActor
     func testFlyoutIsPresentedByANativeSplitViewController() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -873,7 +873,7 @@ final class AppKitPageTests: XCTestCase {
     /// and the user's answer stands: nothing forces it back.
     @MainActor
     func testTheUserMayHideTheSidebarOfAWideWindow() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -897,7 +897,7 @@ final class AppKitPageTests: XCTestCase {
 
     @MainActor
     func testWideFlyoutUsesTheNativeSidebarAndSettlesItsBinding() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -921,7 +921,7 @@ final class AppKitPageTests: XCTestCase {
     @MainActor
     func testATitleSearchFieldIsTheToolbarsSearchItem() throws {
         let searching = State(wrappedValue: true)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Page").titleView {
                     if searching.wrappedValue { SearchField("").id("query") } else { Text("Title") }
@@ -944,7 +944,7 @@ final class AppKitPageTests: XCTestCase {
 
     @MainActor
     func testNavigationUsesThePagesTitleViewAndToolbarItems() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -988,7 +988,7 @@ final class AppKitPageTests: XCTestCase {
     /// in it once it holds something.
     @MainActor
     func testALayoutInTheToolbarSaysItsSize() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         func details(_ words: [String]) -> HostPatch {
@@ -1022,7 +1022,7 @@ final class AppKitPageTests: XCTestCase {
     /// the group before it.
     @MainActor
     func testThePagesGroupsStandInTheToolbarByTheirOrder() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: TestPictures.directory,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -1095,7 +1095,7 @@ final class AppKitPageTests: XCTestCase {
     /// has none of its own, a split button's beside it, and one behind More a submenu of the entries it shows there.
     @MainActor
     func testAMenuOnTheFootBarOpensAsOnTheWindowsBar() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) {
@@ -1134,7 +1134,7 @@ final class AppKitPageTests: XCTestCase {
     @MainActor
     func testALongPressMenuOnTheFootBarKeepsItsClickItsOwn() throws {
         let heard = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) {
@@ -1171,7 +1171,7 @@ final class AppKitPageTests: XCTestCase {
     /// the bar at the page's foot.
     @MainActor
     func testGroupsBehindTheOverflowAreSectionsOfItsMenu() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar {
@@ -1205,7 +1205,7 @@ final class AppKitPageTests: XCTestCase {
 
     @MainActor
     func testVisiblePageBuildsNativeNestedMenuItems() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -1249,7 +1249,7 @@ final class AppKitPageTests: XCTestCase {
 
     @MainActor
     func testSheetsMoveVisibilityBetweenRootAndTopSheet() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -1273,14 +1273,14 @@ final class AppKitPageTests: XCTestCase {
     /// and one holding a stack, whose pages come and go, at the standard size, held within the window.
     @MainActor
     func testASheetStandsAsLargeAsItsPageAndAStacksAtTheStandardSize() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) { Text("A note") }
         }
         defer { renderer.finish() }
         let sheet = try XCTUnwrap(renderer.windowsForTesting.first?.modalsForTesting.first?.window)
         XCTAssertEqual(sheet.contentLayoutRect.size, NSSize(width: 320, height: 180))
 
-        let stacked = AppKitRenderer.running {
+        let stacked = AppKitRuntime.running {
             Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Root") } destination: { _ in Text("Next") }
             }
@@ -1298,7 +1298,7 @@ final class AppKitPageTests: XCTestCase {
     /// 32-bit points, which ends the application, and a popover larger than the screen shows no more of itself.
     @MainActor
     func testAPopoverLargerThanAnyScreenStandsWithinIt() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Text("Beneath").popover(isPresented: State(wrappedValue: true).projectedValue) {
                 Text("Wide").width(1e12).height(1e12)
             }
@@ -1318,7 +1318,7 @@ final class AppKitPageTests: XCTestCase {
     @MainActor
     func testAStackInASheetBringsItsBar() throws {
         let (shows, path) = (State(wrappedValue: true), State(wrappedValue: [Int]()))
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Text("Beneath").sheet(isPresented: shows.projectedValue) {
                 NavigationStack(path.projectedValue) {
                     Text("Root").pageTitle("Root")
@@ -1355,7 +1355,7 @@ final class AppKitPageTests: XCTestCase {
     @MainActor
     func testAStackAnAnchorHoldsInASheetShows() throws {
         let path = State(wrappedValue: [Int]())
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                 AnchoredStack(path: path.projectedValue, compact: true).onChanged(true) {}
             }
@@ -1372,7 +1372,7 @@ final class AppKitPageTests: XCTestCase {
     @MainActor
     func testASheetsCloseButtonStandsLastBesideManyActions() throws {
         let shows = State(wrappedValue: true)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Text("Beneath").sheet(isPresented: shows.projectedValue) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Root").pageTitle("A draft with a long title").toolbar {
@@ -1408,7 +1408,7 @@ final class AppKitPageTests: XCTestCase {
     /// the sidebar, with no chevron there, so the groups that do not fit stand behind the part's own More.
     @MainActor
     func testTheSidebarsPartPutsWhatHasNoRoomBehindItsMore() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             SplitView {
                 Text("Folders").pageTitle("Library")
             } detail: {
@@ -1443,7 +1443,7 @@ final class AppKitPageTests: XCTestCase {
     @MainActor
     func testAPageWithoutABackButtonOffersNoWayBack() throws {
         let path = State(wrappedValue: [ChromeRoute]())
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             NavigationStack(path.projectedValue) {
                 Text("Root")
             } destination: { route in
@@ -1468,7 +1468,7 @@ final class AppKitPageTests: XCTestCase {
     @MainActor
     func testAPageWithoutANavigationBarKeepsItsWayBackAndActionsOutOfTheToolbar() throws {
         let path = State(wrappedValue: [ChromeRoute]())
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             NavigationStack(path.projectedValue) {
                 Text("Root")
             } destination: { route in

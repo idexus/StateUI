@@ -20,7 +20,7 @@ final class AndroidFileTests: XCTestCase {
     func testASavePickerSuggestsItsNameAndType() throws {
         try onMainActor {
             Java.callStatic(Self.files, Self.holdForTesting)
-            let host = AndroidRenderer.running { Saving() }
+            let host = AndroidRuntime.running { Saving() }
             try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
             host.settle { Self.held() != nil }
             let intent = try XCTUnwrap(Self.held())
@@ -34,7 +34,7 @@ final class AndroidFileTests: XCTestCase {
     func testAnOpenPickerAsksForEveryKindsTypeSeveralWhereAsked() throws {
         try onMainActor {
             Java.callStatic(Self.files, Self.holdForTesting)
-            let host = AndroidRenderer.running { Opening() }
+            let host = AndroidRuntime.running { Opening() }
             try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
             host.settle { Self.held() != nil }
             let intent = try XCTUnwrap(Self.held())

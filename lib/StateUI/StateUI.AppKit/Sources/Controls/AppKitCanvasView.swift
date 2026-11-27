@@ -9,7 +9,7 @@ import AppKit
 /// A Canvas: its drawing replayed in order - the instructions and the settings the host layer reads
 /// (`CanvasInstruction`, `CanvasSettings`), its arcs the host layer's curves - within its own frame.
 @MainActor
-final class AppKitCanvasView: AppKitHitTestView {
+final class AppKitCanvasView: AppKitPanelView {
     private var instructions: [CanvasInstruction] = []
 
     override var isFlipped: Bool { true }

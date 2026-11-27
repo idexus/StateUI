@@ -18,7 +18,7 @@ final class UIKitMotionTests: XCTestCase {
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         let clock = TestClock()
         let long = State(wrappedValue: false)
-        let host = UIKitRenderer.running(clock: clock) {
+        let host = UIKitRuntime.running(clock: clock) {
             VStack {
                 Text(long.wrappedValue ? "Text & typing" : "Text").horizontalAlignment(.start).id("caption")
             }
@@ -52,7 +52,7 @@ final class UIKitMotionTests: XCTestCase {
     func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
         let clock = TestClock()
         let enabled = State(wrappedValue: true)
-        let host = UIKitRenderer.running(clock: clock) {
+        let host = UIKitRuntime.running(clock: clock) {
             VStack {
                 Button(enabled.wrappedValue ? "On" : "Switched off").horizontalAlignment(.center).id("button")
             }
@@ -87,7 +87,7 @@ final class UIKitMotionTests: XCTestCase {
     func testAButtonTakingAWiderRoomGrowsTheWholeWay() throws {
         let clock = TestClock()
         let filling = State(wrappedValue: false)
-        let host = UIKitRenderer.running(clock: clock) {
+        let host = UIKitRuntime.running(clock: clock) {
             VStack {
                 Button("Details").horizontalAlignment(filling.wrappedValue ? .fill : .center).id("button")
             }
@@ -120,7 +120,7 @@ final class UIKitMotionTests: XCTestCase {
     func testAColorAndAWidthTravelHalfwayAndLand() throws {
         let clock = TestClock()
         let wide = State(wrappedValue: false)
-        let host = UIKitRenderer.running(clock: clock) {
+        let host = UIKitRuntime.running(clock: clock) {
             VStack {
                 Rectangle()
                     .fill(wide.wrappedValue ? Color(red: 255, green: 0, blue: 0) : Color(red: 0, green: 0, blue: 255))
@@ -158,7 +158,7 @@ final class UIKitMotionTests: XCTestCase {
     func testARowLeavingByItsExitIsDrawnUntilItLands() throws {
         let clock = TestClock()
         let shown = State(wrappedValue: true)
-        let host = UIKitRenderer.running(clock: clock) {
+        let host = UIKitRuntime.running(clock: clock) {
             VStack {
                 if shown.wrappedValue {
                     Rectangle()
@@ -208,7 +208,7 @@ final class UIKitMotionTests: XCTestCase {
     func testARowJoiningFadesInWhileTheOneBelowSlides() throws {
         let clock = TestClock()
         let joined = State(wrappedValue: false)
-        let host = UIKitRenderer.running(clock: clock) {
+        let host = UIKitRuntime.running(clock: clock) {
             VStack {
                 if joined.wrappedValue {
                     Rectangle()
@@ -250,7 +250,7 @@ final class UIKitMotionTests: XCTestCase {
     func testARowFadedOutClosesEveryLayoutAroundIt() throws {
         let clock = TestClock()
         let shown = State(wrappedValue: true)
-        let host = UIKitRenderer.running(clock: clock) {
+        let host = UIKitRuntime.running(clock: clock) {
             VStack {
                 VStack {
                     Rectangle()
@@ -296,7 +296,7 @@ final class UIKitMotionTests: XCTestCase {
     func testALabelInAStackThatTravelsKeepsItsWordsOnOneLine() throws {
         let clock = TestClock()
         let open = State(wrappedValue: true)
-        let host = UIKitRenderer.running(clock: clock) {
+        let host = UIKitRuntime.running(clock: clock) {
             VStack {
                 Text(open.wrappedValue ? "The popover shows" : "The popover is closed").fontSize(13).id("said")
             }
@@ -332,7 +332,7 @@ final class UIKitMotionTests: XCTestCase {
 
     /// The view of the element of `id` in the host's tree.
     @MainActor
-    private static func view(of id: String, in host: UIKitRenderer) -> UIView? {
+    private static func view(of id: String, in host: UIKitRuntime) -> UIView? {
         func find(_ element: MountedElement) -> MountedElement? {
             element.id == .named(id) ? element : element.children.lazy.compactMap(find).first
         }

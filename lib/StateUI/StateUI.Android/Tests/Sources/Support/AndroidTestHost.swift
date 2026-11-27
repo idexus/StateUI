@@ -217,27 +217,27 @@ enum TestJava {
     }
 }
 
-extension AndroidRenderer {
+extension AndroidRuntime {
     /// A host running the application whose only window shows what `page` builds, at two pixels a point,
     /// on `clock` where one is given.
     static func running(
         clock: TestClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
-    ) -> AndroidRenderer {
+    ) -> AndroidRuntime {
         Renderer.shared.setApplication(OneWindowApplication(page: page))
         let renderer = bare(clock: clock, reducesMotion: reducesMotion)
-        AndroidPersistence.writeScenes("", context: TestContext.context.reference)  // no scenes an earlier test kept
+        AndroidKeptValues.writeScenes("", context: TestContext.context.reference)  // no scenes an earlier test kept
         renderer.start()
         return renderer
     }
 
     /// A host with no application yet, whose tree takes what a test applies, at two pixels a point.
-    static func bare(clock: TestClock? = nil, reducesMotion: Bool = false) -> AndroidRenderer {
+    static func bare(clock: TestClock? = nil, reducesMotion: Bool = false) -> AndroidRuntime {
         // Whatever an earlier test left asked is dismissed, as an activity finishing dismisses it.
         endActs()
-        let renderer = AndroidRenderer(
+        let renderer = AndroidRuntime(
             context: TestContext.context, root: TestJava.root(), density: 2,
             clock: clock.map { clock in { clock.now } }, reducesMotion: { reducesMotion })
-        AndroidRenderer.shared = renderer
+        AndroidRuntime.shared = renderer
         return renderer
     }
 
@@ -245,13 +245,13 @@ extension AndroidRenderer {
     /// its tree leaves and its frames stop being held.
     func finish() {
         Java.callStatic(AndroidDriver.dialogs, AndroidDriver.dismissAll)
-        AndroidRenderer.endActs()
+        AndroidRuntime.endActs()
         _ = Java.callStaticBool(JavaAPI.environment, JavaAPI.hideKeyboard, .object(root.reference))
         Java.call(root.reference, AndroidDriver.clearFocus)
         runtime.toolkit = nil
         runtime.tree.root?.leave()
         frameClock.held = false
-        if AndroidRenderer.shared === self { AndroidRenderer.shared = nil }
+        if AndroidRuntime.shared === self { AndroidRuntime.shared = nil }
     }
 
     /// Applies `patch` as one message, as a render does: complete where it describes another root than the one
@@ -285,8 +285,8 @@ extension AndroidRenderer {
     func layOut(width: Int32 = 1080, height: Int32 = 1920) {
         Java.call(
             root.reference, JavaAPI.measure,
-            .int(ViewConstants.spec(ViewConstants.exactly, width)),
-            .int(ViewConstants.spec(ViewConstants.exactly, height)))
+            .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, width)),
+            .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, height)))
         Java.call(root.reference, JavaAPI.layout, .int(0), .int(0), .int(width), .int(height))
     }
 
@@ -325,8 +325,8 @@ extension AndroidView {
     /// Measures and places the view at `width` by `height` pixels, as its parent's layout pass does.
     func layOut(width: Int32, height: Int32) {
         _ = measure(
-            width: ViewConstants.spec(ViewConstants.exactly, width),
-            height: ViewConstants.spec(ViewConstants.exactly, height))
+            width: AndroidViewConstants.spec(AndroidViewConstants.exactly, width),
+            height: AndroidViewConstants.spec(AndroidViewConstants.exactly, height))
         Java.call(reference, JavaAPI.layout, .int(0), .int(0), .int(width), .int(height))
     }
 
@@ -468,7 +468,7 @@ extension AndroidView {
     }
 }
 
-extension AndroidTextFieldView {
+extension AndroidTextInputView {
     /// Types `text` at the caret, as a keyboard does.
     func type(_ text: String) {
         let editable = Java.callObject(reference, JavaAPI.getText)!

@@ -12,7 +12,7 @@ import StateUIWeb
 /// end of this file.
 @MainActor
 final class RatingBarElement: WebControl {
-    let element = WebPageElement(tag: "gallery-rating-bar")
+    let element = WebDOMElement(tag: "gallery-rating-bar")
 
     /// The user chose a rating, 1 through the bar's stars.
     var onRatingChanged: ((Double) -> Void)?

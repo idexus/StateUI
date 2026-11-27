@@ -189,7 +189,7 @@ class WebDOMView {
     }
 
     /// Runs `action` whenever the relay hears `kind` on the element.
-    func hear(_ kind: WebHearing, _ action: @escaping @MainActor () -> Void) {
+    func hear(_ kind: WebListenerKind, _ action: @escaping @MainActor () -> Void) {
         let listener = WebRelay.listener(action)
         listeners.append(listener)
         WebRelay.hear(node, kind, listener)

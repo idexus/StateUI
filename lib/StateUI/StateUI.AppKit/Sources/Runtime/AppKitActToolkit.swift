@@ -16,7 +16,7 @@ import AppKit
 /// Design: docs/design/host/runtime.md#acts
 @MainActor
 final class AppKitActToolkit: ActToolkit {
-    private unowned let renderer: AppKitRenderer
+    private unowned let renderer: AppKitRuntime
 
     /// The question showing now, where one is.
     private(set) var showing: AppKitQuestion?
@@ -24,7 +24,7 @@ final class AppKitActToolkit: ActToolkit {
     /// What the host told the screen reader, in order, where a test asked for it with `[]`; nil keeps nothing.
     var announcedForTesting: [String]?
 
-    init(renderer: AppKitRenderer) {
+    init(renderer: AppKitRuntime) {
         self.renderer = renderer
     }
 
@@ -155,7 +155,7 @@ final class AppKitActToolkit: ActToolkit {
                     anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
             case (.moveToRegion, let map as MapKitView):
                 guard let region = call.arguments.value(1).flatMap(MapRegion.init(memberValue:)) else {
-                    core.fail(call, "moveToRegion was given no region", log: { AppKitRenderer.log.error($0) })
+                    core.fail(call, "moveToRegion was given no region", log: { AppKitRuntime.log.error($0) })
                     return true
                 }
                 map.show(region, sliding: true)
@@ -164,12 +164,12 @@ final class AppKitActToolkit: ActToolkit {
                 web.perform(call, through: core)
                 return true
             default:
-                core.fail(call, "\(call.act.name) is an act of \(owner)", log: { AppKitRenderer.log.error($0) })
+                core.fail(call, "\(call.act.name) is an act of \(owner)", log: { AppKitRuntime.log.error($0) })
                 return true
             }
             core.reply(call, [])
         } catch {
-            core.fail(call, error.reason, log: { AppKitRenderer.log.error($0) })
+            core.fail(call, error.reason, log: { AppKitRuntime.log.error($0) })
         }
         return true
     }
@@ -177,11 +177,11 @@ final class AppKitActToolkit: ActToolkit {
     func performRegistered(_ call: HostActCall) -> Bool {
         AppKitInterop.acts.perform(
             call, in: renderer.runtime.tree, core: CoreLink(), view: { ($0.native as? AppKitElement)?.view },
-            log: { AppKitRenderer.log.error($0) })
+            log: { AppKitRuntime.log.error($0) })
     }
 
     func log(_ message: String) {
-        AppKitRenderer.log.error(message)
+        AppKitRuntime.log.error(message)
     }
 }
 #endif

@@ -147,7 +147,7 @@ final class KeyGuardTests: XCTestCase {
         "LocaleTag.swift": "the locale data's scripts", "AppKitEnvironment.swift": toolkit + ": IOKit's dictionary",
         "AndroidPictures.swift": toolkit + ": the assets' files", "GTKStyleSheet.swift": toolkit + ": CSS rules",
         "GTKMenu.swift": toolkit + ": GAction names", "GTKQuestion.swift": toolkit + ": a dialog's responses",
-        "WebDOMView.swift": toolkit + ": the DOM's styles and attributes", "WebFrameView.swift": toolkit,
+        "WebDOMView.swift": toolkit + ": the DOM's styles and attributes", "WebIFrameView.swift": toolkit,
         "WebImageView.swift": toolkit + ": the DOM's attributes",
         "AppKitWindowToolbar.swift": "the words a back button says, in the language the system speaks",
         "WebFileToolkit.swift": toolkit + ": the schemes of an address the browser opens",

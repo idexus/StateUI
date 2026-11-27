@@ -31,7 +31,7 @@ extension GTKElement {
             let overlay = GTKSingleChildView()
             overlay.passesBeside = true
             return overlay
-        case .navigationStack: return GTKNavigationView()
+        case .navigationStack: return GTKNavigationStackView()
         case .splitView: return GTKSplitView()
         case .tabView: return GTKTabView()
         default: return GTKUnsupportedView(type)

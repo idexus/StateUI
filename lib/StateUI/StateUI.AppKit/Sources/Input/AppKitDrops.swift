@@ -92,7 +92,7 @@ extension NSDraggingInfo {
     }
 }
 
-extension AppKitRenderer {
+extension AppKitRuntime {
     /// The elements whose views take drops, by their view.
     func dropTakers() -> [ObjectIdentifier: AppKitElement] {
         var takers: [ObjectIdentifier: AppKitElement] = [:]

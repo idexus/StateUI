@@ -14,7 +14,7 @@ final class UIKitAccessibilityTests: XCTestCase {
     /// hides the parts UIKit offers inside it too; a hidden layout keeps its children met.
     @MainActor
     func testAHiddenControlHidesItsOwnParts() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 DatePicker(State(wrappedValue: CalendarDate(year: 2026, month: 9, day: 28)).projectedValue)
                     .accessibilityPresence(.hidden)
@@ -35,7 +35,7 @@ final class UIKitAccessibilityTests: XCTestCase {
     /// as on every host; a plain one is UIKit's own, its children met.
     @MainActor
     func testAStackWithWordsOfItsOwnIsOneThing() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 VStack { Text("A"); Text("B") }.accessibilityLabel("Card")
                 VStack { Text("C") }.onTapped {}

@@ -16,7 +16,7 @@ final class UIKitSplitViewTests: XCTestCase {
     @MainActor
     func testTheSidebarSlidesOverTheDetailInANarrowRoom() throws {
         let menuOpen = State(wrappedValue: false)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             SplitView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(menuOpen.projectedValue)
         }
         defer { host.finish() }
@@ -44,7 +44,7 @@ final class UIKitSplitViewTests: XCTestCase {
     /// other edges.
     @MainActor
     func testADetailRunningUnderItsBarsStandsBesideTheSidebar() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             SplitView { Text("Sidebar") } detail: {
                 ZStack {}.ignoresSafeArea(.all).id("content")
             }
@@ -72,7 +72,7 @@ final class UIKitSplitViewTests: XCTestCase {
     func testAnUntitledSidebarIsNamedByTheApplication() throws {
         // The tests' host reports no application; one does as it starts.
         HostBoundary.setApplicationInfo(HostApplicationInfo(name: "Notes", packageName: "", version: "", build: ""))
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             SplitView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(State(wrappedValue: true).projectedValue)
         }
         defer { host.finish() }
@@ -91,7 +91,7 @@ final class UIKitSplitViewTests: XCTestCase {
     @MainActor
     func testASidebarTheApplicationPaintsStandsApartFromTheDetail() throws {
         let painted = State(wrappedValue: true)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             if painted.wrappedValue {
                 SplitView { Text("Sidebar") } detail: { Text("Detail") }
                     .showsSidebar(State(wrappedValue: true).projectedValue)
@@ -118,7 +118,7 @@ final class UIKitSplitViewTests: XCTestCase {
     /// detail and over it alike - never a color standing in for it.
     @MainActor
     func testASidebarOnGlassStandsOnUIKitsEffect() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             SplitView { Text("Sidebar") } detail: { Text("Detail") }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
                 .sidebarBackground(.glass(.regular))
@@ -156,7 +156,7 @@ final class UIKitSplitViewTests: XCTestCase {
     ) throws {
         let path = State(wrappedValue: before)
         let menuOpen = State(wrappedValue: true)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             SplitView { Text("Sidebar") } detail: {
                 NavigationStack(path.projectedValue) { Text("Home") } destination: { number in Text("Group \(number)") }
             }
@@ -208,7 +208,7 @@ final class UIKitSplitViewTests: XCTestCase {
         let tabbed = State(wrappedValue: false)
         let path = State(wrappedValue: [1, 2])
         let menuOpen = State(wrappedValue: true)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             SplitView { Text("Sidebar") } detail: {
                 if tabbed.wrappedValue {
                     TabView([0, 1]) { tab in Text("Tab \(tab)") }
@@ -243,7 +243,7 @@ final class UIKitSplitViewTests: XCTestCase {
     @MainActor
     func testTabsOfStacksStandUnderOneBar() throws {
         let menuOpen = State(wrappedValue: true)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             SplitView { Text("Sidebar") } detail: {
                 TabView([0, 1]) { tab in
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Tab \(tab)") }
@@ -272,7 +272,7 @@ final class UIKitSplitViewTests: XCTestCase {
 
     /// The controller of the first element of `type` in the host's tree.
     @MainActor
-    private static func controller(of type: NodeType, in host: UIKitRenderer) -> UIViewController? {
+    private static func controller(of type: NodeType, in host: UIKitRuntime) -> UIViewController? {
         func find(_ element: MountedElement) -> MountedElement? {
             element.type == type ? element : element.children.lazy.compactMap(find).first
         }

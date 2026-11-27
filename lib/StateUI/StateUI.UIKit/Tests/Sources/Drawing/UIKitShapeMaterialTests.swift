@@ -59,8 +59,8 @@ final class UIKitShapeMaterialTests: XCTestCase {
     }
 
     /// A host showing `figure` in the middle of a red square, settled until the screen shows it.
-    private static func overRed(_ figure: @escaping @MainActor () -> some View) -> UIKitRenderer {
-        let host = UIKitRenderer.running {
+    private static func overRed(_ figure: @escaping @MainActor () -> some View) -> UIKitRuntime {
+        let host = UIKitRuntime.running {
             VStack {
                 ZStack {
                     Fill(Color(red: 255, green: 0, blue: 0))

@@ -15,7 +15,7 @@ final class WebKeyboardTests: XCTestCase {
         WebTestLoop.started
     }
 
-    private func press(_ key: String, _ host: WebRenderer) {
+    private func press(_ key: String, _ host: WebRuntime) {
         WebBrowser.ask([("key", .words(key))])
         for _ in 0..<3 { host.step() }
     }
@@ -23,10 +23,10 @@ final class WebKeyboardTests: XCTestCase {
     /// An Enter that commits an input method's words submits nothing - Safari tells it as the key of number 229 -
     /// and an Enter after it submits the field.
     func testAnEnterEndingACompositionSubmitsNothing() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         var submitted = 0
         let words = State(wrappedValue: "")
-        let host = WebRenderer.running { TextField(words.projectedValue).onSubmitted { submitted += 1 } }
+        let host = WebRuntime.running { TextField(words.projectedValue).onSubmitted { submitted += 1 } }
         host.step()
         let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
 
@@ -43,8 +43,8 @@ final class WebKeyboardTests: XCTestCase {
 
     /// A menu that closes gives the keyboard back to what held it as the menu opened, not to the page's body.
     func testAClosedMenuGivesTheKeyboardBack() throws {
-        WebRenderer.shared?.finish()
-        let host = WebRenderer.running { Button("Share").menu { MenuItem("Mail") } }
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running { Button("Share").menu { MenuItem("Mail") } }
         host.step()
         let button = try XCTUnwrap(host.views(WebButtonView.self).first)
         try WebBrowser.run("e.focus(); e.click()", on: button.node)
@@ -62,7 +62,7 @@ final class WebKeyboardTests: XCTestCase {
     }
 
     func testTheArrowsChooseTheNextTab() throws {
-        let host = WebRenderer.running { TabView([0, 1, 2]) { tab in Text("Page \(tab)").pageTitle("Tab \(tab)") } }
+        let host = WebRuntime.running { TabView([0, 1, 2]) { tab in Text("Page \(tab)").pageTitle("Tab \(tab)") } }
         host.step()
         let tabs = try XCTUnwrap(host.views(WebTabView.self).first)
         let strip = ":scope > .stateui-tab-strip > [role=tab]"
@@ -81,7 +81,7 @@ final class WebKeyboardTests: XCTestCase {
     }
 
     func testTheArrowsGoThroughAMenu() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 Text("Row").contextMenu {
                     MenuItem("Copy")
@@ -111,9 +111,9 @@ final class WebKeyboardTests: XCTestCase {
     /// An open menu holds the keyboard though the page takes the arrows, Enter and Escape itself: the page's keys are
     /// for the page, not for a menu standing over it.
     func testAMenuKeepsItsKeysFromAPageTakingThem() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         var taken: [Key] = []
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 Text("Row").contextMenu {
                     MenuItem("Copy")

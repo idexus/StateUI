@@ -16,7 +16,7 @@ final class GTKSplitViewTests: XCTestCase {
     func testAWideWindowOpensWithItsSidebarBesideTheDetail() throws {
         try onUIThread {
             let open = State(wrappedValue: false)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 SplitView {
                     TitledPage(title: "Menu")
                 } detail: {
@@ -41,7 +41,7 @@ final class GTKSplitViewTests: XCTestCase {
     func testASplitViewShownInAnothersPlaceIsLetGoOf() throws {
         try onUIThread {
             let first = State(wrappedValue: true)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 if first.wrappedValue {
                     SplitView {
                         TitledPage(title: "Menu")
@@ -72,7 +72,7 @@ final class GTKSplitViewTests: XCTestCase {
     /// toggle, and the main menu holding a page's menus.
     func testTheChromesButtonsSayTheLibrarysWords() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 SplitView {
                     TitledPage(title: "Menu")
                 } detail: {
@@ -95,7 +95,7 @@ final class GTKSplitViewTests: XCTestCase {
         try onUIThread {
             // A test process names no application; one does, as GLib gives it.
             if g_get_application_name() == nil { g_set_application_name("Notes") }
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 SplitView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(State(wrappedValue: true).projectedValue)
             }
             let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
@@ -112,7 +112,7 @@ final class GTKSplitViewTests: XCTestCase {
     func testASidebarBesideTheDetailLetsTheWindowThrough() throws {
         try onUIThread {
             let material = State(wrappedValue: Material(light: nil, dark: nil))
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 SplitView {
                     TitledPage(title: "Menu")
                 } detail: {
@@ -134,7 +134,7 @@ final class GTKSplitViewTests: XCTestCase {
     /// A split view's bar colors paint both panes' header bars, the sidebar's as the detail's.
     func testBothPanesHeaderBarsWearTheSplitViewsColors() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 SplitView {
                     TitledPage(title: "Menu")
                 } detail: {
@@ -159,7 +159,7 @@ final class GTKSplitViewTests: XCTestCase {
     func testAClosedSidebarTakesNoFocus() throws {
         try onUIThread {
             let open = State(wrappedValue: true)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 SplitView {
                     VStack { Button("Sign out") }
                 } detail: {
@@ -198,7 +198,7 @@ final class GTKSplitViewTests: XCTestCase {
     func testTheDetailsToggleHidesAndShowsTheSidebar() throws {
         try onUIThread {
             let open = State(wrappedValue: true)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 SplitView {
                     TitledPage(title: "Menu")
                 } detail: {
@@ -225,7 +225,7 @@ final class GTKSplitViewTests: XCTestCase {
     func testAStackInTheDetailCarriesTheToggleOnItsTopPage() throws {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 SplitView {
                     TitledPage(title: "Menu")
                 } detail: {
@@ -238,7 +238,7 @@ final class GTKSplitViewTests: XCTestCase {
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
             let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
-            let navigation = try XCTUnwrap(host.views(GTKNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             XCTAssertNil(split.detailFrame, "the stack carries its pages' frames")
             XCTAssertNotNil(navigation.frames.last?.sidebarToggle)
 
@@ -260,7 +260,7 @@ final class GTKTabViewTests: XCTestCase {
         try onUIThread {
             let tab = State(wrappedValue: "one")
             let log = Received<String>()
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 TabView(["one", "two"]) { name in
                     TitledPage(
                         title: name == "one" ? "One" : "Two", log: log,
@@ -287,7 +287,7 @@ final class GTKTabViewTests: XCTestCase {
     /// A tab asked for past every whole number a host holds - a number past `Int` - names none: the first shows.
     func testATabPastEveryWholeNumberNamesNone() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 TabView(["one", "two"]) { name in TitledPage(title: name == "one" ? "One" : "Two") }
                     .setValue(TabViewContract.selectedTab, Int.max)
             }
@@ -300,7 +300,7 @@ final class GTKTabViewTests: XCTestCase {
     /// - and the window - keeps the title of the page beneath.
     func testATabViewPushedOnAStackStandsInAFrame() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [1]).projectedValue) {
                     TitledPage(title: "Home")
                 } destination: { _ in
@@ -308,7 +308,7 @@ final class GTKTabViewTests: XCTestCase {
                 }
             }
             let tabs = try XCTUnwrap(host.views(GTKTabView.self).first)
-            let navigation = try XCTUnwrap(host.views(GTKNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             XCTAssertTrue(navigation.frames.last?.chrome.tabs === tabs.switcher)
             XCTAssertEqual(navigation.frames.last?.chrome.title, "Home")
             XCTAssertEqual(host.windowTitle, "Home")

@@ -28,7 +28,7 @@ final class WebCanvasView: WebDOMView {
     }
 
     private func redraw() {
-        let stroke = WebCanvasStroke(instructions)
+        let stroke = WebCanvasDrawing(instructions)
         WebRelay.drawCanvas(surface.node, stroke.numbers, words: stroke.words)
     }
 

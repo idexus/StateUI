@@ -22,7 +22,7 @@ extension GTKRegistrations {
             toggle.declares(ToggleElementContract.toggled)
         })
         registry.add(CheckBoxContract.self, create: { reports in
-            let box = GTKCheckView()
+            let box = GTKCheckBoxView()
             box.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return box
         }, members: { box in

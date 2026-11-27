@@ -17,7 +17,7 @@ class AndroidView {
     let number: Int64
 
     /// Pixels per point, the display's density.
-    var density: Double { AndroidRenderer.density }
+    var density: Double { AndroidRuntime.density }
 
     private static let live = LiveViews<AndroidView>()
 
@@ -127,7 +127,7 @@ class AndroidView {
     // MARK: - What every view takes
 
     func setShown(_ shown: Bool) {
-        Java.call(outermost, JavaAPI.setVisibility, .int(shown ? ViewConstants.visible : ViewConstants.gone))
+        Java.call(outermost, JavaAPI.setVisibility, .int(shown ? AndroidViewConstants.visible : AndroidViewConstants.gone))
     }
 
     /// Makes the view and everything in it deaf to touches, which go to whatever stands behind it.
@@ -137,7 +137,7 @@ class AndroidView {
 
     /// Whether the view is shown rather than gone.
     var isShown: Bool {
-        Java.callInt(outermost, JavaAPI.getVisibility) == ViewConstants.visible
+        Java.callInt(outermost, JavaAPI.getVisibility) == AndroidViewConstants.visible
     }
 
     /// How opaque the view's own property draws it, with a placing layout's opacity over it; written only where
@@ -417,7 +417,7 @@ class AndroidView {
     private func closeItsMenu() {
         guard Self.menuOpened === self else { return }
         Self.menuOpened = nil
-        let context = AndroidRenderer.context
+        let context = AndroidRuntime.context
         guard Java.jni.IsInstanceOf(Java.env, context, JavaAPI.androidActivity) != 0 else { return }
         Java.call(context, JavaAPI.closeContextMenu)
     }

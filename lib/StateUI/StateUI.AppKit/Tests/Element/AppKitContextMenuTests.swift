@@ -12,7 +12,7 @@ import XCTest
 final class AppKitContextMenuTests: XCTestCase {
     @MainActor
     func testAViewOwnsItsNativeNestedContextMenuAndDispatchesTheChosenItem() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -44,7 +44,7 @@ final class AppKitContextMenuTests: XCTestCase {
 
     @MainActor
     func testSparseMenuChangesKeepItsNativeOwnerAndRemovalDetachesIt() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -87,7 +87,7 @@ final class AppKitContextMenuTests: XCTestCase {
     /// identifier; a menu is disabled as a whole.
     @MainActor
     func testAnEntrysIconStateAndIdentifierReachItsNativeItem() throws {
-        let renderer = testRenderer(resourceDirectory: TestPictures.directory, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: false)
         defer { renderer.finish() }
         var delete = HostPatch(id: .named("delete"), type: .menuItem)
         delete.properties = [

@@ -30,14 +30,14 @@ enum AppKitShapeGeometry {
 /// its own numbers stands in the room by the host layer's rule (`ShapeArithmetic`).
 /// Design: docs/design/host/layout.md#a-shapes-own-geometry
 @MainActor
-final class AppKitShapeView: AppKitHitTestView {
+final class AppKitShapeView: AppKitPanelView {
     let kind: AppKitShapeKind
 
     private var fill = AppKitBrush()
     /// What the fill is made of, by the host layer's reading of it: a paint, or a blur or glass with its tint.
     private var material = HostMaterial(nil)
     /// The blur or glass the figure is made of, cut to it; nil where the figure is painted.
-    private(set) var surface: (any AppKitBoxSurface)?
+    private(set) var surface: (any AppKitBackdrop)?
     /// The outline drawn over the surface, where there is one.
     private var outline: AppKitShapeOutline?
     private var stroke = AppKitBrush()
@@ -127,7 +127,7 @@ final class AppKitShapeView: AppKitHitTestView {
     }
 
     /// Lays `made` lowest in the view, in place of the surface it held.
-    private func place<Surface: AppKitBoxSurface>(_ made: Surface) -> Surface {
+    private func place<Surface: AppKitBackdrop>(_ made: Surface) -> Surface {
         surface?.removeFromSuperview()
         made.wantsLayer = true
         addSubview(made, positioned: .below, relativeTo: nil)

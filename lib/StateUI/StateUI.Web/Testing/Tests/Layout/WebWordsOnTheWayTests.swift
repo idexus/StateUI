@@ -17,7 +17,7 @@ final class WebWordsOnTheWayTests: XCTestCase {
 
     /// A child's place is read at the size the browser lays it out at, a fraction of a pixel included.
     func testAPlaceIsReadAtItsOwnFractionalSize() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 Rectangle().width(82.3).height(10.6).horizontalAlignment(.start).id("box")
             }
@@ -40,7 +40,7 @@ final class WebWordsOnTheWayTests: XCTestCase {
         let clock = TestClock()
         let chosen = State(wrappedValue: 3)
         let names = ["Parcels", "Summary", "Operations", "Users", "Reasons", "Settings", "Użytkownicy", "Powody wad"]
-        let host = WebRenderer.running(clock: clock) {
+        let host = WebRuntime.running(clock: clock) {
             VStack {
                 ForEach(names.indices) { index in
                     HStack {

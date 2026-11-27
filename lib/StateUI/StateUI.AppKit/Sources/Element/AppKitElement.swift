@@ -17,7 +17,7 @@ final class AppKitElement: NSObject, NativeElement {
     /// How StateUI draws the view over the frame AppKit gives it.
     var drawing: AppKitViewDrawing?
 
-    weak var host: AppKitRenderer?
+    weak var host: AppKitRuntime?
     let core = CoreLink()
     var widthConstraint: NSLayoutConstraint?
     var heightConstraint: NSLayoutConstraint?
@@ -57,7 +57,7 @@ final class AppKitElement: NSObject, NativeElement {
     /// The popover this element is, while it has been shown.
     var shownPopover: AppKitPopover?
 
-    init(_ element: MountedElement, host: AppKitRenderer) {
+    init(_ element: MountedElement, host: AppKitRuntime) {
         self.element = element
         self.host = host
         super.init()
@@ -111,7 +111,7 @@ final class AppKitElement: NSObject, NativeElement {
         case (_, .scrollOffset):
             return (view as? AppKitScrollView).map { Point($0.offset).memberValue }
         case (.progressBar, .progress):
-            return (view as? AppKitProgressView).map { .number($0.doubleValue) }
+            return (view as? AppKitProgressBarView).map { .number($0.doubleValue) }
         default:
             return nil
         }
@@ -170,7 +170,7 @@ final class AppKitElement: NSObject, NativeElement {
         view.isHidden = !element.standsShown
         view.alphaValue = value(.opacity)?.number ?? 1
         let ignores = element.ignoresInput
-        if let hitTestView = view as? AppKitHitTestView {
+        if let hitTestView = view as? AppKitPanelView {
             // The whole view and its children, or only its own empty area.
             hitTestView.applyInputTransparency(
                 ignores || value(.letsInputThrough)?.bool == true, cascades: ignores)

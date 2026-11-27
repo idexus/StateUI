@@ -10,7 +10,7 @@ API is C, and Swift calls it as it stands ([the C API](c-api.md)).
 
 ## The GTK runtime
 
-`GTKRenderer` holds the host layer's runtime (`HostRuntime`), which holds the
+`GTKRuntime` holds the host layer's runtime (`HostRuntime`), which holds the
 elements every runtime holds alike: the core link, the intake, the mounted
 tree whose native halves are `GTKElement`s, the pump, the animator and what
 follows it, and the display cycle on GTK's frame clock. It is the runtime's

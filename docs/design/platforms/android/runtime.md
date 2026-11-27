@@ -9,7 +9,7 @@ and the activity around them.
 
 ## The Android Views runtime
 
-`AndroidRenderer` owns the runtime's elements, as every runtime does: the core
+`AndroidRuntime` owns the runtime's elements, as every runtime does: the core
 link, the intake, the mounted tree whose native halves are `AndroidElement`s,
 the animator and what follows it, the display cycle, and the frame clock. Its
 turn is the one every runtime keeps: the jobs a resumed handler left, a
@@ -211,7 +211,7 @@ record before posting the answer. A cancellation after that finds nothing,
 including while the answer still waits on the UI thread.
 
 The Swift callback's ticket remains until the UI answer arrives
-(`AndroidNetwork`): it owns the answer, not a native request still running.
+(`AndroidNetworkToolkit`): it owns the answer, not a native request still running.
 The common act performer decides whether that answer still has a caller.
 
 The method goes to `HttpURLConnection.setRequestMethod` as written. Android's

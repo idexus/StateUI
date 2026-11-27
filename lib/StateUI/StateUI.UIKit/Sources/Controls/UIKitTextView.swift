@@ -10,7 +10,7 @@ import UIKit
 /// look as attributes, standing across and down its room within its padding as the tree says.
 /// Design: docs/design/platforms/uikit/controls.md#a-labels-words
 @MainActor
-final class UIKitTextView: UILabel, UIKitLabel, UIKitSteppable {
+final class UIKitTextView: UILabel, UIKitTextWordsView, UIKitSteppable {
     /// What a reader's step performs, while the element says it is adjustable.
     var stepAction: ((AccessibilityAdjustment) -> Void)?
 

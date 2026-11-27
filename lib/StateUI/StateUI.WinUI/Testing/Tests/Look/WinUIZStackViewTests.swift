@@ -51,7 +51,7 @@ final class WinUIZStackViewTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let placed = State(wrappedValue: 0.0)
-            let host = WinUIRenderer.running(clock: clock) {
+            let host = WinUIRuntime.running(clock: clock) {
                 VStack {
                     MotionLayout(["back", "front"], parameters: placed.projectedValue) { name in
                         Rectangle()
@@ -91,7 +91,7 @@ final class WinUIZStackViewTests: XCTestCase {
     func testAZStackDrawsItsChildrenInTheirOrder() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = WinUIRenderer.running(clock: clock) { LayeredBoxes() }
+            let host = WinUIRuntime.running(clock: clock) { LayeredBoxes() }
             let layout = try XCTUnwrap(host.views(WinUIZStackView.self).first)
             let middle = [(20.0, 20.0)]
             XCTAssertEqual(layout.pixels(at: middle), [red], "red in front")
@@ -111,7 +111,7 @@ final class WinUIZStackViewTests: XCTestCase {
     /// it holds to that shape where it clips, and not where it does not.
     func testALayoutPaintsItsBoxAndCutsWhatItHoldsWhereItClips() {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     ZStack {
                         Rectangle()
@@ -147,7 +147,7 @@ final class WinUIZStackViewTests: XCTestCase {
             }
 
             let layouts = host.views(WinUIZStackView.self)
-            let boxes = host.views(WinUIPathView.self)
+            let boxes = host.views(WinUIShapeView.self)
             XCTAssertEqual(layouts.count, 3)
             guard layouts.count == 3 else { return }
             XCTAssertTrue(layouts[0].frame == (0, 0, 100, 80), "\(layouts[0].frame)")

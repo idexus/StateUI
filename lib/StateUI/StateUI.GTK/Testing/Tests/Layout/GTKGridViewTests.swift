@@ -12,7 +12,7 @@ final class GTKGridViewTests: XCTestCase {
     /// A fixed and a proportional column, two automatic rows, the spacing, the padding and a span, in logical pixels.
     func testAGridStandsEachChildInItsCell() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 Grid {
                     Text("A").width(50).height(20).horizontalAlignment(.start)
                     Text("B").height(20).gridColumn(1)
@@ -38,7 +38,7 @@ final class GTKGridViewTests: XCTestCase {
     /// as without it, and the pass settles.
     func testWordsWithAMarginStandOnOneLineInTheirCell() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Grid { Text("Waiting for the first render of this scene") }
                     Grid { Text("Waiting for the first render of this scene").margin(horizontal: 8, vertical: 4) }
@@ -55,7 +55,7 @@ final class GTKGridViewTests: XCTestCase {
     /// The gallery's menu: a header and a footer keep their height, and the row between them takes the rest.
     func testAProportionalRowTakesWhatTheOthersLeave() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 Grid {
                     Text("head").height(30)
                     Rectangle()
@@ -75,7 +75,7 @@ final class GTKGridViewTests: XCTestCase {
     /// A child spanning two rows stands across both and the spacing between them.
     func testAChildSpanningRowsStandsAcrossThem() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 Grid {
                     Rectangle()
                         .fill(.red)

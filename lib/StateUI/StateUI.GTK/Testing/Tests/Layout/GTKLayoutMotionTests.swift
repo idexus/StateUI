@@ -64,7 +64,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     func testATextsWordsStandAtTheWidthTheyNeed() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = GTKRenderer.running(clock: clock) { LengtheningPage() }
+            let host = GTKRuntime.running(clock: clock) { LengtheningPage() }
             let label = try XCTUnwrap(host.views(GTKTextView.self).first)
 
             try XCTUnwrap(host.views(GTKButtonView.self).first).click()
@@ -85,7 +85,7 @@ final class GTKLayoutMotionTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let on = State(wrappedValue: true)
-            let host = GTKRenderer.running(clock: clock) { SwitchedPage(on: on) }
+            let host = GTKRuntime.running(clock: clock) { SwitchedPage(on: on) }
             host.layOut()
             let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
             @MainActor func said() -> String {
@@ -117,7 +117,7 @@ final class GTKLayoutMotionTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let open = State(wrappedValue: true)
-            let host = GTKRenderer.running(clock: clock) { SaidPage(open: open) }
+            let host = GTKRuntime.running(clock: clock) { SaidPage(open: open) }
             host.layOut()
             let said = try XCTUnwrap(host.view(id: .named("said")))
             let stack = try XCTUnwrap(host.view(id: .named("stack")))
@@ -159,7 +159,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     func testAChildAPatchMovesTravelsToItsNewPlace() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = GTKRenderer.bare(clock: clock)
+            let host = GTKRuntime.bare(clock: clock)
             host.apply(Self.stack(["a", "b"]))
             let moved = try XCTUnwrap(host.view(id: .named("b")))
             host.layOut()
@@ -183,7 +183,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     func testAChildThatJoinsAStandingStackFadesIn() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = GTKRenderer.bare(clock: clock)
+            let host = GTKRuntime.bare(clock: clock)
             host.apply(Self.stack(["a"]))
             host.layOut()
 
@@ -208,7 +208,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     func testARowLeavingByItsExitIsDrawnUntilItLands() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = GTKRenderer.bare(clock: clock)
+            let host = GTKRuntime.bare(clock: clock)
             let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
             let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             func rows(_ order: [String]) -> HostPatch {
@@ -255,7 +255,7 @@ final class GTKLayoutMotionTests: XCTestCase {
 
     func testWithLessMotionEveryChildArrives() throws {
         try onUIThread {
-            let host = GTKRenderer.bare(clock: TestClock(), reducesMotion: true)
+            let host = GTKRuntime.bare(clock: TestClock(), reducesMotion: true)
             host.apply(Self.stack(["a", "b"]))
             host.layOut()
 
@@ -271,7 +271,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     func testAStackClosesOverARowOnceItsFadeLands() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = GTKRenderer.bare(clock: clock)
+            let host = GTKRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let first = try XCTUnwrap(host.view(id: .named("first")))
             let second = try XCTUnwrap(host.view(id: .named("second")))
@@ -306,7 +306,7 @@ final class GTKLayoutMotionTests: XCTestCase {
     func testARowShownAgainMidFadeComesBackFromWhereItStands() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = GTKRenderer.bare(clock: clock)
+            let host = GTKRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let first = try XCTUnwrap(host.view(id: .named("first")))
             host.layOut()

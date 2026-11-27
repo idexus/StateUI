@@ -59,7 +59,7 @@ extension AppKitElement {
             return
         }
 
-        if let navigation = view as? AppKitNavigationView {
+        if let navigation = view as? AppKitNavigationStackView {
             navigation.setItems(items)
             return
         }
@@ -117,9 +117,9 @@ extension AppKitElement {
         return HostChildSize(size: item.size(offered: width), firstBaseline: item.firstBaseline(offered: width))
     }
 
-    var layoutItem: AppKitLayoutItem? {
+    var layoutItem: AppKitLayoutChild? {
         guard let view = presentableViews.first else { return nil }
-        var item = AppKitLayoutItem(view: view)
+        var item = AppKitLayoutChild(view: view)
         item.values = element.layoutValues
         item.drawing = presentableDrawing
         item.mount = mount

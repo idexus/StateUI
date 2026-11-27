@@ -56,7 +56,7 @@ final class UIKitSheetsTests: XCTestCase {
     /// after come: the window's root presents everything, one at a time, and UIKit drops nothing.
     @MainActor
     func testAQuestionAskedWithASheetIsAnsweredAndEverySheetComes() throws {
-        let host = UIKitRenderer.running(reducesMotion: false) { SheetAndQuestion() }
+        let host = UIKitRuntime.running(reducesMotion: false) { SheetAndQuestion() }
         defer { host.finish() }
         let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
 
@@ -81,7 +81,7 @@ final class UIKitSheetsTests: XCTestCase {
     @MainActor
     func testWhatComesAfterAShareSheetStands() throws {
         for shared in [true, false] {
-            let host = UIKitRenderer.running(reducesMotion: false) { ShareThenAsk() }
+            let host = UIKitRuntime.running(reducesMotion: false) { ShareThenAsk() }
             defer { host.finish() }
 
             host.views(UIKitButtonView.self).first?.sendActions(for: .primaryActionTriggered)
@@ -108,7 +108,7 @@ final class UIKitSheetsTests: XCTestCase {
     func testASceneBroughtBackShowsItsSheetsAgain() throws {
         let scene = try XCTUnwrap(TestScene.scene)
         let (first, second) = (State(wrappedValue: true), State(wrappedValue: false))
-        let host = UIKitRenderer.running(reducesMotion: true) { sheetsOver(first, second) }
+        let host = UIKitRuntime.running(reducesMotion: true) { sheetsOver(first, second) }
         defer { host.finish() }
         func root() -> UIViewController? { host.roster.windows.first?.1.window?.rootViewController }
         host.settle { root()?.presentedViewController?.viewIfLoaded?.window != nil }
@@ -129,7 +129,7 @@ final class UIKitSheetsTests: XCTestCase {
     @MainActor
     func testSheetsTheWindowStartsWithStandEachOverTheOneBefore() throws {
         let (first, second) = (State(wrappedValue: true), State(wrappedValue: true))
-        let host = UIKitRenderer.running(reducesMotion: true) { sheetsOver(first, second) }
+        let host = UIKitRuntime.running(reducesMotion: true) { sheetsOver(first, second) }
         defer { host.finish() }
         let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
 
@@ -144,13 +144,13 @@ final class UIKitSheetsTests: XCTestCase {
     @MainActor
     func testASheetAsksTheSizeOfItsPageAndAStacksUIKitsOwn() throws {
         let first = State(wrappedValue: true)
-        let host = UIKitRenderer.running(reducesMotion: true) { sheetsOver(first, State(wrappedValue: false)) }
+        let host = UIKitRuntime.running(reducesMotion: true) { sheetsOver(first, State(wrappedValue: false)) }
         defer { host.finish() }
         let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
         host.settle { root.presentedViewController?.viewIfLoaded?.window != nil }
         XCTAssertEqual(root.presentedViewController?.preferredContentSize, CGSize(width: 320, height: 180))
 
-        let stacked = UIKitRenderer.running(reducesMotion: true) {
+        let stacked = UIKitRuntime.running(reducesMotion: true) {
             Text("beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Root") } destination: { _ in Text("Next") }
             }
@@ -166,7 +166,7 @@ final class UIKitSheetsTests: XCTestCase {
     @MainActor
     func testASheetStandsAsThePlatformsSheet() throws {
         let first = State(wrappedValue: true)
-        let host = UIKitRenderer.running(reducesMotion: true) { sheetsOver(first, State(wrappedValue: false)) }
+        let host = UIKitRuntime.running(reducesMotion: true) { sheetsOver(first, State(wrappedValue: false)) }
         defer { host.finish() }
         let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
         host.settle { root.presentedViewController?.viewIfLoaded?.window != nil }
@@ -182,7 +182,7 @@ final class UIKitSheetsTests: XCTestCase {
     @MainActor
     func testSheetsPresentedWithMotionTellTheWindowNothing() throws {
         let (first, second) = (State(wrappedValue: true), State(wrappedValue: true))
-        let host = UIKitRenderer.running(reducesMotion: false) { sheetsOver(first, second) }
+        let host = UIKitRuntime.running(reducesMotion: false) { sheetsOver(first, second) }
         defer { host.finish() }
         let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
 
@@ -198,13 +198,13 @@ final class UIKitSheetsTests: XCTestCase {
     @MainActor
     func testTheNextWindowsSheetsComeAfterOneWhoseSheetsWereMoving() throws {
         let (one, two) = (State(wrappedValue: false), State(wrappedValue: false))
-        let before = UIKitRenderer.running(reducesMotion: false) { sheetsOver(one, two) }
+        let before = UIKitRuntime.running(reducesMotion: false) { sheetsOver(one, two) }
         (one.wrappedValue, two.wrappedValue) = (true, true)
         before.settle { before.roster.windows.first?.1.window?.rootViewController?.presentedViewController != nil }
         before.finish()
 
         let (first, second) = (State(wrappedValue: true), State(wrappedValue: true))
-        let host = UIKitRenderer.running(reducesMotion: false) { sheetsOver(first, second) }
+        let host = UIKitRuntime.running(reducesMotion: false) { sheetsOver(first, second) }
         defer { host.finish() }
         let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
         host.settle { root.presentedViewController?.presentedViewController != nil }
@@ -218,7 +218,7 @@ final class UIKitSheetsTests: XCTestCase {
     @MainActor
     func testASheetAskedForWhileTheOneBeforeStillMovesComesOnceItHasGone() throws {
         let (one, two) = (State(wrappedValue: false), State(wrappedValue: false))
-        let host = UIKitRenderer.running(reducesMotion: false) {
+        let host = UIKitRuntime.running(reducesMotion: false) {
             VStack {
                 Text("beneath").sheet(isPresented: one.projectedValue) { Text("On sheet 1") }
                 Text("beside").sheet(isPresented: two.projectedValue) { Text("On sheet 2") }
@@ -248,7 +248,7 @@ final class UIKitSheetsTests: XCTestCase {
     @MainActor
     func testASheetUIKitTakesAwayUntoldWritesItsState() throws {
         let (first, second) = (State(wrappedValue: true), State(wrappedValue: true))
-        let host = UIKitRenderer.running(reducesMotion: true) { sheetsOver(first, second) }
+        let host = UIKitRuntime.running(reducesMotion: true) { sheetsOver(first, second) }
         defer { host.finish() }
         let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
         host.settle { root.presentedViewController?.presentedViewController != nil }
@@ -271,7 +271,7 @@ final class UIKitSheetsTests: XCTestCase {
     @MainActor
     func testTheUsersSwipeTakesTheTopSheetAway() throws {
         let (first, second) = (State(wrappedValue: true), State(wrappedValue: true))
-        let host = UIKitRenderer.running(reducesMotion: true) { sheetsOver(first, second) }
+        let host = UIKitRuntime.running(reducesMotion: true) { sheetsOver(first, second) }
         defer { host.finish() }
         let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
         host.settle { root.presentedViewController?.presentedViewController != nil }

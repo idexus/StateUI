@@ -30,7 +30,7 @@ final class UIKitQuestionTests: XCTestCase {
     @MainActor
     func testAChoiceTappedAwayAnswersNothingChosen() throws {
         guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("a choice stands as a popover on an iPad") }
-        let host = UIKitRenderer.running { Choosing() }
+        let host = UIKitRuntime.running { Choosing() }
         defer { host.finish() }
         host.views(UIKitButtonView.self).first?.sendActions(for: .primaryActionTriggered)
         host.settle { host.actToolkit.showing?.alert.viewIfLoaded?.window != nil }

@@ -39,7 +39,7 @@ final class AndroidWebView: AndroidView {
 
     init() {
         super.init { number in
-            Java.new(JavaAPI.webView, JavaAPI.newWebView, .object(AndroidRenderer.context), .long(number))
+            Java.new(JavaAPI.webView, JavaAPI.newWebView, .object(AndroidRuntime.context), .long(number))
         }
     }
 

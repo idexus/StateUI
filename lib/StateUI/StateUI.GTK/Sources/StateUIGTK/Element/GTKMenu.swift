@@ -128,7 +128,7 @@ final class GTKMenu {
                 (_: UnsafeMutableRawPointer?, _: UnsafeMutableRawPointer?, data: gpointer?) in
                 MainActor.assumeIsolated {
                     guard let command = GTKMenu.edited.find(viewNumber(data)) else { return }
-                    GTKEditing.perform(command, in: GTKRenderer.shared?.userWindow)
+                    GTKEditCommands.perform(command, in: GTKRuntime.shared?.userWindow)
                 }
             }
         } else {
@@ -145,7 +145,7 @@ final class GTKMenu {
         let item = g_menu_item_new(entry.title, group + "." + name)!
         if let shortcut = entry.keyboardShortcut {
             // Shown beside the words; the keys themselves are the window's (`GTKWindowShortcuts`).
-            let spelled = GTKKeys.spelled(shortcut)
+            let spelled = GTKShortcuts.spelled(shortcut)
             let accelerator = gtk_accelerator_name(spelled.keyval, spelled.modifiers)!
             g_menu_item_set_attribute_value(item, "accel", g_variant_new_string(accelerator))
             g_free(accelerator)

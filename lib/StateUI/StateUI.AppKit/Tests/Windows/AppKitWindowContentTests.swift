@@ -28,7 +28,7 @@ final class AppKitWindowContentTests: XCTestCase {
     /// raises over such a frame, which ends the application.
     @MainActor
     func testAWindowAskedASizePastAnyScreenKeepsItsOwn() throws {
-        let renderer = AppKitRenderer.running { WideWindowPage() }
+        let renderer = AppKitRuntime.running { WideWindowPage() }
         defer { renderer.finish() }
         for _ in 0..<3 { renderer.runtime.pump.turn() }
         let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
@@ -47,7 +47,7 @@ final class AppKitWindowContentTests: XCTestCase {
         placed.horizontal = 2
         placed.vertical = 3
         placed.width = 60
-        content.set(page: page, overlays: [AppKitLayoutItem(view: panel, values: placed)])
+        content.set(page: page, overlays: [AppKitLayoutChild(view: panel, values: placed)])
         content.layoutSubtreeIfNeeded()
 
         XCTAssertEqual(page.frame, content.bounds)
@@ -61,7 +61,7 @@ final class AppKitWindowContentTests: XCTestCase {
         let page = NSView()
         let panel = NSButton()
         let content = AppKitWindowContentView()
-        content.set(page: page, overlays: [AppKitLayoutItem(view: panel)])
+        content.set(page: page, overlays: [AppKitLayoutChild(view: panel)])
 
         content.set(page: page, overlays: [])
 
@@ -72,7 +72,7 @@ final class AppKitWindowContentTests: XCTestCase {
 
     @MainActor
     func testWindowPatchPresentsOverlayAboveItsStablePage() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.applyForTesting(tree(withOverlay: true))
 
@@ -93,7 +93,7 @@ final class AppKitWindowContentTests: XCTestCase {
 
     @MainActor
     func testTransparentOverlayLayoutLetsUnusedAreaReachThePage() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var action = HostPatch(id: .named("action"), type: .button)

@@ -140,7 +140,7 @@ public static func add<Realized: ElementContract, Made: WebControl>(
     members: @MainActor (WebRegistration<Realized, Made>) -> Void = { _ in })
 ```
 
-The element a control shows is a `WebPageElement`: one of the browser's own,
+The element a control shows is a `WebDOMElement`: one of the browser's own,
 or a custom element of the application's own JavaScript. A script in the
 head's `Page` folder - `apps/<App>/Platforms/Web/Page/*.js` - is laid beside
 the page and loaded before the application starts, so the element it defines
@@ -154,7 +154,7 @@ events:
 /// nothing of StateUI - told what it is through its attributes. The Swift half is Sources/Samples/Interop/Cube3D.swift.
 @MainActor
 final class WebGLCube3DView: WebControl {
-    let element = WebPageElement(tag: "gallery-cube3d")
+    let element = WebDOMElement(tag: "gallery-cube3d")
 
     /// How long the cube's edge is, as a share of the element.
     var cubeSize = 0.6 {

@@ -18,7 +18,7 @@ final class WebHandTests: XCTestCase {
     /// across stays the page's.
     func testATouchTheLayoutTookIsKeptFromThePage() throws {
         let turn = State(wrappedValue: 0.0)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             MotionLayout([0, 1, 2], parameters: turn.projectedValue) { Text("\($0)") } placements: { context, phase in
                 (0..<3).map { Placement(Rect(x: (Double($0) - phase) * 100, y: 0, width: 100, height: context.bounds.height)) }
             }
@@ -41,7 +41,7 @@ final class WebHandTests: XCTestCase {
     /// be.
     func testAHandTheLayoutTookStartsNoDragOfTheBrowsersOwn() throws {
         let turn = State(wrappedValue: 0.0)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             MotionLayout([0, 1, 2], parameters: turn.projectedValue) {
                 Text("\($0)").interaction(.drag(.both, begins: .longPress))
             } placements: { context, phase in
@@ -81,7 +81,7 @@ final class WebHandTests: XCTestCase {
     /// moved off it in one step - further than the view is wide, before it can follow - is the view's all the same;
     /// the page hands a mouse's moves to what stands under it, and the view is under it no more.
     func testAViewsOwnDragFollowsAMouseThatLeavesItInOneStep() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Rectangle()
                 .fill(.blue)
                 .width(20)
@@ -110,7 +110,7 @@ final class WebHandTests: XCTestCase {
     /// spreads its magnification twice as large - the press and its mirror about the middle.
     func testAnAltDragIsTwoFingers() throws {
         let zoom = State(wrappedValue: 1.0)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             MotionLayout([0, 1, 2], parameters: zoom.projectedValue) { Text("\($0)") } placements: { context, at in
                 (0..<3).map { Placement(Rect(x: Double($0) * 100, y: 0, width: 100 * at, height: context.bounds.height)) }
             }
@@ -142,7 +142,7 @@ final class WebHandTests: XCTestCase {
     /// where it pressed, so steps each too short to count add up to a drag - on a view that takes the touch from the
     /// page, which pans it, and calls the press off, no more.
     func testAFingerDraggedSlowlyAsksForNoMenu() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Rectangle()
                 .fill(.blue)
                 .width(200)

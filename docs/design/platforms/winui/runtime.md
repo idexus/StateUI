@@ -10,7 +10,7 @@ relay beneath it ([the relay](relay.md)).
 
 ## The WinUI runtime
 
-`WinUIRenderer` holds the parts every runtime holds alike (`HostRuntime`): the
+`WinUIRuntime` holds the parts every runtime holds alike (`HostRuntime`): the
 core link, the intake, the mounted tree whose native halves are
 `WinUIElement`s, the animator and what follows it, the display cycle on
 WinUI's frame clock, and the pump. Its turn is the one every runtime keeps

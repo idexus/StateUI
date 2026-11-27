@@ -28,9 +28,9 @@ public enum AppKitHost {
         resourceDirectory: URL? = nil,
         applicationIcon: URL? = nil
     ) -> Never {
-        let carried = CarriedArtwork(program: Bundle.main.executableURL, bundleResources: Bundle.main.resourceURL)
+        let carried = AppKitCarriedArtwork(program: Bundle.main.executableURL, bundleResources: Bundle.main.resourceURL)
         let application = NSApplication.shared
-        let delegate = AppDelegate(resourceDirectory: resourceDirectory ?? carried.images)
+        let delegate = AppKitApplicationDelegate(resourceDirectory: resourceDirectory ?? carried.images)
 
         application.setActivationPolicy(.regular)
         if let iconFile = applicationIcon ?? carried.icon, let icon = NSImage(contentsOf: iconFile) {
@@ -48,7 +48,7 @@ public enum AppKitHost {
 
     private static func configureMainMenu(
         application: NSApplication,
-        delegate: AppDelegate
+        delegate: AppKitApplicationDelegate
     ) {
         let main = mainMenu(newWindow: delegate)
         application.windowsMenu = main.items.first { $0.identifier == AppKitMenus.identifier(.window) }?.submenu
@@ -72,7 +72,7 @@ public enum AppKitHost {
 
         let fileMenu = NSMenu(title: words.file)
         let newWindowItem = NSMenuItem(
-            title: words.newWindow, action: #selector(AppDelegate.newWindow(_:)), keyEquivalent: "n")
+            title: words.newWindow, action: #selector(AppKitApplicationDelegate.newWindow(_:)), keyEquivalent: "n")
         newWindowItem.target = newWindow
         fileMenu.addItem(newWindowItem)
         main.addItem(submenu: fileMenu, titled: words.file, standard: .file)
@@ -110,11 +110,11 @@ private extension NSMenu {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let host: AppKitRenderer
+final class AppKitApplicationDelegate: NSObject, NSApplicationDelegate {
+    private let host: AppKitRuntime
 
     init(resourceDirectory: URL?) {
-        host = AppKitRenderer(resourceDirectory: resourceDirectory)
+        host = AppKitRuntime(resourceDirectory: resourceDirectory)
         super.init()
         AppKitRestorationBroker.shared.host = host
     }

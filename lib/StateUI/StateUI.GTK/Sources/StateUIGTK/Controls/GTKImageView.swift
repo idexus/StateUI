@@ -59,7 +59,7 @@ final class GTKImageView: GTKPanelView {
             break
         }
         found = picture == nil || width > 0
-        if !found { GTKRenderer.log.error("no picture \(picture?.identity ?? "") among the application's pictures") }
+        if !found { GTKRuntime.log.error("no picture \(picture?.identity ?? "") among the application's pictures") }
         size = LayoutSize(width: Double(max(width, 0)), height: Double(max(height, 0)))
         isVector = path?.lowercased().hasSuffix(".svg") == true
         placingLayout?.invalidateMeasurements()

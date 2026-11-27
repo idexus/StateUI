@@ -40,7 +40,7 @@ final class WinUIOverlayTests: XCTestCase {
     func testTheWindowsOverlayStandsOverItsPageLettingAClickBesideItThrough() throws {
         try onUIThread {
             let (sheets, menus, windows) = (State(wrappedValue: false), State(wrappedValue: false), Received<WindowSession>())
-            let host = WinUIRenderer.running { sheetsOver(sheets, menus: menus, windows: windows) }
+            let host = WinUIRuntime.running { sheetsOver(sheets, menus: menus, windows: windows) }
             let window = try XCTUnwrap(host.window)
             let session = try XCTUnwrap(windows.values.last)
             defer { session.debugInspector = nil }
@@ -78,7 +78,7 @@ final class WinUIOverlayTests: XCTestCase {
     func testTheChromeStandingAgainLeavesTheSheetsAndTheOverlay() throws {
         try onUIThread {
             let (sheets, menus, windows) = (State(wrappedValue: true), State(wrappedValue: false), Received<WindowSession>())
-            let host = WinUIRenderer.running { sheetsOver(sheets, menus: menus, windows: windows) }
+            let host = WinUIRuntime.running { sheetsOver(sheets, menus: menus, windows: windows) }
             let window = try XCTUnwrap(host.window)
             let session = try XCTUnwrap(windows.values.last)
             defer { session.debugInspector = nil }

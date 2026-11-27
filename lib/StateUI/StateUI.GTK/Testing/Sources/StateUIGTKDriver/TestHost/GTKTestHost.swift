@@ -128,12 +128,12 @@ extension XCTestCase {
     }
 }
 
-extension GTKRenderer {
+extension GTKRuntime {
     /// A host showing `page` in a window of its own, laid out, on `clock` where one is given: a first launch, which
     /// finds nothing an earlier host kept.
     static func running(
         clock: TestClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
-    ) -> GTKRenderer {
+    ) -> GTKRuntime {
         let application = OneWindowApplication(page: page)
         return running(clock: clock, reducesMotion: reducesMotion, application: { application })
     }
@@ -143,7 +143,7 @@ extension GTKRenderer {
     static func running(
         clock: TestClock? = nil, reducesMotion: Bool = false, keeping: Bool = false,
         application: @escaping @MainActor () -> any Application
-    ) -> GTKRenderer {
+    ) -> GTKRuntime {
         Renderer.shared.setApplication(application())
         let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
         if !keeping {
@@ -158,20 +158,20 @@ extension GTKRenderer {
 
     /// A host whose tree takes only what a test applies; its root stands in the test's window. The core's own
     /// render is taken and set aside, so no frame renders the core's tree over the test's.
-    static func bare(clock: TestClock? = nil, reducesMotion: Bool = false) -> GTKRenderer {
+    static func bare(clock: TestClock? = nil, reducesMotion: Bool = false) -> GTKRuntime {
         let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
         _ = renderer.runtime.core.render(baseline: 0)
         return renderer
     }
 
     /// A host in place of the one before it, which leaves; its window closes.
-    private static func replacing(clock: TestClock?, reducesMotion: Bool) -> GTKRenderer {
+    private static func replacing(clock: TestClock?, reducesMotion: Bool) -> GTKRuntime {
         GTKPictures.folder = GTKTestHost.pictures
         GTKKeptValues.folder = GTKTestHost.keptFolder
         shared?.finish()
         GTKTestHost.window.show(nil)
 
-        let renderer = GTKRenderer(
+        let renderer = GTKRuntime(
             application: GTKTestHost.application, clock: clock.map { clock in { clock.now } },
             reducesMotion: { reducesMotion })
         shared = renderer
@@ -329,7 +329,7 @@ func near(_ a: UInt32, _ b: UInt32, within tolerance: Int = 2) -> Bool {
     }
 }
 
-extension GTKNavigationView {
+extension GTKNavigationStackView {
     /// The title of the page GTK shows.
     var visiblePageTitle: String? {
         guard let navigation = gtk_widget_get_first_child(widget),

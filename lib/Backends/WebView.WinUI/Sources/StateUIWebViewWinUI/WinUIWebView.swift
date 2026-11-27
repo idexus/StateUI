@@ -39,14 +39,14 @@ final class WinUIWebView: WinUIControl {
     private var loaded: WebViewSource?
 
     init() {
-        WinUIWebViewRelay.listen()
-        number = WinUIWebViewRelay.reserve()
+        WinUIWebViewCallbacks.listen()
+        number = WinUIWebViewCallbacks.reserve()
         element = stateui_webview_winui_make(number, Self.ownAddress(number))!
-        WinUIWebViewRelay.hold(self, as: number)
+        WinUIWebViewCallbacks.hold(self, as: number)
     }
 
     isolated deinit {
-        WinUIWebViewRelay.forget(number)
+        WinUIWebViewCallbacks.forget(number)
         stateui_webview_winui_release(element, number)
     }
 
@@ -133,7 +133,7 @@ final class WinUIWebView: WinUIControl {
     /// run.
     func evaluate(_ script: String) async throws -> String? {
         try await withCheckedThrowingContinuation { answer in
-            stateui_webview_winui_evaluate(element, script, WinUIWebViewRelay.wait(answer))
+            stateui_webview_winui_evaluate(element, script, WinUIWebViewCallbacks.wait(answer))
         }
     }
 

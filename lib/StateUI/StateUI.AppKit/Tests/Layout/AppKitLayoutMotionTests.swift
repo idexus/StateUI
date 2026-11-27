@@ -38,7 +38,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -79,7 +79,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testAButtonTakingAWiderRoomGrowsTheWholeWay() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -121,7 +121,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -164,7 +164,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testALabelInAStackThatTravelsKeepsItsWordsOnOneLine() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -207,7 +207,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testAChildAPatchMovesTravelsToItsNewPlace() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -243,7 +243,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testARoomThatResizesSnapsItsChildren() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -278,7 +278,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testAChildThatJoinsAStandingLayoutFadesIn() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -313,7 +313,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testARowLeavingByItsExitIsDrawnUntilItLands() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -371,7 +371,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     /// place - before any display frame - never one frame whole at its place first.
     @MainActor
     func testAViewEnteringByAMoveIsDrawnWhereItSetsOutFromItsFirstPass() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil, presentsWindows: false, clock: { 0 }, reducesMotion: { false })
         defer { renderer.finish() }
         let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
@@ -409,7 +409,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     /// it alone crosses over, late - and the thumbnail stands whole under it.
     @MainActor
     func testAThumbnailComingBackSetsOutUnderItsPictureFromItsFirstPass() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil, presentsWindows: false, clock: { 0 }, reducesMotion: { false })
         defer { renderer.finish() }
         renderer.runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
@@ -472,7 +472,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     func testACardComingBackIntoItsDeckSetsOutFromItsDetail() throws {
         let opened = State(wrappedValue: true)
         let way = MotionLaw.eased(.milliseconds(600), curve: .linear)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 if opened.wrappedValue {
                     Rectangle().id(5).transitionID(5).height(200).motionLaw(way)
@@ -510,7 +510,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     /// scroller's edge - the stack draws beyond its own room - as AppKit lays both out.
     @MainActor
     func testAViewLeavingOutOfItsRoomGoesPastTheScrollerShowingIt() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil, presentsWindows: false, clock: { 0 }, reducesMotion: { false })
         defer { renderer.finish() }
         let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
@@ -554,7 +554,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     /// fades in.
     @MainActor
     func testUnderReducedMotionEveryChildArrives() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { 0 },

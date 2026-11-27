@@ -12,10 +12,10 @@ import AppKit
 /// Design: docs/design/platforms/appkit/input.md#what-the-user-does
 @MainActor
 final class AppKitTapRecognizer: NSClickGestureRecognizer {
-    private let hearing: AppKitHearing
+    private let onHeard: (HeardInput) -> Void
 
-    init(hearing: @escaping AppKitHearing) {
-        self.hearing = hearing
+    init(onHeard: @escaping (HeardInput) -> Void) {
+        self.onHeard = onHeard
         super.init(target: nil, action: nil)
         target = self
         action = #selector(recognized(_:))
@@ -37,7 +37,7 @@ final class AppKitTapRecognizer: NSClickGestureRecognizer {
 
     /// A click, the `run`th of a quick run, where the view counts runs.
     func clicked(run: Int) {
-        if countsRuns { hearing(.tap(run: run)) }
+        if countsRuns { onHeard(.tap(run: run)) }
     }
 }
 

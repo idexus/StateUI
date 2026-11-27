@@ -103,10 +103,10 @@ final class WebMenu {
         owned.append(words)
         if let shortcut = entry.keyboardShortcut {
             // Shown at the item's end; assistive technology hears it from `aria-keyshortcuts`.
-            button.attribute("aria-keyshortcuts", WebKeys.spelled(shortcut, onApple: WebRelay.onApple))
+            button.attribute("aria-keyshortcuts", WebShortcuts.spelled(shortcut, onApple: WebRelay.onApple))
             let keys = WebDOMView(tag: "kbd")
             keys.attribute("aria-hidden", "true")
-            WebRelay.setText(keys.node, WebKeys.shown(shortcut, onApple: WebRelay.onApple))
+            WebRelay.setText(keys.node, WebShortcuts.shown(shortcut, onApple: WebRelay.onApple))
             WebRelay.insert(keys.node, into: button.node, at: entry.icon == nil ? 1 : 2)
             owned.append(keys)
         }

@@ -196,7 +196,7 @@ extension AppKitDriver {
         switch view {
         case let button as AppKitButtonView: button.performClick(nil)
         case let link as AppKitLinkView: link.performClick(nil)
-        case let pressed as AppKitHitTestView where pressed.pressAction != nil: _ = pressed.accessibilityPerformPress()
+        case let pressed as AppKitPanelView where pressed.pressAction != nil: _ = pressed.accessibilityPerformPress()
         default:
             if [.menuItem, .menuToggle].contains(element.type), let item = (element.native as? AppKitElement)?.platformMenuItem,
                let menu = item.menu {
@@ -299,7 +299,7 @@ extension AppKitDriver {
     }
 
     /// The sheet `element` stands in, on its window.
-    func sheet(of element: MountedElement) throws -> AppKitModalWindowController {
+    func sheet(of element: MountedElement) throws -> AppKitSheetWindowController {
         guard let presented = element.enclosing(type: .sheet)?.children.first,
               let sheet = try controller(of: element).modalsForTesting.first(where: { $0.node.element === presented })
         else { throw DriverCannot("find the sheet") }
@@ -409,7 +409,7 @@ extension AppKitDriver {
     /// window's key equivalents, then the main menu's, then to the view holding the keyboard, as AppKit offers it.
     private func pressKeys(_ shortcut: KeyboardShortcut, on element: MountedElement, _ view: NSView?) throws {
         // What a keyboard sends, not what a key equivalent is spelled with: Delete is DEL there.
-        let spelled = (key: AppKitKeys.typed(of: shortcut), modifiers: AppKitKeys.equivalent(of: shortcut).modifiers)
+        let spelled = (key: AppKitShortcuts.typed(of: shortcut), modifiers: AppKitShortcuts.equivalent(of: shortcut).modifiers)
         let controller = try? controller(of: element)
         guard let window = view?.window ?? controller?.window ?? NSApp.windows.first(where: \.isVisible),
               let event = NSEvent.keyEvent(

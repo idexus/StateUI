@@ -13,7 +13,7 @@ import XCTest
 final class AppKitGestureTests: XCTestCase {
     @MainActor
     func testRemovingPointerEventsDetachesTheNativeRecognizer() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var box = HostPatch(id: .named("box"), type: .rectangle)
         box.events = .replace([.pointerEntered: 20])
@@ -36,7 +36,7 @@ final class AppKitGestureTests: XCTestCase {
     @MainActor
     func testAPressOnARowsWordsIsTheRows() throws {
         let taps = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 ZStack {
                     HStack {
@@ -77,7 +77,7 @@ final class AppKitGestureTests: XCTestCase {
     /// recognizer and no tap's, and is drawn as its effect says while the mouse is down on it.
     @MainActor
     func testAViewsOwnPressIsHeardWithNoTap() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Rectangle()
                     .fill(.red)
@@ -118,7 +118,7 @@ final class AppKitGestureTests: XCTestCase {
     @MainActor
     func testOnlyAOnePointerPanIsRecognized() throws {
         let totals = Received<Double>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Rectangle()
                     .fill(.red)
@@ -151,7 +151,7 @@ final class AppKitGestureTests: XCTestCase {
     @MainActor
     func testAnOptionDragIsTwoFingers() throws {
         let zoom = State(wrappedValue: 1.0)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             MotionLayout([0, 1], parameters: zoom.projectedValue) { Text("\($0)") } placements: { _, at in
                 [Placement(Rect(x: 0, y: 0, width: 10 * at, height: 10)), Placement(Rect(x: 20, y: 0, width: 10, height: 10))]
             }
@@ -186,7 +186,7 @@ final class AppKitGestureTests: XCTestCase {
     /// the window.
     @MainActor
     func testAViewThatAnswersATapTakesTheFirstClick() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 HStack { Text("Fundamentals") }.onTapped {}
                 HStack { Text("Plain") }
@@ -207,7 +207,7 @@ final class AppKitGestureTests: XCTestCase {
     @MainActor
     func testAHandsDragBeginsByItsFirstMoveTheInnermostFirst() throws {
         let turn = State(wrappedValue: 0.0)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 MotionLayout([0, 1], parameters: turn.projectedValue) { _ in
                     Rectangle()

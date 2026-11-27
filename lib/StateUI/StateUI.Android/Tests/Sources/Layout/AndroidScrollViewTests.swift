@@ -24,7 +24,7 @@ final class AndroidScrollViewTests: XCTestCase {
     /// The content takes the scroller's width, and its own height, however tall.
     func testAScrollerDownHoldsItsContentToItsWidth() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ScrollView {
                     VStack { Text("tall").height(2000) }.padding(10)
                 }
@@ -40,7 +40,7 @@ final class AndroidScrollViewTests: XCTestCase {
     /// where any other StateUI layout draws past them.
     func testAScrollerCutsItsContentOffAtItsEdges() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ScrollView { Text("tall").height(2000) }
             }
             let scroll = try XCTUnwrap(host.views(AndroidScrollView.self).first)
@@ -51,7 +51,7 @@ final class AndroidScrollViewTests: XCTestCase {
 
     func testAScrollerAcrossLeavesItsContentItsOwnWidth() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ScrollView {
                     Text("wide").width(1000).height(40)
                 }
@@ -69,7 +69,7 @@ final class AndroidScrollViewTests: XCTestCase {
     func testAnOffsetTheTreeWritesMovesTheScrollerWithinReach() throws {
         try onMainActor {
             let offset = State(wrappedValue: Point(x: 0, y: 0))
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Button("Down").onClicked { offset.wrappedValue = Point(x: 0, y: 300) }
                     Button("Past").onClicked { offset.wrappedValue = Point(x: 0, y: 5000) }
@@ -98,7 +98,7 @@ final class AndroidScrollViewTests: XCTestCase {
             let clock = TestClock()
             let offset = State(wrappedValue: Point(x: 0, y: 0))
             let rests = Received<Int>()
-            let host = AndroidRenderer.running(clock: clock) {
+            let host = AndroidRuntime.running(clock: clock) {
                 ScrollView { Text("tall").height(2000) }
                     .scrollOffset(offset.projectedValue)
                     .onScrollStopped { rests.values.append(1) }
@@ -135,7 +135,7 @@ final class AndroidScrollViewTests: XCTestCase {
             let clock = TestClock()
             let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
             let reports = Received<[Double]>()
-            let host = AndroidRenderer.running(clock: clock) {
+            let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     Text("above").height(30)
                     Text("read")
@@ -163,7 +163,7 @@ final class AndroidScrollViewTests: XCTestCase {
     /// A scroller outlines itself on its shape and cuts what it shows to that shape.
     func testAScrollerOutlinesItselfAndCutsWhatItShowsToItsShape() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ScrollView {
                     Rectangle()
                         .fill(.red)
@@ -191,7 +191,7 @@ final class AndroidScrollViewTests: XCTestCase {
     /// its first column under a page laid out right to left, and one right to left starts at its end.
     func testAScrollerScrollsInItsOwnDirection() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     ScrollView { Text("code") }.axes(.horizontal).layoutDirection(.leftToRight)
                     ScrollView { Text("words") }.axes(.horizontal)

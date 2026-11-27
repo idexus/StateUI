@@ -14,7 +14,7 @@ final class AppKitTurnTests: XCTestCase {
     /// with nothing else asked of the host.
     func testAWriteFromAJobRendersInThePassThatRanIt() throws {
         let said = Said()
-        let renderer = AppKitRenderer.running { SaidPage(said: said) }
+        let renderer = AppKitRuntime.running { SaidPage(said: said) }
         defer { renderer.finish() }
         renderer.startTurns()
         let shown = { renderer.nativeViews(AppKitTextView.self).first?.textForTesting.string }
@@ -34,7 +34,7 @@ final class AppKitTurnTests: XCTestCase {
     /// A post from another thread lands as a job of the main queue, and its pass renders it.
     func testAPostFromAnotherThreadIsRendered() throws {
         let said = Said()
-        let renderer = AppKitRenderer.running { SaidPage(said: said) }
+        let renderer = AppKitRuntime.running { SaidPage(said: said) }
         defer { renderer.finish() }
         renderer.startTurns()
         let shown = { renderer.nativeViews(AppKitTextView.self).first?.textForTesting.string }
@@ -53,7 +53,7 @@ final class AppKitTurnTests: XCTestCase {
     /// A question the user answers resumes its caller as a job of the main queue, and the pass that ran it renders
     /// what the caller wrote - the host takes no turn of its own after an answer.
     func testAnAnsweredQuestionIsRenderedInThePassThatResumedItsCaller() throws {
-        let renderer = AppKitRenderer.running { AskingPage() }
+        let renderer = AppKitRuntime.running { AskingPage() }
         defer { renderer.finish() }
         renderer.startTurns()
         let shown = { renderer.nativeViews(AppKitTextView.self).first?.textForTesting.string }
@@ -75,7 +75,7 @@ final class AppKitTurnTests: XCTestCase {
     /// A RENDER THAT CHANGES NOTHING THE CHROME IS MADE OF LEAVES THE WINDOWS AS THEY STAND: a page's words change,
     /// and no window, title or bar is composed again.
     func testARenderOfThePageAloneShowsNoWindowAgain() throws {
-        let renderer = AppKitRenderer.running { BarAndPage() }
+        let renderer = AppKitRuntime.running { BarAndPage() }
         defer { renderer.finish() }
         let shown = { renderer.nativeViews(AppKitTextView.self).first?.textForTesting.string }
         let shownBefore = renderer.windowSynchronizationCountForTesting
@@ -88,7 +88,7 @@ final class AppKitTurnTests: XCTestCase {
 
     /// A render that changes what a bar's action says shows the window's chrome again, with the new words.
     func testARenderOfABarsActionShowsTheChromeAgain() throws {
-        let renderer = AppKitRenderer.running { BarAndPage() }
+        let renderer = AppKitRuntime.running { BarAndPage() }
         defer { renderer.finish() }
         let toolbar = try XCTUnwrap(renderer.windowsForTesting.first).toolbarForTesting
         let shownBefore = renderer.windowSynchronizationCountForTesting

@@ -22,7 +22,7 @@ final class WinUIBrushTests: XCTestCase {
     /// above the middle is red - an ellipse would reach 50 down and paint it blue.
     func testARadialGradientIsACircleOnAWideBox() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     ZStack {}.background(circle).width(200).height(100)
                     Rectangle()
@@ -36,7 +36,7 @@ final class WinUIBrushTests: XCTestCase {
                 .verticalAlignment(.start)
             }
             let painted: [WinUIView] = [
-                try XCTUnwrap(host.views(WinUIZStackView.self).first), try XCTUnwrap(host.views(WinUIPathView.self).first),
+                try XCTUnwrap(host.views(WinUIZStackView.self).first), try XCTUnwrap(host.views(WinUIShapeView.self).first),
                 try XCTUnwrap(host.views(WinUITextView.self).first), try XCTUnwrap(host.views(WinUIButtonView.self).first),
             ]
             for view in painted {
@@ -49,7 +49,7 @@ final class WinUIBrushTests: XCTestCase {
     /// ellipse's corner, outside its oval, stays clear.
     func testAFigureTakesNoBackground() {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(Color(hex: 0x0000FF))
@@ -65,7 +65,7 @@ final class WinUIBrushTests: XCTestCase {
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
             }
-            let figures = host.views(WinUIPathView.self)
+            let figures = host.views(WinUIShapeView.self)
             XCTAssertEqual(figures.count, 2)
             guard figures.count == 2 else { return }
             let (box, oval) = (figures[0], figures[1])
@@ -79,7 +79,7 @@ final class WinUIBrushTests: XCTestCase {
     func testARadialGradientIsPaintedAgainAtANewSize() throws {
         try onUIThread {
             let tall = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     ZStack {}.background(circle).width(tall.wrappedValue ? 100 : 200).height(tall.wrappedValue ? 200 : 100)
                 }

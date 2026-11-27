@@ -11,7 +11,7 @@ import CStateUIWinUI
 /// Design: docs/design/host/runtime.md#acts
 @MainActor
 final class WinUIActToolkit: ActToolkit {
-    private unowned let renderer: WinUIRenderer
+    private unowned let renderer: WinUIRuntime
 
     /// What hears each dialog's answer, by the ticket the dialog hands back.
     private let dialogs = NumberedTable<(Result<HostQuestion.Given, ActFailure>) -> Void>()
@@ -25,7 +25,7 @@ final class WinUIActToolkit: ActToolkit {
         let bound: Int?
     }
 
-    init(renderer: WinUIRenderer) {
+    init(renderer: WinUIRuntime) {
         self.renderer = renderer
     }
 
@@ -186,11 +186,11 @@ final class WinUIActToolkit: ActToolkit {
     func keep(_ call: HostActCall) -> Bool {
         switch call.act {
         case .persistValue:
-            WinUIPersistence.keep(call)
+            WinUIKeptValues.keep(call)
         case .persistSceneValue:
             let scenes = renderer.scenes
             if scenes.keep(call.arguments), let text = scenes.changed(root: renderer.runtime.tree.root) {
-                WinUIPersistence.writeScenes(text)
+                WinUIKeptValues.writeScenes(text)
             }
         default:
             return false
@@ -205,7 +205,7 @@ final class WinUIActToolkit: ActToolkit {
         do {
             let element = try renderer.runtime.tree.aimed(call)
             guard let items = (element.native as? WinUIElement)?.view as? WinUIItemsView else {
-                core.fail(call, "scrollTo is an act of an ItemsView", log: { WinUIRenderer.log.error($0) })
+                core.fail(call, "scrollTo is an act of an ItemsView", log: { WinUIRuntime.log.error($0) })
                 return true
             }
             items.scroll(
@@ -213,7 +213,7 @@ final class WinUIActToolkit: ActToolkit {
                 anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
             core.reply(call, [])
         } catch {
-            core.fail(call, error.reason, log: { WinUIRenderer.log.error($0) })
+            core.fail(call, error.reason, log: { WinUIRuntime.log.error($0) })
         }
         return true
     }
@@ -222,11 +222,11 @@ final class WinUIActToolkit: ActToolkit {
     func performRegistered(_ call: HostActCall) -> Bool {
         WinUIInterop.acts.perform(
             call, in: renderer.runtime.tree, core: renderer.runtime.core, view: { ($0.native as? WinUIElement)?.view },
-            log: { WinUIRenderer.log.error($0) })
+            log: { WinUIRuntime.log.error($0) })
     }
 
     func log(_ message: String) {
-        WinUIRenderer.log.error(message)
+        WinUIRuntime.log.error(message)
     }
 }
 

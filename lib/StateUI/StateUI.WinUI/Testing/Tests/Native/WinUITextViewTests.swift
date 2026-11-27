@@ -39,7 +39,7 @@ final class WinUITextViewTests: XCTestCase {
             ]
             let sizes = [11.0, 12, 13, 14, 15, 17]
             let words = Array(sizes.flatMap { size in sentences.map { ($0, size) } }.enumerated())
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     ForEach(words, id: \.offset) { Text($0.element.0).fontSize($0.element.1) }
                 }
@@ -59,7 +59,7 @@ final class WinUITextViewTests: XCTestCase {
     /// A label with nothing said stands as WinUI's own body text, in the theme's color.
     func testATextWithNothingSaidIsWinUIsOwnText() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { VStack { Text("plain") } }
+            let host = WinUIRuntime.running { VStack { Text("plain") } }
             let style = try XCTUnwrap(host.views(WinUITextView.self).first).wordsStyle
 
             XCTAssertEqual(style.size, WinUITextualView.platformFontSize)
@@ -72,7 +72,7 @@ final class WinUITextViewTests: XCTestCase {
     /// lines, and a stack a padding past a pixel's reach widens places its stepper as none.
     func testNumbersPastWhatWinUICountsStopNothing() throws {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text("Spaced").tracking(1e300)
                     Text("Run").spans { TextSpan("spaced").tracking(-1e300) }
@@ -92,7 +92,7 @@ final class WinUITextViewTests: XCTestCase {
     /// A label whose spans are taken away shows its own words again.
     func testATextWithoutItsSpansShowsItsOwnWords() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { SpannedPage() }
+            let host = WinUIRuntime.running { SpannedPage() }
             let label = try XCTUnwrap(host.views(WinUITextView.self).first)
             XCTAssertEqual(label.text, "runs")
 

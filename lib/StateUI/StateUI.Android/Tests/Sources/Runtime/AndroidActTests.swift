@@ -22,7 +22,7 @@ final class AndroidActTests: XCTestCase {
     func testTheClockAndTheZoneAnswerFromThePlatform() {
         onMainActor {
             let said = State(wrappedValue: "")
-            let host = AndroidRenderer.running { ClockReading(said: said) }
+            let host = AndroidRuntime.running { ClockReading(said: said) }
             host.settle { !said.wrappedValue.isEmpty }
 
             let parts = said.wrappedValue.split(separator: " ")
@@ -36,7 +36,7 @@ final class AndroidActTests: XCTestCase {
     /// A prompt's field offers the keyboard a text field of its purpose offers: a number its decimal point.
     func testAPromptsKeyboardIsAFieldsOfItsPurpose() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     TextField(State(wrappedValue: "").projectedValue).inputPurpose(.numeric)
                     Button("Ask").onClicked(policy: .ignoreWhileRunning) {
@@ -44,7 +44,7 @@ final class AndroidActTests: XCTestCase {
                     }
                 }
             }
-            let field = try XCTUnwrap(host.views(AndroidTextFieldView.self).first)
+            let field = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
             try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
             let fieldType = { Java.callStaticInt(AndroidDriver.dialogs, Self.fieldInputType) }
             host.settle { fieldType() != -1 }
@@ -52,7 +52,7 @@ final class AndroidActTests: XCTestCase {
             XCTAssertEqual(fieldType(), Java.callInt(field.reference, Self.getInputType))
             XCTAssertTrue(Java.frame {
                 Java.callStaticBool(
-                    AndroidDriver.dialogs, AndroidDriver.answer, .int(AndroidAnswer.cancel.rawValue), .int(-1),
+                    AndroidDriver.dialogs, AndroidDriver.answer, .int(AndroidQuestionAnswer.cancel.rawValue), .int(-1),
                     .object(nil))
             })
             host.settle {
@@ -66,7 +66,7 @@ final class AndroidActTests: XCTestCase {
     func testAPromptHoldsItsBoundInCharacters() throws {
         try onMainActor {
             let answers = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Button("Ask").onClicked(policy: .ignoreWhileRunning) {
                     answers.values.append(
                         try await WindowSession().prompt("Name", accept: "OK", cancel: "No", maximumLength: 3) ?? "nothing")
@@ -77,7 +77,7 @@ final class AndroidActTests: XCTestCase {
 
             XCTAssertTrue(Java.frame {
                 Java.callStaticBool(
-                    AndroidDriver.dialogs, AndroidDriver.answer, .int(AndroidAnswer.accept.rawValue), .int(-1),
+                    AndroidDriver.dialogs, AndroidDriver.answer, .int(AndroidQuestionAnswer.accept.rawValue), .int(-1),
                     .object(Java.string("a👍🏽bc")))
             })
             host.settle {
@@ -94,9 +94,9 @@ final class AndroidActTests: XCTestCase {
     func testFocusPutsTheKeyboardOnTheAimedField() throws {
         try onMainActor {
             let answers = Received<Bool>()
-            let host = AndroidRenderer.running { FocusPage(answers: answers) }
+            let host = AndroidRuntime.running { FocusPage(answers: answers) }
             host.layOut()
-            let field = try XCTUnwrap(host.views(AndroidTextFieldView.self).first)
+            let field = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
 
             try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
             host.settle { !answers.values.isEmpty }

@@ -31,7 +31,7 @@ final class GTKTextInputViewTests: XCTestCase {
     func testTheProgramsCaretOutlastsTheFieldsFirstFocus() throws {
         try onUIThread {
             let words = State(wrappedValue: "abcdefg")
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Button("First")
                     TextField(words.projectedValue).cursorPosition(2).selectionLength(3)
@@ -60,7 +60,7 @@ final class GTKTextInputViewTests: XCTestCase {
     func testASelectionInCharactersReachesGTKInItsScalars() throws {
         try onUIThread {
             let words = State(wrappedValue: "👩🏽‍💻x")
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Button("First")
                     TextField(words.projectedValue).cursorPosition(1).selectionLength(1)
@@ -88,7 +88,7 @@ final class GTKTextInputViewTests: XCTestCase {
     func testAMarkJoiningTheLetterBeforeItFitsAtTheBound() throws {
         try onUIThread {
             let (fieldWords, editorWords) = (State(wrappedValue: "e"), State(wrappedValue: "e"))
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     TextField(fieldWords.projectedValue).maximumLength(1)
                     TextEditor(editorWords.projectedValue).maximumLength(1)
@@ -114,7 +114,7 @@ final class GTKTextInputViewTests: XCTestCase {
     /// wide as GTK measures.
     func testAnEditorWiderThanGTKMeasuresStands() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ScrollView { TextEditor(State(wrappedValue: "Words").projectedValue).width(3_000_000_000) }
                     .axes(.horizontal)
             }
@@ -128,7 +128,7 @@ final class GTKTextInputViewTests: XCTestCase {
     /// measured as its height is.
     func testAnEditorWiderThanGTKMeasuresRestsOnABaseline() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ScrollView {
                     HStack {
                         TextEditor(State(wrappedValue: "Words").projectedValue).width(3_000_000_000)
@@ -147,7 +147,7 @@ final class GTKTextInputViewTests: XCTestCase {
     /// editor alike.
     func testTypingStopsAtTheMostCharactersAllowed() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     TextField(State(wrappedValue: "").projectedValue).maximumLength(2)
                     TextEditor(State(wrappedValue: "").projectedValue).maximumLength(2)
@@ -169,7 +169,7 @@ final class GTKTextInputViewTests: XCTestCase {
     func testTypedWordsStandInTheFieldsCase() throws {
         try onUIThread {
             let (upper, lower) = (State(wrappedValue: ""), State(wrappedValue: ""))
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     TextField(upper.projectedValue).textCase(.uppercase)
                     TextEditor(lower.projectedValue).textCase(.lowercase)
@@ -190,7 +190,7 @@ final class GTKTextInputViewTests: XCTestCase {
     /// A field's placeholder, colored or not, stands across the field where its words do.
     func testAPlaceholderStandsWhereTheWordsDo() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     TextField(State(wrappedValue: "").projectedValue).placeholder("Scan")
                         .placeholderColor(Color(hex: 0xFF0000)).horizontalTextAlignment(.center).width(300)
@@ -213,7 +213,7 @@ final class GTKTextInputViewTests: XCTestCase {
     func testTheProgramsWordsAreHeardByNobody() throws {
         try onUIThread {
             let heard = Received<String>()
-            let host = GTKRenderer.running { RewrittenPage(heard: heard) }
+            let host = GTKRuntime.running { RewrittenPage(heard: heard) }
             let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
             let editor = try XCTUnwrap(host.views(GTKTextEditorView.self).first)
 
@@ -229,7 +229,7 @@ final class GTKTextInputViewTests: XCTestCase {
     /// and its caret and selection where they were put; GTK's own where the tree says nothing.
     func testAFieldTakesWordsAsTheTreeSays() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     TextField("abcdefg")
                         .isReadOnly(true)
@@ -259,7 +259,7 @@ final class GTKTextInputViewTests: XCTestCase {
     /// Typed words take their font and color, and the placeholder its own color in full, where GTK dims it.
     func testTypedWordsTakeTheirFontAndColor() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     TextField("").placeholder("MMM").placeholderColor(Color(hex: 0xFF0000)).fontSize(40)
                         .fontWeight(.bold).width(200)
@@ -281,7 +281,7 @@ final class GTKTextInputViewTests: XCTestCase {
     /// An editor's placeholder shows only while it holds no words.
     func testAnEditorsPlaceholderShowsOnlyWhileItHoldsNoWords() throws {
         try onUIThread {
-            let host = GTKRenderer.running { VStack { TextEditor("").placeholder("Notes") } }
+            let host = GTKRuntime.running { VStack { TextEditor("").placeholder("Notes") } }
             let editor = try XCTUnwrap(host.views(GTKTextEditorView.self).first)
             XCTAssertTrue(editor.showsPlaceholder)
 
@@ -296,7 +296,7 @@ final class GTKTextInputViewTests: XCTestCase {
     /// given none keeps an entry's.
     func testAnEditorGivenItsOwnGroundStandsWithNoBox() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     TextEditor(State(wrappedValue: "").projectedValue)
                     TextEditor(State(wrappedValue: "").projectedValue).background(Color.transparent)
@@ -315,7 +315,7 @@ final class GTKTextInputViewTests: XCTestCase {
     func testAnEditorGrowsWithItsWordsOnlyWhereItIsToldTo() throws {
         try onUIThread {
             let words = State(wrappedValue: "one")
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     TextEditor(words.projectedValue).growsWithText(true).width(200)
                     TextEditor(words.projectedValue).width(200)

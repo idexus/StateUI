@@ -165,7 +165,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// Design: docs/design/platforms/uikit/items.md#a-cell
     func remeasure(_ item: MountedElement) {
         guard let identity = holders.identity(of: item) else { return }
-        (holders.holder(of: identity) as? UIKitItemHolding)?.forget()
+        (holders.holder(of: identity) as? UIKitItemHolder)?.forget()
     }
 
     // MARK: - The cells
@@ -195,7 +195,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     }
 
     /// Holds the entry of `identity` in a cell, as the host layer keeps one cell an entry.
-    private func hold(_ identity: String, in holding: UIKitItemHolding) {
+    private func hold(_ identity: String, in holding: UIKitItemHolder) {
         holding.across = layout.isAcross
         asking = true
         holders.hold(identity, in: holding)
@@ -404,7 +404,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
                 element?.uiKit.choose()
                 done(true)
             }
-            action.image = entry.icon.flatMap(UIKitRenderer.image)
+            action.image = entry.icon.flatMap(UIKitRuntime.image)
             return action
         }
         return actions.isEmpty ? nil : UISwipeActionsConfiguration(actions: actions)

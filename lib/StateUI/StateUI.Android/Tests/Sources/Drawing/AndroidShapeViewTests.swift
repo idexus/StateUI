@@ -23,7 +23,7 @@ final class AndroidShapeViewTests: XCTestCase {
     /// A rectangle reaches its corners; an ellipse leaves them and fills its middle.
     func testARectangleAndAnEllipseFillTheirRoom() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.red)
@@ -49,7 +49,7 @@ final class AndroidShapeViewTests: XCTestCase {
     /// room's left edge is empty, the triangle's foot is filled, and beside its apex is empty.
     func testDrawnGeometryFitsItsRoom() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Polygon([Point(x: 0, y: 10), Point(x: 5, y: 0), Point(x: 10, y: 10)]).fill(.red)
                     .width(40).height(20).horizontalAlignment(.start)
             }
@@ -63,7 +63,7 @@ final class AndroidShapeViewTests: XCTestCase {
     /// A half circle's arc, authored 20 wide, reaches its top in the middle - drawn as the shared curves.
     func testAPathsArcBendsToItsTop() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Path("M 0 10 A 10 10 0 0 1 20 10 Z").fill(.red).contentMode(.center)
                     .width(20).height(20).horizontalAlignment(.start)
             }
@@ -78,7 +78,7 @@ final class AndroidShapeViewTests: XCTestCase {
 
     func testAShapeAsksForNoRoom() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.red)
@@ -95,7 +95,7 @@ final class AndroidShapeViewTests: XCTestCase {
     /// One rounded corner, the bottom left, shows the background there and nowhere else.
     func testARectangleDrawsWithinItsCornersOverItsBackground() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Rectangle()
                     .fill(Color(hex: 0xFF0000))
                     .cornerRadius(topLeft: 0, topRight: 0, bottomLeft: 20, bottomRight: 0)
@@ -118,7 +118,7 @@ final class AndroidShapeViewTests: XCTestCase {
     /// short rectangle rounds its ends whole, a capsule.
     func testACornerRoundsNoMoreThanHalfTheShorterSide() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Rectangle()
                     .fill(Color(hex: 0xFF0000))
                     .cornerRadius(100)

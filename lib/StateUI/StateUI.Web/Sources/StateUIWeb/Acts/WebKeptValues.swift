@@ -19,7 +19,7 @@ enum WebKeptValues {
         var kept = read(application)
         guard kept.keep(call.arguments) else { return }
         if !WebRelay.store(kept.text, under: key(application)) {
-            WebRenderer.log.error("the kept values could not be written")
+            WebRuntime.log.error("the kept values could not be written")
         }
     }
 
@@ -30,7 +30,7 @@ enum WebKeptValues {
 
     /// Keeps the scenes' text whole in place of the one kept before.
     static func writeScenes(_ text: String, application: String) {
-        if !WebRelay.store(text, under: scenesKey(application)) { WebRenderer.log.error("the kept scenes could not be written") }
+        if !WebRelay.store(text, under: scenesKey(application)) { WebRuntime.log.error("the kept scenes could not be written") }
     }
 
     private static func scenesKey(_ application: String) -> String {

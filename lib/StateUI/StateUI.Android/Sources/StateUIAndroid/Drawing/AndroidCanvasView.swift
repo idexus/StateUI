@@ -13,8 +13,8 @@ final class AndroidCanvasView: AndroidView {
     init() {
         super.init { number in
             Java.new(
-                JavaAPI.canvasView, JavaAPI.newCanvasView, .object(AndroidRenderer.context), .long(number),
-                .float(Float(AndroidRenderer.density)))
+                JavaAPI.canvasView, JavaAPI.newCanvasView, .object(AndroidRuntime.context), .long(number),
+                .float(Float(AndroidRuntime.density)))
         }
     }
 

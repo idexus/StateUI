@@ -35,7 +35,7 @@ struct WebSuite {
         "WebHandTests",
         "WebPointerTests",
         "WebTabStripTests",
-        "WebPageElementTests",
+        "WebDOMElementTests",
         "WebCanvasViewTests",
         "WebEnvironmentTests",
         "WebToggleTests",

@@ -14,7 +14,7 @@ final class UIKitButtonMenuTests: XCTestCase {
     /// A button whose tap opens its menu wears an arrow pointing down after its words - a mark, the whole button
     /// taking the tap - not UIKit's up-and-down indicator, which says a choice.
     func testAButtonOpeningAMenuWearsAnArrowDown() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             Button("Share").menu { MenuItem("Mail") }.padding(horizontal: 16, vertical: 8)
         }
         defer { host.finish() }
@@ -33,7 +33,7 @@ final class UIKitButtonMenuTests: XCTestCase {
     /// A split button's tap is its own, and an arrow at its trailing edge - a button of its own, inside the room the
     /// button keeps for it - opens the menu with a tap.
     func testASplitButtonsArrowOpensItsMenu() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             Button("Save").onClicked {}.menu {
                 MenuItem("Save as")
                 MenuItem("Save a copy")
@@ -65,7 +65,7 @@ final class UIKitButtonMenuTests: XCTestCase {
         HostBoundary.setLocaleInfo(HostLocaleInfo(
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             Button("Save").onClicked {}.menu { MenuItem("Save as") }
         }
         defer { host.finish() }
@@ -78,7 +78,7 @@ final class UIKitButtonMenuTests: XCTestCase {
     /// A held button keeps its tap and offers its menu as UIKit opens a button's held, with no arrow; a button whose
     /// tap opens its menu may leave its arrow out.
     func testALongPressButtonAndAButtonWithoutItsArrow() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Button("Save").onClicked {}.menu(.longPress) { MenuItem("Save as") }
                 Button().icon(.platform(.more)).menu { MenuItem("Mail") }.showsMenuArrow(false)
@@ -97,7 +97,7 @@ final class UIKitButtonMenuTests: XCTestCase {
     /// An icon alone opening a menu is placed with room for its arrow, which stands clear of the picture.
     func testAnIconAlonesArrowStandsClearOfIt() throws {
         let shows = State(wrappedValue: true)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             HStack {
                 Button().icon(.platform(.more)).menu { MenuItem("Mail") }.showsMenuArrow(shows.wrappedValue)
                     .background(Color(hex: 0x8E6BF0)).shape(.capsule).padding(horizontal: 16, vertical: 11)
@@ -123,7 +123,7 @@ final class UIKitButtonMenuTests: XCTestCase {
     /// interaction of the button's own.
     func testTakingAContextMenuAwayLeavesTheButtonsOwnMenu() throws {
         let offered = State(wrappedValue: true)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             Button("Share").menu { MenuItem("Mail") }
                 .contextMenu { if offered.wrappedValue { MenuItem("Copy") } }
         }
@@ -143,7 +143,7 @@ final class UIKitButtonMenuTests: XCTestCase {
     func testTakingAContextMenuAwayLeavesThePickerOpening() throws {
         let offered = State(wrappedValue: true)
         let size = State<String?>(wrappedValue: nil)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             Picker(["Small", "Large"], selection: size.projectedValue)
                 .contextMenu { if offered.wrappedValue { MenuItem("Copy") } }
         }

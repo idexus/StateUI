@@ -21,7 +21,7 @@ final class WinUISplitView: WinUILayoutView {
     var onPresentationChanged: ((Bool) -> Void)?
 
     /// WinUI's split view, whose pane is the sidebar.
-    let sidebar = WinUISidebarView()
+    let sidebar = WinUISplitPaneView()
 
     /// Whether the sidebar stands beside the detail.
     private var beside = false
@@ -30,7 +30,7 @@ final class WinUISplitView: WinUILayoutView {
     var overlays: Bool { !beside }
 
     /// The sidebar page and the detail page, as the tree gives them, and the row across the detail.
-    private var pages: [WinUILayoutItem] = []
+    private var pages: [WinUILayoutChild] = []
     private(set) weak var detailRow: WinUIView?
 
     /// The size WinUI's split view was last arranged at, which it is measured at too; and what it last asked.
@@ -62,7 +62,7 @@ final class WinUISplitView: WinUILayoutView {
 
     /// The pages go in WinUI's split view, which places them; the panel holds it alone.
     @discardableResult
-    override func setItems(_ items: [WinUILayoutItem]) -> Bool {
+    override func setItems(_ items: [WinUILayoutChild]) -> Bool {
         guard items.count != pages.count || !zip(items, pages).allSatisfy({ $0.view === $1.view }) else { return false }
 
         pages = items
@@ -146,8 +146,8 @@ final class WinUISplitView: WinUILayoutView {
     /// its sidebar shown.
     private func adaptToRoom(width: Double) {
         guard width > 0 else { return }
-        let place = adaptation.place(width, breakpoint: WinUISidebarView.expandsAt, shown: isPresented)
-        let opens = adaptation.room(width, breakpoint: WinUISidebarView.expandsAt, shown: isPresented)
+        let place = adaptation.place(width, breakpoint: WinUISplitPaneView.expandsAt, shown: isPresented)
+        let opens = adaptation.room(width, breakpoint: WinUISplitPaneView.expandsAt, shown: isPresented)
         guard place.beside != beside || place.closes || opens else { return }
 
         beside = place.beside

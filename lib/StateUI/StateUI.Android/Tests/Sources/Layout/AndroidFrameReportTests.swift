@@ -40,7 +40,7 @@ final class AndroidFrameReportTests: XCTestCase {
     func testAViewSaysNothingBeforeItIsLaidOut() {
         onMainActor {
             let heard = Received<[Double]>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.steelBlue)
@@ -68,7 +68,7 @@ final class AndroidFrameReportTests: XCTestCase {
         onMainActor {
             let heard = Received<[Double]>()
             let shown = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("above").height(20)
                     if shown.wrappedValue {
@@ -136,7 +136,7 @@ final class AndroidFrameReportTests: XCTestCase {
     /// it stands before that frame is drawn, and what that moves is laid out again - not a display frame later.
     func testARoomAndroidNarrowedPlacesItsLayoutBeforeItIsDrawn() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                     Rectangle()
                         .fill(.red)
@@ -164,7 +164,7 @@ final class AndroidFrameReportTests: XCTestCase {
 
     /// Runs the window's messages - its traversals, the display's frames - and the host's turns until `done` holds.
     @MainActor
-    private static func settleInTheWindow(_ host: AndroidRenderer, until done: () -> Bool) {
+    private static func settleInTheWindow(_ host: AndroidRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             TestWindow.run(for: 10)

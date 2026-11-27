@@ -33,7 +33,7 @@ final class AndroidOpacityTests: XCTestCase {
     /// stands 60 to 100 down.
     @MainActor
     private static func pastTheBox(at opacity: Double) -> UInt32 {
-        let host = AndroidRenderer.running {
+        let host = AndroidRuntime.running {
             VStack {
                 ZStack {
                     Rectangle()

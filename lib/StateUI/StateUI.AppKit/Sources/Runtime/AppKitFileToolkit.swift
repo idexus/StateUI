@@ -11,7 +11,7 @@ import AppKit
 /// Design: docs/design/platforms/appkit/runtime.md#files
 @MainActor
 final class AppKitFileToolkit: FileToolkit {
-    private unowned let renderer: AppKitRenderer
+    private unowned let renderer: AppKitRuntime
 
     /// The dialog showing now, where one is.
     private(set) var showing: AppKitFileDialog?
@@ -22,7 +22,7 @@ final class AppKitFileToolkit: FileToolkit {
     /// What the host held of a test's launches, in order: an address as written, a file by its path.
     private(set) var launchedForTesting: [String] = []
 
-    init(renderer: AppKitRenderer) {
+    init(renderer: AppKitRuntime) {
         self.renderer = renderer
     }
 

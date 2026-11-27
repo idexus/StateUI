@@ -21,7 +21,7 @@ final class AndroidSwitchViewTests: XCTestCase {
         try onMainActor {
             let on = State(wrappedValue: false)
             let heard = Received<Bool>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Switch(on.projectedValue).onToggled { heard.values.append($0) }
                     Button("On").onClicked { on.wrappedValue = true }
@@ -41,7 +41,7 @@ final class AndroidSwitchViewTests: XCTestCase {
         try onMainActor {
             let on = State(wrappedValue: false)
             let heard = Received<Bool>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text(on.wrappedValue ? "on" : "off")
                     Switch(on.projectedValue).onToggled { heard.values.append($0) }
@@ -61,7 +61,7 @@ final class AndroidSwitchViewTests: XCTestCase {
     /// A toggle's words are the compound button's own, in their case and color, so a tap on them turns it.
     func testATogglesWordsStandInIt() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Switch("Wi-Fi", isOn: false)
                     CheckBox("agree", isOn: true).textCase(.uppercase).textColor(Color(hex: 0xFF0000))

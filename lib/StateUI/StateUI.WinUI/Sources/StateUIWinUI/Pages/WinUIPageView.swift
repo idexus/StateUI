@@ -11,10 +11,10 @@
 @MainActor
 final class WinUIPageView: WinUISingleChildView {
     /// The page's bottom bar beneath its content; nil for none.
-    private var bottomBar: WinUILayoutItem?
+    private var bottomBar: WinUILayoutChild?
 
     /// The line along the bar's top while rows go on past it - its hard edge, which WinUI draws for none.
-    private let line = WinUIStackPartView.separator()
+    private let line = WinUISeparatorView.separator()
 
     /// The edge the bar shows while rows go on past it.
     private(set) var edge = ScrollEdge.automatic
@@ -24,13 +24,13 @@ final class WinUIPageView: WinUISingleChildView {
 
     /// The line along the page's top, under the bar standing over it, while rows go on past the bar's foot - its edge
     /// (`barScrollEdge`), the hard one where the edge is the platform's.
-    private let topLine = WinUIStackPartView.separator()
+    private let topLine = WinUISeparatorView.separator()
 
     /// The edge the bar over the page shows while rows go on past its foot.
     private(set) var topEdge = ScrollEdge.automatic
 
     /// The page's bar at its foot, beneath its bottom bar; nil while it holds no action.
-    private(set) var toolbar: WinUIFootBarView?
+    private(set) var toolbar: WinUIBottomToolbarView?
 
     override init() {
         super.init()
@@ -40,7 +40,7 @@ final class WinUIPageView: WinUISingleChildView {
     /// Shows `bar` - the page's bottom bar - beneath its content, with `edge` while `scroller`'s rows go on past it;
     /// nil for none.
     /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    func showBottomBar(_ bar: WinUILayoutItem?, edge: ScrollEdge, scroller: WinUIPageScroller?) {
+    func showBottomBar(_ bar: WinUILayoutChild?, edge: ScrollEdge, scroller: WinUIPageScroller?) {
         let held = bar?.view !== bottomBar?.view
         (bottomBar, self.edge) = (bar, edge)
         follow(scroller)
@@ -58,7 +58,7 @@ final class WinUIPageView: WinUISingleChildView {
 
     /// Shows `actions` on the bar at the page's foot, beneath its bottom bar; none takes the bar away.
     func showToolbar(_ actions: ChromeActions) {
-        let made = actions.isEmpty ? nil : toolbar ?? WinUIFootBarView()
+        let made = actions.isEmpty ? nil : toolbar ?? WinUIBottomToolbarView()
         made?.show(actions)
         guard made !== toolbar else { return }
         toolbar?.detach()
@@ -126,7 +126,7 @@ final class WinUIPageView: WinUISingleChildView {
     }
 
     /// The bottom bar while it shows.
-    private var shownBar: WinUILayoutItem? {
+    private var shownBar: WinUILayoutChild? {
         bottomBar.flatMap { $0.isShown ? $0 : nil }
     }
 }

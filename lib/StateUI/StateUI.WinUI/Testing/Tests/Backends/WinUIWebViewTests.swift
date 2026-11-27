@@ -49,7 +49,7 @@ final class WinUIWebViewTests: XCTestCase {
             let arrived = Received<String>()
             let web = Aim(WebView.self)
             let said = Received<String>()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     WebView(html: second.wrappedValue ? "<p>Second</p>" : "<p>First</p>").aim(web)
                         .onNavigated { arrived.values.append("\($0.result)") }
@@ -76,7 +76,7 @@ final class WinUIWebViewTests: XCTestCase {
         try onUIThread {
             let named = State<String?>(wrappedValue: "StateUI host")
             let arrived = Received<Bool>()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     let web = WebView(html: "<p>First</p>").onNavigated { _ in arrived.values.append(true) }
                     (named.wrappedValue.map { web.userAgent($0) } ?? web).height(200)
@@ -99,7 +99,7 @@ final class WinUIWebViewTests: XCTestCase {
         try onUIThread {
             let named = State(wrappedValue: "First agent")
             let arrived = Received<Bool>()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 WebView(html: "<p>First</p>").userAgent(named.wrappedValue)
                     .onNavigated { _ in arrived.values.append(true) }.height(200)
             }
@@ -121,7 +121,7 @@ final class WinUIWebViewTests: XCTestCase {
             _ = _putenv("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER=C:\\StateUI\\no-such-runtime")
             defer { _ = _putenv("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER=") }
             let arrived = Received<WebNavigationResult>()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 WebView(html: "<p>First</p>").onNavigated { arrived.values.append($0.result) }.height(200)
             }
             Self.wait(host) { !arrived.values.isEmpty }
@@ -135,7 +135,7 @@ final class WinUIWebViewTests: XCTestCase {
         try onUIThread {
             let words = State(wrappedValue: "First")
             let arrived = Received<Bool>()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 WebView(html: "<p>\(words.wrappedValue)</p>").onNavigated { _ in arrived.values.append(true) }
                     .height(200)
             }
@@ -154,7 +154,7 @@ final class WinUIWebViewTests: XCTestCase {
     func testAWebViewListenedToStands() {
         onUIThread {
             let arrived = Received<Bool>()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     WebView(html: "<p>First</p>").onTapped {}.onPointerEntered {}
                         .onNavigated { _ in arrived.values.append(true) }.height(200)
@@ -168,11 +168,11 @@ final class WinUIWebViewTests: XCTestCase {
     /// A page showing the web view `web` makes once it arrived, and what `script` answered in it.
     @MainActor private static func asking(
         _ web: @escaping @MainActor () -> WebView, _ script: String
-    ) throws -> (WinUIRenderer, Received<String>) {
+    ) throws -> (WinUIRuntime, Received<String>) {
         let aim = Aim(WebView.self)
         let arrived = Received<Bool>()
         let said = Received<String>()
-        let host = WinUIRenderer.running {
+        let host = WinUIRuntime.running {
             VStack {
                 web().aim(aim).onNavigated { _ in arrived.values.append(true) }.height(200)
                 Button("Ask").onClicked(policy: .ignoreWhileRunning) { said.values.append(try await aim.evaluateJavaScript(script)) }
@@ -185,7 +185,7 @@ final class WinUIWebViewTests: XCTestCase {
     }
 
     /// Steps the host until `done`, or twenty seconds: the web view's own processes take their time.
-    @MainActor private static func wait(_ host: WinUIRenderer, until done: () -> Bool) {
+    @MainActor private static func wait(_ host: WinUIRuntime, until done: () -> Bool) {
         for _ in 0..<2000 {
             guard !done() else { break }
             host.step()

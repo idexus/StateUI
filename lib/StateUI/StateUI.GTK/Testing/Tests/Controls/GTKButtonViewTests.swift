@@ -24,7 +24,7 @@ final class GTKButtonViewTests: XCTestCase {
         defer { g_log_remove_handler("Gtk", heard) }
         onUIThread {
             let shown = State(wrappedValue: true)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     if shown.wrappedValue {
                         Button("Save").menu(.longPress) { MenuItem("Save as") }
@@ -46,7 +46,7 @@ final class GTKButtonViewTests: XCTestCase {
     func testABarsLongPressMenuLeavesWithItsButton() {
         onUIThread {
             let shown = State(wrappedValue: true)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     if shown.wrappedValue {
                         ToolbarButton("Keep").onClicked {}.menu(.longPress) { MenuItem("Keep a copy") }
@@ -89,7 +89,7 @@ final class GTKButtonViewTests: XCTestCase {
     /// corners, drawn in the fill.
     func testAButtonTakesItsWordsAndItsBox() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Button("Save")
                         .fontSize(20)
@@ -122,7 +122,7 @@ final class GTKButtonViewTests: XCTestCase {
     /// of the theme's standing inside it.
     func testAMenuButtonsBoxIsOneFace() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Button("Share").menu { MenuItem("Mail") }
                         .background(Color(hex: 0x0000FF))
@@ -155,7 +155,7 @@ final class GTKButtonViewTests: XCTestCase {
     /// padding given to each.
     func testAMenuButtonStandsAsTallAsAPlainOne() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 HStack {
                     Button("Go").onClicked {}
                     Button("Share").menu { MenuItem("Mail") }
@@ -182,7 +182,7 @@ final class GTKButtonViewTests: XCTestCase {
     /// A see-through button draws its outline alone: nothing inside it, neither a fill nor a shadow.
     func testASeeThroughButtonDrawsOnlyItsOutline() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Button("Quiet")
                         .background(Color(red: 0, green: 0, blue: 0, opacity: 0))
@@ -207,7 +207,7 @@ final class GTKButtonViewTests: XCTestCase {
     /// together, never laid from its leading edge.
     func testAWideButtonsPictureStandsBesideItsWordsInItsMiddle() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { Button("Media").icon(ImageSource("test_dot.png")).horizontalAlignment(.fill) }
             }
             let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
@@ -228,7 +228,7 @@ final class GTKButtonViewTests: XCTestCase {
     /// the picture came still names it.
     func testAButtonWithAPictureIsNamedByItsWords() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Button("Media").icon(ImageSource("test_dot.png")).showsText(false)
                     Button("Layout").icon(ImageSource("test_dot.png"))
@@ -251,7 +251,7 @@ final class GTKButtonViewTests: XCTestCase {
     /// A button the tree says nothing of stands as the platform's own.
     func testAButtonWithNothingSaidIsThePlatformsOwn() throws {
         try onUIThread {
-            let host = GTKRenderer.running { VStack { Button("Plain") } }
+            let host = GTKRuntime.running { VStack { Button("Plain") } }
             let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
             let label = try XCTUnwrap(gtk_button_get_child(button.widget.of(GtkButton.self)))
 

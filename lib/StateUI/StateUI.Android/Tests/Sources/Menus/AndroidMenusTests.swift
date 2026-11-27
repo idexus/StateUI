@@ -23,7 +23,7 @@ final class AndroidMenusTests: XCTestCase {
     func testAContextMenuIsWrittenAsTheUserAsksAndItsItemsRun() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Text("Row").contextMenu {
                     MenuItem("Duplicate").onClicked { heard.values.append("duplicate") }
                     Menu("Move") {
@@ -51,7 +51,7 @@ final class AndroidMenusTests: XCTestCase {
     func testAViewWhoseMenuGoesOffersNone() throws {
         try onMainActor {
             let offers = State(wrappedValue: true)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 if offers.wrappedValue { return Text("Row").contextMenu { MenuItem("Duplicate") } }
                 return Text("Row")
             }
@@ -72,7 +72,7 @@ final class AndroidMenusTests: XCTestCase {
         try onMainActor {
             let holds = State(wrappedValue: true)
             let offers = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 switch (holds.wrappedValue, offers.wrappedValue) {
                 case (true, false): return Text("Row").onLongPressed {}
                 case (true, true): return Text("Row").onLongPressed {}.contextMenu { MenuItem("Duplicate") }
@@ -104,15 +104,15 @@ final class AndroidMenusTests: XCTestCase {
     /// A menu shown with lines between its groups shows every row's words, the first row of a group included.
     func testEveryRowOfAShownMenuShowsItsWords() throws {
         try onMainActor {
-            let host = AndroidRenderer.running { Text("Row") }
+            let host = AndroidRuntime.running { Text("Row") }
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
             let popup = TestMenus.over(TestContext.window)
             Java.frame {
                 let menu = Java.callObject(popup.reference, JavaAPI.popupMenuItems)!
-                AndroidMenu.fill(menu, view: label, [
-                    .item(AndroidMenu.Item(text: "Duplicate")), .separator,
-                    .menu("File", isEnabled: true, [.item(AndroidMenu.Item(text: "Open"))]), .separator,
-                    .item(AndroidMenu.Item(text: "Remove")),
+                AndroidMenus.fill(menu, view: label, [
+                    .item(AndroidMenus.Item(text: "Duplicate")), .separator,
+                    .menu("File", isEnabled: true, [.item(AndroidMenus.Item(text: "Open"))]), .separator,
+                    .item(AndroidMenus.Item(text: "Remove")),
                 ])
             }
             Java.call(popup.reference, JavaAPI.showPopupMenu)

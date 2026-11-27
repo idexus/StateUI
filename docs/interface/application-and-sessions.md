@@ -459,7 +459,7 @@ starts and keeps it one instance. On the Web a link is the page's address
 with a fragment, `#note/7`, as the page opens and as its fragment changes.
 
 An application whose SDK asks for its own iOS delegate subclasses
-`StateUIApplicationDelegate` and starts with
+`UIKitApplicationDelegate` and starts with
 `UIKitHost.run(delegate: AppDelegate.self)`; on Android its activity
 subclasses `StateUIActivity`, calling `super` where it overrides.
 

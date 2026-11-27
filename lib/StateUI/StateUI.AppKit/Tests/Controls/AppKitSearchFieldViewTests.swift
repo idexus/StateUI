@@ -99,7 +99,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     /// field's rounded box - with no bezel to draw its own ground over the color, and no square under it.
     @MainActor
     func testAFieldsBackgroundFillsItsShape() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 SearchField("Ada").background(.red)
                 TextField("Ada").background(.red)
@@ -124,7 +124,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     /// A search field's font family reaches its native field.
     @MainActor
     func testASearchFieldsFontFamilyComesThroughTheHost() throws {
-        let renderer = AppKitRenderer.running { SearchField("Ada").fontFamily("Menlo") }
+        let renderer = AppKitRuntime.running { SearchField("Ada").fontFamily("Menlo") }
         defer { renderer.finish() }
         let search = try XCTUnwrap(renderer.nativeViews(AppKitSearchFieldView.self).first)
 
@@ -137,7 +137,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     /// three on.
     @MainActor
     func testASearchFieldsEditingSettingsComeThroughTheHost() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 SearchField("Plain")
                 SearchField("Kept").isReadOnly(true)
@@ -163,7 +163,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     @MainActor
     func testReturnInASearchFieldReachesItsSubmitHandler() throws {
         let submitted = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             SearchField("Ada").onSubmitted { submitted.values.append("submitted") }
         }
         defer { renderer.finish() }
@@ -179,7 +179,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     @MainActor
     func testTypingInASearchFieldReachesItsTextHandler() throws {
         let texts = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             SearchField("").onTextChanged { texts.values.append($0) }
         }
         defer { renderer.finish() }

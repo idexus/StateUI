@@ -9,7 +9,7 @@ can - the display link, the views, and the scenes around them.
 
 ## The UIKit runtime
 
-`UIKitRenderer` owns the runtime's elements as every runtime does: the runtime
+`UIKitRuntime` owns the runtime's elements as every runtime does: the runtime
 (`HostRuntime`), its frame clock - a `CADisplayLink` running only while
 something holds it - and the roster of the windows it shows. The core is
 turned as on every Apple host: after each pass of the main run loop where it
@@ -38,7 +38,7 @@ the page the user sees the scene's title. A window the tree lets go of lets
 its scene go with it. The application's `Info.plist`
 says it supports many scenes, so an iPad opens as many as the user asks for.
 
-A scene iOS connects is one of four (`UIKitRenderer.connect`):
+A scene iOS connects is one of four (`UIKitRuntime.connect`):
 
 - the session of a window standing, which iPadOS let go of in the background,
   brings that window back;
@@ -86,7 +86,7 @@ so its windows only leave it.
 A scene's delegate hears the links it is asked to open: those it connects with
 (`UIScene.ConnectionOptions.urlContexts`) and those a running scene is handed
 (`scene(_:openURLContexts:)`), each named by the scene's window where it
-stands. The application's delegate, `StateUIApplicationDelegate`, is open: an
+stands. The application's delegate, `UIKitApplicationDelegate`, is open: an
 application whose SDK asks for a delegate subclasses it, calling `super` where
 it overrides, and hands it to `UIKitHost.run(delegate:)`.
 

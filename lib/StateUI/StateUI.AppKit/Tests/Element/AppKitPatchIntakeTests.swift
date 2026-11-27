@@ -24,7 +24,7 @@ final class AppKitPatchIntakeTests: XCTestCase {
     /// sparse patch alone would have made it.
     @MainActor
     func testADriftedMessageIsRecoveredWithACompleteRender() throws {
-        let renderer = AppKitRenderer.running { Counter() }
+        let renderer = AppKitRuntime.running { Counter() }
         defer { renderer.finish() }
         let label = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
         XCTAssertEqual(label.textForTesting.string, "0")

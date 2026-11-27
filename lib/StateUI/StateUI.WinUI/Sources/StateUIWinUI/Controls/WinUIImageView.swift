@@ -37,7 +37,7 @@ final class WinUIImageView: WinUIView {
         found = WinUIStrings.withCStrings(lines) { names in
             stateui_winui_image_set(handle, names, Int32(lines.count), aspect.rawValue, &size)
         }
-        if !found { WinUIRenderer.log.error("no picture \(picture?.identity ?? "") among the application's pictures") }
+        if !found { WinUIRuntime.log.error("no picture \(picture?.identity ?? "") among the application's pictures") }
         declared = size[0] > 0 && size[1] > 0 ? LayoutSize(width: size[0], height: size[1]) : nil
         rasters = PictureRasters()
         if let placed { draw(in: placed) }

@@ -38,7 +38,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     /// and follows the tree when it says otherwise.
     @MainActor
     func testASwitchShowsWhatTheTreeSays() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var on = HostPatch(id: .named("toggle"), type: .switch)
@@ -65,7 +65,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     @MainActor
     func testATogglesWordsStandBesideIt() throws {
         let on = State(wrappedValue: false)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Switch("Wi-Fi", isOn: on.projectedValue)
                 CheckBox("agree", isOn: true).textCase(.uppercase)
@@ -91,7 +91,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     @MainActor
     func testASwitchStandsWideEnoughForItsWords() throws {
         let words = State(wrappedValue: "Wi-Fi")
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Switch(words.wrappedValue, isOn: true).horizontalAlignment(.start)
             }
@@ -123,7 +123,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
             }
             .motionLaw(.eased(.milliseconds(1000), curve: .linear))
         })
-        let renderer = testRenderer(clock: { now })
+        let renderer = testRuntime(clock: { now })
         renderer.startForTesting()
         defer { renderer.finish() }
         let toggle = try XCTUnwrap(renderer.nativeViews(AppKitSwitchView.self).first)
@@ -147,7 +147,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     /// otherwise draw them in.
     @MainActor
     func testATintedCheckBoxsWordsKeepThePlatformsColor() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack { CheckBox("WWWWWW", isOn: false).tint(Color(hex: 0xFF0000)) }
         }
         defer { renderer.finish() }
@@ -168,7 +168,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     /// number.
     @MainActor
     func testACheckBoxTakesItsValueAndItsTint() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var checked = HostPatch(id: .named("box"), type: .checkBox)
@@ -191,7 +191,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     func testAUsersToggleReachesTheStateAndTheHandler() throws {
         let on = State(wrappedValue: false)
         let heard = Received<Bool>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Switch(on.projectedValue)
                     .onToggled { heard.values.append($0) }
@@ -212,7 +212,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     /// pass, whatever had changed.
     @MainActor
     func testAToggleNobodyTakesKeepsTheUsersValueUntilTheTreeSaysOtherwise() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var off = HostPatch(id: .named("toggle"), type: .switch)

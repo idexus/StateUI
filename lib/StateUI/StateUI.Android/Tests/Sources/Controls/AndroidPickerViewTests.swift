@@ -21,7 +21,7 @@ final class AndroidPickerViewTests: XCTestCase {
     func testTheFieldShowsTheChoiceOrTheTitleWithoutOne() throws {
         try onMainActor {
             let chosen = State<String?>(wrappedValue: nil)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Picker(["S", "M", "L"], selection: chosen.projectedValue).placeholder("Size")
             }
             host.layOut()
@@ -42,7 +42,7 @@ final class AndroidPickerViewTests: XCTestCase {
             let chosen = State(wrappedValue: "S")
             let heard = Received<String>()
             let sizes = ["S", "M", "L"]
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Picker(sizes, selection: chosen.projectedValue)
                     .onSelectionChanged { heard.values.append(chosen.wrappedValue) }
             }
@@ -66,7 +66,7 @@ final class AndroidPickerViewTests: XCTestCase {
     func testARadioGroupOffersTheValuesAndTellsTheUsersCheck() throws {
         try onMainActor {
             let chosen = State(wrappedValue: "M")
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Picker(["S", "M", "L"], selection: chosen.projectedValue).presentation(.radio)
             }
             host.layOut()
@@ -84,7 +84,7 @@ final class AndroidPickerViewTests: XCTestCase {
     func testAChoicesLookComesGoesAndReachesNewOptions() throws {
         try onMainActor {
             for presentation in [PickerPresentation.radio, .segmented] {
-                let host = AndroidRenderer.running {
+                let host = AndroidRuntime.running {
                     Picker(["S", "M"], selection: State(wrappedValue: "S").projectedValue).presentation(presentation)
                 }
                 let picker = try XCTUnwrap(host.views(AndroidPickerView.self).first)

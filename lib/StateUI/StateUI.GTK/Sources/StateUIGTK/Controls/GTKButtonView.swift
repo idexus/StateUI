@@ -83,7 +83,7 @@ final class GTKButtonView: GTKView {
         }
         stated = shortcut
         guard let shortcut else { return }
-        let spelled = GTKKeys.spelled(shortcut)
+        let spelled = GTKShortcuts.spelled(shortcut)
         let presses = gtk_callback_action_new({ _, _, data in
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKButtonView)?.shortcutPressed() == true ? 1 : 0 }
         }, UnsafeMutableRawPointer(bitPattern: Int(number)), nil)
@@ -95,7 +95,7 @@ final class GTKButtonView: GTKView {
     /// is typed into, when the key goes on to the field. Whether it took the key.
     private func shortcutPressed() -> Bool {
         guard gtk_widget_is_sensitive(widget) != 0 else { return false }
-        if let stated, KeyboardShortcuts.givesWayToTyping(stated), GTKKeys.typing(in: widget) { return false }
+        if let stated, KeyboardShortcuts.givesWayToTyping(stated), GTKShortcuts.typing(in: widget) { return false }
         return gtk_widget_activate(widget) != 0
     }
 

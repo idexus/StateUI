@@ -36,7 +36,7 @@ final class AppKitMapView: MapKitView {
     }
 
     override func dressCallout(_ marker: MKMarkerAnnotationView, of pin: MapKitMarker) {
-        let details = AppKitPinDetailsButton(
+        let details = AppKitMarkerDetailsButton(
             image: NSImage(systemSymbolName: "info.circle", accessibilityDescription: CoreLink().controlWords.details) ?? NSImage(),
             target: self, action: #selector(detailsClicked(_:)))
         details.isBordered = false
@@ -44,7 +44,7 @@ final class AppKitMapView: MapKitView {
         marker.rightCalloutAccessoryView = details
     }
 
-    @objc private func detailsClicked(_ button: AppKitPinDetailsButton) {
+    @objc private func detailsClicked(_ button: AppKitMarkerDetailsButton) {
         button.pin?.child.reports.raise(MarkerContract.detailsClicked)
     }
 

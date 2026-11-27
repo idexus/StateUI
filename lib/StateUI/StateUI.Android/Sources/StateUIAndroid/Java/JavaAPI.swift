@@ -588,7 +588,7 @@ enum JavaAPI {
 }
 
 /// The constants of Android's views the host passes.
-enum ViewConstants {
+enum AndroidViewConstants {
     /// `View.VISIBLE`.
     static let visible: Int32 = 0
 

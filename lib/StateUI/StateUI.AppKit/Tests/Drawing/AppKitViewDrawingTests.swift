@@ -16,7 +16,7 @@ import XCTest
 final class AppKitViewDrawingTests: XCTestCase {
     @MainActor
     func testADrawingTransformSurvivesItsViewsFrameMoving() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.applyForTesting(tree(stack(box(rotation: 30))))
         let native = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
@@ -29,7 +29,7 @@ final class AppKitViewDrawingTests: XCTestCase {
 
     @MainActor
     func testARotationPivotsAboutTheAnchor() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var cornered = box(id: "cornered", rotation: 90)
         cornered.properties[.pivotX] = .number(0)
@@ -47,13 +47,13 @@ final class AppKitViewDrawingTests: XCTestCase {
 
     @MainActor
     func testAPlacementIsDrawnOverTheViewsOwnTransform() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var own = box(rotation: 10)
         own.properties[.opacity] = .number(0.5)
         var layout = HostPatch(id: .named("layout"), type: .zStack)
         let run = Placements([Placement(Rect(x: 0, y: 0, width: 100, height: 60), transform: .rotate(30), opacity: 0.5)])
-        layout.layout = AppKitRenderer.programForTesting(slot: 95) { run }
+        layout.layout = AppKitRuntime.programForTesting(slot: 95) { run }
         layout.children = .arranged([own])
         renderer.applyForTesting(tree(layout))
         renderer.presentLayoutForTesting(95)
@@ -84,7 +84,7 @@ final class AppKitViewDrawingTests: XCTestCase {
             .sorted()
 
         for node in drawn {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             var control = HostPatch(id: .named("control"), type: node)
             control.properties[.rotation] = .number(30)
             renderer.applyForTesting(pages.contains(node) ? windowTree(page: control) : tree(control))
@@ -106,7 +106,7 @@ final class AppKitViewDrawingTests: XCTestCase {
     /// the view.
     @MainActor
     func testEveryDrawingPropertyReachesTheViewsLayer() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         func drawnBox(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {
             var box = HostPatch(id: .named(id), type: .rectangle)

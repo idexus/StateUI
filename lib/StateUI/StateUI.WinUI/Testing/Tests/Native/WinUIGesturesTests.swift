@@ -75,7 +75,7 @@ final class WinUIGesturesTests: XCTestCase {
     /// spread.
     func testAnAltDragIsTwoFingers() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { PinchPage() }
+            let host = WinUIRuntime.running { PinchPage() }
             let box = try XCTUnwrap(host.views(WinUIView.self).first { $0.hearing.contains(.pinches) })
 
             box.heard(.mirrored(.began, at: Point(x: 75, y: 50), middle: Point(x: 50, y: 50)))
@@ -90,7 +90,7 @@ final class WinUIGesturesTests: XCTestCase {
     /// A row that answers a tap is pressed by assistive technology as a tap; a stack that answers nothing is not.
     func testATappedRowIsPressedByAssistiveTechnology() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { TapsPage(count: 1) }
+            let host = WinUIRuntime.running { TapsPage(count: 1) }
             let rows = host.views(WinUIStackView.self)
             let row = try XCTUnwrap(rows.dropFirst().first)
             let plain = try XCTUnwrap(rows.last)
@@ -107,7 +107,7 @@ final class WinUIGesturesTests: XCTestCase {
     /// A row that answers a tap is hit where it draws nothing, past its words; a stack that answers nothing is not.
     func testATappedRowIsHitWhereItDrawsNothing() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { TapsPage(count: 1) }
+            let host = WinUIRuntime.running { TapsPage(count: 1) }
             let rows = host.views(WinUIStackView.self)
 
             XCTAssertTrue(try XCTUnwrap(rows.dropFirst().first).hits(190, 20))
@@ -132,7 +132,7 @@ final class WinUIGesturesTests: XCTestCase {
     /// A view listens for what its handlers ask, and stops once it leaves the tree.
     func testAViewListensForWhatItsHandlersAskAndStopsAsItLeaves() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { TapsPage(count: 1) }
+            let host = WinUIRuntime.running { TapsPage(count: 1) }
             let rows = host.views(WinUIStackView.self)
             let row = try XCTUnwrap(rows.dropFirst().first)
             XCTAssertEqual(row.hearing, .taps)
@@ -151,7 +151,7 @@ final class WinUIGesturesTests: XCTestCase {
     /// goes down on - Windows names the mouse's pointer alike for every press.
     func testAPressWhoseViewLeftLeavesTheMouseFree() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { TwoRowsPage() }
+            let host = WinUIRuntime.running { TwoRowsPage() }
             let window = try XCTUnwrap(host.window).handle
             let rows = host.views(WinUIStackView.self)
             let (first, second) = (rows[1], rows[2])
@@ -185,7 +185,7 @@ final class WinUIGesturesTests: XCTestCase {
     /// is sent, and the row hears nothing.
     func testAClickOverAnotherWindowIsNotSent() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { TwoRowsPage() }
+            let host = WinUIRuntime.running { TwoRowsPage() }
             let window = try XCTUnwrap(host.window).handle
             let row = host.views(WinUIStackView.self)[1]
             guard stateui_winui_window_bring_forward(window) else {
@@ -219,7 +219,7 @@ final class WinUIGesturesTests: XCTestCase {
     /// the list's end and crashed the application.
     func testAViewThatStopsListeningLetsTheEventRunningEnd() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { TapsPage(count: 1) }
+            let host = WinUIRuntime.running { TapsPage(count: 1) }
             let row = try XCTUnwrap(host.views(WinUIStackView.self).dropFirst().first)
             let hung = stateui_winui_hung_handlers()
 
@@ -232,7 +232,7 @@ final class WinUIGesturesTests: XCTestCase {
     }
 }
 
-private extension WinUIRenderer {
+private extension WinUIRuntime {
     /// The words every label shows, in order.
     var texts: [String] {
         views(WinUITextView.self).map(\.text)

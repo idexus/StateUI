@@ -38,7 +38,7 @@ final class GTKWindow {
     private(set) var content: GTKView?
 
     /// The frame a page shown by itself stands in; nil while the window shows an arrangement.
-    private(set) var pageFrame: GTKPageFrame?
+    private(set) var pageFrame: GTKPageBars?
 
     /// The layers the window's content and its overlays stand in.
     private let layers: GTKWidget
@@ -79,7 +79,7 @@ final class GTKWindow {
 
     /// Keeps the widget the window's focus moved to, where the user types into it, its input method bound first.
     func noteTyping() {
-        guard let focus = gtk_root_get_focus(widget.opaque), GTKKeys.types(into: focus),
+        guard let focus = gtk_root_get_focus(widget.opaque), GTKShortcuts.types(into: focus),
               UnsafeMutableRawPointer(focus) != typing.pointee
         else { return }
         GTKInputMethod.bind(for: focus)
@@ -115,28 +115,28 @@ final class GTKWindow {
         let window = UnsafeMutableRawPointer(widget)
         // The close button and Alt+F4 ask to close; GTK then closes the window.
         connectAnswering(window, "close-request", number: number) { _, data in
-            MainActor.assumeIsolated { GTKRenderer.shared?.windowClosed(number: viewNumber(data)) }
+            MainActor.assumeIsolated { GTKRuntime.shared?.windowClosed(number: viewNumber(data)) }
             return 0
         }
         connectNotify(window, "is-active", number: number) { _, _, data in
-            MainActor.assumeIsolated { GTKRenderer.shared?.windowStateChanged(number: viewNumber(data)) }
+            MainActor.assumeIsolated { GTKRuntime.shared?.windowStateChanged(number: viewNumber(data)) }
         }
         connectNotify(window, "focus-widget", number: number) { _, _, data in
             MainActor.assumeIsolated {
-                GTKRenderer.shared?.windows.first { $0.window.number == viewNumber(data) }?.window.noteTyping()
+                GTKRuntime.shared?.windows.first { $0.window.number == viewNumber(data) }?.window.noteTyping()
             }
         }
         connectSignal(window, "realize", number: number) { window, data in
             guard let native = window, let surface = gtk_native_get_surface(OpaquePointer(native)) else { return }
             connectNotify(UnsafeMutableRawPointer(surface), "state", number: viewNumber(data)) { _, _, data in
-                MainActor.assumeIsolated { GTKRenderer.shared?.windowStateChanged(number: viewNumber(data)) }
+                MainActor.assumeIsolated { GTKRuntime.shared?.windowStateChanged(number: viewNumber(data)) }
             }
             // Laid out at a new size, each page's header bar stands its groups for the room it was given, and the
             // window's sheets take the room it gives.
             let laidOut: GTKSizeHandler = { _, _, _, data in
                 MainActor.assumeIsolated {
-                    GTKPageFrame.fitBars()
-                    GTKRenderer.shared?.windows.first { $0.window.number == viewNumber(data) }?.fitSheets()
+                    GTKPageBars.fitBars()
+                    GTKRuntime.shared?.windows.first { $0.window.number == viewNumber(data) }?.fitSheets()
                 }
             }
             connectSignal(UnsafeMutableRawPointer(surface), "layout", number: viewNumber(data), laidOut)
@@ -166,7 +166,7 @@ final class GTKWindow {
         let frame = Int64(gdk_frame_clock_get_frame_counter(clock))
         guard reported[window] != frame else { return }
         reported[window] = frame
-        _ = GTKRenderer.shared?.runtime.frames.reportLaidOut()
+        _ = GTKRuntime.shared?.runtime.frames.reportLaidOut()
     }
 
     /// Whether the window is active and whether it stands minimized, as it last told them.
@@ -240,7 +240,7 @@ final class GTKWindow {
     func show(page: GTKView?) {
         guard page !== content || pageFrame == nil else { return }
         content = page
-        pageFrame = page.map { GTKPageFrame(page: $0) }
+        pageFrame = page.map { GTKPageBars(page: $0) }
         setContent(pageFrame?.widget)
     }
 

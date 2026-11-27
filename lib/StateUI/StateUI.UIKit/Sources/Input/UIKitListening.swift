@@ -33,7 +33,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
 
     /// The hand over a layout, and where it had come to at its last report; a wheel turned notch by notch over it,
     /// and where it had come to.
-    private var handPan: UIKitHandPan?
+    private var handPan: UIKitHandPanRecognizer?
     private var handLast = CGPoint.zero
     private var handWheel: UIPanGestureRecognizer?
     private var wheelLast = CGPoint.zero
@@ -112,7 +112,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         case .hand:
             // A finger and a trackpad's two fingers: one pan; a wheel turned notch by notch, which touches nothing:
             // another, each of its steps a notch.
-            let pan = UIKitHandPan(target: self, action: #selector(handMoved(_:)))
+            let pan = UIKitHandPanRecognizer(target: self, action: #selector(handMoved(_:)))
             pan.allowedScrollTypesMask = .continuous
             pan.onPress = { [weak self] at in self?.hand(.began, moved: .zero, point: at) }
             pan.onLift = { [weak self] cancelled in self?.hand(cancelled ? .cancelled : .ended, moved: .zero) }

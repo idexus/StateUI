@@ -15,9 +15,9 @@ final class AppKitDrawnInputTests: XCTestCase {
     /// A layout finds a child where its drawing moved it, and no longer where its frame lies; a child drawn as it
     /// lies is found as AppKit finds it.
     func testAHitReachesAChildWhereItIsDrawn() throws {
-        let parent = AppKitHitTestView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
-        let moved = AppKitHitTestView(frame: NSRect(x: 0, y: 0, width: 20, height: 20))
-        let still = AppKitHitTestView(frame: NSRect(x: 150, y: 0, width: 20, height: 20))
+        let parent = AppKitPanelView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+        let moved = AppKitPanelView(frame: NSRect(x: 0, y: 0, width: 20, height: 20))
+        let still = AppKitPanelView(frame: NSRect(x: 150, y: 0, width: 20, height: 20))
         parent.addSubview(moved)
         parent.addSubview(still)
         let drawing = AppKitViewDrawing(moved)
@@ -35,7 +35,7 @@ final class AppKitDrawnInputTests: XCTestCase {
     /// A press meets a view where it is drawn: a click there is its tap, and one where its frame lies is not.
     func testAPressMeetsAViewWhereItIsDrawn() throws {
         let taps = Tapped()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             ZStack {
                 Text("Moved").width(40).height(20).translationX(100).onTapped { taps.values.append("moved") }
             }
@@ -66,12 +66,12 @@ final class AppKitDrawnInputTests: XCTestCase {
     /// view, so a hit at its frame's place is the layout's, through a flattened ancestor too, and a view drawn tiny
     /// is found at its dot alone; a view turned over by a negative scale is found where it is drawn.
     func testAFlattenedViewTakesNoHit() throws {
-        let parent = AppKitHitTestView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
-        let point = AppKitHitTestView(frame: NSRect(x: 0, y: 0, width: 20, height: 20))
-        let inner = AppKitHitTestView(frame: NSRect(x: 0, y: 0, width: 20, height: 20))
-        let line = AppKitHitTestView(frame: NSRect(x: 50, y: 0, width: 20, height: 20))
-        let tiny = AppKitHitTestView(frame: NSRect(x: 100, y: 0, width: 20, height: 20))
-        let turned = AppKitHitTestView(frame: NSRect(x: 150, y: 0, width: 20, height: 20))
+        let parent = AppKitPanelView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+        let point = AppKitPanelView(frame: NSRect(x: 0, y: 0, width: 20, height: 20))
+        let inner = AppKitPanelView(frame: NSRect(x: 0, y: 0, width: 20, height: 20))
+        let line = AppKitPanelView(frame: NSRect(x: 50, y: 0, width: 20, height: 20))
+        let tiny = AppKitPanelView(frame: NSRect(x: 100, y: 0, width: 20, height: 20))
+        let turned = AppKitPanelView(frame: NSRect(x: 150, y: 0, width: 20, height: 20))
         for view in [point, line, tiny, turned] { parent.addSubview(view) }
         point.addSubview(inner)
         let drawings = [point, line, tiny, turned].map(AppKitViewDrawing.init)
@@ -99,9 +99,9 @@ final class AppKitDrawnInputTests: XCTestCase {
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled], backing: .buffered,
             defer: false)
         defer { window.orderOut(nil) }
-        let root = AppKitHitTestView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
+        let root = AppKitPanelView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
         window.contentView = root
-        let view = AppKitHitTestView(frame: NSRect(x: 20, y: 20, width: 40, height: 40))
+        let view = AppKitPanelView(frame: NSRect(x: 20, y: 20, width: 40, height: 40))
         root.addSubview(view)
         var heard: [GesturePhase] = []
         let press = AppKitPressRecognizer { if case .press(let phase, _, _, _) = $0 { heard.append(phase) } }
@@ -435,11 +435,11 @@ private struct ViewToFlatten {
     let window = NSWindow(
         contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled], backing: .buffered,
         defer: false)
-    let view = AppKitHitTestView(frame: NSRect(x: 20, y: 20, width: 40, height: 40))
+    let view = AppKitPanelView(frame: NSRect(x: 20, y: 20, width: 40, height: 40))
     let drawing: AppKitViewDrawing
 
     init() {
-        window.contentView = AppKitHitTestView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
+        window.contentView = AppKitPanelView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
         window.contentView?.addSubview(view)
         drawing = AppKitViewDrawing(view)
     }

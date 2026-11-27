@@ -40,7 +40,7 @@ extension AppKitElement {
         tabs.setItems(
             element.arrangedChildren.map(\.appKit).compactMap { child in
                 child.layoutItem.map {
-                    AppKitTabItem(layout: $0, title: child.string(PageElementContract.title.token), image: child.image(.icon))
+                    AppKitTab(layout: $0, title: child.string(PageElementContract.title.token), image: child.image(.icon))
                 }
             },
             requestedIndex: element.whole(.selectedTab))
@@ -122,7 +122,7 @@ enum AppKitMenus {
             string: entry.title, attributes: entry.isDestructive ? [.foregroundColor: NSColor.systemRed] : [:])
 
         item.state = entry.isOn == true ? .on : .off
-        let spelled = entry.keyboardShortcut.map(AppKitKeys.equivalent(of:)) ?? (key: "", modifiers: [])
+        let spelled = entry.keyboardShortcut.map(AppKitShortcuts.equivalent(of:)) ?? (key: "", modifiers: [])
         item.keyEquivalent = spelled.key
         item.keyEquivalentModifierMask = spelled.modifiers
         if entry.kind == .item {

@@ -20,7 +20,7 @@ final class WinUIDirectionTests: XCTestCase {
         try onUIThread {
             let direction = State(wrappedValue: LayoutDirection.rightToLeft)
             let typed = State(wrappedValue: "")
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text("Words")
                     Button("Go")
@@ -84,7 +84,7 @@ final class WinUIDirectionTests: XCTestCase {
             WinUIBackends.registered
             let unmade = Set(WinUIRealization.unmade.map { $0.name })
             for element in Specimens.wearing(VisualElementContract.self) where !unmade.contains(element) {
-                let host = WinUIRenderer.running { Specimens.page(element) }
+                let host = WinUIRuntime.running { Specimens.page(element) }
                 let specimen = host.runtime.tree.root?.first(id: .named("specimen"))
                 let view = try XCTUnwrap((specimen?.native as? WinUIElement)?.view, element)
                 XCTAssertEqual(view.directionHolder != nil, !WinUIDriver.standsLeftToRight.contains(element), element)
@@ -97,7 +97,7 @@ final class WinUIDirectionTests: XCTestCase {
         at points: [(Double, Double)], _ content: @escaping @MainActor () -> any View
     ) throws -> [UInt32] {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack { AnyView(content()).width(100).layoutDirection(.rightToLeft) }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)

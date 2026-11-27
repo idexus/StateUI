@@ -28,7 +28,7 @@ final class AndroidItemCell: AndroidSingleChildView, ItemHolder {
     /// a header or a footer.
     init(item: Bool) {
         super.init(making: { number in
-            let context = AndroidRenderer.context
+            let context = AndroidRuntime.context
             let accent = UInt32(bitPattern: Java.callStaticInt(JavaAPI.environment, JavaAPI.accent, .object(context)))
             return Java.new(
                 JavaAPI.itemCell, JavaAPI.newItemCell, .object(context), .long(number), .bool(item),

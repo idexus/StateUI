@@ -14,7 +14,7 @@ final class AndroidElement: NativeElement {
     /// The element's view; nil for an element drawn by its parent's, or none.
     private(set) var view: AndroidView?
 
-    weak var host: AndroidRenderer?
+    weak var host: AndroidRuntime?
 
     /// Whether a label shows its spans' runs rather than its own words.
     var hasRuns = false
@@ -23,7 +23,7 @@ final class AndroidElement: NativeElement {
     /// less one.
     var menuPlace: Int?
 
-    init(_ element: MountedElement, host: AndroidRenderer) {
+    init(_ element: MountedElement, host: AndroidRuntime) {
         self.element = element
         self.host = host
         view = makeView()

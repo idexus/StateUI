@@ -13,7 +13,7 @@ final class WinUIScrollViewTests: XCTestCase {
     /// other StateUI layout draws past them.
     func testAScrollerCutsItsContentOffAtItsEdges() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     ScrollView {
                         Rectangle()
@@ -33,7 +33,7 @@ final class WinUIScrollViewTests: XCTestCase {
     /// A scroller outlines itself on its shape and cuts what it shows to that shape.
     func testAScrollerOutlinesItselfAndCutsWhatItShowsToItsShape() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 ScrollView {
                     Rectangle()
                         .fill(.red)

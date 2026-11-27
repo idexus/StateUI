@@ -69,7 +69,7 @@ final class AndroidTabView: AndroidLayoutView {
         onSelection?(previous, index)
     }
 
-    private var selectedItem: AndroidLayoutItem? {
+    private var selectedItem: AndroidLayoutChild? {
         choice.shown(among: items.count).map { items[$0] }
     }
 
@@ -93,9 +93,9 @@ final class AndroidTabView: AndroidLayoutView {
 
     private func rowHeight(width: Double?) -> Double {
         let widthSpec = width.map {
-            ViewConstants.spec(ViewConstants.exactly, AndroidPixels.size($0, density: density))
-        } ?? ViewConstants.unspecified
-        return Double(row.measure(width: widthSpec, height: ViewConstants.unspecified).height) / density
+            AndroidViewConstants.spec(AndroidViewConstants.exactly, AndroidPixels.size($0, density: density))
+        } ?? AndroidViewConstants.unspecified
+        return Double(row.measure(width: widthSpec, height: AndroidViewConstants.unspecified).height) / density
     }
 
     override func detach() {

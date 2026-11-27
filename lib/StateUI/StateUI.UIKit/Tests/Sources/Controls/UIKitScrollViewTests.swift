@@ -15,7 +15,7 @@ final class UIKitScrollViewTests: XCTestCase {
     @MainActor
     func testAStretchPastTheEdgeStandsAsTheUserPullsIt() throws {
         let (offset, shown) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: Point(x: 0, y: 0)))
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 ScrollView {
                     Rectangle()
@@ -47,7 +47,7 @@ final class UIKitScrollViewTests: XCTestCase {
     /// phone's sides in landscape stood its content as wide as the screen, moved in by the left side, past the right.
     @MainActor
     func testAScrollerKeepingItsSidesClearLaysItsContentBetweenThem() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack { ScrollView { Rectangle().fill(.steelBlue).height(2000) }.width(300).height(300) }
         }
         defer { host.finish() }
@@ -66,7 +66,7 @@ final class UIKitScrollViewTests: XCTestCase {
     /// Design: docs/design/types/keyboard.md#the-keyboard-down
     @MainActor
     func testADragTakesTheKeyboardDownWithIt() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 ScrollView { Text("A page") }.height(200)
                 ItemsView(0..<3) { Text("Row \($0)") }.height(200)

@@ -13,7 +13,7 @@ final class GTKCanvasViewTests: XCTestCase {
     /// coordinates.
     func testWordsAtABoxsStartStandAtItsLeft() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 Canvas {
                     Draw.textColor(.red)
                     Draw.text("ممممم", x: 0, y: 0, width: 200, height: 20)
@@ -38,7 +38,7 @@ final class GTKCanvasViewTests: XCTestCase {
     /// left, the box cut to the canvas.
     func testWordsInABoxWiderThanPangoMeasuresStand() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 Canvas {
                     Draw.textColor(.red)
                     Draw.text("Words", x: 0, y: 0, width: 3_000_000, height: 20)

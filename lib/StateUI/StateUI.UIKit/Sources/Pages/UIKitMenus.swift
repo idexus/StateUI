@@ -48,8 +48,8 @@ enum UIKitMenus {
         if !entry.isEnabled || !inReach { attributes.insert(.disabled) }
         if entry.isDestructive { attributes.insert(.destructive) }
         if let shortcut = entry.keyboardShortcut, let mount = entry.element?.mount {
-            let command = UIKitKeys.entry(
-                shortcut, title: entry.title, image: entry.icon.flatMap(UIKitRenderer.image),
+            let command = UIKitShortcuts.entry(
+                shortcut, title: entry.title, image: entry.icon.flatMap(UIKitRuntime.image),
                 action: #selector(UIKitRootViewController.chooseMenuEntry(_:)), entry: mount)
             command.attributes = attributes
             command.state = entry.isOn == true ? .on : .off
@@ -60,7 +60,7 @@ enum UIKitMenus {
         }
         element?.menuCommand = nil
         let action = UIAction(
-            title: entry.title, image: entry.icon.flatMap(UIKitRenderer.image),
+            title: entry.title, image: entry.icon.flatMap(UIKitRuntime.image),
             identifier: element?.actionIdentifier
         ) { [weak element] _ in element?.choose() }
         action.attributes = attributes
@@ -80,7 +80,7 @@ enum UIKitMenus {
                 parts.append((action.attributes.contains(.disabled) ? "!" : "") + action.title
                     + (identified ? "@" + action.identifier.rawValue : ""))
             } else if let command = element as? UIKeyCommand {
-                let shortcut = UIKitKeys.shortcut(of: command).map { " \($0)" } ?? ""
+                let shortcut = UIKitShortcuts.shortcut(of: command).map { " \($0)" } ?? ""
                 let entry = (command.propertyList as? NSNumber).map { "@\($0)" } ?? ""
                 parts.append((command.attributes.contains(.disabled) ? "!" : "") + command.title
                     + (identified ? shortcut + entry : ""))

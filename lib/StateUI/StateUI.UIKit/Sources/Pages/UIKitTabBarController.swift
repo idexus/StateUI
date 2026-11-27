@@ -95,8 +95,8 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
             if item.title != tab.title { item.title = tab.title }
             let icon = tab.icon
             if item.image?.accessibilityIdentifier != icon?.identity {
-                item.image = icon.flatMap { UIKitRenderer.glyph($0, height: Self.glyphHeight) }
-                item.landscapeImagePhone = icon.flatMap { UIKitRenderer.glyph($0, height: Self.lowGlyphHeight) }
+                item.image = icon.flatMap { UIKitRuntime.glyph($0, height: Self.glyphHeight) }
+                item.landscapeImagePhone = icon.flatMap { UIKitRuntime.glyph($0, height: Self.lowGlyphHeight) }
             }
         }
         _ = choice.request(requested)

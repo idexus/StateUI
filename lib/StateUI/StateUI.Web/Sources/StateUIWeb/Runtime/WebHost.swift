@@ -28,6 +28,6 @@ public enum WebHost {
     public static func run() {
         let application = HostApplicationInfo(applicationFile: WebRelay.applicationFile)
             ?? HostApplicationInfo(name: "", packageName: "", version: "", build: "")
-        WebRenderer.start(application: application)
+        WebRuntime.start(application: application)
     }
 }

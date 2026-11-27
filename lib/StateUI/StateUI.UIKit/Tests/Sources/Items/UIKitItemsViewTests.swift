@@ -68,7 +68,7 @@ final class UIKitItemsViewTests: XCTestCase {
     /// and opens an item of a list choosing one, as every host's tap does (`ItemsTap`).
     @MainActor
     func testATapExtendsAChoiceOfManyAndOpensAnItemElsewhere() throws {
-        let host = UIKitRenderer.running { ChoicesPage() }
+        let host = UIKitRuntime.running { ChoicesPage() }
         defer { host.finish() }
         let lists = host.views(UIKitItemsView.self)
         let first = IndexPath(item: 0, section: 0)
@@ -83,7 +83,7 @@ final class UIKitItemsViewTests: XCTestCase {
     /// destructive style - and an action swiped to runs the item's handler.
     @MainActor
     func testAnItemsContextMenuStandsAsItsSwipeActions() throws {
-        let host = UIKitRenderer.running { MailPage() }
+        let host = UIKitRuntime.running { MailPage() }
         defer { host.finish() }
         let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
         host.settle { items.collection.visibleCells.count == 1 }
@@ -101,7 +101,7 @@ final class UIKitItemsViewTests: XCTestCase {
     /// the platform's accent, UIKit's tint, laid over the page.
     @MainActor
     func testACellAtRestHasNoBackgroundOfItsOwn() throws {
-        let host = UIKitRenderer.running { ChoosingPage() }
+        let host = UIKitRuntime.running { ChoosingPage() }
         defer { host.finish() }
         let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
         host.settle { items.collection.visibleCells.count == 3 }
@@ -127,7 +127,7 @@ final class UIKitItemsViewTests: XCTestCase {
     @MainActor
     func testASectionAddedOnTopBringsItsOwnHeader() throws {
         let days = State(wrappedValue: ["Yesterday"])
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             ItemsView(sections: days.wrappedValue.map { day in
                 Section([day + " note"]) { Text($0) }.id(day).header { Text(day) }
             })
@@ -158,7 +158,7 @@ final class UIKitItemsViewTests: XCTestCase {
     @MainActor
     func testEntriesChangedWhileTheCollectionAsksForACellWaitForTheCell() throws {
         let numbers = State(wrappedValue: Array(0..<1_000))
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             ItemsView(numbers.wrappedValue) { Text("Row \($0)").fontSize(14).padding(10) }
                 .width(300).height(500)
         }
@@ -194,7 +194,7 @@ final class UIKitItemsViewTests: XCTestCase {
     @MainActor
     func testAScrollStandsItsItemThoughTheBarsChangeAsItGlides() throws {
         // Under a heading, so the list is no page's scroller and keeps clear only what the test says.
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Text("Rows")
                 ItemsView(0..<100) { Text("Row \($0)").fontSize(14).padding(10) }
@@ -219,7 +219,7 @@ final class UIKitItemsViewTests: XCTestCase {
     /// list is laid out: a conversation opening at its last message.
     @MainActor
     func testAScrollAskedAsTheListIsMadeStandsOnceItIsLaidOut() throws {
-        let host = UIKitRenderer.running { OpeningAtTheEnd() }
+        let host = UIKitRuntime.running { OpeningAtTheEnd() }
         defer { host.finish() }
         let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
         let collection = items.collection
@@ -236,7 +236,7 @@ final class UIKitItemsViewTests: XCTestCase {
     @MainActor
     func testAnItemScrolledToStandsAgainAsTheListsRoomChanges() throws {
         let tall = State(wrappedValue: 1_000.0)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             ItemsView(0..<15) { Text("Row \($0)").fontSize(14).padding(10) }
                 .width(300).height(tall.wrappedValue)
         }
@@ -260,7 +260,7 @@ final class UIKitItemsViewTests: XCTestCase {
     @MainActor
     func testAScrollToAnItemJustComeGlidesThere() throws {
         let numbers = State(wrappedValue: Array(0..<30))
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Text("Rows")
                 ItemsView(numbers.wrappedValue) { Text("Row \($0)").fontSize(14).padding(10) }
@@ -291,7 +291,7 @@ final class UIKitItemsViewTests: XCTestCase {
     @MainActor
     func testRowsMovedOnePlaceDownTravelStraightUnderTheirHeader() throws {
         let numbers = State(wrappedValue: Array(0..<1_000))
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             ItemsView(numbers.wrappedValue) { Text("Row \($0)").fontSize(14).padding(10) }
                 .header { Text("Rows").fontSize(11).padding(8) }
                 .width(300).height(500)

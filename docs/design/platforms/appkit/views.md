@@ -94,7 +94,7 @@ its color (`HostMaterial.painted`).
 A layout takes its box - background, outline, shape, cut - each time the
 host applies its values, which a run placing it does every frame; the same
 box again changes nothing and marks nothing for display
-(`AppKitDecoration.apply`): cut and displayed again on every frame of a run,
+(`AppKitBox.apply`): cut and displayed again on every frame of a run,
 it would be work for nothing.
 
 ## A figure made of a material

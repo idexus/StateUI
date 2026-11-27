@@ -67,7 +67,7 @@ final class WinUITabView: WinUILayoutView {
         onSelection?(previous, index)
     }
 
-    private var selectedItem: WinUILayoutItem? {
+    private var selectedItem: WinUILayoutChild? {
         choice.shown(among: items.count).map { items[$0] }
     }
 

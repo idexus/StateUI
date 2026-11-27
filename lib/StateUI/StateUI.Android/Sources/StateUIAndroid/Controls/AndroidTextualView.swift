@@ -83,7 +83,7 @@ class AndroidTextualView: AndroidView {
         // The platform's own size is read before the first size written over it.
         let made = madeWith
         let points = size ?? Double(made.size) / Self.pixels(perPoint: true)
-        let unit = scales ? ViewConstants.scaledPixels : ViewConstants.independentPixels
+        let unit = scales ? AndroidViewConstants.scaledPixels : AndroidViewConstants.independentPixels
         Java.call(reference, JavaAPI.setTextSize, .int(unit), .float(Float(points)))
         setLetterSpacing(letterSpacing)
     }
@@ -92,9 +92,9 @@ class AndroidTextualView: AndroidView {
     /// density-independent pixel where not.
     static func pixels(perPoint scaled: Bool) -> Double {
         Java.frame {
-            let resources = Java.callObject(AndroidRenderer.context, JavaAPI.getResources)!
+            let resources = Java.callObject(AndroidRuntime.context, JavaAPI.getResources)!
             let metrics = Java.callObject(resources, JavaAPI.getDisplayMetrics)!
-            let unit = scaled ? ViewConstants.scaledPixels : ViewConstants.independentPixels
+            let unit = scaled ? AndroidViewConstants.scaledPixels : AndroidViewConstants.independentPixels
             return Double(Java.callStaticFloat(JavaAPI.typedValue, JavaAPI.applyDimension, .int(unit), .float(1), .object(metrics)))
         }
     }
@@ -115,12 +115,12 @@ class AndroidTextualView: AndroidView {
     /// platform's typeface.
     func applyTypeface() {
         let italic = fontAttributes?.contains(.italic) == true
-        let face = AndroidTypeface.local(family: fontFamily, weight: fontWeight, italic: italic)
+        let face = AndroidTypeRamp.local(family: fontFamily, weight: fontWeight, italic: italic)
         // A weighted face carries its slant; the platform's takes it from the style bits.
-        let style = fontWeight == nil && italic ? AndroidTypeface.italicStyle : 0
+        let style = fontWeight == nil && italic ? AndroidTypeRamp.italicStyle : 0
         Java.call(reference, JavaAPI.setTypeface, .object(face), .int(style))
         Java.release(local: face)
-        let features = AndroidTypeface.features(fontAttributes)
+        let features = AndroidTypeRamp.features(fontAttributes)
         Java.call(reference, JavaAPI.setFontFeatureSettings, .object(features))
         Java.release(local: features)
     }
@@ -149,7 +149,7 @@ class AndroidTextualView: AndroidView {
         writtenTextColor = color
         if let argb = color.flatMap(Self.argb) {
             let colors = Java.callStaticObject(
-                JavaAPI.views, JavaAPI.textColors, .object(AndroidRenderer.context), .int(argb))
+                JavaAPI.views, JavaAPI.textColors, .object(AndroidRuntime.context), .int(argb))
             Java.call(reference, JavaAPI.setTextColors, .object(colors))
             Java.release(local: colors)
         } else {

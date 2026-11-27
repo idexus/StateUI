@@ -14,12 +14,12 @@ final class GTKElement: NativeElement {
     /// The element's view; nil for an element drawn by its parent's, or none.
     private(set) var view: GTKView?
 
-    weak var host: GTKRenderer?
+    weak var host: GTKRuntime?
 
     /// Whether a label shows its spans' runs in place of its own words.
     var hasRuns = false
 
-    init(_ element: MountedElement, host: GTKRenderer) {
+    init(_ element: MountedElement, host: GTKRuntime) {
         self.element = element
         self.host = host
         view = makeView()

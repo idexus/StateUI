@@ -52,9 +52,9 @@ final class WebRelayWritesTests: XCTestCase {
     /// A press on a bar's button and its release replace nothing in the bar - its look following the pointer and the
     /// press: the button the pointer stands on keeps every node it had.
     func testAPressOnABarButtonReplacesNothingUnderThePointer() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let path = State(wrappedValue: [Int]())
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(path.projectedValue) {
                 Text("Reasons").toolbar {
                     ToolbarButton("Add").onClicked {}

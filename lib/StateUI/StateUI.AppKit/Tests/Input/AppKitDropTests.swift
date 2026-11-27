@@ -37,7 +37,7 @@ final class AppKitDropTests: XCTestCase {
     /// land in it.
     func testATargetComingUnderADragTakesItsDrop() throws {
         let landed = Landed()
-        let renderer = AppKitRenderer.running { SwappedTarget(landed: landed) }
+        let renderer = AppKitRuntime.running { SwappedTarget(landed: landed) }
         defer { renderer.finish() }
         let target = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
         let root = try XCTUnwrap(target.window?.contentView as? AppKitWindowContentView)

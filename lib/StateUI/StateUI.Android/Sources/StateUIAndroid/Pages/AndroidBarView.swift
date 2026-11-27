@@ -36,8 +36,8 @@ final class AndroidBarView: AndroidView {
         var afterNavigation = Navigation.none
         /// What the button at the bar's end does: none, or the sidebar's toggle.
         var endButton = Navigation.none
-        var actions: [AndroidMenu.Item] = []
-        var menus: [AndroidMenu.Entry] = []
+        var actions: [AndroidMenus.Item] = []
+        var menus: [AndroidMenus.Entry] = []
     }
 
     /// What the navigation button does when the user presses it.
@@ -78,7 +78,7 @@ final class AndroidBarView: AndroidView {
     init(words: Words = .platform) {
         self.words = words
         super.init { number in
-            Java.new(JavaAPI.bar, JavaAPI.newBar, .object(AndroidRenderer.context), .long(number), .int(words.rawValue))
+            Java.new(JavaAPI.bar, JavaAPI.newBar, .object(AndroidRuntime.context), .long(number), .int(words.rawValue))
         }
     }
 
@@ -150,13 +150,13 @@ final class AndroidBarView: AndroidView {
     /// The actions as the bar's menu, each of the bar's groups a group of Android's menu, then the menus as its
     /// submenus behind the overflow, after a line where actions stand there too; an item chosen reaches
     /// `onMenuChose` by its place among the items.
-    private func showActions(_ actions: [AndroidMenu.Item], menus: [AndroidMenu.Entry]) {
+    private func showActions(_ actions: [AndroidMenus.Item], menus: [AndroidMenus.Entry]) {
         let parted = !menus.isEmpty && actions.contains { !$0.onBar }
-        let grouped = actions.enumerated().flatMap { place, action -> [AndroidMenu.Entry] in
+        let grouped = actions.enumerated().flatMap { place, action -> [AndroidMenus.Entry] in
             place > 0 && action.group != actions[place - 1].group ? [.separator, .item(action)] : [.item(action)]
         }
         let entries = grouped + (parted ? [.separator] : []) + menus
-        AndroidMenu.encoded(entries) { kinds, texts, pictures in
+        AndroidMenus.encoded(entries) { kinds, texts, pictures in
             Java.call(reference, JavaAPI.setBarActions, .object(kinds), .object(texts), .object(pictures))
         }
     }
@@ -164,9 +164,9 @@ final class AndroidBarView: AndroidView {
     /// The bar's own height for `width` points - unbounded where nil - in points.
     func height(width: Double?) -> Double {
         let widthSpec = width.map {
-            ViewConstants.spec(ViewConstants.exactly, AndroidPixels.size($0, density: density))
-        } ?? ViewConstants.unspecified
-        return Double(measure(width: widthSpec, height: ViewConstants.unspecified).height) / density
+            AndroidViewConstants.spec(AndroidViewConstants.exactly, AndroidPixels.size($0, density: density))
+        } ?? AndroidViewConstants.unspecified
+        return Double(measure(width: widthSpec, height: AndroidViewConstants.unspecified).height) / density
     }
 
     /// Shows `view` in place of the title - across the room between the navigation button and the actions -
@@ -185,7 +185,7 @@ final class AndroidBarView: AndroidView {
 
     /// The user pressed one of the bar's own buttons apart from its navigation button.
     override func chose(_ place: Int) {
-        switch AndroidBarButton(rawValue: Int32(place)) {
+        switch AndroidBarButtonPlace(rawValue: Int32(place)) {
         case .afterNavigation: onAfterNavigation?()
         case .atEnd: onEndButton?()
         case nil: break

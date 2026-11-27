@@ -12,7 +12,7 @@ extension UIKitElement {
     /// The view lays out, and its control writes, in the element's direction.
     func directionChanged() {
         view?.semanticContentAttribute = element.layoutDirection == .rightToLeft ? .forceRightToLeft : .forceLeftToRight
-        (view as? any UIKitLabel)?.directionTurned()
+        (view as? any UIKitTextWordsView)?.directionTurned()
     }
 
     func orderChildren() {
@@ -21,7 +21,7 @@ extension UIKitElement {
 
     func arrangeChildren() {
         if let items = view as? UIKitItemsView { return items.childrenChanged() }
-        if let label = view as? any UIKitLabel { return label.setRuns(element.textRuns) }
+        if let label = view as? any UIKitTextWordsView { return label.setRuns(element.textRuns) }
         guard let layout = view as? UIKitLayoutView else { return }
         layout.direction = element.layoutDirection
         layout.laidOut = { [weak host] in host?.runtime.frames.laidOut() }
@@ -58,10 +58,10 @@ extension UIKitElement {
 
     /// What this element gives the layout it stands in: its view, or the first view of an element drawn by its
     /// parent.
-    var layoutItem: UIKitLayoutItem? {
+    var layoutItem: UIKitLayoutChild? {
         guard let view else { return element.arrangedChildren.lazy.compactMap(\.uiKit.layoutItem).first }
 
-        var item = UIKitLayoutItem(view: view, values: element.layoutValues, isShown: element.standsShown)
+        var item = UIKitLayoutChild(view: view, values: element.layoutValues, isShown: element.standsShown)
         item.mount = element.mount
         item.placed = self
         item.drawing = drawing

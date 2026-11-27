@@ -34,7 +34,7 @@ final class AppKitSliderViewTests: XCTestCase {
     /// slider would place its thumb at NaN and stop the application.
     @MainActor
     func testAnEndOfNoNumberLeavesTheSliderItsOwnRange() throws {
-        let renderer = AppKitRenderer.running { Slider(0.5).minimum(-.infinity).maximum(.nan) }
+        let renderer = AppKitRuntime.running { Slider(0.5).minimum(-.infinity).maximum(.nan) }
         defer { renderer.finish() }
         let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
         window.layoutIfNeeded()
@@ -134,7 +134,7 @@ final class AppKitSliderViewTests: XCTestCase {
     @MainActor
     func testAUsersDragReachesTheSlidersDragHandlers() throws {
         let moments = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Slider(0.5)
                 .onPressed { moments.values.append("started") }
                 .onReleased { moments.values.append("completed") }

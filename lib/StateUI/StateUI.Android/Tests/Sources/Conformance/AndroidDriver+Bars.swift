@@ -15,7 +15,7 @@ extension AndroidDriver {
     static func barHolds(_ property: PropertyKey, of element: MountedElement) -> MemberValue? {
         var each = element.visiblePage
         while let found = each, found.type != .navigationStack { each = found.parent }
-        guard let bar = ((each?.native as? AndroidElement)?.view as? AndroidNavigationView)?.bar else { return nil }
+        guard let bar = ((each?.native as? AndroidElement)?.view as? AndroidNavigationStackView)?.bar else { return nil }
         switch property {
         case .barBackground where HostBrush(element.barMaterial.painted).isGradient:
             return gradient(on: bar, asked: element.barMaterial.painted)
@@ -54,7 +54,7 @@ extension AndroidDriver {
     /// Android's toolbar as it stands while that page is on top; nil where the page stands on no stack.
     static func pageBarHolds(_ property: PropertyKey, of page: MountedElement) -> MemberValue? {
         guard let stack = page.parent, stack.type == .navigationStack,
-              let bar = ((stack.native as? AndroidElement)?.view as? AndroidNavigationView)?.bar
+              let bar = ((stack.native as? AndroidElement)?.view as? AndroidNavigationStackView)?.bar
         else { return nil }
         switch property {
         case .showsNavigationBar:
@@ -92,7 +92,7 @@ extension AndroidDriver {
     /// Presses the navigation button of the bar over `page`, as a touch does; false where it shows none.
     static func pressNavigation(over page: MountedElement) -> Bool {
         guard let stack = page.parent, stack.type == .navigationStack,
-              let bar = ((stack.native as? AndroidElement)?.view as? AndroidNavigationView)?.bar
+              let bar = ((stack.native as? AndroidElement)?.view as? AndroidNavigationStackView)?.bar
         else { return false }
         return Java.callStaticBool(testBars, barPressNavigation, .object(bar.reference))
     }

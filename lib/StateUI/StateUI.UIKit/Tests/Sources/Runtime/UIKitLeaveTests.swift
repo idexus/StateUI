@@ -39,7 +39,7 @@ final class UIKitLeaveTests: XCTestCase {
     /// out above it.
     @MainActor
     func testAFieldFocusedAsItsHostEndsLetsTheKeyboardGo() throws {
-        let host = UIKitRenderer.running { TextField("") }
+        let host = UIKitRuntime.running { TextField("") }
         let field = try XCTUnwrap(host.views(UIKitTextFieldView.self).first)
         XCTAssertTrue(field.becomeFirstResponder(), "the field takes the keyboard")
 
@@ -52,7 +52,7 @@ final class UIKitLeaveTests: XCTestCase {
     @MainActor
     func testAViewIsLetGoOfWhenItsElementLeaves() throws {
         // UIKit autoreleases what it hands back: each pool drained here.
-        let host = autoreleasepool { UIKitRenderer.running { NotePage() } }
+        let host = autoreleasepool { UIKitRuntime.running { NotePage() } }
         defer { host.finish() }
         let before = UIKitElement.liveViewCount
 

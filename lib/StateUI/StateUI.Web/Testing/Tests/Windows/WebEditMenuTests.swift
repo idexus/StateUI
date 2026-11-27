@@ -16,9 +16,9 @@ final class WebEditMenuTests: XCTestCase {
     }
 
     func testTheEditMenuActsOnTheWordsTypedInto() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let words = State(wrappedValue: "hello")
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack { TextField(words.projectedValue) }
                     .menuBar { Menu("Edit") { MenuItem("Find") }.joins(.edit) }
@@ -47,10 +47,10 @@ final class WebEditMenuTests: XCTestCase {
     /// A paste the clipboard answers late lands in the field it was asked for, or nowhere: that field gone and
     /// another focused before the answer, the other keeps its words.
     func testALatePasteLandsInNoOtherField() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let shown = State(wrappedValue: true)
         let (first, second) = (State(wrappedValue: "first"), State(wrappedValue: "second"))
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 if shown.wrappedValue { TextField(first.projectedValue) }
                 TextField(second.projectedValue)
@@ -83,7 +83,7 @@ final class WebEditMenuTests: XCTestCase {
     }
 
     /// The bar's More opened, its Edit menu, and the entry captioned `caption` clicked.
-    private func choose(_ caption: String, _ host: WebRenderer) throws {
+    private func choose(_ caption: String, _ host: WebRuntime) throws {
         try click("document.querySelector('.stateui-bar > .stateui-bar-actions > button[aria-label=\"More\"]')", host)
         try click(
             "[...document.querySelectorAll('.stateui-menu:popover-open [aria-haspopup=menu]')]"
@@ -94,7 +94,7 @@ final class WebEditMenuTests: XCTestCase {
     }
 
     /// The mouse clicks the middle of what `found` finds - `e` the element `element` - as a user's does.
-    private func click(_ found: String, on element: Int32 = 0, _ host: WebRenderer) throws {
+    private func click(_ found: String, on element: Int32 = 0, _ host: WebRuntime) throws {
         let middle = try WebBrowser.evaluate(
             "((t) => { if (!t) return ''; const r = t.getBoundingClientRect(); "
                 + "return [r.x + r.width / 2, r.y + r.height / 2].join(','); })(\(found))", on: element) ?? ""
@@ -110,7 +110,7 @@ final class WebEditMenuTests: XCTestCase {
     }
 
     /// Steps the page until `done`, a few seconds at most.
-    private func settle(_ host: WebRenderer, until done: () -> Bool) {
+    private func settle(_ host: WebRuntime, until done: () -> Bool) {
         for _ in 0..<100 {
             guard !done() else { break }
             host.step()

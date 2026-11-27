@@ -27,7 +27,7 @@ final class WinUILeaveTests: XCTestCase {
     /// An element that leaves the tree lets go of its WinUI element: Swift holds one view fewer.
     func testAViewIsLetGoOfWhenItsElementLeaves() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { NotePage() }
+            let host = WinUIRuntime.running { NotePage() }
             let before = WinUIView.liveCount
             XCTAssertEqual(host.views(WinUITextView.self).map(\.text), ["note"])
 
@@ -52,7 +52,7 @@ final class WinUILeaveTests: XCTestCase {
     func testAScrollerThatLeavesLetsGoOfItsDocument() throws {
         try onUIThread {
             let shown = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     if shown.wrappedValue {
                         ScrollView { VStack { Text("one"); Text("two") } }
@@ -79,7 +79,7 @@ final class WinUILeaveTests: XCTestCase {
     func testAListThatLeavesLetsGoOfItsCells() throws {
         try onUIThread {
             let shown = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     if shown.wrappedValue {
                         ItemsView(0..<1_000) { Text("Item \($0)") }.height(300)
@@ -104,7 +104,7 @@ final class WinUILeaveTests: XCTestCase {
     /// A window the tree drops lets go of its chrome - its title bar, its menu bar, its row of tabs - and its page.
     func testAWindowTheTreeDropsLetsGoOfItsChrome() throws {
         try onUIThread {
-            let host = WinUIRenderer.running(application: { LeavingToolApplication() })
+            let host = WinUIRuntime.running(application: { LeavingToolApplication() })
             let buttons = host.views(WinUIButtonView.self)
             let (open, close) = try (XCTUnwrap(buttons.first { $0.text == "Open" }), XCTUnwrap(buttons.first { $0.text == "Close" }))
             let before = WinUIView.liveCount

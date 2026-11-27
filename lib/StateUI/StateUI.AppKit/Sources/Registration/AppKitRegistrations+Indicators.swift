@@ -9,7 +9,7 @@ import AppKit
 extension AppKitRegistrations {
     /// Progress and activity: one value each, and no event.
     static func indicators(_ registry: Registry<NSView>) {
-        registry.add(ProgressBarContract.self, create: { _ in AppKitProgressView() }) { bar in
+        registry.add(ProgressBarContract.self, create: { _ in AppKitProgressBarView() }) { bar in
             bar.property(ProgressBarContract.progress) { view, progress in
                 view.apply(progress: progress ?? 0)
             }

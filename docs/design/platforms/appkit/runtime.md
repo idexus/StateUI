@@ -6,7 +6,7 @@ every runtime.
 
 ## The AppKit runtime
 
-`AppKitRenderer` holds the host layer's runtime (`HostRuntime`) and adds what
+`AppKitRuntime` holds the host layer's runtime (`HostRuntime`) and adds what
 is AppKit's: the windows, native window restoration, the page menus in the
 application's menu bar, the pictures, the turn after every pass of the main run loop. It presents what a turn rendered as the runtime's
 `RuntimeToolkit`: the windows kept in step with the tree, a window element
@@ -180,7 +180,7 @@ a setting a push-on push-off button; a button holding a menu an
 arrow beside it opening it - and one whose menu opens held, which AppKit's
 combo button has no style for, an accessory bar button with no arrow, its
 click its own and its menu opened by a press held past half a second, the
-same press a held button among views follows (`AppKitLongPress`), or by
+same press a held button among views follows (`AppKitMenuPress`), or by
 assistive technology asking for it; behind the overflow a More button pops a menu of
 the rest, an action holding a menu a submenu of the entries it shows there,
 as on the window's toolbar (`AppKitToolbarMenu.overflowSubmenu`). Words

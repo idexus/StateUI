@@ -134,7 +134,7 @@ final class GTKShapeViewTests: XCTestCase {
         width: Double, height: Double, at points: [(Double, Double)], _ shape: @escaping @MainActor () -> any View
     ) throws -> [UInt32] {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { AnyView(shape()) }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)

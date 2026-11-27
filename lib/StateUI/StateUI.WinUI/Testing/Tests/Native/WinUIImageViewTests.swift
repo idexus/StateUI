@@ -15,7 +15,7 @@ final class WinUIImageViewTests: XCTestCase {
     /// megabytes, not the gigabytes of shared surfaces an SVG read from memory took.
     func testASecondWindowShowingSVGsCostsLittle() throws {
         try onUIThread {
-            let host = WinUIRenderer.running(application: { PicturesApplication() })
+            let host = WinUIRuntime.running(application: { PicturesApplication() })
             let open = try XCTUnwrap(host.views(WinUIButtonView.self).first { $0.text == "Open" })
             WinUITestHost.pump(2)
             let before = Self.privateBytes()
@@ -33,7 +33,7 @@ final class WinUIImageViewTests: XCTestCase {
     /// memory costs a surface the window's size, gigabytes for a page of pictures.
     func testEverySVGIsReadByItsFilesAddress() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Image("test_wide.svg").width(80).height(40)
                     Image("test_halves.svg").contentMode(.stretch).width(60).height(60)
@@ -56,7 +56,7 @@ final class WinUIImageViewTests: XCTestCase {
     /// run showing the picture shares one copy, and none is left behind a run.
     func testAStretchedSVGsCopyIsNamedByWhatItHolds() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { Image("test_halves.svg").contentMode(.stretch).width(60).height(60) }
+            let host = WinUIRuntime.running { Image("test_halves.svg").contentMode(.stretch).width(60).height(60) }
             let content = try XCTUnwrap(host.window?.content)
             var counts = [Int32](repeating: 0, count: 2)
             host.settle {
@@ -87,7 +87,7 @@ final class WinUIImageViewTests: XCTestCase {
     /// A picture read after its layouts were measured tells every layout above it, which grows around it.
     func testAPictureReadLateResizesTheLayoutsAboveIt() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack { HStack { Image("test_dot.png") } }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -112,7 +112,7 @@ final class WinUIImageViewTests: XCTestCase {
             defer { stateui_winui_set_pictures("") }
 
             let before = stateui_winui_svgs_made()
-            let host = WinUIRenderer.running { Image(ImageSource(name)).width(90).height(60) }
+            let host = WinUIRuntime.running { Image(ImageSource(name)).width(90).height(60) }
             host.settle { stateui_winui_svgs_made() > before }
             WinUITestHost.pump(4)
 
@@ -127,7 +127,7 @@ final class WinUIImageViewTests: XCTestCase {
     func testAPictureDrawnAgainKeepsItsDrawingUntilTheNewOneIsDrawn() throws {
         try onUIThread {
             try Self.withCard { name in
-                let host = WinUIRenderer.running {
+                let host = WinUIRuntime.running {
                     VStack { Image(ImageSource(name)).width(30).height(20) }
                         .horizontalAlignment(.start)
                         .verticalAlignment(.start)
@@ -153,7 +153,7 @@ final class WinUIImageViewTests: XCTestCase {
     func testAPictureDrawnAgainIsMetOnceAsItIsNamed() throws {
         try onUIThread {
             try Self.withCard { name in
-                let host = WinUIRenderer.running {
+                let host = WinUIRuntime.running {
                     VStack { Image(ImageSource(name)).accessibilityIdentifier("card").width(30).height(20) }
                         .horizontalAlignment(.start)
                         .verticalAlignment(.start)
@@ -212,7 +212,7 @@ final class WinUIImageViewTests: XCTestCase {
             defer { stateui_winui_set_pictures("") }
 
             for picture in pictures {
-                let host = WinUIRenderer.running {
+                let host = WinUIRuntime.running {
                     VStack { HStack { Image(ImageSource(picture.name)) } }
                         .horizontalAlignment(.start)
                         .verticalAlignment(.start)
@@ -232,7 +232,7 @@ extension WinUIImageViewTests {
     func testAnIconIsAGlyphAndKeepsThePicturesWords() throws {
         try onUIThread {
             let icon = State(wrappedValue: true)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Image(icon.wrappedValue ? .platform(.add) : ImageSource("test_dot.png")).accessibilityLabel("Add")
                     Button("Flip").onClicked { icon.wrappedValue.toggle() }
@@ -260,7 +260,7 @@ extension WinUIImageViewTests {
     func testAnIconKeepsThePicturesWordsAsItChanges() throws {
         try onUIThread {
             let (other, filled) = (State(wrappedValue: false), State(wrappedValue: false))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Image(other.wrappedValue ? .platform(.share) : .platform(.add))
                         .contentMode(filled.wrappedValue ? .fill : .fit)
@@ -289,7 +289,7 @@ extension WinUIImageViewTests {
     func testAnIconKeepsAllItsAccessibilityAsItChanges() throws {
         try onUIThread {
             let (other, filled) = (State(wrappedValue: false), State(wrappedValue: false))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Image(other.wrappedValue ? .platform(.share) : .platform(.add))
                         .contentMode(filled.wrappedValue ? .fill : .fit)

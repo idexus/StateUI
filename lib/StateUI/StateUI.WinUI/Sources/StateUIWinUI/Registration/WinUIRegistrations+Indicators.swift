@@ -11,7 +11,7 @@ extension WinUIRegistrations {
             bar.property(ProgressBarContract.progress) { view, progress in view.setProgress(progress ?? 0) }
             bar.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
         }
-        registry.add(SpinnerContract.self, create: { _ in WinUIActivityIndicatorView() }) { activity in
+        registry.add(SpinnerContract.self, create: { _ in WinUISpinnerView() }) { activity in
             activity.property(SpinnerContract.isAnimating) { view, running in view.setRunning(running ?? false) }
             activity.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
         }

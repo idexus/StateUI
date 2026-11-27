@@ -19,7 +19,7 @@ final class AndroidAccessibilityTests: XCTestCase {
     /// as Android decides.
     func testAViewSaysWhatAssistiveTechnologyMeets() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("Save")
                         .accessibilityIdentifier("save")
@@ -44,7 +44,7 @@ final class AndroidAccessibilityTests: XCTestCase {
     func testWordsTakenAwayLeaveTheViewsOwn() {
         onMainActor {
             let said = State(wrappedValue: true)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 if !said.wrappedValue { return Text("Save") }
                 return Text("Save")
                     .accessibilityIdentifier("save")

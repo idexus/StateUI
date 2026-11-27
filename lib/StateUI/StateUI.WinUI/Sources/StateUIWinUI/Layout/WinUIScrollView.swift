@@ -70,13 +70,13 @@ final class WinUIScrollView: WinUILayoutView {
 
     /// The content: one child, or several stacked down.
     @discardableResult
-    override func setItems(_ items: [WinUILayoutItem]) -> Bool {
+    override func setItems(_ items: [WinUILayoutChild]) -> Bool {
         if items.count > 1 { wraps = true }
 
         var changed = false
         if wraps {
             changed = wrapper.setItems(items)
-            changed = document.setItems([WinUILayoutItem(view: wrapper)]) || changed
+            changed = document.setItems([WinUILayoutChild(view: wrapper)]) || changed
         } else {
             changed = document.setItems(items)
         }

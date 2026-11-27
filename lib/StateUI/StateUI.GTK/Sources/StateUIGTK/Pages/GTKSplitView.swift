@@ -26,8 +26,8 @@ final class GTKSplitView: GTKLayoutView {
     var framedPanes: [Bool] = []
 
     /// The frames of the panes that are framed: the sidebar's, the detail's.
-    private(set) var sidebarFrame: GTKPageFrame?
-    private(set) var detailFrame: GTKPageFrame?
+    private(set) var sidebarFrame: GTKPageBars?
+    private(set) var detailFrame: GTKPageBars?
 
     /// The colors the sidebar stands on beside the detail and over it, as the split view says them; nil for
     /// libadwaita's own sidebar.
@@ -72,7 +72,7 @@ final class GTKSplitView: GTKLayoutView {
 
     /// The sidebar and the detail, each framed where it is a page.
     @discardableResult
-    override func setItems(_ items: [GTKLayoutItem]) -> Bool {
+    override func setItems(_ items: [GTKLayoutChild]) -> Bool {
         let views = items.map(\.view)
         guard views.count != panes.count || !zip(views, panes).allSatisfy({ $0 === $1 }) else { return false }
 
@@ -129,9 +129,9 @@ final class GTKSplitView: GTKLayoutView {
     }
 
     /// A frame around `view`, the one it stands in already where it does.
-    private func frame(_ view: GTKView?, framed: Bool, keeping kept: GTKPageFrame?) -> GTKPageFrame? {
+    private func frame(_ view: GTKView?, framed: Bool, keeping kept: GTKPageBars?) -> GTKPageBars? {
         guard let view, framed else { return nil }
-        return kept?.page === view ? kept : GTKPageFrame(page: view)
+        return kept?.page === view ? kept : GTKPageBars(page: view)
     }
 
     /// Shows or hides the sidebar, as the program's move.
@@ -174,7 +174,7 @@ final class GTKSplitView: GTKLayoutView {
     /// with its sidebar shown, and says so - once GTK has laid the frame out, not inside its allocation.
     private func adaptToFirstRoom(width: Double) {
         guard adaptation.room(width, breakpoint: Self.breakpoint, shown: isPresented) else { return }
-        GTKRenderer.afterLayout { [weak self] in
+        GTKRuntime.afterLayout { [weak self] in
             guard let self, !isPresented else { return }
             present(true)
             onPresentationChanged?(true)

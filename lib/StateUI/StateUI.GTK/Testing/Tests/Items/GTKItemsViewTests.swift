@@ -15,7 +15,7 @@ final class GTKItemsViewTests: XCTestCase {
     /// the machine's font sets its words.
     func testARowStandsAsTallAsItsEntry() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("Item 0").padding(12)
                     ItemsView(0..<100) { Text("Item \($0)").padding(12) }.width(300).height(300)
@@ -35,7 +35,7 @@ final class GTKItemsViewTests: XCTestCase {
     /// further off is brought into view at once, as GTK lays its rows out only as it comes to them.
     func testAnItemLaidOutGlidesToItsPlace() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ItemsView(0..<100) { Text("Item \($0)").padding(12) }.width(300).height(300)
             }
             let list = try XCTUnwrap(host.views(GTKItemsView.self).first)
@@ -60,7 +60,7 @@ extension GTKItemsViewTests {
     /// A collection paints nothing behind its rows of its own, a list and a grid alike: what stands under it shows.
     func testACollectionShowsWhatStandsUnderIt() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ItemsView(0..<1) { Text("Item \($0)").padding(12) }.width(300).height(200)
                     ItemsView(0..<1) { Text("Tile \($0)").padding(12) }.itemsLayout(.grid(minimumItemWidth: 100)).width(300).height(200)
@@ -81,7 +81,7 @@ extension GTKItemsViewTests {
     func testTheChosenItemIsShadedInItsWordsColor() throws {
         try onUIThread {
             let (row, tile) = (State<Int?>(wrappedValue: 1), State<Int?>(wrappedValue: 1))
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ItemsView(0..<3) { Text("Item \($0)").padding(12) }.selection(row.projectedValue)
                         .width(300).height(200)
@@ -105,7 +105,7 @@ extension GTKItemsViewTests {
     /// name alone.
     func testARowIsNamedByWhatItsEntrySays() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { ItemsView(0..<3) { Text("Item \($0)").padding(12) }.width(300).height(300) }
             }
             let list = try XCTUnwrap(host.views(GTKItemsView.self).first)

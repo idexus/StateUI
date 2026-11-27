@@ -16,7 +16,7 @@ final class UIKitEnvironmentTests: XCTestCase {
     @MainActor
     func testTheThemeIsFollowedOnAConnectedScene() throws {
         let scene = try XCTUnwrap(TestScene.scene)
-        let host = UIKitRenderer.running { Text("Themed") }
+        let host = UIKitRuntime.running { Text("Themed") }
         defer { host.finish() }
         XCTAssertTrue(host.environment.followedSceneForTesting === scene)
 
@@ -31,7 +31,7 @@ final class UIKitEnvironmentTests: XCTestCase {
     @MainActor
     func testTheThemeIsTheScenes() throws {
         let scene = try XCTUnwrap(TestScene.scene)
-        let host = UIKitRenderer.running { Text("Themed") }
+        let host = UIKitRuntime.running { Text("Themed") }
         defer {
             scene.traitOverrides.remove(UITraitUserInterfaceStyle.self)
             host.finish()
@@ -51,7 +51,7 @@ final class UIKitEnvironmentTests: XCTestCase {
     @MainActor
     func testAWindowDimmedBehindAnotherStandsInactive() throws {
         let scene = try XCTUnwrap(TestScene.scene)
-        let host = UIKitRenderer.running { Text("Behind") }
+        let host = UIKitRuntime.running { Text("Behind") }
         defer {
             scene.traitOverrides.remove(UITraitActiveAppearance.self)
             host.finish()
@@ -106,7 +106,7 @@ final class UIKitEnvironmentTests: XCTestCase {
             throw XCTSkip("iOS turns this scene with the device alone, as it does an iPad's")
         }
         let heard = Received<[Bool]>()
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Rectangle()
                     .fill(.steelBlue)

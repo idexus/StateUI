@@ -10,7 +10,7 @@ import UIKit
 /// whole height. What shows while there are no words is a label of its own over it, as a text view has none.
 @MainActor
 final class UIKitTextEditorView: UITextView, UIKitTextInputView {
-    let typing = UIKitTyping()
+    let typing = UIKitTypingDelegate()
     let outline = UIKitFieldOutline()
 
     private let placeholderLabel = UILabel()
@@ -61,7 +61,7 @@ final class UIKitTextEditorView: UITextView, UIKitTextInputView {
     }
 
     /// Editable only while it takes input, as a text view made editable is made selectable too.
-    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitKeyboard) {
+    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitInputTraits) {
         isEditable = enabled && !readOnly
         isSelectable = enabled
         keyboard.apply(to: self)

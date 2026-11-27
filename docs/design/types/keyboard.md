@@ -111,8 +111,8 @@ is submitted (`InputTraits.takesKeyboardDown`):
 
 The submission is raised first, so a handler that focuses a field has the
 last word. UIKit's field gives up the keyboard as its return is pressed
-(`UIKitTyping`); Android's field hides it and gives up the focus as
-`hideOnScreenKeyboard` does (`AndroidTextFieldView.submitted`), and a text
+(`UIKitTypingDelegate`); Android's field hides it and gives up the focus as
+`hideOnScreenKeyboard` does (`AndroidTextInputView.submitted`), and a text
 field whose tree names no return asks for Done: left unspecified, the
 keyboard may offer a Next of its own reckoning (`focusSearch`), which moves
 nothing here - only StateUI's own Next hands the keyboard on. A desktop keyboard

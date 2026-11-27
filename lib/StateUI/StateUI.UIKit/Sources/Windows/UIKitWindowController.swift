@@ -57,7 +57,7 @@ final class UIKitWindowController {
         let keptWindow = make(session.persistentIdentifier)
         guard keptWindow != self.keptWindow else { return }
         self.keptWindow = keptWindow
-        session.userInfo = (session.userInfo ?? [:]).merging([UIKitRenderer.keptWindowKey: keptWindow.text]) { $1 }
+        session.userInfo = (session.userInfo ?? [:]).merging([UIKitRuntime.keptWindowKey: keptWindow.text]) { $1 }
     }
 
     /// iOS let the scene go, and its window with it; the session stays, for the scene to come back.
@@ -174,7 +174,7 @@ final class UIKitWindowController {
 
     /// The element under `element` holding the keyboard: the deepest whose view holds the first responder.
     private static func keyboardHolder(under element: MountedElement) -> MountedElement? {
-        guard let responder = UIKitFirstResponder.find() as? UIView else { return nil }
+        guard let responder = UIKitFocus.find() as? UIView else { return nil }
         return KeyPresses.holder(under: element) { held in
             (held.native as? UIKitElement)?.view.map { responder === $0 || responder.isDescendant(of: $0) } ?? false
         }
@@ -204,7 +204,7 @@ final class UIKitWindowController {
     }
 
     /// Each sheet's overlay layer, by its page.
-    private var sheetLayers: [ObjectIdentifier: UIKitOverlayLayer] = [:]
+    private var sheetLayers: [ObjectIdentifier: UIKitOverlayView] = [:]
 
     /// Lays each sheet's overlays over that sheet, in its own layer; a sheet gone takes its layer with it.
     /// Design: docs/design/platforms/uikit/pages.md#a-sheets-overlays
@@ -216,7 +216,7 @@ final class UIKitWindowController {
         }
         for (sheet, overlays) in sheets {
             guard let controller = sheet.uiKit.controller else { continue }
-            let layer = sheetLayers[ObjectIdentifier(sheet)] ?? UIKitOverlayLayer()
+            let layer = sheetLayers[ObjectIdentifier(sheet)] ?? UIKitOverlayView()
             sheetLayers[ObjectIdentifier(sheet)] = layer
             layer.stand(over: controller)
             layer.lay(overlays.compactMap(\.uiKit.view))

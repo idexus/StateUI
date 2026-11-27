@@ -26,7 +26,7 @@ final class GTKWindowKeys {
         }
         gtk_widget_add_controller(widget, keys)
         Self.pressed.hold({ [weak self] keyval, modifiers in
-            GTKKeys.shortcut(keyval: keyval, modifiers: modifiers).map { self?.onPressed?($0) == true } ?? false
+            GTKShortcuts.shortcut(keyval: keyval, modifiers: modifiers).map { self?.onPressed?($0) == true } ?? false
         }, as: number)
     }
 

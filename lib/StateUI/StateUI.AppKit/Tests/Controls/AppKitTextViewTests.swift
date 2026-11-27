@@ -12,7 +12,7 @@ import XCTest
 final class AppKitTextViewTests: XCTestCase {
     @MainActor
     func testPlainTextMapsTypographySpacingDecorationAndPadding() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
@@ -54,7 +54,7 @@ final class AppKitTextViewTests: XCTestCase {
     /// on its own.
     @MainActor
     func testATextsTextAlignmentMovesTheWordsItDraws() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Text("short").horizontalTextAlignment(.start)
                 Text("short").horizontalTextAlignment(.center)
@@ -85,7 +85,7 @@ final class AppKitTextViewTests: XCTestCase {
     /// picker standing at the end all stand at the left.
     @MainActor
     func testATextsEndFollowsTheDirectionAsAFieldsDoes() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Text("short").horizontalTextAlignment(.end)
                 TextField("Ada").horizontalTextAlignment(.end)
@@ -112,7 +112,7 @@ final class AppKitTextViewTests: XCTestCase {
     @MainActor
     func testAPaddingsStartStandsWhereTheDirectionStarts() throws {
         let rightToLeft = State(wrappedValue: false)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Text("Ada").padding(start: 16, top: 0, end: 2, bottom: 0)
                 Button("Go").padding(start: 16, top: 0, end: 2, bottom: 0)
@@ -142,7 +142,7 @@ final class AppKitTextViewTests: XCTestCase {
     /// it lays nothing out again, where a label of its own lays the whole text out for every strip.
     @MainActor
     func testALongTextDrawsEachStripFromOneLayout() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             ScrollView {
                 Text(String(repeating: "The same words, line after line. ", count: 300))
             }
@@ -170,7 +170,7 @@ final class AppKitTextViewTests: XCTestCase {
     /// measured the same way, as ink.
     @MainActor
     func testATextsVerticalTextAlignmentMovesTheWordsItDraws() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Text("short").verticalTextAlignment(.start).height(60)
                 Text("short").verticalTextAlignment(.center).height(60)
@@ -199,7 +199,7 @@ final class AppKitTextViewTests: XCTestCase {
 
     @MainActor
     func testFormattedSpansBecomeOneAttributedNativeString() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var first = HostPatch(id: .named("first"), type: .textSpan)
         first.properties = [
@@ -235,7 +235,7 @@ final class AppKitTextViewTests: XCTestCase {
 
     @MainActor
     func testSparseSpanPatchLeavesEveryOtherRunUnchanged() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var first = HostPatch(id: .named("first"), type: .textSpan)
         first.properties = [.text: .string("A"), .textColor: .color(
@@ -332,7 +332,7 @@ final class AppKitTextViewTests: XCTestCase {
     /// A label's font family reaches its native text.
     @MainActor
     func testATextsFontFamilyComesThroughTheHost() throws {
-        let renderer = AppKitRenderer.running { Text("Ada").fontFamily("Menlo") }
+        let renderer = AppKitRuntime.running { Text("Ada").fontFamily("Menlo") }
         defer { renderer.finish() }
         let label = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
 
@@ -345,7 +345,7 @@ final class AppKitTextViewTests: XCTestCase {
     /// was given. A label that says neither wraps without a limit.
     @MainActor
     func testATextsLineBreakAndMaximumLinesReachItsNativeText() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Text("Plain")
                 Text("Clip").lineBreak(.noWrap).maximumLines(3)

@@ -8,8 +8,8 @@ import AppKit
 
 /// One page offered by a native AppKit tab bar.
 @MainActor
-struct AppKitTabItem {
-    let layout: AppKitLayoutItem
+struct AppKitTab {
+    let layout: AppKitLayoutChild
     let title: String?
     let image: NSImage?
 }
@@ -22,7 +22,7 @@ struct AppKitTabItem {
 /// else its tabs stand on the top edge of its content, as a Mac tab view's do.
 /// The tab view is the system's, and nothing is painted on it.
 @MainActor
-final class AppKitTabView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
+final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
     NSTabViewDelegate, AppKitDirectedLayout {
     var onSelection: ((_ previous: Int, _ selected: Int) -> Void)?
 
@@ -30,7 +30,7 @@ final class AppKitTabView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
     var direction = LayoutDirection.leftToRight {
         didSet {
             guard direction != oldValue else { return }
-            for tab in tabView.tabViewItems { (tab.view as? AppKitTabPane)?.direction = direction }
+            for tab in tabView.tabViewItems { (tab.view as? AppKitTabPageView)?.direction = direction }
             invalidateIntrinsicContentSize()
         }
     }
@@ -48,7 +48,7 @@ final class AppKitTabView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
     }
 
     private let tabView = NSTabView()
-    private var items: [AppKitTabItem] = []
+    private var items: [AppKitTab] = []
 
     /// Which tab the view shows, by the host layer's rule.
     private(set) var choice = TabChoice()
@@ -76,7 +76,7 @@ final class AppKitTabView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
 
     /// Shows `items`, and the tab the tree asks for where the user has not chosen another since.
     /// Design: docs/design/host/pages.md#tabs
-    func setItems(_ items: [AppKitTabItem], requestedIndex: Int?) {
+    func setItems(_ items: [AppKitTab], requestedIndex: Int?) {
         let requested = choice.request(requestedIndex)
         // THE TABS IT HAS, CHOSEN AS THEY ARE: a patch on its way to a page
         // applies this view again, and that asks nothing of it.
@@ -88,7 +88,7 @@ final class AppKitTabView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
     }
 
     /// Whether two runs of tabs show the same pages the same way.
-    private static func sameTabs(_ left: [AppKitTabItem], _ right: [AppKitTabItem]) -> Bool {
+    private static func sameTabs(_ left: [AppKitTab], _ right: [AppKitTab]) -> Bool {
         left.count == right.count && zip(left, right).allSatisfy {
             $0.layout.arranges(like: $1.layout) && $0.title == $1.title && $0.image === $1.image
         }
@@ -150,7 +150,7 @@ final class AppKitTabView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
         selecting = true
         defer { selecting = false }
 
-        let standing = tabView.tabViewItems.map { ($0.view as? AppKitTabPane)?.item?.view }
+        let standing = tabView.tabViewItems.map { ($0.view as? AppKitTabPageView)?.item?.view }
         let same = standing.count == items.count
             && zip(standing, items).allSatisfy { $0 === $1.layout.view }
 
@@ -160,15 +160,15 @@ final class AppKitTabView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
             }
             for _ in items {
                 let tab = NSTabViewItem(identifier: nil)
-                tab.view = AppKitTabPane()
+                tab.view = AppKitTabPageView()
                 tabView.addTabViewItem(tab)
             }
         }
 
         for (index, segment) in segments.enumerated() {
             let tab = tabView.tabViewItems[index]
-            (tab.view as? AppKitTabPane)?.direction = direction
-            (tab.view as? AppKitTabPane)?.item = items[index].layout
+            (tab.view as? AppKitTabPageView)?.direction = direction
+            (tab.view as? AppKitTabPageView)?.item = items[index].layout
             tab.label = segment.title
             tab.image = segment.image
         }
@@ -215,7 +215,7 @@ final class AppKitTabView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
     var showsTabsForTesting: Bool { tabView.tabViewType != .noTabsNoBorder }
     var tabLabelsForTesting: [String] { tabView.tabViewItems.map(\.label) }
 
-    private func item(at index: Int) -> AppKitTabItem? {
+    private func item(at index: Int) -> AppKitTab? {
         guard items.indices.contains(index) else { return nil }
         return items[index]
     }
@@ -223,15 +223,15 @@ final class AppKitTabView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
 
 /// A tab's page inside the native tab view, laid at its margins.
 @MainActor
-final class AppKitTabPane: NSView {
+final class AppKitTabPageView: NSView {
     /// The direction the page lays out in, which says which side its margin starts at.
     var direction = LayoutDirection.leftToRight {
         didSet { if direction != oldValue { needsLayout = true } }
     }
 
-    var item: AppKitLayoutItem? {
+    var item: AppKitLayoutChild? {
         didSet {
-            guard !AppKitLayoutItem.sameArrangement(oldValue, item) else { return }
+            guard !AppKitLayoutChild.sameArrangement(oldValue, item) else { return }
             if let view = item?.view, view.superview !== self {
                 addSubview(view)
             }

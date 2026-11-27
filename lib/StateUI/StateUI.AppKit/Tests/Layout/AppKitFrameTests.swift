@@ -13,7 +13,7 @@ import XCTest
 final class AppKitFrameTests: XCTestCase {
     /// Turns the host until `done` holds: its jobs, its pump, and a display frame each turn.
     @MainActor
-    private func settle(_ renderer: AppKitRenderer, until done: () -> Bool) {
+    private func settle(_ renderer: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
@@ -27,7 +27,7 @@ final class AppKitFrameTests: XCTestCase {
     @MainActor
     func testAViewSaysNothingBeforeItIsLaidOut() {
         let heard = Received<[Double]>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Rectangle()
                     .fill(.steelBlue)
@@ -50,7 +50,7 @@ final class AppKitFrameTests: XCTestCase {
     func testAViewThatJoinsSaysNothingBeforeItIsLaidOut() {
         let heard = Received<[Double]>()
         let shown = State(wrappedValue: false)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Text("above").height(20)
                 if shown.wrappedValue {
@@ -77,7 +77,7 @@ final class AppKitFrameTests: XCTestCase {
     func testAViewOnASheetSaysWhereItStandsAsTheSheetIsLaidOut() throws {
         let heard = Received<[Double]>()
         let shows = State(wrappedValue: true)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Text("home").sheet(isPresented: shows.projectedValue) {
                 VStack {
                     Rectangle()
@@ -104,7 +104,7 @@ final class AppKitFrameTests: XCTestCase {
     @MainActor
     func testAViewInAListSaysWhereItStandsOnceTheListMoved() throws {
         let heard = Received<[Double]>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 ItemsView(0..<100) { item in
                     Rectangle()
@@ -139,7 +139,7 @@ final class AppKitFrameTests: XCTestCase {
     func testAViewInAPaneTheSplitViewResizedSaysWhereItStandsInThatPass() throws {
         let heard = Received<[Double]>()
         let shown = State(wrappedValue: true)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             SplitView {
                 Text("Menu")
             } detail: {
@@ -164,7 +164,7 @@ final class AppKitFrameTests: XCTestCase {
 
     @MainActor
     func testFrameReportUsesParentWindowAndSafeAreaCoordinates() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var patch = HostPatch(id: .named("measured"), type: .text)
@@ -191,7 +191,7 @@ final class AppKitFrameTests: XCTestCase {
 
     @MainActor
     func testAnAncestorMoveQueuesAFrameReportForAStationaryChild() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var patch = HostPatch(id: .named("measured"), type: .text)

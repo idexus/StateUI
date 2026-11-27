@@ -28,7 +28,7 @@ final class AppKitTransformedDrawingTests: XCTestCase {
     /// its unturned frame shows - a corner cut along the card - so it takes the whole of itself as visible; a card
     /// standing straight past the same edge draws only what shows.
     func testAViewUnderATransformDrawsWhole() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             ZStack {
                 MotionLayout(["turned", "straight"], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                     Rectangle()
@@ -60,7 +60,7 @@ final class AppKitTransformedDrawingTests: XCTestCase {
     /// same box marks nothing for display, a box that changed draws again.
     func testTheSameBoxAgainDrawsNothingAnew() {
         let view = MarkCountingView(frame: NSRect(x: 0, y: 0, width: 100, height: 100))
-        let decoration = AppKitDecoration()
+        let decoration = AppKitBox()
         let rounded = ContainerShape.roundedRectangle(12).memberValue
         decoration.apply(background: nil, stroke: nil, lineWidth: nil, shape: rounded, clips: true, to: view)
         let drawn = view.marks
@@ -76,7 +76,7 @@ final class AppKitTransformedDrawingTests: XCTestCase {
     }
 
     /// The layout's two shapes, once the run has placed them.
-    private func placed(_ renderer: AppKitRenderer) throws -> [AppKitShapeView] {
+    private func placed(_ renderer: AppKitRuntime) throws -> [AppKitShapeView] {
         let deadline = Date(timeIntervalSinceNow: 2)
         var shapes: [AppKitShapeView] = []
         while Date() < deadline {

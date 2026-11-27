@@ -75,10 +75,10 @@ extension AndroidElement {
     }
 
     /// What this element gives the layout it stands in: its view, or the first view of an element drawn by its parent.
-    var layoutItem: AndroidLayoutItem? {
+    var layoutItem: AndroidLayoutChild? {
         guard let view else { return element.arrangedChildren.lazy.compactMap(\.android.layoutItem).first }
 
-        var item = AndroidLayoutItem(view: view, values: element.layoutValues, isShown: isShown)
+        var item = AndroidLayoutChild(view: view, values: element.layoutValues, isShown: isShown)
         item.mount = element.mount
         if entersMoving {
             item.enter = { [weak self] entry in self?.enter(entry) }

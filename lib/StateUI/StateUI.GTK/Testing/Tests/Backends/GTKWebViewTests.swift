@@ -23,7 +23,7 @@ final class GTKWebViewTests: XCTestCase {
             let web = Aim(WebView.self)
             let heard = Received<String>()
             let arrived = Received<Bool>()
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     WebView(html: second.wrappedValue ? "<p>Second</p>" : "<p>First</p>").aim(web)
                         .onNavigating { heard.values.append("\($0.kind)") }
@@ -52,7 +52,7 @@ final class GTKWebViewTests: XCTestCase {
     }
 
     /// Steps the host until `done`, or twenty seconds: WebKit's own processes take their time.
-    @MainActor private static func wait(_ host: GTKRenderer, until done: () -> Bool) {
+    @MainActor private static func wait(_ host: GTKRuntime, until done: () -> Bool) {
         for _ in 0..<2000 {
             guard !done() else { break }
             host.step()

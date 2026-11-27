@@ -169,7 +169,7 @@ digit there - a Russian layout, a French digit row writing marks, a key Alt
 turns on Apple's keyboards - the letter or digit of the key's own place
 (`key.code`) stands in, as the platforms' shortcuts do; a key that is no
 letter's place, `/`, is what it writes. The relay hands both, and Swift
-weighs them (`WebKeys.character`).
+weighs them (`WebShortcuts.character`).
 
 ## What takes no input
 

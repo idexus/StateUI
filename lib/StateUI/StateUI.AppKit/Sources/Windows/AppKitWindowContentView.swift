@@ -19,7 +19,7 @@ import AppKit
 final class AppKitWindowContentView: NSView, AppKitRoom {
     private weak var page: NSView?
     private var pageSpansTitleBar = false
-    private let overlaySurface = AppKitOverlaySurfaceView()
+    private let overlaySurface = AppKitOverlayView()
     private let bottomBar = AppKitBottomBarView()
 
     /// The band under the toolbar showing its edge while the page's rows pass under it.
@@ -117,7 +117,7 @@ final class AppKitWindowContentView: NSView, AppKitRoom {
         didSet { needsLayout = true }
     }
 
-    func set(page: NSView?, overlays: [AppKitLayoutItem], spansTitleBar: Bool = false) {
+    func set(page: NSView?, overlays: [AppKitLayoutChild], spansTitleBar: Bool = false) {
         if pageSpansTitleBar != spansTitleBar {
             pageSpansTitleBar = spansTitleBar
             needsLayout = true
@@ -209,13 +209,13 @@ extension AppKitWindowContentView {
 /// The window's overlays, one layer over another, each over the whole area; a click beside what they hold goes on
 /// to the page under them.
 @MainActor
-private final class AppKitOverlaySurfaceView: NSView {
+private final class AppKitOverlayView: NSView {
     private var layers: [AppKitSingleChildView] = []
 
     override var isFlipped: Bool { true }
 
     /// Lays `items`, the first lowest, each in a layer of its own.
-    func setItems(_ items: [AppKitLayoutItem]) {
+    func setItems(_ items: [AppKitLayoutChild]) {
         while layers.count > items.count {
             let leaving = layers.removeLast()
             leaving.setItem(nil)

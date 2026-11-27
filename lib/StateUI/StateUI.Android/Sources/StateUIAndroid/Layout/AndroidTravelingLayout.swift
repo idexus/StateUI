@@ -17,14 +17,14 @@ class AndroidTravelingLayout: AndroidLayoutView {
     }
 
     /// Stands `item` at `place`, or on its way there.
-    func place(_ item: AndroidLayoutItem, at place: Rect) {
+    func place(_ item: AndroidLayoutChild, at place: Rect) {
         places.place(
             item.view, mount: item.mount, at: place, values: item.values, natural: { item.size(offered: nil) },
             enter: item.enter)
     }
 
     @discardableResult
-    override func setItems(_ items: [AndroidLayoutItem]) -> Bool {
+    override func setItems(_ items: [AndroidLayoutChild]) -> Bool {
         defer { orderChildren() }
         return super.setItems(items)
     }

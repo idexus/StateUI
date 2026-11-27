@@ -13,7 +13,7 @@ final class AndroidTabsView: AndroidView {
 
     init() {
         super.init { number in
-            Java.new(JavaAPI.tabs, JavaAPI.newTabs, .object(AndroidRenderer.context), .long(number))
+            Java.new(JavaAPI.tabs, JavaAPI.newTabs, .object(AndroidRuntime.context), .long(number))
         }
     }
 

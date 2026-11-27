@@ -51,7 +51,7 @@ final class WinUILayoutMotionTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let open = State(wrappedValue: true)
-            let host = WinUIRenderer.running(clock: clock) { SaidPage(open: open) }
+            let host = WinUIRuntime.running(clock: clock) { SaidPage(open: open) }
             let said = try XCTUnwrap(host.view(id: .named("said")))
             let stack = try XCTUnwrap(host.view(id: .named("stack")))
             let line = said.laidOutFrame.height
@@ -75,7 +75,7 @@ final class WinUILayoutMotionTests: XCTestCase {
     func testAChildAPatchMovesTravelsToItsNewPlace() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = WinUIRenderer.bare(clock: clock)
+            let host = WinUIRuntime.bare(clock: clock)
             host.apply(Self.stack(["a", "b"]))
             let moved = try XCTUnwrap(host.view(id: .named("b")))
             host.layOut()
@@ -99,7 +99,7 @@ final class WinUILayoutMotionTests: XCTestCase {
     func testAChildThatJoinsAStandingStackFadesIn() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = WinUIRenderer.bare(clock: clock)
+            let host = WinUIRuntime.bare(clock: clock)
             host.apply(Self.stack(["a"]))
             host.layOut()
 
@@ -124,7 +124,7 @@ final class WinUILayoutMotionTests: XCTestCase {
     func testARowLeavingByItsExitIsDrawnUntilItLands() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = WinUIRenderer.bare(clock: clock)
+            let host = WinUIRuntime.bare(clock: clock)
             let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
             let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             func rows(_ order: [String]) -> HostPatch {
@@ -170,7 +170,7 @@ final class WinUILayoutMotionTests: XCTestCase {
 
     func testWithLessMotionEveryChildArrives() throws {
         try onUIThread {
-            let host = WinUIRenderer.bare(clock: TestClock(), reducesMotion: true)
+            let host = WinUIRuntime.bare(clock: TestClock(), reducesMotion: true)
             host.apply(Self.stack(["a", "b"]))
             host.layOut()
 
@@ -186,7 +186,7 @@ final class WinUILayoutMotionTests: XCTestCase {
     func testAStackClosesOverARowOnceItsFadeLands() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = WinUIRenderer.bare(clock: clock)
+            let host = WinUIRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let first = try XCTUnwrap(host.view(id: .named("first")))
             let second = try XCTUnwrap(host.view(id: .named("second")))
@@ -221,7 +221,7 @@ final class WinUILayoutMotionTests: XCTestCase {
     func testARowShownAgainMidFadeComesBackFromWhereItStands() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = WinUIRenderer.bare(clock: clock)
+            let host = WinUIRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let first = try XCTUnwrap(host.view(id: .named("first")))
             host.layOut()
@@ -245,7 +245,7 @@ final class WinUILayoutMotionTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let on = State(wrappedValue: true)
-            let host = WinUIRenderer.running(clock: clock) { SwitchedPage(on: on) }
+            let host = WinUIRuntime.running(clock: clock) { SwitchedPage(on: on) }
             host.layOut()
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
             let start = button.placedFrame.width
@@ -272,7 +272,7 @@ final class WinUILayoutMotionTests: XCTestCase {
     func testATextsWordsStandAtTheWidthTheyNeed() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = WinUIRenderer.running(clock: clock) { LengtheningPage() }
+            let host = WinUIRuntime.running(clock: clock) { LengtheningPage() }
             let label = try XCTUnwrap(host.views(WinUITextView.self).first)
 
             try XCTUnwrap(host.views(WinUIButtonView.self).first).invoke()

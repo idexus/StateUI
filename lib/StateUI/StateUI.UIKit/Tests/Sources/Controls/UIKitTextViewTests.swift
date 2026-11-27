@@ -16,7 +16,7 @@ final class UIKitTextViewTests: XCTestCase {
     /// Wrapped words held to some lines end the last with an ellipsis, wrapping at words as UIKit does then; words
     /// free of a limit wrap as they say, and a line cut stays cut.
     func testWrappedWordsHeldToSomeLinesEndWithAnEllipsis() {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Text("Words held to two lines").maximumLines(2)
                 Text("Words free of a limit")
@@ -34,7 +34,7 @@ final class UIKitTextViewTests: XCTestCase {
     /// right right to left - again as the direction turns; a button takes it as UIKit's leading side, which it turns.
     func testAPaddingsStartStandsWhereTheDirectionStarts() throws {
         let rightToLeft = State(wrappedValue: false)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Text("Ada").padding(start: 16, top: 0, end: 2, bottom: 0)
                 Button("Go").padding(start: 16, top: 0, end: 2, bottom: 0)
@@ -57,7 +57,7 @@ final class UIKitTextViewTests: XCTestCase {
     func testSelectableWordsStandAsALabelsDo() {
         let label = UIKitTextView()
         let selectable = UIKitSelectableTextView()
-        for view in [label, selectable] as [any UIKitLabel] {
+        for view in [label, selectable] as [any UIKitTextWordsView] {
             view.setText("Some words, long enough to wrap onto a second line in a narrow room")
             view.setPadding(Insets(6))
         }

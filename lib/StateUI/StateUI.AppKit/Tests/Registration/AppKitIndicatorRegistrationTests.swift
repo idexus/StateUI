@@ -29,14 +29,14 @@ final class AppKitIndicatorRegistrationTests: XCTestCase {
     /// told, and shows none once the value is no longer described.
     @MainActor
     func testAProgressBarShowsItsProgressAndNoneOnceCleared() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var bar = HostPatch(id: .named("bar"), type: .progressBar)
         bar.properties[.progress] = .number(0.4)
         renderer.applyForTesting(tree(bar))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("bar")) as? AppKitProgressView)
+        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("bar")) as? AppKitProgressBarView)
         XCTAssertEqual(native.doubleValue, 0.4, accuracy: 1e-9)
 
         var cleared = HostPatch(id: .named("bar"), type: .progressBar)
@@ -50,7 +50,7 @@ final class AppKitIndicatorRegistrationTests: XCTestCase {
     /// while it is told it runs.
     @MainActor
     func testASpinnerSpinsWhileItRuns() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var running = HostPatch(id: .named("activity"), type: .spinner)
@@ -74,7 +74,7 @@ final class AppKitIndicatorRegistrationTests: XCTestCase {
     /// started only for the work.
     @MainActor
     func testAnIndicatorMadeStillStartsWhenTheTreeSaysItRuns() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         renderer.applyForTesting(tree(HostPatch(id: .named("activity"), type: .spinner)))

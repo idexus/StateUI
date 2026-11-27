@@ -18,7 +18,7 @@ final class AndroidCrossingTests: XCTestCase {
     /// cross into Java, and the view's place is the one the host wrote.
     func testAWriteThatChangesNothingCrossesNothing() {
         onMainActor {
-            let host = AndroidRenderer.bare()
+            let host = AndroidRuntime.bare()
             let label = AndroidTextView()
             var transform = HostDrawingTransform.identity
             transform.translationX = 10
@@ -40,7 +40,7 @@ final class AndroidCrossingTests: XCTestCase {
     /// they stand; resized, or asked to lay out, it arranges them.
     func testALayoutMovedWithoutResizingLeavesItsChildrenBe() {
         onMainActor {
-            let host = AndroidRenderer.bare()
+            let host = AndroidRuntime.bare()
             let layout = CountingLayout()
 
             layout.layout(Rect(x: 0, y: 0, width: 100, height: 50))

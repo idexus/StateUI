@@ -46,7 +46,7 @@ final class AppKitItemsViewTests: XCTestCase {
     /// the user's choice; an item at rest lays nothing.
     @MainActor
     func testAChosenItemShowsTheAccentOverThePage() throws {
-        let renderer = autoreleasepool { AppKitRenderer.running { ChoosingPage() } }
+        let renderer = autoreleasepool { AppKitRuntime.running { ChoosingPage() } }
         defer { renderer.finish() }
         let items = try XCTUnwrap(renderer.nativeViews(AppKitItemsView.self).first)
         for _ in 0..<100 {
@@ -69,7 +69,7 @@ final class AppKitItemsViewTests: XCTestCase {
     /// Design: docs/design/platforms/appkit/items.md#a-row-to-accessibility
     @MainActor
     func testEveryRowsWordsStandInTheListsAccessibility() throws {
-        let renderer = autoreleasepool { AppKitRenderer.running { ChoresPage() } }
+        let renderer = autoreleasepool { AppKitRuntime.running { ChoresPage() } }
         defer { renderer.finish() }
         let items = try XCTUnwrap(renderer.nativeViews(AppKitItemsView.self).first)
         for _ in 0..<100 {
@@ -101,7 +101,7 @@ final class AppKitItemsViewTests: XCTestCase {
     func testASectionAddedOnTopBringsItsOwnHeader() throws {
         let days = State(wrappedValue: ["Yesterday"])
         let renderer = autoreleasepool {
-            AppKitRenderer.running {
+            AppKitRuntime.running {
                 ItemsView(sections: days.wrappedValue.map { day in
                     Section([day + " note"]) { Text($0) }.id(day).header { Text(day) }
                 })
@@ -139,7 +139,7 @@ final class AppKitItemsViewTests: XCTestCase {
     func testTheListsHeaderStandsWhileItsRowsMove() throws {
         let numbers = State(wrappedValue: Array(0..<1_000))
         let renderer = autoreleasepool {
-            AppKitRenderer.running {
+            AppKitRuntime.running {
                 ItemsView(numbers.wrappedValue) { Text("Row \($0)").padding(10) }
                     .header { Text("Rows").padding(8) }
                     .width(300).height(500)
@@ -176,7 +176,7 @@ final class AppKitItemsViewTests: XCTestCase {
     func testAHeaderTheListGainsStandsAndOneItLosesLeaves() throws {
         let headed = State(wrappedValue: false)
         let renderer = autoreleasepool {
-            AppKitRenderer.running {
+            AppKitRuntime.running {
                 let list = ItemsView(0..<3) { Text("Row \($0)") }
                 (headed.wrappedValue ? list.header { Text("Rows") } : list).width(300).height(400)
             }
@@ -218,7 +218,7 @@ final class AppKitItemsViewTests: XCTestCase {
     func testRowsMovedOnePlaceDownTravelStraightToTheirPlace() throws {
         let numbers = State(wrappedValue: Array(0..<1_000))
         let renderer = autoreleasepool {
-            AppKitRenderer.running {
+            AppKitRuntime.running {
                 ItemsView(numbers.wrappedValue) { Text("Row \($0)").padding(10) }.width(300).height(500)
             }
         }

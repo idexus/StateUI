@@ -46,10 +46,10 @@ final class AppKitMenuBarTests: XCTestCase {
     /// characters a key equivalent names them by.
     @MainActor
     func testTheCharactersAKeyboardSendsReadAsTheirKeys() {
-        XCTAssertEqual(AppKitKeys.shortcut(key: "\u{7f}", modifiers: [])?.key, Key(.delete))
-        XCTAssertEqual(AppKitKeys.shortcut(key: "\u{3}", modifiers: [])?.key, Key(.return))
-        XCTAssertEqual(AppKitKeys.shortcut(key: "\u{8}", modifiers: [])?.key, Key(.delete), "and the equivalent's own")
-        XCTAssertEqual(AppKitKeys.typed(of: KeyboardShortcut(.delete, modifiers: [])), "\u{7f}")
+        XCTAssertEqual(AppKitShortcuts.shortcut(key: "\u{7f}", modifiers: [])?.key, Key(.delete))
+        XCTAssertEqual(AppKitShortcuts.shortcut(key: "\u{3}", modifiers: [])?.key, Key(.return))
+        XCTAssertEqual(AppKitShortcuts.shortcut(key: "\u{8}", modifiers: [])?.key, Key(.delete), "and the equivalent's own")
+        XCTAssertEqual(AppKitShortcuts.typed(of: KeyboardShortcut(.delete, modifiers: [])), "\u{7f}")
     }
 
     /// Edit holds the text commands a field answers - AppKit routes ⌘C, ⌘V and ⌘Z through the menu bar's key
@@ -72,7 +72,7 @@ final class AppKitMenuBarTests: XCTestCase {
     /// Window; an entry the tree disables stays disabled there, and the bar is as it was once the menus go.
     @MainActor
     func testAPagesMenusJoinTheBarByIdentity() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Text("Page").menuBar {
                 Menu("Plik") {
                     MenuItem("Eksportuj").id("export")
@@ -104,7 +104,7 @@ final class AppKitMenuBarTests: XCTestCase {
     /// shows and answers ⌘⇧S, not ⌘S.
     @MainActor
     func testAPagesEntryStandsOnTheBarWithItsShortcutWhole() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Text("Page").menuBar {
                 Menu("Format") { MenuItem("Save As").keyboardShortcut("s", modifiers: [.primary, .shift]) }
             }

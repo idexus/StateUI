@@ -1,0 +1,251 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+import CStateUIWinUI
+
+/// The WinUI runtime: the mounted tree over WinUI elements, the window around it, and the turn.
+/// Design: docs/design/platforms/winui/runtime.md#the-winui-runtime
+@MainActor
+final class WinUIRuntime {
+    /// The one runtime of the process, made when WinUI stands.
+    static var shared: WinUIRuntime?
+
+    /// What the host says for whoever reads its log: standard error, or wherever a test listens.
+    static var log = HostLog(host: "WinUI", output: WinUILog.write)
+
+    let frameClock: WinUIFrameClock
+
+    /// Whether the user asked for less motion: every animation arrives at once.
+    private let reducesMotion: () -> Bool
+
+    /// The parts every host holds alike - the core's link, the motions, the display cycle, the mounted tree and
+    /// the turn - each element's WinUI half a `WinUIElement`.
+    private(set) lazy var runtime = HostRuntime(
+        clock: frameClock, reducesMotion: reducesMotion,
+        makeNative: { [unowned self] element in WinUIElement(element, host: self) }, log: { WinUIRuntime.log.error($0) },
+        views: { WinUIView.liveCount })
+
+    /// What is kept of the scenes for the next start: Windows restores no windows.
+    let scenes = SceneKeeper()
+
+    /// WinUI's part of the acts: the clock, the dialogs, Narrator, the focus, the store.
+    private(set) lazy var actToolkit = WinUIActToolkit(renderer: self)
+
+    /// WinUI's part of the files the user opens and saves, and of what Windows launches.
+    private(set) lazy var fileToolkit = WinUIFileToolkit(renderer: self)
+
+    /// WinUI's part of the requests the application sends.
+    private(set) lazy var network = WinUINetworkToolkit()
+
+    /// What performs the acts the application calls, and answers them, by the host layer's rules.
+    private(set) lazy var acts = HostActPerformer(
+        toolkit: actToolkit, files: fileToolkit, network: network, answers: runtime.core,
+        tree: { [unowned self] in runtime.tree })
+
+    /// The windows the tree holds, each with its controller, in the tree's order.
+    private let roster = WindowRoster<WinUIWindowController>()
+
+    /// A controller for each window element the tree holds, in the tree's order.
+    var windows: [WinUIWindowController] {
+        roster.controllers
+    }
+
+    /// The first window of the first scene; nil before there is one.
+    var window: WinUIWindow? {
+        windows.first?.window
+    }
+
+    /// The window the user is in: the one activated last, else the first.
+    var userWindow: WinUIWindow? {
+        let front = runtime.sessionPhases.activatedLast(among: roster.windows.map(\.0))
+        return front.flatMap { controller(of: $0)?.window } ?? window
+    }
+
+    /// The window a window's act asks in: the one `element` stands in, or, where nil, the one the user is in; nil
+    /// where `element` stands in no window shown.
+    func window(asked element: MountedElement?) -> WinUIWindow? {
+        guard let element else { return userWindow }
+        return controller(of: element)?.window
+    }
+
+    /// The window element whose window is `window`.
+    func element(of window: WinUIWindow) -> MountedElement? {
+        roster.windows.first { $0.controller.window === window }?.element
+    }
+
+    /// A runtime on the performance counter and WinUI's frames, or on `clock` and the frames its owner gives, with
+    /// the motion `reducesMotion` allows.
+    init(clock: (() -> Double)? = nil, reducesMotion: @escaping () -> Bool = { !stateui_winui_animations_enabled() }) {
+        frameClock = clock.map { WinUIFrameClock(now: $0, ticksWithWinUI: false) } ?? WinUIFrameClock()
+        self.reducesMotion = reducesMotion
+        runtime.toolkit = self
+        // A pass is over in the next turn posted: WinUI lays out before the queue's next message.
+        runtime.afterLayout.askForPassEnd = { stateui_winui_post_turn() }
+    }
+
+    /// WinUI stands on this thread: the host claims it as the UI thread, then starts.
+    /// Design: docs/design/platforms/winui/runtime.md#starting
+    /// Windows asked the application to open `addresses` - links of a scheme it registered: each reaches a window by
+    /// the host layer's rule.
+    /// Design: docs/design/platforms/winui/runtime.md#a-link-opened
+    func openLinks(_ addresses: [String]) {
+        for address in addresses { runtime.openLink(address) }
+    }
+
+    nonisolated static func launch() {
+        CoreLink().claimUIThread()
+
+        MainActor.assumeIsolated { _ = start() }
+    }
+
+    /// Starts the host: the application rendered whole, then the doorbell for everything after.
+    @discardableResult
+    static func start() -> WinUIRuntime {
+        shared?.runtime.tree.root?.leave()
+
+        let previous = shared
+        let renderer = WinUIRuntime()
+        shared = renderer
+        renderer.start(restoringKept: previous == nil, turns: WinUIDoorbell.install)
+        WinUIMainQueue.watch()
+        stateui_winui_watch_environment()
+        return renderer
+    }
+
+    /// The user answered a question put under `ticket`, or WinUI could not ask it: its caller hears the answer, and
+    /// what it changes renders.
+    func answered(ticket: Int64, _ answer: Result<HostQuestion.Given, ActFailure>) {
+        actToolkit.answered(ticket: ticket, answer)
+    }
+
+    /// The words of the prompt asked under `ticket` changed, an input method `composing` them or not.
+    func promptTyped(ticket: Int64, _ words: String, composing: Bool) {
+        actToolkit.typed(ticket: ticket, words, composing: composing)
+    }
+
+    /// Windows said the theme, the power, the network or a screen changed: the core hears it, and renders what it
+    /// changed.
+    func environmentChanged() {
+        runtime.environmentChanged {
+            WinUIEnvironment.reportChanging(to: runtime.core)
+            if let window { WinUIEnvironment.reportDisplay(to: runtime.core, window: window) }
+        }
+    }
+
+    /// The window numbered `number` was activated, deactivated or minimized: the host layer settles what that means
+    /// for the application, its scenes and its windows, where it is one of this runtime's windows.
+    /// Design: docs/design/platforms/winui/runtime.md#the-applications-phase
+    func windowStateChanged(number: Int64, minimized: Bool, activated: Bool) {
+        guard let controller = windows.first(where: { $0.window.number == number }), !controller.window.isClosed,
+              let element = controller.element
+        else { return }
+        runtime.windowStateChanged(element, minimized: minimized, activated: activated)
+    }
+
+    /// The window numbered `number` closed: one the tree closed tells nothing; one the user closed is heard by it
+    /// and its scene.
+    /// Design: docs/design/host/runtime.md#a-window-the-user-closes
+    func windowClosed(number: Int64) {
+        guard let controller = windows.first(where: { $0.window.number == number }), !controller.window.isClosed
+        else { return }
+        controller.window.closed()
+        if let element = controller.element { runtime.userClosed(element) }
+    }
+
+    /// Starts the runtime in the host layer's order, told what the host stands on and, `restoringKept`, what it
+    /// kept: the scenes kept for this start come back, else one new scene; `turns` posts the turns after it.
+    /// Design: docs/design/host/runtime.md#starting
+    func start(restoringKept: Bool = false, turns: () -> Void = {}) {
+        runtime.start(
+            realizing: WinUIRegistrations.registry.realization, unrealized: WinUIRealization.unmade,
+            register: WinUIRealization.register,
+            complainingTo: WinUIRuntime.log,
+            environment: { WinUIEnvironment.report(to: runtime.core) },
+            kept: { if restoringKept { WinUIKeptValues.readKept(into: runtime.core) } },
+            windows: { scenes.restore(WinUIKeptValues.readScenes(), in: runtime) },
+            turns: turns)
+    }
+
+    /// Shows every window element in a WinUI window of its own, in the tree's order - a window the tree no longer
+    /// holds closes, what was asked over it answered as dismissed - and tells each, once, in its turn, that it was
+    /// made.
+    /// Design: docs/design/platforms/winui/runtime.md#the-window
+    private func showWindows() {
+        var gone: [WinUIWindow] = []
+        let first = roster.update(root: runtime.tree.root, make: { WinUIWindowController($0) }) { controller in
+            controller.window.close()
+            gone.append(controller.window)
+        }
+        if first, let window {
+            // The screen is known once there is a window; what reads it renders in the turn after this one.
+            WinUIEnvironment.reportDisplay(to: runtime.core, window: window)
+            runtime.pump.turn()
+        }
+        for (element, controller) in roster.windows {
+            controller.present(element, in: runtime)
+        }
+        for window in gone { actToolkit.windowWent(window) }
+        acts.windowsOpen(roster.windows.map(\.element))
+    }
+
+    /// Composes every window's chrome again from what it shows now.
+    func refreshWindowChrome() {
+        for controller in windows { controller.refreshChrome(in: runtime) }
+    }
+
+    /// The controller of the window `element` stands in; nil for none.
+    func controller(of element: MountedElement) -> WinUIWindowController? {
+        roster.controller(of: element)
+    }
+
+    /// The page's corner in the window `element` stands in, in DIPs: where content stands clear of its chrome.
+    func safeAreaOrigin(of element: MountedElement) -> Point {
+        (controller(of: element) ?? windows.first)?.safeAreaOrigin ?? Point(x: 0, y: 0)
+    }
+}
+
+extension WinUIRuntime: RuntimeToolkit {
+    /// The zone and the languages Windows tells no change of, read again as the application comes back to the front.
+    /// Design: docs/design/host/runtime.md#facts-read-again-at-the-front
+    func readEnvironmentAgain() {
+        environmentChanged()
+    }
+
+    func presentRendered(touchedChrome: Bool) {
+        if touchedChrome {
+            showWindows()
+            refreshWindowChrome()
+        }
+        for popover in runtime.tree.takeWaitingPopovers() { popover.winUI.configurePopover() }
+        if let text = scenes.changed(root: runtime.tree.root) { WinUIKeptValues.writeScenes(text) }
+    }
+
+    func presentFrame(movedChrome: Bool) {
+        guard movedChrome else { return }
+        showWindows()
+        refreshWindowChrome()
+    }
+
+    func perform(_ call: HostActCall) {
+        acts.perform(call)
+    }
+
+    func open(link address: String) {
+        acts.open(link: address)
+    }
+
+    func focus(_ element: MountedElement) {
+        acts.focus(element)
+    }
+}
+
+extension WinUIRuntime {
+    /// Runs `work` once the layout pass under way is over: what a pass decides - a split view's first room - is
+    /// said once WinUI has finished laying out.
+    /// Design: docs/design/host/runtime.md#after-a-layout-pass
+    static func afterLayout(_ work: @escaping @MainActor () -> Void) {
+        shared?.runtime.afterLayout.run(work)
+    }
+}

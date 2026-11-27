@@ -113,9 +113,9 @@ extension UIKitDriver {
         var sides: [[[String]]] = [[[]]]
         var overflow: [String] = []
         for item in controller.toolbarItems ?? [] {
-            if item.identifier == UIKitPageToolbar.betweenIdentifier {
+            if item.identifier == UIKitBottomToolbar.betweenIdentifier {
                 sides.append([[]])
-            } else if item.identifier == UIKitPageToolbar.moreIdentifier {
+            } else if item.identifier == UIKitBottomToolbar.moreIdentifier {
                 overflow = Self.entries(of: item, on: page)
             } else if let said = word(item) {
                 sides[sides.count - 1][sides[sides.count - 1].count - 1].append(said)
@@ -205,7 +205,7 @@ extension UIKitDriver {
     /// The words the host keeps under `key` for the next launch.
     func kept(_ key: String, inScene: Bool) throws -> String? {
         if inScene {
-            let keptWindow = TestScene.scene?.session.userInfo?[UIKitRenderer.keptWindowKey] as? String
+            let keptWindow = TestScene.scene?.session.userInfo?[UIKitRuntime.keptWindowKey] as? String
             return keptWindow.flatMap(KeptWindow.init)?.kept[key]?.string
         }
         return TestScene.preferences.string(forKey: key)

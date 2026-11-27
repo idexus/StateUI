@@ -43,7 +43,7 @@ final class UIKitQuestion: NSObject, UIPopoverPresentationControllerDelegate {
             alert.addTextField { field in
                 field.text = question.words
                 field.placeholder = question.placeholder
-                UIKitKeyboard(question.traits).apply(to: field)
+                UIKitInputTraits(question.traits).apply(to: field)
             }
         }
     }

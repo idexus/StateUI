@@ -64,10 +64,10 @@ extension UIKitElement {
     /// What the bar at a page's foot shows: its actions as the host layer orders them (`chromeBottomActions`). A tabbed
     /// view's: its chosen tab's page's.
     /// Design: docs/design/platforms/uikit/pages.md#the-bar-at-the-foot
-    var toolbar: UIKitPageToolbar {
-        if type == .tabView { return element.selectedTab?.visiblePage?.uiKit.toolbar ?? UIKitPageToolbar() }
+    var toolbar: UIKitBottomToolbar {
+        if type == .tabView { return element.selectedTab?.visiblePage?.uiKit.toolbar ?? UIKitBottomToolbar() }
         let actions = element.chromeBottomActions
-        return UIKitPageToolbar(
+        return UIKitBottomToolbar(
             leadingActions: actions.start.map { $0.map(Self.action) }, actions: actions.end.map { $0.map(Self.action) },
             overflow: actions.overflowSections.map { $0.map(Self.action) })
     }
@@ -79,9 +79,9 @@ extension UIKitElement {
     }
 
     /// A page's action as the bar takes it, read as a menu's entry is (`MenuEntry`).
-    private static func action(_ item: MountedElement) -> UIKitBarAction {
+    private static func action(_ item: MountedElement) -> UIKitToolbarAction {
         let entry = MenuEntry.entry(of: item)
-        return UIKitBarAction(
+        return UIKitToolbarAction(
             title: entry.title, icon: entry.icon, isEnabled: entry.isEnabled, isDestructive: entry.isDestructive,
             identifier: entry.identifier, perform: { [weak item] in item?.uiKit.choose() }, element: item.uiKit,
             isOn: item.type == .toolbarToggle ? entry.isOn == true : nil, isLabel: item.type == .toolbarLabel,
@@ -89,10 +89,10 @@ extension UIKitElement {
     }
 
     /// The menu a bar's button opens, read as a button's is (`ButtonMenu`); nil for one holding none.
-    private static func menu(of item: MountedElement) -> UIKitBarAction.Menu? {
+    private static func menu(of item: MountedElement) -> UIKitToolbarMenu? {
         let opening = ButtonMenu.opening(of: item)
         guard opening != .none else { return nil }
-        return UIKitBarAction.Menu(
+        return UIKitToolbarMenu(
             opening: opening, entries: ButtonMenu.entries(of: item), inOverflow: ButtonMenu.inOverflow(item))
     }
 

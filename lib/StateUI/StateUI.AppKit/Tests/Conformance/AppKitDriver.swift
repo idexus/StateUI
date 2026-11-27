@@ -70,7 +70,7 @@ final class AppKitDriver: HostDriver {
     }
 
     /// The host the driver started last.
-    private(set) var renderer: AppKitRenderer?
+    private(set) var renderer: AppKitRuntime?
 
     var register: HostRegister { AppKitRealization.register }
 
@@ -114,7 +114,7 @@ final class AppKitDriver: HostDriver {
         close()
         Renderer.shared.setApplication(application())
         written.listen()
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: Self.pictures, preferences: store, clock: clock.map { clock in { clock.now } },
             reducesMotion: { reducesMotion })
         self.renderer = renderer
@@ -302,7 +302,7 @@ final class AppKitDriver: HostDriver {
         case (RangeElementContract.minimum.token, let stepper as AppKitStepperView): return stepper.minValue.memberValue
         case (RangeElementContract.maximum.token, let stepper as AppKitStepperView): return stepper.maxValue.memberValue
         case (.step, let stepper as AppKitStepperView): return stepper.increment.memberValue
-        case (.progress, let bar as AppKitProgressView): return bar.doubleValue.memberValue
+        case (.progress, let bar as AppKitProgressBarView): return bar.doubleValue.memberValue
         case (SpinnerContract.isAnimating.token, let spinner as AppKitSpinnerView): return spinner.isSpinning.memberValue
         case (.text, let label as AppKitTextView): return label.stringValue.memberValue
         case (.text, let field as AppKitTextFieldView): return field.textField.stringValue.memberValue

@@ -20,7 +20,7 @@ enum WebInterop {
 @MainActor
 public protocol WebControl: AnyObject {
     /// The page's element the control shows.
-    var element: WebPageElement { get }
+    var element: WebDOMElement { get }
 }
 
 /// An element of the page an application's control shows: one of the browser's own, or one the application defines
@@ -28,7 +28,7 @@ public protocol WebControl: AnyObject {
 /// application starts. The control says what it is through its attributes, and hears what it does through its
 /// events.
 @MainActor
-public final class WebPageElement {
+public final class WebDOMElement {
     /// The relay's number for the element.
     let node: Int32
 

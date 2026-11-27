@@ -8,9 +8,9 @@
 /// Design: docs/design/platforms/android/menus.md
 extension AndroidElement {
     /// A menu item or a toolbar item as a menu's item, read as a menu's entry is (`MenuEntry`).
-    var menuItem: AndroidMenu.Item {
+    var menuItem: AndroidMenus.Item {
         let entry = MenuEntry.entry(of: element)
-        return AndroidMenu.Item(
+        return AndroidMenus.Item(
             text: entry.title, picture: entry.icon, isEnabled: entry.isEnabled, isDestructive: entry.isDestructive,
             isOn: entry.isOn, shortcut: entry.keyboardShortcut)
     }
@@ -25,7 +25,7 @@ extension AndroidElement {
         view.setMenu { [weak self, weak view] menu in
             guard let self, let view, let slot = children.first(where: { $0.type == .contextMenu }) else { return }
             var items: [MountedElement] = []
-            AndroidMenu.fill(menu, view: view, Self.menuEntries(MenuEntry.entries(of: slot.element), items: &items))
+            AndroidMenus.fill(menu, view: view, Self.menuEntries(MenuEntry.entries(of: slot.element), items: &items))
             view.onMenuChose = { index in
                 guard items.indices.contains(index) else { return }
                 items[index].android.choose()
@@ -40,7 +40,7 @@ extension AndroidElement {
             [weak self, weak button] menu in
             guard let self, let button else { return }
             var items: [MountedElement] = []
-            AndroidMenu.fill(menu, view: button, Self.menuEntries(ButtonMenu.entries(of: element), items: &items))
+            AndroidMenus.fill(menu, view: button, Self.menuEntries(ButtonMenu.entries(of: element), items: &items))
             button.onMenuChose = { index in
                 guard items.indices.contains(index) else { return }
                 items[index].android.choose()
@@ -50,14 +50,14 @@ extension AndroidElement {
 
     /// The entries the host layer walks, each item's element appended to `items` in the order the menu numbers
     /// them and told its place there; Android's menus draw no pictures.
-    static func menuEntries(_ entries: [MenuEntry], items: inout [MountedElement]) -> [AndroidMenu.Entry] {
+    static func menuEntries(_ entries: [MenuEntry], items: inout [MountedElement]) -> [AndroidMenus.Entry] {
         entries.map { entry in
             switch entry.kind {
             case .item:
                 guard let element = entry.element else { return .separator }
                 element.android.menuPlace = items.count
                 items.append(element)
-                return .item(AndroidMenu.Item(
+                return .item(AndroidMenus.Item(
                     text: entry.title, isEnabled: entry.isEnabled, isDestructive: entry.isDestructive,
                     isOn: entry.isOn, shortcut: entry.keyboardShortcut))
             case .submenu:

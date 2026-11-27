@@ -16,7 +16,7 @@ enum GTKDoorbell {
     /// Posts one turn to the main loop, at input's priority, so it lands before the next paint.
     nonisolated static func postTurn() {
         g_idle_add_full(G_PRIORITY_DEFAULT, { _ in
-            MainActor.assumeIsolated { GTKRenderer.shared?.runtime.pump.turn() }
+            MainActor.assumeIsolated { GTKRuntime.shared?.runtime.pump.turn() }
             return 0
         }, nil, nil)
     }

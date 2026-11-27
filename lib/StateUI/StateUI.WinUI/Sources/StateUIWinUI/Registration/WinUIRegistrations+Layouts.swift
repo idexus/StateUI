@@ -25,7 +25,7 @@ extension WinUIRegistrations {
         registry.add(SpaceContract.self, create: { _ in WinUIZStackView() }) { space in
             space.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
-        registry.add(SeparatorContract.self, create: { _ in WinUIStackPartView.separator() })
+        registry.add(SeparatorContract.self, create: { _ in WinUISeparatorView.separator() })
 
         registry.add(GridContract.self, create: { _ in WinUIGridView() }) { grid in
             grid.applies(

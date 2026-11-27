@@ -22,21 +22,21 @@ struct UIKitPageChrome {
     var barBackground: MemberValue?
     var barMaterial = HostMaterial(nil)
     var barForeground: MemberValue?
-    var leadingActions: [[UIKitBarAction]] = []
-    var actions: [[UIKitBarAction]] = []
+    var leadingActions: [[UIKitToolbarAction]] = []
+    var actions: [[UIKitToolbarAction]] = []
     /// The groups behind the overflow, each a section of its menu.
-    var overflow: [[UIKitBarAction]] = []
+    var overflow: [[UIKitToolbarAction]] = []
     /// What the bar's close button does, where the page's stack stands in a sheet and offers one; nil for none.
     var closes: (() -> Void)?
 
     /// What the bar's buttons say, the leading groups, the trailing, the overflow and the close.
-    var buttonsSaid: [[UIKitBarAction.Said]] {
+    var buttonsSaid: [[UIKitToolbarAction.Said]] {
         leadingActions.map { $0.map(\.said) } + [[]] + actions.map { $0.map(\.said) } + [[]]
             + overflow.map { $0.map(\.said) } + [closes == nil ? [] : [Self.closeSaid]]
     }
 
     /// What the close button says among the bar's buttons, and the identifier of its action.
-    private static let closeSaid = UIKitBarAction.Said(
+    private static let closeSaid = UIKitToolbarAction.Said(
         title: "", icon: nil, isEnabled: true, isDestructive: false, identifier: closeIdentifier.rawValue, mount: nil,
         isOn: nil)
     static let closeIdentifier = UIAction.Identifier("stateui.close")
@@ -44,7 +44,7 @@ struct UIKitPageChrome {
     /// Puts it on `item`, the bar a navigation controller shows for the page, its background `barSize` - its
     /// buttons made again only where they say something else than `standing` says, else recolored; `standing` then
     /// says what they say.
-    func show(on item: UINavigationItem, barSize: CGSize, buttons standing: inout [[UIKitBarAction.Said]]?) {
+    func show(on item: UINavigationItem, barSize: CGSize, buttons standing: inout [[UIKitToolbarAction.Said]]?) {
         item.title = title
         // A layout's size follows what it holds; a control is fitted once and keeps the width the bar gives it:
         // fitted to its words at every render, it would be cut and widened by the bar, letter by letter.
@@ -54,7 +54,7 @@ struct UIKitPageChrome {
         }
         // A page showing no title stands nothing in its place: the item keeps the title for the way back.
         if titleView == nil, !showsTitle {
-            if !(item.titleView is NoTitle) { item.titleView = NoTitle() }
+            if !(item.titleView is UIKitNoTitleView) { item.titleView = UIKitNoTitleView() }
         } else if item.titleView !== titleView {
             item.titleView = titleView
         }
@@ -73,7 +73,7 @@ struct UIKitPageChrome {
             // Named More: a picture on the bar, its title in UIKit's own menu of what a narrow bar has no room for.
             let menu = overflow.isEmpty ? [] : [[UIBarButtonItem(
                 title: CoreLink().chromeWords.more, image: UIImage(systemName: "ellipsis.circle"), primaryAction: nil,
-                menu: UIKitBarAction.overflowMenu(overflow))]]
+                menu: UIKitToolbarAction.overflowMenu(overflow))]]
             menu.joined().forEach { $0.tintColor = foreground }
             // The sheet's close at the trailing edge, UIKit's own button.
             let close = closes.map { closes in
@@ -119,5 +119,5 @@ struct UIKitPageChrome {
     }
 }
 /// What a bar shows in place of the title of a page showing none.
-private final class NoTitle: UIView {}
+private final class UIKitNoTitleView: UIView {}
 #endif

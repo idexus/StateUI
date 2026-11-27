@@ -20,7 +20,7 @@ final class WebTouchScreenTests: XCTestCase {
     func testATappedButtonIsNotLeftLitOnATouchScreen() throws {
         WebBrowser.ask([("touchScreen", .truth(true))])
         XCTAssertFalse(try WebBrowser.truth("matchMedia('(any-hover: hover)').matches", on: 0), "a finger hovers nowhere")
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar { ToolbarButton("Save") }
             } destination: { _ in Text("Pushed") }

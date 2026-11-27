@@ -8,7 +8,7 @@
 /// sections (`ItemsSpans`), in the relay's numbers: its shape, each entry's kind and columns, and its room in pixels.
 /// Design: docs/design/platforms/android/items.md#the-layout
 struct AndroidItemsPlacement: Equatable {
-    /// The relay's shape: down, across, or in columns (`AndroidItemsShape`).
+    /// The relay's shape: down, across, or in columns (`AndroidItemsLayoutKind`).
     let shape: Int32
 
     /// The grid's columns; one for a list or a row.
@@ -26,9 +26,9 @@ struct AndroidItemsPlacement: Equatable {
     init(_ entries: ItemsEntries, layout: ItemsLayout, width: Double, density: Double) {
         let placement = ItemsSpans(entries, layout: layout, width: width, spanning: true)
         shape = switch layout {
-        case .list: AndroidItemsShape.list.rawValue
-        case .row: AndroidItemsShape.row.rawValue
-        case .grid: AndroidItemsShape.grid.rawValue
+        case .list: AndroidItemsLayoutKind.list.rawValue
+        case .row: AndroidItemsLayoutKind.row.rawValue
+        case .grid: AndroidItemsLayoutKind.grid.rawValue
         }
         columns = placement.columns
         kinds = placement.edges.map { ($0 ? AndroidItemKind.edge : .item).rawValue }

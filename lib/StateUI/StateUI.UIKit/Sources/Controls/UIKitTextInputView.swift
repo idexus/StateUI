@@ -12,7 +12,7 @@ import UIKit
 @MainActor
 protocol UIKitTextInputView: UIView, UITextInput {
     /// What the view does with the words the user types.
-    var typing: UIKitTyping { get }
+    var typing: UIKitTypingDelegate { get }
 
     /// The outline and the shape the tree gives the view.
     var outline: UIKitFieldOutline { get }
@@ -28,7 +28,7 @@ protocol UIKitTextInputView: UIView, UITextInput {
 
     /// Whether the view takes input at all, whether the user can change the words, and what the keyboard is told of
     /// them.
-    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitKeyboard)
+    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitInputTraits)
 
     /// The words' look: the view's own where it says nothing.
     func setLook(_ look: TextLook)
@@ -74,7 +74,7 @@ extension UIKitTextInputView where Self: UITextField {
             string: placeholder, attributes: color.map { [.foregroundColor: $0] } ?? [:])
     }
 
-    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitKeyboard) {
+    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitInputTraits) {
         isEnabled = enabled
         typing.isReadOnly = readOnly
         keyboard.apply(to: self)

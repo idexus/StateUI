@@ -14,7 +14,7 @@ final class WinUIButtonViewTests: XCTestCase {
     /// outside the rounding shows nothing of it.
     func testAButtonWearsItsFillWordsAndCorners() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Button("Go")
                         .background(Color(hex: 0x512BD4))
@@ -37,7 +37,7 @@ final class WinUIButtonViewTests: XCTestCase {
     func testAColorChangedLaterStandsUnderThePointer() throws {
         try onUIThread {
             let blue = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Button("Go")
                         .background(Color(hex: blue.wrappedValue ? 0x0000FF : 0xFF0000))
@@ -65,7 +65,7 @@ final class WinUIButtonViewTests: XCTestCase {
     /// the tree states wins.
     func testADestructiveButtonsWordsStandInTheCriticalColor() {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Button("Delete").role(.destructive).width(120).height(40).horizontalAlignment(.start)
                     Button("Delete").role(.destructive).textColor(Color(hex: 0x0000FF))
@@ -90,7 +90,7 @@ final class WinUIButtonViewTests: XCTestCase {
     /// A button is named by its words, alone or beside a picture: its content is a text block, not the words.
     func testAButtonIsNamedByItsWords() {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Button("Go")
                     Button("Send").icon("test_wide.png").iconPosition(.end)
@@ -105,7 +105,7 @@ final class WinUIButtonViewTests: XCTestCase {
     /// for thousands of pixels - so the button stays a button's size.
     func testAPictureBesideTheWordsStandsAtItsOwnSize() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack { Button("Go").icon("test_wide.png").horizontalAlignment(.start) }
             }
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
@@ -119,7 +119,7 @@ final class WinUIButtonViewTests: XCTestCase {
     /// however much room its layout offers.
     func testAPictureAloneStandsAtItsOwnSize() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack { Button("Go").icon("test_wide.png").showsText(false).horizontalAlignment(.start) }
             }
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
@@ -134,7 +134,7 @@ final class WinUIButtonViewTests: XCTestCase {
     /// it with no bound on its height.
     func testAButtonLowerThanItsPictureShowsItsWordsWhole() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Button("Go").icon("test_wide.png").fontSize(6).padding(horizontal: 4, vertical: 0).height(12).horizontalAlignment(.start)
                 }
@@ -148,7 +148,7 @@ final class WinUIButtonViewTests: XCTestCase {
     /// A button's words spaced wider stand wider: the room between its letters reaches the words its template draws.
     func testAButtonsLettersSpacedWiderMakeItWider() {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Button("Spaced").horizontalAlignment(.start)
                     Button("Spaced").tracking(6).horizontalAlignment(.start)
@@ -165,7 +165,7 @@ final class WinUIButtonViewTests: XCTestCase {
     /// capsule over it.
     func testAnOvalButtonWearsNoBorderOrCornersOfItsOwn() {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Button().shape(.ellipse).stroke(.red).lineWidth(2).width(60).height(40).horizontalAlignment(.start)
                 }
@@ -189,7 +189,7 @@ final class WinUIButtonViewTests: XCTestCase {
                 (ContentMode.fit, [(20.0, 20.0)], [(20.0, 5.0), (60.0, 20.0)]),
                 (ContentMode.fill, [(20.0, 5.0), (20.0, 35.0), (2.0, 20.0)], [(60.0, 20.0)]),
             ] {
-                let host = WinUIRenderer.running {
+                let host = WinUIRuntime.running {
                     HStack {
                         Button().icon("test_wide.png")
                             .contentMode(aspect)
@@ -215,7 +215,7 @@ final class WinUIButtonViewTests: XCTestCase {
     /// A button nothing styles is WinUI's own: the platform's fill, not the application's.
     func testAButtonNothingStylesIsWinUIsOwn() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { VStack { Button("Plain").width(120).height(40).horizontalAlignment(.start) } }
+            let host = WinUIRuntime.running { VStack { Button("Plain").width(120).height(40).horizontalAlignment(.start) } }
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
 
             XCTAssertNotEqual(button.pixels(at: [(60, 3)]), [0xFF51_2BD4])

@@ -83,7 +83,7 @@ final class WebBarButton: WebDOMView {
         attribute("data-bare", opening == .click && !ButtonMenu.showsArrow(item) ? "" : nil)
         // A setting is a two-state button: pressed while on.
         attribute("aria-pressed", item.type == .toolbarToggle ? (entry.isOn == true ? "true" : "false") : nil)
-        attribute("aria-keyshortcuts", entry.keyboardShortcut.map { WebKeys.spelled($0, onApple: WebRelay.onApple) })
+        attribute("aria-keyshortcuts", entry.keyboardShortcut.map { WebShortcuts.spelled($0, onApple: WebRelay.onApple) })
         showBarLook { item.value($0) }
     }
 

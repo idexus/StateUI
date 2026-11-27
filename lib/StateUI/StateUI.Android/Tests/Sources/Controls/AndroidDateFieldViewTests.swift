@@ -18,7 +18,7 @@ final class AndroidDateFieldViewTests: XCTestCase {
 
     func testAFieldWritesItsDayAndTimeAsItsFormatSays() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     DatePicker(CalendarDate(year: 2026, month: 9, day: 24)).format(.short)
                     TimePicker(ClockTime(hour: 7, minute: 5)).format(.short)
@@ -42,7 +42,7 @@ final class AndroidDateFieldViewTests: XCTestCase {
         try onMainActor {
             let due = State(wrappedValue: CalendarDate(year: 2026, month: 9, day: 24))
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 DatePicker(due.projectedValue).format(.long).onDateChanged { heard.values.append($0.text) }
             }
             let field = try XCTUnwrap(host.views(AndroidDateFieldView.self).first)
@@ -59,7 +59,7 @@ final class AndroidDateFieldViewTests: XCTestCase {
         try onMainActor {
             let alarm = State(wrappedValue: ClockTime(hour: 7, minute: 0))
             let heard = Received<Int>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 TimePicker(alarm.projectedValue).onTimeChanged { heard.values.append($0.hour * 60 + $0.minute) }
             }
             let field = try XCTUnwrap(host.views(AndroidDateFieldView.self).first)

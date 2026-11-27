@@ -37,7 +37,7 @@ final class WinUIButtonMenuTests: XCTestCase {
     /// its flyout with none, and a Button holding a held menu as its context menu, its click opening nothing.
     func testAButtonIsMadeAsItOpensItsMenu() {
         onUIThread {
-            let host = WinUIRenderer.running { MenuButtonsPage() }
+            let host = WinUIRuntime.running { MenuButtonsPage() }
             let buttons = host.views(WinUIButtonView.self)
 
             XCTAssertEqual(buttons.map(\.menus), ["Mail", "Mail", "Save as"])
@@ -51,7 +51,7 @@ final class WinUIButtonMenuTests: XCTestCase {
     /// for a click with none and for a held one.
     func testABarsButtonIsMadeAsItOpensItsMenu() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { MenuActionsPage() }
+            let host = WinUIRuntime.running { MenuActionsPage() }
             let titleBar = try XCTUnwrap(host.window?.titleBar)
             let opens = (0..<4).map { place in
                 WinUIStrings.read { stateui_winui_read(titleBar.handle, "action \(place) menuOpens", $0, $1) }

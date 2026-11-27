@@ -54,7 +54,7 @@ final class GTKFrameReportTests: XCTestCase {
     /// A view the tree reads says where it stands once laid out: its state, its handler and a reader's content.
     func testAReadViewSaysWhereItStands() {
         onUIThread {
-            let host = GTKRenderer.running { FramesPage() }
+            let host = GTKRuntime.running { FramesPage() }
             let expected = ["said 120x60", "room 120x60", "reader 90"]
             host.settle { host.views(GTKTextView.self).map(\.text) == expected }
 
@@ -71,7 +71,7 @@ final class GTKFrameReportTests: XCTestCase {
         try onUIThread {
             let wide = State(wrappedValue: false)
             let heard = Received<Double>()
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.steelBlue)
@@ -117,7 +117,7 @@ final class GTKFrameReportTests: XCTestCase {
     func testAViewSaysNothingBeforeItIsLaidOut() {
         onUIThread {
             let heard = Received<[Double]>()
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.steelBlue)
@@ -137,7 +137,7 @@ final class GTKFrameReportTests: XCTestCase {
     /// A view that moves says where it stands again, and one that stands still says nothing twice.
     func testAViewThatMovesSaysItAgain() throws {
         try onUIThread {
-            let host = GTKRenderer.running { FramesPage() }
+            let host = GTKRuntime.running { FramesPage() }
             host.settle { host.views(GTKTextView.self).first?.text == "said 120x60" }
 
             try XCTUnwrap(host.views(GTKButtonView.self).first).click()
@@ -152,7 +152,7 @@ final class GTKFrameReportTests: XCTestCase {
     func testThePagesCornerIsBeneathItsHeaderBar() {
         onUIThread {
             let heard = Received<String>()
-            let host = GTKRenderer.running { PlacedOnAPage(heard: heard) }
+            let host = GTKRuntime.running { PlacedOnAPage(heard: heard) }
             let lastWindow = { heard.values.last { $0.hasPrefix("window") }.flatMap { Int($0.dropFirst(7)) } ?? 0 }
             host.settle { lastWindow() > 0 }
 

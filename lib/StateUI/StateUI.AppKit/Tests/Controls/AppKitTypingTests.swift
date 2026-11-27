@@ -18,7 +18,7 @@ final class AppKitTypingTests: XCTestCase {
     func testEveryBoundTextControlKeepsEachKeystroke() throws {
         let form = TypingForm()
         Renderer.shared.setApplication(TypingApp(form: form))
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.startForTesting()
 

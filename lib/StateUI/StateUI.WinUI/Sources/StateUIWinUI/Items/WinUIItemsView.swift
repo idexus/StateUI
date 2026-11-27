@@ -14,7 +14,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     let holders: ItemHolders
 
     /// WinUI's own list, which the relay's callbacks name.
-    let list = WinUIItemsList()
+    let list = WinUIItemsListView()
 
     override var answering: WinUIView { list }
 
@@ -258,7 +258,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
 /// WinUI's own ItemsView, which the relay's callbacks name by its number and which hands them to its list.
 @MainActor
-final class WinUIItemsList: WinUIView {
+final class WinUIItemsListView: WinUIView {
     weak var owner: WinUIItemsView?
 
     override var takesDirection: Bool { true }
@@ -269,6 +269,6 @@ final class WinUIItemsList: WinUIView {
 
     /// The ItemsView holding the list a callback names; nil once it has left.
     static func owner(of number: Int64) -> WinUIItemsView? {
-        (WinUIView.find(number) as? WinUIItemsList)?.owner
+        (WinUIView.find(number) as? WinUIItemsListView)?.owner
     }
 }

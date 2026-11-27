@@ -15,7 +15,7 @@ final class WinUIPickerViewTests: XCTestCase {
         try onUIThread {
             let shown = State(wrappedValue: true)
             let mode = State(wrappedValue: "Stays")
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     if shown.wrappedValue {
                         Picker(["Stays", "Follows"], selection: mode.projectedValue).presentation(.segmented)

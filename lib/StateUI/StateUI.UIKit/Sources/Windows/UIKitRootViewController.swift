@@ -34,17 +34,17 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
 
     override var keyCommands: [UIKeyCommand]? {
         let taken = keys().flatMap { key in [KeyModifiers(), .shift].map { KeyboardShortcut(key, modifiers: $0) } }
-        return taken.map { UIKitKeys.command($0, action: #selector(pressedKey(_:))) }
-            + shortcuts(UIKitFirstResponder.isTyping).filter { !taken.contains($0) }
-                .map { UIKitKeys.command($0, action: #selector(pressedShortcut(_:))) }
+        return taken.map { UIKitShortcuts.command($0, action: #selector(pressedKey(_:))) }
+            + shortcuts(UIKitFocus.isTyping).filter { !taken.contains($0) }
+                .map { UIKitShortcuts.command($0, action: #selector(pressedShortcut(_:))) }
     }
 
     @objc func pressedKey(_ command: UIKeyCommand) {
-        UIKitKeys.shortcut(of: command).map { onKey?($0) }
+        UIKitShortcuts.shortcut(of: command).map { onKey?($0) }
     }
 
     @objc func pressedShortcut(_ command: UIKeyCommand) {
-        UIKitKeys.shortcut(of: command).map { onShortcut?($0) }
+        UIKitShortcuts.shortcut(of: command).map { onShortcut?($0) }
     }
 
     /// What a menu's entry stating a shortcut does, chosen from its menu or pressed on the menu bar: the entry the

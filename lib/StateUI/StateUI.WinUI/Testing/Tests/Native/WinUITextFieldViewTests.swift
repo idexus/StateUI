@@ -17,7 +17,7 @@ final class WinUITextFieldViewTests: XCTestCase {
             let hidden = State(wrappedValue: false)
             let words = State(wrappedValue: "")
             let focused = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     TextField(words.projectedValue)
                         .isPassword(hidden.wrappedValue)
@@ -68,7 +68,7 @@ final class WinUITextFieldViewTests: XCTestCase {
             try onUIThread {
                 let (hidden, tall) = (State(wrappedValue: false), State(wrappedValue: 32.0))
                 let words = State(wrappedValue: "")
-                let host = WinUIRenderer.running {
+                let host = WinUIRuntime.running {
                     VStack {
                         if hears {
                             TextField(words.projectedValue).isPassword(hidden.wrappedValue).shape(.capsule)
@@ -103,7 +103,7 @@ final class WinUITextFieldViewTests: XCTestCase {
     func testWordsAnInputMethodComposesAreCutOnceCommitted() throws {
         try onUIThread {
             let words = State(wrappedValue: "")
-            let host = WinUIRenderer.running { TextField(words.projectedValue).maximumLength(3) }
+            let host = WinUIRuntime.running { TextField(words.projectedValue).maximumLength(3) }
             let field = try XCTUnwrap(host.views(WinUITextFieldView.self).first)
 
             WinUICallbacks.table.textChanged(field.number, "かんじか", true)
@@ -125,7 +125,7 @@ final class WinUITextFieldViewTests: XCTestCase {
             let shown = State(wrappedValue: true)
             let words = State(wrappedValue: "")
             let offers = stateui_winui_drag_offers()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     if shown.wrappedValue {
                         TextField(words.projectedValue).isPassword(hidden.wrappedValue)
@@ -152,7 +152,7 @@ final class WinUITextFieldViewTests: XCTestCase {
         onUIThread {
             let (shown, draggable) = (State(wrappedValue: true), State(wrappedValue: true))
             let hung = stateui_winui_drag_hangs()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     if shown.wrappedValue { Text("Words").dragText("Alpha").isDraggable(draggable.wrappedValue) }
                 }
@@ -187,7 +187,7 @@ final class WinUITextFieldViewTests: XCTestCase {
         try onUIThread {
             let words = State(wrappedValue: "")
             let purpose = State(wrappedValue: InputPurpose.plain)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     TextField(words.projectedValue)
                         .inputPurpose(purpose.wrappedValue)

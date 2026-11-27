@@ -27,7 +27,7 @@ final class AndroidImageViewTests: XCTestCase {
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     func testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 MotionLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                     if index == 0 { Image("nowhere.png") } else { Text("after") }
                 } placements: { context, _ in
@@ -67,7 +67,7 @@ final class AndroidImageViewTests: XCTestCase {
     /// An SVG of 40 by 20 points, a PNG of 6 by 4 pixels kept at a pixel a point, and a name with no picture.
     func testAPictureIsMeasuredAtItsOwnSizeInPoints() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Image("test_wide.png").horizontalAlignment(.start)
                     Image("test_dot.png").horizontalAlignment(.start)
@@ -88,7 +88,7 @@ final class AndroidImageViewTests: XCTestCase {
     /// A wide picture in a square: filling it covers its corners, fitting it leaves them empty.
     func testAPictureFillsOrFitsItsRoomAsItsAspectSays() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Image("test_wide.png").contentMode(.fill).width(20).height(20).horizontalAlignment(.start)
                     Image("test_wide.png").contentMode(.fit).width(20).height(20).horizontalAlignment(.start)
@@ -106,7 +106,7 @@ final class AndroidImageViewTests: XCTestCase {
     /// and down is all the view needs, and it is still measured at its own size where nothing else is said.
     func testAPictureShownSmallIsReadAtFewerPixels() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Image("test_wide.png").contentMode(.fill).width(20).height(10).horizontalAlignment(.start)
                     Image("test_wide.png").horizontalAlignment(.start)
@@ -127,7 +127,7 @@ final class AndroidImageViewTests: XCTestCase {
     func testAPictureShownSmallKeepsAsManyOfItsPixelsAsTheViewShows() {
         onMainActor {
             let bytes = Java.frame { Java.bytesOf(Java.callStaticObject(TestJava.testPictures, TestJava.square, .int(96))) }
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Image(ImageSource(bytes: bytes)).width(24).height(24).horizontalAlignment(.start).verticalAlignment(.start)
             }
             host.layOut()
@@ -142,7 +142,7 @@ final class AndroidImageViewTests: XCTestCase {
         try onMainActor {
             let shown = State(wrappedValue: false)
             let before = AndroidPictures.keptCount
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     if shown.wrappedValue {
                         Image("test_wide.png").contentMode(.fill).width(10).height(5)
@@ -170,7 +170,7 @@ final class AndroidImageViewTests: XCTestCase {
             // 160 bytes' pixels, a picture no other view keeps, shown at 10 points on two pixels a point: one in 8.
             let bytes = Java.frame { Java.bytesOf(Java.callStaticObject(TestJava.testPictures, TestJava.square, .int(160))) }
             let side = State(wrappedValue: 10.0)
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Image(ImageSource(bytes: bytes)).width(side.wrappedValue).height(side.wrappedValue)
                     Button("Grow").onClicked { side.wrappedValue = 20 }
@@ -199,7 +199,7 @@ final class AndroidImageViewTests: XCTestCase {
             let bytes = Java.frame { Java.bytesOf(Java.callStaticObject(TestJava.testPictures, TestJava.square, .int(192))) }
             let side = State(wrappedValue: 10.0), shown = State(wrappedValue: true)
             let before = AndroidPictures.keptCount
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     if shown.wrappedValue {
                         Image(ImageSource(bytes: bytes)).width(side.wrappedValue).height(side.wrappedValue)
@@ -235,7 +235,7 @@ final class AndroidImageViewTests: XCTestCase {
     /// icon size.
     func testEveryIconIsADrawableOfTheApplications() {
         onMainActor {
-            let side = Int32((24 * AndroidRenderer.density).rounded())
+            let side = Int32((24 * AndroidRuntime.density).rounded())
             for icon in Icon.allCases {
                 let held = AndroidPictures.take(.icon(icon), sample: 1)
                 let mask = held?.bitmap
@@ -255,7 +255,7 @@ final class AndroidImageViewTests: XCTestCase {
     /// An icon standing alone is drawn in the words' color, as the label beside it is: its color, as opaque.
     func testAnIconIsDrawnInTheWordsColor() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 HStack {
                     Image(.platform(.add))
                     Text("Add")

@@ -61,7 +61,7 @@ An icon is the theme's symbolic icon, by its freedesktop or Adwaita name
 `emblem-favorite` - the host brings
 its own, as GNOME's applications bring theirs: a symbolic SVG of StateUI's
 own drawing, written once to a folder of the user's runtime directory that
-the theme then searches (`GTKOwnIcons`), so an image and a bar find it by
+the theme then searches (`GTKIcons`), so an image and a bar find it by
 name alike (`Icon.name(in:)`). An image stands it at the theme's normal icon size, 16
 logical pixels, where nothing gives it room, and fills the room it is placed
 in by its aspect: the theme gives the icon at that size times the display's

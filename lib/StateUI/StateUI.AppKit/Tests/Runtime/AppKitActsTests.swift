@@ -16,7 +16,7 @@ final class AppKitActsTests: XCTestCase {
     /// Pumps until `done` holds - an act's answer resumes its handler, and the
     /// handler's write renders on the next pump.
     @MainActor
-    private func settle(_ renderer: AppKitRenderer, until done: () -> Bool) {
+    private func settle(_ renderer: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
@@ -28,7 +28,7 @@ final class AppKitActsTests: XCTestCase {
     /// calendar the user reads days in.
     @MainActor
     func testTheLocalTimeIsTheGregorianDayInTheUsersZone() {
-        let renderer = AppKitRenderer.running { Text("Clock") }
+        let renderer = AppKitRuntime.running { Text("Clock") }
         defer { renderer.finish() }
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = .current
@@ -52,7 +52,7 @@ final class AppKitActsTests: XCTestCase {
     /// whatever holds it and answers whether anything did.
     @MainActor
     func testTheFocusActsReachTheWindowAndAnswer() throws {
-        let renderer = AppKitRenderer.running { Focusing() }
+        let renderer = AppKitRuntime.running { Focusing() }
         defer { renderer.finish() }
         let buttons = renderer.nativeViews(AppKitButtonView.self)
         let field = try XCTUnwrap(renderer.nativeViews(NSTextField.self).first { $0.isEditable })
@@ -86,7 +86,7 @@ final class AppKitActsTests: XCTestCase {
     /// enabled by the time the focus reaches it, and takes the keyboard.
     @MainActor
     func testAnActLandsOnTheInterfaceItsHandlerChanged() throws {
-        let renderer = AppKitRenderer.running { EnablingAndFocusing() }
+        let renderer = AppKitRuntime.running { EnablingAndFocusing() }
         defer { renderer.finish() }
         let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
         let answer = { renderer.nativeViews(AppKitTextView.self).last?.textForTesting.string }

@@ -15,8 +15,8 @@ final class WebLongPressMenuTests: XCTestCase {
     }
 
     func testAMenuAHeldFingerOpensStaysAsTheFingerLifts() throws {
-        WebRenderer.shared?.finish()
-        let host = WebRenderer.running {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running {
             VStack {
                 Text("Weekly notes").padding(20).contextMenu { MenuItem("Archive") }
             }
@@ -49,9 +49,9 @@ final class WebLongPressMenuTests: XCTestCase {
     /// A view let go of while the menu its held finger opened stands takes off what the menu hung on the page: the
     /// touch beside it and the Escape that would close it.
     func testAViewLetGoOfUnderItsLongPressMenuLeavesNothingOnThePage() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let shown = State(wrappedValue: true)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 if shown.wrappedValue { Text("Weekly notes").padding(20).contextMenu { MenuItem("Archive") } }
             }
@@ -122,7 +122,7 @@ final class WebLongPressMenuTests: XCTestCase {
     }
 
     /// Steps the page until `done`, a few seconds at most.
-    private func settle(_ host: WebRenderer, until done: () -> Bool) {
+    private func settle(_ host: WebRuntime, until done: () -> Bool) {
         for _ in 0..<100 {
             guard !done() else { break }
             host.step()

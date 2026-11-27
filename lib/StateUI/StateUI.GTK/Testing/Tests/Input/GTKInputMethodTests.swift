@@ -16,7 +16,7 @@ final class GTKInputMethodTests: XCTestCase {
     /// next field takes the keyboard as the first did.
     func testAFieldThatTakesTheKeyboardAndGoesAtOnceLeavesNothingBehind() throws {
         try onUIThread {
-            let host = GTKRenderer.running { VStack { Text("Fields") } }
+            let host = GTKRuntime.running { VStack { Text("Fields") } }
             defer { host.finish() }
             let window = try XCTUnwrap(host.windows.first?.window.widget)
             let stack = try XCTUnwrap(host.views(GTKStackView.self).first).widget

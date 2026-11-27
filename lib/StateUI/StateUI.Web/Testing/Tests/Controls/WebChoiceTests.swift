@@ -17,7 +17,7 @@ final class WebChoiceTests: XCTestCase {
     /// A page built as a reader's summary - a Grid of a list and its count, filters over it - shows what an
     /// awaiting handler following the chosen filter loaded, with no other event after the choice.
     func testAChoiceLoadsWhatAPageShowsWithNoOtherEvent() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             SplitView {
                 Text("Menu").pageTitle("Parcels")
             } detail: {
@@ -45,10 +45,10 @@ final class WebChoiceTests: XCTestCase {
     /// A picker the tree disables, offered as segments or radio buttons, takes no choice on any value - values it
     /// offers once disabled too.
     func testADisabledPickersValuesStayDisabledAsTheyChange() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let more = State(wrappedValue: false)
         let size = State(wrappedValue: "M")
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             let sizes = more.wrappedValue ? ["S", "M", "L", "XL"] : ["S", "M", "L"]
             VStack {
                 Picker(sizes, selection: size.projectedValue).presentation(.segmented).isEnabled(false)

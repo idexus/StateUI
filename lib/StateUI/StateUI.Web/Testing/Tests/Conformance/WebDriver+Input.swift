@@ -16,7 +16,7 @@ extension WebDriver {
     /// keyboard.
     private func pressKeys(_ shortcut: KeyboardShortcut) throws {
         let onApple = try WebBrowser.truth("/Mac|iPhone|iPad|iPod/.test(navigator.platform ?? '')", on: 0)
-        let key = shortcut.key.character.map { String($0) } ?? shortcut.key.named.flatMap { WebKeys.names[$0] } ?? ""
+        let key = shortcut.key.character.map { String($0) } ?? shortcut.key.named.flatMap { WebShortcuts.names[$0] } ?? ""
         let code = shortcut.key.character.map { $0.isNumber ? "Digit\($0)" : "Key\(String($0).uppercased())" } ?? key
         let primary = shortcut.modifiers.contains(.primary)
         try WebBrowser.run("""

@@ -130,7 +130,7 @@ extension AndroidElement {
             refreshSidebarBar()
             return refreshDetailBar()
         }
-        guard type == .navigationStack, let navigation = view as? AndroidNavigationView else { return }
+        guard type == .navigationStack, let navigation = view as? AndroidNavigationStackView else { return }
         let page = element.visiblePage
         let colors = page?.barColors ?? element.barColors
 
@@ -155,7 +155,7 @@ extension AndroidElement {
         }
 
         navigation.setShowsBar(element.arrangedChildren.last?.showsTheStacksBar ?? true)
-        AndroidRenderer.shared?.showStatusWords()
+        AndroidRuntime.shared?.showStatusWords()
         let bar = navigation.bar(taking: AndroidBarView.Words(on: colors.background))
         bar.show(content)
         bar.showTitleView(page?.chromeTitleView?.android.layoutItem?.view)
@@ -199,7 +199,7 @@ extension AndroidElement {
             return action
         }
         let splitMenus = splits.map { item in
-            AndroidMenu.Entry.menu(
+            AndroidMenus.Entry.menu(
                 item.value(.text)?.string ?? "", isEnabled: item.isEffectivelyEnabled,
                 Self.menuEntries(ButtonMenu.entries(of: item), items: &items))
         }

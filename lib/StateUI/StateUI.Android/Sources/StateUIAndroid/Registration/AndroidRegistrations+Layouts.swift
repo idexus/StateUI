@@ -90,7 +90,7 @@ extension AndroidRegistrations {
                 BorderElementContract.shape, BorderElementContract.stroke,
                 BorderElementContract.lineWidth) { view, values in
                 // A scroller always cuts what it shows to its bounds; a shape cuts it to the shape.
-                view.setOutline(AndroidLayoutView.Outline(
+                view.setOutline(AndroidLayoutView.Box(
                     stroke: values[BorderElementContract.stroke]?.memberValue,
                     width: values[BorderElementContract.lineWidth],
                     shape: values[BorderElementContract.shape]?.memberValue,
@@ -114,7 +114,7 @@ extension AndroidRegistrations {
         LayoutContract.clipsContent)
 
     private static func applyBox<Realized: ElementContract>(_ view: AndroidLayoutView, _ values: ElementValues<Realized>) {
-        view.setOutline(AndroidLayoutView.Outline(
+        view.setOutline(AndroidLayoutView.Box(
             stroke: values[BorderElementContract.stroke]?.memberValue,
             width: values[BorderElementContract.lineWidth],
             shape: values[BorderElementContract.shape]?.memberValue,

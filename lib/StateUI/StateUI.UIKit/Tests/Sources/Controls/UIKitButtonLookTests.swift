@@ -12,7 +12,7 @@ import XCTest
 final class UIKitButtonLookTests: XCTestCase {
     func testAButtonWhoseStyleLeavesLooksAsOneThatNeverWoreIt() throws {
         let platform = State(wrappedValue: false)
-        let host = UIKitRenderer.running { StyledButtons(platform: platform.projectedValue) }
+        let host = UIKitRuntime.running { StyledButtons(platform: platform.projectedValue) }
         defer { host.finish() }
         host.layOut()
         let buttons = host.views(UIKitButtonView.self)
@@ -39,7 +39,7 @@ final class UIKitButtonLookTests: XCTestCase {
     /// A role draws as UIKit draws it where the tree draws nothing of its own: the main action filled in the tint, a
     /// destructive one's words in the system's red; a color the tree states wins.
     func testARoleDrawsAsUIKitDrawsIt() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Button("Save").role(.primary)
                 Button("Delete").role(.destructive)
@@ -65,7 +65,7 @@ final class UIKitButtonLookTests: XCTestCase {
     /// it was given, as it takes a highlight off: a look given without the radius rounds the box anew.
     func testABoxChangingItsColorKeepsItsCorners() throws {
         let lit = State(wrappedValue: true)
-        let host = UIKitRenderer.running { LitButton(lit: lit.projectedValue) }
+        let host = UIKitRuntime.running { LitButton(lit: lit.projectedValue) }
         defer { host.finish() }
         host.layOut()
         let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)

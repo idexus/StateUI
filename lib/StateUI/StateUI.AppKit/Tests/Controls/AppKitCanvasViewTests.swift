@@ -88,7 +88,7 @@ final class AppKitCanvasViewTests: XCTestCase {
 
     @MainActor
     func testHostPatchMapsTheDrawing() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }

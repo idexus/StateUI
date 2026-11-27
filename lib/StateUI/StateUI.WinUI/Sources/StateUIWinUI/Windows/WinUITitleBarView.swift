@@ -15,7 +15,7 @@ final class WinUITitleBarView: WinUIView {
     private(set) var chrome = WinUIWindowChrome()
 
     /// The actions on the bar.
-    private var actions = WinUIBarActions(bar: .titleBar)
+    private var actions = WinUIToolbarActions(bar: .titleBar)
 
     /// The actions as they were last drawn, in reading order, those behind "more" last.
     var drawn: [WinUIToolbarAction] { actions.drawn }
@@ -61,7 +61,7 @@ final class WinUITitleBarView: WinUIView {
 
     /// A key went down in the window, before the element holding the focus has it: whether a view took it.
     func takesKey(key: Int32, modifiers: Int32) -> Bool {
-        WinUIKeys.shortcut(key: key, modifiers: modifiers).map { chrome.takeKey?($0) == true } ?? false
+        WinUIShortcuts.shortcut(key: key, modifiers: modifiers).map { chrome.takeKey?($0) == true } ?? false
     }
 
     /// The user pressed the way back (-1), the sidebar's toggle (-2), Escape (-3), or an action by its place.
@@ -77,6 +77,6 @@ final class WinUITitleBarView: WinUIView {
     override func detach() {
         super.detach()
         chrome = WinUIWindowChrome()
-        actions = WinUIBarActions(bar: .titleBar)
+        actions = WinUIToolbarActions(bar: .titleBar)
     }
 }

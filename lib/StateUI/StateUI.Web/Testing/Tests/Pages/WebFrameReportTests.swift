@@ -20,7 +20,7 @@ final class WebFrameReportTests: XCTestCase {
 
     func testAViewOnACoveredTabSaysNoFrame() throws {
         let frames = Received<[Double]>()
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             TabView([0, 1]) { tab in
                 tab == 0 ? Text("Tab 0").onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) } : Text("Tab 1")
             }
@@ -41,7 +41,7 @@ final class WebFrameReportTests: XCTestCase {
     /// A picture filling its room says that room as its frame, never the margin it reaches past each edge.
     func testAFillingPictureSaysItsRoomAsItsFrame() throws {
         let frames = Received<[Double]>()
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 Image("test_dot.png").contentMode(.fill).width(60).height(40)
                     .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
@@ -59,7 +59,7 @@ final class WebFrameReportTests: XCTestCase {
     func testAShapeWhoseFrameIsReadIsDrawnAgainAtItsNewSize() throws {
         let wide = State(wrappedValue: false)
         let frames = Received<[Double]>()
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 VStack {
                     Rectangle()
@@ -91,7 +91,7 @@ final class WebFrameReportTests: XCTestCase {
     func testAViewItsLayoutMovesOnTheWaySaysWhereItWent() throws {
         let wide = State(wrappedValue: false)
         let frames = Received<[Double]>()
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 VStack {
                     Rectangle()
@@ -119,7 +119,7 @@ final class WebFrameReportTests: XCTestCase {
     /// the browser after the layout measured its view, it stands the words after it right of its width.
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     func testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             MotionLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                 if index == 0 { Image("nowhere.png") } else { Text("after") }
             } placements: { context, _ in

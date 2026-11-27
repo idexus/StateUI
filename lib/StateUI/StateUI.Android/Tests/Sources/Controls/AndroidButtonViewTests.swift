@@ -35,7 +35,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// A button is its words and its padding: the least size is the author's, never the platform theme's.
     func testAButtonIsAsBigAsItsWordsAndItsRoom() throws {
         try onMainActor {
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Button("Go").horizontalAlignment(.center)
                     Button("Go").minimumWidth(120).horizontalAlignment(.center)
@@ -56,7 +56,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// padding, it fits the 48 pixels inside the padding, and stands in the middle.
     func testAnIconAloneFitsTheRoomInsideThePadding() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Button().icon("test_wide.png").width(40).height(40).padding(8).horizontalAlignment(.start)
             }
             host.layOut()
@@ -70,7 +70,7 @@ final class AndroidButtonViewTests: XCTestCase {
 
     func testAnIconBesideWordsStandsWhereItsPositionSays() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Go").icon("test_wide.png")
                     Button("Go").icon("test_wide.png").iconPosition(.top)
@@ -90,7 +90,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// measures as its twin of its own width does.
     func testAWideButtonsIconStandsBesideItsWords() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Log out").icon("test_wide.png").width(300).horizontalAlignment(.start)
                     Button("Log out").icon("test_wide.png").horizontalAlignment(.start)
@@ -102,8 +102,8 @@ final class AndroidButtonViewTests: XCTestCase {
 
             XCTAssertLessThan(gap, 24, "the icon \(gap) pixels from its words")
             XCTAssertEqual(
-                buttons[0].measure(width: ViewConstants.unspecified, height: ViewConstants.unspecified).width,
-                buttons[1].measure(width: ViewConstants.unspecified, height: ViewConstants.unspecified).width,
+                buttons[0].measure(width: AndroidViewConstants.unspecified, height: AndroidViewConstants.unspecified).width,
+                buttons[1].measure(width: AndroidViewConstants.unspecified, height: AndroidViewConstants.unspecified).width,
                 "the wide button measures as its twin")
         }
     }
@@ -112,7 +112,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// one too; nothing said keeps the theme's.
     func testALookIsOneShapeUnderThePlatformsRipple() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Plain")
                     Button("Drawn").background(.firebrick).shape(.roundedRectangle(8))
@@ -132,7 +132,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// through its fill reads as a gray fill. Only an opaque fill keeps the theme's shadow.
     func testALookThePageShowsThroughCastsNoShadow() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Quiet").background(.transparent).stroke(.navy).lineWidth(1.5)
                         .shape(.roundedRectangle(10))
@@ -149,7 +149,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// A button drawn by its own look dims while it is disabled, as the theme's controls do.
     func testADisabledLookDimsAsTheThemesControlsDo() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("On").background(.firebrick).horizontalAlignment(.start)
                     Button("Off").background(.firebrick).isEnabled(false).horizontalAlignment(.start)
@@ -170,7 +170,7 @@ final class AndroidButtonViewTests: XCTestCase {
     func testAFingerDownAndUpArePressedAndReleased() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Button("Hold")
                     .onPressed { heard.values.append("pressed") }
                     .onReleased { heard.values.append("released") }
@@ -187,7 +187,7 @@ final class AndroidButtonViewTests: XCTestCase {
 
     func testAFamilyChangesTheTypeface() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Plain")
                     Button("Fixed").fontFamily("monospace")
@@ -206,7 +206,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// none; a split button's arrow stands at its edge, set off by a line.
     func testAMenusArrowStandsAfterTheWords() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Share").menu { MenuItem("Mail") }
                     Button("Share").menu { MenuItem("Mail") }.showsMenuArrow(false)
@@ -229,7 +229,7 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let drags = State(wrappedValue: true)
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Button("Save").onClicked {}.menu { MenuItem("Save as") }
                     .dragText("Save").isDraggable(drags.wrappedValue).onDragStarting { heard.values.append("drag") }
             }
@@ -250,7 +250,7 @@ final class AndroidButtonViewTests: XCTestCase {
     func testASplitButtonsArrowIsNotItsClick() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Button("Save").onClicked { heard.values.append("save") }.menu { MenuItem("Save as") }
             }
             host.layOut()
@@ -274,7 +274,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// group, as far from either edge; a picture alone in the middle of the room before the arrow.
     func testWhatAButtonShowsStandsInTheMiddleBesideItsArrow() throws {
         try onMainActor {
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 HStack {
                     Button("Share").menu { MenuItem("Mail") }.padding(horizontal: 16, vertical: 8)
                     Button().icon(.platform(.more)).menu { MenuItem("Mail") }.padding(horizontal: 16, vertical: 8)
@@ -407,7 +407,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// An icon beside a button's words is drawn in their color.
     func testAnIconIsDrawnInItsWordsColor() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Button("Add").icon(.platform(.add)).textColor(Color(hex: 0xFF0000))
             }
             host.layOut()
@@ -425,7 +425,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// padding - and is drawn in the color its words would take.
     func testAnIconAloneIsDrawnInTheWordsColor() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Button().icon(.platform(.settings)).textColor(Color(hex: 0xFF0000))
                     .horizontalAlignment(.start).verticalAlignment(.start)
             }
@@ -448,7 +448,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// color the tree states wins.
     func testADestructiveButtonsWordsStandInTheThemesErrorColor() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Delete").role(.destructive)
                     Button("Erase").role(.destructive).textColor(Color(hex: 0x0000FF))
@@ -460,7 +460,7 @@ final class AndroidButtonViewTests: XCTestCase {
             let buttons = host.views(AndroidButtonView.self)
             XCTAssertEqual(buttons.count, 3)
             let error = try XCTUnwrap(Java.frame {
-                Java.callStaticObject(JavaAPI.views, JavaAPI.errorWords, .object(AndroidRenderer.context))
+                Java.callStaticObject(JavaAPI.views, JavaAPI.errorWords, .object(AndroidRuntime.context))
                     .map { Java.callInt($0, TestJava.getDefaultColor) }
             })
             let words = buttons.map { button in
@@ -480,7 +480,7 @@ final class AndroidButtonViewTests: XCTestCase {
         for role in [ButtonRole.primary, .destructive] {
             try onMainActor {
                 let given = State(wrappedValue: true)
-                let host = AndroidRenderer.running {
+                let host = AndroidRuntime.running {
                     VStack {
                         if given.wrappedValue { Button("Save").role(role).id("save") } else { Button("Save").id("save") }
                         Button("Plain").id("plain")
@@ -507,7 +507,7 @@ final class AndroidButtonViewTests: XCTestCase {
     func testAWideButtonWhosePaddingGoesStandsAsItsTwin() throws {
         try onMainActor {
             let padded = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     if padded.wrappedValue {
                         Button("Log out").icon("test_wide.png").width(300).horizontalAlignment(.start).padding(4)

@@ -28,7 +28,7 @@ enum WebRelay {
 
     /// Tells the relay the page's name of each key writing no character, by its number: Swift's names alone.
     private static func nameKeys() {
-        let named = WebKeys.names.sorted { $0.key.rawValue < $1.key.rawValue }
+        let named = WebShortcuts.names.sorted { $0.key.rawValue < $1.key.rawValue }
         let numbers = named.map { Double($0.key.rawValue) }
         utf8(named.map(\.value).joined(separator: "\u{0}")) { text, length in
             numbers.withUnsafeBufferPointer { stateui_web_name_keys($0.baseAddress, Int32(numbers.count), text, length) }
@@ -179,7 +179,7 @@ enum WebRelay {
     }
 
     /// Calls `listener` whenever the relay hears `kind` on the element.
-    static func hear(_ element: Int32, _ kind: WebHearing, _ listener: Int32) {
+    static func hear(_ element: Int32, _ kind: WebListenerKind, _ listener: Int32) {
         stateui_web_hear(element, kind.rawValue, listener)
     }
 
@@ -352,11 +352,11 @@ enum WebRelay {
     static func showInFrame(_ element: Int32, _ source: WebViewSource) -> String? {
         switch source {
         case .address(let address):
-            utf8(address) { _ = stateui_web_frame_show(element, FrameSource.address.rawValue, $0, $1) }
+            utf8(address) { _ = stateui_web_frame_show(element, IFrameSource.address.rawValue, $0, $1) }
             return nil
         case .html(let words, let base):
             let length = utf8(WebDocumentAddress.document(words, base: base)) {
-                stateui_web_frame_show(element, FrameSource.document.rawValue, $0, $1)
+                stateui_web_frame_show(element, IFrameSource.document.rawValue, $0, $1)
             }
             return copyRead(length: length)
         }
@@ -374,18 +374,18 @@ enum WebRelay {
     }
 
     /// A step of the frame's own; whether it could take it.
-    static func frameStep(_ element: Int32, _ step: FrameStep) -> Bool {
+    static func frameStep(_ element: Int32, _ step: IFrameStep) -> Bool {
         stateui_web_frame_step(element, step.rawValue) != 0
     }
 
     /// What a frame is given to show: an address, or a document written in place.
-    enum FrameSource: Int32 {
+    enum IFrameSource: Int32 {
         case address = 0
         case document
     }
 
     /// A step of a frame's own: back, forward, or the page again.
-    enum FrameStep: Int32 {
+    enum IFrameStep: Int32 {
         case back = 0
         case forward
         case reload
@@ -563,7 +563,7 @@ enum WebRelay {
         stateui_web_use_color_scheme(theme?.rawValue ?? 0)
     }
 
-    /// Draws a canvas's `numbers` and `words` (WebCanvasStroke) on the `<canvas>` element.
+    /// Draws a canvas's `numbers` and `words` (WebCanvasDrawing) on the `<canvas>` element.
     static func drawCanvas(_ element: Int32, _ numbers: [Double], words: [String]) {
         utf8(words.joined(separator: "\u{0}")) { text, length in
             numbers.withUnsafeBufferPointer {
@@ -648,7 +648,7 @@ enum WebRelay {
     static var touchScreen: Double { stateui_web_touch_screen() }
 
     /// The visible part of the page against the page's own viewport: the viewport's height, the visible part's top in
-    /// it, its height and its scale (`WebScreenKeyboard`).
+    /// it, its height and its scale (`WebKeyboardPlace`).
     static var viewport: (layout: Double, top: Double, visible: Double, scale: Double) {
         (stateui_web_viewport_part(0), stateui_web_viewport_part(1), stateui_web_viewport_part(2),
          stateui_web_viewport_part(3))

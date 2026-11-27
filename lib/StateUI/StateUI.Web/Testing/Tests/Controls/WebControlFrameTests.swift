@@ -12,7 +12,7 @@ final class WebControlFrameTests: XCTestCase {
     /// A touch target's 44 points, given as the frame's least size, stretch no checkbox, switch or ring.
     func testADrawnControlTakesNoSizeOfItsFrame() {
         let layout = WebLayoutView(arrangement: .stack(.horizontal))
-        let views: [WebDOMView] = [WebSwitchView(switch: false), WebSwitchView(switch: true), WebActivityView()]
+        let views: [WebDOMView] = [WebToggleView(switch: false), WebToggleView(switch: true), WebSpinnerView()]
         defer { for view in [layout] + views { view.release() } }
         var framed = LayoutValues()
         framed.minimumWidth = 44

@@ -17,7 +17,7 @@ final class AppKitWindowPlaceTests: XCTestCase {
         let area = NSRect(x: 100, y: 50, width: 1200, height: 800)
         AppKitWindowController.workArea = { _ in area }
 
-        let host = AppKitRenderer.running { PlacedWindowPage() }
+        let host = AppKitRuntime.running { PlacedWindowPage() }
         host.runtime.pump.turn()
         let controller = try XCTUnwrap(host.roster.controllers.first)
         let window = try XCTUnwrap(controller.window)

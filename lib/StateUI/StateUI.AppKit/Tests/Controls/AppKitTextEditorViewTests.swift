@@ -84,7 +84,7 @@ final class AppKitTextEditorViewTests: XCTestCase {
     /// An editor's font family reaches its native text view.
     @MainActor
     func testATextEditorsFontFamilyComesThroughTheHost() throws {
-        let renderer = AppKitRenderer.running { TextEditor("Ada").fontFamily("Menlo") }
+        let renderer = AppKitRuntime.running { TextEditor("Ada").fontFamily("Menlo") }
         defer { renderer.finish() }
         let editor = try XCTUnwrap(renderer.nativeViews(AppKitTextEditorView.self).first)
 
@@ -96,7 +96,7 @@ final class AppKitTextEditorViewTests: XCTestCase {
     /// nothing keeps all three on.
     @MainActor
     func testATextEditorsEditingSettingsComeThroughTheHost() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 TextEditor("Plain")
                 TextEditor("Set")
@@ -118,7 +118,7 @@ final class AppKitTextEditorViewTests: XCTestCase {
     @MainActor
     func testTypingInATextEditorReachesItsTextHandler() throws {
         let texts = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             TextEditor("").onTextChanged { texts.values.append($0) }
         }
         defer { renderer.finish() }

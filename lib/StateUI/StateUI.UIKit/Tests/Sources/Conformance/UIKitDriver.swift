@@ -62,7 +62,7 @@ final class UIKitDriver: HostDriver {
     }
 
     /// The host the driver started last.
-    private(set) var renderer: UIKitRenderer?
+    private(set) var renderer: UIKitRuntime?
 
     /// What the hosts wrote to their log since the last one started.
     private let written = UIKitLogLines()
@@ -78,7 +78,7 @@ final class UIKitDriver: HostDriver {
         close()
         forgetWhatIsKept()
         written.listen()
-        let renderer = UIKitRenderer.running(clock: clock, reducesMotion: reducesMotion, page)
+        let renderer = UIKitRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
         self.renderer = renderer
         Self.holdFiles(of: renderer)
         return renderer.runtime.tree
@@ -88,7 +88,7 @@ final class UIKitDriver: HostDriver {
     func start(clock: TestClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         close()
         written.listen()
-        let renderer = UIKitRenderer.running(clock: clock, application: application)
+        let renderer = UIKitRuntime.running(clock: clock, application: application)
         self.renderer = renderer
         Self.holdFiles(of: renderer)
         return renderer.runtime.tree
@@ -209,7 +209,7 @@ final class UIKitDriver: HostDriver {
     static let files = FileManager.default.temporaryDirectory.appendingPathComponent("stateui-conformance-files")
 
     /// Empties the files folder, so no case reads a file another saved, and holds `renderer`'s launches back.
-    private static func holdFiles(of renderer: UIKitRenderer) {
+    private static func holdFiles(of renderer: UIKitRuntime) {
         try? FileManager.default.removeItem(at: files)
         try? FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
         renderer.fileToolkit.holdsLaunchesForTesting = true
@@ -254,14 +254,14 @@ final class UIKitDriver: HostDriver {
             // The key command the element's window offers for the shortcut, performed as UIKit performs it - else a
             // menu bar's entry's, which UIKit sends up the responder chain to the root after text takes a key typed.
             guard let root = Self.windowRoot(of: element) else { return }
-            if let command = root.keyCommands?.first(where: { UIKitKeys.shortcut(of: $0) == shortcut }),
+            if let command = root.keyCommands?.first(where: { UIKitShortcuts.shortcut(of: $0) == shortcut }),
                let action = command.action {
                 _ = root.perform(action, with: command)
             } else if let command = Self.keyCommands(in: renderer?.menuBar ?? []).first(where: {
-                          UIKitKeys.shortcut(of: $0) == shortcut
+                          UIKitShortcuts.shortcut(of: $0) == shortcut
                       }),
                       !command.attributes.contains(.disabled),
-                      !(KeyboardShortcuts.givesWayToTyping(shortcut) && UIKitFirstResponder.isTyping) {
+                      !(KeyboardShortcuts.givesWayToTyping(shortcut) && UIKitFocus.isTyping) {
                 root.chooseMenuEntry(command)
             }
         case (.tap(let count), let map as UIKitMapView):
@@ -296,7 +296,7 @@ final class UIKitDriver: HostDriver {
         case (.toggle, let toggle as UIKitSwitchView):
             toggle.control.setOn(!toggle.isOn, animated: false)
             toggle.control.sendActions(for: .valueChanged)
-        case (.toggle, let check as UIKitCheckView): check.sendActions(for: .primaryActionTriggered)
+        case (.toggle, let check as UIKitCheckBoxView): check.sendActions(for: .primaryActionTriggered)
         case (.slide(let value), let slider as UIKitSliderView):
             slider.sendActions(for: .touchDown)
             slider.value = Float(value)
@@ -546,8 +546,8 @@ final class UIKitDriver: HostDriver {
         case (.isPassword, let field as UITextField): return field.isSecureTextEntry.memberValue
         case (.text, let button as UIKitButtonView): return (button.configuration?.title ?? "").memberValue
         case (.isOn, let toggle as UIKitSwitchView): return toggle.isOn.memberValue
-        case (.isOn, let check as UIKitCheckView): return check.isOn.memberValue
-        case (.text, let check as UIKitCheckView): return (check.configuration?.title ?? "").memberValue
+        case (.isOn, let check as UIKitCheckBoxView): return check.isOn.memberValue
+        case (.text, let check as UIKitCheckBoxView): return (check.configuration?.title ?? "").memberValue
         case (.text, let toggle as UIKitSwitchView): return (toggle.caption.text ?? "").memberValue
         case (.value, let slider as UIKitSliderView): return Double(slider.value).memberValue
         case (RangeElementContract.minimum.token, let slider as UIKitSliderView): return Double(slider.minimumValue).memberValue
@@ -562,7 +562,7 @@ final class UIKitDriver: HostDriver {
         case (.tint, let spinner as UIKitSpinnerView): return spinner.color.map { Self.color($0).memberValue }
         case (.tint, let slider as UIKitSliderView): return slider.minimumTrackTintColor.map { Self.color($0).memberValue }
         case (.tint, let toggle as UIKitSwitchView): return toggle.control.onTintColor.map { Self.color($0).memberValue }
-        case (.tint, let box as UIKitCheckView): return Self.color(box.tintColor).memberValue
+        case (.tint, let box as UIKitCheckBoxView): return Self.color(box.tintColor).memberValue
         case (.horizontalTextAlignment, let picker as UIKitPickerView):
             let alignments: [(UIControl.ContentHorizontalAlignment, TextAlignment)] = [
                 (.leading, .start), (.center, .center), (.trailing, .end),
@@ -651,7 +651,7 @@ final class UIKitLogLines: @unchecked Sendable {
     /// Listens to the host's log from now on.
     @MainActor func listen() {
         lines = []
-        UIKitRenderer.log = HostLog(host: "UIKit") { [self] line in
+        UIKitRuntime.log = HostLog(host: "UIKit") { [self] line in
             lines.append(line)
             UIKitTestRunner.say(line.hasSuffix("\n") ? String(line.dropLast()) : line)
         }

@@ -28,7 +28,7 @@ final class AppKitContainerTests: XCTestCase {
     /// ~110 ms.
     @MainActor
     func testAContainerHandedTheArrangementItHasAsksNothing() {
-        func item(_ view: NSView) -> AppKitLayoutItem { AppKitLayoutItem(view: view) }
+        func item(_ view: NSView) -> AppKitLayoutChild { AppKitLayoutChild(view: view) }
         let room = NSRect(x: 0, y: 0, width: 400, height: 300)
         var containers: [(name: String, view: NSView, arrange: () -> Void)] = []
 
@@ -44,7 +44,7 @@ final class AppKitContainerTests: XCTestCase {
         let placed = NSView()
         containers.append(("ZStack", layers, { layers.setItems([item(placed)]) }))
 
-        let navigation = AppKitNavigationView()
+        let navigation = AppKitNavigationStackView()
         let page = NSView()
         containers.append(("navigation", navigation, { navigation.setItems([item(page)]) }))
 
@@ -65,7 +65,7 @@ final class AppKitContainerTests: XCTestCase {
         let tab = NSView()
         containers.append(("tabbed view", tabs, {
             tabs.setItems(
-                [AppKitTabItem(layout: item(tab), title: "One", image: nil)],
+                [AppKitTab(layout: item(tab), title: "One", image: nil)],
                 requestedIndex: 0)
         }))
 
@@ -91,8 +91,8 @@ final class AppKitContainerTests: XCTestCase {
         stack.frame = NSRect(x: 0, y: 0, width: 100, height: 80)
         stack.spacing = 5
         stack.setItems([
-            AppKitLayoutItem(view: first, width: 30, height: 10),
-            AppKitLayoutItem(view: second, width: 40, height: 20),
+            AppKitLayoutChild(view: first, width: 30, height: 10),
+            AppKitLayoutChild(view: second, width: 40, height: 20),
         ])
 
         stack.layout()
@@ -111,12 +111,12 @@ final class AppKitContainerTests: XCTestCase {
         let stack = AppKitStackView(orientation: .vertical)
 
         stack.setItems([
-            AppKitLayoutItem(view: first),
-            AppKitLayoutItem(view: second),
+            AppKitLayoutChild(view: first),
+            AppKitLayoutChild(view: second),
         ])
         stack.setItems([
-            AppKitLayoutItem(view: second),
-            AppKitLayoutItem(view: first),
+            AppKitLayoutChild(view: second),
+            AppKitLayoutChild(view: first),
         ])
 
         XCTAssertTrue(stack.subviews[0] === second)
@@ -127,7 +127,7 @@ final class AppKitContainerTests: XCTestCase {
     /// frame at NaN.
     @MainActor
     func testAStacksSpacingOfNoNumberStandsItsChildrenOnScreen() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 HStack {
                     Text("Left")
@@ -149,7 +149,7 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testHStackGivesAPaddedTextItsCompleteNativeTextWidth() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
@@ -175,7 +175,7 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testAWidthConstrainedNestedStackKeepsWrappedTextInsideItsFrame() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var label = HostPatch(id: .named("label"), type: .text)
@@ -208,7 +208,7 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testAHostDrivenChildHeightRefreshesItsAncestorLayoutItem() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         let attachment = HostStateAttachment(state: handMadeState(71), direction: .inOut, door: .animated, laneKind: .number)
 
@@ -245,8 +245,8 @@ final class AppKitContainerTests: XCTestCase {
         let second = NSView()
         let page = AppKitSingleChildView()
 
-        page.setItem(AppKitLayoutItem(view: first))
-        page.setItem(AppKitLayoutItem(view: second))
+        page.setItem(AppKitLayoutChild(view: first))
+        page.setItem(AppKitLayoutChild(view: second))
 
         XCTAssertNil(first.superview)
         XCTAssertTrue(second.superview === page)
@@ -255,7 +255,7 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testANegativeSizeRequestMeansNoExplicitNativeExtent() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
@@ -283,7 +283,7 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testAnExplicitExtentIsClampedToItsAuthoredBounds() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
@@ -310,7 +310,7 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testAFillAlignmentStillRespectsAMaximumExtent() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
@@ -343,7 +343,7 @@ final class AppKitContainerTests: XCTestCase {
         ]
 
         for (container, origin) in expected {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             var box = HostPatch(id: .named("box"), type: .rectangle)
             box.properties = [VisualElementContract.width.token: .number(44), VisualElementContract.height.token: .number(20)]
@@ -363,7 +363,7 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testAMinimumExtentRaisesTheNativeMeasuredSize() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
@@ -459,7 +459,7 @@ final class AppKitContainerTests: XCTestCase {
     /// described `zIndex` and by a bound one in the frame.
     @MainActor
     func testAZStacksSubviewsFollowTheDrawingOrder() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         let attachment = HostStateAttachment(state: handMadeState(72), direction: .inOut, door: .animated, laneKind: .number)
         func layers(front: String) -> HostPatch {
@@ -512,7 +512,7 @@ final class AppKitContainerTests: XCTestCase {
         let layers = AppKitZStackView()
         layers.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
         let children = [Watched(), Watched(), Watched()]
-        layers.setItems(children.map { AppKitLayoutItem(view: $0) })
+        layers.setItems(children.map { AppKitLayoutChild(view: $0) })
         layers.placements = run([0, 1, 2])
         layers.layout()
         let standing = children.map(\.moves)
@@ -537,7 +537,7 @@ final class AppKitContainerTests: XCTestCase {
         let layers = AppKitZStackView()
         layers.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
         let children = [NSView(), NSView()]
-        layers.setItems(children.map { AppKitLayoutItem(view: $0) })
+        layers.setItems(children.map { AppKitLayoutChild(view: $0) })
         layers.decoration.apply(
             background: Material.blur(.thick).memberValue.resolvingTheme(), stroke: nil, lineWidth: nil,
             shape: nil, clips: false, to: layers)
@@ -715,7 +715,7 @@ final class AppKitContainerTests: XCTestCase {
     /// across it from its first stop to its last.
     @MainActor
     func testALayoutPaintsItsColorAndGradientBackgrounds() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 ZStack().background(.red)
                 ZStack().background(.linearGradient(
@@ -747,7 +747,7 @@ final class AppKitContainerTests: XCTestCase {
     /// an ellipse is cut by its outline - and one that does not leaves it whole, its shape drawn all the same.
     @MainActor
     func testALayoutThatClipsCutsWhatItHoldsToItsShape() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 ZStack {
                     Rectangle()
@@ -796,7 +796,7 @@ final class AppKitContainerTests: XCTestCase {
     /// shows to that shape - and keeps all of it through AppKit's own repaint of a scroller's layer.
     @MainActor
     func testAScrollerOutlinesItselfAndCutsWhatItShowsToItsShape() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 ScrollView { Text("code") }
                     .axes(.horizontal)
@@ -863,7 +863,7 @@ final class AppKitContainerTests: XCTestCase {
             .padding: .numbers([5, 3, 11, 7]),
         ]
         scroll.children = .arranged([box("wide", [VisualElementContract.width.token: .number(500), VisualElementContract.height.token: .number(36)])])
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.applyForTesting(tree(scroll))
 
@@ -881,8 +881,8 @@ final class AppKitContainerTests: XCTestCase {
 
     /// A renderer showing `layout` arranged in a room of `size`.
     @MainActor
-    private func arranged(_ layout: HostPatch, in size: NSSize) -> AppKitRenderer {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+    private func arranged(_ layout: HostPatch, in size: NSSize) -> AppKitRuntime {
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         renderer.applyForTesting(tree(layout))
         if let native = renderer.viewForTesting(id: layout.id) {
             native.frame = NSRect(origin: .zero, size: size)

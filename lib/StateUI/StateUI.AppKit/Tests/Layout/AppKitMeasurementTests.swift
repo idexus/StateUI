@@ -17,7 +17,7 @@ final class AppKitMeasurementTests: XCTestCase {
     @MainActor
     func testASizeFrameDoesNotMeasureUnchangedTextAgain() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -50,7 +50,7 @@ final class AppKitMeasurementTests: XCTestCase {
 
     @MainActor
     func testAPresentationOnlyChannelFrameArrangesAndMeasuresNothing() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var card = HostPatch(id: .named("card"), type: .rectangle)
@@ -98,7 +98,7 @@ final class AppKitMeasurementTests: XCTestCase {
 
     @MainActor
     func testChangedNestedTextStillGrowsEveryAncestor() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         renderer.applyForTesting(samplePage())
@@ -124,7 +124,7 @@ final class AppKitMeasurementTests: XCTestCase {
     @MainActor
     func testASpanTransitionReachesTheTextThatPresentsIt() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -170,7 +170,7 @@ final class AppKitMeasurementTests: XCTestCase {
 
     @MainActor
     func testReapplyingAnUnchangedImageSourceKeepsTheNativeImage() throws {
-        let renderer = testRenderer(resourceDirectory: TestPictures.directory, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: false)
         defer { renderer.finish() }
 
         var image = HostPatch(id: .named("image"), type: .image)
@@ -190,7 +190,7 @@ final class AppKitMeasurementTests: XCTestCase {
     @MainActor
     func testAPlacedChildsOwnFrameKeepsItsPlacement() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -200,7 +200,7 @@ final class AppKitMeasurementTests: XCTestCase {
         var card = HostPatch(id: .named("card"), type: .rectangle)
         card.properties[.opacity] = .number(1)
         var layout = HostPatch(id: .named("layout"), type: .zStack)
-        layout.layout = AppKitRenderer.programForTesting(slot: 95) {
+        layout.layout = AppKitRuntime.programForTesting(slot: 95) {
             Placements([Placement(Rect(x: 0, y: 0, width: 100, height: 60), transform: .rotate(30))])
         }
         layout.children = .arranged([card])
@@ -236,7 +236,7 @@ final class AppKitMeasurementTests: XCTestCase {
     /// run of cards turned by the hand does on every frame.
     @MainActor
     func testAPlacementRunFrameMovesItsChildrenAndMeasuresNothingElse() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var card = HostPatch(id: .named("card"), type: .rectangle)
@@ -244,7 +244,7 @@ final class AppKitMeasurementTests: XCTestCase {
         var layout = HostPatch(id: .named("layout"), type: .zStack)
         layout.properties[VisualElementContract.height.token] = .number(120)
         let held = HeldRun(Placements([Placement(Rect(x: 0, y: 0, width: 100, height: 60))]))
-        layout.layout = AppKitRenderer.programForTesting(slot: 96) { held.placements }
+        layout.layout = AppKitRuntime.programForTesting(slot: 96) { held.placements }
         layout.children = .arranged([card])
         var caption = HostPatch(id: .named("caption"), type: .text)
         caption.properties[.text] = .string("The card in front")
@@ -305,16 +305,16 @@ final class AppKitMeasurementTests: XCTestCase {
     func testAChangeInsideAPaneIsLaidOutInsideIt() {
         let label = NSTextField(labelWithString: "12")
         let stack = AppKitStackView(orientation: .vertical)
-        stack.setItems([AppKitLayoutItem(view: label)])
+        stack.setItems([AppKitLayoutChild(view: label)])
         let page = AppKitSingleChildView()
-        page.setItem(AppKitLayoutItem(view: stack))
+        page.setItem(AppKitLayoutChild(view: stack))
         let pane = AppKitPaneView()
-        pane.setItem(AppKitLayoutItem(view: page))
+        pane.setItem(AppKitLayoutChild(view: page))
         let plain = NSView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
         plain.addSubview(pane)
         pane.frame = plain.bounds
         let holder = AppKitSingleChildView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
-        holder.setItem(AppKitLayoutItem(view: plain))
+        holder.setItem(AppKitLayoutChild(view: plain))
         holder.layoutSubtreeIfNeeded()
         pane.layoutSubtreeIfNeeded()
         for view in [holder, plain, pane, page, stack] {
@@ -336,7 +336,7 @@ final class AppKitMeasurementTests: XCTestCase {
     func testAChangeInsideAWindowsPageDoesNotAskTheWindow() {
         let label = NSTextField(labelWithString: "12")
         let page = AppKitSingleChildView()
-        page.setItem(AppKitLayoutItem(view: label))
+        page.setItem(AppKitLayoutChild(view: label))
         let content = AppKitWindowContentView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
         content.set(page: page, overlays: [])
         content.layoutSubtreeIfNeeded()
@@ -353,7 +353,7 @@ final class AppKitMeasurementTests: XCTestCase {
     func testAChangeInAScrollerReachesTheScrollerOverItsClipView() {
         let label = NSTextField(labelWithString: "12")
         let scroll = AppKitScrollView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
-        scroll.setItems([AppKitLayoutItem(view: label)])
+        scroll.setItems([AppKitLayoutChild(view: label)])
         scroll.layoutSubtreeIfNeeded()
 
         label.invalidateMeasurements()
@@ -367,10 +367,10 @@ final class AppKitMeasurementTests: XCTestCase {
     func testAChangeInATabReachesItsTabView() {
         let label = NSTextField(labelWithString: "12")
         let page = AppKitSingleChildView()
-        page.setItem(AppKitLayoutItem(view: label))
+        page.setItem(AppKitLayoutChild(view: label))
         let tabs = AppKitTabView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
         tabs.setItems(
-            [AppKitTabItem(layout: AppKitLayoutItem(view: page), title: "One", image: nil)],
+            [AppKitTab(layout: AppKitLayoutChild(view: page), title: "One", image: nil)],
             requestedIndex: 0)
         tabs.layoutSubtreeIfNeeded()
 
@@ -395,7 +395,7 @@ final class AppKitMeasurementTests: XCTestCase {
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     @MainActor
     func testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             MotionLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                 if index == 0 { Image("arrives-late") } else { Text("after") }
             } placements: { context, _ in
@@ -444,7 +444,7 @@ final class AppKitMeasurementTests: XCTestCase {
             AppKitStackView(orientation: .vertical),
             AppKitGridView(),
             AppKitZStackView(),
-            AppKitNavigationView(),
+            AppKitNavigationStackView(),
             AppKitSingleChildView(),
             AppKitScrollView(frame: .zero),
             AppKitTabView(frame: .zero),
@@ -465,18 +465,18 @@ final class AppKitMeasurementTests: XCTestCase {
         let grid = AppKitGridView()
         grid.rows = [.automatic]
         grid.columns = [.automatic]
-        grid.setItems([AppKitLayoutItem(view: child)])
+        grid.setItems([AppKitLayoutChild(view: child)])
 
-        let first = AppKitLayoutItem(view: grid).fittingSize()
+        let first = AppKitLayoutChild(view: grid).fittingSize()
         let measured = child.measured
-        let again = AppKitLayoutItem(view: grid).fittingSize()
+        let again = AppKitLayoutChild(view: grid).fittingSize()
 
         XCTAssertEqual(again, first)
         XCTAssertGreaterThan(measured, 0)
         XCTAssertEqual(child.measured, measured, "the grid kept its answer")
 
         child.invalidateMeasurements()
-        _ = AppKitLayoutItem(view: grid).fittingSize()
+        _ = AppKitLayoutChild(view: grid).fittingSize()
         XCTAssertGreaterThan(child.measured, measured, "and forgets it when a child changes")
     }
 
@@ -486,7 +486,7 @@ final class AppKitMeasurementTests: XCTestCase {
     func testAChildThatFillsItsHolderIsNotMeasuredToBeLaidOut() {
         let child = CountingView()
         let holder = AppKitSingleChildView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
-        holder.setItem(AppKitLayoutItem(view: child))
+        holder.setItem(AppKitLayoutChild(view: child))
 
         holder.layoutSubtreeIfNeeded()
 

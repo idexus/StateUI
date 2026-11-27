@@ -52,7 +52,7 @@ final class AndroidZStackViewTests: XCTestCase {
     /// An area in points, and one in fractions of the room: its bottom right quarter.
     func testAZStackStandsEachChildInItsArea() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ZStack {
                     Rectangle()
                         .fill(.red)
@@ -78,7 +78,7 @@ final class AndroidZStackViewTests: XCTestCase {
         try onMainActor {
             let clock = TestClock()
             let placed = State(wrappedValue: 0.0)
-            let host = AndroidRenderer.running(clock: clock) {
+            let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     MotionLayout(["back", "front"], parameters: placed.projectedValue) { name in
                         Rectangle()
@@ -120,7 +120,7 @@ final class AndroidZStackViewTests: XCTestCase {
     func testAZStackHoldsItsChildrenInTheDrawingOrder() throws {
         try onMainActor {
             let clock = TestClock()
-            let host = AndroidRenderer.running(clock: clock) { LayeredBoxes() }
+            let host = AndroidRuntime.running(clock: clock) { LayeredBoxes() }
             host.layOut()
             let layout = try XCTUnwrap(host.views(AndroidZStackView.self).first)
             @MainActor func drawn() -> [Int32] {
@@ -150,7 +150,7 @@ final class AndroidZStackViewTests: XCTestCase {
     /// inside it.
     func testAZStacksPaddingNarrowsItsRoom() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ZStack {
                     Rectangle()
                         .fill(.red)
@@ -174,7 +174,7 @@ final class AndroidZStackViewTests: XCTestCase {
     /// holds to that shape where it clips, and not where it does not.
     func testALayoutPaintsItsBoxAndCutsWhatItHoldsWhereItClips() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     ZStack {
                         Rectangle()
@@ -221,7 +221,7 @@ final class AndroidZStackViewTests: XCTestCase {
     /// A layout with a plain color and no outline, shape or cut keeps a plain background, and clips nothing.
     func testALayoutWithAPlainColorKeepsAPlainBackground() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ZStack {
                     Rectangle()
                         .fill(.red)

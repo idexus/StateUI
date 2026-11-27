@@ -22,7 +22,7 @@ extension AppKitWindowController {
         }
 
         for node in change.coming {
-            let modal = AppKitModalWindowController(node: node, owner: self)
+            let modal = AppKitSheetWindowController(node: node, owner: self)
             let parent = modals.last?.window ?? window
             modals.append(modal)
             modal.present(over: parent, actuallyPresent: presentsWindow)
@@ -31,7 +31,7 @@ extension AppKitWindowController {
 
     /// What the sheet `sheet` lays over itself, the first lowest: a sheet's own overlays stand in its window.
     /// Design: docs/design/host/pages.md#the-overlays-of-a-window
-    func overlays(ofSheet sheet: MountedElement) -> [AppKitLayoutItem] {
+    func overlays(ofSheet sheet: MountedElement) -> [AppKitLayoutChild] {
         let declared = shownWindow.sheetOverlays.first { $0.sheet === sheet }?.overlays ?? []
         return declared.compactMap { $0.children.first?.appKit.layoutItem }
     }
@@ -39,7 +39,7 @@ extension AppKitWindowController {
     /// The user took `modal` away - its close button, Escape: its sheet's state is told it closed, and the sheet goes
     /// as the tree follows.
     /// Design: docs/design/host/pages.md#the-way-back
-    func userDismissed(_ modal: AppKitModalWindowController) {
+    func userDismissed(_ modal: AppKitSheetWindowController) {
         guard let element, modals.last === modal else { return }
         host?.runtime.goBack(.dismissSheets([modal.node.element]), in: element)
     }

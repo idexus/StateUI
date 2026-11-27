@@ -66,7 +66,7 @@ final class AppKitMapViewTests: XCTestCase {
         HostBoundary.setLocaleInfo(HostLocaleInfo(
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Map(region: MapRegion(center: Location(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000))
                 .markers { Marker(at: Location(latitude: 52.23, longitude: 21.02)).title("Home") }
         }

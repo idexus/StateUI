@@ -11,13 +11,13 @@ import AppKit
 /// Design: docs/design/platforms/appkit/input.md#a-long-press
 @MainActor
 final class AppKitLongPressRecognizer: NSPressGestureRecognizer {
-    private let hearing: AppKitHearing
+    private let onHeard: (HeardInput) -> Void
 
     /// AppKit's own time, which a view saying none waits.
     private static let platformTime = NSPressGestureRecognizer().minimumPressDuration
 
-    init(hearing: @escaping AppKitHearing) {
-        self.hearing = hearing
+    init(onHeard: @escaping (HeardInput) -> Void) {
+        self.onHeard = onHeard
         super.init(target: nil, action: nil)
         target = self
         action = #selector(recognized(_:))
@@ -46,7 +46,7 @@ final class AppKitLongPressRecognizer: NSPressGestureRecognizer {
 
     /// The platform's long press came.
     func longPressed() {
-        hearing(.longPress)
+        onHeard(.longPress)
     }
 }
 

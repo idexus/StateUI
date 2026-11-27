@@ -46,7 +46,7 @@ public enum Java {
         jni.ExceptionDescribe(env)
         jni.ExceptionClear(env)
         exceptionsCleared += 1
-        AndroidRenderer.log.error("a Java exception in \(call())")
+        AndroidRuntime.log.error("a Java exception in \(call())")
     }
 
     /// The application's class loader, kept as the host starts: it finds the application's classes where no

@@ -16,7 +16,7 @@ final class AppKitTextFieldViewTests: XCTestCase {
     /// describes a caret position: only a change of that position moves it.
     @MainActor
     func testReapplyingTheTypedTextKeepsTheUsersCaret() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties[.text] = .string("")
@@ -210,7 +210,7 @@ final class AppKitTextFieldViewTests: XCTestCase {
     /// A field's font family reaches its native field.
     @MainActor
     func testATextFieldsFontFamilyComesThroughTheHost() throws {
-        let renderer = AppKitRenderer.running { TextField("Ada").fontFamily("Menlo") }
+        let renderer = AppKitRuntime.running { TextField("Ada").fontFamily("Menlo") }
         defer { renderer.finish() }
         let field = try XCTUnwrap(renderer.nativeViews(AppKitTextFieldView.self).first)
 
@@ -223,7 +223,7 @@ final class AppKitTextFieldViewTests: XCTestCase {
     /// all three on.
     @MainActor
     func testATextFieldsEditingSettingsComeThroughTheHost() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 TextField("Plain")
                 TextField("Kept").isReadOnly(true)
@@ -249,7 +249,7 @@ final class AppKitTextFieldViewTests: XCTestCase {
     @MainActor
     func testReturnInATextFieldReachesItsSubmitHandler() throws {
         let submitted = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             TextField("Ada").onSubmitted { submitted.values.append("submitted") }
         }
         defer { renderer.finish() }
@@ -265,7 +265,7 @@ final class AppKitTextFieldViewTests: XCTestCase {
     @MainActor
     func testTypingInATextFieldReachesItsTextHandler() throws {
         let texts = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             TextField("").onTextChanged { texts.values.append($0) }
         }
         defer { renderer.finish() }

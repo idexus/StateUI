@@ -30,7 +30,7 @@ final class AndroidStepperView: AndroidView {
     private var enabled = true
 
     init() {
-        super.init { _ in Java.new(JavaAPI.stepper, JavaAPI.newStepper, .object(AndroidRenderer.context)) }
+        super.init { _ in Java.new(JavaAPI.stepper, JavaAPI.newStepper, .object(AndroidRuntime.context)) }
         let said = CoreLink().controlWords
         for (button, caption, words) in [(down, "−", said.decrease), (up, "+", said.increase)] {
             button.setText(caption)

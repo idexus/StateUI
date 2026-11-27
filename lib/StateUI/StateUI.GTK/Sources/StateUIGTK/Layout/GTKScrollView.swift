@@ -58,13 +58,13 @@ final class GTKScrollView: GTKLayoutView {
 
     /// The content: one child, or several stacked down.
     @discardableResult
-    override func setItems(_ items: [GTKLayoutItem]) -> Bool {
+    override func setItems(_ items: [GTKLayoutChild]) -> Bool {
         if items.count > 1 { wraps = true }
 
         var changed = false
         if wraps {
             changed = wrapper.setItems(items)
-            changed = document.setItems([GTKLayoutItem(view: wrapper)]) || changed
+            changed = document.setItems([GTKLayoutChild(view: wrapper)]) || changed
         } else {
             changed = document.setItems(items)
         }

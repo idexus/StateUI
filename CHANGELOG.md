@@ -208,6 +208,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
       }
   }
   ```
+- **A host's own types say their host.** A UIKit application's delegate subclasses `UIKitApplicationDelegate`, where it
+  was `StateUIApplicationDelegate`; a Web element of the application's own is a `WebDOMElement`, where it was a
+  `WebPageElement`; the web view's backends registered by a GTK and a WinUI head are `GTKWebViewBackend` and
+  `WinUIWebViewBackend`, where they were `WebViewGTK` and `WebViewWinUI`. The names alone change.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and

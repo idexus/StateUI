@@ -61,7 +61,7 @@ final class AppKitShapeRegistrationTests: XCTestCase {
     /// paint again takes both away.
     @MainActor
     func testAFigureMadeOfABlurStandsAppKitsEffectUnderItsOutline() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var capsule = HostPatch(id: .named("capsule"), type: .capsule)
@@ -87,7 +87,7 @@ final class AppKitShapeRegistrationTests: XCTestCase {
 
     @MainActor
     func testAnEllipseIsMadeAndDrawnFromItsTierAlone() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var ellipse = HostPatch(id: .named("ellipse"), type: .ellipse)

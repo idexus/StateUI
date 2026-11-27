@@ -24,7 +24,7 @@ extension GTKElement {
             return arrangeRuns(of: label)
         }
         let arranged = element.arrangedChildren.map(\.gtk)
-        (view as? GTKNavigationView)?.titles = arranged.map { $0.element.visiblePage?.value(PageElementContract.title.token)?.string ?? "" }
+        (view as? GTKNavigationStackView)?.titles = arranged.map { $0.element.visiblePage?.value(PageElementContract.title.token)?.string ?? "" }
         (view as? GTKSplitView)?.framedPanes = arranged.map { Self.framedTypes.contains($0.type) }
         let layout = view as? GTKLayoutView
         layout?.direction = element.layoutDirection
@@ -74,10 +74,10 @@ extension GTKElement {
     }
 
     /// What this element gives the layout it stands in: its view, or the first view of an element drawn by its parent.
-    var layoutItem: GTKLayoutItem? {
+    var layoutItem: GTKLayoutChild? {
         guard let view else { return element.arrangedChildren.lazy.compactMap(\.gtk.layoutItem).first }
 
-        var item = GTKLayoutItem(view: view, values: element.layoutValues, isShown: isShown)
+        var item = GTKLayoutChild(view: view, values: element.layoutValues, isShown: isShown)
         item.mount = element.mount
         if entersMoving {
             item.enter = { [weak self] entry in self?.enter(entry) }

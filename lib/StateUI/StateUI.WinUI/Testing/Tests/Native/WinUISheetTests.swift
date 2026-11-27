@@ -46,18 +46,18 @@ final class WinUISheetTests: XCTestCase {
     /// pages come and go, at a dialog's standard size, held within the window.
     func testACardStandsAsLargeAsItsPageAndAStacksAtTheStandardSize() throws {
         try onUIThread {
-            @MainActor func card(_ host: WinUIRenderer) throws -> [Double] {
+            @MainActor func card(_ host: WinUIRuntime) throws -> [Double] {
                 let sheet = try XCTUnwrap(host.windows.first?.sheetsForTesting.first)
                 return try XCTUnwrap(WinUIStrings.read { stateui_winui_read(sheet.handle, "card", $0, $1) })
                     .split(separator: ",").compactMap { Double($0) }
             }
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) { Text("A note") }
             }
             host.settle { (try? card(host))?.first ?? 0 > 0 }
             XCTAssertEqual(try card(host), [320, 184], "its least")
 
-            let stacked = WinUIRenderer.running {
+            let stacked = WinUIRuntime.running {
                 Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Root") } destination: { _ in Text("Next") }
                 }
@@ -75,7 +75,7 @@ final class WinUISheetTests: XCTestCase {
     func testAStackInASheetBringsItsBarToTheCard() throws {
         try onUIThread {
             let (shows, path) = (State(wrappedValue: true), State(wrappedValue: [Int]()))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Beneath").sheet(isPresented: shows.projectedValue) {
                     NavigationStack(path.projectedValue) {
                         Text("Root").pageTitle("Root")
@@ -111,7 +111,7 @@ final class WinUISheetTests: XCTestCase {
     func testASheetGivenAnotherPageComesOverTheOthersHoldingItsPage() throws {
         try onUIThread {
             let (note, shows) = (State<Int?>(wrappedValue: 1), State(wrappedValue: false))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text("Notes").sheet(item: note.projectedValue) { number in Text("Sheet \(number)").pageTitle("Sheet \(number)") }
                     Text("More").sheet(isPresented: shows.projectedValue) { Text("Sheet 2").pageTitle("Sheet 2") }
@@ -140,7 +140,7 @@ final class WinUISheetTests: XCTestCase {
     func testEscapeAndTheWayBackTakeTheTopSheetAway() throws {
         try onUIThread {
             let (first, second, log) = (State(wrappedValue: false), State(wrappedValue: false), Received<String>())
-            let host = WinUIRenderer.running { SheetsPage(log: log, first: first, second: second) }
+            let host = WinUIRuntime.running { SheetsPage(log: log, first: first, second: second) }
             let window = try XCTUnwrap(host.window)
             try XCTUnwrap(host.views(WinUIButtonView.self).first).invoke()
             host.settle { stateui_winui_window_sheets(window.handle) == 1 }

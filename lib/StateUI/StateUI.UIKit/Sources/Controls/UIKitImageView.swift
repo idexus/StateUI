@@ -53,7 +53,7 @@ final class UIKitImageView: UIImageView, UIKitSteppable {
         }
         let dark = traitCollection.userInterfaceStyle == .dark
         let picture = HostPicture(source, dark: dark)
-        image = picture.flatMap(UIKitRenderer.image)
+        image = picture.flatMap(UIKitRuntime.image)
         // An icon is drawn in the color of the words around it, not the accent.
         if case .icon = picture { tintColor = .label } else { tintColor = nil }
         invalidateIntrinsicContentSize()

@@ -88,7 +88,7 @@ The window draws edge to edge, so the status bar stands over the band the
 window's bar paints under it, and its words follow that band as the bar's
 own words do (`BandTextColor.light`): light over a dark bar, dark over a light
 one, the theme's where the window's visible stack paints none or shows no
-bar (`AndroidRenderer.showStatusWords`, as the window shows and as a bar is
+bar (`AndroidRuntime.showStatusWords`, as the window shows and as a bar is
 shown again).
 
 ## The bar at the foot
@@ -108,7 +108,7 @@ chooses; behind the overflow they are an item nobody can choose.
 ## A split view
 
 Each column stands under a bar of its own, Android's toolbar as a stack's
-is (`AndroidColumnView`), and the split view's one bar stands in two parts
+is (`AndroidPaneView`), and the split view's one bar stands in two parts
 over them ([a page's actions](../../host/pages.md#a-pages-actions)). The
 sidebar's shows the title area the sidebar's page names the application with
 (`titleArea(applicationName:)`) - its title, else the application's name,

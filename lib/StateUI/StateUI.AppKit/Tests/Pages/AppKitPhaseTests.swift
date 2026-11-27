@@ -17,7 +17,7 @@ final class AppKitPhaseTests: XCTestCase {
     func testAPushedPageSeesItsArrivalAndItsNavigation() {
         let stack = PhaseStack()
         Renderer.shared.setApplication(PhaseApp(stack: stack))
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.startForTesting()
 

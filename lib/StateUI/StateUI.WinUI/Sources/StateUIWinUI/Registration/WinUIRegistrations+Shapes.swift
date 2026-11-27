@@ -8,40 +8,40 @@ extension WinUIRegistrations {
     /// The seven shapes: a rectangle, a capsule and an ellipse filling their room, and a line, a path, a polygon and a
     /// polyline drawn from their own geometry - each filled, outlined and placed as the shape tier says.
     static func shapes(_ registry: Registry<WinUIView>) {
-        registry.add(RectangleContract.self, create: { _ in WinUIPathView() }) { shape in
+        registry.add(RectangleContract.self, create: { _ in WinUIShapeView() }) { shape in
             shape.applies(ShapeMembers.corneredMembers, RectangleContract.cornerRadius) { view, values in
                 paint(view, values)
                 view.draw(.rectangle(
                     BoxArithmetic.clockwise(values[RectangleContract.cornerRadius]), transform: moved(values)))
             }
         }
-        registry.add(EllipseContract.self, create: { _ in WinUIPathView() }) { shape in
+        registry.add(EllipseContract.self, create: { _ in WinUIShapeView() }) { shape in
             shape.applies(ShapeMembers.filledMembers) { view, values in
                 paint(view, values)
                 view.draw(.ellipse(transform: moved(values)))
             }
         }
-        registry.add(CapsuleContract.self, create: { _ in WinUIPathView() }) { shape in
+        registry.add(CapsuleContract.self, create: { _ in WinUIShapeView() }) { shape in
             shape.applies(ShapeMembers.filledMembers) { view, values in
                 paint(view, values)
                 view.draw(.rectangle(BoxArithmetic.clockwise(BoxArithmetic.capsule), transform: moved(values)))
             }
         }
-        registry.add(LineContract.self, create: { _ in WinUIPathView() }) { shape in
+        registry.add(LineContract.self, create: { _ in WinUIShapeView() }) { shape in
             shape.applies(ShapeMembers.members, LineContract.from, LineContract.to) { view, values in
                 paint(view, values)
                 let from = values[LineContract.from] ?? .zero, to = values[LineContract.to] ?? .zero
                 view.draw(authored(HostArclessCommand.move(from).numbers + HostArclessCommand.line(to).numbers, evenOdd: false, values))
             }
         }
-        registry.add(PathContract.self, create: { _ in WinUIPathView() }) { shape in
+        registry.add(PathContract.self, create: { _ in WinUIShapeView() }) { shape in
             shape.applies(ShapeMembers.corneredMembers, PathContract.data) { view, values in
                 paint(view, values)
                 let curves = HostPath(svg: values[PathContract.data] ?? "")?.arcsAsCubics ?? []
                 view.draw(authored(curves.flatMap(\.numbers), evenOdd: false, values))
             }
         }
-        registry.add(PolygonContract.self, create: { _ in WinUIPathView() }) { shape in
+        registry.add(PolygonContract.self, create: { _ in WinUIShapeView() }) { shape in
             shape.applies(
                 ShapeMembers.corneredMembers, PointsShapeContract.points, PointsShapeContract.fillRule) { view, values in
                 paint(view, values)
@@ -50,7 +50,7 @@ extension WinUIRegistrations {
                     evenOdd: (values[PointsShapeContract.fillRule] ?? .evenOdd) == .evenOdd, values))
             }
         }
-        registry.add(PolylineContract.self, create: { _ in WinUIPathView() }) { shape in
+        registry.add(PolylineContract.self, create: { _ in WinUIShapeView() }) { shape in
             shape.applies(
                 ShapeMembers.corneredMembers, PointsShapeContract.points, PointsShapeContract.fillRule) { view, values in
                 paint(view, values)
@@ -64,7 +64,7 @@ extension WinUIRegistrations {
 
 
 
-    private static func paint<Realized: ElementContract>(_ view: WinUIPathView, _ values: ElementValues<Realized>) {
+    private static func paint<Realized: ElementContract>(_ view: WinUIShapeView, _ values: ElementValues<Realized>) {
         view.paint(
             fill: WinUIBrush(HostMaterial(values[FilledShapeContract.fill]?.memberValue).painted),
             stroke: WinUIBrush(values[ShapeContract.stroke]?.memberValue),
@@ -81,7 +81,7 @@ extension WinUIRegistrations {
     /// A geometry of the shape's own, placed by its aspect and moved by its transform.
     private static func authored<Realized: ElementContract>(
         _ commands: [Double], evenOdd: Bool, _ values: ElementValues<Realized>
-    ) -> WinUIPathView.Geometry {
+    ) -> WinUIShapeView.Geometry {
         .authored(commands, evenOdd: evenOdd, aspect: values[ContentModeElementContract.contentMode] ?? .fit, transform: moved(values))
     }
 

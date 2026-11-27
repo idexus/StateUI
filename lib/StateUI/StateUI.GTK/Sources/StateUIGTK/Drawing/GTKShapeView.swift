@@ -106,12 +106,12 @@ final class GTKShapeView: GTKPanelView {
                     radius.isFinite ? max(0, radius) : 0, width: Double(room.size.width), height: Double(room.size.height))
                 return graphene_size_t(width: Float(kept), height: Float(kept))
             }
-            var outline = GTKOutline.rounded(room, corners: corners)
+            var outline = GTKCorners.rounded(room, corners: corners)
             gsk_path_builder_add_rounded_rect(builder, &outline)
             return (gsk_path_builder_free_to_path(builder), false)
         case .ellipse:
             let corner = graphene_size_t(width: room.size.width / 2, height: room.size.height / 2)
-            var outline = GTKOutline.rounded(room, corners: [corner, corner, corner, corner])
+            var outline = GTKCorners.rounded(room, corners: [corner, corner, corner, corner])
             gsk_path_builder_add_rounded_rect(builder, &outline)
             return (gsk_path_builder_free_to_path(builder), false)
         case .authored(let commands, let evenOdd, let aspect, let transform):

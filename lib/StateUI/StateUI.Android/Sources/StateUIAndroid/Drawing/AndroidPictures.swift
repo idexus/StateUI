@@ -75,12 +75,12 @@ enum AndroidPictures {
 
     /// The files in the APK's `images` assets.
     private static let files: Set<String> = Java.frame {
-        let assets = Java.callObject(AndroidRenderer.context, JavaAPI.getAssets)!
+        let assets = Java.callObject(AndroidRuntime.context, JavaAPI.getAssets)!
         return Set(Java.texts(Java.callObject(assets, JavaAPI.listAssets, .object(Java.string("images")))))
     }
 
     /// The host's density, in pixels per inch: what every picture is read, measured and drawn at.
-    static var displayDensity: Int32 { AndroidPixels.distance(160, density: AndroidRenderer.density) }
+    static var displayDensity: Int32 { AndroidPixels.distance(160, density: AndroidRuntime.density) }
 
     /// `picture`'s size in pixels at the display's density; nil where there is no such picture.
     ///
@@ -177,7 +177,7 @@ enum AndroidPictures {
     }
 
     /// An icon's side in pixels at the display's density.
-    private static var iconPixels: Int32 { AndroidPixels.size(iconSide, density: AndroidRenderer.density) }
+    private static var iconPixels: Int32 { AndroidPixels.size(iconSide, density: AndroidRuntime.density) }
 
     /// `picture` read at one pixel in `sample`; nil where there is no such picture.
     private static func decode(_ picture: HostPicture, sample: Int32) -> JavaObject? {
@@ -201,7 +201,7 @@ enum AndroidPictures {
         Java.frame {
             guard let mask = Java.callStaticObject(
                 JavaAPI.views, JavaAPI.iconMask,
-                .object(AndroidRenderer.context), .object(Java.string(icon.androidDrawable)), .int(iconPixels))
+                .object(AndroidRuntime.context), .object(Java.string(icon.androidDrawable)), .int(iconPixels))
             else { return nil }
 
             Java.call(mask, JavaAPI.setBitmapDensity, .int(displayDensity))
@@ -220,7 +220,7 @@ enum AndroidPictures {
         let asset = found.flatMap { found in
             bounds(.asset(found.path)).map { Asset(path: found.path, density: found.density, pixels: $0) }
         }
-        if asset == nil { AndroidRenderer.log.error("no picture named \(name) in the application's images") }
+        if asset == nil { AndroidRuntime.log.error("no picture named \(name) in the application's images") }
 
         assets[name] = asset
         return asset
@@ -263,7 +263,7 @@ enum AndroidPictures {
 
     /// `encoded` as `StateUIPictures` reads it: the assets, and a file's path or the bytes.
     private static func source(_ encoded: Encoded) -> (assets: jobject?, path: jstring?, bytes: jbyteArray?) {
-        let assets = Java.callObject(AndroidRenderer.context, JavaAPI.getAssets)
+        let assets = Java.callObject(AndroidRuntime.context, JavaAPI.getAssets)
         switch encoded {
         case .asset(let path): return (assets, Java.string(path), nil)
         case .bytes(let bytes): return (assets, nil, Java.bytes(bytes))

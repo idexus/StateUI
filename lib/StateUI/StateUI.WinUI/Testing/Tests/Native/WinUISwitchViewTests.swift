@@ -13,7 +13,7 @@ final class WinUISwitchViewTests: XCTestCase {
     /// - and takes no room for them.
     func testASwitchShowsNoWordsOfItsOwn() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack { Switch(State(wrappedValue: true).projectedValue) }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -30,7 +30,7 @@ final class WinUISwitchViewTests: XCTestCase {
     /// in their case and color.
     func testATogglesWordsAreItsOwn() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Switch("Wi-Fi", isOn: false)
                     CheckBox("agree", isOn: true).textCase(.uppercase).textColor(Color(hex: 0xFF0000))

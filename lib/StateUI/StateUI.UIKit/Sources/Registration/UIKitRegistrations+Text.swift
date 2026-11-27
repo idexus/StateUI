@@ -15,7 +15,7 @@ extension UIKitRegistrations {
             reports.made?.properties[.isSelectable] == .bool(true) ? UIKitSelectableTextView() : UIKitTextView()
         }) { (label: Registration<TextContract, UIView>) in
             label.applies(TextMembers.members) { view, values in
-                let view = view as! any UIKitLabel
+                let view = view as! any UIKitTextWordsView
                 if let words = TextMembers.words(values) { view.setText(words) }
                 if let look = TextMembers.look(values) {
                     view.setLook { $0.adopt(fontAndColorOf: look) }
@@ -25,30 +25,30 @@ extension UIKitRegistrations {
                 }
             }
             label.applies(LineBreakElementContract.lineBreak, TextContract.maximumLines) { view, values in
-                (view as! any UIKitLabel).setLines(
+                (view as! any UIKitTextWordsView).setLines(
                     breaking: values[LineBreakElementContract.lineBreak] ?? .wordWrap, maximum: values[TextContract.maximumLines])
             }
             label.applies(
                 TextAlignmentElementContract.horizontalTextAlignment,
                 TextContract.verticalTextAlignment) { view, values in
-                (view as! any UIKitLabel).setAlignment(
+                (view as! any UIKitTextWordsView).setAlignment(
                     horizontal: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start,
                     vertical: values[TextContract.verticalTextAlignment] ?? .start)
             }
             label.property(EnabledElementContract.isEnabled) { view, enabled in
-                (view as! any UIKitLabel).isEnabled = enabled ?? true
+                (view as! any UIKitTextWordsView).isEnabled = enabled ?? true
             }
             label.property(BackgroundElementContract.background) { view, background in
-                (view as! any UIKitLabel).setBackground(background?.memberValue)
+                (view as! any UIKitTextWordsView).setBackground(background?.memberValue)
             }
             label.property(TrackingElementContract.tracking) { view, spacing in
-                (view as! any UIKitLabel).setLook { $0.letterSpacing = spacing ?? 0 }
+                (view as! any UIKitTextWordsView).setLook { $0.letterSpacing = spacing ?? 0 }
             }
             label.property(LineHeightElementContract.lineHeight) { view, height in
-                (view as! any UIKitLabel).setLook { $0.lineHeight = height }
+                (view as! any UIKitTextWordsView).setLook { $0.lineHeight = height }
             }
             label.property(DecorableTextElementContract.textDecorations) { view, decorations in
-                (view as! any UIKitLabel).setLook { $0.decorations = decorations ?? [] }
+                (view as! any UIKitTextWordsView).setLook { $0.decorations = decorations ?? [] }
             }
         }
     }

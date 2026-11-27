@@ -43,7 +43,7 @@ extension AppKitElement {
             return nil
 
         case .navigationStack:
-            return AppKitNavigationView()
+            return AppKitNavigationStackView()
 
         case .tabView:
             return AppKitTabView()

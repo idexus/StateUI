@@ -16012,7 +16012,7 @@ extension Listings {
         /// nothing of StateUI - told what it is through its attributes. The Swift half is Sources/Samples/Interop/Cube3D.swift.
         @MainActor
         final class WebGLCube3DView: WebControl {
-            let element = WebPageElement(tag: "gallery-cube3d")
+            let element = WebDOMElement(tag: "gallery-cube3d")
 
             /// How long the cube's edge is, as a share of the element.
             var cubeSize = 0.6 {
@@ -17214,7 +17214,7 @@ extension Listings {
         /// bridge. The Swift half is Sources/Samples/Interop/TrafficLight.swift.
         @MainActor
         final class TrafficLightElement: WebControl {
-            let element = WebPageElement(tag: "gallery-traffic-light")
+            let element = WebDOMElement(tag: "gallery-traffic-light")
 
             /// A lamp was tapped; the argument is its index, top to bottom. The control does not switch itself: it reports,
             /// and whoever owns the state decides.
@@ -18131,7 +18131,7 @@ extension Listings {
         GalleryActs.register()
         GalleryEventSources.start()
         // The backends the Gallery shows a library element through: the web view, over WebKitGTK.
-        WebViewGTK.register()
+        GTKWebViewBackend.register()
         // Then GTK holds this thread until the last window closes.
         GTKHost.run()
         """#,
@@ -18303,7 +18303,7 @@ extension Listings {
         /// nothing of StateUI - told what it is through its attributes. The Swift half is Sources/Samples/Interop/Cube3D.swift.
         @MainActor
         final class WebGLCube3DView: WebControl {
-            let element = WebPageElement(tag: "gallery-cube3d")
+            let element = WebDOMElement(tag: "gallery-cube3d")
 
             /// How long the cube's edge is, as a share of the element.
             var cubeSize = 0.6 {
@@ -18454,7 +18454,7 @@ extension Listings {
         // Before WinUIHost.run(): the pushes this host raises, their source wired.
         GalleryEventSources.start()
         // The backends the Gallery shows a library element through: the web view, over WebView2.
-        WebViewWinUI.register()
+        WinUIWebViewBackend.register()
         WinUIHost.run(linkSchemes: ["stateui-gallery"])
         """#,
     ]

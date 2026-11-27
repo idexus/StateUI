@@ -37,20 +37,20 @@ final class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasu
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     var onLaidOut: (@MainActor () -> Void)?
 
-    private var items: [AppKitLayoutItem] = []
+    private var items: [AppKitLayoutChild] = []
 
     override var isFlipped: Bool { true }
 
-    func setItems(_ items: [AppKitLayoutItem]) {
+    func setItems(_ items: [AppKitLayoutChild]) {
         setItems(items, presenting: items.map(\.view))
     }
 
     /// Takes `items` to measure and place, and `views` - theirs, and those of children kept as they leave - as its
     /// subviews in that order: a view no item names stands where it stood.
     /// Design: docs/design/platforms/appkit/views.md#a-view-kept-as-it-leaves
-    func setItems(_ items: [AppKitLayoutItem], presenting views: [NSView]) {
+    func setItems(_ items: [AppKitLayoutChild], presenting views: [NSView]) {
         presented = views
-        let same = AppKitLayoutItem.sameArrangement(self.items, items)
+        let same = AppKitLayoutChild.sameArrangement(self.items, items)
         if !same { self.items = items }
         orderChildren()
         if !same { invalidateMeasurements() }
@@ -118,7 +118,7 @@ final class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasu
     }
 
     /// A child the run places nothing for is drawn by its own values alone.
-    private func drawUnplaced(_ item: AppKitLayoutItem) {
+    private func drawUnplaced(_ item: AppKitLayoutChild) {
         item.drawing?.placement = nil
         item.drawing?.placedOpacity = 1
     }

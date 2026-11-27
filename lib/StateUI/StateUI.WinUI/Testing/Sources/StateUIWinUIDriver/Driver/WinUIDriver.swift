@@ -85,7 +85,7 @@ final class WinUIDriver: HostDriver {
     ]
 
     /// The host the driver started last.
-    var renderer: WinUIRenderer?
+    var renderer: WinUIRuntime?
 
     /// What the host wrote to its log since the driver started it.
     let written = WinUILogLines()
@@ -99,7 +99,7 @@ final class WinUIDriver: HostDriver {
         Self.emptyStore()
         Self.emptyFiles()
         WinUITestHost.closeFileDialogs()
-        let renderer = WinUIRenderer.running(clock: clock, reducesMotion: reducesMotion, page)
+        let renderer = WinUIRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
         renderer.actToolkit.holdsShareForTesting = true
         renderer.actToolkit.announcedForTesting = []
         renderer.fileToolkit.holdsLaunchesForTesting = true
@@ -145,7 +145,7 @@ final class WinUIDriver: HostDriver {
         case (.activate, _): try activate(element, view)
         case (.pressKeys(let shortcut), _):
             // The keys sent as the system sends them, to the window in front.
-            guard let spelled = WinUIKeys.spelled(shortcut) else { throw DriverCannot(act, on: element) }
+            guard let spelled = WinUIShortcuts.spelled(shortcut) else { throw DriverCannot(act, on: element) }
             try send(spelled, to: window(of: element))
         case (.openMenu, let view?):
             // WinUI's own `ShowAt`, as the element's context request opens its menu.
@@ -169,7 +169,7 @@ final class WinUIDriver: HostDriver {
         case (.submit, let field as WinUITextInputView) where element.type == .textField:
             // Enter as the system sends it, to the field holding the keyboard: WinUI raises a text box's KeyDown from
             // the keyboard alone.
-            guard let enter = WinUIKeys.spelled(KeyboardShortcut(.return, modifiers: [])) else {
+            guard let enter = WinUIShortcuts.spelled(KeyboardShortcut(.return, modifiers: [])) else {
                 throw DriverCannot(act, on: element)
             }
             _ = stateui_winui_focus(field.handle, true)
@@ -545,7 +545,7 @@ final class WinUIDriver: HostDriver {
     }
 
     private static func emptyStore() {
-        for file in [WinUIPersistence.valuesFile, WinUIPersistence.scenesFile] {
+        for file in [WinUIKeptValues.valuesFile, WinUIKeptValues.scenesFile] {
             try? FileManager.default.removeItem(atPath: store + "\\" + file)
         }
     }

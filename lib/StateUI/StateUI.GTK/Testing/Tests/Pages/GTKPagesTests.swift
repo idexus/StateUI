@@ -16,14 +16,14 @@ final class GTKPagesTests: XCTestCase {
     func testAStacksPagesCarryTheirHeaderBarsAndTheWayBack() throws {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(path.projectedValue) {
                     TitledPage(title: "Root")
                 } destination: { number in
                     TitledPage(title: "Detail \(number)")
                 }
             }
-            let navigation = try XCTUnwrap(host.views(GTKNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             XCTAssertEqual(navigation.frames.map(\.chrome.title), ["Root"])
             XCTAssertEqual(host.windowTitle, "Root")
             XCTAssertFalse(host.goBack(), "no way back from the root")
@@ -45,19 +45,19 @@ final class GTKPagesTests: XCTestCase {
     /// assistive technology read: the application's, where it has one.
     func testAPageSayingNoTitleStandsNamed() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [1]).projectedValue) {
                     TitledPage(title: "Root")
                 } destination: { _ in
                     Text("Untitled")
                 }
             }
-            let navigation = try XCTUnwrap(host.views(GTKNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             XCTAssertEqual(navigation.visiblePageTitle?.isEmpty, false, "the chrome named the page nothing")
         }
-        XCTAssertEqual(GTKNavigationView.name(ofPage: "Detail", application: "Notes"), "Detail")
-        XCTAssertEqual(GTKNavigationView.name(ofPage: "", application: "Notes"), "Notes")
-        XCTAssertEqual(GTKNavigationView.name(ofPage: "", application: ""), " ")
+        XCTAssertEqual(GTKNavigationStackView.name(ofPage: "Detail", application: "Notes"), "Detail")
+        XCTAssertEqual(GTKNavigationStackView.name(ofPage: "", application: "Notes"), "Notes")
+        XCTAssertEqual(GTKNavigationStackView.name(ofPage: "", application: ""), " ")
     }
 
     /// A push: the root navigates from and disappears, then the pushed page appears and is navigated to; a pop the
@@ -66,7 +66,7 @@ final class GTKPagesTests: XCTestCase {
         onUIThread {
             let path = State(wrappedValue: [Int]())
             let log = Received<String>()
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(path.projectedValue) {
                     TitledPage(title: "Root", log: log)
                 } destination: { _ in
@@ -93,7 +93,7 @@ final class GTKPagesTests: XCTestCase {
     /// A page shown by itself stands in the window's own frame, its header bar the window's title bar.
     func testAPageByItselfStandsInAFrameWithItsHeaderBar() throws {
         try onUIThread {
-            let host = GTKRenderer.running { TitledPage(title: "Alone") }
+            let host = GTKRuntime.running { TitledPage(title: "Alone") }
             let frame = try XCTUnwrap(host.window?.pageFrame)
 
             XCTAssertEqual(frame.chrome.title, "Alone")
@@ -107,7 +107,7 @@ final class GTKPagesTests: XCTestCase {
     func testThePagesActionsFollowTheirOrder() throws {
         try onUIThread {
             let heard = Received<String>()
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Notes", actions: [
                         ToolbarButton("Delete").placement(at: .overflow).onClicked { heard.values.append("delete") },
@@ -118,7 +118,7 @@ final class GTKPagesTests: XCTestCase {
                     TitledPage(title: "Note")
                 }
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationView.self).first?.frames.last)
+            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
             XCTAssertEqual(frame.buttons.map(\.text), ["Add", "Save"])
             XCTAssertEqual(frame.overflowButtons.map(\.text), ["Delete"])
             XCTAssertEqual(gtk_widget_get_sensitive(frame.buttons[0].widget), 0, "Add cannot be chosen")
@@ -136,7 +136,7 @@ final class GTKPagesTests: XCTestCase {
     func testTheEditMenuActsOnTheWordsTypedInto() throws {
         try onUIThread {
             let words = State(wrappedValue: "hello")
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     VStack {
                         TextField(words.projectedValue)
@@ -154,7 +154,7 @@ final class GTKPagesTests: XCTestCase {
             gtk_widget_grab_focus(host.views(GTKButtonView.self)[0].widget)
             host.settle { false }
             XCTAssertNotNil(host.window?.typed, "the window keeps the words typed into")
-            let main = try XCTUnwrap(host.views(GTKNavigationView.self).first?.frames.last?.mainMenu)
+            let main = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last?.mainMenu)
             @MainActor func choose(_ command: EditCommand) throws {
                 let named = main.menu.edits[command]
                 let name = try XCTUnwrap(named, "the Edit menu holds \(command)")
@@ -185,7 +185,7 @@ final class GTKPagesTests: XCTestCase {
     func testTheOverflowStandsBeforeTheMainMenu() throws {
         try onUIThread {
             let more = State(wrappedValue: false)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes")
                         .toolbar {
@@ -201,7 +201,7 @@ final class GTKPagesTests: XCTestCase {
             more.wrappedValue = true
             host.runtime.pump.turn()
 
-            let frame = try XCTUnwrap(host.views(GTKNavigationView.self).first?.frames.last)
+            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
             XCTAssertEqual(frame.overflowButtons.count, 2)
             XCTAssertEqual(gtk_widget_get_last_child(frame.endBox), frame.mainMenu?.button, "the main menu stands last")
         }
@@ -211,7 +211,7 @@ final class GTKPagesTests: XCTestCase {
     /// the bar at the page's foot.
     func testGroupsBehindTheOverflowAreSectionsOfItsMenu() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes")
                         .toolbar {
@@ -235,7 +235,7 @@ final class GTKPagesTests: XCTestCase {
                 GTKTestHost.children(of: list).map { String(cString: gtk_widget_get_css_name($0)) == "separator" ? "-" : "item" }
             }
 
-            let frame = try XCTUnwrap(host.views(GTKNavigationView.self).first?.frames.last)
+            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
             XCTAssertEqual(rows(frame.overflowListForTesting), ["item", "item", "-", "item"])
             XCTAssertEqual(rows(try XCTUnwrap(frame.footBar).moreListForTesting), ["item", "-", "item"])
         }
@@ -245,7 +245,7 @@ final class GTKPagesTests: XCTestCase {
     /// menu's is named.
     func testTheOverflowIsNamedMore() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 TitledPage(title: "Notes", actions: [ToolbarButton("Later").placement(at: .overflow)])
             }
             let frame = try XCTUnwrap(host.window?.pageFrame)
@@ -258,7 +258,7 @@ final class GTKPagesTests: XCTestCase {
     /// application does not hold shows its title, and the overflow's menu shows titles.
     func testAnActionWithAPictureStandsAsAnIcon() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 TitledPage(title: "Notes", actions: [
                     ToolbarButton("Wide").icon("test_wide.png"),
                     ToolbarButton("Lost").icon("missing.png"),
@@ -282,7 +282,7 @@ final class GTKPagesTests: XCTestCase {
     /// words take the theme's destructive color, not the white that button writes on its red fill.
     func testADestructiveActionWearsTheThemesDestructiveColor() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 TitledPage(title: "Notes", actions: [
                     ToolbarButton("Remove").role(.destructive),
                     ToolbarButton("Clear").role(.destructive).placement(at: .overflow),
@@ -307,7 +307,7 @@ final class GTKPagesTests: XCTestCase {
     /// A stack's bar colors paint the header bar of every page on it, and what stands on the bar.
     func testAStacksBarColorsPaintItsPagesHeaderBars() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Painted")
                 } destination: { _ in
@@ -316,7 +316,7 @@ final class GTKPagesTests: XCTestCase {
                 .barBackground(Color(hex: 0xFF0000))
                 .barForegroundColor(Color(hex: 0xFFFFFF))
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationView.self).first?.frames.last)
+            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
             host.layOut()
 
             XCTAssertNotEqual(gtk_widget_has_css_class(frame.header, "stateui-bar-bFF0000FF-fFFFFFFFF"), 0)
@@ -327,14 +327,14 @@ final class GTKPagesTests: XCTestCase {
     /// A page's own background is drawn in the page's box.
     func testAPagesOwnGroundDrawsInItsBox() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Grounded").pageBackground(Color(hex: 0xFF0000))
                 } destination: { _ in
                     TitledPage(title: "Next")
                 }
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationView.self).first?.frames.last)
+            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
             host.layOut()
 
             // Past the words, where the page's box shows alone.
@@ -346,7 +346,7 @@ final class GTKPagesTests: XCTestCase {
     /// A page that says no background stands on the one its stack declares for its pages, drawn in the page's box.
     func testAPageStandsOnItsStacksGround() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Grounded")
                 } destination: { _ in
@@ -354,7 +354,7 @@ final class GTKPagesTests: XCTestCase {
                 }
                 .pageBackground(Color(hex: 0xFF0000))
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationView.self).first?.frames.last)
+            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
             host.layOut()
 
             // Past the words, where the page's box shows alone.
@@ -368,7 +368,7 @@ final class GTKPagesTests: XCTestCase {
     func testAnotherViewAtAStacksRootIsShown() throws {
         try onUIThread {
             let searching = State(wrappedValue: false)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     if searching.wrappedValue {
                         SearchingPage()
@@ -377,7 +377,7 @@ final class GTKPagesTests: XCTestCase {
                     }
                 } destination: { _ in TitledPage(title: "Next") }
             }
-            let navigation = try XCTUnwrap(host.views(GTKNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             XCTAssertEqual(navigation.visiblePageTitle, "Reader")
 
             searching.wrappedValue = true
@@ -399,7 +399,7 @@ final class GTKPagesTests: XCTestCase {
     func testAPageRefusingTheWayBackKeepsItsPlace() {
         onUIThread {
             let path = State(wrappedValue: [1])
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(path.projectedValue) {
                     TitledPage(title: "Root")
                 } destination: { _ in
@@ -417,7 +417,7 @@ final class GTKPagesTests: XCTestCase {
     func testTheSwitcherShowsTheTabsInTheTreesOrder() throws {
         try onUIThread {
             let tabs = State(wrappedValue: ["A", "C"])
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 TabView(tabs.wrappedValue) { name in TitledPage(title: name).pageTitle(name) }
             }
             let view = try XCTUnwrap(host.views(GTKTabView.self).first)
@@ -451,7 +451,7 @@ final class GTKPagesTests: XCTestCase {
     /// it.
     func testATabThatIsAStackShowsOneBar() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 TabView([0, 1]) { tab in
                     if tab == 0 {
                         NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
@@ -483,7 +483,7 @@ final class GTKPagesTests: XCTestCase {
     func testATabThatIsAStackTakesItsTabsBack() throws {
         try onUIThread {
             let tab = State(wrappedValue: 0)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 SplitView {
                     TitledPage(title: "Menu")
                 } detail: {
@@ -522,7 +522,7 @@ final class GTKPagesTests: XCTestCase {
     func testATabbedViewsBarGoesToTheStacksPageAtOnce() throws {
         try onUIThread {
             let tab = State(wrappedValue: 1)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 SplitView {
                     TitledPage(title: "Menu")
                 } detail: {
@@ -558,7 +558,7 @@ final class GTKPagesTests: XCTestCase {
     /// stack, whose pages come and go, the standard size, held within the window.
     func testASheetAsksTheSizeOfItsPageAndAStackTheStandard() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) { Text("A note") }
             }
             let controller = try XCTUnwrap(host.windows.first)
@@ -566,7 +566,7 @@ final class GTKPagesTests: XCTestCase {
             let dialog = try XCTUnwrap(controller.sheets.first?.sheet.dialog)
             XCTAssertEqual([adw_dialog_get_content_width(dialog), adw_dialog_get_content_height(dialog)], [320, 180])
 
-            let stacked = GTKRenderer.running {
+            let stacked = GTKRuntime.running {
                 Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Root") } destination: { _ in Text("Next") }
                 }
@@ -586,7 +586,7 @@ final class GTKPagesTests: XCTestCase {
     func testASheetTheUserClosesWritesItsState() throws {
         try onUIThread {
             let (first, second) = (State(wrappedValue: true), State(wrappedValue: true))
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 TitledPage(title: "Beneath")
                     .sheet(isPresented: first.projectedValue) {
                         TitledPage(title: "Sheet 1")
@@ -616,7 +616,7 @@ final class GTKPagesTests: XCTestCase {
     /// closes the dialog alone and keeps the window.
     func testAWindowTheTreeClosesTakesItsSheets() throws {
         try onUIThread {
-            let host = GTKRenderer.running(application: { SheetedApplication() })
+            let host = GTKRuntime.running(application: { SheetedApplication() })
             try XCTUnwrap(host.views(GTKButtonView.self).first).click()
             host.settle { host.windows.count == 2 && host.windows[1].sheets.count == 1 }
             let sheeted = try XCTUnwrap(host.windows.last?.window.widget)
@@ -633,7 +633,7 @@ final class GTKPagesTests: XCTestCase {
     /// A window the tree closes while a question stands over it closes, the question with it.
     func testAWindowTheTreeClosesTakesItsQuestion() throws {
         try onUIThread {
-            let host = GTKRenderer.running(application: { SheetedApplication(asks: true) })
+            let host = GTKRuntime.running(application: { SheetedApplication(asks: true) })
             try XCTUnwrap(host.views(GTKButtonView.self).first).click()
             host.settle { host.windows.count == 2 && host.visibleDialog(over: host.windows[1].window) != nil }
             let asking = try XCTUnwrap(host.windows.last?.window.widget)
@@ -652,7 +652,7 @@ final class GTKPagesTests: XCTestCase {
     func testASheetGivenAnotherPageComesOverTheOthers() throws {
         try onUIThread {
             let (note, shows) = (State<Int?>(wrappedValue: 1), State(wrappedValue: false))
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("Notes").sheet(item: note.projectedValue) { number in TitledPage(title: "Sheet \(number)") }
                     Text("More").sheet(isPresented: shows.projectedValue) { TitledPage(title: "Sheet 2") }
@@ -683,13 +683,13 @@ final class GTKPagesTests: XCTestCase {
         try onUIThread {
             let bands: [(band: UInt32, words: Color)] = [(0x000080, .white), (0xFFFF00, .black)]
             for (band, words) in bands {
-                let host = GTKRenderer.running {
+                let host = GTKRuntime.running {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         TitledPage(title: "Painted")
                     } destination: { _ in TitledPage(title: "Next") }
                     .barBackground(Color(hex: band))
                 }
-                let frame = try XCTUnwrap(host.views(GTKNavigationView.self).first?.frames.last)
+                let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
                 host.layOut()
 
                 var color = GdkRGBA()
@@ -705,14 +705,14 @@ final class GTKPagesTests: XCTestCase {
     /// A header bar takes the colors the stack around the page it shows declares.
     func testAHeaderBarTakesTheColorsItsPathDeclares() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("under a painted bar")
                 } destination: { _ in Text("Next") }
                 .barBackground(Color(hex: 0x00FF00))
                 .barForegroundColor(Color(hex: 0xFFFFFF))
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationView.self).first?.frames.last)
+            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
             host.settle { gtk_widget_has_css_class(frame.header, "stateui-bar-b00FF00FF-fFFFFFFFF") != 0 }
 
             XCTAssertNotEqual(gtk_widget_has_css_class(frame.header, "stateui-bar-b00FF00FF-fFFFFFFFF"), 0)
@@ -723,14 +723,14 @@ final class GTKPagesTests: XCTestCase {
     func testAPagesTitleViewStandsInItsHeaderBar() throws {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(path.projectedValue) {
                     SearchingPage()
                 } destination: { _ in
                     TitledPage(title: "Result")
                 }
             }
-            let navigation = try XCTUnwrap(host.views(GTKNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
             let root = try XCTUnwrap(navigation.frames.first)
             XCTAssertTrue(root.chrome.titleView === field)
@@ -750,7 +750,7 @@ final class GTKPagesTests: XCTestCase {
     /// its room back, they all come back.
     func testABarWithNoRoomKeepsItsFirstGroups() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 SplitView {
                     TitledPage(title: "Menu")
                 } detail: {
@@ -802,14 +802,14 @@ final class GTKPagesTests: XCTestCase {
     /// A page that hides its navigation bar shows no header bar.
     func testAPageWithoutANavigationBarShowsNoHeaderBar() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [1]).projectedValue) {
                     TitledPage(title: "Root")
                 } destination: { _ in
                     TitledPage(title: "Bare", actions: [ToolbarButton("Save")], hidesBar: true)
                 }
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationView.self).first?.frames.last)
+            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
             XCTAssertFalse(frame.chrome.showsBar)
             XCTAssertEqual(adw_toolbar_view_get_reveal_top_bars(frame.widget.opaque), 0)
         }

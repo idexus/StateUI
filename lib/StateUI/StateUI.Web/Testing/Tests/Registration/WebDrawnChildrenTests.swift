@@ -58,7 +58,7 @@ private struct Shelf: ElementView {
 /// The control the application makes for a shelf - an element of the page drawing the books it is handed.
 @MainActor
 private final class ShelfControl: WebControl {
-    let element = WebPageElement(tag: "test-shelf")
+    let element = WebDOMElement(tag: "test-shelf")
 
     /// The books it was handed last, in order.
     var books: [ControlChild<BookContract>] = []
@@ -103,7 +103,7 @@ final class WebDrawnChildrenTests: XCTestCase {
     /// says it realizes the book and what the registration named.
     func testTheControlIsHandedItsChildrenAndNoneHasAView() throws {
         Self.registerShelf()
-        let host = WebRenderer.running { Shelving() }
+        let host = WebRuntime.running { Shelving() }
         let shelf = try XCTUnwrap(host.views(WebHostedView<ShelfControl>.self).first).control
 
         XCTAssertEqual(shelf.books.map { $0.value(BookContract.title) }, ["Dune", "Emma"])
@@ -119,7 +119,7 @@ final class WebDrawnChildrenTests: XCTestCase {
     /// An event raised on a child reaches that child's handler; a child taken away leaves the rest the same children.
     func testAChildsEventReachesItsHandlerAndAChildTakenAwayLeavesTheRest() throws {
         Self.registerShelf()
-        let host = WebRenderer.running { Shelving() }
+        let host = WebRuntime.running { Shelving() }
         let shelf = try XCTUnwrap(host.views(WebHostedView<ShelfControl>.self).first).control
         let emma = try XCTUnwrap(shelf.books.last)
         let said = { try? WebBrowser.evaluate("e.textContent", on: host.views(WebTextView.self).last?.node ?? 0) }
@@ -136,7 +136,7 @@ final class WebDrawnChildrenTests: XCTestCase {
     }
 }
 
-extension WebRenderer {
+extension WebRuntime {
     /// Every view of `type` the tree holds, in order.
     func views<Native: WebDOMView>(_ type: Native.Type) -> [Native] {
         guard let root = runtime.tree.root else { return [] }

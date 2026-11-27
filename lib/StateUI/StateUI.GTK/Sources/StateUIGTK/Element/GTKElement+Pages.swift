@@ -66,7 +66,7 @@ extension GTKElement {
         chrome.trailing = actions.end.map { $0.map(GTKToolbarAction.init) }
         chrome.overflow = actions.overflowSections.map { $0.map(GTKToolbarAction.init) }
         let foot = element.chromeBottomActions
-        chrome.foot = GTKFootActions(
+        chrome.foot = GTKBottomToolbarActions(
             leading: foot.start.map { $0.map(GTKToolbarAction.init) }, trailing: foot.end.map { $0.map(GTKToolbarAction.init) },
             overflow: foot.overflowSections.map { $0.map(GTKToolbarAction.init) })
         // GNOME keeps no Edit menu of its own: one the page joins holds the field's undoing, clipboard and selection.
@@ -81,7 +81,7 @@ extension GTKElement {
     func composeChrome(showingSidebar sidebar: (shows: Bool, toggle: () -> Void)? = nil, tabs: GTKView? = nil) {
         switch type {
         case .navigationStack:
-            guard let navigation = view as? GTKNavigationView else { return }
+            guard let navigation = view as? GTKNavigationStackView else { return }
             let pages = arranged
             for (index, (page, frame)) in zip(pages, navigation.frames).enumerated() {
                 var chrome = page.chrome
@@ -130,7 +130,7 @@ extension GTKElement {
     func arrangePages(changed: Set<PropertyKey>) {
         switch type {
         case .navigationStack:
-            (view as? GTKNavigationView)?.onPopped = { [weak self] remaining in self?.userPopped(remaining: remaining) }
+            (view as? GTKNavigationStackView)?.onPopped = { [weak self] remaining in self?.userPopped(remaining: remaining) }
         case .tabView:
             guard let tabs = view as? GTKTabView else { return }
             tabs.show(arranged.map { $0.value(PageElementContract.title.token)?.string ?? "" }, requested: element.whole(.selectedTab))

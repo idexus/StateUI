@@ -46,13 +46,13 @@ extension AndroidDriver {
         case (.toggle, let split as AndroidSplitView):
             // The scrim's tap hides the sidebar, the bar's button shows it: both the host's own entry.
             (element.native as? AndroidElement)?.changeSidebarVisibility(to: !split.isPresented)
-        case (.type(let words), let field as AndroidTextFieldView): Self.type(words, into: field)
-        case (.submit, let field as AndroidTextFieldView):
+        case (.type(let words), let field as AndroidTextInputView): Self.type(words, into: field)
+        case (.submit, let field as AndroidTextInputView):
             // The keyboard's own action, as the field's return key says it - done where it says nothing.
             let action = Java.callInt(field.reference, Self.getImeOptions) & 0xff
             Java.call(field.reference, Self.onEditorAction, .int(action == 0 ? 6 : action))
         case (.answer(let button, let words), _):
-            let (role, place): (AndroidAnswer, Int32) = switch button {
+            let (role, place): (AndroidQuestionAnswer, Int32) = switch button {
             case .accept: (.accept, -1)
             case .cancel: (.cancel, -1)
             case .action(let place): (.action, Int32(place))
@@ -135,7 +135,7 @@ extension AndroidDriver {
         case (.pressKeys(let shortcut), _):
             // The key as the activity hands it on: to a view taking it, then to the views, then - none taking it -
             // to the host's shortcuts; its going up after.
-            guard let pressed = AndroidKeys.pressed(shortcut) else { throw DriverCannot(act, on: element) }
+            guard let pressed = AndroidShortcuts.pressed(shortcut) else { throw DriverCannot(act, on: element) }
             let character = shortcut.key.character?.unicodeScalars.first.map { Int32($0.value) } ?? 0
             if renderer?.taken(down: true, code: pressed.code, character: character, meta: pressed.meta) == true {
                 _ = renderer?.taken(down: false, code: pressed.code, character: character, meta: pressed.meta)
@@ -260,7 +260,7 @@ extension AndroidDriver {
     /// Types `words` as the whole of a field's words, as a keyboard does: through the input connection the field
     /// gives a keyboard - none where it is read only - its words selected and the new ones committed over them,
     /// which its watcher hears as it hears a key.
-    private static func type(_ words: String, into field: AndroidTextFieldView) {
+    private static func type(_ words: String, into field: AndroidTextInputView) {
         Java.frame {
             let info = Java.new(editorInfo, newEditorInfo)
             guard let connection = Java.callObject(field.reference, onCreateInputConnection, .object(info.reference)),

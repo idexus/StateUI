@@ -15,9 +15,9 @@ final class AndroidActToolkit: ActToolkit {
     private let core: CoreLink
 
     /// The activity standing now, which shows a dialog, and its root and tree: the process's acts outlive each.
-    private var context: jobject { AndroidRenderer.context }
-    private var root: jobject { AndroidRenderer.shared!.root.reference }
-    private func tree() -> MountedTree { AndroidRenderer.shared!.runtime.tree }
+    private var context: jobject { AndroidRuntime.context }
+    private var root: jobject { AndroidRuntime.shared!.root.reference }
+    private func tree() -> MountedTree { AndroidRuntime.shared!.runtime.tree }
 
     /// The dialogs showing, by ticket, each with what hears its answer.
     private let dialogs = NumberedTable<(Result<HostQuestion.Given, ActFailure>) -> Void>()
@@ -62,7 +62,7 @@ final class AndroidActToolkit: ActToolkit {
         _ question: HostQuestion, over asked: MountedElement?,
         answered: @escaping (Result<HostQuestion.Given, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = AndroidRenderer.window(asked: asked) else { return nil }
+        guard let window = AndroidRuntime.window(asked: asked) else { return nil }
         let ticket = dialogs.hold(answered)
         Java.frame {
             let context = context
@@ -102,7 +102,7 @@ final class AndroidActToolkit: ActToolkit {
     func answered(ticket: Int64, accepted: Bool, words: String?) {
         if let call = scripts.take(ticket) {
             guard accepted else {
-                return core.fail(call, "the page went before the script answered", log: { AndroidRenderer.log.error($0) })
+                return core.fail(call, "the page went before the script answered", log: { AndroidRuntime.log.error($0) })
             }
             return core.reply(call, [ScriptAnswer.text(json: words).memberValue])
         }
@@ -126,7 +126,7 @@ final class AndroidActToolkit: ActToolkit {
     func share(
         _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let element = AndroidRenderer.window(asked: window) else { return nil }
+        guard let element = AndroidRuntime.window(asked: window) else { return nil }
         sharing = (shared, answered, false)
         if !holdsShareForTesting {
             Java.frame {
@@ -186,7 +186,7 @@ final class AndroidActToolkit: ActToolkit {
     /// Android 12, the host before.
     func useColorScheme(_ theme: ColorScheme?) {
         // The relay takes the theme's number, 0 for the system's.
-        Java.callStatic(JavaAPI.environment, JavaAPI.useNightMode, .object(AndroidRenderer.context), .int(theme?.rawValue ?? 0))
+        Java.callStatic(JavaAPI.environment, JavaAPI.useNightMode, .object(AndroidRuntime.context), .int(theme?.rawValue ?? 0))
     }
 
     /// Keeps the theme's accent, set before the activity starts - from Android 12 the user's.
@@ -194,7 +194,7 @@ final class AndroidActToolkit: ActToolkit {
 
     /// Takes the keyboard down from whatever holds the focus in the activity's window, the one asked.
     func hideOnScreenKeyboard(in window: MountedElement?) -> Bool {
-        guard AndroidRenderer.window(asked: window) != nil else { return false }
+        guard AndroidRuntime.window(asked: window) != nil else { return false }
         return Java.callStaticBool(JavaAPI.environment, JavaAPI.hideKeyboard, .object(root))
     }
 
@@ -211,8 +211,8 @@ final class AndroidActToolkit: ActToolkit {
 
     func keep(_ call: HostActCall) -> Bool {
         switch call.act {
-        case .persistValue: AndroidPersistence.keep(call, context: context)
-        case .persistSceneValue: AndroidRenderer.shared?.keepSceneValue(call)
+        case .persistValue: AndroidKeptValues.keep(call, context: context)
+        case .persistSceneValue: AndroidRuntime.shared?.keepSceneValue(call)
         default: return false
         }
         return true
@@ -226,12 +226,12 @@ final class AndroidActToolkit: ActToolkit {
         do {
             element = try tree().aimed(call)
         } catch {
-            core.fail(call, error.reason, log: { AndroidRenderer.log.error($0) })
+            core.fail(call, error.reason, log: { AndroidRuntime.log.error($0) })
             return true
         }
         if call.act == .scrollTo {
             guard let items = (element.native as? AndroidElement)?.view as? AndroidItemsView else {
-                core.fail(call, "scrollTo is an act of an ItemsView", log: { AndroidRenderer.log.error($0) })
+                core.fail(call, "scrollTo is an act of an ItemsView", log: { AndroidRuntime.log.error($0) })
                 return true
             }
             items.scroll(
@@ -241,7 +241,7 @@ final class AndroidActToolkit: ActToolkit {
             return true
         }
         guard let web = (element.native as? AndroidElement)?.view as? AndroidWebView else {
-            core.fail(call, "\(call.act.name) is an act of a web view", log: { AndroidRenderer.log.error($0) })
+            core.fail(call, "\(call.act.name) is an act of a web view", log: { AndroidRuntime.log.error($0) })
             return true
         }
         switch call.act {
@@ -263,10 +263,10 @@ final class AndroidActToolkit: ActToolkit {
 
     func performRegistered(_ call: HostActCall) -> Bool {
         AndroidInterop.acts.perform(
-            call, in: tree(), core: core, view: { ($0.native as? AndroidElement)?.view }, log: { AndroidRenderer.log.error($0) })
+            call, in: tree(), core: core, view: { ($0.native as? AndroidElement)?.view }, log: { AndroidRuntime.log.error($0) })
     }
 
     func log(_ message: String) {
-        AndroidRenderer.log.error(message)
+        AndroidRuntime.log.error(message)
     }
 }

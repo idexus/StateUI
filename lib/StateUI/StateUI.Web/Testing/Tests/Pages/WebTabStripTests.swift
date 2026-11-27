@@ -41,7 +41,7 @@ final class WebTabStripTests: XCTestCase {
     func testTheStripFollowsTheBarsWordsAsTheyChange() throws {
         for onTheStack in [false, true] {
             shade.dark = false
-            let host = WebRenderer.running { ShadedTabs(onTheStack: onTheStack) }
+            let host = WebRuntime.running { ShadedTabs(onTheStack: onTheStack) }
             defer { host.finish() }
             host.step()
             let tabs = try XCTUnwrap(host.views(WebTabView.self).first)

@@ -71,10 +71,10 @@ extension WinUIElement {
     }
 
     /// What this element gives the layout it stands in: its view, or the first view of an element drawn by its parent.
-    var layoutItem: WinUILayoutItem? {
+    var layoutItem: WinUILayoutChild? {
         guard let view else { return element.arrangedChildren.lazy.compactMap(\.winUI.layoutItem).first }
 
-        var item = WinUILayoutItem(view: view, values: element.layoutValues, isShown: isShown)
+        var item = WinUILayoutChild(view: view, values: element.layoutValues, isShown: isShown)
         item.mount = element.mount
         if entersMoving {
             item.enter = { [weak self] entry in self?.enter(entry) }

@@ -11,7 +11,7 @@ import AppKit
 /// which no scaling of AppKit's does.
 /// Design: docs/design/host/layout.md#a-picture
 @MainActor
-final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
+final class AppKitImageView: AppKitPanelView, AppKitPictureResolving {
     private let imageView = NSImageView()
 
     private(set) var aspect: ContentMode = .fit
@@ -128,10 +128,10 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
         guard wanted.width >= 1, wanted.height >= 1, let pixels = rasters.asks(for: wanted) else { return }
 
         let size = NSSize(width: pixels.width / Double(scale), height: pixels.height / Double(scale))
-        let picture = SendableDrawing(image: image)
+        let picture = AppKitSendableImage(image: image)
         // The work holds the drawing, never the view: one the tree dropped meanwhile goes, and the pixels to nobody.
         Task.detached(priority: .userInitiated) { [weak self] in
-            let made = SendableDrawing(image: Self.pixels(of: picture.image, size: size, pixels: pixels))
+            let made = AppKitSendableImage(image: Self.pixels(of: picture.image, size: size, pixels: pixels))
             await self?.take(made.image, of: picture.image, pixels: pixels)
         }
     }
@@ -165,7 +165,7 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
 }
 
 /// A picture handed between the main thread and the one drawing it: neither changes it.
-private struct SendableDrawing: @unchecked Sendable {
+private struct AppKitSendableImage: @unchecked Sendable {
     let image: NSImage?
 }
 

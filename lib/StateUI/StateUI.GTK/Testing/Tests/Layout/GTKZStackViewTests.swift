@@ -50,7 +50,7 @@ final class GTKZStackViewTests: XCTestCase {
     /// An area in logical pixels, and one in fractions of the room: its bottom right quarter.
     func testAZStackStandsEachChildInItsArea() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ZStack {
                     Rectangle()
                         .fill(.red)
@@ -78,7 +78,7 @@ final class GTKZStackViewTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let placed = State(wrappedValue: 0.0)
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 VStack {
                     MotionLayout(["back", "front"], parameters: placed.projectedValue) { name in
                         Rectangle()
@@ -116,7 +116,7 @@ final class GTKZStackViewTests: XCTestCase {
     func testAZStackDrawsItsChildrenInTheirOrder() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = GTKRenderer.running(clock: clock) { LayeredBoxes() }
+            let host = GTKRuntime.running(clock: clock) { LayeredBoxes() }
             let layout = try XCTUnwrap(host.views(GTKZStackView.self).first)
             let middle = [(20.0, 20.0)]
             XCTAssertEqual(layout.pixels(at: middle), [red], "red in front")
@@ -136,7 +136,7 @@ final class GTKZStackViewTests: XCTestCase {
     /// inside it.
     func testAZStacksPaddingNarrowsItsRoom() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ZStack {
                     Rectangle()
                         .fill(.red)
@@ -159,7 +159,7 @@ final class GTKZStackViewTests: XCTestCase {
     /// included: GTK draws its far corner where the matrix sends it.
     func testATurnInDepthIsDrawnThroughTheCoresMatrix() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.red)
@@ -187,7 +187,7 @@ final class GTKZStackViewTests: XCTestCase {
     /// it holds to that shape where it clips, and not where it does not.
     func testALayoutPaintsItsBoxAndCutsWhatItHoldsWhereItClips() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ZStack {
                         Rectangle()

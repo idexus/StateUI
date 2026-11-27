@@ -93,7 +93,7 @@ extension AndroidDriver {
             return (Java.callInt(spinner.reference, JavaAPI.getVisibility) == 0).memberValue
         case (.text, let text as AndroidTextualView): return text.text.memberValue
         // The return key as the field asks the keyboard for it: EditorInfo's actions, as the host writes them.
-        case (.submitLabel, let field as AndroidTextFieldView):
+        case (.submitLabel, let field as AndroidTextInputView):
             let action = Java.callInt(field.reference, Self.getImeOptions) & 0xff
             let key: SubmitLabel = switch action {
             case 2: .go
@@ -105,7 +105,7 @@ extension AndroidDriver {
             }
             return key.memberValue
         // Read only: the field offers a keyboard nothing to edit.
-        case (.isReadOnly, let field as AndroidTextFieldView):
+        case (.isReadOnly, let field as AndroidTextInputView):
             return (!Java.callBool(field.reference, Self.onCheckIsTextEditor)).memberValue
         case (.isSelectable, let text as AndroidTextView): return text.isSelectable.memberValue
         case (.fontSize, let text as AndroidTextualView):
@@ -347,7 +347,7 @@ extension AndroidDriver {
     /// preferences, one of the first scene's from the scenes kept beside them.
     func kept(_ key: String, inScene: Bool) throws -> String? {
         let context = TestContext.window.reference
-        if inScene { return AndroidPersistence.readScenes(context: context).scenes.first?.values[key]?.string }
-        return AndroidPersistence.word(key, context: context)
+        if inScene { return AndroidKeptValues.readScenes(context: context).scenes.first?.values[key]?.string }
+        return AndroidKeptValues.word(key, context: context)
     }
 }

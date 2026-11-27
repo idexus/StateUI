@@ -22,7 +22,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     /// How the children travel to their places, by the host layer's rule.
     let places = TravelingPlaces()
 
-    private(set) var items: [UIKitLayoutItem] = []
+    private(set) var items: [UIKitLayoutChild] = []
 
     /// The views of children kept as they leave, by their mounts: drawn where they stood, and no item's; and every
     /// view the layout presents, by mount, in the order they stand.
@@ -66,7 +66,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
 
     /// The children, in the tree's order: views that left are taken out - but those kept as they leave - and new
     /// ones put in.
-    func setItems(_ items: [UIKitLayoutItem]) {
+    func setItems(_ items: [UIKitLayoutChild]) {
         guard items.count != self.items.count || !zip(items, self.items).allSatisfy({ $0.arranges(like: $1) })
         else { return }
 
@@ -195,7 +195,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     }
 
     /// Stands `item` at `place`, or on its way there.
-    func place(_ item: UIKitLayoutItem, at place: Rect) {
+    func place(_ item: UIKitLayoutChild, at place: Rect) {
         guard let placed = item.placed else {
             item.view.frame = CGRect(x: place.x, y: place.y, width: place.width, height: place.height)
             return

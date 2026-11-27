@@ -10,7 +10,7 @@ import UIKit
 /// for across the cell's fixed side.
 /// Design: docs/design/platforms/uikit/items.md#a-cell
 @MainActor
-final class UIKitItemHolding: ItemHolder {
+final class UIKitItemHolder: ItemHolder {
     /// The identity held, where the cell holds one.
     private(set) var identity: String?
 
@@ -77,7 +77,7 @@ final class UIKitItemHolding: ItemHolder {
 /// Design: docs/design/platforms/uikit/items.md#a-cell
 @MainActor
 final class UIKitItemCell: UICollectionViewListCell {
-    private(set) lazy var holding = UIKitItemHolding(in: contentView, of: self)
+    private(set) lazy var holding = UIKitItemHolder(in: contentView, of: self)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -113,7 +113,7 @@ final class UIKitItemCell: UICollectionViewListCell {
 /// A header or a footer of an ItemsView or of one of its groups.
 @MainActor
 final class UIKitItemSupplement: UICollectionReusableView {
-    private(set) lazy var holding = UIKitItemHolding(in: self, of: self)
+    private(set) lazy var holding = UIKitItemHolder(in: self, of: self)
 
     override func preferredLayoutAttributesFitting(
         _ attributes: UICollectionViewLayoutAttributes

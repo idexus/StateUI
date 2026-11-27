@@ -10,7 +10,7 @@ import AppKit
 /// for across the cell's fixed side.
 /// Design: docs/design/platforms/appkit/items.md#a-cell
 @MainActor
-final class AppKitItemHolding: ItemHolder {
+final class AppKitItemHolder: ItemHolder {
     /// The identity held, where the cell holds one.
     private(set) var identity: String?
 
@@ -73,7 +73,7 @@ final class AppKitItemHolding: ItemHolder {
 @MainActor
 final class AppKitItemCellView: NSView {
     var resized: (() -> Void)?
-    weak var holding: AppKitItemHolding?
+    weak var holding: AppKitItemHolder?
 
     /// Whether the cell's item is chosen.
     var chosen = false {
@@ -106,7 +106,7 @@ final class AppKitItemCellView: NSView {
 /// A cell of an ItemsView, holding one item.
 @MainActor
 final class AppKitItemCell: NSCollectionViewItem {
-    private(set) lazy var holding = AppKitItemHolding(in: view)
+    private(set) lazy var holding = AppKitItemHolder(in: view)
 
     override func loadView() {
         view = AppKitItemCellView()
@@ -126,7 +126,7 @@ final class AppKitItemCell: NSCollectionViewItem {
 /// A header or a footer of an ItemsView or of one of its sections.
 @MainActor
 final class AppKitItemSupplement: NSView, NSCollectionViewElement {
-    private(set) lazy var holding = AppKitItemHolding(in: self)
+    private(set) lazy var holding = AppKitItemHolder(in: self)
 
     override var isFlipped: Bool { true }
 

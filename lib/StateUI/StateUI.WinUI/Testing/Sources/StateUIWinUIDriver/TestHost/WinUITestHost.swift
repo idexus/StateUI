@@ -43,7 +43,7 @@ enum WinUITestHost {
     static let room = LayoutSize(width: 560, height: 440)
 
     /// A room where a split view's sidebar stands beside its detail, which a screen of 1024 x 768 holds.
-    @MainActor static let wideRoom = LayoutSize(width: WinUISidebarView.expandsAt + 8, height: 700)
+    @MainActor static let wideRoom = LayoutSize(width: WinUISplitPaneView.expandsAt + 8, height: 700)
 
     /// The window a bare host's root stands in, made once.
     @MainActor static let window: WinUIWindow = {
@@ -62,12 +62,12 @@ extension XCTestCase {
     }
 }
 
-extension WinUIRenderer {
+extension WinUIRuntime {
     /// A host showing `page` in a window of its own, laid out in `room`, on `clock` where one is given.
     static func running(
         clock: TestClock? = nil, reducesMotion: Bool = false, room: LayoutSize = WinUITestHost.room,
         @ViewBuilder _ page: @escaping @MainActor () -> any View
-    ) -> WinUIRenderer {
+    ) -> WinUIRuntime {
         let application = OneWindowApplication(page: page)
         return running(
             clock: clock, reducesMotion: reducesMotion, room: room,
@@ -80,7 +80,7 @@ extension WinUIRenderer {
     static func running(
         clock: TestClock? = nil, reducesMotion: Bool = false, room: LayoutSize = WinUITestHost.room,
         application: @escaping @MainActor () -> any Application
-    ) -> WinUIRenderer {
+    ) -> WinUIRuntime {
         Renderer.shared.setApplication(application())
         let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
         renderer.start()
@@ -104,18 +104,18 @@ extension WinUIRenderer {
 
     /// A host whose tree takes only what a test applies; its root stands in the test's window. The core's own
     /// render is taken and set aside, so no frame renders the core's tree over the test's.
-    static func bare(clock: TestClock? = nil, reducesMotion: Bool = false) -> WinUIRenderer {
+    static func bare(clock: TestClock? = nil, reducesMotion: Bool = false) -> WinUIRuntime {
         let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
         _ = renderer.runtime.core.render(baseline: 0)
         return renderer
     }
 
     /// A host in place of the one before it, which leaves; its window closes.
-    private static func replacing(clock: TestClock?, reducesMotion: Bool) -> WinUIRenderer {
+    private static func replacing(clock: TestClock?, reducesMotion: Bool) -> WinUIRuntime {
         shared?.finish()
         WinUITestHost.window.show(nil)
 
-        let renderer = WinUIRenderer(clock: clock.map { clock in { clock.now } }, reducesMotion: { reducesMotion })
+        let renderer = WinUIRuntime(clock: clock.map { clock in { clock.now } }, reducesMotion: { reducesMotion })
         shared = renderer
         return renderer
     }

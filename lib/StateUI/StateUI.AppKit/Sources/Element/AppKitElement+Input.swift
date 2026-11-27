@@ -117,39 +117,39 @@ extension AppKitElement {
     func configureGestures() {
         guard let view else { return }
         let hearing = element.hearing
-        let heard: AppKitHearing = { [weak self] input in self?.hear(input) }
+        let heard: (HeardInput) -> Void = { [weak self] input in self?.hear(input) }
 
-        tapRecognizer = installed(tapRecognizer, hearing.contains(.taps), on: view) { AppKitTapRecognizer(hearing: heard) }
+        tapRecognizer = installed(tapRecognizer, hearing.contains(.taps), on: view) { AppKitTapRecognizer(onHeard: heard) }
         tapRecognizer?.countsRuns = (element.number(.tapCount) ?? 1) > 1
         // A press is told for a tap's sake, or for the view's own press, which no tap comes of.
         pressRecognizer = installed(pressRecognizer, !hearing.isDisjoint(with: [.taps, .presses]), on: view) {
-            AppKitPressRecognizer(hearing: heard)
+            AppKitPressRecognizer(onHeard: heard)
         }
-        (view as? AppKitHitTestView)?.pressAction = hearing.contains(.taps)
+        (view as? AppKitPanelView)?.pressAction = hearing.contains(.taps)
             ? { [weak self] in self?.hear(.tap(run: 0)) }
             : nil
         longPressRecognizer = installed(longPressRecognizer, hearing.contains(.longPresses), on: view) {
-            AppKitLongPressRecognizer(hearing: heard)
+            AppKitLongPressRecognizer(onHeard: heard)
         }
         longPressRecognizer?.wait(element.longPressDuration)
-        panRecognizer = installed(panRecognizer, hearing.contains(.drags), on: view) { AppKitPanRecognizer(hearing: heard) }
+        panRecognizer = installed(panRecognizer, hearing.contains(.drags), on: view) { AppKitPanRecognizer(onHeard: heard) }
         pinchRecognizer = installed(pinchRecognizer, hearing.contains(.pinches), on: view) {
-            AppKitPinchRecognizer(hearing: heard)
+            AppKitPinchRecognizer(onHeard: heard)
         }
         rotationRecognizer = installed(rotationRecognizer, hearing.contains(.rotations), on: view) {
-            AppKitRotationRecognizer(hearing: heard)
+            AppKitRotationRecognizer(onHeard: heard)
         }
         mirroredRecognizer = installed(mirroredRecognizer, element.hearsMirroredFingers, on: view) {
-            AppKitMirroredRecognizer(hearing: heard)
+            AppKitMirroredRecognizer(onHeard: heard)
         }
         configureHand(hearing.contains(.hand), on: view, heard: heard)
 
         let offered = element.dragAndDropOffer
-        dragSource = installed(dragSource, offered.words != nil, on: view) { AppKitDragSource(hearing: heard) }
+        dragSource = installed(dragSource, offered.words != nil, on: view) { AppKitDragSource(onHeard: heard) }
         dragSource?.words = offered.words ?? ""
 
         if hearing.contains(.pointer) {
-            let recognizer = pointerRecognizer ?? AppKitPointerRecognizer(hearing: heard)
+            let recognizer = pointerRecognizer ?? AppKitPointerRecognizer(onHeard: heard)
             pointerRecognizer = recognizer
             recognizer.install(on: view)
         } else if let recognizer = pointerRecognizer {
@@ -160,7 +160,7 @@ extension AppKitElement {
 
     /// The hand over a view whose interaction moves a value - a pointer dragged, a trackpad, a wheel - where
     /// `wanted`.
-    private func configureHand(_ wanted: Bool, on view: NSView, heard: @escaping AppKitHearing) {
+    private func configureHand(_ wanted: Bool, on view: NSView, heard: @escaping (HeardInput) -> Void) {
         guard wanted else {
             if let reader = handReader { view.removeGestureRecognizer(reader.dragging) }
             AppKitHandScroll.hear(nil, on: view)

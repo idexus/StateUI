@@ -141,7 +141,7 @@ extension WinUIDriver {
         guard let scene = element.enclosing(type: .scene), let sceneIndex = scenes.firstIndex(where: { $0 === scene }),
               let index = scene.windows.firstIndex(where: { $0 === element })
         else { throw DriverCannot("find the scene holding the window") }
-        let kept = WinUIPersistence.readScenes().scenes
+        let kept = WinUIKeptValues.readScenes().scenes
         guard kept.indices.contains(sceneIndex), kept[sceneIndex].windows.indices.contains(index) else {
             throw DriverCannot("find the window among the scenes kept")
         }
@@ -200,7 +200,7 @@ extension WinUIDriver {
         case "isVisible": return stateui_winui_is_shown(view.handle).memberValue
         case "opacity": return stateui_winui_opacity(view.handle).memberValue
         case "isEnabled": return stateui_winui_is_enabled(view.answering.handle).memberValue
-        case "accessibilityLabel" where view is WinUIActivityIndicatorView:
+        case "accessibilityLabel" where view is WinUISpinnerView:
             // A running ring's peer says it is busy before the name its element holds.
             return .string(try read(view, "automationName"))
         case "accessibilityLabel": return .string(view.automationWords.name)
@@ -219,7 +219,7 @@ extension WinUIDriver {
         case "keyboardShortcut":
             var key: Int32 = 0, modifiers: Int32 = 0
             guard stateui_winui_shortcut(view.answering.handle, &key, &modifiers) else { return nil }
-            return WinUIKeys.shortcut(key: key, modifiers: modifiers)?.memberValue
+            return WinUIShortcuts.shortcut(key: key, modifiers: modifiers)?.memberValue
         case "language":
             let tag = try read(view, "language")
             return tag.isEmpty ? nil : LocaleTag(tag).memberValue
@@ -344,7 +344,7 @@ extension WinUIDriver {
 
     /// A shape's paint: its fill, its outline and how the outline is drawn.
     private func shapeHolds(_ name: String, _ view: WinUIView) throws -> MemberValue? {
-        guard view is WinUIPathView else { return nil }
+        guard view is WinUIShapeView else { return nil }
         switch name {
         case "fill": return try Self.color(read(view, "fill")).map { StandIns.material(painted: $0).memberValue }
         case "stroke": return try Self.color(read(view, "stroke")).map { Brush.solidColor($0).memberValue }
@@ -407,7 +407,7 @@ extension WinUIDriver {
         case ("maximum", let stepper as WinUIStepperView): return Double(try read(stepper, "maximum"))?.memberValue
         case ("step", let stepper as WinUIStepperView): return Double(try read(stepper, "step"))?.memberValue
         case ("progress", let bar as WinUIProgressBarView): return bar.progress.memberValue
-        case ("isAnimating", let spinner as WinUIActivityIndicatorView): return spinner.isAnimating.memberValue
+        case ("isAnimating", let spinner as WinUISpinnerView): return spinner.isAnimating.memberValue
         case ("tint", _): return try Self.color(read(view, "tint")).map { $0.memberValue }
         case ("selectedIndex", let picker as WinUIPickerView): return picker.chosen < 0 ? nil : picker.chosen.memberValue
         case ("options", let picker as WinUIPickerView): return picker.choices.memberValue
@@ -461,7 +461,7 @@ extension WinUIDriver {
         // The window's title bar shows the page's title in its place, else the page's heading does - in its own window.
         case ("showsTitle", _):
             let shown = element.enclosing(type: .window) ?? element
-            let heading = WinUIRenderer.views(WinUILayoutView.self, in: shown).contains { $0.heading != nil }
+            let heading = WinUIRuntime.views(WinUILayoutView.self, in: shown).contains { $0.heading != nil }
             return try (heading || !read(window(of: element).titleBar, "title").isEmpty).memberValue
         // The window's title bar offers the way back of the page it shows.
         case ("showsBackButton", _): return (try read(window(of: element).titleBar, "back") == "1").memberValue
@@ -613,7 +613,7 @@ extension WinUIDriver {
     private static func shortcut(_ read: String) -> MemberValue? {
         let numbers = read.split(separator: ",").compactMap { Int32($0) }
         guard numbers.count == 2 else { return MemberValue.nothing }
-        return WinUIKeys.shortcut(key: numbers[0], modifiers: numbers[1])?.memberValue
+        return WinUIShortcuts.shortcut(key: numbers[0], modifiers: numbers[1])?.memberValue
     }
 
     /// The bar `page`'s window shows: its groups at each edge and what stands behind "more", each action by its
@@ -669,10 +669,10 @@ extension WinUIDriver {
 
     /// The bar at a page's foot showing the toolbar's item `element`, and its place among the actions there; nil where
     /// none shows it.
-    func footPlace(of element: MountedElement) -> (bar: WinUIFootBarView, place: Int)? {
+    func footPlace(of element: MountedElement) -> (bar: WinUIBottomToolbarView, place: Int)? {
         var root = element
         while let parent = root.parent { root = parent }
-        func search(_ each: MountedElement) -> (bar: WinUIFootBarView, place: Int)? {
+        func search(_ each: MountedElement) -> (bar: WinUIBottomToolbarView, place: Int)? {
             if each.type == .page, let foot = ((each.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar,
                let place = foot.drawn.firstIndex(where: { $0.mount == element.mount }) {
                 return (foot, place)

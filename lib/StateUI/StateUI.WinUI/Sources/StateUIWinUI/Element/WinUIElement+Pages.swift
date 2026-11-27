@@ -31,7 +31,7 @@ extension WinUIElement {
             if let host { split.slide(on: host.runtime.sidebarSlides, mount: element.mount) }
             // The split's first room is decided inside a layout pass, and said once the pass is over.
             split.onPresentationChanged = { [weak self] presented in
-                WinUIRenderer.afterLayout { [weak self] in self?.sidebarShown(presented) }
+                WinUIRuntime.afterLayout { [weak self] in self?.sidebarShown(presented) }
             }
             if changed.contains(.showsSidebar) { split.present(value(.showsSidebar)?.bool == true) }
             groundSidebar()

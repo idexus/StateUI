@@ -16,7 +16,7 @@ final class WinUITextInputViewTests: XCTestCase {
     func testASearchBoxDrawsItsPlaceholderInItsColor() throws {
         try onUIThread {
             let color = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     SearchField(State(wrappedValue: "").projectedValue)
                         .placeholder("MMMM")
@@ -41,7 +41,7 @@ final class WinUITextInputViewTests: XCTestCase {
     /// centered.
     func testAColoredPlaceholderStandsWhereTheWordsDo() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     TextField(State(wrappedValue: "").projectedValue)
                         .placeholder("MMMM")
@@ -62,7 +62,7 @@ final class WinUITextInputViewTests: XCTestCase {
     /// WinUI lays it out as tall as it is placed, on the window's pixels at any scale.
     func testAnEditorThatDoesNotGrowStandsALineTall() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     TextEditor(State(wrappedValue: "").projectedValue).growsWithText(true).width(300)
                     TextEditor(State(wrappedValue: "One\nTwo\nThree").projectedValue).width(300)

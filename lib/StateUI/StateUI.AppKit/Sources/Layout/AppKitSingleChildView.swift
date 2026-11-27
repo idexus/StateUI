@@ -8,19 +8,19 @@ import AppKit
 
 /// A one-child native container used by pages and content-bearing controls.
 @MainActor
-class AppKitSingleChildView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
+class AppKitSingleChildView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
     AppKitMeasurementCaching, AppKitDirectedLayout {
     let measurements = MeasurementCache()
     var direction = LayoutDirection.leftToRight {
         didSet { if direction != oldValue { needsLayout = true } }
     }
 
-    private(set) var item: AppKitLayoutItem?
+    private(set) var item: AppKitLayoutChild?
 
     override var isFlipped: Bool { true }
 
-    func setItem(_ item: AppKitLayoutItem?) {
-        guard !AppKitLayoutItem.sameArrangement(self.item, item) else { return }
+    func setItem(_ item: AppKitLayoutChild?) {
+        guard !AppKitLayoutChild.sameArrangement(self.item, item) else { return }
 
         replaceSubviews(with: item.map { [$0.view] } ?? [])
         self.item = item

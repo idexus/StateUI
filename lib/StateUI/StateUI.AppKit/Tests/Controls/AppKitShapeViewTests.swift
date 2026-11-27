@@ -153,7 +153,7 @@ final class AppKitShapeViewTests: XCTestCase {
 
     @MainActor
     func testHostPatchMapsShapeGeometryAndStrokeProperties() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var line = HostPatch(id: .named("line"), type: .line)
@@ -176,7 +176,7 @@ final class AppKitShapeViewTests: XCTestCase {
 
     @MainActor
     func testHostPatchMapsTheStructuredShapeRenderTransform() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var line = HostPatch(id: .named("line"), type: .line)
@@ -203,7 +203,7 @@ final class AppKitShapeViewTests: XCTestCase {
     @MainActor
     func testHostPatchStrokesEveryShapeAsItsPropertiesSay() throws {
         for (type, geometry) in Self.shapes {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             var shape = HostPatch(id: .named("shape"), type: type)
             shape.properties = geometry.merging([
@@ -234,7 +234,7 @@ final class AppKitShapeViewTests: XCTestCase {
     @MainActor
     func testEveryShapeDrawsItsFillAndItsStroke() throws {
         for (type, geometry) in Self.shapes {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             var shape = HostPatch(id: .named("shape"), type: type)
             shape.properties = geometry.merging([
@@ -279,7 +279,7 @@ final class AppKitShapeViewTests: XCTestCase {
         let room = NSRect(x: 0, y: 0, width: 200, height: 200)
 
         for (type, geometry) in authored {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             var fitted = HostPatch(id: .named("fitted"), type: type)
             fitted.properties = geometry.merging([.contentMode: .enumeration(ContentMode.fit.rawValue)]) { $1 }
@@ -315,7 +315,7 @@ final class AppKitShapeViewTests: XCTestCase {
     /// corners stay square.
     @MainActor
     func testARectanglesCornerRadiusRoundsItsOutline() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var rounded = HostPatch(id: .named("rounded"), type: .rectangle)
         rounded.properties[.cornerRadius] = .number(8)

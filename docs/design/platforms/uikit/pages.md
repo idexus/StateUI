@@ -251,7 +251,7 @@ The window's overlays are laid in its root's view over the window's pages
 within the safe area, the first lowest, and a touch beside what one holds
 reaches the page under it; every sheet UIKit presents stands over them. What
 a sheet's own page declares stands in a layer of the sheet's
-(`UIKitOverlayLayer`): a view over the presented controller's view within its
+(`UIKitOverlayView`): a view over the presented controller's view within its
 safe area, brought to the front each time it is laid - over the page and its
 bottom bar, which stands just over the page - and under a sheet presented
 over it. A page pushed in a sheet's stack changes what the sheet lays, so the

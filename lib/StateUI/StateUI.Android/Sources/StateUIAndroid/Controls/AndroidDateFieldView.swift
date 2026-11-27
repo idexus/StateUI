@@ -44,7 +44,7 @@ final class AndroidDateFieldView: AndroidTextualView {
         self.kind = kind
         super.init { number in
             Java.new(
-                JavaAPI.dateField, JavaAPI.newDateField, .object(AndroidRenderer.context), .long(number),
+                JavaAPI.dateField, JavaAPI.newDateField, .object(AndroidRuntime.context), .long(number),
                 .bool(kind == .time))
         }
     }

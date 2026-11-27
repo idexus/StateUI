@@ -12,7 +12,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAPropertyTransitionBeginsAtItsStandingValueAndLandsExactly() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -49,7 +49,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testANewMovingPropertyStartsAtItsNativeDefault() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -74,7 +74,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testNewPlanarTransformPropertiesStartAtIdentityTogether() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -105,7 +105,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testNewStackGeometryStartsAtZeroTogether() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -141,7 +141,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testOnePropertyFrameArrangesEachChangedAncestorOnce() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -195,7 +195,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAnOrdinaryViewMotionFrameDoesNotResynchronizeTheWindowShell() {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -234,7 +234,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAPropertySizeMotionReusesItsNativeConstraintAcrossFrames() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -269,7 +269,7 @@ final class AppKitMotionTests: XCTestCase {
 
     @MainActor
     func testDrivenStatesFromOneFrameArrangeTheirCommonAncestorOnce() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         func child(_ id: String, state: Int32) -> HostPatch {
@@ -312,7 +312,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAnUnrelatedSparsePropertyLeavesMotionRunning() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -346,7 +346,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAPropertyMotionDoesNotRewriteTheUsersScrollPosition() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -386,7 +386,7 @@ final class AppKitMotionTests: XCTestCase {
     func testReducedMotionAssignsThePropertyTargetImmediately() throws {
         var initial = HostPatch(id: .named("label"), type: .text)
         initial.properties[.opacity] = .number(0)
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { 0 },
@@ -408,7 +408,7 @@ final class AppKitMotionTests: XCTestCase {
     func testEnablingReducedMotionLandsAnActivePropertyTransition() throws {
         var now = 0.0
         var reduced = false
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -440,7 +440,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAPropertyWithoutATransitionInterruptsTheActiveChannel() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -475,7 +475,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testClearingAPropertyInterruptsMotionAndRestoresItsNativeDefault() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -510,7 +510,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAPropertyRetargetCarriesItsCurrentVelocity() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -550,7 +550,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testEqualAuthoredIDsInDifferentBranchesOwnDifferentChannels() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -606,7 +606,7 @@ final class AppKitMotionTests: XCTestCase {
 
     @MainActor
     func testRemovingAMovingElementDropsItsHostChannel() {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { 0 },
@@ -635,7 +635,7 @@ final class AppKitMotionTests: XCTestCase {
 
     @MainActor
     func testReplacingAMovingElementDoesNotAdoptItsPresentation() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { 0 },
@@ -667,7 +667,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testANumberListKeepsItsShapeWhileItMoves() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -693,7 +693,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testNewStructuredCornerRadiiStartAtZeroWithoutChangingShape() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -719,7 +719,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testASliderTransitionBeginsAtTheUsersLiveNativeValue() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -748,7 +748,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAProgressTransitionBeginsAtItsClampedNativeValue() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -765,7 +765,7 @@ final class AppKitMotionTests: XCTestCase {
         renderer.applyForTesting(changed)
 
         let progress = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("progress")) as? AppKitProgressView)
+            renderer.viewForTesting(id: .named("progress")) as? AppKitProgressBarView)
         XCTAssertEqual(progress.doubleValue, 0, accuracy: 0.000_001)
 
         now = 100
@@ -776,7 +776,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAWindowWidthTransitionStartsAtTheUsersLiveContentSizeAndPreservesHeight() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -810,7 +810,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAWindowFrameMotionMovesTheWindowAlone() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -839,7 +839,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAWindowPositionAxisMovesIndependentlyFromTheLiveFrame() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -867,7 +867,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testAStructuredShapeTransformIsPresentedAtEachMotionFrame() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
@@ -912,7 +912,7 @@ final class AppKitMotionTests: XCTestCase {
     @MainActor
     func testNewLineGeometryAndStrokeStartAtTheirShapeDefaults() throws {
         var now = 0.0
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },

@@ -13,14 +13,14 @@ import AppKit
 /// Design: docs/design/platforms/appkit/input.md#a-press-as-a-button-takes-it
 @MainActor
 final class AppKitPressRecognizer: NSGestureRecognizer {
-    private var hearing: AppKitHearing?
+    private var onHeard: ((HeardInput) -> Void)?
 
     /// Whether a press stands.
     private var pressing = false
 
-    convenience init(hearing: @escaping AppKitHearing) {
+    convenience init(onHeard: @escaping (HeardInput) -> Void) {
         self.init(target: nil, action: nil)
-        self.hearing = hearing
+        self.onHeard = onHeard
         delaysPrimaryMouseButtonEvents = false
     }
 
@@ -63,7 +63,7 @@ final class AppKitPressRecognizer: NSGestureRecognizer {
     func press(_ phase: GesturePhase, at point: Point) {
         guard let view else { return }
         let size = LayoutSize(width: Double(view.bounds.width), height: Double(view.bounds.height))
-        hearing?(.press(phase, at: point, size: size, byFinger: false))
+        onHeard?(.press(phase, at: point, size: size, byFinger: false))
     }
 
     /// Where `event` stands in the view, where the view is drawn, from its top left corner; nil where no point lands

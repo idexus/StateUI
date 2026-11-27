@@ -14,7 +14,7 @@ final class WinUIElement: NativeElement {
     /// The element's view; nil for an element drawn by its parent's, or none.
     private(set) var view: WinUIView?
 
-    weak var host: WinUIRenderer?
+    weak var host: WinUIRuntime?
 
     /// Whether a label shows its spans' runs in place of its own words.
     var hasRuns = false
@@ -23,7 +23,7 @@ final class WinUIElement: NativeElement {
     var hadContextMenu = false
     var contextMenuChanged = false
 
-    init(_ element: MountedElement, host: WinUIRenderer) {
+    init(_ element: MountedElement, host: WinUIRuntime) {
         self.element = element
         self.host = host
         view = makeView()

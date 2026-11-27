@@ -22,7 +22,7 @@ final class AndroidInputTests: XCTestCase {
     func testATapReachesItsHandlerAndLeavesWithIt() throws {
         try onMainActor {
             let taps = Received<Int>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     ZStack { Text("card") }.onTapped { taps.values.append(1) }
                 }
@@ -44,7 +44,7 @@ final class AndroidInputTests: XCTestCase {
     /// the layer holds.
     func testALayoutThatIgnoresInputLetsTheTouchThroughToWhatIsBehind() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Grid {
                     Button("behind").onClicked {}
                     VStack {
@@ -76,7 +76,7 @@ extension AndroidInputTests {
     func testAViewScaledToNothingTakesNoTouch() throws {
         try onMainActor {
             for (scale, cardTakes) in [(0.0, false), (1.0, true)] {
-                let host = AndroidRenderer.running {
+                let host = AndroidRuntime.running {
                     Grid {
                         Button("behind").onClicked {}
                         ZStack { Text("over") }.onTapped {}.scale(scale)
@@ -103,13 +103,13 @@ extension AndroidInputTests {
     func testAFieldSaysWhenItTakesTheFocusAndLosesIt() throws {
         try onMainActor {
             let focused = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     TextField("").isFocused(into: focused.projectedValue)
                     TextField("")
                 }
             }
-            let fields = host.views(AndroidTextFieldView.self)
+            let fields = host.views(AndroidTextInputView.self)
             XCTAssertEqual(fields.count, 2)
 
             XCTAssertTrue(Java.callBool(try XCTUnwrap(fields.first).reference, TestJava.requestFocus))
@@ -126,7 +126,7 @@ extension AndroidInputTests {
     func testTheKeypadsEnterPressesWhatReturnDoes() {
         onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Button("Send").keyboardShortcut(.return, modifiers: []).onClicked { heard.values.append("send") }
             }
             // KEYCODE_NUMPAD_ENTER, writing a new line.

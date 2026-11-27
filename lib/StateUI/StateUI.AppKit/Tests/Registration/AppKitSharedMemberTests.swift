@@ -31,7 +31,7 @@ final class AppKitSharedMemberTests: XCTestCase {
         ]
 
         for (type, properties, isEnabled) in controls {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             var disabled = HostPatch(id: .named("control"), type: type)
             disabled.properties = properties
@@ -66,7 +66,7 @@ final class AppKitSharedMemberTests: XCTestCase {
         ]
 
         for (type, properties, nativeFont) in controls {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             var control = HostPatch(id: .named("control"), type: type)
             control.properties = properties.merging([
@@ -112,7 +112,7 @@ final class AppKitSharedMemberTests: XCTestCase {
         ]
 
         for (type, properties, nativeColor) in controls {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             var control = HostPatch(id: .named("control"), type: type)
             control.properties = properties
@@ -142,7 +142,7 @@ final class AppKitSharedMemberTests: XCTestCase {
         fills.append((NodeType.searchField, { channels(($0 as? AppKitSearchFieldView)?.fill) }))
 
         for (type, fill) in fills {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             var view = HostPatch(id: .named("view"), type: type)
             view.properties[.background] = .color(red: 51, green: 102, blue: 153, alpha: 255)
@@ -163,7 +163,7 @@ final class AppKitSharedMemberTests: XCTestCase {
         ]
 
         for type in views {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             func placed(_ id: String, ignoresInput: Bool) -> HostPatch {
                 var view = HostPatch(id: .named(id), type: type)
@@ -201,7 +201,7 @@ final class AppKitSharedMemberTests: XCTestCase {
     @MainActor
     func testALayoutThatLetsInputThroughStillHasItsChildrenHit() throws {
         for type in [NodeType.vStack, .hStack, .grid, .zStack] {
-            let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { renderer.finish() }
             var child = HostPatch(id: .named("child"), type: .rectangle)
             child.properties = [

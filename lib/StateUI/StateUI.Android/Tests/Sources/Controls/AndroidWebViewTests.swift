@@ -23,7 +23,7 @@ final class AndroidWebViewTests: XCTestCase {
     func testWhatThePageDoesArrivesAsTheViewsEvents() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running { BrowsingPage(heard: heard) }
+            let host = AndroidRuntime.running { BrowsingPage(heard: heard) }
             let web = try XCTUnwrap(host.views(AndroidWebView.self).first)
 
             TestWeb.start(web, at: "https://a.example/")
@@ -47,7 +47,7 @@ final class AndroidWebViewTests: XCTestCase {
     /// A web view whose process died is made again blank, and a reload shows the page it showed again.
     func testAReloadShowsThePageAgainAfterItsProcessDied() throws {
         try onMainActor {
-            let host = AndroidRenderer.running { BrowsingPage(heard: Received<String>()) }
+            let host = AndroidRuntime.running { BrowsingPage(heard: Received<String>()) }
             let web = try XCTUnwrap(host.views(AndroidWebView.self).first)
             let source: () -> MemberValue? = { (try? AndroidDriver.webHolds(WebViewContract.source.token, web)) ?? nil }
             host.settle { source() != nil }
@@ -66,7 +66,7 @@ final class AndroidWebViewTests: XCTestCase {
     func testAHistoryFlagIsSaidWhenItChanges() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running { BrowsingPage(heard: heard) }
+            let host = AndroidRuntime.running { BrowsingPage(heard: heard) }
             let web = try XCTUnwrap(host.views(AndroidWebView.self).first)
 
             web.history(back: true, forward: false)
@@ -83,7 +83,7 @@ final class AndroidWebViewTests: XCTestCase {
     func testAScriptWaitingAsThePageGoesFails() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running { BrowsingPage(heard: heard) }
+            let host = AndroidRuntime.running { BrowsingPage(heard: heard) }
             let web = try XCTUnwrap(host.views(AndroidWebView.self).first)
             try XCTUnwrap(host.views(AndroidButtonView.self).last).click()
             host.runtime.pump.turn()
@@ -102,7 +102,7 @@ final class AndroidWebViewTests: XCTestCase {
     func testAScriptsValueAnswersAsText() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running { BrowsingPage(heard: heard) }
+            let host = AndroidRuntime.running { BrowsingPage(heard: heard) }
             try XCTUnwrap(host.views(AndroidButtonView.self).last).click()
             host.runtime.pump.turn()
             host.answered(ticket: try XCTUnwrap(host.waitingScripts.last), accepted: true, words: "\"Example Domain\"")

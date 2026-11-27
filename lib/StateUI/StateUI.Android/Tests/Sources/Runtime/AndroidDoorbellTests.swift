@@ -30,7 +30,7 @@ final class AndroidDoorbellTests: XCTestCase {
     func testAWriteNoEventFollowsIsRendered() {
         onMainActor {
             let said = State(wrappedValue: "before")
-            let host = AndroidRenderer.running { SaidPage(said: said) }
+            let host = AndroidRuntime.running { SaidPage(said: said) }
             AndroidDoorbell.install()
             defer { CoreLink().postTurns(with: nil) }
 
@@ -44,7 +44,7 @@ final class AndroidDoorbellTests: XCTestCase {
     func testAPostFromAnotherThreadIsRendered() {
         onMainActor {
             let said = State(wrappedValue: "before")
-            let host = AndroidRenderer.running { SaidPage(said: said) }
+            let host = AndroidRuntime.running { SaidPage(said: said) }
             AndroidDoorbell.install()
             defer { CoreLink().postTurns(with: nil) }
             let binding = said.projectedValue
@@ -58,7 +58,7 @@ final class AndroidDoorbellTests: XCTestCase {
     /// Runs the main looper alone - no turn of the test's own - until the page shows `text`, at most two seconds;
     /// then a moment more, for a turn still rung to run before the next test.
     @MainActor
-    private static func looperShows(_ text: String, _ host: AndroidRenderer) -> Bool {
+    private static func looperShows(_ text: String, _ host: AndroidRuntime) -> Bool {
         defer { TestWindow.run(for: 50) }
         for _ in 0..<200 {
             if host.views(AndroidTextView.self).map(\.text) == [text] { return true }

@@ -15,7 +15,7 @@ enum AppKitVerticalTextAlignment: Int32, Equatable {
 /// A native read-only text surface with StateUI-owned padding and vertical
 /// placement. AppKit still owns glyph shaping, wrapping and drawing.
 @MainActor
-final class AppKitTextView: AppKitHitTestView, AppKitWidthConstrainedMeasuring, AppKitBaselineMeasuring,
+final class AppKitTextView: AppKitPanelView, AppKitWidthConstrainedMeasuring, AppKitBaselineMeasuring,
     AppKitMeasurementCaching {
     private let textField: NSTextField = AppKitLabel(labelWithString: "")
     let measurements = MeasurementCache(holdsWhenWider: true)

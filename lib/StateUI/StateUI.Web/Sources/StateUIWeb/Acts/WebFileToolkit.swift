@@ -10,9 +10,9 @@
 /// Design: docs/design/platforms/web/runtime.md#files
 @MainActor
 final class WebFileToolkit: FileToolkit {
-    private unowned let renderer: WebRenderer
+    private unowned let renderer: WebRuntime
 
-    init(renderer: WebRenderer) {
+    init(renderer: WebRuntime) {
         self.renderer = renderer
     }
 

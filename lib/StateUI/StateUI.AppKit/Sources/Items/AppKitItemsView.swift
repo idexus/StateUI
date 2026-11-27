@@ -8,7 +8,7 @@ import AppKit
 
 /// The collection view of an ItemsView: a double-click or Return opens the item, as on a Mac.
 @MainActor
-final class AppKitCollection: NSCollectionView {
+final class AppKitCollectionView: NSCollectionView {
     var onActivated: ((IndexPath) -> Void)?
 
     override func mouseDown(with event: NSEvent) {
@@ -35,7 +35,7 @@ final class AppKitCollection: NSCollectionView {
 final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring, NSCollectionViewDelegate,
     AppKitPageScroller {
     let holders: ItemHolders
-    let collection = AppKitCollection()
+    let collection = AppKitCollectionView()
     private let scroller = NSScrollView()
     private var source: NSCollectionViewDiffableDataSource<String, String>!
     private var layoutShape = ItemsLayout.list()
@@ -205,7 +205,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemHolders.childrenChanged`), and
     /// the item the program scrolled to stands again from the cells measured.
     func childrenChanged() {
-        for case let holding as AppKitItemHolding in holders.childrenChanged() { resized(holding) }
+        for case let holding as AppKitItemHolder in holders.childrenChanged() { resized(holding) }
         guard holders.scrollTarget != nil, !gliding else { return }
         layoutSubtreeIfNeeded()
         settle()
@@ -214,7 +214,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     /// The cell of `holding` may ask for another size: measured again where it does - its item alone. AppKit tells
     /// a cell its size changed as it merely places it, and a whole invalidation makes it ask for every cell again.
     /// Design: docs/design/platforms/appkit/items.md#a-cell
-    private func resized(_ holding: AppKitItemHolding) {
+    private func resized(_ holding: AppKitItemHolder) {
         guard let identity = holding.identity, let indexPath = source.indexPath(for: identity),
               let cell = collection.item(at: indexPath), holding.asksAnotherSize(than: cell.view.frame.size)
         else { return }
@@ -256,7 +256,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     }
 
     /// Holds the entry of `identity` in a cell, as the host layer keeps one cell an entry.
-    private func hold(_ identity: String, in holding: AppKitItemHolding, of view: NSView) {
+    private func hold(_ identity: String, in holding: AppKitItemHolder, of view: NSView) {
         holding.across = layoutShape.isAcross
         if let cellView = view as? AppKitItemCellView {
             cellView.holding = holding

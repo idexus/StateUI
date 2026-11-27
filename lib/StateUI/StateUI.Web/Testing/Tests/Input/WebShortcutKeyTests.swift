@@ -24,7 +24,7 @@ final class WebShortcutKeyTests: XCTestCase {
         ]
         for each in cases {
             XCTAssertEqual(
-                WebKeys.character(written: each.written.unicodeScalars.first?.value ?? 0,
+                WebShortcuts.character(written: each.written.unicodeScalars.first?.value ?? 0,
                                   physical: each.physical.unicodeScalars.first?.value ?? 0),
                 each.read, each.layout)
         }
@@ -40,8 +40,8 @@ final class WebShortcutKeyTests: XCTestCase {
             (KeyboardShortcut(Key(.return), modifiers: .primary), "Control+Enter"),
         ]
         for each in cases {
-            XCTAssertEqual(WebKeys.spelled(each.shortcut, onApple: false), each.spelled)
-            XCTAssertEqual(WebKeys.shortcut(spelled: each.spelled, onApple: false), each.shortcut, each.spelled)
+            XCTAssertEqual(WebShortcuts.spelled(each.shortcut, onApple: false), each.spelled)
+            XCTAssertEqual(WebShortcuts.shortcut(spelled: each.spelled, onApple: false), each.shortcut, each.spelled)
         }
     }
 }

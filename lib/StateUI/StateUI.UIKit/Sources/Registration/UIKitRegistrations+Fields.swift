@@ -106,7 +106,7 @@ extension UIKitRegistrations {
             view.setBehavior(
                 enabled: values[EnabledElementContract.isEnabled] ?? true,
                 readOnly: values[TextInputContract.isReadOnly] ?? false,
-                keyboard: UIKitKeyboard(InputTraits(values)))
+                keyboard: UIKitInputTraits(InputTraits(values)))
         }
         if let look = TextMembers.look(values) { view.setLook(look) }
         if values.changed(TextAlignmentElementContract.horizontalTextAlignment) {

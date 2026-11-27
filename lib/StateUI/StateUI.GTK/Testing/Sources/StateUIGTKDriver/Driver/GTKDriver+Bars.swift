@@ -32,7 +32,7 @@ extension GTKDriver {
 
     /// The bar at the foot of `frame`'s page: each edge's groups as their boxes hold them, then its More's menu;
     /// nothing while it shows none.
-    private func foot(of frame: GTKPageFrame) -> String {
+    private func foot(of frame: GTKPageBars) -> String {
         guard let foot = frame.footBar, gtk_widget_get_visible(foot.widget) != 0 else {
             return BarWords.said(leading: [], trailing: [], overflow: [])
         }
@@ -167,7 +167,7 @@ extension GTKDriver {
     }
 
     /// The frame whose header bar stands over `page`: the innermost holding its view.
-    func frame(of page: MountedElement) throws -> GTKPageFrame {
+    func frame(of page: MountedElement) throws -> GTKPageBars {
         guard let view = (page.native as? GTKElement)?.view else { throw DriverCannot("read the bar of \(page.type.name)") }
         let holding = frames().filter { $0.page === view || gtk_widget_is_ancestor(view.widget, $0.widget) != 0 }
         guard let innermost = holding.first(where: { frame in
@@ -177,15 +177,15 @@ extension GTKDriver {
     }
 
     /// Every page's frame the window shows: a page by itself, a stack's pages, a split view's panes, a sheet's page.
-    func frames() -> [GTKPageFrame] {
+    func frames() -> [GTKPageBars] {
         guard let renderer else { return [] }
-        return (renderer.window?.pageFrame.map { [$0] } ?? []) + renderer.views(GTKNavigationView.self).flatMap(\.frames)
+        return (renderer.window?.pageFrame.map { [$0] } ?? []) + renderer.views(GTKNavigationStackView.self).flatMap(\.frames)
             + renderer.views(GTKSplitView.self).flatMap { [$0.sidebarFrame, $0.detailFrame].compactMap { $0 } }
             + renderer.windows.flatMap { $0.sheets.compactMap(\.sheet.frame) }
     }
 }
 
-extension GTKPageFrame {
+extension GTKPageBars {
     /// The action whose button on the bar is `button`.
     fileprivate func action(on button: GTKWidget) -> GTKToolbarAction? {
         if let label = labels.first(where: { $0.widget == button }) { return label.action }

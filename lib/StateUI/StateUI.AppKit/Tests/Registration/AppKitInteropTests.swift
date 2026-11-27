@@ -85,7 +85,7 @@ final class AppKitInteropTests: XCTestCase {
     /// Pumps until `done` holds - an act's answer resumes its handler, and the
     /// handler's write renders on the next pump.
     @MainActor
-    private func settle(_ renderer: AppKitRenderer, until done: () -> Bool) {
+    private func settle(_ renderer: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
@@ -95,7 +95,7 @@ final class AppKitInteropTests: XCTestCase {
 
     /// The last thing the page said.
     @MainActor
-    private func said(_ renderer: AppKitRenderer) -> String? {
+    private func said(_ renderer: AppKitRuntime) -> String? {
         renderer.nativeViews(AppKitTextView.self).last?.textForTesting.string
     }
 
@@ -108,7 +108,7 @@ final class AppKitInteropTests: XCTestCase {
         StateUIActs.add(InteropTestContract.doubled) { number in number * 2 }
 
         StateUIEvents.declares(InteropTestContract.spoke)
-        let renderer = AppKitRenderer.running { Calling() }
+        let renderer = AppKitRuntime.running { Calling() }
         defer { renderer.finish() }
         let buttons = renderer.nativeViews(AppKitButtonView.self)
         XCTAssertEqual(buttons.count, 2)
@@ -125,7 +125,7 @@ final class AppKitInteropTests: XCTestCase {
     func testAnActNobodyRegisteredIsRefusedByName() throws {
 
         StateUIEvents.declares(InteropTestContract.spoke)
-        let renderer = AppKitRenderer.running { Calling() }
+        let renderer = AppKitRuntime.running { Calling() }
         defer { renderer.finish() }
         let buttons = renderer.nativeViews(AppKitButtonView.self)
 
@@ -143,7 +143,7 @@ final class AppKitInteropTests: XCTestCase {
     func testAnEventTheApplicationRaisesReachesItsSubscriptions() throws {
 
         StateUIEvents.declares(InteropTestContract.spoke)
-        let renderer = AppKitRenderer.running { Calling() }
+        let renderer = AppKitRuntime.running { Calling() }
         defer { renderer.finish() }
         XCTAssertEqual(said(renderer), "-")
 
@@ -160,7 +160,7 @@ final class AppKitInteropTests: XCTestCase {
     @MainActor
     func testARunningHostSaysWhatItRealizesAndWhatTheApplicationRaises() {
         StateUIEvents.declares(InteropTestContract.spoke)
-        let renderer = AppKitRenderer.running { Calling() }
+        let renderer = AppKitRuntime.running { Calling() }
         defer { renderer.finish() }
 
         XCTAssertTrue(HostBoundary.realizes(TextContract.self))

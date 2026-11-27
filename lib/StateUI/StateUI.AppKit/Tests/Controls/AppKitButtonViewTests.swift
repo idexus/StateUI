@@ -51,7 +51,7 @@ final class AppKitButtonViewTests: XCTestCase {
         AppKitButtonView.showsMenu = { _, _, _ in opened += 1 }
         defer { AppKitButtonView.showsMenu = showing }
         let enabled = State(wrappedValue: false)
-        let renderer = autoreleasepool { AppKitRenderer.running { SplitPage(enabled: enabled) } }
+        let renderer = autoreleasepool { AppKitRuntime.running { SplitPage(enabled: enabled) } }
         defer { renderer.finish() }
         let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
         button.window?.contentView?.layoutSubtreeIfNeeded()
@@ -205,7 +205,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// the layout direction.
     @MainActor
     func testAButtonsIconPositionComesThroughTheHost() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Button("Leading").icon("save.png").iconPosition(.start)
                 Button("Top").icon("save.png").iconPosition(.top)
@@ -233,7 +233,7 @@ final class AppKitButtonViewTests: XCTestCase {
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
         }))
-        let renderer = testRenderer(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
         renderer.startForTesting()
         defer { renderer.finish() }
         let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
@@ -260,7 +260,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// push button's - and one of the push button's height keeps the push button's bezel.
     @MainActor
     func testATallButtonsBezelIsAsTallAsTheButton() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Button().icon(ImageSource("save.png")).width(48).height(48).padding(10)
                 Button("Save")
@@ -279,7 +279,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// AppKit's accent, and a color the tree states wins over the role's.
     @MainActor
     func testARoleDrawsAsAppKitDrawsIt() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Button("Delete").role(.destructive)
                 Button("Save").role(.primary)
@@ -301,7 +301,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// cell.
     @MainActor
     func testAButtonsLineBreakReachesItsNativeCell() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Button("Clip").lineBreak(.noWrap)
                 Button("Words").lineBreak(.wordWrap)
@@ -325,7 +325,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// or is fitted - which is also what a covering aspect does on a button.
     @MainActor
     func testAButtonsPaddingOutlineAndIconAspectComeThroughTheHost() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         func button(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {
             var button = HostPatch(id: .named(id), type: .button)
@@ -374,7 +374,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// pointing down just after its words, inside the room it keeps; it is a menu button to assistive technology.
     @MainActor
     func testAButtonOpeningAMenuWearsItsBoxAndAnArrowDown() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             HStack {
                 Button("Share").menu {
                     MenuItem("Mail")
@@ -407,7 +407,7 @@ final class AppKitButtonViewTests: XCTestCase {
     @MainActor
     func testASplitButtonsArrowIsAPartOfItsOwn() throws {
         let heard = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             HStack {
                 Button("Save").onClicked { heard.values.append("save") }.menu {
                     MenuItem("Save as")
@@ -446,7 +446,7 @@ final class AppKitButtonViewTests: XCTestCase {
         HostBoundary.setLocaleInfo(HostLocaleInfo(
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             HStack { Button("Save").onClicked {}.menu { MenuItem("Save as") } }
         }
         defer { renderer.finish() }
@@ -459,7 +459,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// A split button draws its words in the middle of the room before its arrow part, styled or AppKit's own.
     @MainActor
     func testASplitButtonsWordsStandInTheMiddleBeforeItsArrow() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Button("Save").onClicked {}.menu { MenuItem("Save as") }
                     .background(Color(hex: 0x8E6BF0)).textColor(Color(hex: 0xFF0000)).shape(.capsule)
@@ -496,7 +496,7 @@ final class AppKitButtonViewTests: XCTestCase {
     @MainActor
     func testAButtonsClickIsItsOwnItsLongPressMenuAsked() throws {
         let heard = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             HStack {
                 Button("Open").onClicked { heard.values.append("open") }.menu(.longPress) { MenuItem("Report.txt") }
             }
@@ -518,7 +518,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// over the room a picture would fill.
     @MainActor
     func testAnIconAloneIsNeverDrawnLarger() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             HStack { Button().icon(.platform(.settings)).accessibilityLabel("Settings") }
         }
         defer { renderer.finish() }
@@ -533,7 +533,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// A button's icon is drawn in its words' color: the platform's, a destructive role's red, the tree's own.
     @MainActor
     func testAButtonsIconIsDrawnInItsWordsColor() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Button("Share").icon(.platform(.share))
                 Button("Delete").icon(.platform(.delete)).role(.destructive)
@@ -559,7 +559,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// not stretch it over the words.
     @MainActor
     func testAnIconBesideWordsIsNeverDrawnLarger() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             HStack { Button("Share").icon(.platform(.share)) }
         }
         defer { renderer.finish() }

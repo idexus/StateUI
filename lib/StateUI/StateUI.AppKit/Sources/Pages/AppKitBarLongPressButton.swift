@@ -5,7 +5,7 @@
 import AppKit
 
 /// A button on the bar at a page's foot whose menu opens held: an accessory bar control as its neighbors, no arrow,
-/// its click its own action and its menu opened by a press held past the long press's delay (`AppKitLongPress`) or by
+/// its click its own action and its menu opened by a press held past the long press's delay (`AppKitMenuPress`) or by
 /// assistive technology asking for it.
 /// Design: docs/design/platforms/appkit/runtime.md#the-bar-at-the-foot
 @MainActor
@@ -16,7 +16,7 @@ final class AppKitBarLongPressButton: NSButton {
     override func mouseDown(with event: NSEvent) {
         guard isEnabled else { return super.mouseDown(with: event) }
         highlight(true)
-        let end = AppKitLongPress.follow(on: self)
+        let end = AppKitMenuPress.follow(on: self)
         highlight(false)
         switch end {
         case .click: sendAction(action, to: target)

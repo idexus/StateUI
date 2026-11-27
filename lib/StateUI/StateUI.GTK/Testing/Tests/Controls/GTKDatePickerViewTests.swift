@@ -15,7 +15,7 @@ final class GTKDatePickerViewTests: XCTestCase {
     func testADayPickedPastTheRangeStandsAtItsEnd() throws {
         try onUIThread {
             let due = State(wrappedValue: CalendarDate(year: 2026, month: 9, day: 25))
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     DatePicker(due.projectedValue)
                         .minimum(CalendarDate(year: 2026, month: 9, day: 1))
@@ -41,7 +41,7 @@ final class GTKDatePickerViewTests: XCTestCase {
     func testADayNotInTheCalendarLeavesTheDayShown() throws {
         try onUIThread {
             let due = State(wrappedValue: CalendarDate(year: 2026, month: 2, day: 27))
-            let host = GTKRenderer.running { VStack { DatePicker(due.projectedValue) } }
+            let host = GTKRuntime.running { VStack { DatePicker(due.projectedValue) } }
             let picker = try XCTUnwrap(host.views(GTKDatePickerView.self).first)
 
             due.wrappedValue = CalendarDate(year: 2026, month: 2, day: 31)

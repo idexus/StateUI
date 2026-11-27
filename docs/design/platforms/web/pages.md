@@ -150,7 +150,7 @@ again as it changes, and as a view it seeks its scroller through changes - its
 content, or a view a layout on the way holds alone (`roomSeekingScroller`):
 another view may be its scroller then. The overlays stand clear of all of
 it. A view's frame is told from the corner below the bar
-(`WebRenderer.contentBox`), where the room's safe area starts.
+(`WebRuntime.contentBox`), where the room's safe area starts.
 
 ## The keyboard
 
@@ -158,7 +158,7 @@ A phone's browser lays its keyboard over the page and leaves the page's own
 viewport as it was, showing less of it: the visible part
 (`visualViewport`) ends where the keyboard begins. The relay tells the host
 each time the visible part moves or changes its size, and the host reads the
-keyboard from it (`WebScreenKeyboard`): how far the page's viewport reaches
+keyboard from it (`WebKeyboardPlace`): how far the page's viewport reaches
 past the foot of its visible part, at its own scale - nought while the page is
 zoomed in, which shows less of it with no keyboard, and nought where the
 browser makes the page itself shorter for the keyboard. The host writes it as

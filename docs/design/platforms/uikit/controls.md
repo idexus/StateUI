@@ -190,7 +190,7 @@ style.
 A `UILabel` selects nothing, so a Text whose words the user can select stands
 in UIKit's text view instead (`UIKitSelectableTextView`): read only, not
 scrolling, its container's padding gone, showing the words, runs, alignment
-and breaks a label shows (`UIKitLabelWords`, through `UIKitLabel`), and
+and breaks a label shows (`UIKitLabelWords`, through `UIKitTextWordsView`), and
 measured as the label is, wherever down its room the words stand. The
 registration makes one or the other by the value the text is made with,
 and another value makes the text anew. A disabled one selects nothing.

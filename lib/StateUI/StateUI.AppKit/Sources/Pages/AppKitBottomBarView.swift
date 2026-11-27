@@ -57,7 +57,7 @@ final class AppKitBottomBarView: AppKitSingleChildView {
         item?.isShown == true || toolbar.holdsItems
     }
 
-    override func setItem(_ item: AppKitLayoutItem?) {
+    override func setItem(_ item: AppKitLayoutChild?) {
         super.setItem(item)
         if ground.superview !== self { addSubview(ground, positioned: .below, relativeTo: nil) }
         if line.superview !== self { addSubview(line, positioned: .above, relativeTo: ground) }

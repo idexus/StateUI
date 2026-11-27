@@ -12,7 +12,7 @@ final class WinUIGridViewTests: XCTestCase {
     /// as without it, and the pass settles.
     func testWordsWithAMarginStandOnOneLineInTheirCell() {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Grid { Text("Waiting for the first render of this scene") }
                     Grid { Text("Waiting for the first render of this scene").margin(horizontal: 8, vertical: 4) }
@@ -30,7 +30,7 @@ final class WinUIGridViewTests: XCTestCase {
     /// width wraps them, and so it does as its window narrows from wide, step by step.
     func testWordsWrapInOneOfTwoProportionalColumns() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text("One line")
                     VStack {
@@ -67,7 +67,7 @@ final class WinUIGridViewTests: XCTestCase {
     /// at another width marks the layout for another pass, which WinUI ends the process over.
     func testARowWhoseWordsYieldSettlesAtEveryWidth() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     HStack {
                         Text("Words far longer than the row they stand in has room for, wrapping to what is left")

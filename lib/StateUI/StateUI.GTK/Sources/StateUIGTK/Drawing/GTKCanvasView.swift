@@ -145,7 +145,7 @@ final class GTKCanvasView: GTKPanelView {
         let bounds = graphene_rect_t(
             origin: graphene_point_t(x: Float(room.x), y: Float(room.y)),
             size: graphene_size_t(width: Float(room.width), height: Float(room.height)))
-        var shape = GTKOutline.rounded(bounds, corners: [corner, corner, corner, corner])
+        var shape = GTKCorners.rounded(bounds, corners: [corner, corner, corner, corner])
         let builder = gsk_path_builder_new()!
         gsk_path_builder_add_rounded_rect(builder, &shape)
         return gsk_path_builder_free_to_path(builder)

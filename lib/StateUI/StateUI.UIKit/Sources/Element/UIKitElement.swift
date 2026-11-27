@@ -20,7 +20,7 @@ final class UIKitElement: NativeElement {
     /// How the view is moved, turned and scaled over its place, and how opaque it is drawn.
     private(set) var drawing: UIKitViewDrawing?
 
-    weak var host: UIKitRenderer?
+    weak var host: UIKitRuntime?
 
     /// What the view listens for of the user's input, while it listens for anything.
     var listening: UIKitListening?
@@ -44,10 +44,10 @@ final class UIKitElement: NativeElement {
     var accessibilityActionsSaid = false
 
     /// What the buttons on a page's bar say, which the bar keeps them for.
-    var barButtonsSaid: [[UIKitBarAction.Said]]?
+    var barButtonsSaid: [[UIKitToolbarAction.Said]]?
 
     /// What the items on the bar at a page's foot say, which the bar keeps them for.
-    var toolbarItemsSaid: [[UIKitBarAction.Said]]?
+    var toolbarItemsSaid: [[UIKitToolbarAction.Said]]?
 
     /// A bar's words as UIKit was last handed them (`ToolbarLabel`).
     weak var barLabel: UIKitBarLabel?
@@ -68,7 +68,7 @@ final class UIKitElement: NativeElement {
     /// What the menu a bar's button made for this element opens is identified by.
     var menuIdentifier: UIMenu.Identifier { UIMenu.Identifier("stateui.menu.\(element.mount)") }
 
-    init(_ element: MountedElement, host: UIKitRenderer) {
+    init(_ element: MountedElement, host: UIKitRuntime) {
         self.element = element
         self.host = host
         controller = makeController()

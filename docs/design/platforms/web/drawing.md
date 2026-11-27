@@ -30,7 +30,7 @@ line width around it, so a fraction of the shape means the same in its fill
 and its outline; a color is the path's own `fill` or `stroke`. The page's
 units are the path's own user space, which its transform places, so the
 gradient carries that transform undone (`gradientTransform`,
-`WebVector.inverse`) and stays over the room however the path is placed.
+`WebSVG.inverse`) and stays over the room however the path is placed.
 
 The trap: a gradient in the units of the path's bounding box would follow a
 placed or dashed path rather than the room, and stretch with its aspect; the
@@ -88,7 +88,7 @@ itself would, growing each time its bitmap followed its size. The drawing
 is the host layer's instructions and pen (`CanvasInstruction`, `CanvasSettings`),
 its arcs the host layer's curves (`CanvasArithmetic.arc`), its rounded
 rectangles' corners fitted as a box's are; Swift turns them into one list of
-numbers and words (`WebCanvasStroke`) the relay replays on the 2D context in
+numbers and words (`WebCanvasDrawing`) the relay replays on the 2D context in
 one call, cut to the room, and again whenever the room changes size or the
 screen's density turns - a window moved to another screen, the page zoomed:
 the relay follows one media query of the density standing, asked again after

@@ -40,7 +40,7 @@ extension WebDriver {
         case (.layoutDirection, _):
             let rightToLeft = try WebBrowser.truth("getComputedStyle(e).direction === 'rtl'", on: e)
             return (rightToLeft ? LayoutDirection.rightToLeft : .leftToRight).memberValue
-        case (.isOn, is WebSwitchView): return try WebBrowser.truth("e.querySelector('input').checked", on: e).memberValue
+        case (.isOn, is WebToggleView): return try WebBrowser.truth("e.querySelector('input').checked", on: e).memberValue
         case (.value, is WebSliderView): return try WebBrowser.number("Number(e.value)", on: e)?.memberValue
         case (RangeElementContract.minimum.token, is WebSliderView): return try WebBrowser.number("Number(e.min)", on: e)?.memberValue
         case (RangeElementContract.maximum.token, is WebSliderView): return try WebBrowser.number("Number(e.max)", on: e)?.memberValue
@@ -63,12 +63,12 @@ extension WebDriver {
             return .some(try WebBrowser.evaluate(painted, on: e) == nil ? nil : try color(painted, on: e)?.memberValue)
         case (.verticalScrollIndicator, is WebScrollView): return try bars("overflowY", on: e)
         case (.horizontalScrollIndicator, is WebScrollView): return try bars("overflowX", on: e)
-        case (WebViewContract.source.token, let frame as WebFrameView): return .some(try source(of: frame))
+        case (WebViewContract.source.token, let frame as WebIFrameView): return .some(try source(of: frame))
         case (.selectedItems, let items as WebItemsView): return .strings(items.holders.selected)
-        case (.progress, is WebProgressView):
+        case (.progress, is WebProgressBarView):
             let bar = view.named.node
             return .some(try WebBrowser.evaluate("e.hasAttribute('value') ? e.value : null", on: bar).flatMap(Double.init)?.memberValue)
-        case (SpinnerContract.isAnimating.token, is WebActivityView): return try WebBrowser.truth("!!e.querySelector('[data-running]')", on: e).memberValue
+        case (SpinnerContract.isAnimating.token, is WebSpinnerView): return try WebBrowser.truth("!!e.querySelector('[data-running]')", on: e).memberValue
         // The title's option stands first: it is no choice.
         case (.selectedIndex, is WebPickerView):
             return .some(try WebBrowser.number("e.selectedIndex - 1", on: e).flatMap { $0 < 0 ? nil : Int($0).memberValue })
@@ -116,7 +116,7 @@ extension WebDriver {
         }
         if let shape = view as? WebShapeView, let held = try shapeHolds(property, shape) { return held }
         if let input = view as? WebTextInputView, let held = try fieldHolds(property, input) { return held }
-        if let toggle = view as? WebSwitchView, let held = try wordsHolds(property, toggle.caption.node) { return held }
+        if let toggle = view as? WebToggleView, let held = try wordsHolds(property, toggle.caption.node) { return held }
         if let held = try wordsHolds(property, e) { return held }
         if let held = try boxHolds(property, view) { return held }
         return nil
@@ -628,7 +628,7 @@ extension WebDriver {
 extension WebDriver {
     /// What a web view shows, as its frame holds it: a document of the page's own read back from the address made
     /// for it, its links' base from the `<base>` written before it; else the address the frame was given.
-    func source(of frame: WebFrameView) throws -> MemberValue? {
+    func source(of frame: WebIFrameView) throws -> MemberValue? {
         let script = "((f) => { let a; try { a = f.contentWindow.location.href; } catch { return 'url ' + f.src; }"
             + " if (!a.startsWith('blob:')) return a === 'about:blank' ? null : 'url ' + a;"
             + " const x = new XMLHttpRequest(); x.open('GET', a, false); x.send(); return 'html ' + x.responseText; })"
@@ -649,7 +649,7 @@ extension WebDriver {
     func shortcut(on node: Int32) throws -> MemberValue? {
         let onApple = try WebBrowser.truth("/Mac|iPhone|iPad|iPod/.test(navigator.platform ?? '')", on: 0)
         return try WebBrowser.evaluate("e.getAttribute('aria-keyshortcuts')", on: node)
-            .flatMap { WebKeys.shortcut(spelled: $0, onApple: onApple) }?.memberValue
+            .flatMap { WebShortcuts.shortcut(spelled: $0, onApple: onApple) }?.memberValue
     }
 }
 

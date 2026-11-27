@@ -13,7 +13,7 @@ import Foundation
 @MainActor
 final class AppKitRestorationBroker {
     static let shared = AppKitRestorationBroker()
-    weak var host: AppKitRenderer?
+    weak var host: AppKitRuntime?
 
     private init() {}
 

@@ -424,7 +424,7 @@ Windows' Ctrl+Y. Each is the text box's own act through the relay
 `SelectAll` - a password box gives none of its words away, so it only pastes
 and selects all. A menu takes the focus as it opens, so every field hears the
 focus whatever the tree hears and the last one the user typed into is kept
-(`WinUIEditing`), handed the focus back as the entry acts. The entries' keys
+(`WinUIEditCommands`), handed the focus back as the entry acts. The entries' keys
 give way to a field holding the keyboard, which takes them itself: the menu
 bar's accelerator acts only where no field holds the keyboard, never twice.
 

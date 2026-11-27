@@ -41,7 +41,7 @@ enum GTKPanel {
                 let number = GTKPanel.number(of: widget)
                 MainActor.assumeIsolated {
                     GTKPanel.view(number)?.allocate(width: Double(width), height: Double(height))
-                    GTKRenderer.shared?.runtime.frames.laidOut()
+                    GTKRuntime.shared?.runtime.frames.laidOut()
                 }
                 // A popover on a panel - a context menu - stands where the panel now stands.
                 var child = gtk_widget_get_first_child(widget)

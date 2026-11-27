@@ -40,7 +40,7 @@ final class GTKDoorbellTests: XCTestCase {
     func testAWriteNoEventFollowsIsRendered() {
         onUIThread {
             let said = State(wrappedValue: "before")
-            let host = GTKRenderer.running { SaidPage(said: said) }
+            let host = GTKRuntime.running { SaidPage(said: said) }
             GTKDoorbell.install()
             defer { CoreLink().postTurns(with: nil) }
 
@@ -54,7 +54,7 @@ final class GTKDoorbellTests: XCTestCase {
     func testAPostFromAnotherThreadIsRendered() {
         onUIThread {
             let said = State(wrappedValue: "before")
-            let host = GTKRenderer.running { SaidPage(said: said) }
+            let host = GTKRuntime.running { SaidPage(said: said) }
             GTKDoorbell.install()
             defer { CoreLink().postTurns(with: nil) }
             let binding = said.projectedValue
@@ -69,7 +69,7 @@ final class GTKDoorbellTests: XCTestCase {
     /// of its own after an answer.
     func testAnAnsweredQuestionIsRendered() throws {
         try onUIThread {
-            let host = GTKRenderer.running { AskingPage() }
+            let host = GTKRuntime.running { AskingPage() }
             GTKDoorbell.install()
             defer { CoreLink().postTurns(with: nil) }
 
@@ -87,7 +87,7 @@ final class GTKDoorbellTests: XCTestCase {
     /// Turns GLib's loop alone - no turn of the test's own - until the page shows `text`, at most two seconds; then
     /// a moment more, for a turn still posted to run before the next test.
     @MainActor
-    private static func loopShows(_ text: String, _ host: GTKRenderer) -> Bool {
+    private static func loopShows(_ text: String, _ host: GTKRuntime) -> Bool {
         defer { GTKTestHost.pump(0.05) }
         for _ in 0..<200 {
             if host.views(GTKTextView.self).map(\.text) == [text] { return true }

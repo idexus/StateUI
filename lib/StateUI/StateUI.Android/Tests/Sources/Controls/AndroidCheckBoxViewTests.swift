@@ -21,7 +21,7 @@ final class AndroidCheckBoxViewTests: XCTestCase {
         try onMainActor {
             let on = State(wrappedValue: false)
             let heard = Received<Bool>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     CheckBox(on.projectedValue).onToggled { heard.values.append($0) }
                     Button("On").onClicked { on.wrappedValue = true }
@@ -41,7 +41,7 @@ final class AndroidCheckBoxViewTests: XCTestCase {
         try onMainActor {
             let on = State(wrappedValue: false)
             let heard = Received<Bool>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text(on.wrappedValue ? "on" : "off")
                     CheckBox(on.projectedValue).onToggled { heard.values.append($0) }
@@ -60,7 +60,7 @@ final class AndroidCheckBoxViewTests: XCTestCase {
 
     func testATintColorsTheBoxAndNilPutsThePlatformsBack() throws {
         try onMainActor {
-            let host = AndroidRenderer.running { CheckBox(true).tint(.firebrick) }
+            let host = AndroidRuntime.running { CheckBox(true).tint(.firebrick) }
             let box = try XCTUnwrap(host.views(AndroidCheckBoxView.self).first)
             let firebrick = Int32(bitPattern: 0xFFB2_2222)
 

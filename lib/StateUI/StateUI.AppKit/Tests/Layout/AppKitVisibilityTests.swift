@@ -23,8 +23,8 @@ final class AppKitVisibilityTests: XCTestCase {
     }
 
     @MainActor
-    private func renderer(_ now: @escaping () -> Double) -> AppKitRenderer {
-        testRenderer(resourceDirectory: nil, presentsWindows: false, clock: now, reducesMotion: { false })
+    private func renderer(_ now: @escaping () -> Double) -> AppKitRuntime {
+        testRuntime(resourceDirectory: nil, presentsWindows: false, clock: now, reducesMotion: { false })
     }
 
     /// A view hidden fades to nothing, deaf to input on its way, and is hidden
@@ -36,7 +36,7 @@ final class AppKitVisibilityTests: XCTestCase {
         let renderer = renderer { now }
         defer { renderer.finish() }
         renderer.applyForTesting(label(visible: true))
-        let view = try XCTUnwrap(renderer.viewForTesting(id: .named("label")) as? AppKitHitTestView)
+        let view = try XCTUnwrap(renderer.viewForTesting(id: .named("label")) as? AppKitPanelView)
 
         renderer.applyForTesting(label(visible: false))
         XCTAssertFalse(view.isHidden, "still there, on its way out")
@@ -82,7 +82,7 @@ final class AppKitVisibilityTests: XCTestCase {
         let renderer = renderer { now }
         defer { renderer.finish() }
         renderer.applyForTesting(label(visible: true))
-        let view = try XCTUnwrap(renderer.viewForTesting(id: .named("label")) as? AppKitHitTestView)
+        let view = try XCTUnwrap(renderer.viewForTesting(id: .named("label")) as? AppKitPanelView)
 
         renderer.applyForTesting(label(visible: false))
         now = 100
@@ -152,7 +152,7 @@ final class AppKitVisibilityTests: XCTestCase {
         let renderer = renderer { now }
         defer { renderer.finish() }
         renderer.applyForTesting(label(visible: true))
-        let view = try XCTUnwrap(renderer.viewForTesting(id: .named("label")) as? AppKitHitTestView)
+        let view = try XCTUnwrap(renderer.viewForTesting(id: .named("label")) as? AppKitPanelView)
 
         renderer.applyForTesting(label(visible: false))
         now = 50

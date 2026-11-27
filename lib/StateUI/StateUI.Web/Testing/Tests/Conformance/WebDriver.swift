@@ -78,7 +78,7 @@ final class WebDriver: HostDriver {
         "notch": "a wheel's notches handed to the host's entry, no wheel sent",
     ]
 
-    var renderer: WebRenderer?
+    var renderer: WebRuntime?
 
     /// What the host writes to its log, as the driver hears it.
     let written = WebLogLines()
@@ -92,7 +92,7 @@ final class WebDriver: HostDriver {
         written.listen()
         emptyFiles()
         park()
-        let renderer = WebRenderer.running(clock: clock, reducesMotion: reducesMotion, page)
+        let renderer = WebRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
         self.renderer = renderer
         return renderer.runtime.tree
     }
@@ -101,13 +101,13 @@ final class WebDriver: HostDriver {
         written.listen()
         emptyFiles()
         park()
-        let renderer = WebRenderer.running(clock: clock, keeping: true, application: application)
+        let renderer = WebRuntime.running(clock: clock, keeping: true, application: application)
         self.renderer = renderer
         return renderer.runtime.tree
     }
 
     func forgetWhatIsKept() {
-        WebRenderer.forgetWhatIsKept()
+        WebRuntime.forgetWhatIsKept()
     }
 
     func step() {
@@ -180,7 +180,7 @@ final class WebDriver: HostDriver {
     }
 
     /// The renderer of the case.
-    func running() throws -> WebRenderer {
+    func running() throws -> WebRuntime {
         guard let renderer else { throw DriverCannot("reach a host before one starts") }
         return renderer
     }
@@ -193,7 +193,7 @@ final class WebLogLines: @unchecked Sendable {
     /// Listens to the host's log from now on.
     @MainActor func listen() {
         lines = []
-        WebRenderer.log = HostLog(host: "Web") { [self] line in
+        WebRuntime.log = HostLog(host: "Web") { [self] line in
             lines.append(line)
             print(line, terminator: "")
         }

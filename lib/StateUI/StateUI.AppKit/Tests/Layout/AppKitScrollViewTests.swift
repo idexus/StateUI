@@ -14,7 +14,7 @@ final class AppKitScrollViewTests: XCTestCase {
     @MainActor
     func testHorizontalScrollerKeepsItsContentsMeasuredHeight() {
         let scroll = AppKitScrollView()
-        scroll.setItems([AppKitLayoutItem(
+        scroll.setItems([AppKitLayoutChild(
             view: FixedScrollTestView(width: 500, height: 36))])
         scroll.apply(
             axes: ScrollAxes.horizontal.rawValue,
@@ -31,8 +31,8 @@ final class AppKitScrollViewTests: XCTestCase {
     func testSeveralChildrenKeepAStableInternalVerticalStack() {
         let scroll = AppKitScrollView()
         scroll.frame = NSRect(x: 0, y: 0, width: 120, height: 80)
-        let first = AppKitLayoutItem(view: FixedScrollTestView(width: 40, height: 30))
-        let second = AppKitLayoutItem(view: FixedScrollTestView(width: 50, height: 40))
+        let first = AppKitLayoutChild(view: FixedScrollTestView(width: 40, height: 30))
+        let second = AppKitLayoutChild(view: FixedScrollTestView(width: 50, height: 40))
 
         scroll.setItems([first, second])
         scroll.layoutSubtreeIfNeeded()
@@ -51,7 +51,7 @@ final class AppKitScrollViewTests: XCTestCase {
     func testProgrammaticOffsetIsSilentAndSurvivesTheFirstLayout() {
         let scroll = AppKitScrollView()
         scroll.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
-        scroll.setItems([AppKitLayoutItem(
+        scroll.setItems([AppKitLayoutChild(
             view: FixedScrollTestView(width: 80, height: 500))])
         var changes: [(NSPoint, NSPoint)] = []
         scroll.onOffsetChanged = { changes.append(($0, $1)) }
@@ -80,7 +80,7 @@ final class AppKitScrollViewTests: XCTestCase {
     func testAnUnboundScrollerStartsAtTheBeginningAfterItsFirstLayout() {
         let scroll = AppKitScrollView()
         scroll.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
-        scroll.setItems([AppKitLayoutItem(
+        scroll.setItems([AppKitLayoutChild(
             view: FixedScrollTestView(width: 80, height: 500))])
 
         scroll.apply(
@@ -101,7 +101,7 @@ final class AppKitScrollViewTests: XCTestCase {
     func testALayoutLeavesTheUsersScrollingAlone() {
         let scroll = AppKitScrollView()
         scroll.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
-        scroll.setItems([AppKitLayoutItem(view: FixedScrollTestView(width: 80, height: 500))])
+        scroll.setItems([AppKitLayoutChild(view: FixedScrollTestView(width: 80, height: 500))])
         scroll.apply(
             axes: ScrollAxes.vertical.rawValue, padding: Insets(0), verticalBarVisibility: 0,
             horizontalBarVisibility: 0, offset: nil)
@@ -141,7 +141,7 @@ final class AppKitScrollViewTests: XCTestCase {
 
     @MainActor
     func testHostUsesThePublicScrollAxesValuesDirectly() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -168,7 +168,7 @@ final class AppKitScrollViewTests: XCTestCase {
 
         let inner = AppKitScrollView()
         inner.frame = NSRect(x: 0, y: 0, width: 200, height: 40)
-        inner.setItems([AppKitLayoutItem(
+        inner.setItems([AppKitLayoutChild(
             view: FixedScrollTestView(width: 500, height: 36))])
         inner.apply(
             axes: ScrollAxes.horizontal.rawValue,
@@ -240,7 +240,7 @@ final class AppKitScrollViewTests: XCTestCase {
 
         let inner = AppKitScrollView()
         inner.frame = NSRect(x: 0, y: 0, width: 200, height: 40)
-        inner.setItems([AppKitLayoutItem(
+        inner.setItems([AppKitLayoutChild(
             view: FixedScrollTestView(width: 500, height: 36))])
         inner.apply(
             axes: ScrollAxes.horizontal.rawValue,
@@ -277,7 +277,7 @@ final class AppKitScrollViewTests: XCTestCase {
     /// scroller that says neither leaves AppKit to show and hide it.
     @MainActor
     func testAVerticalScrollersBarVisibilityReachesItsNativeScroller() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 ScrollView { Text("Default") }
                 ScrollView { Text("Never") }.verticalScrollIndicator(.never)
@@ -295,7 +295,7 @@ final class AppKitScrollViewTests: XCTestCase {
     /// the same way.
     @MainActor
     func testAHorizontalScrollersBarVisibilityReachesItsNativeScroller() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 ScrollView { Text("Default") }
                     .axes(.horizontal)
@@ -321,7 +321,7 @@ final class AppKitScrollViewTests: XCTestCase {
     @MainActor
     func testATrackpadPushTurnsARunOfCards() throws {
         let positions = Received<Int>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             GalleryView(0..<7) { number in Text("\(number)") }
                 .onPositionChanged { positions.values.append($0) }
         }
@@ -357,7 +357,7 @@ final class AppKitScrollViewTests: XCTestCase {
     /// move says whose it is.
     @MainActor
     func testAGestureAcrossTheRunIsLeftToWhatHoldsIt() throws {
-        let renderer = AppKitRenderer.running { GalleryView(0..<7) { number in Text("\(number)") } }
+        let renderer = AppKitRuntime.running { GalleryView(0..<7) { number in Text("\(number)") } }
         defer { renderer.finish() }
         let layout = try XCTUnwrap(Self.layout(in: renderer))
         func reader(_ event: NSEvent) -> Bool { Self.taken(by: layout, event) }
@@ -373,7 +373,7 @@ final class AppKitScrollViewTests: XCTestCase {
     @MainActor
     func testAViewOfAnyClassHearsATrackpadsHand() throws {
         let moved = State(wrappedValue: 0.0)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Rectangle()
                 .fill(.red)
                 .width(200)
@@ -405,7 +405,7 @@ final class AppKitScrollViewTests: XCTestCase {
 
     /// The view of the layout a hand moves, once the host stood it.
     @MainActor
-    private static func layout(in renderer: AppKitRenderer) -> AppKitZStackView? {
+    private static func layout(in renderer: AppKitRuntime) -> AppKitZStackView? {
         let deadline = Date(timeIntervalSinceNow: 2)
         while !renderer.nativeViews(AppKitZStackView.self).contains(where: { AppKitHandScroll.hears($0) }), Date() < deadline {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
@@ -440,7 +440,7 @@ final class AppKitScrollViewTests: XCTestCase {
     /// the platform's own scroll interrupted on every report.
     @MainActor
     func testAUsersScrollIsNotWrittenBackToItsScroller() throws {
-        let renderer = AppKitRenderer.running { BoundStrip() }
+        let renderer = AppKitRuntime.running { BoundStrip() }
         defer { renderer.finish() }
         let scroller = try XCTUnwrap(renderer.nativeViews(AppKitScrollView.self).first)
         scroller.window?.contentView?.layoutSubtreeIfNeeded()
@@ -461,7 +461,7 @@ final class AppKitScrollViewTests: XCTestCase {
     /// behind it arrive merged into one jump.
     @MainActor
     func testWhatAMovingScrollerReportsIsTakenOnTheNextDisplayFrame() throws {
-        let renderer = AppKitRenderer.running { BoundStrip() }
+        let renderer = AppKitRuntime.running { BoundStrip() }
         defer { renderer.finish() }
         let scroller = try XCTUnwrap(renderer.nativeViews(AppKitScrollView.self).first)
         let reading = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)

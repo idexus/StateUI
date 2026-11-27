@@ -37,9 +37,9 @@ final class AndroidPickerView: AndroidView {
         self.presentation = presentation
         super.init { number in
             presentation == .menu
-                ? Java.new(JavaAPI.picker, JavaAPI.newPicker, .object(AndroidRenderer.context), .long(number))
+                ? Java.new(JavaAPI.picker, JavaAPI.newPicker, .object(AndroidRuntime.context), .long(number))
                 : Java.new(
-                    JavaAPI.choices, JavaAPI.newChoices, .object(AndroidRenderer.context), .long(number),
+                    JavaAPI.choices, JavaAPI.newChoices, .object(AndroidRuntime.context), .long(number),
                     .bool(presentation == .segmented))
         }
     }
@@ -66,13 +66,13 @@ final class AndroidPickerView: AndroidView {
         let color = look.color
         Java.frame {
             let italic = look.attributes.contains(.italic)
-            let face = AndroidTypeface.local(family: look.family, weight: weight, italic: italic) ?? Java.callStaticObject(
-                JavaAPI.typeface, JavaAPI.createTypeface, .object(nil), .int(italic ? AndroidTypeface.italicStyle : 0))
-            let unit = look.scales ? ViewConstants.scaledPixels : ViewConstants.independentPixels
+            let face = AndroidTypeRamp.local(family: look.family, weight: weight, italic: italic) ?? Java.callStaticObject(
+                JavaAPI.typeface, JavaAPI.createTypeface, .object(nil), .int(italic ? AndroidTypeRamp.italicStyle : 0))
+            let unit = look.scales ? AndroidViewConstants.scaledPixels : AndroidViewConstants.independentPixels
             Java.call(
                 reference, JavaAPI.setPickerLook, .float(Float(size ?? 0)), .int(unit),
-                .int(color.flatMap(Self.argb) ?? 0), .object(face), .object(AndroidTypeface.features(look.attributes)),
-                .int(ViewConstants.gravity(across: alignment)))
+                .int(color.flatMap(Self.argb) ?? 0), .object(face), .object(AndroidTypeRamp.features(look.attributes)),
+                .int(AndroidViewConstants.gravity(across: alignment)))
         }
     }
 

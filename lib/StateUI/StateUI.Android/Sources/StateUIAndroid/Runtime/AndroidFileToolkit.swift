@@ -12,7 +12,7 @@ import CStateUIAndroid
 @MainActor
 final class AndroidFileToolkit: FileToolkit {
     /// The activity standing now, which a picker is shown over: the process's acts outlive each.
-    private var context: jobject { AndroidRenderer.context }
+    private var context: jobject { AndroidRuntime.context }
 
     /// What hears each picker's documents, each document's bytes and each launch's answer, by ticket.
     private let dialogs = NumberedTable<(Result<[ChosenFile], ActFailure>) -> Void>()
@@ -29,7 +29,7 @@ final class AndroidFileToolkit: FileToolkit {
         _ dialog: HostFileDialog, over asked: MountedElement?,
         answered: @escaping (Result<[ChosenFile], ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = AndroidRenderer.window(asked: asked) else { return nil }
+        guard let window = AndroidRuntime.window(asked: asked) else { return nil }
         let ticket = dialogs.hold(answered)
         Java.frame {
             switch dialog.kind {

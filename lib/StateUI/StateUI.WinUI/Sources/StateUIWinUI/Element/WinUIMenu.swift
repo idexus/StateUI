@@ -55,7 +55,7 @@ struct WinUIMenu {
         _ write: ([Int32], [UnsafePointer<CChar>?], [Bool], [UnsafePointer<CChar>?], [UnsafePointer<CChar>?], [Bool],
                   [Int32], [Int32], [Bool], Int32) -> Void
     ) {
-        let spelled = shortcuts.map { $0.flatMap(WinUIKeys.spelled) ?? (key: 0, modifiers: 0) }
+        let spelled = shortcuts.map { $0.flatMap(WinUIShortcuts.spelled) ?? (key: 0, modifiers: 0) }
         WinUIStrings.withCStrings(titles) { titles in
             WinUIStrings.withCStrings(identifiers) { identifiers in
                 WinUIStrings.withCStrings(icons.map(WinUIStrings.lines)) { icons in
@@ -76,7 +76,7 @@ struct WinUIMenu {
                        icon: WinUIPictures.lines(entry.icon), destructive: entry.isDestructive,
                        shortcut: entry.keyboardShortcut, givesWay: entry.edit != nil)
                 if let command = entry.edit {
-                    actions.append { WinUIEditing.perform(command) }
+                    actions.append { WinUIEditCommands.perform(command) }
                 } else {
                     actions.append { [weak element = entry.element] in element?.winUI.choose() }
                 }

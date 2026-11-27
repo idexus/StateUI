@@ -18,14 +18,14 @@ final class WebToggleTests: XCTestCase {
     /// a switch's words turns it.
     func testATogglesWordsStandBesideIt() throws {
         let on = State(wrappedValue: false)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 Switch("Wi-Fi", isOn: on.projectedValue).width(300)
                 CheckBox("agree", isOn: true).textCase(.uppercase).width(300)
             }
             .horizontalAlignment(.start)
         }
-        let toggles = host.views(WebSwitchView.self)
+        let toggles = host.views(WebToggleView.self)
         XCTAssertEqual(toggles.count, 2)
         guard toggles.count == 2 else { return }
         let (toggle, box) = (toggles[0], toggles[1])
@@ -47,12 +47,12 @@ final class WebToggleTests: XCTestCase {
 
     /// Right to left, a switch's words stand at its start on the right and the switch at its end on the left.
     func testASwitchsWordsMirrorRightToLeft() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack { Switch("Wi-Fi", isOn: false).width(300) }
                 .layoutDirection(.rightToLeft)
                 .horizontalAlignment(.start)
         }
-        let toggle = try XCTUnwrap(host.views(WebSwitchView.self).first)
+        let toggle = try XCTUnwrap(host.views(WebToggleView.self).first)
         host.settle { (try? Self.place(of: "input", in: toggle)) ?? 1 < 0.5 }
 
         XCTAssertLessThan(try Self.place(of: "input", in: toggle), 0.2, "the switch at the end, on the left")
@@ -60,7 +60,7 @@ final class WebToggleTests: XCTestCase {
     }
 
     /// Where `part` stands across the toggle's label, as a part of its width: its middle.
-    private static func place(of part: String, in view: WebSwitchView) throws -> Double {
+    private static func place(of part: String, in view: WebToggleView) throws -> Double {
         try WebBrowser.number("""
             ((r, p) => (p.left - r.left + p.width / 2) / r.width)(\
             e.getBoundingClientRect(), e.querySelector('\(part)').getBoundingClientRect())

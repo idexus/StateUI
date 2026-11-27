@@ -75,7 +75,7 @@ final class AndroidDriver: HostDriver {
     }
 
     /// The host the driver started last.
-    private(set) var renderer: AndroidRenderer?
+    private(set) var renderer: AndroidRuntime?
 
     /// What the hosts wrote to their log since the last one started.
     private let written = AndroidLogLines()
@@ -108,16 +108,16 @@ final class AndroidDriver: HostDriver {
         Renderer.shared.setApplication(application())
         let window = TestContext.window!
         let root = Java.new(TestJava.frameLayout, TestJava.newFrameLayout, .object(window.reference))
-        let renderer = AndroidRenderer(
+        let renderer = AndroidRuntime(
             context: window, root: root, density: 2, clock: clock.map { clock in { clock.now } },
             reducesMotion: { reducesMotion })
-        AndroidRenderer.shared = renderer
+        AndroidRuntime.shared = renderer
         self.renderer = renderer
         renderer.actToolkit.announcedForTesting = []
         renderer.actToolkit.holdsShareForTesting = true
         Java.call(window.reference, Self.setContentView, .object(root.reference))
         Java.callStatic(Self.testPixels, Self.paintNothing, .object(window.reference))
-        AndroidPersistence.writeScenes("", context: window.reference)  // no scenes an earlier case kept
+        AndroidKeptValues.writeScenes("", context: window.reference)  // no scenes an earlier case kept
         Java.callStatic(Self.files, Self.holdForTesting)
         filesFolder = Java.frame { Java.text(Java.callStaticObject(Self.testFiles, Self.emptied, .object(window.reference))) }
         renderer.start()
@@ -402,9 +402,9 @@ final class AndroidLogLines: @unchecked Sendable {
     /// Listens to the host's log from now on.
     @MainActor func listen() {
         lines = []
-        AndroidRenderer.log = HostLog(host: "Android") { [self] line in
+        AndroidRuntime.log = HostLog(host: "Android") { [self] line in
             lines.append(line)
-            AndroidStandardStreams.log(line)
+            AndroidLog.log(line)
         }
     }
 }

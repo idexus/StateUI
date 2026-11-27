@@ -11,9 +11,9 @@
 /// Design: docs/design/platforms/web/runtime.md#acts
 @MainActor
 final class WebActToolkit: ActToolkit {
-    private unowned let renderer: WebRenderer
+    private unowned let renderer: WebRuntime
 
-    init(renderer: WebRenderer) {
+    init(renderer: WebRuntime) {
         self.renderer = renderer
     }
 
@@ -143,14 +143,14 @@ final class WebActToolkit: ActToolkit {
                 items.scroll(
                     to: call.arguments.value(1)?.string ?? "",
                     anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(memberValue:)) ?? .nearest)
-            case (.goBack, let frame as WebFrameView), (.goForward, let frame as WebFrameView),
-                 (.reload, let frame as WebFrameView):
+            case (.goBack, let frame as WebIFrameView), (.goForward, let frame as WebIFrameView),
+                 (.reload, let frame as WebIFrameView):
                 let step: WebNavigationKind = call.act == .goBack ? .back : call.act == .goForward ? .forward : .reload
                 guard frame.step(step) else {
                     core.fail(call, elsewhere, log: log)
                     return true
                 }
-            case (.evaluateJavaScript, let frame as WebFrameView):
+            case (.evaluateJavaScript, let frame as WebIFrameView):
                 let ran = frame.evaluate(call.arguments.value(1)?.string ?? "")
                 guard ran.ran else {
                     core.fail(call, elsewhere, log: log)
@@ -176,6 +176,6 @@ final class WebActToolkit: ActToolkit {
     }
 
     func log(_ message: String) {
-        WebRenderer.log.error(message)
+        WebRuntime.log.error(message)
     }
 }

@@ -10,18 +10,18 @@ extension InputTraits {
     func inputType(password: Bool, multiLine: Bool) -> Int32 {
         switch keys {
         case .number:
-            return ViewConstants.numberInput | ViewConstants.decimalNumber | (password ? ViewConstants.hiddenNumber : 0)
+            return AndroidViewConstants.numberInput | AndroidViewConstants.decimalNumber | (password ? AndroidViewConstants.hiddenNumber : 0)
         case .digits:
-            return ViewConstants.numberInput | (password ? ViewConstants.hiddenNumber : 0)
+            return AndroidViewConstants.numberInput | (password ? AndroidViewConstants.hiddenNumber : 0)
         case .telephone:
-            return ViewConstants.phoneInput
+            return AndroidViewConstants.phoneInput
         case .words, .email, .url:
-            let variation = password ? ViewConstants.passwordInput
-                : keys == .email ? ViewConstants.emailInput : keys == .url ? ViewConstants.linkInput : 0
-            return ViewConstants.textInput | variation | (multiLine ? ViewConstants.multiLineInput : 0)
-                | (capitals == .sentences ? ViewConstants.sentenceCapitals : 0)
-                | (corrects && !password ? ViewConstants.autoCorrect : 0)
-                | (predicts ? 0 : ViewConstants.noSuggestions)
+            let variation = password ? AndroidViewConstants.passwordInput
+                : keys == .email ? AndroidViewConstants.emailInput : keys == .url ? AndroidViewConstants.linkInput : 0
+            return AndroidViewConstants.textInput | variation | (multiLine ? AndroidViewConstants.multiLineInput : 0)
+                | (capitals == .sentences ? AndroidViewConstants.sentenceCapitals : 0)
+                | (corrects && !password ? AndroidViewConstants.autoCorrect : 0)
+                | (predicts ? 0 : AndroidViewConstants.noSuggestions)
         }
     }
 

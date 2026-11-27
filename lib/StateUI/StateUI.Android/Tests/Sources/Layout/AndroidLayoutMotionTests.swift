@@ -63,7 +63,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
     func testARowLeavingByItsExitIsDrawnUntilItLands() throws {
         try onMainActor {
             let clock = TestClock()
-            let host = AndroidRenderer.bare(clock: clock)
+            let host = AndroidRuntime.bare(clock: clock)
             let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
             func rows(_ order: [String]) -> HostPatch {
                 var stack = HostPatch(id: .named("stack"), type: .vStack)
@@ -121,7 +121,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
                 return stack
             }
             let clock = TestClock()
-            let host = AndroidRenderer.bare(clock: clock)
+            let host = AndroidRuntime.bare(clock: clock)
             host.apply(caption("Text"))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
             let label = try XCTUnwrap(host.view(id: .named("caption")))
@@ -156,7 +156,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
                 return stack
             }
             let clock = TestClock()
-            let host = AndroidRenderer.bare(clock: clock)
+            let host = AndroidRuntime.bare(clock: clock)
             host.apply(row("On"))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
             let button = try XCTUnwrap(host.view(id: .named("toggle")) as? AndroidButtonView)
@@ -185,7 +185,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
         try onMainActor {
             let clock = TestClock()
             let open = State(wrappedValue: true)
-            let host = AndroidRenderer.running(clock: clock) { SaidPage(open: open) }
+            let host = AndroidRuntime.running(clock: clock) { SaidPage(open: open) }
             host.layOut()
             let said = try XCTUnwrap(host.view(id: .named("said")))
             let stack = try XCTUnwrap(host.view(id: .named("stack")))
@@ -212,7 +212,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
     func testAChildAPatchMovesTravelsToItsNewPlace() throws {
         try onMainActor {
             let clock = TestClock()
-            let host = AndroidRenderer.bare(clock: clock)
+            let host = AndroidRuntime.bare(clock: clock)
             host.apply(Self.stack(["a", "b"]))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
             let moved = try XCTUnwrap(host.view(id: .named("b")))
@@ -237,7 +237,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
     func testAChildThatJoinsAStandingStackFadesIn() throws {
         try onMainActor {
             let clock = TestClock()
-            let host = AndroidRenderer.bare(clock: clock)
+            let host = AndroidRuntime.bare(clock: clock)
             host.apply(Self.stack(["a"]))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
             layout.layOut(width: 600, height: 400)
@@ -259,7 +259,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
 
     func testWithLessMotionEveryChildArrives() throws {
         try onMainActor {
-            let host = AndroidRenderer.bare(clock: TestClock(), reducesMotion: true)
+            let host = AndroidRuntime.bare(clock: TestClock(), reducesMotion: true)
             host.apply(Self.stack(["a", "b"]))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
             layout.layOut(width: 600, height: 400)
@@ -276,7 +276,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
     func testAStackClosesOverARowOnceItsFadeLands() throws {
         try onMainActor {
             let clock = TestClock()
-            let host = AndroidRenderer.bare(clock: clock)
+            let host = AndroidRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
             let first = try XCTUnwrap(host.view(id: .named("first")))
@@ -313,7 +313,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
     func testARowShownAgainMidFadeComesBackFromWhereItStands() throws {
         try onMainActor {
             let clock = TestClock()
-            let host = AndroidRenderer.bare(clock: clock)
+            let host = AndroidRuntime.bare(clock: clock)
             host.apply(Self.stack(["first", "second"]))
             let layout = try XCTUnwrap(host.view(id: .named("stack")))
             let first = try XCTUnwrap(host.view(id: .named("first")))

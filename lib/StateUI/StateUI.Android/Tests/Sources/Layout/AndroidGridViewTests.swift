@@ -18,7 +18,7 @@ final class AndroidGridViewTests: XCTestCase {
     /// A fixed and a proportional column, two automatic rows, the spacing, the padding and a span, at two pixels a point.
     func testAGridStandsEachChildInItsCell() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Grid {
                     Text("A").width(50).height(20).horizontalAlignment(.start)
                     Text("B").height(20).gridColumn(1)
@@ -45,7 +45,7 @@ final class AndroidGridViewTests: XCTestCase {
     /// words stand.
     func testWordsThatWrapInAColumnMakeTheirRowTall() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     ZStack {
                         Grid {
@@ -73,7 +73,7 @@ final class AndroidGridViewTests: XCTestCase {
     /// The gallery's menu: a header and a footer keep their height, and the row between them takes the rest.
     func testAProportionalRowTakesWhatTheOthersLeave() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Grid {
                     Text("head").height(30)
                     Rectangle()

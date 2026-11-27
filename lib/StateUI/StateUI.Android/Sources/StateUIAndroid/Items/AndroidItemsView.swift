@@ -51,7 +51,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
         self.holders = holders
         self.reducesMotion = reducesMotion
         super.init { number in
-            Java.new(JavaAPI.itemsView, JavaAPI.newItemsView, .object(AndroidRenderer.context), .long(number))
+            Java.new(JavaAPI.itemsView, JavaAPI.newItemsView, .object(AndroidRuntime.context), .long(number))
         }
     }
 

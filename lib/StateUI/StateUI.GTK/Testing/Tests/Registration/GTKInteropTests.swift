@@ -183,7 +183,7 @@ final class GTKInteropTests: XCTestCase {
             defer { GTKInterop.acts.forget(InteropTestContract.doubled.token) }
             StateUIActs.add(InteropTestContract.doubled) { number in number * 2 }
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = GTKRenderer.running { Calling() }
+            let host = GTKRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(GTKButtonView.self).first).click()
             host.settle { host.said != "-" }
@@ -202,7 +202,7 @@ final class GTKInteropTests: XCTestCase {
                 return number * 2
             }
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = GTKRenderer.running { Calling() }
+            let host = GTKRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(GTKButtonView.self).first).click()
             host.settle { host.said != "-" }
@@ -215,7 +215,7 @@ final class GTKInteropTests: XCTestCase {
     func testAnActNobodyRegisteredIsRefusedByName() throws {
         try onUIThread {
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = GTKRenderer.running { Calling() }
+            let host = GTKRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(GTKButtonView.self).last).click()
             host.settle { host.said != "-" }
@@ -230,7 +230,7 @@ final class GTKInteropTests: XCTestCase {
     func testAnEventTheApplicationRaisesReachesItsSubscriptions() {
         onUIThread {
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = GTKRenderer.running { Calling() }
+            let host = GTKRuntime.running { Calling() }
             XCTAssertEqual(host.said, "-")
 
             StateUIEvents.raise(InteropTestContract.spoke, "hello")
@@ -245,7 +245,7 @@ final class GTKInteropTests: XCTestCase {
     func testTheApplicationsOwnElementIsMadeAndTakesItsProperty() throws {
         try onUIThread {
             Self.registerLamp()
-            let host = GTKRenderer.running { Pulling() }
+            let host = GTKRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(GTKHostedView<LampControl>.self).first)
 
             XCTAssertTrue(lamp.control.lit, "the registration put the described value on the control")
@@ -258,7 +258,7 @@ final class GTKInteropTests: XCTestCase {
     func testAnEventTheApplicationsControlRaisesReachesItsHandler() throws {
         try onUIThread {
             Self.registerLamp()
-            let host = GTKRenderer.running { Pulling() }
+            let host = GTKRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(GTKHostedView<LampControl>.self).first)
 
             lamp.control.pull()
@@ -272,7 +272,7 @@ final class GTKInteropTests: XCTestCase {
     func testAnAimedActIsHandedTheApplicationsOwnControl() throws {
         try onUIThread {
             Self.registerLamp()
-            let host = GTKRenderer.running { Pulling() }
+            let host = GTKRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(GTKHostedView<LampControl>.self).first)
             XCTAssertEqual(lamp.control.flashes, 0)
 
@@ -285,7 +285,7 @@ final class GTKInteropTests: XCTestCase {
     }
 }
 
-private extension GTKRenderer {
+private extension GTKRuntime {
     /// The last thing the page said.
     var said: String {
         views(GTKTextView.self).last?.text ?? ""

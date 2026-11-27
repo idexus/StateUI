@@ -17,7 +17,7 @@ import AppKit
 /// is that a window wide enough for both panes opens with it shown; after
 /// that, the user and the application decide.
 @MainActor
-final class AppKitSplitView: AppKitHitTestView {
+final class AppKitSplitView: AppKitPanelView {
     var onPresentationChanged: ((Bool) -> Void)?
 
     /// What the window does as the shown sidebar takes another width: its bar's part over it fits itself again.
@@ -117,7 +117,7 @@ final class AppKitSplitView: AppKitHitTestView {
         sidebarSurface.showGround(background)
     }
 
-    var sidebarGroundForTesting: AppKitDecoration { sidebarSurface.ground }
+    var sidebarGroundForTesting: AppKitBox { sidebarSurface.ground }
     var sidebarLayerColorForTesting: CGColor? { sidebarSurface.layer?.backgroundColor }
 
     var detailBarBrushForTesting: AppKitBrush { detailSurface.barBrush }
@@ -144,14 +144,14 @@ final class AppKitSplitView: AppKitHitTestView {
         detailSurface.showBottomBar()
     }
 
-    func setItems(_ items: [AppKitLayoutItem]) {
+    func setItems(_ items: [AppKitLayoutChild]) {
         let sidebar = items.first
         let detail = items.count > 1 ? items[1] : nil
 
         // THE PANES IT HAS: a patch on its way to a page applies this view
         // again, and that asks nothing of it.
-        guard !AppKitLayoutItem.sameArrangement(sidebarSurface.item, sidebar)
-            || !AppKitLayoutItem.sameArrangement(detailSurface.item, detail)
+        guard !AppKitLayoutChild.sameArrangement(sidebarSurface.item, sidebar)
+            || !AppKitLayoutChild.sameArrangement(detailSurface.item, detail)
         else { return }
 
         sidebarSurface.setItem(sidebar)

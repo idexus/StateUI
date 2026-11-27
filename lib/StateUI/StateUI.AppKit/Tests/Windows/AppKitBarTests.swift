@@ -16,7 +16,7 @@ final class AppKitBarTests: XCTestCase {
     /// Mission Control and VoiceOver.
     @MainActor
     func testAWindowSayingNoTitleIsNamedByTheApplication() throws {
-        let renderer = AppKitRenderer.running { Text("Untitled") }
+        let renderer = AppKitRuntime.running { Text("Untitled") }
         defer { renderer.finish() }
         let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
 
@@ -29,7 +29,7 @@ final class AppKitBarTests: XCTestCase {
     /// background declared keeps the system's colors: on the toolbar's material it could vanish.
     @MainActor
     func testTheTitleAreaStandsAtTheTrailingEdgeInSystemColors() throws {
-        let renderer = testRenderer(resourceDirectory: TestPictures.directory, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: false)
         defer { renderer.finish() }
 
         renderer.applyForTesting(flyoutTree(bar(background: nil), menu: menu()))
@@ -58,7 +58,7 @@ final class AppKitBarTests: XCTestCase {
     /// application: a Mac window names none of itself.
     @MainActor
     func testTakingTheBarAwayLeavesThePlainNativeWindowChrome() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         renderer.applyForTesting(flyoutTree(bar(), menu: menu()))
@@ -79,7 +79,7 @@ final class AppKitBarTests: XCTestCase {
     /// and the title area takes the declared foreground there.
     @MainActor
     func testADeclaredBarColorPaintsTheBandAndColorsTheTitleArea() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         renderer.applyForTesting(flyoutTree(bar(), menu: menu()))
@@ -97,7 +97,7 @@ final class AppKitBarTests: XCTestCase {
     /// The title area follows what the sidebar's page says, in the same toolbar and accessory.
     @MainActor
     func testTheTitleAreaUpdatesInPlace() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         renderer.applyForTesting(flyoutTree(bar(), menu: menu(title: "Notes")))
@@ -119,13 +119,13 @@ final class AppKitBarTests: XCTestCase {
     /// lays the page out again inside it.
     @MainActor
     func testADeclaredBarKeepsThePageInsideTheNativeContentLayout() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         renderer.applyForTesting(tree([:]))
         let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let navigation = try XCTUnwrap(renderer.viewForTesting(id: .named("navigation")) as? AppKitNavigationView)
+        let navigation = try XCTUnwrap(renderer.viewForTesting(id: .named("navigation")) as? AppKitNavigationStackView)
         content.layoutSubtreeIfNeeded()
         XCTAssertGreaterThan(content.safeAreaInsets.top, 0)
         XCTAssertEqual(navigation.frame, content.safeAreaRect)
@@ -142,7 +142,7 @@ final class AppKitBarTests: XCTestCase {
     @MainActor
     func testAPagesContentReachesUnderTheToolbarWhereItSaysSo() throws {
         let under = State(wrappedValue: false)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 ZStack {}.ignoresSafeArea(under.wrappedValue ? .all : []).id("content").pageTitle("Under")
             } destination: { _ in Text("Next") }
@@ -167,7 +167,7 @@ final class AppKitBarTests: XCTestCase {
     @MainActor
     func testAPagesScrollerUnderTheToolbarKeepsItsFirstRowClear() throws {
         let offset = State(wrappedValue: Point(x: 0, y: 0))
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Grid { ScrollView { Text("rows").height(2000) }.scrollOffset(offset.projectedValue).id("scroll") }
                     .ignoresSafeArea(.all)
@@ -203,7 +203,7 @@ final class AppKitBarTests: XCTestCase {
     @MainActor
     func testTheToolbarShowsItsEdgeWhileRowsPassUnderIt() throws {
         let (offset, edge) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: ScrollEdge.automatic))
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Grid { ScrollView { Text("rows").height(2000) }.scrollOffset(offset.projectedValue).id("scroll") }
                     .ignoresSafeArea(.all)
@@ -242,7 +242,7 @@ final class AppKitBarTests: XCTestCase {
     /// content.
     @MainActor
     func testASplitViewDeclaringTheBarKeepsItsScrollInsideNativeContent() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         renderer.applyForTesting(flyoutTree(bar(), menu: menu()))

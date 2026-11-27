@@ -13,7 +13,7 @@ class WinUILayoutView: WinUIView {
     let measurements = MeasurementCache()
 
     /// The children, in order.
-    private(set) var items: [WinUILayoutItem] = []
+    private(set) var items: [WinUILayoutChild] = []
 
     /// The direction the children are laid out in, the element's; a turn lays them out again.
     var direction = LayoutDirection.leftToRight {
@@ -33,14 +33,14 @@ class WinUILayoutView: WinUIView {
     private(set) var box = Box()
 
     /// The shape drawn behind the children; nil while the box paints nothing.
-    private(set) var boxView: WinUIShapeView?
+    private(set) var boxView: WinUIBoxView?
 
     /// The cut last written, over the size it was written at.
     private var cut: (outline: ContainerShape, width: Double, height: Double)?
 
     /// The elements the panel holds, in the order it draws them, back to front.
     private var held: [WinUIView] = []
-    private var heldBox: WinUIShapeView?
+    private var heldBox: WinUIBoxView?
 
     /// The views of children kept as they leave: held after the items', and laid out by nobody; whether they
     /// changed since the panel last held its children.
@@ -72,7 +72,7 @@ class WinUILayoutView: WinUIView {
 
     /// Puts `items` in the panel, in order, where they differ from the children it holds; whether they did.
     @discardableResult
-    func setItems(_ items: [WinUILayoutItem]) -> Bool {
+    func setItems(_ items: [WinUILayoutChild]) -> Bool {
         let changed = items.count != self.items.count
             || !zip(items, self.items).allSatisfy({ $0.arranges(like: $1) })
         guard changed || keptChanged else { return false }
@@ -154,7 +154,7 @@ class WinUILayoutView: WinUIView {
             boxView = nil
         } else {
             let ellipse = outline == .ellipse
-            if boxView?.isEllipse != ellipse { boxView = WinUIShapeView(ellipse: ellipse) }
+            if boxView?.isEllipse != ellipse { boxView = WinUIBoxView(ellipse: ellipse) }
             boxView?.paint(outline: outline, fill: fill, stroke: stroke, width: width)
         }
         setChildren(held)

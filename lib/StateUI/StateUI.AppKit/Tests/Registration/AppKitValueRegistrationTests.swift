@@ -38,7 +38,7 @@ final class AppKitValueRegistrationTests: XCTestCase {
     /// fit inside it, and follows the tree when either changes.
     @MainActor
     func testASliderShowsItsRangeAndItsValue() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var slider = HostPatch(id: .named("slider"), type: .slider)
@@ -64,7 +64,7 @@ final class AppKitValueRegistrationTests: XCTestCase {
     /// hand on the thumb is never argued with.
     @MainActor
     func testASliderWhoseValueTheTreeLeavesAloneKeepsIts() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var slider = HostPatch(id: .named("slider"), type: .slider)
@@ -90,7 +90,7 @@ final class AppKitValueRegistrationTests: XCTestCase {
     func testAUsersMoveTakesTheMovementAndIsHeard() throws {
         let volume = State(wrappedValue: 0.25)
         let heard = Received<Double>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Slider(volume.projectedValue)
                     .onValueChanged { heard.values.append($0) }
@@ -112,7 +112,7 @@ final class AppKitValueRegistrationTests: XCTestCase {
     func testAStepperShowsItsRangeAndReportsWhatTheUserSteps() throws {
         let servings = State(wrappedValue: 2.0)
         let heard = Received<Double>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Stepper(servings.projectedValue)
                     .minimum(0)

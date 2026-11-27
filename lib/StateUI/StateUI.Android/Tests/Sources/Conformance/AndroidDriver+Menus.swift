@@ -122,7 +122,7 @@ extension AndroidDriver {
         case .isOn: return (lines[4] == "1").memberValue
         case .keyboardShortcut:
             guard let key = Int32(lines[5]), key != 0, let meta = Int32(lines[6]) else { return MemberValue.nothing }
-            return AndroidKeys.shortcut(code: 0, character: key, meta: meta)?.memberValue
+            return AndroidShortcuts.shortcut(code: 0, character: key, meta: meta)?.memberValue
         case .icon:
             // The picture whose pixels the item shows, of those the cases give; nil for none of them.
             let shown = Self.pictures.first { name in
@@ -165,7 +165,7 @@ extension AndroidDriver {
     private static func visibleBar(of window: MountedElement) -> AndroidBarView? {
         var each = window.children.first { NodeType.pageTypes.contains($0.type) }?.visiblePage
         while let element = each, element.type != .navigationStack { each = element.parent }
-        return ((each?.native as? AndroidElement)?.view as? AndroidNavigationView)?.bar
+        return ((each?.native as? AndroidElement)?.view as? AndroidNavigationStackView)?.bar
     }
 
     /// The bars of every stack under `root`, and of every page's foot.
@@ -173,7 +173,7 @@ extension AndroidDriver {
         let view = (root.native as? AndroidElement)?.view
         let split = (view as? AndroidSplitView).map { [$0.drawer.bar] + ($0.framesDetail ? [$0.detailColumn.bar] : []) }
         let foot = (view as? AndroidPageView)?.toolbar.map { [$0] }
-        let own = (view as? AndroidNavigationView).map { [$0.bar] } ?? split ?? foot ?? []
+        let own = (view as? AndroidNavigationStackView).map { [$0.bar] } ?? split ?? foot ?? []
         return own + (root.children + root.slots).flatMap(bars(in:))
     }
 
@@ -183,7 +183,7 @@ extension AndroidDriver {
         var (child, each) = (page, page.parent)
         while let found = each {
             let view = (found.native as? AndroidElement)?.view
-            if let stack = view as? AndroidNavigationView { return stack.bar }
+            if let stack = view as? AndroidNavigationStackView { return stack.bar }
             if let split = view as? AndroidSplitView {
                 if found.arrangedChildren.first === child { return split.drawer.bar }
                 return split.framesDetail ? split.detailColumn.bar : nil

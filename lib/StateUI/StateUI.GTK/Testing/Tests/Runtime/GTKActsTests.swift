@@ -115,7 +115,7 @@ final class GTKActsTests: XCTestCase {
     /// time included.
     func testTheHostAnswersTheTimeAndTheZones() throws {
         try onUIThread {
-            let host = GTKRenderer.running { AskingPage() }
+            let host = GTKRuntime.running { AskingPage() }
 
             try host.press("Time")
             host.settle { host.said != "" }
@@ -127,7 +127,7 @@ final class GTKActsTests: XCTestCase {
     /// A zone the host does not know fails the act, which the caller hears as an error.
     func testAZoneNobodyKnowsIsRefused() throws {
         try onUIThread {
-            let host = GTKRenderer.running { AskingPage() }
+            let host = GTKRuntime.running { AskingPage() }
 
             try host.press("Nowhere")
             host.settle { host.said != "" }
@@ -139,7 +139,7 @@ final class GTKActsTests: XCTestCase {
     /// A word to a screen reader is said, and the caller goes on.
     func testAWordToAScreenReaderIsSaid() throws {
         try onUIThread {
-            let host = GTKRenderer.running { AskingPage() }
+            let host = GTKRuntime.running { AskingPage() }
 
             try host.press("Say")
             host.settle { host.said != "" }
@@ -151,7 +151,7 @@ final class GTKActsTests: XCTestCase {
     /// A field aimed at takes the keyboard's focus, and lets it go when asked - GTK leaves it nowhere.
     func testAFieldTakesTheFocusAndLetsItGo() throws {
         try onUIThread {
-            let host = GTKRenderer.running { FocusPage() }
+            let host = GTKRuntime.running { FocusPage() }
             let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
 
             try host.press("Focus")
@@ -169,7 +169,7 @@ final class GTKActsTests: XCTestCase {
     /// by Escape, nothing chosen.
     func testACancelledQuestionAnswersSo() throws {
         try onUIThread {
-            let host = GTKRenderer.running { QuestionsPage() }
+            let host = GTKRuntime.running { QuestionsPage() }
 
             // Each answer lands before the next press, as a user's does: a press while the button's run still waits
             // for its answer is ignored, as `.ignoreWhileRunning` says.
@@ -192,7 +192,7 @@ final class GTKActsTests: XCTestCase {
     /// first words and from what is typed, where GTK's own bound counts Unicode scalars and would split it.
     func testABoundPromptHoldsWholeCharacters() throws {
         try onUIThread {
-            let host = GTKRenderer.running { BoundPromptPage() }
+            let host = GTKRuntime.running { BoundPromptPage() }
 
             try host.press("Prompt")
             try host.answer(.accept)
@@ -208,7 +208,7 @@ final class GTKActsTests: XCTestCase {
     /// A prompt's field holds the keyboard as its dialog shows, so the user types at once.
     func testAPromptsFieldTakesTheKeyboard() throws {
         try onUIThread {
-            let host = GTKRenderer.running { QuestionsPage() }
+            let host = GTKRuntime.running { QuestionsPage() }
 
             try host.press("Prompt")
             let dialog = try XCTUnwrap(host.dialog)
@@ -232,7 +232,7 @@ final class GTKActsTests: XCTestCase {
     }
 }
 
-private extension GTKRenderer {
+private extension GTKRuntime {
     /// What the page's first label says.
     var said: String {
         views(GTKTextView.self).first?.text ?? ""

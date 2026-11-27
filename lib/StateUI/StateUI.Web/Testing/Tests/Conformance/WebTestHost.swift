@@ -25,12 +25,12 @@ enum WebTestLoop {
     }()
 }
 
-extension WebRenderer {
+extension WebRuntime {
     /// A host showing `page` in the browser's window, on `clock` where one is given: a first launch, which finds
     /// nothing an earlier host kept.
     static func running(
         clock: TestClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
-    ) -> WebRenderer {
+    ) -> WebRuntime {
         let application = OneWindowApplication(page: page)
         return running(clock: clock, reducesMotion: reducesMotion, application: { application })
     }
@@ -40,11 +40,11 @@ extension WebRenderer {
     static func running(
         clock: TestClock? = nil, reducesMotion: Bool = false, keeping: Bool = false,
         application: @escaping @MainActor () -> any Application
-    ) -> WebRenderer {
+    ) -> WebRuntime {
         shared?.finish()
         if !keeping { forgetWhatIsKept() }
         Renderer.shared.setApplication(application())
-        let renderer = WebRenderer(
+        let renderer = WebRuntime(
             application: HostApplicationInfo(name: "Conformance", packageName: "", version: "", build: ""),
             clock: clock.map { clock in { clock.now } },
             reducesMotion: { reducesMotion })

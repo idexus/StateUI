@@ -42,7 +42,7 @@ final class GTKTextViewTests: XCTestCase {
     /// size in typographic points the desktop's text scale applies to, in pixels where the words do not scale.
     func testATextTakesItsFontColorLinesAndAlignment() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("words")
                         .fontSize(20)
@@ -80,7 +80,7 @@ final class GTKTextViewTests: XCTestCase {
     /// A label's box takes its background, and its words stand down its height where the tree says.
     func testATextsBackgroundFillsItsBoxAndItsWordsStandDownIt() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("7").background(Color(hex: 0xFF0000)).verticalTextAlignment(.end).width(60).height(72)
                     Text("at the top").height(72)
@@ -100,7 +100,7 @@ final class GTKTextViewTests: XCTestCase {
     /// A label's padding is room between its edge and its words, on each side as the tree says.
     func testATextsPaddingIsRoomAroundItsWords() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("words")
                     Text("words").padding(start: 24, top: 8, end: 12, bottom: 4)
@@ -120,7 +120,7 @@ final class GTKTextViewTests: XCTestCase {
     func testAPaddingsStartStandsWhereTheDirectionStarts() throws {
         try onUIThread {
             let rightToLeft = State(wrappedValue: false)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { Text("words").padding(start: 24, top: 8, end: 12, bottom: 4) }
                     .layoutDirection(rightToLeft.wrappedValue ? .rightToLeft : .leftToRight)
             }
@@ -139,7 +139,7 @@ final class GTKTextViewTests: XCTestCase {
     func testATextKeepsToItsLines() {
         onUIThread {
             let words = "one two three four five six seven eight nine ten eleven twelve"
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text(words).lineBreak(.tailTruncation)
                     Text(words).maximumLines(2)
@@ -162,7 +162,7 @@ final class GTKTextViewTests: XCTestCase {
     /// background.
     func testATextsSpansAreItsWordsRunByRun() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text()
                         .spans {
@@ -188,7 +188,7 @@ final class GTKTextViewTests: XCTestCase {
     /// A span that changes changes its run, its color traveling there.
     func testASpanThatChangesChangesItsRun() throws {
         try onUIThread {
-            let host = GTKRenderer.running { ChangingRunPage() }
+            let host = GTKRuntime.running { ChangingRunPage() }
             let label = try XCTUnwrap(host.views(GTKTextView.self).first)
             XCTAssertEqual(label.ranged, ["0-4 foreground 65535 0 0", "0-4 foreground-alpha 65535"])
 
@@ -203,7 +203,7 @@ final class GTKTextViewTests: XCTestCase {
     /// A label whose spans are taken away shows its own words again.
     func testATextWithoutItsSpansShowsItsOwnWords() throws {
         try onUIThread {
-            let host = GTKRenderer.running { SpannedPage() }
+            let host = GTKRuntime.running { SpannedPage() }
             let label = try XCTUnwrap(host.views(GTKTextView.self).first)
             XCTAssertEqual(label.text, "runs")
 

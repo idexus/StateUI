@@ -43,7 +43,7 @@ final class AppKitPickerRegistrationTests: XCTestCase {
     /// carried in, never as an instant in a zone.
     @MainActor
     func testADatePickerWearsItsDateAndReportsTheUsersChoice() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -64,7 +64,7 @@ final class AppKitPickerRegistrationTests: XCTestCase {
     /// A time picker does the same with a time of day.
     @MainActor
     func testATimePickerWearsItsTimeAndReportsTheUsersChoice() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -86,7 +86,7 @@ final class AppKitPickerRegistrationTests: XCTestCase {
     /// applier reads beside the date itself.
     @MainActor
     func testADatePickersRangeComesFromItsOwnMembers() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var due = HostPatch(id: .named("due"), type: .datePicker)

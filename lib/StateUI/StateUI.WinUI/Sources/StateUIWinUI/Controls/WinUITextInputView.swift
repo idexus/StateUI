@@ -124,6 +124,6 @@ class WinUITextInputView: WinUIView {
         onSubmitted = nil
         // Gone from the tree, the field is typed into no more.
         stateui_winui_hear_focus(handle, number, false)
-        if WinUIEditing.typed === self { WinUIEditing.typed = nil }
+        if WinUIEditCommands.typed === self { WinUIEditCommands.typed = nil }
     }
 }

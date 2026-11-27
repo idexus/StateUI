@@ -37,7 +37,7 @@ final class WinUIMotionTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let wide = State(wrappedValue: false)
-            let host = WinUIRenderer.running(clock: clock) {
+            let host = WinUIRuntime.running(clock: clock) {
                 VStack {
                     Rectangle()
                         .fill(wide.wrappedValue ? Color(red: 255, green: 0, blue: 0) : Color(red: 0, green: 0, blue: 255))
@@ -70,7 +70,7 @@ final class WinUIMotionTests: XCTestCase {
     func testAPropertyTransitionBeginsWhereItStandsAndLandsExactly() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = WinUIRenderer.bare(clock: clock)
+            let host = WinUIRuntime.bare(clock: clock)
             var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
@@ -96,7 +96,7 @@ final class WinUIMotionTests: XCTestCase {
 
     func testLessMotionPutsThePropertyAtItsValueAtOnce() throws {
         try onUIThread {
-            let host = WinUIRenderer.bare(clock: TestClock(), reducesMotion: true)
+            let host = WinUIRuntime.bare(clock: TestClock(), reducesMotion: true)
             var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
@@ -117,7 +117,7 @@ final class WinUIMotionTests: XCTestCase {
         try onUIThread {
             let level = State(wrappedValue: 0.0)
             let arrived = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Slider(level.projectedValue)
                     Button("Go").onClicked(policy: .ignoreWhileRunning) {
@@ -148,7 +148,7 @@ final class WinUIMotionTests: XCTestCase {
             let clock = TestClock()
             let level = State(wrappedValue: 0.0)
             let arrived = State(wrappedValue: false)
-            let host = WinUIRenderer.running(clock: clock) {
+            let host = WinUIRuntime.running(clock: clock) {
                 VStack {
                     Slider(level.projectedValue)
                     Button("Go").onClicked(policy: .ignoreWhileRunning) {
@@ -173,7 +173,7 @@ final class WinUIMotionTests: XCTestCase {
             let clock = TestClock()
             let level = State(wrappedValue: 0.0)
             let arrived = State(wrappedValue: false)
-            let host = WinUIRenderer.running(clock: clock) {
+            let host = WinUIRuntime.running(clock: clock) {
                 VStack {
                     Text(arrived.wrappedValue ? "arrived" : "away")
                     Slider(level.projectedValue)
@@ -204,7 +204,7 @@ final class WinUIMotionTests: XCTestCase {
     /// The transform stands on the element where its layout put it, turning and scaling about its pivot.
     func testTheViewIsMovedTurnedAndScaledWhereItsLayoutPutIt() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text("turned")
                         .width(100)
@@ -233,7 +233,7 @@ final class WinUIMotionTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let offset = State(wrappedValue: 0.0)
-            let host = WinUIRenderer.running(clock: clock) {
+            let host = WinUIRuntime.running(clock: clock) {
                 VStack {
                     Text("moving").translationX(offset.projectedValue)
                     Button("Go").onClicked(policy: .ignoreWhileRunning) {
@@ -258,7 +258,7 @@ final class WinUIMotionTests: XCTestCase {
     /// what moves it must be what WinUI still lets move it.
     func testALayoutCutToItsOutlineIsStillMoved() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { CutPage() }
+            let host = WinUIRuntime.running { CutPage() }
             let page = try XCTUnwrap(host.views(WinUIStackView.self).first)
             host.settle { page.pixels(at: [(20, 20)]) == [0xFFFF_0000] }
 

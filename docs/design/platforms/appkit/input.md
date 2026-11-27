@@ -7,7 +7,7 @@ platform owns each gesture; the host only says what StateUI needs to know.
 ## Hit testing
 
 AppKit finds the deepest native view under a point through `hitTest(_:)`.
-StateUI's input transparency is decided there, by `AppKitHitTestView`, the
+StateUI's input transparency is decided there, by `AppKitPanelView`, the
 surface every StateUI container stands on. A transparent layout removes its
 whole subtree from the search; with cascading off, it removes only itself and
 keeps its interactive children reachable.

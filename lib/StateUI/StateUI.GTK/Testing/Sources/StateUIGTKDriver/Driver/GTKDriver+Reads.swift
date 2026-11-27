@@ -19,14 +19,14 @@ extension GTKDriver {
         if element.type == .textSpan { return spanHolds(property, element) }
         if let assisted = accessibilityHolds(property, element, view) { return assisted }
         if property == .keyboardShortcut, let shortcut = (view as? GTKButtonView)?.shortcutForTesting {
-            return .some(GTKKeys.shortcut(keyval: shortcut.keyval, modifiers: shortcut.modifiers)?.memberValue)
+            return .some(GTKShortcuts.shortcut(keyval: shortcut.keyval, modifiers: shortcut.modifiers)?.memberValue)
         }
         if property == ButtonContract.role.token, let button = view as? GTKButtonView {
             // As the classes libadwaita draws a role by; the way out wears none, its Escape its only mark.
             let has = { (name: String) in gtk_widget_has_css_class(button.widget, name) != 0 }
             if has("suggested-action") { return .some(ButtonRole.primary.memberValue) }
             if has("destructive-action") { return .some(ButtonRole.destructive.memberValue) }
-            let shortcut = button.shortcutForTesting.flatMap { GTKKeys.shortcut(keyval: $0.keyval, modifiers: $0.modifiers) }
+            let shortcut = button.shortcutForTesting.flatMap { GTKShortcuts.shortcut(keyval: $0.keyval, modifiers: $0.modifiers) }
             return .some(shortcut == KeyboardShortcut(.escape, modifiers: []) ? ButtonRole.cancel.memberValue : MemberValue.nothing)
         }
         if property == .tooltip {
@@ -38,7 +38,7 @@ extension GTKDriver {
         case let editor as GTKTextEditorView: return editorHolds(property, editor)
         case let label as GTKTextualView: return labelHolds(property, label.widget.opaque, label.widget)
         case let button as GTKButtonView: return button.captionLabel.flatMap { labelHolds(property, $0, button.widget) }
-        case let check as GTKCheckView: return Self.label(in: check.widget).flatMap { labelHolds(property, $0.opaque, $0) }
+        case let check as GTKCheckBoxView: return Self.label(in: check.widget).flatMap { labelHolds(property, $0.opaque, $0) }
         case let link as GTKLinkView: return link.label.flatMap { labelHolds(property, $0.opaque, $0) }
         case let toggle as GTKSwitchView: return labelHolds(property, toggle.caption.opaque, toggle.caption)
         case let picker as GTKPickerView: return Self.label(in: picker.widget).flatMap { wordsHolds(property, $0) }

@@ -140,12 +140,12 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
         fatalError("AppKitScrollView is created in code")
     }
 
-    func setItems(_ items: [AppKitLayoutItem]) {
+    func setItems(_ items: [AppKitLayoutChild]) {
         if items.count > 1 { usesStackWrapper = true }
 
         if usesStackWrapper {
             stackWrapper.setItems(items)
-            documentSurface.item = AppKitLayoutItem(view: stackWrapper)
+            documentSurface.item = AppKitLayoutChild(view: stackWrapper)
         } else {
             documentSurface.item = items.first
         }
@@ -431,9 +431,9 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
 @MainActor
 private final class AppKitScrollDocumentView: NSView, AppKitMeasurementCaching {
     let measurements = MeasurementCache()
-    var item: AppKitLayoutItem? {
+    var item: AppKitLayoutChild? {
         didSet {
-            guard !AppKitLayoutItem.sameArrangement(oldValue, item) else { return }
+            guard !AppKitLayoutChild.sameArrangement(oldValue, item) else { return }
             replaceSubviews(with: item.map { [$0.view] } ?? [])
             invalidateMeasurements()
         }

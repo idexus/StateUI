@@ -36,7 +36,7 @@ final class AppKitTimePickerViewTests: XCTestCase {
     @MainActor
     func testATimeTheUserPicksReachesTheTimeHandler() throws {
         let times = Received<ClockTime>()
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             TimePicker(ClockTime(hour: 7, minute: 30))
                 .onTimeChanged { times.values.append($0) }
         }

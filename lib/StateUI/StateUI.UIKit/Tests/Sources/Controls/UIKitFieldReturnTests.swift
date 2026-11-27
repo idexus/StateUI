@@ -14,7 +14,7 @@ final class UIKitFieldReturnTests: XCTestCase {
     /// Done, by Go - and a search field by its Search - gives the keyboard up; one whose return says Send keeps it
     /// for the next message.
     func testAReturnThatEndsTheTypingTakesTheKeyboardDown() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 TextField("")
                 TextField("").submitLabel(.done)

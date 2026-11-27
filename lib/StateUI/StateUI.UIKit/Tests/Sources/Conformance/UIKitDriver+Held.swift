@@ -59,7 +59,7 @@ extension UIKitDriver {
             // The key command the window offers that reaches this element.
             guard let native, let root = UIKitDriver.windowRoot(of: native.element) else { return nil }
             let window = native.element.enclosing(type: .window) ?? native.element
-            return root.keyCommands?.compactMap { UIKitKeys.shortcut(of: $0) }
+            return root.keyCommands?.compactMap { UIKitShortcuts.shortcut(of: $0) }
                 .first { KeyboardShortcuts.target(of: $0, under: window) === native.element }?.memberValue
         case .fontSize, .fontWeight, .fontAttributes, .fontFamily, .textColor, .tracking, .lineHeight, .textDecorations:
             return try words(property, view)

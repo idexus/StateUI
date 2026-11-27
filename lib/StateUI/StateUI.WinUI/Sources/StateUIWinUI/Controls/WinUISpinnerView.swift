@@ -6,7 +6,7 @@ import CStateUIWinUI
 
 /// An Spinner: WinUI's `ProgressRing`, turning while its work runs.
 @MainActor
-final class WinUIActivityIndicatorView: WinUIView {
+final class WinUISpinnerView: WinUIView {
     init() {
         super.init { _ in stateui_winui_progress_ring_make() }
     }

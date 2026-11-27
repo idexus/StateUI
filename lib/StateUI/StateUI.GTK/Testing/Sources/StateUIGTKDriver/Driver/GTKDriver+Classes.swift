@@ -23,7 +23,7 @@ extension GTKDriver {
         let classes = GTKTestHost.descendants(of: view.widget).flatMap(Self.classes)
         let named = { (prefix: String) in classes.first { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) } }
         switch (property, view) {
-        case (.padding, is GTKTextualView), (.padding, is GTKButtonView), (.padding, is GTKCheckView):
+        case (.padding, is GTKTextualView), (.padding, is GTKButtonView), (.padding, is GTKCheckBoxView):
             guard let sides = named("stateui-padding-")?.split(separator: "-").compactMap({ Self.number($0) }),
                   sides.count == 4
             else { return .some(nil) }

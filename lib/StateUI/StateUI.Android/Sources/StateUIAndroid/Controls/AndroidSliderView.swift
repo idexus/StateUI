@@ -29,7 +29,7 @@ final class AndroidSliderView: AndroidView {
     private var madeTints: (progress: JavaObject?, thumb: JavaObject?)?
 
     init() {
-        super.init { _ in Java.new(JavaAPI.seekBar, JavaAPI.newSeekBar, .object(AndroidRenderer.context)) }
+        super.init { _ in Java.new(JavaAPI.seekBar, JavaAPI.newSeekBar, .object(AndroidRuntime.context)) }
         Java.call(reference, JavaAPI.setMax, .int(Self.steps))
         // An arrow key moves a hundredth of the range, as on every host; set after the steps, which reset it.
         let key = RangeArithmetic.sliderSteps(lower: 0, upper: Double(Self.steps)).key

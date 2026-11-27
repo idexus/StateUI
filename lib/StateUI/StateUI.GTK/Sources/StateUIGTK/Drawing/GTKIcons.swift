@@ -11,10 +11,10 @@ extension Icon {
     /// The name `theme` draws the icon by: its own symbolic icon, else the host's, put where the theme finds it.
     @MainActor
     func name(in theme: OpaquePointer?) -> String {
-        guard let theme, gtk_icon_theme_has_icon(theme, themeName) == 0, let own = GTKOwnIcons.drawn[self] else {
+        guard let theme, gtk_icon_theme_has_icon(theme, themeName) == 0, let own = GTKIcons.drawn[self] else {
             return themeName
         }
-        GTKOwnIcons.offer(to: theme)
+        GTKIcons.offer(to: theme)
         return own.name
     }
 
@@ -62,7 +62,7 @@ extension Icon {
 /// applications bring theirs: each a symbolic SVG, filled in the color GTK draws it in.
 /// Design: docs/design/platforms/gtk/drawing.md#icons
 @MainActor
-enum GTKOwnIcons {
+enum GTKIcons {
     /// Each icon the host draws, by its name and its drawing - StateUI's own, as the Web's.
     static let drawn: [Icon: (name: String, svg: String)] = [
         .heart: ("stateui-heart-symbolic", """

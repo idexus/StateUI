@@ -30,7 +30,7 @@ final class GTKAccessibilityTests: XCTestCase {
     /// GTK's own - a group none.
     func testAnElementsWordsReachAssistiveTechnology() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     VStack { Text("Title") }.accessibilityLabel("The title").accessibilityHint("Names the page")
                     Text("Title").accessibilityHeading(.h2)
@@ -47,7 +47,7 @@ final class GTKAccessibilityTests: XCTestCase {
     /// Words the element no longer says are taken back.
     func testWordsNoLongerSaidAreTakenBack() throws {
         try onUIThread {
-            let host = GTKRenderer.running { SaidPage() }
+            let host = GTKRuntime.running { SaidPage() }
             let group = try XCTUnwrap(host.views(GTKStackView.self).first { $0.said != "" })
             XCTAssertEqual(group.widget.said, "label description")
 

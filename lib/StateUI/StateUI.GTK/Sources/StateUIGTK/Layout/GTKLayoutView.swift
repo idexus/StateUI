@@ -14,7 +14,7 @@ class GTKLayoutView: GTKPanelView {
     let measurements = MeasurementCache()
 
     /// The children, in order.
-    private(set) var items: [GTKLayoutItem] = []
+    private(set) var items: [GTKLayoutChild] = []
 
     /// The direction the children are laid out in, the element's; a turn lays them out again.
     var direction = LayoutDirection.leftToRight {
@@ -62,7 +62,7 @@ class GTKLayoutView: GTKPanelView {
 
     /// Puts `items` in the panel, in order, where they differ from the children it holds; whether they did.
     @discardableResult
-    func setItems(_ items: [GTKLayoutItem]) -> Bool {
+    func setItems(_ items: [GTKLayoutChild]) -> Bool {
         let changed = items.count != self.items.count
             || !zip(items, self.items).allSatisfy({ $0.arranges(like: $1) })
         guard changed || keptChanged else { return false }

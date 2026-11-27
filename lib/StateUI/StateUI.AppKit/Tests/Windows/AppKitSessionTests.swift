@@ -12,7 +12,7 @@ import XCTest
 final class AppKitSessionTests: XCTestCase {
     @MainActor
     func testApplicationScenesOwnAllOfTheirNativeWindows() {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         renderer.applyForTesting(tree(
@@ -34,7 +34,7 @@ final class AppKitSessionTests: XCTestCase {
     func testAWindowLeavesNothingInThePreferences() {
         let kept = { UserDefaults.standard.dictionaryRepresentation().keys.filter { $0.hasPrefix("NSWindow Frame") } }
         let before = Set(kept())
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         renderer.applyForTesting(tree(scene("1", windows: [window("window 1"), window("fonts 2", kind: "fonts")])))
         for controller in renderer.windowsForTesting {
             controller.window?.setFrame(NSRect(x: 40, y: 40, width: 320, height: 240), display: false)
@@ -46,7 +46,7 @@ final class AppKitSessionTests: XCTestCase {
 
     @MainActor
     func testRemovingOneWindowClosesOnlyThatNativeWindow() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.applyForTesting(tree(
             scene("1", windows: [window("window 1"), window("fonts 2", kind: "fonts")]),
@@ -72,7 +72,7 @@ final class AppKitSessionTests: XCTestCase {
     @MainActor
     func testAWindowTheSystemRestoredComesBackInThatVeryWindow() async throws {
         AppKitSessionApp.register()
-        let firstHost = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let firstHost = testRuntime(resourceDirectory: nil, presentsWindows: false)
         firstHost.startForTesting()
         try await StandardEnvironment.application.openWindow(.appKitTestTool)
         firstHost.runtime.pump.turn()
@@ -83,7 +83,7 @@ final class AppKitSessionTests: XCTestCase {
         XCTAssertEqual(keptWindows.map(\.kind), [nil, "appkit.test.tool"])
 
         AppKitSessionApp.register()
-        let restoredHost = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let restoredHost = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { restoredHost.finish() }
         let tool = try XCTUnwrap(restoredHost.acceptRestoredWindow(keptWindows[1]))
         let window = try XCTUnwrap(restoredHost.acceptRestoredWindow(keptWindows[0]))
@@ -104,7 +104,7 @@ final class AppKitSessionTests: XCTestCase {
     @MainActor
     func testARestoredWindowKeepsItsFrameWhenNoGeometryIsRequested() throws {
         AppKitSessionApp.register()
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         let keptWindow = KeptWindow(identifier: UUID().uuidString)
         let restored = try XCTUnwrap(renderer.acceptRestoredWindow(keptWindow))
@@ -131,7 +131,7 @@ final class AppKitSessionTests: XCTestCase {
 
     @MainActor
     func testWindowGeometryRequestsDoNotReplayUnchangedAxes() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var initial = window("window 1")
@@ -173,7 +173,7 @@ final class AppKitSessionTests: XCTestCase {
 
     @MainActor
     func testWindowMapsAndClearsItsCompleteNativePropertyGroup() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var authored = window("window 1")
@@ -236,7 +236,7 @@ final class AppKitSessionTests: XCTestCase {
 
     @MainActor
     func testWindowMinimumWinsAContradictoryMaximum() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var authored = window("window 1")
@@ -251,7 +251,7 @@ final class AppKitSessionTests: XCTestCase {
 
     @MainActor
     func testAWindowOfAKindMapsAndClearsItsCompleteNativeMetadataGroup() throws {
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { renderer.finish() }
@@ -288,7 +288,7 @@ final class AppKitSessionTests: XCTestCase {
     /// opens the scene with it - and of a window it opens later; another scene's windows keep their own.
     @MainActor
     func testASceneValueIsKeptInEveryWindowOfItsScene() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.applyForTesting(tree(
             scene("1", windows: [window("window 1"), window("fonts 2", kind: "fonts")]),
@@ -314,7 +314,7 @@ final class AppKitSessionTests: XCTestCase {
     @MainActor
     func testARestoredWindowOfAnotherSceneTakesTheLaunchWindowsPlace() throws {
         AppKitKindsApp.register()
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         let restored = renderer.acceptRestoredWindow(
             KeptWindow(identifier: "restored-editor", kind: "appkit.test.editor"))
@@ -332,7 +332,7 @@ final class AppKitSessionTests: XCTestCase {
     @MainActor
     func testNewWindowAndOpenWindowEachOpenOneMore() async throws {
         AppKitKindsApp.register()
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.startForTesting()
         XCTAssertEqual(renderer.windowsForTesting.count, 1)
@@ -355,7 +355,7 @@ final class AppKitSessionTests: XCTestCase {
     @MainActor
     func testClosingANativeWindowEndsItsSceneWithTheLast() async throws {
         AppKitSessionApp.register()
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.startForTesting()
         try await StandardEnvironment.application.openWindow(.appKitTestTool)
@@ -377,7 +377,7 @@ final class AppKitSessionTests: XCTestCase {
     @MainActor
     func testAWindowTheUserClosesLeavesNothingAlive() throws {
         AppKitSessionApp.register()
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.startForTesting()
         renderer.runtime.pump.turn()
@@ -405,7 +405,7 @@ final class AppKitSessionTests: XCTestCase {
     @MainActor
     func testClosingASceneClosesEveryNativeWindowOfIt() async throws {
         AppKitSessionApp.register()
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.startForTesting()
         try await StandardEnvironment.application.openWindow(.appKitTestTool)
@@ -434,7 +434,7 @@ final class AppKitSessionTests: XCTestCase {
         }
         let key = PersistentKey<String>("theme")
         preferences.set("dark", forKey: key.name)
-        let renderer = testRenderer(
+        let renderer = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             preferences: preferences)
@@ -451,7 +451,7 @@ final class AppKitSessionTests: XCTestCase {
 
     @MainActor
     func testDisplayClockMovesToAnotherWindowWhenItsSourceCloses() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.applyForTesting(tree(
             scene("1", windows: [window("window 1")]),
@@ -471,7 +471,7 @@ final class AppKitSessionTests: XCTestCase {
     /// by its scene, or minimized, hands them to one shown.
     @MainActor
     func testDisplayClockFollowsAWindowTheScreenShows() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var hiding = window("window 1")
         hiding.properties[.hidesWhenInactive] = .bool(true)
@@ -495,7 +495,7 @@ final class AppKitSessionTests: XCTestCase {
     /// one the user works in, and the application stays active.
     @MainActor
     func testASheetTakingTheKeyboardLeavesItsWindowActive() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         renderer.applyForTesting(tree(scene("1", windows: [window("main")])))
         let controller = try XCTUnwrap(renderer.windowsForTesting.first)

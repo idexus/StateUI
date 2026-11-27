@@ -15,7 +15,7 @@ final class AndroidSpinnerView: AndroidView {
     private var madeTint: JavaObject??
 
     init() {
-        super.init { _ in Java.new(JavaAPI.progressBar, JavaAPI.newProgressBar, .object(AndroidRenderer.context)) }
+        super.init { _ in Java.new(JavaAPI.progressBar, JavaAPI.newProgressBar, .object(AndroidRuntime.context)) }
         showWhetherRunning()
     }
 
@@ -33,7 +33,7 @@ final class AndroidSpinnerView: AndroidView {
     override var isShown: Bool { shown }
 
     private func showWhetherRunning() {
-        let visibility = !shown ? ViewConstants.gone : isAnimating ? ViewConstants.visible : ViewConstants.invisible
+        let visibility = !shown ? AndroidViewConstants.gone : isAnimating ? AndroidViewConstants.visible : AndroidViewConstants.invisible
         Java.call(reference, JavaAPI.setVisibility, .int(visibility))
     }
 

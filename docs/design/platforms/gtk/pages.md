@@ -86,7 +86,7 @@ its bottom bars in the order they came, so the holder and the action bar are
 made together, the holder first, each shown only while it holds anything.
 Its leading groups stand at its start and the rest at its end, as the header
 bar's buttons, and a More menu button of those placed behind it ends it; the
-bottom bars' edge is the view bar's (`GTKPageFrame.showEdges`). Words on a bar
+bottom bars' edge is the view bar's (`GTKPageBars.showEdges`). Words on a bar
 (`ToolbarLabel`), on either bar, are a label GNOME dims as a secondary one
 (`dim-label`), its picture before it; behind a More they are a flat button
 nobody can choose.
@@ -233,7 +233,7 @@ holds the host layer's entries (`ChromeMenus.editing`), Redo's keys GNOME's
 Ctrl+Shift+Z. Each is the text widget's own action - `text.undo`,
 `text.redo`, `clipboard.cut`, `clipboard.copy`, `clipboard.paste`,
 `selection.delete`, `selection.select-all` - which a `GtkText` and a
-`GtkTextView` both answer (`GTKEditing`). The main menu's popover takes the
+`GtkTextView` both answer (`GTKEditCommands`). The main menu's popover takes the
 focus as it opens, so the window keeps the widget the user last typed into
 (`notify::focus-widget`, under a weak pointer GTK clears as the widget goes)
 and hands the focus back to it before the action runs.

@@ -20,7 +20,7 @@ final class WinUILayoutCycleTests: XCTestCase {
         try onUIThread {
             Complaints.route { words in said.withLock { $0.append(words) } }
             defer { Complaints.route(to: nil) }
-            let host = WinUIRenderer.running { VStack { Text("Settled") } }
+            let host = WinUIRuntime.running { VStack { Text("Settled") } }
             host.layOut()
 
             let stack = try XCTUnwrap(host.views(WinUIStackView.self).first)

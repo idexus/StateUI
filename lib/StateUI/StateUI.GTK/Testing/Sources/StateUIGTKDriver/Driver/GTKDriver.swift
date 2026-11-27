@@ -145,7 +145,7 @@ final class GTKDriver: HostDriver {
         "openMenu": "the view's popover popped up as its secondary click pops it up, no click sent",
     ]
 
-    var renderer: GTKRenderer?
+    var renderer: GTKRuntime?
 
     /// The pointer's press the driver holds down.
     let pressed = GTKPress()
@@ -163,7 +163,7 @@ final class GTKDriver: HostDriver {
     ) -> MountedTree {
         written.listen()
         GTKActToolkit.announcedForTesting = []
-        let renderer = GTKRenderer.running(clock: clock, reducesMotion: reducesMotion, page)
+        let renderer = GTKRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
         self.renderer = renderer
         Self.holdFiles(of: renderer)
         return renderer.runtime.tree
@@ -212,7 +212,7 @@ final class GTKDriver: HostDriver {
             // the widget, which the driver does not follow.
             guard let button = (element.native as? GTKElement)?.view as? GTKButtonView,
                   let held = button.shortcutForTesting,
-                  GTKKeys.shortcut(keyval: held.keyval, modifiers: held.modifiers) == shortcut
+                  GTKShortcuts.shortcut(keyval: held.keyval, modifiers: held.modifiers) == shortcut
             else { return }
             return button.runShortcutForTesting()
         }
@@ -274,7 +274,7 @@ final class GTKDriver: HostDriver {
             var native = GdkRGBA(red: Float(held.red), green: Float(held.green), blue: Float(held.blue), alpha: Float(held.alpha))
             gtk_color_dialog_button_set_rgba(picker.widget.opaque, &native)
         case (.toggle, let toggle as GTKSwitchView): toggle.toggle()
-        case (.toggle, let check as GTKCheckView): gtk_widget_activate(check.widget)
+        case (.toggle, let check as GTKCheckBoxView): gtk_widget_activate(check.widget)
         case (.slide(let value), let slider as GTKSliderView): gtk_range_set_value(slider.widget.of(GtkRange.self), value)
         case (.step(let up), let stepper as GTKStepperView):
             gtk_spin_button_spin(stepper.widget.opaque, up ? GTK_SPIN_STEP_FORWARD : GTK_SPIN_STEP_BACKWARD, 0)
@@ -367,7 +367,7 @@ final class GTKDriver: HostDriver {
         case (.tint, let view?): return view.tint.map { Self.color($0).memberValue }
         case (ImageContract.source.token, let image as GTKImageView): return image.found ? image.picture?.value : nil
         case (.contentMode, let image as GTKImageView): return image.aspect.memberValue
-        case (.text, let check as GTKCheckView): return check.text.memberValue
+        case (.text, let check as GTKCheckBoxView): return check.text.memberValue
         case (.text, let link as GTKLinkView): return link.text.memberValue
         case (.text, let toggle as GTKSwitchView): return toggle.text.memberValue
         case (.showsSidebar, let split as GTKSplitView): return split.showsSidebar.memberValue

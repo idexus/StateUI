@@ -14,7 +14,7 @@ final class WinUIDatePickerViewTests: XCTestCase {
     func testADayNotInTheCalendarIsRefusedAndOnePastTheRangeStandsAtItsEnd() throws {
         try onUIThread {
             let due = State(wrappedValue: CalendarDate(year: 2026, month: 2, day: 10))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack { DatePicker(due.projectedValue).maximum(CalendarDate(year: 2026, month: 6, day: 30)) }
             }
             let picker = try XCTUnwrap(host.views(WinUIDatePickerView.self).first)
@@ -34,7 +34,7 @@ final class WinUIDatePickerViewTests: XCTestCase {
     func testAColoredPickerKeepsItsGroundInEveryState() throws {
         try onUIThread {
             let due = State(wrappedValue: CalendarDate(year: 2026, month: 2, day: 10))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     DatePicker(due.projectedValue)
                         .background(Color(hex: 0xFF0000))
@@ -59,7 +59,7 @@ final class WinUIDatePickerViewTests: XCTestCase {
     func testATimePastTheDayStandsInTheNext() throws {
         try onUIThread {
             let at = State(wrappedValue: ClockTime(hour: 9, minute: 0))
-            let host = WinUIRenderer.running { VStack { TimePicker(at.projectedValue) } }
+            let host = WinUIRuntime.running { VStack { TimePicker(at.projectedValue) } }
             let picker = try XCTUnwrap(host.views(WinUITimePickerView.self).first)
 
             at.wrappedValue = ClockTime(hour: 25, minute: 30)

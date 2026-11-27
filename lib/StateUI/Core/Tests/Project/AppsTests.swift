@@ -166,7 +166,7 @@ final class AppsTests: XCTestCase {
     /// tool lays for every application (AppKitBundleTests), else the `Resources` beside an unbundled program - and
     /// never looks for it itself.
     func testAnAppKitHeadReadsItsArtworkFromWhatCarriesIt() throws {
-        let carried = try SourceTree.runtimeSources().first { $0.path.hasSuffix("/CarriedArtwork.swift") }?.text ?? ""
+        let carried = try SourceTree.runtimeSources().first { $0.path.hasSuffix("/AppKitCarriedArtwork.swift") }?.text ?? ""
         XCTAssertTrue(carried.contains("bundleResources") && carried.contains(#"appendingPathComponent("Resources", isDirectory: true)"#),
                       "the AppKit host reads its artwork from the bundle, else beside the program")
         let apps = SourceTree.repository.appendingPathComponent("apps")

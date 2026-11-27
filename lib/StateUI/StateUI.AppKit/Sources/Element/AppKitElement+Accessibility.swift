@@ -45,8 +45,8 @@ extension AppKitElement {
         // Met as the host layer says - by the author, or by words of its own or a tap - else as the view is.
         target.setAccessibilityElement(words.isElement(standing: defaults.isElement))
         // An element that answers a tap is a button to assistive technology,
-        // pressed by the handler a click runs. See `AppKitHitTestView`.
-        let pressable = events[.tapped] != nil && view is AppKitHitTestView
+        // pressed by the handler a click runs. See `AppKitPanelView`.
+        let pressable = events[.tapped] != nil && view is AppKitPanelView
 
         if let role = words.role {
             target.setAccessibilityRole(Self.accessibilityRole(role))
@@ -71,7 +71,7 @@ extension AppKitElement {
             })
         }
         accessibilityActionsSaid = !description.actions.isEmpty
-        (view as? AppKitHitTestView)?.stepAction = description.role == .adjustable
+        (view as? AppKitPanelView)?.stepAction = description.role == .adjustable
             ? { [weak self] step in self?.hear(.accessibilityAdjustment(step)) ?? false }
             : nil
     }

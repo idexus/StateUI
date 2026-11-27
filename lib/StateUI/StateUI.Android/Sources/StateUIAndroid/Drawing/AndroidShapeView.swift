@@ -23,7 +23,7 @@ final class AndroidShapeView: AndroidView {
     }
 
     init() {
-        super.init { _ in Java.new(JavaAPI.shapeView, JavaAPI.newShapeView, .object(AndroidRenderer.context)) }
+        super.init { _ in Java.new(JavaAPI.shapeView, JavaAPI.newShapeView, .object(AndroidRuntime.context)) }
     }
 
     /// Whether the shape draws geometry of its own, which its aspect places.

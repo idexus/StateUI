@@ -160,7 +160,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     /// AppKit's own key equivalent - the shortcut given - and the role's look: the accent for the main action,
     /// AppKit's mark for a destructive one.
     func applyKeys(_ shortcut: KeyboardShortcut?, role: ButtonRole?) {
-        let spelled = shortcut.map(AppKitKeys.equivalent(of:)) ?? (key: "", modifiers: [])
+        let spelled = shortcut.map(AppKitShortcuts.equivalent(of:)) ?? (key: "", modifiers: [])
         keyEquivalent = spelled.key
         keyEquivalentModifierMask = spelled.modifiers
         bezelColor = role == .primary ? .controlAccentColor : nil
@@ -236,7 +236,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     /// Design: docs/design/types/keyboard.md#a-key-typed
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if window?.firstResponder is NSText,
-           let shortcut = AppKitKeys.shortcut(key: keyEquivalent, modifiers: keyEquivalentModifierMask),
+           let shortcut = AppKitShortcuts.shortcut(key: keyEquivalent, modifiers: keyEquivalentModifierMask),
            KeyboardShortcuts.givesWayToTyping(shortcut) {
             return false
         }
@@ -332,10 +332,10 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         highlight(false)
     }
 
-    /// A held button: let go before the long press's delay, its click; held past it, its menu opens (`AppKitLongPress`).
+    /// A held button: let go before the long press's delay, its click; held past it, its menu opens (`AppKitMenuPress`).
     private func held() {
         pressed {
-            switch AppKitLongPress.follow(on: self) {
+            switch AppKitMenuPress.follow(on: self) {
             case .click: onClicked?()
             case .longPressed: showMenu()
             case .away: break

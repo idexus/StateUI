@@ -44,7 +44,7 @@ private struct Opening: View {
 final class UIKitFileDialogTests: XCTestCase {
     @MainActor
     func testAPickerThatSavesExportsAFileOfItsNameHoldingItsContents() throws {
-        let host = UIKitRenderer.running { Saving() }
+        let host = UIKitRuntime.running { Saving() }
         defer { host.finish() }
         host.views(UIKitButtonView.self).first?.sendActions(for: .primaryActionTriggered)
         host.settle { host.fileToolkit.showing?.picker?.presentingViewController != nil }
@@ -76,7 +76,7 @@ final class UIKitFileDialogTests: XCTestCase {
         HostBoundary.setLocaleInfo(HostLocaleInfo(
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
-        let host = UIKitRenderer.running { Saving(name: "") }
+        let host = UIKitRuntime.running { Saving(name: "") }
         defer { host.finish() }
         host.views(UIKitButtonView.self).first?.sendActions(for: .primaryActionTriggered)
         host.settle { host.fileToolkit.showing?.picker?.presentingViewController != nil }
@@ -87,7 +87,7 @@ final class UIKitFileDialogTests: XCTestCase {
 
     @MainActor
     func testAPickerThatOpensOffersEveryKindsFilesSeveralWhereAsked() throws {
-        let host = UIKitRenderer.running { Opening() }
+        let host = UIKitRuntime.running { Opening() }
         defer { host.finish() }
         host.views(UIKitButtonView.self).first?.sendActions(for: .primaryActionTriggered)
         host.settle { host.fileToolkit.showing?.picker?.presentingViewController != nil }

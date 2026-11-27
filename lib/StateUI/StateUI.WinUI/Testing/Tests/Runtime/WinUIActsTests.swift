@@ -20,9 +20,9 @@ final class WinUIActsTests: XCTestCase {
             var kept = KeptValuesText("")
             kept.keep([.name("com.example.name"), .string("Zażółć\tgęślą\njaźń \\ end")])
             kept.keep([.name("com.example.on"), .bool(true)])
-            WinUIPersistence.write(kept)
+            WinUIKeptValues.write(kept)
 
-            XCTAssertEqual(WinUIPersistence.read(), kept)
+            XCTAssertEqual(WinUIKeptValues.read(), kept)
         }
     }
 
@@ -38,19 +38,19 @@ final class WinUIActsTests: XCTestCase {
                 try? FileManager.default.removeItem(at: folder)
             }
             let kept = KeptValuesText("com.example.name\tAda\n")
-            WinUIPersistence.write(kept)
-            let aside = folder.appendingPathComponent(WinUIPersistence.valuesFile + ".writing")
+            WinUIKeptValues.write(kept)
+            let aside = folder.appendingPathComponent(WinUIKeptValues.valuesFile + ".writing")
             try FileManager.default.createDirectory(at: aside, withIntermediateDirectories: true)
 
-            XCTAssertFalse(stateui_winui_store(WinUIPersistence.valuesFile, "com.example.name\tGrace\n"))
-            XCTAssertEqual(WinUIPersistence.read(), kept, "the old store stands")
+            XCTAssertFalse(stateui_winui_store(WinUIKeptValues.valuesFile, "com.example.name\tGrace\n"))
+            XCTAssertEqual(WinUIKeptValues.read(), kept, "the old store stands")
         }
     }
 
     /// A host keeps nothing of what it told the screen reader where no test listens.
     func testNothingToldIsKeptWhereNoTestListens() {
         onUIThread {
-            let host = WinUIRenderer.running { Text("Page") }
+            let host = WinUIRuntime.running { Text("Page") }
             host.actToolkit.announce("Saved the draft")
             XCTAssertNil(host.actToolkit.announcedForTesting, "the words kept")
         }
@@ -59,7 +59,7 @@ final class WinUIActsTests: XCTestCase {
     /// A question stands over the window the user is in - the one activated last - not over the application's first.
     func testAQuestionStandsInTheWindowTheUserIsIn() throws {
         try onUIThread {
-            let host = WinUIRenderer.running(application: { AskingApplication() })
+            let host = WinUIRuntime.running(application: { AskingApplication() })
             stateui_winui_button_invoke(try XCTUnwrap(host.views(WinUIButtonView.self).first).handle)
             for _ in 0..<30 {
                 guard host.windows.count < 2 else { break }
@@ -88,7 +88,7 @@ final class WinUIActsTests: XCTestCase {
     func testAChoiceOfActionsLetsGoOfItsDialog() throws {
         try onUIThread {
             for pressed: Int32 in [2, 1] {
-                let host = WinUIRenderer.running {
+                let host = WinUIRuntime.running {
                     Text("Share").onCreated {
                         _ = try await WindowSession().chooseAction("Share via", among: ["Mail", "Message"])
                     }
@@ -108,7 +108,7 @@ final class WinUIActsTests: XCTestCase {
     /// in which two of these are four.
     func testAPromptsFieldHoldsItsBoundInCharacters() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Draft").onCreated { _ = try await WindowSession().prompt("Name", maximumLength: 3) }
             }
             let window = try XCTUnwrap(host.window)
@@ -127,7 +127,7 @@ final class WinUIActsTests: XCTestCase {
     /// A question asked as its window's page is made, before WinUI has loaded the window, stands once it is loaded.
     func testAQuestionAskedAsItsWindowOpensStandsOverIt() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Draft").onCreated { try await WindowSession().alert("Saved", message: "The draft is safe") }
             }
             let window = try XCTUnwrap(host.window)
@@ -143,7 +143,7 @@ final class WinUIActsTests: XCTestCase {
     /// the window the user is in, and no later question waits behind it.
     func testAQuestionWhoseWindowWentGoesWithIt() throws {
         try onUIThread {
-            let host = WinUIRenderer.running(application: { ClosingApplication() })
+            let host = WinUIRuntime.running(application: { ClosingApplication() })
             let main = try XCTUnwrap(host.window)
             stateui_winui_button_invoke(try XCTUnwrap(host.views(WinUIButtonView.self).first).handle)
             for _ in 0..<30 {
@@ -167,7 +167,7 @@ final class WinUIActsTests: XCTestCase {
     func testAQuestionWinUICouldNotShowFailsItsCall() throws {
         try onUIThread {
             let outcome = State(wrappedValue: "")
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text(outcome.wrappedValue)
                     Button("Ask").onClicked(policy: .ignoreWhileRunning) {

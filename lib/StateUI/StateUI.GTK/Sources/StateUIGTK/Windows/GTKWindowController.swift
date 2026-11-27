@@ -152,7 +152,7 @@ final class GTKWindowController {
     private func choose(by shortcut: KeyboardShortcut) -> Bool {
         guard let element, let runtime,
               let target = KeyboardShortcuts.target(of: shortcut, under: element), target.type != .button,
-              !(KeyboardShortcuts.givesWayToTyping(shortcut) && GTKKeys.typing(in: window.widget))
+              !(KeyboardShortcuts.givesWayToTyping(shortcut) && GTKShortcuts.typing(in: window.widget))
         else { return false }
         target.chosen(in: runtime)
         return true
@@ -165,7 +165,7 @@ final class GTKWindowController {
         guard let element, let way = shownWindow.backNavigation else { return false }
         switch way {
         case .pop(let stack):
-            return (stack.gtk.view as? GTKNavigationView)?.popByUser() ?? false
+            return (stack.gtk.view as? GTKNavigationStackView)?.popByUser() ?? false
         case .dismissSheets:
             runtime.goBack(way, in: element)
             return true

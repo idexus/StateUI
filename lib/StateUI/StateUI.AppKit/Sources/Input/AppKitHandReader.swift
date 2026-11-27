@@ -22,14 +22,14 @@ final class AppKitHandReader {
     private var tookLast = false
 
     /// The pointer drag the reader hears beside the scroll gestures.
-    let dragging: AppKitHandDrag
+    let dragging: AppKitHandPanRecognizer
 
     /// A reader handing what it hears to `taking`, its drag beginning where `takesFirst` takes the first move -
     /// any move, unless said.
     init(taking: @escaping (HeardInput) -> Bool, takesFirst: @escaping (Point) -> Bool = { _ in true }) {
         self.takesFirst = takesFirst
         self.taking = taking
-        dragging = AppKitHandDrag()
+        dragging = AppKitHandPanRecognizer()
         dragging.reader = self
     }
 
@@ -85,7 +85,7 @@ final class AppKitHandReader {
 /// last and its speed at the lift handed to the reader, from the top left - the press's end told even where it never
 /// moved, as a press that held a view lets it go.
 @MainActor
-final class AppKitHandDrag: NSPanGestureRecognizer, NSGestureRecognizerDelegate {
+final class AppKitHandPanRecognizer: NSPanGestureRecognizer, NSGestureRecognizerDelegate {
     weak var reader: AppKitHandReader?
 
     /// Where the drag had come to at its last report, where the press went down, whether it moved as a drag, and
@@ -132,13 +132,13 @@ final class AppKitHandDrag: NSPanGestureRecognizer, NSGestureRecognizerDelegate 
 
     /// The hand of a view waits for the hand of a view inside it: the innermost that takes the press has it.
     override func shouldRequireFailure(of other: NSGestureRecognizer) -> Bool {
-        guard let inner = (other as? AppKitHandDrag)?.view, let view, inner !== view else { return false }
+        guard let inner = (other as? AppKitHandPanRecognizer)?.view, let view, inner !== view else { return false }
         return inner.isDescendant(of: view)
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("AppKitHandDrag is created in code")
+        fatalError("AppKitHandPanRecognizer is created in code")
     }
 
     override func mouseDown(with event: NSEvent) {

@@ -39,7 +39,7 @@ final class GTKTabView: GTKLayoutView {
     /// The tabs: each a view of the stack, named as its title, in the tree's order - the stack adds a page last
     /// alone, so from the first tab out of its place each is taken off and added again in turn.
     @discardableResult
-    override func setItems(_ items: [GTKLayoutItem]) -> Bool {
+    override func setItems(_ items: [GTKLayoutChild]) -> Bool {
         let views = items.map(\.view)
         guard views.count != tabs.count || !zip(views, tabs).allSatisfy({ $0 === $1 }) else { return false }
 

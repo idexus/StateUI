@@ -13,7 +13,7 @@ final class WinUISliderViewTests: XCTestCase {
     func testTheKeyboardMovesASliderInSteps() throws {
         try onUIThread {
             let level = State(wrappedValue: 2.0)
-            let host = WinUIRenderer.running { VStack { Slider(level.projectedValue).minimum(0).maximum(10) } }
+            let host = WinUIRuntime.running { VStack { Slider(level.projectedValue).minimum(0).maximum(10) } }
             let steps = try XCTUnwrap(host.views(WinUISliderView.self).first).steps
 
             XCTAssertEqual(steps.key, 0.1, accuracy: 1e-9)

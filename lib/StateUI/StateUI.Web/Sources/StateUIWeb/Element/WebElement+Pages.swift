@@ -24,7 +24,7 @@ extension WebElement {
             (view: item.view!, values: { [weak item] in item?.element.layoutValues ?? LayoutValues() })
         }
         switch view {
-        case let stack as WebNavigationView:
+        case let stack as WebNavigationStackView:
             stack.show(arranged.map(\.0))
         case let split as WebSplitView:
             split.sidebar.setItems(Array(arranged.prefix(1)))

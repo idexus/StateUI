@@ -12,7 +12,7 @@ import CStateUIWinUI
 extension WinUIDriver {
     func start(clock: TestClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         written.listen()
-        let renderer = WinUIRenderer.running(clock: clock, application: application)
+        let renderer = WinUIRuntime.running(clock: clock, application: application)
         self.renderer = renderer
         return renderer.runtime.tree
     }
@@ -144,8 +144,8 @@ extension WinUIDriver {
     }
 
     func kept(_ key: String, inScene: Bool) throws -> String? {
-        if inScene { return WinUIPersistence.readScenes().scenes.first?.values[key]?.string }
-        return WinUIPersistence.read().words[key]
+        if inScene { return WinUIKeptValues.readScenes().scenes.first?.values[key]?.string }
+        return WinUIKeptValues.read().words[key]
     }
 
     /// The question showing over the window whose content is `content`, as WinUI's dialog holds it; nil for none.
@@ -251,7 +251,7 @@ final class WinUILogLines: @unchecked Sendable {
     /// Listens to the host's log from now on.
     @MainActor func listen() {
         lines = []
-        WinUIRenderer.log = HostLog(host: "WinUI") { [self] line in
+        WinUIRuntime.log = HostLog(host: "WinUI") { [self] line in
             lines.append(line)
             print(line, terminator: "")
         }

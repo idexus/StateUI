@@ -42,7 +42,7 @@ final class GTKWindowShortcuts {
         }
         held = shortcuts
         for (index, shortcut) in shortcuts.enumerated() {
-            let spelled = GTKKeys.spelled(shortcut)
+            let spelled = GTKShortcuts.spelled(shortcut)
             let presses = gtk_callback_action_new({ _, arguments, data in
                 let index = arguments.map { Int(g_variant_get_int32($0)) } ?? -1
                 return MainActor.assumeIsolated { GTKWindowShortcuts.pressed.find(viewNumber(data))?(index) == true ? 1 : 0 }

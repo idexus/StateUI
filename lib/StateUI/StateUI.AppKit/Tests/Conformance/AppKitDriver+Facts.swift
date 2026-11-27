@@ -331,7 +331,7 @@ final class AppKitLogLines: @unchecked Sendable {
     /// Listens to the host's log from now on.
     @MainActor func listen() {
         lines = []
-        AppKitRenderer.log = HostLog(host: "AppKit") { [self] line in
+        AppKitRuntime.log = HostLog(host: "AppKit") { [self] line in
             lines.append(line)
             print(line, terminator: "")
         }

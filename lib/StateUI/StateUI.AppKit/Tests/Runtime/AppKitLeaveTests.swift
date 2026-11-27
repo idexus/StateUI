@@ -73,7 +73,7 @@ final class AppKitLeaveTests: XCTestCase {
     @MainActor
     func testAViewIsLetGoOfWhenItsElementLeaves() throws {
         // AppKit autoreleases what it hands back - a walk of `subviews` an array of them: each pool drained here.
-        let renderer = autoreleasepool { AppKitRenderer.running { NotePage() } }
+        let renderer = autoreleasepool { AppKitRuntime.running { NotePage() } }
         defer { renderer.finish() }
         let before = AppKitElement.liveViewCount
 
@@ -91,7 +91,7 @@ final class AppKitLeaveTests: XCTestCase {
     /// let go of.
     @MainActor
     func testADragEndedHoldsNoViewTakingDrops() throws {
-        let renderer = autoreleasepool { AppKitRenderer.running { DropPage() } }
+        let renderer = autoreleasepool { AppKitRuntime.running { DropPage() } }
         defer { renderer.finish() }
         let before = AppKitElement.liveViewCount
 
@@ -139,7 +139,7 @@ final class AppKitLeaveTests: XCTestCase {
     private func targetLeavesUnderADrag(
         _ end: (AppKitDrops, AppKitWindowContentView, NSPoint, AppKitDrops.Carried) -> Void
     ) throws {
-        let renderer = autoreleasepool { AppKitRenderer.running { DropPage() } }
+        let renderer = autoreleasepool { AppKitRuntime.running { DropPage() } }
         defer { renderer.finish() }
         let before = AppKitElement.liveViewCount
 

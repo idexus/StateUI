@@ -12,7 +12,7 @@ import XCTest
 @MainActor
 final class UIKitBoxTests: XCTestCase {
     func testATouchOutsideAnOvalCutReachesNothingOfIt() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 ZStack {
                     Rectangle()

@@ -16,7 +16,7 @@ final class UIKitFrameReportTests: XCTestCase {
     @MainActor
     func testAViewSaysNothingBeforeItIsLaidOut() {
         let heard = Received<[Double]>()
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Rectangle()
                     .fill(.steelBlue)
@@ -39,7 +39,7 @@ final class UIKitFrameReportTests: XCTestCase {
     func testAViewThatJoinsSaysNothingBeforeItIsLaidOut() {
         let heard = Received<[Double]>()
         let shown = State(wrappedValue: false)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Text("above").height(20)
                 if shown.wrappedValue {
@@ -69,7 +69,7 @@ final class UIKitFrameReportTests: XCTestCase {
         for element in ["Stepper", "Spinner", "DatePicker", "TimePicker"] {
             let heard = Received<[Double]>()
             let shown = State(wrappedValue: false)
-            let host = UIKitRenderer.running {
+            let host = UIKitRuntime.running {
                 VStack {
                     Text("above").height(20)
                     if shown.wrappedValue {
@@ -97,7 +97,7 @@ final class UIKitFrameReportTests: XCTestCase {
     @MainActor
     func testAViewAtItsPagesTopCornerStandsAtTheSafeAreasCorner() throws {
         let heard = Received<[Double]>()
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack {
                     Rectangle()
@@ -124,7 +124,7 @@ final class UIKitFrameReportTests: XCTestCase {
     /// the old one's until the display's next frame.
     @MainActor
     func testAPageNarrowedByUIKitPlacesItsLayoutWithinThatPass() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                 Rectangle()
                     .fill(.red)
@@ -160,7 +160,7 @@ final class UIKitFrameReportTests: XCTestCase {
     @MainActor
     func testAScrollSaysWhereAViewStandsInTheWindow() throws {
         let heard = Received<[Double]>()
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             ScrollView {
                 VStack {
                     Rectangle()
@@ -195,7 +195,7 @@ final class UIKitFrameReportTests: XCTestCase {
     @MainActor
     func testAViewInAListSaysWhereItStandsOnceTheListMoved() throws {
         let heard = Received<[Double]>()
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 ItemsView(0..<100) { item in
                     Rectangle()

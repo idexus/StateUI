@@ -16,7 +16,7 @@ final class GTKImageViewTests: XCTestCase {
     /// An SVG is asked for by its PNG name, found, and drawn at the size it declares, in its color.
     func testAnSVGAskedForByItsPNGNameIsDrawnAtItsOwnSize() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { Image("test_wide.png") }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -33,7 +33,7 @@ final class GTKImageViewTests: XCTestCase {
     /// A bitmap is its own size, however much room its layout offers.
     func testABitmapIsItsOwnSize() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { Image("test_dot.png") }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -49,7 +49,7 @@ final class GTKImageViewTests: XCTestCase {
     /// A picture read after its layouts were measured tells every layout above it, which grows around it.
     func testAPictureReadLateResizesTheLayoutsAboveIt() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { HStack { Image("test_dot.png") } }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -89,7 +89,7 @@ final class GTKImageViewTests: XCTestCase {
     /// megabytes, each read at the size it stands at.
     func testASecondWindowShowingSVGsCostsLittle() throws {
         try onUIThread {
-            let host = GTKRenderer.running(application: { PicturesApplication() })
+            let host = GTKRuntime.running(application: { PicturesApplication() })
             let open = try XCTUnwrap(host.views(GTKButtonView.self).first { $0.text == "Open" })
             host.settle { host.views(GTKImageView.self).allSatisfy { $0.frame.width > 0 } }
             let before = Self.privateBytes()
@@ -121,7 +121,7 @@ final class GTKImageViewTests: XCTestCase {
     /// A picture the application does not have is found missing, and said so.
     func testAMissingPictureIsSaidMissing() throws {
         try onUIThread {
-            let host = GTKRenderer.running { VStack { Image("nowhere.png") } }
+            let host = GTKRuntime.running { VStack { Image("nowhere.png") } }
 
             XCTAssertEqual(try XCTUnwrap(host.views(GTKImageView.self).first).found, false)
         }
@@ -130,7 +130,7 @@ final class GTKImageViewTests: XCTestCase {
     /// Every icon stands in Adwaita, which holds the fewest of the themes: what it has no icon of, the host brings.
     func testEveryIconStandsInAdwaita() {
         onUIThread {
-            _ = GTKRenderer.running { VStack { Text("Icons") } }
+            _ = GTKRuntime.running { VStack { Text("Icons") } }
             let theme = gtk_icon_theme_new()!
             defer { g_object_unref(UnsafeMutableRawPointer(theme)) }
             gtk_icon_theme_set_theme_name(theme, "Adwaita")
@@ -144,7 +144,7 @@ final class GTKImageViewTests: XCTestCase {
     /// Every icon is one the theme holds, by its symbolic name.
     func testEveryIconIsTheThemes() throws {
         try onUIThread {
-            let host = GTKRenderer.running { VStack { Text("Icons") } }
+            let host = GTKRuntime.running { VStack { Text("Icons") } }
             let text = try XCTUnwrap(host.views(GTKTextualView.self).first)
             let theme = gtk_icon_theme_get_for_display(gtk_widget_get_display(text.widget))
             for icon in Icon.allCases {
@@ -157,7 +157,7 @@ final class GTKImageViewTests: XCTestCase {
     /// An icon is the theme's symbolic one, filling its room in the color of the words around it.
     func testAnIconIsDrawnInTheWordsColor() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { Image(.platform(.add)).width(32).height(32) }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -184,7 +184,7 @@ final class GTKImageViewTests: XCTestCase {
     /// A button's icon, with its words or alone, is drawn in the color written for the words.
     func testAButtonsIconTakesTheWordsWrittenColor() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Button("Share").icon(.platform(.share)).textColor(Color(hex: 0xFF0000))
                     Button().icon(.platform(.settings)).textColor(Color(hex: 0xFF0000))
@@ -214,7 +214,7 @@ final class GTKImageViewTests: XCTestCase {
         _ aspect: ContentMode, width: Double, height: Double, at points: [(Double, Double)]
     ) throws -> [UInt32] {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { Image("test_wide.png").contentMode(aspect).width(width).height(height) }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -230,7 +230,7 @@ final class GTKImageViewTests: XCTestCase {
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     func testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 MotionLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                     if index == 0 { Image("nowhere.png") } else { Text("after") }
                 } placements: { context, _ in

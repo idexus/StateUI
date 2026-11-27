@@ -30,7 +30,7 @@ final class StateUIItemsView extends RecyclerView {
     static final int ITEM = 0, EDGE = 1;
 
     /** How the entries stand: down, across, or in columns. */
-    // Swift: AndroidItemsShape
+    // Swift: AndroidItemsLayoutKind
     static final int LIST = 0, ROW = 1, GRID = 2;
 
     /** How many items the user may choose, as StateUI numbers it. */

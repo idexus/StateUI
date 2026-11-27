@@ -35,7 +35,7 @@ ConnectivitySample.swift b032daec8c0b386f
 ContextMenuSample.swift 3e5f2705df54f438
 ControlStateSample.swift 910a9f617c84dca6
 ConverterSample.swift 94cf10b8d1527579
-Cube3DSample.swift 22b786d6df973228
+Cube3DSample.swift a8f084d8ea12ac23
 DatePickerSample.swift 82ff486bed5d3d98
 DeviceDisplaySample.swift 9a655416aa476cd0
 DeviceInfoSample.swift 9c7798fed7a4e8e5
@@ -63,9 +63,9 @@ IconButtonSample.swift a4ebe7201bac278c
 IconSample.swift 086e9eaca0e7c97a
 IdentitySample.swift 1027b1b9006f8239
 ImageSample.swift 2b5a694263608f07
-InteropActsSample.swift 8fc2c679b8672cd3
-InteropControlSample.swift 29f4505d5cc2a603
-InteropEventsSample.swift 05af463f16092b92
+InteropActsSample.swift 9773dfefd1ac688c
+InteropControlSample.swift 44f6bd7dc10c42ce
+InteropEventsSample.swift f70c118348a63054
 ItemActionsSample.swift 6649ffcf01b831aa
 ItemsViewSample.swift a3be37a4b8285667
 KeyPressSample.swift ad88b26f05db34d4

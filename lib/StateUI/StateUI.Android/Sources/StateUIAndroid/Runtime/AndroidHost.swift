@@ -26,7 +26,7 @@ import CStateUIAndroid
 public enum AndroidHost {
     /// The activity the host runs in, which a view of the application's own control is made with; read while the
     /// host runs.
-    @MainActor public static var context: jobject { AndroidRenderer.context }
+    @MainActor public static var context: jobject { AndroidRuntime.context }
 
     /// Registers the host's native methods with the Java layer and answers the JNI version the host needs.
     ///
@@ -42,38 +42,38 @@ public enum AndroidHost {
         }
 
         let env = raw.assumingMemoryBound(to: JNIEnv?.self)
-        return JavaNatives.register(env) ? JNI_VERSION_1_6 : JNI_ERR
+        return AndroidCallbacks.register(env) ? JNI_VERSION_1_6 : JNI_ERR
     }
 }
 
 /// The native methods `stateui.android.StateUIHost` declares, each registered by name.
 /// Design: docs/design/platforms/android/jni.md#the-natives
-enum JavaNatives {
+enum AndroidCallbacks {
     typealias Environment = UnsafeMutablePointer<JNIEnv?>?
 
     /// Registers every native method with the class declaring them.
     static func register(_ env: UnsafeMutablePointer<JNIEnv?>) -> Bool {
         let start: @convention(c) (Environment, jclass?, jobject?, jobject?, jfloat) -> Void = {
             env, _, activity, root, density in
-            JavaNatives.start(env: env!, activity: activity!, root: root!, density: Double(density))
+            AndroidCallbacks.start(env: env!, activity: activity!, root: root!, density: Double(density))
         }
         let phase: @convention(c) (Environment, jclass?, jint, jboolean) -> Void = { _, _, phase, madeAgain in
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.setPhase(
+                AndroidRuntime.shared?.setPhase(
                     SessionPhase(rawValue: phase) ?? .active, beingMadeAgain: madeAgain != 0)
             }
         }
         let insets: @convention(c) (Environment, jclass?, jint, jint, jint, jint, jint) -> Void = {
             _, _, left, top, right, bottom, keyboard in
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.insetsChanged(left: left, top: top, right: right, bottom: bottom, keyboard: keyboard)
+                AndroidRuntime.shared?.insetsChanged(left: left, top: top, right: right, bottom: bottom, keyboard: keyboard)
             }
         }
         let configured: @convention(c) (Environment, jclass?) -> Void = { _, _ in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.configured() }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.configured() }
         }
         let back: @convention(c) (Environment, jclass?) -> jboolean = { _, _ in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.goBack() == true ? 1 : 0 }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.goBack() == true ? 1 : 0 }
         }
         let frame: @convention(c) (Environment, jclass?, jlong) -> Void = { _, _, time in
             MainActor.assumeIsolated {
@@ -87,13 +87,13 @@ enum JavaNatives {
         }
         let keyPressed: @convention(c) (Environment, jclass?, jint, jint, jint) -> jboolean = { _, _, code, character, meta in
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.pressed(code: code, character: character, meta: meta) == true ? 1 : 0
+                AndroidRuntime.shared?.pressed(code: code, character: character, meta: meta) == true ? 1 : 0
             }
         }
         let keyTaken: @convention(c) (Environment, jclass?, jboolean, jint, jint, jint) -> jboolean = {
             _, _, down, code, character, meta in
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.taken(down: down != 0, code: code, character: character, meta: meta) == true
+                AndroidRuntime.shared?.taken(down: down != 0, code: code, character: character, meta: meta) == true
                     ? 1 : 0
             }
         }
@@ -164,14 +164,14 @@ enum JavaNatives {
             }
         }
         let destroying: @convention(c) (Environment, jclass?) -> Void = { _, _ in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.destroying() }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.destroying() }
         }
         let linkOpened: @convention(c) (Environment, jclass?, jstring?) -> Void = { _, _, address in
             nonisolated(unsafe) let address = address
-            MainActor.assumeIsolated { AndroidRenderer.shared?.runtime.openLink(Java.text(address)) }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.runtime.openLink(Java.text(address)) }
         }
         let environmentChanged: @convention(c) (Environment, jclass?) -> Void = { _, _ in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.environmentChanged() }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.environmentChanged() }
         }
         let menuOpening: @convention(c) (Environment, jclass?, jlong, jobject?) -> Void = { _, _, number, menu in
             nonisolated(unsafe) let menu = menu
@@ -221,12 +221,12 @@ enum JavaNatives {
             _, _, number, text, composing in
             nonisolated(unsafe) let text = text
             MainActor.assumeIsolated {
-                (AndroidView.find(number) as? AndroidTextFieldView)?.typed(Java.text(text), composing: composing != 0)
+                (AndroidView.find(number) as? AndroidTextInputView)?.typed(Java.text(text), composing: composing != 0)
             }
         }
         let submitted: @convention(c) (Environment, jclass?, jlong) -> Void = { _, _, number in
             MainActor.assumeIsolated {
-                (AndroidView.find(number) as? AndroidTextFieldView)?.submitted()
+                (AndroidView.find(number) as? AndroidTextInputView)?.submitted()
             }
         }
         let scrolled: @convention(c) (Environment, jclass?, jlong) -> Void = { _, _, number in
@@ -265,17 +265,17 @@ enum JavaNatives {
             _, _, ticket, accepted, words in
             nonisolated(unsafe) let words = words
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.answered(ticket: ticket, accepted: accepted != 0, words: words.map { Java.text($0) })
+                AndroidRuntime.shared?.answered(ticket: ticket, accepted: accepted != 0, words: words.map { Java.text($0) })
             }
         }
         let actionChosen: @convention(c) (Environment, jclass?, jlong, jint) -> Void = { _, _, ticket, place in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.actionChosen(ticket: ticket, place: Int(place)) }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.actionChosen(ticket: ticket, place: Int(place)) }
         }
         let filesChosen: @convention(c) (Environment, jclass?, jlong, jobjectArray?, jobjectArray?, jstring?) -> Void = {
             _, _, ticket, addresses, names, failure in
             nonisolated(unsafe) let (addresses, names, failure) = (addresses, names, failure)
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.filesChosen(
+                AndroidRuntime.shared?.filesChosen(
                     ticket: ticket, addresses: Java.texts(addresses), names: Java.texts(names),
                     failure: failure.map { Java.text($0) })
             }
@@ -284,7 +284,7 @@ enum JavaNatives {
             _, _, ticket, bytes, failure in
             nonisolated(unsafe) let (bytes, failure) = (bytes, failure)
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.fileRead(
+                AndroidRuntime.shared?.fileRead(
                     ticket: ticket, bytes: Java.bytesOf(bytes), failure: failure.map { Java.text($0) })
             }
         }
@@ -292,7 +292,7 @@ enum JavaNatives {
             _, _, ticket, status, headers, body, failure in
             nonisolated(unsafe) let (headers, body, failure) = (headers, body, failure)
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.requestAnswered(
+                AndroidRuntime.shared?.requestAnswered(
                     ticket: ticket, status: Int(status), headers: Java.texts(headers), body: Java.bytesOf(body),
                     failure: failure.map { Java.text($0) })
             }
@@ -313,7 +313,7 @@ enum JavaNatives {
             }
         }
         let launched: @convention(c) (Environment, jclass?, jlong, jboolean) -> Void = { _, _, ticket, taken in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.launched(ticket: ticket, taken: taken != 0) }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.launched(ticket: ticket, taken: taken != 0) }
         }
         let webNavigating: @convention(c) (Environment, jclass?, jlong, jstring?) -> Void = {
             _, _, number, address in
@@ -389,11 +389,11 @@ enum JavaNatives {
         }
         let laidOut: @convention(c) (Environment, jclass?) -> Void = { _, _ in
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.runtime.frames.laidOut()
+                AndroidRuntime.shared?.runtime.frames.laidOut()
             }
         }
         let reportLaidOut: @convention(c) (Environment, jclass?) -> jboolean = { _, _ in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.runtime.frames.reportLaidOut() == true ? 1 : 0 }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.runtime.frames.reportLaidOut() == true ? 1 : 0 }
         }
         let measure: @convention(c) (Environment, jclass?, jlong, jint, jint) -> jlong = {
             _, _, number, widthSpec, heightSpec in
@@ -481,7 +481,7 @@ enum JavaNatives {
         let functions = env.pointee!.pointee
         guard let host = functions.FindClass(env, "stateui/android/StateUIHost") else {
             functions.ExceptionClear(env)
-            AndroidRenderer.log.error("stateui.android.StateUIHost is missing from the application")
+            AndroidRuntime.log.error("stateui.android.StateUIHost is missing from the application")
             return false
         }
 
@@ -508,12 +508,12 @@ enum JavaNatives {
         nonisolated(unsafe) let root = root
 
         MainActor.assumeIsolated {
-            AndroidStandardStreams.redirect()
+            AndroidLog.redirect()
             Java.env = env
             if Java.classLoader == nil, let loader = Java.callObject(activity, JavaAPI.getClassLoader) {
                 Java.classLoader = JavaObject(loader)
             }
-            AndroidRenderer.start(
+            AndroidRuntime.start(
                 context: JavaObject(Java.jni.NewLocalRef(env, activity)!),
                 root: JavaObject(Java.jni.NewLocalRef(env, root)!),
                 density: density)

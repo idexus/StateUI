@@ -15,7 +15,7 @@ import Foundation
 final class AppKitWindowController: NSWindowController {
     /// The window element shown.
     private(set) weak var element: MountedElement?
-    weak var host: AppKitRenderer?
+    weak var host: AppKitRuntime?
     let presentsWindow: Bool
     var keptWindow: KeptWindow
     var keptWindowForTesting: KeptWindow { keptWindow }
@@ -42,7 +42,7 @@ final class AppKitWindowController: NSWindowController {
     /// Whether the window is the main one - what the user works in; a sheet over it takes the key, never this.
     var isMain = false
     var closingFromTree = false
-    var modals: [AppKitModalWindowController] = []
+    var modals: [AppKitSheetWindowController] = []
 
     /// The window's first responder, watched so every element that follows its
     /// focus hears it move.
@@ -51,7 +51,7 @@ final class AppKitWindowController: NSWindowController {
 
     /// The row a window's tabs stand in beneath its toolbar, and where it
     /// stands: the title bar's accessory, or a split view detail's own.
-    lazy var tabRow = AppKitTabRow(frame: NSRect(x: 0, y: 0, width: 400, height: 40))
+    lazy var tabRow = AppKitTabsView(frame: NSRect(x: 0, y: 0, width: 400, height: 40))
     var tabRowAccessory: NSTitlebarAccessoryViewController?
     weak var tabRowSplit: AppKitSplitView?
     var titleAccessory: NSTitlebarAccessoryViewController?
@@ -80,10 +80,10 @@ final class AppKitWindowController: NSWindowController {
 
     var pageMenuItemsForTesting: [NSMenuItem] { AppKitMenus.items(pageMenus) }
     var modalCountForTesting: Int { modals.count }
-    var modalsForTesting: [AppKitModalWindowController] { modals }
+    var modalsForTesting: [AppKitSheetWindowController] { modals }
     var hiddenBySceneForTesting: Bool { hiddenByScene }
     var toolbarForTesting: AppKitWindowToolbar { toolbar }
-    var tabRowForTesting: AppKitTabRow { tabRow }
+    var tabRowForTesting: AppKitTabsView { tabRow }
     var tabRowStandsInTitleBarForTesting: Bool { tabRowAccessory != nil }
     var tabRowAccessoryForTesting: NSTitlebarAccessoryViewController? { tabRowAccessory }
     var tabRowSplitForTesting: AppKitSplitView? { tabRowSplit }
@@ -92,7 +92,7 @@ final class AppKitWindowController: NSWindowController {
 
     init(
         _ element: MountedElement,
-        host: AppKitRenderer?,
+        host: AppKitRuntime?,
         keptWindow: KeptWindow,
         nativeWindow: NSWindow? = nil,
         presentsWindow: Bool
@@ -345,7 +345,7 @@ extension AppKitWindowController {
     /// A key a view takes, pressed in this window or a sheet over it, handed to that view (`KeyPresses`): out from the
     /// view holding the keyboard, else from the page in front. Whether one took it.
     func takesKey(_ key: String, _ modifiers: NSEvent.ModifierFlags, in window: NSWindow?) -> Bool {
-        guard let element, let runtime = host?.runtime, let pressed = AppKitKeys.shortcut(key: key, modifiers: modifiers)
+        guard let element, let runtime = host?.runtime, let pressed = AppKitShortcuts.shortcut(key: key, modifiers: modifiers)
         else { return false }
         let responder = window?.firstResponder
         let holder = KeyPresses.holder(under: element) { held in
@@ -360,7 +360,7 @@ extension AppKitWindowController {
     /// Design: docs/design/types/keyboard.md#on-each-platform
     func choosesABarItem(by event: NSEvent) -> Bool {
         guard let element, let runtime = host?.runtime,
-              let shortcut = AppKitKeys.shortcut(
+              let shortcut = AppKitShortcuts.shortcut(
                 key: event.charactersIgnoringModifiers ?? "", modifiers: event.modifierFlags),
               let target = KeyboardShortcuts.target(of: shortcut, under: element),
               [.toolbarButton, .toolbarToggle].contains(target.type)

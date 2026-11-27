@@ -25,13 +25,13 @@ enum TestScene {
     }
 }
 
-extension UIKitRenderer {
+extension UIKitRuntime {
     /// A host running the application whose only window shows what `page` builds, in the tests' scene, laid out;
     /// on `clock` where one is given.
     static func running(
         clock: TestClock? = nil, reducesMotion: Bool = false, preferences: UserDefaults = TestScene.preferences,
         @ViewBuilder _ page: @escaping @MainActor () -> any View
-    ) -> UIKitRenderer {
+    ) -> UIKitRuntime {
         let application = OneWindowApplication(page: page)
         return running(clock: clock, reducesMotion: reducesMotion, preferences: preferences) { application }
     }
@@ -41,10 +41,10 @@ extension UIKitRenderer {
     static func running(
         clock: TestClock? = nil, reducesMotion: Bool = false, preferences: UserDefaults = TestScene.preferences,
         application: @escaping @MainActor () -> any Application
-    ) -> UIKitRenderer {
+    ) -> UIKitRuntime {
         Renderer.shared.setApplication(application())
-        UIKitRenderer.resourceDirectory = Bundle.main.resourceURL?.appendingPathComponent("Images", isDirectory: true)
-        let renderer = UIKitRenderer(
+        UIKitRuntime.resourceDirectory = Bundle.main.resourceURL?.appendingPathComponent("Images", isDirectory: true)
+        let renderer = UIKitRuntime(
             clock: clock.map { clock in { clock.now } }, preferences: preferences, reducesMotion: { reducesMotion })
         renderer.ownsScenes = false
         renderer.readKeptFromPreferences()

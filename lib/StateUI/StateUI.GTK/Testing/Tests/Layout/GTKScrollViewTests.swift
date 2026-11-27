@@ -13,7 +13,7 @@ final class GTKScrollViewTests: XCTestCase {
     /// The content takes the scroller's width, and its own height, however tall.
     func testAScrollerDownHoldsItsContentToItsWidth() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ScrollView {
                     VStack { Text("tall").height(2000) }.padding(10)
                 }
@@ -29,7 +29,7 @@ final class GTKScrollViewTests: XCTestCase {
     /// other StateUI layout draws past them.
     func testAScrollerCutsItsContentOffAtItsEdges() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ScrollView {
                         Rectangle()
@@ -48,7 +48,7 @@ final class GTKScrollViewTests: XCTestCase {
 
     func testAScrollerAcrossLeavesItsContentItsOwnWidth() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ScrollView {
                     Text("wide").width(3000).height(40)
                 }
@@ -65,7 +65,7 @@ final class GTKScrollViewTests: XCTestCase {
     func testAnOffsetTheTreeWritesMovesTheScrollerWithinReach() throws {
         try onUIThread {
             let offset = State(wrappedValue: Point(x: 0, y: 0))
-            let host = GTKRenderer.running(reducesMotion: true) {
+            let host = GTKRuntime.running(reducesMotion: true) {
                 VStack {
                     Button("Down").onClicked { offset.wrappedValue = Point(x: 0, y: 300) }
                     Button("Past").onClicked { offset.wrappedValue = Point(x: 0, y: 5000) }
@@ -95,7 +95,7 @@ final class GTKScrollViewTests: XCTestCase {
             let clock = TestClock()
             let offset = State(wrappedValue: Point(x: 0, y: 0))
             let rests = Received<Int>()
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 ScrollView { Text("tall").height(2000) }
                     .scrollOffset(offset.projectedValue)
                     .onScrollStopped { rests.values.append(1) }
@@ -129,7 +129,7 @@ final class GTKScrollViewTests: XCTestCase {
     func testAScrollerThatLeavesLetsGoOfItsDocument() throws {
         try onUIThread {
             let shown = State(wrappedValue: true)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Button("Hide").onClicked { shown.wrappedValue = false }
                     if shown.wrappedValue {
@@ -152,7 +152,7 @@ final class GTKScrollViewTests: XCTestCase {
     /// A scroller outlines itself on its shape and cuts what it shows to that shape.
     func testAScrollerOutlinesItselfAndCutsWhatItShowsToItsShape() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ScrollView {
                     Rectangle()
                         .fill(.red)

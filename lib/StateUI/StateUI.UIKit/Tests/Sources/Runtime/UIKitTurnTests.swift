@@ -22,7 +22,7 @@ final class UIKitTurnTests: XCTestCase {
     @MainActor
     func testAWriteFromAJobRendersInThePassThatRanIt() {
         let said = State(wrappedValue: "before")
-        let host = UIKitRenderer.running { SaidPage(said: said) }
+        let host = UIKitRuntime.running { SaidPage(said: said) }
         defer { host.finish() }
         host.startTurns()
         XCTAssertEqual(host.views(UIKitTextView.self).first?.text, "before")
@@ -42,7 +42,7 @@ final class UIKitTurnTests: XCTestCase {
     @MainActor
     func testAPostFromAnotherThreadIsRendered() {
         let said = State(wrappedValue: "before")
-        let host = UIKitRenderer.running { SaidPage(said: said) }
+        let host = UIKitRuntime.running { SaidPage(said: said) }
         defer { host.finish() }
         host.startTurns()
         let binding = said.projectedValue

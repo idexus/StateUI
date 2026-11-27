@@ -15,7 +15,7 @@ final class WinUISheetView: WinUIView {
     private var close: (() -> Void)?
 
     /// The page's actions on the head.
-    private var actions = WinUIBarActions(bar: .sheet)
+    private var actions = WinUIToolbarActions(bar: .sheet)
 
     init() {
         super.init { number in stateui_winui_sheet_make(number) }

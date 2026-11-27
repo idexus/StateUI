@@ -24,7 +24,7 @@ enum AndroidDoorbell {
         bell = eventfd(0, Int32(EFD_CLOEXEC) | Int32(EFD_NONBLOCK))
 
         guard let looper = ALooper_forThread() else {
-            AndroidRenderer.log.error("the doorbell found no looper on the main thread")
+            AndroidRuntime.log.error("the doorbell found no looper on the main thread")
             return
         }
 
@@ -32,7 +32,7 @@ enum AndroidDoorbell {
         ALooper_addFd(looper, bell, Int32(ALOOPER_POLL_CALLBACK), Int32(ALOOPER_EVENT_INPUT), { descriptor, _, _ in
             var count: UInt64 = 0
             _ = read(descriptor, &count, 8)
-            MainActor.assumeIsolated { Java.frame { AndroidRenderer.shared?.runtime.pump.turn() } }
+            MainActor.assumeIsolated { Java.frame { AndroidRuntime.shared?.runtime.pump.turn() } }
             return 1
         }, nil)
     }

@@ -9,7 +9,7 @@ extension WebRegistrations {
     /// the words it says beside it and their color.
     static func toggles(_ registry: Registry<WebDOMView>) {
         registry.add(SwitchContract.self, create: { reports in
-            let toggle = WebSwitchView(switch: true)
+            let toggle = WebToggleView(switch: true)
             toggle.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return toggle
         }, members: { toggle in
@@ -22,7 +22,7 @@ extension WebRegistrations {
             toggle.declares(ToggleElementContract.toggled)
         })
         registry.add(CheckBoxContract.self, create: { reports in
-            let box = WebSwitchView(switch: false)
+            let box = WebToggleView(switch: false)
             box.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return box
         }, members: { box in

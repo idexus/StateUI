@@ -13,7 +13,7 @@ final class UIKitDrawingOrderTests: XCTestCase {
     /// A MOTION LAYOUT'S FRONT VIEW STAYS IN FRONT AS UIKIT LAYS IT OUT AGAIN: the view its placements rank highest
     /// stands last, the views after it in the tree's order behind it.
     func testAMotionLayoutsFrontViewStaysInFrontAsUIKitLaysItOutAgain() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             MotionLayout([0, 1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                 Rectangle()
                     .fill(.red)

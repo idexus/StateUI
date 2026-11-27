@@ -14,7 +14,7 @@ final class AppKitMainMenu: NSMenu {
         let key = event.charactersIgnoringModifiers ?? "", modifiers = event.modifierFlags, number = event.windowNumber
         let typed = MainActor.assumeIsolated {
             (NSApp.window(withWindowNumber: number) ?? NSApp.keyWindow)?.firstResponder is NSText
-                && AppKitKeys.shortcut(key: key, modifiers: modifiers).map(KeyboardShortcuts.givesWayToTyping) == true
+                && AppKitShortcuts.shortcut(key: key, modifiers: modifiers).map(KeyboardShortcuts.givesWayToTyping) == true
         }
         return !typed && super.performKeyEquivalent(with: event)
     }

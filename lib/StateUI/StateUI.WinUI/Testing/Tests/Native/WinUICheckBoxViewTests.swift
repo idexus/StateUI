@@ -11,7 +11,7 @@ final class WinUICheckBoxViewTests: XCTestCase {
     /// A check box is the box and nothing else: it takes no caption's room.
     func testACheckBoxTakesItsBoxsRoomAlone() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack { CheckBox(State(wrappedValue: true).projectedValue) }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)

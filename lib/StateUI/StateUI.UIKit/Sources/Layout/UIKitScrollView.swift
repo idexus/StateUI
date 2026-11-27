@@ -61,11 +61,11 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
     }
 
     /// The content: one child, or several stacked down.
-    override func setItems(_ items: [UIKitLayoutItem]) {
+    override func setItems(_ items: [UIKitLayoutChild]) {
         if items.count > 1 { wraps = true }
         if wraps {
             wrapper.setItems(items)
-            document.setItems([UIKitLayoutItem(view: wrapper)])
+            document.setItems([UIKitLayoutChild(view: wrapper)])
         } else {
             document.setItems(items)
         }

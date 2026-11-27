@@ -18,7 +18,7 @@ final class GTKSheet {
     let page: GTKView
 
     /// The frame a tabbed view stands in on the sheet; nil for a page or another arrangement.
-    let frame: GTKPageFrame?
+    let frame: GTKPageBars?
 
     /// The layers the page and its overlays stand in on the dialog.
     private let layers: GTKWidget
@@ -57,7 +57,7 @@ final class GTKSheet {
 
     init(page: GTKView, framed: Bool) {
         self.page = page
-        frame = framed ? GTKPageFrame(page: page) : nil
+        frame = framed ? GTKPageBars(page: page) : nil
         dialog = adw_dialog_new()!
         g_object_ref_sink(UnsafeMutableRawPointer(dialog))
         layers = gtk_overlay_new()!

@@ -15,7 +15,7 @@ final class AppKitFocusTests: XCTestCase {
     /// Pumps until `done` holds: a focus move is reported once it has settled,
     /// and the binding it writes renders on the next pump.
     @MainActor
-    private func settle(_ renderer: AppKitRenderer, until done: () -> Bool) {
+    private func settle(_ renderer: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
@@ -27,7 +27,7 @@ final class AppKitFocusTests: XCTestCase {
     /// act, and the window's first responder changed by hand.
     @MainActor
     func testAFieldReportsTheFocusWhateverMovesIt() throws {
-        let renderer = AppKitRenderer.running { Watching() }
+        let renderer = AppKitRuntime.running { Watching() }
         defer { renderer.finish() }
         let buttons = renderer.nativeViews(AppKitButtonView.self)
         let field = try XCTUnwrap(renderer.nativeViews(NSTextField.self).first { $0.isEditable })
@@ -57,8 +57,8 @@ final class AppKitFocusTests: XCTestCase {
     @MainActor
     func testTabMovesTheFocusToTheNextField() throws {
         for (place, renderer) in [
-            ("a window's page", AppKitRenderer.running { TwoFields() }),
-            ("a sheet", AppKitRenderer.running {
+            ("a window's page", AppKitRuntime.running { TwoFields() }),
+            ("a sheet", AppKitRuntime.running {
                 Text("Under").sheet(isPresented: State(wrappedValue: true).projectedValue) { TwoFields() }
             }),
         ] {
@@ -66,7 +66,7 @@ final class AppKitFocusTests: XCTestCase {
             let shown = {
                 let window = renderer.windowsForTesting.first
                 let content = (window?.modals.last?.window ?? window?.window)?.contentView
-                return content.map { AppKitRenderer.views(NSTextField.self, in: $0) }?.filter(\.isEditable) ?? []
+                return content.map { AppKitRuntime.views(NSTextField.self, in: $0) }?.filter(\.isEditable) ?? []
             }
             settle(renderer) { shown().count == 2 }
             let fields = shown()

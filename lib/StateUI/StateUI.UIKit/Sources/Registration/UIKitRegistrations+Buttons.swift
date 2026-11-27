@@ -33,7 +33,7 @@ extension UIKitRegistrations {
             button.applies(
                 IconElementContract.icon, ButtonContract.iconPosition, ButtonContract.iconSpacing,
                 TextAndIconElementContract.showsText) { view, values in
-                let icon = HostPicture(values[IconElementContract.icon], dark: false).flatMap(UIKitRenderer.image)
+                let icon = HostPicture(values[IconElementContract.icon], dark: false).flatMap(UIKitRuntime.image)
                 view.setIcon(
                     icon, position: values[ButtonContract.iconPosition] ?? .start,
                     spacing: values[ButtonContract.iconSpacing],

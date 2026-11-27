@@ -40,7 +40,7 @@ extension WinUIElement {
         case .overlay: return WinUISingleChildView()
         case .popover: return WinUIPopoverView()
         case .navigationStack:
-            return WinUINavigationView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
+            return WinUINavigationStackView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
         case .splitView: return WinUISplitView()
         case .tabView: return WinUITabView()
         default: return WinUIUnsupportedView(type)

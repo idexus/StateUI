@@ -99,7 +99,7 @@ final class AndroidItemsViewTests: XCTestCase {
 
     /// Runs the window's messages - its traversals, the display's frames - and the host's turns a while.
     @MainActor
-    private static func settleInTheWindow(_ host: AndroidRenderer) {
+    private static func settleInTheWindow(_ host: AndroidRuntime) {
         for _ in 0..<30 {
             TestWindow.run(for: 10)
             host.runtime.pump.turn()

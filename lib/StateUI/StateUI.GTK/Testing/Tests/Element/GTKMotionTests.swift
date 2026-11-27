@@ -26,7 +26,7 @@ final class GTKMotionTests: XCTestCase {
     func testAPropertyTransitionBeginsWhereItStandsAndLandsExactly() throws {
         try onUIThread {
             let clock = TestClock()
-            let host = GTKRenderer.bare(clock: clock)
+            let host = GTKRuntime.bare(clock: clock)
             var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
@@ -55,7 +55,7 @@ final class GTKMotionTests: XCTestCase {
     func testAControlsBackgroundArrivesAtOnceAddingNoRuleAFrame() {
         onUIThread {
             let clock = TestClock()
-            let host = GTKRenderer.bare(clock: clock)
+            let host = GTKRuntime.bare(clock: clock)
             var initial = HostPatch(id: .named("picture"), type: .image)
             initial.properties[.background] = Color(red: 255, green: 0, blue: 0).memberValue
             host.apply(initial)
@@ -85,7 +85,7 @@ final class GTKMotionTests: XCTestCase {
             let fill = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
             let room = State(wrappedValue: Insets(0))
             let size = State(wrappedValue: 12.0)
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 VStack {
                     Text("moving").background(fill.projectedValue).padding(room.projectedValue).fontSize(size.projectedValue)
                     Button("Go").onClicked {
@@ -113,7 +113,7 @@ final class GTKMotionTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let bar = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Button("Go")
                         .onClicked {
@@ -140,7 +140,7 @@ final class GTKMotionTests: XCTestCase {
 
     func testLessMotionPutsThePropertyAtItsValueAtOnce() throws {
         try onUIThread {
-            let host = GTKRenderer.bare(clock: TestClock(), reducesMotion: true)
+            let host = GTKRuntime.bare(clock: TestClock(), reducesMotion: true)
             var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
@@ -161,7 +161,7 @@ final class GTKMotionTests: XCTestCase {
             let clock = TestClock()
             let level = State(wrappedValue: 0.0)
             let arrived = State(wrappedValue: false)
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 VStack {
                     Text(arrived.wrappedValue ? "arrived" : "away")
                     Slider(level.projectedValue)
@@ -195,7 +195,7 @@ final class GTKMotionTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let count = State(wrappedValue: 2.0)
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 VStack {
                     Stepper(count.projectedValue).minimum(0).maximum(10).step(2)
                     Slider(count.projectedValue).minimum(0).maximum(10)
@@ -226,7 +226,7 @@ final class GTKMotionTests: XCTestCase {
     /// and a step down the height twice as long.
     func testTheViewIsMovedTurnedAndScaledWhereItsLayoutPutIt() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("turned")
                         .width(100)
@@ -258,7 +258,7 @@ final class GTKMotionTests: XCTestCase {
         try onUIThread {
             let clock = TestClock()
             let offset = State(wrappedValue: 0.0)
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 VStack {
                     Text("moving").translationX(offset.projectedValue)
                     Button("Go").onClicked(policy: .ignoreWhileRunning) {
@@ -284,7 +284,7 @@ final class GTKMotionTests: XCTestCase {
     /// draws a transform of no known kind as hot pink.
     func testAMovedViewDrawsItsOwnColor() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ZStack {
                         Rectangle()

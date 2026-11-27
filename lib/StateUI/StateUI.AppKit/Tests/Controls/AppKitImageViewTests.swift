@@ -171,7 +171,7 @@ final class AppKitImageViewTests: XCTestCase {
     /// shown, so a bar, a tab row or a card handed the same picture finds nothing changed.
     @MainActor
     func testEveryPictureIsMadeOnce() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         let dot = try XCTUnwrap(NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: 1, pixelsHigh: 1, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
@@ -190,7 +190,7 @@ final class AppKitImageViewTests: XCTestCase {
     /// changed.
     @MainActor
     func testAPictureStillShownOutlastsTheCache() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         let shown = try XCTUnwrap(renderer.image(.icon(.add)))
 
@@ -249,7 +249,7 @@ final class AppKitImageViewTests: XCTestCase {
     /// The renderer's cache hears the system say memory runs short; a cache made alone keeps by its budget alone.
     @MainActor
     func testTheRenderersPicturesHearMemoryRunShort() {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         XCTAssertTrue(renderer.pictures.hearsMemoryPressure)
@@ -259,7 +259,7 @@ final class AppKitImageViewTests: XCTestCase {
     @MainActor
     /// A name the application has no file for resolves to nothing, as on every host: no picture stands in.
     func testANameWithNoFileResolvesToNothing() {
-        let renderer = testRenderer(resourceDirectory: FileManager.default.temporaryDirectory, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: FileManager.default.temporaryDirectory, presentsWindows: false)
         defer { renderer.finish() }
 
         XCTAssertNil(renderer.image(named: "no-such-picture-\(UUID().uuidString)"))
@@ -288,7 +288,7 @@ final class AppKitImageViewTests: XCTestCase {
         let representation = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
         try representation.write(to: directory.appendingPathComponent("picture.png"))
 
-        let renderer = testRenderer(resourceDirectory: directory, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: directory, presentsWindows: false)
         defer { renderer.finish() }
         var picture = HostPatch(id: .named("picture"), type: .image)
         picture.properties = [
@@ -311,7 +311,7 @@ final class AppKitImageViewTests: XCTestCase {
     @MainActor
     func testASecondWindowShowingSVGsCostsLittle() async throws {
         PicturesApplication.register()
-        let renderer = testRenderer(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
         defer { renderer.finish() }
         renderer.startForTesting()
         Self.draw(renderer)
@@ -323,7 +323,7 @@ final class AppKitImageViewTests: XCTestCase {
         let grown = Self.footprint() - before
 
         let pictures = renderer.windowsForTesting.compactMap(\.window?.contentView).flatMap {
-            AppKitRenderer.views(AppKitImageView.self, in: $0)
+            AppKitRuntime.views(AppKitImageView.self, in: $0)
         }
         XCTAssertEqual(pictures.count, 34)
         XCTAssertTrue(pictures.allSatisfy { $0.image?.size == NSSize(width: 40, height: 20) }, "the SVG, not a stand-in")
@@ -334,7 +334,7 @@ final class AppKitImageViewTests: XCTestCase {
     /// each image view holds its own pixels of the size it shows.
     @MainActor
     func testADrawingKeepsNoPixelsOfTheSizesItWasDrawnAt() throws {
-        let renderer = testRenderer(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
         defer { renderer.finish() }
         let drawing = try XCTUnwrap(renderer.image(named: "test_wide.svg"))
         let before = Self.footprint()
@@ -352,7 +352,7 @@ final class AppKitImageViewTests: XCTestCase {
 
     /// Every window laid out and drawn, as the display draws it.
     @MainActor
-    private static func draw(_ renderer: AppKitRenderer) {
+    private static func draw(_ renderer: AppKitRuntime) {
         for window in renderer.windowsForTesting.compactMap(\.window) {
             window.contentView?.layoutSubtreeIfNeeded()
             window.display()
@@ -373,7 +373,7 @@ final class AppKitImageViewTests: XCTestCase {
 
     /// An icon standing alone is drawn in the words' color, as the label beside it is.
     func testAnIconIsDrawnInTheWordsColor() throws {
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             HStack {
                 Image(.platform(.share)).width(24).height(24)
                 Text("Share")

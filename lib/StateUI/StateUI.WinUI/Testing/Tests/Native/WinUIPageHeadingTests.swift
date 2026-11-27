@@ -15,7 +15,7 @@ final class WinUIPageHeadingTests: XCTestCase {
     func testAPageIsHeadedByItsTitleWhereTheChromeNamesTheApplication() throws {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 SplitView {
                     Text("Menu").pageTitle("StateUI")
                 } detail: {
@@ -48,7 +48,7 @@ final class WinUIPageHeadingTests: XCTestCase {
     func testATabViewNamingTheWindowIsHeadedOverItsTabs() throws {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 SplitView {
                     Text("Menu").pageTitle("StateUI")
                 } detail: {
@@ -80,7 +80,7 @@ final class WinUIPageHeadingTests: XCTestCase {
     /// A page saying it shows no title is headed by nothing, though the chrome names the application.
     func testAPageShowingNoTitleIsHeadedByNothing() {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 SplitView {
                     Text("Menu").pageTitle("StateUI")
                 } detail: {
@@ -100,7 +100,7 @@ final class WinUIPageHeadingTests: XCTestCase {
     /// Where the chrome names the page, nothing heads it.
     func testAPageTheChromeNamesIsHeadedByNothing() {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Home words").pageTitle("Home")
                 } destination: { _ in
@@ -114,7 +114,7 @@ final class WinUIPageHeadingTests: XCTestCase {
 
     /// The titles heading pages now.
     @MainActor
-    private static func headings(_ host: WinUIRenderer) -> [String] {
+    private static func headings(_ host: WinUIRuntime) -> [String] {
         host.views(WinUILayoutView.self).compactMap { $0.heading?.view.text }
     }
 }

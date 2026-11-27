@@ -49,7 +49,7 @@ The host builds on Linux, on arm64 or x64:
 - WebKitGTK 6.0 with its headers - `libwebkitgtk-6.0-dev` on Ubuntu,
   `webkitgtk-6.0` on Arch - for the web view's backend,
   `lib/Backends/WebView.GTK`: an application showing a web view depends on it
-  from its GTK head and calls `WebViewGTK.register()` before the host
+  from its GTK head and calls `GTKWebViewBackend.register()` before the host
   runs, and the host's own tests register it to prove the web view;
 - a desktop session to show the windows in, the test suite's included.
 
@@ -75,7 +75,7 @@ GalleryControls.register()
 GalleryActs.register()
 GalleryEventSources.start()
 // The backends the Gallery shows a library element through: the web view, over WebKitGTK.
-WebViewGTK.register()
+GTKWebViewBackend.register()
 // Then GTK holds this thread until the last window closes.
 GTKHost.run()
 ```
@@ -212,7 +212,7 @@ What the user sees there is the application's own registration. The
 `WebView` is a backend, as [Requirements](#requirements) says: the
 application's manifest depends on the package `lib/Backends/WebView.GTK` by
 its path and its GTK head on that package's `StateUIWebViewGTK`, and the head
-calls `WebViewGTK.register()` before `GTKHost.run`, as the
+calls `GTKWebViewBackend.register()` before `GTKHost.run`, as the
 Gallery's does. Until then the host realizes no web view.
 
 ### GTK from a head

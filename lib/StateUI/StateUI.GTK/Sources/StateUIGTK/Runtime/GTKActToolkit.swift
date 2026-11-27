@@ -11,9 +11,9 @@ import CStateUIGTK
 /// Design: docs/design/host/runtime.md#acts
 @MainActor
 final class GTKActToolkit: ActToolkit {
-    private unowned let renderer: GTKRenderer
+    private unowned let renderer: GTKRuntime
 
-    init(renderer: GTKRenderer) {
+    init(renderer: GTKRuntime) {
         if Self.announcedForTesting != nil { Self.announcedForTesting = [] }
         self.renderer = renderer
     }
@@ -174,7 +174,7 @@ final class GTKActToolkit: ActToolkit {
     }
 
     func log(_ message: String) {
-        GTKRenderer.log.error(message)
+        GTKRuntime.log.error(message)
     }
 }
 

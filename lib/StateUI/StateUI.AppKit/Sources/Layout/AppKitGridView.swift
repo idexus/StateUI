@@ -26,20 +26,20 @@ final class AppKitGridView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuri
     var padding = Insets(0) {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
-    private var items: [AppKitLayoutItem] = []
+    private var items: [AppKitLayoutChild] = []
 
     override var isFlipped: Bool { true }
 
-    func setItems(_ items: [AppKitLayoutItem]) {
+    func setItems(_ items: [AppKitLayoutChild]) {
         setItems(items, presenting: items.map(\.view))
     }
 
     /// Takes `items` to measure and place, and `views` - theirs, and those of children kept as they leave - as its
     /// subviews in that order: a view no item names stands where it stood.
     /// Design: docs/design/platforms/appkit/views.md#a-view-kept-as-it-leaves
-    func setItems(_ items: [AppKitLayoutItem], presenting views: [NSView]) {
+    func setItems(_ items: [AppKitLayoutChild], presenting views: [NSView]) {
         presented = views
-        let same = AppKitLayoutItem.sameArrangement(self.items, items)
+        let same = AppKitLayoutChild.sameArrangement(self.items, items)
         if !same { self.items = items }
         orderChildren()
         if !same { invalidateMeasurements() }

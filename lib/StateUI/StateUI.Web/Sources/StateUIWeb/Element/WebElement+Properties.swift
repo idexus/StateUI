@@ -28,7 +28,7 @@ extension WebElement {
         case .page: return WebLayoutView(tag: "section", arrangement: .single)
         case .popover: return WebPopoverView()
         case .navigationStack:
-            let stack = WebNavigationView()
+            let stack = WebNavigationStackView()
             // A page arriving moves on the browser's own animation, which nothing else tells has ended.
             stack.listen("animationend") { [weak self] in self?.host?.runtime.frames.laidOut() }
             return stack

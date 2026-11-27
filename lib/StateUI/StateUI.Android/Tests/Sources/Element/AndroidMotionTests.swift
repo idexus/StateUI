@@ -20,7 +20,7 @@ final class AndroidMotionTests: XCTestCase {
     func testAPropertyTransitionBeginsWhereItStandsAndLandsExactly() throws {
         try onMainActor {
             let clock = TestClock()
-            let host = AndroidRenderer.bare(clock: clock)
+            let host = AndroidRuntime.bare(clock: clock)
             var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
@@ -46,7 +46,7 @@ final class AndroidMotionTests: XCTestCase {
 
     func testTheViewIsMovedTurnedAndScaledWhereItsLayoutPutIt() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("turned")
                         .translationX(10)
@@ -71,7 +71,7 @@ final class AndroidMotionTests: XCTestCase {
     /// StateUI's turns: a positive `rotationX` sends the top away, a positive `rotationY` the right edge.
     func testPositiveTurnsSendTheTopAndTheRightEdgeAway() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("tipped").width(100).height(100).rotationX(30)
                     Text("turned").width(100).height(100).rotationY(30)
@@ -92,7 +92,7 @@ final class AndroidMotionTests: XCTestCase {
         try onMainActor {
             let clock = TestClock()
             let offset = State(wrappedValue: 0.0)
-            let host = AndroidRenderer.running(clock: clock) {
+            let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     Text("moving").translationX(offset.projectedValue)
                     Button("Go").onClicked(policy: .ignoreWhileRunning) {

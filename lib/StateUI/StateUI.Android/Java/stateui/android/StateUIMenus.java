@@ -30,7 +30,7 @@ import java.util.ArrayDeque;
  */
 final class StateUIMenus {
     /** An entry's kind, in its lowest bits - the bits `KIND` masks. */
-    // Swift: AndroidMenuEntry
+    // Swift: AndroidMenuEntryKind
     static final int ITEM = 0, MENU = 1, END = 2, SEPARATOR = 3;
     // Swift: none
     static final int KIND = 3;

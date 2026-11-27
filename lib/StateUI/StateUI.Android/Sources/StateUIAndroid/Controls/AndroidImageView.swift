@@ -27,7 +27,7 @@ final class AndroidImageView: AndroidView {
     private var awaited: Int32 = 0
 
     init() {
-        super.init { _ in Java.new(JavaAPI.imageView, JavaAPI.newImageView, .object(AndroidRenderer.context)) }
+        super.init { _ in Java.new(JavaAPI.imageView, JavaAPI.newImageView, .object(AndroidRuntime.context)) }
         Java.call(reference, JavaAPI.setCropToPadding, .bool(true))
     }
 
@@ -54,21 +54,21 @@ final class AndroidImageView: AndroidView {
     /// which Android's measure would scale a second time.
     override func measure(width: Int32, height: Int32) -> (width: Int32, height: Int32) {
         func resolved(_ spec: Int32, _ natural: Int32) -> Int32 {
-            switch ViewConstants.mode(spec) {
-            case ViewConstants.exactly: ViewConstants.size(spec)
-            case ViewConstants.atMost: min(natural, ViewConstants.size(spec))
+            switch AndroidViewConstants.mode(spec) {
+            case AndroidViewConstants.exactly: AndroidViewConstants.size(spec)
+            case AndroidViewConstants.atMost: min(natural, AndroidViewConstants.size(spec))
             default: natural
             }
         }
 
         let size = (width: resolved(width, pictureSize.width), height: resolved(height, pictureSize.height))
         // A StateUI layout measures a height it has not settled; only a size given whole is where it shows.
-        if ViewConstants.mode(width) == ViewConstants.exactly, ViewConstants.mode(height) == ViewConstants.exactly {
+        if AndroidViewConstants.mode(width) == AndroidViewConstants.exactly, AndroidViewConstants.mode(height) == AndroidViewConstants.exactly {
             show(at: size)
         }
         return super.measure(
-            width: ViewConstants.spec(ViewConstants.exactly, size.width),
-            height: ViewConstants.spec(ViewConstants.exactly, size.height))
+            width: AndroidViewConstants.spec(AndroidViewConstants.exactly, size.width),
+            height: AndroidViewConstants.spec(AndroidViewConstants.exactly, size.height))
     }
 
     override func layout(_ place: Rect) {
@@ -105,7 +105,7 @@ final class AndroidImageView: AndroidView {
         Java.frame {
             let drawable = bitmap.flatMap { bitmap in
                 Java.callStaticObject(
-                    JavaAPI.views, JavaAPI.pictureDrawable, .object(AndroidRenderer.context), .object(bitmap.reference))
+                    JavaAPI.views, JavaAPI.pictureDrawable, .object(AndroidRuntime.context), .object(bitmap.reference))
             }
             if let drawable {
                 Java.call(drawable, JavaAPI.setTargetDensity, .int(AndroidPictures.displayDensity))

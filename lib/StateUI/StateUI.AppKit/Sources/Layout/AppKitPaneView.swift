@@ -17,7 +17,7 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom {
     }
 
     /// What the pane stands on - a color, a gradient, a blur or glass - drawn as a layout draws its box.
-    let ground = AppKitDecoration()
+    let ground = AppKitBox()
 
     /// Stands the pane on `background`, the split view's material; nil leaves the system's own.
     func showGround(_ background: MemberValue?) {
@@ -58,7 +58,7 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom {
         needsLayout = true
     }
 
-    override func setItem(_ item: AppKitLayoutItem?) {
+    override func setItem(_ item: AppKitLayoutChild?) {
         super.setItem(item)
         if bottomBar.showsAnything, bottomBar.superview !== self { addSubview(bottomBar, positioned: .above, relativeTo: nil) }
     }

@@ -43,7 +43,7 @@ extension AndroidElement {
             return AndroidPopoverView()
 
         case .navigationStack:
-            return AndroidNavigationView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
+            return AndroidNavigationStackView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
 
         case .splitView:
             return AndroidSplitView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })

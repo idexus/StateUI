@@ -15,7 +15,7 @@ final class UIKitPopoverTests: XCTestCase {
     /// iOS 27 moves the view itself - so these tell on an iOS 26 simulator.
     @MainActor
     func testAPopoversContentStandsClearOfItsArrow() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             VStack {
                 Button("Filters").popover(isPresented: State(wrappedValue: true).projectedValue) {
                     Text("Inside").padding(16)
@@ -39,7 +39,7 @@ final class UIKitPopoverTests: XCTestCase {
     /// background behind the arrow too.
     @MainActor
     func testAPopoversContentRunsUnderItsArrowWhereItSaysSo() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             VStack {
                 Button("Filters").popover(isPresented: State(wrappedValue: true).projectedValue) {
                     VStack { Text("Inside") }.padding(16).ignoresSafeArea(.all)

@@ -28,7 +28,7 @@ extension UIKitRegistrations {
             toggle.declares(ToggleElementContract.toggled)
         })
         registry.add(CheckBoxContract.self, create: { reports in
-            let box = UIKitCheckView()
+            let box = UIKitCheckBoxView()
             box.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return box
         }, members: { box in

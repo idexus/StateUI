@@ -26,9 +26,9 @@ public enum UIKitHost {
     ///   - delegate: the application's delegate - the host's own, or one of the application's subclassing it, for
     ///     an SDK that asks for one.
     public static func run(
-        resourceDirectory: URL? = nil, delegate: StateUIApplicationDelegate.Type = StateUIApplicationDelegate.self
+        resourceDirectory: URL? = nil, delegate: UIKitApplicationDelegate.Type = UIKitApplicationDelegate.self
     ) -> Never {
-        UIKitRenderer.resourceDirectory = resourceDirectory
+        UIKitRuntime.resourceDirectory = resourceDirectory
             ?? Bundle.main.resourceURL?.appendingPathComponent("Images", isDirectory: true)
         exit(UIApplicationMain(CommandLine.argc, CommandLine.unsafeArgv, nil, NSStringFromClass(delegate)))
     }

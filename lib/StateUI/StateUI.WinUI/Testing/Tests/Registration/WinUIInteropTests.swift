@@ -187,7 +187,7 @@ final class WinUIInteropTests: XCTestCase {
             defer { WinUIInterop.acts.forget(InteropTestContract.doubled.token) }
             StateUIActs.add(InteropTestContract.doubled) { number in number * 2 }
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = WinUIRenderer.running { Calling() }
+            let host = WinUIRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(WinUIButtonView.self).first).invoke()
             host.settle { host.said != "-" }
@@ -205,7 +205,7 @@ final class WinUIInteropTests: XCTestCase {
                 return number * 2
             }
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = WinUIRenderer.running { Calling() }
+            let host = WinUIRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(WinUIButtonView.self).first).invoke()
             host.settle { host.said != "-" }
@@ -218,7 +218,7 @@ final class WinUIInteropTests: XCTestCase {
     func testAnActNobodyRegisteredIsRefusedByName() throws {
         try onUIThread {
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = WinUIRenderer.running { Calling() }
+            let host = WinUIRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(WinUIButtonView.self).last).invoke()
             host.settle { host.said != "-" }
@@ -233,7 +233,7 @@ final class WinUIInteropTests: XCTestCase {
     func testAnEventTheApplicationRaisesReachesItsSubscriptions() {
         onUIThread {
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = WinUIRenderer.running { Calling() }
+            let host = WinUIRuntime.running { Calling() }
             XCTAssertEqual(host.said, "-")
 
             StateUIEvents.raise(InteropTestContract.spoke, "hello")
@@ -248,7 +248,7 @@ final class WinUIInteropTests: XCTestCase {
     func testTheApplicationsOwnElementIsMadeAndTakesItsProperty() throws {
         try onUIThread {
             Self.registerLamp()
-            let host = WinUIRenderer.running { Pulling() }
+            let host = WinUIRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(WinUIHostedView<LampControl>.self).first)
 
             XCTAssertTrue(lamp.control.lit, "the registration put the described value on the control")
@@ -262,7 +262,7 @@ final class WinUIInteropTests: XCTestCase {
     func testAnEventTheApplicationsControlRaisesReachesItsHandler() throws {
         try onUIThread {
             Self.registerLamp()
-            let host = WinUIRenderer.running { Pulling() }
+            let host = WinUIRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(WinUIHostedView<LampControl>.self).first)
 
             lamp.control.pull()
@@ -276,7 +276,7 @@ final class WinUIInteropTests: XCTestCase {
     func testAnAimedActIsHandedTheApplicationsOwnControl() throws {
         try onUIThread {
             Self.registerLamp()
-            let host = WinUIRenderer.running { Pulling() }
+            let host = WinUIRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(WinUIHostedView<LampControl>.self).first)
             XCTAssertEqual(lamp.control.flashes, 0)
 
@@ -289,7 +289,7 @@ final class WinUIInteropTests: XCTestCase {
     }
 }
 
-private extension WinUIRenderer {
+private extension WinUIRuntime {
     /// The last thing the page said.
     var said: String {
         views(WinUITextView.self).last?.text ?? ""

@@ -62,7 +62,7 @@ final class AppKitLayoutRegistrationTests: XCTestCase {
     /// says rather than as AppKit would leave it.
     @MainActor
     func testAScrollViewTakesItsMembersAndRestsAtItsContractsDefault() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         let bare = HostPatch(id: .named("bare"), type: .scrollView)
@@ -91,7 +91,7 @@ final class AppKitLayoutRegistrationTests: XCTestCase {
     /// own edge, and follows the tree when either changes.
     @MainActor
     func testAStackTakesItsSpacingAndPadding() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var stack = HostPatch(id: .named("stack"), type: .vStack)
@@ -117,7 +117,7 @@ final class AppKitLayoutRegistrationTests: XCTestCase {
     /// travel as, and the spacings between them.
     @MainActor
     func testAGridTakesItsRowsColumnsAndSpacings() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
 
         var grid = HostPatch(id: .named("grid"), type: .grid)

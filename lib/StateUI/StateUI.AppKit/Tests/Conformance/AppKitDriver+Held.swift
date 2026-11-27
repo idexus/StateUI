@@ -31,7 +31,7 @@ extension AppKitDriver {
         case .showsText where view is NSButton: return ((view as! NSButton).imagePosition != .imageOnly).memberValue
         case .keyboardShortcut where view is NSButton:
             let button = view as! NSButton
-            return AppKitKeys.shortcut(key: button.keyEquivalent, modifiers: button.keyEquivalentModifierMask)?.memberValue
+            return AppKitShortcuts.shortcut(key: button.keyEquivalent, modifiers: button.keyEquivalentModifierMask)?.memberValue
         case .showsMenuArrow where view is AppKitButtonView:
             return (view as! AppKitButtonView).showsMenuMark.memberValue
         case ButtonContract.role.token where view is NSButton:
@@ -65,7 +65,7 @@ extension AppKitDriver {
 
     /// The material a layout's box shows: its glass - how clear, its tint, whether it answers the user - or its
     /// blur, by the role standing for its thickness, in the color laid over it.
-    static func material(_ surface: any AppKitBoxSurface) -> Material? {
+    static func material(_ surface: any AppKitBackdrop) -> Material? {
         if let glass = surface as? AppKitGlassView {
             var shown: Glass = glass.style == .clear ? .clear : .regular
             if let tint = glass.tint { shown = shown.tint(color(tint)) }
@@ -173,7 +173,7 @@ extension AppKitDriver {
             case .isEnabled: return item.isEnabled.memberValue
             case .isOn: return (item.state == .on).memberValue
             case .keyboardShortcut:
-                return AppKitKeys.shortcut(key: item.keyEquivalent, modifiers: item.keyEquivalentModifierMask)?.memberValue
+                return AppKitShortcuts.shortcut(key: item.keyEquivalent, modifiers: item.keyEquivalentModifierMask)?.memberValue
             case .accessibilityIdentifier: return item.accessibilityIdentifier().memberValue
             case .icon: return pictureName(item.image)
             case ActionElementContract.role.token:

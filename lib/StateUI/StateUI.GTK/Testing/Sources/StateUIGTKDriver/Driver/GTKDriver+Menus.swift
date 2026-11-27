@@ -72,7 +72,7 @@ extension GTKDriver {
             var keyval: guint = 0
             var modifiers = GdkModifierType(rawValue: 0)
             guard gtk_accelerator_parse(accelerator, &keyval, &modifiers) != 0 else { return nil }
-            return GTKKeys.shortcut(keyval: keyval, modifiers: modifiers)?.memberValue
+            return GTKShortcuts.shortcut(keyval: keyval, modifiers: modifiers)?.memberValue
         case .isOn:
             guard let state = g_action_group_get_action_state(OpaquePointer(menu.actions), name) else { return false.memberValue }
             defer { g_variant_unref(state) }

@@ -21,7 +21,7 @@ final class AndroidSliderViewTests: XCTestCase {
     func testASliderShowsItsRangeAndItsValue() throws {
         try onMainActor {
             let level = State(wrappedValue: 2.5)
-            let host = AndroidRenderer.running { VStack { Slider(level.projectedValue).minimum(0).maximum(10) } }
+            let host = AndroidRuntime.running { VStack { Slider(level.projectedValue).minimum(0).maximum(10) } }
             let slider = try XCTUnwrap(host.views(AndroidSliderView.self).first)
 
             XCTAssertEqual(slider.minimum, 0)
@@ -34,7 +34,7 @@ final class AndroidSliderViewTests: XCTestCase {
     func testAnArrowKeyMovesTheThumbAHundredthOfTheRange() throws {
         try onMainActor {
             let level = State(wrappedValue: 5.0)
-            let host = AndroidRenderer.running { VStack { Slider(level.projectedValue).minimum(0).maximum(10) } }
+            let host = AndroidRuntime.running { VStack { Slider(level.projectedValue).minimum(0).maximum(10) } }
             let slider = try XCTUnwrap(host.views(AndroidSliderView.self).first)
 
             let right: Int32 = 22
@@ -54,7 +54,7 @@ final class AndroidSliderViewTests: XCTestCase {
         try onMainActor {
             let top = State(wrappedValue: 10.0)
             let level = State(wrappedValue: 4.0)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Slider(level.projectedValue).minimum(0).maximum(top.wrappedValue)
                     Button("Narrow").onClicked { top.wrappedValue = 8 }
@@ -75,7 +75,7 @@ final class AndroidSliderViewTests: XCTestCase {
             let clock = TestClock()
             let level = State(wrappedValue: 0.25)
             let heard = Received<Double>()
-            let host = AndroidRenderer.running(clock: clock) {
+            let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     Slider(level.projectedValue).onValueChanged { heard.values.append($0) }
                     Button("Full").onClicked { level.wrappedValue = 1 }
@@ -100,7 +100,7 @@ final class AndroidSliderViewTests: XCTestCase {
             let level = State(wrappedValue: 0.0)
             let moves = Received<Double>()
             let drags = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Slider(level.projectedValue)
                         .onValueChanged { moves.values.append($0) }

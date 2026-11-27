@@ -71,13 +71,13 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
 
     /// The content: one child, or several stacked down.
     @discardableResult
-    override func setItems(_ items: [AndroidLayoutItem]) -> Bool {
+    override func setItems(_ items: [AndroidLayoutChild]) -> Bool {
         if items.count > 1 { wraps = true }
 
         var changed = false
         if wraps {
             changed = wrapper.setItems(items)
-            changed = document.setItems([AndroidLayoutItem(view: wrapper)]) || changed
+            changed = document.setItems([AndroidLayoutChild(view: wrapper)]) || changed
         } else {
             changed = document.setItems(items)
         }
@@ -129,8 +129,8 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
         let (standing, before) = (standingOffset, reach)
         Java.call(
             outer, JavaAPI.measure,
-            .int(ViewConstants.spec(ViewConstants.exactly, width)),
-            .int(ViewConstants.spec(ViewConstants.exactly, height)))
+            .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, width)),
+            .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, height)))
         Java.call(outer, JavaAPI.layout, .int(0), .int(0), .int(width), .int(height))
         if let target = scrollerOffset.laidOutNow() {
             move(to: target)
@@ -298,8 +298,8 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
         }
         scrollers = kinds.map { downward in
             let scroller = downward
-                ? Java.new(JavaAPI.scrollView, JavaAPI.newScrollView, .object(AndroidRenderer.context))
-                : Java.new(JavaAPI.horizontalScrollView, JavaAPI.newHorizontalScrollView, .object(AndroidRenderer.context))
+                ? Java.new(JavaAPI.scrollView, JavaAPI.newScrollView, .object(AndroidRuntime.context))
+                : Java.new(JavaAPI.horizontalScrollView, JavaAPI.newHorizontalScrollView, .object(AndroidRuntime.context))
             Java.call(
                 scroller.reference, downward ? JavaAPI.setFillViewport : JavaAPI.setHorizontalFillViewport, .bool(true))
             listen(on: scroller.reference, JavaAPI.setOnScrollChangeListener, JavaAPI.setOnTouchListener)

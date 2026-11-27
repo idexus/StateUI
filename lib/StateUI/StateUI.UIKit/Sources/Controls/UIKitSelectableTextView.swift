@@ -10,7 +10,7 @@ import UIKit
 /// words as a label does - a `UILabel` selects nothing.
 /// Design: docs/design/platforms/uikit/controls.md#selectable-words
 @MainActor
-final class UIKitSelectableTextView: UITextView, UIKitLabel {
+final class UIKitSelectableTextView: UITextView, UIKitTextWordsView {
     var shown = UIKitLabelWords()
 
     /// The room between the view's edge and its words, as the tree says it.

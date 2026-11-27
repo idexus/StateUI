@@ -27,7 +27,7 @@ final class UIKitValueControlsTests: XCTestCase {
     /// UIKit's slider counts in floats, and a span of none placed its thumb at NaN.
     @MainActor
     func testASliderEndPastAFloatsReachStandsItsThumbOnTheScreen() throws {
-        let host = UIKitRenderer.running { Slider(0.5).minimum(1e300) }
+        let host = UIKitRuntime.running { Slider(0.5).minimum(1e300) }
         defer { host.finish() }
         host.settle { false }
         let slider = try XCTUnwrap(host.views(UIKitSliderView.self).first)
@@ -41,7 +41,7 @@ final class UIKitValueControlsTests: XCTestCase {
     @MainActor
     func testATogglesWordsStandBesideIt() throws {
         let on = State(wrappedValue: false)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Switch("Wi-Fi", isOn: on.projectedValue)
                 CheckBox("agree", isOn: true).textCase(.uppercase)
@@ -49,7 +49,7 @@ final class UIKitValueControlsTests: XCTestCase {
         }
         defer { host.finish() }
         let toggle = try XCTUnwrap(host.views(UIKitSwitchView.self).first)
-        let box = try XCTUnwrap(host.views(UIKitCheckView.self).first)
+        let box = try XCTUnwrap(host.views(UIKitCheckBoxView.self).first)
 
         XCTAssertEqual(box.configuration?.title, "AGREE")
         XCTAssertEqual(toggle.caption.text, "Wi-Fi")
@@ -86,7 +86,7 @@ final class UIKitValueControlsTests: XCTestCase {
     @MainActor
     func testEachPresentationMakesItsOwnControl() throws {
         let size = State<String?>(wrappedValue: nil)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue)
                 Picker(["One", "Two"], selection: size.projectedValue).presentation(.segmented)

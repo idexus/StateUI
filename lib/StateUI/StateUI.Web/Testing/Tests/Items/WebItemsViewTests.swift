@@ -16,10 +16,10 @@ final class WebItemsViewTests: XCTestCase {
     /// A list the user chooses in is a list box of options from its first frame, a list of items once it lets nobody
     /// choose, and a list box again as it lets them.
     func testAListsItemsAreOptionsWhereTheUserChooses() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let chosen = State<Int?>(wrappedValue: nil)
         let choosing = State(wrappedValue: true)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             let list = ItemsView(0..<20) { Text("Item \($0)") }
             (choosing.wrappedValue ? list.selection(chosen.projectedValue) : list).width(300).height(200)
         }

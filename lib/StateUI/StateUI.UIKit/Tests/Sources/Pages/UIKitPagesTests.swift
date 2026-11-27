@@ -16,7 +16,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testTabsOnAStackNameTheWindowByTheirOwnTitle() throws {
         let path = State(wrappedValue: [Int]())
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(path.projectedValue) {
                 TitledPage(title: "Items and Cards")
             } destination: { _ in
@@ -44,7 +44,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testSeveralPagesMoveAsOnePushOrOnePop() throws {
         let path = State(wrappedValue: [Int]())
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             NavigationStack(path.projectedValue) {
                 Text("Root")
             } destination: { level in
@@ -78,7 +78,7 @@ final class UIKitPagesTests: XCTestCase {
         let path = State(wrappedValue: [1])
         // Started in a pool of its own, as the application's run loop drains what a launch autoreleased.
         let host = autoreleasepool {
-            UIKitRenderer.running {
+            UIKitRuntime.running {
                 NavigationStack(path.projectedValue) {
                     Text("Root")
                 } destination: { level in
@@ -111,7 +111,7 @@ final class UIKitPagesTests: XCTestCase {
     func testARenderWhileTheUserGoesBackLeavesThePageGone() throws {
         let path = State(wrappedValue: [1])
         let painted = State(wrappedValue: false)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             NavigationStack(path.projectedValue) {
                 Text("Root")
             } destination: { level in
@@ -138,7 +138,7 @@ final class UIKitPagesTests: XCTestCase {
     /// well as of the screen's bars.
     @MainActor
     func testAPageWithNoBarStandsClearOfTheWindowsControls() throws {
-        let host = UIKitRenderer.running { Text("Words at the top") }
+        let host = UIKitRuntime.running { Text("Words at the top") }
         defer { host.finish() }
         let words = try XCTUnwrap(host.views(UIKitTextView.self).first)
         host.settle { words.window != nil && words.bounds.width > 0 }
@@ -154,7 +154,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testATitleFieldKeepsItsWidthWhileTheUserTypes() throws {
         let query = State(wrappedValue: "")
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Found \(query.wrappedValue)").titleView {
                     SearchField(query.projectedValue).placeholder("Search the list").id("query")
@@ -182,7 +182,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testTheMenuBarIsBuiltAgainWhenAnEntryTurns() throws {
         let on = State(wrappedValue: false)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             Text("Document").menuBar { Menu("View") { MenuToggle("Grid", isOn: on.wrappedValue) }.id("view") }
         }
         defer { host.finish() }
@@ -200,7 +200,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testTheMenuBarIsBuiltAgainWhenAnEntryAnswersAnotherElement() throws {
         let saves = State(wrappedValue: false)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Document").menuBar {
                     Menu("File") {
@@ -229,7 +229,7 @@ final class UIKitPagesTests: XCTestCase {
     func testAnEntrysShortcutStandsInTheMenuBarAsAKeyCommand() throws {
         let shifted = State(wrappedValue: false)
         let heard = Received<Int>()
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             Text("Document").menuBar {
                 Menu("File") {
                     MenuItem("Save").keyboardShortcut("s", modifiers: shifted.wrappedValue ? [.primary, .shift] : .primary)
@@ -241,17 +241,17 @@ final class UIKitPagesTests: XCTestCase {
         defer { host.finish() }
         host.settle { !host.menuBar.isEmpty }
         func command() -> UIKeyCommand? { host.menuBar.first?.children.first as? UIKeyCommand }
-        XCTAssertEqual(command().flatMap(UIKitKeys.shortcut(of:)), KeyboardShortcut("s"))
+        XCTAssertEqual(command().flatMap(UIKitShortcuts.shortcut(of:)), KeyboardShortcut("s"))
         let identified = UIKitMenus.said(host.menuBar, identified: true)
 
         shifted.wrappedValue = true
         host.settle { UIKitMenus.said(host.menuBar, identified: true) != identified }
         XCTAssertNotEqual(UIKitMenus.said(host.menuBar, identified: true), identified, "built again")
-        XCTAssertEqual(command().flatMap(UIKitKeys.shortcut(of:)), KeyboardShortcut("s", modifiers: [.primary, .shift]))
+        XCTAssertEqual(command().flatMap(UIKitShortcuts.shortcut(of:)), KeyboardShortcut("s", modifiers: [.primary, .shift]))
 
         let root = try XCTUnwrap(host.userWindow?.rootViewController as? UIKitRootViewController)
         XCTAssertFalse(
-            root.keyCommands?.contains { UIKitKeys.shortcut(of: $0) == KeyboardShortcut("s", modifiers: [.primary, .shift]) }
+            root.keyCommands?.contains { UIKitShortcuts.shortcut(of: $0) == KeyboardShortcut("s", modifiers: [.primary, .shift]) }
                 ?? false,
             "the main menu's alone: UIKit shows no shortcut on a command another responder's overrides")
         root.chooseMenuEntry(try XCTUnwrap(command()))
@@ -264,7 +264,7 @@ final class UIKitPagesTests: XCTestCase {
     /// way back.
     @MainActor
     func testTheBarsGroupsStandAsThePageDeclaresThem() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root")
                     .toolbar {
@@ -292,7 +292,7 @@ final class UIKitPagesTests: XCTestCase {
     /// room for, and VoiceOver, say its title.
     @MainActor
     func testTheOverflowIsNamedMore() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").toolbar { ToolbarButton("Clear").placement(at: .overflow) }
             } destination: { _ in Text("Pushed") }
@@ -309,7 +309,7 @@ final class UIKitPagesTests: XCTestCase {
     /// on the bar at its foot.
     @MainActor
     func testGroupsBehindTheOverflowAreSectionsOfItsMenu() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root")
                     .toolbar {
@@ -339,7 +339,7 @@ final class UIKitPagesTests: XCTestCase {
 
         let top = try XCTUnwrap(controller()?.navigationItem.trailingItemGroups.flatMap(\.barButtonItems).first { $0.menu != nil })
         XCTAssertEqual(sections(top.menu), [["Rename", "Move"], ["Delete"]])
-        let foot = try XCTUnwrap(controller()?.toolbarItems?.first { $0.identifier == UIKitPageToolbar.moreIdentifier })
+        let foot = try XCTUnwrap(controller()?.toolbarItems?.first { $0.identifier == UIKitBottomToolbar.moreIdentifier })
         XCTAssertEqual(sections(foot.menu), [["Share"], ["Print"]])
     }
 
@@ -352,7 +352,7 @@ final class UIKitPagesTests: XCTestCase {
         weak var withMenu: MountedElement?
         weak var actionNative: UIKitElement?
         weak var withMenuNative: UIKitElement?
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").toolbar {
                     if shown.wrappedValue {
@@ -386,7 +386,7 @@ final class UIKitPagesTests: XCTestCase {
     /// On a painted bar an action wears the bar's words' color, and one that destroys something stays red.
     @MainActor
     func testADestructiveActionStaysRedOnAPaintedBar() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").toolbar {
                     ToolbarButton("Save").accessibilityIdentifier("save")
@@ -413,7 +413,7 @@ final class UIKitPagesTests: XCTestCase {
     func testABarKeepsItsButtonsWhileItsActionsSayTheSame() throws {
         let title = State(wrappedValue: "One")
         let dark = State(wrappedValue: true)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle(title.wrappedValue).toolbar {
                     ToolbarButton("Save").accessibilityIdentifier("save")
@@ -443,7 +443,7 @@ final class UIKitPagesTests: XCTestCase {
     func testWordsOnAPaintedBarFollowHowDarkItIs() throws {
         let dark = State(wrappedValue: true)
         let (navy, yellow) = (Color(red: 0, green: 0, blue: 128), Color(red: 255, green: 230, blue: 0))
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 TitledPage(title: "Root")
             } destination: { _ in Text("Pushed") }
@@ -469,7 +469,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testATabChosenFromTheMoreListIsChosen() throws {
         let tab = State(wrappedValue: 0)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             TabView(0..<7) { number in Text("Tab \(number)").pageTitle("Tab \(number)") }.selection(tab.projectedValue)
         }
         defer { host.finish() }
@@ -489,7 +489,7 @@ final class UIKitPagesTests: XCTestCase {
     /// A tab asked for past every whole number a host holds - a number past `Int` - names none: the first shows.
     @MainActor
     func testATabPastEveryWholeNumberNamesNone() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             TabView([0, 1]) { Text("\($0)").pageTitle("Tab \($0)") }.setValue(TabViewContract.selectedTab, Int.max)
         }
         defer { host.finish() }
@@ -503,7 +503,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testATabBarFollowsTheBarsWordsOnItsPath() throws {
         let white = State(wrappedValue: false)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 TabView([0, 1]) { Text("\($0)").pageTitle("Tab \($0)") }
             } destination: { _ in Text("Pushed") }
@@ -537,7 +537,7 @@ final class UIKitPagesTests: XCTestCase {
     /// A clear bar is UIKit's transparent bar: nothing under it, and no line between it and the page.
     @MainActor
     func testAClearBarDrawsNoLineUnderIt() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 TitledPage(title: "Root")
             } destination: { _ in Text("Pushed") }
@@ -560,7 +560,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testAPagesContentReachesUnderTheBarsWhereItSaysSo() throws {
         let under = State(wrappedValue: false)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             ZStack {}.ignoresSafeArea(under.wrappedValue ? .all : [])
         }
         defer { host.finish() }
@@ -581,7 +581,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testAPagesContentReachesUnderAStacksBarWhereItSaysSo() throws {
         let under = State(wrappedValue: false)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 ZStack {}.ignoresSafeArea(under.wrappedValue ? .all : []).pageTitle("Under the bar")
             } destination: { _ in Text("Next") }
@@ -605,7 +605,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testAPagesScrollerUnderTheBarKeepsItsFirstRowClear() throws {
         let offset = State(wrappedValue: Point(x: 0, y: 0))
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Grid { ScrollView { Text("rows").height(2000) }.scrollOffset(offset.projectedValue) }
                     .ignoresSafeArea(.all)
@@ -632,7 +632,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testAPagesScrollerUnderTheHomeIndicatorKeepsItClearAtItsEnd() throws {
         let under = State(wrappedValue: true)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             Grid { ScrollView { Text("rows") } }
                 .ignoresSafeArea(under.wrappedValue ? .bottom : [])
         }
@@ -655,7 +655,7 @@ final class UIKitPagesTests: XCTestCase {
     /// included - never the system's white there.
     @MainActor
     func testAPagesBackgroundStandsBehindTheWholeScreen() throws {
-        let host = UIKitRenderer.running { PaintedPage() }
+        let host = UIKitRuntime.running { PaintedPage() }
         defer { host.finish() }
         let page = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement) }
         let controller = try XCTUnwrap(page()?.controller)
@@ -669,7 +669,7 @@ final class UIKitPagesTests: XCTestCase {
     /// pages, each controller's view opaque.
     @MainActor
     func testAPageWithNoBackgroundShowsItsWindows() throws {
-        let host = UIKitRenderer.running { WindowPaintedPage() }
+        let host = UIKitRuntime.running { WindowPaintedPage() }
         defer { host.finish() }
         let page = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement) }
         let controller = try XCTUnwrap(page()?.controller)

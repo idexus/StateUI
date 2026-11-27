@@ -14,7 +14,7 @@ final class UIKitFieldOutlineTests: XCTestCase {
     /// its words in from its edge as its own frame does.
     func testAnOutlinedFieldStandsAsAFieldInItsOwnFrame() throws {
         let words = State(wrappedValue: "")
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 TextField(words.projectedValue)
                 TextField(words.projectedValue).stroke(.red).lineWidth(1.5).shape(.capsule)

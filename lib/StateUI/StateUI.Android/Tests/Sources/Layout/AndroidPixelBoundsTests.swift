@@ -38,8 +38,8 @@ final class AndroidPixelBoundsTests: XCTestCase {
                 XCTAssertEqual(AndroidPixels.size(number), 0)
             }
             XCTAssertEqual(AndroidPixels.size(2.25, density: 2), 5)
-            XCTAssertEqual(ViewConstants.size(ViewConstants.spec(ViewConstants.exactly, 0x4000_0000)), 0)
-            XCTAssertEqual(ViewConstants.size(ViewConstants.spec(ViewConstants.exactly, 123)), 123)
+            XCTAssertEqual(AndroidViewConstants.size(AndroidViewConstants.spec(AndroidViewConstants.exactly, 0x4000_0000)), 0)
+            XCTAssertEqual(AndroidViewConstants.size(AndroidViewConstants.spec(AndroidViewConstants.exactly, 123)), 123)
         }
     }
 
@@ -57,7 +57,7 @@ final class AndroidPixelBoundsTests: XCTestCase {
 
     func testNonfinitePublicPaddingContributesNoDistance() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Button("Padding").padding(start: 3, top: .nan, end: .infinity, bottom: 4)
             }
             let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
@@ -69,7 +69,7 @@ final class AndroidPixelBoundsTests: XCTestCase {
 
     func testPaddingAndMenuRoomCannotOverflowTogether() {
         onMainActor {
-            let host = AndroidRenderer.running { VStack {} }
+            let host = AndroidRuntime.running { VStack {} }
             let view = AndroidTextView()
             view.setPadding(Insets(start: 0, top: 0, end: Double(Int32.max) / view.density, bottom: 0))
             view.rightRoom = 1
@@ -80,7 +80,7 @@ final class AndroidPixelBoundsTests: XCTestCase {
 
     func testExtremeCoordinateMovesReachTheAskedNativeFrame() {
         onMainActor {
-            let host = AndroidRenderer.running { VStack {} }
+            let host = AndroidRuntime.running { VStack {} }
             let view = AndroidView { _ in
                 Java.new(JavaAPI.view, JavaAPI.newView, .object(TestContext.context.reference))
             }
@@ -95,7 +95,7 @@ final class AndroidPixelBoundsTests: XCTestCase {
 
     func testASlidersNonfiniteInputUsesItsRangeRule() {
         onMainActor {
-            let host = AndroidRenderer.running { VStack {} }
+            let host = AndroidRuntime.running { VStack {} }
             let slider = AndroidSliderView()
             for (input, expected) in [(Double.nan, 0.0), (.infinity, 10), (-.infinity, 0)] {
                 slider.apply(value: input, minimum: 0, maximum: 10)

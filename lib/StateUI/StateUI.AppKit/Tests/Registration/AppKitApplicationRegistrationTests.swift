@@ -123,7 +123,7 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
 
     /// Pumps until `done` holds.
     @MainActor
-    private func settle(_ renderer: AppKitRenderer, until done: () -> Bool) {
+    private func settle(_ renderer: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
@@ -133,7 +133,7 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
 
     /// The last thing the page said.
     @MainActor
-    private func said(_ renderer: AppKitRenderer) -> String? {
+    private func said(_ renderer: AppKitRuntime) -> String? {
         renderer.nativeViews(AppKitTextView.self).last?.textForTesting.string
     }
 
@@ -143,7 +143,7 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
     func testTheApplicationsOwnElementIsMadeAndTakesItsProperty() throws {
         registerLamp()
 
-        let renderer = AppKitRenderer.running { Pulling() }
+        let renderer = AppKitRuntime.running { Pulling() }
         defer { renderer.finish() }
 
         let lamp = try XCTUnwrap(renderer.nativeViews(LampView.self).first)
@@ -156,7 +156,7 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
     func testAnEventTheApplicationsViewRaisesReachesItsHandler() throws {
         registerLamp()
 
-        let renderer = AppKitRenderer.running { Pulling() }
+        let renderer = AppKitRuntime.running { Pulling() }
         defer { renderer.finish() }
         let lamp = try XCTUnwrap(renderer.nativeViews(LampView.self).first)
 
@@ -172,7 +172,7 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
     func testAnAimedActIsHandedTheApplicationsOwnView() throws {
         registerLamp()
 
-        let renderer = AppKitRenderer.running { Pulling() }
+        let renderer = AppKitRuntime.running { Pulling() }
         defer { renderer.finish() }
         let lamp = try XCTUnwrap(renderer.nativeViews(LampView.self).first)
         let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)

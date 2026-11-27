@@ -12,7 +12,7 @@ final class GTKIndicatorViewTests: XCTestCase {
     /// A bar fills in its tint as far as its work went, and no further.
     func testABarFillsInItsTintAsFarAsItsWorkWent() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ProgressBar(0.5).tint(Color(hex: 0xFF0000)).width(200).height(8)
                     ProgressBar(1.5).width(200).height(8)

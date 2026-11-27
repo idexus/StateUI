@@ -23,7 +23,7 @@ final class WinUIIndicatorViewTests: XCTestCase {
     /// A bar fills in its tint as far as its work went, and no further; a fraction past the end is the end.
     func testABarFillsInItsTintAsFarAsItsWorkWent() {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     ProgressBar(0.5).tint(Color(hex: 0xFF0000)).width(200).height(8)
                     ProgressBar(1.5).width(200).height(8)

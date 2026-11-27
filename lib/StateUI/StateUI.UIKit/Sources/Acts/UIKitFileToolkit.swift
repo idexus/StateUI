@@ -12,7 +12,7 @@ import UIKit
 /// Design: docs/design/platforms/uikit/runtime.md#files
 @MainActor
 final class UIKitFileToolkit: FileToolkit {
-    private unowned let renderer: UIKitRenderer
+    private unowned let renderer: UIKitRuntime
 
     /// The dialog showing now, where one is.
     private(set) var showing: UIKitFileDialog?
@@ -23,7 +23,7 @@ final class UIKitFileToolkit: FileToolkit {
     /// What the host held of a test's launches, in order: an address as written, a file by its path.
     private(set) var launchedForTesting: [String] = []
 
-    init(renderer: UIKitRenderer) {
+    init(renderer: UIKitRuntime) {
         self.renderer = renderer
     }
 

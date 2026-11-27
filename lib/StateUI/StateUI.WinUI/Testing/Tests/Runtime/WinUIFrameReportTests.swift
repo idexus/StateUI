@@ -16,7 +16,7 @@ final class WinUIFrameReportTests: XCTestCase {
     func testAViewSaysNothingBeforeItIsLaidOut() {
         onUIThread {
             let heard = Received<[Double]>()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.steelBlue)
@@ -39,7 +39,7 @@ final class WinUIFrameReportTests: XCTestCase {
         onUIThread {
             let heard = Received<[Double]>()
             let shown = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text("above").height(20)
                     if shown.wrappedValue {
@@ -65,7 +65,7 @@ final class WinUIFrameReportTests: XCTestCase {
     /// out again before it is drawn.
     func testARoomWinUINarrowedPlacesItsLayoutBeforeItIsDrawn() throws {
         try onUIThread {
-            let host = WinUIRenderer.running(room: WinUITestHost.wideRoom) {
+            let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
                 SplitView {
                     Text("Menu").pageTitle("Menu")
                 } detail: {
@@ -99,7 +99,7 @@ final class WinUIFrameReportTests: XCTestCase {
     func testAViewInAListSaysWhereItStandsOnceTheListMoved() throws {
         try onUIThread {
             let heard = Received<[Double]>()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     ItemsView(0..<100) { item in
                         Rectangle()

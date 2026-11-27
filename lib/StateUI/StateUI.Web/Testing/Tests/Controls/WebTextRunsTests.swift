@@ -48,7 +48,7 @@ final class WebTextRunsTests: XCTestCase {
     /// lines as they now stand, one saying none keeps none.
     func testATextsLinesDrivenByAStateReachItsRuns() throws {
         let lines = State(wrappedValue: TextDecorations.underline)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 Text("")
                     .textDecorations(lines.projectedValue)

@@ -70,7 +70,7 @@ extension WebRegistrations {
             button.applies(ShortcutElementContract.keyboardShortcut, ButtonContract.role) { view, values in
                 let role = values[ButtonContract.role]
                 let shortcut = KeyboardShortcuts.pressing(stated: values[ShortcutElementContract.keyboardShortcut], role: role)
-                view.attribute("aria-keyshortcuts", shortcut.map { WebKeys.spelled($0, onApple: WebRelay.onApple) })
+                view.attribute("aria-keyshortcuts", shortcut.map { WebShortcuts.spelled($0, onApple: WebRelay.onApple) })
                 view.attribute("type", role == .primary ? "submit" : "button")
                 view.attribute("data-role", role.flatMap { role in
                     switch role {

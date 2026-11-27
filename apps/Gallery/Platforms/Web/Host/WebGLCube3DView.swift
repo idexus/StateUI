@@ -10,7 +10,7 @@ import StateUIWeb
 /// nothing of StateUI - told what it is through its attributes. The Swift half is Sources/Samples/Interop/Cube3D.swift.
 @MainActor
 final class WebGLCube3DView: WebControl {
-    let element = WebPageElement(tag: "gallery-cube3d")
+    let element = WebDOMElement(tag: "gallery-cube3d")
 
     /// How long the cube's edge is, as a share of the element.
     var cubeSize = 0.6 {

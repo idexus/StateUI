@@ -11,7 +11,7 @@ import CStateUIWinUI
 /// Design: docs/design/platforms/winui/runtime.md#files
 @MainActor
 final class WinUIFileToolkit: FileToolkit {
-    private unowned let renderer: WinUIRenderer
+    private unowned let renderer: WinUIRuntime
 
     /// What hears each dialog's files, each file's bytes and each launch's answer, by the ticket the relay hands back.
     private let dialogs = NumberedTable<(Result<[ChosenFile], ActFailure>) -> Void>()
@@ -25,7 +25,7 @@ final class WinUIFileToolkit: FileToolkit {
     /// holds the launches.
     private(set) var launchedForTesting: [String] = []
 
-    init(renderer: WinUIRenderer) {
+    init(renderer: WinUIRuntime) {
         self.renderer = renderer
     }
 

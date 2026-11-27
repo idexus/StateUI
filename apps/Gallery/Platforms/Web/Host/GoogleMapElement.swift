@@ -11,7 +11,7 @@ import StateUIWeb
 /// out, sets `StateUI.googleMapsKey` - and `StateUI.googleMapsMapId`, where the key's project has a map of its own.
 @MainActor
 final class GoogleMapElement: WebControl {
-    let element = WebPageElement(tag: "gallery-map")
+    let element = WebDOMElement(tag: "gallery-map")
 
     private let reports: ControlReports<MapContract>
 

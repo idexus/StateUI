@@ -16,7 +16,7 @@ final class WebWakeTests: XCTestCase {
     /// The first part of a long wait ending, the program finds its time not come: nothing kept for later runs, and
     /// the page is asked again for the rest, in parts as before.
     func testTheEndOfAWaitsFirstPartAsksForTheRest() throws {
-        let host = WebRenderer.running { Text("Waiting") }
+        let host = WebRuntime.running { Text("Waiting") }
         defer { host.finish() }
         // The page's timer as it would be past its first part: the first long one ends at once, the rest as asked.
         _ = try WebBrowser.evaluate("""

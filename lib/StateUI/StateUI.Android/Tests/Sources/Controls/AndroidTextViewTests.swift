@@ -25,7 +25,7 @@ final class AndroidTextViewTests: XCTestCase {
     func testAPaddingsStartStandsWhereTheDirectionStarts() throws {
         try onMainActor {
             let rightToLeft = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("Ada").padding(start: 16, top: 0, end: 2, bottom: 0)
                     Button("Go").padding(start: 16, top: 0, end: 2, bottom: 0)
@@ -51,7 +51,7 @@ final class AndroidTextViewTests: XCTestCase {
     /// A link that cannot be chosen shows its words dimmed, as the theme dims what cannot be chosen.
     func testALinkThatCannotBeChosenIsDimmed() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Link("On", address: "https://www.swift.org")
                     Link("Off", address: "https://www.swift.org").isEnabled(false)
@@ -70,7 +70,7 @@ final class AndroidTextViewTests: XCTestCase {
     /// The runs' words are the label's, one after another, and a larger run makes the line taller.
     func testATextsSpansAreRunsOfItsWords() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text()
                         .spans {
@@ -94,7 +94,7 @@ final class AndroidTextViewTests: XCTestCase {
     func testATextShowsAsManyLinesAsItsBreakAllows() {
         onMainActor {
             let words = "one two three four five six seven eight nine ten eleven twelve"
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text(words).width(100)
                     Text(words).width(100).maximumLines(2)
@@ -115,7 +115,7 @@ final class AndroidTextViewTests: XCTestCase {
     /// truncated line keeps its own.
     func testWrappedWordsHeldToSomeLinesEndWithAnEllipsis() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("Words held to two lines").maximumLines(2)
                     Text("Words free of a limit")
@@ -138,7 +138,7 @@ final class AndroidTextViewTests: XCTestCase {
     /// Upper case throughout, and letter spacing in points drawn as Android's share of the text size.
     func testATextsCaseAndLetterSpacingAreItsOwn() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Text("Hello").textCase(.uppercase).fontSize(20).tracking(2)
             }
 
@@ -152,7 +152,7 @@ final class AndroidTextViewTests: XCTestCase {
     /// A gradient runs across the whole view, from its first color at the start point to its last at the end.
     func testABackgroundBrushIsDrawnAcrossTheView() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Text("")
                     .background(Brush.linearGradient(
                         [GradientStop(Color(hex: 0xFF0000), 0), GradientStop(Color(hex: 0x0000FF), 1)],
@@ -177,7 +177,7 @@ final class AndroidTextViewTests: XCTestCase {
     /// A label whose color the tree states not stands in the theme's primary words color.
     func testALabelsWordsStandInTheThemesPrimaryColor() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Text("Words").horizontalAlignment(.start).verticalAlignment(.start)
             }
             host.layOut()
@@ -185,7 +185,7 @@ final class AndroidTextViewTests: XCTestCase {
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
             let shown = UInt32(bitPattern: Java.callInt(label.reference, AndroidDriver.getCurrentTextColor))
             let primary = UInt32(bitPattern: Java.callStaticInt(
-                AndroidDriver.testText, AndroidDriver.primaryWords, .object(AndroidRenderer.context)))
+                AndroidDriver.testText, AndroidDriver.primaryWords, .object(AndroidRuntime.context)))
             XCTAssertEqual(String(shown, radix: 16), String(primary, radix: 16))
         }
     }

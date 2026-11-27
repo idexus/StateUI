@@ -82,15 +82,15 @@ final class WebShapeView: WebDOMView {
         let drawn: String
         switch geometry {
         case .rectangle(let radii, let transform):
-            drawn = WebVector.rounded(room, radii: radii)
+            drawn = WebSVG.rounded(room, radii: radii)
             path.attribute("d", drawn)
             (rule, placed) = (nil, transform)
         case .ellipse(let transform):
-            drawn = WebVector.ellipse(in: room)
+            drawn = WebSVG.ellipse(in: room)
             path.attribute("d", drawn)
             (rule, placed) = (nil, transform)
         case .authored(let commands, let evenOdd, let aspect, let transform):
-            drawn = WebVector.path(commands)
+            drawn = WebSVG.path(commands)
             path.attribute("d", drawn)
             rule = evenOdd ? "evenodd" : "nonzero"
             placed = ShapeArithmetic.placement(
@@ -98,10 +98,10 @@ final class WebShapeView: WebDOMView {
                 aspect: aspect, transform: transform)
         }
         path.attribute("fill-rule", rule)
-        path.attribute("transform", placed.flatMap(WebVector.matrix))
-        showBackdrop(drawn, rule: rule, transform: placed.flatMap(WebVector.matrix), width: width, height: height)
+        path.attribute("transform", placed.flatMap(WebSVG.matrix))
+        showBackdrop(drawn, rule: rule, transform: placed.flatMap(WebSVG.matrix), width: width, height: height)
         let painted = Rect(x: -lineWidth, y: -lineWidth, width: width + lineWidth * 2, height: height + lineWidth * 2)
-        let undone = placed.flatMap(WebVector.inverse).flatMap(WebVector.matrix)
+        let undone = placed.flatMap(WebSVG.inverse).flatMap(WebSVG.matrix)
         for gone in shown { gone.release() }
         shown = []
         path.attribute("fill", brush(fill, "fill", over: painted, undoing: undone))
@@ -136,7 +136,7 @@ final class WebShapeView: WebDOMView {
 
     /// A brush as SVG paints it over `painted`: a color, or a gradient of its own, its geometry in that room.
     private func brush(_ value: MemberValue?, _ role: String, over painted: Rect, undoing placed: String?) -> String {
-        guard let gradient = WebVector.gradient(HostBrush(value), over: painted, id: "stateui-\(serial)-\(role)") else {
+        guard let gradient = WebSVG.gradient(HostBrush(value), over: painted, id: "stateui-\(serial)-\(role)") else {
             return WebCSS.color(HostBrush(value).firstColor) ?? "none"
         }
         brushes.attribute("data-brushes", "")

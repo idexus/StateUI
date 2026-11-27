@@ -250,7 +250,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         guard binding > 0 || !waiting.isEmpty else { return apply() }
         waiting.append(apply)
         guard waiting.count == 1 else { return }
-        GTKRenderer.afterLayout { [weak self] in
+        GTKRuntime.afterLayout { [weak self] in
             guard let self else { return }
             let waiting = self.waiting
             self.waiting = []
@@ -389,7 +389,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     private func tellShowing() {
         guard !tellsShowing else { return }
         tellsShowing = true
-        GTKRenderer.afterLayout { [weak self] in
+        GTKRuntime.afterLayout { [weak self] in
             guard let self else { return }
             tellsShowing = false
             guard !released, let list else { return }

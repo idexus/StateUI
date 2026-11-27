@@ -79,7 +79,7 @@ STATEUI_WEB(forget) void stateui_web_forget(int32_t listener);
 /// Calls listener `listener` whenever the element hears the DOM event named `event`.
 STATEUI_WEB(listen) void stateui_web_listen(int32_t element, const char *event, int32_t length, int32_t listener);
 
-/// Calls listener `listener` whenever the relay hears `kind` - a `WebHearing` - on the element.
+/// Calls listener `listener` whenever the relay hears `kind` - a `WebListenerKind` - on the element.
 STATEUI_WEB(hear) void stateui_web_hear(int32_t element, int32_t kind, int32_t listener);
 
 /// Calls listener `listener` whenever the user asks for the element's menu: a right click, or a finger held `hold`
@@ -281,7 +281,7 @@ STATEUI_WEB(prefers_more_contrast) int32_t stateui_web_prefers_more_contrast(voi
 STATEUI_WEB(listen_accessibility) void stateui_web_listen_accessibility(int32_t listener);
 
 /// Draws a canvas's drawing on the `<canvas>` element, sized to its room at the screen's own density: `count`
-/// numbers of operations (WebCanvasStroke.swift), and the words they write, each ended by a zero byte.
+/// numbers of operations (WebCanvasDrawing.swift), and the words they write, each ended by a zero byte.
 STATEUI_WEB(draw_canvas) void stateui_web_draw_canvas(
     int32_t element, const double *numbers, int32_t count, const char *words, int32_t length);
 

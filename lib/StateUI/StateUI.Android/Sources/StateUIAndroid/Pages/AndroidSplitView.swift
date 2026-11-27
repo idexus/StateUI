@@ -41,14 +41,14 @@ final class AndroidSplitView: AndroidLayoutView {
     private var adaptation = SidebarAdaptation()
 
     /// The sidebar's column - its bar over its page - and the shade over the detail while it is open over it.
-    let drawer = AndroidColumnView()
+    let drawer = AndroidPaneView()
 
     /// The detail's column, its bar over the detail where the detail is a page: an arrangement brings its own bars.
-    let detailColumn = AndroidColumnView()
+    let detailColumn = AndroidPaneView()
 
     /// Whether the detail stands in its column: where it is a page.
     var framesDetail = false
-    private let scrim = AndroidView { _ in Java.new(JavaAPI.view, JavaAPI.newView, .object(AndroidRenderer.context)) }
+    private let scrim = AndroidView { _ in Java.new(JavaAPI.view, JavaAPI.newView, .object(AndroidRuntime.context)) }
     private var drawerWidth = 0.0
 
     /// Whether the user asks for less motion: the sidebar beside the detail then shows and hides at once.
@@ -64,7 +64,7 @@ final class AndroidSplitView: AndroidLayoutView {
     /// The sidebar page goes in the drawer, a detail page in its column; the detail, the shade and the drawer in the
     /// split, front last.
     @discardableResult
-    override func setItems(_ items: [AndroidLayoutItem]) -> Bool {
+    override func setItems(_ items: [AndroidLayoutChild]) -> Bool {
         drawer.setItems(Array(items.prefix(1)))
         detailColumn.setItems(framesDetail ? Array(items.dropFirst().prefix(1)) : [])
         return super.setItems(items)
@@ -164,7 +164,7 @@ final class AndroidSplitView: AndroidLayoutView {
         ground()
         let away = direction == .leftToRight ? -drawerWidth : drawerWidth
         if overlays {
-            let visibility = isPresented ? ViewConstants.visible : ViewConstants.invisible
+            let visibility = isPresented ? AndroidViewConstants.visible : AndroidViewConstants.invisible
             slide(drawer, to: isPresented ? 0 : away, alpha: 1, visibility: visibility, duration: duration)
         } else {
             // Beside the detail it comes in from its leading edge by its own width, or goes out there, as the
@@ -173,11 +173,11 @@ final class AndroidSplitView: AndroidLayoutView {
             Java.callStatic(
                 JavaAPI.views, JavaAPI.slideViewAcross, .object(drawer.reference), .float(Float(from * density)),
                 .float(Float(to * density)), .long(duration),
-                .int(isPresented ? ViewConstants.visible : ViewConstants.gone))
+                .int(isPresented ? AndroidViewConstants.visible : AndroidViewConstants.gone))
         }
 
         let shaded = overlays && isPresented
-        slide(scrim, to: 0, alpha: shaded ? 1 : 0, visibility: ViewConstants.visible, duration: duration)
+        slide(scrim, to: 0, alpha: shaded ? 1 : 0, visibility: AndroidViewConstants.visible, duration: duration)
         scrim.setTapped(shaded ? { [weak self] in self?.onScrimTapped?() } : nil)
     }
 

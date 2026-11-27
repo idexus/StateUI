@@ -35,10 +35,10 @@ final class WebLeaveTests: XCTestCase {
     /// A window closed lets go of every listener its views hung on the page - a box's size followed, a shape's and a
     /// canvas's, a frame read, a list's cells watched for nearness.
     func testAClosedWindowLetsGoOfEveryListenerItsViewsHung() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let before = WebRelay.listenerCount
         let gradient = Brush.linearGradient([GradientStop(.red, 0), GradientStop(.blue, 1)])
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 Rectangle()
                     .fill(.red)
@@ -63,8 +63,8 @@ final class WebLeaveTests: XCTestCase {
     /// A heading keeps its role whether the user taps it or not: one writer says the role, from everything the view
     /// is - a heading, a container tapped, one assistive technology skips.
     func testAHeadingKeepsItsRoleTappedOrNot() throws {
-        WebRenderer.shared?.finish()
-        let host = WebRenderer.running { VStack { Text("Section") }.accessibilityHeading(.h2).id("heading") }
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running { VStack { Text("Section") }.accessibilityHeading(.h2).id("heading") }
         host.step()
         let heading = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("heading"))?.native as? WebElement)?.view)
         let role = { try WebBrowser.evaluate("e.getAttribute('role') ?? ''", on: heading.node) ?? "" }
@@ -79,9 +79,9 @@ final class WebLeaveTests: XCTestCase {
 
     /// A split button lets go of its arrow with itself, and a menu of no entries - never shown - of its popover.
     func testASplitButtonsArrowAndAnEmptyMenuLeaveNothing() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let before = (WebDOMView.liveCount, WebRelay.listenerCount)
-        let host = WebRenderer.running { Button("Save").onClicked {}.menu(.split) { MenuItem("Save as") } }
+        let host = WebRuntime.running { Button("Save").onClicked {}.menu(.split) { MenuItem("Save as") } }
         host.step()
         host.finish()
         XCTAssertEqual(WebDOMView.liveCount, before.0, "a split button's arrow outlived it")
@@ -99,10 +99,10 @@ final class WebLeaveTests: XCTestCase {
     /// technology - and with its exit landed it is on the page no more, and its view is let go of.
     /// Design: docs/design/platforms/web/layout.md#a-view-kept-as-it-leaves
     func testAViewKeptAsItLeavesStandsWhereItWasDrawn() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let (shown, clock) = (State(wrappedValue: true), TestClock())
         let quick = MotionLaw.eased(.milliseconds(200), curve: .linear)
-        let host = WebRenderer.running(clock: clock) {
+        let host = WebRuntime.running(clock: clock) {
             VStack {
                 Text("above").height(40).id("above")
                 if shown.wrappedValue {
@@ -153,10 +153,10 @@ final class WebLeaveTests: XCTestCase {
     /// A DOM element's number, let go of, is no other element's: what reaches a view that went - an act that waited -
     /// reaches nothing, not the element made after it.
     func testAReleasedElementsNumberIsNoOneElses() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let first = State(wrappedValue: true)
         let second = State(wrappedValue: false)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 if first.wrappedValue { Text("Gone") }
                 if second.wrappedValue { Text("Come") }
@@ -179,10 +179,10 @@ final class WebLeaveTests: XCTestCase {
     /// own leaving, or a view holding it leaving - as one another field took the keyboard from is.
     func testAFieldTypedIntoIsLetGoOfAsItLeaves() throws {
         for (leaves, focusesAnother) in [("field", false), ("holder", false), ("field", true)] {
-            WebRenderer.shared?.finish()
+            WebRuntime.shared?.finish()
             let (field, holder) = (State(wrappedValue: true), State(wrappedValue: true))
             let (first, second) = (State(wrappedValue: ""), State(wrappedValue: ""))
-            let host = WebRenderer.running {
+            let host = WebRuntime.running {
                 VStack {
                     if holder.wrappedValue {
                         VStack { if field.wrappedValue { TextField(first.projectedValue) } }
@@ -211,9 +211,9 @@ final class WebLeaveTests: XCTestCase {
     /// More and an item's own menu alike - leaves no popover on the page.
     func testAMenuOpenOnTheBarGoesWithWhatOpenedIt() throws {
         for (opens, leaves) in [("Sort", "item"), ("Sort", "page"), ("More", "page")] {
-            WebRenderer.shared?.finish()
+            WebRuntime.shared?.finish()
             let (item, path) = (State(wrappedValue: true), State(wrappedValue: [1]))
-            let host = WebRenderer.running {
+            let host = WebRuntime.running {
                 NavigationStack(path.projectedValue) {
                     Text("Root")
                 } destination: { _ in
@@ -254,9 +254,9 @@ final class WebLeaveTests: XCTestCase {
     /// page all the same, its Edit submenu open or not.
     func testAMoreOfTheSystemsEditAloneGoesWithItsPage() throws {
         for opensEdit in [false, true] {
-            WebRenderer.shared?.finish()
+            WebRuntime.shared?.finish()
             let path = State(wrappedValue: [1])
-            let host = WebRenderer.running {
+            let host = WebRuntime.running {
                 NavigationStack(path.projectedValue) {
                     Text("Root")
                 } destination: { _ in
@@ -301,8 +301,8 @@ final class WebLeaveTests: XCTestCase {
     /// A page the browser keeps to come back to - its back-forward cache - is hidden, not gone: its window stands out of
     /// sight, and stands again as the browser shows the page - a window going away would not.
     func testAPageTheBrowserKeepsIsHiddenNotGone() async throws {
-        WebRenderer.shared?.finish()
-        let host = WebRenderer.running { WindowPhaseText() }
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running { WindowPhaseText() }
         host.step()
         let phase = { (try? WebBrowser.evaluate("e.textContent", on: host.views(WebTextView.self).first?.node ?? 0)) ?? "" }
 
@@ -327,11 +327,11 @@ final class WebLeaveTests: XCTestCase {
     /// A web view lets go, as it leaves, of the address of every document it was written - each its history could
     /// lead back to while it stood.
     func testAWebViewLetsGoOfItsDocumentsAddresses() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let document = State(wrappedValue: "<p>One</p>")
-        let host = WebRenderer.running { WebView(html: document.wrappedValue) }
+        let host = WebRuntime.running { WebView(html: document.wrappedValue) }
         host.step()
-        let frame = try XCTUnwrap(host.views(WebFrameView.self).first?.named.node)
+        let frame = try XCTUnwrap(host.views(WebIFrameView.self).first?.named.node)
         let address = { try XCTUnwrap(WebBrowser.evaluate("e.src", on: frame)) }
         let first = try address()
         document.wrappedValue = "<p>Two</p>"
@@ -354,7 +354,7 @@ final class WebLeaveTests: XCTestCase {
     /// A host that leaves takes off the page - its window, its document, its body, the appearance it follows -
     /// every handler it hung there: another host after it hears each key once.
     func testAHostThatLeavesTakesItsHandlersOffThePage() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         try WebBrowser.run("""
             const add = EventTarget.prototype.addEventListener, remove = EventTarget.prototype.removeEventListener;
             const page = (t) => t === window || t === document || t === document.body || t instanceof MediaQueryList;
@@ -367,7 +367,7 @@ final class WebLeaveTests: XCTestCase {
             EventTarget.prototype.removeEventListener = function (...a) { if (page(this)) __hung--; return remove.apply(this, a); };
             """)
         defer { try? WebBrowser.run("__restore()") }
-        let host = WebRenderer.running { Text("Shown") }
+        let host = WebRuntime.running { Text("Shown") }
         host.step()
         XCTAssertGreaterThan(try XCTUnwrap(WebBrowser.number("__hung", on: 0)), 0, "the host hears the page")
 
@@ -378,9 +378,9 @@ final class WebLeaveTests: XCTestCase {
 
     /// A list lets go of the cells of the entries it no longer shows in their order, the same every run.
     func testAListLetsGoOfItsCellsInTheirOrder() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let items = State(wrappedValue: (0..<12).map { "Item \($0)" })
-        let host = WebRenderer.running { ItemsView(items.wrappedValue) { Text($0) }.height(600) }
+        let host = WebRuntime.running { ItemsView(items.wrappedValue) { Text($0) }.height(600) }
         for _ in 0..<4 { host.step() }
         try WebBrowser.run("""
             globalThis.__names = new Map([...document.querySelectorAll('.stateui-item')].map((c) => [c, c.textContent]));
@@ -404,9 +404,9 @@ final class WebLeaveTests: XCTestCase {
     /// A page whose bars hold groups, menus, a setting, an overflow and a bar at its foot, pushed and taken off a
     /// stack again and again, leaves the host holding as many views each time.
     func testAPageWithAFullBarLeavesNothingAsItGoes() async throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let path = State(wrappedValue: [Int]())
-        let host = WebRenderer.running { FullBarStack(path: path) }
+        let host = WebRuntime.running { FullBarStack(path: path) }
         func settle() async { for _ in 0..<6 { host.step(); await Task.yield() } }
         await settle()
 
@@ -429,9 +429,9 @@ final class WebLeaveTests: XCTestCase {
     /// A page the bar stands over again, a page pushed over it taken off, is listened to as before: the bar follows
     /// its scroller once however often it returns.
     func testAPageShownAgainUnderTheBarIsListenedToOnce() async throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let path = State(wrappedValue: [Int]())
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(path.projectedValue) {
                 ScrollView { Text("Root") }
             } destination: { _ in
@@ -457,9 +457,9 @@ final class WebLeaveTests: XCTestCase {
     /// A page's scroller that stops being its page's - a view beside it come - and is again, as the view goes, is
     /// listened to as before by the bars over and under it, each told the page changed.
     func testAScrollerThatIsThePagesAgainIsListenedToOnce() async throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let beside = State(wrappedValue: false)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 ScrollView { Text("Rows") }
                 if beside.wrappedValue { Text("Beside") }
@@ -484,9 +484,9 @@ final class WebLeaveTests: XCTestCase {
 
     /// A window closed lets go of every view it made, its bar's with the page's.
     func testAClosedWindowLetsGoOfEveryViewItMade() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let before = WebDOMView.liveCount
-        let host = WebRenderer.running { Text("Shown") }
+        let host = WebRuntime.running { Text("Shown") }
         XCTAssertGreaterThan(WebDOMView.liveCount, before, "the window shows its page")
 
         host.finish()

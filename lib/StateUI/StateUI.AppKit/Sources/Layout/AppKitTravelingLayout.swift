@@ -10,14 +10,14 @@ import AppKit
 /// It begins each arrangement with `beginArrangement()` and hands every child's place to `place(_:at:)`.
 /// Design: docs/design/host/motion.md#layout-motion
 @MainActor
-class AppKitTravelingLayout: AppKitHitTestView, AppKitDirectedLayout {
+class AppKitTravelingLayout: AppKitPanelView, AppKitDirectedLayout {
     /// The direction the children are laid out in; a turn lays them out again.
     var direction = LayoutDirection.leftToRight {
         didSet { if direction != oldValue { needsLayout = true } }
     }
 
     /// The layout's own box: its background and outline on its shape, and its cut.
-    let decoration = AppKitDecoration()
+    let decoration = AppKitBox()
 
     /// How the children travel to their places, by the host layer's rule.
     let places = TravelingPlaces()
@@ -33,7 +33,7 @@ class AppKitTravelingLayout: AppKitHitTestView, AppKitDirectedLayout {
     /// Stands the subviews as the layout draws them: the tree's order, a run's ranks where `placements` say them,
     /// each view kept as it leaves after the one it stood after, a view a shared transition carries last.
     /// Design: docs/design/host/layout.md#drawing-order
-    func standInDrawingOrder(of items: [AppKitLayoutItem], placedBy placements: [HostPlacement]) {
+    func standInDrawingOrder(of items: [AppKitLayoutChild], placedBy placements: [HostPlacement]) {
         var mounts = keptMounts
         for item in items { mounts[ObjectIdentifier(item.view)] = item.mount }
         let ordered = places.drawingOrder(
@@ -78,7 +78,7 @@ class AppKitTravelingLayout: AppKitHitTestView, AppKitDirectedLayout {
     }
 
     /// Stands `item` at `frame`, or on its way there; an item no element places arrives at once.
-    func place(_ item: AppKitLayoutItem, at frame: NSRect) {
+    func place(_ item: AppKitLayoutChild, at frame: NSRect) {
         guard let placed = item.placed else {
             item.view.frame = frame
             return

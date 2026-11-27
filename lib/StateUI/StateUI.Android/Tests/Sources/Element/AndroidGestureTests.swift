@@ -167,7 +167,7 @@ final class AndroidGestureTests: XCTestCase {
     func testAPressOnAViewInFrontIsNotHeardBehindIt() {
         onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ZStack {
                     Rectangle()
                         .fill(.red)
@@ -199,7 +199,7 @@ final class AndroidGestureTests: XCTestCase {
     func testASecondFingerIsTheViewsItLandsOn() {
         onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.red)
@@ -237,7 +237,7 @@ final class AndroidGestureTests: XCTestCase {
     func testAFingerHeldStandsWhereItIsWhileASecondPresses() {
         onMainActor {
             let down = Received<Int>(), tapped = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Rectangle().fill(.green).height(20)
                     VStack {
@@ -271,7 +271,7 @@ final class AndroidGestureTests: XCTestCase {
     func testTwoFingersThroughALayoutAreOnePinchOfTheViewTheyBeganOn() {
         onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.red)
@@ -298,7 +298,7 @@ final class AndroidGestureTests: XCTestCase {
         try onMainActor {
             let turn = State(wrappedValue: 0.0)
             let tapped = Received<Int>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 MotionLayout([0, 1, 2, 3], parameters: turn.projectedValue) { card in
                     Rectangle()
                         .fill(.red)
@@ -335,7 +335,7 @@ final class AndroidGestureTests: XCTestCase {
     func testAViewThrownShortAndFastIsDismissed() throws {
         try onMainActor {
             let dismissed = Received<Int>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ZStack {
                     Rectangle()
                         .fill(.red)
@@ -372,7 +372,7 @@ final class AndroidGestureTests: XCTestCase {
     func testAHandOnAScrollerStaysTakenAsItMoves() throws {
         try onMainActor {
             let offset = State(wrappedValue: 0.0)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ScrollView {
                     Rectangle()
                         .fill(.red)
@@ -402,8 +402,8 @@ final class AndroidGestureTests: XCTestCase {
 
     /// A box of 100 points - 200 pixels - at the top left, listening as `listens` has it.
     @MainActor
-    private static func box(_ listens: @escaping @MainActor (Rectangle) -> any View) throws -> (AndroidRenderer, AndroidView) {
-        let host = AndroidRenderer.running {
+    private static func box(_ listens: @escaping @MainActor (Rectangle) -> any View) throws -> (AndroidRuntime, AndroidView) {
+        let host = AndroidRuntime.running {
             listens(
                 Rectangle()
                     .fill(.red)

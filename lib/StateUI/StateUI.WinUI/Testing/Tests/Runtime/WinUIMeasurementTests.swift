@@ -33,7 +33,7 @@ final class WinUIMeasurementTests: XCTestCase {
     func testAChangeSizesOnlyTheLayoutsAboveIt() {
         onUIThread {
             let words = State(wrappedValue: "short")
-            let host = WinUIRenderer.running { nest(6, words.wrappedValue) }
+            let host = WinUIRuntime.running { nest(6, words.wrappedValue) }
             host.layOut()
 
             let before = WinUILayoutView.sizings
@@ -83,7 +83,7 @@ final class WinUIMeasurementTests: XCTestCase {
     func testAButtonsCaptionThatComesToWrapIsMeasuredAgain() throws {
         try onUIThread {
             let wraps = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Button("Words enough to break across more than one line")
                         .lineBreak(wraps.wrappedValue ? .wordWrap : .noWrap)
@@ -107,7 +107,7 @@ final class WinUIMeasurementTests: XCTestCase {
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     func testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 MotionLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                     if index == 0 { Image("nowhere.png") } else { Text("after") }
                 } placements: { context, _ in

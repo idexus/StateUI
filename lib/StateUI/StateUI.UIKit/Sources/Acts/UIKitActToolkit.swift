@@ -12,7 +12,7 @@ import UIKit
 /// Design: docs/design/platforms/uikit/runtime.md#acts
 @MainActor
 final class UIKitActToolkit: ActToolkit {
-    private unowned let renderer: UIKitRenderer
+    private unowned let renderer: UIKitRuntime
 
     /// The question showing now, where one is.
     private(set) var showing: UIKitQuestion?
@@ -20,7 +20,7 @@ final class UIKitActToolkit: ActToolkit {
     /// What the host told VoiceOver, in order, where a test asked for it with `[]`; nil keeps nothing.
     var announcedForTesting: [String]?
 
-    init(renderer: UIKitRenderer) {
+    init(renderer: UIKitRuntime) {
         self.renderer = renderer
     }
 
@@ -154,12 +154,12 @@ final class UIKitActToolkit: ActToolkit {
         do {
             element = try renderer.runtime.tree.aimed(call)
         } catch {
-            core.fail(call, error.reason, log: { UIKitRenderer.log.error($0) })
+            core.fail(call, error.reason, log: { UIKitRuntime.log.error($0) })
             return true
         }
         if call.act == .scrollTo {
             guard let items = (element.native as? UIKitElement)?.view as? UIKitItemsView else {
-                core.fail(call, "scrollTo is an act of an ItemsView", log: { UIKitRenderer.log.error($0) })
+                core.fail(call, "scrollTo is an act of an ItemsView", log: { UIKitRuntime.log.error($0) })
                 return true
             }
             items.scroll(
@@ -170,11 +170,11 @@ final class UIKitActToolkit: ActToolkit {
         }
         if call.act == .moveToRegion {
             guard let map = (element.native as? UIKitElement)?.view as? MapKitView else {
-                core.fail(call, "moveToRegion is an act of a Map", log: { UIKitRenderer.log.error($0) })
+                core.fail(call, "moveToRegion is an act of a Map", log: { UIKitRuntime.log.error($0) })
                 return true
             }
             guard let region = call.arguments.value(1).flatMap(MapRegion.init(memberValue:)) else {
-                core.fail(call, "moveToRegion was given no region", log: { UIKitRenderer.log.error($0) })
+                core.fail(call, "moveToRegion was given no region", log: { UIKitRuntime.log.error($0) })
                 return true
             }
             map.show(region, sliding: true)
@@ -182,7 +182,7 @@ final class UIKitActToolkit: ActToolkit {
             return true
         }
         guard let web = (element.native as? UIKitElement)?.view as? WebKitView else {
-            core.fail(call, "\(call.act.name) is an act of a web view", log: { UIKitRenderer.log.error($0) })
+            core.fail(call, "\(call.act.name) is an act of a web view", log: { UIKitRuntime.log.error($0) })
             return true
         }
         web.perform(call, through: core)
@@ -193,11 +193,11 @@ final class UIKitActToolkit: ActToolkit {
     func performRegistered(_ call: HostActCall) -> Bool {
         UIKitInterop.acts.perform(
             call, in: renderer.runtime.tree, core: CoreLink(), view: { ($0.native as? UIKitElement)?.view },
-            log: { UIKitRenderer.log.error($0) })
+            log: { UIKitRuntime.log.error($0) })
     }
 
     func log(_ message: String) {
-        UIKitRenderer.log.error(message)
+        UIKitRuntime.log.error(message)
     }
 
     /// The view that takes the focus for `view`: it, or the first view in it that can.

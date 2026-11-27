@@ -24,7 +24,7 @@ final class AndroidCanvasViewTests: XCTestCase {
     /// half is red, the right half blue, and a later instruction paints over an earlier one.
     func testTheInstructionsDrawInPointsAndInOrder() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Canvas {
                     Draw.fillColor(.red)
                     Draw.fillRectangle(x: 0, y: 0, width: 15, height: 10)
@@ -45,7 +45,7 @@ final class AndroidCanvasViewTests: XCTestCase {
     /// no exception leaves the relay.
     func testADrawingRunningPastItsListsStopsThere() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Canvas { Draw.fillColor(.blue) }.width(20).height(10).horizontalAlignment(.start)
             }
             host.layOut()
@@ -68,7 +68,7 @@ final class AndroidCanvasViewTests: XCTestCase {
     /// and right of the middle is filled, the one above is not.
     func testAFilledArcIsAWedge() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Canvas {
                     Draw.fillColor(.red)
                     Draw.fillArc(x: 0, y: 0, width: 20, height: 20, startAngle: 0, endAngle: 90, clockwise: true)
@@ -86,7 +86,7 @@ final class AndroidCanvasViewTests: XCTestCase {
     /// coordinates.
     func testWordsAtABoxsStartStandAtItsLeft() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Canvas {
                     Draw.textColor(.red)
                     Draw.text("ممممم", x: 0, y: 0, width: 200, height: 20)

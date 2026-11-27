@@ -10,7 +10,7 @@ frames, the DOM elements, the browser's layout, and the window.
 
 ## The Web runtime
 
-`WebRenderer` holds the host layer's runtime (`HostRuntime`), which holds the
+`WebRuntime` holds the host layer's runtime (`HostRuntime`), which holds the
 elements every runtime holds alike: the core link, the intake, the mounted
 tree whose native halves are `WebElement`s, the pump, the animator and what
 follows it, and the display cycle on the page's frame clock. It is the
@@ -106,7 +106,7 @@ application's custom element hears its own `closed` or `focus`. What the
 relay reads for the host out of one event or more - Return that commits no
 input method's words, the keyboard coming into an element or leaving it, a
 popover taken down, a key for a shortcut - crosses as a number of a Swift
-enum (`WebHearing`), as every closed vocabulary the two share does: a
+enum (`WebListenerKind`), as every closed vocabulary the two share does: a
 canvas's operations, a pointer's kind, a frame's step, a color scheme. The
 relay holds each as an object whose names and numbers mirror its enum's
 cases, marked `// Swift: <Enum>`, and switches over those names, never over a
@@ -310,7 +310,7 @@ and a window's phases are the notices the driver gives - a member proven
 through them is the host's own, ✓, whatever element the act is done on. A
 keyboard a case stands the page under is told the host as a phone's browser
 tells it - the visible part of the page that much shorter than the page's
-viewport, at its own scale (`WebRenderer.viewportMoved`) - and a case that
+viewport, at its own scale (`WebRuntime.viewportMoved`) - and a case that
 told of one leaves none to the next.
 
 The driver measures an element where the mouse will find it. The mouse

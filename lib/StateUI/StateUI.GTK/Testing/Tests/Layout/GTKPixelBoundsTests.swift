@@ -12,7 +12,7 @@ final class GTKPixelBoundsTests: XCTestCase {
     /// A size GTK cannot hold - finite, but past its 32-bit pixels - stands empty, and the tree goes on past it.
     func testAViewWiderThanGTKHoldsStandsEmptyAndTheTreeGoesOn() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("wide").width(3e9)
                     Text("after")
@@ -39,7 +39,7 @@ final class GTKPixelBoundsTests: XCTestCase {
     /// each stands as none, or at what GTK holds.
     func testNumbersPastWhatGTKCountsStopNothing() throws {
         onUIThread {
-            let host = GTKRenderer.running { PastCountsPage() }
+            let host = GTKRuntime.running { PastCountsPage() }
             host.settle { host.views(GTKTextView.self).count == 3 }
 
             XCTAssertEqual(host.views(GTKTextView.self).map(\.text).sorted(), ["Lines", "Padded", "Spaced"])

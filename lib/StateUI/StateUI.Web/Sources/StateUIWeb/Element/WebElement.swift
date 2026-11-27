@@ -14,7 +14,7 @@ final class WebElement: NativeElement {
     /// The element's view; nil for an element with none of its own.
     private(set) var view: WebDOMView?
 
-    weak var host: WebRenderer?
+    weak var host: WebRuntime?
 
     /// The kinds of the user's input the view listens for already.
     var listening: Hearing = []
@@ -45,7 +45,7 @@ final class WebElement: NativeElement {
     /// asks the layout.
     var handRecognition = HandRecognition(distance: .eachAxis(x: 4, y: 4))
 
-    init(_ element: MountedElement, host: WebRenderer) {
+    init(_ element: MountedElement, host: WebRuntime) {
         self.element = element
         self.host = host
         view = makeView()

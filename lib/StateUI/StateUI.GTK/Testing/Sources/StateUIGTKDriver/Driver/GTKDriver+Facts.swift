@@ -15,7 +15,7 @@ import Glibc
 extension GTKDriver {
     func start(clock: TestClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         written.listen()
-        let renderer = GTKRenderer.running(clock: clock, keeping: true, application: application)
+        let renderer = GTKRuntime.running(clock: clock, keeping: true, application: application)
         self.renderer = renderer
         Self.holdFiles(of: renderer)
         return renderer.runtime.tree
@@ -26,7 +26,7 @@ extension GTKDriver {
 
     /// Empties the files folder, so no case reads a file another saved, and holds `renderer`'s dialogs and launches
     /// back.
-    static func holdFiles(of renderer: GTKRenderer) {
+    static func holdFiles(of renderer: GTKRuntime) {
         g_mkdir_with_parents(files, 0o700)
         if let folder = g_dir_open(files, 0, nil) {
             while let name = g_dir_read_name(folder) { unlink(files + "/" + String(cString: name)) }
@@ -185,7 +185,7 @@ final class GTKLogLines: @unchecked Sendable {
     /// Listens to the host's log from now on.
     @MainActor func listen() {
         lines = []
-        GTKRenderer.log = HostLog(host: "GTK") { [self] line in
+        GTKRuntime.log = HostLog(host: "GTK") { [self] line in
             lines.append(line)
             print(line, terminator: "")
         }

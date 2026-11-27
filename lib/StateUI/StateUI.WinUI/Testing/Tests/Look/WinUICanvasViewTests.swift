@@ -150,7 +150,7 @@ final class WinUICanvasViewTests: XCTestCase {
     /// the window takes its tabs - is drawn: the unloading WinUI tells after the loading stops nothing.
     func testACanvasPutBackBeforeItLoadsIsDrawn() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { ShowingPage() }
+            let host = WinUIRuntime.running { ShowingPage() }
             try XCTUnwrap(host.views(WinUIButtonView.self).first).invoke()
             _ = host.runtime.core.runJobs()
             let stack = try XCTUnwrap(host.views(WinUIStackView.self).first)
@@ -167,7 +167,7 @@ final class WinUICanvasViewTests: XCTestCase {
     /// A canvas given more room draws again at its new size.
     func testACanvasDrawsAgainAtANewSize() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { PressPage() }
+            let host = WinUIRuntime.running { PressPage() }
             let canvas = try XCTUnwrap(host.views(WinUICanvasView.self).first)
             host.settle { canvas.pixels(at: [(50, 10)]) == [Self.red] }
             XCTAssertEqual(canvas.pixels(at: [(50, 10), (150, 10)]), [Self.red, 0])
@@ -181,7 +181,7 @@ final class WinUICanvasViewTests: XCTestCase {
     /// A canvas that leaves the tree is let go of, drawn and shown as it was.
     func testACanvasThatLeavesIsLetGoOf() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { PressPage() }
+            let host = WinUIRuntime.running { PressPage() }
             host.settle { host.views(WinUICanvasView.self).first?.pixels(at: [(50, 10)]) == [Self.red] }
             let canvases = stateui_winui_canvases()
 
@@ -199,7 +199,7 @@ final class WinUICanvasViewTests: XCTestCase {
         @DrawingBuilder _ drawing: @escaping @Sendable () -> [DrawCommand]
     ) throws -> [UInt32] {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Canvas(drawing: drawing)
                         .width(width)

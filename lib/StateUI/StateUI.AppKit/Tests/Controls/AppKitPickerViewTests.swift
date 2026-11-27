@@ -134,7 +134,7 @@ final class AppKitPickerViewTests: XCTestCase {
     @MainActor
     func testEachPresentationMakesItsOwnControl() throws {
         let size = State<String?>(wrappedValue: nil)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue)
                 Picker(["One", "Two"], selection: size.projectedValue).presentation(.segmented)
@@ -152,7 +152,7 @@ final class AppKitPickerViewTests: XCTestCase {
     @MainActor
     func testTheUsersChoiceLandsAsItsValue() throws {
         let size = State<String?>(wrappedValue: nil)
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             VStack {
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue)
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue).presentation(.radio)
@@ -175,7 +175,7 @@ final class AppKitPickerViewTests: XCTestCase {
         AppKitPickerView.opensMenuForTesting = { opened.append($0) }
         defer { AppKitPickerView.opensMenuForTesting = nil }
 
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Picker(["Small", "Medium", "Large"], selection: State<String?>(wrappedValue: nil).projectedValue).isOpen(true)
         }
         defer { renderer.finish() }
@@ -199,7 +199,7 @@ final class AppKitPickerViewTests: XCTestCase {
         AppKitPickerView.opensMenuForTesting = { opened.append($0) }
         defer { AppKitPickerView.opensMenuForTesting = nil }
 
-        let renderer = AppKitRenderer.running {
+        let renderer = AppKitRuntime.running {
             Picker(["Small", "Medium", "Large"], selection: State<String?>(wrappedValue: nil).projectedValue).isOpen(true)
         }
         defer { renderer.finish() }
@@ -223,7 +223,7 @@ final class AppKitPickerViewTests: XCTestCase {
     /// of its items.
     @MainActor
     func testAPickersTextAlignmentComesThroughTheHost() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
+        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
         var picker = HostPatch(id: .named("picker"), type: .picker)
         picker.properties = [

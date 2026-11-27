@@ -115,7 +115,7 @@ struct GTKPageChrome {
     var overflow: [[GTKToolbarAction]] = []
 
     /// The actions of the bar at the page's foot (`.toolbar(.bottom)`), as the header bar's stand.
-    var foot = GTKFootActions()
+    var foot = GTKBottomToolbarActions()
 
     /// The menus the page's path declares, which stand in the bar's main menu; none for no main menu.
     var mainMenu: [MenuEntry] = []
@@ -138,7 +138,7 @@ struct GTKPageChrome {
 /// The actions of a page's bar at its foot: its groups at its start and at its end, and those behind its More, each a
 /// section of its menu.
 @MainActor
-struct GTKFootActions {
+struct GTKBottomToolbarActions {
     var leading: [[GTKToolbarAction]] = []
     var trailing: [[GTKToolbarAction]] = []
     var overflow: [[GTKToolbarAction]] = []
@@ -147,7 +147,7 @@ struct GTKFootActions {
     var isEmpty: Bool { leading.isEmpty && trailing.isEmpty && overflow.isEmpty }
 
     /// Whether it draws as `other` does.
-    func draws(like other: GTKFootActions) -> Bool {
+    func draws(like other: GTKBottomToolbarActions) -> Bool {
         let groups = { (one: [[GTKToolbarAction]], two: [[GTKToolbarAction]]) in
             one.count == two.count && zip(one, two).allSatisfy { pair in
                 pair.0.count == pair.1.count && zip(pair.0, pair.1).allSatisfy { $0.draws(like: $1) }

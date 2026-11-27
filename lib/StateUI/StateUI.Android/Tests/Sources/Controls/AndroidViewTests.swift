@@ -14,13 +14,13 @@ final class AndroidViewTests: XCTestCase {
     }
 
     override func setUp() {
-        onMainActor { _ = AndroidRenderer.running { VStack {} } }
+        onMainActor { _ = AndroidRuntime.running { VStack {} } }
     }
 
     /// A button, a field, a switch draw their own background; a color taken away gives it back.
     func testAClearedBackgroundPutsBackTheOneTheViewWasMadeWith() {
         onMainActor {
-            let field = AndroidTextFieldView()
+            let field = AndroidTextInputView()
             let made = Java.callObject(field.reference, JavaAPI.getBackground)
 
             field.setBackground(.color(red: 200, green: 0, blue: 0, alpha: 255))

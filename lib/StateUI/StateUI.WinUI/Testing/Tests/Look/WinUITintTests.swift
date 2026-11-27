@@ -29,7 +29,7 @@ final class WinUITintTests: XCTestCase {
     /// is on, and a slider's track up to its thumb.
     func testEachControlFillsWithItsTint() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     CheckBox(true).tint(Color(hex: 0xFF0000))
                     Switch(true).tint(Color(hex: 0xFF0000))
@@ -53,7 +53,7 @@ final class WinUITintTests: XCTestCase {
     /// new color: its theme is not read again, as a tint traveling frame by frame would have it read each frame.
     func testATintChangedLaterIsDrawn() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { TintedPage() }
+            let host = WinUIRuntime.running { TintedPage() }
             let box = try XCTUnwrap(host.views(WinUICheckBoxView.self).first)
             host.settle { box.pixels(at: [(4, 10)]) == [Self.red] }
             let read = stateui_winui_themes_read_again()
@@ -71,7 +71,7 @@ final class WinUITintTests: XCTestCase {
     func testATintWrittenOrTakenAwayLaterIsDrawn() throws {
         try onUIThread {
             let tinted = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 let box = CheckBox(true)
                 return VStack { tinted.wrappedValue ? box.tint(Color(hex: 0xFF0000)) : box }
                     .horizontalAlignment(.start)
@@ -96,7 +96,7 @@ final class WinUITintTests: XCTestCase {
     /// resources do not hold.
     func testAControlTintedWithNothingReadsNoTint() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { VStack { CheckBox(true) } }
+            let host = WinUIRuntime.running { VStack { CheckBox(true) } }
             let box = try XCTUnwrap(host.views(WinUICheckBoxView.self).first)
             XCTAssertEqual(WinUIStrings.read { stateui_winui_read(box.handle, "tint", $0, $1) }, "")
         }

@@ -491,7 +491,7 @@ off, and a touch no part takes stays the view's where its element listens.
 Android Views' type scale is the platform's Material one: `.display` stands
 at Display 1's 34 points, `.title` at the Headline's 24, `.subtitle` at the
 Title's 20 in medium, `.headline` at Body 2's 14 in medium, `.body` at Body
-1's 14 and `.caption` at 12 (`AndroidTypeface`). The size and weight the tree
+1's 14 and `.caption` at 12 (`AndroidTypeRamp`). The size and weight the tree
 gives stand over the style's (`TextLook.standing`). A weight is a typeface of
 the family - the platform's where it names none - at the weight's number
 (`Typeface.create(Typeface, int, boolean)`), which carries the slant; with no
