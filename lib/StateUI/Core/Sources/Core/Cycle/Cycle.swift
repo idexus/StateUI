@@ -324,18 +324,20 @@ final class CycleBoard {
         engines.removeAll { $0.id == id }
     }
 
-    /// Hands an engine a fresh render's closure, priority and followed states, and arms it - moved in the order
+    /// Hands an engine a fresh render's closure, priority, role and followed states, and arms it - moved in the order
     /// where its priority changed. Answers whether there was one to hand it to.
     @discardableResult
     func rearm(
         _ id: Int,
         priority: Double,
+        animates: Bool,
         following follows: [any FollowedState],
         with run: @escaping @MainActor (EngineCycle) -> EngineAnswer
     ) -> Bool {
         guard let place = place(of: id) else { return false }
 
         engines[place].run = run
+        engines[place].animates = animates
         engines[place].follow(follows)
         engines[place].armed = true
         if engines[place].priority != priority {

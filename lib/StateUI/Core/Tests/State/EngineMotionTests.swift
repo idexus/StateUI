@@ -132,6 +132,39 @@ final class EngineMotionTests: XCTestCase {
         _ = renders
     }
 
+    /// AN ENGINE THAT BECOMES AN ANIMATOR ON A KEPT VIEW RUNS AS ONE: before every other engine of the frame.
+    func testAnEngineThatBecomesAnAnimatorOnAKeptViewRunsFirst() throws {
+        let ball = State(wrappedValue: 0.0), ticking = State(wrappedValue: 0)
+        var ran: [String] = []
+        let renders = Renders()
+        func tree(_ animates: Bool) -> Node {
+            let other = Rectangle().engine(tracking: ticking.projectedValue) { _ in
+                ran.append("other")
+                return .again
+            }
+            let dot = Rectangle().translationX(ball.projectedValue)
+            return stack([
+                other.id("other").node,
+                (animates
+                    ? dot.engine(animating: ball.projectedValue) { _, motion in
+                        ran.append("animator")
+                        motion.update(value: motion.value + 1, velocity: 60)
+                        return .again
+                    }
+                    : dot.engine(tracking: ticking.projectedValue) { _ in .again }).id("dot").node,
+            ], id: "root")
+        }
+
+        renders.render(tree(false))
+        cycle(at: 0)
+        renders.render(tree(true))
+        _ = try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 100)
+        ran = []
+        cycle(at: 16)
+
+        XCTAssertEqual(ran, ["animator", "other"], "an animator runs before every other engine of the frame")
+    }
+
     /// AN ENGINE'S STATE TAKES NO MOTION: a move naming one is refused before anything is written.
     func testAnEnginesStateTakesNoMotion() throws {
         let handle = Handle()

@@ -25,7 +25,8 @@ extension Differ {
 
             for (id, engine) in zip(previous, declared) {
                 kept = Renderer.shared.board.rearm(
-                    id, priority: engine.priority, following: engine.follows, with: admitted(engine, as: id)) && kept
+                    id, priority: engine.priority, animates: engine.animates != nil, following: engine.follows,
+                    with: admitted(engine, as: id)) && kept
             }
 
             // Unless the board forgot them, as after a session claimed afresh: then they
