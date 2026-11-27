@@ -369,7 +369,7 @@ final class StyleTests: XCTestCase {
     func testAColorPairTheHostCarriesCrossesAsTheHalfInForce() {
         withTheme(.dark) {
             let tint = State(Color(light: .black, dark: .white))
-            _ = tint.projectedValue.walkedImage
+            _ = tint.projectedValue.storage.carryWalked()
 
             XCTAssertEqual(tint.storage.channelLanes?.destination, Color.white)
             XCTAssertEqual(tint.wrappedValue, Color(light: .black, dark: .white))

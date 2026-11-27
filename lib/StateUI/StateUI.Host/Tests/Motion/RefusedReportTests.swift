@@ -41,7 +41,7 @@ final class RefusedReportTests: XCTestCase {
         // A tenth of the way, the host reports where the value stands.
         channels.follow(animator.advance(to: 100))
         for output in channels.takeOutputs() {
-            if let report = output.report { _ = Renderer.shared.hostReported(output.standing, updating: report, through: binding, at: 100, origin: output.origin) }
+            if let report = output.reported { _ = Renderer.shared.hostReported(output.standing, updating: report, through: binding, at: 100, origin: output.origin) }
         }
         board.cycle(now: 100, reducesMotion: false)
         _ = board.dirty()

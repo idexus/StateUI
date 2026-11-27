@@ -521,7 +521,7 @@ lies, bit for bit. A value read back through its type is not always the lanes
 it came from - a color is eight bits a channel, and the host reports the
 frames between them - so a stop or a move laying the whole journey again would
 say the value and its speed moved, and the host would start over from them
-(`ChannelCrossingTests.testAChannelWriteLaysOnlyItsPart`).
+(`WalkedStateTests.testAChannelWriteLaysOnlyItsPart`).
 
 Only a write of the destination is a write of the state: it alone moves the
 image's stamp, which an engine following the state compares, and the

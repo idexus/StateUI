@@ -86,14 +86,14 @@ extension Renderer {
     /// Design: docs/design/core/cycle.md#what-the-host-reports
     func hostReported(
         _ reported: HostChannelLanes,
-        updating update: HostChannelUpdate,
+        updating parts: HostChannelParts,
         through binding: HostStateBinding,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
         guard binding.mode != .out,
               binding.kind == .property,
-              !update.isEmpty,
+              !parts.isEmpty,
               let storage = storage(of: binding.state),
               storage.door == binding.kind,
               !storage.engineAnimates,
@@ -126,9 +126,9 @@ extension Renderer {
             }
         }
 
-        if update.contains(.value) { replace(reported.value, at: 0) }
-        if update.contains(.destination) { replace(reported.destination, at: width) }
-        if update.contains(.velocity) { replace(reported.velocity, at: width * 2) }
+        if parts.contains(.value) { replace(reported.value, at: 0) }
+        if parts.contains(.destination) { replace(reported.destination, at: width) }
+        if parts.contains(.velocity) { replace(reported.velocity, at: width * 2) }
 
         // The report speaks of the journey the host last read: a lane written since stands.
         let laid = board.told(StateImage.bytes(of: .lanes(lanes)), mask: mask, to: storage, keepsUnread: true)

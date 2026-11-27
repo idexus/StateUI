@@ -127,7 +127,7 @@ lives, each by tests of its own:
 ```text
   one value              State.Storage holds the destination; a frame's report
                          moves the image's standing lanes, never the value
-                         (ChannelCrossingTests, StateTests)
+                         (WalkedStateTests, StateTests)
   one sample             StateChannels: one channel a state, one animator;
                          HostStorage.sample is the host's last report, whole
                          (StateChannelsTests, ChannelLifetimeTests)

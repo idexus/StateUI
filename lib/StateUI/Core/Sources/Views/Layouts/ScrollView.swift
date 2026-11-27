@@ -82,7 +82,7 @@ public struct ScrollView: ElementView, PaddingElement, BorderElement, ScrollView
     /// - Parameter state: the state the offset is carried on.
     /// - Returns: the scroller, moving with that state and reporting into it.
     public func scrollOffset(_ state: Binding<Point>) -> Modified {
-        walked(.scrollOffset, by: state)
+        animated(.scrollOffset, by: state)
     }
 
     /// Runs once the scroller has come to rest: nothing is moving and no finger

@@ -293,12 +293,12 @@
     @discardableResult
     public static func report(
         _ lanes: HostChannelLanes,
-        updating update: HostChannelUpdate,
+        updating parts: HostChannelParts,
         through binding: HostStateBinding,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
-        Renderer.shared.hostReported(lanes, updating: update, through: binding, at: time, origin: origin)
+        Renderer.shared.hostReported(lanes, updating: parts, through: binding, at: time, origin: origin)
     }
 
     /// Answers the waiter of a movement after its host run ends, once.

@@ -109,7 +109,7 @@ waiter, its stop count - and every later write would cross as a whole new
 value, which the host reads as a jump. A report naming every lane may change
 the value's length, as a text does.
 
-A Swift host reports a journey by its parts (`HostChannelUpdate`): a frame is
+A Swift host reports a journey by its parts (`HostChannelParts`): a frame is
 value and velocity; aiming, stopping and landing add the destination. The
 storage hears the report once the board holds it; a value or a destination
 the state refuses (state.md, kept state) it puts back, and the next cycle

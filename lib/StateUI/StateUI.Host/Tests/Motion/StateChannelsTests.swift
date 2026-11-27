@@ -36,7 +36,7 @@ final class StateChannelsTests: XCTestCase {
 
         XCTAssertEqual(frame.state, 7)
         XCTAssertEqual(frame.standing.value[0], 0.875, accuracy: 0.000_001)
-        XCTAssertEqual(frame.report, .frame)
+        XCTAssertEqual(frame.reported, .frame)
     }
 
     @MainActor
@@ -108,7 +108,7 @@ final class StateChannelsTests: XCTestCase {
 
         XCTAssertEqual(landed.standing.value, [1])
         XCTAssertEqual(landed.standing.velocity, [0])
-        XCTAssertEqual(landed.report, .position)
+        XCTAssertEqual(landed.reported, .position)
         XCTAssertEqual(
             channels.takeCompletions(),
             [StateChannelCompletion(id: -23, outcome: .animated)])
@@ -144,7 +144,7 @@ final class StateChannelsTests: XCTestCase {
         XCTAssertEqual(landed.standing.value, [1])
         XCTAssertEqual(landed.standing.destination, [1])
         XCTAssertEqual(landed.standing.velocity, [0])
-        XCTAssertEqual(landed.report, .position)
+        XCTAssertEqual(landed.reported, .position)
         XCTAssertEqual(
             channels.takeCompletions(),
             [StateChannelCompletion(id: -29, outcome: .immediate(.reducedMotion))])
@@ -177,7 +177,7 @@ final class StateChannelsTests: XCTestCase {
         XCTAssertEqual(taken.standing.value, [0.4])
         XCTAssertEqual(taken.standing.destination, [0.4])
         XCTAssertEqual(taken.standing.velocity, [0])
-        XCTAssertEqual(taken.report, .position)
+        XCTAssertEqual(taken.reported, .position)
         XCTAssertFalse(channels.isActive)
         XCTAssertEqual(
             channels.takeCompletions(),
@@ -248,7 +248,7 @@ final class StateChannelsTests: XCTestCase {
         XCTAssertEqual(applied.standing.value, [0.25])
         XCTAssertEqual(applied.standing.destination, [0.25])
         XCTAssertEqual(applied.standing.velocity, [0])
-        XCTAssertEqual(applied.report, .position)
+        XCTAssertEqual(applied.reported, .position)
         XCTAssertFalse(channels.isActive)
         XCTAssertEqual(
             channels.takeCompletions(),

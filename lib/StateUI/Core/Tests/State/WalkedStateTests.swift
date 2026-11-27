@@ -15,7 +15,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 @MainActor
-final class ChannelCrossingTests: XCTestCase {
+final class WalkedStateTests: XCTestCase {
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
@@ -238,7 +238,7 @@ final class ChannelCrossingTests: XCTestCase {
         board.cycle(now: 0, reducesMotion: false)
 
         let offset = try XCTUnwrap(handle.offset)
-        let number = try XCTUnwrap(offset.walkedImage?.number)
+        let number = try XCTUnwrap(offset.storage.carryWalked()?.number)
         offset.wrappedValue = 120
         _ = renders.revisit(changed: Renderer.shared.pendingChanges)
         for frame in 1...150 {
@@ -266,7 +266,7 @@ final class ChannelCrossingTests: XCTestCase {
 
         XCTAssertNil(room.projectedValue.channelSample)
         XCTAssertNil(room.projectedValue.motionChannel, "nothing is commanded to the host's own measurement")
-        XCTAssertNil(room.projectedValue.walkedImage, "and it stays the host's to write")
+        XCTAssertNil(room.projectedValue.storage.carryWalked(), "and it stays the host's to write")
     }
 
     /// The law lying in a crossing's bytes, read the way the host reads it.

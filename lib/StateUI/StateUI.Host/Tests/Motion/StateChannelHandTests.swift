@@ -55,7 +55,7 @@ final class StateChannelHandTests: XCTestCase {
 
         let held = try XCTUnwrap(channels.takeOutputs().last)
         XCTAssertEqual(held.origin, .user)
-        XCTAssertEqual(held.report, .position, "its destination moved: the state is told")
+        XCTAssertEqual(held.reported, .position, "its destination moved: the state is told")
         XCTAssertEqual(held.standing.value[0], 0.4)
         XCTAssertEqual(held.standing.destination[0], 0)
         XCTAssertEqual(held.standing.velocity[0], 0)
@@ -73,10 +73,10 @@ final class StateChannelHandTests: XCTestCase {
         let (channels, _) = channels()
 
         channels.hold(5, [HeldLane(lane: 0, value: 0.2, destination: 0)])
-        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).report, .frame)
+        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).reported, .frame)
 
         channels.hold(5, [HeldLane(lane: 0, value: 0.6, destination: 1)])
-        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).report, .position)
+        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).reported, .position)
     }
 
     /// LET GO, THE LANES SET OUT TOGETHER FROM WHERE THE HAND LEFT THEM, each at its speed, under the law given -
@@ -96,7 +96,7 @@ final class StateChannelHandTests: XCTestCase {
 
         let sent = try XCTUnwrap(channels.takeOutputs().last)
         XCTAssertEqual(sent.origin, .user)
-        XCTAssertEqual(sent.report, .position)
+        XCTAssertEqual(sent.reported, .position)
         XCTAssertEqual(sent.standing.destination, [1, 0])
         XCTAssertTrue(channels.held(5).isEmpty)
 
@@ -173,7 +173,7 @@ final class StateChannelHandTests: XCTestCase {
         _ = channels.takeOutputs()
         channels.hold(5, [HeldLane(lane: 0, value: 0.7, destination: 1)], defers: true)
         let moved = try XCTUnwrap(channels.takeOutputs().last)
-        XCTAssertEqual(moved.report, .frame, "the hand names no rest over the program's")
+        XCTAssertEqual(moved.reported, .frame, "the hand names no rest over the program's")
         XCTAssertEqual(moved.standing.destination[0], 2)
 
         channels.release(

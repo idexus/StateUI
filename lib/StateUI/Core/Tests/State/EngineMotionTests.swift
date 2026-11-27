@@ -33,7 +33,7 @@ final class EngineMotionTests: XCTestCase {
         for frame in 1...200 where run.outcome == nil {
             answered += cycle(at: Double(frame) * 16)
             if let sample = offset.channelSample { samples.append(sample.value) }
-            let crossed = try XCTUnwrap(offset.walkedImage?.number.flatMap(Renderer.shared.board.whole))
+            let crossed = try XCTUnwrap(offset.storage.carryWalked()?.number.flatMap(Renderer.shared.board.whole))
             XCTAssertEqual(
                 StateImage.lane(0, of: crossed), StateImage.lane(1, of: crossed),
                 "the host is handed the engine's frame as where the value is going")
@@ -554,7 +554,7 @@ final class EngineMotionTests: XCTestCase {
         cycle(at: 0)
         ball.wrappedValue = 100
         cycle(at: 16)
-        let image = try XCTUnwrap(ball.projectedValue.walkedImage)
+        let image = try XCTUnwrap(ball.projectedValue.storage.carryWalked())
         image.took(HostSample(value: [40], destination: [100], velocity: [250]))
 
         renders.render(stack([

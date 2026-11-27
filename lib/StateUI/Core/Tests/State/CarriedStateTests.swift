@@ -970,7 +970,7 @@ final class CarriedStateTests: XCTestCase {
 
         // The journey's image, which is what a number is issued against here:
         // a state nothing has walked has none until something asks.
-        _ = loose.projectedValue.walkedImage
+        _ = loose.projectedValue.storage.carryWalked()
 
         XCTAssertNotNil(Renderer.shared.storage(of: loose.number), "a state rides the number")
         let image = try XCTUnwrap(Renderer.shared.board.whole(loose.number))

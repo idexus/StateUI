@@ -1027,11 +1027,11 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
 
     // A journey's lanes are its value, destination and velocity, one group each.
     let width = standing.value.count
-    let groups: [(part: HostChannelUpdate, standing: [Double])] = [
+    let groups: [(part: HostChannelParts, standing: [Double])] = [
         (.value, standing.value), (.destination, standing.destination), (.velocity, standing.velocity),
     ]
     var said: [[Double]] = []
-    var update: HostChannelUpdate = []
+    var update: HostChannelParts = []
 
     for (index, group) in groups.enumerated() {
         let range = (index * width)..<((index + 1) * width)

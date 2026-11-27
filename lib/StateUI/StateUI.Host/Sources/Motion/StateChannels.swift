@@ -15,7 +15,7 @@
     public let standing: HostChannelLanes
 
     /// What the core hears of it; nil where it hears nothing.
-    public let report: HostChannelUpdate?
+    public let reported: HostChannelParts?
 
     /// Who moved it: the channel's animation, the user taking the value, the program stopping it.
     public let origin: WriteOrigin
@@ -272,13 +272,13 @@
     }
 
     private func emit(
-        _ channel: StateChannel, report: HostChannelUpdate?, answered: [StateChannelCompletion], origin: WriteOrigin
+        _ channel: StateChannel, report reported: HostChannelParts?, answered: [StateChannelCompletion], origin: WriteOrigin
     ) {
         outputs.append(StateChannelOutput(
             state: channel.binding.state,
             binding: channel.binding,
             standing: channel.presented,
-            report: report,
+            reported: reported,
             origin: origin))
 
         completions.append(contentsOf: answered)

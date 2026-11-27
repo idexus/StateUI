@@ -51,7 +51,7 @@ final class EngineEchoTests: XCTestCase {
     /// Says where the host's channel of `state` stands on the frame at `time`, as `origin`'s.
     private func say<Value: Walked>(
         _ state: State<Value>, _ value: [Double], to destination: [Double], at speed: [Double], time: Double,
-        as origin: WriteOrigin = .animation, updating update: HostChannelUpdate = .position,
+        as origin: WriteOrigin = .animation, updating update: HostChannelParts = .position,
         file: StaticString = #filePath, line: UInt = #line
     ) {
         guard let (binding, standing) = HostAnimatorReport.standing(state.number) else {

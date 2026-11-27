@@ -1101,7 +1101,7 @@ final class MountedTreeTests: XCTestCase {
         Renderer.shared.motionLaws.declare(
             states.map { $0.projectedValue.law(law) }, by: ObjectIdentifier(self), at: "a test")
         Renderer.shared.motionLaws.settle()
-        let images = try states.map { try XCTUnwrap($0.projectedValue.walkedImage) }
+        let images = try states.map { try XCTUnwrap($0.projectedValue.storage.carryWalked()) }
         for image in images {
             // What the differ sets as an element registers the state.
             image.consumers = 1

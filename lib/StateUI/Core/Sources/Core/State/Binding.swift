@@ -256,12 +256,6 @@ extension Binding where Value: StateValue {
     var number: Int32? { image.map { Renderer.shared.number(for: $0) } }
 }
 
-extension Binding where Value: Walked {
-    /// The image the host animates this state on as a journey - what a driven
-    /// property takes from `$x`.
-    var walkedImage: HostStorage? { storage.carryWalked() }
-}
-
 // MARK: - A write that lands
 
 extension Binding {

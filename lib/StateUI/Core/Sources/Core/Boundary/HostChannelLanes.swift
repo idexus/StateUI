@@ -44,7 +44,7 @@
 }
 
 /// Which parts of a journey the host animates are reported back to StateUI.
-@_spi(Host) public struct HostChannelUpdate: OptionSet, Equatable, Sendable {
+@_spi(Host) public struct HostChannelParts: OptionSet, Equatable, Sendable {
     /// The raw option bits.
     public let rawValue: UInt8
 
@@ -54,17 +54,17 @@
     }
 
     /// Where the value currently stands.
-    public static let value = HostChannelUpdate(rawValue: 1 << 0)
+    public static let value = HostChannelParts(rawValue: 1 << 0)
 
     /// Where the value is going.
-    public static let destination = HostChannelUpdate(rawValue: 1 << 1)
+    public static let destination = HostChannelParts(rawValue: 1 << 1)
 
     /// How fast the value currently moves.
-    public static let velocity = HostChannelUpdate(rawValue: 1 << 2)
+    public static let velocity = HostChannelParts(rawValue: 1 << 2)
 
     /// The per-frame report emitted while a host motion is under way.
-    public static let frame: HostChannelUpdate = [.value, .velocity]
+    public static let frame: HostChannelParts = [.value, .velocity]
 
     /// The complete position of a journey when it is aimed, stopped or landed.
-    public static let position: HostChannelUpdate = [.value, .destination, .velocity]
+    public static let position: HostChannelParts = [.value, .destination, .velocity]
 }

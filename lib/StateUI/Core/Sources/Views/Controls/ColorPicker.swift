@@ -59,7 +59,7 @@ public struct ColorPicker: ElementView, ColorPickerProperties, FocusElement {
 
     /// The color from a state carried both ways.
     func color(_ state: Binding<Color>) -> Modified {
-        walked(ColorPickerContract.color.token, by: state)
+        animated(ColorPickerContract.color.token, by: state)
     }
 
     // MARK: Events

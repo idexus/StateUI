@@ -502,65 +502,65 @@ extension State.Storage where Value: Walked {
                 #if DEBUG
                 self?.saysWhatItsLanesLose(target)
                 #endif
-                var channel = Self.channelLanes(on: made)
+                var lanes = Self.channelLanes(on: made)
 
-                let changed = Self.lanes(changedFrom: channel.destination, to: target)
-                channel.destination = target
+                let changed = Self.lanes(changedFrom: lanes.destination, to: target)
+                lanes.destination = target
 
                 // A move's own law ended with it: a write travels under the law declared for the state, else the
                 // application's - and lands at once on the lanes whose laws disagree.
                 // Design: docs/design/core/journeys.md#a-law-for-a-binding
                 let ruled = self?.travelling(changed)
-                let own = ruled?.law ?? channel.motion
-                let lawful: [ChannelPart] = channel.motion == own ? [] : [.motion]
-                channel.motion = own
+                let own = ruled?.law ?? lanes.motion
+                let lawful: [ChannelPart] = lanes.motion == own ? [] : [.motion]
+                lanes.motion = own
 
                 // An engine's state: a newer destination ends the movements handed to the engine before it.
-                let engineAnimates = channel.motion.kind == .custom
+                let engineAnimates = lanes.motion.kind == .custom
                 if engineAnimates { self?.animatorSeat?.end(.superseded, afterPresentation: false) }
 
                 // Nobody animates it - no consumer, and no engine: the value lands where it is sent.
                 // Design: docs/design/core/state.md#a-state-nobody-wears
                 if !engineAnimates, made.consumers == 0 {
-                    channel.value = target
-                    channel.velocity = ChannelLanes<Value>.still
+                    lanes.value = target
+                    lanes.velocity = ChannelLanes<Value>.still
                     known.destination = target
-                    Self.lay([.value, .destination, .velocity] + lawful, of: channel, on: made)
+                    Self.lay([.value, .destination, .velocity] + lawful, of: lanes, on: made)
                     return
                 }
 
                 known.destination = target
                 if let landing = ruled?.landing, !landing.isEmpty {
-                    channel.value = Self.laying(landing, of: target, on: channel.value)
-                    channel.rest(landing)
-                    Self.lay([.value, .destination, .velocity] + lawful, of: channel, on: made)
+                    lanes.value = Self.laying(landing, of: target, on: lanes.value)
+                    lanes.rest(landing)
+                    Self.lay([.value, .destination, .velocity] + lawful, of: lanes, on: made)
                     return
                 }
-                Self.lay([.destination] + lawful, of: channel, on: made)
+                Self.lay([.destination] + lawful, of: lanes, on: made)
             }
-            hostLand = { lanes in
-                var channel = Self.channelLanes(on: made)
-                let bound = lanes ?? Array(0..<max(Value.lanes, 1))
-                let landed = Self.laying(bound, of: channel.destination, on: channel.value)
-                guard Self.lanes(changedFrom: channel.value, to: landed).isEmpty == false else { return }
+            hostLand = { named in
+                var lanes = Self.channelLanes(on: made)
+                let bound = named ?? Array(0..<max(Value.lanes, 1))
+                let landed = Self.laying(bound, of: lanes.destination, on: lanes.value)
+                guard Self.lanes(changedFrom: lanes.value, to: landed).isEmpty == false else { return }
 
-                channel.value = landed
-                channel.rest(bound)
-                Self.lay([.value, .velocity], of: channel, on: made)
+                lanes.value = landed
+                lanes.rest(bound)
+                Self.lay([.value, .velocity], of: lanes, on: made)
             }
             made.restingLaw = { [weak self] lane in self?.restingLaw(lane: lane) }
             made.settledLaw = { [weak self] lanes in self?.settled(lanes, keeping: self?.channelLanes?.motion) ?? .inherited }
             hostSnap = { [weak self] landed in
-                var channel = Self.channelLanes(on: made)
+                var lanes = Self.channelLanes(on: made)
 
                 self?.animatorSeat?.end(.superseded, afterPresentation: false)
 
-                channel.value = landed
-                channel.destination = landed
-                channel.velocity = ChannelLanes<Value>.still
+                lanes.value = landed
+                lanes.destination = landed
+                lanes.velocity = ChannelLanes<Value>.still
 
                 known.destination = landed
-                Self.lay([.value, .destination, .velocity], of: channel, on: made)
+                Self.lay([.value, .destination, .velocity], of: lanes, on: made)
             }
             noted = { destination in known.destination = destination }
             hostHeld = {
@@ -729,10 +729,10 @@ extension State.Storage where Value: Walked {
     /// always the lanes it was read from, and a lane rewritten so reads as moved.
     /// Design: docs/design/core/journeys.md#writing-the-parts
     private static func lay(
-        _ parts: [ChannelPart], of channel: ChannelLanes<Value>, on image: HostStorage, forcing: UInt64 = 0
+        _ parts: [ChannelPart], of lanes: ChannelLanes<Value>, on image: HostStorage, forcing: UInt64 = 0
     ) {
         let board = Renderer.shared.board
-        guard case .lanes(let written) = channel.carried(in: .current) else { return }
+        guard case .lanes(let written) = lanes.carried(in: .current) else { return }
         // A write of the destination is a write of the state; any other part moves no stamp.
         let stamping = parts.contains(.destination)
         guard case .lanes(var lanes) = board.read(image, lanes: ChannelLanes<Value>.lanes),

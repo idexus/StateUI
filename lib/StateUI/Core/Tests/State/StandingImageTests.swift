@@ -47,14 +47,14 @@ final class StandingImageTests: XCTestCase {
         let plain = try XCTUnwrap(first.projectedValue.image)
         _ = first.number
 
-        let image = try XCTUnwrap(first.projectedValue.walkedImage, "walked beside the value's image")
+        let image = try XCTUnwrap(first.projectedValue.storage.carryWalked(), "walked beside the value's image")
         XCTAssertFalse(plain === image, "one image wore two shapes")
         XCTAssertTrue(first.projectedValue.image === plain, "the value's image is the one that stood")
         XCTAssertEqual(plain.published.count, 8, "the value's image was reshaped")
         XCTAssertEqual(image.walkedWidth, 1)
 
         let second = State(wrappedValue: 0.2)
-        let walked = try XCTUnwrap(second.projectedValue.walkedImage)
+        let walked = try XCTUnwrap(second.projectedValue.storage.carryWalked())
         XCTAssertNil(second.projectedValue.storage.standingImage, "one image until something sets it as it stands")
 
         let beside = try XCTUnwrap(second.projectedValue.image)
@@ -167,11 +167,11 @@ final class StandingImageTests: XCTestCase {
         let fed = State(wrappedValue: Rect.zero)
         _ = Renders().render(VStack { Caliper().measured(into: fed.projectedValue).id("fed") }.node)
 
-        XCTAssertNil(fed.projectedValue.walkedImage, "a feed was walked")
+        XCTAssertNil(fed.projectedValue.storage.carryWalked(), "a feed was walked")
         XCTAssertNil(fed.projectedValue.storage.standingImage)
 
         let walked = State(wrappedValue: Rect.zero)
-        _ = walked.projectedValue.walkedImage
+        _ = walked.projectedValue.storage.carryWalked()
         let patch = Renders().render(VStack { Caliper().measured(into: walked.projectedValue).id("fed") }.node)
 
         XCTAssertNil(find("fed", in: patch)?.driven?.bindings[measured], "a walked state was fed")

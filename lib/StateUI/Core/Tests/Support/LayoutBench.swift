@@ -40,7 +40,7 @@ final class LayoutBench {
 
         let stirred = Renderer.shared.board.stirred.contains(program.slot)
         Renderer.shared.board.stirred.removeAll { $0 == program.slot }
-        // Where the parameters stand: what the bench walked, or - a test saying itself what the host reports -
+        // Where the parameters stand: what the bench lanes, or - a test saying itself what the host reports -
         // what the channel stands at.
         let sample = worn.flatMap { HostAnimatorReport.standing($0)?.1.value } ?? reported?.value
         guard stirred || sample != asked else { return }
@@ -86,7 +86,7 @@ final class LayoutBench {
     private var reported: (value: [Double], velocity: [Double])?
 
     /// The phase `worn` as a host's animator walks it this frame: its journey, where it set out anew - another
-    /// destination or law than the walk under way, a value or a speed written since - walked from there under its
+    /// destination or law than the walk under way, a value or a speed written since - lanes from there under its
     /// law, set out at `setOut`; where its law puts it reported back, and the walk over once it rests.
     private func walk(_ worn: Int32, setOut: Double) {
         // What the board wrote since, read as a host reads it: a report speaks of the journey it last read.
@@ -109,11 +109,11 @@ final class LayoutBench {
         let law = from.motion.resolved(against: StandardEnvironment.application.motionLaw)
         let sample = HostMotionLaw.sample(
             law, elapsed: turned - began, from: from.value, destination: from.destination, velocity: from.velocity)
-        let walked = HostChannelLanes(
+        let lanes = HostChannelLanes(
             value: sample.value, destination: from.destination, velocity: sample.velocity, motion: from.motion,
             completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(
-            HostBoundary.report(walked, updating: [.value, .velocity], through: binding, at: turned), "the walk refused")
+            HostBoundary.report(lanes, updating: [.value, .velocity], through: binding, at: turned), "the walk refused")
         reported = (sample.value, sample.velocity)
         if sample.rested { walk = nil }
     }

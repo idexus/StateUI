@@ -135,7 +135,7 @@ extension PropertyContainer {
                             driving: DrivingState(state))
         }
 
-        guard let image = state.walkedImage else {
+        guard let image = state.storage.carryWalked() else {
             complain("`\(property.name)` was handed a state the host feeds, which it cannot walk. Hand it a "
                 + "state of its own.")
             return modified { _ in }
@@ -199,10 +199,10 @@ extension PropertyContainer {
     /// an animatable value, a slider's thumb and a scroller's offset are
     /// written over.
     /// Design: docs/design/views/bindings.md#binding-twins
-    func walked<Value: Walked>(_ property: Prop, by state: Binding<Value>) -> Modified {
+    func animated<Value: Walked>(_ property: Prop, by state: Binding<Value>) -> Modified {
         if let worn = onItsOwnersLane(property, state, mode: .inOut) { return worn }
 
-        guard let image = state.walkedImage else {
+        guard let image = state.storage.carryWalked() else {
             complain("`\(property.name)` was handed a state the host feeds, which it cannot walk. Hand it a "
                 + "state declared for it.")
             return modified { _ in }
@@ -235,7 +235,7 @@ extension PropertyContainer {
         _ property: ElementProperty<Owner, Value>,
         by state: Binding<Value>
     ) -> Modified {
-        property.travels ? walked(property.token, by: state) : plain(property.token, by: state)
+        property.travels ? animated(property.token, by: state) : plain(property.token, by: state)
     }
 
     /// A twin over a value no host walks: set as it stands.
@@ -252,7 +252,7 @@ extension PropertyContainer {
         _ property: ElementProperty<Owner, Member>,
         carrying state: Binding<Value>
     ) -> Modified {
-        property.travels ? walked(property.token, by: state) : plain(property.token, by: state)
+        property.travels ? animated(property.token, by: state) : plain(property.token, by: state)
     }
 
     /// A twin carrying another type than its member's that no host walks: set as it stands.
