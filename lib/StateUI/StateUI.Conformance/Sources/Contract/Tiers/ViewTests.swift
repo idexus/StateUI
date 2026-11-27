@@ -122,6 +122,7 @@
             try s.perform(.pressDown(at: Point(x: 40, y: 20)), on: row)
             try s.settle { try background() == .color(.firebrick) }
             s.expect(try background(), .color(.firebrick), "the pressed look covers the state's value")
+            s.expect(tint.wrappedValue, .steelBlue, "and the look writes nothing into the state")
 
             tint.wrappedValue = .gold
             s.frames(of: clock, until: clock.now + 600)

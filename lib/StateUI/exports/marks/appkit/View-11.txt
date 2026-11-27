@@ -1,4 +1,4 @@
-# revision 50.1
+# revision 51.1
 Button.longPressDuration: ✅
 Button.rotationUpdated: ✓ rotate on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.transitionScope: ✅
