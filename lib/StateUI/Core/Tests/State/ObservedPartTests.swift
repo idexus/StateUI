@@ -189,7 +189,7 @@ final class ObservedPartTests: XCTestCase {
         return Value(carried: Renderer.shared.board.read(image, lanes: Value.lanes))
     }
 
-    /// The journey of the state carried under `number`, as its lanes lie.
+    /// The channel of the state carried under `number`, as its lanes lie.
     private func standing(_ number: Int32) -> ChannelLanes<Double>? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
@@ -277,7 +277,7 @@ final class ObservedPartTests: XCTestCase {
         XCTAssertEqual(model.writes.progress, 1)
 
         // The host reads this side's write, as its frame does, before the user takes the thumb: a report speaks
-        // of the journey the host last read.
+        // of the lanes the host last read.
         Renderer.shared.board.cycle(now: 0, reducesMotion: false)
         _ = Renderer.shared.board.dirty()
         dragged(ties.slider, to: 0.32)

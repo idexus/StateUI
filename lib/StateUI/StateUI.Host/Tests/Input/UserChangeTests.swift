@@ -23,7 +23,7 @@ final class UserChangeTests: XCTestCase {
         XCTAssertNil(HostStateValue(carrying: .nothing))
     }
 
-    /// A USER'S REPORT LANDS THE STATE, THEN RAISES ITS EVENT: a value carried as a journey stands where the user
+    /// A USER'S REPORT LANDS THE STATE, THEN RAISES ITS EVENT: a walked value stands where the user
     /// left it, travelling nowhere, and the handler of the event finds it there - no handler writes it back.
     func testAUsersReportLandsTheStateBeforeItsEvent() throws {
         let model = Model()

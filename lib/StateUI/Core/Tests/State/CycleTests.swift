@@ -1002,7 +1002,7 @@ final class CycleTests: XCTestCase {
         }
     }
 
-    /// An engine is told its clock in seconds, as a journey's velocity is per second: the host's milliseconds
+    /// An engine is told its clock in seconds, as a channel's velocity is per second: the host's milliseconds
     /// divided once, here.
     func testAnEngineIsToldItsClockInSeconds() throws {
         let ran = Ran()

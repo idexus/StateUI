@@ -42,7 +42,7 @@ final class EngineMotionTests: XCTestCase {
 
         XCTAssertEqual(run.outcome, .reached(.animated))
         XCTAssertEqual(answered.count, 1, "answered once")
-        XCTAssertTrue(samples.contains { $0 > 0 && $0 < 120 }, "the frames between were the journey's samples")
+        XCTAssertTrue(samples.contains { $0 > 0 && $0 < 120 }, "the frames between were the channel's samples")
         XCTAssertEqual(offset.channelSample?.value, 120)
         XCTAssertEqual(offset.channelSample?.velocity, 0)
         _ = renders
@@ -473,7 +473,7 @@ final class EngineMotionTests: XCTestCase {
 
         renders.render(stack([shown()], id: "root"))
         place.wrappedValue.x = 50
-        let field = try XCTUnwrap(place.projectedValue.x.storage.channelLanes, "the field shown has a journey")
+        let field = try XCTUnwrap(place.projectedValue.x.storage.channelLanes, "the field shown has channel lanes")
         XCTAssertEqual(field.destination, 50)
         XCTAssertNotEqual(field.value, 50, "the host walks the field's next destination: no disagreement was left")
     }

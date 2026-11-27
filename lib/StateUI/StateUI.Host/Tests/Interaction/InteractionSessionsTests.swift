@@ -672,7 +672,7 @@ final class InteractionSessionsTests: XCTestCase {
 
         bench.hand(.began, on: panel)
         XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: panel)).value[0], caught, accuracy: 0.001, "taken where it is shown")
-        XCTAssertEqual(offset.wrappedValue, 120, "the program's journey stopped: bound for the snap nearest")
+        XCTAssertEqual(offset.wrappedValue, 120, "the program's movement stopped: bound for the snap nearest")
         bench.hand(.ended, on: panel)
         bench.frames(12)
         XCTAssertEqual(try XCTUnwrap(bench.standing(movedOn: panel)).value, [120], "on it within the motion's own length")

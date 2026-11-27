@@ -6,7 +6,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// How a run let go comes onto the next target, as the host walks the journey it sends: never slower than the
+/// How a run let go comes onto the next target, as the host walks the movement it sends: never slower than the
 /// layout's motion moves a unit - let go still, or by a hand slower than that, it approaches the target under the
 /// motion's curve over as much of its length as the way left is of a unit.
 @MainActor
@@ -226,8 +226,8 @@ final class LayoutApproachTests: XCTestCase {
         XCTAssertLessThanOrEqual((flown[1] - flown[0]) / 0.016, 12, "never faster")
     }
 
-    /// WHILE A THROW GOES ON, ITS JOURNEY SAYS IT: the phase's journey sets out at the hand's speed and slows onto the
-    /// target as the host walks it - what a reader of `$phase.journey.velocity` and of its value meets.
+    /// WHILE A THROW GOES ON, ITS CHANNEL SAYS IT: the phase's channel sets out at the hand's speed and slows onto the
+    /// target as the host walks it - what an engine sampling `$phase` reads of its velocity and its value.
     func testWhileAThrowGoesOnItsChannelSaysWhereAndHowFast() {
         let phase = State(wrappedValue: 0.0)
         let handed = Handed()

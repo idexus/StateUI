@@ -78,7 +78,7 @@ final class ValueArithmeticTests: XCTestCase {
         XCTAssertEqual(ValueArithmetic.decimals(of: [1.0 / 3]), 6)
     }
 
-    /// A stepper shows its steps alone: on its way, the step of its destination's nearest where the journey
+    /// A stepper shows its steps alone: on its way, the step of its destination's nearest where the movement
     /// stands, between there and the destination; at rest, its value - written as exactly as its step and its
     /// destination are.
     func testAStepperShowsTheStepsOfItsDestination() {

@@ -101,7 +101,7 @@ final class WalkedStateTests: XCTestCase {
 
     /// A WRITE LAYS ONLY ITS PART. A color read back through its type is eight
     /// bits a channel, and the host reports lanes between them: a move that laid
-    /// the whole journey again would say the value and the speed moved, and the
+    /// the whole of its lanes again would say the value and the speed moved, and the
     /// host would start over from them. A stop names the lanes it stops - where
     /// they stand, where they are bound, which is there, and a still speed - so
     /// the host has nowhere left to travel on to.
@@ -114,7 +114,7 @@ final class WalkedStateTests: XCTestCase {
 
         // The host reports a frame on its way: lanes no eight bits say.
         func frame() {
-            guard case .lanes(var lanes) = board.read(image, lanes: Lanes.lanes) else { return XCTFail("no journey") }
+            guard case .lanes(var lanes) = board.read(image, lanes: Lanes.lanes) else { return XCTFail("no channel lanes") }
             for lane in Lanes.range(of: .value).lowerBound..<Lanes.range(of: .velocity).upperBound
             where !Lanes.range(of: .destination).contains(lane) {
                 lanes[lane] += 0.0137
@@ -136,7 +136,7 @@ final class WalkedStateTests: XCTestCase {
         let stopped = Lanes.mask(of: .value) | Lanes.mask(of: .destination) | Lanes.mask(of: .velocity)
             | Lanes.mask(of: .stopped)
         XCTAssertEqual(image.pendingMask, stopped, "a stop names the lanes it stops and its counter")
-        guard case .lanes(let lanes) = board.read(image, lanes: Lanes.lanes) else { return XCTFail("no journey") }
+        guard case .lanes(let lanes) = board.read(image, lanes: Lanes.lanes) else { return XCTFail("no channel lanes") }
         XCTAssertEqual(
             Array(lanes[Lanes.range(of: .destination)]), Array(lanes[Lanes.range(of: .value)]),
             "bound for where it stands: the host travels on to nowhere")
@@ -144,7 +144,7 @@ final class WalkedStateTests: XCTestCase {
     }
 
     /// A MOVE LAYS ONLY THE LANES IT CHANGES, so the host leaves another lane's travel as it was; a move to where
-    /// every lane is going already lays them all, a fresh journey its waiter hears end.
+    /// every lane is going already lays them all, a fresh movement its waiter hears end.
     func testAMoveLaysOnlyTheLanesItChanges() throws {
         let offset = State(wrappedValue: Point(x: 0, y: 0))
         Renders().render(ScrollView { Text("a") }.scrollOffset(offset.projectedValue).node)
@@ -249,7 +249,7 @@ final class WalkedStateTests: XCTestCase {
                 motion: handed.motion, completion: handed.completion, stopped: handed.stopped)
             XCTAssertFalse(
                 HostBoundary.report(landed, updating: [.value, .destination, .velocity], through: binding),
-                "the engine's journey is not the host's to report")
+                "the engine's state is not the host's to report")
         }
 
         XCTAssertEqual(offset.wrappedValue, 120, "the author's destination stands")

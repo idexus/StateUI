@@ -5,12 +5,12 @@ import XCTest
 
 @_spi(Host) @testable import StateUI
 
-/// What a host's animator says of a state's journey, a test playing the host: the journey it reads off the board,
+/// What a host's animator says of a state's channel, a test playing the host: the lanes it reads off the board,
 /// and the report it makes back.
 @MainActor
 enum HostAnimatorReport {
-    /// The binding a host wears `state` by and the journey it reads off the board for it - what the board wrote since
-    /// read first, as a host reads it; nil for a state the host carries no journey of.
+    /// The binding a host wears `state` by and the lanes it reads off the board for it - what the board wrote since
+    /// read first, as a host reads it; nil for a state the host carries no channel of.
     static func standing(_ state: Int32) -> (binding: HostStateBinding, lanes: HostChannelLanes)? {
         guard let storage = Renderer.shared.storage(of: state), let kind = storage.door else { return nil }
 
@@ -19,10 +19,10 @@ enum HostAnimatorReport {
         return HostBoundary.value(for: binding).flatMap(HostBoundary.channelLanes(from:)).map { (binding, $0) }
     }
 
-    /// `state` as the host's animator leaves a journey that ended: at its destination, standing still.
+    /// `state` as the host's animator leaves a movement that ended: at its destination, standing still.
     static func land(_ state: Int32, file: StaticString = #filePath, line: UInt = #line) {
         guard let (binding, standing) = standing(state) else {
-            return XCTFail("the host carries no journey of that state", file: file, line: line)
+            return XCTFail("the host carries no channel of that state", file: file, line: line)
         }
 
         let landed = HostChannelLanes(
@@ -44,7 +44,7 @@ extension HostBoundary {
         report(value, through: binding, origin: .user)
     }
 
-    /// Where a journey stands on the frame at `time`: the user's where the report moves the destination - a thumb
+    /// Where a channel stands on the frame at `time`: the user's where the report moves the destination - a thumb
     /// dragged - the animation's otherwise.
     @discardableResult
     static func report(

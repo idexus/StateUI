@@ -178,7 +178,7 @@ final class LayoutProgramTests: XCTestCase {
 
     // MARK: - What a layout follows
 
-    /// What a layout's arithmetic read of a journey, and how many views were built.
+    /// What a layout's arithmetic read of a channel, and how many views were built.
     private final class Read {
         var samples: [Double?] = []
         var views = 0

@@ -26,7 +26,7 @@ final class ReportBetweenCyclesTests: XCTestCase {
         return (fade, binding, standing)
     }
 
-    /// The journey the host reads of `binding` whole, as a registration does.
+    /// The channel lanes the host reads of `binding` whole, as a registration does.
     private func whole(_ binding: HostStateBinding) throws -> HostChannelLanes {
         try XCTUnwrap(HostBoundary.value(for: binding).flatMap(HostBoundary.channelLanes(from:)))
     }
@@ -54,7 +54,7 @@ final class ReportBetweenCyclesTests: XCTestCase {
         XCTAssertEqual(try whole(binding).value, [0.4], "and the cycle leaves the report standing")
     }
 
-    /// A WRITE WAITING STAYS A WRITE WAITING: a frame the host reports of the journey it was handed leaves the
+    /// A WRITE WAITING STAYS A WRITE WAITING: a frame the host reports of the movement it was handed leaves the
     /// destination written since, which asks for its cycle and crosses to the host there.
     func testAReportAfterAProgramsWriteLeavesTheWriteWaiting() throws {
         let (fade, binding, standing) = try shown()

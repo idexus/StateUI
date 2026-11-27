@@ -80,16 +80,16 @@ final class LayoutBench {
         program?.layOut(width, height)
     }
 
-    /// The journey of the phase the host walks, as it set out, and when: what `walk` samples its law from; and what
+    /// The movement of the phase the host walks, as it set out, and when: what `walk` samples its law from; and what
     /// the walk last reported, so a write since is told from it.
     private var walk: (from: HostChannelLanes, began: Double)?
     private var reported: (value: [Double], velocity: [Double])?
 
-    /// The phase `worn` as a host's animator walks it this frame: its journey, where it set out anew - another
+    /// The phase `worn` as a host's animator walks it this frame: its movement, where it set out anew - another
     /// destination or law than the walk under way, a value or a speed written since - lanes from there under its
     /// law, set out at `setOut`; where its law puts it reported back, and the walk over once it rests.
     private func walk(_ worn: Int32, setOut: Double) {
-        // What the board wrote since, read as a host reads it: a report speaks of the journey it last read.
+        // What the board wrote since, read as a host reads it: a report speaks of the lanes it last read.
         guard let (binding, standing) = HostAnimatorReport.standing(worn) else { return }
 
         let anew = walk.map { $0.from.destination != standing.destination || $0.from.motion != standing.motion } ?? true

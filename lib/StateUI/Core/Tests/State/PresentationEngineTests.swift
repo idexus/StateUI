@@ -92,7 +92,7 @@ final class PresentationEngineTests: XCTestCase {
         _ = renders
     }
 
-    /// The states an element of `patch` is told it follows the journey of; nil where no element is told.
+    /// The states an element of `patch` is told it follows the channel of; nil where no element is told.
     private func followed(in patch: HostPatch) -> [HostStateBinding]? {
         if case .replace(let followed)? = patch.followed { return followed }
 
@@ -111,7 +111,7 @@ final class PresentationEngineTests: XCTestCase {
         file: StaticString = #filePath, line: UInt = #line
     ) {
         guard let (binding, standing) = HostAnimatorReport.standing(state.number) else {
-            return XCTFail("the host carries no journey of that state", file: file, line: line)
+            return XCTFail("the host carries no channel of that state", file: file, line: line)
         }
 
         let lanes = HostChannelLanes(

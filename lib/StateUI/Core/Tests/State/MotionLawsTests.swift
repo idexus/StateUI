@@ -25,7 +25,7 @@ final class MotionLawsTests: XCTestCase {
         return stack([shown] + declaring, id: "page")
     }
 
-    /// The law the state's journey was last laid with, and whether it stands where it is going.
+    /// The law the state's channel lanes were last laid with, and whether it stands where it is going.
     private func laid(_ fade: State<Double>) throws -> (motion: MotionLaw, landed: Bool) {
         let lanes = try XCTUnwrap(fade.projectedValue.storage.channelLanes)
         return (lanes.motion, lanes.value == lanes.destination)

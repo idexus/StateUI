@@ -5,9 +5,9 @@ import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// A state the host walks and also sets as it stands has two images side by side - its journey's and its value's
+/// A state the host walks and also sets as it stands has two images side by side - its walked one and its value's
 /// own: the value's is handed every destination by whatever road it comes, a report through it lands the state, a
-/// model exchanged renews both, and a feed stands beside no journey.
+/// model exchanged renews both, and a feed stands beside no walked image.
 @MainActor
 final class StandingImageTests: XCTestCase {
     private let maximum = RangeElementContract.maximum.token
@@ -20,7 +20,7 @@ final class StandingImageTests: XCTestCase {
 
     /// What the value's own image of `state` holds, as the host is next handed it.
     private func standing(_ state: Binding<Double>) throws -> Double {
-        let image = try XCTUnwrap(state.storage.standingImage, "no image stands beside the journey")
+        let image = try XCTUnwrap(state.storage.standingImage, "no image stands beside the walked one")
         guard case .lanes(let lanes) = Renderer.shared.board.read(image, lanes: StateValueLanes.own) else {
             XCTFail("the value's image holds no lanes")
             return .nan
@@ -40,8 +40,8 @@ final class StandingImageTests: XCTestCase {
         try XCTUnwrap(find(id, in: patch)?.driven?.bindings[property]?.state, "\(id) is tied to no state")
     }
 
-    /// THE VALUE'S IMAGE STANDS BESIDE THE JOURNEY'S IN EITHER ORDER, each with its own shape: one that stood
-    /// first stays the value's, numbered or not, and one asked for after the journey is made then, once.
+    /// THE VALUE'S IMAGE STANDS BESIDE THE WALKED ONE IN EITHER ORDER, each with its own shape: one that stood
+    /// first stays the value's, numbered or not, and one asked for after the walked one is made then, once.
     func testTheValuesImageStandsBesideTheWalkedOneInEitherOrder() throws {
         let first = State(wrappedValue: 0.2)
         let plain = try XCTUnwrap(first.projectedValue.image)
@@ -94,7 +94,7 @@ final class StandingImageTests: XCTestCase {
         _ = Renderer.shared.hostCycle(now: Renderer.shared.board.frameTime + 16, reducesMotion: false)
         dragged(bar, to: 0.8)
         XCTAssertEqual(level.wrappedValue, 0.8)
-        XCTAssertEqual(try standing(binding), 0.8, "the host's report of the journey")
+        XCTAssertEqual(try standing(binding), 0.8, "the host's report of the channel")
 
         _ = renders.render(VStack { Slider(0.5).maximum(binding).id("limit") }.node)
         level.wrappedValue = 0.9
@@ -161,7 +161,7 @@ final class StandingImageTests: XCTestCase {
         XCTAssertEqual(second.sets, 0, "a report of the model before set the model that stands")
     }
 
-    /// A FEED STANDS BESIDE NO JOURNEY, whichever came first: the host writes a feed, and nothing walks it.
+    /// A FEED STANDS BESIDE NO WALKED IMAGE, whichever came first: the host writes a feed, and nothing walks it.
     func testAFeedStandsBesideNoWalkedImage() throws {
         let measured = CaliperContract.measured.token
         let fed = State(wrappedValue: Rect.zero)
@@ -175,7 +175,7 @@ final class StandingImageTests: XCTestCase {
         let patch = Renders().render(VStack { Caliper().measured(into: walked.projectedValue).id("fed") }.node)
 
         XCTAssertNil(find("fed", in: patch)?.driven?.bindings[measured], "a walked state was fed")
-        XCTAssertNil(walked.projectedValue.storage.standingImage, "the refused feed stood an image beside the journey")
+        XCTAssertNil(walked.projectedValue.storage.standingImage, "the refused feed stood an image beside the walked one")
 
         // And by the token's road, which knows the value only as one the host can carry.
         let tokened = fedByToken(walked.projectedValue, through: measured)

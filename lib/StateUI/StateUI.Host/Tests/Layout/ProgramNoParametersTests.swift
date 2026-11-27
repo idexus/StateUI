@@ -25,7 +25,7 @@ final class ProgramNoParametersTests: XCTestCase {
     }
 
     /// PLACED FROM ITS ROOM AND AGAIN WHEN THE ROOM CHANGES, WITH NO STATE AND NO CHANNEL: the element ties
-    /// nothing to its parameters, no journey moves on it, and its views go one under the other in a narrower room.
+    /// nothing to its parameters, no channel moves it, and its views go one under the other in a narrower room.
     func testItIsPlacedFromItsRoomWithNoStateAndNoChannel() throws {
         let placed = bench.laid({ self.tree() }, room: Rect(x: 0, y: 0, width: 400, height: 100))
         let runtime = try XCTUnwrap(bench.runtime)

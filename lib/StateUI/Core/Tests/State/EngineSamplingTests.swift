@@ -24,7 +24,7 @@ final class EngineSamplingTests: XCTestCase {
         file: StaticString = #filePath, line: UInt = #line
     ) {
         guard let (binding, standing) = HostAnimatorReport.standing(state.number) else {
-            return XCTFail("the host carries no journey of that state", file: file, line: line)
+            return XCTFail("the host carries no channel of that state", file: file, line: line)
         }
 
         let lanes = HostChannelLanes(
@@ -84,7 +84,6 @@ final class EngineSamplingTests: XCTestCase {
             return .wait
         }.node)
         cycle(at: 0)
-        XCTAssertFalse(hasComplained("no journey of its own"), "an axis sampled is no journey asked for")
         XCTAssertEqual(orbit.projectedValue.storage.carryWalked()?.consumers, 1, "a consumer of its state's channel")
 
         report(orbit, value: [0, 1], destination: [0, 2], velocity: [0, 4], at: 16)

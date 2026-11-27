@@ -254,7 +254,7 @@ final class ConversionTests: XCTestCase {
         XCTAssertEqual(seen.storages, before, "each parent kept its derived state as the parents changed places")
     }
 
-    /// The journey a converted slider walks, read off its image.
+    /// The channel lanes a converted slider walks, read off its image.
     private func destination(of number: Int32) -> Double? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
@@ -728,11 +728,11 @@ final class ConversionTests: XCTestCase {
         }
     }
 
-    /// A report that does not land leaves a source it never wrote as it stands - a journey on its way keeps its law
-    /// and its way - and puts a source it wrote back whole, the journey it was on included.
+    /// A report that does not land leaves a source it never wrote as it stands - a movement on its way keeps its law
+    /// and its way - and puts a source it wrote back whole, the movement it was on included.
     func testAReportNotLandingLeavesEachChannelAsItStood() throws {
-        let record = SceneRecord(id: "journeys", declaration: 0)
-        let kind = KeyName("conversion.journey")
+        let record = SceneRecord(id: "channels", declaration: 0)
+        let kind = KeyName("conversion.channel")
         record.open(kind, value: AnyHashable(1.0), text: "1")
         record.open(kind, value: AnyHashable(2.0), text: "2")
         let (a, b) = (record.windowValue(record.windows[0], as: Double.self), record.windowValue(record.windows[1], as: Double.self))

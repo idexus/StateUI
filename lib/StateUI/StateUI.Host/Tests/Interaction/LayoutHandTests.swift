@@ -100,7 +100,7 @@ final class LayoutHandTests: XCTestCase {
         XCTAssertEqual(phase.wrappedValue, 0, "no card named, none thrown to")
     }
 
-    /// THE HAND TAKES THE RUN WHERE IT STANDS: from the phase it was started at, a journey under way stopping
+    /// THE HAND TAKES THE RUN WHERE IT STANDS: from the phase it was started at, a movement under way stopping
     /// where it is shown.
     func testTheHandTakesTheRunWhereItIsShown() throws {
         let phase = State(wrappedValue: 0.0)
@@ -120,7 +120,7 @@ final class LayoutHandTests: XCTestCase {
 
         XCTAssertEqual(handed.phases.last ?? 0, shown, accuracy: 0.001, "held where it was shown")
         let standing = try XCTUnwrap(bench.standing)
-        XCTAssertEqual(standing.destination[0], 0.5, "the program's journey stopped, the nearest target named")
+        XCTAssertEqual(standing.destination[0], 0.5, "the program's movement stopped, the nearest target named")
         XCTAssertEqual(phase.wrappedValue, 0.5)
     }
 
@@ -301,7 +301,7 @@ final class LayoutHandTests: XCTestCase {
         bench.step(Point(x: -1, y: 0))
         XCTAssertEqual(phase.wrappedValue, 0.2, "a notch moving what is under the hand to the left steps it on")
         let sent = try XCTUnwrap(bench.standing)
-        XCTAssertEqual(sent.destination[0], 0.2, accuracy: 0.001, "a journey of the phase")
+        XCTAssertEqual(sent.destination[0], 0.2, accuracy: 0.001, "a movement of the phase")
         XCTAssertEqual(sent.value[0], 0, accuracy: 0.001, "from where it stood")
 
         bench.step(Point(x: -2, y: 0))

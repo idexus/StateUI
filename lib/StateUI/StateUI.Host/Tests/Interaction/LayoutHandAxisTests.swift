@@ -106,7 +106,7 @@ final class LayoutHandAxisTests: XCTestCase {
         }
     }
 
-    /// LET GO, EVERY AXIS IS NAMED WHERE IT RESTS AND THE RUN GOES ON THERE AS ONE JOURNEY FROM WHERE THE HANDS LEFT
+    /// LET GO, EVERY AXIS IS NAMED WHERE IT RESTS AND THE RUN GOES ON THERE AS ONE RUN FROM WHERE THE HANDS LEFT
     /// IT: the host walks it from there, no leap back at the lift, each axis setting out at its hand's speed - one let
     /// go still where it rests standing still.
     func testLetGoEveryAxisIsNamedWhereItRestsAndOneRunGoesOnFromTheHands() throws {

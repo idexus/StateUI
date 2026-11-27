@@ -229,14 +229,14 @@ private func rowHandler(_ title: String, in node: Node) -> [Handler]? {
 
 /// Runs a handler that animates before it acts, answering the host's side of it.
 ///
-/// A card dips before it navigates - `dip.journey.move(to:)`, awaited - so firing
+/// A card dips before it navigates - `$dip.motionChannel?.move(to:)`, awaited - so firing
 /// its tap and reading state at once finds nothing: the handler is suspended on
 /// an animation nobody answered. Every command taken is completed through the
 /// typed host boundary, and the jobs are drained between them, because the job
 /// a resume produces does not exist yet at the moment the completion is
 /// reported.
 ///
-/// It also RENDERS, which a journey needs: an animation is a state write, and
+/// It also RENDERS, which a movement needs: an animation is a state write, and
 /// what carries it is the render the host makes next. A test that only
 /// answered acts would leave the handler suspended at its first `move(to:)`
 /// for ever.
@@ -1798,7 +1798,7 @@ final class CatalogTests: XCTestCase {
     }
 
     /// Removing the front card of the changing deck brings the card behind it
-    /// forward ON A JOURNEY, the last card of the deck too: there the phase
+    /// forward BY A MOVEMENT, the last card of the deck too: there the phase
     /// itself moves to the card behind, under the deck's motion - landed at
     /// once, the card behind jumped to the front.
     func testRemovingTheLastCardBringsTheOneBehindForwardByAMovement() throws {

@@ -464,7 +464,7 @@ final class StateChannelsTests: XCTestCase {
         return stack
     }
 
-    /// Opens the channel of `state` on a 200 ms linear journey from `value` to `destination`.
+    /// Opens the channel of `state` on a 200 ms linear movement from `value` to `destination`.
     @MainActor
     private static func open(
         _ state: Int32, in runtime: HostRuntime, from value: Double, to destination: Double, completion: Int? = nil

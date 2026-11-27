@@ -508,7 +508,7 @@ final class MotionTests: XCTestCase {
     /// A DRAG LANDS, AND AN ASSIGNMENT TRAVELS - the rule a two-way input
     /// keeps now that the host carries what it borrows.
     ///
-    /// A drag is the HOST's write onto the journey's value and destination
+    /// A drag is the HOST's write onto the channel's value and destination
     /// together, so nothing is left to travel and the state reads the thumb
     /// where the finger put it. An author's own write to the same state moves
     /// the destination alone, and the host walks the thumb there under the

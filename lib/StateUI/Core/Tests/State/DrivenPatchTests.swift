@@ -116,7 +116,7 @@ final class DrivenPatchTests: XCTestCase {
         XCTAssertEqual(covered(card), ["opacity"], "and covers the tie it sets")
     }
 
-    /// THE FIVE SHAPES A BINDING TAKES ON A PROPERTY, as a host is handed them: a journey
+    /// THE FIVE SHAPES A BINDING TAKES ON A PROPERTY, as a host is handed them: a walked value
     /// from a plain number (`fontSize($size)`), a plain flag the host sets
     /// (`isVisible($shown)`), words (`placeholder($hint)`), a plain choice the
     /// host sets and reports (`isOn($on)`), and a
@@ -232,7 +232,7 @@ final class DrivenPatchTests: XCTestCase {
         XCTAssertEqual(ties(page, .auto(3), .auto(9)), tied(["fill"], to: 2, .inOut, .property, .color))
     }
 
-    /// Text, which has no lanes and no journey: it is written when it changes
+    /// Text, which has no lanes and no channel: it is written when it changes
     /// and never walked to.
     func testDrivenTextRegistersTheTextChannel() throws {
         let caption = State(wrappedValue: "60%")

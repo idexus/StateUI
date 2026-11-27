@@ -33,7 +33,7 @@ private struct Watched: View {
     }
 }
 
-/// A view showing a state and reading where the host shows it: its journey's sample.
+/// A view showing a state and reading where the host shows it: its channel's sample.
 private struct Walked: View {
     let said: Said
     @State var fade = 1.0

@@ -999,15 +999,15 @@ func withTheme(_ theme: ColorScheme, _ body: () -> Void) {
 
 /// Says where a number stands, the way the HOST says it: through the typed
 /// boundary, on the channel the state rides - a whole value on a plain state or
-/// a feed, the named parts of a journey on a moving property - so a test walks
+/// a feed, the named parts of a channel on a moving property - so a test walks
 /// the path a report walks rather than a shortcut of its own.
 ///
 /// - Parameters:
 ///   - number: which number, by the number it was issued.
-///   - lanes: the value, lane by lane; a journey's value, destination and
+///   - lanes: the value, lane by lane; a channel's value, destination and
 ///     velocity in that order.
 ///   - mask: which of those lanes are being said. All of them, unless said; a
-///     journey's are said a part at a time.
+///     channel's are said a part at a time.
 @MainActor
 func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
     guard let binding = hostBinding(of: number) else {
@@ -1022,10 +1022,10 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
     }
 
     guard let standing = HostBoundary.value(for: binding).flatMap(HostBoundary.channelLanes(from:)) else {
-        return XCTFail("state \(number) holds no journey")
+        return XCTFail("state \(number) holds no channel lanes")
     }
 
-    // A journey's lanes are its value, destination and velocity, one group each.
+    // A channel's lanes are its value, destination and velocity, one group each.
     let width = standing.value.count
     let groups: [(part: HostChannelParts, standing: [Double])] = [
         (.value, standing.value), (.destination, standing.destination), (.velocity, standing.velocity),
@@ -1047,7 +1047,7 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
 
     XCTAssertEqual(
         mask & ~((UInt64(1) << UInt64(width * 3)) - 1), 0,
-        "a host reports a journey's value, destination and velocity, never its law")
+        "a host reports a channel's value, destination and velocity, never its law")
 
     let reported = HostChannelLanes(
         value: said[0], destination: said[1], velocity: said[2],
@@ -1061,7 +1061,7 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
 }
 
 /// Says where the user SCROLLED a scroller to, the way the HOST says it for a
-/// journey the user moved: where it is AND where it is going, and standing
+/// channel the user moved: where it is AND where it is going, and standing
 /// still - with the law, the waiter and the stop counter left as they were.
 ///
 /// - Parameters:
@@ -1105,7 +1105,7 @@ func moved(_ number: Int32, to value: Double) {
 }
 
 /// Says where a THUMB was dragged to, the way the host's tie says it for a
-/// value it walks as a journey: the value and its destination together, and a
+/// value it walks: the value and its destination together, and a
 /// speed of nought - so nothing is left to travel.
 @MainActor
 func dragged(_ number: Int32, to value: Double) {

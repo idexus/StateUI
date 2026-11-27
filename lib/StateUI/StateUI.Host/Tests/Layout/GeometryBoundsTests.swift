@@ -46,7 +46,7 @@ final class GeometryBoundsTests: XCTestCase {
         _ = runtime.tree.present(states: [900: .lanes([.nan, 8, .infinity, -4])], properties: [:])
         let element = try XCTUnwrap(runtime.tree.root)
         XCTAssertEqual(element.value(.padding)?.numbers, [0, 8, 0, -4])
-        XCTAssertNil(element.destination(.padding), "a plain channel has no journey")
+        XCTAssertNil(element.destination(.padding), "a plain value has no channel")
         withExtendedLifetime(runtime) {}
     }
 
@@ -62,7 +62,7 @@ final class GeometryBoundsTests: XCTestCase {
             value: [.nan, 8, .infinity, -4], destination: [-12, -.infinity, .nan, 6], velocity: [0, 0, 0, 0],
             motion: .none, completion: nil, stopped: 0)
         let malformed = HostBoundary.value(of: standing)
-        XCTAssertNil(HostBoundary.channelLanes(from: malformed), "the core refuses nonfinite journey images")
+        XCTAssertNil(HostBoundary.channelLanes(from: malformed), "the core refuses nonfinite channel lanes")
         _ = runtime.tree.present(states: [900: malformed], properties: [:])
         let element = try XCTUnwrap(runtime.tree.root)
         XCTAssertEqual(element.value(.padding)?.numbers, [2, 4, 6, 8])

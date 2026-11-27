@@ -1116,7 +1116,7 @@ final class ControlTests: XCTestCase {
         // plain ties, not events.
         moved(toggled.number, to: 1)
         // A slider's and a stepper's report is the HOST's own write onto the
-        // journey it walks, not an event.
+        // channel it walks, not an event.
         dragged(volume.number, to: 12.5)
         // A chosen day and a chosen time are three lanes each, landed the same way.
         moved(due.number, to: [2026, 8, 2], mask: 0b111)

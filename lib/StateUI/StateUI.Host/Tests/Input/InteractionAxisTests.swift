@@ -99,7 +99,7 @@ final class InteractionAxisTests: XCTestCase {
     }
 
     /// A RELEASE THAT THROWS NOTHING CARRIES NOTHING: onto the nearest under its own motion, the hand's speed
-    /// choosing nothing; and one that stays is no journey at all.
+    /// choosing nothing; and one that stays is no movement at all.
     func testOnlyAProjectedReleaseThrows() throws {
         let fast = 30.0
         let nearest = axis(low: 0, high: 6, snaps: .at([0, 1, 2, 3, 4, 5, 6]), release: .nearest(.eased(.milliseconds(200))))

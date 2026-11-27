@@ -34,7 +34,7 @@ final class NoParametersLayoutTests: XCTestCase {
         return gap.map { layout.following($0) } ?? layout
     }
 
-    /// IT WEARS NO STATE AND MAKES NO CHANNEL: its element ties nothing to its parameters, follows no journey,
+    /// IT WEARS NO STATE AND MAKES NO CHANNEL: its element ties nothing to its parameters, follows no channel,
     /// and no state stands for it - and nothing is said of parameters that name no axes.
     func testItWearsNoStateAndMakesNoChannel() throws {
         let patch = Renders().render(fields(Asked()).node)

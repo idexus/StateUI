@@ -11,7 +11,7 @@ import XCTest
 @MainActor
 final class ConverterSampleTests: XCTestCase {
     /// Both sources written at once work the result out once: the caption says where it is going at the press, and
-    /// the bar makes one journey there on its own spring - on its way after a tenth of a second, there in the end.
+    /// the bar makes one movement there on its own spring - on its way after a tenth of a second, there in the end.
     func testAResultTravelsUnderItsOwnMotionWhileItsCaptionSaysTheDestination() async throws {
         let clock = TestClock()
         let window = try await TestWindow(clock: clock) { ConverterSample() }
@@ -28,7 +28,7 @@ final class ConverterSampleTests: XCTestCase {
         try await clock.advance(by: .milliseconds(100))
         let onTheWay = try XCTUnwrap(bar.value(VisualElementContract.width))
         XCTAssertGreaterThan(onTheWay, 160)
-        XCTAssertLessThan(onTheWay, 300, "one journey under way, not a jump")
+        XCTAssertLessThan(onTheWay, 300, "one movement under way, not a jump")
 
         try await clock.advance(by: .seconds(2))
         XCTAssertEqual(try XCTUnwrap(bar.value(VisualElementContract.width)), 300, accuracy: 0.01)

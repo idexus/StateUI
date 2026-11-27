@@ -295,7 +295,7 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertTrue(Renderer.shared.pendingChanges.isEmpty)
     }
 
-    /// A JOURNEY'S OWN MACHINERY MAKES NO READER, wherever it runs.
+    /// A CHANNEL'S OWN MACHINERY MAKES NO READER, wherever it runs.
     ///
     /// `move(to:)` reads the value it is about to move, and a completion
     /// answered while a render is running resumes the handler INSIDE that
@@ -388,7 +388,7 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertEqual(value.wrappedValue, 2)
     }
 
-    /// A twin over a member that travels is walked as a journey, whatever the member: a grid's spacings and a label's
+    /// A twin over a member that travels is walked, whatever the member: a grid's spacings and a label's
     /// line height glide from a state as their described values do.
     func testATwinOverATravelingMemberIsWalked() {
         let rows = State(wrappedValue: 8.0)
@@ -404,7 +404,7 @@ final class CarriedStateTests: XCTestCase {
     }
 
     /// `Slider($volume)` over a plain `Double` is HANDED OVER: the host walks
-    /// the value as a journey, the slider reads nothing at build, an
+    /// the value walked, the slider reads nothing at build, an
     /// assignment moves the destination alone, and a drag is the host's write
     /// onto value and destination together.
     func testASliderOverADoubleIsCarriedWalked() {
@@ -474,7 +474,7 @@ final class CarriedStateTests: XCTestCase {
     /// A HOST WRITE IS A SIGNAL. `.engine(following: $v)` on a container is
     /// declared BEFORE the container's content hands `$v` to the slider inside
     /// it, and follows the state's storage rather than any image - so when the
-    /// drag lands on the journey the slider walks, the image's stamp moves,
+    /// drag lands on the channel the slider walks, the image's stamp moves,
     /// the storage's stamp with it, and the engine runs on the next cycle and
     /// reads the landed value.
     func testAHostDragWakesAnEngineFollowingTheState() {
@@ -500,12 +500,12 @@ final class CarriedStateTests: XCTestCase {
         dragged(volume.number, to: 0.5)
         board.cycle(now: 32, reducesMotion: false)
 
-        XCTAssertEqual(volume.wrappedValue, 0.5, "the drag landed on the journey")
+        XCTAssertEqual(volume.wrappedValue, 0.5, "the drag landed on the channel")
         XCTAssertEqual(reading.wrappedValue, "50%", "and the engine, declared first, was woken by it")
     }
 
     /// An engine follows a state whatever shape the host carries it in: a
-    /// slider's journey is as followable as a feed's number, following being
+    /// slider's channel is as followable as a feed's number, following being
     /// about the stamp and not about the lanes - so `Slider($v)` beside
     /// `.engine(following: $v)` is the ordinary pair it looks like.
     func testAnEngineFollowsASliderOverADouble() {
@@ -527,7 +527,7 @@ final class CarriedStateTests: XCTestCase {
         dragged(volume.number, to: 0.5)
         board.cycle(now: 32, reducesMotion: false)
 
-        XCTAssertEqual(reading.wrappedValue, "50%", "the engine followed the slider's journey")
+        XCTAssertEqual(reading.wrappedValue, "50%", "the engine followed the slider's channel")
     }
 
     /// A value is issued ONE number however often it is asked for it: the host
@@ -596,7 +596,7 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertEqual(fresh.owner, 0.8, "the last post stands, whichever binding posted it")
     }
 
-    /// Where the journey of the state carried under `number` is headed.
+    /// Where the channel of the state carried under `number` is headed.
     private func destination(_ number: Int32) -> Double? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
@@ -806,7 +806,7 @@ final class CarriedStateTests: XCTestCase {
             HostStateBinding(state: fade.number, mode: .inOut, kind: .property, laneKind: .number))
     }
 
-    /// A scroller handed its offset registers it as a JOURNEY both ways - one
+    /// A scroller handed its offset registers it WALKED both ways - one
     /// point, walked by the host on a write and written by it on a report -
     /// and no handler at all: there is nothing to run on this side.
     func testAScrollerNamesTheStateItReportsInto() {
@@ -825,7 +825,7 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertNil(patch.events, "the offset is carried, and nothing hears it besides")
     }
 
-    /// A VIEW THE HAND MOVES A STATE ON NAMES THE STATE'S NUMBER AND FOLLOWS ITS JOURNEY: the host is handed the
+    /// A VIEW THE HAND MOVES A STATE ON NAMES THE STATE'S NUMBER AND FOLLOWS ITS CHANNEL: the host is handed the
     /// channel and the lane, and carries the state though nothing draws it.
     func testAViewTheHandMovesAStateOnNamesItAndConsumesIt() throws {
         let across = State(wrappedValue: 0.0)
@@ -968,7 +968,7 @@ final class CarriedStateTests: XCTestCase {
     func testAValueNobodyDrivesHoldsInherited() throws {
         let loose = State(wrappedValue: 1.0)
 
-        // The journey's image, which is what a number is issued against here:
+        // The walked image, which is what a number is issued against here:
         // a state nothing has walked has none until something asks.
         _ = loose.projectedValue.storage.carryWalked()
 

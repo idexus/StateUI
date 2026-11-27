@@ -222,14 +222,14 @@ final class PartBindingTests: XCTestCase {
         return Value(carried: Renderer.shared.board.read(image, lanes: Value.lanes))
     }
 
-    /// The journey of the state carried under `number`, as its lanes lie.
+    /// The channel of the state carried under `number`, as its lanes lie.
     private func standing(_ number: Int32) -> ChannelLanes<Double>? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
         return ChannelLanes<Double>(carried: Renderer.shared.board.read(image, lanes: ChannelLanes<Double>.lanes))
     }
 
-    /// Where the journey of the state carried under `number` is headed.
+    /// Where the channel of the state carried under `number` is headed.
     private func destination(_ number: Int32) -> Double? {
         standing(number)?.destination
     }

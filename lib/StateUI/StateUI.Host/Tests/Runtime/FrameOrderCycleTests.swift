@@ -7,7 +7,7 @@ import XCTest
 
 /// The order of one frame, through the real display cycle: the animator's sample, the engine that works a second
 /// value out of it, the presentation carrying both, and then the readings of what was shown. The producer here is
-/// the host's own animator and the observer an engine following the journey.
+/// the host's own animator and the observer an engine following the channel.
 @MainActor
 final class FrameOrderCycleTests: XCTestCase {
     private final class Presenting: HostPresenter {

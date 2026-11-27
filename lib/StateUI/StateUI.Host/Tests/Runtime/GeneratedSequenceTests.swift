@@ -161,7 +161,7 @@ final class GeneratedSequenceTests: XCTestCase {
         }
     }
 
-    /// Where the board stands: the line's state and its journey, every view the scope draws with how it is drawn,
+    /// Where the board stands: the line's state and its channel, every view the scope draws with how it is drawn,
     /// and what the runtime holds.
     private static func standing(_ bench: BoardBench) -> String {
         guard let runtime = bench.runtime else { return "no runtime" }

@@ -82,15 +82,15 @@ final class ChannelLanesTests: XCTestCase {
 
     // MARK: - The bench
 
-    /// The law every journey here travels under: 200 ms, straight.
+    /// The law every movement here travels under: 200 ms, straight.
     private static let law = MotionLaw.eased(.milliseconds(200), curve: .linear)
 
-    /// The dirty bit of a lane of a two-lane journey: its value, its destination, its waiter.
+    /// The dirty bit of a lane of a two-lane channel: its value, its destination, its waiter.
     private static func value(_ lane: Int) -> UInt64 { 1 << UInt64(lane) }
     private static func destination(_ lane: Int) -> UInt64 { 1 << UInt64(2 + lane) }
     private static let completion: UInt64 = 1 << 9
 
-    /// The channel opened at 0 ms on a journey of both lanes from 0 to 1, under `completion`.
+    /// The channel opened at 0 ms on a movement of both lanes from 0 to 1, under `completion`.
     private func opened(completion: Int?) -> (Animator, StateChannels) {
         let animator = Animator()
         let channels = StateChannels(animator: animator)

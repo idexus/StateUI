@@ -200,7 +200,7 @@ final class ChannelLifetimeTests: XCTestCase {
         file: StaticString = #filePath, line: UInt = #line
     ) {
         guard let (binding, standing) = HostAnimatorReport.standing(state.number) else {
-            return XCTFail("the host carries no journey of that state", file: file, line: line)
+            return XCTFail("the host carries no channel of that state", file: file, line: line)
         }
 
         let lanes = HostChannelLanes(

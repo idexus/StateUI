@@ -16,7 +16,7 @@ private extension WindowKind where Value == String {
     static let label = WindowKind("label")
 }
 
-/// A gauge window: its value in a stepper, which the host reports a journey into.
+/// A gauge window: its value in a stepper, whose channel the host reports.
 private struct Gauge: View {
     @Binding var reading: Double
 

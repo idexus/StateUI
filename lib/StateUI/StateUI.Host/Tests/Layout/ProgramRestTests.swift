@@ -48,7 +48,7 @@ final class ProgramRestTests: XCTestCase {
         XCTAssertEqual(rests.at, [])
     }
 
-    /// A JOURNEY OF THE PARAMETERS TELLS THE REST ONCE, where they rest: nothing on the way, nothing after.
+    /// A MOVEMENT OF THE PARAMETERS TELLS THE REST ONCE, where they rest: nothing on the way, nothing after.
     func testAMovementOfTheParametersTellsTheRestOnce() async {
         let (phase, rests) = (State(wrappedValue: 0.0), Rests())
         bench.laid { self.tree(phase, rests, law: .eased(.milliseconds(200))) }

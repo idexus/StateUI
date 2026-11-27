@@ -6,9 +6,9 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// Where the hand holds a layout's run is its parameters' journey sample - the channel's own value - while the hand,
+/// Where the hand holds a layout's run is its parameters' sample - the channel's own value - while the hand,
 /// a throw or an approach moves it: the state's own value names the snap it is bound for, and anything following
-/// the journey - another layout, an engine writing a channel - goes with the hand.
+/// the channel - another layout, an engine writing a channel - goes with the hand.
 @MainActor
 final class LayoutShownTests: XCTestCase {
     override func setUp() async throws {

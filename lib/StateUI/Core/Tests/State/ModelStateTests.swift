@@ -22,7 +22,7 @@ private final class Cart {
     @State var items: [String] = []
     @State var note = ""
 
-    /// A value the host walks - a model's state has a journey as a view's has.
+    /// A value the host walks - a model's state has a channel as a view's has.
     @State var fade = 1.0
 
     /// Never written after init, so there is nothing to report.
@@ -241,7 +241,7 @@ final class ModelStateTests: XCTestCase {
         let renders = Renders()
 
         XCTAssertNotNil(cart.$fade.storage.carryWalked(), "a walked state in a model has an image the host walks")
-        XCTAssertEqual(cart.$fade.walked, 1, "and a journey to read")
+        XCTAssertEqual(cart.$fade.walked, 1, "and a channel to read")
 
         renders.render(stack([
             Reader { _ in holder.builds += 1; _ = Rectangle().opacity(cart.$fade) }.node,
