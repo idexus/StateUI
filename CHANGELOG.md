@@ -553,6 +553,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A control in a branch its bound state disables takes no click, and is not left pressed.** A branch disabled
+  through `.isEnabled($enabled)` showed its controls disabled but never told their native views, so a native button
+  there - on Android - still clicked; a branch's turn reaches the views in it as the frame lands it, and a click or a
+  press reaches no handler from a view no input reaches, while a release always ends a press begun before.
+- **A scroller a program glides is not taken by its own settling.** A layout pass that aligns a scroller the program
+  moved to a fraction of a point - AppKit's, as a view beside it is described again - was read as the user's scroll
+  and ended the movement `.superseded`; a word within half a point of where the toolkit stood the scroller in the
+  program's write is the program's.
 - **An answer no result answers to is never read as reached.** A movement answered by a host with a number nothing
   codes, or with none, ended as `.reached(.animated)`; it ends `.detached`, and is said.
 - **Return takes the keyboard down on iOS and Android.** A field submitted by a return that says Done, Go or
