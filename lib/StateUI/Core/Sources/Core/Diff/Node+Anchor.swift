@@ -146,11 +146,13 @@ extension Node {
             && zip(environments, kept.environments).allSatisfy { $0.key == $1.key && $0.object === $1.object }
     }
 
-    /// Whether two writings say the same of their page.
+    /// Whether two writings say the same of their page - a phase heard refusing the carry: the page takes its
+    /// handlers from what its view built, which a carry builds nothing of.
     private static func sameWriting(of fresh: PageValues?, as kept: PageValues?) -> Bool {
         switch (fresh, kept) {
         case (nil, nil): true
-        case let (fresh?, kept?): fresh.node.sameWriting(as: kept.node)
+        case let (fresh?, kept?):
+            fresh.node.events.isEmpty && kept.node.events.isEmpty && fresh.node.sameWriting(as: kept.node)
         default: false
         }
     }
